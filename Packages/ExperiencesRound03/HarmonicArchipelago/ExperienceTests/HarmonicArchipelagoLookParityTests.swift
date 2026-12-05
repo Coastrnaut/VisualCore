@@ -36,6 +36,10 @@
 // result. The class, role, uv, beat, held flag and selection are literals of the test fragment, so the per-draw
 // uniforms of the lit drawing (`u_select` included) are not needed here; the declared but unused `u_select` keeps its
 // default 0.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the fragment's cell preamble is the shared
+// `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)`
+// (VisualCoreTestSupport) and the one-host draw of every grid the shared `ParityRun.draw` (VisualCoreRendering);
+// fragment sources, case names, bounds and PROBE values are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoScene
@@ -149,16 +153,7 @@ import VisualCoreTestSupport
     /// cell from `gl_FragCoord` and writes `ha_shade` of the class, role, the cell's normal, view and arc fraction,
     /// the case's uv.x, beat, held flag and selection.
     static func fragment(_ parityCase: ParityCase) -> String {
-        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + """
             float s = (cell.x + cell.y) / \(GLSLLiteral.float(uvyDivisor));
             vec3 o = \(shadeCall(parityCase));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
@@ -179,71 +174,41 @@ import VisualCoreTestSupport
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
     static func expectedTable(_ parityCase: ParityCase, look: ArchipelagoLook) -> [SIMD3<Int>] {
-        var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
-        for cy in 0..<grid {
-            for cx in 0..<grid {
-                let shaded: SIMD3<Double> = twin(parityCase, cx: cx, cy: cy, look: look)
-                var bytes: SIMD3<Int> = .zero
-                for c in 0..<3 { bytes[c] = Int((min(max(shaded[c], 0), 1) * 255).rounded()) }
-                table[cy * grid + cx] = bytes
-            }
+        ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
+            twin(parityCase, cx: cx, cy: cy, look: look)
         }
-        return table
     }
 
-    /// Draws the grid of every case of `list` on one host through the shared `ParityScene` and compares each with its
-    /// twin table by `ParityGrid.worstError`; returns the number of grids compared and the part classes seen. The
-    /// host is destroyed with no leaked GPU object.
+    /// Draws the grid of every case of `list` on one host (the shared `ParityRun.draw` of `ParityScene`s) and compares
+    /// each with its twin table by `ParityGrid.worstError`; returns the number of grids compared and the part classes
+    /// seen. The host is destroyed with no leaked GPU object.
     static func compareGrids(_ list: [ParityCase], look: ArchipelagoLook,
                              label: String) throws -> (grids: Int, classes: Set<Int>) {
-        var host: RenderHost?
         var grids: Int = 0
         var seenClasses: Set<Int> = []
-        do {
-            for parityCase in list {
-                let name: String = parityCase.name
-                let partClass: ArchipelagoPartClass = parityCase.partClass
-                let scene: ParityScene = ParityScene(
-                    fragment: fragment(parityCase), name: "ha-parity-\(name).frag",
-                    setUniforms: { (program: ShaderProgram) -> Void in
-                        HarmonicArchipelagoShaders.setLookUniforms(program, look: look, partClass: partClass)
-                    })
-                if let live = host {
-                    live.replaceScene(scene)
-                } else {
-                    let created: RenderHost = try RenderHost(scene: scene)
-                    created.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
-                    created.view.layoutIfNeeded()
-                    host = created
-                }
-                guard let live = host else { continue }
-                let drawn: Bool = live.renderOneFrame(present: false)
-                #expect(drawn, "\(name): frame drawn")
-                #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
-                #expect(live.lastError == nil, "\(name): \(String(describing: live.lastError))")
-                let pixels: [UInt8] = live.readPixels()
-                let size: (width: Int, height: Int) = live.pixelSize
-                let covered: Bool = ParityGrid.covers(pixels: pixels, width: size.width, height: size.height,
-                                                      grid: grid)
-                #expect(covered, "\(name): \(size.width) × \(size.height) pixels, \(pixels.count) bytes")
-                guard covered else { continue }
-                let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
-                let result: (worst: Int, cells: Int) = ParityGrid.worstError(
-                    pixels: pixels, width: size.width, height: size.height, grid: grid, expected: table)
-                grids += 1
-                seenClasses.insert(parityCase.partClass.rawValue)
-                print("PROBE look-parity \(name) \(result.worst)")
-                #expect(result.cells == grid * grid, "\(name): every cell is compared")
-                #expect(result.worst <= toleranceBytes, "\(name): max error \(result.worst)/255")
-            }
-        } catch {
-            host?.destroy()
-            throw error
-        }
-        if let host {
-            host.destroy()
-            #expect(host.resources.stats.leaked == 0, "\(label): leaked GPU objects")
-        }
+        let leaked: Int = try ParityRun.draw(list, side: grid, scene: { (parityCase: ParityCase) -> ParityScene in
+            let partClass: ArchipelagoPartClass = parityCase.partClass
+            return ParityScene(fragment: fragment(parityCase), name: "ha-parity-\(parityCase.name).frag",
+                               setUniforms: { (program: ShaderProgram) -> Void in
+                                   HarmonicArchipelagoShaders.setLookUniforms(program, look: look, partClass: partClass)
+                               })
+        }, inspect: { (parityCase: ParityCase, frame: ParityFrame) -> Void in
+            let name: String = parityCase.name
+            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
+            let covered: Bool = ParityGrid.covers(pixels: frame.pixels, width: frame.width, height: frame.height,
+                                                  grid: grid)
+            #expect(covered, "\(name): \(frame.width) × \(frame.height) pixels, \(frame.pixels.count) bytes")
+            guard covered else { return }
+            let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
+            let result: (worst: Int, cells: Int) = ParityGrid.worstError(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid, expected: table)
+            grids += 1
+            seenClasses.insert(parityCase.partClass.rawValue)
+            print("PROBE look-parity \(name) \(result.worst)")
+            #expect(result.cells == grid * grid, "\(name): every cell is compared")
+            #expect(result.worst <= toleranceBytes, "\(name): max error \(result.worst)/255")
+        })
+        #expect(leaked == 0, "\(label): leaked GPU objects")
         return (grids, seenClasses)
     }
 

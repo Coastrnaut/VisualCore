@@ -58,6 +58,7 @@
 import Foundation
 import Testing
 import VisualCoreMath
+import VisualCoreTestSupport
 import VisualCoreScenes
 import VisualCoreShaderSource
 import VisualCoreDiagnostics
@@ -136,46 +137,14 @@ import PrismSymphonyCore
         0.2126 * encoded.x + 0.7152 * encoded.y + 0.0722 * encoded.z
     }
 
-    /// True when every channel is finite and within 0 … 1.
-    static func inUnitRange(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1
-            && c.z >= 0 && c.z <= 1
-    }
-
-    /// True when every channel is finite.
-    static func isFinite(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite
-    }
-
     /// The largest absolute channel difference of two colours.
     static func maxDifference(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double {
         max(abs(a.x - b.x), max(abs(a.y - b.y), abs(a.z - b.z)))
     }
 
-    /// The unit vector of `v`.
-    static func normalized(_ v: SIMD3<Double>) -> SIMD3<Double> {
-        let length: Double = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
-        return v / length
-    }
-
-    /// The cross product a × b.
-    static func cross(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> SIMD3<Double> {
-        SIMD3<Double>(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
-    }
-
-    /// A unit vector perpendicular to `l`, so that `l` and it span the light's plane.
-    static func perpendicular(to l: SIMD3<Double>) -> SIMD3<Double> {
-        normalized(cross(l, SIMD3<Double>(0, 1, 0)))
-    }
-
-    /// The direction at angle `angle` from `l` towards `p`.
-    static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double> {
-        l * cos(angle) + p * sin(angle)
-    }
-
     /// The angle of grid index `i`: π/2 · i / 31.
     static func gridAngle(_ i: Int) -> Double {
-        Double.pi / 2 * Double(i) / Double(gridSize - 1)
+        LightPlane.gridAngle(i, span: Double.pi / 2, count: gridSize)
     }
 
     /// The look of `tier` from the standard table.
@@ -229,7 +198,8 @@ import PrismSymphonyCore
     static func makeLook(tier: Int = 0, keyIntensity: Double = 0.9, rimPower: Double = 2.5,
                          waveAmplitude: Double = 0.35, rhythmAmplitude: Double = 0.15, beatPeriod: Int = 120,
                          crossOver: Double = 0.3, glow: GlowSetting?) throws(LookError) -> PrismLook {
-        try PrismLook(tier: tier, keyLight: normalized(SIMD3<Double>(0.35, -0.45, 0.82)), keyIntensity: keyIntensity,
+        try PrismLook(tier: tier, keyLight: LightPlane.normalized(SIMD3<Double>(0.35, -0.45, 0.82)),
+                      keyIntensity: keyIntensity,
                       ambientSky: SIMD3<Double>(0.10, 0.11, 0.14), ambientGround: SIMD3<Double>(0.03, 0.03, 0.04),
                       specularPower: 48, specularIntensity: 0.35, rimPower: rimPower, rimIntensity: 0.6,
                       voiceCore: 0.9, ringCore: 0.7, prismRim: 0.25, iridescence: true, filmThicknessNm: 420,
@@ -589,8 +559,9 @@ import PrismSymphonyCore
                         let l: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer, look: look,
                                                            uvx: 0.25, x: 1.2, beat: 30, sounded: sounded,
                                                            chord: chord)
-                        #expect(Self.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
-                        #expect(Self.isFinite(l), "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
+                        #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
+                        #expect(LightPlane.isFinite(l),
+                                "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
                     }
                 }
             }
@@ -602,8 +573,8 @@ import PrismSymphonyCore
         let chord: SIMD3<Double> = Self.chordMean([0, 4, 7])
         for tier in 0...3 {
             let look: PrismLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             let period: Int = look.beatPeriod
             let beats: [Int] = [0, period / 4, period / 2, 3 * period / 4]
             let crest: Double = look.waveLength * 0.5
@@ -612,24 +583,24 @@ import PrismSymphonyCore
             var linkHigh: Double = 0
             var ghostHigh: Double = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for beat in beats {
                         // The voice over every hue step at the crest x.
                         for step in 0..<12 {
                             let c: SIMD3<Double> = Self.shade(.voice, normal: normal, toViewer: viewer, look: look,
                                                               uvx: Double(step) / 12, x: crest, beat: beat)
-                            if !Self.inUnitRange(c) { outOfRange += 1 }
+                            if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                         }
                         let sounded: SIMD3<Double> = Self.shade(.ring, normal: normal, toViewer: viewer, look: look,
                                                                 beat: beat, sounded: true, chord: chord)
-                        if !Self.inUnitRange(sounded) { outOfRange += 1 }
+                        if !LightPlane.inUnitRange(sounded) { outOfRange += 1 }
                         let classes: [PrismPartClass] = [.prism, .link, .ring]
                         for partClass in classes {
                             let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look,
                                                               x: crest, beat: beat, sounded: false, chord: chord)
-                            if !Self.inUnitRange(c) { outOfRange += 1 }
+                            if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                             let linearColor: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                          look: look, x: crest, beat: beat,
                                                                          sounded: false, chord: chord)
@@ -653,8 +624,8 @@ import PrismSymphonyCore
     @Test func emitterPeaksReachTheGlowAtTierZero() throws {
         let n: Int = Self.gridSize
         let look: PrismLook = try Self.look(0)
-        let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-        let p: SIMD3<Double> = Self.perpendicular(to: l)
+        let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+        let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
         // The crest: sin(2π (x ÷ λ − b ÷ P)) = sin(2π b ÷ P) = 1 at b = P ÷ 4 and x = λ ÷ 2.
         let crestBeat: Int = look.beatPeriod / 4
         let crestX: Double = look.waveLength * 0.5
@@ -662,9 +633,9 @@ import PrismSymphonyCore
         for step in 0..<12 {
             var peak: Double = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     let c: SIMD3<Double> = Self.shade(.voice, normal: normal, toViewer: viewer, look: look,
                                                       uvx: Double(step) / 12, x: crestX, beat: crestBeat)
                     peak = max(peak, Self.encodedLuminance(c))
@@ -679,9 +650,9 @@ import PrismSymphonyCore
             let chord: SIMD3<Double> = Self.chordMean([root, (root + 4) % 12, (root + 7) % 12])
             var peak: Double = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for beat in [0, crestBeat] {
                         let c: SIMD3<Double> = Self.shade(.ring, normal: normal, toViewer: viewer, look: look,
                                                           beat: beat, sounded: true, chord: chord)
@@ -699,10 +670,10 @@ import PrismSymphonyCore
     @Test func prismRimIsBrighterThanItsFaceOnCentre() throws {
         for tier in 0...3 {
             let look: PrismLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             // The rim normal ⟂ the view and ⟂ the light (no diffuse on either sample), facing up rather than down.
-            var rimNormal: SIMD3<Double> = Self.normalized(Self.cross(l, viewer))
+            var rimNormal: SIMD3<Double> = LightPlane.normalized(LightPlane.cross(l, viewer))
             if rimNormal.z < 0 { rimNormal = -rimNormal }
             let rim: SIMD3<Double> = Self.linear(.prism, normal: rimNormal, toViewer: viewer, look: look)
             let face: SIMD3<Double> = Self.linear(.prism, normal: viewer, toViewer: viewer, look: look)
@@ -717,13 +688,13 @@ import PrismSymphonyCore
             let look: PrismLook = try Self.look(tier)
             #expect(look.iridescence == (tier < 3), "tier \(tier): iridescence on tiers 0 … 2")
             let off: PrismLook = try Self.copy(look, iridescence: false)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
-            let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(n / 2))
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
+            let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(n / 2))
             var lowest: Double = .infinity
             var highest: Double = 0
             for j in 0..<n {
-                let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                 let with: SIMD3<Double> = Self.linear(.prism, normal: normal, toViewer: viewer, look: look)
                 let without: SIMD3<Double> = Self.linear(.prism, normal: normal, toViewer: viewer, look: off)
                 let difference: Double = Self.maxDifference(with, without)
@@ -743,16 +714,16 @@ import PrismSymphonyCore
         let chord: SIMD3<Double> = Self.chordMean([0, 4, 7])
         for tier in 0...3 {
             let look: PrismLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
             let normal: SIMD3<Double> = -l
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for partClass in Self.classes {
                 for sounded in [false, true] {
                     let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look,
                                                       uvx: 0.5, sounded: sounded, chord: chord)
                     let y: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                look: look, uvx: 0.5, sounded: sounded, chord: chord))
-                    #expect(Self.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
+                    #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
                     #expect(y > 0, "tier \(tier) \(partClass) sounded \(sounded): the ambient term remains")
                 }
             }
@@ -761,12 +732,12 @@ import PrismSymphonyCore
 
     @Test func unsoundedRingIgnoresTheChordColour() throws {
         let look: PrismLook = try Self.look(0)
-        let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-        let p: SIMD3<Double> = Self.perpendicular(to: l)
+        let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+        let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
         let a: SIMD3<Double> = Self.chordMean([0, 4, 7])
         let b: SIMD3<Double> = Self.chordMean([5, 9, 0])
         for i in 0..<Self.gridSize {
-            let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+            let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
             let first: SIMD3<Double> = Self.shade(.ring, normal: normal, toViewer: p, look: look, sounded: false,
                                                   chord: a)
             let second: SIMD3<Double> = Self.shade(.ring, normal: normal, toViewer: p, look: look, sounded: false,
@@ -984,8 +955,8 @@ import PrismSymphonyCore
         var fitted: Int = 0
         for tier in 0...3 {
             let look: PrismLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             let period: Int = look.beatPeriod
             let bound: Double = Self.gainBound(look)
             for x in xs {
@@ -1071,7 +1042,7 @@ import PrismSymphonyCore
     }
 
     @Test func standardTableHoldsTheDataModelValues() throws {
-        let key: SIMD3<Double> = Self.normalized(SIMD3<Double>(0.35, -0.45, 0.82))
+        let key: SIMD3<Double> = LightPlane.normalized(SIMD3<Double>(0.35, -0.45, 0.82))
         for tier in 0...3 {
             let look: PrismLook = try Self.look(tier)
             #expect(look.tier == tier)

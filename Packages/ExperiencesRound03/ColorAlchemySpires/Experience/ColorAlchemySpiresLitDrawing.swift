@@ -89,7 +89,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// Why the Lambert drawing draws instead of the lit one; nil while the lit path draws. Set when a part program (or
     /// another lit GPU object) cannot be built, a lit draw throws or the setup seam is on; cleared by the next `setup`
     /// (a new context).
-    public private(set) var fallbackReason: String?
+    public var fallbackReason: String? { life.fallbackReason }
 
     /// Why at least one part is drawn with code 0 (uv.x 0 on every vertex) instead of its codes, as "codes: <kind>
     /// <index>: <error>; …" in part order; nil while every part is coded. Set by every hand-over of a snapshot.
@@ -123,8 +123,12 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// 0 after `releaseGPU()`, `teardown` or a fallback and before the first frame. Cost: O(1).
     public var gpuParts: Int { parts.gpuParts }
 
-    /// Test seam (internal): when true, `setup` starts the Lambert fallback as if a program had failed.
-    var failSetupForTesting: Bool = false
+    /// Test seam (internal): when true, `setup` starts the Lambert fallback as if a program had failed (forwarded to
+    /// the shared lifecycle).
+    var failSetupForTesting: Bool {
+        get { life.failSetupForTesting }
+        set { life.failSetupForTesting = newValue }
+    }
     /// Test seam (internal): when set, building the renderer after this many builds in total throws, so the drawing
     /// takes the fallback path (forwarded to the shared drawing; the parts are built in snapshot order, the backdrop
     /// quad last).
@@ -140,7 +144,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// The superseded renderers held until the next release (internal; tests check the limit).
     var retiredCount: Int { parts.retiredCount }
     /// The owned Lambert drawing while falling back (internal; tests).
-    private(set) var fallback: ColorAlchemySpiresGeometryDrawing?
+    var fallback: ColorAlchemySpiresGeometryDrawing? { life.fallback }
     /// The snapshot handed to the shared drawing, or nil before the first accepted snapshot (internal; tests: masks
     /// through `ProjectedCoverage`).
     private(set) var snapshot: SpireSceneSnapshot?
@@ -157,8 +161,8 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     private var cache: SpireSceneCache
     private var beamStacks: SpireStacks
     private let parts: LitPartDrawing<SpireLitKey>
-    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
-    private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
+    /// The shared lit drawing lifecycle (T-R03G0505-034): setup, render with the Lambert fallback, teardown.
+    private let life: LitDrawingLifecycle<SpireLitKey, ColorAlchemySpiresGeometryDrawing>
 
     /// A lit drawing of `level` at `stacks` with `look`; `reduceFlashing` is recorded for the presentation. The beam
     /// uniforms are derived and the snapshot at the look's tier is compiled and coded now; no GPU work happens before
@@ -176,6 +180,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         self.parts = LitPartDrawing<SpireLitKey>(label: "color-alchemy-spires-lit") { classIndex in
             ColorAlchemySpiresShaders.programSource(classIndex: classIndex)
         }
+        self.life = LitDrawingLifecycle<SpireLitKey, ColorAlchemySpiresGeometryDrawing>(parts: self.parts)
         parts.clearColor = Vec4(0, 0, 0, 1)
         refresh()
     }
@@ -252,7 +257,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// glow. For a look of `SpireLookTable.standard` this equals `glowGraph(tier: look.tier, reduceFlashing:)` or the
     /// pass-through graph. Cost: O(1). Deterministic.
     public static func graph(look: SpireLook, reduceFlashing: Bool) -> EffectGraphDescription {
-        look.glow?.graph(reduceFlashing: reduceFlashing) ?? passThroughGraph
+        EffectScene.glowGraph(look.glow, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing of `level` at `stacks` with `look` wrapped in the shared `EffectScene` with the look's glow
@@ -263,11 +268,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
                                    reduceFlashing: Bool) -> EffectScene {
         let lit: ColorAlchemySpiresLitDrawing = ColorAlchemySpiresLitDrawing(level: level, stacks: stacks, look: look,
                                                                              reduceFlashing: reduceFlashing)
-        let effect: EffectScene = EffectScene(content: lit, graph: graph(look: look, reduceFlashing: reduceFlashing))
-        effect.bypassEffects = look.glow == nil
-        // The look's glow graph carries the flash limiter under Reduce Flashing, so the scene's own stays off.
-        effect.reduceFlashing = false
-        return effect
+        return EffectScene.glowWrapped(content: lit, glow: look.glow, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing inside a scene made by `effectScene(...)`; nil for any other scene. Cost: O(1).
@@ -284,10 +285,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
             lit.setLook(look)
             lit.setReduceFlashing(reduceFlashing)
         }
-        let next: EffectGraphDescription = graph(look: look, reduceFlashing: reduceFlashing)
-        if scene.graph != next { scene.graph = next }
-        scene.bypassEffects = look.glow == nil
-        scene.reduceFlashing = false
+        scene.applyGlow(look.glow, reduceFlashing: reduceFlashing)
     }
 
     // MARK: RenderScene
@@ -296,16 +294,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// and observes the memory warning; with the setup seam on it starts the fallback. The renderers are built on the
     /// first frame. Never throws in practice.
     public func setup(_ context: RenderContext) throws {
-        if let fallback {
-            fallback.teardown(context)
-            self.fallback = nil
-        }
-        fallbackReason = nil
-        parts.markNeedsSync()
-        memoryWarnings.start { [weak self] in self?.releaseGPU() }
-        if failSetupForTesting {
-            startFallback("setup: forced failure (test seam)", context: context)
-        }
+        life.setup(context, unlit: { self.unlitDrawing() }, onMemoryWarning: { [weak self] in self?.releaseGPU() })
     }
 
     /// Nothing depends on the size: the aspect, the backdrop centre and the half diagonal are read every frame and the
@@ -318,37 +307,16 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// parts with depth testing, then the colour blit. While falling back, or when a build or draw fails now, the
     /// Lambert drawing draws instead; with no snapshot only the black clear. Never throws in practice.
     public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                   height: context.pixelHeight)
-        if let fallback {
-            try fallback.render(context, frame: frame)
-            return
-        }
-        guard let snapshot, context.pixelWidth > 0, context.pixelHeight > 0 else {
-            try clearScene.render(context, frame: frame)
-            return
-        }
-        do {
-            try parts.sync(context.resources)
-            try drawLit(context, snapshot: snapshot)
-        } catch {
-            GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                       height: context.pixelHeight)
-            startFallback("lit: \(error)", context: context)
-            if let fallback {
-                try fallback.render(context, frame: frame)
-            } else {
-                try clearScene.render(context, frame: frame)
-            }
-        }
+        try life.render(context, frame: frame, content: snapshot, unlit: { self.unlitDrawing() },
+                        drawLit: { (context: RenderContext, snapshot: SpireSceneSnapshot) throws in
+                            try self.drawLit(context, snapshot: snapshot)
+                        })
     }
 
     /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
     /// warning.
     public func teardown(_ context: RenderContext) {
-        parts.release()
-        fallback?.teardown(context)
-        memoryWarnings.stop()
+        life.teardown(context)
     }
 
     // MARK: Codes
@@ -454,12 +422,10 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
 
     // MARK: Private
 
-    /// Records `reason`, releases every lit GPU object and sets up the owned Lambert drawing on `context`; when its
-    /// setup throws or there is no snapshot, no fallback is kept and `render` draws the black clear.
-    private func startFallback(_ reason: String, context: RenderContext) {
-        parts.release()
-        let unlit: ColorAlchemySpiresGeometryDrawing? = snapshot.map { ColorAlchemySpiresGeometryDrawing(snapshot: $0) }
-        (fallback, fallbackReason) = UnlitFallback.start(unlit, reason: reason, context: context)
+    /// The Lambert drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails; nil
+    /// before the first accepted snapshot (then no fallback is kept and `render` draws the black clear).
+    private func unlitDrawing() -> ColorAlchemySpiresGeometryDrawing? {
+        snapshot.map { ColorAlchemySpiresGeometryDrawing(snapshot: $0) }
     }
 
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
@@ -468,11 +434,10 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     private func drawLit(_ context: RenderContext, snapshot: SpireSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         let camera: OrbitCamera = self.camera ?? ColorAlchemySpiresSceneCompiler.camera(snapshot)
-        let aspect: Double = Double(width) / Double(height)
-        let viewProjection: Mat4 = camera.projection(aspect: aspect) * camera.view()
-        let mvp: [Float] = viewProjection.floats
-        let eye: Vec3 = camera.eye
-        let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
+        let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
+        let viewProjection: Mat4 = cameraFrame.viewProjection
+        let mvp: [Float] = cameraFrame.mvp
+        let eyeFloats: SIMD3<Float> = cameraFrame.eye
         let centre: SIMD2<Float> = Self.backdropCentre(snapshot.boundsCentre, viewProjection: viewProjection,
                                                        width: width, height: height)
         let halfDiagonal: Float = Self.halfDiagonal(width: width, height: height)

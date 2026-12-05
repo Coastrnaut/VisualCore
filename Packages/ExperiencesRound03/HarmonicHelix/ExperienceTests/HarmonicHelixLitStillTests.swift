@@ -21,6 +21,11 @@
 //   - drawingLeavesThePlayUntouched, fallbackDrawsTheUnlitScene, releaseRebuildsTheSamePixels (T-016; SC-007).
 //   - reduceFlashingHalvesTheGlowAndLimits (T-024), presentationSurvivesContextLossResizeAndMemoryWarning (T-025),
 //     updateAndTierStepsRebuildOnlyWhatChanged (T-026): convergence round 1.
+// R03-G05-05 T-R03G0505-036 (CLAUDE.md rule 13): the band and far dilations and the glow-band statistic are the shared
+// `ProjectedCoverage.glowBand` of VisualCoreScenes (its private `dilate` copy removed: it equalled
+// `ProjectedCoverage.dilated`); the PNG probe, the lit-pixel test and count and the leak-counting destroy are the
+// shared `StillProbe` and `RenderHost.destroyCountingLeaks()` of VisualCoreRendering; the stills folder is
+// `RegressionFixtures.stillsFolder`. Every probe value and still hash is unchanged.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -48,8 +53,6 @@ import VisualCoreTestSupport
     static let stillIDs: [String] = ["hh-001", "hh-021", "hh-041", "hh-061", "hh-081"]
     /// The level drawn at every tier and animated for the flash count.
     static let largestID: String = "hh-081"
-    /// A channel above this value is not background.
-    static let blackThreshold: UInt8 = 8
     /// The largest allowed difference between a spiral's mean hue and its role hue, degrees.
     static let hueTolerance: Double = 15
     /// The view edge of the SC-003 band measurement: the phone width of the spec's memory figures (1,290 px), so
@@ -110,15 +113,15 @@ import VisualCoreTestSupport
         throw HarmonicHelixSceneError.steps("missing level \(id)")
     }
 
-    /// Destroys `host` and checks that no GPU object leaked.
+    /// Destroys `host` and checks that no GPU object leaked (the shared `destroyCountingLeaks`).
     static func finish(_ host: RenderHost, _ label: String) {
-        host.destroy()
-        #expect(host.resources.stats.leaked == 0, "\(label): leaked GPU objects")
+        #expect(host.destroyCountingLeaks() == 0, "\(label): leaked GPU objects")
     }
 
-    /// Whether the pixel at byte offset `offset` has a channel above the black threshold.
+    /// Whether the pixel at byte offset `offset` has a channel above 8 (the shared `StillProbe.isLit`; not
+    /// background).
     static func lit(_ rgba: [UInt8], _ offset: Int) -> Bool {
-        rgba[offset] > blackThreshold || rgba[offset + 1] > blackThreshold || rgba[offset + 2] > blackThreshold
+        StillProbe.isLit(rgba, offset: offset)
     }
 
     /// Rec. 709 luminance of the decoded pixel at byte offset `offset` (forwards to the shared
@@ -178,30 +181,6 @@ import VisualCoreTestSupport
             mask[p] = markerCode
         }
         return mask
-    }
-
-    /// `mask` dilated by a (2 · radius + 1)-pixel square, separably with running counts. Cost: O(size²).
-    static func dilate(_ mask: [Bool], size: Int, radius: Int) -> [Bool] {
-        var rows: [Bool] = [Bool](repeating: false, count: size * size)
-        var prefix: [Int] = [Int](repeating: 0, count: size + 1)
-        for y in 0..<size {
-            for x in 0..<size { prefix[x + 1] = prefix[x] + (mask[y * size + x] ? 1 : 0) }
-            for x in 0..<size {
-                let lo: Int = max(0, x - radius)
-                let hi: Int = min(size - 1, x + radius)
-                rows[y * size + x] = prefix[hi + 1] - prefix[lo] > 0
-            }
-        }
-        var out: [Bool] = [Bool](repeating: false, count: size * size)
-        for x in 0..<size {
-            for y in 0..<size { prefix[y + 1] = prefix[y] + (rows[y * size + x] ? 1 : 0) }
-            for y in 0..<size {
-                let lo: Int = max(0, y - radius)
-                let hi: Int = min(size - 1, y + radius)
-                out[y * size + x] = prefix[hi + 1] - prefix[lo] > 0
-            }
-        }
-        return out
     }
 
     /// The HSV hue in degrees of `c`, or nil for a grey.
@@ -361,29 +340,18 @@ import VisualCoreTestSupport
             spiral[p] = m.mask[p] >= 0 && m.mask[p] <= 2
             parts[p] = m.mask[p] != backgroundCode
         }
-        let near: [Bool] = dilate(spiral, size: size, radius: bandRadius)
-        let reach: [Bool] = dilate(parts, size: size, radius: farRadius)
-        var withSum: Double = 0
-        var withoutSum: Double = 0
-        var band: Int = 0
-        var farSum: Double = 0
-        var farCount: Int = 0
-        for p in 0..<count {
-            if near[p] && !parts[p] {
-                withSum += luminance(m.withGlow.rgba, p * 4)
-                withoutSum += luminance(m.withoutGlow.rgba, p * 4)
-                band += 1
-            }
-            if !reach[p] {
-                farSum += luminance(m.withGlow.rgba, p * 4)
-                farCount += 1
-            }
-        }
-        let gain: Double = band > 0 ? (withSum - withoutSum) / Double(band) : 0
-        let far: Double = farCount > 0 ? farSum / Double(farCount) : 0
-        print("PROBE glow-band \(m.id) tier=\(m.tier) size=\(size) gain=\(String(format: "%.5f", gain)) band=\(band) "
-              + "background=\(String(format: "%.5f", far)) far=\(farCount)")
-        return (gain, band, far, farCount)
+        let glowing: StillImage = m.withGlow
+        let plain: StillImage = m.withoutGlow
+        let stats: GlowBandStatistic = ProjectedCoverage.glowBand(
+            source: ProjectedCoverage(size: size, cells: spiral), parts: ProjectedCoverage(size: size, cells: parts),
+            bandRadius: bandRadius, farRadius: farRadius,
+            glowing: { (p: Int) -> Double in Self.luminance(glowing.rgba, p * 4) },
+            plain: { (p: Int) -> Double in Self.luminance(plain.rgba, p * 4) })
+        let gain: Double = stats.gain
+        let far: Double = stats.far
+        print("PROBE glow-band \(m.id) tier=\(m.tier) size=\(size) gain=\(String(format: "%.5f", gain)) "
+              + "band=\(stats.band) background=\(String(format: "%.5f", far)) far=\(stats.farCount)")
+        return (gain, stats.band, far, stats.farCount)
     }
 
     /// The flashes of one luminance series (research D8): swings of at least 0.1 between local extremes, each
@@ -412,7 +380,7 @@ import VisualCoreTestSupport
 
     @Test func litStillsShowTheLook() throws {
         let curriculum: HelixCurriculum = try HelixCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         for id in Self.stillIDs {
             let entry: HelixCurriculumEntry = try Self.entry(id, in: curriculum)
             let m: LitMeasure = try Self.measure(entry, tier: 0)
@@ -426,13 +394,8 @@ import VisualCoreTestSupport
             #expect(stats.farCount > 0, "\(id): no background farther than \(Self.farRadius) px")
             #expect(stats.far < Self.farLimit, "\(id): far background luminance \(stats.far)")
 
-            let png: Data = try StillImageEncoder.pngData(m.withGlow)
-            print("PROBE lit-still \(id) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-            if let folder, !folder.isEmpty {
-                let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                try png.write(to: directory.appendingPathComponent("\(id).png"))
-            }
+            let hex: String = try StillProbe.record(m.withGlow, id: id, folder: folder)
+            print(StillProbe.line(id: id, sha256: hex))
         }
     }
 
@@ -542,10 +505,7 @@ import VisualCoreTestSupport
         let image: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
         #expect(drawing.fallbackReason != nil, "a forced program failure reports a reason")
         #expect(host.lastError == nil, "the host keeps presenting")
-        var litPixels: Int = 0
-        for p in 0..<(image.width * image.height) where Self.lit(image.rgba, p * 4) {
-            litPixels += 1
-        }
+        let litPixels: Int = StillProbe.litPixels(image)
         print("PROBE lit-fallback \(entry.level.id) lit=\(litPixels) reason=\(drawing.fallbackReason ?? "nil")")
         #expect(litPixels > 0, "the unlit fallback draws the scene, not an empty frame")
         Self.finish(host, "fallback")

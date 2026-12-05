@@ -144,7 +144,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLitDrawing.swift",
-      "sha256": "49819f6ba78d07bcb4b4118a7c2ae452f18b109f63472909b374add92d265fa5"
+      "sha256": "991108682a58ff9c718743e15787d70e5952d40e46387a10a7be5b113aa4441c"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixPresenter.swift",
@@ -176,15 +176,15 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixInputTests.swift",
-      "sha256": "6e9b95f84a50fca79b841b3bb9050711ec33bb10ab42f945b0c496f9aebdc8bf"
+      "sha256": "d547531544206f63d7ffc8f4a82bf125b7072227194e932cbb0e74c3d326ec13"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixLitStillTests.swift",
-      "sha256": "0301f1fce540dc787b690a4b4f274354727e5eb2a2738f2bf475329929cc9d69"
+      "sha256": "d719e13114b949dfdd579c200e21b31fd59c0dadce40b3cad4a3032b995288a3"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixLookParityTests.swift",
-      "sha256": "28eb430b977624349b9e31c09022dc70cf0e80a6ea4a2e49d184fa9df9fc1fb1"
+      "sha256": "77cd1d38dc5870f2c46d4be7f8a988f60ca700e2e7e3c4d9e73778cad775d85a"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixMemoryTests.swift",
@@ -292,7 +292,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixLookTests.swift",
-      "sha256": "0d5f8fdbfe279c74c3a573f94e3008f5c07a6c48325e5f9b6660fe4b1a0ca40d"
+      "sha256": "a3419bc1f7a2d2660e9ac644bf29fb652536a5fbd6203c9c0a2989d85ec90ff1"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixSaveTests.swift",

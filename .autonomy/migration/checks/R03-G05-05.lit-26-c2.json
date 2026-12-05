@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-lit26c2",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r0505-lit26c2 --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+  "elapsed_seconds": 101.045,
+  "exit_code": 0,
+  "finished": "2026-12-05T08:12:33+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lit-26-c2.log",
+  "log_sha256": "3c521851ae1794496da2c8c702964cc3460fa7856dea32e60a7a625cebc64b0c",
+  "name": "lit-26-c2",
+  "started": "2026-12-05T08:10:52+00:00",
+  "timed_out": false
+}

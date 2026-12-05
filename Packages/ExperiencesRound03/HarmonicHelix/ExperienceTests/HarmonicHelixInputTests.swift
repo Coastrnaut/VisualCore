@@ -20,6 +20,8 @@
 //     from a `HelixSceneCache`. Each still prints `PROBE input-still <id>-<kind> sha256=<hex>` and, when
 //     `VC_WRITE_STILLS` names a folder, is written there as <id>-select.png or <id>-preview.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the highlight grid's cell preamble is the shared
+// `ParityGrid.glslCellPreamble(grid:)` (VisualCoreTestSupport), byte-identical to the text this file built.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -30,6 +32,7 @@ import VisualCoreEffects
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
@@ -542,16 +545,7 @@ import VisualCoreScenes
         #expect(shading.contains("hh_shadeHighlighted"), "the shading function takes the highlight factor")
         #expect(HarmonicHelixShaders.fragment(partClass: .spiral).contains(Self.highlightUniform),
                 "the spiral program reads \(Self.highlightUniform)")
-        let halfPi: Double = Double.pi / 2
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(Double(grid)) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + """
             vec3 o = hh_shadeHighlighted(\(HelixPartClass.spiral.rawValue), vec3(\(role.x), \(role.y), \(role.z)),
                                          n, v, \(factor));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);

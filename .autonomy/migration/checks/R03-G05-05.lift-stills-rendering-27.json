@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-stillrend27",
+    "--only-testing",
+    "VisualCoreRenderingTests/StillProbeTests",
+    "VisualCoreRenderingTests/LitPartDrawingTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r0505-stillrend27 --only-testing VisualCoreRenderingTests/StillProbeTests VisualCoreRenderingTests/LitPartDrawingTests",
+  "elapsed_seconds": 7.391,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:58:29+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-stills-rendering-27.log",
+  "log_sha256": "dc11ec56dd1cf5c78f0ca8a6472a5b2caef8af296f7c17ac53e07aaafff0aab5",
+  "name": "lift-stills-rendering-27",
+  "started": "2026-12-05T07:58:22+00:00",
+  "timed_out": false
+}

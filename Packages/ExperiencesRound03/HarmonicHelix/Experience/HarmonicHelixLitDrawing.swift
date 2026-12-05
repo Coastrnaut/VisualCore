@@ -41,6 +41,15 @@
 //   `u_highlight = max(selection factor, celebration factor)`, so a celebration never dims a selection and a factor of
 //   1 restores the R03-G01-06 values exactly.
 // Both are uniforms only: nothing is rebuilt, `partBuilds` does not change and no GL call is made when they are set.
+//
+// R03-G05-05 T-R03G0505-032 (CLAUDE.md rule 13): `passThroughGraph` is the shared `EffectGraphDescription.passThrough`
+// (the same value: one `copy` pass "copy" from the scene to "out", version `currentVersion`). The rest of the shared
+// glow wiring (`EffectScene.glowWrapped`, `glowGraph`, `applyGlow`) is not adopted: a `HelixGlow` is not a
+// `GlowSetting`, its graph has no flash-limit pass under Reduce Flashing, and this presentation forwards
+// `reduceFlashing` to the scene's own limiter, whereas the shared wiring keeps that limiter off. The camera preamble
+// stays too (T-R03G0505-033): the vertex stage takes `u_model`, `u_view` and `u_projection` separately, not one
+// `u_mvp`, and the light uniforms have other names and packing (`u_keyLight`, `u_specular` vec2), so
+// `LitProgramUniforms.frame`, `setCamera` and `setLight` would change the GL calls and the shader pins.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -421,12 +430,10 @@ public final class HarmonicHelixLitDrawing: RenderScene {
 /// (T-R03G0105-009; contracts/look.md).
 @MainActor
 public enum HarmonicHelixPresentation {
-    /// The graph an `EffectScene` holds while its effects are bypassed (a look without glow): one `copy` pass from
-    /// "scene" to "out". It is valid, so un-bypassing never runs an invalid graph; it is never run while bypassed.
-    public static let passThroughGraph: EffectGraphDescription = EffectGraphDescription(
-        passes: [EffectPassDescription(id: "copy", type: "copy", inputs: ["input": effectSceneSource],
-                                       output: "out")],
-        output: "out")
+    /// The graph an `EffectScene` holds while its effects are bypassed (a look without glow): the shared
+    /// `EffectGraphDescription.passThrough`, one `copy` pass from "scene" to "out" (T-R03G0505-032). It is valid, so
+    /// un-bypassing never runs an invalid graph; it is never run while bypassed. Cost: O(1). Deterministic.
+    public static let passThroughGraph: EffectGraphDescription = EffectGraphDescription.passThrough
 
     /// The lit drawing of `snapshot` with `look` through `camera` (nil: `HelixSceneFraming.camera`), wrapped in the
     /// shared `EffectScene` with `look.glowGraph(reduceFlashing:)` (or `passThroughGraph` when the look has no glow);

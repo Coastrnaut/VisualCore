@@ -112,7 +112,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// Why the unlit drawing draws instead of the lit one; nil while the lit path draws. Set when a part program (or
     /// another lit GPU object) cannot be built, a lit draw throws or the setup seam is on; cleared by the next `setup`
     /// (a new context).
-    public private(set) var fallbackReason: String?
+    public var fallbackReason: String? { life.fallbackReason }
 
     /// Why at least one membrane is drawn with interference value 0 (uv.x 0.5) instead of its lifts; nil while every
     /// membrane is coloured. Set by the colouring of the drawn snapshot.
@@ -149,8 +149,12 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// The membrane tick the next frame draws: `look.tick(beat:)` of the drawn beat, 0 … 6. Cost: O(1).
     public var tick: Int { look.tick(beat: drawnBeat()) }
 
-    /// Test seam (internal): when true, `setup` starts the unlit fallback as if a program had failed.
-    var failSetupForTesting: Bool = false
+    /// Test seam (internal): when true, `setup` starts the unlit fallback as if a program had failed (forwarded to
+    /// the shared lifecycle).
+    var failSetupForTesting: Bool {
+        get { life.failSetupForTesting }
+        set { life.failSetupForTesting = newValue }
+    }
     /// Test seam (internal): when set, building the part renderer after this many part builds in total throws, so the
     /// drawing takes the fallback path (forwarded to the shared drawing).
     var failAfterBuildsForTesting: Int? {
@@ -166,7 +170,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// The superseded renderers held until the next release (internal; tests check the limit).
     var retiredCount: Int { parts.retiredCount }
     /// The owned unlit drawing while falling back (internal; tests).
-    private(set) var fallback: HarmonicArchipelagoGeometryDrawing?
+    var fallback: HarmonicArchipelagoGeometryDrawing? { life.fallback }
     /// The membrane states of the current setting (internal; tests).
     private(set) var membraneStates: ArchipelagoMembraneStates
     /// The snapshot handed to the shared drawing, or nil before the first accepted snapshot (internal; tests: masks
@@ -202,8 +206,8 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     private var cache: ArchipelagoSceneCache
     private var roles: [ArchipelagoLitKey: SIMD3<Double>] = [:]
     private let parts: LitPartDrawing<ArchipelagoLitKey>
-    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
-    private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
+    /// The shared lit drawing lifecycle (T-R03G0505-034): setup, render with the unlit fallback, teardown.
+    private let life: LitDrawingLifecycle<ArchipelagoLitKey, HarmonicArchipelagoGeometryDrawing>
 
     /// A lit drawing of `level` at `settings` with `look`; `reduceFlashing` is recorded for the presentation. The
     /// membrane states are derived and the snapshot at beat 0 is compiled and coloured now; no GPU work happens before
@@ -220,6 +224,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         self.parts = LitPartDrawing<ArchipelagoLitKey>(label: "harmonic-archipelago-lit") { classIndex in
             HarmonicArchipelagoShaders.programSource(classIndex: classIndex)
         }
+        self.life = LitDrawingLifecycle<ArchipelagoLitKey, HarmonicArchipelagoGeometryDrawing>(parts: self.parts)
         parts.clearColor = Vec4(0, 0, 0, 1)
         refresh()
     }
@@ -394,7 +399,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// glow. For a look of `ArchipelagoLookTable.standard` this equals `glowGraph(tier: look.tier, reduceFlashing:)`
     /// or the pass-through graph. Cost: O(1). Deterministic.
     public static func graph(look: ArchipelagoLook, reduceFlashing: Bool) -> EffectGraphDescription {
-        look.glow?.graph(reduceFlashing: reduceFlashing) ?? passThroughGraph
+        EffectScene.glowGraph(look.glow, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing of `level` at `settings` with `look` wrapped in the shared `EffectScene` with the look's glow
@@ -406,11 +411,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         let lit: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(level: level, settings: settings,
                                                                                look: look,
                                                                                reduceFlashing: reduceFlashing)
-        let effect: EffectScene = EffectScene(content: lit, graph: graph(look: look, reduceFlashing: reduceFlashing))
-        effect.bypassEffects = look.glow == nil
-        // The look's glow graph carries the flash limiter under Reduce Flashing, so the scene's own stays off.
-        effect.reduceFlashing = false
-        return effect
+        return EffectScene.glowWrapped(content: lit, glow: look.glow, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing inside a scene made by `effectScene(...)`; nil for any other scene. Cost: O(1).
@@ -427,10 +428,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
             lit.setLook(look)
             lit.setReduceFlashing(reduceFlashing)
         }
-        let next: EffectGraphDescription = graph(look: look, reduceFlashing: reduceFlashing)
-        if scene.graph != next { scene.graph = next }
-        scene.bypassEffects = look.glow == nil
-        scene.reduceFlashing = false
+        scene.applyGlow(look.glow, reduceFlashing: reduceFlashing)
     }
 
     // MARK: RenderScene
@@ -439,16 +437,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// and observes the memory warning; with the setup seam on it starts the fallback. The renderers are built on the
     /// first frame. Never throws in practice.
     public func setup(_ context: RenderContext) throws {
-        if let fallback {
-            fallback.teardown(context)
-            self.fallback = nil
-        }
-        fallbackReason = nil
-        parts.markNeedsSync()
-        memoryWarnings.start { [weak self] in self?.releaseGPU() }
-        if failSetupForTesting {
-            startFallback("setup: forced failure (test seam)", context: context)
-        }
+        life.setup(context, unlit: { self.unlitDrawing() }, onMemoryWarning: { [weak self] in self?.releaseGPU() })
     }
 
     /// Nothing depends on the size: the aspect is read every frame and the owned target follows the context's size.
@@ -460,37 +449,16 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// parts with depth testing, then the colour blit. While falling back, or when a build or draw fails now, the
     /// unlit drawing draws instead; with no snapshot only the black clear. Never throws in practice.
     public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                   height: context.pixelHeight)
-        if let fallback {
-            try fallback.render(context, frame: frame)
-            return
-        }
-        guard let snapshot, context.pixelWidth > 0, context.pixelHeight > 0 else {
-            try clearScene.render(context, frame: frame)
-            return
-        }
-        do {
-            try parts.sync(context.resources)
-            try drawLit(context, snapshot: snapshot)
-        } catch {
-            GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                       height: context.pixelHeight)
-            startFallback("lit: \(error)", context: context)
-            if let fallback {
-                try fallback.render(context, frame: frame)
-            } else {
-                try clearScene.render(context, frame: frame)
-            }
-        }
+        try life.render(context, frame: frame, content: snapshot, unlit: { self.unlitDrawing() },
+                        drawLit: { (context: RenderContext, snapshot: ArchipelagoSceneSnapshot) throws in
+                            try self.drawLit(context, snapshot: snapshot)
+                        })
     }
 
     /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
     /// warning.
     public func teardown(_ context: RenderContext) {
-        parts.release()
-        fallback?.teardown(context)
-        memoryWarnings.stop()
+        life.teardown(context)
     }
 
     // MARK: Snapshots and colour
@@ -579,15 +547,12 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         clueTable = table
     }
 
-    /// Records `reason`, releases every lit GPU object and sets up the owned unlit drawing on `context`; when its
-    /// setup throws or there is no snapshot, no fallback is kept and `render` draws the black clear.
-    private func startFallback(_ reason: String, context: RenderContext) {
-        parts.release()
-        let unlit: HarmonicArchipelagoGeometryDrawing? = snapshot.map {
-            (shown: ArchipelagoSceneSnapshot) -> HarmonicArchipelagoGeometryDrawing in
+    /// The unlit drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails; nil
+    /// before the first accepted snapshot (then no fallback is kept and `render` draws the black clear).
+    private func unlitDrawing() -> HarmonicArchipelagoGeometryDrawing? {
+        snapshot.map { (shown: ArchipelagoSceneSnapshot) -> HarmonicArchipelagoGeometryDrawing in
             HarmonicArchipelagoGeometryDrawing(snapshot: shown)
         }
-        (fallback, fallbackReason) = UnlitFallback.start(unlit, reason: reason, context: context)
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
@@ -596,10 +561,10 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// and the four clue uniforms through `SurfaceClueUniforms.write` (off for islands and unclued parts).
     private func drawLit(_ context: RenderContext, snapshot: ArchipelagoSceneSnapshot) throws {
         let camera: OrbitCamera = self.camera ?? HarmonicArchipelagoSceneCompiler.camera(snapshot)
-        let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
-        let mvp: [Float] = (camera.projection(aspect: aspect) * camera.view()).floats
-        let eye: Vec3 = camera.eye
-        let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
+        let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: context.pixelWidth,
+                                                                   height: context.pixelHeight)
+        let mvp: [Float] = cameraFrame.mvp
+        let eyeFloats: SIMD3<Float> = cameraFrame.eye
         let look: ArchipelagoLook = self.look
         let beat: Int = drawnBeat()
         let roles: [ArchipelagoLitKey: SIMD3<Double>] = self.roles

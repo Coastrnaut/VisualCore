@@ -36,6 +36,12 @@
 //     section hue within 15° of its hue-wheel colour's hue; each still prints `PROBE lit-still <id> sha256=<hex>` of
 //     its PNG bytes and, when `VC_WRITE_STILLS` names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is
 //     written there as <id>.png.
+// R03-G05-05 T-R03G0505-036 (CLAUDE.md rule 13): the layer depth, the exclusive (1-px eroded) class pixels, the
+// background, the unions and the glow-band statistic are the shared `ProjectedCoverage` layer helpers of
+// VisualCoreScenes; the PNG probe, the lit-pixel count, the leak-counting destroy and the retire-bound expectation are
+// the shared `StillProbe`, `RenderHost.destroyCountingLeaks()` and `LitPartDrawing.expectedBuilds` of
+// VisualCoreRendering; the stills folder is `RegressionFixtures.stillsFolder`. Every probe value and still hash is
+// unchanged.
 // Every host is destroyed with no leaked GPU object. No wall-clock asserts. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -69,8 +75,6 @@ import VisualCoreTestSupport
     static let largestID: String = "ps-081"
     /// The second frame index of the held-beat test.
     static let heldFrame: Int = 37
-    /// A channel above this value is not black.
-    static let blackThreshold: UInt8 = 8
     /// The largest allowed difference between a section's mean hue and its hue-wheel hue, degrees.
     static let hueTolerance: Double = 15
     /// Sections with fewer measured pixels are skipped and counted (SC-002).
@@ -142,15 +146,9 @@ import VisualCoreTestSupport
         try PrismSymphonySceneCompiler.compile(entry.level, settings: settings ?? entry.target, tier: tier)
     }
 
-    /// Destroys `host` and checks that no GPU object leaked.
+    /// Destroys `host` and checks that no GPU object leaked (the shared `destroyCountingLeaks`).
     static func finish(_ host: RenderHost, _ label: String) {
-        host.destroy()
-        #expect(host.resources.stats.leaked == 0, "\(label): leaked GPU objects")
-    }
-
-    /// Whether the pixel at byte offset `offset` has a channel above the black threshold.
-    static func lit(_ rgba: [UInt8], _ offset: Int) -> Bool {
-        rgba[offset] > blackThreshold || rgba[offset + 1] > blackThreshold || rgba[offset + 2] > blackThreshold
+        #expect(host.destroyCountingLeaks() == 0, "\(label): leaked GPU objects")
     }
 
     /// Rec. 709 luminance of the decoded pixel at byte offset `offset` (forwards to the shared
@@ -234,30 +232,14 @@ import VisualCoreTestSupport
         layers.append(prism)
         layers.append(ring)
         layers.append(link)
-        let count: Int = size * size
-        var depth: [Int] = [Int](repeating: 0, count: count)
-        for layer in layers {
-            for p in 0..<count where layer.cells[p] { depth[p] += 1 }
-        }
-        /// The cells of `layer` that no other layer covers, eroded by 1 px.
-        func only(_ layer: ProjectedCoverage) -> ProjectedCoverage {
-            var cells: [Bool] = [Bool](repeating: false, count: count)
-            for p in 0..<count { cells[p] = layer.cells[p] && depth[p] == 1 }
-            return ProjectedCoverage(size: size, cells: cells).eroded(radius: 1)
-        }
+        let depth: [Int] = ProjectedCoverage.depth(layers)
         var voiceOnly: [ProjectedCoverage] = []
-        var voiceUnion: [Bool] = [Bool](repeating: false, count: count)
-        for voice in voices {
-            voiceOnly.append(only(voice))
-            for p in 0..<count where voice.cells[p] { voiceUnion[p] = true }
-        }
+        for voice in voices { voiceOnly.append(voice.exclusive(depth: depth, erode: 1)) }
         let parts: ProjectedCoverage = ProjectedCoverage.mask(allMeshes, viewProjection: matrix, size: size)
-        let near: ProjectedCoverage = parts.dilated(radius: 1)
-        var background: [Bool] = [Bool](repeating: false, count: count)
-        for p in 0..<count { background[p] = !near.cells[p] }
-        return SceneMasks(voices: voices, allVoices: ProjectedCoverage(size: size, cells: voiceUnion), parts: parts,
-                          voiceOnly: voiceOnly, prismOnly: only(prism), ringOnly: only(ring), linkOnly: only(link),
-                          background: ProjectedCoverage(size: size, cells: background))
+        return SceneMasks(voices: voices, allVoices: ProjectedCoverage.union(voices, size: size), parts: parts,
+                          voiceOnly: voiceOnly, prismOnly: prism.exclusive(depth: depth, erode: 1),
+                          ringOnly: ring.exclusive(depth: depth, erode: 1),
+                          linkOnly: link.exclusive(depth: depth, erode: 1), background: parts.background(margin: 1))
     }
 
     /// The triangles of `mesh` whose three vertices lie at world x in `low` … `high` (a voice section's interior).
@@ -334,10 +316,7 @@ import VisualCoreTestSupport
         for (j, roots) in judgement.junctionRoots.enumerated() {
             #expect(!roots.isEmpty, "\(m.id): junction \(j) is not sounded at the target")
         }
-        var voiceCells: [Bool] = [Bool](repeating: false, count: m.masks.parts.cells.count)
-        for voice in m.masks.voiceOnly {
-            for p in 0..<voiceCells.count where voice.cells[p] { voiceCells[p] = true }
-        }
+        let voiceCells: [Bool] = ProjectedCoverage.union(m.masks.voiceOnly, size: m.masks.parts.size).cells
         let names: [String] = ["voice", "ring", "prism", "link", "background"]
         let layers: [[Bool]] = [voiceCells, m.masks.ringOnly.cells, m.masks.prismOnly.cells, m.masks.linkOnly.cells,
                                 m.masks.background.cells]
@@ -438,31 +417,16 @@ import VisualCoreTestSupport
     static func glowStatistics(_ m: LitMeasure,
                                withGlow: StillImage? = nil) -> (gain: Double, band: Int, far: Double, farCount: Int) {
         let glowing: StillImage = withGlow ?? m.withGlow
-        let count: Int = glowing.width * glowing.height
-        let near: [Bool] = m.masks.allVoices.dilated(radius: bandRadius).cells
-        let reach: [Bool] = m.masks.parts.dilated(radius: farRadius).cells
-        let parts: [Bool] = m.masks.parts.cells
-        var withSum: Double = 0
-        var withoutSum: Double = 0
-        var band: Int = 0
-        var farSum: Double = 0
-        var farCount: Int = 0
-        for p in 0..<count {
-            if near[p] && !parts[p] {
-                withSum += luminance(glowing.rgba, p * 4)
-                withoutSum += luminance(m.withoutGlow.rgba, p * 4)
-                band += 1
-            }
-            if !reach[p] {
-                farSum += luminance(glowing.rgba, p * 4)
-                farCount += 1
-            }
-        }
-        let gain: Double = band > 0 ? (withSum - withoutSum) / Double(band) : 0
-        let far: Double = farCount > 0 ? farSum / Double(farCount) : 0
+        let plain: StillImage = m.withoutGlow
+        let stats: GlowBandStatistic = ProjectedCoverage.glowBand(
+            source: m.masks.allVoices, parts: m.masks.parts, bandRadius: bandRadius, farRadius: farRadius,
+            glowing: { (p: Int) -> Double in Self.luminance(glowing.rgba, p * 4) },
+            plain: { (p: Int) -> Double in Self.luminance(plain.rgba, p * 4) })
+        let gain: Double = stats.gain
+        let far: Double = stats.far
         print("PROBE glow-band \(m.id) tier=\(m.tier) size=\(glowing.width) gain=\(String(format: "%.5f", gain)) "
-              + "band=\(band) background=\(String(format: "%.5f", far)) far=\(farCount)")
-        return (gain, band, far, farCount)
+              + "band=\(stats.band) background=\(String(format: "%.5f", far)) far=\(stats.farCount)")
+        return (gain, stats.band, far, stats.farCount)
     }
 
     /// The flashes of one luminance series (research D8): swings of at least 0.1 between local extremes, each
@@ -478,15 +442,6 @@ import VisualCoreTestSupport
         let means: [Double] = FlashCounter.regionMeans(rgba: image.rgba, width: image.width,
                                                        height: image.height, region: regionSize)
         for (index, mean) in means.enumerated() { series[index].append(mean) }
-    }
-
-    /// The count of pixels of `image` with a channel above the black threshold.
-    static func litPixels(_ image: StillImage) -> Int {
-        var count: Int = 0
-        for p in 0..<(image.width * image.height) where lit(image.rgba, p * 4) {
-            count += 1
-        }
-        return count
     }
 
     /// The parts of two snapshots of one level whose meshes differ; nil if the part lists disagree.
@@ -688,21 +643,22 @@ import VisualCoreTestSupport
             drawing.update(snapshot: next, level: entry.level, settings: entry.target)
             // More than `LitPartDrawing.retiredLimit` superseded renderers release everything at the next sync (the
             // shared memory bound; the draw syncs once more in the same frame), which then rebuilds every part and
-            // every class's program once, by design.
-            let retiring: Int = drawing.retiredCount + changed.count
-            let bounded: Bool = retiring > LitPartDrawing<PrismPartKey>.retiredLimit
+            // every class's program once, by design (the shared `LitPartDrawing.expectedBuilds`).
+            let expected: LitRebuildExpectation = LitPartDrawing<PrismPartKey>.expectedBuilds(
+                builds: builds, programs: programs, retired: drawing.retiredCount, changed: changed.count,
+                parts: next.parts.count, classes: Self.classCount(next))
             _ = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
-            if bounded {
+            if expected.bounded {
                 releases += 1
-                #expect(drawing.partBuilds == builds + changed.count + next.parts.count,
+                #expect(drawing.partBuilds == expected.partBuilds,
                         "tier \(tier): the \(changed.count) changed parts, then all parts once after the bound")
                 #expect(drawing.retiredCount == 0, "tier \(tier): the bound released every retired renderer")
-                #expect(drawing.programBuilds == programs + Self.classCount(next),
+                #expect(drawing.programBuilds == expected.programBuilds,
                         "tier \(tier): the retire bound rebuilds each class's program once")
             } else {
-                #expect(drawing.partBuilds == builds + changed.count,
+                #expect(drawing.partBuilds == expected.partBuilds,
                         "tier \(tier): only the \(changed.count) parts whose detail changed are rebuilt")
-                #expect(drawing.programBuilds == programs, "tier \(tier): no program is recompiled")
+                #expect(drawing.programBuilds == expected.programBuilds, "tier \(tier): no program is recompiled")
             }
             programs = drawing.programBuilds
             #expect(scene.lastError == nil, "tier \(tier): \(String(describing: scene.lastError))")
@@ -764,7 +720,7 @@ import VisualCoreTestSupport
         for (name, drawing) in cases {
             let host: RenderHost = try RenderHost(scene: drawing)
             let image: StillImage = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
-            let count: Int = Self.litPixels(image)
+            let count: Int = StillProbe.litPixels(image)
             print("PROBE lit-fallback \(entry.level.id) \(name) lit=\(count) reason=\(drawing.fallbackReason ?? "nil")")
             #expect(drawing.fallbackReason != nil, "\(name): a forced failure reports a reason")
             #expect(host.lastError == nil, "\(name): the host keeps presenting")
@@ -802,7 +758,7 @@ import VisualCoreTestSupport
         #expect(drawing.coloringReason != nil, "the refusal is recorded")
         let host: RenderHost = try RenderHost(scene: drawing)
         let image: StillImage = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
-        let count: Int = Self.litPixels(image)
+        let count: Int = StillProbe.litPixels(image)
         print("PROBE lit-coloring \(entry.level.id) voices=\(voices) lit=\(count) "
               + "reason=\(drawing.coloringReason ?? "nil")")
         #expect(drawing.fallbackReason == nil, "\(drawing.fallbackReason ?? "")")
@@ -832,7 +788,7 @@ import VisualCoreTestSupport
         let host: RenderHost = try RenderHost(scene: scene)
         let size: Int = Self.workSize
         let first: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
-        #expect(Self.litPixels(first) > 0, "the first frame shows the scene")
+        #expect(StillProbe.litPixels(first) > 0, "the first frame shows the scene")
 
         drawing.releaseGPU()
         #expect(drawing.gpuParts == 0, "releaseGPU holds no part")
@@ -927,7 +883,7 @@ import VisualCoreTestSupport
 
     @Test func litStillsShowTheLook() throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         for id in Self.stillIDs {
             let entry: PrismCurriculumEntry = try Self.entry(id, in: curriculum)
             let m: LitMeasure = try Self.measure(entry, tier: 0)
@@ -935,13 +891,8 @@ import VisualCoreTestSupport
             Self.checkOrder(m)
             Self.checkSectionHues(m)
 
-            let png: Data = try StillImageEncoder.pngData(m.withGlow)
-            print("PROBE lit-still \(id) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-            if let folder, !folder.isEmpty {
-                let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                try png.write(to: directory.appendingPathComponent("\(id).png"))
-            }
+            let hex: String = try StillProbe.record(m.withGlow, id: id, folder: folder)
+            print(StillProbe.line(id: id, sha256: hex))
         }
     }
 }

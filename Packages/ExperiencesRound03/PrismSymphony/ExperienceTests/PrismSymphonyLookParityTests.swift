@@ -30,6 +30,10 @@
 // R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L7): the full-screen scene is the shared `ParityScene` (the
 // look bound in its `setUniforms`), the cell geometry is `ParityGrid.normal` / `toViewer` and every grid is compared
 // with the shared `ParityGrid.covers` and `worstError`; the printed PROBE lines are unchanged.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the fragment's cell preamble is the shared
+// `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)` and every draw
+// the shared `ParityRun.draw` (one host per grid in `render`, one host for the 16 tier grids, as before); fragment
+// sources, cases, bounds and PROBE values are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyScene
@@ -130,20 +134,11 @@ import VisualCoreTestSupport
     /// cell from `gl_FragCoord` and writes `ps_shade` of the class, role, the cell's normal, view and world x, the
     /// case's uv.x, beat, sounded flag and chord colour, plus the highlight as a tenth argument when it is not 0.
     static func fragment(_ parityCase: ParityCase) -> String {
-        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
         var arguments: String = "\(classCode(parityCase.partClass)), \(GLSLLiteral.vec3(parityCase.role)), n, v, "
             + "\(GLSLLiteral.float(parityCase.uvx)), x, \(GLSLLiteral.float(Double(parityCase.beat))), "
             + "\(parityCase.sounded ? "1.0" : "0.0"), \(GLSLLiteral.vec3(parityCase.chord))"
         if parityCase.highlight != 0 { arguments += ", \(GLSLLiteral.float(parityCase.highlight))" }
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + """
             float x = \(GLSLLiteral.float(xStep)) * (cell.x + cell.y);
             vec3 o = ps_shade(\(arguments));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
@@ -152,21 +147,20 @@ import VisualCoreTestSupport
         return PrismSymphonyShaders.header + "\n" + PrismSymphonyShaders.shadingFunction + "\n" + main
     }
 
-    /// Draws `scene` into a 64 × 64 point view; returns the RGBA8 pixels (bottom row first) and the pixel size,
-    /// after checking for no host error and no leaked GPU object.
+    /// Draws `scene` into a 64 × 64 point view on its own host (the shared `ParityRun.draw` of one scene); returns the
+    /// RGBA8 pixels (bottom row first) and the pixel size, after checking for a drawn frame, no scene or host error
+    /// and no leaked GPU object.
     static func render(_ scene: ParityScene,
                        name: String) throws -> (pixels: [UInt8], width: Int, height: Int) {
-        let host: RenderHost = try RenderHost(scene: scene)
-        host.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
-        host.view.layoutIfNeeded()
-        let drawn: Bool = host.renderOneFrame(present: false)
-        #expect(drawn, "\(name): frame drawn")
-        #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
-        let pixels: [UInt8] = host.readPixels()
-        let size: (width: Int, height: Int) = host.pixelSize
-        host.destroy()
-        #expect(host.resources.stats.leaked == 0, "\(name): leaked GPU objects")
-        return (pixels, size.width, size.height)
+        var drawn: (pixels: [UInt8], width: Int, height: Int) = ([], 0, 0)
+        let leaked: Int = try ParityRun.draw([scene], side: grid, scene: { (one: ParityScene) -> ParityScene in
+            one
+        }, inspect: { (_: ParityScene, frame: ParityFrame) -> Void in
+            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
+            drawn = (frame.pixels, frame.width, frame.height)
+        })
+        #expect(leaked == 0, "\(name): leaked GPU objects")
+        return drawn
     }
 
     /// The shared full-screen scene drawing `fragment` (named `name`) with the look uniforms of `partClass` bound.
@@ -178,23 +172,12 @@ import VisualCoreTestSupport
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
     static func expectedTable(_ parityCase: ParityCase, look: PrismLook) -> [SIMD3<Int>] {
-        var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
-        for cy in 0..<grid {
-            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
-            for cx in 0..<grid {
-                let x: Double = xStep * Double(cx + cy)
-                let shaded: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
-                                                               normal: ParityGrid.normal(cx), toViewer: v, look: look,
-                                                               uvx: parityCase.uvx, x: x, beat: parityCase.beat,
-                                                               sounded: parityCase.sounded,
-                                                               chord: parityCase.chord,
-                                                               highlight: parityCase.highlight)
-                var bytes: SIMD3<Int> = .zero
-                for c in 0..<3 { bytes[c] = Int((min(max(shaded[c], 0), 1) * 255).rounded()) }
-                table[cy * grid + cx] = bytes
-            }
+        ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
+            PrismShading.shade(parityCase.partClass, role: parityCase.role, normal: ParityGrid.normal(cx),
+                               toViewer: ParityGrid.toViewer(cy), look: look, uvx: parityCase.uvx,
+                               x: xStep * Double(cx + cy), beat: parityCase.beat, sounded: parityCase.sounded,
+                               chord: parityCase.chord, highlight: parityCase.highlight)
         }
-        return table
     }
 
     /// Draws the grid of `parityCase` and compares every cell with the twin: prints `PROBE look-parity <name>
@@ -306,56 +289,40 @@ import VisualCoreTestSupport
     @Test func parityGridsMatchTheTwinAtEveryTier() throws {
         let tiers: Int = PrismLookTable.standard.tiers.count
         #expect(tiers == 4, "the standard look table has \(tiers) tiers, not 4")
-        var host: RenderHost?
-        var grids: Int = 0
-        do {
-            for tier in 0..<tiers {
-                let look: PrismLook = try PrismLookTable.standard.tier(tier)
-                for className in Self.gridClasses {
-                    guard let parityCase = Self.gridCase(className, tier: tier) else {
-                        Issue.record("\(className): no parity case")
-                        continue
-                    }
-                    let name: String = parityCase.name
-                    let scene: ParityScene = Self.scene(
-                        fragment: Self.fragment(parityCase), name: "ps-parity-grid-\(className)-t\(tier).frag",
-                        look: look, partClass: parityCase.partClass)
-                    if let live = host {
-                        live.replaceScene(scene)
-                    } else {
-                        let created: RenderHost = try RenderHost(scene: scene)
-                        created.view.frame = CGRect(x: 0, y: 0, width: Self.grid, height: Self.grid)
-                        created.view.layoutIfNeeded()
-                        host = created
-                    }
-                    guard let live = host else { continue }
-                    let drawn: Bool = live.renderOneFrame(present: false)
-                    #expect(drawn, "\(name): frame drawn")
-                    #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
-                    #expect(live.lastError == nil, "\(name): \(String(describing: live.lastError))")
-                    let pixels: [UInt8] = live.readPixels()
-                    let size: (width: Int, height: Int) = live.pixelSize
-                    let covered: Bool = ParityGrid.covers(pixels: pixels, width: size.width, height: size.height,
-                                                          grid: Self.grid)
-                    #expect(covered, "\(name): \(size.width) × \(size.height) pixels, \(pixels.count) bytes")
-                    guard covered else { continue }
-                    let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-                    let result: (worst: Int, cells: Int) = ParityGrid.worstError(
-                        pixels: pixels, width: size.width, height: size.height, grid: Self.grid, expected: table)
-                    grids += 1
-                    print("PROBE parity-grid \(className) t\(tier) \(result.worst)")
-                    #expect(result.cells == Self.grid * Self.grid, "\(name): every cell is compared")
-                    #expect(result.worst <= Self.toleranceBytes, "\(name): max error \(result.worst)/255")
+        var items: [(className: String, tier: Int, parityCase: ParityCase, look: PrismLook)] = []
+        for tier in 0..<tiers {
+            let look: PrismLook = try PrismLookTable.standard.tier(tier)
+            for className in Self.gridClasses {
+                guard let parityCase = Self.gridCase(className, tier: tier) else {
+                    Issue.record("\(className): no parity case")
+                    continue
                 }
+                items.append((className, tier, parityCase, look))
             }
-        } catch {
-            host?.destroy()
-            throw error
         }
-        if let host {
-            host.destroy()
-            #expect(host.resources.stats.leaked == 0, "parity grids: leaked GPU objects")
-        }
+        var grids: Int = 0
+        let leaked: Int = try ParityRun.draw(items, side: Self.grid, scene: {
+            (item: (className: String, tier: Int, parityCase: ParityCase, look: PrismLook)) -> ParityScene in
+            Self.scene(fragment: Self.fragment(item.parityCase),
+                       name: "ps-parity-grid-\(item.className)-t\(item.tier).frag", look: item.look,
+                       partClass: item.parityCase.partClass)
+        }, inspect: { (item: (className: String, tier: Int, parityCase: ParityCase, look: PrismLook),
+                       frame: ParityFrame) -> Void in
+            let name: String = item.parityCase.name
+            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
+            let covered: Bool = ParityGrid.covers(pixels: frame.pixels, width: frame.width, height: frame.height,
+                                                  grid: Self.grid)
+            #expect(covered, "\(name): \(frame.width) × \(frame.height) pixels, \(frame.pixels.count) bytes")
+            guard covered else { return }
+            let table: [SIMD3<Int>] = Self.expectedTable(item.parityCase, look: item.look)
+            let result: (worst: Int, cells: Int) = ParityGrid.worstError(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: Self.grid, expected: table)
+            grids += 1
+            print("PROBE parity-grid \(item.className) t\(item.tier) \(result.worst)")
+            #expect(result.cells == Self.grid * Self.grid, "\(name): every cell is compared")
+            #expect(result.worst <= Self.toleranceBytes, "\(name): max error \(result.worst)/255")
+        })
+        #expect(leaked == 0, "parity grids: leaked GPU objects")
         #expect(grids == 16, "\(grids) parity grids compared, not 16")
     }
 }

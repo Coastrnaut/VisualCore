@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-liferend27",
+    "--only-testing",
+    "VisualCoreRenderingTests/LitDrawingLifecycleTests",
+    "VisualCoreRenderingTests/LitPartDrawingTests",
+    "VisualCoreRenderingTests/MemoryWarningObserverTests",
+    "VisualCoreRenderingTests/LitEffectSlotTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r0505-liferend27 --only-testing VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/MemoryWarningObserverTests VisualCoreRenderingTests/LitEffectSlotTests",
+  "elapsed_seconds": 7.396,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:52:53+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-life-rendering-27.log",
+  "log_sha256": "334c8731770a8a66375e7e8a91fb792e963a7b1c9ff6745773cd995c61b2f0eb",
+  "name": "lift-life-rendering-27",
+  "started": "2026-12-05T07:52:46+00:00",
+  "timed_out": false
+}

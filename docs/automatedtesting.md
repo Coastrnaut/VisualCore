@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-05: shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
+Last updated: 2026-12-05 (R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
 vertex probe before the detail rows, a stock bound on the largest board; R03-G05-03: shared curriculum helpers proven byte-identical by four stored curricula, a
 fifth stored curriculum; R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
@@ -163,6 +163,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     normalised rgb towards white, and 20 of 55 segments then read a paler neighbour (implement-log I4).
   - `scripts/xcodebuild_package.py --only-testing` now adds the ids of a repeated flag; a repeated flag used to keep
     only the last, and a radial run quietly tested the bundle list alone.
+  - Convergence round 1 lifted the lit games' repeated pieces: `LitProgramUniforms`, `LitDrawingLifecycle`, the
+    `EffectScene` glow wiring and memory release (`--only-testing VisualCoreRenderingTests/LitProgramUniformsTests
+    VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreEffectsTests/EffectSceneGlowTests
+    VisualCoreEffectsTests/EffectSceneMemoryTests`), the look encoding fields, `LightPlane` and `ParityGrid` tables
+    (host), `ParityRun` and `StillProbe` (simulator) and `ProjectedCoverage` layers (host). The proof that nothing
+    moved is every earlier `PROBE` line (parity, lit still, glow band, flashes) found byte-equal in older evidence,
+    plus unchanged look digests and shader pins.
+  - A first GPU check is worth more than a twin: the disc-tint check (T-038) failed at tier 0 because the sheen,
+    weighted by (1 − cosθ), lit the whole disc orange; printing the measured means at tier 0 and tier 3 found the cause
+    in one run, and the sheen now uses (1 − cosθ)^8 (implement-log I7).
+  - Run a game's memory suite apart from its presenter and still suites (`.readback` otherwise), and in zsh expand an
+    id list with `${=ids}` (a plain `$ids` or `$R` is one word). `xcodebuild_package.py --only-testing` takes
+    Target/Class ids only, so a Swift Testing function runs through its class.
 - **Five shared scene helpers, a fifth geometry scene, and a vertex probe before the rows** (R03-G05-04, 2026-12-05).
   - `MeshError.summary`, `BatchPlanError.summary`, `MeshReport.firstLine`, `MeshBounds.sphere(enclosing:)` and
     `Mesh.laidFlat()` are lifted into VisualCoreScenes (suite `SceneMeshTextTests`, `--filter SceneMeshTextTests`).

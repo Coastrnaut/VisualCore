@@ -11,6 +11,7 @@
 import Foundation
 import Testing
 import VisualCoreMath
+import VisualCoreTestSupport
 import VisualCoreScenes
 import VisualCoreEffectsGraph
 import HarmonicHelixCore
@@ -57,34 +58,9 @@ import HarmonicHelixCore
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
-    /// True when every channel is finite and within 0 … 1.
-    static func inUnitRange(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1
-            && c.z >= 0 && c.z <= 1
-    }
-
-    /// The unit vector of `v`.
-    static func normalized(_ v: SIMD3<Double>) -> SIMD3<Double> {
-        let length: Double = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
-        return v / length
-    }
-
-    /// A unit vector perpendicular to `l`, so that `l` and it span the light's plane.
-    static func perpendicular(to l: SIMD3<Double>) -> SIMD3<Double> {
-        let up: SIMD3<Double> = SIMD3<Double>(0, 1, 0)
-        let cross: SIMD3<Double> = SIMD3<Double>(l.y * up.z - l.z * up.y, l.z * up.x - l.x * up.z,
-                                                 l.x * up.y - l.y * up.x)
-        return normalized(cross)
-    }
-
-    /// The direction at angle `angle` from `l` towards `p`.
-    static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double> {
-        l * cos(angle) + p * sin(angle)
-    }
-
     /// The angle of grid index `i`: π/2 · i / 31.
     static func gridAngle(_ i: Int) -> Double {
-        Double.pi / 2 * Double(i) / Double(gridSize - 1)
+        LightPlane.gridAngle(i, span: Double.pi / 2, count: gridSize)
     }
 
     /// The tier-0 glow of data-model.md with optional changes.
@@ -97,7 +73,8 @@ import HarmonicHelixCore
     static func makeLook(tier: Int = 0, keyIntensity: Double = 0.8, specularPower: Double = 48,
                          rimPower: Double = 2.5, filmThicknessNm: Double = 420,
                          glow: HelixGlow?) throws(LookError) -> HelixLook {
-        try HelixLook(tier: tier, keyLight: normalized(SIMD3<Double>(0.4, -0.5, 0.77)), keyIntensity: keyIntensity,
+        try HelixLook(tier: tier, keyLight: LightPlane.normalized(SIMD3<Double>(0.4, -0.5, 0.77)),
+                      keyIntensity: keyIntensity,
                       ambientSky: SIMD3<Double>(0.20, 0.22, 0.30), ambientGround: SIMD3<Double>(0.06, 0.05, 0.08),
                       specularPower: specularPower, specularIntensity: 0.35, rimPower: rimPower, rimIntensity: 1.2,
                       spiralCore: 0.6, iridescence: true, filmThicknessNm: filmThicknessNm, filmIndex: 1.33,
@@ -203,7 +180,7 @@ import HarmonicHelixCore
                 for (normal, viewer) in pairs {
                     let c: SIMD3<Double> = HelixShading.shade(partClass, role: role.linear, normal: normal,
                                                               toViewer: viewer, look: look)
-                    #expect(Self.inUnitRange(c), "\(partClass) \(role) n=\(normal) v=\(viewer): \(c)")
+                    #expect(LightPlane.inUnitRange(c), "\(partClass) \(role) n=\(normal) v=\(viewer): \(c)")
                 }
             }
         }
@@ -213,20 +190,20 @@ import HarmonicHelixCore
         let n: Int = Self.gridSize
         for tier in 0...3 {
             let look: HelixLook = try HelixLookTable.standard.look(tier: tier)
-            let l: SIMD3<Double> = Self.normalized(look.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for role in Self.roles {
                 var peak: Double = 0
                 var outOfRange: Int = 0
                 var maxCapped: Double = 0
                 for x in 0..<n {
-                    let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(x))
+                    let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(x))
                     for y in 0..<n {
-                        let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(y))
+                        let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(y))
                         for partClass in Self.classes {
                             let c: SIMD3<Double> = HelixShading.shade(partClass, role: role.linear, normal: normal,
                                                                       toViewer: viewer, look: look)
-                            if !Self.inUnitRange(c) {
+                            if !LightPlane.inUnitRange(c) {
                                 outOfRange += 1
                                 continue
                             }
@@ -253,14 +230,14 @@ import HarmonicHelixCore
     @Test func backFacingLightKeepsTheAmbientTerm() throws {
         for tier in 0...3 {
             let look: HelixLook = try HelixLookTable.standard.look(tier: tier)
-            let l: SIMD3<Double> = Self.normalized(look.keyLight)
+            let l: SIMD3<Double> = LightPlane.normalized(look.keyLight)
             let normal: SIMD3<Double> = -l
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for role in Self.roles {
                 let partClass: HelixPartClass = Self.partClass(of: role)
                 let c: SIMD3<Double> = HelixShading.shade(partClass, role: role.linear, normal: normal,
                                                           toViewer: viewer, look: look)
-                #expect(Self.inUnitRange(c), "tier \(tier) \(role): \(c)")
+                #expect(LightPlane.inUnitRange(c), "tier \(tier) \(role): \(c)")
                 #expect(Self.decodedLuminance(c) > 0, "tier \(tier) \(role): the ambient term remains")
             }
         }
@@ -450,7 +427,7 @@ import HarmonicHelixCore
     @Test func standardTableHoldsTheDataModelValues() throws {
         let table: HelixLookTable = HelixLookTable.standard
         #expect(table.tiers.count == 4)
-        let key: SIMD3<Double> = Self.normalized(SIMD3<Double>(0.4, -0.5, 0.77))
+        let key: SIMD3<Double> = LightPlane.normalized(SIMD3<Double>(0.4, -0.5, 0.77))
         for tier in 0...3 {
             let look: HelixLook = try table.look(tier: tier)
             #expect(look == table.tiers[tier])

@@ -739,6 +739,23 @@ flash; `mostInWindow` is the most flashes in any `window` (60) consecutive frame
 Clockwork, Harmonic Helix and Harmonic Archipelago forward to it (their copies removed). Contract:
 [look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+## Look encoding, light planes, parity tables and coverage layers (R03-G05-05)
+
+The convergence of R03-G05-05 lifted what the lit round-three games repeated. `LitLight.encodingFields` (12 fields:
+key x y z, key intensity, sky r g b, ground r g b, specular power and intensity) and `GlowSetting.encodingFields(_:)`
+(threshold, knee, intensity, radius, quality, or `GlowSetting.noneField` "none") give a look line the same text it
+had; `GlowSettingError.prefixed(_:)` maps a glow refusal to `("glow.<field>", value)`. Color Alchemy Spires, Harmonic
+Archipelago, Prism Symphony and Ripple Clockwork use them with every look digest unchanged.
+
+VisualCoreTestSupport adds `LightPlane` (`normalized(_:zeroBelow:)`, `cross`, `perpendicular(to:zeroBelow:)`,
+`inPlane(_:_:angle:)`, `gridAngle(_:span:count:)`, `inUnitRange`, `isFinite`), the light-plane sweep helpers of the five
+look tests, and `ParityGrid.byte(_:)`, `ParityGrid.expectedTable(grid:_:)` (cy outer, cx inner) and
+`ParityGrid.glslCellPreamble(grid:)`, the CPU table and GLSL cell preamble of every look parity test. VisualCoreScenes
+adds `ProjectedCoverage.depth(_:)`, `union(_:size:)`, `exclusive(depth:erode:)`, `background(margin:)` and
+`glowBand(source:parts:bandRadius:farRadius:farAllowed:glowing:plain:)`, which returns a `GlowBandStatistic` (gain,
+band, far, farCount): the still masks and the glow-band statistic of the five lit still tests. Contract:
+[look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

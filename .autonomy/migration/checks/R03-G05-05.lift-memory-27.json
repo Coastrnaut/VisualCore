@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-liftmem27",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+    "RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r0505-liftmem27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests RippleClockworkExperienceTests/RippleClockworkMemoryTests HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+  "elapsed_seconds": 23.755,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:56:01+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-memory-27.log",
+  "log_sha256": "b8ed40a90cb6d11fbd0551420165218db6df04e30852ce8f172c131d5f161260",
+  "name": "lift-memory-27",
+  "started": "2026-12-05T07:55:37+00:00",
+  "timed_out": false
+}

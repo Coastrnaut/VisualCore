@@ -56,6 +56,7 @@
 import Foundation
 import Testing
 import VisualCoreMath
+import VisualCoreTestSupport
 import VisualCoreScenes
 import VisualCoreShaderSource
 import VisualCoreDiagnostics
@@ -142,41 +143,9 @@ import HarmonicArchipelagoCore
         0.2126 * encoded.x + 0.7152 * encoded.y + 0.0722 * encoded.z
     }
 
-    /// True when every channel is finite and within 0 … 1.
-    static func inUnitRange(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1
-            && c.z >= 0 && c.z <= 1
-    }
-
-    /// True when every channel is finite.
-    static func isFinite(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite
-    }
-
-    /// The unit vector of `v`.
-    static func normalized(_ v: SIMD3<Double>) -> SIMD3<Double> {
-        let length: Double = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
-        return v / length
-    }
-
-    /// The cross product a × b.
-    static func cross(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> SIMD3<Double> {
-        SIMD3<Double>(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
-    }
-
-    /// A unit vector perpendicular to `l`, so that `l` and it span the light's plane.
-    static func perpendicular(to l: SIMD3<Double>) -> SIMD3<Double> {
-        normalized(cross(l, SIMD3<Double>(0, 1, 0)))
-    }
-
-    /// The direction at angle `angle` from `l` towards `p`.
-    static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double> {
-        l * cos(angle) + p * sin(angle)
-    }
-
     /// The angle of grid index `i`: π/2 · i / 31.
     static func gridAngle(_ i: Int) -> Double {
-        Double.pi / 2 * Double(i) / Double(gridSize - 1)
+        LightPlane.gridAngle(i, span: Double.pi / 2, count: gridSize)
     }
 
     /// The look of `tier` from the standard table.
@@ -702,8 +671,9 @@ import HarmonicArchipelagoCore
                                                           uvx: 0.75, uvy: 0.4, beat: 30, held: held)
                         let l: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer, look: look,
                                                            uvx: 0.75, uvy: 0.4, beat: 30, held: held)
-                        #expect(Self.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
-                        #expect(Self.isFinite(l), "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
+                        #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
+                        #expect(LightPlane.isFinite(l),
+                                "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
                     }
                 }
             }
@@ -715,8 +685,8 @@ import HarmonicArchipelagoCore
         let uvxs: [Double] = [0, 0.5, 1]
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             let period: Int = look.beatPeriod
             let beats: [Int] = [0, period / 4, period / 2]
             let uvys: [Double] = [0, Self.crest(look).uvy]
@@ -726,9 +696,9 @@ import HarmonicArchipelagoCore
             var islandHigh: Double = 0
             var stormHigh: Double = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for beat in beats {
                         for uvy in uvys {
                             for uvx in uvxs {
@@ -736,7 +706,7 @@ import HarmonicArchipelagoCore
                                     let c: SIMD3<Double> = Self.shade(.membrane, normal: normal, toViewer: viewer,
                                                                       look: look, uvx: uvx, uvy: uvy, beat: beat,
                                                                       held: held)
-                                    if !Self.inUnitRange(c) { outOfRange += 1 }
+                                    if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                                 }
                                 let ghost: SIMD3<Double> = Self.linear(.membrane, normal: normal, toViewer: viewer,
                                                                        look: look, uvx: uvx, uvy: uvy, beat: beat,
@@ -748,14 +718,14 @@ import HarmonicArchipelagoCore
                     for uvx in [0.0, 1.0] {
                         let c: SIMD3<Double> = Self.shade(.island, normal: normal, toViewer: viewer, look: look,
                                                           uvx: uvx)
-                        if !Self.inUnitRange(c) { outOfRange += 1 }
+                        if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                         let y: Double = Self.luminance(Self.linear(.island, normal: normal, toViewer: viewer,
                                                                    look: look, uvx: uvx))
                         islandHigh = max(islandHigh, y)
                     }
                     for partClass in [ArchipelagoPartClass.stone, .storm] {
                         let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look)
-                        if !Self.inUnitRange(c) { outOfRange += 1 }
+                        if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                         let y: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                    look: look))
                         if partClass == .stone { stoneHigh = max(stoneHigh, y) } else { stormHigh = max(stormHigh, y) }
@@ -773,17 +743,17 @@ import HarmonicArchipelagoCore
     @Test func heldMembranePeakReachesTheGlowAtTierZero() throws {
         let n: Int = Self.gridSize
         let look: ArchipelagoLook = try Self.look(0)
-        let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-        let p: SIMD3<Double> = Self.perpendicular(to: l)
+        let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+        let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
         let top: (uvy: Double, beat: Int) = Self.crest(look)
         #expect(abs(Self.gainFormula(look, s: top.uvy, beat: top.beat)
                     - look.membraneCore * (1 + look.shimmerAmplitude + look.rhythmAmplitude)) <= 1e-12,
                 "the crest is where both sines are 1")
         var peak: Double = 0
         for i in 0..<n {
-            let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+            let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
             for j in 0..<n {
-                let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                 let c: SIMD3<Double> = Self.shade(.membrane, normal: normal, toViewer: viewer, look: look, uvx: 1,
                                                   uvy: top.uvy, beat: top.beat, held: true)
                 peak = max(peak, Self.encodedLuminance(c))
@@ -797,10 +767,10 @@ import HarmonicArchipelagoCore
     @Test func stormRimIsBrighterThanItsFaceOnCentre() throws {
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             // The rim normal ⟂ the view and ⟂ the light (no diffuse on either sample), facing up rather than down.
-            var rimNormal: SIMD3<Double> = Self.normalized(Self.cross(l, viewer))
+            var rimNormal: SIMD3<Double> = LightPlane.normalized(LightPlane.cross(l, viewer))
             if rimNormal.z < 0 { rimNormal = -rimNormal }
             let rim: SIMD3<Double> = Self.linear(.storm, normal: rimNormal, toViewer: viewer, look: look)
             let face: SIMD3<Double> = Self.linear(.storm, normal: viewer, toViewer: viewer, look: look)
@@ -813,13 +783,13 @@ import HarmonicArchipelagoCore
         let n: Int = Self.gridSize
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             var darker: Int = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     let crown: Double = Self.luminance(Self.linear(.island, normal: normal, toViewer: viewer,
                                                                    look: look, uvx: 1))
                     let rock: Double = Self.luminance(Self.linear(.island, normal: normal, toViewer: viewer,
@@ -830,7 +800,7 @@ import HarmonicArchipelagoCore
             #expect(darker == 0, "tier \(tier): the crown is never darker than the rock")
             // Away from the highlight (normal = light, view ≥ 30° off the mirror direction) strictly brighter.
             for j in 10..<n {
-                let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                 let crown: Double = Self.luminance(Self.linear(.island, normal: l, toViewer: viewer, look: look,
                                                                uvx: 1))
                 let rock: Double = Self.luminance(Self.linear(.island, normal: l, toViewer: viewer, look: look,
@@ -843,16 +813,16 @@ import HarmonicArchipelagoCore
     @Test func backFacingLightKeepsTheAmbientTerm() throws {
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
             let normal: SIMD3<Double> = -l
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for partClass in Self.classes {
                 for held in [false, true] {
                     let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look,
                                                       uvx: 0.5, uvy: 0.3, held: held)
                     let y: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                look: look, uvx: 0.5, uvy: 0.3, held: held))
-                    #expect(Self.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
+                    #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
                     #expect(y > 0, "tier \(tier) \(partClass) held \(held): the ambient term remains")
                 }
             }
@@ -967,13 +937,13 @@ import HarmonicArchipelagoCore
         var checked: Int = 0
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             let beats: [Int] = [0, look.beatPeriod / 4, look.beatPeriod / 2]
             for i in angles {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in angles {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for beat in beats {
                         for held in [false, true] {
                             var previous: Double = -Double.infinity
@@ -1136,9 +1106,9 @@ import HarmonicArchipelagoCore
         var fitted: Int = 0
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
-            let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(12))
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
+            let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(12))
             let period: Int = look.beatPeriod
             let bound: Double = Self.sharedBound(look)
             let quarter: Int = period / 4
@@ -1208,7 +1178,7 @@ import HarmonicArchipelagoCore
     }
 
     @Test func standardTableHoldsTheDataModelValues() throws {
-        let key: SIMD3<Double> = Self.normalized(SIMD3<Double>(0.35, -0.45, 0.82))
+        let key: SIMD3<Double> = LightPlane.normalized(SIMD3<Double>(0.35, -0.45, 0.82))
         #expect(ArchipelagoLookTable.standard.tiers.count == 4)
         for tier in 0...3 {
             let look: ArchipelagoLook = try Self.look(tier)
@@ -1433,7 +1403,7 @@ import HarmonicArchipelagoCore
                         let encoded: SIMD3<Double> = ArchipelagoShading.color(
                             selection.partClass, role: role, normal: n, toViewer: toViewer, look: look,
                             uvx: selection.uvx, uvy: 0.3, beat: 0, held: selection.held, select: gain)
-                        #expect(Self.inUnitRange(encoded), "\(selection.name): encoded in 0 … 1")
+                        #expect(LightPlane.inUnitRange(encoded), "\(selection.name): encoded in 0 … 1")
                         if gain == 0.5 {
                             rise += Self.luminance(lit) - Self.luminance(plain)
                             if let a = Self.hueDegrees(lit - plain), let b = Self.hueDegrees(role) {

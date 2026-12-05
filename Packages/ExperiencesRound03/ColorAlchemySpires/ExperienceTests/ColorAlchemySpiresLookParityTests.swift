@@ -18,8 +18,26 @@
 // VisualCore include library) and binds the look with `ColorAlchemySpiresShaders.setLookUniforms` (the pattern of
 // Harmonic Archipelago's parity test). The class, hue, beat and held flag are literals of the test fragment, so the
 // per-draw uniforms of the lit drawing are not needed here. Explicit types, plain loops.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): that scene is now the shared `ParityScene`
+// (VisualCoreRendering) with `setLookUniforms` as its uniform closure, drawn by the shared `ParityRun.draw` (one host,
+// replaceScene, renderOneFrame(present: false), readPixels, destroy, leak count); the cell angles are
+// `ParityGrid.normal`/`toViewer`, the fragment's cell preamble is `ParityGrid.glslCellPreamble(grid:)`, the byte
+// table is `ParityGrid.expectedTable(grid:_:)` and the comparison is `ParityGrid.covers`/`worstError`
+// (VisualCoreTestSupport). Every fragment source, case name, bound and PROBE value is unchanged.
+// R03-G05-05 T-R03G0505-042 (agent I) (FR-R03G0505-007; research D5): decodeGridsMatchTheTwinExactly adds three
+// grids at the same 64 × 64 cells:
+//   - `segment`: `cas_segment` of `ColorAlchemySpiresShaders.segmentFunction` against
+//     `SpireBeamShading.segment(arc:cells:)` over cells n = 1 + ⌊y ÷ 8⌋ (1 … 8) and arc fraction
+//     s = (x + 64 · (y mod 8)) ÷ 511 (512 samples per n, 0 … 1); 2 · m · (2n + 1) is even and 511 · (4j + 3) odd, so
+//     no sample lies within 3.9e-4 cell spacings of a guarded boundary (float rounding is below 1e-6).
+//   - `code`: the part programs' uv.x decode `clamp(int(u * 8.0 + 0.5), 0, 7)` against `SpireDiscCodes.code(uvx:)`
+//     over u = 1.25 · (x + 64 · y) ÷ 4095 − 0.125 (−0.125 … 1.125, both clamps exercised); 20 · m is even and
+//     4095 · (2k + 1) odd, so no sample lies within 1.2e-4 of a rounding boundary.
+//   Both write the integer as a byte (k ÷ 255 in every channel) and must match exactly (0/255), printed as
+//   `PROBE look-parity segment <maxError>` and `PROBE look-parity code <maxError>`.
+//   - `glass-tier3`: `cas_shade` of glass (turn 4) at the tier-3 look (film strength 0, so the sheen term is off)
+//     against `SpireShading.color` within 2/255, printed as `PROBE look-parity glass-tier3 <maxError>`.
 #if os(iOS)
-import CVisualCoreGL
 import ColorAlchemySpiresScene
 import Foundation
 import Testing
@@ -27,60 +45,12 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreShaderSource
+import VisualCoreTestSupport
 @testable import ColorAlchemySpiresExperience
 
-/// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
-@MainActor final class ColorAlchemySpiresLookParityScene: RenderScene {
-    let fragment: String
-    let name: String
-    let look: SpireLook
-    private(set) var errorMessage: String?
-    private var program: ShaderProgram?
-    private var size: SIMD2<Float> = SIMD2<Float>(1, 1)
-
-    init(fragment: String, name: String, look: SpireLook) {
-        self.fragment = fragment
-        self.name = name
-        self.look = look
-    }
-
-    func setup(_ context: RenderContext) throws {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-        do {
-            program = try context.resources.program(vertex: FullScreenShaderScene.vertexSource, fragment: fragment,
-                                                    library: ShaderBundle.visualCoreIncludes,
-                                                    vertexName: "fullscreen.vert", fragmentName: name)
-            errorMessage = nil
-        } catch {
-            errorMessage = "\(name): \(error)"
-        }
-    }
-
-    func resize(_ context: RenderContext) {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-    }
-
-    func render(_ context: RenderContext, frame: FrameInfo) throws {
-        guard let program else {
-            vcglClearColor(0, 0, 0, 1)
-            vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT))
-            return
-        }
-        program.use()
-        program.set("u_resolution", size)
-        ColorAlchemySpiresShaders.setLookUniforms(program, look: look)
-        vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
-    }
-
-    func teardown(_ context: RenderContext) {
-        if let program { context.resources.release(program) }
-        program = nil
-    }
-}
-
 @Suite(.serialized) @MainActor struct ColorAlchemySpiresLookParityTests {
-    /// Cells per side.
-    static let grid: Int = 64
+    /// Cells per side (the shared `ParityGrid.side`, 64).
+    static let grid: Int = ParityGrid.side
     /// The largest allowed difference between a GPU byte and round(twin × 255).
     static let toleranceBytes: Int = 2
     /// The arc fraction of cell (x, y) is (x + y) ÷ `arcDivisor` (0 … 1).
@@ -89,15 +59,38 @@ import VisualCoreShaderSource
     static let backdropReach: Double = 1.5
     /// The raw value of the backdrop "class" in the seen-class set (one past the seven part classes).
     static let backdropSlot: Int = 7
+    /// The segment grid's rows per cell count: n = 1 + ⌊y ÷ `segmentRows`⌋ (1 … 8).
+    static let segmentRows: Int = 8
+    /// The segment grid's arc fraction is m ÷ `segmentSpan` with m = x + 64 · (y mod `segmentRows`) (0 … 1).
+    static let segmentSpan: Double = 511
+    /// The code grid's uv.x is `codeReach` · (x + 64 · y) ÷ `codeSpan` + `codeStart` (−0.125 … 1.125).
+    static let codeSpan: Double = 4095
+    /// The width of the code grid's uv.x range.
+    static let codeReach: Double = 1.25
+    /// The code grid's first uv.x (below 0, so the low clamp is exercised).
+    static let codeStart: Double = -0.125
+    /// The uv.x decode of the part programs (`ColorAlchemySpiresShaders.fragment(program: 0)`), on the code grid's u.
+    static let codeDecode: String = "clamp(int(u * 8.0 + 0.5), 0, 7)"
 
-    /// One parity case: a printed name, the part class (nil for the backdrop), the hue step (the glass kind's turn,
-    /// the beam segment's, the emitter's source or the receiver's target), the beat and the held flag.
+    /// What a grid compares: the shading of a class (or the backdrop when the class is nil), the beam segment, or
+    /// the disc-code decode.
+    enum Probe: Sendable {
+        case shade
+        case segment
+        case code
+    }
+
+    /// One parity case: a printed name, the part class (nil for the backdrop and the decode grids), the hue step (the
+    /// glass kind's turn, the beam segment's, the emitter's source or the receiver's target), the beat, the held flag,
+    /// what the grid compares and the look tier.
     struct ParityCase: Sendable {
         let name: String
         let partClass: SpirePartClass?
         let hue: Int
         let beat: Int
         let held: Bool
+        var probe: Probe = .shade
+        var tier: Int = 0
     }
 
     /// The 28 grids (see the file header).
@@ -126,143 +119,182 @@ import VisualCoreShaderSource
         return out
     }()
 
-    /// The normal of grid column `x`: angle π/2 · x/63 about the y axis.
-    static func normal(_ x: Int) -> SIMD3<Double> {
-        let a: Double = Double.pi / 2 * Double(x) / 63
-        return SIMD3<Double>(sin(a), 0, cos(a))
+    /// The three grids of T-R03G0505-042 (see the file header): the beam segment, the disc-code decode and tier-3
+    /// glass.
+    static let decodeCases: [ParityCase] = [
+        ParityCase(name: "segment", partClass: nil, hue: 0, beat: 0, held: true, probe: .segment),
+        ParityCase(name: "code", partClass: nil, hue: 0, beat: 0, held: true, probe: .code),
+        ParityCase(name: "glass-tier3", partClass: .glass, hue: 4, beat: 0, held: true, tier: 3),
+    ]
+
+    /// The largest allowed error of `parityCase`: 0 for the integer decode grids, else `toleranceBytes`.
+    static func tolerance(_ parityCase: ParityCase) -> Int {
+        parityCase.probe == .shade ? toleranceBytes : 0
     }
 
-    /// The direction to the viewer of grid row `y`: angle π/2 · y/63 about the x axis.
-    static func toViewer(_ y: Int) -> SIMD3<Double> {
-        let b: Double = Double.pi / 2 * Double(y) / 63
-        return SIMD3<Double>(0, sin(b), cos(b))
+    /// The cell count n of segment-grid row `cy`: 1 + ⌊cy ÷ `segmentRows`⌋.
+    static func segmentCells(_ cy: Int) -> Int {
+        1 + cy / segmentRows
     }
 
-    /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
-    /// cell from `gl_FragCoord` and writes `cas_shade` of the class, the cell's normal, view and arc fraction and the
-    /// case's hue, beat and held flag, or `cas_backdrop` of the cell's q.
-    static func fragment(_ parityCase: ParityCase) -> String {
-        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
-        let call: String
-        if let partClass = parityCase.partClass {
-            call = "cas_shade(\(partClass.rawValue), n, v, \(GLSLLiteral.float(Double(parityCase.hue))), s, "
-                + "\(GLSLLiteral.float(Double(parityCase.beat))), \(parityCase.held ? "1.0" : "0.0"))"
-        } else {
-            call = "cas_backdrop(\(GLSLLiteral.float(backdropReach)) * s)"
+    /// The arc fraction of segment-grid cell (`cx`, `cy`): (cx + 64 · (cy mod `segmentRows`)) ÷ `segmentSpan`.
+    static func segmentArc(_ cx: Int, _ cy: Int) -> Double {
+        Double(cx + grid * (cy % segmentRows)) / segmentSpan
+    }
+
+    /// The uv.x of code-grid cell (`cx`, `cy`): (cx + 64 · cy) ÷ `codeSpan` · `codeReach` + `codeStart`.
+    static func codeUV(_ cx: Int, _ cy: Int) -> Double {
+        Double(cx + grid * cy) / codeSpan * codeReach + codeStart
+    }
+
+    /// The statements of `parityCase`'s `main` after the shared cell preamble, each indented by four spaces: the
+    /// cell's inputs and `vec3 o`.
+    static func statements(_ parityCase: ParityCase) -> String {
+        let g: String = GLSLLiteral.float(Double(grid))
+        switch parityCase.probe {
+        case .segment:
+            let rows: String = GLSLLiteral.float(Double(segmentRows))
+            return """
+                float m = cell.x + \(g) * mod(cell.y, \(rows));
+                float cells = 1.0 + floor(cell.y / \(rows));
+                vec3 o = vec3(float(cas_segment(m / \(GLSLLiteral.float(segmentSpan)), cells)) / 255.0);
+
+            """
+        case .code:
+            return """
+                float u = (cell.x + \(g) * cell.y) / \(GLSLLiteral.float(codeSpan)) * \(GLSLLiteral.float(codeReach))
+                    + \(GLSLLiteral.float(codeStart));
+                vec3 o = vec3(float(\(codeDecode)) / 255.0);
+
+            """
+        case .shade:
+            let call: String
+            if let partClass = parityCase.partClass {
+                call = "cas_shade(\(partClass.rawValue), n, v, \(GLSLLiteral.float(Double(parityCase.hue))), s, "
+                    + "\(GLSLLiteral.float(Double(parityCase.beat))), \(parityCase.held ? "1.0" : "0.0"))"
+            } else {
+                call = "cas_backdrop(\(GLSLLiteral.float(backdropReach)) * s)"
+            }
+            return """
+                float s = (cell.x + cell.y) / \(GLSLLiteral.float(arcDivisor));
+                vec3 o = \(call);
+
+            """
         }
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
-            float s = (cell.x + cell.y) / \(GLSLLiteral.float(arcDivisor));
-            vec3 o = \(call);
+    }
+
+    /// The parity fragment of `parityCase`: the shared header and shading function (and `segmentFunction` for the
+    /// segment grid), then a main of the shared cell preamble (the cell from `gl_FragCoord`, its normal n and view v),
+    /// the case's statements and the clamped colour.
+    static func fragment(_ parityCase: ParityCase) -> String {
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + statements(parityCase) + """
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """
-        return ColorAlchemySpiresShaders.header + "\n" + ColorAlchemySpiresShaders.shadingFunction + "\n" + main
+        let segment: String = parityCase.probe == .segment ? ColorAlchemySpiresShaders.segmentFunction : ""
+        return ColorAlchemySpiresShaders.header + "\n" + ColorAlchemySpiresShaders.shadingFunction + "\n" + segment
+            + main
+    }
+
+    /// The expected colour of cell (`cx`, `cy`): the twin's shading or backdrop, or the decoded integer ÷ 255.
+    static func twin(_ parityCase: ParityCase, cx: Int, cy: Int, look: SpireLook) -> SIMD3<Double> {
+        switch parityCase.probe {
+        case .segment:
+            let segment: Int = SpireBeamShading.segment(arc: segmentArc(cx, cy), cells: segmentCells(cy))
+            return SIMD3<Double>(repeating: Double(segment) / 255)
+        case .code:
+            return SIMD3<Double>(repeating: Double(SpireDiscCodes.code(uvx: codeUV(cx, cy))) / 255)
+        case .shade:
+            let s: Double = Double(cx + cy) / arcDivisor
+            guard let partClass = parityCase.partClass else {
+                return SpireShading.backdropColor(q: backdropReach * s, look: look)
+            }
+            return SpireShading.color(partClass, normal: ParityGrid.normal(cx), toViewer: ParityGrid.toViewer(cy),
+                                      look: look, hue: parityCase.hue, arc: s, beat: parityCase.beat,
+                                      held: parityCase.held)
+        }
     }
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
     static func expectedTable(_ parityCase: ParityCase, look: SpireLook) -> [SIMD3<Int>] {
-        var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
-        for cy in 0..<grid {
-            let v: SIMD3<Double> = toViewer(cy)
-            for cx in 0..<grid {
-                let s: Double = Double(cx + cy) / arcDivisor
-                let shaded: SIMD3<Double>
-                if let partClass = parityCase.partClass {
-                    shaded = SpireShading.color(partClass, normal: normal(cx), toViewer: v, look: look,
-                                                hue: parityCase.hue, arc: s, beat: parityCase.beat,
-                                                held: parityCase.held)
-                } else {
-                    shaded = SpireShading.backdropColor(q: backdropReach * s, look: look)
-                }
-                var bytes: SIMD3<Int> = .zero
-                for c in 0..<3 { bytes[c] = Int((min(max(shaded[c], 0), 1) * 255).rounded()) }
-                table[cy * grid + cx] = bytes
-            }
+        ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
+            twin(parityCase, cx: cx, cy: cy, look: look)
         }
-        return table
     }
 
-    /// The largest byte difference of `pixels` from `table` and the number of distinct cells compared (pixel
-    /// (x, y) falls in cell ⌊(y + 0.5) · grid / h⌋ · grid + ⌊(x + 0.5) · grid / w⌋).
-    static func worstError(_ pixels: [UInt8], width w: Int, height h: Int,
-                           table: [SIMD3<Int>]) -> (worst: Int, cells: Int) {
-        var worst: Int = 0
-        var cellsSeen: Set<Int> = []
-        for y in 0..<h {
-            let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-            for x in 0..<w {
-                let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                let cell: Int = cy * grid + cx
-                let i: Int = (y * w + x) * 4
-                guard cell >= 0, cell < table.count, i + 2 < pixels.count else { continue }
-                cellsSeen.insert(cell)
-                let want: SIMD3<Int> = table[cell]
-                for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-            }
+    /// Draws every case of `list` on one host (the shared `ParityRun.draw` of `ParityScene`s bound to the case's look
+    /// tier) and compares each grid with its twin table: prints `PROBE look-parity <case> <maxError>` and expects
+    /// every cell compared within `tolerance(_:)`. Returns the grids compared and the classes seen (the backdrop as
+    /// `backdropSlot`; the decode grids add none). The host is destroyed with no leaked GPU object.
+    static func compareGrids(_ list: [ParityCase], label: String) throws -> (grids: Int, classes: Set<Int>) {
+        var items: [(parityCase: ParityCase, look: SpireLook)] = []
+        for parityCase in list {
+            let look: SpireLook = try SpireLookTable.standard.look(tier: parityCase.tier)
+            items.append((parityCase, look))
         }
-        return (worst, cellsSeen.count)
+        var grids: Int = 0
+        var seenClasses: Set<Int> = []
+        let leaked: Int = try ParityRun.draw(items, side: grid, scene: {
+            (item: (parityCase: ParityCase, look: SpireLook)) -> ParityScene in
+            let look: SpireLook = item.look
+            return ParityScene(fragment: fragment(item.parityCase), name: "cas-parity-\(item.parityCase.name).frag",
+                               setUniforms: { (program: ShaderProgram) -> Void in
+                                   ColorAlchemySpiresShaders.setLookUniforms(program, look: look)
+                               })
+        }, inspect: { (item: (parityCase: ParityCase, look: SpireLook), frame: ParityFrame) -> Void in
+            let parityCase: ParityCase = item.parityCase
+            let name: String = parityCase.name
+            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
+            let covered: Bool = ParityGrid.covers(pixels: frame.pixels, width: frame.width, height: frame.height,
+                                                  grid: grid)
+            #expect(covered, "\(name): \(frame.width) × \(frame.height) pixels, \(frame.pixels.count) bytes")
+            guard covered else { return }
+            let table: [SIMD3<Int>] = expectedTable(parityCase, look: item.look)
+            let result: (worst: Int, cells: Int) = ParityGrid.worstError(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid, expected: table)
+            grids += 1
+            if parityCase.probe == .shade { seenClasses.insert(parityCase.partClass?.rawValue ?? backdropSlot) }
+            print("PROBE look-parity \(name) \(result.worst)")
+            #expect(result.cells == grid * grid, "\(name): every cell is compared")
+            #expect(result.worst <= tolerance(parityCase), "\(name): max error \(result.worst)/255")
+        })
+        #expect(leaked == 0, "\(label): leaked GPU objects")
+        return (grids, seenClasses)
     }
 
     // MARK: - T-R03G0505-014
 
     @Test func shadingMatchesTheTwinOnEveryCell() throws {
-        let look: SpireLook = try SpireLookTable.standard.look(tier: 0)
-        var host: RenderHost?
-        var grids: Int = 0
-        var seenClasses: Set<Int> = []
-        do {
-            for parityCase in Self.cases {
-                let name: String = parityCase.name
-                let scene: ColorAlchemySpiresLookParityScene = ColorAlchemySpiresLookParityScene(
-                    fragment: Self.fragment(parityCase), name: "cas-parity-\(name).frag", look: look)
-                if let live = host {
-                    live.replaceScene(scene)
-                } else {
-                    let created: RenderHost = try RenderHost(scene: scene)
-                    created.view.frame = CGRect(x: 0, y: 0, width: Self.grid, height: Self.grid)
-                    created.view.layoutIfNeeded()
-                    host = created
-                }
-                guard let live = host else { continue }
-                let drawn: Bool = live.renderOneFrame(present: false)
-                #expect(drawn, "\(name): frame drawn")
-                #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
-                #expect(live.lastError == nil, "\(name): \(String(describing: live.lastError))")
-                let pixels: [UInt8] = live.readPixels()
-                let size: (width: Int, height: Int) = live.pixelSize
-                let covered: Bool = size.width * size.height >= Self.grid * Self.grid
-                    && pixels.count == size.width * size.height * 4
-                #expect(covered, "\(name): \(size.width) × \(size.height) pixels, \(pixels.count) bytes")
-                guard covered else { continue }
-                let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-                let result: (worst: Int, cells: Int) = Self.worstError(pixels, width: size.width,
-                                                                       height: size.height, table: table)
-                grids += 1
-                seenClasses.insert(parityCase.partClass?.rawValue ?? Self.backdropSlot)
-                print("PROBE look-parity \(name) \(result.worst)")
-                #expect(result.cells == Self.grid * Self.grid, "\(name): every cell is compared")
-                #expect(result.worst <= Self.toleranceBytes, "\(name): max error \(result.worst)/255")
-            }
-        } catch {
-            host?.destroy()
-            throw error
-        }
-        if let host {
-            host.destroy()
-            #expect(host.resources.stats.leaked == 0, "parity grids: leaked GPU objects")
-        }
-        #expect(grids == Self.cases.count, "\(grids) parity grids compared, not \(Self.cases.count)")
+        let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(Self.cases, label: "parity grids")
+        #expect(result.grids == Self.cases.count, "\(result.grids) parity grids compared, not \(Self.cases.count)")
         var everyClass: Set<Int> = [Self.backdropSlot]
         for partClass in SpirePartClass.allCases { everyClass.insert(partClass.rawValue) }
-        #expect(seenClasses == everyClass, "every class and the backdrop have a grid: \(seenClasses.sorted())")
+        #expect(result.classes == everyClass, "every class and the backdrop have a grid: \(result.classes.sorted())")
+    }
+
+    // MARK: - T-R03G0505-042 the segment, code and tier-3 glass grids (FR-R03G0505-007; research D5)
+
+    @Test func decodeGridsMatchTheTwinExactly() throws {
+        let program: String = ColorAlchemySpiresShaders.fragment(program: 0)
+        #expect(program.contains("clamp(int(v_uv.x * 8.0 + 0.5), 0, 7)"),
+                "the spire program decodes uv.x as the code grid does")
+        let beam: String = ColorAlchemySpiresShaders.fragment(program: 2)
+        #expect(beam.contains(ColorAlchemySpiresShaders.segmentFunction), "the beam program carries cas_segment")
+        let tier3: SpireLook = try SpireLookTable.standard.look(tier: 3)
+        #expect(tier3.filmStrength == 0, "the tier-3 look has the film off: \(tier3.filmStrength)")
+        var segments: Set<Int> = []
+        var codes: Set<Int> = []
+        for cy in 0..<Self.grid {
+            for cx in 0..<Self.grid {
+                segments.insert(SpireBeamShading.segment(arc: Self.segmentArc(cx, cy), cells: Self.segmentCells(cy)))
+                codes.insert(SpireDiscCodes.code(uvx: Self.codeUV(cx, cy)))
+            }
+        }
+        #expect(segments == Set(0...8), "the segment grid reaches every segment 0 … 8: \(segments.sorted())")
+        #expect(codes == Set(0...7), "the code grid reaches every code 0 … 7: \(codes.sorted())")
+        let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(Self.decodeCases, label: "decode grids")
+        #expect(result.grids == Self.decodeCases.count,
+                "\(result.grids) decode grids compared, not \(Self.decodeCases.count)")
     }
 
     @Test func lookDigestIsPrinted() {

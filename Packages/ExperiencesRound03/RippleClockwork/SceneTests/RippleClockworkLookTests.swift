@@ -37,6 +37,7 @@
 import Foundation
 import Testing
 import VisualCoreMath
+import VisualCoreTestSupport
 import VisualCoreScenes
 import VisualCoreShaderSource
 import VisualCoreDiagnostics
@@ -121,34 +122,9 @@ import RippleClockworkCore
         0.2126 * encoded.x + 0.7152 * encoded.y + 0.0722 * encoded.z
     }
 
-    /// True when every channel is finite and within 0 … 1.
-    static func inUnitRange(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1
-            && c.z >= 0 && c.z <= 1
-    }
-
-    /// The unit vector of `v`.
-    static func normalized(_ v: SIMD3<Double>) -> SIMD3<Double> {
-        let length: Double = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
-        return v / length
-    }
-
-    /// A unit vector perpendicular to `l`, so that `l` and it span the light's plane.
-    static func perpendicular(to l: SIMD3<Double>) -> SIMD3<Double> {
-        let up: SIMD3<Double> = SIMD3<Double>(0, 1, 0)
-        let cross: SIMD3<Double> = SIMD3<Double>(l.y * up.z - l.z * up.y, l.z * up.x - l.x * up.z,
-                                                 l.x * up.y - l.y * up.x)
-        return normalized(cross)
-    }
-
-    /// The direction at angle `angle` from `l` towards `p`.
-    static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double> {
-        l * cos(angle) + p * sin(angle)
-    }
-
     /// The angle of grid index `i`: π/2 · i / 31.
     static func gridAngle(_ i: Int) -> Double {
-        Double.pi / 2 * Double(i) / Double(gridSize - 1)
+        LightPlane.gridAngle(i, span: Double.pi / 2, count: gridSize)
     }
 
     /// The look of `tier` from the standard table.
@@ -167,7 +143,8 @@ import RippleClockworkCore
     /// The tier-0 look of data-model.md with fields changed (the only call of the `ClockLook` initializer).
     static func makeLook(tier: Int = 0, keyIntensity: Double = 0.8, rimPower: Double = 3.0, rippleGrid: Int = 64,
                          rippleAmplitude: Double = 0.05, glow: ClockGlow?) throws(LookError) -> ClockLook {
-        try ClockLook(tier: tier, keyLight: normalized(SIMD3<Double>(-0.4, -0.5, 0.77)), keyIntensity: keyIntensity,
+        try ClockLook(tier: tier, keyLight: LightPlane.normalized(SIMD3<Double>(-0.4, -0.5, 0.77)),
+                      keyIntensity: keyIntensity,
                       ambientSky: SIMD3<Double>(0.10, 0.12, 0.18), ambientGround: SIMD3<Double>(0.03, 0.03, 0.05),
                       specularPower: 48, specularIntensity: 0.35, rimPower: rimPower, rimIntensity: 0.8,
                       pathCore: 1.0, particleCore: 2.0, nodeCore: 0.5, iridescence: true, filmThicknessNm: 420,
@@ -301,7 +278,7 @@ import RippleClockworkCore
                     for s in Self.sheetSamples {
                         let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look,
                                                           sheet: s)
-                        #expect(Self.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
+                        #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
                     }
                 }
             }
@@ -312,20 +289,20 @@ import RippleClockworkCore
         let n: Int = Self.gridSize
         for tier in 0...3 {
             let look: ClockLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for partClass in Self.classes {
                 let samples: [Double] = partClass == .sheet ? Self.sheetSamples : [0]
                 var outOfRange: Int = 0
                 var highest: Double = 0
                 for x in 0..<n {
-                    let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(x))
+                    let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(x))
                     for y in 0..<n {
-                        let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(y))
+                        let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(y))
                         for s in samples {
                             let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer,
                                                               look: look, sheet: s)
-                            if !Self.inUnitRange(c) {
+                            if !LightPlane.inUnitRange(c) {
                                 outOfRange += 1
                                 continue
                             }
@@ -345,16 +322,16 @@ import RippleClockworkCore
     @Test func emitterPeaksMeetClarificationFour() throws {
         let n: Int = Self.gridSize
         let look: ClockLook = try Self.look(0)
-        let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-        let p: SIMD3<Double> = Self.perpendicular(to: l)
+        let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+        let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
         let emitters: [ClockPartClass] = [.particle, .path, .node]
         var peaks: [Double] = []
         for partClass in emitters {
             var peak: Double = 0
             for x in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(x))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(x))
                 for y in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(y))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(y))
                     let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look)
                     peak = max(peak, Self.encodedLuminance(c))
                 }
@@ -371,14 +348,14 @@ import RippleClockworkCore
     @Test func backFacingLightKeepsTheAmbientTerm() throws {
         for tier in 0...3 {
             let look: ClockLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
             let normal: SIMD3<Double> = -l
-            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            let viewer: SIMD3<Double> = LightPlane.perpendicular(to: l)
             for partClass in Self.classes {
                 for s in Self.sheetSamples {
                     let c: SIMD3<Double> = Self.shade(partClass, normal: normal, toViewer: viewer, look: look,
                                                       sheet: s)
-                    #expect(Self.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
+                    #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
                     #expect(Self.decodedLuminance(c) > 0, "tier \(tier) \(partClass): the ambient term remains")
                 }
             }
@@ -738,7 +715,7 @@ import RippleClockworkCore
     }
 
     @Test func standardTableHoldsTheDataModelValues() throws {
-        let key: SIMD3<Double> = Self.normalized(SIMD3<Double>(-0.4, -0.5, 0.77))
+        let key: SIMD3<Double> = LightPlane.normalized(SIMD3<Double>(-0.4, -0.5, 0.77))
         let intensities: [Double] = [1.0, 0.9, 0.8]
         let radii: [Int] = [8, 6, 4]
         let qualities: [Int] = [0, 0, 1]
@@ -867,8 +844,8 @@ import RippleClockworkCore
         #expect(ClockLook.highlightLuminanceCap == 0.40)
         for tier in 0...3 {
             let look: ClockLook = try Self.look(tier)
-            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
-            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            let l: SIMD3<Double> = LightPlane.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = LightPlane.perpendicular(to: l)
             var plainSum: Double = 0
             var litSum: Double = 0
             var plainMean: SIMD3<Double> = .zero
@@ -876,9 +853,9 @@ import RippleClockworkCore
             var highest: Double = 0
             var unchanged: Int = 0
             for x in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(x))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(x))
                 for y in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(y))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(y))
                     let plain: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
                                                                   toViewer: viewer, look: look)
                     let zero: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
@@ -886,7 +863,7 @@ import RippleClockworkCore
                     if zero != plain { unchanged += 1 }
                     let lit: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
                                                                 toViewer: viewer, look: look, highlight: 0.5)
-                    #expect(Self.inUnitRange(lit))
+                    #expect(LightPlane.inUnitRange(lit))
                     plainSum += Self.encodedLuminance(plain)
                     litSum += Self.encodedLuminance(lit)
                     highest = max(highest, Self.decodedLuminance(lit))

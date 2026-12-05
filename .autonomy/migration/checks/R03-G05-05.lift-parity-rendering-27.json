@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-parrend27",
+    "--only-testing",
+    "VisualCoreRenderingTests/ParityRunTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r0505-parrend27 --only-testing VisualCoreRenderingTests/ParityRunTests",
+  "elapsed_seconds": 6.988,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:57:21+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-parity-rendering-27.log",
+  "log_sha256": "483778a5d2da11bd1628aa7ec7bb20b26206882a6c36db70d489fc50204a15e2",
+  "name": "lift-parity-rendering-27",
+  "started": "2026-12-05T07:57:14+00:00",
+  "timed_out": false
+}

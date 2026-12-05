@@ -15,7 +15,8 @@
 // position: a, beat:, period: beatPeriod)`:
 // - stone (bases, tray pads): capLuminance(stoneColor · stoneAlbedo · base + spec, stoneCap 0.18);
 // - glass (discs; the hue is the kind's turn): tint = glassWhite + (h − glassWhite) · glassTint;
-//   capLuminance(tint · glassAlbedo · base + spec + tint · rim + film · (filmStrength · (1 − cosθ)), glassCap 0.25);
+//   capLuminance(tint · glassAlbedo · base + spec + tint · rim + film · (filmStrength · (1 − cosθ)^sheenEdgePower),
+//   glassCap 0.25);
 // - tip (the fixed spire's tip): capLuminance(tipColor · tipAlbedo · base + spec, tipCap 0.25);
 // - rock: capLuminance(rockColor · rockAlbedo · base + spec, rockCap 0.08);
 // - beam, emitter, receiver, held: h · beamAlbedo · base + h · g(a) with a = arc (beam), 0 (emitter), 1 (receiver);
@@ -47,6 +48,9 @@ public enum SpireShading {
     public static let glassAlbedo: Double = 0.30
     /// The linear luminance cap of glass discs, specular, rim and sheen included (clarification 3): 0.25.
     public static let glassCap: Double = 0.25
+    /// The exponent of the sheen's edge weight (1 − cosθ)^p, which keeps the thin-film sheen at the disc's grazing
+    /// edges so the face shows its turn's tint (research I7): 8.
+    public static let sheenEdgePower: Double = 8
     /// The linear colour of a fixed spire's tip: (1.00, 0.85, 0.45), gold.
     public static let tipColor: SIMD3<Double> = SIMD3<Double>(1.00, 0.85, 0.45)
     /// The albedo factor of the tip: 0.35.
@@ -67,13 +71,13 @@ public enum SpireShading {
     public static let dimCap: Double = 0.25
 
     /// The constants in canonical order (the look encoding's constants line): stoneColor, stoneAlbedo, stoneCap,
-    /// glassWhite, glassAlbedo, glassCap, tipColor, tipAlbedo, tipCap, rockColor, rockAlbedo, rockCap, beamAlbedo,
-    /// dimLevel, dimCap, each colour as one `SIMD3`.
+    /// glassWhite, glassAlbedo, glassCap, sheenEdgePower, tipColor, tipAlbedo, tipCap, rockColor, rockAlbedo, rockCap,
+    /// beamAlbedo, dimLevel, dimCap, each colour as one `SIMD3`.
     ///
     /// Cost: O(1). Deterministic.
     static let canonicalConstants: [Constant] = [
         .color(stoneColor), .scalar(stoneAlbedo), .scalar(stoneCap),
-        .color(glassWhite), .scalar(glassAlbedo), .scalar(glassCap),
+        .color(glassWhite), .scalar(glassAlbedo), .scalar(glassCap), .scalar(sheenEdgePower),
         .color(tipColor), .scalar(tipAlbedo), .scalar(tipCap),
         .color(rockColor), .scalar(rockAlbedo), .scalar(rockCap),
         .scalar(beamAlbedo), .scalar(dimLevel), .scalar(dimCap),
@@ -131,7 +135,8 @@ public enum SpireShading {
             let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
             let cosine: Double = facing(normal: normal, toViewer: toViewer)
             let rim: Double = rimTerm(normal: normal, toViewer: toViewer, look: look)
-            let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * (1 - cosine))
+            let edge: Double = Foundation.pow(1 - cosine, sheenEdgePower)
+            let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * edge)
             let c: SIMD3<Double> = tint * glassAlbedo * lit + highlight + tint * rim + sheen
             return LitShading.capLuminance(c, cap: glassCap)
         case .tip:

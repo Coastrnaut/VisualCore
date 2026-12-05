@@ -29,6 +29,8 @@
 //     `VC_WRITE_STILLS` names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as
 //     <id>-select.png or <id>-preview.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the highlight grid's cell preamble is the shared
+// `ParityGrid.glslCellPreamble(grid:)` (VisualCoreTestSupport), byte-identical to the text this file built.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -41,6 +43,7 @@ import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreShaderSource
 import VisualCoreScenes
+import VisualCoreTestSupport
 import VisualCoreUI
 @testable import RippleClockworkExperience
 
@@ -607,17 +610,8 @@ import VisualCoreUI
                 "the ring program reads \(Self.highlightUniform)")
         let literal: (Double) -> String = GLSLLiteral.float
         let roleLiteral: String = "vec3(\(literal(role.x)), \(literal(role.y)), \(literal(role.z)))"
-        let halfPi: String = literal(Double.pi / 2)
         let ring: Int = RippleClockworkLookParityTests.classCode(.ring)
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(literal(Double(grid))) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + """
             vec3 o = rc_shade(\(ring), \(roleLiteral), n, v, 0.0);
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }

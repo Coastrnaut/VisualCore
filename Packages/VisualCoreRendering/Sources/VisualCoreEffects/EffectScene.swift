@@ -32,6 +32,28 @@ public final class EffectScene: RenderScene {
     private var sceneTarget: RenderTarget?
     private var present: ShaderProgram?
     private var rebuildPending = true
+    /// The registry of the last `setup`, so that a memory warning can release the targets outside a frame
+    /// (R03-G05-05 T-R03G0505-041).
+    private weak var registry: ResourceRegistry?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
+
+    /// True while the scene holds an effect renderer or its scene target (the glow and blur targets live in the
+    /// renderer). `releaseTargets()` and a memory warning make it false; the next frame rebuilds both. Cost: O(1).
+    public var holdsTargets: Bool { sceneTarget != nil || renderer != nil }
+
+    /// Releases the effect renderer (with its pass targets) and the scene target to save memory; the present program
+    /// and the content stay. The next frame recreates them at the current size and rebuilds the graph, so the picture
+    /// is unchanged. Objects of an ended context are only forgotten. Runs on every memory warning between `setup`
+    /// and `teardown` (R03-G05-05 T-R03G0505-041). Cost: O(passes).
+    public func releaseTargets() {
+        renderer?.invalidate()
+        renderer = nil
+        if let registry, let sceneTarget, sceneTarget.handle.generation == registry.generation {
+            registry.release(sceneTarget)
+        }
+        sceneTarget = nil
+        rebuildPending = true
+    }
 
     /// Wraps `content` with `graph`; GPU work starts in `setup`.
     public init(content: RenderScene, graph: EffectGraphDescription) {
@@ -53,8 +75,11 @@ public final class EffectScene: RenderScene {
         return g
     }
 
-    /// Sets up the content, compiles the present program and creates the pixel-sized scene target.
+    /// Sets up the content, compiles the present program and creates the pixel-sized scene target; starts releasing
+    /// the targets on memory warnings.
     public func setup(_ context: RenderContext) throws {
+        registry = context.resources
+        memoryWarnings.start { [weak self] in self?.releaseTargets() }
         try content.setup(context)
         present = try context.resources.program(vertex: EffectShaders.vertex, fragment: EffectShaders.copy)
         rebuildPending = true
@@ -108,8 +133,10 @@ public final class EffectScene: RenderScene {
         vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
     }
 
-    /// Releases the renderer, scene target and present program, then tears down the content.
+    /// Stops the memory-warning release, releases the renderer, scene target and present program, then tears down the
+    /// content.
     public func teardown(_ context: RenderContext) {
+        memoryWarnings.stop()
         renderer?.invalidate()
         renderer = nil
         if let sceneTarget { context.resources.release(sceneTarget) }

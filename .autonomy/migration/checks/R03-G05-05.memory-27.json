@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-memory27",
+    "--only-testing",
+    "VisualCoreEffectsTests/EffectSceneMemoryTests",
+    "VisualCoreEffectsTests/EffectSceneBypassTests",
+    "VisualCoreRenderingTests/MemoryWarningObserverTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r0505-memory27 --only-testing VisualCoreEffectsTests/EffectSceneMemoryTests VisualCoreEffectsTests/EffectSceneBypassTests VisualCoreRenderingTests/MemoryWarningObserverTests",
+  "elapsed_seconds": 6.806,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:46:23+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.memory-27.log",
+  "log_sha256": "2dec526ec7b90e6a697d2dbec40bd73b82fa11878921fc479258ee78af12a66e",
+  "name": "memory-27",
+  "started": "2026-12-05T07:46:17+00:00",
+  "timed_out": false
+}

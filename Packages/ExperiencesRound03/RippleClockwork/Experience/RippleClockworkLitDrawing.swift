@@ -57,6 +57,14 @@
 // in this file: its renderers are `ShaderMeshRenderer`s with one program per part class and uniforms set per draw,
 // while `PartMeshDrawing` holds the fixed-program `MeshRenderer` drawn by `DepthMeshPass`, so it cannot hold them.
 // Every member, counter and seam (`gpuParts`, `partBuilds`, `rendererBuilds`, `programBuilds`, the seams) is unchanged.
+//
+// The shared glow wiring and camera — feature R03-G05-05 T-R03G0505-032, 033 (CLAUDE.md rule 13): `effectScene(...)`,
+// `RippleClockworkPresentation.graph(look:reduceFlashing:)` and `apply(_:reduceFlashing:to:)` forward to
+// `EffectScene.glowWrapped`, `EffectScene.glowGraph` and `EffectScene.applyGlow` with the look's `ClockGlow.setting`
+// (for every `ClockLookTable.standard` look the graph equals the former `ClockLookTable.glowGraph(tier:)` one), and the
+// camera preamble and uniforms of `drawLit` are `LitProgramUniforms.frame` and `LitProgramUniforms.setCamera` (the
+// same matrix, floats and eye; `u_mvp` and `u_eye` are active in every class's program, so `setIfPresent` makes the
+// same GL calls as `set`).
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -275,23 +283,19 @@ public final class RippleClockworkLitDrawing: RenderScene {
         fallback?.releaseGPU()
     }
 
-    /// The lit drawing of `snapshot`, `sheet` and `look` wrapped in the shared `EffectScene` with the tier's glow
-    /// graph (`ClockLookTable.standard.glowGraph(tier: look.tier, reduceFlashing:)`, or
-    /// `RippleClockworkPresentation.passThroughGraph` when the tier has none); `bypassEffects` is set when the look has
-    /// no glow; the scene's own limiter stays off (the graph carries it). The drawing is the scene's `content`.
+    /// The lit drawing of `snapshot`, `sheet` and `look` wrapped in the shared `EffectScene` with the look's glow
+    /// graph (`EffectScene.glowWrapped`, T-R03G0505-032: `RippleClockworkPresentation.graph(look:reduceFlashing:)`,
+    /// the pass-through when the look has none); `bypassEffects` is set when the look has no glow; the scene's own
+    /// limiter stays off (the graph carries it). The drawing is the scene's `content`.
     /// Cost: O(1); GPU work starts at the host's `setup`.
     public static func effectScene(snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet?, look: ClockLook,
                                    reduceFlashing: Bool, sheetReason: String? = nil) -> EffectScene {
         let lit: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: snapshot, sheet: sheet, look: look,
                                                                        reduceFlashing: reduceFlashing,
                                                                        sheetReason: sheetReason)
-        let effect: EffectScene = EffectScene(content: lit,
-                                              graph: RippleClockworkPresentation.graph(look: look,
-                                                                                       reduceFlashing: reduceFlashing))
-        effect.bypassEffects = look.glow == nil
-        // The tier's glow graph carries the flash limiter under Reduce Flashing, so the scene's own stays off.
-        effect.reduceFlashing = false
-        return effect
+        // T-R03G0505-032: the tier's glow graph carries the flash limiter under Reduce Flashing, so the shared wrapper
+        // keeps the scene's own limiter off.
+        return EffectScene.glowWrapped(content: lit, glow: look.glow?.setting, reduceFlashing: reduceFlashing)
     }
 
     // MARK: RenderScene
@@ -498,17 +502,13 @@ public final class RippleClockworkLitDrawing: RenderScene {
         vcglDepthFunc(GLenum(GL_LESS))
 
         let camera: OrbitCamera = self.camera ?? ClockSceneFraming.camera(snapshot)
-        let aspect: Double = Double(width) / Double(height)
-        let mvp: [Float] = (camera.projection(aspect: aspect) * camera.view()).floats
-        let eye: Vec3 = camera.eye
-        let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
+        let frame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
         let look: ClockLook = self.look
 
         func draw(_ renderer: ShaderMeshRenderer, partClass: ClockPartClass, role: SIMD3<Double>,
                   highlight: Double, celebration: Double, clue: (clue: ClockClue?, cell: Double)) throws {
             try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
-                p.set(RippleClockworkShaders.mvpUniform, matrix4: mvp)
-                p.set(RippleClockworkShaders.eyeUniform, eyeFloats)
+                LitProgramUniforms.setCamera(p, mvp: frame.mvp, eye: frame.eye)
                 RippleClockworkShaders.setRole(p, role: role)
                 RippleClockworkShaders.setLookUniforms(p, look: look, partClass: partClass)
                 RippleClockworkShaders.setHighlight(p, gain: highlight)
@@ -549,10 +549,11 @@ public enum RippleClockworkPresentation {
     /// `EffectGraphDescription.passThrough` (one `copy` pass from "scene" to "out", T-R03G0205-030).
     public static let passThroughGraph: EffectGraphDescription = EffectGraphDescription.passThrough
 
-    /// The effect graph of `look`: `ClockLookTable.standard.glowGraph(tier: look.tier, reduceFlashing:)`, or
-    /// `passThroughGraph` when the tier has no glow. Cost: O(1).
+    /// The effect graph of `look`: `EffectScene.glowGraph(look.glow?.setting, reduceFlashing:)` (T-R03G0505-032), the
+    /// glow's graph (for a `ClockLookTable.standard` look, `ClockLookTable.standard.glowGraph(tier: look.tier,
+    /// reduceFlashing:)`), or `passThroughGraph` when the look has no glow. Cost: O(1). Deterministic.
     public static func graph(look: ClockLook, reduceFlashing: Bool) -> EffectGraphDescription {
-        ClockLookTable.standard.glowGraph(tier: look.tier, reduceFlashing: reduceFlashing) ?? passThroughGraph
+        EffectScene.glowGraph(look.glow?.setting, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing of `snapshot` and `sheet` with the look of quality `tier` (`ClockLookTable.standard`), wrapped
@@ -575,8 +576,8 @@ public enum RippleClockworkPresentation {
 
     /// Switches a scene made by `scene(...)` to quality `tier` (a governor step): the drawing's look uniforms, the glow
     /// graph (assigned only when it changes, since an assignment rebuilds the effect renderer), `bypassEffects` and
-    /// `reduceFlashing`. Nothing else is rebuilt; the tier's sheet grid arrives through
-    /// `litDrawing(of:)?.update(snapshot:sheet:)`. Cost: O(1).
+    /// `reduceFlashing` (`EffectScene.applyGlow`, T-R03G0505-032). Nothing else is rebuilt; the tier's sheet grid
+    /// arrives through `litDrawing(of:)?.update(snapshot:sheet:)`. Cost: O(1).
     ///
     /// - Throws: `ClockLookError.tier` for a tier outside 0 … 3; the scene is then unchanged.
     public static func apply(tier: Int, reduceFlashing: Bool, to scene: EffectScene) throws(ClockLookError) {
@@ -590,10 +591,7 @@ public enum RippleClockworkPresentation {
             lit.setLook(look)
             lit.setReduceFlashing(reduceFlashing)
         }
-        let next: EffectGraphDescription = graph(look: look, reduceFlashing: reduceFlashing)
-        if scene.graph != next { scene.graph = next }
-        scene.bypassEffects = look.glow == nil
-        scene.reduceFlashing = false
+        scene.applyGlow(look.glow?.setting, reduceFlashing: reduceFlashing)
     }
 }
 #endif

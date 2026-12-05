@@ -229,8 +229,9 @@
   run-checks ci-local-a (183 tests) and ci-local-b exit 0; the other games' look digest tests pass unchanged
 - [X] T-R03G0505-028 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified
   2026-12-05: run-checks reference-1 (3/3) and reference-2 (4/4) exit 0
-- [ ] T-R03G0505-029 Docs: README R03-G05 row, `docs/automatedtesting.md` (radial gradient parity, shared flash
-  counter, codes in uv.x), then `--name docs`.
+- [X] T-R03G0505-029 Docs: README R03-G05 row, `docs/automatedtesting.md` (radial gradient parity, shared flash counter,
+  codes in uv.x), then `--name docs`. — Verified 2026-12-05: README R03-G05 row carries R03-G05-05; testing doc
+  R03-G05-05 entry with the round-1 lessons; run-check docs-c1 exit 0
 - [X] T-R03G0505-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: run-check
   script-tests exit 0 (ledger tree unchanged)
 - [ ] T-R03G0505-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
@@ -285,55 +286,78 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0505-032 CRITICAL: lift the effect-scene glow wiring into VisualCoreEffects (`EffectScene.glowGraph(_:
+- [X] T-R03G0505-032 CRITICAL: lift the effect-scene glow wiring into VisualCoreEffects (`EffectScene.glowGraph(_:
   reduceFlashing:)` = the glow's graph or the pass-through, `EffectScene.glowWrapped(content:glow:reduceFlashing:)`,
-  `EffectScene.applyGlow(_:reduceFlashing:)` assigning the graph only when it changes, bypass without glow, limiter
-  off; `///` docs, tests, API baseline, README) and adopt it in the lit drawings of Color Alchemy Spires, Harmonic
+  `EffectScene.applyGlow(_:reduceFlashing:)` assigning the graph only when it changes, bypass without glow, limiter off;
+  `///` docs, tests, API baseline, README) and adopt it in the lit drawings of Color Alchemy Spires, Harmonic
   Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix, removing the five copies of `graph(look:)`,
   `effectScene` tails and `apply`; every look digest, golden frame and lit still unchanged per CLAUDE.md rule 13
-  (contradicts). Runs `--name lift-glow-host`, `--name lift-glow-27`.
-- [ ] T-R03G0505-033 CRITICAL: lift the lit-program uniforms into VisualCoreRendering (`LitProgramUniforms`: the shared
+  (contradicts). Runs `--name lift-glow-host`, `--name lift-glow-27`. — Verified 2026-12-05: run-checks lift-shared-27
+  (EffectSceneGlowTests 3) and lift-drawing-27c (Fault, GoldenFrame, Guide, Presenter of HA, PS, RC; CAS stills) exit 0
+  apart from the known memory/presenter .readback mix; lift-memory-27 and lift-parity-27 (HH presenter alone) exit 0; HH
+  keeps its own glow wiring (HelixGlow, research note in its header)
+- [X] T-R03G0505-033 CRITICAL: lift the lit-program uniforms into VisualCoreRendering (`LitProgramUniforms`: the shared
   lit vertex stage, the `LitLight` uniform declarations, `setLight(_:_:)`, `setCamera(_:mvp:eye:)` and
   `camera(_:width:height:)` returning view-projection, mvp floats and eye) and adopt it in the shaders and drawings of
   the five games; every expanded shader source byte-identical (shader pins unchanged) per CLAUDE.md rule 13
-  (contradicts). Runs `--name lift-uniforms-27`, `--name lift-uniforms-pins`.
-- [ ] T-R03G0505-034 CRITICAL: lift the lit drawing lifecycle (setup with memory-warning start, render with the
-  Lambert fallback on a sync or draw error, teardown, start of the fallback) into a shared VisualCoreRendering helper
-  and adopt it in Color Alchemy Spires, Harmonic Archipelago and Prism Symphony (the three `LitPartDrawing` users);
-  their fallback, lifecycle and memory tests unchanged per CLAUDE.md rule 13 (contradicts). Runs `--name lift-life-27`.
-- [ ] T-R03G0505-035 CRITICAL: lift the parity harness: Color Alchemy Spires' parity test uses the shared
-  `ParityScene`, `ParityGrid.normal/toViewer/worstError/covers` (its copies removed); new `ParityGrid.expectedTable`,
+  (contradicts). Runs `--name lift-uniforms-27`, `--name lift-uniforms-pins`. — Verified 2026-12-05: run-checks
+  lift-shared-27 (LitProgramUniformsTests 3) exit 0; golden-frame shader pins of HA, PS, RC unchanged in
+  lift-drawing-27c; CAS/HA/PS/RC parity PROBE lines byte-equal to earlier evidence in lift-parity-27
+- [X] T-R03G0505-034 CRITICAL: lift the lit drawing lifecycle (setup with memory-warning start, render with the Lambert
+  fallback on a sync or draw error, teardown, start of the fallback) into a shared VisualCoreRendering helper and adopt
+  it in Color Alchemy Spires, Harmonic Archipelago and Prism Symphony (the three `LitPartDrawing` users); their
+  fallback, lifecycle and memory tests unchanged per CLAUDE.md rule 13 (contradicts). Runs `--name lift-life-27`. —
+  Verified 2026-12-05: run-checks lift-life-rendering-27 (LitDrawingLifecycleTests, LitPartDrawingTests,
+  MemoryWarningObserverTests) and lift-memory-27 (four memory suites alone) exit 0; CAS/HA/PS fault and still suites
+  pass in lift-drawing-27c
+- [X] T-R03G0505-035 CRITICAL: lift the parity harness: Color Alchemy Spires' parity test uses the shared `ParityScene`,
+  `ParityGrid.normal/toViewer/worstError/covers` (its copies removed); new `ParityGrid.expectedTable`,
   `ParityGrid.glslCellPreamble(grid:)` (VisualCoreTestSupport) and a multi-grid draw with the leak check
   (VisualCoreRendering) adopted by the five look parity tests and the two input tests that repeat the preamble; every
-  `PROBE look-parity` value unchanged per CLAUDE.md rule 13 (contradicts). Runs `--name lift-parity-27`.
-- [ ] T-R03G0505-036 CRITICAL: lift the lit still helpers: `ProjectedCoverage.depth(_:)`, `exclusive(depth:erode:)`,
+  `PROBE look-parity` value unchanged per CLAUDE.md rule 13 (contradicts). Runs `--name lift-parity-27`. — Verified
+  2026-12-05: run-checks lift-parity-host (ParityTablesTests, ParityGeometryTests), lift-parity-rendering-27
+  (ParityRunTests 5) and lift-parity-27 (five look parity suites, RC/HH input, HH golden) exit 0; every PROBE line
+  byte-equal to earlier evidence, only the three new CAS lines added
+- [X] T-R03G0505-036 CRITICAL: lift the lit still helpers: `ProjectedCoverage.depth(_:)`, `exclusive(depth:erode:)`,
   `background(margin:)` and a glow-band statistic (band gain, far backdrop) in VisualCoreScenes; a still probe writer
   (PNG, `PROBE lit-still <id> sha256=`, write under `VC_WRITE_STILLS` via `RegressionFixtures.stillsFolder`), a lit
   pixel count and a leak-counting host destroy; `LitPartDrawing.expectedBuilds(...)` for the retire bound; adopted by
-  the lit still tests of the five games with every probe and still hash unchanged per CLAUDE.md rule 13
-  (contradicts). Runs `--name lift-stills-27`.
-- [ ] T-R03G0505-037 CRITICAL: lift the look-encoding and refusal pieces: `LitLight.encodingFields`,
+  the lit still tests of the five games with every probe and still hash unchanged per CLAUDE.md rule 13 (contradicts).
+  Runs `--name lift-stills-27`. — Verified 2026-12-05: run-checks lift-stills-host (CoverageLayersTests),
+  lift-stills-rendering-27 (StillProbeTests) and lift-stills-27 (HA, PS, RC, HH lit stills) exit 0; all 149 PROBE lines
+  byte-equal to earlier evidence; CAS in lit-27-c2
+- [X] T-R03G0505-037 CRITICAL: lift the look-encoding and refusal pieces: `LitLight.encodingFields`,
   `GlowSetting.encodingFields(_:)` and a glow-refusal prefix (`glow.<field>`), and the light-plane test helpers
-  (`perpendicular(to:)`, `inPlane(_:_:angle:)`, grid angle) in VisualCoreTestSupport; adopted by the five looks and
-  look tests with every look digest and refusal unchanged per CLAUDE.md rule 13 (contradicts). Runs
-  `--name lift-look-host`.
-- [ ] T-R03G0505-038 Prove on the GPU that glass of disc code k + 1 is tinted with the turn of tray kind k: in the lit
+  (`perpendicular(to:)`, `inPlane(_:_:angle:)`, grid angle) in VisualCoreTestSupport; adopted by the five looks and look
+  tests with every look digest and refusal unchanged per CLAUDE.md rule 13 (contradicts). Runs `--name lift-look-host`.
+  — Verified 2026-12-05: run-checks lift-look-vc-host (encoding and LightPlane suites) and lift-look-host-c (five look
+  suites) exit 0; HA, PS, RC, HH digests unchanged; CAS digest re-pinned only for I7
+- [X] T-R03G0505-038 Prove on the GPU that glass of disc code k + 1 is tinted with the turn of tray kind k: in the lit
   stills each glass kind's code-split mask reads (by chroma angle) nearest to `SpireShading.glassTint` of its own turn
-  among the 12 per FR-R03G0505-002 (partial). Runs with `--name lit-27-c1`.
-- [ ] T-R03G0505-039 Prove the emitter shows the source hue and the receiver the target hue on the GPU (sphere masks
-  by uv.x flag, nearest wheel hue) per FR-R03G0505-003 (partial). Runs with `--name lit-27-c1`.
-- [ ] T-R03G0505-040 Add a start-stack lit still with an unheld beam: its masked luminance stays ≤ the dim cap
-  (encoded) and its 4-px band gains < 0.005 from the glow per US3 and SC-R03G0505-004 (partial). Runs with
-  `--name lit-27-c1`.
-- [ ] T-R03G0505-041 Release the glow and scene targets of the effect scene on a memory warning (shared
-  `EffectScene`, adopted by every lit game) and test that no effect target survives the warning per FR-R03G0505-011
-  (partial). Runs `--name memory-27`.
-- [ ] T-R03G0505-042 Add parity grids for `cas_segment` over (arc, cells) against `SpireBeamShading.segment`, for the
+  among the 12 per FR-R03G0505-002 (partial). Runs with `--name lit-27-c1`. — Verified 2026-12-05: first run lit-27-c1
+  failed (sheen read orange at tier 0); research I7 sheen edge power 8; run-checks lit-27-c2 and lit-26-c2 exit 0, every
+  kind reads its turn at tiers 0 and 3 (margin >= 0.13 rad)
+- [X] T-R03G0505-039 Prove the emitter shows the source hue and the receiver the target hue on the GPU (sphere masks by
+  uv.x flag, nearest wheel hue) per FR-R03G0505-003 (partial). Runs with `--name lit-27-c1`. — Verified 2026-12-05:
+  run-checks lit-27-c1, lit-27-c2 and lit-26-c2: PROBE lit-ends checked 28 spheres, margin >= 0.23 rad
+- [X] T-R03G0505-040 Add a start-stack lit still with an unheld beam: its masked luminance stays ≤ the dim cap (encoded)
+  and its 4-px band gains < 0.005 from the glow per US3 and SC-R03G0505-004 (partial). Runs with `--name lit-27-c1`. —
+  Verified 2026-12-05: run-checks lit-27-c2 and lit-26-c2: PROBE lit-dim-beam luminance under the encoded cap, band gain
+  0
+- [X] T-R03G0505-041 Release the glow and scene targets of the effect scene on a memory warning (shared `EffectScene`,
+  adopted by every lit game) and test that no effect target survives the warning per FR-R03G0505-011 (partial). Runs
+  `--name memory-27`. — Verified 2026-12-05: run-check memory-27 (EffectSceneMemoryTests 2 with the bypass and observer
+  suites) exit 0
+- [X] T-R03G0505-042 Add parity grids for `cas_segment` over (arc, cells) against `SpireBeamShading.segment`, for the
   uv.x code decode against `SpireDiscCodes.code(uvx:)`, and a tier-3 glass grid (film off) per FR-R03G0505-007 and
-  research D5 (partial). Runs `--name look-27-c1`, `--name look-26-c1`.
-- [ ] T-R03G0505-043 Test `apply` and the `sceneReason` refusal of the lit drawing, or remove what stays untested
+  research D5 (partial). Runs `--name look-27-c1`, `--name look-26-c1`. — Verified 2026-12-05: run-checks lift-parity-27
+  and look-26-c1: PROBE look-parity segment 0, code 0, glass-tier3 1
+- [X] T-R03G0505-043 Test `apply` and the `sceneReason` refusal of the lit drawing, or remove what stays untested
   (public `camera`, `setReduceFlashing`), and remove the needless `try`s in the lit still tests per contracts/look.md
-  (unrequested). Runs with `--name lit-27-c1`.
-- [ ] T-R03G0505-044 Record in the implementation log and align spec/plan wording: the backdrop centre is the projected
+  (unrequested). Runs with `--name lit-27-c1`. — Verified 2026-12-05: run-checks lit-27-c2 and lit-26-c2: PROBE
+  lit-apply, lit-scene-reason and lit-camera; needless try removed in CAS and HA
+- [X] T-R03G0505-044 Record in the implementation log and align spec/plan wording: the backdrop centre is the projected
   bounds centre of the composition (tray included), and the amplitude-sum rule is implied by the two ranges (kept as a
-  guard) per FR-R03G0505-006 and data-model.md (contradicts). Runs `--name docs`.
+  guard) per FR-R03G0505-006 and data-model.md (contradicts). Runs `--name docs`. — Verified 2026-12-05: spec
+  FR-R03G0505-006 names the bounds centre, data model calls the amplitude-sum rule implied, research I6; run-check
+  docs-c1 exit 0

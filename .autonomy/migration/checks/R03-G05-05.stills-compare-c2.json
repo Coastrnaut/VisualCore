@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/color-alchemy-spires/stills-lit"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/color-alchemy-spires/stills-lit",
+  "elapsed_seconds": 0.738,
+  "exit_code": 0,
+  "finished": "2026-12-05T08:12:34+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.stills-compare-c2.log",
+  "log_sha256": "56c17dff117d87acdc4ebb7192da03accae44d2c6e8dd5c0cbe03b31c0ecc47b",
+  "name": "stills-compare-c2",
+  "started": "2026-12-05T08:12:33+00:00",
+  "timed_out": false
+}

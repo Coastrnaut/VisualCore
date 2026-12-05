@@ -15,6 +15,9 @@
 // R03-G04-09 T-R03G0409-009 (agent F): that scene is the shared `ParityScene` (VisualCoreRendering) with
 // `setLookUniforms` as its uniform closure; the cell angles are `ParityGrid.normal`/`toViewer` and the per-pixel
 // comparison is `ParityGrid.covers`/`worstError` (VisualCoreTestSupport). Cases, PROBE lines and bounds unchanged.
+// R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the fragment's cell preamble is the shared
+// `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)` and the draw the
+// shared `ParityRun.draw` (one host per grid, as before); fragment sources, cases, bounds and PROBE values unchanged.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -91,56 +94,39 @@ import VisualCoreTestSupport
     /// cell from `gl_FragCoord` and writes `rc_shade` of the class, role, the cell's normal and view, and s.
     static func fragment(_ parityCase: ParityCase) -> String {
         let role: SIMD3<Double> = parityCase.role
-        let roleLiteral: String = "vec3(\(GLSLLiteral.float(role.x)), \(GLSLLiteral.float(role.y)), \(GLSLLiteral.float(role.z)))"
-        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
-        let main: String = """
-        uniform vec2 u_resolution;
-        out vec4 color;
-        void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
-            float a = \(halfPi) * cell.x / 63.0;
-            float b = \(halfPi) * cell.y / 63.0;
-            vec3 n = vec3(sin(a), 0.0, cos(a));
-            vec3 v = vec3(0.0, sin(b), cos(b));
-            vec3 o = rc_shade(\(classCode(parityCase.partClass)), \(roleLiteral), n, v, \(GLSLLiteral.float(parityCase.sheet)));
+        let roleLiteral: String = GLSLLiteral.vec3(role)
+        let code: Int = classCode(parityCase.partClass)
+        let sheet: String = GLSLLiteral.float(parityCase.sheet)
+        let main: String = ParityGrid.glslCellPreamble(grid: grid) + """
+            vec3 o = rc_shade(\(code), \(roleLiteral), n, v, \(sheet));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """
         return RippleClockworkShaders.header + "\n" + RippleClockworkShaders.shadingFunction + "\n" + main
     }
 
-    /// Draws `scene` into a 64 × 64 point view; returns the RGBA8 pixels (bottom row first) and the pixel size,
-    /// after checking for no host error and no leaked GPU object.
+    /// Draws `scene` into a 64 × 64 point view on its own host (the shared `ParityRun.draw` of one scene); returns the
+    /// RGBA8 pixels (bottom row first) and the pixel size, after checking for a drawn frame, no scene or host error
+    /// and no leaked GPU object.
     static func render(_ scene: ParityScene,
                        name: String) throws -> (pixels: [UInt8], width: Int, height: Int) {
-        let host: RenderHost = try RenderHost(scene: scene)
-        host.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
-        host.view.layoutIfNeeded()
-        let drawn: Bool = host.renderOneFrame(present: false)
-        #expect(drawn, "\(name): frame drawn")
-        #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
-        let pixels: [UInt8] = host.readPixels()
-        let size: (width: Int, height: Int) = host.pixelSize
-        host.destroy()
-        #expect(host.resources.stats.leaked == 0, "\(name): leaked GPU objects")
-        return (pixels, size.width, size.height)
+        var drawn: (pixels: [UInt8], width: Int, height: Int) = ([], 0, 0)
+        let leaked: Int = try ParityRun.draw([scene], side: grid, scene: { (one: ParityScene) -> ParityScene in
+            one
+        }, inspect: { (_: ParityScene, frame: ParityFrame) -> Void in
+            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
+            drawn = (frame.pixels, frame.width, frame.height)
+        })
+        #expect(leaked == 0, "\(name): leaked GPU objects")
+        return drawn
     }
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
     static func expectedTable(_ parityCase: ParityCase, look: ClockLook) -> [SIMD3<Int>] {
-        var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
-        for cy in 0..<grid {
-            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
-            for cx in 0..<grid {
-                let shaded: SIMD3<Double> = ClockShading.shade(parityCase.partClass, role: parityCase.role,
-                                                               normal: ParityGrid.normal(cx), toViewer: v, look: look,
-                                                               sheet: parityCase.sheet)
-                var bytes: SIMD3<Int> = .zero
-                for c in 0..<3 { bytes[c] = Int((min(max(shaded[c], 0), 1) * 255).rounded()) }
-                table[cy * grid + cx] = bytes
-            }
+        ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
+            ClockShading.shade(parityCase.partClass, role: parityCase.role, normal: ParityGrid.normal(cx),
+                               toViewer: ParityGrid.toViewer(cy), look: look, sheet: parityCase.sheet)
         }
-        return table
     }
 
     // MARK: - T-R03G0205-013

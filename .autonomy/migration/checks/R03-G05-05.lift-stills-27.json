@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r0505-liftstill27",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+    "RippleClockworkExperienceTests/RippleClockworkLitStillTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r0505-liftstill27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests RippleClockworkExperienceTests/RippleClockworkLitStillTests HarmonicHelixExperienceTests/HarmonicHelixLitStillTests",
+  "elapsed_seconds": 151.692,
+  "exit_code": 0,
+  "finished": "2026-12-05T08:15:11+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-stills-27.log",
+  "log_sha256": "f0882bb48a2e7bf2964ca6e0acee68ef7d69cb4ab331cc97604e834b54840071",
+  "name": "lift-stills-27",
+  "started": "2026-12-05T08:12:39+00:00",
+  "timed_out": false
+}

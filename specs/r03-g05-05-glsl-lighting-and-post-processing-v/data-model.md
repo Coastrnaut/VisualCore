@@ -36,6 +36,7 @@ Stateless. `flashes(_:swing:darker:)` (defaults 0.1, 0.8), `mostInWindow(_:windo
 | filmThickness | Double | 100 … 1,000 (nm) | 420 |
 | filmIndex | Double | 1.2 … 2.0 (shared) | 1.45 |
 | filmStrength | Double | 0 … 1 | 0.35 / 0.35 / 0.20 / 0 |
+| (constant) sheenEdgePower | Double | 8 | the sheen weight (1 − cosθ)^8 keeps it at the edges (research I7) |
 | beamCore | Double | 0 … 4 | 1.6 |
 | pulseLength | Double | 0.05 … 1 | 0.25 |
 | pulseAmplitude | Double | 0 … 0.5 | 0.20 / 0.20 / 0.15 / 0 |
@@ -44,7 +45,8 @@ Stateless. `flashes(_:swing:darker:)` (defaults 0.1, 0.8), `mostInWindow(_:windo
 | backdrop | RadialGradient | shared; each channel ≤ 0.05 | inner (0.030, 0.020, 0.045), outer (0.004, 0.003, 0.008), radius 1, falloff 1.5 |
 | glow | GlowSetting? | shared, softStartAbove 0.25 | (0.55, 0.5, 1.0, 8, 0) / (0.55, 0.5, 0.9, 6, 0) / (0.55, 0.5, 0.8, 4, 1) / nil |
 
-Cross-field rule: pulseAmplitude + rhythmAmplitude ≤ 0.8. Check order (research D7): tier, non-finite numbers in
+Cross-field rule: pulseAmplitude + rhythmAmplitude ≤ 0.8 (already implied by the two ranges, 0.5 + 0.3; kept as a
+guard should a range widen). Check order (research D7): tier, non-finite numbers in
 field order, ranges in field order, the cross-field rule, beat period, backdrop channels ≤ 0.05, then the glow. Values
 are proposals tuned by the probe (T-002) and recorded in plan §Implementation decisions.
 

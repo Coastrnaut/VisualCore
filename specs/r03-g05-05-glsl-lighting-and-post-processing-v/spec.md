@@ -258,10 +258,11 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G0505-001**: The parts MUST be lit with one directional key light, a hemisphere ambient term and a specular
   highlight, in linear light, in GLSL ES programs of the experience compiled through the shared shader path; the base
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
-- **FR-R03G0505-002**: Glass discs MUST be tinted with the hue-wheel colour of their kind's turn (`HueWheel.z12` at
-  step δ) and add the shared rim emission and, on tiers 0 … 2, the shared thin-film sheen, both kept below the glow's
-  soft start; plinths, fixed-spire bases and the tray's pads MUST be lit pale stone (the tray's discs are glass),
-  rocks lit dark stone and fixed-spire tips lit gold, none emitting above the glow's soft start.
+- **FR-R03G0505-002**: Glass discs MUST be tinted with the hue-wheel colour of their kind's turn (`HueWheel.z12` at step
+  δ) and add the shared rim emission and, on tiers 0 … 2, the shared thin-film sheen at the grazing edges (so the face
+  keeps its turn's tint), both kept below the glow's soft start; plinths, fixed-spire bases and the tray's pads MUST be
+  lit pale stone (the tray's discs are glass), rocks lit dark stone and fixed-spire tips lit gold, none emitting above
+  the glow's soft start.
 - **FR-R03G0505-003**: Every beam segment MUST be drawn in the hue-wheel colour of its hue: segment 0 the source,
   segment j the field's trace after cell j − 1, the emitter sphere the source and the receiver sphere the beam's
   target; the segment of a vertex MUST follow from its arc-length fraction so that each turn sits at a cell centre.
@@ -272,8 +273,9 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   integer beat (frame index modulo the beat period) and never from wall-clock time; Reduce Motion holds the beat at 0.
   Unheld beams and their receivers MUST NOT emit and their whole linear colour is capped at luminance 0.25.
 - **FR-R03G0505-006**: The frame MUST be drawn over a radial gradient backdrop centred on the projection of the
-  board's centre, brightest there and falling to its outer colour at the frame's corners, below 5 % luminance
-  everywhere; the gradient MUST be a shared VisualCore function with a GLSL twin (proposal).
+  composition's bounds centre (the bounding-sphere centre of board and tray), brightest there and falling to its outer
+  colour at the frame's corners, below 5 % luminance everywhere; the gradient MUST be a shared VisualCore function with
+  a GLSL twin (proposal).
 - **FR-R03G0505-007**: The shading MUST have a CPU twin evaluated from the same look settings; GPU and twin MUST agree
   within 2/255 per 8-bit channel on a parity grid for every part class and the backdrop on both simulator runtimes.
 - **FR-R03G0505-008**: The frame MUST pass through the shared emissive pass configured from the tier's shared

@@ -37,6 +37,12 @@
 //     share one lift, are skipped and counted); each still prints `PROBE lit-still <id> sha256=<hex>` of its PNG
 //     bytes and, when `VC_WRITE_STILLS` names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written
 //     there as <id>.png.
+// R03-G05-05 T-R03G0505-036 (CLAUDE.md rule 13): the layer depth, the exclusive (1-px eroded) class pixels, the
+// background, the unions and the glow-band statistic are the shared `ProjectedCoverage` layer helpers of
+// VisualCoreScenes; the PNG probe, the lit-pixel count, the leak-counting destroy and the retire-bound expectation are
+// the shared `StillProbe`, `RenderHost.destroyCountingLeaks()` and `LitPartDrawing.expectedBuilds` of
+// VisualCoreRendering; the stills folder is `RegressionFixtures.stillsFolder`. Every probe value and still hash is
+// unchanged.
 // Every host is destroyed with no leaked GPU object. No wall-clock asserts. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -73,8 +79,6 @@ import VisualCoreTestSupport
     static let heldFrame: Int = 137
     /// The beat of the tick-step test: tick 1 at the standard period 420.
     static let tickBeat: Int = 60
-    /// A channel above this value is not black.
-    static let blackThreshold: UInt8 = 8
     /// Membranes with fewer measured pixels are skipped and counted (SC-002).
     static let leastMembranePixels: Int = 60
     /// A checked membrane's visible lifts must span at least scale ÷ this divisor (10: a v spread of 0.2).
@@ -153,8 +157,8 @@ import VisualCoreTestSupport
     static func effectScene(_ entry: ArchipelagoCurriculumEntry, settings: ArchipelagoSettings? = nil, tier: Int = 0,
                             reduceFlashing: Bool = false) throws -> EffectScene {
         let look: ArchipelagoLook = try Self.look(tier)
-        return try HarmonicArchipelagoLitDrawing.effectScene(level: entry.level, settings: settings ?? entry.target,
-                                                             look: look, reduceFlashing: reduceFlashing)
+        return HarmonicArchipelagoLitDrawing.effectScene(level: entry.level, settings: settings ?? entry.target,
+                                                         look: look, reduceFlashing: reduceFlashing)
     }
 
     /// The lit drawing inside an effect scene.
@@ -162,30 +166,15 @@ import VisualCoreTestSupport
         scene.content as? HarmonicArchipelagoLitDrawing
     }
 
-    /// Destroys `host` and checks that no GPU object leaked.
+    /// Destroys `host` and checks that no GPU object leaked (the shared `destroyCountingLeaks`).
     static func finish(_ host: RenderHost, _ label: String) {
-        host.destroy()
-        #expect(host.resources.stats.leaked == 0, "\(label): leaked GPU objects")
-    }
-
-    /// Whether the pixel at byte offset `offset` has a channel above the black threshold.
-    static func lit(_ rgba: [UInt8], _ offset: Int) -> Bool {
-        rgba[offset] > blackThreshold || rgba[offset + 1] > blackThreshold || rgba[offset + 2] > blackThreshold
+        #expect(host.destroyCountingLeaks() == 0, "\(label): leaked GPU objects")
     }
 
     /// Rec. 709 luminance of the decoded pixel at byte offset `offset` (forwards to the shared
     /// `FlashCounter.linearLuminance`, R03-G05-05).
     static func luminance(_ rgba: [UInt8], _ offset: Int) -> Double {
         FlashCounter.linearLuminance(rgba: rgba, offset: offset)
-    }
-
-    /// The count of pixels of `image` with a channel above the black threshold.
-    static func litPixels(_ image: StillImage) -> Int {
-        var count: Int = 0
-        for p in 0..<(image.width * image.height) where lit(image.rgba, p * 4) {
-            count += 1
-        }
-        return count
     }
 
     /// The framing camera's view-projection at aspect 1.
@@ -231,31 +220,19 @@ import VisualCoreTestSupport
         layers.append(island)
         layers.append(stone)
         layers.append(storm)
-        let count: Int = size * size
-        var depth: [Int] = [Int](repeating: 0, count: count)
-        for layer in layers {
-            for p in 0..<count where layer.cells[p] { depth[p] += 1 }
-        }
-        /// The cells of `layer` that no other layer covers, eroded by 1 px.
-        func only(_ layer: ProjectedCoverage) -> ProjectedCoverage {
-            var cells: [Bool] = [Bool](repeating: false, count: count)
-            for p in 0..<count { cells[p] = layer.cells[p] && depth[p] == 1 }
-            return ProjectedCoverage(size: size, cells: cells).eroded(radius: 1)
-        }
+        let depth: [Int] = ProjectedCoverage.depth(layers)
         var membraneOnly: [ProjectedCoverage] = []
-        var heldUnion: [Bool] = [Bool](repeating: false, count: count)
+        var heldLayers: [ProjectedCoverage] = []
         for (b, membrane) in membranes.enumerated() {
-            membraneOnly.append(only(membrane))
+            membraneOnly.append(membrane.exclusive(depth: depth, erode: 1))
             guard b < held.count, held[b] else { continue }
-            for p in 0..<count where membrane.cells[p] { heldUnion[p] = true }
+            heldLayers.append(membrane)
         }
         let parts: ProjectedCoverage = ProjectedCoverage.mask(allMeshes, viewProjection: matrix, size: size)
-        let near: ProjectedCoverage = parts.dilated(radius: 1)
-        var background: [Bool] = [Bool](repeating: false, count: count)
-        for p in 0..<count { background[p] = !near.cells[p] }
-        return SceneMasks(heldMembranes: ProjectedCoverage(size: size, cells: heldUnion), parts: parts,
-                          membraneOnly: membraneOnly, islandOnly: only(island), stoneOnly: only(stone),
-                          stormOnly: only(storm), background: ProjectedCoverage(size: size, cells: background))
+        return SceneMasks(heldMembranes: ProjectedCoverage.union(heldLayers, size: size), parts: parts,
+                          membraneOnly: membraneOnly, islandOnly: island.exclusive(depth: depth, erode: 1),
+                          stoneOnly: stone.exclusive(depth: depth, erode: 1),
+                          stormOnly: storm.exclusive(depth: depth, erode: 1), background: parts.background(margin: 1))
     }
 
     /// Draws `entry` at its target setting, beat 0 and `tier`: the lit drawing without glow and the effect scene with
@@ -272,7 +249,7 @@ import VisualCoreTestSupport
             #expect(isHeld, "\(id): membrane \(b) is not held at the target")
         }
 
-        let drawing: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let drawing: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: entry.level, settings: entry.target, look: look, reduceFlashing: false)
         drawing.setBeat(0)
         let host: RenderHost = try RenderHost(scene: drawing)
@@ -300,11 +277,11 @@ import VisualCoreTestSupport
     /// background must be present). `glow` measures the glowing frame instead (diagnostics only).
     static func checkOrder(_ m: LitMeasure, glow: Bool = false) {
         let frame: StillImage = glow ? m.withGlow : m.withoutGlow
-        let count: Int = m.masks.parts.cells.count
-        var membraneCells: [Bool] = [Bool](repeating: false, count: count)
+        var heldOnly: [ProjectedCoverage] = []
         for (b, membrane) in m.masks.membraneOnly.enumerated() where b < m.held.count && m.held[b] {
-            for p in 0..<count where membrane.cells[p] { membraneCells[p] = true }
+            heldOnly.append(membrane)
         }
+        let membraneCells: [Bool] = ProjectedCoverage.union(heldOnly, size: m.masks.parts.size).cells
         let names: [String] = ["membrane", "island", "stone", "storm", "background"]
         let layers: [[Bool]] = [membraneCells, m.masks.islandOnly.cells, m.masks.stoneOnly.cells,
                                 m.masks.stormOnly.cells, m.masks.background.cells]
@@ -438,31 +415,16 @@ import VisualCoreTestSupport
     static func glowStatistics(_ m: LitMeasure,
                                withGlow: StillImage? = nil) -> (gain: Double, band: Int, far: Double, farCount: Int) {
         let glowing: StillImage = withGlow ?? m.withGlow
-        let count: Int = glowing.width * glowing.height
-        let near: [Bool] = m.masks.heldMembranes.dilated(radius: bandRadius).cells
-        let reach: [Bool] = m.masks.parts.dilated(radius: farRadius).cells
-        let parts: [Bool] = m.masks.parts.cells
-        var withSum: Double = 0
-        var withoutSum: Double = 0
-        var band: Int = 0
-        var farSum: Double = 0
-        var farCount: Int = 0
-        for p in 0..<count {
-            if near[p] && !parts[p] {
-                withSum += luminance(glowing.rgba, p * 4)
-                withoutSum += luminance(m.withoutGlow.rgba, p * 4)
-                band += 1
-            }
-            if !reach[p] {
-                farSum += luminance(glowing.rgba, p * 4)
-                farCount += 1
-            }
-        }
-        let gain: Double = band > 0 ? (withSum - withoutSum) / Double(band) : 0
-        let far: Double = farCount > 0 ? farSum / Double(farCount) : 0
+        let plain: StillImage = m.withoutGlow
+        let stats: GlowBandStatistic = ProjectedCoverage.glowBand(
+            source: m.masks.heldMembranes, parts: m.masks.parts, bandRadius: bandRadius, farRadius: farRadius,
+            glowing: { (p: Int) -> Double in Self.luminance(glowing.rgba, p * 4) },
+            plain: { (p: Int) -> Double in Self.luminance(plain.rgba, p * 4) })
+        let gain: Double = stats.gain
+        let far: Double = stats.far
         print("PROBE glow-band \(m.id) tier=\(m.tier) size=\(glowing.width) gain=\(String(format: "%.5f", gain)) "
-              + "band=\(band) background=\(String(format: "%.5f", far)) far=\(farCount)")
-        return (gain, band, far, farCount)
+              + "band=\(stats.band) background=\(String(format: "%.5f", far)) far=\(stats.farCount)")
+        return (gain, stats.band, far, stats.farCount)
     }
 
     /// The flashes of one luminance series (research D8, as Prism Symphony's lit tests): swings of at least 0.1
@@ -512,18 +474,20 @@ import VisualCoreTestSupport
     @discardableResult
     static func expectRebuilds(_ drawing: HarmonicArchipelagoLitDrawing, builds: Int, programs: Int, retired: Int,
                                changed: Int, parts: Int, classes: Int, label: String) -> Bool {
-        let bounded: Bool = retired + changed > LitPartDrawing<ArchipelagoLitKey>.retiredLimit
-        if bounded {
-            #expect(drawing.partBuilds == builds + changed + parts,
+        let expected: LitRebuildExpectation = LitPartDrawing<ArchipelagoLitKey>.expectedBuilds(
+            builds: builds, programs: programs, retired: retired, changed: changed, parts: parts, classes: classes)
+        if expected.bounded {
+            #expect(drawing.partBuilds == expected.partBuilds,
                     "\(label): the \(changed) changed parts, then all \(parts) parts once after the bound")
             #expect(drawing.retiredCount == 0, "\(label): the bound released every retired renderer")
-            #expect(drawing.programBuilds == programs + classes,
+            #expect(drawing.programBuilds == expected.programBuilds,
                     "\(label): the retire bound rebuilds each class's program once")
         } else {
-            #expect(drawing.partBuilds == builds + changed, "\(label): only the \(changed) changed parts are rebuilt")
-            #expect(drawing.programBuilds == programs, "\(label): no program is recompiled")
+            #expect(drawing.partBuilds == expected.partBuilds,
+                    "\(label): only the \(changed) changed parts are rebuilt")
+            #expect(drawing.programBuilds == expected.programBuilds, "\(label): no program is recompiled")
         }
-        return bounded
+        return expected.bounded
     }
 
     /// The number of distinct part classes (programs) in `snapshot`.
@@ -765,10 +729,10 @@ import VisualCoreTestSupport
         let look: ArchipelagoLook = try Self.look(0)
         #expect(snapshot.parts.count > 2, "the build failure needs more than two parts")
 
-        let setupFailure: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let setupFailure: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: entry.level, settings: entry.target, look: look, reduceFlashing: false)
         setupFailure.failSetupForTesting = true
-        let buildFailure: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let buildFailure: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: entry.level, settings: entry.target, look: look, reduceFlashing: false)
         buildFailure.failAfterBuildsForTesting = 2
         let cases: [(String, HarmonicArchipelagoLitDrawing)] = [("program", setupFailure), ("build", buildFailure)]
@@ -776,7 +740,7 @@ import VisualCoreTestSupport
             drawing.setBeat(0)
             let host: RenderHost = try RenderHost(scene: drawing)
             let image: StillImage = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
-            let count: Int = Self.litPixels(image)
+            let count: Int = StillProbe.litPixels(image)
             print("PROBE lit-fallback \(entry.level.id) \(name) lit=\(count) reason=\(drawing.fallbackReason ?? "nil")")
             #expect(drawing.fallbackReason != nil, "\(name): a forced failure reports a reason")
             #expect(host.lastError == nil, "\(name): the host keeps presenting")
@@ -816,13 +780,13 @@ import VisualCoreTestSupport
             boundsCentre: base.boundsCentre, boundsRadius: base.boundsRadius)
 
         let look: ArchipelagoLook = try Self.look(0)
-        let drawing: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let drawing: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: entry.level, settings: entry.target, look: look, reduceFlashing: false)
         drawing.useSnapshotForTesting(doctored)
         drawing.setBeat(0)
         let host: RenderHost = try RenderHost(scene: drawing)
         let image: StillImage = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
-        let count: Int = Self.litPixels(image)
+        let count: Int = StillProbe.litPixels(image)
         print("PROBE lit-interference \(entry.level.id) membrane=\(membrane.index) lit=\(count) "
               + "reason=\(drawing.interferenceReason ?? "nil")")
         #expect(drawing.interferenceReason != nil, "the refused membrane is recorded")
@@ -844,7 +808,7 @@ import VisualCoreTestSupport
         let host: RenderHost = try RenderHost(scene: scene)
         let size: Int = Self.workSize
         let first: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
-        #expect(Self.litPixels(first) > 0, "the first frame shows the scene")
+        #expect(StillProbe.litPixels(first) > 0, "the first frame shows the scene")
 
         drawing.releaseGPU()
         #expect(drawing.gpuParts == 0, "releaseGPU holds no part")
@@ -909,7 +873,7 @@ import VisualCoreTestSupport
         }
 
         let look: ArchipelagoLook = try Self.look(0)
-        let drawing: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let drawing: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: level, settings: entry.target, look: look, reduceFlashing: false)
         drawing.setBeat(0)
         let host: RenderHost = try RenderHost(scene: drawing)
@@ -961,7 +925,7 @@ import VisualCoreTestSupport
         }
         #expect(!changed.isEmpty && changed.count <= membranes, "tick step: \(changed.count) of \(membranes)")
 
-        let drawing: HarmonicArchipelagoLitDrawing = try HarmonicArchipelagoLitDrawing(
+        let drawing: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(
             level: level, settings: entry.target, look: look, reduceFlashing: false)
         drawing.setBeat(0)
         let host: RenderHost = try RenderHost(scene: drawing)
@@ -989,7 +953,7 @@ import VisualCoreTestSupport
 
     @Test func litStillsShowTheLook() throws {
         let curriculum: ArchipelagoCurriculum = try ArchipelagoCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         for id in Self.stillIDs {
             let entry: ArchipelagoCurriculumEntry = try Self.entry(id, in: curriculum)
             let m: LitMeasure = try Self.measure(entry, tier: 0)
@@ -997,13 +961,8 @@ import VisualCoreTestSupport
             Self.checkOrder(m)
             Self.checkThirds(m)
 
-            let png: Data = try StillImageEncoder.pngData(m.withGlow)
-            print("PROBE lit-still \(id) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-            if let folder, !folder.isEmpty {
-                let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                try png.write(to: directory.appendingPathComponent("\(id).png"))
-            }
+            let hex: String = try StillProbe.record(m.withGlow, id: id, folder: folder)
+            print(StillProbe.line(id: id, sha256: hex))
         }
     }
 }

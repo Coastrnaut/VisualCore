@@ -209,10 +209,8 @@ public struct SpireLook: Sendable, Equatable {
             return try GlowSetting(threshold: threshold, knee: knee, intensity: intensity, radius: radius,
                                    quality: quality, softStartAbove: softStartAbove)
         } catch {
-            switch error {
-            case let .range(field, value):
-                throw .range(field: "glow." + field, value: value)
-            }
+            let refusal: (field: String, value: Double) = error.prefixed()
+            throw .range(field: refusal.field, value: refusal.value)
         }
     }
 
@@ -353,11 +351,7 @@ public struct SpireLookTable: Sendable, Equatable {
 
     /// The canonical line of one look, LF-terminated.
     private static func line(_ look: SpireLook) -> String {
-        let light: LitLight = look.light
-        var fields: [String] = [String(look.tier), LookEncoding.vector(light.keyLight)]
-        fields.append(LookEncoding.number(light.keyIntensity))
-        fields += [LookEncoding.vector(light.ambientSky), LookEncoding.vector(light.ambientGround)]
-        fields += [light.specularPower, light.specularIntensity].map(LookEncoding.number)
+        var fields: [String] = [String(look.tier)] + look.light.encodingFields
         fields += [look.glassRimPower, look.glassRimIntensity, look.glassTint].map(LookEncoding.number)
         fields += [look.filmThickness, look.filmIndex, look.filmStrength].map(LookEncoding.number)
         fields += [look.beamCore, look.pulseLength, look.pulseAmplitude, look.rhythmAmplitude]
@@ -365,12 +359,7 @@ public struct SpireLookTable: Sendable, Equatable {
         fields.append(String(look.beatPeriod))
         fields += [LookEncoding.vector(look.backdrop.inner), LookEncoding.vector(look.backdrop.outer)]
         fields += [look.backdrop.radius, look.backdrop.falloff].map(LookEncoding.number)
-        if let glow = look.glow {
-            fields += [glow.threshold, glow.knee, glow.intensity].map(LookEncoding.number)
-            fields += [String(glow.radius), String(glow.quality)]
-        } else {
-            fields.append("none")
-        }
+        fields += GlowSetting.encodingFields(look.glow)
         return LookEncoding.line(fields)
     }
 

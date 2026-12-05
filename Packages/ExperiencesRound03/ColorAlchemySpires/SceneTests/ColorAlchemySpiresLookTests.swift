@@ -57,6 +57,7 @@
 import Foundation
 import Testing
 import VisualCoreMath
+import VisualCoreTestSupport
 import VisualCoreScenes
 import VisualCoreShaderSource
 import VisualCoreDiagnostics
@@ -76,8 +77,9 @@ import ColorAlchemySpiresCore
 
     /// The look reason code of every refusal.
     static let reasonCode: String = "r3-g05.look"
-    /// The pinned digest of `SpireLookTable.standard` (T-R03G0505-023 pins it after two agreeing host runs).
-    static let pinnedDigest: String = "c35ac82046e23bcbfe868d7a9606a4400c47d98ec1e9528195322f2826211d75"
+    /// The pinned digest of `SpireLookTable.standard` (T-R03G0505-023 pins it after two agreeing host runs; re-pinned
+    /// with the sheen edge power, research I7).
+    static let pinnedDigest: String = "6bb8f349856885ba8492c2c8f66d74297c0b0f1b7cf6814acde65aa6f4e18e31"
     /// Grid cells per axis of the twin sweep.
     static let gridSize: Int = 32
     /// The highest non-emissive cap (clarification 3) and the glow's soft-start floor.
@@ -132,17 +134,6 @@ import ColorAlchemySpiresCore
         0.2126 * encoded.x + 0.7152 * encoded.y + 0.0722 * encoded.z
     }
 
-    /// True when every channel is finite and within 0 … 1.
-    static func inUnitRange(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1
-            && c.z >= 0 && c.z <= 1
-    }
-
-    /// True when every channel is finite.
-    static func isFinite(_ c: SIMD3<Double>) -> Bool {
-        c.x.isFinite && c.y.isFinite && c.z.isFinite
-    }
-
     /// The largest channel difference of two colours.
     static func difference(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double {
         max(abs(a.x - b.x), abs(a.y - b.y), abs(a.z - b.z))
@@ -150,29 +141,17 @@ import ColorAlchemySpiresCore
 
     /// The unit vector of `v`, or the zero vector below `LitShading.zeroLengthSquared`.
     static func normalized(_ v: SIMD3<Double>) -> SIMD3<Double> {
-        let squared: Double = v.x * v.x + v.y * v.y + v.z * v.z
-        guard squared >= LitShading.zeroLengthSquared else { return SIMD3<Double>(0, 0, 0) }
-        return v / squared.squareRoot()
-    }
-
-    /// The cross product a × b.
-    static func cross(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> SIMD3<Double> {
-        SIMD3<Double>(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
+        LightPlane.normalized(v, zeroBelow: LitShading.zeroLengthSquared)
     }
 
     /// A unit vector perpendicular to `l`, so that `l` and it span the light's plane.
     static func perpendicular(to l: SIMD3<Double>) -> SIMD3<Double> {
-        normalized(cross(l, SIMD3<Double>(0, 1, 0)))
-    }
-
-    /// The direction at angle `angle` from `l` towards `p`.
-    static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double> {
-        l * cos(angle) + p * sin(angle)
+        LightPlane.perpendicular(to: l, zeroBelow: LitShading.zeroLengthSquared)
     }
 
     /// The angle of grid index `i`: π · i / 31 (front and back of the light).
     static func gridAngle(_ i: Int) -> Double {
-        Double.pi * Double(i) / Double(gridSize - 1)
+        LightPlane.gridAngle(i, span: Double.pi, count: gridSize)
     }
 
     /// The look of `tier` from the standard table.
@@ -225,7 +204,7 @@ import ColorAlchemySpiresCore
                                                      filmIndex: look.filmIndex)) ?? SIMD3<Double>(0, 0, 0)
             }
             let sum: SIMD3<Double> = tint * SpireShading.glassAlbedo * base + spec + tint * rim
-                + film * (look.filmStrength * (1 - cosTheta))
+                + film * (look.filmStrength * Foundation.pow(1 - cosTheta, SpireShading.sheenEdgePower))
             return LitShading.capLuminance(sum, cap: SpireShading.glassCap)
         case .tip:
             return LitShading.capLuminance(SpireShading.tipColor * SpireShading.tipAlbedo * base + spec,
@@ -850,8 +829,9 @@ import ColorAlchemySpiresCore
                                                           hue: 5, arc: 0.4, beat: 30, held: held)
                         let l: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer, look: look,
                                                            hue: 5, arc: 0.4, beat: 30, held: held)
-                        #expect(Self.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
-                        #expect(Self.isFinite(l), "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
+                        #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass) n=\(normal) v=\(viewer): \(c)")
+                        #expect(LightPlane.isFinite(l),
+                                "tier \(tier) \(partClass) linear n=\(normal) v=\(viewer): \(l)")
                     }
                 }
             }
@@ -870,11 +850,12 @@ import ColorAlchemySpiresCore
             var outOfRange: Int = 0
             var highest: [Double] = [Double](repeating: 0, count: PartClass.allCases.count)
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for partClass in fixedClasses {
-                        if !Self.inUnitRange(Self.color(partClass, normal: normal, toViewer: viewer, look: look)) {
+                        let shaded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer, look: look)
+                        if !LightPlane.inUnitRange(shaded) {
                             outOfRange += 1
                         }
                         let y: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
@@ -882,8 +863,8 @@ import ColorAlchemySpiresCore
                         highest[partClass.rawValue] = max(highest[partClass.rawValue], y)
                     }
                     for hue in Self.hues {
-                        if !Self.inUnitRange(Self.color(.glass, normal: normal, toViewer: viewer, look: look,
-                                                        hue: hue)) {
+                        if !LightPlane.inUnitRange(Self.color(.glass, normal: normal, toViewer: viewer, look: look,
+                                                              hue: hue)) {
                             outOfRange += 1
                         }
                         let glass: Double = Self.luminance(Self.linear(.glass, normal: normal, toViewer: viewer,
@@ -894,7 +875,7 @@ import ColorAlchemySpiresCore
                                 let c: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
                                                                   look: look, hue: hue, arc: top.arc,
                                                                   beat: top.beat, held: held)
-                                if !Self.inUnitRange(c) { outOfRange += 1 }
+                                if !LightPlane.inUnitRange(c) { outOfRange += 1 }
                             }
                             let dim: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                          look: look, hue: hue, arc: top.arc,
@@ -924,9 +905,9 @@ import ColorAlchemySpiresCore
             let p: SIMD3<Double> = Self.perpendicular(to: l)
             let beats: [Int] = [0, look.beatPeriod / 4, look.beatPeriod - 1]
             for i in angles {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in angles {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for partClass in PartClass.allCases {
                         for hue in [0, 4, 11, 13, -1] {
                             for arc in arcs {
@@ -973,9 +954,9 @@ import ColorAlchemySpiresCore
         for hue in Self.hues {
             var peak: Double = 0
             for i in 0..<n {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in 0..<n {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     let c: SIMD3<Double> = Self.color(.beam, normal: normal, toViewer: viewer, look: look, hue: hue,
                                                       arc: top.arc, beat: top.beat, held: true)
                     peak = max(peak, Self.encodedLuminance(c))
@@ -993,7 +974,7 @@ import ColorAlchemySpiresCore
             let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
             let viewer: SIMD3<Double> = Self.perpendicular(to: l)
             // The rim normal ⟂ the view and ⟂ the light (no diffuse on either sample), facing up rather than down.
-            var rimNormal: SIMD3<Double> = Self.normalized(Self.cross(l, viewer))
+            var rimNormal: SIMD3<Double> = Self.normalized(LightPlane.cross(l, viewer))
             if rimNormal.z < 0 { rimNormal = -rimNormal }
             for hue in Self.hues {
                 let rim: Double = Self.luminance(Self.linear(.glass, normal: rimNormal, toViewer: viewer, look: look,
@@ -1017,7 +998,7 @@ import ColorAlchemySpiresCore
                                                       hue: 7, arc: 0.3, held: held)
                     let y: Double = Self.luminance(Self.linear(partClass, normal: normal, toViewer: viewer,
                                                                look: look, hue: 7, arc: 0.3, held: held))
-                    #expect(Self.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
+                    #expect(LightPlane.inUnitRange(c), "tier \(tier) \(partClass): \(c)")
                     #expect(y > 0, "tier \(tier) \(partClass) held \(held): the ambient term remains")
                 }
             }
@@ -1040,7 +1021,7 @@ import ColorAlchemySpiresCore
                 let encoded: SIMD3<Double> = SpireShading.backdropColor(q: q, look: look)
                 #expect(Self.difference(encoded, LitShading.encode(got)) <= Self.twinTolerance,
                         "tier \(tier) q \(q): sRGB encode of the backdrop")
-                #expect(Self.inUnitRange(encoded))
+                #expect(LightPlane.inUnitRange(encoded))
                 if q.isFinite {
                     // mix(inner, outer, clamp(q ÷ radius, 0, 1)^falloff), recomputed (spec §Backdrop).
                     let t: Double = pow(min(max(q / Self.backdropRadius, 0), 1), Self.backdropFalloff)
@@ -1352,9 +1333,9 @@ import ColorAlchemySpiresCore
             var highest: Double = 0
             var varying: Int = 0
             for i in stride(from: 0, to: n, by: 3) {
-                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(i))
+                let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(i))
                 for j in stride(from: 0, to: n, by: 3) {
-                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(j))
+                    let viewer: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(j))
                     for hue in Self.hues {
                         for partClass in [PartClass.beam, .emitter, .receiver] {
                             let reference: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
@@ -1463,7 +1444,7 @@ import ColorAlchemySpiresCore
             #expect(look.beatPeriod == 480)
             let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
             let p: SIMD3<Double> = Self.perpendicular(to: l)
-            let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(6))
+            let normal: SIMD3<Double> = LightPlane.inPlane(l, p, angle: Self.gridAngle(6))
             let bound: Double = Self.sharedBound(look)
             for s in positions {
                 var worstGain: Double = 0
@@ -1532,7 +1513,7 @@ import ColorAlchemySpiresCore
             LookEncoding.vector(SpireShading.stoneColor), LookEncoding.number(SpireShading.stoneAlbedo),
             LookEncoding.number(SpireShading.stoneCap),
             LookEncoding.vector(SpireShading.glassWhite), LookEncoding.number(SpireShading.glassAlbedo),
-            LookEncoding.number(SpireShading.glassCap),
+            LookEncoding.number(SpireShading.glassCap), LookEncoding.number(SpireShading.sheenEdgePower),
             LookEncoding.vector(SpireShading.tipColor), LookEncoding.number(SpireShading.tipAlbedo),
             LookEncoding.number(SpireShading.tipCap),
             LookEncoding.vector(SpireShading.rockColor), LookEncoding.number(SpireShading.rockAlbedo),

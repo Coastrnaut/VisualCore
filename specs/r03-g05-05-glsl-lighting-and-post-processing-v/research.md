@@ -71,9 +71,9 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 
 - stone (code 0 on plinth, fixed and tray; pale): stoneColor (0.80, 0.86, 1.00) · stoneAlbedo · base + specI · spec;
   capped at `stoneCap`.
-- glass (code k + 1): tint = mix(glassWhite, hue(turn of kind k), glassTint); tint · glassAlbedo · base + specI · spec
-  + tint · rim(glassRimPower, glassRimIntensity) + filmStrength · film(cosθ, filmThickness, filmIndex) · (1 − cosθ);
-  whole colour capped at 0.25 (clarification 3).
+- glass (code k + 1): tint = mix(glassWhite, hue(turn of kind k), glassTint); tint · glassAlbedo · base + specI · spec +
+  tint · rim(glassRimPower, glassRimIntensity) + filmStrength · film(cosθ, filmThickness, filmIndex) · (1 − cosθ)^8 (the
+  edge power of research I7); whole colour capped at 0.25 (clarification 3).
 - tip (code 7, fixed spire tip; gold): (1.00, 0.85, 0.45) · tipAlbedo · base + specI · spec; capped at 0.25.
 - rock: (0.45, 0.40, 0.38) · rockAlbedo · base + specI · spec; capped at `rockCap`.
 - beam tube, held: h = hue(segment hue); h · beamAlbedo · base + h · gain, gain = `TravellingWave.gain(core: beamCore,
@@ -155,8 +155,8 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 - **I1** (input schema, data model): `SurfaceShading.thinFilm` accepts film indices 1.2 … 2.0 only, so the look's
   `filmIndex` range is the shared one (was proposed as 1.0 … 2.5); the refusal case of T-022 uses 2.1.
 - **I2** (adoption, contract): Harmonic Archipelago's input tests decoded pixels with its lit still tests' private
-  `decodeTable`, so `FlashCounter.decodeTable` (the same 256-entry sRGB decode) is public and that test uses it; Harmonic
-  Helix and Ripple Clockwork input tests keep calling their lit tests' `luminance`, which now forwards.
+  `decodeTable`, so `FlashCounter.decodeTable` (the same 256-entry sRGB decode) is public and that test uses it;
+  Harmonic Helix and Ripple Clockwork input tests keep calling their lit tests' `luminance`, which now forwards.
 - **I3** (disc codes, D4): the code rule is stricter than D4 and codes every valid mesh the same: base vertices lie in
   y 0 … 0.10, tip vertices 0.01 … 0.32 above the top disc's top, tray pads in y 0 … 0.04 and tray discs only up to the
   top of slot k's last disc; a vertex in no band (such as a pad vertex in 0.04 … 0.06), a kind outside 0 … 5 or a uv
@@ -173,3 +173,16 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 - **I5** (tiers, T-019): "at tier 3 the gain is constant over the period" contradicted the tier table, where tier 3
   keeps rhythm 0.08 (data model, spec "no glow, no pulse and no sheen"). The test checks what the spec says: at tier 3
   the gain has no travelling pulse (equal along the beam at every beat) and stays within core · (1 ± 0.08).
+- **I6** (backdrop, amplitudes; T-044): the backdrop centre is the projected bounding-sphere centre of the whole
+  composition (board and tray), not of the board alone, so the brightest point sits where the eye rests on the frame;
+  FR-R03G0505-006 now says so. The rule pulse + rhythm ≤ 0.8 can never fail while the ranges are 0 … 0.5 and 0 … 0.3;
+  it stays in the check order as a guard and the data model says it is implied.
+- **I7** (glass tint, sheen; T-038): the first GPU check of the disc tints failed at tier 0: every kind's glass read
+  turn 1 or 2 (orange), because the thin-film sheen weighted by (1 − cosθ) covered the whole disc and gave about 60 %
+  of its light (mean linear luminance 0.22 at tier 0 against 0.09 at tier 3, where every kind read its own turn by at
+  least 0.21 rad). A linear model of the measured means said only filmStrength ≤ 0.03 would make all 12 kinds read,
+  which would remove the sheen. The spec asks for a sheen "at its edges" and "at grazing angles", so the weight is now
+  (1 − cosθ)^p with `SpireShading.sheenEdgePower` p = 8 (one owner, in the constants line, GLSL and twin alike): p = 4
+  still misread five kinds by one step; with p = 8 all 12 measured kinds read their turn at tier 0 (margin ≥ 0.13 rad)
+  and at tier 3. The look digest is re-pinned (6bb8f349…), glass parity stays 0/255 and the stills are re-recorded on
+  iOS 27.2 and 26.5 (identical, 0/255).

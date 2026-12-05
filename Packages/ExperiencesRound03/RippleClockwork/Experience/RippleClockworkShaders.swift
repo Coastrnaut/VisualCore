@@ -46,6 +46,11 @@
 // The four clue uniforms have no initialisers: the drawing writes them on every part draw (`setClue`), with
 // `u_clueOn = 0` for parts without a clue, because every part of a class shares one program and a value written for
 // one part would otherwise persist into the next. The sheet draw writes `u_clueOn = 0` as well.
+//
+// The shared lit uniforms — feature R03-G05-05 T-R03G0505-033 (CLAUDE.md rule 13): the vertex stage, the six light
+// uniform declarations, the light and camera uniform names and the light writer are `LitProgramUniforms`
+// (VisualCoreRendering); this file forwards to them. The texts are byte-identical to the former copies, so every
+// expanded source and shader pin is unchanged.
 #if os(iOS)
 import RippleClockworkScene
 import VisualCoreRendering
@@ -56,23 +61,23 @@ enum RippleClockworkShaders {
     // MARK: Uniform names
 
     /// `mat4` projection · view (world-space meshes: the model is the identity).
-    static let mvpUniform: String = "u_mvp"
+    static let mvpUniform: String = LitProgramUniforms.mvpUniform
     /// `vec3` world position of the camera.
-    static let eyeUniform: String = "u_eye"
+    static let eyeUniform: String = LitProgramUniforms.eyeUniform
     /// `vec3` linear RGB of the part's colour role (`ClockColorRole.linear`); unused by the sheet program.
     static let roleUniform: String = "u_role"
     /// `vec3` unit key-light direction (towards the light), `LitLight.keyLight`.
-    static let keyUniform: String = "u_key"
+    static let keyUniform: String = LitProgramUniforms.keyUniform
     /// `float` key-light intensity, `LitLight.keyIntensity`.
-    static let keyIntensityUniform: String = "u_keyI"
+    static let keyIntensityUniform: String = LitProgramUniforms.keyIntensityUniform
     /// `vec3` linear ambient of an upward normal (n̂.z = 1), `LitLight.ambientSky`.
-    static let skyUniform: String = "u_sky"
+    static let skyUniform: String = LitProgramUniforms.skyUniform
     /// `vec3` linear ambient of a downward normal (n̂.z = −1), `LitLight.ambientGround`.
-    static let groundUniform: String = "u_ground"
+    static let groundUniform: String = LitProgramUniforms.groundUniform
     /// `float` Blinn–Phong exponent, `LitLight.specularPower`.
-    static let specularPowerUniform: String = "u_specPow"
+    static let specularPowerUniform: String = LitProgramUniforms.specularPowerUniform
     /// `float` specular intensity, `LitLight.specularIntensity`.
-    static let specularIntensityUniform: String = "u_specI"
+    static let specularIntensityUniform: String = LitProgramUniforms.specularIntensityUniform
     /// `float` rim power, `ClockLook.rimPower`.
     static let rimPowerUniform: String = "u_rimPow"
     /// `float` rim intensity, `ClockLook.rimIntensity`.
@@ -133,47 +138,23 @@ enum RippleClockworkShaders {
 
     """
 
-    /// The shared vertex stage: `a_position` (location 0), `a_normal` (location 1) and `a_uv` (location 2) in world
-    /// space; outputs the normal `v_normal`, `v_toViewer` (`u_eye` − position), `v_uv` and the world position
-    /// `v_world` (R03-G02-07, the clue's surface position). Neither direction is normalised here; `rc_shade` and the
-    /// shared functions normalise with their guard.
-    static let vertex: String = """
-    precision highp float;
-    layout(location = 0) in vec3 a_position;
-    layout(location = 1) in vec3 a_normal;
-    layout(location = 2) in vec2 a_uv;
-    uniform mat4 u_mvp;
-    uniform vec3 u_eye;
-    out vec3 v_normal;
-    out vec3 v_toViewer;
-    out vec2 v_uv;
-    out vec3 v_world;
-    void main() {
-        v_normal = a_normal;
-        v_toViewer = u_eye - a_position;
-        v_uv = a_uv;
-        v_world = a_position;
-        gl_Position = u_mvp * vec4(a_position, 1.0);
-    }
-
-    """
+    /// The shared lit vertex stage, `LitProgramUniforms.vertex` (T-R03G0505-033): `a_position` (location 0),
+    /// `a_normal` (location 1) and `a_uv` (location 2) in world space; outputs the normal `v_normal`, `v_toViewer`
+    /// (`u_eye` − position), `v_uv` and the world position `v_world` (R03-G02-07, the clue's surface position).
+    /// Neither direction is normalised here; `rc_shade` and the shared functions normalise with their guard.
+    static let vertex: String = LitProgramUniforms.vertex
 
     /// The look uniforms, `vec3 rc_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float s)`,
     /// `vec3 rc_encodeColor(vec3 c)` and `vec3 rc_shade(int cls, vec3 role, vec3 n, vec3 v, float s)`: the sRGB-encoded
     /// colour 0 … 1 of class `cls` (0 path, 1 particle, 2 node, 3 ring, 4 matte, 5 sheet) for linear role colour
     /// `role`, normal `n`, direction to the viewer `v` and normalised sheet height `s` (−1 … 1; read by the sheet
     /// only), term by term as `ClockShading.shade` (see the file header). Needs `header` before it. The ring class also
-    /// reads `u_highlight` (R03-G02-06; 0.0 until written, which keeps the R03-G02-05 output bit-identical).
+    /// reads `u_highlight` (R03-G02-06; 0.0 until written, which keeps the R03-G02-05 output bit-identical). The six
+    /// light uniforms are `LitProgramUniforms.lightDeclarations` (T-R03G0505-033; the same bytes as before).
     static var shadingFunction: String {
         """
         uniform float u_highlight;
-        uniform vec3 u_key;
-        uniform float u_keyI;
-        uniform vec3 u_sky;
-        uniform vec3 u_ground;
-        uniform float u_specPow;
-        uniform float u_specI;
-        uniform float u_rimPow;
+        \(LitProgramUniforms.lightDeclarations)uniform float u_rimPow;
         uniform float u_rimI;
         uniform float u_core;
         uniform float u_film;
@@ -336,18 +317,13 @@ enum RippleClockworkShaders {
     // MARK: Uniform upload
 
     /// Writes the look uniforms of `look` for a draw of `partClass` into the bound `program` (call after `use()`):
-    /// the `LitLight` terms, rim power and intensity, the class's core gain, the film switch (1 or 0), thickness and
-    /// index, each as Float. A uniform the compiler removed from this class's program (for example `u_film` in the
-    /// matte program) is skipped rather than set, so no warning is recorded. Cost: O(1).
+    /// the `LitLight` terms (`LitProgramUniforms.setLight`, T-R03G0505-033: the same six writes in the same order),
+    /// rim power and intensity, the class's core gain, the film switch (1 or 0), thickness and index, each as Float. A
+    /// uniform the compiler removed from this class's program (for example `u_film` in the matte program) is skipped
+    /// rather than set, so no warning is recorded. Cost: O(1).
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: ClockLook, partClass: ClockPartClass) {
-        let light: LitLight = look.light
-        program.setIfPresent(keyUniform, light.keyLight)
-        program.setIfPresent(keyIntensityUniform, light.keyIntensity)
-        program.setIfPresent(skyUniform, light.ambientSky)
-        program.setIfPresent(groundUniform, light.ambientGround)
-        program.setIfPresent(specularPowerUniform, light.specularPower)
-        program.setIfPresent(specularIntensityUniform, light.specularIntensity)
+        LitProgramUniforms.setLight(program, look.light)
         program.setIfPresent(rimPowerUniform, look.rimPower)
         program.setIfPresent(rimIntensityUniform, look.rimIntensity)
         program.setIfPresent(coreUniform, core(partClass, look: look))

@@ -140,7 +140,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkLitDrawing.swift",
-      "sha256": "3e82cf874b97d8889d6ee86591d8fd0bb8a3bc22203f6b82428e5cd7161cf816"
+      "sha256": "8e62ed5f6ffdbb6b1440092054107b45ee3c362cf56d606ab3fcec20e359c2c4"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkPresenter.swift",
@@ -148,7 +148,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkShaders.swift",
-      "sha256": "6cd6ad0f469808abdbe5b836e79574af214d5b6089209c006bcc8c402610c53d"
+      "sha256": "5164bee4352570a32bf828f4bedd8c18ce3d10dacdf379ca7905f42891053bd9"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/Fixtures/golden-frames.json",
@@ -172,15 +172,15 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkInputTests.swift",
-      "sha256": "f8762aa9ef6d199166302f2d834ae6fba31f4f980f19f633362552d6cf9eb8a0"
+      "sha256": "43b44f8d29c1cd8d11d2c5db0af534aa1aaefcb15b03851e27533a75617b0f04"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLitStillTests.swift",
-      "sha256": "0d35f519b93063c9de7ee54b87e78352958e5eb65c6d3df0a823f8b2444dde04"
+      "sha256": "78a86977ca4ae59bd855010f22e00165f88a89f4f4bd36fedd1b27f8f55b8f98"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLookParityTests.swift",
-      "sha256": "2dbd332f97a73c50badd5f2c2d2474bacbb1a9742bb52ab7ede36ee58b59ebf0"
+      "sha256": "146432207a9a5449711aa881b81ad420a36e10031e489870510fd1fb3c535e0d"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkMemoryTests.swift",
@@ -236,7 +236,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkLook.swift",
-      "sha256": "46a0094b44a605c821e43f94c93c6205dadd3d270b2b75e373b4815f94532742"
+      "sha256": "89d30fc6f2de0ea58bf0af9bc2feda6be6201ba7371cb0c2ae272246b100d3ce"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkPicking.swift",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkLookTests.swift",
-      "sha256": "872f69ad9a6bddac118b8346a33470ce61ffcd88cc0239c60f0d6d21f6425f9b"
+      "sha256": "d3a5b841b61520d638cee194b7a9f8e7f11ce56bb1fade6fce27b7467958223d"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSaveTests.swift",

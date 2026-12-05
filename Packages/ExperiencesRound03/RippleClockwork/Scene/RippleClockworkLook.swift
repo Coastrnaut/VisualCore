@@ -55,9 +55,9 @@ public struct ClockGlow: Sendable, Equatable {
     /// The `emissive` quality: 0 for half-size blur targets, 1 for quarter size.
     public let quality: Int
 
-    /// The same glow as the shared `GlowSetting` (soft start above `ClockLook.partLuminanceCap`), which checked it
-    /// and whose graph the look draws.
-    let setting: GlowSetting
+    /// The same glow as the shared GlowSetting (checked with soft start above ClockLook.partLuminanceCap); the graph
+    /// EffectScene.glowGraph draws. Cost: O(1). Deterministic.
+    public let setting: GlowSetting
 
     /// A checked glow. Order: non-finite, threshold, knee, intensity, radius, quality, then the cap rule.
     ///
@@ -70,10 +70,8 @@ public struct ClockGlow: Sendable, Equatable {
             setting = try GlowSetting(threshold: threshold, knee: knee, intensity: intensity, radius: radius,
                                       quality: quality, softStartAbove: ClockLook.partLuminanceCap)
         } catch {
-            switch error {
-            case let .range(field, value):
-                throw .range(field: "glow." + field, value: value)
-            }
+            let refusal: (field: String, value: Double) = error.prefixed()
+            throw .range(field: refusal.field, value: refusal.value)
         }
         self.threshold = threshold
         self.knee = knee
@@ -300,38 +298,24 @@ public struct ClockLookTable: Sendable, Equatable {
     /// luminance caps, then the sheet spectrum's low and high linear colours, LF-terminated.
     private static func constantsLine() -> String {
         var fields: [String] = ["constants"]
-        fields += [ClockLook.partLuminanceCap, ClockLook.nodeLuminanceCap].map(number)
+        fields += [ClockLook.partLuminanceCap, ClockLook.nodeLuminanceCap].map(LookEncoding.number)
         let low: SIMD3<Double> = ClockShading.sheetLow
         let high: SIMD3<Double> = ClockShading.sheetHigh
-        fields += [low.x, low.y, low.z, high.x, high.y, high.z].map(number)
+        fields += [low.x, low.y, low.z, high.x, high.y, high.z].map(LookEncoding.number)
         return fields.joined(separator: " ") + "\n"
     }
 
     /// The canonical line of one look, LF-terminated.
     private static func line(_ look: ClockLook) -> String {
-        let light: LitLight = look.light
-        var fields: [String] = [String(look.tier)]
-        fields += [light.keyLight.x, light.keyLight.y, light.keyLight.z, light.keyIntensity].map(number)
-        fields += [light.ambientSky.x, light.ambientSky.y, light.ambientSky.z].map(number)
-        fields += [light.ambientGround.x, light.ambientGround.y, light.ambientGround.z].map(number)
-        fields += [light.specularPower, light.specularIntensity, look.rimPower, look.rimIntensity].map(number)
-        fields += [look.pathCore, look.particleCore, look.nodeCore].map(number)
+        var fields: [String] = [String(look.tier)] + look.light.encodingFields
+        fields += [look.rimPower, look.rimIntensity].map(LookEncoding.number)
+        fields += [look.pathCore, look.particleCore, look.nodeCore].map(LookEncoding.number)
         fields.append(look.iridescence ? "1" : "0")
-        fields += [look.filmThicknessNm, look.filmIndex].map(number)
+        fields += [look.filmThicknessNm, look.filmIndex].map(LookEncoding.number)
         fields.append(String(look.rippleGrid))
-        fields.append(number(look.rippleAmplitude))
-        if let glow = look.glow {
-            fields += [glow.threshold, glow.knee, glow.intensity].map(number)
-            fields += [String(glow.radius), String(glow.quality)]
-        } else {
-            fields.append("none")
-        }
+        fields.append(LookEncoding.number(look.rippleAmplitude))
+        fields += GlowSetting.encodingFields(look.glow?.setting)
         return fields.joined(separator: " ") + "\n"
-    }
-
-    /// A Double as `%.17g` (C locale: a point as the decimal separator).
-    private static func number(_ value: Double) -> String {
-        String(format: "%.17g", value)
     }
 
     // MARK: Standard tiers

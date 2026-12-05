@@ -196,17 +196,8 @@ public struct PrismLook: Sendable, Equatable {
             return try GlowSetting(threshold: threshold, knee: knee, intensity: intensity, radius: radius,
                                    quality: quality, softStartAbove: partLuminanceCap)
         } catch {
-            throw mapped(error)
-        }
-    }
-
-    /// The look refusal of a shared glow refusal: the same field prefixed "glow." and the same value.
-    ///
-    /// Cost: O(1). Deterministic.
-    static func mapped(_ error: GlowSettingError) -> PrismLookError {
-        switch error {
-        case let .range(field, value):
-            return .range(field: "glow." + field, value: value)
+            let refusal: (field: String, value: Double) = error.prefixed()
+            throw .range(field: refusal.field, value: refusal.value)
         }
     }
 
@@ -302,41 +293,27 @@ public struct PrismLookTable: Sendable, Equatable {
 
     /// The canonical line of the look constants shared by every tier, LF-terminated.
     private static func constantsLine() -> String {
-        var fields: [String] = ["constants", number(PrismLook.partLuminanceCap)]
+        var fields: [String] = ["constants", LookEncoding.number(PrismLook.partLuminanceCap)]
         let grey: SIMD3<Double> = PrismLook.unsoundedGrey
-        fields += [grey.x, grey.y, grey.z].map(number)
+        fields += [grey.x, grey.y, grey.z].map(LookEncoding.number)
         let wheel: HueWheel = PrismLook.wheel
         fields.append(String(wheel.steps))
-        fields += [wheel.lightness, wheel.chroma, wheel.startDegrees].map(number)
+        fields += [wheel.lightness, wheel.chroma, wheel.startDegrees].map(LookEncoding.number)
         return fields.joined(separator: " ") + "\n"
     }
 
     /// The canonical line of one look, LF-terminated.
     private static func line(_ look: PrismLook) -> String {
-        let light: LitLight = look.light
-        var fields: [String] = [String(look.tier)]
-        fields += [light.keyLight.x, light.keyLight.y, light.keyLight.z, light.keyIntensity].map(number)
-        fields += [light.ambientSky.x, light.ambientSky.y, light.ambientSky.z].map(number)
-        fields += [light.ambientGround.x, light.ambientGround.y, light.ambientGround.z].map(number)
-        fields += [light.specularPower, light.specularIntensity, look.rimPower, look.rimIntensity].map(number)
-        fields += [look.voiceCore, look.ringCore, look.prismRim].map(number)
+        var fields: [String] = [String(look.tier)] + look.light.encodingFields
+        fields += [look.rimPower, look.rimIntensity].map(LookEncoding.number)
+        fields += [look.voiceCore, look.ringCore, look.prismRim].map(LookEncoding.number)
         fields.append(look.iridescence ? "1" : "0")
-        fields += [look.filmThicknessNm, look.filmIndex, look.waveLength].map(number)
-        fields += [look.waveAmplitude, look.rhythmAmplitude].map(number)
+        fields += [look.filmThicknessNm, look.filmIndex, look.waveLength].map(LookEncoding.number)
+        fields += [look.waveAmplitude, look.rhythmAmplitude].map(LookEncoding.number)
         fields.append(String(look.beatPeriod))
-        fields.append(number(look.crossOver))
-        if let glow = look.glow {
-            fields += [glow.threshold, glow.knee, glow.intensity].map(number)
-            fields += [String(glow.radius), String(glow.quality)]
-        } else {
-            fields.append("none")
-        }
+        fields.append(LookEncoding.number(look.crossOver))
+        fields += GlowSetting.encodingFields(look.glow)
         return fields.joined(separator: " ") + "\n"
-    }
-
-    /// A Double as `%.17g` (C locale: a point as the decimal separator).
-    private static func number(_ value: Double) -> String {
-        String(format: "%.17g", value)
     }
 
     // MARK: Standard tiers

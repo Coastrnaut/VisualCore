@@ -509,6 +509,19 @@ The bundled `vc/radial.glsl` (`vc_radialGradient`, R03-G05-05) matches `RadialGr
 both runtimes (`RadialParityTests`); Color Alchemy Spires draws its backdrop with it. Contract:
 [look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
+uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and
+`setCamera(_:mvp:eye:)`; `frame(_:width:height:)` returns a `LitCameraFrame` (view-projection, its floats and the eye).
+`LitDrawingLifecycle` is the setup, render, teardown and unlit-fallback order of a `LitPartDrawing` drawing (reasons
+"setup: forced failure (test seam)" and "lit: …"; memory warnings start at setup and stop at teardown). In
+VisualCoreEffects, `EffectScene.glowGraph(_:reduceFlashing:)`, `glowWrapped(content:glow:reduceFlashing:)` and
+`applyGlow(_:reduceFlashing:)` wire a look's `GlowSetting` (the scene's own limiter stays off), and an `EffectScene`
+releases its renderer and scene target on a memory warning (`releaseTargets()`, `holdsTargets`). For tests,
+`ParityRun.draw` draws parity scenes on one host and hands each `ParityFrame` (with its `issues`) to an inspector, and
+`StillProbe` records a still's PNG SHA-256 line, counts lit pixels and checks `LitPartDrawing.expectedBuilds`
+(`LitRebuildExpectation`); `RenderHost.destroyCountingLeaks()` returns the leak count. Color Alchemy Spires, Harmonic
+Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix adopt them where their behaviour is identical.
+
 The bundled `vc/fit.glsl` (`vc_fitLuminance`, R03-G04-05) is the GPU twin of `LitShading.fitted`, the
 luminance-preserving fit of a linear colour (parity 0/255, `FitParityTests`). It is a file of its own so that the
 expanded sources of shaders including `vc/lighting.glsl` stay byte-identical; Harmonic Archipelago uses it.

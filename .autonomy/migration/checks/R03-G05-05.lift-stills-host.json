@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CoverageLayersTests|ProjectedCoverageTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CoverageLayersTests|ProjectedCoverageTests'",
+  "elapsed_seconds": 6.533,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:58:18+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-stills-host.log",
+  "log_sha256": "16202f9fbb679ee4bdb2a19cab1e87aa915e5305e2f3f4e9d5b78b36cafa4d3c",
+  "name": "lift-stills-host",
+  "started": "2026-12-05T07:58:12+00:00",
+  "timed_out": false
+}

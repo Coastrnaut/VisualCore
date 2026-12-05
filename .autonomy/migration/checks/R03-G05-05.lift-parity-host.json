@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ParityTablesTests|ParityGeometryTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'ParityTablesTests|ParityGeometryTests'",
+  "elapsed_seconds": 5.759,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:57:14+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-parity-host.log",
+  "log_sha256": "7d3557670fa5b204f03aee59bc576a3a9f7be9a585af9d2d07242e0fa9b630b7",
+  "name": "lift-parity-host",
+  "started": "2026-12-05T07:57:09+00:00",
+  "timed_out": false
+}

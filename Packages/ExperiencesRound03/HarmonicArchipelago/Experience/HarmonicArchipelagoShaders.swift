@@ -87,23 +87,24 @@ enum HarmonicArchipelagoShaders {
     // MARK: Uniform names
 
     /// `mat4` projection · view (world-space meshes: the model is the identity).
-    static let mvpUniform: String = "u_mvp"
+    /// Since T-R03G0505-033 this and the light uniform names forward to `LitProgramUniforms`.
+    static let mvpUniform: String = LitProgramUniforms.mvpUniform
     /// `vec3` world position of the camera.
-    static let eyeUniform: String = "u_eye"
+    static let eyeUniform: String = LitProgramUniforms.eyeUniform
     /// `vec3` linear RGB of the part's colour role (`ArchipelagoColorRole.linear`).
     static let roleUniform: String = "u_role"
     /// `vec3` key-light direction (towards the light), `LitLight.keyLight`.
-    static let keyUniform: String = "u_key"
+    static let keyUniform: String = LitProgramUniforms.keyUniform
     /// `float` key-light intensity, `LitLight.keyIntensity`.
-    static let keyIntensityUniform: String = "u_keyI"
+    static let keyIntensityUniform: String = LitProgramUniforms.keyIntensityUniform
     /// `vec3` linear ambient of an upward normal, `LitLight.ambientSky`.
-    static let skyUniform: String = "u_sky"
+    static let skyUniform: String = LitProgramUniforms.skyUniform
     /// `vec3` linear ambient of a downward normal, `LitLight.ambientGround`.
-    static let groundUniform: String = "u_ground"
+    static let groundUniform: String = LitProgramUniforms.groundUniform
     /// `float` Blinn–Phong exponent, `LitLight.specularPower`.
-    static let specularPowerUniform: String = "u_specPow"
+    static let specularPowerUniform: String = LitProgramUniforms.specularPowerUniform
     /// `float` specular intensity, `LitLight.specularIntensity`.
-    static let specularIntensityUniform: String = "u_specI"
+    static let specularIntensityUniform: String = LitProgramUniforms.specularIntensityUniform
     /// `float` rim power, `ArchipelagoLook.rimPower` (membrane and storm rims).
     static let rimPowerUniform: String = "u_rimPow"
     /// `float` membrane rim intensity, `ArchipelagoLook.rimIntensity`.
@@ -181,26 +182,8 @@ enum HarmonicArchipelagoShaders {
     /// The shared vertex stage: `a_position` (location 0), `a_normal` (location 1) and `a_uv` (location 2) in world
     /// space; outputs `v_normal`, `v_toViewer` (`u_eye` − position), `v_uv` and `v_world`. Neither direction is
     /// normalised here; the shading normalises with the shared guard.
-    static let vertex: String = """
-    precision highp float;
-    layout(location = 0) in vec3 a_position;
-    layout(location = 1) in vec3 a_normal;
-    layout(location = 2) in vec2 a_uv;
-    uniform mat4 u_mvp;
-    uniform vec3 u_eye;
-    out vec3 v_normal;
-    out vec3 v_toViewer;
-    out vec2 v_uv;
-    out vec3 v_world;
-    void main() {
-        v_normal = a_normal;
-        v_toViewer = u_eye - a_position;
-        v_uv = a_uv;
-        v_world = a_position;
-        gl_Position = u_mvp * vec4(a_position, 1.0);
-    }
-
-    """
+    /// Since T-R03G0505-033 the shared `LitProgramUniforms.vertex` (byte-identical; the shader pins are unchanged).
+    static let vertex: String = LitProgramUniforms.vertex
 
     /// The look, beat, state and selection uniforms, `float ha_membraneGain(float s, float b)`,
     /// `vec3 ha_shadeUnselected(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held)` (the
@@ -213,12 +196,7 @@ enum HarmonicArchipelagoShaders {
     /// passes literals; the programs pass `u_beat`, `u_held` and `u_select`. Needs `header` before it.
     static var shadingFunction: String {
         """
-        uniform vec3 u_key;
-        uniform float u_keyI;
-        uniform vec3 u_sky;
-        uniform vec3 u_ground;
-        uniform float u_specPow;
-        uniform float u_specI;
+        \(LitProgramUniforms.lightDeclarations)\
         uniform float u_rimPow;
         uniform float u_rimI;
         uniform float u_core;
@@ -441,13 +419,7 @@ enum HarmonicArchipelagoShaders {
     /// skipped rather than set, so no warning is recorded. Cost: O(1).
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: ArchipelagoLook, partClass: ArchipelagoPartClass) {
-        let light: LitLight = look.light
-        program.setIfPresent(keyUniform, light.keyLight)
-        program.setIfPresent(keyIntensityUniform, light.keyIntensity)
-        program.setIfPresent(skyUniform, light.ambientSky)
-        program.setIfPresent(groundUniform, light.ambientGround)
-        program.setIfPresent(specularPowerUniform, light.specularPower)
-        program.setIfPresent(specularIntensityUniform, light.specularIntensity)
+        LitProgramUniforms.setLight(program, look.light)
         program.setIfPresent(rimPowerUniform, look.rimPower)
         program.setIfPresent(rimIntensityUniform, look.rimIntensity)
         program.setIfPresent(coreUniform, core(partClass, look: look))
@@ -503,8 +475,7 @@ enum HarmonicArchipelagoShaders {
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).
     @MainActor
     static func setCamera(_ program: ShaderProgram, mvp: [Float], eye: SIMD3<Float>) {
-        program.setIfPresent(mvpUniform, matrix4: mvp)
-        program.setIfPresent(eyeUniform, eye)
+        LitProgramUniforms.setCamera(program, mvp: mvp, eye: eye)
     }
 }
 #endif
