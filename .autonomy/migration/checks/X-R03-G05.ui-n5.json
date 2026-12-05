@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-ui-ios27-n5"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n5",
+  "elapsed_seconds": 121.227,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:36:53+00:00",
+  "gate": "X-R03-G05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G05.ui-n5.log",
+  "log_sha256": "49a7cc9dc5165236a4a1bb85c466125fe389d1a256d8d2ba0d7a732fe7e913db",
+  "name": "ui-n5",
+  "started": "2026-12-05T17:34:52+00:00",
+  "timed_out": false
+}
