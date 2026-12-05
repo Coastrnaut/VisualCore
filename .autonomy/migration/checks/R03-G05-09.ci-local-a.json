@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpires|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpires|HarmonicArchipelago'",
+  "elapsed_seconds": 109.884,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:39:00+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.ci-local-a.log",
+  "log_sha256": "be672af33d363e4f83f33a097b279bcdc4536f2e5460d63a066673a8a209183c",
+  "name": "ci-local-a",
+  "started": "2026-12-05T14:37:10+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/color_alchemy_spires_regression.py"
+  ],
+  "command": "python3 scripts/color_alchemy_spires_regression.py",
+  "elapsed_seconds": 333.248,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:28:08+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.spires-regression.log",
+  "log_sha256": "ca4ab5e38ddc1710bef4baa99d62f804245cb69f7eca9be43a95c1fb52cf085f",
+  "name": "spires-regression",
+  "started": "2026-12-05T14:22:35+00:00",
+  "timed_out": false
+}

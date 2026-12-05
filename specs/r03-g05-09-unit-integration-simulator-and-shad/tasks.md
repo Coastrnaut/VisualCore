@@ -217,19 +217,23 @@
   unchanged in names and ids; script tests alone (`--name script-tests`). — Verified 2026-12-05: Spires class and the
   four earlier classes on `GameRegressionScriptCase`, ids unchanged; 1,170 script tests OK, run alone
   (`R03-G05-09.script-tests`, exit 0).
-- [ ] T-R03G0509-027 [US5] (lead) Run the five commands (`--name spires-regression`; `--name archipelago-regression`,
-  `--name prism-regression`, `--name ripple-regression`, `--name helix-regression` with `--only host`); CI's
-  round-three host job runs the new host suites.
+- [X] T-R03G0509-027 [US5] (lead) Run the five commands (`--name spires-regression`; `--name archipelago-regression`,
+  `--name prism-regression`, `--name ripple-regression`, `--name helix-regression` with `--only host`); CI's round-three
+  host job runs the new host suites. — Verified 2026-12-05: the full Spires command (host, sim27, sim26, memory, stills:
+  PASS; `R03-G05-09.spires-regression`) and the four earlier commands with `--only host` (`.archipelago-regression`,
+  `.prism-regression`, `.ripple-regression`, `.helix-regression`) exit 0.
 
 ## Phase 8: Polish and cross-cutting
 
 - [X] T-R03G0509-028 (lead) Every Spires suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). —
   Verified 2026-12-05: every Spires suite except memory passes on sim-27.2 and sim-26.5 through the regression script
   (`R03-G05-09.sim27-all`, `.sim26-all`, exit 0).
-- [ ] T-R03G0509-029 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
+- [X] T-R03G0509-029 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter "ColorAlchemySpires|HarmonicArchipelago"`, `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"`),
   `vc-host` (`swift test --package-path Packages/VisualCore`), the reference regression in two chunks (`--name
-  reference-1`, `--name reference-2`), every existing package manifest checked.
+  reference-1`, `--name reference-2`), every existing package manifest checked. — Verified 2026-12-05:
+  `R03-G05-09.ci-local-a`, `.ci-local-b`, `.vc-host`, `.reference-1`, `.reference-2` exit 0; the four package manifests
+  checked (`.<game>-package`, exit 0).
 - [X] T-R03G0509-030 (lead) README R03-G05 row, `Packages/VisualCore/README.md` and VisualCoreRendering README rows for
   M1–M6, `docs/automatedtesting.md` (the M1–M8 lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name
   docs`). — Verified 2026-12-05: README R03-G05 row, both package README rows and the testing lesson (commit 46e5ad1af);
