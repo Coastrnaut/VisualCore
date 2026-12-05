@@ -177,7 +177,8 @@
 - [X] T-R03G0603-019 Docs: `docs/automatedtesting.md` (the shared envelope, the probe, the Gradient Locksmith curriculum
   resource) and the README R03-G06 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
   docs/automatedtesting.md lesson and Last updated; README R03-G06 row; run-check R03-G06-03.docs exit 0
-- [ ] T-R03G0603-020 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0603-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05
+  script-tests exit 0, run alone (ledger tree unchanged 77ab2909cd5f3ba6); attestation R03-G06-03.script-tests.json
 - [ ] T-R03G0603-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list`
   (never watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if
   it has not finished, in research.md §Tuning (SC-R03G0603-008).
