@@ -652,6 +652,10 @@ one requirement a game's enum case satisfies. `MeshOutline.annularSector` is the
 then inner arc back, counter-clockwise; a pie slice when the inner radius is 0), and `Mesh.flatPrism` extrudes an
 outline, lays it flat and moves it into place. Gradient Locksmith's rings of blocks and gear teeth are built from them,
 and the five earlier round-three scene compilers forward their private copies to them.
+The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
+one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
+through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for
+any other plan error); all six round-three scene compilers use it instead of their own loops.
 
 ## Numerical foundations (feature 203, R02-F03)
 

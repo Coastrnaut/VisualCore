@@ -499,8 +499,10 @@ public struct SpireSceneCache: Sendable {
         for beam in 0..<level.beams.count {
             hueLists.append(ColorAlchemySpiresSceneCompiler.hues(level, stacks: stacks, beam: beam))
         }
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [SpireScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: SpireSceneDetail.table.count, budget: budget, as: ColorAlchemySpiresSceneError.self,
+            mesh: { (part: SpireScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(ColorAlchemySpiresSceneError) -> [SpireScenePart] in
             let detail: SpireSceneDetail = SpireSceneDetail.table[row]
             let fixed: LevelEntry = try levelEntry(detail)
             var parts: [SpireScenePart] = []
@@ -519,30 +521,16 @@ public struct SpireSceneCache: Sendable {
                                             hues: hueLists[beam]))
             }
             parts.append(try trayEntry(left: left, row: row))
-            var items: [DrawItem] = []
-            items.reserveCapacity(parts.count)
-            for part in parts { items.append(DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)) }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                var meshes: [Mesh] = []
-                meshes.reserveCapacity(parts.count)
-                for part in parts { meshes.append(part.mesh) }
-                let sphere: (centre: Vec3, radius: Double) = MeshBounds.sphere(enclosing: meshes)
-                return SpireSceneSnapshot(levelFingerprint: fingerprint, stacks: stacks, tier: tier, detailTier: row,
-                                          parts: parts, vertexCount: plan.vertexCount, drawCalls: plan.drawCalls,
-                                          boundsCentre: sphere.centre, boundsRadius: sphere.radius)
-            } catch {
-                guard case .overBudget = error else {
-                    throw ColorAlchemySpiresSceneError.mesh(part: "scene", reason: error.summary)
-                }
-                guard row + 1 < SpireSceneDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw ColorAlchemySpiresSceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return parts
         }
+        var meshes: [Mesh] = []
+        meshes.reserveCapacity(fitted.parts.count)
+        for part in fitted.parts { meshes.append(part.mesh) }
+        let sphere: (centre: Vec3, radius: Double) = MeshBounds.sphere(enclosing: meshes)
+        return SpireSceneSnapshot(levelFingerprint: fingerprint, stacks: stacks, tier: tier, detailTier: fitted.row,
+                                  parts: fitted.parts, vertexCount: fitted.plan.vertexCount,
+                                  drawCalls: fitted.plan.drawCalls,
+                                  boundsCentre: sphere.centre, boundsRadius: sphere.radius)
     }
 
     /// The cached or newly built plinth part of `cell` holding `stack` on detail row `row`.
@@ -614,4 +602,4 @@ public struct SpireSceneCache: Sendable {
 }
 
 /// The game's scene error as the shared mesh-build failure: `.mesh(part:reason:)` (R03-G06-04, research D10).
-extension ColorAlchemySpiresSceneError: SceneMeshFailure {}
+extension ColorAlchemySpiresSceneError: SceneBudgetFailure {}

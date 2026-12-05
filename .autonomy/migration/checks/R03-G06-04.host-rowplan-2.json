@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneRowPlanTests|firstFitting"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneRowPlanTests|firstFitting'",
+  "elapsed_seconds": 5.911,
+  "exit_code": 0,
+  "finished": "2026-12-05T21:58:21+00:00",
+  "gate": "R03-G06-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-04.host-rowplan-2.log",
+  "log_sha256": "ff156eaff25cfca477c3f55fa16fb49a9dde59f622994234a93e91586ea6ab83",
+  "name": "host-rowplan-2",
+  "started": "2026-12-05T21:58:15+00:00",
+  "timed_out": false
+}

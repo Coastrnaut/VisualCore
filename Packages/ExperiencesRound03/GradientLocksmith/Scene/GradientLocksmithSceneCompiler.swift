@@ -495,8 +495,10 @@ public struct LockSceneCache: Sendable {
             hueLists.append(GradientLocksmithSceneCompiler.hues(level, offsets: offsets, wheel: wheel))
         }
         let records: [LockPinRecord] = GradientLocksmithSceneCompiler.pinRecords(level, offsets: offsets)
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [LockScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: LockSceneDetail.table.count, budget: budget, as: GradientLocksmithSceneError.self,
+            mesh: { (part: LockScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(GradientLocksmithSceneError) -> [LockScenePart] in
             let detail: LockSceneDetail = LockSceneDetail.table[row]
             let fixed: LevelEntry = try levelEntry(detail)
             var parts: [LockScenePart] = []
@@ -508,31 +510,16 @@ public struct LockSceneCache: Sendable {
             parts += fixed.belts
             parts.append(fixed.pins)
             parts.append(fixed.hub)
-            var items: [DrawItem] = []
-            items.reserveCapacity(parts.count)
-            for part in parts { items.append(DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)) }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                var meshes: [Mesh] = []
-                meshes.reserveCapacity(parts.count)
-                for part in parts { meshes.append(part.mesh) }
-                let sphere: (centre: Vec3, radius: Double) = MeshBounds.sphere(enclosing: meshes)
-                return LockSceneSnapshot(levelFingerprint: fingerprint, offsets: offsets, tier: tier,
-                                         detailTier: row, parts: parts, pins: records,
-                                         vertexCount: plan.vertexCount, drawCalls: plan.drawCalls,
-                                         boundsCentre: sphere.centre, boundsRadius: sphere.radius)
-            } catch {
-                guard case .overBudget = error else {
-                    throw GradientLocksmithSceneError.mesh(part: "scene", reason: error.summary)
-                }
-                guard row + 1 < LockSceneDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw GradientLocksmithSceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return parts
         }
+        var meshes: [Mesh] = []
+        meshes.reserveCapacity(fitted.parts.count)
+        for part in fitted.parts { meshes.append(part.mesh) }
+        let sphere: (centre: Vec3, radius: Double) = MeshBounds.sphere(enclosing: meshes)
+        return LockSceneSnapshot(levelFingerprint: fingerprint, offsets: offsets, tier: tier,
+                                 detailTier: fitted.row, parts: fitted.parts, pins: records,
+                                 vertexCount: fitted.plan.vertexCount, drawCalls: fitted.plan.drawCalls,
+                                 boundsCentre: sphere.centre, boundsRadius: sphere.radius)
     }
 
     /// The cached or newly built wheel part (hues empty) of `wheel` at `offset` on `detail`'s row.

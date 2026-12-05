@@ -279,6 +279,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     ends instead, and the rotation check splits the free wheel's handle off by height and matches its top pole.
   - `GradientLocksmithStillTests` (simulator) draws 5 stills at 256 x 256 (drawn 1.0, stray 0.0) with equal SHA-256
     on iOS 27.2 and 26.5; `updateRebuildsOnlyChangedParts` turns one free wheel and expects one wheel rebuilt.
+  - Converge's copy check found the detail-row fallback loop in all six round-three scene compilers;
+    `SceneRowPlan.firstFitting` with `SceneBudgetFailure` (suite `SceneRowPlanTests`, `--filter SceneRowPlanTests`)
+    replaced it, and the six games' pinned digests and refusal texts proved the behaviour identical
+    (`--filter SceneTests` over ExperiencesRound03).
 - **A shared stored-catalog envelope and a sixth stored curriculum** (R03-G06-03, 2026-12-05).
   - `CurriculumDocument` (VisualCoreSimulation, suite `CurriculumDocument`, `--filter CurriculumDocumentTests`) is
     checked against a hand-written byte string and each refusal; the five earlier curricula's own byte-equality and

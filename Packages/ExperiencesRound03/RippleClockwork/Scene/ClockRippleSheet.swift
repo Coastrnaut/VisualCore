@@ -119,7 +119,7 @@ public struct ClockRippleSheet: Sendable, Equatable {
                 return Vec3(x, y, planeZ + h)
             }
         } catch {
-            throw .sheet(RippleClockworkSceneCompiler.describe(error))
+            throw .sheet(error.summary)
         }
         for index in 0..<mesh.positions.count {
             let s: Double = amplitude > 0 ? min(max((mesh.positions[index].z - planeZ) / amplitude, -1), 1) : 0

@@ -3290,6 +3290,7 @@ VisualCoreScenes | enum | public enum SceneKeyInput
 VisualCoreScenes | enum | public enum SceneMeshBuild
 VisualCoreScenes | enum | public enum ScenePickError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum ScenePicker
+VisualCoreScenes | enum | public enum SceneRowPlan
 VisualCoreScenes | enum | public enum ScenesInfo
 VisualCoreScenes | enum | public enum ScreenAxis
 VisualCoreScenes | enum | public enum ShadowError: Error, Equatable, Sendable
@@ -3463,6 +3464,7 @@ VisualCoreScenes | func | public static func edgeTubes(_ polytope: ExactPolytope
 VisualCoreScenes | func | public static func effectiveRadius(_ radius: Double) -> Double
 VisualCoreScenes | func | public static func extrusion(outline: [Vec2], depth: Double, caps: Bool,
 VisualCoreScenes | func | public static func falloff(_ r: Double) -> Double
+VisualCoreScenes | func | public static func firstFitting<Part, Failure: SceneBudgetFailure>(
 VisualCoreScenes | func | public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
 VisualCoreScenes | func | public static func glowBand(source: ProjectedCoverage, parts: ProjectedCoverage, bandRadius: Int,
 VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
@@ -3888,6 +3890,7 @@ VisualCoreScenes | let | public static let version
 VisualCoreScenes | let | public static let yaw: Double
 VisualCoreScenes | protocol | public protocol GestureRecognizer: Sendable
 VisualCoreScenes | protocol | public protocol ParametricCurve: Sendable
+VisualCoreScenes | protocol | public protocol SceneBudgetFailure: SceneMeshFailure
 VisualCoreScenes | protocol | public protocol SceneMeshFailure: Error
 VisualCoreScenes | struct | public struct AssistiveStep: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct BatchDraw: Sendable, Equatable

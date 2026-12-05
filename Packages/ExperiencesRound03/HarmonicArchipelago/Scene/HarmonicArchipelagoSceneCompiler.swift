@@ -321,18 +321,6 @@ public enum HarmonicArchipelagoSceneCompiler {
         try SceneMeshBuild.closed(name, as: HarmonicArchipelagoSceneError.self, make)
     }
 
-    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
-    /// Cost: O(1). Deterministic.
-    static func describe(_ error: MeshError) -> String {
-        error.summary
-    }
-
-    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
-    /// D8). Cost: O(1). Deterministic.
-    static func describe(_ error: BatchPlanError) -> String {
-        error.summary
-    }
-
     // MARK: Bounds and digest
 
     /// The bounding sphere of every position of `parts`: the midpoint of their axis-aligned box and the largest
@@ -449,8 +437,10 @@ public struct ArchipelagoSceneCache: Sendable {
     mutating func snapshot(settings: ArchipelagoSettings, tick: Int, tier: Int,
                            budget: FamilyBudget) throws(HarmonicArchipelagoSceneError) -> ArchipelagoSceneSnapshot {
         try HarmonicArchipelagoSceneCompiler.validate(level, settings: settings, tick: tick, tier: tier)
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [ArchipelagoScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: ArchipelagoSceneDetail.table.count, budget: budget,
+            as: HarmonicArchipelagoSceneError.self, mesh: { (part: ArchipelagoScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(HarmonicArchipelagoSceneError) -> [ArchipelagoScenePart] in
             let detail: ArchipelagoSceneDetail = ArchipelagoSceneDetail.table[row]
             let fixed: LevelEntry = try levelEntry(detail)
             var parts: [ArchipelagoScenePart] = []
@@ -463,29 +453,13 @@ public struct ArchipelagoSceneCache: Sendable {
             }
             parts += fixed.stones
             if let storm = fixed.storm { parts.append(storm) }
-            let items: [DrawItem] = parts.map { (part: ArchipelagoScenePart) -> DrawItem in
-                DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)
-            }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                let sphere: (centre: Vec3, radius: Double) = HarmonicArchipelagoSceneCompiler.bounds(parts)
-                return ArchipelagoSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tick: tick,
-                                                tier: tier, detailTier: row, parts: parts,
-                                                vertexCount: plan.vertexCount, drawCalls: plan.drawCalls,
-                                                boundsCentre: sphere.centre, boundsRadius: sphere.radius)
-            } catch {
-                guard case .overBudget = error else {
-                    throw HarmonicArchipelagoSceneError.mesh(part: "scene",
-                                                             reason: HarmonicArchipelagoSceneCompiler.describe(error))
-                }
-                guard row + 1 < ArchipelagoSceneDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw HarmonicArchipelagoSceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return parts
         }
+        let sphere: (centre: Vec3, radius: Double) = HarmonicArchipelagoSceneCompiler.bounds(fitted.parts)
+        return ArchipelagoSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tick: tick,
+                                        tier: tier, detailTier: fitted.row, parts: fitted.parts,
+                                        vertexCount: fitted.plan.vertexCount, drawCalls: fitted.plan.drawCalls,
+                                        boundsCentre: sphere.centre, boundsRadius: sphere.radius)
     }
 
     /// The cached or newly built part of island `island` at its validated setting entries and `detail`'s row.
@@ -550,4 +524,4 @@ public struct ArchipelagoSceneCache: Sendable {
 }
 
 /// The game's scene error as the shared mesh-build failure: `.mesh(part:reason:)` (R03-G06-04, research D10).
-extension HarmonicArchipelagoSceneError: SceneMeshFailure {}
+extension HarmonicArchipelagoSceneError: SceneBudgetFailure {}

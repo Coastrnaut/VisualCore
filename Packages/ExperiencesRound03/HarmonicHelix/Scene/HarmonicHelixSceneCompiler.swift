@@ -125,7 +125,7 @@ public enum HarmonicHelixSceneCompiler {
                 return HelixScenePart(kind: .spiral, index: index, role: .spiral(index), mesh: sphere,
                                       degenerate: true)
             }
-            throw .mesh(part: name, reason: describe(error))
+            throw .mesh(part: name, reason: error.summary)
         }
         let tube: Mesh = try built(name) { () throws(MeshError) -> Mesh in
             // The texture v runs 0 … 1 along the whole spiral (repeat = its length), as the shared validation requires.
@@ -277,18 +277,6 @@ public enum HarmonicHelixSceneCompiler {
         return (e1, e2)
     }
 
-    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
-    /// Cost: O(1). Deterministic.
-    static func describe(_ error: MeshError) -> String {
-        error.summary
-    }
-
-    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
-    /// D8). Cost: O(1). Deterministic.
-    static func describe(_ error: BatchPlanError) -> String {
-        error.summary
-    }
-
     // MARK: Digest
 
     /// The scene digest of research D3. Cost: O(Σ mesh vertices) for the mesh digests. Deterministic.
@@ -369,8 +357,10 @@ public struct HelixSceneCache: Sendable {
     mutating func snapshot(steps: [Int], spinTick: Int, tier: Int,
                            budget: FamilyBudget) throws(HarmonicHelixSceneError) -> HelixSceneSnapshot {
         try HarmonicHelixSceneCompiler.validate(level, steps: steps, spinTick: spinTick, tier: tier)
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [HelixScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: HelixDetail.table.count, budget: budget, as: HarmonicHelixSceneError.self,
+            mesh: { (part: HelixScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(HarmonicHelixSceneError) -> [HelixScenePart] in
             let detail: HelixDetail = HelixDetail.table[row]
             var tubes: [HelixScenePart] = []
             var markers: [HelixScenePart] = []
@@ -380,28 +370,11 @@ public struct HelixSceneCache: Sendable {
                 markers.append(entry.marker)
             }
             let fixed: LevelEntry = try levelEntry(detail)
-            let parts: [HelixScenePart] = tubes + fixed.parts + markers
-            let items: [DrawItem] = parts.map { (part: HelixScenePart) -> DrawItem in
-                DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)
-            }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                return HelixSceneSnapshot(levelFingerprint: fingerprint, steps: steps, spinTick: spinTick, tier: tier,
-                                          detailTier: row, parts: parts, vertexCount: plan.vertexCount,
-                                          drawCalls: plan.drawCalls)
-            } catch {
-                guard case .overBudget = error else {
-                    throw HarmonicHelixSceneError.mesh(part: "scene",
-                                                       reason: HarmonicHelixSceneCompiler.describe(error))
-                }
-                guard row + 1 < HelixDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw HarmonicHelixSceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return tubes + fixed.parts + markers
         }
+        return HelixSceneSnapshot(levelFingerprint: fingerprint, steps: steps, spinTick: spinTick, tier: tier,
+                                  detailTier: fitted.row, parts: fitted.parts, vertexCount: fitted.plan.vertexCount,
+                                  drawCalls: fitted.plan.drawCalls)
     }
 
     /// The cached or newly built tube and marker of `spiral` (steps already validated). Cost: a rebuild only when
@@ -450,4 +423,4 @@ public struct HelixSceneCache: Sendable {
 
 /// `HarmonicHelixSceneError` supplies the `.mesh(part:reason:)` failure of the shared `SceneMeshBuild.closed`
 /// (R03-G06-04, research D10).
-extension HarmonicHelixSceneError: SceneMeshFailure {}
+extension HarmonicHelixSceneError: SceneBudgetFailure {}

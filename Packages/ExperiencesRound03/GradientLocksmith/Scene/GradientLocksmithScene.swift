@@ -136,8 +136,9 @@ public struct LockSceneDetail: Sendable, Equatable {
 ///
 /// Range: the four cases below; the first bad input is reported in the order of research D8 (tier, the offsets
 /// count, then per wheel "range" and "fixed", last "unreachable"). Cost: O(1). Deterministic: equal inputs give equal
-/// errors. Its `mesh(part:reason:)` case witnesses `SceneMeshFailure`, so the shared `SceneMeshBuild` reports in it.
-public enum GradientLocksmithSceneError: Error, Sendable, Equatable, SceneMeshFailure {
+/// errors. Its `mesh(part:reason:)` and `budget(tier:vertices:)` cases witness `SceneBudgetFailure`, so the shared
+/// `SceneMeshBuild` and `SceneRowPlan` report in it.
+public enum GradientLocksmithSceneError: Error, Sendable, Equatable, SceneBudgetFailure {
     /// The tier is outside 0 … 3 (the value found).
     case tier(Int)
     /// The offsets are refused: the wheel (−1 for a whole-lock problem) and the reason: "count" (the offsets count

@@ -182,7 +182,7 @@ public enum RippleClockworkSceneCompiler {
             if case .invalidInput = error, points.allSatisfy(\.isFinite) {
                 return try degeneratePath(name, at: first, reach: reach, detail: detail)
             }
-            throw .mesh(part: name, reason: describe(error))
+            throw .mesh(part: name, reason: error.summary)
         }
         let checked: Mesh = try built(name) { () throws(MeshError) -> Mesh in tube }
         return ClockScenePart(kind: .path, index: 0, role: .path, mesh: checked, degenerate: false)
@@ -309,18 +309,6 @@ public enum RippleClockworkSceneCompiler {
         try SceneMeshBuild.closed(name, as: RippleClockworkSceneError.self, make)
     }
 
-    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
-    /// Cost: O(1). Deterministic.
-    static func describe(_ error: MeshError) -> String {
-        error.summary
-    }
-
-    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
-    /// D8). Cost: O(1). Deterministic.
-    static func describe(_ error: BatchPlanError) -> String {
-        error.summary
-    }
-
     // MARK: Digest
 
     /// The scene digest of research D3. Cost: O(Σ mesh vertices) for the mesh digests. Deterministic.
@@ -410,8 +398,10 @@ public struct ClockSceneCache: Sendable {
         let reduced: Int = tick % RippleClockworkLevel.cycle
         let gears: [ClockGear] = RippleClockworkField.effectiveGears(level, settings)
         let chain: [Vec3] = RippleClockworkSceneCompiler.chain(gears, tick: reduced)
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [ClockScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: ClockDetail.table.count, budget: budget, as: RippleClockworkSceneError.self,
+            mesh: { (part: ClockScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(RippleClockworkSceneError) -> [ClockScenePart] in
             let detail: ClockDetail = ClockDetail.table[row]
             let path: ClockScenePart = try pathEntry(settings: settings, detail: detail)
             let fixed: LevelEntry = try levelEntry(detail)
@@ -424,27 +414,11 @@ public struct ClockSceneCache: Sendable {
             parts += fixed.volumes
             parts.append(try RippleClockworkSceneCompiler.particlePart(shape: fixed.particle,
                                                                        at: chain[chain.count - 1]))
-            let items: [DrawItem] = parts.map { (part: ClockScenePart) -> DrawItem in
-                DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)
-            }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                return ClockSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tick: reduced,
-                                          tier: tier, detailTier: row, parts: parts, vertexCount: plan.vertexCount,
-                                          drawCalls: plan.drawCalls)
-            } catch {
-                guard case .overBudget = error else {
-                    throw RippleClockworkSceneError.mesh(part: "scene",
-                                                         reason: RippleClockworkSceneCompiler.describe(error))
-                }
-                guard row + 1 < ClockDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw RippleClockworkSceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return parts
         }
+        return ClockSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tick: reduced,
+                                  tier: tier, detailTier: fitted.row, parts: fitted.parts,
+                                  vertexCount: fitted.plan.vertexCount, drawCalls: fitted.plan.drawCalls)
     }
 
     /// The cached or newly built path part of `detail`'s row at `settings` (already validated).
@@ -499,4 +473,4 @@ public struct ClockSceneCache: Sendable {
 
 /// `RippleClockworkSceneError` supplies the `.mesh(part:reason:)` failure of the shared `SceneMeshBuild.closed`
 /// (R03-G06-04, research D10).
-extension RippleClockworkSceneError: SceneMeshFailure {}
+extension RippleClockworkSceneError: SceneBudgetFailure {}

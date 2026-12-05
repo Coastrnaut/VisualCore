@@ -303,18 +303,6 @@ public enum PrismSymphonySceneCompiler {
         try SceneMeshBuild.closed(name, as: PrismSymphonySceneError.self, make)
     }
 
-    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
-    /// Cost: O(1). Deterministic.
-    static func describe(_ error: MeshError) -> String {
-        error.summary
-    }
-
-    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
-    /// D8). Cost: O(1). Deterministic.
-    static func describe(_ error: BatchPlanError) -> String {
-        error.summary
-    }
-
     // MARK: Bounds and digest
 
     /// The bounding sphere of every position of `parts` (second pass Q3): the midpoint of their axis-aligned box and
@@ -409,8 +397,10 @@ public struct PrismSceneCache: Sendable {
     mutating func snapshot(settings: PrismSettings, tier: Int,
                            budget: FamilyBudget) throws(PrismSymphonySceneError) -> PrismSceneSnapshot {
         try PrismSymphonySceneCompiler.validate(level, settings: settings, tier: tier)
-        var row: Int = tier
-        while true {
+        let fitted: (row: Int, parts: [PrismScenePart], plan: BatchPlan) = try SceneRowPlan.firstFitting(
+            from: tier, rowCount: PrismSceneDetail.table.count, budget: budget, as: PrismSymphonySceneError.self,
+            mesh: { (part: PrismScenePart) -> Mesh in part.mesh }
+        ) { (row: Int) throws(PrismSymphonySceneError) -> [PrismScenePart] in
             let detail: PrismSceneDetail = PrismSceneDetail.table[row]
             let fixed: LevelEntry = try levelEntry(detail)
             var parts: [PrismScenePart] = fixed.voices
@@ -419,29 +409,13 @@ public struct PrismSceneCache: Sendable {
             }
             parts += fixed.rings
             if let links = fixed.links { parts.append(links) }
-            let items: [DrawItem] = parts.map { (part: PrismScenePart) -> DrawItem in
-                DrawItem(mesh: part.mesh, models: [Mat4.identity], translucent: false)
-            }
-            do throws(BatchPlanError) {
-                let plan: BatchPlan = try BatchPlanner.plan(items, view: Mat4.identity, budget: budget)
-                let sphere: (centre: Vec3, radius: Double) = PrismSymphonySceneCompiler.bounds(parts)
-                return PrismSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tier: tier,
-                                          detailTier: row, parts: parts, vertexCount: plan.vertexCount,
-                                          drawCalls: plan.drawCalls, boundsCentre: sphere.centre,
-                                          boundsRadius: sphere.radius)
-            } catch {
-                guard case .overBudget = error else {
-                    throw PrismSymphonySceneError.mesh(part: "scene",
-                                                       reason: PrismSymphonySceneCompiler.describe(error))
-                }
-                guard row + 1 < PrismSceneDetail.table.count else {
-                    var vertices: Int = 0
-                    for part in parts { vertices += part.mesh.positions.count }
-                    throw PrismSymphonySceneError.budget(tier: tier, vertices: vertices)
-                }
-                row += 1
-            }
+            return parts
         }
+        let sphere: (centre: Vec3, radius: Double) = PrismSymphonySceneCompiler.bounds(fitted.parts)
+        return PrismSceneSnapshot(levelFingerprint: fingerprint, settings: settings, tier: tier,
+                                  detailTier: fitted.row, parts: fitted.parts, vertexCount: fitted.plan.vertexCount,
+                                  drawCalls: fitted.plan.drawCalls, boundsCentre: sphere.centre,
+                                  boundsRadius: sphere.radius)
     }
 
     /// The cached or newly built part of prism `prism` turned by `turn` at `detail`'s row.
@@ -483,4 +457,4 @@ public struct PrismSceneCache: Sendable {
 
 /// `PrismSymphonySceneError` supplies the `.mesh(part:reason:)` failure of the shared `SceneMeshBuild.closed`
 /// (R03-G06-04, research D10).
-extension PrismSymphonySceneError: SceneMeshFailure {}
+extension PrismSymphonySceneError: SceneBudgetFailure {}

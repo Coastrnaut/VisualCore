@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SceneTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter SceneTests",
+  "elapsed_seconds": 296.655,
+  "exit_code": 0,
+  "finished": "2026-12-05T22:05:05+00:00",
+  "gate": "R03-G06-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-04.host-adopt-2.log",
+  "log_sha256": "ac5bb12dfe0833e4b564bd748c050390c8286b1751796878945b5dbb2794bca3",
+  "name": "host-adopt-2",
+  "started": "2026-12-05T22:00:08+00:00",
+  "timed_out": false
+}
