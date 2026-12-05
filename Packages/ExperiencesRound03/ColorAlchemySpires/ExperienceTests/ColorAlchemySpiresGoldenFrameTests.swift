@@ -61,15 +61,15 @@ import VisualCoreTestSupport
     static let pinnedShaderDigests: [String: String] = [
         "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
         "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
-        "fragment-0": "3bbbe6fb469f0782b1561a3fe6e99c656d11cae4b87412452aa89d07f0e6d603",
-        "fragment-1": "bf702ba237f89c5247113b05d2168496066093bf3959a5deeff535b9a574625b",
-        "fragment-2": "24f6e3d89175c7ca2d4e7c94d5c56c123d6028c75ee8d70bce6bbd128fe9990a",
-        "fragment-3": "1350e9c001c703635733055f89c9d88442a88009336b78acd7322970b49f3563",
-        "fragment-4": "c040aef36e8bb0622f37d064bdcc60d741672562d7998aa8afb37348c2e218e1",
-        "fragment-5": "2baff68baa1ff99afe204765d522a92b4c293a9504854228b62822c2a20ebb2a",
-        "fragment-6": "7af152970ea2a308a26757178ed90c48963001bda01f85319e996f746a6459d8",
-        "fragment-7": "2efd75db202676dbc886916bbfe966d1f07b2f03dc08a8c22be08b5ffa1c8be2",
-        "fragment-8": "e6b61481102899d25e055a42cb0dd3ea73a345cfd0bdca12e9e8994bfc8af615",
+        "fragment-0": "1465325d2025295a164703e29fbdbd2e3ab6590c208555651aeed3862cba152f",
+        "fragment-1": "5e1992ef1943e4e3429937b69bd3873e0dbd993853f751364e3e2776249d198d",
+        "fragment-2": "a451711b57a87b00b647b913d894521c32b6c46bf48ef6e9b80f27bb0d067663",
+        "fragment-3": "1eae877641a079a8e4bdb4608663434b8109a4c59990a362abe097723db78a6d",
+        "fragment-4": "224d1666d3ebc761920630ac3a361ef28c0a7f877173effa31b5b3fe0e121609",
+        "fragment-5": "686f6a112979eb55b824cdeb1d53ced00d8e4ce6efdd17386ac7d159dcacd636",
+        "fragment-6": "a84facd3310500e9495c96b77a201c39cb72625f201bb4184d569a728f1424c2",
+        "fragment-7": "ea88b331ad9ce1d953b0682ce4069ac6eadd5d438058bf4a0389e570c8f59f1d",
+        "fragment-8": "376e442b0c0a6b9ab72d77204acbf27c2ccf85935ccc0f4fc3d17e5b89b36201",
     ]
 
     // MARK: - Helpers

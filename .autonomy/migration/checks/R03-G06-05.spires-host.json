@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpiresLookTests|GradientLocksmithLookProbeTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpiresLookTests|GradientLocksmithLookProbeTests'",
+  "elapsed_seconds": 13.114,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:06:22+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.spires-host.log",
+  "log_sha256": "ad417df7aa15fe9d38326d42511a61d17036d66a7137e6d6f123f082fe3766f8",
+  "name": "spires-host",
+  "started": "2026-12-05T23:06:09+00:00",
+  "timed_out": false
+}

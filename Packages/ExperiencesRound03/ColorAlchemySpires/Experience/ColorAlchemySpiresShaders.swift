@@ -264,7 +264,8 @@ enum ColorAlchemySpiresShaders {
     // MARK: Sources
 
     /// The fragment header: the float precision and the shared terms (`vc/lighting.glsl`, `vc/surface.glsl`,
-    /// `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`, `vc/fit.glsl`, `vc/color.glsl`).
+    /// `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`, `vc/fit.glsl`, `vc/color.glsl`) and the shared part-code
+    /// decode `vc_vertexCode` of `vc/code.glsl` (R03-G06-05).
     static let header: String = """
     precision highp float;
     #include "vc/lighting.glsl"
@@ -274,6 +275,7 @@ enum ColorAlchemySpiresShaders {
     #include "vc/radial.glsl"
     #include "vc/fit.glsl"
     #include "vc/color.glsl"
+    #include "vc/code.glsl"
 
     """
 
@@ -485,7 +487,7 @@ enum ColorAlchemySpiresShaders {
         float hue = 0.0;
         float held = 1.0;
     #if CAS_PROGRAM == 0
-        int code = clamp(int(v_uv.x * 8.0 + 0.5), 0, 7);
+        int code = vc_vertexCode(v_uv.x, 8);
         if (code == 0) {
             cls = 0;
         } else if (code == 7) {

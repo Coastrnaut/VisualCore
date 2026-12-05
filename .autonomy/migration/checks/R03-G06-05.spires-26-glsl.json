@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+  "elapsed_seconds": 111.449,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:13:39+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.spires-26-glsl.log",
+  "log_sha256": "2ea7fb33a1e7c9c776d06409b36979f1159ff90bf684bbb7915835f0db350fe2",
+  "name": "spires-26-glsl",
+  "started": "2026-12-05T23:11:48+00:00",
+  "timed_out": false
+}

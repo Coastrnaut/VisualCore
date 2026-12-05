@@ -5,25 +5,26 @@
 // segment of every tube vertex, and per beam its segment hues, target, cell count and held or dim state. Pure CPU
 // truth from `ColorAlchemySpiresField` and the R03-G05-04 world layout; drawing never feeds back into the rules.
 //
-// Disc codes (research D4, clarification 1): a coded copy writes uv.x = code ÷ 8 and keeps uv.y, positions, normals
-// and indices. Plinth and fixed parts (base, its discs bottom first, then for a fixed spire the tip): a vertex whose y
-// lies within 0.08 + 1e-9 of the slot centre 0.20 + 0.20 i of a disc i of the cell's stack takes that disc's tray kind
-// + 1 (1 … 6); a vertex with y in −1e-9 … 0.10 + 1e-9 is the base (0); on a fixed spire a vertex above the top disc's
-// top + 0.01 and at most 0.02 + 0.30 + 1e-9 above that top is the tip (7). Tray part: the slot k is the one whose
-// centre x_k = (k − (K − 1) ÷ 2) · 0.90 lies nearest; y in −1e-9 … 0.04 + 1e-9 is its pad (0); y from 0.06 − 1e-9 up
-// to the top of its last disc, 0.11 + 0.07 (left[k] − 1) + 1e-9 with left = `ColorAlchemySpiresField.trayLeft`, is a
-// disc of kind k (k + 1). Any other vertex is refused (`.codes(part: "<kind> <index>")`): a coded part shows exactly
-// the stacks and the tray. Rocks and beams carry no disc codes.
+// Disc codes (research D4, clarification 1): a coded copy writes uv.x = code ÷ 8 and keeps uv.y, positions, normals and
+// indices; the encode and decode are the shared `VertexCode` of VisualCoreScenes at scale 8 (R03-G06-05). Plinth and
+// fixed parts (base, its discs bottom first, then for a fixed spire the tip): a vertex whose y lies within 0.08 + 1e-9
+// of the slot centre 0.20 + 0.20 i of a disc i of the cell's stack takes that disc's tray kind + 1 (1 … 6); a vertex
+// with y in −1e-9 … 0.10 + 1e-9 is the base (0); on a fixed spire a vertex above the top disc's top + 0.01 and at most
+// 0.02 + 0.30 + 1e-9 above that top is the tip (7). Tray part: the slot k is the one whose centre x_k = (k − (K − 1) ÷
+// 2) · 0.90 lies nearest; y in −1e-9 … 0.04 + 1e-9 is its pad (0); y from 0.06 − 1e-9 up to the top of its last disc,
+// 0.11 + 0.07 (left[k] − 1) + 1e-9 with left = `ColorAlchemySpiresField.trayLeft`, is a disc of kind k (k + 1). Any
+// other vertex is refused (`.codes(part: "<kind> <index>")`): a coded part shows exactly the stacks and the tray. Rocks
+// and beams carry no disc codes.
 //
 // Beam flags (research D5, clarification 2; R03-G05-04 `Mesh.tube` with caps, verified from `MeshShapes.swift`): for a
-// line of n cells the path has n + 2 points, so the tube holds (n + 2) · (sides + 1) ring vertices (ring i the
-// vertices i · (sides + 1) …, uv = (k ÷ sides, arc fraction)), then two cap fans of sides + 1 vertices (centre then
-// rim), (n + 4) · (sides + 1) in all; the merged emitter and receiver spheres follow, equal in count (one segment row
-// for both; analysis A1). The flagged copy keeps uv.y on the rings and writes uv.x 0; the first cap fan (0, 0), the
-// second (0, 1); the emitter's vertices (0.5, 0) and the receiver's (1, 1). A remainder after the tube that is odd or
-// zero, or a uv count other than the vertex count, is refused. Segment of arc fraction s: 0 when s · (n + 0.5) <
-// 0.75 − 1e-4, else min(n, ⌊s · (n + 0.5) − 0.75 + 1e-4⌋ + 1) — ring 0 (the emitter end) is segment 0, ring i ≥ 1 sits
-// at cell i's centre and takes segment min(i, n); the same expression runs in GLSL.
+// line of n cells the path has n + 2 points, so the tube holds (n + 2) · (sides + 1) ring vertices (ring i the vertices
+// i · (sides + 1) …, uv = (k ÷ sides, arc fraction)), then two cap fans of sides + 1 vertices (centre then rim), (n +
+// 4) · (sides + 1) in all; the merged emitter and receiver spheres follow, equal in count (one segment row for both;
+// analysis A1). The flagged copy keeps uv.y on the rings and writes uv.x 0; the first cap fan (0, 0), the second (0, 1)
+// (uv.y by the shared `VertexCode.cappedTube`, R03-G06-05); the emitter's vertices (0.5, 0) and the receiver's (1, 1).
+// A remainder after the tube that is odd or zero, or a uv count other than the vertex count, is refused. Segment of arc
+// fraction s: 0 when s · (n + 0.5) < 0.75 − 1e-4, else min(n, ⌊s · (n + 0.5) − 0.75 + 1e-4⌋ + 1) — ring 0 (the emitter
+// end) is segment 0, ring i ≥ 1 sits at cell i's centre and takes segment min(i, n); the same expression runs in GLSL.
 //
 // Beam uniforms (research D6): per beam its 7 hues (the source, then `trace`, padded with the last), target, cell
 // count and held = `beamHolds`. Nothing here reads time, randomness, GPU state or UIKit.
@@ -41,6 +42,8 @@ public enum SpireDiscCodes {
     /// The clearance above the top disc's top beyond which a fixed-spire vertex belongs to the tip: 0.01 world units
     /// (half the 0.02 gap between the top disc and the tip's base).
     static let tipClearance: Double = 0.01
+    /// The number of disc codes, the `VertexCode` scale: 8 (codes 0 … 7; uv.x = code ÷ 8 is exact in Float).
+    static let scale: Int = 8
 
     /// A copy of `part` with uv.x = code ÷ 8 per vertex for a plinth, fixed or tray part; any other part's mesh
     /// unchanged (research D4).
@@ -70,15 +73,12 @@ public enum SpireDiscCodes {
     }
 
     /// The code of a vertex from its uv.x: Int((uvx · 8).rounded()) clamped to 0 … 7; a non-finite uv.x gives 0.
+    /// The shared decode `VertexCode.code(uvx:scale:)` at scale 8 (R03-G06-05).
     ///
     /// Range: 0 stone, 1 … 6 glass of tray kind code − 1, 7 tip (``SpirePartClass/init(code:)``). Cost: O(1).
     /// Deterministic.
     public static func code(uvx: Double) -> Int {
-        guard uvx.isFinite else { return 0 }
-        let scaled: Double = (uvx * 8).rounded()
-        if scaled <= 0 { return 0 }
-        if scaled >= 7 { return 7 }
-        return Int(scaled)
+        VertexCode.code(uvx: uvx, scale: scale)
     }
 
     /// The drawable mesh of one part (the rule of ``codedParts(_:level:)`` for a single part, so that a drawing can
@@ -163,7 +163,7 @@ public enum SpireDiscCodes {
                 code = 7
             }
             guard let code else { throw .codes(part: name) }
-            result.uvs[index].x = Double(code) / 8
+            result.uvs[index].x = VertexCode.value(code: code, scale: scale)
         }
         return result
     }
@@ -198,7 +198,7 @@ public enum SpireDiscCodes {
             } else {
                 throw .codes(part: name)
             }
-            result.uvs[index].x = Double(code) / 8
+            result.uvs[index].x = VertexCode.value(code: code, scale: scale)
         }
         return result
     }
@@ -243,36 +243,37 @@ public enum SpireBeamShading {
 
     /// A copy of beam part `part` with the part flags written (see the file header): rings keep uv.y with uv.x 0, the
     /// first cap fan (0, 0), the second (0, 1), the emitter sphere (0.5, 0) and the receiver sphere (1, 1); positions,
-    /// normals and indices are kept.
+    /// normals and indices are kept. The fans' uv.y is the shared `VertexCode.cappedTube` (R03-G06-05).
     ///
     /// - Parameters:
     ///   - part: A beam part of a snapshot.
     ///   - cells: n, the cells of the beam's line (2 … 6 for a level; at least 1).
     ///   - sides: The tube sides of the snapshot's detail row (`SpireSceneDetail.table[detailTier].tubeSides`).
     /// - Throws: `.codes(part: "<kind> <index>")` for a part that is not a beam, cells or sides below 1, a uv count
-    ///   other than the vertex count, or a vertex count that is not (n + 4) · (sides + 1) plus an even, non-zero
-    ///   remainder.
+    ///   other than the vertex count, a vertex count that is not (n + 4) · (sides + 1) plus an even, non-zero
+    ///   remainder, or sides outside `VertexCode.cappedTube`'s 3 … 256 (every `Mesh.tube` has 3 … 256).
     /// - Complexity: O(vertices). Deterministic.
     public static func coded(_ part: SpireScenePart, cells: Int, sides: Int) throws(SpireLookError) -> Mesh {
         let name: String = "\(part.kind.rawValue) \(part.index)"
         guard part.kind == .beam, cells >= 1, sides >= 1 else { throw .codes(part: name) }
         let mesh: Mesh = part.mesh
         let width: Int = sides + 1
-        let (rings, ringOverflow) = (cells + 2).multipliedReportingOverflow(by: width)
+        let (_, ringOverflow) = (cells + 2).multipliedReportingOverflow(by: width)
         let (tube, tubeOverflow) = (cells + 4).multipliedReportingOverflow(by: width)
         let count: Int = mesh.positions.count
         guard !ringOverflow, !tubeOverflow, mesh.uvs.count == count, count > tube else { throw .codes(part: name) }
         let remainder: Int = count - tube
         guard remainder % 2 == 0 else { throw .codes(part: name) }
         let sphere: Int = remainder / 2
-        var result: Mesh = mesh
+        var result: Mesh
+        do throws(VertexCodeError) {
+            result = try VertexCode.cappedTube(mesh, start: 0, points: cells + 2, sides: sides)
+        } catch {
+            throw .codes(part: name)
+        }
         for index in 0..<count {
-            if index < rings {
+            if index < tube {
                 result.uvs[index].x = 0
-            } else if index < rings + width {
-                result.uvs[index] = Vec2(0, 0)
-            } else if index < tube {
-                result.uvs[index] = Vec2(0, 1)
             } else if index < tube + sphere {
                 result.uvs[index] = Vec2(0.5, 0)
             } else {

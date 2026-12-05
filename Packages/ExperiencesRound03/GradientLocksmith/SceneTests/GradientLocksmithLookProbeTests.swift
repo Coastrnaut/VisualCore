@@ -148,7 +148,8 @@ struct GradientLocksmithLookProbeTests {
         Self.line("belt-crest", belt)
         print("PROBE class-luminance backdrop centre=\(String(format: "%.4f", backdrop))")
         print("PROBE class-luminance glass-min-mean=\(String(format: "%.4f", glassMean)) "
-              + "ring-min-mean=\(String(format: "%.4f", ringMean)) ring-max-mean=\(String(format: "%.4f", ringMaxMean))")
+              + "ring-min-mean=\(String(format: "%.4f", ringMean)) "
+              + "ring-max-mean=\(String(format: "%.4f", ringMaxMean))")
         #expect(hubOpen.mean > ringMaxMean)
         #expect(ringMean > glassMean)
         #expect(glassMean > max(silver.mean, gold.mean))

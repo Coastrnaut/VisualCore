@@ -83,43 +83,50 @@
   `vc/code.glsl` to the `ShaderBundleTests` list. Runs `--name vc-code-27`, `--name vc-code-26`. — Verified 2026-12-05:
   Verified 2026-12-05: run-checks vc-code-27 and vc-code-26 exit 0 (PROBE code-parity 0; ShaderBundleTests list includes
   vc/code.glsl)
-- [ ] T-R03G0605-006 (agent B, after T-004) Adoption in Color Alchemy Spires: `SpireDiscCodes.code(uvx:)` forwards to
+- [X] T-R03G0605-006 (agent B, after T-004) Adoption in Color Alchemy Spires: `SpireDiscCodes.code(uvx:)` forwards to
   `VertexCode.code(uvx:scale: 8)`; the disc and tray writes use `VertexCode.value(code:scale: 8)`;
   `SpireBeamShading.coded` uses `VertexCode.cappedTube` for its cap fans (uv.x as before); no other change. Its host
   tests pass unchanged (`--name spires-host`, `--filter ColorAlchemySpiresLookTests`) and its lit still tests on both
   runtimes print the committed SHA-256 for all five stills (`--name spires-27`, `--name spires-26`). Then, in
   `ColorAlchemySpiresShaders.swift`, the spire program's decode becomes `vc_vertexCode(v_uv.x, 8)` (include
-  `vc/code.glsl`), kept only if both runtimes print the same five SHA-256 again (`--name spires-27-glsl`,
-  `--name spires-26-glsl`); else reverted and the reason recorded in the implementation log. The lead rewrites the
-  Color Alchemy Spires package manifest when present and a hashed file changed.
-- [ ] T-R03G0605-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
+  `vc/code.glsl`), kept only if both runtimes print the same five SHA-256 again (`--name spires-27-glsl`, `--name
+  spires-26-glsl`); else reverted and the reason recorded in the implementation log. The lead rewrites the Color Alchemy
+  Spires package manifest when present and a hashed file changed. — Verified 2026-12-05: 2026-12-05: spires-host exit 0;
+  spires-27 five stills equal the committed SHA-256 (CPU adoption); GLSL decode kept: spires-27-glsl and spires-26-glsl
+  exit 0, 25 tests each, all five stills equal the committed PNGs on both runtimes (spires-26-glsl covers the CPU
+  adoption on 26.5 too); nine fragment pins re-pinned; package manifest rewritten (82 files)
+- [X] T-R03G0605-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
   README (§Vertex code) and VisualCoreRendering README (`vc/code.glsl`), `check_documented_api.py` per new source
-  directory after C–F install; `--name visualcore-tests` (whole VisualCore suite).
-- [ ] T-R03G0605-008 [P] (agent C) `Scene/GradientLocksmithLook.swift`: `LockLookError` (reason code "r3-g06.look":
+  directory after C–F install; `--name visualcore-tests` (whole VisualCore suite). — Verified 2026-12-05: 2026-12-05:
+  public-api exit 0 (5878 declarations, baseline matches); READMEs in ee3a3ce31; documented-api-scene and
+  documented-api-experience exit 0; visualcore-tests exit 0
+- [X] T-R03G0605-008 [P] (agent C) `Scene/GradientLocksmithLook.swift`: `LockLookError` (reason code "r3-g06.look":
   `.tier`, `.range(field:value:)` with shared refusals prefixed "light.", "glow.", "backdrop.", `.codes(part:)`),
-  `LockLook` (fields and ranges of data-model.md §LockLook: glassRimPower 0.5 … 16, glassRimIntensity 0 … 4, glassTint
-  0 … 1, filmThickness 100 … 1,000, filmIndex 1.2 … 2.0, filmStrength 0 … 1, pegCore 0 … 4, hubCore 0 … 4, beltCore
-  0 … 1, pulseLength 0.05 … 1, pulseAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with pulseAmplitude + rhythmAmplitude ≤
-  0.8, beatPeriod 60 … 720, backdrop a shared `RadialGradient` with every channel ≤ 0.05, glow a shared `GlowSetting`
-  with softStartAbove 0.25, every Double finite), `LockLookTable.standard` (tier table of data-model.md),
+  `LockLook` (fields and ranges of data-model.md §LockLook: glassRimPower 0.5 … 16, glassRimIntensity 0 … 4, glassTint 0
+  … 1, filmThickness 100 … 1,000, filmIndex 1.2 … 2.0, filmStrength 0 … 1, pegCore 0 … 4, hubCore 0 … 4, beltCore 0 … 1,
+  pulseLength 0.05 … 1, pulseAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with pulseAmplitude + rhythmAmplitude ≤ 0.8,
+  beatPeriod 60 … 720, backdrop a shared `RadialGradient` with every channel ≤ 0.05, glow a shared `GlowSetting` with
+  softStartAbove 0.25, every Double finite), `LockLookTable.standard` (tier table of data-model.md),
   `lines()`/`encoded()` ("gl-look 1", the constants line of `LockShading`, one line per tier, all through
   `LookEncoding`, `LitLight.encodingFields` and `GlowSetting.encodingFields`), `digest`,
-  `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`, `LockPartClass` (glass 0, silver 1,
-  gold 2, stem 3, ring 4, dim 5, belt 6, hubOpen 7, hubClosed 8).
+  `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`, `LockPartClass` (glass 0, silver 1, gold
+  2, stem 3, ring 4, dim 5, belt 6, hubOpen 7, hubClosed 8). — Verified 2026-12-05: 2026-12-05: installed; host-look
+  exit 0 (44 tests in 4 suites)
 
 ## Phase 3: US1 — Lit glass rings in a luminous night (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0605-009 [P] [US1] (agent D) `SceneTests/GradientLocksmithLookTests.swift`, twin tests: no NaN for zero
-  vectors; glass, silver, gold, stem, dim, belt and hubClosed linear luminance ≤ their caps (≤ 0.25) over a 64 × 64
-  grid of normals, views, hues and beats; ring and hubOpen exceed the glow threshold 0.55 for every hue at a face-on
-  normal; a part facing away from the key light is > 0 (ambient); the glass rim is brighter than its face-on centre;
-  at filmStrength 0 the glass equals the same formula without the sheen term; backdrop equals
-  `RadialGradient.color(at:)`; prints `PROBE twin-order`.
-- [ ] T-R03G0605-010 [US1] (agent C) `Scene/LockShading.swift` per research D2 and data-model.md §LockShading on
+- [X] T-R03G0605-009 [P] [US1] (agent D) `SceneTests/GradientLocksmithLookTests.swift`, twin tests: no NaN for zero
+  vectors; glass, silver, gold, stem, dim, belt and hubClosed linear luminance ≤ their caps (≤ 0.25) over a 64 × 64 grid
+  of normals, views, hues and beats; ring and hubOpen exceed the glow threshold 0.55 for every hue at a face-on normal;
+  a part facing away from the key light is > 0 (ambient); the glass rim is brighter than its face-on centre; at
+  filmStrength 0 the glass equals the same formula without the sheen term; backdrop equals `RadialGradient.color(at:)`;
+  prints `PROBE twin-order`. — Verified 2026-12-05: 2026-12-05: host-look exit 0; PROBE twin-order printed
+- [X] T-R03G0605-010 [US1] (agent C) `Scene/LockShading.swift` per research D2 and data-model.md §LockShading on
   `LitShading`, `SurfaceShading`, `HueWheel.z12`, `TravellingWave` and `RadialGradient`, with the probe's constants
-  (T-002), `headHeight` 0.27 and `sheenEdgePower` 8. Expected: T-009 passes (`--name host-look`).
+  (T-002), `headHeight` 0.27 and `sheenEdgePower` 8. Expected: T-009 passes (`--name host-look`). — Verified 2026-12-05:
+  2026-12-05: installed with the probe constants; T-009 passes in host-look
 - [ ] T-R03G0605-011 [US1] (agent E) `Experience/GradientLocksmithShaders.swift`: the shared vertex stage
   (`LitProgramUniforms.vertex`), `gl_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
   `vc/hue.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with `GL_PROGRAM` 0 wheel,
@@ -134,36 +141,40 @@
 
 **Independent test:** block hues and codes against the core on the host; block colours in the stills.
 
-- [ ] T-R03G0605-013 [P] [US2] (agent D) Code and hue tests over the 200 curriculum scenes (100 levels × start and
-  target offsets) at detail rows 0 … 3 for the five still levels and row 0 for all: every wheel part's coded copy
-  keeps positions, normals, indices and uv.y; its decoded codes form S runs of `blockVertices` with codes
-  (j + r_w) mod S + 1 in sector order followed by code 0 for the handle or teeth (none on wheel 0); every code-p + 1
-  vertex lies within the angular span of spoke p (cross-check, tolerance the block's 0.05 · 2π ÷ S gap); the pins
-  copy decodes to P runs of `pegVertices` with codes 1 … P; belt copies have cap fans at uv.y 0 and 1; `wheelHues`
-  equal `GradientLocksmithLock.shown(level, offsets:, wheel:, spoke:)` for every (wheel, spoke) and the R03-G06-04
-  part's `hues`; a wheel mesh with one vertex removed throws `.codes(part:)`; prints `PROBE code-sweep scenes=…
-  wheels=… vertices=…`.
-- [ ] T-R03G0605-014 [US2] (agent C) `Scene/LockPartCodes.swift`: `blockVertices(level:wheel:detail:)`,
-  `pegVertices(detail:)`, `coded(_:level:detail:)`, `codedParts(_:level:)`, `wheelScale` 16, `pinScale` 64 per
-  research D3 through `VertexCode`. Expected: T-013 passes (`--name host-look`).
+- [X] T-R03G0605-013 [P] [US2] (agent D) Code and hue tests over the 200 curriculum scenes (100 levels × start and
+  target offsets) at detail rows 0 … 3 for the five still levels and row 0 for all: every wheel part's coded copy keeps
+  positions, normals, indices and uv.y; its decoded codes form S runs of `blockVertices` with codes (j + r_w) mod S + 1
+  in sector order followed by code 0 for the handle or teeth (none on wheel 0); every code-p + 1 vertex lies within the
+  angular span of spoke p (cross-check, tolerance the block's 0.05 · 2π ÷ S gap); the pins copy decodes to P runs of
+  `pegVertices` with codes 1 … P; belt copies have cap fans at uv.y 0 and 1; `wheelHues` equal
+  `GradientLocksmithLock.shown(level, offsets:, wheel:, spoke:)` for every (wheel, spoke) and the R03-G06-04 part's
+  `hues`; a wheel mesh with one vertex removed throws `.codes(part:)`; prints `PROBE code-sweep scenes=… wheels=…
+  vertices=…`. — Verified 2026-12-05: 2026-12-05: host-look exit 0; PROBE code-sweep scenes=200 snapshots=230 wheels=920
+  vertices=958106; one-vertex-removed wheel refused after the exact tail count (tailVertices)
+- [X] T-R03G0605-014 [US2] (agent C) `Scene/LockPartCodes.swift`: `blockVertices(level:wheel:detail:)`,
+  `pegVertices(detail:)`, `coded(_:level:detail:)`, `codedParts(_:level:)`, `wheelScale` 16, `pinScale` 64 per research
+  D3 through `VertexCode`. Expected: T-013 passes (`--name host-look`). — Verified 2026-12-05: 2026-12-05: installed;
+  tail count exact (handle sphere or S teeth) so a wheel missing a vertex is refused; T-013 passes in host-look
 
 ## Phase 5: US3 — Held pins light up, the open lock blazes (P1)
 
-- [ ] T-R03G0605-015 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[i]` equals
-  `judge(level, offsets:).pins[i].holds`, `glow[i]` its `outer`, `dim[i]` (inner + δ_i) mod 12, `packed` the rule of
-  data-model.md with 0 beyond P, `open` equals `isOpen`; every pin held and open at every target offsets state; at
-  least one unheld pin at the start offsets of some level (counted); the twin's dim peg never exceeds 0.25 and has no
-  emission; prints `PROBE states scenes=… unheld=…`.
-- [ ] T-R03G0605-016 [US3] (agent C) `LockPinUniforms(level:offsets:)` in `Scene/LockPartCodes.swift` per research
-  D4. Expected: T-015 passes (`--name host-look`).
+- [X] T-R03G0605-015 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[i]` equals `judge(level,
+  offsets:).pins[i].holds`, `glow[i]` its `outer`, `dim[i]` (inner + δ_i) mod 12, `packed` the rule of data-model.md
+  with 0 beyond P, `open` equals `isOpen`; every pin held and open at every target offsets state; at least one unheld
+  pin at the start offsets of some level (counted); the twin's dim peg never exceeds 0.25 and has no emission; prints
+  `PROBE states scenes=… unheld=…`. — Verified 2026-12-05: 2026-12-05: host-look exit 0; PROBE states scenes=200
+  unheld=411 starts-with-unheld=100
+- [X] T-R03G0605-016 [US3] (agent C) `LockPinUniforms(level:offsets:)` in `Scene/LockPartCodes.swift` per research D4.
+  Expected: T-015 passes (`--name host-look`). — Verified 2026-12-05: 2026-12-05: installed; T-015 passes in host-look
 
 ## Phase 6: US4 — Pulsing belts and a breathing glow, safely (P1)
 
-- [ ] T-R03G0605-017 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate` at
+- [X] T-R03G0605-017 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate` at
   1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; the twin's belt gain over one beat period (480) changes by at most
   `TravellingWave.maxStep` per frame at a fixed position and the belt stays ≤ 0.25; at tier 3 there is no travelling
-  pulse (equal along the belt at every beat, within core · (1 ± rhythm)).
+  pulse (equal along the belt at every beat, within core · (1 ± rhythm)). — Verified 2026-12-05: 2026-12-05: host-look
+  exit 0 (glow graphs, Reduce Flashing, tier 3, belt step)
 - [ ] T-R03G0605-018 [US4] (agent E) `Experience/GradientLocksmithLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `LockLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth writes off,
   centre the projected `boundsCentre`, q by the half-diagonal); program order wheel, pins, belt, hub; snapshots from
@@ -182,11 +193,12 @@
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
-- [ ] T-R03G0605-020 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
-  `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
-  key intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, film index 2.1,
-  beltCore 1.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a slow trace
-  from tier 0 reaches tier 1 at frame 30.
+- [X] T-R03G0605-020 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print `PROBE
+  look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN key
+  intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, film index 2.1, beltCore
+  1.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0
+  reaches tier 1 at frame 30. — Verified 2026-12-05: 2026-12-05: host-look-pin exit 0; digest pinned c65313322bf4…,
+  refusals exact
 - [ ] T-R03G0605-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
   printed equal in look-27 and look-26.
 - [ ] T-R03G0605-022 [US5] (agent F) In the lit still tests: gl-081 at tiers 0 … 3 keeps SC-002's class order; tier 3

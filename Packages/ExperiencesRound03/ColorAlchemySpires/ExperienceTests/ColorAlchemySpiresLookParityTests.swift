@@ -442,8 +442,9 @@ import VisualCoreTestSupport
 
     @Test func decodeGridsMatchTheTwinExactly() throws {
         let program: String = ColorAlchemySpiresShaders.fragment(program: 0)
-        #expect(program.contains("clamp(int(v_uv.x * 8.0 + 0.5), 0, 7)"),
-                "the spire program decodes uv.x as the code grid does")
+        // R03-G06-05 T-R03G0605-006: the decode is the shared vc_vertexCode of vc/code.glsl.
+        #expect(program.contains("vc_vertexCode(v_uv.x, 8)") && program.contains("#include \"vc/code.glsl\""),
+                "the spire program decodes uv.x with the shared vc_vertexCode, as the code grid does")
         let beam: String = ColorAlchemySpiresShaders.fragment(program: 2)
         #expect(beam.contains(ColorAlchemySpiresShaders.segmentFunction), "the beam program carries cas_segment")
         let tier3: SpireLook = try SpireLookTable.standard.look(tier: 3)
