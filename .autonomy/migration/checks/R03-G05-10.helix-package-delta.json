@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g01.harmonic-helix",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixPresenter.swift",
+    "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixScenarios.swift",
+    "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixFaultTests.swift",
+    "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixPresenterTests.swift",
+    "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --since HEAD --allow Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixPresenter.swift Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixScenarios.swift Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixFaultTests.swift Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixPresenterTests.swift Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixScenarioTests.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-05T15:30:07+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.helix-package-delta.log",
+  "log_sha256": "58ddfc3efa51e40e1a1425c0404ea67ed201722810d71a547c007650820fe722",
+  "name": "helix-package-delta",
+  "started": "2026-12-05T15:30:07+00:00",
+  "timed_out": false
+}

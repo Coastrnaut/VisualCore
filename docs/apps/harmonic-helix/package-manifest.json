@@ -148,7 +148,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixPresenter.swift",
-      "sha256": "20302d60d031350318fdd3cfd9f892bd89ae86918d612592456e571feba13c44"
+      "sha256": "a2a8a1443d4ac395f7d9065944f53c0cf33a35b070e944024cd40e3c727e8602"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixShaders.swift",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixFaultTests.swift",
-      "sha256": "d541ecff54e450ca9ddc41d5d2b59a5c29a2bca44b1d60305bef42d4a7aa1fd5"
+      "sha256": "c54e2f6cedd579893e56fa43515fad4cf9fa056fc943cbcfe66c7eff3359566b"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixGoldenFrameTests.swift",
@@ -196,7 +196,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixPresenterTests.swift",
-      "sha256": "dce394b0c12c9b5faeabe57da8bb8984d9beb305d5e79d089ef13739be545eba"
+      "sha256": "23a04a34ce50d3e7169e870e915aeb5946d4f6b90fe5952c4f178f807045654b"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixSessionTests.swift",
@@ -240,7 +240,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixScenarios.swift",
-      "sha256": "c584634d940064be3ec10918a0e02b535d5635fd06650fb35d23bcee89650f03"
+      "sha256": "a4616c169ba30228bc71f3535d78b20aff22d672534b45998d3c2d587793ea12"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixScene.swift",
@@ -300,7 +300,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixScenarioTests.swift",
-      "sha256": "810fea5809b6948283dab04cad2d981a858a999b6852b0737fe7547b01e162ad"
+      "sha256": "207a17735f95fbadc361563358046d683c042bdeab77fd9c3721844c6bbdc9e4"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixSceneTests.swift",

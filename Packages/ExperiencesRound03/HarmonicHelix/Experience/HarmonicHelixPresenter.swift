@@ -12,6 +12,11 @@
 // summary sentence and GL call order is unchanged. One difference: when several lit programs fail to warm,
 // ``HarmonicHelixPresenter/warmFailure`` now keeps the first failure instead of the last (the text format is the same).
 // R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
+// R03-G05-10 (T-R03G0510-007): adopts the shared lifts P7 (`GuideTutorialSteps`, the tutorial step rule, and
+// `PuzzleGuideText`, the guide update without a note; Helix passes its status sentence, "" while playing, and its own
+// hint level) and P8 (`CueLog`, the bounded cue log, limit ``HarmonicHelixPresenter/cueLogLimit``). Helix's core is
+// no `PuzzleExperienceCore`, so the puzzle-core lifts (P6, `requestNext`, `PuzzleStatusMirror.fill`) do not apply.
+// Every sentence, step and order of effects is unchanged.
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. Its scene is
 // `HarmonicHelixSceneCompiler.compile(level, steps:, spinTick: HelixGolden.spin, tier: core.qualityTier)` at the
@@ -193,8 +198,10 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
     private(set) var lastCelebration: Double = 1
+    /// The bounded log of the refusal cues (the shared `CueLog`, R03-G05-10 P8), at most ``cueLogLimit``.
+    private var cues: CueLog<HelixCuePresentation> = CueLog(limit: HarmonicHelixPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
-    private(set) var cueLog: [HelixCuePresentation] = []
+    var cueLog: [HelixCuePresentation] { cues.entries }
     /// The progress the level list shows.
     private var listedProgress: HelixProgress = .fresh
 
@@ -481,7 +488,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     }
 
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
-    /// the idea card and the tutorial instruction.
+    /// the idea card and the tutorial instruction, with the hint level (the shared `PuzzleGuideText`, no note).
     private func showGuide(_ core: HarmonicHelixExperienceCore) {
         let enabled: Bool = core.settings.tutorial
         let instruction: String? = HelixTutorial.instruction(progress: HelixTutorial.restore(step: tutorialStep),
@@ -491,9 +498,8 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
             card = HelixTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
         }
         let status: String = HarmonicHelixCore.HelixFeedback.sentence(for: Self.shown(core).state.status)
-        let feedback: String = message ?? hintText ?? core.watchText ?? status
-        guideView.hintLevel = hintLevel
-        guideView.show(instruction: instruction, card: card, feedback: feedback)
+        PuzzleGuideText.show(on: guideView, tutorial: instruction, card: card, status: status, message: message,
+                             hint: hintText, watch: core.watchText, hintLevel: hintLevel)
     }
 
     // MARK: Controls
@@ -582,8 +588,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         for item in feedback {
             switch item {
             case .cue(let cue, dial: _):
-                cueLog.append(HelixCelebration.cue(cue, comfort: comfort(settings)))
-                if cueLog.count > Self.cueLogLimit { cueLog.removeFirst(cueLog.count - Self.cueLogLimit) }
+                cues.append(HelixCelebration.cue(cue, comfort: comfort(settings)))
             case .announce(let text):
                 say(text)
             }
@@ -661,15 +666,17 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
 
     // MARK: Tutorial and hints
 
+    /// The move controls that complete the tutorial's step 0: a turn or a set.
+    static let tutorialMoves: Set<String> = ["dial.turn", "dial.set"]
+
     /// The tutorial's events (research D4 of R03-G01-07): a turn or set completes step 0; a solve of hh-001 step 1;
-    /// a solve of hh-002 step 2.
+    /// a solve of hh-002 step 2 (the shared `GuideTutorialSteps`, R03-G05-10 P7).
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        if (control == "dial.turn" || control == "dial.set"), tutorialStep == 0 { tutorialStep = 1 }
-        if control == "play.commit", core.playState.status == .solved {
-            if core.levelID == "hh-001", tutorialStep == 1 { tutorialStep = 2 }
-            if core.levelID == "hh-002", tutorialStep == 2 { tutorialStep = 3 }
-        }
+        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
+                                                  moveControls: Self.tutorialMoves,
+                                                  solved: core.playState.status == .solved, levelID: core.levelID,
+                                                  first: "hh-001", second: "hh-002")
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.

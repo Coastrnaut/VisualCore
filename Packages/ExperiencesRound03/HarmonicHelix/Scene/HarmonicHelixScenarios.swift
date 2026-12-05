@@ -12,6 +12,14 @@
 // which send the same entries in the same order (Helix supplies `keptActionCount(_:level:)`; the default level id
 // `plan?.levelID(n)` is `HelixCatalogCache.id(number:)`, "hh-001"); the frame probes are a `BackdropFrameProbes`
 // pair (top-left, bottom-right). The committed scenario-manifest.json is unchanged.
+// R03-G05-10 (T-R03G0510-007): adopts the shared lift P5 (ArchivedScenarioBuilder+Puzzle.swift): the builder
+// constants (seed 0, round 3, playthrough levels 1, 2 and 3, 30 idle steps, 5 reentry cycles, input gap 10) are the
+// `ArchivedScenarioGame` defaults; the six moves are forwarded through ``HarmonicHelixScenarios/moves``
+// (`ArchivedScenarioMoving`); the rejection rows on the shared control tail are `refuseShared` blocks in their old
+// positions (`.tailRanges(negativeSettings: false)`, `.tailFractions`, `.emptyHistory`, `.adapter(lastLevel: false)`,
+// `.tailValueCounts(hint: false)`), each exactly Helix's rows in Helix's order. Helix's core is no puzzle core, so its
+// solved code, kept action count and Accessibility prelude (no hint) stay its own. Every entry, step count and
+// expectation is unchanged, so the committed scenario-manifest.json regenerates byte-identical.
 // The scenario manifest the verification runner plays for
 // Harmonic Helix, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Starlight Surveyors'
 // (`StarlightSurveyorsScenarios.swift`, feature 543). Every scenario is prepared with seed 0, which opens hh-001 fresh
@@ -106,11 +114,10 @@ public enum HarmonicHelixFrameProbes {
 ///
 /// Cost: one build plays about 1,500 actions on value copies of the core (a few milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum HarmonicHelixScenarios: ArchivedScenarioGame {
-    /// The seed of every scenario: 0, which opens hh-001 fresh.
-    public static let manifestSeed: UInt64 = 0
-    /// The round of the game in the manifest: 3.
-    public static let manifestRound: Int = 3
+///
+/// The seed (0, which opens hh-001 fresh), the round (3), the playthrough levels (1, 2, 3), the idle steps (30), the
+/// reentry cycles (5) and the input gap (10) are the shared `ArchivedScenarioGame` defaults (R03-G05-10 P5).
+public enum HarmonicHelixScenarios: ArchivedScenarioMoving {
     /// The number of acceptance scenarios (archived rows R03-G01-S001 … S080): `ArchivedScenarioPlan.acceptanceRows`.
     public static let acceptanceRows: Int = ArchivedScenarioPlan.acceptanceRows
     /// The number of fault scenarios (archived cases F001 … F050): `ArchivedScenarioPlan.faultCases`.
@@ -118,14 +125,6 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
     /// The levels a row or case may run on: hh-001 … hh-005 (at most four certified wins from the opening;
     /// `ArchivedScenarioPlan.reachableLevels`).
     public static let reachableLevels: Int = ArchivedScenarioPlan.reachableLevels
-    /// The levels `full-playthrough` wins in order, with `level.open` between them.
-    public static let playthroughLevels: [Int] = [1, 2, 3]
-    /// The idle steps of an analog that proves the digest does not move without an action.
-    public static let idleSteps: Int = 30
-    /// The steps between the input actions of input-response, save-restore and reset.
-    public static let inputGap: Int = 10
-    /// The teardown and reentry cycles of `teardown-reentry`.
-    public static let reentryCycles: Int = 5
     /// The experience id the default manifest is written for.
     public static let experienceID: String = HarmonicHelixExperienceCore.exampleExperienceID
 
@@ -255,36 +254,23 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
         [("dial.set", [6, 0]), ("dial.set", [Double(script.core.play.level.dials.count), 0])]
     }
 
-    /// Wins the open level `number` by its certified witness and `play.commit` (the first turn after `firstSteps`
-    /// steps, the others `gap` steps apart).
-    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
-        script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// The input entries of hh-001 (input-response, save-restore and reset).
-    public static func playInput(_ script: inout ScenarioScript<Core>) {
-        script.playInput()
-    }
-
-    /// The rejection entries on the opening, every one refused.
-    public static func playRejections(_ script: inout ScenarioScript<Core>) {
-        script.playRejections()
-    }
-
-    /// Spends the open level's budget off its witness and commits, which must fail the level.
-    public static func fail(_ script: inout ScenarioScript<Core>) {
-        script.fail()
-    }
-
-    /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
-    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
-        script.sweep(firstSteps: firstSteps)
-    }
-
-    /// Sets every dial of the open level `number` to its certified target and commits, which must solve it.
-    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.setToTarget(number)
-    }
+    /// The six moves, each the script's own (the script's `win(_:firstSteps:gap:)`, `playInput()`,
+    /// `playRejections()`, `fail()`, `sweep(firstSteps:)` and `setToTarget(_:)`, below); the protocol members `win`
+    /// (the certified witness and `play.commit`), `playInput` (the input entries of hh-001), `playRejections` (the
+    /// rejection entries on the opening, every one refused), `fail` (the budget spent off the witness, a failed
+    /// commit), `sweep` (the longest legal sweep of the open level) and `setToTarget` (every dial set to its certified
+    /// target and committed) forward to them (`ArchivedScenarioMoving`, R03-G05-10 P5).
+    ///
+    /// Cost: O(1).
+    public static let moves: ArchivedScenarioMoves<Core> = ArchivedScenarioMoves(
+        win: { (script: inout ScenarioScript<Core>, number: Int, firstSteps: Int, gap: Int) in
+            script.win(number, firstSteps: firstSteps, gap: gap)
+        },
+        playInput: { (script: inout ScenarioScript<Core>) in script.playInput() },
+        playRejections: { (script: inout ScenarioScript<Core>) in script.playRejections() },
+        fail: { (script: inout ScenarioScript<Core>) in script.fail() },
+        sweep: { (script: inout ScenarioScript<Core>, firstSteps: Int) in script.sweep(firstSteps: firstSteps) },
+        setToTarget: { (script: inout ScenarioScript<Core>, number: Int) in script.setToTarget(number) })
 
     /// The action count of the kept solution of level `id` on `core`, or nil when none is kept: what the default
     /// `watch` steps through, as Helix's own `watch` did (R03-G04-10, research R2 L2). Cost: O(1).
@@ -352,7 +338,8 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
 
     /// The rejection entries on the opening (see the file header): each must be refused, so the digest stays the
     /// initial one. Values that depend on the level (an oversized turn, an unknown dial, a step past the dial) are
-    /// taken from hh-001.
+    /// taken from hh-001. The rows on the shared control tail are the shared `refuseShared` blocks (R03-G05-10 P5),
+    /// each Helix's rows in Helix's order.
     mutating func playRejections() {
         let level: HarmonicHelixLevel = core.play.level
         let dials: Int = level.dials.count
@@ -364,20 +351,12 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
         refuse("dial.turn", [0, -33])
         refuse("dial.set", [0, 64])
         refuse("dial.set", [0, -1])
-        refuse("level.open", [0])
-        refuse("level.open", [101])
-        refuse("watch.start", [0])
-        refuse("watch.start", [101])
-        refuse("settings.tutorial", [2])
-        refuse("settings.clues", [3])
+        refuseShared(.tailRanges(negativeSettings: false))
         // Fractional values (the core refuses them `r03-g01.not-whole`).
         refuse("dial.turn", [0.5, 1])
         refuse("dial.turn", [0, 0.5])
         refuse("dial.set", [0, 1.5])
-        refuse("level.open", [1.5])
-        refuse("watch.start", [1.5])
-        refuse("settings.tutorial", [0.5])
-        refuse("settings.clues", [1.5])
+        refuseShared(.tailFractions)
         // The play's own refusals (`r03-g01.<reason>`): a zero or oversized turn, an unknown dial, a step past the
         // dial, nothing to undo or redo.
         refuse("dial.turn", [0, 0])
@@ -392,30 +371,15 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
         if steps <= HarmonicHelixExperienceCore.setRange.upperBound {
             refuse("dial.set", [0, Double(steps)])
         }
-        refuse("play.undo")
-        refuse("play.redo")
+        refuseShared(.emptyHistory)
         // The adapter's refusals: a locked level, watching without a kept solution.
-        refuse("level.open", [2])
-        refuse("watch.start", [1])
-        refuse("watch.step")
-        refuse("watch.stop")
+        refuseShared(.adapter(lastLevel: false))
         // Wrong value counts (the engine refuses them `action.wrong-value-count`).
         refuse("dial.turn")
         refuse("dial.turn", [0])
         refuse("dial.turn", [0, 1, 1])
         refuse("dial.set", [0])
-        refuse("play.undo", [1])
-        refuse("play.redo", [1])
-        refuse("play.restart", [1])
-        refuse("play.commit", [1])
-        refuse("level.open")
-        refuse("level.open", [1, 1])
-        refuse("watch.start")
-        refuse("watch.step", [1])
-        refuse("watch.stop", [1])
-        refuse("settings.tutorial")
-        refuse("settings.clues")
-        refuse("settings.clues", [1, 1])
+        refuseShared(.tailValueCounts(hint: false))
     }
 
     /// Spends the open level's whole budget off its witness with turns of dial 0, then commits, which must fail the
