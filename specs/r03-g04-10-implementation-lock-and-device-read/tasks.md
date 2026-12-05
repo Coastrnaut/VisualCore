@@ -286,3 +286,19 @@ final.
     and its package manifest `--write` with a `--since`/`--allow` delta;
   - Archipelago's package manifest rewritten, `app-unit-r2` and `app-ui-r2`, script tests alone;
   - package READMEs and the testing doc updated; `docs-r2`. Per SC-R03G0410-006 and SC-R03G0410-007 (partial). — Verified 2026-12-04: api-baseline-r3, api-documented-r4, api-documented-host-r4, api-documented-r5, shared-host-r2, shared-rendering-r3, manifests-identical-r2, sim27-presenters-r3, sim26-presenters-r3 (eight suites each), the four *-package-delta-r2, app-build-for-testing-r2, app-unit-r2 (175), app-ui-r2 (2), script-tests-r3 and docs-r2 exit 0
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0410-035 [P] Lift the shared delivery of an interaction output, tests first: clear the pending choice
+  on the other input source, keep the active source, present the feedback, send each move through the messenger
+  (play refusals not explained) and present its rejection, then refresh once; the clear call, the feedback type and
+  the refresh tail are closures. All four presenters adopt it in place of the body of `deliver(_:from:)`, keeping
+  the name, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial).
+- [ ] T-R03G0410-036 [P] Add a `PuzzleSession` accessor for the shown play and whether it is a watched copy,
+  tests first; Ripple Clockwork, Prism Symphony and Harmonic Archipelago adopt it in `shown(_:)` (Harmonic Helix's
+  core is not a `PuzzleSession` and keeps its own), per FR-R03G0410-012 (partial).
+- [ ] T-R03G0410-037 Prove T-035 and T-036 as for T-034: API baseline, documented API per touched module,
+  shared host and rendering suites, each game's manifest byte-identical, the eight presenter and fault suites on
+  sim-27.2 then sim-26.5, the four package manifests `--write` with `--since`/`--allow` deltas, app build, unit
+  and UI tests, script tests alone, package READMEs and the testing doc, docs check. Per SC-R03G0410-006 and
+  SC-R03G0410-007 (partial).
