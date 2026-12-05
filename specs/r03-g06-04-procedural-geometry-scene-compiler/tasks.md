@@ -222,11 +222,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   clarification 5; clear black; the failure seams (internal); memory warning observed from `setup` to `teardown`. —
   Verified 2026-12-05: 2026-12-05: sim-27/sim-26 exit 0: every part drawn (gpuParts == parts), failureReason nil,
   releaseAndRebuild and failureDrawsNothingPartial passed on both runtimes
-- [ ] T-R03G0604-019 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing GradientLocksmithSceneTests
+- [X] T-R03G0604-019 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing GradientLocksmithSceneTests
   GradientLocksmithExperienceTests`, the experience class in its own process if needed) and `--name scenes-27`,
   `scenes-26` for `VisualCoreScenesTests` in the VisualCore package scheme. Expected: digests equal to the host, the
   stills pass. Then write the 10 PNGs with `TEST_RUNNER_VC_WRITE_STILLS` and commit them under
-  `docs/apps/gradient-locksmith/stills/{ios27,ios26}/`.
+  `docs/apps/gradient-locksmith/stills/{ios27,ios26}/`. — Verified 2026-12-05: 2026-12-05: sim-27, sim-26 exit 0 (19
+  scene tests + 4 still tests each; 5 digests equal to the host); scenes-27, scenes-26 exit 0 (VisualCoreScenesTests 603
+  tests); stills-27, stills-26 exit 0, 10 PNGs in docs/apps/gradient-locksmith/stills/{ios27,ios26}/ with SHA-256 equal
+  to the PROBE lines and equal across runtimes
 - [ ] T-R03G0604-020 [device] After ImplementationLock-100: frame time and memory of the gl-082 scene on D1–D3
   (device campaign evidence id to be assigned then). Not done in this gate.
 

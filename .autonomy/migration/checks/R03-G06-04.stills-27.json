@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithExperienceTests/GradientLocksmithStillTests",
+  "elapsed_seconds": 7.638,
+  "exit_code": 0,
+  "finished": "2026-12-05T21:43:56+00:00",
+  "gate": "R03-G06-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-04.stills-27.log",
+  "log_sha256": "52e5125bf3bfba23b1046570f0717ce73145b9ed6d9a2a6d5305366c0aea7aec",
+  "name": "stills-27",
+  "started": "2026-12-05T21:43:49+00:00",
+  "timed_out": false
+}
