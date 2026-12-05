@@ -481,7 +481,7 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 - Host tests of any new shared piece and of Spires' save, migration, restore, reconciliation, watching, completion and
   privacy audit (`swift test`).
 - Harmonic Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago unchanged after any adoption: their host
-  suites with their pinned digests.
+  suites with their pinned digests, and the package manifest check of the three adopting games.
 - Simulator tests on iOS 27.2 and 26.5 of the Spires suites and the stills; stills compared across runtimes.
 - API baseline and documentation checks; ci-local, the VisualCore host suite, the reference regression in two chunks,
   script tests, docs; the catalog check last before record.
@@ -489,9 +489,12 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore, plan decision): any piece the plan finds Spires would otherwise copy from Harmonic
-  Archipelago's or Prism Symphony's save or experience core, with tests; the earlier games adopt it where their bytes
-  stay the same.
+- Shared (VisualCore, plan research D1): `PuzzleExperienceCore` (VisualCoreExperience, the experience-core routing),
+  `KeptSolutions.verifies` and `reconcile(_:levels:verifies:)` (VisualCoreSimulation, the kept-solution replay and
+  reconciliation), `PlayRestoreCheck` and `PuzzleSaveRefusal.check(_:)` (the restore verdict), each with tests.
+- Adoption: the experience cores, solutions and restore checks of Prism Symphony, Ripple Clockwork and Harmonic
+  Archipelago move onto the shared pieces with their bytes, digests, codes and control lists unchanged, and their
+  package manifests are rewritten; Harmonic Helix is not touched.
 - `ColorAlchemySpires/Core/ColorAlchemySpiresSolutions.swift`: Spires' kept solution and trace over the shared rules.
 - `ColorAlchemySpires/Core/ColorAlchemySpiresPlay.swift` (edit): a play restored at a checked state.
 - `ColorAlchemySpires/Scene/ColorAlchemySpiresSave.swift`: the game type, the saved state, its canonical JSON,
