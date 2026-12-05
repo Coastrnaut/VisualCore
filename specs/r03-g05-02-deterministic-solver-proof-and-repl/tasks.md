@@ -123,19 +123,19 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0502-012 Simulators, in parallel pairs (SC-R03G0502-006):
+- [X] T-R03G0502-012 Simulators, in parallel pairs (SC-R03G0502-006):
   - `--name core-27` and `core-26`, with `--only-testing ColorAlchemySpiresCoreTests`;
   - `--name math-27` and `math-26`, with `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests`.
-  Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`.
-- [ ] T-R03G0502-013 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job)
+  Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`. — Verified 2026-12-04: core-27 and core-26 exit 0 (93 tests in 7 suites each, replay digest pinned on both runtimes); math-27 and math-26 exit 0 (282 tests in 32 suites)
+- [X] T-R03G0502-013 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job)
   and run the commands locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
-  `--name baseline-host -- swift test --package-path Packages/VisualCore`.
+  `--name baseline-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-04: ci.yml runs swift test --package-path Packages/ExperiencesRound03 unfiltered and the whole VisualCore package; ci-local exit 0 (1,160 tests, ColorAlchemySpires 93); baseline-host exit 0
 - [X] T-R03G0502-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/ColorAlchemySpires`. — Verified 2026-12-04: documented-api exit 0, attestation R03-G05-02.documented-api
-- [ ] T-R03G0502-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0502-016 Docs: add the bounded-stack piece and the solver commands to `docs/automatedtesting.md` and
-  update the R03-G05 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0502-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0, reference-2 exit 0
+- [X] T-R03G0502-016 Docs: add the bounded-stack piece and the solver commands to `docs/automatedtesting.md` and
+  update the R03-G05 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md (bounded stacks, monotone tray, lifts first, noContrast lesson) and README R03-G05 row; docs exit 0
 - [ ] T-R03G0502-017 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0502-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.

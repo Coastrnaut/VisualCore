@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
+Last updated: 2026-12-04 (R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
 found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
 pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
@@ -141,6 +141,20 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **Shared bounded stacks and a solver with a monotone global constraint** (R03-G05-02, 2026-12-04).
+  - `BoundedStacks` (VisualCoreMath, suite `BoundedStacksTests`) ranks every stack of 0 … H symbols and plans
+    push/pop edits; it is checked against a brute-force listing (alphabets 1 … 6, heights 0 … 3) and a breadth-first
+    edit search. Color Alchemy Spires' solver values each plinth by a rank (`--filter ColorAlchemySpiresCoreTests`;
+    suites `ColorAlchemySpiresConstraintTests`, `ColorAlchemySpiresSolverTests`, `ColorAlchemySpiresReplayTests`).
+  - A global constraint can still be decided early when it is monotone: the tray is checked at every depth on the
+    assigned plinths alone, with unassigned plinths read as empty. Reading them at their start stacks would count
+    their discs against the tray and make a dead end unsound.
+  - A witness built from per-plinth edits must lift everywhere before it places anywhere, or the tray refuses a disc
+    still held by a later plinth; the tests replay every witness through the puzzle contract move by move.
+  - From a level's own start, undoing the witness's last move is always accepted and never solves, so `noContrast`
+    can only be shown from a solving start (`trivial`).
+  - An agent hand-derived exact work counts (cas-10-impossible: 211 nodes, 106 entries) and the first host run
+    matched them; the replay digest still needed two agreeing runs before it was pinned.
 - **A shared cell grid, adopted by a round-two game, and a fifth core target** (R03-G05-01, 2026-12-04).
   - Color Alchemy Spires' rules are the target `ColorAlchemySpiresCore` (tests `ColorAlchemySpiresCoreTests`, filter
     `ColorAlchemySpiresCoreTests`).
