@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -264,6 +264,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     can only be shown from a solving start (`trivial`).
   - An agent hand-derived exact work counts (cas-10-impossible: 211 nodes, 106 entries) and the first host run
     matched them; the replay digest still needed two agreeing runs before it was pinned.
+- **A shared build-and-name step, an annular outline, and a sixth geometry scene** (R03-G06-04, 2026-12-05).
+  - `SceneMeshBuild.meshed`/`closed` (with the protocol `SceneMeshFailure`), `MeshOutline.annularSector` and
+    `Mesh.flatPrism` are lifted into VisualCoreScenes (suite `SceneMeshBuildTests`, `--filter SceneMeshBuildTests`).
+    The five earlier scene compilers forward to them; their pinned digests and refusal texts prove the lift
+    byte-identical (`host-adopt`), and their package manifests are rewritten in the same commit.
+  - `GradientLocksmithSceneProbeTests` prints `PROBE scene-vertices <row> <count>` for the largest lock before the
+    detail rows are fixed (13,098 at row 0 against tier 3's 39,321, strictly falling over the four rows).
+  - `GradientLocksmithSceneTests` sweeps 800 scenes once in parallel (about 15 s on the host, 21 s on the simulator)
+    and checks every part against the geometry rules independently of the compiler; five scene digests are pinned
+    and equal on the host and the iOS 27.2 and 26.5 simulators.
+  - Geometry checks must not lean on vertex centroids: a wide annular wedge (3 sectors) has its centroid inside the
+    inner radius, and duplicated seam vertices bias a sphere's centroid. The block check bounds the radius by both
+    ends instead, and the rotation check splits the free wheel's handle off by height and matches its top pole.
+  - `GradientLocksmithStillTests` (simulator) draws 5 stills at 256 x 256 (drawn 1.0, stray 0.0) with equal SHA-256
+    on iOS 27.2 and 26.5; `updateRebuildsOnlyChangedParts` turns one free wheel and expects one wheel rebuilt.
 - **A shared stored-catalog envelope and a sixth stored curriculum** (R03-G06-03, 2026-12-05).
   - `CurriculumDocument` (VisualCoreSimulation, suite `CurriculumDocument`, `--filter CurriculumDocumentTests`) is
     checked against a hand-written byte string and each refusal; the five earlier curricula's own byte-equality and
