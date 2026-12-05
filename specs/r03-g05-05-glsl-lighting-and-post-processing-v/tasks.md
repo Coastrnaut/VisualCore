@@ -81,11 +81,11 @@
 - [ ] T-R03G0505-007 (agent B) `Packages/VisualCore/Sources/VisualCoreTestSupport/FlashCounter.swift` per research
   D2 ("two counted swings are one flash, the result counted / 2"; defaults swing 0.1, darker 0.8, window 60), `///`
   docs. Expected: T-006 passes (`--name vc-flash`).
-- [ ] T-R03G0505-008 (agent B) Adoption: in the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Helix
-  and Harmonic Archipelago, `flashCount`, `worstWindow` (Harmonic Archipelago), `appendRegionMeans` and `luminance`
-  become one-line forwards to `FlashCounter` (no other change); the lead rewrites any package manifest whose hashed
-  file changed. Runs `--name adopters-27` (the four `…LitStillTests` classes on iOS 27.2; split by two classes if it
-  nears 540 s): the flash probes print the same counts as at their records.
+- [ ] T-R03G0505-008 (agent B) Adoption: in the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Helix and
+  Harmonic Archipelago, `flashCount`, `worstWindow` (Harmonic Archipelago), `appendRegionMeans` and `luminance` become
+  one-line forwards to `FlashCounter` (no other change); the lead rewrites the four adopters' package manifests (each
+  hashes its LitStillTests file; analysis A4). Runs `--name adopters-27` (the four `…LitStillTests` classes on iOS 27.2;
+  split by two classes if it nears 540 s): the flash probes print the same counts as at their records.
 - [ ] T-R03G0505-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Radial gradient, §Flash counter) and VisualCoreRendering README (`vc/radial.glsl`),
   `check_documented_api.py` per new source directory after C–F install; `--name visualcore-tests` (whole VisualCore
@@ -132,14 +132,14 @@
 - [ ] T-R03G0505-015 [P] [US2] (agent D) Segment tests: over the 200 curriculum scenes (100 levels × start and target
   stacks) every beam's `SpireBeamUniforms` hues equal [source] + `trace` padded with the last to 7, its target equals
   the level's, its cells equal the line length, and the hues equal the R03-G05-04 beam part's `hues`; every beam copy
-  keeps positions, normals, indices and the tube's uv.y, has uv.x 0 / 0.5 / 1 on tube / emitter / receiver vertices
-  and cap fans at uv.y 0 and 1; `segment(arc:cells:)` of every tube vertex equals its ring's span (ring i → segment
-  min(i, n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh
-  with a wrong vertex count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4 (base 0,
-  disc i of kind k → k + 1, tip 7, tray pad 0, tray disc of slot k → k + 1), codes counted per part equal the disc
-  vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`.
+  keeps positions, normals, indices and the tube's uv.y, has uv.x 0 / 0.5 / 1 on tube / emitter / receiver vertices and
+  cap fans at uv.y 0 and 1; `segment(arc:cells:)` of every tube vertex equals its ring's span (ring i → segment min(i,
+  n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh with a wrong
+  vertex count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4
+  (base 0, disc i of kind k → k + 1, tip 7, tray pad 0, tray disc of slot k → k + 1), codes counted per part equal the
+  disc vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`.
 - [ ] T-R03G0505-016 [US2] (agent C) `Scene/SpireBeamShading.swift`: `SpireBeamShading.segment(arc:cells:)` and
-  `coded(_:cells:sides:sphereVertices:)` per research D5 ("s · (n + 0.5) < 0.75 − 1e-4"), `SpireDiscCodes.coded(_:
+  `coded(_:cells:sides:)` per research D5 ("s · (n + 0.5) < 0.75 − 1e-4"), `SpireDiscCodes.coded(_:
   level:stacks:)` and `code(uvx:)` per research D4 ("y within 0.08 + 1e-9 of 0.20 + 0.20 i"). Expected: T-015
   passes (`--name host-look`).
 
@@ -190,11 +190,11 @@
   `codeReason`, keeps `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context recreation, a
   resize to 128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects; a beam state
   change alone rebuilds nothing.
-- [ ] T-R03G0505-025 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `cas-0X1.png`
-  for the 5 levels (tier 0, target stacks, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and
-  asserts SC-002's order and each held segment's nearest wheel colour (≥ 30 masked pixels); the lead stores them in
-  `docs/apps/color-alchemy-spires/stills-lit/ios27/` and `.../ios26/` and runs `--name stills-compare -- python3
-  scripts/compare_stills.py …` (≤ 2/255 per channel).
+- [ ] T-R03G0505-025 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `cas-0X1.png` for
+  the 5 levels (tier 0, target stacks, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
+  SC-002's order (class masks from code-split sub-meshes, research D9) and each held segment's nearest wheel colour (≥
+  30 masked pixels); the lead stores them in `docs/apps/color-alchemy-spires/stills-lit/ios27/` and `.../ios26/` and
+  runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
 
 ## Phase 8: Polish and evidence
 

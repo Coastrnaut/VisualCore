@@ -99,10 +99,11 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 
 ### D5 — Beam flags and segments
 
-- **Decision:** `SpireBeamShading.coded(_ part:, cells n:, sides:, sphereVertices:) throws(SpireLookError) -> Mesh`
+- **Decision:** `SpireBeamShading.coded(_ part:, cells n:, sides:) throws(SpireLookError) -> Mesh`
   copies a beam mesh: the first (n + 2)(sides + 1) vertices keep uv.y, set uv.x 0; the next 2(sides + 1) (cap fans)
   get (0, 0) for the first fan and (0, 1) for the second; then the emitter's sphere vertices (0.5, 0) and the
-  receiver's (1, 1). A vertex count other than (n + 4)(sides + 1) + 2 · sphereVertices throws `.codes(part:)`.
+  receiver's (1, 1); the vertices after the tube's (n + 4)(sides + 1) are split into two equal halves (both spheres
+  share their segment count; analysis A1), and a remainder that is odd or zero throws `.codes(part:)`.
   `segment(arc s: Double, cells n: Int) -> Int` = 0 when s · (n + 0.5) < 0.75 − 1e-4, else min(n, ⌊s · (n + 0.5) −
   0.75 + 1e-4⌋ + 1) — the same expression in GLSL.
 - **Rationale:** crisp turns at cell centres, no new stream (clarification 2). Interpolation across a ring at a cell
@@ -135,14 +136,16 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
   `FlashCounter.mostInWindow` per 8 × 8 region over 60-frame windows; limit 3. Stills: five curriculum levels at
   target stacks, beat 0, tier 0, 512 × 512, under `docs/apps/color-alchemy-spires/stills-lit/<ios27|ios26>/cas-0X1.png`
   with SHA-256 in the test log; runtime difference ≤ 2/255 (clarification 4). Masks per part class from
-  `ProjectedCoverage`; segment masks by projecting each segment's tube vertices.
+  `ProjectedCoverage` of sub-meshes split by vertex code (the triangles whose three vertices share one code, so stone
+  and glass of one plinth part are measured apart; analysis A2); segment masks by projecting each segment's tube
+  vertices.
 
 ### D10 — Look table values
 
-- **Decision:** the spec's input-schema table; light as Harmonic Archipelago's (same convention): key
-  (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular
-  48 / 0.35; glass rim 2.5 / 0.35; glassTint 0.7; film 420 nm, index 1.45; beamCore 1.6; pulse length 0.25; beat period 480; backdrop inner
+- **Decision:** the spec's input-schema table; light as Harmonic Archipelago's (same convention): key (0.35, −0.45,
+  0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35; glass rim 2.5
+  / 0.35; glassTint 0.7; film 420 nm, index 1.45; beamCore 1.6; pulse length 0.25; beat period 480; backdrop inner
   (0.030, 0.020, 0.045), outer (0.004, 0.003, 0.008), radius 1, falloff 1.5. Encoded with `LookEncoding`; header
-  "cas-look 1", a constants line with the `SpireShading` constants, one line per tier. Digest pinned by the RECORD
-  rule (two agreeing host runs), then checked on both simulators.
+  "cas-look 1", a constants line with the `SpireShading` constants, one line per tier. Digest pinned by the RECORD rule
+  (two agreeing host runs), then checked on both simulators.
 - **Rationale:** values in the shared ranges; tuned by the probe and recorded in plan §Implementation decisions.

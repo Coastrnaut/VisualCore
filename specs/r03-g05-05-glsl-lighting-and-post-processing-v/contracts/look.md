@@ -45,7 +45,7 @@ pass on iOS 27.2 with the same counts.
 - `SpireLook(tier:light:glassRimPower:glassRimIntensity:glassTint:filmThickness:filmIndex:filmStrength:beamCore:
   pulseLength:pulseAmplitude:rhythmAmplitude:beatPeriod:backdrop:glow:) throws(SpireLookError)`.
 - `SpireDiscCodes.coded(_:level:stacks:) throws(SpireLookError) -> Mesh`; `SpireDiscCodes.code(uvx:) -> Int`.
-- `SpireBeamShading.coded(_:cells:sides:sphereVertices:) throws(SpireLookError) -> Mesh`;
+- `SpireBeamShading.coded(_:cells:sides:) throws(SpireLookError) -> Mesh`;
   `SpireBeamShading.segment(arc:cells:) -> Int`; `SpireBeamUniforms(level:stacks:)` with `beams`, `allHeld`.
 - `SpireShading.linear(...)` and `.color(...)` (sRGB 0 … 1) for the seven classes; `SpireShading.backdrop(q:look:)`.
 - Reason code of every refusal: `r3-g05.look`.

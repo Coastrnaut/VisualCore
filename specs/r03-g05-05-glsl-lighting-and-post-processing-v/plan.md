@@ -92,6 +92,7 @@ Packages/ExperiencesRound03/{PrismSymphony,RippleClockwork,HarmonicHelix,Harmoni
 Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift      (lead) list gains radial
 Packages/VisualCore/README.md, Packages/VisualCoreRendering/README.md, docs/api/*        (lead) docs and baseline
 Packages/ExperiencesRound03/Package.swift                                                (lead) dependencies
+Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresLookProbeTests.swift (lead) probe
 Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresLook.swift        (agent C) new
 Packages/ExperiencesRound03/ColorAlchemySpires/Scene/SpireBeamShading.swift              (agent C) new
 Packages/ExperiencesRound03/ColorAlchemySpires/Scene/SpireShading.swift                  (agent C) new
@@ -204,6 +205,31 @@ The lead first runs the probe (T-002): the twin's luminance per class at the pro
 set, to fix the class constants and tier values before agents draft against them. Agents A and B start together
 (contract fixed); C–F draft against the contract at the same time and are installed after A and B. Agents draft in
 isolated scratchpad copies, never build, commit or push; the lead installs, builds, retests, ticks and commits.
+
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-05 cross-checked spec, plan, research, data model, contract, quickstart and tasks
+against the source (`SpireSceneCache.snapshot(stacks:tier:)`, `ColorAlchemySpiresSceneCompiler.camera`,
+`EffectGraphDescription.passThrough`, `EffectGraphValidator.validate`, `FullScreenShaderScene`, `ProjectedCoverage`
+and `scripts/compare_stills.py` exist; the tip gap 0.02, the pad centre 0.02 and the slot layout match research D4;
+the four adopters' package manifests hash their LitStillTests files). Four issues were found and resolved in place;
+no blocker remains.
+
+- **A1 (medium):** the beam copy needed the sphere vertex count, derived nowhere; `coded(_:cells:sides:)` now splits
+  the vertices after the tube into two equal halves (research D5, contract, T-016).
+- **A2 (medium):** plinth and fixed parts merge stone and glass, so part masks could not measure SC-002's class order;
+  class masks now come from code-split sub-meshes (research D9, T-025).
+- **A3 (low):** the lead's probe test was missing from §Project Structure; added.
+- **A4 (low):** T-008 now rewrites all four adopters' package manifests.
+
+Unique mechanic and shader signature: stacking glyph discs whose hue turns transform beams on a Z_12 wheel
+(R03-G05-01); the signature is per-segment beam hues turning exactly at the disc centres, tinted glass lenses with a
+thin-film sheen, solved beams glowing with a travelling pulse, over a radial backdrop. No other experience colours a
+light path per segment from a rule trace.
+
+Stale assumptions to verify before execution: the beam merge order tube → emitter → receiver and the tube's
+(n + 4)(sides + 1) vertices with caps (research D5); the glass cap 0.25 below the soft start 0.275; held beams
+reaching ≥ 0.6 sRGB luminance for every hue (the probe T-002); 480 frames at 128 px staying a short simulator test.
 
 ## Complexity Tracking
 
