@@ -208,15 +208,20 @@ refusal texts unchanged.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G0604-017 [P] [US5] (agent D) `ExperienceTests/GradientLocksmithStillTests.swift` (iOS only):
+- [X] T-R03G0604-017 [P] [US5] (agent D) `ExperienceTests/GradientLocksmithStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (gl-001, gl-021, gl-041, gl-061, gl-081 at start offsets, 256 × 256 through
   `RenderHost.renderOffscreen`; the reference is `ProjectedCoverage.mask` of the snapshot's meshes with the camera's
   `projection(aspect: 1) · view()`; drawn ≥ 0.95, stray ≤ 0.02; `PROBE still <id> <runtime> sha256=<hex>`; PNGs under
   `VC_WRITE_STILLS`) (SC-006); `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`);
-  `updateRebuildsOnlyChangedParts` (one free wheel turned); `failureDrawsNothingPartial`.
-- [ ] T-R03G0604-018 [US5] (agent D) `Experience/GradientLocksmithGeometryDrawing.swift`, a `RenderScene` per the
+  `updateRebuildsOnlyChangedParts` (one free wheel turned); `failureDrawsNothingPartial`. — Verified 2026-12-05:
+  2026-12-05: sim-27 and sim-26 exit 0 (.autonomy/migration/checks/R03-G06-04.sim-27.json, .sim-26.json):
+  GradientLocksmithStillTests 4 tests passed on both runtimes; 5 stills drawn 1.0, stray 0.0; still sha256 identical on
+  27.2 and 26.5
+- [X] T-R03G0604-018 [US5] (agent D) `Experience/GradientLocksmithGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<LockPartKey>` (an internal key of part kind and index) with the colour roles of
-  clarification 5; clear black; the failure seams (internal); memory warning observed from `setup` to `teardown`.
+  clarification 5; clear black; the failure seams (internal); memory warning observed from `setup` to `teardown`. —
+  Verified 2026-12-05: 2026-12-05: sim-27/sim-26 exit 0: every part drawn (gpuParts == parts), failureReason nil,
+  releaseAndRebuild and failureDrawsNothingPartial passed on both runtimes
 - [ ] T-R03G0604-019 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing GradientLocksmithSceneTests
   GradientLocksmithExperienceTests`, the experience class in its own process if needed) and `--name scenes-27`,
   `scenes-26` for `VisualCoreScenesTests` in the VisualCore package scheme. Expected: digests equal to the host, the

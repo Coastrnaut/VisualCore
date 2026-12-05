@@ -646,6 +646,12 @@ The scene compilers' shared text and placement helpers (R03-G05-04) are `MeshErr
 and `MeshReport.firstLine` (`SceneMeshText.swift`), `MeshBounds.sphere(enclosing:)` (the box midpoint and the largest
 distance from it) and `Mesh.laidFlat()` ((x, y, z) → (x, z, −y), a quarter turn about +x that keeps the winding); the
 five round-three scene compilers use them instead of private copies.
+The scene part builder (R03-G06-04) is `SceneMeshBuild.meshed` and `SceneMeshBuild.closed` (`SceneMeshBuild.swift`):
+a mesh error or a failed closed validation becomes the game's `.mesh(part:reason:)` through `SceneMeshFailure`, whose
+one requirement a game's enum case satisfies. `MeshOutline.annularSector` is the outline of a ring sector (outer arc,
+then inner arc back, counter-clockwise; a pie slice when the inner radius is 0), and `Mesh.flatPrism` extrudes an
+outline, lays it flat and moves it into place. Gradient Locksmith's rings of blocks and gear teeth are built from them,
+and the five earlier round-three scene compilers forward their private copies to them.
 
 ## Numerical foundations (feature 203, R02-F03)
 
