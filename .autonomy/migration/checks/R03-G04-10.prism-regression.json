@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prism_symphony_regression.py"
+  ],
+  "command": "python3 scripts/prism_symphony_regression.py",
+  "elapsed_seconds": 376.102,
+  "exit_code": 0,
+  "finished": "2026-12-05T00:35:48+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.prism-regression.log",
+  "log_sha256": "20eece0cba0f75200b2b05c844332e87248adb9d639d2a36145338920789812a",
+  "name": "prism-regression",
+  "started": "2026-12-05T00:29:32+00:00",
+  "timed_out": false
+}
