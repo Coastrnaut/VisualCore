@@ -298,3 +298,12 @@ The lead installs, builds, runs, ticks and commits.
   repeat the same three bodies). — Verified 2026-12-05: lift-tutorial-shared (19 tests) and lift-tutorial-host (the five
   games' Tutorial and Progress suites; the five progress digests unchanged) exit 0; api-baseline-3, api-documented-3,
   reference-1c and reference-2c exit 0; four package manifests rewritten (Spires has none yet).
+
+## Phase 12: Convergence
+
+- [ ] T-R03G0507-032 Give the two guide sentences one owner the Core targets can read: `GuideSentences.outOfMoves`
+  ("Out of moves — undo or restart to keep playing") and `GuideSentences.nothingToAcknowledge` ("Nothing to
+  acknowledge.") in `VisualCoreSimulation` with `///` docs, a host test and the API baseline; `SteppedControls`'
+  `outOfMoves` in VisualCoreScenes and the `outOfMovesSentence` and `nothingToAcknowledge` of Ripple Clockwork, Prism
+  Symphony, Harmonic Archipelago and Color Alchemy Spires delegate, with every feedback suite unchanged
+  (`--name lift-sentences-host`) per plan: rule 13 (partial: four games and one shared module repeat the literals).
