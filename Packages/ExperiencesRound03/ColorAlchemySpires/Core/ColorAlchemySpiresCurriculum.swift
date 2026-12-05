@@ -168,7 +168,7 @@ public struct SpireBandShape: Sendable, Equatable {
 }
 
 /// Why a manifest, a compilation or a stored catalog was refused. Reason code `r3-g05.curriculum`.
-public enum SpireCurriculumError: Error, Sendable, Equatable {
+public enum SpireCurriculumError: ReasonCodedError, Sendable, Equatable {
     /// The manifest itself: "id", "shapes" (not 5) or "authored" (not 10).
     case manifest(String)
     /// A band shape (0-based band) and the field name that is out of range.

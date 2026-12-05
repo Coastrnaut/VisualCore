@@ -18,6 +18,13 @@
 // `solved`; else with no move left the level fails with `.noMovesLeft`; else it is `blocked` with the judgement's one
 // reason. A blocked play goes on. The state is fingerprinted as the SHA-256 of its canonical JSON (sorted keys)
 // without the last tick. Integers only; no clock, no random source.
+//
+// Additions — feature R03-G05-08 T-R03G0508-011 (agent E) (research D3; clarification 2; contracts/persistence.md):
+// the commit judgement is also a static function of the level, the stacks and the moves spent
+// (`committedStatus(level:stacks:movesSpent:)`), which `apply` and the restore check share; a stored state is
+// checked by `restoreCheck(level:state:)` (a shared `PlayRestoreCheck` verdict) and restored by
+// `init?(level:restoring:)` with empty undo and redo stacks; `SpireStatus(canonicalText:)` is the exact inverse of
+// `canonicalText`, so a save can store the status as text.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -347,10 +354,21 @@ public struct ColorAlchemySpiresPlay: Sendable, Equatable {
 
     /// The status a commit of the current stacks gives (precedence in the file header).
     private func committedStatus() -> SpireStatus {
+        Self.committedStatus(level: level, stacks: state.stacks, movesSpent: state.movesSpent)
+    }
+
+    /// The status a commit of `stacks` with `movesSpent` moves spent gives on `level`: `failed impossible` on a
+    /// certified-impossible level, else `solved` when the judgement solves, else `failed noMovesLeft` with every move
+    /// of the budget spent, else `blocked` with the judgement's one reason. Never `playing`: a commit that does not
+    /// solve with moves left is `blocked`. The one commit rule of the play, shared by ``apply(_:)`` and
+    /// ``restoreCheck(level:state:)`` (R03-G05-08). Deterministic; cost one judgement (none on a certified-impossible
+    /// level).
+    public static func committedStatus(level: ColorAlchemySpiresLevel, stacks: SpireStacks,
+                                       movesSpent: Int) -> SpireStatus {
         if level.certifiedImpossible { return .failed(.impossible) }
-        let judgement: SpireJudgement = ColorAlchemySpiresField.judge(level, stacks: state.stacks)
+        let judgement: SpireJudgement = ColorAlchemySpiresField.judge(level, stacks: stacks)
         if judgement.isSolved { return .solved }
-        if state.movesSpent >= level.budget { return .failed(.noMovesLeft) }
+        if movesSpent >= level.budget { return .failed(.noMovesLeft) }
         // A judgement that does not solve always carries its reason; beam 0 is the defensive fallback.
         return .blocked(judgement.reason ?? .wrongHue(beam: 0))
     }
@@ -380,5 +398,111 @@ extension SpireStatus {
         case .blocked(let block): "blocked " + block.canonicalText
         case .failed(let failure): "failed " + failure.rawValue
         }
+    }
+}
+
+// MARK: - Canonical text, inverse (R03-G05-08)
+
+// Feature R03-G05-08 T-R03G0508-011 (agent E) (research D3; data-model.md; contracts/persistence.md). The save form
+// stores the status as its canonical text; `SpireStatus(canonicalText:)` gives the status whose `canonicalText` is
+// exactly the given string and nil for any other string (an unknown word, a missing or extra field, a sign, a leading
+// zero, a non-decimal digit, an integer beyond `Int`, a double or edge space). A `hue b` or `conflict f s h` the judge
+// of the level would never give is still parsed here; the restore check refuses it as a status mismatch.
+
+extension SpireStatus {
+    /// The status whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `playing`,
+    /// `solved`, `failed noMovesLeft`, `failed impossible`, `blocked hue <beam>` or
+    /// `blocked conflict <first> <second> <height>`, integers decimal with no sign and no leading zero ("0" itself
+    /// allowed, ``CurriculumText/canonicalInteger(_:)``), single spaces, no leading or trailing space. Exact inverse
+    /// of ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let parts: [Substring] = canonicalText.split(separator: " ", omittingEmptySubsequences: false)
+        let status: SpireStatus
+        switch parts.count {
+        case 1:
+            switch parts[0] {
+            case "playing": status = .playing
+            case "solved": status = .solved
+            default: return nil
+            }
+        case 2:
+            guard parts[0] == "failed", let failure = SpireFailure(rawValue: String(parts[1])) else { return nil }
+            status = .failed(failure)
+        case 3:
+            guard parts[0] == "blocked", parts[1] == "hue",
+                  let beam = CurriculumText.canonicalInteger(parts[2]) else { return nil }
+            status = .blocked(.wrongHue(beam: beam))
+        case 5:
+            guard parts[0] == "blocked", parts[1] == "conflict",
+                  let first = CurriculumText.canonicalInteger(parts[2]),
+                  let second = CurriculumText.canonicalInteger(parts[3]),
+                  let height = CurriculumText.canonicalInteger(parts[4]) else { return nil }
+            status = .blocked(.conflict(SpireConflict(pair: CellPair(first: first, second: second), height: height)))
+        default:
+            return nil
+        }
+        guard status.canonicalText == canonicalText else { return nil }
+        self = status
+    }
+}
+
+// MARK: - Restore (R03-G05-08)
+
+// Feature R03-G05-08 T-R03G0508-011 (agent E) (research D3; clarification 2; contracts/persistence.md). A play is
+// restored from a stored state only when the state is a valid play of the level: the level fingerprint matches; one
+// stack per cell, a rock's stack empty, a fixed spire's stack equal to the level's, a plinth's stack 0 … heights
+// discs, each a tray kind 0 … tray count − 1; for every kind, the discs of that kind on plinths at most its count; the
+// stored tray left equal to `ColorAlchemySpiresField.trayLeft(level, stacks:)`; 0 ≤ moves spent ≤ budget; the last
+// tick ≥ 0 (each failure: `invalidPlay`). Then the status is `playing` or exactly the status the play's own commit
+// rule (`committedStatus(level:stacks:movesSpent:)`, reused, not copied) gives at those stacks and moves spent (else
+// `statusMismatch`). The restored play's undo and redo stacks start empty; its history before the save is not kept.
+
+extension ColorAlchemySpiresPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PlayRestoreCheck/invalidPlay``), in order: the level fingerprint equals `level.fingerprint`; one stack per
+    /// cell; a rock's stack is empty; a fixed spire's stack equals the level's; a plinth's stack holds 0 … heights
+    /// discs, each a tray kind 0 … tray count − 1; for every kind, the discs of that kind on plinths are at most the
+    /// kind's count; the stored tray left equals ``ColorAlchemySpiresField/trayLeft(_:stacks:)``;
+    /// 0 ≤ moves spent ≤ budget; last tick ≥ 0. Then the status (``PlayRestoreCheck/statusMismatch`` otherwise):
+    /// `playing` is always valid; any other status must equal ``committedStatus(level:stacks:movesSpent:)`` at those
+    /// stacks and moves spent. Deterministic; cost O(cells · heights + kinds) plus the level fingerprint, plus one
+    /// judgement for a status other than `playing`.
+    public static func restoreCheck(level: ColorAlchemySpiresLevel,
+                                    state: ColorAlchemySpiresState) -> PlayRestoreCheck {
+        guard state.levelFingerprint == level.fingerprint,
+              state.stacks.cells.count == level.cells.count else { return .invalidPlay }
+        let kinds: Int = level.tray.count
+        for (index, cell) in level.cells.enumerated() {
+            let stack: [Int] = state.stacks.cells[index]
+            switch cell.kind {
+            case .rock:
+                if !stack.isEmpty { return .invalidPlay }
+            case .fixed:
+                if stack != cell.stack { return .invalidPlay }
+            case .plinth:
+                if stack.count > level.heights { return .invalidPlay }
+                for disc in stack where disc < 0 || disc >= kinds { return .invalidPlay }
+            }
+        }
+        let derived: [Int] = ColorAlchemySpiresField.trayLeft(level, stacks: state.stacks)
+        if derived.contains(where: { (left: Int) -> Bool in left < 0 }) { return .invalidPlay }
+        guard state.trayLeft == derived,
+              state.movesSpent >= 0, state.movesSpent <= level.budget,
+              state.lastTick >= 0 else { return .invalidPlay }
+        if state.status == .playing { return .valid }
+        let committed: SpireStatus = committedStatus(level: level, stacks: state.stacks,
+                                                     movesSpent: state.movesSpent)
+        return state.status == committed ? .valid : .statusMismatch
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PlayRestoreCheck/valid``. The state is kept exactly as given, its last tick included, and the undo and redo
+    /// stacks start empty (the history before the save is not kept), so an undo or redo right after a restore is
+    /// refused, and an action with a tick below `state.lastTick` is refused as a stale tick, as in any play.
+    /// Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: ColorAlchemySpiresLevel, restoring state: ColorAlchemySpiresState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
     }
 }

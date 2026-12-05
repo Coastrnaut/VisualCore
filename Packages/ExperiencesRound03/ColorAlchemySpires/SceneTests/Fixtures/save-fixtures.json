@@ -1,0 +1,1137 @@
+{
+ "schema": 1,
+ "format": "saves: the 12 saved states of US1 (extra false) and two malformed-save bases (extra true), each built by driving ColorAlchemySpiresExperienceCore with its own controls on the bundled catalog: steps start with run n (the core after the witnesses of cas-001 ... cas-n were played in order, each level opened, its witness moves sent as spire.place [cell, kind] or, for kind -1, spire.lift [cell], then play.commit; run 0 is prepare(seed: 0)), then open n (level.open n), witness n with moves m (the first m witness moves of cas-n) or control with values; level, status (canonical text), moves (moves spent) and solved (levels solved) are the expected facts; sha256 is the pinned SHA-256 of the save bytes and stateDigest the pinned state digest (domain the experience id), both pinned by the lead after two agreeing host runs (every run prints PROBE save-digest and PROBE state-digest). migrations: the 6 R03-G05-07 progress fixtures (name, schema 1 canonical bytes and pinned SHA-256, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read). malformed: saves that ColorAlchemySpiresSave.decode refuses; either raw bytes, or a base save (by name) whose encoded save is parsed, edited (set: path -> value, remove: path; an array index is a decimal string), re-serialized with sorted keys and, with pad, filled with trailing spaces to that many bytes; refusal is the SpireSaveRefusal case and value its associated id (empty for none).",
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare(seed: 0): cas-001 at its start, nothing solved, standard settings",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "level": "cas-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0,
+   "sha256": "7fd15c14f0a720eac57cc283f230a5cd2f2fd73087d3ed7d2c1a7aff3437fdf5",
+   "stateDigest": "9f9c57e2292cebf16ebd76a4ed8b0acbbce86146449b231dc4834869f70d3ca8"
+  },
+  {
+   "name": "mid-cas-081",
+   "description": "the witness run through cas-080, cas-081 opened and its first 3 witness moves (lift 8, place 2 kind 0, place 6 kind 0: cell 6 becomes [1, 0])",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "moves": 3
+    }
+   ],
+   "level": "cas-081",
+   "status": "playing",
+   "moves": 3,
+   "solved": 80,
+   "sha256": "a8a38ddde21e013801b08c6b90c914a4c2babfe389a13d70e3bff12371439962",
+   "stateDigest": "7cff3585b2fdad60e415c9d4020259f41d93185b26bebc030c39e34ae764ff88"
+  },
+  {
+   "name": "after-place",
+   "description": "fresh, then the first witness move of cas-001 (place 1 kind 0), not committed",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "witness": 1,
+     "moves": 1
+    }
+   ],
+   "level": "cas-001",
+   "status": "playing",
+   "moves": 1,
+   "solved": 0,
+   "sha256": "49744610a7ee6169f8c6a24fa127ead0d87865d1b7daba34ba2c71c7c940be4a",
+   "stateDigest": "17815a99fdbbb0d38609499d6dc34adea45774c8f2f56a183ff76e3e3917a1b0"
+  },
+  {
+   "name": "after-lift",
+   "description": "cas-001 solved, cas-002 opened and its first witness move (lift 1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2,
+     "moves": 1
+    }
+   ],
+   "level": "cas-002",
+   "status": "playing",
+   "moves": 1,
+   "solved": 1,
+   "sha256": "e089d4ffa99d226b25ac095c0e29303d6bea157eb7476d1c156332438504ad5a",
+   "stateDigest": "896f2f7693d15a7c2f808bdc2665b6c8cfbe533f7192f854d3193d852a0e4492"
+  },
+  {
+   "name": "two-high-stack",
+   "description": "the witness run through cas-060, cas-061 (height 2) opened and its first 5 witness moves; the fifth places kind 0 on cell 6's one-disc stack: [1, 0]",
+   "extra": false,
+   "steps": [
+    {
+     "run": 60
+    },
+    {
+     "open": 61
+    },
+    {
+     "witness": 61,
+     "moves": 5
+    }
+   ],
+   "level": "cas-061",
+   "status": "playing",
+   "moves": 5,
+   "solved": 60,
+   "sha256": "2415e6dfbfecc5cbc5dfc089acd6c80f4689e1cff1c1c9a31e70ac54a01e598e",
+   "stateDigest": "d73e4e091f3e7f3ae37646e1877fb7063e2be45d9d4376dbfa4afd8bcd8db19b"
+  },
+  {
+   "name": "out-of-moves",
+   "description": "fresh, then place 4 kind 0 and lift 4 twice, place 4 kind 0 (5 moves, the budget) and a commit: row 1 arrives 11, not 7",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      4,
+      0
+     ]
+    },
+    {
+     "control": "spire.lift",
+     "values": [
+      4
+     ]
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      4,
+      0
+     ]
+    },
+    {
+     "control": "spire.lift",
+     "values": [
+      4
+     ]
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      4,
+      0
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "cas-001",
+   "status": "failed noMovesLeft",
+   "moves": 5,
+   "solved": 0,
+   "sha256": "c3bbaa4eda98ba24ebe7cce10d61d1c92cf4089bb3591a653ddb321c51d48f96",
+   "stateDigest": "f8ff42026f6d094e8a7c364a127271b3d8094a448b11ebd143bcbeceb9fba31c"
+  },
+  {
+   "name": "blocked-hue",
+   "description": "fresh, then place 1 kind 0 (beam 0 arrives) and the wrong move place 4 kind 0 (beam 1 arrives 11, not 7), then a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      1,
+      0
+     ]
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      4,
+      0
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "cas-001",
+   "status": "blocked hue 1",
+   "moves": 2,
+   "solved": 0,
+   "sha256": "2efb85f996790f3c048f21ed1f4ce876c581c37be194949c2aa776307cf9c2b9",
+   "stateDigest": "3990d207b39df19e07ee4de92cade9c7cb8beb21cd77686d3f4225190d99d129"
+  },
+  {
+   "name": "blocked-conflict",
+   "description": "fresh, then lift 5, place 4 kind 0 and place 1 kind 0: both beams arrive, but cells 1 and 4 hold kind 0 at height 0; then a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "spire.lift",
+     "values": [
+      5
+     ]
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      4,
+      0
+     ]
+    },
+    {
+     "control": "spire.place",
+     "values": [
+      1,
+      0
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "cas-001",
+   "status": "blocked conflict 1 4 0",
+   "moves": 3,
+   "solved": 0,
+   "sha256": "bd087983594be3dce4c01343239b7d9bc22d37ef06e378b07255680b9b09cc94",
+   "stateDigest": "6efedaa4356f0c7d780d29e31adf0faff8bf893fdc5b9d220c9f4e2decaa85c3"
+  },
+  {
+   "name": "solved",
+   "description": "fresh, then cas-001's witness (place 1 kind 0) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "witness": 1,
+     "moves": 1
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "cas-001",
+   "status": "solved",
+   "moves": 1,
+   "solved": 1,
+   "sha256": "ebf15cbc079d57c2466f3d6df900a156c625b0d2268553330e6a2518d405be65",
+   "stateDigest": "0cf12e998f6f6f491746c755cddfe87b76a13df4eb76b088a9d1273c48f1b75e"
+  },
+  {
+   "name": "all-100",
+   "description": "the 100 witnesses solved in order (each level opened, its moves, a commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "level": "cas-100",
+   "status": "solved",
+   "moves": 7,
+   "solved": 100,
+   "sha256": "4d2531f6d8f4e77cfd687ace063849ddb5d1412a8bdbc2aa025bf0a80c757777",
+   "stateDigest": "d632561a43b3d1e2fe1804f2f265b9b3590d9a420f13c24bb8815c492ea2449e"
+  },
+  {
+   "name": "aided",
+   "description": "fresh, then hint.next three times (hint level 3, aided)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    }
+   ],
+   "level": "cas-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0,
+   "sha256": "2b43767976f9bc3bfc4192d580046a2c9e9f84c06a9f3a42d38ab2da5730fe84",
+   "stateDigest": "71826419376aab29c95084fafa5f9aca2490ace7e8da98b7b01a8c638dd95a5b"
+  },
+  {
+   "name": "settings-changed",
+   "description": "fresh, then settings.tutorial 0 and settings.clues 2 (tutorial off, clues off)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      2
+     ]
+    }
+   ],
+   "level": "cas-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0,
+   "sha256": "dbd2bd4d1e32542c5fd3573ac34a2a2f0f4eae970c83a939fa6b4461471b1401",
+   "stateDigest": "9f9c57e2292cebf16ebd76a4ed8b0acbbce86146449b231dc4834869f70d3ca8"
+  },
+  {
+   "name": "cas-002-start",
+   "description": "a malformed-save base: cas-001 solved, cas-002 opened at its start",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "level": "cas-002",
+   "status": "playing",
+   "moves": 0,
+   "solved": 1,
+   "sha256": "",
+   "stateDigest": ""
+  },
+  {
+   "name": "cas-041-start",
+   "description": "a malformed-save and refusal base: the witness run through cas-040, cas-041 opened at its start (rocks 8 and 10, fixed spires 1 and 6, kind 1 all on plinths)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    }
+   ],
+   "level": "cas-041",
+   "status": "playing",
+   "moves": 0,
+   "solved": 40,
+   "sha256": "",
+   "stateDigest": ""
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"cas-001\",\"schema\":1,\"solved\":[\"cas-001\"],\"tutorialStep\":2,\"unaided\":[\"cas-001\"]}",
+   "sha256": "31f7f9c40723043fe8a4976b8a7cd13e105be39f967efdd28b3774588d355209"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"cas-006\",\"schema\":1,\"solved\":[\"cas-001\",\"cas-002\",\"cas-003\",\"cas-004\",\"cas-005\"],\"tutorialStep\":4,\"unaided\":[\"cas-002\",\"cas-004\"]}",
+   "sha256": "8a45711ca1852747378f1b8c23572375c6e7f5cfd917eb8e79ab3820570a16ee"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"cas-021\"],\"last\":\"cas-021\",\"schema\":1,\"solved\":[\"cas-001\",\"cas-002\",\"cas-003\",\"cas-004\",\"cas-005\",\"cas-006\",\"cas-007\",\"cas-008\",\"cas-009\",\"cas-010\",\"cas-021\"],\"tutorialStep\":4,\"unaided\":[\"cas-021\"]}",
+   "sha256": "1839bedda119b2c0a53a3386434bda4f6833c9b544d6e72bfca95b9cb92f5c77"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"cas-021\",\"cas-041\",\"cas-061\",\"cas-081\"],\"last\":\"cas-081\",\"schema\":1,\"solved\":[\"cas-001\",\"cas-002\",\"cas-003\",\"cas-004\",\"cas-005\",\"cas-006\",\"cas-007\",\"cas-008\",\"cas-009\",\"cas-010\",\"cas-021\",\"cas-022\",\"cas-023\",\"cas-024\",\"cas-025\",\"cas-026\",\"cas-027\",\"cas-028\",\"cas-029\",\"cas-030\",\"cas-041\",\"cas-042\",\"cas-043\",\"cas-044\",\"cas-045\",\"cas-046\",\"cas-047\",\"cas-048\",\"cas-049\",\"cas-050\",\"cas-061\",\"cas-062\",\"cas-063\",\"cas-064\",\"cas-065\",\"cas-066\",\"cas-067\",\"cas-068\",\"cas-069\",\"cas-070\",\"cas-081\"],\"tutorialStep\":4,\"unaided\":[\"cas-061\",\"cas-081\"]}",
+   "sha256": "aa83812ea91dbe3e7f646fa6a8508dccc400e70b4870ad55f52527f248634cd5"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"cas-021\",\"cas-022\",\"cas-041\",\"cas-042\",\"cas-061\",\"cas-062\",\"cas-081\",\"cas-082\"],\"last\":\"cas-100\",\"schema\":1,\"solved\":[\"cas-001\",\"cas-002\",\"cas-003\",\"cas-004\",\"cas-005\",\"cas-006\",\"cas-007\",\"cas-008\",\"cas-009\",\"cas-010\",\"cas-011\",\"cas-012\",\"cas-013\",\"cas-014\",\"cas-015\",\"cas-016\",\"cas-017\",\"cas-018\",\"cas-019\",\"cas-020\",\"cas-021\",\"cas-022\",\"cas-023\",\"cas-024\",\"cas-025\",\"cas-026\",\"cas-027\",\"cas-028\",\"cas-029\",\"cas-030\",\"cas-031\",\"cas-032\",\"cas-033\",\"cas-034\",\"cas-035\",\"cas-036\",\"cas-037\",\"cas-038\",\"cas-039\",\"cas-040\",\"cas-041\",\"cas-042\",\"cas-043\",\"cas-044\",\"cas-045\",\"cas-046\",\"cas-047\",\"cas-048\",\"cas-049\",\"cas-050\",\"cas-051\",\"cas-052\",\"cas-053\",\"cas-054\",\"cas-055\",\"cas-056\",\"cas-057\",\"cas-058\",\"cas-059\",\"cas-060\",\"cas-061\",\"cas-062\",\"cas-063\",\"cas-064\",\"cas-065\",\"cas-066\",\"cas-067\",\"cas-068\",\"cas-069\",\"cas-070\",\"cas-071\",\"cas-072\",\"cas-073\",\"cas-074\",\"cas-075\",\"cas-076\",\"cas-077\",\"cas-078\",\"cas-079\",\"cas-080\",\"cas-081\",\"cas-082\",\"cas-083\",\"cas-084\",\"cas-085\",\"cas-086\",\"cas-087\",\"cas-088\",\"cas-089\",\"cas-090\",\"cas-091\",\"cas-092\",\"cas-093\",\"cas-094\",\"cas-095\",\"cas-096\",\"cas-097\",\"cas-098\",\"cas-099\",\"cas-100\"],\"tutorialStep\":4,\"unaided\":[\"cas-001\",\"cas-002\",\"cas-004\",\"cas-005\",\"cas-007\",\"cas-008\",\"cas-010\",\"cas-011\",\"cas-013\",\"cas-014\",\"cas-016\",\"cas-017\",\"cas-019\",\"cas-020\",\"cas-022\",\"cas-023\",\"cas-025\",\"cas-026\",\"cas-028\",\"cas-029\",\"cas-031\",\"cas-032\",\"cas-034\",\"cas-035\",\"cas-037\",\"cas-038\",\"cas-040\",\"cas-041\",\"cas-043\",\"cas-044\",\"cas-046\",\"cas-047\",\"cas-049\",\"cas-050\",\"cas-052\",\"cas-053\",\"cas-055\",\"cas-056\",\"cas-058\",\"cas-059\",\"cas-061\",\"cas-062\",\"cas-064\",\"cas-065\",\"cas-067\",\"cas-068\",\"cas-070\",\"cas-071\",\"cas-073\",\"cas-074\",\"cas-076\",\"cas-077\",\"cas-079\",\"cas-080\",\"cas-082\",\"cas-083\",\"cas-085\",\"cas-086\",\"cas-088\",\"cas-089\",\"cas-091\",\"cas-092\",\"cas-094\",\"cas-095\",\"cas-097\",\"cas-098\",\"cas-100\"]}",
+   "sha256": "9acfc1eb98e4b39ce2211626ef87dc33d8ab9a7d30e41bd24470fe54c3fdcd3a"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "stacks"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key-tray",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "trayLeft"
+     ],
+     "value": [
+      2,
+      1
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "non-string-status",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "stack-not-int-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "0"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "stack-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "0"
+     ],
+     "value": [
+      1.5
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "stacks-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks"
+     ],
+     "value": {
+      "0": [
+       1
+      ]
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "settings-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "volume"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "cas-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "cas-101"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "cas-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "cas-003"
+  },
+  {
+   "name": "bad-settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "bad-settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "unknown-status-text",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-leading-zero",
+   "base": "blocked-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked hue 01"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "stack-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "stacks",
+      "5"
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-rock-with-a-disc",
+   "base": "cas-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "8"
+     ],
+     "value": [
+      0
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "changed-fixed-spire",
+   "base": "cas-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "1"
+     ],
+     "value": [
+      0
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-kind-over-count",
+   "base": "cas-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "3"
+     ],
+     "value": [
+      1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "plinth-too-tall",
+   "base": "cas-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "3"
+     ],
+     "value": [
+      0,
+      2
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "kind-outside-tray",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "1"
+     ],
+     "value": [
+      2
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-kind",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "stacks",
+      "1"
+     ],
+     "value": [
+      -1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": 6
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "blocked-with-every-move-spent",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked hue 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-cas-002-solved",
+   "base": "cas-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "solved-claim-wrong-hue",
+   "base": "blocked-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-with-moves-left",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed noMovesLeft"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed impossible"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-blocked-reason",
+   "base": "blocked-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked conflict 1 4 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "beam-not-in-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked hue 7"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "not-a-neighbour-pair",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked conflict 0 5 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "place": {
+          "cell": 1,
+          "kind": 0,
+          "tick": 1
+         }
+        },
+        {
+         "commit": {
+          "tick": 2
+         }
+        }
+       ],
+       "level": "cas-001",
+       "moves": 1
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cas-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cas-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "place": {
+        "cell": 1,
+        "kind": 0,
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cas-001"
+  },
+  {
+   "name": "too-large-65537-bytes",
+   "base": "fresh",
+   "pad": 65537,
+   "refusal": "tooLarge",
+   "value": ""
+  }
+ ]
+}

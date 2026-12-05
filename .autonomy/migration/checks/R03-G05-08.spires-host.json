@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpires(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpires(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 5.084,
+  "exit_code": 0,
+  "finished": "2026-12-05T12:14:32+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.spires-host.log",
+  "log_sha256": "6348861a8ef7b6fee495321a7eabf8ef4592eb84cf9b8ee566ce6644ab5810f8",
+  "name": "spires-host",
+  "started": "2026-12-05T12:14:27+00:00",
+  "timed_out": false
+}

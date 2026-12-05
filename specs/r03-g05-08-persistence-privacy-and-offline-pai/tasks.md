@@ -109,97 +109,124 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0508-010 [P] [US1] (agent G) `CoreTests/ColorAlchemySpiresPlayRestoreTests.swift` (write first): the play
+- [X] T-R03G0508-010 [P] [US1] (agent G) `CoreTests/ColorAlchemySpiresPlayRestoreTests.swift` (write first): the play
   restore accepts the 12 play states of US1 and refuses counterexamples 1 and 2 (cas-002 claimed `solved` with a
   wrong-hue stack: `statusMismatch`; a disc on a rock of cas-041 and one disc of a kind more than its count:
   `invalidPlay`), a wrong stack count, a changed fixed spire, a plinth one above the height, an unknown kind, a tray
-  that differs from the derived one, moves above the budget, a negative tick, and a blocked status with every move
-  spent (`statusMismatch`); accepts a plinth exactly at the height and a kind used exactly at its count;
+  that differs from the derived one, moves above the budget, a negative tick, and a blocked status with every move spent
+  (`statusMismatch`); accepts a plinth exactly at the height and a kind used exactly at its count;
   `SpireStatus(canonicalText:)` inverts `canonicalText` for every case and refuses "blocked hue 01", "blocked hue -1"
   and "Solved"; a restored play's next action at a lower tick is refused `staleTick`; undo right after a restore is
-  refused `nothingToUndo`.
-- [ ] T-R03G0508-011 [P] [US1] (agent E) `Core/ColorAlchemySpiresPlay.swift`: `public static func
-  committedStatus(level:stacks:movesSpent:)` (the commit rule, now called by `apply` and the check),
-  `public static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per
-  research D3 (fingerprint; "one stack per cell; a rock's stack empty; a fixed spire's stack equal to the level's; a
-  plinth's stack 0 … heights discs, each a tray kind"; each kind at most its count; tray equal to the derived one;
-  "0 ≤ movesSpent ≤ budget; lastTick ≥ 0"; status `playing` or exactly the commit status; `invalidPlay` before
-  `statusMismatch`; empty undo and redo); `public init?(canonicalText:)` on `SpireStatus`, the exact inverse, with
-  `CurriculumText.canonicalInteger`. Every existing Play test stays green.
-- [ ] T-R03G0508-012 [P] [US1] (agent H) `SceneTests/ColorAlchemySpiresSaveTests.swift` and
+  refused `nothingToUndo`. — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28
+  files 0 findings, Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451
+  bytes; worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-011 [P] [US1] (agent E) `Core/ColorAlchemySpiresPlay.swift`: `public static func
+  committedStatus(level:stacks:movesSpent:)` (the commit rule, now called by `apply` and the check), `public static func
+  restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3 (fingerprint;
+  "one stack per cell; a rock's stack empty; a fixed spire's stack equal to the level's; a plinth's stack 0 … heights
+  discs, each a tray kind"; each kind at most its count; tray equal to the derived one; "0 ≤ movesSpent ≤ budget;
+  lastTick ≥ 0"; status `playing` or exactly the commit status; `invalidPlay` before `statusMismatch`; empty undo and
+  redo); `public init?(canonicalText:)` on `SpireStatus`, the exact inverse, with `CurriculumText.canonicalInteger`.
+  Every existing Play test stays green. — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore,
+  PrivacyAudit 28 files 0 findings, Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline
+  100/100 at 21,451 bytes; worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-012 [P] [US1] (agent H) `SceneTests/ColorAlchemySpiresSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level cas-081 after 3 witness
-  moves; after a place; after a lift; a two-high stack; out of moves; blocked hue; blocked conflict (each from the
-  first catalog level and moves whose commit gives it); solved; all 100 solved; aided by hint level 3; settings
-  changed) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly
-  `aided`, `lastTick`, `movesSpent`, `stacks`, `status`; stacks bottom to top, never sorted), decode equal, re-encode
-  byte for byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0508-013 [P] [US1] (agent F) `Scene/ColorAlchemySpiresSave.swift` per contract and data-model:
-  `SpireCodes` ("r03-g05"), `SpireSaveRefusal`, `ColorAlchemySpiresGame: PuzzleSessionGame` (play keys "aided,
-  lastTick, movesSpent, stacks, status"; the tray derived with `ColorAlchemySpiresField.trayLeft`, never stored; a
-  non-string status `damaged`, unknown text `invalidPlay`, then `restoreCheck` through `PuzzleSaveRefusal.check`),
-  `ColorAlchemySpiresSave = PuzzleSave<ColorAlchemySpiresGame>` ("at most 65,536 bytes" checked before parsing), the
-  catalog cache, `SpireWatching`.
-- [ ] T-R03G0508-014 [P] [US1] (agent H) `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift` (write first):
+  moves; after a place; after a lift; a two-high stack; out of moves; blocked hue; blocked conflict (each from the first
+  catalog level and moves whose commit gives it); solved; all 100 solved; aided by hint level 3; settings changed)
+  encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly `aided`,
+  `lastTick`, `movesSpent`, `stacks`, `status`; stacks bottom to top, never sorted), decode equal, re-encode byte for
+  byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-05:
+  spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play, Save, ExperienceCore; 12
+  digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-013 [P] [US1] (agent F) `Scene/ColorAlchemySpiresSave.swift` per contract and data-model: `SpireCodes`
+  ("r03-g05"), `SpireSaveRefusal`, `ColorAlchemySpiresGame: PuzzleSessionGame` (play keys "aided, lastTick, movesSpent,
+  stacks, status"; the tray derived with `ColorAlchemySpiresField.trayLeft`, never stored; a non-string status
+  `damaged`, unknown text `invalidPlay`, then `restoreCheck` through `PuzzleSaveRefusal.check`), `ColorAlchemySpiresSave
+  = PuzzleSave<ColorAlchemySpiresGame>` ("at most 65,536 bytes" checked before parsing), the catalog cache,
+  `SpireWatching`. — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0
+  findings, Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes;
+  worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-014 [P] [US1] (agent H) `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-R03G0508-004); `level.open` of a locked level
   gives `r03-g05.locked`, 2.5 gives `r03-g05.not-whole`, digest unchanged (FR-R03G0508-008); a place on a fixed spire
-  gives `r03-g05.fixedSpire` and on an empty tray kind `r03-g05.trayEmpty`; hint level 3, snapshot, restore, solve →
-  the level is not unaided; `hint.next` at level 3 accepted and capped; `controls` lists the 13 ids of research D6 in
-  order.
-- [ ] T-R03G0508-015 [US1] (agent F) `Scene/ColorAlchemySpiresExperienceCore.swift`: a `PuzzleExperienceCore` with
+  gives `r03-g05.fixedSpire` and on an empty tray kind `r03-g05.trayEmpty`; hint level 3, snapshot, restore, solve → the
+  level is not unaided; `hint.next` at level 3 accepted and capped; `controls` lists the 13 ids of research D6 in order.
+  — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play,
+  Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620
+  bytes, kept bound 32,332)
+- [X] T-R03G0508-015 [US1] (agent F) `Scene/ColorAlchemySpiresExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g05.color-alchemy-spires.v2", `schemaVersion` 2, `gameControls` (`spire.place [cell 0…35, kind
   0…5]`, `spire.lift [cell 0…35]`), `playAction`, `displayName` "Color Alchemy Spires", `firstLevelID` "cas-001",
-  `qualityTiers` 4 with its own `qualityTier` and `setQualityTier(_:)`.
+  `qualityTiers` 4 with its own `qualityTier` and `setQualityTier(_:)`. — Verified 2026-12-05: spires-host exit 0 (69
+  tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play, Save, ExperienceCore; 12 digests pinned after
+  two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620 bytes, kept bound 32,332)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0508-016 [P] [US2] (agent H, in `SceneTests/ColorAlchemySpiresSaveTests.swift`): the 6 R03-G05-07 progress
+- [X] T-R03G0508-016 [P] [US2] (agent H, in `SceneTests/ColorAlchemySpiresSaveTests.swift`): the 6 R03-G05-07 progress
   fixtures (copied into the `migrations` section of `save-fixtures.json`) migrate to schema 2 with every solved,
   unaided, card and tutorial fact kept, level = `last` or cas-001 at its start stacks, unaided, default settings, no
-  kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one
-  per refusal case, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown status
-  text, a non-string status, a stack that is not an array of integers) give their refusals.
-- [ ] T-R03G0508-017 [US2] (agent F, in `Scene/ColorAlchemySpiresSave.swift`) the 1 → 2 step through
-  `PuzzleSave.migrateOneToTwo` per research D5; a progress failing `SpireProgress.decode` fails the step.
+  kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one per
+  refusal case, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown status text, a
+  non-string status, a stack that is not an array of integers) give their refusals. — Verified 2026-12-05: spires-host
+  exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play, Save, ExperienceCore; 12 digests
+  pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-017 [US2] (agent F, in `Scene/ColorAlchemySpiresSave.swift`) the 1 → 2 step through
+  `PuzzleSave.migrateOneToTwo` per research D5; a progress failing `SpireProgress.decode` fails the step. — Verified
+  2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play, Save,
+  ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620 bytes,
+  kept bound 32,332)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0508-018 [US4] (agent H, in `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift`): play the 100
-  catalog witnesses through the core (`level.open`, each witness move as `spire.place [cell, kind]` or for kind −1
-  `spire.lift [cell]`, then `play.commit`); 100 solved, 100 kept, reconcile drops 0, the final save ≤ 65,536 bytes
-  and round-trips; the largest honest save of research D10 fits and stays within the computed bound; print
-  `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-R03G0508-006: timing
-  printed, never asserted on CI).
+- [X] T-R03G0508-018 [US4] (agent H, in `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift`): play the 100 catalog
+  witnesses through the core (`level.open`, each witness move as `spire.place [cell, kind]` or for kind −1 `spire.lift
+  [cell]`, then `play.commit`); 100 solved, 100 kept, reconcile drops 0, the final save ≤ 65,536 bytes and round-trips;
+  the largest honest save of research D10 fits and stays within the computed bound; print `PROBE offline-completion
+  100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-R03G0508-006: timing printed, never asserted on
+  CI). — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings,
+  Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case
+  29,620 bytes, kept bound 32,332)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0508-019 [P] [US5] (agent G) `CoreTests/ColorAlchemySpiresPrivacyAuditTests.swift`: every `.swift` file
-  under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded
-  string built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or
-  locale).
+- [X] T-R03G0508-019 [P] [US5] (agent G) `CoreTests/ColorAlchemySpiresPrivacyAuditTests.swift`: every `.swift` file
+  under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded string
+  built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or locale).
+  — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings, Play,
+  Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case 29,620
+  bytes, kept bound 32,332)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0508-020 [P] [US3] (agent G) `CoreTests/ColorAlchemySpiresSolutionsTests.swift` (write first): Spires'
-  trace (place, lift, undo, redo, restart, blocked-commit cases) replays to a solve; the keep rule (fewer keeps, tie
-  keeps old); counterexample 3 (cas-006's witness kept for cas-005) dropped with count 1, the level stays solved;
-  > 64 actions dropped; kept actions encode as the action's own JSON (`{"place":{"cell":0,"kind":0,"tick":1}}`); 100
-  of 100 witnesses verify.
-- [ ] T-R03G0508-021 [P] [US3] (agent E) `Core/ColorAlchemySpiresSolutions.swift` per contract and research D2:
+- [X] T-R03G0508-020 [P] [US3] (agent G) `CoreTests/ColorAlchemySpiresSolutionsTests.swift` (write first): Spires' trace
+  (place, lift, undo, redo, restart, blocked-commit cases) replays to a solve; the keep rule (fewer keeps, tie keeps
+  old); counterexample 3 (cas-006's witness kept for cas-005) dropped with count 1, the level stays solved; > 64 actions
+  dropped; kept actions encode as the action's own JSON (`{"place":{"cell":0,"kind":0,"tick":1}}`); 100 of 100 witnesses
+  verify. — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28 files 0 findings,
+  Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451 bytes; worst case
+  29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-021 [P] [US3] (agent E) `Core/ColorAlchemySpiresSolutions.swift` per contract and research D2:
   `ColorAlchemySpiresAction: TraceableAction`, `SpireKeptSolution`, `SpireTrace`, `SpireSolutions` (`verifies` and
-  `reconcile` through L2).
-- [ ] T-R03G0508-022 [US3] (agent H, in `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift`): watching cas-001,
+  `reconcile` through L2). — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit 28
+  files 0 findings, Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451
+  bytes; worst case 29,620 bytes, kept bound 32,332)
+- [X] T-R03G0508-022 [US3] (agent H, in `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift`): watching cas-001,
   cas-041, cas-081: `watchText` "Step p of n" each step, ends solved, `r03-g05.watch-end` past the end,
-  `r03-g05.watching` for a play action and for `hint.next`, `r03-g05.no-solution` without one; stop restores the
-  digest exactly (SC-R03G0508-007).
+  `r03-g05.watching` for a play action and for `hint.next`, `r03-g05.no-solution` without one; stop restores the digest
+  exactly (SC-R03G0508-007). — Verified 2026-12-05: spires-host exit 0 (69 tests: Solutions, PlayRestore, PrivacyAudit
+  28 files 0 findings, Play, Save, ExperienceCore; 12 digests pinned after two agreeing runs; offline 100/100 at 21,451
+  bytes; worst case 29,620 bytes, kept bound 32,332)
 
 ## Phase 8: Simulator evidence and stills
 
