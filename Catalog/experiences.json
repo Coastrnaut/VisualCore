@@ -2021,7 +2021,7 @@
       "id": "r03-g05.color-alchemy-spires",
       "code": "R03-G05",
       "title": "Color Alchemy Spires",
-      "summary": "Stack color-transforming towers to turn incoming beams into a target spectrum",
+      "summary": "Stack hue-shifting glass discs on plinths so that every beam, turned by each disc it passes on a twelve-step colour wheel, reaches the hue its receiver shows, within the move budget; watch kept solutions step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -2030,11 +2030,31 @@
         "chromatic-logic"
       ],
       "order": 55,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#CCDBFF",
+        "#E6E6F2",
+        "#FFD973",
+        "#736661"
+      ],
       "tile_seed": 328154109,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Stack hue-shifting discs onto spires",
+        "Beams turn by each disc modulo 12",
+        "Exact twelve-step hue arithmetic",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "9b05a9f4fd6cb3520afed89bcbd14310774162a2432b765fd076cf30ac9484a3",
+        "levels": 100
+      },
       "available": false
     },
     {

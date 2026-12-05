@@ -352,6 +352,12 @@ targets:
         product: HarmonicArchipelagoScene
       - package: ExperiencesRound03
         product: HarmonicArchipelagoExperience
+      - package: ExperiencesRound03
+        product: ColorAlchemySpiresCore
+      - package: ExperiencesRound03
+        product: ColorAlchemySpiresScene
+      - package: ExperiencesRound03
+        product: ColorAlchemySpiresExperience
     postBuildScripts:
       - name: Bundle licenses (UA-F04)
         basedOnDependencyAnalysis: false

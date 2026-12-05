@@ -146,26 +146,31 @@ rendered first frame and solves cas-001; without the entitlement it is refused; 
   `sim26-presenter`. — Verified 2026-12-05: Verified 2026-12-05: Package.swift VisualCoreExperience and
   VisualCoreExperienceHost on the Experience target, the host on its tests (package-deps exit 0); sim27-presenter and
   sim26-presenter exit 0 (26 tests)
-- [ ] T-R03G0510-014 [US1] Lead links and registers the candidate: `project.yml` (products ColorAlchemySpiresCore,
+- [X] T-R03G0510-014 [US1] Lead links and registers the candidate: `project.yml` (products ColorAlchemySpiresCore,
   ColorAlchemySpiresScene, ColorAlchemySpiresExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
-  `fileprivate static var colorAlchemySpires`, `candidates = [colorAlchemySpires]` with the schema-1 example,
-  opening seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the
-  synthetic candidate id moves from `r03-g05.color-alchemy-spires` to the next catalog id,
-  `r03-g06.gradient-locksmith`) (FR-R03G0510-001, 003);
-  run-check `app-build-for-testing`.
-- [ ] T-R03G0510-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
-  palette from `SpireLook`, content {curriculum digest, 100}, manifest path, permissions [], summary
-  "≤ 300 characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available`
-  stays false (FR-R03G0510-006); run-check `real-catalog`.
-- [ ] T-R03G0510-016 [P] [US1] Agent K drafts `ColorAlchemySpiresCandidateTests.swift` (not in `all`; in
-  `candidates` with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available
-  count unchanged without `-vcCandidates`) and `ColorAlchemySpiresUITests.swift` (launch `-vcCandidates
-  -uitestEntitlement premium`, open Color Alchemy Spires, first frame, solve cas-001 with panel buttons (plinth,
-  kind, Place, Check), read the solved text, attach a screenshot) (FR-R03G0510-011; research R8).
-- [ ] T-R03G0510-017 [US1] Lead installs T-016, adds the UI chunk `"n5": ["ColorAlchemySpiresUITests"]` (key checked
+  `fileprivate static var colorAlchemySpires`, `candidates = [colorAlchemySpires]` with the schema-1 example, opening
+  seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic candidate
+  id moves from `r03-g05.color-alchemy-spires` to the next catalog id, `r03-g06.gradient-locksmith`) (FR-R03G0510-001,
+  003); run-check `app-build-for-testing`. — Verified 2026-12-05: 2026-12-05: ExperienceRegistry.candidates =
+  [colorAlchemySpires] with the schema-1 example, seed 0 and the manifest; project.yml products; AppModelTests synthetic
+  id r03-g06.gradient-locksmith; run-check app-build-for-testing exit 0
+- [X] T-R03G0510-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  palette from `SpireLook`, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
+  characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
+  (FR-R03G0510-006); run-check `real-catalog`. — Verified 2026-12-05: 2026-12-05: registration entry (available false,
+  summary 217 chars); build_catalog --check PASS; RealCatalogTests lists Spires; run-check real-catalog-r2 exit 0
+  (real-catalog exit 1 before the pin)
+- [X] T-R03G0510-016 [P] [US1] Agent K drafts `ColorAlchemySpiresCandidateTests.swift` (not in `all`; in `candidates`
+  with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
+  without `-vcCandidates`) and `ColorAlchemySpiresUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`,
+  open Color Alchemy Spires, first frame, solve cas-001 with panel buttons (plinth, kind, Place, Check), read the solved
+  text, attach a screenshot) (FR-R03G0510-011; research R8). — Verified 2026-12-05: 2026-12-05: agent K drafts
+  installed; retested in T-017
+- [X] T-R03G0510-017 [US1] Lead installs T-016, adds the UI chunk `"n5": ["ColorAlchemySpiresUITests"]` (key checked
   unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
   `ColorAlchemySpiresCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `ColorAlchemySpiresUITests`; run-checks
-  `app-unit`, `app-ui` (SC-R03G0510-001).
+  `app-unit`, `app-ui` (SC-R03G0510-001). — Verified 2026-12-05: 2026-12-05: UI chunk n5 (serial); app-unit 161/161 and
+  app-ui 2/2 (cas-001 solved) on iOS 27.2; run-checks app-unit, app-ui exit 0
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 

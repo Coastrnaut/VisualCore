@@ -1422,6 +1422,35 @@
       "manifest": "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
       "permissions": [],
       "summary": "Tune the modes and phases of floating islands in whole steps so that every bridge's interference membrane holds and carries its stepping stones in order while avoiding the storms, then commit within the move budget; watch kept solutions step by step."
+    },
+    "r03-g05.color-alchemy-spires": {
+      "capabilities": [
+        "Stack hue-shifting discs onto spires",
+        "Beams turn by each disc modulo 12",
+        "Exact twelve-step hue arithmetic",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#CCDBFF",
+        "#E6E6F2",
+        "#FFD973",
+        "#736661"
+      ],
+      "content": {
+        "catalog_sha256": "9b05a9f4fd6cb3520afed89bcbd14310774162a2432b765fd076cf30ac9484a3",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Stack hue-shifting glass discs on plinths so that every beam, turned by each disc it passes on a twelve-step colour wheel, reaches the hue its receiver shows, within the move budget; watch kept solutions step by step."
     }
   }
 }

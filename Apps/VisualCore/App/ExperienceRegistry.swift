@@ -83,6 +83,8 @@ import PrismSymphonyScene
 import PrismSymphonyExperience
 import HarmonicArchipelagoScene
 import HarmonicArchipelagoExperience
+import ColorAlchemySpiresScene
+import ColorAlchemySpiresExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -207,7 +209,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [colorAlchemySpires].compactMap { $0 }
+
+    /// R03-G05 Color Alchemy Spires (features R03-G05-01…10): a candidate since R03-G05-10 (2026-12-05), premium,
+    /// opened only with the shared entitlement, unavailable until X-R03-G05. Snapshot schema 2 since R03-G05-08; its
+    /// schema-1 example is registered.
+    fileprivate static var colorAlchemySpires: ExperienceRegistration? {
+        guard let id = ColorAlchemySpiresExperience.id else { return nil }
+        let examples = [ColorAlchemySpiresExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: ColorAlchemySpiresExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return ColorAlchemySpiresExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens cas-001 (the opening of the progress save, R03-G05-08).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { ColorAlchemySpiresScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R03-G04 Harmonic Archipelago (features R03-G04-01…10): integrated at X-R03-G04 (2026-12-04), premium, opened
     /// only with the shared entitlement. Snapshot schema 2 since R03-G04-08; its schema-1 example is registered.
