@@ -162,8 +162,10 @@
   Packages/ExperiencesRound03/GradientLocksmith`. — Verified 2026-12-05: Verified 2026-12-05: documented-api exit 0
   (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G0602-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0602-015 Docs: add the shared replay piece and the solver commands to `docs/automatedtesting.md` and
-  update the R03-G06 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0602-015 Docs: add the shared replay piece and the solver commands to `docs/automatedtesting.md` and update
+  the R03-G06 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
+  Verified 2026-12-05: docs/automatedtesting.md (shared replay loop, geared wheels outside the search, fixtures widened
+  not copied, slow literal) and README R03-G06 row; docs exit 0 (532 dossiers)
 - [ ] T-R03G0602-016 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0602-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
