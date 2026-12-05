@@ -42,20 +42,24 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0605-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G06-04
+- [X] T-R03G0605-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G06-04
   record (git diff of their sources since 71cada71a is empty); that gate's host, simulator, ci-local and reference
-  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
-- [ ] T-R03G0605-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-05:
+  Verified 2026-12-05: run-check baseline exit 0 (git diff 71cada71a of the three packages empty); R03-G06-04 record
+  checks reused, no rerun
+- [X] T-R03G0605-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `GradientLocksmithScene` and its tests
   (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) for `GradientLocksmithExperience` and its
   tests (plus VisualCoreTestSupport); then `SceneTests/GradientLocksmithLookProbeTests.swift` evaluates the research D2
-  formulas directly on the shared functions at the proposed constants over a fixed set of 64 normals facing a fixed
-  view and prints `PROBE class-luminance <class> mean=<m> max=<x>` for glass (each of the 12 hues), silver, gold,
-  stem, ring (each hue), dim (each hue), belt, hubOpen, hubClosed and the backdrop centre. Accept constants when
-  hubOpen mean > ring > glass > silver and gold > backdrop, every non-emissive max ≤ its cap, ring peak sRGB luminance
-  ≥ 0.6 for every hue; otherwise adjust only the albedos, cores and caps and rerun. Record the constants in plan
-  §Implementation decisions. Run `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter
-  GradientLocksmithLookProbeTests`).
+  formulas directly on the shared functions at the proposed constants over a fixed set of 64 normals facing a fixed view
+  and prints `PROBE class-luminance <class> mean=<m> max=<x>` for glass (each of the 12 hues), silver, gold, stem, ring
+  (each hue), dim (each hue), belt, hubOpen, hubClosed and the backdrop centre. Accept constants when hubOpen mean >
+  ring > glass > silver and gold > backdrop, every non-emissive max ≤ its cap, ring peak sRGB luminance ≥ 0.6 for every
+  hue; otherwise adjust only the albedos, cores and caps and rerun. Record the constants in plan §Implementation
+  decisions. Run `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter
+  GradientLocksmithLookProbeTests`). — Verified 2026-12-05: Verified 2026-12-05: run-check probe exit 0 (open hub 1.970;
+  ring 0.606-0.695, peak sRGB 0.875-0.915; glass >= 0.113 max 0.25; silver 0.093, gold 0.094; dim max 0.25; belt max
+  0.249; backdrop 0.026); constants in plan Implementation decisions
 
 ## Phase 2: Foundational (shared VertexCode, adoption, then the look)
 

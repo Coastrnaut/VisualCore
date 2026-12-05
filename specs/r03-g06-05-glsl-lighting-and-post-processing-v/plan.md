@@ -242,6 +242,17 @@ and head bottom 0.28; the dim and belt caps 0.25 below the soft start 0.275; rin
 hue (the probe T-002); 60 + 12 hue floats within the fragment uniform limit on ANGLE Metal on both runtimes; Color
 Alchemy Spires' stills unchanged by the adoption.
 
+## Implementation decisions
+
+Constants of `LockShading` as fixed by the probe (T-002, run-check `probe`, 2026-12-05), the proposals of research D2
+unchanged: glassWhite (0.90, 0.90, 0.95), glassAlbedo 0.30, glassCap 0.25, sheenEdgePower 8; silverColor (0.78, 0.80,
+0.85), goldColor (1.00, 0.80, 0.40), metalAlbedo 0.30, metalCap 0.18; pegAlbedo 0.30, pegCore 1.6, dimLevel 0.5,
+dimCap 0.25; amber (1.00, 0.70, 0.35), beltAlbedo 0.15, beltCore 0.15, beltCap 0.25; warm (1.00, 0.92, 0.75), hubCore
+2.0; headHeight 0.27. Probe means over 64 normals: open hub 1.970, held ring 0.606 … 0.695 (peak sRGB luminance
+0.875 … 0.915), glass ≥ 0.113 (max at the 0.25 cap), silver 0.093, gold 0.094 (max at the 0.18 cap), dim peg 0.214 …
+0.234 (max 0.25), belt at a pulse crest 0.189 (max 0.249), backdrop centre 0.026 — the SC-002 order holds for every
+hue.
+
 ## Complexity Tracking
 
 None.
