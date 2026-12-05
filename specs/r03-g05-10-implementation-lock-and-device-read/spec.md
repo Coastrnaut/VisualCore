@@ -113,6 +113,30 @@ time, following R03-G04-10 and the owner's reuse ruling of 2026-12-03.
   (the six target folders and the scenario manifest, the bundled curriculum digest, the eleven shader pins of
   `ColorAlchemySpiresGoldenFrameTests`, output under `docs/apps/color-alchemy-spires/`); the device-row script finds
   every input from the experience id and needs no change. Impact: FR-R03G0510-007 … 010; SC-R03G0510-004, 005.
+- Q (clarify): Does packaging change the input model, camera and gesture timing, geometry, normals, shading,
+  versioned persistence or the level catalog? → A: no; all stay as R03-G05-01 … 09 built and proved them (the 13
+  controls, the camera and gesture timing in engine steps, the procedural plinth, disc, beam, emitter and receiver
+  meshes with their analytic normals, the programs pinned by the eleven expanded sources, schema 2 with its 1 → 2
+  migration, the 100-level bundled curriculum); this feature pins them by sha256 in the package manifest and adds no
+  control, shader, schema or level. Rejected: re-deciding any of them here (would undo completed, sealed gates;
+  CLAUDE.md rule 10). Impact: FR-R03G0510-007, 012; SC-R03G0510-004.
+- Q (clarify): What does the candidate show when the lit drawing cannot prepare or draw? → A: the existing fail-closed
+  path: the lit drawing sets `fallbackReason`, releases its GPU objects and hands drawing to the unlit geometry
+  drawing; the presenter keeps playing the same core (digests unchanged), the guide notes the fallback while clues
+  are on, and no probe is declared on the fallback frame. A presenter simulator test forces the fallback through the
+  setup seam. Rejected: a blank frame or an error screen (loses play), a second renderer (rule 4). Impact:
+  FR-R03G0510-004; SC-R03G0510-003.
+- Q (clarify): Which resource caps apply, D3 included? → A: on the simulator, zero live GL objects after teardown,
+  presenter memory growth under 2 MiB over 12 open/close cycles (as R03-G04-10) and the R03-G05-09 isolated footprint
+  bound of 16 MB unchanged; on D3 no number is claimed here: CAS-D2 and CAS-D3 measure frame time, memory and thermal
+  state per tier after ImplementationLock-100, and the core's tier 0 … 3 choice is the only lever. Rejected: device
+  numbers inferred from simulator runs (rule 9). Impact: SC-R03G0510-003; FR-R03G0510-009.
+- Q (clarify): Must the iOS compatibility analog (the target stacking built in cell order) stay within each level's
+  move budget? → A: yes; the scenario builder checks it against the level's budget for every level it uses and falls
+  back to the witness's own order (still 0 steps apart) where cell order would need more moves, so the scenario
+  always ends `level-solved`; the choice is recorded in the scenario's entries, never decided at replay. Rejected: a
+  scenario that may end `budgetExhausted` (would make `ios-compatibility` a rejection). Impact: FR-R03G0510-005;
+  SC-R03G0510-002.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -217,6 +241,8 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - The core's snapshot schema changes after the manifest is generated → the manifest's digests change; regeneration is
   a test step, and the package manifest check names the changed files.
 - A scenario's entry names a control the core does not declare → the manifest test fails before the runner sees it.
+- Building a level's target in cell order would exceed its move budget → `ios-compatibility` uses the witness's
+  own order on that level, fixed in the manifest, so the scenario still ends `level-solved`.
 - A place lands between two witness ticks → scenarios use the witness's own ticks, so a replay never depends on frame
   timing.
 - A fixed spire or a rock is placed on → the core refuses it with its typed reason; the `rejection` scenario pins it.
