@@ -171,7 +171,9 @@
   (`check_package_manifest.py --experience <id>`); the slow type-check scan of the new test files. — Verified
   2026-12-05: ci-local exit 0 (whole ExperiencesRound03); baseline-host exit 0 (VisualCore); documented-api-core and
   documented-api-sim exit 0; manifest-helix/-ripple/-prism/-archipelago/-spires exit 0; slow type-check scan clean
-- [ ] T-R03G0603-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0603-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. —
+  Verified 2026-12-05: reference-1 exit 0 (engine xcframework, projectM iOS simulator build, clean); reference-2 exit 0
+  (ANGLE rendering and projectM reference on iOS 27 and 26): 7 of 7
 - [X] T-R03G0603-019 Docs: `docs/automatedtesting.md` (the shared envelope, the probe, the Gradient Locksmith curriculum
   resource) and the README R03-G06 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
   docs/automatedtesting.md lesson and Last updated; README R03-G06 row; run-check R03-G06-03.docs exit 0
