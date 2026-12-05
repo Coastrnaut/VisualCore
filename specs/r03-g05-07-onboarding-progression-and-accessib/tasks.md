@@ -242,7 +242,8 @@ the greyscale stills.
     (its shaders delegate);
   - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-05: README row and VisualCoreRendering README
     (HueClueUniforms), docs/automatedtesting.md, Prism package manifest rewritten (75 files); docs exit 0.
-- [ ] T-R03G0507-027 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0507-027 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit
+  0 (ledger tree unchanged).
 - [ ] T-R03G0507-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
 
