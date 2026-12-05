@@ -106,7 +106,7 @@
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0602-008 [P] [US3] [US4] Write the tests first (agent C) in
+- [X] T-R03G0602-008 [P] [US3] [US4] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithReplayTests.swift`:
   - every certificate of the small levels (and of gl-10-twelve) is accepted by `verifyCertificate`, which returns the
     brute-force count; a unique level (count 1) and a multi-solution level are proven;
@@ -117,15 +117,21 @@
     actions, the contrast as one action and a commit give exactly `blocked(reason)`;
   - one level reports `noContrast`;
   - `verify` is true for every witness within budget, and false for a dropped turn, a target off by one sector, a
-    witness needing more turns than the budget, and a `certifiedImpossible` level.
-- [ ] T-R03G0602-009 [US3] [US4] Write
+    witness needing more turns than the budget, and a `certifiedImpossible` level. — Verified 2026-12-05: Verified
+    2026-12-05: GradientLocksmithReplayTests (26 tests): certificates = brute force on 14 levels, gl-10-twelve and
+    cx-handedness count 0, hand-worked certificates and depths, tampered (constraint holds, before depth, gap, overlap,
+    not solved, sizes) refused, contrasts exact and blocked(reason), noContrast on gl-r-quiet, verify true/false cases;
+    host-core-r3 exit 0
+- [X] T-R03G0602-009 [US3] [US4] Write
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithReplay.swift` (agent C) per the contract and
   research D6: `actions(for:)` (ticks 1 … n, commit n + 1), `verify`, and `verifyCertificate` with its own depth
-  computation, judging through `judge`, never `firstViolation`. Evidence: `--name host-core-r2`.
+  computation, judging through `judge`, never `firstViolation`. Evidence: `--name host-core-r2`. — Verified 2026-12-05:
+  Verified 2026-12-05: GradientLocksmithReplay.swift (actions, verify, verifyCertificate with own depths through judge,
+  never the solver or firstViolation); host-core-r3 exit 0 (107 tests in 7 suites)
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0602-010 [US5] Add the replay-digest and pipeline tests to `GradientLocksmithReplayTests.swift` (agent
+- [X] T-R03G0602-010 [US5] Add the replay-digest and pipeline tests to `GradientLocksmithReplayTests.swift` (agent
   C), and `digest` and `pipelineParts` to `GradientLocksmithReplay.swift`:
   - the digest of a fixed 20-action list on a fixture is pinned by the RECORD rule. The list mixes turns, a rejected
     action, undo, redo, restart and commit;
@@ -133,8 +139,10 @@
   - the digest equals `FingerprintChain.digest` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness turns, reports `valid` with shortest equal to the turn
     count on at least 5 small levels;
-  - `pipelineParts` gives (turns, turn count, work).
-  Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (turns, turn count, work). Evidence: `--name host-core-r3`. — Verified 2026-12-05: Verified
+    2026-12-05: digest over PuzzleReplay pinned 2d9ce46f…1bb5a after two agreeing host runs (host-core-r2 RECORD,
+    rerun); changed action changes it; equals hand chain; certify valid with shortest = turn count on >= 5 levels;
+    pipelineParts; host-core-r3 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 
