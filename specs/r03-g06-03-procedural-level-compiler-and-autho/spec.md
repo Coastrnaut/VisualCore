@@ -75,12 +75,13 @@ R03-G06-04 and later. D3 resource caps do not arise either (no device work befor
 - Q: What are the band shapes? → A: The table of "Band shapes" below, with these rules.
   - Every painting is drawn hue by hue so that neighbouring sectors differ (sector S − 1 next to sector 0 included)
     and no turn of 1 … S − 1 maps it onto itself; a periodic draw is redrawn.
-  - A hidden target setting is drawn: one offset per free wheel, geared wheels where their root puts them, fixed
-    wheels at 0. Every seam place of the target must show two different hues; a target that does not is redrawn.
+  - A hidden target setting is drawn: one offset in 0 … S − 1 per free and per geared wheel, fixed wheels at 0. Every
+    seam place of the target must show two different hues; a target that does not is redrawn.
   - Pins are drawn at seam places of the target, each with δ = the outer hue minus the inner hue at the target (mod
     12, so 1 … 11), sorted by seam and spoke. Between two fixed wheels every place keeps the target's distinct hues.
-  - The start is the target turned by drawn turns of the free wheels; its turn count (Σ `RingTurns.distance` over the
-    free wheels) must lie in the band's move range.
+  - The start is the target turned back by drawn turns of the free wheels, every geared wheel following its root by
+    its sign (second-pass clarification 2), so each geared wheel's stored start is derived; the turn count
+    (Σ `RingTurns.distance` over the free wheels) must lie in the band's move range.
   - **Uniqueness repair:** while the solver reports a second opening setting, a pin is added at a seam place where
     that competing setting shows another difference than the target (so the competitor fails and the target still
     opens), up to the band's pin maximum; a candidate still ambiguous is rejected as `ambiguous`.
@@ -117,6 +118,54 @@ R03-G06-04 and later. D3 resource caps do not arise either (no device work befor
     private copies to it; their stored curricula, digests and every pinned test value stay byte-identical.
   - **Rejected:** a generic curriculum type with entries, digest and loading (each game's digest line, entry fields
     and errors differ); leaving the envelope copied (a sixth copy).
+
+### Session 2026-12-05 (clarify, second pass; resolved autonomously from the committed code)
+
+The actual public API this feature builds on, read from the committed source (commit a7d3ae7d0):
+
+- `GradientLocksmithSolver.solve(_ level: GradientLocksmithLevel, start: LockOffsets? = nil, budget: Int =
+  defaultBudget) throws(LockSolverError) -> LockSolverResult`; `defaultBudget` 1,000,000, `maxBudget` 100,000,000,
+  `certificateLimit` 65,536. `LockSolverResult` is `.solved(LockWitness)`, `.trivial(LockWitness)`,
+  `.unsolvable(work:certificate: ProductRefutation?)` or `.undecided(work:)`. `LockWitness` carries `target`,
+  `turns: [LockMove]`, `changedWheels`, `openingSettings`, `work`, `contrast: LockContrast?` and
+  `certificate: ProductRefutation?` (whose `solutions: [[Int]]` lists the opening free-wheel settings).
+- `GradientLocksmithReplay.digest(_:actions:) -> String`, `actions(for:)`, `verify(_:witness:) -> Bool`,
+  `verifyCertificate(_:_:) throws(RefutationError) -> Int` and `pipelineParts(_:)`.
+- `CurriculumBandFiller.fill<Value>(band:perBand:authored:attempts:seed:seen:candidate:)
+  throws(CurriculumFillError) -> CurriculumBandFill<Value>`, the candidate closure
+  `(inout SeededRandom, Set<String>) -> Result<CurriculumCandidate<Value>, CurriculumRejection>`;
+  `CurriculumBandFill` has `generated`, `rejections` and `seen`; `CurriculumFillError` is `.shape(String)` or
+  `.exhausted(band:level:rejections:)`.
+- `LevelVarietyPlanner.planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety]`.
+- The five stored-catalog envelopes (Color Alchemy Spires, Harmonic Archipelago, Harmonic Helix, Prism Symphony,
+  Ripple Clockwork): a private `Probe { schema }` and `StoredCurriculum: Codable { schema, id, seed (hex String),
+  entries, rejections: [String: Int], digest }`, encoded with the game's `<Game>Level.encoder` (all
+  `outputFormatting = [.sortedKeys]`) plus one 0x0A, decoded probe first (unreadable → `.resource`, other schema →
+  `.schema(n)`), then the document (`.resource`), then the seed hex round trip (`.resource`), then the entries and the
+  game's digest check (`.digest`).
+
+- Q: How are geared wheels placed in the hidden target and the start? → A: Every non-fixed wheel's target offset is
+  drawn; the start is the target turned back by the drawn free-wheel turns with each geared follower moving by its
+  sign, so a geared wheel's stored start is derived, never drawn.
+  - A level built this way satisfies `GradientLocksmithPuzzle.isBoard` at the target (testable: the target is a board
+    of the level and the solver's witness target equals it once the level is unique).
+  - **Rejected:** geared targets fixed by their roots' targets (the start would then be over-constrained and the
+    generator would reject most draws).
+- Q: Which competing setting does the uniqueness repair use? → A: The first opening setting other than the target in
+  `witness.certificate.solutions` (its odometer order); the repair pin goes to the first seam place, by
+  (seam, spoke), where that setting's outer-minus-inner hue differs from the target's, with δ from the target.
+  - Without a listed competitor (certificate nil past 65,536 entries) the candidate is rejected as `uncertified`.
+  - **Rejected:** a random repair place (not reproducible from the code alone).
+- Q: What shape does the lifted `CurriculumDocument` take? → A: A generic `CurriculumDocument<Entry: Codable>` with
+  `encode(using: JSONEncoder) throws -> Data` (sorted keys come from the game's encoder, plus one LF) and a decode
+  returning the fields or a typed `CurriculumDocumentError` (`resource`, `schema(Int)`) that each game maps to its own
+  errors; the seed travels as `CurriculumText.seedHex`. The digest check stays in each game.
+  - Proof: the five games' committed resources decode and re-encode byte-identically, and their pinned tests pass
+    unchanged.
+  - **Rejected:** the document checking digests (each game's digest line differs).
+- Q: Which seam rules hold for fixed wheels? → A: A fixed wheel never turns, so its target and start are 0; a seam
+  between two fixed wheels must already show distinct hues at every spoke (no pin there); a seam with one fixed side
+  is pinned and repaired like any other.
 
 ## Product meaning
 
