@@ -241,10 +241,13 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   2026-12-05: 2026-12-05: ci-local-a exit 0 (HarmonicHelix|RippleClockwork|PrismSymphony, 450 s) and ci-local-b exit 0
   (HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith, 127 s), split by game below the 540 s limit; compile-time
   exit 0: gl-082 compiles in 11.4 ms in a release build (SC-008, under 50 ms)
-- [ ] T-R03G0604-022 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
+- [X] T-R03G0604-022 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
   `check_public_api.py --update` then a passing `--name api`, `--name documented-api-scenes` for the new sources and
   `documented-api-gl` for the game's sources, and the reference regression in two chunks: `--name reference-1` and
-  `--name reference-2`.
+  `--name reference-2`. — Verified 2026-12-05: 2026-12-05: after the convergence lift: baseline-host-2 exit 0 (swift
+  test VisualCore), api-2, documented-api-scenes-2, documented-api-gl-2 exit 0 (5867 declarations, 0 undocumented),
+  reference-1-c1 and reference-2-c1 exit 0 (seven-step ProjectM reference regression in two chunks); first pass
+  baseline-host, reference-1, reference-2 also exit 0
 - [X] T-R03G0604-023 Docs: the VisualCore README names the three lifted helpers; the README R03-G06 row and package
   table; `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-05: 2026-12-05: VisualCore README paragraph
   (SceneMeshBuild, SceneMeshFailure, MeshOutline.annularSector, Mesh.flatPrism); README R03-G06 row and package table;
