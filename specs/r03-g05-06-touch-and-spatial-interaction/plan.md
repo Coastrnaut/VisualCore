@@ -233,6 +233,23 @@ SC-R03G0506-002, and the "drop after passing" transcript.
 Agents draft in isolated scratchpad copies. The lead installs, builds, retests, ticks and commits. At most ten agents
 run at once; G, H and I start only after their shared piece is installed and its tests pass.
 
+## Analysis amendments (2026-12-05, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (TwistControlGesture, SceneControls, SteppedControls, SphereFraming,
+PointerTracker, ScenePicker), the four adopters' interactions, lit drawings and input views, `ColorAlchemySpiresPlay`,
+`ColorAlchemySpiresField`, `ColorAlchemySpiresReplay`, the scene compiler and the lit drawing.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | the authored view is aspect-framed since R03-G04-07 (`SphereFraming.authoredCamera(centre:radius:aspect:)`, `adaptedAspect`), and the earlier interactions re-frame with `reframe(viewport:)`; the spec's "authored view" and T-019's reset target named only the aspect-free camera | the authored view is the aspect-framed one; the controller re-frames as Harmonic Archipelago's (contract `reframe(viewport:)`); T-019 asserts the reset against `SphereFraming.authoredCamera(centre:radius:aspect:)` of the snapshot bounds |
+| A2 | LOW | Harmonic Helix highlights with a rim factor (`setHighlight(spiral:factor:)`, `HelixInputSettings.highlightRim`), not a gain clamp | Helix adopts only `SceneInputRanges` for step travel and touch radius (as plan and T-009 say); its rim stays |
+| A3 | LOW | T-025 named "the R03-G05-02 replay digest" without its function | it is `ColorAlchemySpiresReplay.digest(_:actions:)` |
+| A4 | LOW | T-007 uses a test entry `events(locations:phase:timestamps:)` absent from the contract | added to the contract as an internal entry of `SceneInputHost` |
+| A5 | LOW | `PointerPhase`, `ControlAction`, `ObjectControl` and `ControlKind` exist with the names the contract uses; `ColorAlchemySpiresLitDrawing.update(stacks:)` rebuilds only changed parts through the cache | as assumed; no change |
+
+Coverage: 12 of 12 FRs and 8 of 8 SCs have tasks (FR-012 and SC-006 through T-003 … T-010; SC-008 through T-028 and
+T-029). No constitution conflict. Re-run after the edits: no CRITICAL or HIGH finding remains.
+
 ## Complexity Tracking
 
 None.

@@ -20,7 +20,8 @@
     `Packages/VisualCore/Tests/VisualCoreScenesTests/CarryGestureTests.swift`.
   - Agent B drafts `Packages/VisualCore/Sources/VisualCoreScenes/SelectionHighlight.swift`,
     `Packages/VisualCore/Sources/VisualCoreScenes/SceneInputRanges.swift` and their tests
-    `SelectionHighlightTests.swift`, `SceneInputRangesTests.swift` in `Packages/VisualCore/Tests/VisualCoreScenesTests/`.
+    `SelectionHighlightTests.swift`, `SceneInputRangesTests.swift` in
+    `Packages/VisualCore/Tests/VisualCoreScenesTests/`.
   - Agent C drafts `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneInputHost.swift` and
     `Packages/VisualCoreRendering/Tests/VisualCoreUITests/SceneInputHostTests.swift`.
   - Agent D drafts `ColorAlchemySpires/Scene/ColorAlchemySpiresPicking.swift`,
@@ -155,12 +156,13 @@
   agreement; a touch on a rock, a beam or empty space never gives an action; counterexample 1: a beam in front of a
   plinth picks the beam; the 22-pt fallback picks a plinth from 15 pt off its silhouette. Print
   `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0506-019 [P] [US3] (agent E) Reading and camera tests: a tap on each beam of cas-021 and cas-081 selects
-  it and announces "Beam b, … level h: arrives hue a, needs hue t, holds|differs" with the word equal to
+- [ ] T-R03G0506-019 [P] [US3] (agent E) Reading and camera tests: a tap on each beam of cas-021 and cas-081 selects it
+  and announces "Beam b, … level h: arrives hue a, needs hue t, holds|differs" with the word equal to
   `ColorAlchemySpiresField.beamHolds` and to `judgement.matches[b]`; a tap on a plinth with nothing armed reads its
   stack, free slots and conflicts; no action; fingerprint unchanged; ±2,000-pt drags and pinches of 0.2 and 5.0 stay
   within the orbit limits at every event; a double tap on empty space resets exactly to
-  `ColorAlchemySpiresSceneCompiler.camera(_:)` (or the reframed authored view); the fingerprint is unchanged.
+  `SphereFraming.authoredCamera(centre:radius:aspect:)` of the snapshot bounds at the viewport's aspect (analysis A1);
+  the fingerprint is unchanged.
 - [ ] T-R03G0506-020 [US3] (agent D) Taps, arming, readings (`ColorAlchemySpiresInputMap.beamState`, `cellValue`),
   picking edge cases and camera paths; a throwing pick gives `.empty` and no action. Expected: T-017 … T-019 pass.
 
@@ -189,12 +191,14 @@
 ## Phase 8: Replay, iOS view, highlight
 
 - [ ] T-R03G0506-025 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
-  applied action lists feed the R03-G05-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
-  <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
-  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+  applied action lists feed the R03-G05-02 replay digest (`ColorAlchemySpiresReplay.digest(_:actions:)`); the SHA-256 of
+  all results (lines "<name> <fingerprint> <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE
+  interaction-digest <hex>`; "RECORD" fails until the lead pins it after two agreeing host runs (`--name
+  host-interaction-pin`).
 - [ ] T-R03G0506-026 [P] [US4] (agent F) `Experience/ColorAlchemySpiresInputView.swift` over `SceneInputHost` and the
   shared bridge: `SceneKeyCommands` from the `SpireKeyCommand` table, accessibility elements grown to 44 points, reset
-  view while the orbit has moved; internal test entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`.
+  view while the orbit has moved; internal test entry points `send(_:)`, `perform(_:)`,
+  `performAccessibility(id:action:)`.
 - [ ] T-R03G0506-027 [P] [US3] (agent F) Highlight: `u_highlight` and `u_highlightCode` in `ColorAlchemySpiresShaders`
   (research D5; default 0 and −1) and `ColorAlchemySpiresLitDrawing.setHighlight(_:armed:gain:)` through
   `SelectionHighlight`, uniforms only, no rebuild; skipped in the unlit fallback; the five R03-G05-05 lit stills stay

@@ -61,6 +61,7 @@ when a carry starts (its first target, possibly nil) and when the target changes
     public func refresh(model: [SceneElement], showsResetView: Bool, in view: UIView,
                         perform: @escaping (Int, ControlAction) -> Void) -> [Int]
     public func elementID(for identity: ObjectIdentifier?) -> Int?
+    func events(locations: [CGPoint], phase: PointerPhase, timestamps: [Double]) -> [PointerEvent] // internal; tests
 }
 ```
 
