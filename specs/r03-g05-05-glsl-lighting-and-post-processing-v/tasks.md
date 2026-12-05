@@ -201,13 +201,13 @@
 
 - [ ] T-R03G0505-026 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0505-027 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
+- [X] T-R03G0505-027 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
   Packages/ExperiencesRound03 --filter ColorAlchemySpires` and `--name ci-local-b` with the other games' filter;
-  Prism Symphony's, Ripple Clockwork's and Harmonic Archipelago's look digest tests pass unchanged.
-- [ ] T-R03G0505-028 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+  Prism Symphony's, Ripple Clockwork's and Harmonic Archipelago's look digest tests pass unchanged. — Verified 2026-12-05: run-checks ci-local-a (183 tests) and ci-local-b exit 0; the other games' look digest tests pass unchanged
+- [X] T-R03G0505-028 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-05: run-checks reference-1 (3/3) and reference-2 (4/4) exit 0
 - [ ] T-R03G0505-029 Docs: README R03-G05 row, `docs/automatedtesting.md` (radial gradient parity, shared flash
   counter, codes in uv.x), then `--name docs`.
-- [ ] T-R03G0505-030 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0505-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: run-check script-tests exit 0 (ledger tree unchanged)
 - [ ] T-R03G0505-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
   `build_catalog.py --check` (last), seal, record.
 

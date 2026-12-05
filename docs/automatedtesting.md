@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
+Last updated: 2026-12-05 (R03-G05-05: shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
+probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
 vertex probe before the detail rows, a stock bound on the largest board; R03-G05-03: shared curriculum helpers proven byte-identical by four stored curricula, a
 fifth stored curriculum; R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
 found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
@@ -144,6 +145,24 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **A shared radial gradient and flash counter, disc codes in uv.x, hue read by chroma angle** (R03-G05-05,
+  2026-12-05).
+  - `VisualCoreParameters/RadialGradient.swift` (`--filter RadialGradientTests`) and its GLSL twin `vc/radial.glsl`
+    (`--only-testing VisualCoreRenderingTests/RadialParityTests VisualCoreRenderingTests/ShaderBundleTests`, both
+    runtimes, worst 1/255) draw the backdrop. `VisualCoreTestSupport/FlashCounter.swift` (`--filter
+    FlashCounterTests`) is the one flash count, window count, region means and sRGB decode table of the lit still
+    tests; the four earlier games forward to it and print the same flash probes as at their records.
+  - A probe test of the class formulas on the shared functions (`ColorAlchemySpiresLookProbeTests`) ran before any
+    agent drafted the look, so the albedos and caps were fixed once and the drafts agreed with them.
+  - Color Alchemy Spires carries each glass disc's kind as a code ÷ 8 in uv.x of a mesh copy and each beam vertex's
+    arc fraction in uv.y; `ColorAlchemySpiresLookTests` (host, 27 tests, 200-scene sweep) derive the expected codes
+    independently from the shared shapes' vertex counts, and a vertex in no band refuses the part instead of taking
+    code 0. `ColorAlchemySpiresLookParityTests` (28 cases) prove the GLSL twin on both runtimes (worst 1/255).
+  - Read a colour's hue by the angle of its chroma vector c − mean(c), not by distance in rgb ÷ (r + g + b): the
+    luminance-preserving fit mixes bright beams towards grey, which keeps the chroma direction exactly but pulls the
+    normalised rgb towards white, and 20 of 55 segments then read a paler neighbour (implement-log I4).
+  - `scripts/xcodebuild_package.py --only-testing` now adds the ids of a repeated flag; a repeated flag used to keep
+    only the last, and a radial run quietly tested the bundle list alone.
 - **Five shared scene helpers, a fifth geometry scene, and a vertex probe before the rows** (R03-G05-04, 2026-12-05).
   - `MeshError.summary`, `BatchPlanError.summary`, `MeshReport.firstLine`, `MeshBounds.sphere(enclosing:)` and
     `Mesh.laidFlat()` are lifted into VisualCoreScenes (suite `SceneMeshTextTests`, `--filter SceneMeshTextTests`).
