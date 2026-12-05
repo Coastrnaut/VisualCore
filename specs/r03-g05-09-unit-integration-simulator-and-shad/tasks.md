@@ -230,9 +230,10 @@
   --filter "ColorAlchemySpires|HarmonicArchipelago"`, `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"`),
   `vc-host` (`swift test --package-path Packages/VisualCore`), the reference regression in two chunks (`--name
   reference-1`, `--name reference-2`), every existing package manifest checked.
-- [ ] T-R03G0509-030 (lead) README R03-G05 row, `Packages/VisualCore/README.md` and VisualCoreRendering README rows
-  for M1–M6, `docs/automatedtesting.md` (the M1–M8 lifts lesson); `validate_docs.py` and `validate_autocreator.py`
-  (`--name docs`).
+- [X] T-R03G0509-030 (lead) README R03-G05 row, `Packages/VisualCore/README.md` and VisualCoreRendering README rows for
+  M1–M6, `docs/automatedtesting.md` (the M1–M8 lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name
+  docs`). — Verified 2026-12-05: README R03-G05 row, both package README rows and the testing lesson (commit 46e5ad1af);
+  `R03-G05-09.docs` (529 dossiers, 0 problems) and `.docs-steering` (16 checks, 0 problems) exit 0.
 - [ ] T-R03G0509-031 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0509-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
