@@ -437,9 +437,17 @@
       "name": "Prism Symphony",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G04",
+      "id": "r03-g04.harmonic-archipelago",
+      "name": "Harmonic Archipelago",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "a3a8d26f4c3ab755a64f5173016954b84b719fe435af32b205740eda551968cf",
+  "ledger_sha256": "6abf4cb5f4d0988dc81cf1ef1b17037e7dcc3c867a5426434c988321be9493ba",
   "privacy_answers": "unproven",
   "schema": 1
 }

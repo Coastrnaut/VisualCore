@@ -2015,7 +2015,7 @@
         "catalog_sha256": "552e690df96243839420938270695ffc18610afce1f349d764dd2628af5c80b2",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g05.color-alchemy-spires",

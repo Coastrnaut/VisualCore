@@ -103,7 +103,8 @@ final class AppModelTests: XCTestCase {
                                                      "r02-g25.starlight-surveyors",
                                                      "r03-g01.harmonic-helix",
                                                      "r03-g02.ripple-clockwork",
-                                                     "r03-g03.prism-symphony"])
+                                                     "r03-g03.prism-symphony",
+                                                     "r03-g04.harmonic-archipelago"])
         XCTAssertEqual(manifest.available.map(\.id), registered)
     }
 
@@ -129,8 +130,8 @@ final class AppModelTests: XCTestCase {
         let storage = try TestStorage(self)
         let integrated = ExperienceRegistry.all.map(\.id)
         // Any catalog experience before its X gate works as a candidate; R03-G05 is one (unavailable, not in `all`, not
-        // yet registered; R02-G01 … R02-G25, R03-G01 … R03-G03 were real candidates until their X gates, and R03-G04
-        // Harmonic Archipelago is one now). The synthetic debug registration stands in for one.
+        // yet registered; R02-G01 … R02-G25, R03-G01 … R03-G04 were real candidates until their X gates). The
+        // synthetic debug registration stands in for one.
         let id = try XCTUnwrap(ExperienceID(rawValue: "r03-g05.color-alchemy-spires"))
         XCTAssertFalse(integrated.contains(id), "the synthetic candidate is not integrated")
         let candidate = DebugExperience.registration(for: id)
@@ -530,7 +531,7 @@ final class AppModelTests: XCTestCase {
             XCTAssertEqual(QualityDeclaration.problems(profile: profile, tierCount: profile.count,
                                                        catalogNames: names), [], "\(registration.id)")
         }
-        XCTAssertEqual(ExperienceRegistry.all.count, 53, "A01–A25, R02-G01 … G25 and R03-G01 … G03 are integrated")
+        XCTAssertEqual(ExperienceRegistry.all.count, 54, "A01–A25, R02-G01 … G25 and R03-G01 … G04 are integrated")
     }
 
     /// FR-U06-013: a pinned level is in force when the first frame is drawn, and the record says so.
@@ -1299,7 +1300,8 @@ final class AppModelTests: XCTestCase {
                                     StarlightSurveyorsExperienceCore.experienceID,
                                     "r03-g01.harmonic-helix",
                                     "r03-g02.ripple-clockwork",
-                                    "r03-g03.prism-symphony"]
+                                    "r03-g03.prism-symphony",
+                                    "r03-g04.harmonic-archipelago"]
         for other in ExperienceRegistry.all where !puzzles.contains(other.id.rawValue) {
             XCTAssertNil(other.openingSeed, "\(other.id.rawValue) keeps its stable seed")
         }

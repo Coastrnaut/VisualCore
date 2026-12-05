@@ -1,0 +1,93 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "X-R03-G04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-05T02:07:24+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.audits.log",
+      "log_sha256": "0643a46002146b99bb4a6f52aea10b83b8c27b715355e557ec4bfedbc1f8cea4",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-05T01:56:29+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.host.log",
+      "log_sha256": "29f834a9c4aa9ee7776b35514b4fc267129389ddea5f63188c2e75efa7e8c869",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-05T02:07:47+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.reference-1.log",
+      "log_sha256": "89c0e3306c915d6e7eb246b524c3971a464ee78cbc2c5160f9ec0c260157bec2",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-05T02:08:11+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.reference-2.log",
+      "log_sha256": "3cb9782f590ebeb3b08002ff40ad7ff18ec223ff3b5f31f1036a279547ea6099",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/harmonic_archipelago_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-05T02:05:35+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.regression.log",
+      "log_sha256": "ed7395114e3bf3b8897366dc1a2195f8a39e419396d7464af16dcc1da96ba32f",
+      "name": "regression"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g04.harmonic-archipelago --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-05T01:55:03+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.sim26.log",
+      "log_sha256": "7d13802bd578eb610e6d845413d7eb09ecc7e4cb0d105aee894394fffa988f51",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g04.harmonic-archipelago --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-05T01:54:14+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.sim27.log",
+      "log_sha256": "a22feeba54ddbd77c78b0e11a57e6a969766ecbb7647054079638db10e1bdbf4",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n4",
+      "exit_code": 0,
+      "finished": "2026-12-05T02:07:16+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.ui-n4.log",
+      "log_sha256": "1673c7ed7a0c286afdc21b962ca97e976bf9f70ce5e572093982956ea5eae2ea",
+      "name": "ui-n4"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-05T01:57:07+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.visualcore-host.log",
+      "log_sha256": "366cb99cfb3a706ff1c96ba3db79ee0b5b843224ae17f68aa9f6baea352f29a4",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g04-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-05T01:58:00+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G04.visualcore-rendering.log",
+      "log_sha256": "8ae09e756ef3b12d7f5ac78a24d0ce3e4546a69df44708a2f14adf1b80e48963",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "f4b8dc1dd7051631ef5068ea7ac51ef2076edac4",
+  "revision_number": 1,
+  "sealed": "2026-12-05T02:08:54+00:00"
+}

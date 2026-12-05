@@ -85,7 +85,8 @@ import Testing
                          "r02-g25.starlight-surveyors",
                          "r03-g01.harmonic-helix",
                          "r03-g02.ripple-clockwork",
-                         "r03-g03.prism-symphony"].compactMap(ExperienceID.init(rawValue:))
+                         "r03-g03.prism-symphony",
+                         "r03-g04.harmonic-archipelago"].compactMap(ExperienceID.init(rawValue:))
         #expect(manifest.registryReport(registered: integrated).isMatch)
         #expect(manifest.registryReport(registered: []).missingRegistrations == integrated)
     }
