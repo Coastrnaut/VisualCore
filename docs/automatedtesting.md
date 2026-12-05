@@ -453,6 +453,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   Each earlier game adopts them one at a time and proves the adoption by a byte-identical scenario manifest, its
   regression on both simulators and a package delta limited to the adopted files. Check the documented-API rule on
   every module the lifts touch (`check_documented_api.py --sources` per module), not only `Packages/VisualCore`.
+  The script tests of a round-three game's package manifest and device rows are two mixins
+  (`RoundThreePackageManifestChecks`, `RoundThreeDeviceRowsChecks` in `scripts/test_scripts.py`): a new game's class
+  sets only its attributes (game, package, output, pins, stem, step, shader names; folder, code, row prefix, device
+  tasks). Experience targets build empty on the host, so a draft's compile errors (a cache key that is not
+  `Hashable`) show only in the first simulator run; build each adoption on a simulator before the parallel runs, and
+  run iOS 27 and iOS 26 one after the other when a run nears its 180 s per-test limit under load.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
