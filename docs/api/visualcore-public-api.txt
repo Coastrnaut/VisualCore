@@ -4373,6 +4373,7 @@ VisualCoreSimulation | func | public static func check<R: PuzzleRules>(_ catalog
 VisualCoreSimulation | func | public static func check<R: PuzzleRules>(_ generation: LevelGeneration<R>,
 VisualCoreSimulation | func | public static func clampedStrength(_ strength: Double) -> Double
 VisualCoreSimulation | func | public static func closestPoint(on capsule: CollisionCapsule, to point: Vec2) -> Vec2
+VisualCoreSimulation | func | public static func clueNotice(_ text: String, cluesOn: Bool, fallbackActive: Bool) -> String?
 VisualCoreSimulation | func | public static func collide(_ a: Shape2D, _ poseA: Pose2D, _ b: Shape2D, _ poseB: Pose2D) -> ContactManifold2D?
 VisualCoreSimulation | func | public static func colorVisionKey(prefix: String) -> String
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(ContentError) -> PuzzleCatalog
@@ -4404,6 +4405,7 @@ VisualCoreSimulation | func | public static func keeps<A>(_ new: KeptSolution<A>
 VisualCoreSimulation | func | public static func keys(prefix: String) -> (reduceMotion: String, reduceFlashing: String)
 VisualCoreSimulation | func | public static func levelID(prefix: String, index: Int) -> String
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
+VisualCoreSimulation | func | public static func marksNeedRenderer(_ subject: String) -> String
 VisualCoreSimulation | func | public static func merge<A>(_ new: KeptSolution<A>, into kept: inout [KeptSolution<A>]) -> Bool
 VisualCoreSimulation | func | public static func mix(_ z: UInt64) -> UInt64
 VisualCoreSimulation | func | public static func neighbours(of index: Int, in agents: [SteeringAgent], radius: Double, limit: Int) -> [Int]

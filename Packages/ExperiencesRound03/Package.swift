@@ -69,7 +69,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
                                // R03-G05-07: the shared comfort layer and accessibility choice.
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G05-07 T-034: the shared marks notice.
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "ColorAlchemySpires/Scene"),
         .testTarget(name: "ColorAlchemySpiresSceneTests",
                     dependencies: ["ColorAlchemySpiresScene", "ColorAlchemySpiresCore",
@@ -254,7 +256,9 @@ let package = Package(
                                // R03-G03-07: the shell's accessibility choice and the guide comfort.
                                .product(name: "VisualCoreExperience", package: visualCore),
                                // R03-G03-08: the strict JSON of the schema 2 save and the migration chain.
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               // R03-G05-07 T-034: the shared marks notice.
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "PrismSymphony/Scene"),
         .testTarget(name: "PrismSymphonySceneTests",
                     dependencies: ["PrismSymphonyScene", "PrismSymphonyCore",
@@ -486,7 +490,9 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: visualCore),
                                // R03-G01-10: the presenter and shell of the shared experience host.
                                .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G05-07 T-033: the shared guide sentences.
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "HarmonicHelix/Experience"),
         .testTarget(name: "HarmonicHelixExperienceTests",
                     dependencies: ["HarmonicHelixExperience", "HarmonicHelixScene", "HarmonicHelixCore",

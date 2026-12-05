@@ -9,4 +9,16 @@ import VisualCoreSimulation
         #expect(Array(GuideSentences.outOfMoves.utf8).count == 48)
         #expect(GuideSentences.nothingToAcknowledge == "Nothing to acknowledge.")
     }
+
+    /// The marks notice keeps the wording of the three games and shows only with clues on over the fallback.
+    @Test func marksNoticeKeepsItsWordingAndCondition() {
+        #expect(GuideSentences.marksNeedRenderer("Hue") == "Hue marks need the full renderer.")
+        #expect(GuideSentences.marksNeedRenderer("Bridge") == "Bridge marks need the full renderer.")
+        for on in [false, true] {
+            for fallback in [false, true] {
+                let notice: String? = GuideSentences.clueNotice("n", cluesOn: on, fallbackActive: fallback)
+                #expect(notice == (on && fallback ? "n" : nil))
+            }
+        }
+    }
 }

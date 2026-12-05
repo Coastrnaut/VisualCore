@@ -29,6 +29,7 @@
 import HarmonicArchipelagoCore
 import VisualCoreExperience
 import VisualCoreParameters
+import VisualCoreSimulation
 
 /// The colour-independent clue of one part: a shared clue shape and pattern and the spoken name.
 ///
@@ -183,7 +184,7 @@ public enum ArchipelagoComfortMapping {
     /// "Bridge marks need the full renderer." (edge case "Clue on the unlit fallback").
     ///
     /// Range: the constant line. Cost: O(1). Deterministic.
-    public static let fallbackNotice: String = "Bridge marks need the full renderer."
+    public static let fallbackNotice: String = GuideSentences.marksNeedRenderer("Bridge")
 
     /// The shared refusal cue of rule-kernel cue `cue`: `shakeIsland` → `.shake`, `lockIsland` → `.lock`,
     /// `flashBudget` → `.flashBudget`, `none` → `.none`. Cost: O(1). Deterministic.
@@ -219,7 +220,7 @@ public enum ArchipelagoComfortMapping {
     ///
     /// Range: the fixed line or nil. Cost: O(1). Deterministic.
     public static func notice(cluesOn: Bool, fallbackActive: Bool) -> String? {
-        cluesOn && fallbackActive ? fallbackNotice : nil
+        GuideSentences.clueNotice(fallbackNotice, cluesOn: cluesOn, fallbackActive: fallbackActive)
     }
 
     /// ``notice(cluesOn:fallbackActive:)`` with clues resolved by `comfort` (the Prism form).

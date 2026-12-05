@@ -312,13 +312,17 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 13: Convergence
 
-- [ ] T-R03G0507-033 Let Harmonic Helix read the two guide sentences from `GuideSentences`:
+- [X] T-R03G0507-033 Let Harmonic Helix read the two guide sentences from `GuideSentences`:
   `HarmonicHelixFeedback.noMovesSentence` and the presenter's level-ended and acknowledge texts delegate to
-  `GuideSentences.outOfMoves` and `GuideSentences.nothingToAcknowledge`, with every Helix host suite unchanged
-  (`--name lift-sentences-helix`) and its package manifest rewritten per plan: rule 13 / T-R03G0507-032 (partial: one
-  game still repeats the literals).
-- [ ] T-R03G0507-034 Give the fallback marks notice one owner: `GuideSentences.marksNeedRenderer(_ subject: String)`
+  `GuideSentences.outOfMoves` and `GuideSentences.nothingToAcknowledge`, with every Helix host suite unchanged (`--name
+  lift-sentences-helix`) and its package manifest rewritten per plan: rule 13 / T-R03G0507-032 (partial: one game still
+  repeats the literals). — Verified 2026-12-05: lift-notice-host-2 (Harmonic Helix and the four other games' host
+  suites, 1,316 tests, 0 failures) and helix-presenter-27 (HarmonicHelixGuideTests and HarmonicHelixPresenterTests on
+  sim-27.2, 12 tests) exit 0; the Helix package manifest rewritten.
+- [X] T-R03G0507-034 Give the fallback marks notice one owner: `GuideSentences.marksNeedRenderer(_ subject: String)`
   ("<subject> marks need the full renderer.") in `VisualCoreSimulation` with `///` docs, a host test and the API
   baseline; the `fallbackNotice` of Prism Symphony and Color Alchemy Spires ("Hue") and Harmonic Archipelago ("Bridge")
   delegate, and the two `notice(cluesOn:fallbackActive:)` functions use one shared condition, with every clue suite
-  unchanged (`--name lift-notice-host`) per plan: rule 13 (partial: three games repeat the notice).
+  unchanged (`--name lift-notice-host`) per plan: rule 13 (partial: three games repeat the notice). — Verified
+  2026-12-05: lift-notice-shared-2 (GuideSentencesTests, GuideComfortTests, SteppedControls) and lift-notice-host-2 exit
+  0; api-baseline-5, api-documented-5, reference-1e and reference-2e exit 0; three package manifests rewritten.

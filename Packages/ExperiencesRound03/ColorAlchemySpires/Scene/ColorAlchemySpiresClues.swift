@@ -24,6 +24,7 @@ import ColorAlchemySpiresCore
 import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreSimulation
 
 /// The fixed clues of Color Alchemy Spires' beam parts and the constants of their drawing (clarification 1,
 /// research D4).
@@ -76,7 +77,7 @@ public enum SpireComfortMapping {
     /// "Hue marks need the full renderer.".
     ///
     /// Range: the constant line. Cost: O(1). Deterministic.
-    public static let fallbackNotice: String = "Hue marks need the full renderer."
+    public static let fallbackNotice: String = GuideSentences.marksNeedRenderer("Hue")
 
     /// The shared refusal cue of rule-kernel cue `cue`: `shakeSpire` → `.shake`, `lockSpire` → `.lock`, `flashTray`
     /// → `.flashBudget`, `flashBudget` → `.flashBudget`, `none` → `.none` (clarification 2; internal, plan A5).
@@ -115,7 +116,7 @@ public enum SpireComfortMapping {
     ///
     /// Range: the fixed line or nil. Cost: O(1). Deterministic.
     public static func notice(cluesOn: Bool, fallbackActive: Bool) -> String? {
-        cluesOn && fallbackActive ? fallbackNotice : nil
+        GuideSentences.clueNotice(fallbackNotice, cluesOn: cluesOn, fallbackActive: fallbackActive)
     }
 
     /// ``notice(cluesOn:fallbackActive:)`` with clues resolved by `comfort`.

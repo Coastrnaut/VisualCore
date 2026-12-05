@@ -161,6 +161,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     by its own hue walk, and the first-view test pins four hand-computed values.
   - A wording two modules need has one owner: the cell name lives in Core (`SpireGuideFeedback.cellName`) and the
     Scene label delegates, because the Core target cannot import Scene.
+  - A sentence several games show lives once in `GuideSentences` (VisualCoreSimulation, which every Core and Scene
+    target can import); `GuideSentencesTests` pin the bytes, and each game's own feedback and clue suites, unchanged,
+    prove the delegation kept its wording.
 - **A shared carry flow, selection highlight, input ranges and input host** (R03-G05-06, 2026-12-05).
   - `CarryGesture` (`--filter CarryGestureTests`, 16 tests), `SelectionHighlight` and `SceneInputRanges` (`--filter
     "SelectionHighlightTests|SceneInputRangesTests"`) run on the host; `SceneInputHost` runs on the simulator

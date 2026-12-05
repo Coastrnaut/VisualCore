@@ -65,6 +65,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreSimulation
 import VisualCoreUI
 
 /// One dial row of the panel: the dial's index, its spoken label and its value ("step s of n").
@@ -644,7 +645,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         switch RejectReason(rawValue: raw) {
         case .budgetExhausted?: return "No moves left \u{2014} undo or restart"
         case .levelEnded?:
-            if case .failed = status { return "Out of moves \u{2014} undo or restart to keep playing" }
+            if case .failed = status { return GuideSentences.outOfMoves }
             return "Solved \u{2014} undo or restart to keep playing"
         case .nothingToUndo?: return "Nothing to undo"
         case .nothingToRedo?: return "Nothing to redo"
@@ -681,7 +682,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         case .dismissCard: dismissedCards.insert(core.levelID)
         case .finishTutorial: tutorialStep = 4
         case .nothing:
-            say("Nothing to acknowledge.")
+            say(GuideSentences.nothingToAcknowledge)
             return
         }
         showGuide(core)

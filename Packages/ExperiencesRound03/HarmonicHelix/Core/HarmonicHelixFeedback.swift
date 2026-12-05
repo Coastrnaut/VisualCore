@@ -15,6 +15,7 @@
 // shape name is presentation (HarmonicHelixScene) and the Core cannot see it; the caller may append it.
 // A hint never changes the play. Integers and fixed strings only; no clock, no random source.
 import Foundation
+import VisualCoreSimulation
 
 /// A hint for the current play (research D6). Spirals and dials are 0-based indices; `dialNumber` is the dial's
 /// 1-based number within its spiral and `step` the raw target step (0 … steps − 1) for a `set`.
@@ -78,7 +79,7 @@ public enum HelixFeedback {
     /// The sentence of an impossible braid (FR-R03G0107-005, FR-R03G0107-007).
     static let impossibleSentence: String = "This braid has no answer."
     /// The R03-G01-06 level-ended text for a failed level (U+2014 dash, no final stop).
-    static let noMovesSentence: String = "Out of moves \u{2014} undo or restart to keep playing"
+    static let noMovesSentence: String = GuideSentences.outOfMoves
     /// Ring ordinals for orders 0 … 11 (a level has at most 12 rings).
     static let ordinals: [String] = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth",
                                      "ninth", "tenth", "eleventh", "twelfth"]

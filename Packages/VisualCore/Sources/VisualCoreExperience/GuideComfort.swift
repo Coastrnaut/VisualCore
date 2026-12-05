@@ -12,6 +12,7 @@
 // under Reduce Motion); `flashBudget` → pulse (outlined counter 1.0 s under Reduce Flashing); `none` → none. Camera:
 // glide 0.35 s, a cut under Reduce Motion. Pure Double arithmetic; no clock, no random source, no UIKit, no device
 // read.
+import VisualCoreSimulation
 
 /// A game's own guide settings: the tutorial and the clues. Encoded with the keys `tutorial` and `clues`.
 ///
@@ -143,7 +144,7 @@ public struct GuideComfort: Sendable, Equatable {
     ///
     /// Range: `text` or nil. Cost: O(1). Deterministic.
     public func clueNotice(_ text: String, fallbackActive: Bool) -> String? {
-        clues && fallbackActive ? text : nil
+        GuideSentences.clueNotice(text, cluesOn: clues, fallbackActive: fallbackActive)
     }
 }
 

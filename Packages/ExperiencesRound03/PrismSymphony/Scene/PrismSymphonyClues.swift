@@ -24,6 +24,7 @@ import PrismSymphonyCore
 import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreSimulation
 
 /// The fixed clues of Prism Symphony's voices and rings and the constants of their drawing (clarification 1,
 /// research D5).
@@ -94,7 +95,7 @@ public enum PrismComfortMapping {
     /// "Hue marks need the full renderer." (clarification 5).
     ///
     /// Range: the constant line. Cost: O(1). Deterministic.
-    public static let fallbackNotice: String = "Hue marks need the full renderer."
+    public static let fallbackNotice: String = GuideSentences.marksNeedRenderer("Hue")
 
     /// The shared refusal cue of rule-kernel cue `cue`: `shakePrism` → `.shake`, `lockPrism` → `.lock`,
     /// `flashBudget` → `.flashBudget`, `none` → `.none`. Cost: O(1). Deterministic.

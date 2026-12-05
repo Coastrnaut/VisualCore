@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03",
+  "elapsed_seconds": 32.025,
+  "exit_code": 0,
+  "finished": "2026-12-05T11:32:38+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.api-documented-5.log",
+  "log_sha256": "cf35913d9648fa9c3f4dec3c314a595b0097cdca71ca75c06a40323016c3a755",
+  "name": "api-documented-5",
+  "started": "2026-12-05T11:32:06+00:00",
+  "timed_out": false
+}
