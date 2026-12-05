@@ -26,12 +26,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0602-001 Baseline: record from `git log` that `Packages/VisualCore` and the
+- [X] T-R03G0602-001 Baseline: record from `git log` that `Packages/VisualCore` and the
   `Packages/ExperiencesRound03/GradientLocksmith` tree last changed at R03-G06-01 (its record commit e9bdf7e93), and
   that R03-G06-01's `baseline-host`, `ci-local` and reference chunks passed on that tree. No new run on an unchanged
   commit (faster gates). (lead, analysis A1) Widen `fileprivate enum CounterexampleFixture` in
   `GradientLocksmithCounterexampleTests.swift` to internal, keeping the members typed by `PlainLock` `fileprivate`;
-  evidence `--name host-core-fixtures` (GradientLocksmithCoreTests unchanged in count and result).
+  evidence `--name host-core-fixtures` (GradientLocksmithCoreTests unchanged in count and result). — Verified
+  2026-12-05: Verified 2026-12-05: git log shows Packages/VisualCore and GradientLocksmith last changed at R03-G06-01
+  (record e9bdf7e93); CounterexampleFixture widened to internal (PlainLock-typed members fileprivate);
+  host-core-fixtures exit 0 (59 tests in 5 suites, unchanged)
 
 ## Phase 2: Foundational — the shared replay piece and the board rule (blocks every story)
 

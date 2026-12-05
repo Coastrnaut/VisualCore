@@ -97,7 +97,9 @@ fileprivate struct PlainLock {
 }
 
 /// The certified fixture and the three counterexamples (file header), each as a kernel level and a plain lock.
-fileprivate enum CounterexampleFixture {
+/// Internal so that the solver and replay tests of R03-G06-02 reuse the levels; members typed by the file's private
+/// `PlainLock` stay `fileprivate`.
+enum CounterexampleFixture {
     /// Hues from plain integers 0 … 11.
     static func steps(_ values: [Int]) -> [HueStep] {
         var result: [HueStep] = []
@@ -118,20 +120,20 @@ fileprivate enum CounterexampleFixture {
     }
 
     static let smallHues: [[Int]] = [[0, 3, 6, 9], [7, 5, 3, 6], [11, 8, 3, 1]]
-    static let smallPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 6),
+    fileprivate static let smallPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 6),
                                              PlainLock.Pin(seam: 1, spoke: 2, delta: 6)]
     static let firstHues: [[Int]] = [[0, 2, 4, 6, 8, 10], [1, 6, 2, 6, 7, 8]]
-    static let firstPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 6)]
+    fileprivate static let firstPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 6)]
     static let secondHues: [[Int]] = [[0, 3, 6, 9], [5, 1, 7, 10], [2, 4, 8, 11]]
-    static let secondPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 1),
+    fileprivate static let secondPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 1),
                                               PlainLock.Pin(seam: 0, spoke: 1, delta: 2)]
     static let thirdHues: [[Int]] = [[0, 2, 4, 6, 8, 10], [10, 6, 9, 10, 0, 9], [0, 1, 11, 8, 2, 10],
                                      [4, 0, 11, 3, 5, 9]]
-    static let thirdPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 10),
+    fileprivate static let thirdPins: [PlainLock.Pin] = [PlainLock.Pin(seam: 0, spoke: 0, delta: 10),
                                              PlainLock.Pin(seam: 1, spoke: 2, delta: 2),
                                              PlainLock.Pin(seam: 2, spoke: 4, delta: 10)]
 
-    static func lockPins(_ pins: [PlainLock.Pin]) -> [LockPin] {
+    fileprivate static func lockPins(_ pins: [PlainLock.Pin]) -> [LockPin] {
         var result: [LockPin] = []
         for pin in pins { result.append(LockPin(seam: pin.seam, spoke: pin.spoke, delta: pin.delta)) }
         return result
@@ -166,10 +168,10 @@ fileprivate enum CounterexampleFixture {
                                           pins: lockPins(thirdPins), budget: 6)
     }
 
-    static let smallPlain: PlainLock = PlainLock(sectors: 4, hues: smallHues, pins: smallPins)
-    static let firstPlain: PlainLock = PlainLock(sectors: 6, hues: firstHues, pins: firstPins)
-    static let secondPlain: PlainLock = PlainLock(sectors: 4, hues: secondHues, pins: secondPins)
-    static let thirdPlain: PlainLock = PlainLock(sectors: 6, hues: thirdHues, pins: thirdPins)
+    fileprivate static let smallPlain: PlainLock = PlainLock(sectors: 4, hues: smallHues, pins: smallPins)
+    fileprivate static let firstPlain: PlainLock = PlainLock(sectors: 6, hues: firstHues, pins: firstPins)
+    fileprivate static let secondPlain: PlainLock = PlainLock(sectors: 4, hues: secondHues, pins: secondPins)
+    fileprivate static let thirdPlain: PlainLock = PlainLock(sectors: 6, hues: thirdHues, pins: thirdPins)
 }
 
 @Suite struct GradientLocksmithCounterexampleTests {
