@@ -291,11 +291,12 @@ When an action is refused, the player sees why, and nothing changes.
   plinth carry over the tray, the stacks with the top disc lifted; otherwise no preview. On release exactly one action
   MUST be sent when the finger is over a cell (tray carry: `place` on that cell, unless it is the source) or over the
   tray (plinth carry: `lift` of the source), and nothing otherwise.
-- **FR-R03G0506-004**: A tap on a tray slot MUST arm its kind (or, with a plinth selected whose top disc is of that
-  kind, lift it); a tap on a cell with a kind armed MUST send one `place` of the armed kind; a tap on a cell with
-  nothing armed MUST select it and announce its reading. A tap on a beam MUST select it and announce its number, line,
-  level and state at the shown stacks: "arrives hue a, needs hue t" followed by "holds" or "differs" from the same
-  held state the drawing uses. Readings MUST send no action.
+- **FR-R03G0506-004**: A tap on a tray slot MUST arm its kind (a tap on the armed slot disarms it; with a plinth
+  selected whose top disc is of that kind, it lifts that disc instead; a slot with none left shows `flashTray` and
+  announces "Kind k: none left"); a tap on a cell with a kind armed MUST send one `place` of the armed kind; a tap on a
+  cell with nothing armed MUST select it and announce its reading. A tap on a beam MUST select it and announce its
+  number, line, level and state at the shown stacks: "arrives hue a, needs hue t" followed by "holds" or "differs" from
+  the same held state the drawing uses. Readings MUST send no action.
 - **FR-R03G0506-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
@@ -323,7 +324,7 @@ When an action is refused, the player sees why, and nothing changes.
     Check.
   - **Rock and fixed labels:** "Rock row r column c", "Fixed spire row r column c" with its stack; static.
   - **Tray kind label:** "Kind k, k + 3 sides, turns hue by t". **Value:** "n left", plus "armed" when armed.
-    **Activate:** arm it.
+    **Activate:** arm it (disarm when armed; with none left, the `flashTray` cue and "Kind k: none left").
   - **Beam label:** "Beam b, row r west to east" or "…, column c north to south", "level h". **Value:** the words of
     FR-R03G0506-004.
   Element frames MUST come from the shared projection of the part bounds (a tray kind's from its slot); hidden parts
