@@ -283,6 +283,12 @@
   conv1-spires, conv1-prism and conv1-ripple-arch exit 0 (control lists, digests and save bytes unchanged); the three
   package manifests rewritten and checked exit 0; conv1-api and conv1-api-documented exit 0 (baseline 5,588)
 
+## Phase 11: Convergence
+
+- [ ] T-R03G0508-032 VisualCore changed again (T-031): rerun the reference regression in two chunks on that tree
+  (`--name reference-3`, `--name reference-4`, the commands of T-027) and the docs check (`--name docs-2`,
+  `validate_docs.py`) after the VisualCore README edit. Per Constitution reuse rule and T-R03G0508-027 (partial)
+
 ## Dependencies
 
 T-001 → T-002 → shared (T-003, T-004, T-005 in parallel) → T-006 → (T-007, T-008 adoption with T-009, and Spires US1,
