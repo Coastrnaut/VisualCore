@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -264,6 +264,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     can only be shown from a solving start (`trivial`).
   - An agent hand-derived exact work counts (cas-10-impossible: 211 nodes, 106 entries) and the first host run
     matched them; the replay digest still needed two agreeing runs before it was pinned.
+- **A shared stored-catalog envelope and a sixth stored curriculum** (R03-G06-03, 2026-12-05).
+  - `CurriculumDocument` (VisualCoreSimulation, suite `CurriculumDocument`, `--filter CurriculumDocumentTests`) is
+    checked against a hand-written byte string and each refusal; the five earlier curricula's own byte-equality and
+    pinned-digest tests prove the adoption (`host-adopt`: five runs, 830 tests).
+  - Gradient Locksmith's compiler and catalog are the suites `GradientLocksmithCompilerTests` and
+    `GradientLocksmithCurriculumTests`; `VC_WRITE_CURRICULUM=<path>` writes a fresh
+    `GradientLocksmithCurriculum.json` instead of comparing. The planning probe (`GradientLocksmithProbeTests`)
+    prints the solver's figures per band shape.
+  - The probe ran before the shapes were fixed and kept all five (largest certificate 201 entries); the whole
+    catalog compiles in about 2 s, so no band is split across test classes.
+  - Two agents modelled the rules in Python before the first build; every fixture held on the first run. The
+    curriculum agent kept editing after its files appeared, so the lead compared the installed copies with the
+    drafts before pinning.
 - **A shared replay loop and a solver over geared wheels** (R03-G06-02, 2026-12-05).
   - `PuzzleReplay` (VisualCoreSimulation, suite `PuzzleReplayTests`, `--filter PuzzleReplayTests`) is checked on a
     toy counter play and toy puzzle rules: the digest equals a `FingerprintChain` built by hand, and a move replay
