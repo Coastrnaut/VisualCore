@@ -48,6 +48,7 @@
 // `SceneInteractionView.layOutForwarding(to:size:map:actions:)`. Every test method name and issue text is unchanged.
 // R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
 // `FaultChecks.accessibilityTurn` (increment, activate, the forwarded control, the bare digest, a non-blank frame).
+// R03-G06-10 (T-R03G0610-007): F024 focuses here and runs the shared `FaultChecks.keyboardHandoff` (S7).
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -278,26 +279,20 @@ typealias ClockPortForwarder = ExperiencePortForwarder<RippleClockworkAction>
     // MARK: - F024/F049 keyboard focus handoff
 
     @Test func keyboardFocusF024F049() async throws {
-        let shell: RippleShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let made: (view: RippleClockworkInputView, forwarder: ClockPortForwarder) = try Self.inputView(for: shell)
-        made.view.accessibilityFocus(gear: 0)
-        #expect(made.view.interaction.selection == 0, "focus selected gear 0")
-        let wanted: [ClockKeyCommand] = [.pendingUp, .apply]
-        let table: [UIKeyCommand] = made.view.keyCommands ?? []
-        for command in wanted {
-            var key: UIKeyCommand?
-            for candidate in table where RippleClockworkInputView.command(of: candidate) == command { key = candidate }
-            let found: UIKeyCommand = try #require(key, "the key table has \(command)")
-            let resolved: ClockKeyCommand = try #require(RippleClockworkInputView.command(of: found))
-            made.view.perform(resolved)
-        }
-        #expect(made.forwarder.sent == ["dial.turn [0.0, 1.0]"], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([Self.turn])
-        #expect(try kit.digest(shell) == bare, "the key turn differs from dial.turn [0, 1]")
-        try kit.close(shell, host, label: "F024")
+        try await FaultChecks.keyboardHandoff(
+            kit, unit: "turn",
+            resolve: { (key: UIKeyCommand) -> ClockKeyCommand? in RippleClockworkInputView.command(of: key) },
+            focus: { (shell: RippleShellTest.Shell) -> KeyboardHandoff<RippleClockworkAction, ClockKeyCommand> in
+                let made: (view: RippleClockworkInputView, forwarder: ClockPortForwarder) =
+                    try Self.inputView(for: shell)
+                made.view.accessibilityFocus(gear: 0)
+                #expect(made.view.interaction.selection == 0, "focus selected gear 0")
+                let view: RippleClockworkInputView = made.view
+                return KeyboardHandoff(forwarder: made.forwarder, keys: made.view.keyCommands ?? [],
+                                       commands: [.pendingUp, .apply], control: Self.turn,
+                                       reference: "dial.turn [0, 1]",
+                                       perform: { (command: ClockKeyCommand) in view.perform(command) })
+            })
     }
 
     // MARK: - F025/F050 long procedural scene

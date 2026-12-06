@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-12-06T08:44:52+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.manifests-identical-ripple.log",
+  "log_sha256": "d98d4494cb9066d3c12a173562b8be717595450336c4f48d321f78eac7ca8858",
+  "name": "manifests-identical-ripple",
+  "started": "2026-12-06T08:44:52+00:00",
+  "timed_out": false
+}

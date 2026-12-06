@@ -85,6 +85,7 @@
 // (`.tailRanges(negativeSettings: false)`, `.tailFractions`, `.emptyHistory`, `.adapter(lastLevel: false)`,
 // `.tailValueCounts(hint: true)`); every entry, step count and expectation is unchanged, so scenario-manifest.json
 // regenerates byte-identical. The core reads its quality tier for the presenter's draw tier (`QualityTierReading`).
+// R03-G06-10 (T-R03G0610-007): `win` plays the shared `playWitness` (S1), `fail` the shared `failByPatterns` (S3).
 import Foundation
 import RippleClockworkCore
 import VisualCoreExperience
@@ -256,19 +257,16 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
     }
 
     /// Wins the open level `number` by its certified witness (the first move after `firstSteps` steps, the others
-    /// `gap` steps apart) and `play.commit`, which must solve it.
+    /// `gap` steps apart) and `play.commit`, which must solve it (the shared `playWitness`, S1).
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
         guard let entry = catalogEntry(number), core.levelID == entry.level.id else {
             require(false)
             return
         }
         let dials: Int = entry.level.dials.count
-        for (index, move) in entry.moves.enumerated() {
-            let command: (control: String, values: [Double]) = Self.command(for: move, dials: dials)
-            send(command.control, command.values, steps: index == 0 ? firstSteps : gap, expect: .accepted)
-        }
-        send("play.commit", steps: entry.moves.isEmpty ? firstSteps : 1, expect: .accepted)
-        require(core.outcome?.code == RippleClockworkExperienceCore.solvedCode)
+        var moves: [(control: String, values: [Double])] = []
+        for move in entry.moves { moves.append(Self.command(for: move, dials: dials)) }
+        playWitness(moves, firstSteps: firstSteps, gap: gap, solvedCode: RippleClockworkExperienceCore.solvedCode)
     }
 
     /// The input entries of rc-001: its witness's first two moves (the first twice when it has one) and an undo,
@@ -353,22 +351,12 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
 
     /// Spends the open level's whole budget off its witness with ±1 turns of dial 0, then commits, which must fail
     /// the level. The first of four patterns (+1/−1 alternating, −1/+1 alternating, all +1, all −1) whose commit fails
-    /// is played; it is chosen by playing each on a copy.
+    /// is played; it is chosen by playing each on a copy (the shared `failByPatterns`, S3).
     mutating func fail() {
         let budget: Int = core.play.level.budget
-        let patterns: [[Int]] = [[1, -1], [-1, 1], [1], [-1]]
-        for pattern in patterns {
-            var trial: RippleScript = self
-            for index in 0..<budget {
-                trial.send("dial.turn", [0, Double(pattern[index % pattern.count])], expect: .accepted)
-            }
-            trial.send("play.commit", expect: .accepted)
-            if !trial.broken && trial.core.outcome?.code == RippleClockworkExperienceCore.failedCode {
-                self = trial
-                return
-            }
-        }
-        require(false)
+        let patterns: [[Double]] = [[1, -1], [-1, 1], [1], [-1]]
+        failByPatterns(control: "dial.turn", prefix: [0], patterns: patterns, budget: budget,
+                       failedCode: RippleClockworkExperienceCore.failedCode)
     }
 
     /// The longest legal sweep of the open level: `dial.set` of every dial to its last step and back to the step it

@@ -31,6 +31,7 @@
 // `RippleShellTest` holds the game's part shared with `RippleClockworkFaultTests` (T-R03G0210-009): the kit, the
 // nudge and the certified witnesses. Seed 0 everywhere; frames are small (96 × 96 pixels off screen, 128 × 128
 // points live). No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
+// R03-G06-10 (T-R03G0610-007): `entry` and `win` are the shared `ExperienceShellKit.curriculumEntry` and `win` (S5).
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -83,12 +84,9 @@ import VisualCoreTestSupport
 
     // MARK: Witnesses
 
-    /// The bundled curriculum's entry of level `number` (1 … 100).
+    /// The bundled curriculum's entry of level `number` (1 … 100; the shared `curriculumEntry`, S5).
     static func entry(_ number: Int) throws -> ClockCurriculumEntry {
-        let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let index: Int = number - 1
-        try #require(index >= 0 && index < curriculum.entries.count, "no curriculum entry \(number)")
-        return curriculum.entries[index]
+        try Kit.curriculumEntry(try ClockCurriculum.load().entries, number)
     }
 
     /// The certified witness of level `number` as controls: each catalog move as `dial.turn` (a control below the
@@ -120,13 +118,10 @@ import VisualCoreTestSupport
         return out
     }
 
-    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved`.
+    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved` (the shared
+    /// `win`, S5).
     static func win(_ shell: Shell, _ number: Int) throws {
-        let label: String = "win \(number)"
-        kit.send(shell, [(control: "level.open", values: [Double(number)])], label: label)
-        kit.send(shell, try witness(number), label: label)
-        #expect(shell.engine.outcome?.code == RippleClockworkExperienceCore.solvedCode,
-                "\(label): outcome \(shell.engine.outcome?.code ?? "none")")
+        try kit.win(shell, number, solvedCode: RippleClockworkExperienceCore.solvedCode, witness: Self.witness)
     }
 
     /// The control of a play action of the input controller (the tick is the engine's, not the controller's).
