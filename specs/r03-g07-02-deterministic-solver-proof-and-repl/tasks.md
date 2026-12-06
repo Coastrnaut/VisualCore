@@ -136,10 +136,10 @@
   - `--name sim-27` and `sim-26`, with `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreSimulationTests/CheapestSolutionTests --only-testing VisualCoreSimulationTests/PuzzleContrastTests`.
     Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`. — Verified 2026-12-06: Verified 2026-12-06: core-27 and core-26 exit 0 (104 tests in 7 suites each, replay digest pinned on both runtimes); sim-27 and sim-26 exit 0 (CheapestSolutionTests and PuzzleContrastTests, 15 tests)
-- [ ] T-R03G0702-013 (lead) Confirm that Bessel Fountain has no package manifest yet (analysis A1), confirm the CI
+- [X] T-R03G0702-013 (lead) Confirm that Bessel Fountain has no package manifest yet (analysis A1), confirm the CI
   coverage (the unfiltered `round03-host-tests` job and the VisualCore job) and run the commands locally:
   `--name ci-local-a` and `ci-local-b` (the two halves) and `--name baseline-host -- swift test --package-path
-  Packages/VisualCore`.
+  Packages/VisualCore`. — Verified 2026-12-06: Verified 2026-12-06: no docs/apps/bessel-fountain manifest yet (analysis A1); ci.yml runs Packages/VisualCore (line 97) and Packages/ExperiencesRound03 unfiltered (line 307); ci-local-a exit 0 (195 tests incl. 7 Bessel suites), ci-local-b exit 0, baseline-host exit 0 (12 test runs, 3,009 tests)
 - [X] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/BesselFountain`. — Verified 2026-12-06: Verified 2026-12-06: documented-api exit 0 (every VisualCore API Bessel Fountain uses is documented, CheapestSolution and PuzzleContrast included)
 - [ ] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
