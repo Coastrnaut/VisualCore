@@ -115,11 +115,12 @@ arise either (no device work before ImplementationLock-100).
   - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
     replaced by a partial catalog, and the app only loads the verified resource.
 - Q: What exactly is lifted into VisualCore, and who adopts it? → A: The band assembly.
-  - A game-free band assembly in VisualCoreSimulation (proposal; `CurriculumBandAssembly`, second pass): given the band index, the
-    shape count, the per-band and authored-per-band counts, the attempts, the seed, a closure that checks authored
-    recipe i against the shared `seen` set and returns its value, and the `CurriculumBandFiller` candidate closure, it
-    returns the band's values (authored first, in written order, then generated) and the rejection totals, or a typed
-    refusal (band index, authored count, the filler's `shape` and `exhausted`) that each game maps to its own error.
+  - A game-free band assembly in VisualCoreSimulation (proposal; `CurriculumBandAssembly`, second pass): given the
+    band index, the shape count, the per-band and authored-per-band counts, the attempts, the seed, a closure that
+    checks authored recipe i against the shared `seen` set and returns its value, and the `CurriculumBandFiller`
+    candidate closure, it returns the band's values (authored first, in written order, then generated) and the
+    rejection totals, or a typed refusal (band index, authored count, the filler's `shape` and `exhausted`) that each
+    game maps to its own error.
   - Gradient Locksmith, Color Alchemy Spires, Harmonic Archipelago, Prism Symphony and Ripple Clockwork forward their
     `compileDetailed` assembly to it; their stored curricula, digests and every pinned test value stay byte-identical.
     Harmonic Helix's assembly differs (it fills in its own loop) and stays.
