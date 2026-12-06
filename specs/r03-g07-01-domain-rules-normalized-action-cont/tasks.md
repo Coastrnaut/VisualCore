@@ -181,3 +181,14 @@ Coverage:
 | FR-R03G0701-011 | 008, 010, 015 |
 | FR-R03G0701-012 | 002, 005, 016 |
 | SC-R03G0701-001 … 008 | 003, 006, 008, 010, 012, 014, 015, 016, 018 |
+
+## Phase 8: Convergence
+
+- [ ] T-R03G0701-022 Lift the bounded breadth-first digest walk (start board, successors in move order, one
+  LF-terminated line per board, nil above the limit, `StableHash.sha256Hex` of the text) into VisualCoreSimulation
+  with `///` docs and tests, and adopt it in `BesselFountainBasin.judgementDigest`,
+  `GradientLocksmithLock.judgementDigest` and `ColorAlchemySpiresField.judgementDigest` with every pinned digest
+  unchanged; API baseline, VisualCore README, host and simulator evidence of the three games per Constitution XIII
+  and the owner reuse ruling of 2026-12-03 (partial)
+- [ ] T-R03G0701-023 Record `FountainCue.init(reason:)`, `ActionRejected.init(reason:)`, `FountainStatus.canonicalText`
+  and the `Error` conformance of `FountainRejectReason` in `contracts/bessel-fountain-core.md` per contract (unrequested)
