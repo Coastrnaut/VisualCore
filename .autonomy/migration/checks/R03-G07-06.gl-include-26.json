@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0706-gl-include-26",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name g0706-gl-include-26 --only-testing GradientLocksmithExperienceTests/GradientLocksmithLookParityTests --only-testing GradientLocksmithExperienceTests/GradientLocksmithLitStillTests",
+  "elapsed_seconds": 55.629,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:12:21+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.gl-include-26.log",
+  "log_sha256": "a0d9c0a925d5331c4f1364830ae75bd53ff1dd9173b658a94fec92096d9e6a42",
+  "name": "gl-include-26",
+  "started": "2026-12-06T17:11:26+00:00",
+  "timed_out": false
+}

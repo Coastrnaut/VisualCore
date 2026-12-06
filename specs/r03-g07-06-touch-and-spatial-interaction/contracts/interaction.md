@@ -7,7 +7,8 @@ Proposed public API; final names are fixed at implement and recorded in the API 
 
 ```swift
 public enum SceneHitSplit {                                          // L1
-    /// True when `point.y >= height` (the boundary counts as upper); false for a non-finite input.
+    /// True when `point.y >= height` (the boundary counts as upper); reads y only, so a NaN y is false and +∞ true
+    /// (byte-equal to Archipelago's `isCrown`; implement amendment).
     public static func isUpper(_ point: Vec3, at height: Double) -> Bool
     /// `fallbackUpper` when the hit came from the mesh fallback, else `isUpper(point, at: height)`.
     public static func upper(point: Vec3, meshFallback: Bool, at height: Double, fallbackUpper: Bool) -> Bool
@@ -29,7 +30,9 @@ extension SceneAnnouncements {                                       // L3, L4 (
     public static let minusSign: String                              // "\u{2212}"
     /// "+k" for k ≥ 0 … as the earlier copies: "+0", "+3", "−2" (U+2212).
     public static func signed(_ value: Int) -> String
-    /// `value` with exactly `places` decimals, locale-free, U+2212 for negatives, "0.00" for −0; "?" for non-finite.
+    /// `value` with exactly `places` decimals, locale-free (`String(format:)` on the exact binary value, so an exact
+    /// tie rounds to even: 1.25 at one place is "1.2"), U+2212 for negatives, unsigned when it prints as zero; "?" for
+    /// non-finite (implement amendment).
     public static func decimal(_ value: Double, places: Int) -> String
 }
 
@@ -39,7 +42,8 @@ extension TwistGestureOutput {                                       // L6 (new 
 }
 
 extension SteppedCommit {                                            // L7
-    /// ±1 when `resolve(current:count:places:)` is `.step(±1)`, nil otherwise (`.set` or nil).
+    /// ±1 when `resolve(current:count:places:)` is `.step(±1)`, nil otherwise (`.set` or nil). Locksmith adopts it
+    /// at its commit mapping only; its pending guard `abs(count) <= 1` accepts 0 and stays (implement amendment).
     public static func unitStep(current: Int, count: Int, places: Int) -> Int?
 }
 

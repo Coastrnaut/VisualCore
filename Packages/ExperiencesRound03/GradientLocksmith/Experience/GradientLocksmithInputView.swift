@@ -23,7 +23,9 @@
 // - The `SceneInteractionDriving` conformance of `GradientLocksmithInteraction` (at the end of this file; the Scene
 //   module cannot import VisualCoreUI): the key table `GradientLocksmithInputMap.bindings` (14 rows, 13 kinds) titled
 //   by `title(_:)`, "Reset view" as `.resetView` and the quiet rule (no action, no camera change, no feedback, and the
-//   same selection and pending turn as the driver before the call); `reframe(viewport:)` is the controller's own.
+//   same selection and pending turn as the driver before the call; since R03-G07-06 lift L5 the shared default of
+//   `SceneInteractionDriving` through `TwistSelectionOutput` and `TwistSelectionState`); `reframe(viewport:)` is the
+//   controller's own.
 //
 // The caller applies the delivered actions, reports refusals with `rejected(_:action:state:)`, draws
 // `previewOffsets(_:) ?? state.offsets` (`GradientLocksmithLitDrawing.update(offsets:)`), sets the drawing's highlight
@@ -143,25 +145,9 @@ public final class GradientLocksmithInputView: SceneInteractionView<GradientLock
 
 /// Gradient Locksmith's interaction as the driver of `SceneInteractionView` (lift L9): `orbit`, `camera`,
 /// `handle(_:viewport:snapshot:state:tick:)`, `command(_:state:tick:)`, `accessibility(_:control:state:tick:)`,
-/// `time(now:)`, `cancel()` and `reframe(viewport:)` are the controller's own; this adds the quiet rule, the key
-/// table, its titles and the reset command.
+/// `time(now:)`, `cancel()` and `reframe(viewport:)` are the controller's own; this adds the key table, its titles
+/// and the reset command (the quiet rule is `SceneInteractionDriving`'s default, R03-G07-06 lift L5).
 extension GradientLocksmithInteraction: SceneInteractionDriving {
-    /// True when `output` carries nothing to act on: no action, no camera change and no feedback (selection and
-    /// pending turn not compared).
-    ///
-    /// Range: any output. Cost: O(1). Deterministic.
-    public static func isQuiet(_ output: LockInteractionOutput) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-    }
-
-    /// True when `output` of `time(now:)` changed nothing worth delivering: ``isQuiet(_:)`` and the same selection and
-    /// pending turn as `before`, the driver as it was before the call.
-    ///
-    /// Range: any output and driver. Cost: O(1). Deterministic.
-    public static func isQuiet(_ output: LockInteractionOutput, before: GradientLocksmithInteraction) -> Bool {
-        isQuiet(output) && output.selection == before.selection && output.pending == before.pending
-    }
-
     /// The command "Reset view" on the container sends: `.resetView`. Range: fixed. Cost: O(1). Deterministic.
     public static var resetViewCommand: LockKeyCommand { .resetView }
 
@@ -175,4 +161,12 @@ extension GradientLocksmithInteraction: SceneInteractionDriving {
         GradientLocksmithInputView.title(command)
     }
 }
+
+/// `LockInteractionOutput` under the shared quiet rule (R03-G07-06 T-R03G0706-009, lift L5): its stored `actions`,
+/// `cameraChanged`, `feedback`, `selection` and `pending` are the witnesses.
+extension LockInteractionOutput: TwistSelectionOutput {}
+
+/// `GradientLocksmithInteraction`'s `selection` and `pending` for the shared quiet rule (R03-G07-06 lift L5), so
+/// `isQuiet(_:before:)` is `SceneInteractionDriving`'s default.
+extension GradientLocksmithInteraction: TwistSelectionState {}
 #endif

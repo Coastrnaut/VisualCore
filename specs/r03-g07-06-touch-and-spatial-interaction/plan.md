@@ -282,3 +282,17 @@ Stale assumptions to verify before execution (each proven by a named test, not b
 
 Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
 least one task (31 tasks, one [device]).
+
+## Implement amendments (2026-12-06, /speckit-implement round 1)
+
+- L1 `SceneHitSplit.isUpper` keeps Archipelago's `isCrown` rule byte for byte: it reads y only (NaN false, +∞ true),
+  not "false for every non-finite input" as first sketched.
+- L2: Prism Symphony keeps its own `occurrence` body. It compares square-rooted distances (an index can differ on
+  near-ties within about 1 ulp), returns the last occurrence for a NaN point and returns a centre rather than an index,
+  so adopting `SceneNearest` could move its pinned digests. Spires adopts with `?? 0`; Locksmith adopts with a
+  non-finite placeholder for a pin without a peg centre.
+- L4 `decimal` formats the exact binary value with `String(format:)`, so an exact tie rounds to even; it does not
+  reuse `AssistiveStep.format`, whose main path rounds half away from zero.
+- L5 `TwistSelectionOutput` exposes `feedback: [Feedback]` instead of `feedbackIsEmpty`, plus a driver-side
+  `TwistSelectionState`; a new file holds it and `SceneInteractionView.swift` is unchanged.
+- L7: Locksmith adopts `unitStep` at its commit mapping only; its pending guard `abs(count) <= 1` accepts 0 and stays.

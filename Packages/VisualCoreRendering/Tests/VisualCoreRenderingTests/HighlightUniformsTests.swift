@@ -13,6 +13,19 @@
 //     round(SelectionHighlight.covered(strength:want:code:) × 255) of the same Float-rounded inputs exactly
 //     (strengths chosen so no value sits on a byte half). No GL error, no warning, no leaked GPU object; the
 //     parity test prints one `PROBE highlight-parity <mismatches>` line.
+// R03-G07-06 T-R03G0706-005 (agent B) (research D6, D8 lift L8; specs/r03-g07-06-touch-and-spatial-interaction/
+// contracts/interaction.md) adds the code-range cases; the cases above are unchanged:
+//   - the name `u_highlightCodeHigh`;
+//   - `HighlightUniforms.set(_:strength:codes:)` on a fragment that reads all three uniforms through
+//     `vc_highlightCoveredRange`: after an armed write (strength 1, codes 7 … 9) each strength reads back as above
+//     with codes 2 … 4 written as 2 and 4; a lower bound −1 reads back −1; the single-code writer leaves
+//     `u_highlightCodeHigh` as it was; the single-code program (no `u_highlightCodeHigh`) takes the range writer
+//     without a GL error or a warning;
+//   - GPU parity of `vc_highlightCoveredRange` on a 4 × 4 × 4 grid in an 8 × 8 target (cell i = 8y + x: strength
+//     i / 16 of (−1, 0, 0.6, 2), (low, high) pair (i / 4) mod 4 of ((−1, 5) the whole part, (0.6, 2.4) codes 1 … 2,
+//     (2.6, 2.6) code 3, (1.6, 0.4) empty), code i mod 4); every byte equals the CPU twin
+//     `SelectionHighlight.covered(strength:low:high:code:)` of the Float-rounded inputs exactly; one
+//     `PROBE highlight-range-parity <mismatches>` line.
 // Explicit types, plain loops, no wall-clock asserts.
 #if os(iOS)
 import CVisualCoreGL
@@ -236,6 +249,187 @@ import VisualCoreScenes
         #expect(coveredCells == 6, "two strengths cover rows 0, 2 and 3: \(coveredCells)")
         #expect(mismatches == 0, "\(first)")
         print("PROBE highlight-parity \(mismatches)")
+    }
+
+    // MARK: Code range (R03-G07-06 lift L8)
+
+    /// Declares all three highlight uniforms and uses each (through the shared include), so all stay active.
+    static let rangeFragment: String = """
+    precision highp float;
+    #include "vc/highlight.glsl"
+    uniform float u_highlight;
+    uniform float u_highlightCode;
+    uniform float u_highlightCodeHigh;
+    in vec2 uv;
+    out vec4 c;
+    void main() {
+        c = vec4(vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, 2), u_highlight,
+                 u_highlightCode, u_highlightCodeHigh);
+    }
+    """
+
+    /// The (low, high) pairs of the range parity grid: the whole part, codes 1 … 2, code 3, an empty range.
+    static let gridRanges: [(low: Float, high: Float)] = [(-1, 5), (0.6, 2.4), (2.6, 2.6), (1.6, 0.4)]
+    /// The codes of the range parity grid.
+    static let gridCodes: [Int] = [0, 1, 2, 3]
+
+    /// The CPU coverage of range grid cell i = 8y + x on the Float-rounded inputs.
+    static func expectedRange(_ x: Int, _ y: Int) -> Double {
+        let index: Int = y * 8 + x
+        let range: (low: Float, high: Float) = gridRanges[(index / 4) % 4]
+        return SelectionHighlight<Int>.covered(strength: Double(gridStrengths[index / 16]), low: Double(range.low),
+                                               high: Double(range.high), code: gridCodes[index % 4])
+    }
+
+    /// The range parity fragment: cell i = 8y + x picks strength i / 16, pair (i / 4) mod 4 and code i mod 4.
+    static func rangeParityFragment() -> String {
+        """
+        precision highp float;
+        precision highp int;
+        #include "vc/highlight.glsl"
+        out vec4 color;
+        const float strengths[4] = float[4](\(gridStrengths[0]), \(gridStrengths[1]), \(gridStrengths[2]),
+            \(gridStrengths[3]));
+        const float lows[4] = float[4](\(gridRanges[0].low), \(gridRanges[1].low), \(gridRanges[2].low),
+            \(gridRanges[3].low));
+        const float highs[4] = float[4](\(gridRanges[0].high), \(gridRanges[1].high), \(gridRanges[2].high),
+            \(gridRanges[3].high));
+        const int codes[4] = int[4](\(gridCodes[0]), \(gridCodes[1]), \(gridCodes[2]), \(gridCodes[3]));
+        void main() {
+            ivec2 cell = ivec2(floor(gl_FragCoord.xy));
+            int i = cell.y * 8 + cell.x;
+            int pair = (i / 4) % 4;
+            float covered = vc_highlightCoveredRange(strengths[i / 16], lows[pair], highs[pair], codes[i % 4]);
+            color = vec4(covered, covered > 0.0 ? 1.0 : 0.0, 0.0, 1.0);
+        }
+        """
+    }
+
+    @Test func codeHighNameMatchesTheContract() {
+        #expect(HighlightUniforms.codeHigh == "u_highlightCodeHigh")
+    }
+
+    @Test func rangeWrittenValuesAreClampedAndOverwriteTheArmedDraw() throws {
+        var allActive: Bool = false
+        var read: [Float] = []
+        var lows: [Float] = []
+        var highs: [Float] = []
+        var armed: [Float] = []
+        var whole: (low: Float, high: Float) = (.nan, .nan)
+        var kept: (low: Float, high: Float) = (.nan, .nan)
+        try Self.inFrame { (context: RenderContext) in
+            let program: ShaderProgram = try context.resources.program(
+                vertex: Self.vertex, fragment: Self.rangeFragment, library: ShaderBundle.visualCoreIncludes,
+                vertexName: "highlight.vert", fragmentName: "highlight-range-uniforms.frag")
+            allActive = program.uniforms[HighlightUniforms.strength] != nil
+                && program.uniforms[HighlightUniforms.code] != nil
+                && program.uniforms[HighlightUniforms.codeHigh] != nil
+            program.use()
+            for strength in Self.strengths {
+                HighlightUniforms.set(program, strength: 1, codes: 7...9)
+                armed.append(Self.readFloat(program, HighlightUniforms.codeHigh))
+                HighlightUniforms.set(program, strength: strength, codes: 2...4)
+                read.append(Self.readFloat(program, HighlightUniforms.strength))
+                lows.append(Self.readFloat(program, HighlightUniforms.code))
+                highs.append(Self.readFloat(program, HighlightUniforms.codeHigh))
+            }
+            HighlightUniforms.set(program, strength: 0.3, codes: HighlightUniforms.wholePart...0)
+            whole = (Self.readFloat(program, HighlightUniforms.code),
+                     Self.readFloat(program, HighlightUniforms.codeHigh))
+            HighlightUniforms.set(program, strength: 0.3, code: 6)
+            kept = (Self.readFloat(program, HighlightUniforms.code),
+                    Self.readFloat(program, HighlightUniforms.codeHigh))
+            context.resources.release(program)
+        }
+        #expect(allActive, "the fragment keeps all three highlight uniforms active")
+        #expect(armed == [Float](repeating: 9, count: Self.strengths.count), "\(armed)")
+        #expect(read.count == Self.writtenStrengths.count)
+        for (index, value) in read.enumerated() where index < Self.writtenStrengths.count {
+            #expect(value == Self.writtenStrengths[index],
+                    "strength \(Self.strengths[index]) writes \(Self.writtenStrengths[index]), read \(value)")
+        }
+        #expect(lows == [Float](repeating: 2, count: Self.strengths.count), "the first code is 2: \(lows)")
+        #expect(highs == [Float](repeating: 4, count: Self.strengths.count), "the last code is 4: \(highs)")
+        #expect(whole.low == -1 && whole.high == 0, "whole part reads back (-1, 0), read \(whole)")
+        #expect(kept.low == 6 && kept.high == 0, "the single-code writer leaves u_highlightCodeHigh, read \(kept)")
+    }
+
+    @Test func singleCodeProgramTakesTheRangeWriter() throws {
+        var error: GLenum = GLenum(GL_NO_ERROR)
+        var warnings: [String] = ["unset"]
+        var lacksHigh: Bool = false
+        var strength: Float = .nan
+        var code: Float = .nan
+        try Self.inFrame { (context: RenderContext) in
+            let program: ShaderProgram = try context.resources.program(
+                vertex: Self.vertex, fragment: Self.highlightFragment, library: ShaderBundle.visualCoreIncludes,
+                vertexName: "highlight.vert", fragmentName: "highlight-uniforms.frag")
+            lacksHigh = program.uniforms[HighlightUniforms.codeHigh] == nil
+            program.use()
+            let before: [String] = context.resources.stats.warnings
+            Self.drainErrors()
+            HighlightUniforms.set(program, strength: 0.5, codes: 1...3)
+            error = vcglGetError()
+            warnings = context.resources.stats.warnings.filter { !before.contains($0) }
+            strength = Self.readFloat(program, HighlightUniforms.strength)
+            code = Self.readFloat(program, HighlightUniforms.code)
+            context.resources.release(program)
+        }
+        #expect(lacksHigh, "the single-code program has no u_highlightCodeHigh")
+        #expect(error == GLenum(GL_NO_ERROR), "no GL error: 0x\(String(error, radix: 16))")
+        #expect(warnings == [], "no warning for the absent uniform")
+        #expect(strength == 0.5 && code == 1, "strength and first code written: \(strength), \(code)")
+    }
+
+    @Test func coveredRangeMatchesTwinExactly() throws {
+        let size: Int = 8
+        var host: RenderHost?
+        var error: GLenum = GLenum(1)
+        var warnings: [String] = ["unset"]
+        let pixels: [UInt8] = try DrawHarness.pixels(size: size, keep: &host) { (ctx: RenderContext) in
+            let program: ShaderProgram = try ctx.resources.program(
+                vertex: FullScreenShaderScene.vertexSource, fragment: Self.rangeParityFragment(),
+                library: ShaderBundle.visualCoreIncludes, vertexName: "fullscreen.vert",
+                fragmentName: "highlight-range-parity.frag")
+            program.use()
+            vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
+            error = vcglGetError()
+            warnings = ctx.resources.stats.warnings
+            ctx.resources.release(program)
+        }
+        var leaked: Int = -1
+        if let host {
+            host.destroy()
+            leaked = host.resources.stats.leaked
+        }
+        #expect(error == GLenum(GL_NO_ERROR))
+        #expect(warnings == [], "no warning")
+        #expect(leaked == 0, "no leaked GPU object")
+        #expect(pixels.count == size * size * 4)
+        guard pixels.count == size * size * 4 else { return }
+        var mismatches: Int = 0
+        var first: String = "none"
+        var coveredCells: Int = 0
+        for y in 0..<size {
+            for x in 0..<size {
+                let p: SIMD4<Int> = DrawHarness.px(pixels, size, x, y)
+                let cpu: Double = Self.expectedRange(x, y)
+                let red: Int = Int((cpu * 255).rounded())
+                let green: Int = cpu > 0 ? 255 : 0
+                if cpu > 0 { coveredCells += 1 }
+                if p[0] != red || p[1] != green {
+                    mismatches += 1
+                    if first == "none" {
+                        first = "cell (\(x), \(y)): GPU (\(p[0]), \(p[1])), CPU (\(red), \(green))"
+                    }
+                }
+            }
+        }
+        print("HighlightUniformsTests highlight-range-parity: \(mismatches) mismatches; first \(first)")
+        // Per covering strength (0.6 and 2): whole part 4 codes + codes 1 … 2 + code 3 + empty 0 = 7.
+        #expect(coveredCells == 14, "two strengths cover 7 cells each: \(coveredCells)")
+        #expect(mismatches == 0, "\(first)")
+        print("PROBE highlight-range-parity \(mismatches)")
     }
 }
 #endif

@@ -12,6 +12,11 @@
 // forgets it, off by default) and the trailing read-only elements (`trailingElements()`: one static-text element per
 // visible entry after the control elements, the same objects while the entries are unchanged), plus the protocol's
 // default focus hooks (`SceneInteractionFocusTrailingTests`, swift-testing).
+//
+// R03-G07-06 T-R03G0706-007 (agent B2) (lift L5; research D8): the default quiet rule of a "select, then twist"
+// driver (`TwistSelectionOutput`, `TwistSelectionState`): quiet only with no action, no camera change, no feedback and
+// the same selection and pending step; each of the five fields toggled once is not quiet; a driver that declares its
+// own `isQuiet(_:before:)` keeps it (`TwistSelectionQuietTests`, swift-testing).
 #if os(iOS)
 import CoreGraphics
 import Testing
@@ -617,6 +622,167 @@ struct SceneInteractionFocusTrailingTests {
         view.accessibilityFocus(id: 0)
         #expect(delivered == 0, "a nil focus output delivers nothing")
         #expect(!view.selectedByFocus)
+    }
+}
+
+/// The output of the "select, then twist" fake drivers: every field the L5 quiet rule reads.
+struct TwistFakeOutput: TwistSelectionOutput {
+    /// What the driver did, empty for nothing.
+    var actions: [String] = []
+    /// Whether the camera moved.
+    var cameraChanged: Bool = false
+    /// The cues and announcements, empty for none.
+    var feedback: [String] = []
+    /// The selection after the call.
+    var selection: Int?
+    /// The pending step after the call (a signed step count).
+    var pending: Int?
+}
+
+/// A "select, then twist" driver that takes the default `isQuiet(_:before:)` of `SceneInteractionDriving`.
+struct TwistDefaultDriver: SceneInteractionDriving, TwistSelectionState {
+    typealias Snapshot = Int
+    typealias State = Int
+
+    var orbit: BoundedOrbit = BoundedOrbit(limits: FakeSceneDriver.limits)
+    /// The selected control id, nil for none.
+    var selection: Int?
+    /// The pending step, nil for none.
+    var pending: Int?
+
+    var camera: OrbitCamera { orbit.camera }
+
+    mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: Int, state: Int,
+                         tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput(selection: selection, pending: pending)
+    }
+
+    mutating func command(_ command: FakeSceneCommand, state: Int, tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput(selection: selection, pending: pending)
+    }
+
+    mutating func accessibility(_ action: ControlAction, control id: Int, state: Int, tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput(selection: selection, pending: pending)
+    }
+
+    mutating func time(now: Double) -> TwistFakeOutput { TwistFakeOutput(selection: selection, pending: pending) }
+
+    mutating func cancel() -> TwistFakeOutput { TwistFakeOutput(selection: selection, pending: pending) }
+
+    static var resetViewCommand: FakeSceneCommand { .resetView }
+
+    static var keyBindings: [SceneKeyBinding<FakeSceneCommand>] { [] }
+
+    static func keyTitle(_ command: FakeSceneCommand) -> String { "" }
+}
+
+/// A "select, then twist" driver that declares its own quiet rule (only actions count), so the default is not used.
+struct TwistOwnRuleDriver: SceneInteractionDriving, TwistSelectionState {
+    typealias Snapshot = Int
+    typealias State = Int
+
+    var orbit: BoundedOrbit = BoundedOrbit(limits: FakeSceneDriver.limits)
+    /// The selected control id, nil for none.
+    var selection: Int?
+    /// The pending step, nil for none.
+    var pending: Int?
+
+    var camera: OrbitCamera { orbit.camera }
+
+    mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: Int, state: Int,
+                         tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput()
+    }
+
+    mutating func command(_ command: FakeSceneCommand, state: Int, tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput()
+    }
+
+    mutating func accessibility(_ action: ControlAction, control id: Int, state: Int, tick: Int) -> TwistFakeOutput {
+        TwistFakeOutput()
+    }
+
+    mutating func time(now: Double) -> TwistFakeOutput { TwistFakeOutput() }
+
+    mutating func cancel() -> TwistFakeOutput { TwistFakeOutput() }
+
+    /// The driver's own rule: quiet whenever no action was produced.
+    static func isQuiet(_ output: TwistFakeOutput, before: TwistOwnRuleDriver) -> Bool {
+        output.actions.isEmpty
+    }
+
+    static var resetViewCommand: FakeSceneCommand { .resetView }
+
+    static var keyBindings: [SceneKeyBinding<FakeSceneCommand>] { [] }
+
+    static func keyTitle(_ command: FakeSceneCommand) -> String { "" }
+}
+
+@Suite("Default quiet rule of a select-then-twist driver (L5)")
+struct TwistSelectionQuietTests {
+    /// The quiet rule as `SceneInteractionView` reaches it: through the protocol's witness, in a generic context.
+    static func quiet<Driver: SceneInteractionDriving>(_ output: Driver.Output, before: Driver) -> Bool {
+        Driver.isQuiet(output, before: before)
+    }
+
+    /// A driver with control 2 selected and a pending step of 1, and the output that leaves both unchanged.
+    static var before: TwistDefaultDriver { TwistDefaultDriver(selection: 2, pending: 1) }
+    static var unchanged: TwistFakeOutput { TwistFakeOutput(selection: 2, pending: 1) }
+
+    @Test("an output with nothing new is quiet")
+    func unchangedIsQuiet() {
+        #expect(Self.quiet(Self.unchanged, before: Self.before))
+        #expect(TwistDefaultDriver.isQuiet(Self.unchanged, before: Self.before))
+        #expect(Self.unchanged.isEventless)
+        #expect(Self.quiet(TwistFakeOutput(), before: TwistDefaultDriver()), "nothing selected, nothing pending")
+    }
+
+    @Test("each field toggled once is not quiet")
+    func eachFieldBreaksQuiet() {
+        var toggled: [(String, TwistFakeOutput)] = []
+        var output: TwistFakeOutput = Self.unchanged
+        output.actions = ["twist"]
+        toggled.append(("actions", output))
+        output = Self.unchanged
+        output.cameraChanged = true
+        toggled.append(("cameraChanged", output))
+        output = Self.unchanged
+        output.feedback = ["cue"]
+        toggled.append(("feedback", output))
+        output = Self.unchanged
+        output.selection = 3
+        toggled.append(("selection", output))
+        output = Self.unchanged
+        output.selection = nil
+        toggled.append(("selection cleared", output))
+        output = Self.unchanged
+        output.pending = 2
+        toggled.append(("pending", output))
+        output = Self.unchanged
+        output.pending = nil
+        toggled.append(("pending cleared", output))
+        for (name, changed) in toggled {
+            #expect(!Self.quiet(changed, before: Self.before), "\(name)")
+        }
+        #expect(toggled.count == 7)
+    }
+
+    @Test("isEventless ignores selection and pending step")
+    func eventlessIgnoresSelection() {
+        #expect(TwistFakeOutput(selection: 9, pending: -4).isEventless)
+        #expect(!TwistFakeOutput(feedback: ["announce"]).isEventless)
+        #expect(!TwistFakeOutput(cameraChanged: true).isEventless)
+        #expect(!TwistFakeOutput(actions: ["a"]).isEventless)
+    }
+
+    @Test("a driver that declares its own isQuiet keeps it")
+    func ownRuleWins() {
+        let before: TwistOwnRuleDriver = TwistOwnRuleDriver(selection: 2, pending: 1)
+        let changed: TwistFakeOutput = TwistFakeOutput(cameraChanged: true, feedback: ["cue"], selection: 5,
+                                                       pending: nil)
+        #expect(Self.quiet(changed, before: before), "own rule: no action is quiet")
+        #expect(!changed.isQuiet(before: before), "the shared rule would not call it quiet")
+        #expect(!Self.quiet(TwistFakeOutput(actions: ["twist"]), before: before))
     }
 }
 #endif

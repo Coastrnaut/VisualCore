@@ -203,15 +203,6 @@ public final class HarmonicArchipelagoInputView: SceneInteractionView<HarmonicAr
 /// `HarmonicArchipelagoInteraction` as the driver of `SceneInteractionView` (R03-G06-06 lift L9): `orbit`, `camera`,
 /// `handle`, `command`, `accessibility`, `time`, `cancel` and `reframe(viewport:)` are the interaction's own.
 extension HarmonicArchipelagoInteraction: SceneInteractionDriving {
-    /// True when `output` carries no action, no camera change and no feedback and leaves the selection and the
-    /// pending step of `before` unchanged.
-    ///
-    /// Range: any output. Cost: O(1). Deterministic.
-    public static func isQuiet(_ output: ArchipelagoInteractionOutput, before: HarmonicArchipelagoInteraction) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-            && output.selection == before.selection && output.pending == before.pending
-    }
-
     /// The command "Reset view" on the container sends: `.resetView`.
     ///
     /// Range: `.resetView`. Cost: O(1). Deterministic.
@@ -229,4 +220,12 @@ extension HarmonicArchipelagoInteraction: SceneInteractionDriving {
         HarmonicArchipelagoInputView.title(command)
     }
 }
+
+/// `ArchipelagoInteractionOutput` under the shared quiet rule (R03-G07-06 T-R03G0706-009, lift L5): its stored
+/// `actions`, `cameraChanged`, `feedback`, `selection` and `pending` are the witnesses.
+extension ArchipelagoInteractionOutput: TwistSelectionOutput {}
+
+/// `HarmonicArchipelagoInteraction`'s `selection` and `pending` for the shared quiet rule (R03-G07-06 lift L5), so
+/// `isQuiet(_:before:)` is `SceneInteractionDriving`'s default.
+extension HarmonicArchipelagoInteraction: TwistSelectionState {}
 #endif

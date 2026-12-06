@@ -13,6 +13,12 @@
 // `covered(strength:want:code:)`, the CPU twin of the two `want` blocks of Spires' part programs (and of
 // `vc_highlightCovered` in GLSL/vc/highlight.glsl): a positive strength covers the draw when the wanted code, rounded
 // half up as `int(floor(u_highlightCode + 0.5))`, is negative (the whole part) or equals the pixel's code.
+//
+// R03-G07-06 T-R03G0706-006 (agent B; research D6, D8 lift L8; contract
+// specs/r03-g07-06-touch-and-spatial-interaction/contracts/interaction.md): `covered(strength:low:high:code:)`, the
+// code-range form for Bessel Fountain's dial highlights (a mode dial covers emitter codes 1 … m, a level dial
+// m + 1 … m + |ℓ|) and the CPU twin of `vc_highlightCoveredRange`; with low == high it equals the single-code form.
+// The single-code path above is unchanged.
 
 /// The selected key of a scene and the strength its highlight is drawn with.
 ///
@@ -97,6 +103,28 @@ public struct SelectionHighlight<Key: Equatable & Sendable>: Sendable, Equatable
         guard value > 0 else { return 0 }
         let wanted: Double = (want + 0.5).rounded(.down)
         guard wanted < 0 || wanted == Double(code) else { return 0 }
+        return value
+    }
+
+    // MARK: Code-range coverage (R03-G07-06 lift L8)
+
+    /// The highlight strength a draw covering a code range applies to a pixel of element code `code`:
+    /// ``strength(_:)`` of `strength` when it is above 0 and, with first = ⌊low + 0.5⌋ and last = ⌊high + 0.5⌋
+    /// (rounded half up as ``covered(strength:want:code:)``), first is negative (the whole part) or
+    /// first ≤ `code` ≤ last; 0 otherwise. The CPU twin of `vc_highlightCoveredRange` (GLSL/vc/highlight.glsl).
+    /// With `low` == `high` it equals ``covered(strength:want:code:)`` for every input. The comparisons are made in
+    /// `Double`, so nothing traps: a NaN or +∞ `low` or `high` covers nothing (unless `low` rounds below 0: the whole
+    /// part), −∞ `low` is the whole part, and a range with last < first covers nothing.
+    ///
+    /// Range: 0 … 1. Cost: O(1). Deterministic.
+    public static func covered(strength: Double, low: Double, high: Double, code: Int) -> Double {
+        let value: Double = Self.strength(strength)
+        guard value > 0 else { return 0 }
+        let first: Double = (low + 0.5).rounded(.down)
+        if first < 0 { return value }
+        let last: Double = (high + 0.5).rounded(.down)
+        let at: Double = Double(code)
+        guard first <= at, at <= last, last < Double.infinity else { return 0 }
         return value
     }
 }

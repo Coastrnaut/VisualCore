@@ -270,15 +270,6 @@ extension RippleClockworkInteraction: SceneInteractionDriving {
         output.selection == nil
     }
 
-    /// True when `output` carries no action, no camera change and no feedback and leaves the selection and the
-    /// pending turn of `before` unchanged.
-    ///
-    /// Range: any output. Cost: O(1). Deterministic.
-    public static func isQuiet(_ output: ClockInteractionOutput, before: RippleClockworkInteraction) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-            && output.selection == before.selection && output.pending == before.pending
-    }
-
     /// The command "Reset view" on the container sends: `.resetView`.
     ///
     /// Range: `.resetView`. Cost: O(1). Deterministic.
@@ -296,4 +287,12 @@ extension RippleClockworkInteraction: SceneInteractionDriving {
         RippleClockworkInputView.title(command)
     }
 }
+
+/// `ClockInteractionOutput` under the shared quiet rule (R03-G07-06 T-R03G0706-009, lift L5): its stored `actions`,
+/// `cameraChanged`, `feedback`, `selection` and `pending` are the witnesses.
+extension ClockInteractionOutput: TwistSelectionOutput {}
+
+/// `RippleClockworkInteraction`'s `selection` and `pending` for the shared quiet rule (R03-G07-06 lift L5), so
+/// `isQuiet(_:before:)` is `SceneInteractionDriving`'s default.
+extension RippleClockworkInteraction: TwistSelectionState {}
 #endif

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0706-quiet-26",
+    "--only-testing",
+    "VisualCoreUITests/TwistSelectionQuietTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name g0706-quiet-26 --only-testing VisualCoreUITests/TwistSelectionQuietTests",
+  "elapsed_seconds": 3.095,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:11:19+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.quiet-26.log",
+  "log_sha256": "2ff976d7a4d275b21f5633b8d61e91212022c7e52a39272f4489e605c78600c4",
+  "name": "quiet-26",
+  "started": "2026-12-06T17:11:16+00:00",
+  "timed_out": false
+}

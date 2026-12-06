@@ -7,6 +7,11 @@
 // whole part, else the element code the highlight covers), each through `ShaderProgram.setIfPresent`, so a program
 // whose compiler removed a uniform (or never declared it) is skipped without a warning or a GL call. The GLSL reader
 // is `vc_highlightCovered` in `vc/highlight.glsl`. No GLSL, no state, no GL object.
+//
+// R03-G07-06 T-R03G0706-006 (agent B) (research D6, D8 lift L8; specs/r03-g07-06-touch-and-spatial-interaction/
+// contracts/interaction.md): the code-range writer `set(_:strength:codes:)` and its third uniform
+// `u_highlightCodeHigh` (float, the last covered code), read by `vc_highlightCoveredRange`, for Bessel Fountain's dial
+// highlights. The single-code `set(_:strength:code:)` is unchanged and does not write `u_highlightCodeHigh`.
 import VisualCoreScenes
 
 /// The selection highlight uniforms of a part draw (`vc_highlightCovered` in `vc/highlight.glsl`) and their writer.
@@ -39,5 +44,31 @@ public enum HighlightUniforms {
     public static func set(_ program: ShaderProgram, strength: Double, code: Int = wholePart) {
         program.setIfPresent(Self.strength, SelectionHighlight<Int>.strength(strength))
         program.setIfPresent(Self.code, Double(code))
+    }
+
+    // MARK: Code range (R03-G07-06 lift L8)
+
+    /// `float` the last element code a code-range highlight covers (`vc_highlightCoveredRange`); ``code`` holds the
+    /// first. Range: any code; a value below the first covers nothing (unless the first is below 0: the whole part).
+    public static let codeHigh: String = "u_highlightCodeHigh"
+
+    /// Writes the highlight uniforms of one part draw that covers a code range into `program`, which the caller has
+    /// bound with `use()`: `u_highlight` `Float` of `SelectionHighlight.strength(strength)` (as
+    /// ``set(_:strength:code:)``), `u_highlightCode` `Float` of `codes.lowerBound` and `u_highlightCodeHigh` `Float`
+    /// of `codes.upperBound`. All three are written on every call in the order strength, code, code high, so no draw
+    /// inherits a previous draw's highlight; a uniform the program lacks is skipped without a warning. A lower bound
+    /// of ``wholePart`` (−1) highlights the whole part.
+    ///
+    /// - Parameters:
+    ///   - program: The bound program of the part draw.
+    ///   - strength: The highlight strength (a gain); any value, clamped as above.
+    ///   - codes: The covered element codes, first … last.
+    ///
+    /// Range: any strength and range. Cost: O(1), at most three `glUniform1f` calls. Deterministic.
+    @MainActor
+    public static func set(_ program: ShaderProgram, strength: Double, codes: ClosedRange<Int>) {
+        program.setIfPresent(Self.strength, SelectionHighlight<Int>.strength(strength))
+        program.setIfPresent(Self.code, Double(codes.lowerBound))
+        program.setIfPresent(Self.codeHigh, Double(codes.upperBound))
     }
 }

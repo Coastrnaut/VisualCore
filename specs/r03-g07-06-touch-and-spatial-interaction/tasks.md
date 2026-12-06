@@ -85,19 +85,19 @@
     codes; an empty range result.
 - [ ] T-R03G0706-004 (agent A) L1–L4, L6, L7, L9 sources per contract with `///` docs. Expected: T-003 passes
   (`--name visualcore-lifts-a`).
-- [ ] T-R03G0706-005 [P] (agent B) L8 tests: `SelectionHighlightRangeTests` (host): `covered(strength:low:high:code:)`
+- [X] T-R03G0706-005 [P] (agent B) L8 tests: `SelectionHighlightRangeTests` (host): `covered(strength:low:high:code:)`
   equals `covered(strength:want:code:)` when low = high on a 6 × 6 × 6 grid, covers low … high inclusive after
   rounding, whole part for low < 0, 0 for a non-positive or NaN strength; `HighlightUniformsTests` (iOS simulator):
   `codeHigh` name, the written values of `set(_:strength:codes:)`, GPU parity of `vc_highlightCoveredRange` with the
-  twin on a 4 × 4 × 4 grid (exact), and `vc_highlightCovered` parity unchanged.
-- [ ] T-R03G0706-006 (agent B) L8 sources. Expected: T-005 passes on the host (`--name highlight-range-host`) and on
+  twin on a 4 × 4 × 4 grid (exact), and `vc_highlightCovered` parity unchanged. — Verified 2026-12-06: highlight-range-host exit 0 (18 tests in 3 suites: SelectionHighlightRangeTests incl. the 6×6×6 equality grid); vcr-27 and vcr-26 exit 0 (HighlightUniformsTests 9 tests incl. GPU parity of vc_highlightCoveredRange, PROBE highlight-range-parity 0, and the unchanged vc_highlightCovered parity)
+- [X] T-R03G0706-006 (agent B) L8 sources. Expected: T-005 passes on the host (`--name highlight-range-host`) and on
   sim-27.2 and sim-26.5 (`--name vcr-27`, `vcr-26`, with `ShaderBundleTests`); Gradient Locksmith's
   `GradientLocksmithLookParityTests` and lit still classes, whose variants include `vc/highlight.glsl`, pass unchanged
-  on both runtimes (`--name gl-include-27`, `gl-include-26`; analysis A4).
-- [ ] T-R03G0706-007 [P] (agent B2) L5 tests in `SceneInteractionViewTests`: a fake driver whose output conforms to
+  on both runtimes (`--name gl-include-27`, `gl-include-26`; analysis A4). — Verified 2026-12-06: highlight-range-host, vcr-27, vcr-26 exit 0 (ShaderBundleTests 2 tests incl. every include alone and together); gl-include-27 and gl-include-26 exit 0 (GradientLocksmithLookParityTests and GradientLocksmithLitStillTests, 18 tests each, unchanged)
+- [X] T-R03G0706-007 [P] (agent B2) L5 tests in `SceneInteractionViewTests`: a fake driver whose output conforms to
   `TwistSelectionOutput` gets the default `isQuiet` (quiet only with no actions, no camera change, no feedback and
-  unchanged selection and pending); a driver that declares its own `isQuiet` keeps it.
-- [ ] T-R03G0706-008 (agent B2) L5 source. Expected: T-007 passes on both runtimes (in `vcr-27`, `vcr-26`).
+  unchanged selection and pending); a driver that declares its own `isQuiet` keeps it. — Verified 2026-12-06: quiet-27 and quiet-26 exit 0 (TwistSelectionQuietTests, 4 tests: nothing new is quiet, each of 7 field toggles not quiet, isEventless ignores selection and pending, a driver's own isQuiet kept)
+- [X] T-R03G0706-008 (agent B2) L5 source. Expected: T-007 passes on both runtimes (in `vcr-27`, `vcr-26`). — Verified 2026-12-06: TwistSelectionOutput.swift (new file in VisualCoreUI; SceneInteractionView.swift unchanged); vcr-27, vcr-26 exit 0 (SceneInteractionViewTests 13 unchanged) and quiet-27, quiet-26 exit 0; contract amended to feedback: [Feedback]
 - [ ] T-R03G0706-009 (agents C1, C2, C3, after T-004 and T-008) Adopt L1–L3, L5–L7 in the six games, removing each
   copy named in research D8 (Prism's `occurrence` only if its pinned digests stay equal; else it keeps its body and the
   reason is recorded in plan.md). Expected: every adopter's host tests pass unchanged (`--name adopt-host-a`,

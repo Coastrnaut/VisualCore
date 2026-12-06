@@ -179,15 +179,6 @@ public final class PrismSymphonyInputView: SceneInteractionView<PrismSymphonyInt
 /// `handle`, `command`, `accessibility`, `time` and `cancel` are the interaction's own; `reframe(viewport:)` is the
 /// protocol's no-op default (the first view does not depend on the aspect).
 extension PrismSymphonyInteraction: SceneInteractionDriving {
-    /// True when `output` carries no action, no camera change and no feedback and leaves the selection and the
-    /// pending step of `before` unchanged.
-    ///
-    /// Range: any output. Cost: O(1). Deterministic.
-    public static func isQuiet(_ output: PrismInteractionOutput, before: PrismSymphonyInteraction) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-            && output.selection == before.selection && output.pending == before.pending
-    }
-
     /// The command "Reset view" on the container sends: `.resetView`.
     ///
     /// Range: `.resetView`. Cost: O(1). Deterministic.
@@ -203,4 +194,12 @@ extension PrismSymphonyInteraction: SceneInteractionDriving {
     /// Range: any command. Cost: O(1). Deterministic.
     public static func keyTitle(_ command: PrismKeyCommand) -> String { PrismSymphonyInputView.title(command) }
 }
+
+/// `PrismInteractionOutput` under the shared quiet rule (R03-G07-06 T-R03G0706-009, lift L5): its stored `actions`,
+/// `cameraChanged`, `feedback`, `selection` and `pending` are the witnesses.
+extension PrismInteractionOutput: TwistSelectionOutput {}
+
+/// `PrismSymphonyInteraction`'s `selection` and `pending` for the shared quiet rule (R03-G07-06 lift L5), so
+/// `isQuiet(_:before:)` is `SceneInteractionDriving`'s default.
+extension PrismSymphonyInteraction: TwistSelectionState {}
 #endif
