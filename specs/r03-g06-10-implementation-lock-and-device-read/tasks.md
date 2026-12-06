@@ -100,105 +100,105 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Gradient Locksmith to a
 rendered first frame and solves gl-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0610-009 [P] [US1] Agent E drafts `GradientLocksmithSchemaExample.swift`:
+- [X] T-R03G0610-009 [P] [US1] Agent E drafts `GradientLocksmithSchemaExample.swift`:
   `GradientLocksmithExperienceCore: SchemaOneExampling` (S4), version 1, the fresh opening's R03-G06-07 progress
   payload in the shape `GradientLocksmithSave.migrateOneToTwo` accepts; it restores to a core whose digest equals a
-  fresh preparation's (FR-R03G0610-003; research R4). Acceptance: T-020.
-- [ ] T-R03G0610-010 [P] [US1] Agent H drafts `GradientLocksmithPresenterTests.swift` on the kits (simulator, written
+  fresh preparation's (FR-R03G0610-003; research R4). Acceptance: T-020. — Verified 2026-12-06: host-scenarios exit 0 (theSchemaOneExampleRestoresToAFreshOpening in GradientLocksmithScenarioTests); app-unit exit 0 (GradientLocksmithCandidateTests registers the example)
+- [X] T-R03G0610-010 [P] [US1] Agent H drafts `GradientLocksmithPresenterTests.swift` on the kits (simulator, written
   first): prepare seed 0, activate, draw one frame non-blank with the two backdrop probes "dark"; panel controls
   select wheel 1 and turn it right (digest changes as the core's); the summary names level 1, its wheels and its
   pins; tiers 0 … 3 keep the digest; the forced fallback (S6) keeps the digest and declares no probe; teardown and a
   memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB; gl-001 won through S5
-  (SC-R03G0610-003; research R9). Acceptance: T-013.
-- [ ] T-R03G0610-011 [P] [US1] Agent I drafts `GradientLocksmithFaultTests.swift` on `FaultChecks`: the fourteen
+  (SC-R03G0610-003; research R9). Acceptance: T-013. — Verified 2026-12-06: sim27-presenter-3 and sim26-presenter exit 0 (GradientLocksmithPresenterTests with the fault suite, 27 tests); shared helper merged into GradientLocksmithShellTest.swift
+- [X] T-R03G0610-011 [P] [US1] Agent I drafts `GradientLocksmithFaultTests.swift` on `FaultChecks`: the fourteen
   shared bodies, `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff` (S7), plus one test per remaining
   GL-side fault kind of research R3a, named by case ids F001 … F050, seed 0, digest unchanged and the drawing recovered
-  or a typed failure (FR-R03G0610-005). Acceptance: T-013.
-- [ ] T-R03G0610-012 [P] [US1] Agent G drafts `GradientLocksmithPresenter.swift` per research R7 (L4 … L10, P5 … P8,
+  or a typed failure (FR-R03G0610-005). Acceptance: T-013. — Verified 2026-12-06: sim27-presenter-3 and sim26-presenter exit 0 (GradientLocksmithFaultTests)
+- [X] T-R03G0610-012 [P] [US1] Agent G drafts `GradientLocksmithPresenter.swift` per research R7 (L4 … L10, P5 … P8,
   Q1 … Q8; `LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the twelve programs of
   `GradientLocksmithShaders.programOrder`, `TierSnapshotCache` of the lock scene, `LevelSceneCacheSlot`, prefix "gl.",
   summary prefix "Gradient Locksmith.") and `GradientLocksmithExperience.swift` (`id` `r03-g06.gradient-locksmith`,
   public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
   `ExperienceShell<GradientLocksmithPresenter>`); `GradientLocksmithLitDrawing` gains `LitFallbackReporting`
   conformance (it has `fallbackReason` and `releaseGPU()`, not the conformance) (FR-R03G0610-002, 004).
-  Acceptance: T-013.
-- [ ] T-R03G0610-013 [US1] Lead adds `VisualCoreExperienceHost` to the `GradientLocksmithExperience` and
+  Acceptance: T-013. — Verified 2026-12-06: sim27-presenter-3, sim26-presenter, app-ui exit 0
+- [X] T-R03G0610-013 [US1] Lead adds `VisualCoreExperienceHost` to the `GradientLocksmithExperience` and
   `GradientLocksmithExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), installs
   T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`,
-  `sim26-presenter`.
-- [ ] T-R03G0610-014 [US1] Lead links and registers the candidate: `project.yml` (products GradientLocksmithCore,
+  `sim26-presenter`. — Verified 2026-12-06: package-deps, sim27-presenter-3 (27 tests), sim26-presenter (27 tests) exit 0; the first two sim27 attempts failed on a test-helper compile error and a reused result-bundle name
+- [X] T-R03G0610-014 [US1] Lead links and registers the candidate: `project.yml` (products GradientLocksmithCore,
   GradientLocksmithScene, GradientLocksmithExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var gradientLocksmith`, `candidates = [gradientLocksmith]` with the schema-1 example, opening
   seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic
   candidate id moves from `r03-g06.gradient-locksmith` to the next catalog id) (FR-R03G0610-001, 003); run-check
-  `app-build-for-testing`.
-- [ ] T-R03G0610-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  `app-build-for-testing`. — Verified 2026-12-06: app-build-for-testing exit 0; app-unit exit 0 (AppModelTests synthetic candidate r03-g07.bessel-fountain)
+- [X] T-R03G0610-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
   palette from `LockLookTable`, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
   characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
-  (FR-R03G0610-006); run-check `real-catalog`.
-- [ ] T-R03G0610-016 [P] [US1] Agent K drafts `GradientLocksmithCandidateTests.swift` (not in `all`; in `candidates`
+  (FR-R03G0610-006); run-check `real-catalog`. — Verified 2026-12-06: build_catalog --check PASS (100 experiences, 55 available); real-catalog-2 exit 0 (RealCatalogTests registered list gains the candidate); app-unit exit 0 (CatalogSearchTests)
+- [X] T-R03G0610-016 [P] [US1] Agent K drafts `GradientLocksmithCandidateTests.swift` (not in `all`; in `candidates`
   with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
   without `-vcCandidates`) and `GradientLocksmithUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`,
   open Gradient Locksmith, first frame, solve gl-001 with panel buttons (wheel 2, Turn right, Check), read the solved
-  text, attach a screenshot) (FR-R03G0610-011; research R8).
-- [ ] T-R03G0610-017 [US1] Lead installs T-016, adds the UI chunk `"n6": ["GradientLocksmithUITests"]` (key checked
+  text, attach a screenshot) (FR-R03G0610-011; research R8). — Verified 2026-12-06: app-unit exit 0 (161 tests), app-ui exit 0 (gl-001 solved with panel buttons)
+- [X] T-R03G0610-017 [US1] Lead installs T-016, adds the UI chunk `"n6": ["GradientLocksmithUITests"]` (key checked
   unused, analysis A6) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the
   chunks `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`;
-  run-checks `app-unit`, `app-ui` (SC-R03G0610-001).
+  run-checks `app-unit`, `app-ui` (SC-R03G0610-001). — Verified 2026-12-06: xcodegen generate; app-build-for-testing, app-unit, app-ui exit 0; chunk n6 in release_check.py and SERIAL_CHUNKS
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 
 **Independent test**: `verify_experiences.py --only r03-g06.gradient-locksmith --dry-run` plans the scenarios with
 no content shortfall.
 
-- [ ] T-R03G0610-018 [P] [US2] Agent F drafts `GradientLocksmithScenarioTests.swift` on `ArchivedScenarioChecks`
+- [X] T-R03G0610-018 [P] [US2] Agent F drafts `GradientLocksmithScenarioTests.swift` on `ArchivedScenarioChecks`
   (first): 141 scenarios with unique names in order, counts 80 and 50, titles from `GradientLocksmithScenarios.plan`,
   every entry's control among the 12 declared, every scenario replayed twice to its expected digests and outcome,
   `completion`, `full-playthrough` and `ios-compatibility` `level-solved`, `rejection` all refused, manifest < 4 MiB,
   the committed file equal to a regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1
   example of T-009; any rejection row left out for want of a reachable case recorded with its reason
-  (SC-R03G0610-002). Acceptance: T-020.
-- [ ] T-R03G0610-019 [P] [US2] Agent E drafts `GradientLocksmithScenarios.swift` per contracts/api.md and research
+  (SC-R03G0610-002). Acceptance: T-020. — Verified 2026-12-06: host-scenarios exit 0
+- [X] T-R03G0610-019 [P] [US2] Agent E drafts `GradientLocksmithScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G06, "gl-", the 80 archived seeds), the backdrop probes through L3, the moves on S1 … S3 and
   `ArchivedScenarioMoving` (witness through `GradientLocksmithReplay.actions(for:)`, whose `GradientLocksmithAction`
   turns map to `lock.turn [wheel, direction]` as Spires maps its actions, analysis A4; the iOS analog the witness turns
   stably sorted by wheel, else the witness order; the rejection set with `fixedWheel`, `gearedWheel`, `badDirection`,
   nothing to undo or redo, a locked `level.open`, `no-solution`; the injections `lock.turn [6, 1]`, `[w0, 0.5]`,
   `[-1, 1]`, `[w0, 2]`, `[n, 1]`), the rest from the L2, P5 defaults and `refuseShared` (FR-R03G0610-005).
-  Acceptance: T-020.
-- [ ] T-R03G0610-020 [US2] Lead installs T-009, T-018 and T-019 after T-008, generates
+  Acceptance: T-020. — Verified 2026-12-06: host-scenarios exit 0; manifest unchanged on the rerun
+- [X] T-R03G0610-020 [US2] Lead installs T-009, T-018 and T-019 after T-008, generates
   `GradientLocksmith/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
   (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
-  SC-R03G0610-002).
+  SC-R03G0610-002). — Verified 2026-12-06: host-scenarios, runner-plan, content-audit exit 0
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0610-021 [US3] Lead adds the Locksmith row of research R5 to `scripts/check_package_manifest.py` (shader
+- [X] T-R03G0610-021 [US3] Lead adds the Locksmith row of research R5 to `scripts/check_package_manifest.py` (shader
   names vertex, backdrop-vertex, fragment-0 … fragment-11; pins `pinnedShaderDigests` of
   `GradientLocksmithGoldenFrameTests.swift`; curriculum `Core/Resources/GradientLocksmithCurriculum.json`) and its
-  docstring (FR-R03G0610-007, 008); run-check `package-manifest-row`.
-- [ ] T-R03G0610-022 [US3] Lead writes `docs/apps/gradient-locksmith/package-manifest.json` with `--write` after the
+  docstring (FR-R03G0610-007, 008); run-check `package-manifest-row`. — Verified 2026-12-06: package-manifest-row exit 0; GradientLocksmithPackageManifestCheckTests pass
+- [X] T-R03G0610-022 [US3] Lead writes `docs/apps/gradient-locksmith/package-manifest.json` with `--write` after the
   last source change, adds release-check step `package-manifest-r03-g06` and the regression part `package`, adds the
-  `GradientLocksmithPackageManifestCheckTests` class on L11; run-check `package-manifest` (SC-R03G0610-004).
+  `GradientLocksmithPackageManifestCheckTests` class on L11; run-check `package-manifest` (SC-R03G0610-004). — Verified 2026-12-06: package-manifest exit 0 (83 files, written after the last source change); GradientLocksmithRegressionTests and GradientLocksmithPackageManifestCheckTests pass
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g06.gradient-locksmith` passes with 8 rows.
 
-- [ ] T-R03G0610-023 [P] [US4] Agent J drafts `docs/apps/gradient-locksmith/device-rows.json` (GL-D1 … GL-D8 of the
+- [X] T-R03G0610-023 [P] [US4] Agent J drafts `docs/apps/gradient-locksmith/device-rows.json` (GL-D1 … GL-D8 of the
   Clarifications, devices DEV1/2/3-R03-G06, the device scenarios, status "pending device campaign", the 30-minute
   stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0604-020, T-R03G0605-024, T-R03G0606-033,
-  T-R03G0607-026, T-R03G0608-024, T-R03G0609-026) and `device-campaign.md` (FR-R03G0610-009, 010).
-- [ ] T-R03G0610-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g06`, adds the
-  `GradientLocksmithDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0610-005).
+  T-R03G0607-026, T-R03G0608-024, T-R03G0609-026) and `device-campaign.md` (FR-R03G0610-009, 010). — Verified 2026-12-06: device-rows exit 0 (GL-D1 … GL-D8)
+- [X] T-R03G0610-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g06`, adds the
+  `GradientLocksmithDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0610-005). — Verified 2026-12-06: device-rows exit 0; GradientLocksmithDeviceRowsCheckTests pass; release step device-rows-r03-g06
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0610-025 [US5] Lead confirms DEV1/2/3-R03-G06 pending and no file under `docs/apps/gradient-locksmith/` or
+- [X] T-R03G0610-025 [US5] Lead confirms DEV1/2/3-R03-G06 pending and no file under `docs/apps/gradient-locksmith/` or
   the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
-  `no-device-claims` (SC-R03G0610-008).
+  `no-device-claims` (SC-R03G0610-008). — Verified 2026-12-06: no-device-claims exit 0; no device-result pattern under docs/apps/gradient-locksmith/
 - [ ] T-R03G0610-026 [device] After ImplementationLock-100: run GL-D1 … GL-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G06, DEV2-R03-G06, DEV3-R03-G06.
