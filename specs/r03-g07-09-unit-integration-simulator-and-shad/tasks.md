@@ -1,0 +1,160 @@
+# Tasks: R03-G07-09 — Bessel Fountain: Unit, integration, simulator and shader regression
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/regression.md](contracts/regression.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G07-09 --name <check> -- <command>`.
+- **Commits:** commit after each task, with no trailers; pushes batched at gate boundaries or about every 30 minutes,
+  each after `python3 scripts/prepush_scan.py` passes.
+- **Order:** tests before the code they prove; agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns every `Package.swift`, `scripts/experience_regression.py`, `scripts/test_scripts.py` (agents hand
+    over a snippet file), the fixtures `BesselFountain/ExperienceTests/Fixtures/golden-frames.json` and
+    `session-transcript.json`, the stills under `docs/apps/bessel-fountain/stills-golden/`, the API baseline, the
+    package manifests, the documents, every run and every commit.
+  - One wave (the Fountain's own files; research §D9: no lift): agent A `Core/BesselFountainRegression.swift` and
+    `CoreTests/BesselFountainRegressionTests.swift`; agent B `Scene/BesselFountainGolden.swift` and
+    `SceneTests/BesselFountainGoldenTests.swift`; agent C `ExperienceTests/BesselFountainGoldenFrameTests.swift`;
+    agent D `ExperienceTests/BesselFountainLookParityTests.swift`; agent E
+    `ExperienceTests/BesselFountainSessionTests.swift`; agent F `ExperienceTests/BesselFountainMemoryTests.swift` and
+    `scripts/bessel_fountain_regression.py`.
+  - Agents draft in scratchpad copies only: no build, no commit, no edit of the repository tree.
+- **Fixtures and seeds:** the R03-G07-03 curriculum and its 100 witnesses (seed 0, pin 0fad9415…fbcf); the R03-G07-08
+  save fixtures; the golden set of clarification 1; the session script of clarification 3. No test reads a clock or
+  random source.
+- **Earlier games' bytes:** the six earlier games' files, fixtures, pins, probes and script output are not touched.
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks.
+- **Paths:** `Core`, `CoreTests`, `Scene`, `SceneTests`, `Experience` and `ExperienceTests` without a game prefix are
+  under `Packages/ExperiencesRound03/BesselFountain/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0709-001 Baseline: R03-G07-08 recorded pass at dd0c8d74d; ExperiencesRound03 at its recorded tests. Do
+  not rerun on an unchanged commit. Re-read research §0 and §D9.
+- [ ] T-R03G0709-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `BesselFountainCore` gains
+  `VisualCoreExperience`; `BesselFountainExperienceTests` gains `resources: [.copy("Fixtures")]`; seed
+  `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty until generated). Expected: `swift build
+  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`) exit 0.
+
+## Phase 2: Foundational (reuse without forking)
+
+- [ ] T-R03G0709-003 (lead) Reuse check: every shared piece named in contracts/regression.md exists with its
+  R03-G02-09 … R03-G06-09 signature (`grep` of the declarations in `Packages/VisualCore/Sources/VisualCoreExperience`,
+  `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`); the agents' briefs name them; nothing is
+  copied. Expected: the declarations found; `check_public_api.py` (`--name api-before`) exit 0.
+
+## Phase 3: US1 — Every fountain stays raisable as certified (P1) 🎯 MVP
+
+**Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
+
+- [ ] T-R03G0709-004 [P] [US1] (agent A) `CoreTests/BesselFountainRegressionTests.swift` (write first): the shipped
+  catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under 10 s); 100
+  of 100 witnesses raise the fountain through `BesselFountainPlay` in exactly their `stepCount` steps; each of the five
+  catalog kinds (level layout; budget; witness target; witness steps; curriculum digest) on an in-memory copy gives
+  its named failure and no other level fails (counterexample 2: bf-037 budget 8 → 4 gives `level bf-037 budget` and
+  `level bf-037 witness`, research D2); the digest alteration through `RegressionExpect.digestAlterationProblems`; the
+  regression pin equals `BesselFountainCurriculumTests.pinnedDigest`.
+- [ ] T-R03G0709-005 [P] [US1] (agent A) `Core/BesselFountainRegression.swift`: `FountainRegression`
+  (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
+  `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at
+  `BesselFountainSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays the actions
+  of `BesselFountainReplay.actions(for:)` built from the stored steps (ticks 1 … n, canonical control, commit at
+  n + 1). `///` on every public declaration.
+- [ ] T-R03G0709-006 [P] [US1] (agent B) `SceneTests/BesselFountainGoldenTests.swift` (write first): the golden set
+  (`GoldenFrameSet.problems` empty: 21 frames, keys `bf-001-t0` … `bf-081-t3` then `hero`, tick 0, size 256, hero
+  bf-100); a changed save byte and an altered kept solution refused by name (R03-G07-08 codes, through
+  `PuzzleSaveAlteration`); the 100 witnesses raise the fountain through `BesselFountainExperienceCore`
+  (`CoreDriver.witnessRun`, `fountain.step` then `play.commit`) with the steps spent exact; `TierChecks.problems`
+  empty for tiers 0 … 3 (FR-008).
+- [ ] T-R03G0709-007 [P] [US1] (agent B) `Scene/BesselFountainGolden.swift`: `FountainGolden` (`levels` bf-001,
+  bf-021, bf-041, bf-061, bf-081; `heroLevel` bf-100; `tiers` 4; `beat` 0; `size` 256; `frames` from
+  `GoldenFrameSet.frames`).
+- [ ] T-R03G0709-008 [US1] (lead) Install T-004 … T-007; host `swift test --package-path Packages/ExperiencesRound03
+  --filter BesselFountain` (`--name host-regression`) exit 0; serial timing (`swift test --package-path
+  Packages/ExperiencesRound03 --no-parallel --filter "BesselFountainRegressionTests|BesselFountainGoldenTests"`,
+  `--name serial-times`): every test under 10 s (FR-012); API baseline and documented API for the new public
+  declarations (`--name api`, `--name documented-api`).
+
+## Phase 4: US2 — The picture does not drift (P1)
+
+- [ ] T-R03G0709-009 [P] [US2] (agent C) `ExperienceTests/BesselFountainGoldenFrameTests.swift` on
+  `GoldenFrameSuite`: the manifest names every frame; the 21 frames drawn by `BesselFountainLitDrawing` without the
+  glow pass at the stored target settings, beat 0, clues off, no highlight, no celebration, their tier's look and the
+  R03-G07-05 framing, 256 × 256, through `GoldenFrameRender` and `GoldenManifest.checkOrWrite` equal their pins; the
+  16 expanded shader sources (`vertex`, `backdrop-vertex`, the fourteen fragment programs) pass
+  `ShaderSourcePins.check` (`RECORD` prints a probe); `GoldenManifest.alterationProblems` names missing, extra and
+  malformed entries, `hero` and a shader pin (counterexample 1: the crowns program).
+- [ ] T-R03G0709-010 [P] [US2] (agent D) `ExperienceTests/BesselFountainLookParityTests.swift`: the 48 class × tier
+  grids (the 12 `FountainPartClass` classes × tiers 0 … 3, 64 × 64 cells, every cell compared) within 2/255 through
+  `ParityScene` and `ParityGrid.inspect`; an existing R03-G07-05 … 07 case that already covers a class and tier counts
+  as that grid; new cases are named `<class>-tier<t>`; the existing cases keep their names, tolerance and results.
+- [ ] T-R03G0709-011 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
+  16 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name
+  sim27-golden`, `--name sim26-golden`) exit 0.
+- [ ] T-R03G0709-012 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-golden`
+  (`--name stills-compare`): worst difference at most 2/255.
+
+## Phase 5: US3 — A real session works end to end (P1)
+
+- [ ] T-R03G0709-013 [P] [US3] (agent E) `ExperienceTests/BesselFountainSessionTests.swift`: one host of the input
+  view, the experience core (seed 0, bf-001, `CoreDriver`), the guide panel and the lit drawing (tier 0, beat 0, 128 ×
+  128) on `PuzzleSessionHosting` and `PuzzleSessionTestHosting`, through the 12 checkpoints of clarification 3
+  (`fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`, `save`, `restore`, `watch-start`,
+  `watch-end`); `stale` and the tail through `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`; records with
+  `SessionCheckpoint`, compares or writes with `SessionTranscript.checkOrWrite`; refusals leave the digest unchanged
+  and are announced.
+- [ ] T-R03G0709-014 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`) exit 0.
+
+## Phase 6: US4 — Opening and closing never grows the game (P2)
+
+- [ ] T-R03G0709-015 [P] [US4] (agent F) `ExperienceTests/BesselFountainMemoryTests.swift`: 12 cycles of the lit and
+  geometry drawings through `PuzzleMemoryCycles.run` with the `FootprintCycles.recordMessages` frame (3 frames at tier
+  0, warning, 1 frame, close; 0 `gpuParts` after each warning and close; no leak); bound 16 × 1,048,576 bytes applied
+  only with `BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`FootprintCycles.isolatedKey(game:)`).
+- [ ] T-R03G0709-016 [US4] (lead) Run the suite alone on sim-27.2 with
+  `TEST_RUNNER_BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`--name memory`) exit 0.
+
+## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
+
+- [ ] T-R03G0709-017 [P] [US5] (agent F) `scripts/bessel_fountain_regression.py`: `Settings.for_game` settings (parts
+  host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory; the
+  memory suite alone) and a snippet of its script test class on `GameRegressionScriptCase`.
+- [ ] T-R03G0709-018 [US5] (lead) `scripts/test_scripts.py`: the Fountain class on `GameRegressionScriptCase`
+  (dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the earlier
+  classes unchanged; script tests alone (`--name script-tests`) exit 0.
+- [ ] T-R03G0709-019 [US5] (lead) Run the seven commands (`--name fountain-regression`; `--name
+  locksmith-regression`, `--name spires-regression`, `--name archipelago-regression`, `--name prism-regression`,
+  `--name ripple-regression`, `--name helix-regression` with `--only host`) exit 0; CI's round-three host job (half a
+  filter) runs the new host suites.
+
+## Phase 8: Polish and cross-cutting
+
+- [ ] T-R03G0709-020 (lead) Every Fountain suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
+- [ ] T-R03G0709-021 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
+  --filter "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`, `--filter
+  "HarmonicHelix|PrismSymphony|RippleClockwork"`), the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`), every existing package manifest checked.
+- [ ] T-R03G0709-022 (lead) README R03-G07 row, `docs/automatedtesting.md` (the R03-G07-09 bullet);
+  `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`).
+- [ ] T-R03G0709-023 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
+- [ ] T-R03G0709-024 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`--name catalog`) as the last closing step before seal and record.
+
+## Dependencies
+
+T-001 → T-002 → T-003 → one wave (T-004 … T-007, T-009, T-010, T-013, T-015, T-017 drafted in parallel) → T-008 (US1)
+→ US2, US3, US4 (independent; they share the fixtures folder of T-002) → US5 (needs the suites it runs) → Polish →
+T-024.
+
+## Parallel examples
+
+- The wave: A (T-004, T-005), B (T-006, T-007), C (T-009), D (T-010), E (T-013), F (T-015, T-017): six agents.
+- Simulator runs: sim-27.2 and sim-26.5 in parallel; the memory suite alone.
+
+## Implementation strategy
+
+MVP US1 (host regression) first, then US2 and US3 (simulator goldens and session), US4, and US5 last, since its
+command runs the other parts.
