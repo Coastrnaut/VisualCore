@@ -47,6 +47,8 @@ let package = Package(
         // R03-G07-01: Bessel Fountain's rule kernel (basin levels, drum-mode slots, crowns, lids and pump, play,
         // puzzle contract).
         .library(name: "BesselFountainCore", targets: ["BesselFountainCore"]),
+        .library(name: "BesselFountainScene", targets: ["BesselFountainScene"]),
+        .library(name: "BesselFountainExperience", targets: ["BesselFountainExperience"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
@@ -64,12 +66,32 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "BesselFountain/CoreTests"),
-        // R03-G07-04: the scene compiler's tests (host and simulators); the probe needs only the core and the shapes.
+        // R03-G07-04: compiles a level and a setting into bounded, closed, code-generated meshes (pure).
+        .target(name: "BesselFountainScene",
+                dependencies: ["BesselFountainCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "BesselFountain/Scene"),
         .testTarget(name: "BesselFountainSceneTests",
-                    dependencies: ["BesselFountainCore",
+                    dependencies: ["BesselFountainScene", "BesselFountainCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore)],
                     path: "BesselFountain/SceneTests"),
+        // R03-G07-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
+        .target(name: "BesselFountainExperience",
+                dependencies: ["BesselFountainScene", "BesselFountainCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "BesselFountain/Experience"),
+        .testTarget(name: "BesselFountainExperienceTests",
+                    dependencies: ["BesselFountainExperience", "BesselFountainScene", "BesselFountainCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "BesselFountain/ExperienceTests"),
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

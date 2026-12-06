@@ -31,7 +31,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0704-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+- [X] T-R03G0704-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G07-03 record apart from spec documents (`git diff --stat 3d87a3cb1 HEAD -- Packages` empty); no baseline rerun
   on an unchanged commit. Then `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `BesselFountainScene` (path `BesselFountain/Scene`; deps BesselFountainCore, VisualCoreScenes, VisualCoreMath) and
@@ -39,7 +39,7 @@
   VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus `BesselFountainSceneTests` (path
   `BesselFountain/SceneTests`) and `BesselFountainExperienceTests` (path `BesselFountain/ExperienceTests`), in the
   shape of the Gradient Locksmith targets of R03-G06-04. No comment-only module file: the targets are added with their
-  first real sources. Proof: the empty diff, then a build exit 0.
+  first real sources. Proof: the empty diff, then a build exit 0. — Verified 2026-12-06: Verified 2026-12-06: git diff --stat 3d87a3cb1 HEAD -- Packages empty before the edit; Package.swift has BesselFountainScene, BesselFountainExperience and both test targets, added with their first real sources; the build and host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
 - [X] T-R03G0704-002 (lead) Probe first (research D3, D4, D7): `SceneTests/BesselFountainSceneProbeTests.swift` builds,
   from the shared shapes (`Mesh.revolution` with the band profiles of research D2 written inline, `Mesh.sphere`,
   `Mesh.bevelledBox`), the rules-maximum scene with each detail row and prints `PROBE scene-vertices <row> <count>`;
@@ -58,20 +58,20 @@
   or 0 and its height bottom or top within 1e-12; outer-wall normals point away from the axis; refusals for a
   non-finite value, inner < 0, inner ≥ outer and bottom ≥ top; equal inputs give equal digests. `///` on the
   declaration. Run `--name host-band`. — Verified 2026-12-06: Verified 2026-12-06: host-band exit 0 (.autonomy/migration/checks/R03-G07-04.host-band.json): MeshBand 7 tests (closed at 3/8/24/64 segments, counts 52 and 125, positions on the rectangle, outer normals, refusals, digests); both runtimes in T-016
-- [ ] T-R03G0704-004 [P] (agent B) `Scene/BesselFountainScene.swift`: `FountainPartKind` (basin, fountain, crowns, lids,
+- [X] T-R03G0704-004 [P] (agent B) `Scene/BesselFountainScene.swift`: `FountainPartKind` (basin, fountain, crowns, lids,
   emitter, pump), `FountainColorRole`, `FountainCrownRecord` {crown, ring, low, high, height, passed},
   `FountainLidRecord` {lid, first, last, ceiling, touched}, `FountainScenePart` {kind, index, role, mesh},
   `FountainSceneDetail` (`table`: tier 0 (64, 6, 3), tier 1 (48, 5, 2), tier 2 (32, 4, 2), tier 3 (24, 3, 1), or the
   probe's corrected rows), `BesselFountainSceneError` (`reasonCode` "r3-g07.scene"; cases `.tier`,
   `.setting(reason:)`, `.budget(tier:vertices:)`, `.mesh(part:reason:)`; conforms to `SceneBudgetFailure`) and
-  `FountainSceneSnapshot` (digest computed on read, research D8), exactly per the contract. Run with T-006.
+  `FountainSceneSnapshot` (digest computed on read, research D8), exactly per the contract. Run with T-006. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainScene.swift per the contract (internal slotKinds for the emitter digest line); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part,
 sleeve, slab, emitter, bead and tile counts.
 
-- [ ] T-R03G0704-005 [P] [US1] (agent C) Tests first in `SceneTests/BesselFountainSceneTests.swift`:
+- [X] T-R03G0704-005 [P] [US1] (agent C) Tests first in `SceneTests/BesselFountainSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes (`FountainCurriculum.load()`, entry `level.startSetting` and `target`);
     parts in the order basin, fountain, crowns, lids (only when the level has lids), emitters 0 … N − 1, pump (SC-001);
   - `worldMappingIsExact`: `ringRadius` 0.25 k, `worldHeight` h · 2⁻¹², `slotCentre` radius 4.80 at π/4 + i π/2,
@@ -89,43 +89,43 @@ sleeve, slab, emitter, bead and tile counts.
   - `recordsEqualTheJudge`: heights, crown and lid records and `pumpUsed` equal `BesselFountainBasin.judge` at start
     and target of every level (US4 AC3);
   - `oneStepChangesOnlyItsParts`: a step of one slot leaves the basin, crown and lid meshes and the other emitters
-    equal (US1 AC3).
-- [ ] T-R03G0704-006 [US1] (agent B) `Scene/BesselFountainSceneCompiler.swift` `compile` per research D1 … D6 and the
+    equal (US1 AC3). — Verified 2026-12-06: Verified 2026-12-06: US1 tests in BesselFountainSceneTests (800 scenes, mapping, exact sheet, sleeves and slabs, emitters, pump, records, one step); implement-log I1: tile centres by box midpoint (a bevelled box's vertex mean is not its centre), slabs by the same-ceiling union rule; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
+- [X] T-R03G0704-006 [US1] (agent B) `Scene/BesselFountainSceneCompiler.swift` `compile` per research D1 … D6 and the
   contract: validation order of D9; rim band; fountain revolution profile of D3; crown and lid bands merged in order
   (one slab per distinct lid); emitters (plinth band, lock bevelled box or column band, mode-bead spheres, level-bead
   spheres or disc bands) translated to `slotCentre`; pump tiles; records from `judge`. Run `--name host-scene` with
-  T-005.
+  T-005. — Verified 2026-12-06: Verified 2026-12-06: compile per research D1-D6; same-ceiling overlapping lids share one slab (research D4, bf-064 and bf-085); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0704-007 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
+- [X] T-R03G0704-007 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
   `try FamilyBudget.round3(.waveMathematics, tier:)`; tier 3 strictly fewer vertices than tier 0 with the same sleeves,
   slabs, beads and tiles; prints `PROBE tier3-ratio <max>`) (SC-002); `overBudgetStepsDown` (a budget just below the
   tier-0 count gives `detailTier` 1 with the same parts and records); `tooSmallBudgetIsRefused` (100 vertices gives
-  `.budget`, reason code "r3-g07.scene").
-- [ ] T-R03G0704-008 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  `.budget`, reason code "r3-g07.scene"). — Verified 2026-12-06: Verified 2026-12-06: everySceneFitsItsTier (PROBE tier3-ratio 0.360), overBudgetStepsDown, tooSmallBudgetIsRefused; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
+- [X] T-R03G0704-008 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: BesselFountainSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`, `vertexCount`
-  and `drawCalls`.
+  and `drawCalls`. — Verified 2026-12-06: Verified 2026-12-06: SceneRowPlan.firstFitting over 4 rows, internal compile(_:setting:tier:budget:); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the hand-built edge levels validates closed.
 
-- [ ] T-R03G0704-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
+- [X] T-R03G0704-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
   with the fixtures of the header (smallest: 5 parts; rules maximum: 9 parts within tier 3; exact crown of non-zero
-  height 0.02; ring-0 crown column and lid disc; trough below y = 0; overlapping and equal lids; level 0 with no bead).
-- [ ] T-R03G0704-010 [US3] (agent B) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
-  `SceneMeshBuild.closed` for every part.
+  height 0.02; ring-0 crown column and lid disc; trough below y = 0; overlapping and equal lids; level 0 with no bead). — Verified 2026-12-06: Verified 2026-12-06: everyPartIsClosed over 800 scenes and edgeLevelsAreClosed (6 fixtures at start and every one-move setting, tiers 0-3); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
+- [X] T-R03G0704-010 [US3] (agent B) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
+  `SceneMeshBuild.closed` for every part. — Verified 2026-12-06: Verified 2026-12-06: part names <kind> <index> through SceneMeshBuild.closed; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G0704-011 [P] [US4] (agent C) Tests:
+- [X] T-R03G0704-011 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: bf-001, bf-021, bf-041, bf-061, bf-081 at their target settings, tier 0; prints
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: bf-021's stored `steps` applied with `BesselFountainPuzzle.apply` give an equal
@@ -139,10 +139,10 @@ compile; refusals.
     mode outside its list, a level beyond ±L and Σ |level| over the pump each throw with "r3-g07.scene" in the order of
     research D9 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the largest curriculum level, tier 0
-    (SC-008; printed only).
-- [ ] T-R03G0704-012 [US4] (agent B) `FountainSceneCache` (research D10), the digest (D8), bounds via
-  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0704-013 (lead) Run `--name host-scene` twice, pin the 5 digests, then `--name host-scene-r2` with them.
+    (SC-008; printed only). — Verified 2026-12-06: Verified 2026-12-06: digests pinned, replay (3 steps), play fingerprint unchanged, cache (bf-021 levelBuilds 4 emitterBuilds 11 pumpBuilds 7 fountainBuilds 9), 13 refusals in D9 order, PROBE scene-compile-ms bf-089 232.9 debug under the parallel sweep (release in T-018); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
+- [X] T-R03G0704-012 [US4] (agent B) `FountainSceneCache` (research D10), the digest (D8), bounds via
+  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-06: Verified 2026-12-06: FountainSceneCache, digest (records joined by ;), bounds and camera; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G07-04.host-scene-r2.json): 22 tests, 800-scene sweep, digests pinned
+- [X] T-R03G0704-013 (lead) Run `--name host-scene` twice, pin the 5 digests, then `--name host-scene-r2` with them. — Verified 2026-12-06: Verified 2026-12-06: host-scene and host-scene-a2 gave equal digests for the five ids; pinned; host-scene-r2 exit 0 (22 tests, 45.6 s)
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 

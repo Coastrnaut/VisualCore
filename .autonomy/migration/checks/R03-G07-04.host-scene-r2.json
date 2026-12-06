@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainScene"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainScene",
+  "elapsed_seconds": 51.308,
+  "exit_code": 0,
+  "finished": "2026-12-06T14:50:00+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.host-scene-r2.log",
+  "log_sha256": "d307036870e33bed6c0eb6375b45b9e29a376a9f4f7a4c5a0b46bbef1218237b",
+  "name": "host-scene-r2",
+  "started": "2026-12-06T14:49:09+00:00",
+  "timed_out": false
+}

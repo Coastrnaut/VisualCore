@@ -64,16 +64,21 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
 - **Overlap rule:** shapes merged into one part must not share a position (the validation welds equal positions).
   Two sleeves are on different rings (`BesselFountainLevel` refuses two crowns on one ring), 0.25 apart in radius and
   0.10 wide, so they never meet. The level allows equal neighbouring lids (`checkLids`: "equal neighbours are
-  allowed"); a lid equal to an earlier one in (first, last, ceiling) adds no second slab (its record is kept), so no two
-  slabs coincide. Two slabs of different ceilings never share a position (heights y(c) and y(c) + 0.05 differ from
+  allowed"); lids of one ceiling whose ring spans overlap would give slabs with an identical wall ring (the weld
+  then makes edges shared by four triangles), and the curriculum has such pairs (bf-064: 6 … 7 and 7 … 7 at −188;
+  bf-085: 1 … 3 and 2 … 3 at −844). So lids of one ceiling with overlapping spans share one slab over the union of
+  their spans, in the position of the first of them (`lidSlabs`, implement-log I1 of 2026-12-06); every lid keeps its
+  own record. Two slabs of different ceilings never share a position (heights y(c) and y(c) + 0.05 differ from
   every y(c′) because 0.05 is 204.8 units, not an integer), but they can interpenetrate when ring spans overlap and
   ceilings differ by under 205 units; the validation accepts that (no shared positions). The probe prints the smallest
   such gap in the curriculum.
 - **Probe outcome (T-002, 2026-12-06):** `PROBE lid-gap 15`: some curriculum lids over overlapping rings differ by 15
   units. A per-pair thickness of 15 · 2⁻¹² ÷ 2 ≈ 0.002 would make those slabs invisible, so the slab stays 0.05 thick
   for every lid and such pairs interpenetrate, which shows truthfully that the two ceilings almost coincide; no shared
-  position arises (above), so the lid part still validates closed. `PROBE fold 4085`: the most folded curriculum sheet
-  validates closed; a closed band (125 vertices at 24 segments) and a column (52) validate closed.
+  position arises (above), so the lid part still validates closed. A shared pole (a plinth's top and a column's
+  bottom on the axis) is a shared position without a shared edge, which the validation accepts. `PROBE fold 4085`:
+  the most folded curriculum sheet validates closed; a closed band (125 vertices at 24 segments) and a column (52)
+  validate closed.
 - **Rejected:** one part per crown (up to 17 draw calls; 9 parts is the budget-friendly shape).
 
 ## D5 — Emitters

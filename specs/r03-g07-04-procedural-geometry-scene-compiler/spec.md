@@ -239,8 +239,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - A trough (a negative crown, bands 4–5) or a fountain below the rest level: the sheet goes below the rest plane (at
   most to y = −3.00); the basin is a rim hoop with no floor, so nothing stands in its way.
 - Two lids over overlapping rings at different ceilings: two slabs in one lid part that share no position (they may
-  interpenetrate when the ceilings are under 205 units apart; research D4). Equal neighbouring lids, which the level
-  allows, get one slab and two records.
+  interpenetrate when the ceilings are under 205 units apart; research D4). Lids of one ceiling over overlapping
+  rings, which the level allows, share one slab over the union of their rings and keep one record each.
 - Level 0 on a slot: its emitter carries no level bead; a negative level shows flat discs, a positive one spheres.
 - A setting that is not a board of the level (`BesselFountainPuzzle.isBoard` false: wrong slot count, a moved fixed
   slot, an amplitude slot off its mode, a full slot's mode outside its list, a level beyond ±L or Σ |level| over the
