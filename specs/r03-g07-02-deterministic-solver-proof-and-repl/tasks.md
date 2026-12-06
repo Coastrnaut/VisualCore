@@ -34,7 +34,7 @@
 
 ## Phase 2: Foundational — the shared pieces and the board rule (blocks every story)
 
-- [ ] T-R03G0702-002 [P] Write the tests first (agent A) in
+- [X] T-R03G0702-002 [P] Write the tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestSolutionTests.swift`:
   - nothing kept before the first record (`best` nil, `bestCost`, `bestChanged`, `fewestChanged` Int.max, `recorded`
     0);
@@ -43,17 +43,17 @@
   - `fewestChanged` is the minimum over every accepted record, also when the cheapest vector changes more positions;
   - `record` returns false and changes nothing for a wrong length, a value of −1 and a value equal to the row length;
   - the costs `[[0, 1, 1], [0, 1, 2, 1]]` with start `[0, 0]` over all 12 vectors in odometer order keep `[0, 0]`
-    (cost 0) and count 12.
-- [ ] T-R03G0702-003 [P] Write the tests first (agent A) in
+    (cost 0) and count 12. — Verified 2026-12-06: Verified 2026-12-06: CheapestSolutionTests 9 tests (fresh keeper, cheaper/fewer-changed replace, equal pair keeps first, fewestChanged below bestChanged, malformed and costs-count refusals, 12-vector odometer sweeps); first run host-sim exit 1 (mutating record inside #expect), fixed by binding the result; host-sim-r1 exit 0
+- [X] T-R03G0702-003 [P] Write the tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/PuzzleContrastTests.swift` over toy `PuzzleRules` (a counter
   with moves +1, −1, +2, a refused +2 at the top, solved at a fixed value):
   - the first accepted move whose result the reason closure judges failing is returned with that reason;
   - a refused move is skipped even when listed first;
-  - nil when every accepted move still solves, and nil for no moves.
-- [ ] T-R03G0702-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestSolution.swift` and
+  - nil when every accepted move still solves, and nil for no moves. — Verified 2026-12-06: Verified 2026-12-06: PuzzleContrastTests 6 tests (first accepted failing move with reason, earliest wins, refused listed-first skipped, nil when every accepted move solves, all refused, no moves); host-sim-r1 exit 0
+- [X] T-R03G0702-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestSolution.swift` and
   `PuzzleContrast.swift` (agent A) per the contract, with `///` docs giving range, cost and determinism. Evidence:
   `--name host-sim -- swift test --package-path Packages/VisualCore --filter
-  'CheapestSolutionTests|PuzzleContrastTests'`.
+  'CheapestSolutionTests|PuzzleContrastTests'`. — Verified 2026-12-06: Verified 2026-12-06: CheapestSolution.swift and PuzzleContrast.swift per contract with /// docs; host-sim-r1 exit 0 (15 tests)
 - [ ] T-R03G0702-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`), add "Cheapest solution" and "Puzzle contrast" paragraphs and table rows to
   `Packages/VisualCore/README.md`, and record that the baseline diff holds only the two pieces (SC-R03G0702-008).
