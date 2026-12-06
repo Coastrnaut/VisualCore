@@ -367,3 +367,24 @@ Color Alchemy Spires is look field declarations, imports and three pieces of log
   ci-local-a/b, reference-1/2, script tests; then `/speckit-converge` again per plan: verification (partial) — Verified
   2026-12-05: 2026-12-05: public-api-3, documented-api-3-*, ci-local-a-3/b-3, reference-1-3/2-3, script-tests-3 exit 0;
   Spires manifest written
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0605-040 Lift the glass composition both games hold — `tint · albedo · lit + specular + tint · rim +
+  film · (strength · (1 − cosθ)^edgePower)`, luminance-capped — into `GlassShading.colour(...)` (CPU,
+  VisualCoreShaderSource) and a bundled `vc/glass.glsl` twin; `SpireShading`, `LockShading` and both shader files
+  use them with look digests and the ten stills unchanged (fragment pins re-pinned) per Constitution reuse
+  (contradicts)
+- [ ] T-R03G0605-041 Lift the backdrop fragment's q (distance to `u_centre` ÷ max(`u_halfDiagonal`, 1e-6)), the
+  backdrop-frame uniform writer and the radial-gradient uniform writer (inner, outer, shape) into
+  `RadialBackdropFrame` / `vc/radial.glsl`; both games forward with stills unchanged per Constitution reuse
+  (contradicts)
+- [ ] T-R03G0605-042 Lift `neutral(_:)` (uv.x set to 0, uv.y kept) into `VertexCode.uncoded(_:)`; both lit drawings
+  forward per Constitution reuse (contradicts)
+- [ ] T-R03G0605-043 Lift the "backdrop.<field>" refusal mapping into `RadialGradientError.prefixed(_:)` (as
+  `GlowSettingError.prefixed`); both Looks forward per Constitution reuse (contradicts)
+- [ ] T-R03G0605-044 Correct both games' `setFloatArray` docs (they now forward to
+  `ShaderProgram.setIfPresent(_:floats:)`) per Constitution documentation (partial)
+- [ ] T-R03G0605-045 After T-040 … T-044: API baseline, READMEs, documented-API checks, VisualCore suite, both
+  games' host look tests, GPU tests on both runtimes (ten stills unchanged), package manifests, ci-local-a/b,
+  reference-1/2, script tests; then `/speckit-converge` again per plan: verification (partial)
