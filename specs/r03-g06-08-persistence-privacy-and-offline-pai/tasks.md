@@ -186,9 +186,9 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0608-025 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0608-025 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
   GradientLocksmith` and `--name vc-host -- swift test --package-path Packages/VisualCore`; the other games' suites,
-  including their privacy audits at 0 (SC-R03G0608-005), are the adopt-a and adopt-b runs of T-008.
+  including their privacy audits at 0 (SC-R03G0608-005), are the adopt-a and adopt-b runs of T-008. — Verified 2026-12-06: 2026-12-06: ci-local-a and vc-host exit 0; the other games' suites and audits are adopt-a and adopt-b (exit 0)
 - [ ] T-R03G0608-026 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
 - [ ] T-R03G0608-027 Docs: README R03-G06 row (with the record), VisualCore README (`BundledCatalogCache`),
