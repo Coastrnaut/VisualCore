@@ -158,6 +158,28 @@
 - [ ] T-R03G0609-027 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
 
+## Analysis amendment log (2026-12-06, speckit-analyze)
+
+- A1 (T-013, FR-005; MEDIUM, underspecified): the parity file holds 18 tier-0 grids (`static let tier = 0`) plus the
+  backdrop and the highlight grids; each class is covered at tier 0 by `glass-h0`, `silver`, `gold`, `stem`,
+  `ring-h0`, `dim-h0`, `belt-b0`, `hubOpen` and `hubClosed`. The 36 grids of FR-005 are those nine plus 27 new grids
+  `<class>-tier<t>` at tiers 1 … 3 (hue 0, beat 0), which needs a per-case tier in `ParityCase`; every existing case
+  keeps tier 0, its name and its result.
+- A2 (T-012, T-016; LOW): "no celebration" is the drawing's default factor 1 (`setCelebration` untouched); the golden
+  and session frames never call it.
+- A3 (T-007, FR-003; LOW): counterexample 2 lowers gl-037's budget 8 → 4, below its 5 turns, so the replay is refused
+  at the fifth turn (`witness`) and the budget part fails (`budget`); 8 → 5 would still admit the witness.
+- A4 (T-009, T-016; LOW): `GradientLocksmithGame` conforms to `PuzzleSessionGame` (R03-G06-08), so the shared
+  `PuzzleSaveAlteration`, `CoreDriver.witnessRun` and `PuzzleSessionScript` apply unchanged.
+
+Stale assumptions to verify before execution: the golden-frame framing helpers of `GradientLocksmithLitStillTests`
+are reachable from the new suite (`@testable import` in the same test target); `RegressionExpect.band`'s probe line
+format is the earlier games'.
+
+No CRITICAL or HIGH finding; coverage of FR-001 … 012 and SC-001 … 008 is 100 % (SC-008 by the [device] T-026).
+Unique mechanic and shader signature unchanged by this feature: the geared drive-tree wheel turn and the thin-film
+glass wheel with emissive pin rings (pinned by the 14 shader pins).
+
 ## Dependencies
 
 T-001 → T-002 → wave 1 (T-003 with T-007 … T-010, T-012, T-013, T-016, T-018, T-020 drafted in parallel) → T-004 (N1
