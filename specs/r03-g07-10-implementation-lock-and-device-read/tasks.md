@@ -174,10 +174,10 @@ content shortfall.
   `pinnedShaderDigests`; curriculum `Core/Resources/BesselFountainCurriculum.json`) and its docstring; the six other
   rows' outputs unchanged (`check_package_manifest.py` for each exits 0) (FR-R03G0710-007, 008); run-check
   `package-manifest-row`. — Verified 2026-12-06: Verified 2026-12-06: package-manifest-row-2 exit 0 (11 tests: dotted and wrapped pins, 16 real pins, earlier rows unchanged); the six earlier rows' checks exit 0
-- [ ] T-R03G0710-020 [US3] Lead writes `docs/apps/bessel-fountain/package-manifest.json` with `--write` after the last
+- [X] T-R03G0710-020 [US3] Lead writes `docs/apps/bessel-fountain/package-manifest.json` with `--write` after the last
   source change, adds release-check step `package-manifest-r03-g07` and the regression part `package`, adds the
   `BesselFountainPackageManifestCheckTests` class (a dotted pin name and a wrapped entry accepted, a changed, a missing
-  and an unlisted file named); run-check `package-manifest` (SC-R03G0710-004).
+  and an unlisted file named); run-check `package-manifest` (SC-R03G0710-004). — Verified 2026-12-06: Verified 2026-12-06: package manifest written (83 files, 16 pins); package-manifest exit 0 (regression part package); BesselFountainPackageManifestCheckTests in device-rows run pass
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
@@ -187,14 +187,14 @@ content shortfall.
   Clarifications, devices DEV1/2/3-R03-G07, the device scenarios, status "pending device campaign", the 30-minute
   stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0704-017, T-R03G0705-023, T-R03G0706-031,
   T-R03G0707-024, T-R03G0708-022, T-R03G0709-023) and `device-campaign.md` (FR-R03G0710-009, 010). — Verified 2026-12-06: Drafted by agent J, installed 2026-12-06; 8 rows, devices DEV1/2/3-R03-G07, no claims; checked by T-022 device-rows
-- [ ] T-R03G0710-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g07`, adds the
-  `BesselFountainDeviceRowsCheckTests` class; run-check `device-rows` (SC-R03G0710-005).
+- [X] T-R03G0710-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g07`, adds the
+  `BesselFountainDeviceRowsCheckTests` class; run-check `device-rows` (SC-R03G0710-005). — Verified 2026-12-06: Verified 2026-12-06: device-rows exit 0 (46 script tests incl. BesselFountainDeviceRowsCheckTests; check_device_rows PASS 8 rows, 11 scenarios)
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0710-023 [US5] Lead confirms DEV1/2/3-R03-G07 pending and no file under `docs/apps/bessel-fountain/` or
+- [X] T-R03G0710-023 [US5] Lead confirms DEV1/2/3-R03-G07 pending and no file under `docs/apps/bessel-fountain/` or
   the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
-  `no-device-claims` (SC-R03G0710-008).
+  `no-device-claims` (SC-R03G0710-008). — Verified 2026-12-06: Verified 2026-12-06: no-device-claims exit 0 (claim scan clean; DEV1/2/3-R03-G07 pending)
 - [ ] T-R03G0710-024 [device] After ImplementationLock-100: run BF-D1 … BF-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G07, DEV2-R03-G07, DEV3-R03-G07.

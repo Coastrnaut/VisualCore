@@ -1,0 +1,357 @@
+{
+  "curriculum_digest": "0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf",
+  "experience": "r03-g07.bessel-fountain",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainBasin.swift",
+      "sha256": "7d1d0a707da3c7f9b73433b358cd666e49bcee58a3b43692630f9395dfed5645"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainCompiler.swift",
+      "sha256": "aa56f70bf83674f9c1656bb15af9c1243bb9dba0a42aa4a0628d95f6435ac6bb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainCurriculum.swift",
+      "sha256": "b5276610aac31deba55f24818d42a475ebc69fd4367028a3d4dada662716acb5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainFeedback.swift",
+      "sha256": "91d54efa0288f2cf0975776c603e618e7f6548e952d3fc3182ab6851b30452ba"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainLevel.swift",
+      "sha256": "ce872999cc0c54f29977cdd99098bc2811cd334e671daf664e2e14f3ec80b08c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPlay.swift",
+      "sha256": "398b0c91697133bd8d12b94180c8ab2ed0c31e0acd38b0ca62dab97df435eb54"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainProgress.swift",
+      "sha256": "1ea0950ca2ea1610410d19709eea1ce410f63d0bda5caa133bb786a473926ca2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift",
+      "sha256": "3e106fee3812bc4aca7fa205f1699bede6d42ad1b5ef2704f58d0e01ac605810"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainRegression.swift",
+      "sha256": "c58f860e863b1109d53225ef7a79ebfe04192ff029c72f40a820e48140beb201"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainReplay.swift",
+      "sha256": "673c8b3af8b32b1c39c478401783ec7189cccfeeed534b28fac43c1a9eda07b8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainSolutions.swift",
+      "sha256": "2b1852e8d321a68e4693cb58206549baa0f568b08bc09113738044a2748e285b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainSolver.swift",
+      "sha256": "6b6a79efb43abd7dd7e8b7ade763899e8c944996c1844698a5a295f8a23c34ac"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainTutorial+Text.swift",
+      "sha256": "0d154734e14bb0b87955550488d2fc2e5eeb014f017192cd291a464aeecda777"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainTutorial.swift",
+      "sha256": "234508272271d59e9f0004dd278bab9787a5f75fbc0061a69db1b47dc09d16d0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Core/Resources/BesselFountainCurriculum.json",
+      "sha256": "2e620ebcda83e1845ca2b3eb59dbbddc192705521e494d34ce7d8abc10eb2c4c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainBasinTests.swift",
+      "sha256": "8925849316d7c34e30d54a20dff66c306cf9d2a43b1111d9b020f41dfcdb7594"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainCompilerTests.swift",
+      "sha256": "ec50d033a1dba163577e41fa66b6ed34be7bec51b5f92b70afcca478dd9ebabe"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainCounterexampleTests.swift",
+      "sha256": "b40f04358d378374a992ea5e0816f3a26921face8d996139bb3b8b33a32663de"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainCurriculumTests.swift",
+      "sha256": "ae88efcc6a37e541f998b9c052ea50d733329f7d7e3fb8eb7a8ec76bfdce4e01"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainFeedbackTests.swift",
+      "sha256": "ff83ce15567b2ac791105c05bad0bea9ef0b0eabbcc1c0c61fa1b05a5fc15cf7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainLevelTests.swift",
+      "sha256": "77a88204156bc6dfe3c972fcf10983cfbaa939faa17bbe57060653dab9a37cb9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPlayRestoreTests.swift",
+      "sha256": "87630544e6898416dba7062a23a9dc2b3e2d763fd7ab537e7853d6e3619a728c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPlayTests.swift",
+      "sha256": "7154a3a2fee9368d6c837669595b61014701402b57ba7519df138986c3d87c18"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPrivacyAuditTests.swift",
+      "sha256": "0422c06a692d1fee63bdba8bbbf5ed1392a4dbc5c93dc7bc1f8e2c0a335532e5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainProbeTests.swift",
+      "sha256": "f8f4c6e56b5d130abd14c99f97b8367d82ee92d7de028f9ee00788b1e01a3dc0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainProgressTests.swift",
+      "sha256": "a44e2ef80ebbaf534bc92127e284a872247a775341bd7d783b19ee2b1822a3b1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPuzzleTests.swift",
+      "sha256": "752a3c17fb58dfc909ca697056ddafe785bacbd5279b09eeaf3c97622e96ab2c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainRegressionTests.swift",
+      "sha256": "533eef59a2a89c94a3d9e66ac7bf7622abb35214e8b72edc1ce3d0e170386a38"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainReplayTests.swift",
+      "sha256": "dca6c0600e175a85f902c93b1ed36a2f56e59a46962496f73139604c6c9d0cb8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainSolutionsTests.swift",
+      "sha256": "be5e13881688d905c4aef5f782f125dcbb1fdaa47c31ffff59a5af37c9834898"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainSolverTests.swift",
+      "sha256": "152a0711acdad7529f94ab15be2152b8d516848b204c39db9fb27fd2f67bab9e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainTutorialTests.swift",
+      "sha256": "7aea2b96019ade377569c93080cb739717227cf226bcbeca346b24fcef25ec9e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "e5d47edae773c8a5fdd9c0f16afb4c8b175340cf3b97437f06a7dc6807f14bd3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainExperience.swift",
+      "sha256": "c206703403235c65c163a75296040d2a2f4fbc4e526776e453c961d4ea6c10e1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainGeometryDrawing.swift",
+      "sha256": "3734a92364619f090807017c19970e904c3ec6214d65285f5c93cfc9ecfe5419"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainGuideViews.swift",
+      "sha256": "388c3d954c9e508bb5ef862757c76f3bd4b0f4dd595a38b48f72879dd9176641"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainInputView.swift",
+      "sha256": "536d2b3bbea5cc0c70d61eade43da3799026dacec9610c1c101bdac71ef6cfde"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainLitDrawing.swift",
+      "sha256": "55810503678bac6e2febf3d65eec81c1249d15a75daa2a6e0001044ce8409c43"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainPresenter.swift",
+      "sha256": "78f3f8ad526898a04c8f84ae692bf64f6a49f7fcac6f790fe4ef30f22042a873"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainShaders.swift",
+      "sha256": "c0635f18269ccfb199197712d7943847551ef95f50777255f35a9fc9cc08bb58"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainFaultTests.swift",
+      "sha256": "400a6c996363a10f84b1ef30525410db9f7fa51375e3df66fde3d4dd76bef291"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGoldenFrameTests.swift",
+      "sha256": "d2f8e424ba52a52ca297c36b795bd80387ddb959f1a927da57aa6a3db66980da"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGuideTests.swift",
+      "sha256": "a17b1c5852727686f374e03a7cb421a91d3a3a7a9c1c99fb88b1dba6c811b6df"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainInputTests.swift",
+      "sha256": "666ca82440404e7cf22f46a273e632f2082274a0f547fe6b85d7ea6b8b620e1c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainLitStillTests.swift",
+      "sha256": "29e839be910736a5e02cbbcc9a9c99be22964ca5288fe45caadab2b21819192e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainLookParityTests.swift",
+      "sha256": "c2671401750eaaf8a72df4612544d3b62311e9384813987bf2d1916e949b6208"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainMemoryTests.swift",
+      "sha256": "af2dee0d959841042339d8c4273b1316517bc1c501d2f76783c218f0443b9189"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainPersistenceStillTests.swift",
+      "sha256": "81bd08bc8533e517bac4cf6d5bf6b679ef7a7b01f0e0e9002e948c5703a563ac"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainPresenterTests.swift",
+      "sha256": "b57b8781178e7b453468adeab690fb3aee8eb60105ef0c9eac7609fea9b4147e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainSessionTests.swift",
+      "sha256": "472c53591918a6703c563838cf8f2ab27e1c41cc818713b64f67daa33420f987"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainShellTest.swift",
+      "sha256": "0eed9859359140737123c50db35ae715e5ebb32ee8a70756a6289efe8e7d9fe3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainStillTests.swift",
+      "sha256": "845a51dc12aae952737df17dfa4e00a54f20cd5ca3706a4ea29c9c252662fc4e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "319b67548824c3a5ca7e4e1187e11b2d660a1448d8d2eaec0135041c54470308"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "1082374f2b6855e57cdf89b1c13e03c2b2e746d663ab7728a7d98deb865ca944"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainClues.swift",
+      "sha256": "16134f121741496876c9fe99f1c51af08a14ee1e53cfcf7a633d3266b058e410"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainExperienceCore+QualityTier.swift",
+      "sha256": "c92a80a664af1a42bf7c6f57694ec60706a59e7269b247661acb971830ecfcd9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainExperienceCore.swift",
+      "sha256": "f888ea120baec6e7ea7569d88a698eab16373484a58bf9422c864b284b5b8725"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainGolden.swift",
+      "sha256": "edf7914e6afa28faadf32cb21d831a5bc48acca79ad0eaa637bd239b5dbf4196"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainInputMap.swift",
+      "sha256": "589ecf4550d4f59996df31db83e7d6c8c1070d943ff0508131f495a1ee96f805"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainInteraction.swift",
+      "sha256": "579a3ac536ad397fcb64e21f0c828f9c54674fc0731d5555cef59e0a0f5cb82f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainLook.swift",
+      "sha256": "d75c4c03577c471bf7e2b654d95e11c2964a1796237d0559f0d6b2eae310df2c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainPicking.swift",
+      "sha256": "e649f33253073b91c10391c7b9948c28b1e2e9892707f860770e516a4c90f0c9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSave.swift",
+      "sha256": "d2892abeb2a504e9cec4dcf9905714eb8c54d5aa83bbf2c1ad7993b8d4a60696"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainScenarios.swift",
+      "sha256": "92d7fc1c853a519c6b95b773332cb7bc39c02860547da3de28fb7325a4568368"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainScene.swift",
+      "sha256": "41315b4742bca16e92e90a88881c35b444b67639fd2450f075598863ca863001"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSceneCompiler.swift",
+      "sha256": "1431f4498930ff7155fe8bf699848a5d1f62adaf40f549287a95a2dd1f3cb777"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSchemaExample.swift",
+      "sha256": "7e8cb243bd2079654dd8c4b46ce01950a64b4c3b35ef9ed0472dfb3e2cde4440"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/FountainPartCodes.swift",
+      "sha256": "d7677b56d0b94dd655321859c68af5ea66a6a82f95c1f075e6db64d6cd625098"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/Scene/FountainShading.swift",
+      "sha256": "bb707d225cedb1384aedcb1d3dfd1410f2d10c5a21d3aebd8000239f02f6221f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainCluesTests.swift",
+      "sha256": "ce172fe69d7749c70476607b79a2df15eda4d2f5bc2d05b285ac08f7ae1ab6ca"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainExperienceCoreTests.swift",
+      "sha256": "a72946572b19c5cb985c5a77817f2ef93b42334078351428dbbfff76816a1748"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainFirstViewTests.swift",
+      "sha256": "20b2427ce063b88b3fb4209b2e5443ddf2ecd6a705bc9b14cc1fd056e5064d58"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainGoldenTests.swift",
+      "sha256": "8392e6be3e5ac3584db189282c3ad975f5d6f078c58fb71985dde0834cba5fd5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainInteractionTests.swift",
+      "sha256": "22f593c1c03434466454d894777b57901a5ac1bdcea654eaa89920e1f39d9eb1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainLookProbeTests.swift",
+      "sha256": "ba410be9b20cfba6b5c320bcc2498463453e47b430eb43788794837ea094cd23"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainLookTests.swift",
+      "sha256": "f444a8091a7aaf0d0ead757e9613cc9d911db6f79c9b344d83fdaaa0a7653c85"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainSaveTests.swift",
+      "sha256": "4f36e7d0564b924c95ba10bfdb84e5bde5583ad2f31ffb93c9ae3caa9c4f4ddd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainScenarioTests.swift",
+      "sha256": "b344b7cf4a4c16573190682274e561874a93d7fa0dddf88750d4e8924307b906"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainSceneProbeTests.swift",
+      "sha256": "d5a2481d883214dbdcef7e22e00e0ce1ce6670e797be194edbdd0ee11581e0a1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainSceneTests.swift",
+      "sha256": "665c70e8d950e836a3f7f4893bab029d6989fca043768abfe4335bde52309e26"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "d01c9933c0baa57db7efaade91fd376c7d77a654b5b08b47321513c5f9161dbd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "5d2895b58fc077ed850f2c60cd84cba7dec96f91ee021ec93f6bd7d91640ffd0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
+      "sha256": "cd0c5cec8589af1071b9e84a3854aa8314bdf05835a4fbaf3a242d7014a0f3a0"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+    "bessel-fountain-backdrop.frag": "c0229ed95be8fae89d5388af5c9d01027713c5624accc148c7e8ceacb8431e9a",
+    "bessel-fountain-crowns-clue.frag": "2ed95bf017684afe40ea33855ffcf8606f429aea06017e6dd2ab7ad96abcf680",
+    "bessel-fountain-crowns-highlight-clue.frag": "591be8c69c54f1ac6ae02c7182c809659b55b06c4e7bd2ab95a8b11b3e3208b3",
+    "bessel-fountain-crowns-highlight.frag": "69f6bc744d7b0dcd94e510c4b2979edc5b508df2556b84b62469543b132925f7",
+    "bessel-fountain-crowns.frag": "7cc188cc54ece37c9f4f8ff9714b5995061e60780d1e3ff2362985d8d5075341",
+    "bessel-fountain-emitter-highlight.frag": "0275b150583699685f1beabe1ade8b7e1b295a542596a8391df422faa4878cd8",
+    "bessel-fountain-emitter.frag": "f5e3b5ad1062cd808e32f94e289b4245b8b7165f1914a0db66338405c750fcb9",
+    "bessel-fountain-lids-clue.frag": "3a9bf2ed0eaa7245d931338515510699774d622a7d9e32bcad32aa0bb2a07490",
+    "bessel-fountain-lids-highlight-clue.frag": "9995b54e44efce6e118e969a17a972cf8700994e10c40b2ae7ce7e9cdbe17adf",
+    "bessel-fountain-lids-highlight.frag": "538ecc0737103af7eceff3e07c499540343c871eda10b30567ab1938d1c67ca2",
+    "bessel-fountain-lids.frag": "6684c45785eee7eed68fc992dc239055566e87681cf474675663630de4309e38",
+    "bessel-fountain-pump.frag": "2289ae859d8961db2949b80db3e1348c4f7a9ecd05b0a9cc61916335eee46b49",
+    "bessel-fountain-rim.frag": "9611110f7c7dc6042b7f64088a413e6ad9787313c0175f1a2443ff685df10d32",
+    "bessel-fountain-sheet.frag": "b15c1f334aef13a35a2b1f6093dab9a6882a17a707e55d81faebbca42f34da3f",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}

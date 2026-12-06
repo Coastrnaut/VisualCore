@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/bessel_fountain_regression.py",
+    "--only",
+    "package"
+  ],
+  "command": "python3 scripts/bessel_fountain_regression.py --only package",
+  "elapsed_seconds": 0.071,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:52:18+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.package-manifest.log",
+  "log_sha256": "1fb2d0ffa8de7eb1b2d10a8aae57017e52e14400331be0fc94ce8fecb69e58bc",
+  "name": "package-manifest",
+  "started": "2026-12-06T21:52:18+00:00",
+  "timed_out": false
+}

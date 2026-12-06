@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g07.bessel-fountain"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g07.bessel-fountain",
+  "elapsed_seconds": 0.036,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:52:42+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.no-device-claims.log",
+  "log_sha256": "33ab9dfcf942683c8f205ae4f38cdc79a52ea98fa5323692f576a2bba5d2f4e0",
+  "name": "no-device-claims",
+  "started": "2026-12-06T21:52:42+00:00",
+  "timed_out": false
+}

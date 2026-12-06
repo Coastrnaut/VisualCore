@@ -6270,14 +6270,17 @@ class GradientLocksmithRegressionTests(GameRegressionScriptCase, unittest.TestCa
 
 class BesselFountainRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Bessel Fountain regression command (feature R03-G07-09, T-R03G0709-017/018, User Story 5; research
-    D8) on the shared `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27, sim26, memory
-    and stills parts (no presenter run and no package part until R03-G07-10), `--only` and `--skip-simulator`, a
-    failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and the time limit of the
-    simulator parts, all with an injected runner (no process is spawned)."""
+    D8) on the shared `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27, sim26, memory,
+    stills and package parts (the presenter run and the package part since R03-G07-10), `--only` and
+    `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and
+    the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
 
     TOOL = "bessel_fountain_regression"
     NAME = "bessel-fountain"
     MODULE = "BesselFountain"
+    EXPERIENCE = "r03-g07.bessel-fountain"
+    PRESENTER = ("BesselFountainExperienceTests/BesselFountainPresenterTests "
+                 "BesselFountainExperienceTests/BesselFountainFaultTests")
     HOST_FAILING = "digestIsPinned"
     SUITES = ("BesselFountainCoreTests BesselFountainSceneTests "
               "BesselFountainExperienceTests/BesselFountainGuideTests "
@@ -6309,12 +6312,15 @@ class BesselFountainRegressionTests(GameRegressionScriptCase, unittest.TestCase)
     def test_a_run_over_the_limit_names_the_running_test(self):
         self.check_over_limit()
 
-    def test_the_settings_have_no_presenter_run_and_no_package_part(self):
+    def test_the_settings_have_the_presenter_run_and_the_package_part(self):
+        # R03-G07-10 T-R03G0710-020: the presenter and fault suites in a run of their own, the presenter memory
+        # suite in the memory part, and the package part.
         settings = self.tool.SETTINGS
-        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills"))
-        self.assertEqual(len(settings.simulator_runs), 2)
-        self.assertIsNone(settings.experience)
-        self.assertEqual(settings.memory_tests, ("BesselFountainExperienceTests/BesselFountainMemoryTests",))
+        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills", "package"))
+        self.assertEqual(len(settings.simulator_runs), 3)
+        self.assertEqual(settings.experience, "r03-g07.bessel-fountain")
+        self.assertEqual(settings.memory_tests, ("BesselFountainExperienceTests/BesselFountainMemoryTests",
+                                                 "BesselFountainExperienceTests/BesselFountainPresenterMemoryTests"))
         self.assertEqual(settings.memory_env, "TEST_RUNNER_BESSEL_FOUNTAIN_MEMORY_ISOLATED=1")
 
 
@@ -10823,6 +10829,20 @@ class GradientLocksmithDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest
     DEVICE_TASKS = ["T-R03G0604-020", "T-R03G0605-024", "T-R03G0606-033", "T-R03G0607-026", "T-R03G0608-024",
                     "T-R03G0609-026"]
     STEP = "device-rows-r03-g06"
+
+
+class BesselFountainDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G07-10 (T-R03G0710-021, T-R03G0710-022, FR-R03G0710-009, 010, SC-R03G0710-005, 008): Bessel
+    Fountain's rows BF-D1 ... BF-D8."""
+
+    GAME = "r03-g07.bessel-fountain"
+    FOLDER = "bessel-fountain"
+    STEM = "BesselFountain"
+    CODE = "R03-G07"
+    ROW = "BF"
+    DEVICE_TASKS = ["T-R03G0704-017", "T-R03G0705-023", "T-R03G0706-031", "T-R03G0707-024", "T-R03G0708-022",
+                    "T-R03G0709-023"]
+    STEP = "device-rows-r03-g07"
 
 
 if __name__ == "__main__":
