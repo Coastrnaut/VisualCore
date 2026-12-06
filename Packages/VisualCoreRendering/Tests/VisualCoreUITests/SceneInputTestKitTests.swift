@@ -9,6 +9,11 @@
 // tolerance on each edge, `frame(_:meetsTouchTarget:tolerance:)`, `frameDeviation(_:from:)`, `actionNames(of:)`,
 // `perform(_:on:)` per step, and `driveAccessibility` over two fake-driver views and a pure fake driver (the element
 // log, the entry log and the pure outputs agree; the trace reports a missing element and an action not offered).
+// R03-G06-06 T-R03G0606-048, T-R03G0606-049 (agent X): `elementFailures` passes a matching element and names
+// each mismatch (label, value, traits, static text that is a button, actions, frame, touch target, a missing element
+// unless it is hidden); `checkCameraDrag` over a small orbiting driver passes a drag that moves the camera (with and
+// without a log, each style), and names a drag that acts (once, or once per event), a pure driver that stays, a
+// wrong element count and a missing log entry.
 // Explicit types, plain loops, no wall-clock asserts.
 #if os(iOS)
 import Foundation
@@ -22,6 +27,109 @@ import VisualCoreScenes
 @MainActor
 private final class KitActionFlag {
     var ran: Bool = false
+}
+
+/// The one key command of the orbiting driver.
+enum DragProbeCommand: Sendable, Equatable {
+    /// Returns the camera to the authored view.
+    case resetView
+}
+
+/// The output of the orbiting driver: whether it acted, and the yaw after the call.
+struct DragProbeOutput: Equatable {
+    var acted: Bool
+    var yaw: Double
+}
+
+/// A pure driver whose moves orbit the camera by `step` radians of yaw each; with `acts` every output acts.
+struct DragProbeDriver: SceneInteractionDriving {
+    typealias Snapshot = Int
+    typealias State = Int
+
+    /// The yaw of one move, radians.
+    let step: Double
+    /// Whether every output reports an action.
+    let acts: Bool
+    /// The camera orbit.
+    var orbit: BoundedOrbit = BoundedOrbit(limits: FakeSceneDriver.limits)
+
+    var camera: OrbitCamera { orbit.camera }
+
+    mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: Int, state: Int,
+                         tick: Int) -> DragProbeOutput {
+        if event.phase == .moved { orbit.orbit(dYaw: step, dPitch: 0) }
+        return DragProbeOutput(acted: acts, yaw: orbit.yaw)
+    }
+
+    mutating func command(_ command: DragProbeCommand, state: Int, tick: Int) -> DragProbeOutput {
+        orbit.reset()
+        return DragProbeOutput(acted: false, yaw: orbit.yaw)
+    }
+
+    mutating func accessibility(_ action: ControlAction, control id: Int, state: Int, tick: Int) -> DragProbeOutput {
+        DragProbeOutput(acted: acts, yaw: orbit.yaw)
+    }
+
+    mutating func time(now: Double) -> DragProbeOutput {
+        DragProbeOutput(acted: false, yaw: orbit.yaw)
+    }
+
+    mutating func cancel() -> DragProbeOutput {
+        DragProbeOutput(acted: false, yaw: orbit.yaw)
+    }
+
+    static func isQuiet(_ output: DragProbeOutput, before: DragProbeDriver) -> Bool { true }
+
+    static var resetViewCommand: DragProbeCommand { .resetView }
+
+    static var keyBindings: [SceneKeyBinding<DragProbeCommand>] {
+        [SceneKeyBinding(input: "0", modifiers: [], command: .resetView)]
+    }
+
+    static func keyTitle(_ command: DragProbeCommand) -> String { "Reset view" }
+}
+
+/// A view over the orbiting driver with one adjustable control (id 0, a sphere at the origin).
+final class DragProbeView: SceneInteractionView<DragProbeDriver> {
+    /// A view named "drag-probe".
+    init() {
+        super.init(accessibilityIdentifier: "drag-probe")
+    }
+
+    /// Not supported: the view is made in code only.
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("DragProbeView is made in code only")
+    }
+
+    /// Hands the view `driver` and a scene.
+    func update(_ driver: DragProbeDriver) {
+        replaceDriver(driver)
+        setScene(snapshot: 1, state: 1, tick: 1)
+    }
+
+    override func elementModel() -> [SceneElement] {
+        guard let control = try? ObjectControl(id: 0, label: "Ball", value: "", kind: .adjustable) else { return [] }
+        return projectedElements(controls: [control],
+                                 framing: [Pickable(id: 0, shape: .sphere(center: Vec3(0, 0, 0), radius: 0.5))])
+    }
+}
+
+/// An element with `label`, `value`, `traits`, `actions` and `frame` in a fresh container.
+@MainActor
+private func kitElement(_ label: String, value: String, traits: UIAccessibilityTraits, actions: [String],
+                        frame: CGRect) -> UIAccessibilityElement {
+    let element: UIAccessibilityElement = UIAccessibilityElement(accessibilityContainer: UIView())
+    element.accessibilityLabel = label
+    element.accessibilityValue = value
+    element.accessibilityTraits = traits
+    var custom: [UIAccessibilityCustomAction] = []
+    for name in actions {
+        custom.append(UIAccessibilityCustomAction(name: name) { (_) -> Bool in true })
+    }
+    element.accessibilityCustomActions = custom
+    element.accessibilityFrameInContainerSpace = frame
+    return element
 }
 
 @MainActor @Suite struct SceneInputTestKitTests {
@@ -152,6 +260,131 @@ private final class KitActionFlag {
                                                                     offered: false)
         #expect(missing.trace == [wanted], "no element 9, so Undo is not offered: \(missing.trace)")
         #expect(missing.outputs.count == 1, "the pure path still answers")
+    }
+
+    @Test func elementFailuresNameEachMismatch() throws {
+        let wheel: ObjectControl = try ObjectControl(id: 0, label: "Wheel 1", value: "3", kind: .adjustable,
+                                                     actions: ["Check"])
+        let pin: ObjectControl = try ObjectControl(id: 1000, label: "Pin 1", value: "held", kind: .staticElement)
+        let traits: (ObjectControl) -> UIAccessibilityTraits = { (control: ObjectControl) -> UIAccessibilityTraits in
+            control.kind == .staticElement ? .staticText : .adjustable
+        }
+        let frame: CGRect = CGRect(x: 10, y: 20, width: 50, height: 50)
+        let model: [SceneElement] = [
+            SceneElement(id: 0, label: "Wheel 1", value: "3", kind: .adjustable, actions: ["Check"], hint: nil,
+                         frame: SceneFrame(x: 10, y: 20, width: 50, height: 50), isHidden: false),
+            SceneElement(id: 1000, label: "Pin 1", value: "held", kind: .staticElement, actions: [], hint: nil,
+                         frame: SceneFrame(x: 10, y: 20, width: 50, height: 50), isHidden: false),
+        ]
+        let good: [Int: UIAccessibilityElement] = [
+            0: kitElement("Wheel 1", value: "3", traits: .adjustable, actions: ["Check"], frame: frame),
+            1000: kitElement("Pin 1", value: "held", traits: .staticText, actions: [], frame: frame),
+        ]
+        let passed: [String] = SceneAccessibilityProbe.elementFailures(
+            "gl-001", controls: [wheel, pin], elements: good, model: model, traits: traits, touchTarget: 44,
+            tolerance: 0.5)
+        #expect(passed.isEmpty, "matching elements pass: \(passed)")
+
+        let small: CGRect = CGRect(x: 12, y: 20, width: 30, height: 30)
+        let bad: [Int: UIAccessibilityElement] = [
+            0: kitElement("Wheel one", value: "4", traits: .button, actions: [], frame: small),
+            1000: kitElement("Pin 1", value: "held", traits: [.staticText, .button], actions: [], frame: frame),
+        ]
+        let failed: [String] = SceneAccessibilityProbe.elementFailures(
+            "gl-001", controls: [wheel, pin], elements: bad, model: model, traits: traits, touchTarget: 44,
+            tolerance: 0.5)
+        let modelFrame: SceneFrame = model[0].frame
+        let none: [String] = []
+        let wanted: [String] = [
+            "gl-001: element 0 label Wheel one vs Wheel 1",
+            "gl-001: Wheel one: value",
+            "gl-001: Wheel one: traits",
+            "gl-001: Wheel one: actions \(none) vs [\"Check\"]",
+            "gl-001: Wheel one: element \(small) holds the model frame \(modelFrame)",
+            "gl-001: Wheel one: frame \(small) is at least the touch target",
+            "gl-001: Pin 1: static, not a button",
+        ]
+        #expect(failed == wanted, "each mismatch in check order: \(failed)")
+
+        let missing: [String] = SceneAccessibilityProbe.elementFailures(
+            "gl-001", controls: [wheel, pin], elements: [:], model: model, traits: traits, touchTarget: 44,
+            tolerance: 0.5)
+        #expect(missing == ["gl-001: control 0 (Wheel 1) has no element",
+                            "gl-001: control 1000 (Pin 1) has no element"], "every missing element: \(missing)")
+        let hidden: [String] = SceneAccessibilityProbe.elementFailures(
+            "gl-001", controls: [wheel, pin], elements: [:], model: model, visible: [0], traits: traits,
+            touchTarget: 44, tolerance: 0.5)
+        #expect(hidden == ["gl-001: control 0 (Wheel 1) has no element"], "a hidden control may lack one")
+    }
+
+    /// A view over `driver` at 390 × 844 points, with its log.
+    private func dragView(_ driver: DragProbeDriver) -> (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) {
+        let view: DragProbeView = DragProbeView()
+        let log: SceneOutputLog<DragProbeOutput> = view.mountForTesting(viewport: Vec2(390, 844))
+        view.update(driver)
+        return (view, log)
+    }
+
+    /// `checkCameraDrag` of a four-move drag on `view` against `pure`.
+    private func drag(_ view: DragProbeView, log: SceneOutputLog<DragProbeOutput>?, pure: DragProbeDriver,
+                      style: CameraDragStyle = CameraDragStyle()) -> CameraDragResult {
+        let events: [PointerEvent] = ScenePointerScript.drag(from: Vec2(30, 30), step: Vec2(20, 0), moves: 4)
+        return SceneAccessibilityProbe.checkCameraDrag(
+            "t-001", events: events, view: view, log: log, pure: pure, viewport: Vec2(390, 844), snapshot: 1,
+            state: 1, tick: 1, authored: pure.camera, style: style,
+            hasAction: { (output: DragProbeOutput) -> Bool in output.acted })
+    }
+
+    @Test func cameraDragPassesAMovingDrag() {
+        let moving: DragProbeDriver = DragProbeDriver(step: 0.05, acts: false)
+        let styles: [CameraDragStyle] = [
+            CameraDragStyle(),
+            CameraDragStyle(checksEachEvent: true, elementCount: 1),
+            CameraDragStyle(usesResetFlag: true),
+        ]
+        for (index, style) in styles.enumerated() {
+            let mounted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+            #expect(!mounted.view.showsResetView, "style \(index): no Reset view before the drag")
+            let result: CameraDragResult = drag(mounted.view, log: mounted.log, pure: moving, style: style)
+            #expect(result.reset, "style \(index): Reset view after the drag")
+            #expect(result.failures.isEmpty, "style \(index): a moving drag passes: \(result.failures)")
+            #expect(mounted.view.driver?.camera == moving.camera, "style \(index): the reset ran on the view")
+            #expect(!mounted.view.showsResetView, "style \(index): Reset view gone")
+        }
+        let unlogged: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        #expect(drag(unlogged.view, log: nil, pure: moving).failures.isEmpty, "without a log: no outputs check")
+    }
+
+    @Test func cameraDragNamesEachFault() {
+        let acting: DragProbeDriver = DragProbeDriver(step: 0.05, acts: true)
+        let once: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(acting)
+        let whole: CameraDragResult = drag(once.view, log: once.log, pure: acting)
+        #expect(whole.failures == ["t-001: a camera drag gives no action"], "one failure for the drag")
+        let each: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(acting)
+        let perEvent: CameraDragResult = drag(each.view, log: each.log, pure: acting,
+                                              style: CameraDragStyle(checksEachEvent: true))
+        var six: [String] = []
+        for _ in 0..<6 { six.append("t-001: a camera drag gives no action") }
+        #expect(perEvent.failures == six, "one failure per acting event: \(perEvent.failures.count)")
+
+        let moving: DragProbeDriver = DragProbeDriver(step: 0.05, acts: false)
+        let still: DragProbeDriver = DragProbeDriver(step: 0, acts: false)
+        let mounted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        let stayed: CameraDragResult = drag(mounted.view, log: mounted.log, pure: still)
+        #expect(stayed.reset, "the view still moved")
+        #expect(stayed.failures == ["t-001: camera drag outputs", "t-001: camera drag: camera",
+                                    "t-001: the camera drag moved the camera"],
+                "a pure driver that stays: \(stayed.failures)")
+
+        let counted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        let wrongCount: CameraDragResult = drag(counted.view, log: counted.log, pure: moving,
+                                                style: CameraDragStyle(elementCount: 2))
+        #expect(wrongCount.failures == ["t-001: the elements stay after a camera drag"], "two elements wanted")
+
+        let early: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        let extra: SceneOutputLog<DragProbeOutput> = SceneOutputLog<DragProbeOutput>()
+        let unlogged: CameraDragResult = drag(early.view, log: extra, pure: moving)
+        #expect(unlogged.failures == ["t-001: camera drag outputs"], "a log that missed the drag")
     }
 
     @Test func placeForTestingSetsTheFrame() {

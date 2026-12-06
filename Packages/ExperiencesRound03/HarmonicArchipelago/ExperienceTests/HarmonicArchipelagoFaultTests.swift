@@ -60,6 +60,8 @@
 // on the first adjustable island of ha-001 whose phase control a view point picks, else the rock drag on its mode
 // control. Every issue text is unchanged. Seed 0 everywhere; small frames; at most 120 frames; no sleep, no clock, no
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
+// `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -228,14 +230,8 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
             try Self.inputView(for: shell)
         let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[id]
         let element: UIAccessibilityElement = try #require(found, "control \(id) has an accessibility element")
-        element.accessibilityIncrement()
-        _ = element.accessibilityActivate()
-        #expect(made.forwarder.sent == [ArchipelagoPortForwarder.text(turn)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([turn])
-        #expect(try kit.digest(shell) == bare, "the accessibility tune differs from \(turn.control)")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the tune is blank")
-        try kit.close(shell, host, label: "F011")
+        try await FaultChecks.accessibilityTurn(kit, shell: shell, host: host, element: element,
+                                                forwarder: made.forwarder, control: turn, unit: "tune")
     }
 
     // MARK: - F012/F037 corrupt save checksum

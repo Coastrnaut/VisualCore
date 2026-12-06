@@ -66,6 +66,10 @@
 // element–entry–pure loop delegate to `SceneAccessibilityProbe` in VisualCoreUI (`actionNames(of:)`,
 // `frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`, `driveAccessibility`); same comparisons, same
 // expectation messages, every probe line is unchanged.
+// R03-G06-06 T-R03G0606-048, 049, 051 (agent X): the per-control element check, the camera-drag and Reset-view
+// check and the pick-point search delegate to `SceneAccessibilityProbe.elementFailures`, `checkCameraDrag`
+// (VisualCoreUI) and `PickableSampling.point(among:…)` / `firstPoint(among:…)` (VisualCoreScenes); same order, same
+// arithmetic, the same expectation texts (recorded as issues), every pointer transcript and probe line unchanged.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -229,11 +233,6 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
                                  viewport: view)?.point
     }
 
-    /// Whether `point` lies at least `margin` inside `view`.
-    static func inside(_ point: Vec2, view: Vec2) -> Bool {
-        point.x > margin && point.x < view.x - margin && point.y > margin && point.y < view.y - margin
-    }
-
     /// The pick of `point` at `camera` in `view` with the standard touch radius.
     static func pick(_ fixture: Fixture, _ point: Vec2, camera: OrbitCamera, view: Vec2) -> LockPick {
         GradientLocksmithPicking.pick(at: point, viewport: view, camera: camera, pickables: fixture.pickables,
@@ -244,22 +243,25 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
     /// (with `twist`, at least `twistClearance` from its projected centre), or nil.
     static func partPoint(_ fixture: Fixture, id: Int, wanted: LockPick, camera: OrbitCamera,
                           view: Vec2 = GradientLocksmithInputTests.viewport, twist: RingTwist? = nil) -> Vec2? {
-        for world in PickableSampling.points(of: id, in: fixture.pickables, limit: vertexLimit) {
-            guard let point = screen(world, camera: camera, view: view), inside(point, view: view) else { continue }
-            if let twist, (point - twist.centre).length <= twistClearance { continue }
-            if pick(fixture, point, camera: camera, view: view) == wanted { return point }
-        }
-        return nil
+        PickableSampling.point(
+            among: PickableSampling.points(of: id, in: fixture.pickables, limit: vertexLimit), viewport: view,
+            margin: margin, clearOf: twist?.centre, clearance: twistClearance,
+            project: { (world: Vec3) -> Vec2? in screen(world, camera: camera, view: view) },
+            accepts: { (point: Vec2) -> Bool in pick(fixture, point, camera: camera, view: view) == wanted })
     }
 
     /// The first pin p and a view point that picks it at `camera` in `view`, or nil.
     static func pinPoint(_ fixture: Fixture, camera: OrbitCamera,
                          view: Vec2 = GradientLocksmithInputTests.viewport) -> (pin: Int, point: Vec2)? {
-        for world in PickableSampling.points(of: pinsID, in: fixture.pickables, limit: vertexLimit) {
-            guard let point = screen(world, camera: camera, view: view), inside(point, view: view) else { continue }
-            if case .pin(let pin) = pick(fixture, point, camera: camera, view: view) { return (pin, point) }
-        }
-        return nil
+        let found: (point: Vec2, hit: Int)? = PickableSampling.firstPoint(
+            among: PickableSampling.points(of: pinsID, in: fixture.pickables, limit: vertexLimit), viewport: view,
+            margin: margin, project: { (world: Vec3) -> Vec2? in screen(world, camera: camera, view: view) },
+            hit: { (point: Vec2) -> Int? in
+                if case .pin(let pin) = pick(fixture, point, camera: camera, view: view) { return pin }
+                return nil
+            })
+        guard let found else { return nil }
+        return (found.hit, found.point)
     }
 
     /// The first point of a coarse scan of `view` that picks nothing at `camera`, or nil.
@@ -498,32 +500,11 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
         }
         #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
                 "\(id): no Reset view action")
-        for control in controls {
-            guard let element = before[control.id] else {
-                if visibleIDs.contains(control.id) {
-                    Issue.record("\(id): control \(control.id) (\(control.label)) has no element")
-                }
-                continue
-            }
-            let label: String = element.accessibilityLabel ?? ""
-            #expect(label == control.label, "\(id): element \(control.id) label \(label) vs \(control.label)")
-            #expect((element.accessibilityValue ?? "") == control.value, "\(id): \(label): value")
-            let traits: UIAccessibilityTraits = expectedTraits(control, level: level)
-            #expect(element.accessibilityTraits.contains(traits), "\(id): \(label): traits")
-            if traits == .staticText {
-                #expect(!element.accessibilityTraits.contains(.button), "\(id): \(label): static, not a button")
-            }
-            let names: [String] = SceneAccessibilityProbe.actionNames(of: element)
-            #expect(names == control.actions, "\(id): \(label): actions \(names) vs \(control.actions)")
-            let frame: CGRect = element.accessibilityFrameInContainerSpace
-            for want in model where want.id == control.id && !want.isHidden {
-                let f: SceneFrame = want.frame
-                let holds: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: frameTolerance)
-                #expect(holds, "\(id): \(label): element \(frame) holds the model frame \(f)")
-                #expect(SceneAccessibilityProbe.frame(frame, meetsTouchTarget: touchTarget, tolerance: frameTolerance),
-                        "\(id): \(label): frame \(frame) is at least the touch target")
-            }
-        }
+        let elementFailures: [String] = SceneAccessibilityProbe.elementFailures(
+            id, controls: controls, elements: before, model: model, visible: visibleIDs,
+            traits: { (control: ObjectControl) -> UIAccessibilityTraits in expectedTraits(control, level: level) },
+            touchTarget: touchTarget, tolerance: frameTolerance)
+        for failure in elementFailures { Issue.record(Comment(rawValue: failure)) }
 
         // Element actions: the UIKit element and the view entry give the pure accessibility outputs.
         var accessCases: [(name: String, control: Int, steps: [ControlAction])] = [
@@ -665,35 +646,14 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
         #expect(empty != nil, "\(id): a point of the view picks nothing")
         if let empty {
             let dx: Double = empty.x < viewport.x / 2 ? 120 : -120
-            var pure: GradientLocksmithInteraction = makePure(fixture)
-            var pureOutputs: [LockInteractionOutput] = []
             let events: [PointerEvent] = ScenePointerScript.drag(from: empty, to: Vec2(empty.x + dx, empty.y),
                                                                  moves: dragMoves, t0: 20)
-            let logged: Int = fresh.log.outputs.count
-            for event in events {
-                fresh.view.send(event)
-                pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: fixture.snapshot, state: state,
-                                               tick: tick))
-            }
-            #expect(actions(pureOutputs).isEmpty, "\(id): a camera drag gives no action")
-            #expect(Array(fresh.log.outputs.dropFirst(logged)) == pureOutputs, "\(id): camera drag outputs")
-            #expect(controller(fresh.view)?.camera == pure.camera, "\(id): camera drag: camera")
-            #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
-            #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(!SceneAccessibilityProbe.elements(of: fresh.view).isEmpty,
-                    "\(id): the elements stay after a camera drag")
-            var resetAction: UIAccessibilityCustomAction? = nil
-            for action in fresh.view.accessibilityCustomActions ?? []
-                where action.name == SceneAccessibility.resetViewName {
-                resetAction = action
-            }
-            if let resetAction, let handler = resetAction.actionHandler { _ = handler(resetAction) }
-            _ = pure.command(.resetView, state: state, tick: tick)
-            #expect(controller(fresh.view)?.camera == pure.camera, "\(id): Reset view: camera")
-            #expect(pure.camera == authored, "\(id): Reset view returns the authored view")
-            #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
-                    "\(id): no Reset view once the camera is back")
+            let dragged: CameraDragResult = SceneAccessibilityProbe.checkCameraDrag(
+                id, events: events, view: fresh.view, log: fresh.log, pure: makePure(fixture), viewport: viewport,
+                snapshot: fixture.snapshot, state: state, tick: tick, authored: authored,
+                hasAction: { (output: LockInteractionOutput) -> Bool in !output.actions.isEmpty })
+            for failure in dragged.failures { Issue.record(Comment(rawValue: failure)) }
+            reset = dragged.reset
         }
         print("PROBE input-view \(id) keys=\(commands.count) elements=\(before.count) wheels=\(level.wheels.count) "
               + "pins=\(level.pins.count) tap=\(tapped) pin=\(pinned) twist=\(twisted) reset=\(reset)")

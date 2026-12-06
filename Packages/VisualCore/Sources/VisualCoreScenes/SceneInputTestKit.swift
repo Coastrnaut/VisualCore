@@ -8,6 +8,13 @@
 //   - `PickableSampling.points(of:in:limit:)`: the world points of one pickable (tube or ribbon samples, mesh
 //     vertices, none for any other shape), at most `limit`, evenly strided from the middle of the first stride;
 //   - `SceneOutputLog`: the list of outputs an input view handed to its output handler, in order.
+// R03-G06-06 T-R03G0606-051 (agent X): the pick-point search of Gradient Locksmith's and Color Alchemy Spires' input
+// tests (`partPoint`, `pinPoint`), lifted with the same order and arithmetic:
+//   - `PickableSampling.centroids(of:limit:)`: the centroids of a mesh's triangles, every max(1, count ÷ limit)-th
+//     triangle from the first;
+//   - `PickableSampling.firstPoint(among:viewport:margin:clearOf:clearance:project:hit:)` and
+//     `point(among:viewport:margin:clearOf:clearance:project:accepts:)`: the first world point that projects on screen
+//     (more than `margin` inside the viewport), lies more than `clearance` from a twist centre and is picked as wanted.
 // Test support (rule R5): compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`, never in a Release app. Pure and
 // deterministic: no clock, no randomness, no UIKit.
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -137,6 +144,66 @@ public enum PickableSampling {
             i += stride
         }
         return out
+    }
+
+    /// The centroids ((a + b + c) ÷ 3 per axis) of the triangles of `mesh`: every max(1, count ÷ `limit`)-th
+    /// triangle from the first, in order (about `limit` of them, all when there are fewer; none without triangles).
+    ///
+    /// Precondition: `limit` ≥ 1. Range: 0 … count points. Cost: O(min(count, limit)). Deterministic.
+    public static func centroids(of mesh: Mesh, limit: Int) -> [Vec3] {
+        precondition(limit >= 1, "PickableSampling needs a positive limit")
+        let count: Int = mesh.triangleCount
+        var out: [Vec3] = []
+        guard count > 0 else { return out }
+        let stride: Int = max(1, count / limit)
+        var t: Int = 0
+        while t < count {
+            let a: Vec3 = mesh.positions[Int(mesh.indices[t * 3])]
+            let b: Vec3 = mesh.positions[Int(mesh.indices[t * 3 + 1])]
+            let c: Vec3 = mesh.positions[Int(mesh.indices[t * 3 + 2])]
+            out.append(Vec3((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3))
+            t += stride
+        }
+        return out
+    }
+
+    /// Whether view point `point` lies more than `margin` points inside a viewport of `viewport` points on every
+    /// edge (strict comparisons, as the input tests' `inside`).
+    ///
+    /// Range: any finite point; a margin of half a side or more admits nothing. Cost: O(1). Deterministic.
+    public static func isInside(_ point: Vec2, viewport: Vec2, margin: Double) -> Bool {
+        point.x > margin && point.x < viewport.x - margin && point.y > margin && point.y < viewport.y - margin
+    }
+
+    /// The first of `worlds`, in order, whose view point (`project`, nil behind the camera) lies inside the viewport
+    /// (``isInside(_:viewport:margin:)``), more than `clearance` points from `centre` when one is given, and that
+    /// `hit` answers with a value; that view point and value, or nil when none does.
+    ///
+    /// Range: any points (empty: nil). Cost: O(n) calls of `project` and at most n of `hit`. Deterministic when the
+    /// closures are.
+    public static func firstPoint<Hit>(among worlds: [Vec3], viewport: Vec2, margin: Double,
+                                       clearOf centre: Vec2? = nil, clearance: Double = 0, project: (Vec3) -> Vec2?,
+                                       hit: (Vec2) -> Hit?) -> (point: Vec2, hit: Hit)? {
+        for world in worlds {
+            guard let point = project(world), isInside(point, viewport: viewport, margin: margin) else { continue }
+            if let centre, (point - centre).length <= clearance { continue }
+            if let value = hit(point) { return (point, value) }
+        }
+        return nil
+    }
+
+    /// The view point of ``firstPoint(among:viewport:margin:clearOf:clearance:project:hit:)`` for a yes-or-no pick:
+    /// the first on-screen point clear of `centre` that `accepts` (for example "the pick names the wanted part").
+    ///
+    /// Range: any points (empty: nil). Cost: O(n) calls of `project` and at most n of `accepts`. Deterministic when
+    /// the closures are.
+    public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
+                             clearance: Double = 0, project: (Vec3) -> Vec2?,
+                             accepts: (Vec2) -> Bool) -> Vec2? {
+        let found: (point: Vec2, hit: Bool)? = firstPoint(
+            among: worlds, viewport: viewport, margin: margin, clearOf: centre, clearance: clearance,
+            project: project, hit: { (point: Vec2) -> Bool? in accepts(point) ? true : nil })
+        return found?.point
     }
 }
 

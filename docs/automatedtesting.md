@@ -194,6 +194,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   simulators; a test file cannot call `Mesh`'s memberwise initializer (internal), use `Mesh.plane()` and mutate the
   public arrays; when a type conforms to two protocols that both give a default for the same requirement
   (`reframe(viewport:)`), the conformance is ambiguous and the type must declare the member itself.
+  Round 3 shared the per-control element check, the camera-drag and Reset-view check, the accessibility summary, the
+  pick-point search, the highlight-parity readback and the F011 body: a shared check returns its failure texts and the
+  game records them, so a kit needs no Testing import and its own tests can compare the texts.
 - **A shared carry flow, selection highlight, input ranges and input host** (R03-G05-06, 2026-12-05).
   - `CarryGesture` (`--filter CarryGestureTests`, 16 tests), `SelectionHighlight` and `SceneInputRanges` (`--filter
     "SelectionHighlightTests|SceneInputRangesTests"`) run on the host; `SceneInputHost` runs on the simulator

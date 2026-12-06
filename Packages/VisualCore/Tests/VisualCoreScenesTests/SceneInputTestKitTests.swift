@@ -9,6 +9,9 @@
 //   - the output log keeps every output in order;
 //   - the exclusive pixels of two overlapping squares are the own square minus the other, eroded by 1, and empty
 //     for no own mesh.
+// R03-G06-06 T-R03G0606-051 (agent X): the pick-point search — triangle centroids every max(1, count ÷ limit)-th
+// triangle, the strict inside-margin test, and the first point that projects on screen, clears a twist centre and is
+// picked (off-screen, edge, too-close and refused points skipped in order; nil when none).
 // Explicit types, plain loops; every test runs in milliseconds.
 import Foundation
 import Testing
@@ -113,6 +116,79 @@ private func kitSquare(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -
         #expect(PickableSampling.points(of: 4, in: pickables, limit: 4).isEmpty, "no points of a sphere")
         #expect(PickableSampling.points(of: 9, in: pickables, limit: 4).isEmpty, "no points of a missing id")
         #expect(PickableSampling.points(of: 5, in: pickables, limit: 4) == samples.positions, "a tube's samples")
+    }
+
+    @Test func centroidsStrideTheTriangles() {
+        var positions: [Vec3] = []
+        var indices: [UInt32] = []
+        for t in 0..<6 {
+            let x: Double = Double(t) * 3
+            positions.append(Vec3(x, 0, 0))
+            positions.append(Vec3(x + 3, 0, 3))
+            positions.append(Vec3(x, 3, 6))
+            let base: UInt32 = UInt32(t * 3)
+            indices.append(base)
+            indices.append(base + 1)
+            indices.append(base + 2)
+        }
+        let mesh: Mesh = kitMesh(positions, indices)
+        var all: [Vec3] = []
+        for t in 0..<6 { all.append(Vec3(Double(t) * 3 + 1, 1, 3)) }
+        #expect(PickableSampling.centroids(of: mesh, limit: 10) == all, "every triangle under the limit")
+        #expect(PickableSampling.centroids(of: mesh, limit: 6) == all, "every triangle at the limit")
+        let strided: [Vec3] = PickableSampling.centroids(of: mesh, limit: 3)
+        #expect(strided == [all[0], all[2], all[4]], "stride 2 from the first: \(strided)")
+        let four: [Vec3] = PickableSampling.centroids(of: mesh, limit: 4)
+        #expect(four == all, "stride max(1, 6 / 4) = 1: \(four.count)")
+        #expect(PickableSampling.centroids(of: kitMesh([], []), limit: 3).isEmpty, "no triangles: no centroids")
+    }
+
+    @Test func insideIsStrictOnEveryEdge() {
+        let viewport: Vec2 = Vec2(100, 200)
+        #expect(PickableSampling.isInside(Vec2(50, 100), viewport: viewport, margin: 20), "the centre is inside")
+        #expect(!PickableSampling.isInside(Vec2(20, 100), viewport: viewport, margin: 20), "on the left margin")
+        #expect(!PickableSampling.isInside(Vec2(80, 100), viewport: viewport, margin: 20), "on the right margin")
+        #expect(!PickableSampling.isInside(Vec2(50, 20), viewport: viewport, margin: 20), "on the top margin")
+        #expect(!PickableSampling.isInside(Vec2(50, 180), viewport: viewport, margin: 20), "on the bottom margin")
+        #expect(PickableSampling.isInside(Vec2(20.5, 179.5), viewport: viewport, margin: 20), "just inside")
+    }
+
+    @Test func firstPointSkipsInOrder() {
+        let viewport: Vec2 = Vec2(100, 100)
+        // World x, y are the view point; z < 0 is behind the camera.
+        let worlds: [Vec3] = [
+            Vec3(50, 50, -1),   // behind the camera
+            Vec3(5, 50, 0),     // inside the margin
+            Vec3(52, 50, 0),    // too close to the centre (50, 50)
+            Vec3(30, 30, 0),    // refused by the pick
+            Vec3(70, 30, 0),    // picked: part 2
+            Vec3(30, 70, 0),    // picked too, but later
+        ]
+        let project: (Vec3) -> Vec2? = { (world: Vec3) -> Vec2? in
+            world.z < 0 ? nil : Vec2(world.x, world.y)
+        }
+        let hit: (Vec2) -> Int? = { (point: Vec2) -> Int? in point.x > 40 ? 2 : (point.y > 50 ? 3 : nil) }
+        let found: (point: Vec2, hit: Int)? = PickableSampling.firstPoint(
+            among: worlds, viewport: viewport, margin: 10, clearOf: Vec2(50, 50), clearance: 5, project: project,
+            hit: hit)
+        #expect(found?.point == Vec2(70, 30), "the first usable picked point: \(String(describing: found?.point))")
+        #expect(found?.hit == 2, "with its pick")
+        let unguarded: (point: Vec2, hit: Int)? = PickableSampling.firstPoint(
+            among: worlds, viewport: viewport, margin: 10, project: project, hit: hit)
+        #expect(unguarded?.point == Vec2(52, 50), "without a centre nothing is too close")
+        let atClearance: Vec2? = PickableSampling.point(
+            among: [Vec3(55, 50, 0), Vec3(56, 50, 0)], viewport: viewport, margin: 10, clearOf: Vec2(50, 50),
+            clearance: 5, project: project, accepts: { (_: Vec2) -> Bool in true })
+        #expect(atClearance == Vec2(56, 50), "a point exactly at the clearance is skipped")
+        let accepted: Vec2? = PickableSampling.point(
+            among: worlds, viewport: viewport, margin: 10, clearOf: Vec2(50, 50), clearance: 5, project: project,
+            accepts: { (point: Vec2) -> Bool in point.y > 50 })
+        #expect(accepted == Vec2(30, 70), "the yes-or-no form: \(String(describing: accepted))")
+        let none: Vec2? = PickableSampling.point(among: worlds, viewport: viewport, margin: 10, project: project,
+                                                 accepts: { (_: Vec2) -> Bool in false })
+        #expect(none == nil, "no accepted point: nil")
+        #expect(PickableSampling.point(among: [], viewport: viewport, margin: 10, project: project,
+                                       accepts: { (_: Vec2) -> Bool in true }) == nil, "no points: nil")
     }
 
     @MainActor @Test func outputLogKeepsTheOrder() {

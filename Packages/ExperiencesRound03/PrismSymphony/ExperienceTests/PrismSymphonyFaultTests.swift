@@ -55,6 +55,8 @@
 // of 0.375 step travels, one action) on the first adjustable prism of ps-001 that a view point picks. Seed 0
 // everywhere; small frames; at most 120 frames; no sleep, no clock, no wall-clock assertion. Explicit types, plain
 // loops.
+// R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
+// `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -197,14 +199,9 @@ typealias PrismPortForwarder = ExperiencePortForwarder<PrismSymphonyAction>
         let made: (view: PrismSymphonyInputView, forwarder: PrismPortForwarder) = try Self.inputView(for: shell)
         let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[prism]
         let element: UIAccessibilityElement = try #require(found, "prism \(prism) has an accessibility element")
-        element.accessibilityIncrement()
-        _ = element.accessibilityActivate()
-        #expect(made.forwarder.sent == [PrismPortForwarder.text(turn)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([turn])
-        #expect(try kit.digest(shell) == bare, "the accessibility turn differs from prism.turn [p, 1]")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turn is blank")
-        try kit.close(shell, host, label: "F011")
+        try await FaultChecks.accessibilityTurn(kit, shell: shell, host: host, element: element,
+                                                forwarder: made.forwarder, control: turn,
+                                                reference: "prism.turn [p, 1]")
     }
 
     // MARK: - F012/F037 corrupt save checksum

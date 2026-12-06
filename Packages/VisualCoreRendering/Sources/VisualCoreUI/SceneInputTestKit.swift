@@ -17,6 +17,14 @@
 //     parity loop (one step on the UIKit element, the same step through `performAccessibility(id:action:)` of a
 //     second view, the pure `accessibility` output), with an `AccessibilityStepTrace` per step for the caller's
 //     expectations.
+// R03-G06-06 T-R03G0606-048, T-R03G0606-049 (agent X): two more checks the input tests each kept, lifted
+// with the same comparisons, order and expectation texts (the caller records each returned failure text):
+//   - `SceneAccessibilityProbe.elementFailures(_:controls:elements:model:visible:traits:touchTarget:tolerance:)`: per
+//     control the element's label, value, traits (static text not a button), action names, and a frame that holds
+//     the model frame and meets the touch target;
+//   - `SceneAccessibilityProbe.checkCameraDrag(_:events:view:log:pure:viewport:snapshot:state:tick:authored:style:
+//     hasAction:)`: a camera drag over empty space gives no action and moves the camera like the pure driver, "Reset
+//     view" appears, the elements stay, and the container's "Reset view" restores the authored view and disappears.
 // Test support (rule R5): compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`, never in a Release app.
 #if os(iOS)
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -170,6 +178,114 @@ public enum SceneAccessibilityProbe {
         return (outputs, trace)
     }
 
+    /// The failure texts of the per-control element check of the input tests, in check order (empty when every
+    /// control passes). For each control of `controls`: its UIKit element in `elements` (a missing one fails, unless
+    /// `visible` is given and does not hold the control's id), the element's label and value equal the control's,
+    /// its traits hold `traits(control)` (and, when that is `.staticText`, not `.button`), its action names equal the
+    /// control's, and for each visible entry of `model` with the control's id the element frame holds the entry's
+    /// frame and meets `touchTarget`, both within `tolerance` points. Each text begins with "`id`: ".
+    ///
+    /// Range: any controls (empty: no failures). Cost: O(c · m) for c controls and m model entries. Deterministic.
+    public static func elementFailures(_ id: String, controls: [ObjectControl], elements: [Int: UIAccessibilityElement],
+                                       model: [SceneElement], visible: Set<Int>? = nil,
+                                       traits: (ObjectControl) -> UIAccessibilityTraits, touchTarget: Double,
+                                       tolerance: Double) -> [String] {
+        var failures: [String] = []
+        for control in controls {
+            guard let element = elements[control.id] else {
+                if visible?.contains(control.id) ?? true {
+                    failures.append("\(id): control \(control.id) (\(control.label)) has no element")
+                }
+                continue
+            }
+            let label: String = element.accessibilityLabel ?? ""
+            if label != control.label {
+                failures.append("\(id): element \(control.id) label \(label) vs \(control.label)")
+            }
+            if (element.accessibilityValue ?? "") != control.value { failures.append("\(id): \(label): value") }
+            let wanted: UIAccessibilityTraits = traits(control)
+            if !element.accessibilityTraits.contains(wanted) { failures.append("\(id): \(label): traits") }
+            if wanted == .staticText && element.accessibilityTraits.contains(.button) {
+                failures.append("\(id): \(label): static, not a button")
+            }
+            let names: [String] = actionNames(of: element)
+            if names != control.actions {
+                failures.append("\(id): \(label): actions \(names) vs \(control.actions)")
+            }
+            let frame: CGRect = element.accessibilityFrameInContainerSpace
+            for want in model where want.id == control.id && !want.isHidden {
+                let f: SceneFrame = want.frame
+                if !self.frame(frame, holds: f, tolerance: tolerance) {
+                    failures.append("\(id): \(label): element \(frame) holds the model frame \(f)")
+                }
+                if !self.frame(frame, meetsTouchTarget: touchTarget, tolerance: tolerance) {
+                    failures.append("\(id): \(label): frame \(frame) is at least the touch target")
+                }
+            }
+        }
+        return failures
+    }
+
+    /// The camera-drag and "Reset view" check of the input tests. Sends `events` (a drag over empty space) to
+    /// `view` and, event by event after it, to a copy of `pure` (`handle` at `viewport` with `snapshot`, `state`,
+    /// `tick`); then runs the container's "Reset view" custom action of `view` (the last one so named) and the pure
+    /// driver's `resetViewCommand`. Fails, in this order, with these texts (each after "`id`: "): "a camera drag gives
+    /// no action" (once for the drag, or once per event with `style.checksEachEvent`), "camera drag outputs" (the
+    /// outputs `log` gained differ from the pure ones; skipped without a log), "camera drag: camera", "the camera drag
+    /// moved the camera" (the pure camera is still `authored`), "Reset view after a camera drag", "the elements stay
+    /// after a camera drag" (no object element, or not `style.elementCount` of them), "Reset view: camera", "Reset
+    /// view returns the authored view", "no Reset view once the camera is back". `reset` is whether "Reset view" was
+    /// offered after the drag (the container action, and `showsResetView` too with `style.usesResetFlag`, which
+    /// also judges the last check by `showsResetView`).
+    ///
+    /// Range: any events. Cost: the drivers' per event plus O(n) elements and actions. Deterministic.
+    public static func checkCameraDrag<Driver: SceneInteractionDriving>(
+        _ id: String, events: [PointerEvent], view: SceneInteractionView<Driver>, log: SceneOutputLog<Driver.Output>?,
+        pure start: Driver, viewport: Vec2, snapshot: Driver.Snapshot, state: Driver.State, tick: Int,
+        authored: OrbitCamera, style: CameraDragStyle = CameraDragStyle(), hasAction: (Driver.Output) -> Bool
+    ) -> CameraDragResult {
+        var failures: [String] = []
+        var pure: Driver = start
+        var pureOutputs: [Driver.Output] = []
+        let logged: Int = log?.outputs.count ?? 0
+        for event in events {
+            view.send(event)
+            let output: Driver.Output = pure.handle(event, viewport: viewport, snapshot: snapshot, state: state,
+                                                    tick: tick)
+            pureOutputs.append(output)
+            if style.checksEachEvent && hasAction(output) { failures.append("\(id): a camera drag gives no action") }
+        }
+        if !style.checksEachEvent {
+            var acted: Bool = false
+            for output in pureOutputs where hasAction(output) { acted = true }
+            if acted { failures.append("\(id): a camera drag gives no action") }
+        }
+        if let log, Array(log.outputs.dropFirst(logged)) != pureOutputs {
+            failures.append("\(id): camera drag outputs")
+        }
+        if view.driver?.camera != pure.camera { failures.append("\(id): camera drag: camera") }
+        if pure.camera == authored { failures.append("\(id): the camera drag moved the camera") }
+        let offered: Bool = containerNames(of: view).contains(SceneAccessibility.resetViewName)
+        let reset: Bool = style.usesResetFlag ? view.showsResetView && offered : offered
+        if !reset { failures.append("\(id): Reset view after a camera drag") }
+        let count: Int = elements(of: view).count
+        let stay: Bool = style.elementCount.map { (wanted: Int) -> Bool in count == wanted } ?? (count > 0)
+        if !stay { failures.append("\(id): the elements stay after a camera drag") }
+        var resetAction: UIAccessibilityCustomAction? = nil
+        for action in view.accessibilityCustomActions ?? [] where action.name == SceneAccessibility.resetViewName {
+            resetAction = action
+        }
+        if let resetAction, let handler = resetAction.actionHandler { _ = handler(resetAction) }
+        _ = pure.command(Driver.resetViewCommand, state: state, tick: tick)
+        if view.driver?.camera != pure.camera { failures.append("\(id): Reset view: camera") }
+        if pure.camera != authored { failures.append("\(id): Reset view returns the authored view") }
+        let still: Bool = style.usesResetFlag
+            ? view.showsResetView
+            : containerNames(of: view).contains(SceneAccessibility.resetViewName)
+        if still { failures.append("\(id): no Reset view once the camera is back") }
+        return CameraDragResult(reset: reset, failures: failures)
+    }
+
     /// The first key command of `keys` that `bindings` routes to `command` (`SceneKeyCommands.command(of:in:)`),
     /// or nil.
     ///
@@ -198,6 +314,44 @@ public struct AccessibilityStepTrace: Sendable, Equatable {
         self.step = step
         self.elementFound = elementFound
         self.offered = offered
+    }
+}
+
+/// How `SceneAccessibilityProbe.checkCameraDrag` judges a game: the defaults are one action check for the whole
+/// drag, "Reset view" read from the container's actions alone, and at least one element after the drag.
+///
+/// Range: any values; `elementCount` ≥ 0 when given. Cost: O(1). Deterministic.
+public struct CameraDragStyle: Sendable, Equatable {
+    /// Whether every pointer event's output is checked for actions on its own (one failure per event that acts).
+    public var checksEachEvent: Bool
+    /// Whether "Reset view" also needs the view's `showsResetView`, and its absence after the reset is judged by
+    /// `showsResetView` instead of the container's actions.
+    public var usesResetFlag: Bool
+    /// The exact number of object elements after the drag; nil asks only for at least one.
+    public var elementCount: Int?
+
+    /// A style. Cost: O(1). Deterministic.
+    public init(checksEachEvent: Bool = false, usesResetFlag: Bool = false, elementCount: Int? = nil) {
+        self.checksEachEvent = checksEachEvent
+        self.usesResetFlag = usesResetFlag
+        self.elementCount = elementCount
+    }
+}
+
+/// The outcome of `SceneAccessibilityProbe.checkCameraDrag`: whether "Reset view" was offered after the drag (the
+/// probe line's `reset=`) and the failure texts, in check order.
+///
+/// Range: any. Cost: O(1). Deterministic.
+public struct CameraDragResult: Sendable, Equatable {
+    /// Whether "Reset view" was offered after the drag.
+    public let reset: Bool
+    /// The failure texts, in check order; empty when the check passed.
+    public let failures: [String]
+
+    /// A result. Cost: O(1). Deterministic.
+    public init(reset: Bool, failures: [String]) {
+        self.reset = reset
+        self.failures = failures
     }
 }
 

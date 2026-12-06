@@ -47,6 +47,14 @@
 // (`frame(_:holds:tolerance:)`, `frameDeviation(_:from:)`) and `makeView` to `mountForTesting` (placement, then every
 // output into a fresh log, as the private handler did); same comparisons, same expectation messages, every probe line
 // is unchanged.
+// R03-G06-06 T-R03G0606-050 (agent Y): `accessibility(_:)` composes the shared `SceneAccessibilitySummary`
+// (VisualCoreUI): the object elements of `SceneAccessibilityProbe.elements(of:)` in the view's `elementIDs` order
+// (the gear elements the label and part filter kept, in the same order) and every element label then
+// `containerNames(of:)`.
+// R03-G06-06 T-R03G0606-052 (agent Y): the highlight grid's readback (leak check, `ParityGrid.covers`, the expected
+// table with its raised count, the comparison, the PROBE line and the bounds) is the shared
+// `ParityGrid.highlightReadback` (VisualCoreTestSupport); same calls in the same order, same problem texts, so every
+// `PROBE input-highlight-parity` value is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -222,21 +230,12 @@ typealias ClockOutputLog = SceneOutputLog<ClockInteractionOutput>
         #expect(view.interaction.orbit == pure.orbit, "\(label): orbit")
     }
 
-    /// The view's gear elements, and the names of all its elements and container actions.
+    /// The view's gear elements (its object elements in model order; R03-G02-07: the node and capsule elements of
+    /// T-R03G0207-022 are not gear controls), and the names of all its elements and container actions.
     static func accessibility(_ view: RippleClockworkInputView) -> (elements: [UIAccessibilityElement],
                                                                     names: [String]) {
-        var elements: [UIAccessibilityElement] = []
-        var names: [String] = []
-        for item in view.accessibilityElements ?? [] {
-            guard let element = item as? UIAccessibilityElement else { continue }
-            let label: String = element.accessibilityLabel ?? ""
-            names.append(label)
-            // R03-G02-07: the node and capsule elements (T-R03G0207-022) are not gear controls.
-            let isPart: Bool = view.partElements.contains { (part: UIAccessibilityElement) -> Bool in part === element }
-            if label != SceneAccessibility.resetViewName && !isPart { elements.append(element) }
-        }
-        for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
-        return (elements, names)
+        (SceneAccessibilitySummary.objectElements(of: view, ids: view.elementIDs),
+         SceneAccessibilitySummary.names(of: view))
     }
 
     /// The element of object `id` among `elements`, by its shared identifier.
@@ -519,28 +518,15 @@ typealias ClockOutputLog = SceneOutputLog<ClockInteractionOutput>
             w = frame.width
             h = frame.height
         })
-        #expect(leaked == 0, "highlight-parity: leaked GPU objects")
-        let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
-        #expect(covered, "\(w) × \(h) pixels, \(pixels.count) bytes")
-        guard covered else { return }
-
-        var raised: Int = 0
-        let table: [SIMD3<Int>] = ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
-            let n: SIMD3<Double> = ParityGrid.normal(cx)
-            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
-            let lit: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: n, toViewer: v, look: look,
-                                                        highlight: gain)
-            let plain: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: n, toViewer: v, look: look)
-            if lit != plain { raised += 1 }
-            return lit
-        }
-        let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
-                                                                       grid: grid, expected: table)
-        let worst: Int = compared.worst
-        print("PROBE input-highlight-parity gain=\(gain) max=\(worst) raised=\(raised)")
-        #expect(raised > 0, "the highlight changes the twin on some cell")
-        #expect(compared.cells == grid * grid, "every cell is compared")
-        #expect(worst <= Self.toleranceBytes, "max error \(worst)/255")
+        let result: (worst: Int?, raised: Int, problems: [String]) = ParityGrid.highlightReadback(
+            leaked: leaked, pixels: pixels, width: w, height: h, grid: grid, tolerance: Self.toleranceBytes,
+            probe: "input-highlight-parity gain=\(gain)",
+            lit: { (n: SIMD3<Double>, v: SIMD3<Double>) -> SIMD3<Double> in
+                ClockShading.shade(.ring, role: role, normal: n, toViewer: v, look: look, highlight: gain)
+            }, plain: { (n: SIMD3<Double>, v: SIMD3<Double>) -> SIMD3<Double> in
+                ClockShading.shade(.ring, role: role, normal: n, toViewer: v, look: look)
+            })
+        for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     // MARK: - Fallback (T-R03G0206-022)

@@ -611,3 +611,9 @@ adopted by Gradient Locksmith and Color Alchemy Spires with every still and codi
 `SceneAccessibilityProbe` the frame checks (`frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`,
 `frameDeviation(_:from:)`), `actionNames(of:)`, `perform(_:on:)` and the element–entry–pure parity runner
 `driveAccessibility` with `AccessibilityStepTrace`.
+
+Convergence round 3 added, for tests only: `SceneAccessibilityProbe.elementFailures` (per-control label, value,
+traits, action names and frame checks), `checkCameraDrag` with `CameraDragStyle` and `CameraDragResult` (a camera drag
+gives no action, Reset view appears and restores the authored view), `SceneAccessibilitySummary` (status plus element
+labels and values, element names, object elements in id order) and `FaultChecks.accessibilityTurn` with
+`incrementAndActivate` (F011, all five round-three games).

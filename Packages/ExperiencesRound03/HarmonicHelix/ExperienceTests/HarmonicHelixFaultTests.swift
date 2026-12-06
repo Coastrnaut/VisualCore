@@ -44,6 +44,8 @@
 // R03-G06-06 T-R03G0606-045 (agent F): F015 runs the shared `FaultChecks.doubleTapDuringDrag`; `pureActions`,
 // `pointer` and `inputView(for:)` delegate to `FaultChecks.pureActions`, `FaultChecks.pointerActions` and
 // `SceneInteractionView.layOutForwarding(to:size:map:actions:)`. Every test method name and issue text is unchanged.
+// R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
+// `FaultChecks.accessibilityTurn` (increment, activate, the forwarded control, the bare digest, a non-blank frame).
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -173,14 +175,9 @@ typealias HelixPortForwarder = ExperiencePortForwarder<HarmonicHelixAction>
         var dial: UIAccessibilityElement?
         for element in elements where element.accessibilityIdentifier == "scene-object-0" { dial = element }
         let element: UIAccessibilityElement = try #require(dial, "dial 0 has an accessibility element")
-        element.accessibilityIncrement()
-        _ = element.accessibilityActivate()
-        #expect(made.forwarder.sent == ["dial.turn [0.0, 1.0]"], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([Self.turn])
-        #expect(try kit.digest(shell) == bare, "the accessibility turn differs from dial.turn [0, 1]")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turn is blank")
-        try kit.close(shell, host, label: "F011")
+        try await FaultChecks.accessibilityTurn(kit, shell: shell, host: host, element: element,
+                                                forwarder: made.forwarder, control: Self.turn,
+                                                reference: "dial.turn [0, 1]")
     }
 
     // MARK: - F012/F037 corrupt save checksum

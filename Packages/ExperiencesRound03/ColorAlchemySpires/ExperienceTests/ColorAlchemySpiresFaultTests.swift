@@ -60,6 +60,8 @@
 // (the input tests' one-pointer drag, 8 moves; one `.place` on release), both points resolved by the input tests'
 // `partPoint` at the authored camera. Seed 0 everywhere; small frames; at most 120 frames; no sleep, no clock, no
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
+// `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -249,21 +251,20 @@ import VisualCoreUI
         let made: (view: ColorAlchemySpiresInputView, forwarder: Forwarder) = try Self.inputView(for: shell)
         let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[first.cell]
         let element: UIAccessibilityElement = try #require(found, "plinth \(first.cell) has an accessibility element")
-        if first.kind != nil {
-            // Increment arms the first kind with discs left (k); activate places it on the plinth.
-            element.accessibilityIncrement()
-            #expect(made.view.interaction?.armed == first.kind, "increment armed \(String(describing: first.kind))")
-            _ = element.accessibilityActivate()
-        } else {
-            let ran: Bool = SceneAccessibilityProbe.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
-            #expect(ran, "plinth \(first.cell) has the action \(ColorAlchemySpiresInputMap.liftAction)")
-        }
-        #expect(made.forwarder.sent == [Forwarder.text(nudge)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([nudge])
-        #expect(try kit.digest(shell) == bare, "the accessibility move differs from \(nudge.control)")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the move is blank")
-        try kit.close(shell, host, label: "F011")
+        let view: ColorAlchemySpiresInputView = made.view
+        try await FaultChecks.accessibilityTurn(kit, shell: shell, host: host, element: element,
+                                                forwarder: made.forwarder, control: nudge, unit: "move",
+                                                perform: { (element: UIAccessibilityElement) in
+            if first.kind != nil {
+                // Increment arms the first kind with discs left (k); activate places it on the plinth.
+                element.accessibilityIncrement()
+                #expect(view.interaction?.armed == first.kind, "increment armed \(String(describing: first.kind))")
+                _ = element.accessibilityActivate()
+            } else {
+                let ran: Bool = SceneAccessibilityProbe.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
+                #expect(ran, "plinth \(first.cell) has the action \(ColorAlchemySpiresInputMap.liftAction)")
+            }
+        })
     }
 
     // MARK: - F012/F037 corrupt save checksum

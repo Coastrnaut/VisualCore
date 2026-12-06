@@ -53,6 +53,9 @@
 // R03-G06-06 T-R03G0606-046 (agent A): the frame and touch-target checks delegate to `SceneAccessibilityProbe` in
 // VisualCoreUI (`frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`); same comparisons, same
 // expectation messages, every probe line is unchanged.
+// R03-G06-06 T-R03G0606-049 (agent X): the camera-drag and Reset-view check delegates to
+// `SceneAccessibilityProbe.checkCameraDrag` in VisualCoreUI (one action check per event, the element count kept);
+// same order, the same expectation texts (recorded as issues), every pointer transcript and probe line unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -636,31 +639,14 @@ typealias ArchipelagoOutputLog = SceneOutputLog<ArchipelagoInteractionOutput>
         var reset: Bool = false
         if let empty {
             let dx: Double = empty.x < viewport.x / 2 ? 20 : -20
-            var pure: HarmonicArchipelagoInteraction = makePure(fixture)
-            for event in ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
-                fresh.view.send(event)
-                let output: ArchipelagoInteractionOutput = pure.handle(event, viewport: viewport,
-                                                                       snapshot: fixture.snapshot, state: state,
-                                                                       tick: tick)
-                #expect(output.actions.isEmpty, "\(id): a camera drag gives no action")
-            }
-            #expect(controller(fresh.view)?.camera == pure.camera, "\(id): camera drag: camera")
-            #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
-            #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(SceneAccessibilityProbe.elements(of: fresh.view).count == labels.count,
-                    "\(id): the elements stay after a camera drag")
-            var resetAction: UIAccessibilityCustomAction? = nil
-            for action in fresh.view.accessibilityCustomActions ?? []
-                where action.name == SceneAccessibility.resetViewName {
-                resetAction = action
-            }
-            if let resetAction, let handler = resetAction.actionHandler { _ = handler(resetAction) }
-            _ = pure.command(.resetView, state: state, tick: tick)
-            #expect(controller(fresh.view)?.camera == pure.camera, "\(id): Reset view: camera")
-            #expect(pure.camera == authored, "\(id): Reset view returns the authored view")
-            #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
-                    "\(id): no Reset view once the camera is back")
+            let dragged: CameraDragResult = SceneAccessibilityProbe.checkCameraDrag(
+                id, events: ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4), view: fresh.view,
+                log: nil, pure: makePure(fixture), viewport: viewport, snapshot: fixture.snapshot, state: state,
+                tick: tick, authored: authored,
+                style: CameraDragStyle(checksEachEvent: true, elementCount: labels.count),
+                hasAction: { (output: ArchipelagoInteractionOutput) -> Bool in !output.actions.isEmpty })
+            for failure in dragged.failures { Issue.record(Comment(rawValue: failure)) }
+            reset = dragged.reset
         }
         print("PROBE input-view \(id) keys=\(commands.count) elements=\(before.count) "
               + "islands=\(level.islands.count) bridges=\(level.bridges.count) "

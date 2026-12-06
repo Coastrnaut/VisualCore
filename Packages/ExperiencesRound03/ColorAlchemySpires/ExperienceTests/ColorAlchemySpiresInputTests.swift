@@ -57,6 +57,10 @@
 // element–entry–pure loop delegate to `SceneAccessibilityProbe` in VisualCoreUI (`actionNames(of:)`,
 // `frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`, `driveAccessibility`); same comparisons, same
 // expectation messages, every probe line is unchanged.
+// R03-G06-06 T-R03G0606-048, 049, 051 (agent X): the per-control element check, the camera-drag and Reset-view
+// check and the pick-point search delegate to `SceneAccessibilityProbe.elementFailures`, `checkCameraDrag`
+// (VisualCoreUI) and `PickableSampling.centroids(of:limit:)` / `point(among:…)` (VisualCoreScenes); same order, same
+// arithmetic, the same expectation texts (recorded as issues), every pointer transcript and probe line unchanged.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -184,11 +188,6 @@ typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
                                  viewport: view)?.point
     }
 
-    /// Whether `point` lies at least `margin` inside `view`.
-    static func inside(_ point: Vec2, view: Vec2) -> Bool {
-        point.x > margin && point.x < view.x - margin && point.y > margin && point.y < view.y - margin
-    }
-
     /// The pick of `point` at `camera` in `view` with the standard touch radius.
     static func pick(_ fixture: Fixture, _ point: Vec2, camera: OrbitCamera, view: Vec2) -> SpirePick {
         ColorAlchemySpiresPicking.pick(at: point, viewport: view, camera: camera, pickables: fixture.pickables,
@@ -212,26 +211,19 @@ typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
     static func partPoint(_ fixture: Fixture, _ wanted: SpirePick, camera: OrbitCamera,
                           view: Vec2 = ColorAlchemySpiresInputTests.viewport) -> Vec2? {
         for part in fixture.snapshot.parts where carries(part, wanted) {
-            let mesh: Mesh = part.mesh
-            let count: Int = mesh.triangleCount
-            guard count > 0 else { continue }
-            let stride: Int = max(1, count / centroidLimit)
-            var t: Int = 0
-            while t < count {
-                let a: Vec3 = mesh.positions[Int(mesh.indices[t * 3])]
-                let b: Vec3 = mesh.positions[Int(mesh.indices[t * 3 + 1])]
-                let c: Vec3 = mesh.positions[Int(mesh.indices[t * 3 + 2])]
-                let centroid: Vec3 = Vec3((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3)
-                t += stride
+            var candidates: [Vec3] = []
+            for centroid in PickableSampling.centroids(of: part.mesh, limit: centroidLimit) {
                 if case .slot(let kind) = wanted,
                    ColorAlchemySpiresPicking.slot(atWorldX: centroid.x, kinds: fixture.level.tray.count) != kind {
                     continue
                 }
-                guard let point = screen(centroid, camera: camera, view: view), inside(point, view: view) else {
-                    continue
-                }
-                if pick(fixture, point, camera: camera, view: view) == wanted { return point }
+                candidates.append(centroid)
             }
+            let found: Vec2? = PickableSampling.point(
+                among: candidates, viewport: view, margin: margin,
+                project: { (world: Vec3) -> Vec2? in screen(world, camera: camera, view: view) },
+                accepts: { (point: Vec2) -> Bool in pick(fixture, point, camera: camera, view: view) == wanted })
+            if let found { return found }
         }
         return nil
     }
@@ -462,30 +454,11 @@ typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
         #expect(!fresh.view.showsResetView, "\(id): no Reset view before the camera moves")
         #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
                 "\(id): no Reset view action")
-        for control in controls {
-            guard let element = before[control.id] else {
-                Issue.record("\(id): control \(control.id) (\(control.label)) has no element")
-                continue
-            }
-            let label: String = element.accessibilityLabel ?? ""
-            #expect(label == control.label, "\(id): element \(control.id) label \(label) vs \(control.label)")
-            #expect((element.accessibilityValue ?? "") == control.value, "\(id): \(label): value")
-            let traits: UIAccessibilityTraits = expectedTraits(control, level: level)
-            #expect(element.accessibilityTraits.contains(traits), "\(id): \(label): traits")
-            if traits == .staticText {
-                #expect(!element.accessibilityTraits.contains(.button), "\(id): \(label): static, not a button")
-            }
-            let names: [String] = SceneAccessibilityProbe.actionNames(of: element)
-            #expect(names == control.actions, "\(id): \(label): actions \(names) vs \(control.actions)")
-            let frame: CGRect = element.accessibilityFrameInContainerSpace
-            for want in model where want.id == control.id && !want.isHidden {
-                let f: SceneFrame = want.frame
-                let holds: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: frameTolerance)
-                #expect(holds, "\(id): \(label): element \(frame) holds the model frame \(f)")
-                #expect(SceneAccessibilityProbe.frame(frame, meetsTouchTarget: touchTarget, tolerance: frameTolerance),
-                        "\(id): \(label): frame \(frame) is at least the touch target")
-            }
-        }
+        let elementFailures: [String] = SceneAccessibilityProbe.elementFailures(
+            id, controls: controls, elements: before, model: model,
+            traits: { (control: ObjectControl) -> UIAccessibilityTraits in expectedTraits(control, level: level) },
+            touchTarget: touchTarget, tolerance: frameTolerance)
+        for failure in elementFailures { Issue.record(Comment(rawValue: failure)) }
 
         // Element activation: the UIKit element and the view entry give the pure accessibility outputs.
         var accessCases: [(name: String, control: Int, steps: [ControlAction])] = [
@@ -608,35 +581,15 @@ typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
         #expect(empty != nil, "\(id): a point of the view picks nothing")
         if let empty {
             let dx: Double = empty.x < viewport.x / 2 ? 120 : -120
-            var pure: ColorAlchemySpiresInteraction = makePure(fixture)
-            var pureOutputs: [SpireInteractionOutput] = []
             let events: [PointerEvent] = ScenePointerScript.drag(from: empty, to: Vec2(empty.x + dx, empty.y),
                                                                  moves: dragMoves, t0: 20)
-            let logged: Int = fresh.log.outputs.count
-            for event in events {
-                fresh.view.send(event)
-                pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: fixture.snapshot, state: state,
-                                               tick: tick))
-            }
-            #expect(actions(pureOutputs).isEmpty, "\(id): a camera drag gives no action")
-            #expect(Array(fresh.log.outputs.dropFirst(logged)) == pureOutputs, "\(id): camera drag outputs")
-            #expect(fresh.view.interaction?.camera == pure.camera, "\(id): camera drag: camera")
-            #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = fresh.view.showsResetView
-                && SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
-            #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(!SceneAccessibilityProbe.elements(of: fresh.view).isEmpty,
-                    "\(id): the elements stay after a camera drag")
-            var resetAction: UIAccessibilityCustomAction? = nil
-            for action in fresh.view.accessibilityCustomActions ?? []
-                where action.name == SceneAccessibility.resetViewName {
-                resetAction = action
-            }
-            if let resetAction, let handler = resetAction.actionHandler { _ = handler(resetAction) }
-            _ = pure.command(.resetView, state: state, tick: tick)
-            #expect(fresh.view.interaction?.camera == pure.camera, "\(id): Reset view: camera")
-            #expect(pure.camera == authored, "\(id): Reset view returns the authored view")
-            #expect(!fresh.view.showsResetView, "\(id): no Reset view once the camera is back")
+            let dragged: CameraDragResult = SceneAccessibilityProbe.checkCameraDrag(
+                id, events: events, view: fresh.view, log: fresh.log, pure: makePure(fixture), viewport: viewport,
+                snapshot: fixture.snapshot, state: state, tick: tick, authored: authored,
+                style: CameraDragStyle(usesResetFlag: true),
+                hasAction: { (output: SpireInteractionOutput) -> Bool in !output.actions.isEmpty })
+            for failure in dragged.failures { Issue.record(Comment(rawValue: failure)) }
+            reset = dragged.reset
         }
         print("PROBE input-view \(id) keys=\(commands.count) elements=\(before.count) cells=\(level.cells.count) "
               + "kinds=\(level.tray.count) beams=\(level.beams.count) tap=\(tapped) carry=\(carried) reset=\(reset)")

@@ -40,6 +40,9 @@
 // presentation, its tick rule, its refusal report and its control sending). The checkpoint now reads the core digest,
 // the frame and then the accessibility text (the shared order; none of the three changes what the others read). Ticks,
 // codes, cues, texts, PROBE lines and the transcript are unchanged.
+// R03-G06-06 T-R03G0606-050 (agent Y): `accessibilityValue()` is the shared `SceneAccessibilitySummary.text(status:
+// elements:)` (VisualCoreUI): the same "status: …" then " | label: value" per element, byte for byte, so every
+// checkpoint digest and PROBE line is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -50,6 +53,7 @@ import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
 import VisualCoreTestSupport
+import VisualCoreUI
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
@@ -278,13 +282,7 @@ typealias HelixSessionTranscript = SessionTranscript
     /// The status label's spoken text (its text; `UILabel.accessibilityLabel` is nil outside VoiceOver) and every
     /// dial element's label and value.
     func accessibilityValue() -> String {
-        let label: UILabel = guide.label
-        let status: String = label.isHidden ? "" : (label.text ?? "")
-        var text: String = "status: \(status)"
-        for element in view.objectElements {
-            text += " | \(element.accessibilityLabel ?? ""): \(element.accessibilityValue ?? "")"
-        }
-        return text
+        SceneAccessibilitySummary.text(status: guide.label, elements: view.objectElements)
     }
 
     /// Destroys the render host and checks that no GPU object leaked and no lit part is left.

@@ -379,28 +379,28 @@ declarations (public per-game types with the shared range checks already delegat
 one- to four-line `PuzzleSessionTestHosting` and `TwistTouchHandling` witnesses, the one-line `FaultChecks` delegations
 and the lit drawings' one-line `RadialBackdropFrame` forwarders are shapes, not copied logic.
 
-- [ ] T-R03G0606-048 Lift the per-control element check of Gradient Locksmith's and Color Alchemy Spires' InputTests
+- [X] T-R03G0606-048 Lift the per-control element check of Gradient Locksmith's and Color Alchemy Spires' InputTests
   (label, value, traits, static text not a button, action names, frame holds the model frame and meets the touch
   target) into `SceneAccessibilityProbe` with tests; both games delegate with every expectation text unchanged per
-  FR-R03G0606-008 (partial: two ~25-line copies).
-- [ ] T-R03G0606-049 Lift the camera-drag and Reset-view check (drag over empty space gives no action and moves the
+  FR-R03G0606-008 (partial: two ~25-line copies). — Verified 2026-12-05: 2026-12-05: r4-kit-27, r4-kit-26 (SceneInputTestKitTests); r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
+- [X] T-R03G0606-049 Lift the camera-drag and Reset-view check (drag over empty space gives no action and moves the
   camera, Reset view appears, the elements stay, the Reset view action restores the authored view and disappears)
   into the shared input-test kit with tests; Gradient Locksmith, Color Alchemy Spires and Harmonic Archipelago (and
-  Ripple Clockwork's drag half) delegate per FR-R03G0606-004, FR-R03G0606-008 (partial: three ~25-line copies).
-- [ ] T-R03G0606-050 Move Harmonic Helix's and Ripple Clockwork's `accessibility(_ view:)` element and name collection
+  Ripple Clockwork's drag half) delegate per FR-R03G0606-004, FR-R03G0606-008 (partial: three ~25-line copies). — Verified 2026-12-05: 2026-12-05: r4-kit-27, r4-kit-26 (SceneInputTestKitTests: camera drag); Ripple keeps its short drag body (plan I17); r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
+- [X] T-R03G0606-050 Move Harmonic Helix's and Ripple Clockwork's `accessibility(_ view:)` element and name collection
   onto `SceneAccessibilityProbe.elements(of:)` and `containerNames(of:)`, and lift their SessionTests'
   `accessibilityValue()` (status text plus every element's label and value) into the kit; every checkpoint PROBE
-  unchanged per FR-R03G0606-008, FR-R03G0606-011 (partial: two ~15-line and two ~12-line copies).
-- [ ] T-R03G0606-051 Lift the pick-point search of Gradient Locksmith's and Color Alchemy Spires' InputTests
+  unchanged per FR-R03G0606-008, FR-R03G0606-011 (partial: two ~15-line and two ~12-line copies). — Verified 2026-12-05: 2026-12-05: r4-summary-27, r4-summary-26 (SceneAccessibilitySummaryTests); checkpoint probes unchanged; r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
+- [X] T-R03G0606-051 Lift the pick-point search of Gradient Locksmith's and Color Alchemy Spires' InputTests
   (`partPoint`: sampled points of a pickable, on screen, clear of a twist centre, picked as wanted) into
   `PickableSampling` with tests; both delegate with every pointer transcript unchanged per FR-R03G0606-003 (partial:
-  two ~15-line copies).
-- [ ] T-R03G0606-052 Lift the highlight-parity readback body of Harmonic Helix's and Ripple Clockwork's InputTests
+  two ~15-line copies). — Verified 2026-12-05: 2026-12-05: r4-kit-host (PickableSampling tests); r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
+- [X] T-R03G0606-052 Lift the highlight-parity readback body of Harmonic Helix's and Ripple Clockwork's InputTests
   (leak check, `ParityGrid.covers`, expected table, raised count) into the shared parity kit with tests; both delegate
-  with the `highlight-parity` PROBE unchanged per FR-R03G0606-006 (partial: two ~13-line copies).
-- [ ] T-R03G0606-053 Lift the F011 accessibility-turn fault body of Harmonic Helix and Ripple Clockwork (increment and
+  with the `highlight-parity` PROBE unchanged per FR-R03G0606-006 (partial: two ~13-line copies). — Verified 2026-12-05: 2026-12-05: r4-parity-host (ParityHighlightTests); input-highlight-parity probes unchanged; r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
+- [X] T-R03G0606-053 Lift the F011 accessibility-turn fault body of Harmonic Helix and Ripple Clockwork (increment and
   activate the element, the forwarded control and result, the bare digest, a non-blank frame, close) into
-  `FaultChecks` with tests; both delegate per FR-R03G0606-008, FR-R03G0606-012 (partial: two ~13-line copies).
+  `FaultChecks` with tests; both delegate per FR-R03G0606-008, FR-R03G0606-012 (partial: two ~13-line copies). — Verified 2026-12-05: 2026-12-05: r4-f011-27, r4-f011-26 (FaultChecksAccessibilityTurnTests); five games adopt (plan I18); r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
 - [ ] T-R03G0606-054 Closing checks again after T-048 … T-053 (API baseline, documented API, package manifests, docs,
   VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the reference
   regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last) per

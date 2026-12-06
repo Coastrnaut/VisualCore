@@ -919,6 +919,9 @@ for another level, a re-frame on the first touch-down, session, apply, settle), 
 unchanged. For tests only, `PuzzleSessionTestHosting` gives a session-test host `drain()`, `apply(_:)`,
 `act(_:_:)`, `checkpoint(_:)` and `controlID(identifier:prefix:)` over a game's own core, tick and feedback hooks;
 the five round-three SessionTests delegate with every checkpoint probe unchanged.
+Round 3 of that convergence added `PickableSampling.centroids(of:limit:)`, `isInside`, `firstPoint(among:...)` and
+`point(among:...)` (the pick-point search of the input tests) and `ParityGrid.highlightReadback` (the highlight-parity
+readback check with its PROBE line) for tests only.
 
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for

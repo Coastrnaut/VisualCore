@@ -1752,6 +1752,7 @@ VisualCoreExperienceHost | func | public func shedCaches() throws(ExperienceErro
 VisualCoreExperienceHost | func | public func snapshot() throws(ExperienceError) -> ExperienceSnapshot
 VisualCoreExperienceHost | func | public func still(_ host: RenderHost, width: Int? = nil, height: Int? = nil) throws -> StillImage
 VisualCoreExperienceHost | func | public func suspend() throws(ExperienceError)
+VisualCoreExperienceHost | func | public static func accessibilityTurn<P, Action>(_ kit: ExperienceShellKit<P>, shell: ExperienceShell<P>,
 VisualCoreExperienceHost | func | public static func cameraClipping<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func contextRecreation<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func corruptSave<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
@@ -1761,6 +1762,7 @@ VisualCoreExperienceHost | func | public static func doubleTapAfterEvents(_ gest
 VisualCoreExperienceHost | func | public static func doubleTapDuringDrag<P>(_ kit: ExperienceShellKit<P>, gesture: [PointerEvent], tap: Vec2,
 VisualCoreExperienceHost | func | public static func endOfLevelSave<P>(_ kit: ExperienceShellKit<P>, solvedCode: String,
 VisualCoreExperienceHost | func | public static func firstNonFinite(_ values: [Double]) -> Int
+VisualCoreExperienceHost | func | public static func incrementAndActivate(_ element: UIAccessibilityElement)
 VisualCoreExperienceHost | func | public static func longProceduralScene<P>(_ kit: ExperienceShellKit<P>, win: ExperienceShellKit<P>.Win,
 VisualCoreExperienceHost | func | public static func lostSurface<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func memoryCycles<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
@@ -3523,6 +3525,7 @@ VisualCoreScenes | func | public static func camera(orbit: BoundedOrbit, radius:
 VisualCoreScenes | func | public static func cappedTube(_ mesh: Mesh, start: Int, points: Int,
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func capsule(from a: Vec3, to b: Vec3, radius: Double, segments: Int, minimumLength: Double = 0,
+VisualCoreScenes | func | public static func centroids(of mesh: Mesh, limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
 VisualCoreScenes | func | public static func check(_ value: Double, in range: ClosedRange<Double>) -> Bool
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
@@ -3555,6 +3558,7 @@ VisualCoreScenes | func | public static func exclusivePixels(own: [Mesh], others
 VisualCoreScenes | func | public static func extrusion(outline: [Vec2], depth: Double, caps: Bool,
 VisualCoreScenes | func | public static func falloff(_ r: Double) -> Double
 VisualCoreScenes | func | public static func firstFitting<Part, Failure: SceneBudgetFailure>(
+VisualCoreScenes | func | public static func firstPoint<Hit>(among worlds: [Vec3], viewport: Vec2, margin: Double,
 VisualCoreScenes | func | public static func firstRefusal(_ fields: [(name: String, value: Double, range: ClosedRange<Double>)])
 VisualCoreScenes | func | public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
 VisualCoreScenes | func | public static func glowBand(source: ProjectedCoverage, parts: ProjectedCoverage, bandRadius: Int,
@@ -3562,6 +3566,7 @@ VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throw
 VisualCoreScenes | func | public static func hull(_ points: [Vec2]) -> [Vec2]
 VisualCoreScenes | func | public static func interpret(_ word: String, grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
 VisualCoreScenes | func | public static func intersection(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func isInside(_ point: Vec2, viewport: Vec2, margin: Double) -> Bool
 VisualCoreScenes | func | public static func kind(ofDeclaration id: String) -> CameraGesture?
 VisualCoreScenes | func | public static func levelEnded(failed: Bool) -> String
 VisualCoreScenes | func | public static func march(_ shape: SDFShape, ray: Ray3, options: SDFMarchOptions = .standard) -> SDFMarchResult
@@ -3589,6 +3594,7 @@ VisualCoreScenes | func | public static func place(digit: Int, current: Int, pla
 VisualCoreScenes | func | public static func plan(_ items: [DrawItem], view: Mat4, budget: FamilyBudget,
 VisualCoreScenes | func | public static func plane(normal: Vec3, offset: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func plane(subdivisions: Int = 1) -> Mesh
+VisualCoreScenes | func | public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
 VisualCoreScenes | func | public static func point(at position: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func project(_ p: Vec3, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Vec2?
@@ -5612,6 +5618,9 @@ VisualCoreTestSupport | func | public static func freshDigest(id: ExperienceID, 
 VisualCoreTestSupport | func | public static func gameCode(of id: ExperienceID) -> String
 VisualCoreTestSupport | func | public static func glslCellPreamble(grid: Int) -> String
 VisualCoreTestSupport | func | public static func gridAngle(_ i: Int, span: Double, count: Int) -> Double
+VisualCoreTestSupport | func | public static func highlightCoverageProblem(width: Int, height: Int, bytes: Int) -> String
+VisualCoreTestSupport | func | public static func highlightProbeLine(_ probe: String, worst: Int, raised: Int) -> String
+VisualCoreTestSupport | func | public static func highlightReadback(leaked: Int, pixels: [UInt8], width: Int, height: Int, grid: Int,
 VisualCoreTestSupport | func | public static func hue(_ c: SIMD3<Double>) -> Double?
 VisualCoreTestSupport | func | public static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func inUnitRange(_ c: SIMD3<Double>) -> Bool
@@ -5733,6 +5742,8 @@ VisualCoreTestSupport | let | public static let forbiddenTokens: [String]
 VisualCoreTestSupport | let | public static let goldenDigests: [(seed: UInt64, hex: String)]
 VisualCoreTestSupport | let | public static let goldenManifestName: String
 VisualCoreTestSupport | let | public static let greySpan: Double
+VisualCoreTestSupport | let | public static let highlightLeakProblem: String
+VisualCoreTestSupport | let | public static let highlightRaisedProblem: String
 VisualCoreTestSupport | let | public static let id: ExperienceID
 VisualCoreTestSupport | let | public static let isolatedSuffix: String
 VisualCoreTestSupport | let | public static let pinProbe: String
@@ -5843,6 +5854,7 @@ VisualCoreUI | enum | public enum ParameterPanelModel
 VisualCoreUI | enum | public enum PuzzleGuideText
 VisualCoreUI | enum | public enum SceneAccessibility
 VisualCoreUI | enum | public enum SceneAccessibilityProbe
+VisualCoreUI | enum | public enum SceneAccessibilitySummary
 VisualCoreUI | enum | public enum SceneKeyCommands
 VisualCoreUI | enum | public enum SceneTextSize
 VisualCoreUI | enum | public enum Symbol: Equatable, Sendable
@@ -5908,6 +5920,7 @@ VisualCoreUI | func | public override func select(_ id: String)
 VisualCoreUI | func | public static func actionNames(of element: UIAccessibilityElement?) -> [String]
 VisualCoreUI | func | public static func adjust(_ editor: inout ParameterEditor, _ name: String, up: Bool)
 VisualCoreUI | func | public static func background(for scheme: ColorScheme) -> SIMD3<Double>
+VisualCoreUI | func | public static func checkCameraDrag<Driver: SceneInteractionDriving>(
 VisualCoreUI | func | public static func chosen(instruction: String?, card: String?, feedback: String?) -> String?
 VisualCoreUI | func | public static func clearsFocusSelection(_ output: Output) -> Bool
 VisualCoreUI | func | public static func command(of key: UIKeyCommand) -> Driver.Command?
@@ -5916,6 +5929,7 @@ VisualCoreUI | func | public static func containerActions(showsResetView: Bool,
 VisualCoreUI | func | public static func containerNames(of view: UIView) -> [String]
 VisualCoreUI | func | public static func contrastRatio(_ a: UIColor, _ b: UIColor) -> Double
 VisualCoreUI | func | public static func driveAccessibility<Driver: SceneInteractionDriving>(
+VisualCoreUI | func | public static func elementFailures(_ id: String, controls: [ObjectControl], elements: [Int: UIAccessibilityElement],
 VisualCoreUI | func | public static func elements(for model: [SceneElement], in container: Any, showsResetView: Bool,
 VisualCoreUI | func | public static func elements(of view: UIView) -> [Int: UIAccessibilityElement]
 VisualCoreUI | func | public static func explanation(system: SystemAccessibility) -> String
@@ -5934,6 +5948,8 @@ VisualCoreUI | func | public static func keyNames(_ table: [(String, UIKeyModifi
 VisualCoreUI | func | public static func make<C>(table: [SceneKeyBinding<C>], action: Selector,
 VisualCoreUI | func | public static func minimumTarget(for category: UIContentSizeCategory) -> Double
 VisualCoreUI | func | public static func modifierFlags(_ modifiers: SceneKeyModifiers) -> UIKeyModifierFlags
+VisualCoreUI | func | public static func names(of view: UIView) -> [String]
+VisualCoreUI | func | public static func objectElements(of view: UIView, ids: [Int]) -> [UIAccessibilityElement]
 VisualCoreUI | func | public static func outlineWidth(side: CGFloat) -> CGFloat
 VisualCoreUI | func | public static func paths(_ symbol: Symbol, centre: CGPoint,
 VisualCoreUI | func | public static func perform(_ step: ControlAction, on element: UIAccessibilityElement?) -> Bool?
@@ -5947,12 +5963,14 @@ VisualCoreUI | func | public static func stacks(at size: DynamicTypeSize) -> Boo
 VisualCoreUI | func | public static func staticTextElements(for entries: [SceneElement], in container: Any)
 VisualCoreUI | func | public static func step(_ category: UIContentSizeCategory) -> Int
 VisualCoreUI | func | public static func systemValues() -> SystemAccessibility
+VisualCoreUI | func | public static func text(status label: UILabel, elements: [UIAccessibilityElement]) -> String
 VisualCoreUI | init | public init()
 VisualCoreUI | init | public init(@ViewBuilder _ content: () -> Content)
 VisualCoreUI | init | public init(_ label: String, _ name: String, _ effect: Effect)
 VisualCoreUI | init | public init(_ label: String, identifier: String, title: String? = nil, action: @escaping () -> Void)
 VisualCoreUI | init | public init(_ view: UIView)
 VisualCoreUI | init | public init(accessibilityIdentifier identifier: String, selectsOnFocus: Bool = false)
+VisualCoreUI | init | public init(checksEachEvent: Bool = false, usesResetFlag: Bool = false, elementCount: Int? = nil)
 VisualCoreUI | init | public init(editor: Binding<ParameterEditor>)
 VisualCoreUI | init | public init(host: RenderHost, accessibilityLabel: String, accessibilityHint: String? = nil)
 VisualCoreUI | init | public init(identifier: String)
@@ -5961,6 +5979,7 @@ VisualCoreUI | init | public init(inventory: LicenseInventory? = LicenseInventor
 VisualCoreUI | init | public init(list: LevelList<Rules>, progress: LevelProgress<Rules>, identifierPrefix: String? = nil)
 VisualCoreUI | init | public init(mirror: PuzzleStatusMirror, identifier: @escaping (String) -> String, hasHint: Bool,
 VisualCoreUI | init | public init(preferences: Binding<AccessibilityPreferences>, system: SystemAccessibility, identifierPrefix: String)
+VisualCoreUI | init | public init(reset: Bool, failures: [String])
 VisualCoreUI | init | public init(source: @escaping @MainActor () -> SystemAccessibility = SystemAccessibilityObserver.systemValues)
 VisualCoreUI | init | public init(state: CodedState, size: CGFloat = 28)
 VisualCoreUI | init | public init(step: ControlAction, elementFound: Bool, offered: Bool?)
@@ -5973,6 +5992,7 @@ VisualCoreUI | let | public let acknowledgeButton: UIButton
 VisualCoreUI | let | public let effect: Effect
 VisualCoreUI | let | public let elementFound: Bool
 VisualCoreUI | let | public let entries: [Entry]
+VisualCoreUI | let | public let failures: [String]
 VisualCoreUI | let | public let file: String
 VisualCoreUI | let | public let folder: URL
 VisualCoreUI | let | public let hasHint: Bool
@@ -5995,6 +6015,7 @@ VisualCoreUI | let | public let noteLabel: UILabel
 VisualCoreUI | let | public let numberLabel: UILabel
 VisualCoreUI | let | public let offered: Bool?
 VisualCoreUI | let | public let position: Double
+VisualCoreUI | let | public let reset: Bool
 VisualCoreUI | let | public let scrollView: UIScrollView
 VisualCoreUI | let | public let selectsOnFocus: Bool
 VisualCoreUI | let | public let step: ControlAction
@@ -6024,6 +6045,8 @@ VisualCoreUI | protocol | public protocol SceneInteractionDriving
 VisualCoreUI | struct | public struct AccessibilitySettingsSection: View
 VisualCoreUI | struct | public struct AccessibilityStepTrace: Sendable, Equatable
 VisualCoreUI | struct | public struct AcknowledgementsView: View
+VisualCoreUI | struct | public struct CameraDragResult: Sendable, Equatable
+VisualCoreUI | struct | public struct CameraDragStyle: Sendable, Equatable
 VisualCoreUI | struct | public struct ClueBadge: View
 VisualCoreUI | struct | public struct Entry: Codable, Sendable, Equatable, Identifiable
 VisualCoreUI | struct | public struct HostedUIView: UIViewRepresentable
@@ -6067,9 +6090,11 @@ VisualCoreUI | var | public static var readableWidth: CGFloat
 VisualCoreUI | var | public var accessibilityModel: [SceneElement]
 VisualCoreUI | var | public var announcer: @MainActor (String) -> Void
 VisualCoreUI | var | public var body: some View
+VisualCoreUI | var | public var checksEachEvent: Bool
 VisualCoreUI | var | public var clues: Int
 VisualCoreUI | var | public var commandRows: [[PuzzlePanelCommand]]
 VisualCoreUI | var | public var count: Int
+VisualCoreUI | var | public var elementCount: Int?
 VisualCoreUI | var | public var elementIDs: [Int]
 VisualCoreUI | var | public var focusSelection: Int?
 VisualCoreUI | var | public var framingAspect: Double
@@ -6098,4 +6123,5 @@ VisualCoreUI | var | public var statusText: String
 VisualCoreUI | var | public var summary: String
 VisualCoreUI | var | public var touchCount: Int
 VisualCoreUI | var | public var tutorialOn: Bool
+VisualCoreUI | var | public var usesResetFlag: Bool
 VisualCoreUI | var | public var watchText: String?

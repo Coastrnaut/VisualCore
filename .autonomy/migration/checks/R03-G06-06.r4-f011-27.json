@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r4-f011-27",
+    "--only-testing",
+    "VisualCoreExperienceHostTests/FaultChecksAccessibilityTurnTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r4-f011-27 --only-testing VisualCoreExperienceHostTests/FaultChecksAccessibilityTurnTests",
+  "elapsed_seconds": 8.82,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:36:28+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r4-f011-27.log",
+  "log_sha256": "82dde45d2e0f776d3cf06795b2720059f6c752ebcfa20fd8e927984b99d5bfed",
+  "name": "r4-f011-27",
+  "started": "2026-12-06T04:36:19+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r4-kit-26",
+    "--only-testing",
+    "VisualCoreUITests/SceneInputTestKitTests",
+    "VisualCoreUITests/SceneAccessibilitySummaryTests",
+    "VisualCoreExperienceHostTests/FaultChecksAccessibilityTurnTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r4-kit-26 --only-testing VisualCoreUITests/SceneInputTestKitTests VisualCoreUITests/SceneAccessibilitySummaryTests VisualCoreExperienceHostTests/FaultChecksAccessibilityTurnTests",
+  "elapsed_seconds": 8.3,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:44:59+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r4-kit-26.log",
+  "log_sha256": "7e83787b0c814c352bad2b694a19ebd0ee2b962d9ad6f3bfe6492f4a9ad0947a",
+  "name": "r4-kit-26",
+  "started": "2026-12-06T04:44:50+00:00",
+  "timed_out": false
+}

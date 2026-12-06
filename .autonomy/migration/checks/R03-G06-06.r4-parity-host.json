@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ParityHighlight|ParityInspect"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'ParityHighlight|ParityInspect'",
+  "elapsed_seconds": 6.853,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:38:12+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r4-parity-host.log",
+  "log_sha256": "8fe6d7df7f5e5d9ddd2c7d8adb394d8002b0b2d2a3efc070a7a7a397a1ae448a",
+  "name": "r4-parity-host",
+  "started": "2026-12-06T04:38:05+00:00",
+  "timed_out": false
+}

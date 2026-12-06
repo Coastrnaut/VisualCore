@@ -38,6 +38,14 @@
 // R03-G06-06 T-R03G0606-046 (agent A): `makeView` delegates to `mountForTesting` in VisualCoreUI (placement, then every
 // output into a fresh log, as the private handler did; the init handler is a no-op the mount replaces); every probe
 // line is unchanged.
+// R03-G06-06 T-R03G0606-050 (agent Y): `accessibility(_:)` composes the shared `SceneAccessibilitySummary`
+// (VisualCoreUI): the object elements of `SceneAccessibilityProbe.elements(of:)` in the view's `elementIDs` order
+// (the dial elements the label and trait filter kept, in the same order) and every element label then
+// `containerNames(of:)`.
+// R03-G06-06 T-R03G0606-052 (agent Y): the highlight grid's readback (leak check, `ParityGrid.covers`, the expected
+// table with its raised count, the comparison, the PROBE line and the bounds) is the shared
+// `ParityGrid.highlightReadback` (VisualCoreTestSupport); same calls in the same order, same problem texts, so every
+// `PROBE input-highlight-parity` value is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -163,21 +171,12 @@ typealias HelixOutputLog = SceneOutputLog<HelixInteractionOutput>
         #expect(view.interaction.orbit == pure.orbit, "\(label): orbit")
     }
 
-    /// The view's accessibility elements, and the names of its elements and container actions.
+    /// The view's dial elements (its object elements in model order; R03-G01-07: the read-only ring elements are not
+    /// dial controls), and the names of all its elements and container actions.
     static func accessibility(_ view: HarmonicHelixInputView) -> (elements: [UIAccessibilityElement],
                                                                    names: [String]) {
-        var elements: [UIAccessibilityElement] = []
-        var names: [String] = []
-        for item in view.accessibilityElements ?? [] {
-            guard let element = item as? UIAccessibilityElement else { continue }
-            let label: String = element.accessibilityLabel ?? ""
-            names.append(label)
-            // R03-G01-07: the read-only ring elements (static text) are not dial controls.
-            let isRing: Bool = element.accessibilityTraits.contains(.staticText)
-            if label != SceneAccessibilityName.resetView, !isRing { elements.append(element) }
-        }
-        for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
-        return (elements, names)
+        (SceneAccessibilitySummary.objectElements(of: view, ids: view.elementIDs),
+         SceneAccessibilitySummary.names(of: view))
     }
 
     /// The data-model key table: 11 inputs with their modifier flags.
@@ -473,28 +472,15 @@ typealias HelixOutputLog = SceneOutputLog<HelixInteractionOutput>
             w = frame.width
             h = frame.height
         })
-        #expect(leaked == 0, "highlight-parity: leaked GPU objects")
-        let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
-        #expect(covered, "\(w) × \(h) pixels, \(pixels.count) bytes")
-        guard covered else { return }
-
-        var raised: Int = 0
-        let table: [SIMD3<Int>] = ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
-            let n: SIMD3<Double> = ParityGrid.normal(cx)
-            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
-            let lit: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look,
-                                                        highlight: factor)
-            let plain: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look)
-            if lit != plain { raised += 1 }
-            return lit
-        }
-        let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
-                                                                       grid: grid, expected: table)
-        let worst: Int = compared.worst
-        print("PROBE input-highlight-parity factor=\(factor) max=\(worst) raised=\(raised)")
-        #expect(raised > 0, "the highlight changes the twin on some cell")
-        #expect(compared.cells == grid * grid, "every cell is compared")
-        #expect(worst <= Self.toleranceBytes, "max error \(worst)/255")
+        let result: (worst: Int?, raised: Int, problems: [String]) = ParityGrid.highlightReadback(
+            leaked: leaked, pixels: pixels, width: w, height: h, grid: grid, tolerance: Self.toleranceBytes,
+            probe: "input-highlight-parity factor=\(factor)",
+            lit: { (n: SIMD3<Double>, v: SIMD3<Double>) -> SIMD3<Double> in
+                HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look, highlight: factor)
+            }, plain: { (n: SIMD3<Double>, v: SIMD3<Double>) -> SIMD3<Double> in
+                HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look)
+            })
+        for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     // MARK: - Selection and preview stills (FR-012; SC-007, SC-008)

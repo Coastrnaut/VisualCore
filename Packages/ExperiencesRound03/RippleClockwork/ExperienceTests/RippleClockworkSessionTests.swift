@@ -46,6 +46,9 @@
 // `PuzzleSessionTestHosting` defaults of VisualCoreTestSupport; the host keeps its part (recorded outputs, the feedback
 // presentation, its tick rule, its refusal report and its control sending). Ticks, codes, cues, texts, PROBE lines and
 // the transcript are unchanged.
+// R03-G06-06 T-R03G0606-050 (agent Y): `accessibilityValue()` is the shared `SceneAccessibilitySummary.text(status:
+// elements:)` (VisualCoreUI): the same "status: …" then " | label: value" per element, byte for byte, so every
+// checkpoint digest and PROBE line is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -56,6 +59,7 @@ import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
 import VisualCoreTestSupport
+import VisualCoreUI
 @testable import RippleClockworkExperience
 @testable import RippleClockworkScene
 
@@ -298,13 +302,7 @@ import VisualCoreTestSupport
     /// The status label's spoken text (its text; `UILabel.accessibilityLabel` is nil outside VoiceOver) and every
     /// gear element's label and value.
     func accessibilityValue() -> String {
-        let label: UILabel = guide.label
-        let status: String = label.isHidden ? "" : (label.text ?? "")
-        var text: String = "status: \(status)"
-        for element in view.objectElements {
-            text += " | \(element.accessibilityLabel ?? ""): \(element.accessibilityValue ?? "")"
-        }
-        return text
+        SceneAccessibilitySummary.text(status: guide.label, elements: view.objectElements)
     }
 
     /// Destroys the render host and checks that no GPU object leaked and no lit part or sheet is left.

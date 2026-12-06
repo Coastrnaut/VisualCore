@@ -332,3 +332,13 @@ least one task (33 tasks, one [device]).
 - I15 (T-044): Harmonic Helix's checkpoint now reads the core digest, then the frame, then the accessibility text (the
   shared order); the frame drawing does not touch the accessibility elements, so its PROBE lines are unchanged.
 
+## Implement round 4 amendments (2026-12-05)
+
+- I16 (T-048, T-049, T-052): the shared element, camera-drag and highlight-parity checks return their failure texts
+  and the games record each with `Issue.record`; the texts are byte-identical, only the report kind changes.
+- I17 (T-049): Ripple Clockwork's camera drag checks only the orbit and the names (no Reset view step), so it keeps its
+  own short body; Gradient Locksmith, Color Alchemy Spires and Harmonic Archipelago share `checkCameraDrag` through
+  `CameraDragStyle`.
+- I18 (T-053): the F011 accessibility-turn body is shared by all five round-three games that had it (the task named
+  two; Prism Symphony, Harmonic Archipelago and Color Alchemy Spires had the same body and adopt it too).
+
