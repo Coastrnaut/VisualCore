@@ -1,0 +1,1134 @@
+{
+ "schema": 1,
+ "format": "saves: the 12 saved states of US1 (research D10; extra false) and three malformed-save bases (extra true), each built by driving GradientLocksmithExperienceCore with its own controls on the bundled catalog: steps start with run n (the core after the witnesses of gl-001 ... gl-n were played in order, each level opened, each witness pair [wheel, direction] sent as lock.turn, then play.commit; run 0 is prepare(seed: 0)), then open n (level.open n), witness n with turns m (the first m witness turns of gl-n, all of them without turns) or control with values; level, status (canonical text), moves (moves spent) and solved (levels solved) are the expected facts. The pinned save and state digests live in the test sources (filled by the lead after two agreeing host runs; every run prints PROBE save-digest and PROBE state-digest). migrations: the 6 R03-G06-07 progress fixtures (name, schema 1 canonical bytes and pinned SHA-256, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read). malformed: saves that GradientLocksmithSave.decode refuses; either raw bytes, or a base save (by name) whose encoded save is parsed, edited (set: path -> value, remove: path; an array index is a decimal string), re-serialized with sorted keys and, with pad, filled with trailing spaces to that many bytes; refusal is the LockSaveRefusal case and value its associated id (empty for none).",
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare(seed: 0): gl-001 at its start, nothing solved, standard settings",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "level": "gl-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "mid-gl-081",
+   "description": "the witness run through gl-080, gl-081 opened and its first 3 witness turns (wheel 1 +1 twice, wheel 3 -1; geared wheel 2 follows wheel 1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "turns": 3
+    }
+   ],
+   "level": "gl-081",
+   "status": "playing",
+   "moves": 3,
+   "solved": 80
+  },
+  {
+   "name": "gl-041-first-turn",
+   "description": "the witness run through gl-040, gl-041 opened and its first witness turn (wheel 1 +1 drags geared wheel 2)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    },
+    {
+     "witness": 41,
+     "turns": 1
+    }
+   ],
+   "level": "gl-041",
+   "status": "playing",
+   "moves": 1,
+   "solved": 40
+  },
+  {
+   "name": "gl-002-first-turn",
+   "description": "gl-001 solved, gl-002 opened and its first witness turn (wheel 1 by -1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2,
+     "turns": 1
+    }
+   ],
+   "level": "gl-002",
+   "status": "playing",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "mid-gl-082",
+   "description": "the witness run through gl-081, gl-082 opened and its first 5 witness turns (wheel 1 +1 five times)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 81
+    },
+    {
+     "open": 82
+    },
+    {
+     "witness": 82,
+     "turns": 5
+    }
+   ],
+   "level": "gl-082",
+   "status": "playing",
+   "moves": 5,
+   "solved": 81
+  },
+  {
+   "name": "out-of-moves",
+   "description": "fresh, then five turns of wheel 1 by -1 (offset 3, 5 of 5 moves) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "gl-001",
+   "status": "failed noMovesLeft",
+   "moves": 5,
+   "solved": 0
+  },
+  {
+   "name": "blocked-pin",
+   "description": "fresh, then one turn of wheel 1 by -1 and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "lock.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "gl-001",
+   "status": "blocked pinUnmet 0 0",
+   "moves": 1,
+   "solved": 0
+  },
+  {
+   "name": "blocked-conflict",
+   "description": "clarification Q3, first rule: the first catalog level whose witness minus its last turn, then a commit, judges blocked conflict is gl-021 (2 of its 3 witness turns); the witness run through gl-020, gl-021 opened, 2 witness turns, a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21,
+     "turns": 2
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "gl-021",
+   "status": "blocked conflict 1 0",
+   "moves": 2,
+   "solved": 20
+  },
+  {
+   "name": "solved",
+   "description": "the witness run through gl-020, gl-021 opened, its witness (3 turns) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "gl-021",
+   "status": "solved",
+   "moves": 3,
+   "solved": 21
+  },
+  {
+   "name": "all-100",
+   "description": "the 100 witnesses solved in order (each level opened, its turns, a commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "level": "gl-100",
+   "status": "solved",
+   "moves": 12,
+   "solved": 100
+  },
+  {
+   "name": "aided",
+   "description": "the witness run through gl-020, gl-021 opened, hint.next three times (hint level 3, aided), then its 3 witness turns (no commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "witness": 21
+    }
+   ],
+   "level": "gl-021",
+   "status": "playing",
+   "moves": 3,
+   "solved": 20
+  },
+  {
+   "name": "settings-changed",
+   "description": "fresh, then settings.tutorial 0 and settings.clues 1 (tutorial off, clues on)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "level": "gl-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "gl-001-solved",
+   "description": "a malformed-save base: gl-001 solved by its witness (one kept solution)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    }
+   ],
+   "level": "gl-001",
+   "status": "solved",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "gl-002-start",
+   "description": "a malformed-save base: gl-001 solved, gl-002 opened at its start (offsets [0, 4])",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "level": "gl-002",
+   "status": "playing",
+   "moves": 0,
+   "solved": 1
+  },
+  {
+   "name": "gl-041-start",
+   "description": "a malformed-save and refusal base: the witness run through gl-040, gl-041 opened at its start (wheel 0 fixed, 1 free at 6, 2 geared on 1 with sign +1 at 2, 3 free at 0; S = 7)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    }
+   ],
+   "level": "gl-041",
+   "status": "playing",
+   "moves": 0,
+   "solved": 40
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"gl-001\",\"schema\":1,\"solved\":[\"gl-001\"],\"tutorialStep\":2,\"unaided\":[\"gl-001\"]}",
+   "sha256": "30813a61d8a6d03d749abcc1979c0355cebf88ce6b25460b98451a633339ed99"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"gl-006\",\"schema\":1,\"solved\":[\"gl-001\",\"gl-002\",\"gl-003\",\"gl-004\",\"gl-005\"],\"tutorialStep\":4,\"unaided\":[\"gl-002\",\"gl-004\"]}",
+   "sha256": "c82ef04bda1e4e737f6d73e525da5e0a03fad048bd2529df8632c725cff2780a"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"gl-021\"],\"last\":\"gl-021\",\"schema\":1,\"solved\":[\"gl-001\",\"gl-002\",\"gl-003\",\"gl-004\",\"gl-005\",\"gl-006\",\"gl-007\",\"gl-008\",\"gl-009\",\"gl-010\",\"gl-021\"],\"tutorialStep\":4,\"unaided\":[\"gl-021\"]}",
+   "sha256": "8e9e81c94ef96f6186eee4e58aa13323011855bb79daff36cd363b999aa6b3ee"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"gl-021\",\"gl-041\",\"gl-061\",\"gl-081\"],\"last\":\"gl-081\",\"schema\":1,\"solved\":[\"gl-001\",\"gl-002\",\"gl-003\",\"gl-004\",\"gl-005\",\"gl-006\",\"gl-007\",\"gl-008\",\"gl-009\",\"gl-010\",\"gl-021\",\"gl-022\",\"gl-023\",\"gl-024\",\"gl-025\",\"gl-026\",\"gl-027\",\"gl-028\",\"gl-029\",\"gl-030\",\"gl-041\",\"gl-042\",\"gl-043\",\"gl-044\",\"gl-045\",\"gl-046\",\"gl-047\",\"gl-048\",\"gl-049\",\"gl-050\",\"gl-061\",\"gl-062\",\"gl-063\",\"gl-064\",\"gl-065\",\"gl-066\",\"gl-067\",\"gl-068\",\"gl-069\",\"gl-070\",\"gl-081\"],\"tutorialStep\":4,\"unaided\":[\"gl-061\",\"gl-081\"]}",
+   "sha256": "b9680289de4e514886624efddc0699762d2ca5f38de255df3fcdaf6629601a8b"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"gl-021\",\"gl-022\",\"gl-041\",\"gl-042\",\"gl-061\",\"gl-062\",\"gl-081\",\"gl-082\"],\"last\":\"gl-100\",\"schema\":1,\"solved\":[\"gl-001\",\"gl-002\",\"gl-003\",\"gl-004\",\"gl-005\",\"gl-006\",\"gl-007\",\"gl-008\",\"gl-009\",\"gl-010\",\"gl-011\",\"gl-012\",\"gl-013\",\"gl-014\",\"gl-015\",\"gl-016\",\"gl-017\",\"gl-018\",\"gl-019\",\"gl-020\",\"gl-021\",\"gl-022\",\"gl-023\",\"gl-024\",\"gl-025\",\"gl-026\",\"gl-027\",\"gl-028\",\"gl-029\",\"gl-030\",\"gl-031\",\"gl-032\",\"gl-033\",\"gl-034\",\"gl-035\",\"gl-036\",\"gl-037\",\"gl-038\",\"gl-039\",\"gl-040\",\"gl-041\",\"gl-042\",\"gl-043\",\"gl-044\",\"gl-045\",\"gl-046\",\"gl-047\",\"gl-048\",\"gl-049\",\"gl-050\",\"gl-051\",\"gl-052\",\"gl-053\",\"gl-054\",\"gl-055\",\"gl-056\",\"gl-057\",\"gl-058\",\"gl-059\",\"gl-060\",\"gl-061\",\"gl-062\",\"gl-063\",\"gl-064\",\"gl-065\",\"gl-066\",\"gl-067\",\"gl-068\",\"gl-069\",\"gl-070\",\"gl-071\",\"gl-072\",\"gl-073\",\"gl-074\",\"gl-075\",\"gl-076\",\"gl-077\",\"gl-078\",\"gl-079\",\"gl-080\",\"gl-081\",\"gl-082\",\"gl-083\",\"gl-084\",\"gl-085\",\"gl-086\",\"gl-087\",\"gl-088\",\"gl-089\",\"gl-090\",\"gl-091\",\"gl-092\",\"gl-093\",\"gl-094\",\"gl-095\",\"gl-096\",\"gl-097\",\"gl-098\",\"gl-099\",\"gl-100\"],\"tutorialStep\":4,\"unaided\":[\"gl-001\",\"gl-002\",\"gl-004\",\"gl-005\",\"gl-007\",\"gl-008\",\"gl-010\",\"gl-011\",\"gl-013\",\"gl-014\",\"gl-016\",\"gl-017\",\"gl-019\",\"gl-020\",\"gl-022\",\"gl-023\",\"gl-025\",\"gl-026\",\"gl-028\",\"gl-029\",\"gl-031\",\"gl-032\",\"gl-034\",\"gl-035\",\"gl-037\",\"gl-038\",\"gl-040\",\"gl-041\",\"gl-043\",\"gl-044\",\"gl-046\",\"gl-047\",\"gl-049\",\"gl-050\",\"gl-052\",\"gl-053\",\"gl-055\",\"gl-056\",\"gl-058\",\"gl-059\",\"gl-061\",\"gl-062\",\"gl-064\",\"gl-065\",\"gl-067\",\"gl-068\",\"gl-070\",\"gl-071\",\"gl-073\",\"gl-074\",\"gl-076\",\"gl-077\",\"gl-079\",\"gl-080\",\"gl-082\",\"gl-083\",\"gl-085\",\"gl-086\",\"gl-088\",\"gl-089\",\"gl-091\",\"gl-092\",\"gl-094\",\"gl-095\",\"gl-097\",\"gl-098\",\"gl-100\"]}",
+   "sha256": "f644247d29f95f3ce04b8d0eec3a7eff9eb27cbbd1ef778cead0f950cff60f02"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "offsets"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key-wheels",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "wheels"
+     ],
+     "value": [
+      0,
+      0
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "non-string-status",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "offsets-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets"
+     ],
+     "value": {
+      "0": 0
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "offsets-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets"
+     ],
+     "value": [
+      0,
+      0.5
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "offsets-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets",
+      "1"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": true
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "gl-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "settings-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "volume"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "gl-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "gl-101"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "gl-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "gl-003"
+  },
+  {
+   "name": "bad-settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "bad-settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "unknown-status-text",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-capitalised",
+   "base": "gl-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "Solved"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-leading-zero",
+   "base": "blocked-pin",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked pinUnmet 01 0"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-negative-seam",
+   "base": "blocked-pin",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked conflict -1 2"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-unknown-failure",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed bored"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "offset-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "offsets",
+      "1"
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "offset-equals-sectors",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets",
+      "1"
+     ],
+     "value": 4
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "offset-negative",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets",
+      "1"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-fixed-wheel-turned",
+   "base": "gl-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets",
+      "0"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-geared-out-of-step",
+   "base": "gl-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets",
+      "2"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": 6
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-gl-002-solved",
+   "base": "gl-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "blocked-with-every-move-spent",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked pinUnmet 0 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-with-moves-left",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed noMovesLeft"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed impossible"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-blocked-reason",
+   "base": "blocked-pin",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked conflict 0 1"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "pin-not-in-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked pinUnmet 3 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "turn": {
+          "control": "wheel.1",
+          "direction": 1,
+          "tick": 1,
+          "wheel": 1
+         }
+        },
+        {
+         "commit": {
+          "control": "commit",
+          "tick": 2
+         }
+        }
+       ],
+       "level": "gl-001",
+       "moves": 1
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "gl-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "gl-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "gl-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "gl-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "turn": {
+        "control": "wheel.1",
+        "direction": 1,
+        "tick": 1,
+        "wheel": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "gl-001"
+  },
+  {
+   "name": "kept-noncanonical-control",
+   "base": "gl-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "turn": {
+        "control": "wheel.2",
+        "direction": 1,
+        "tick": 1,
+        "wheel": 1
+       }
+      },
+      {
+       "commit": {
+        "control": "commit",
+        "tick": 2
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "gl-001"
+  },
+  {
+   "name": "too-large-65537-bytes",
+   "base": "fresh",
+   "pad": 65537,
+   "refusal": "tooLarge",
+   "value": ""
+  }
+ ]
+}

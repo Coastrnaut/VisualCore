@@ -326,7 +326,7 @@ extension LockStatus {
     /// The status's canonical text, covered by the state fingerprint: `playing`, `solved`, `blocked pinUnmet <seam>
     /// <spoke>`, `blocked conflict <seam> <spoke>`, `failed noMovesLeft` or `failed impossible`. Distinct per status;
     /// exact; cost O(1).
-    var canonicalText: String {
+    public var canonicalText: String {
         switch self {
         case .playing: "playing"
         case .solved: "solved"
@@ -334,5 +334,112 @@ extension LockStatus {
         case .blocked(.conflict(let seam, let spoke)): "blocked conflict \(seam) \(spoke)"
         case .failed(let failure): "failed " + failure.rawValue
         }
+    }
+}
+
+// MARK: - Canonical text, inverse (R03-G06-08)
+
+// Feature R03-G06-08 (research D3; data-model.md; contracts/persistence.md). The save form stores the status as its
+// canonical text; `LockStatus(canonicalText:)` gives the status whose `canonicalText` is exactly the given string and
+// nil for any other string (an unknown word, a missing or extra field, a sign, a leading zero, a non-decimal digit,
+// an integer beyond `Int`, a double or edge space). Seams and spokes are never negative, so no sign is accepted. A
+// `blocked` place the judge of the level would never give is still parsed here; the restore check refuses it as a
+// status mismatch.
+
+extension LockStatus {
+    /// The status whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `playing`,
+    /// `solved`, `failed noMovesLeft`, `failed impossible`, `blocked pinUnmet <seam> <spoke>` or
+    /// `blocked conflict <seam> <spoke>`, integers decimal with no sign and no leading zero ("0" itself allowed,
+    /// ``CurriculumText/canonicalInteger(_:)``), single spaces, no leading or trailing space. Exact inverse of
+    /// ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let parts: [Substring] = canonicalText.split(separator: " ", omittingEmptySubsequences: false)
+        let status: LockStatus
+        switch parts.count {
+        case 1:
+            switch parts[0] {
+            case "playing": status = .playing
+            case "solved": status = .solved
+            default: return nil
+            }
+        case 2:
+            guard parts[0] == "failed", let failure = LockFailure(rawValue: String(parts[1])) else { return nil }
+            status = .failed(failure)
+        case 4:
+            guard parts[0] == "blocked",
+                  let seam = CurriculumText.canonicalInteger(parts[2]),
+                  let spoke = CurriculumText.canonicalInteger(parts[3]) else { return nil }
+            switch parts[1] {
+            case "pinUnmet": status = .blocked(.pinUnmet(seam: seam, spoke: spoke))
+            case "conflict": status = .blocked(.conflict(seam: seam, spoke: spoke))
+            default: return nil
+            }
+        default:
+            return nil
+        }
+        guard status.canonicalText == canonicalText else { return nil }
+        self = status
+    }
+}
+
+// MARK: - Restore (R03-G06-08)
+
+// Feature R03-G06-08 (research D3; clarification Q1; contracts/persistence.md). A play is restored from a stored state
+// only when the state is a valid play of the level: the level fingerprint matches; one offset per wheel, each
+// 0 … S − 1; a fixed wheel at its start; a geared wheel g at the closed form of its root r = drives.root(of: g),
+// (start_g + drives.sign(of: g) · (offset_r − start_r)) mod S reduced non-negative, which is exactly what every turn of
+// the root does to its followers; 0 ≤ moves spent ≤ budget; the last tick ≥ 0 (each failure: `invalidPlay`). Then the
+// status is `playing` or exactly the status the play's own commit rule (`committedStatus(level:offsets:movesSpent:)`,
+// reused, not copied) gives at those offsets and moves spent (else `statusMismatch`). The restored play's undo and redo
+// lists start empty; its history before the save is not kept.
+
+extension GradientLocksmithPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PlayRestoreCheck/invalidPlay``), in order: the level fingerprint equals `level.fingerprint`; one offset per
+    /// wheel, each 0 … S − 1 (S = `level.sectors`); a fixed wheel's offset equals its start; a geared wheel g with
+    /// root r = `level.drives.root(of: g)` has offset (start_g + `level.drives.sign(of: g)` · (offset_r − start_r))
+    /// mod S, reduced non-negative; 0 ≤ moves spent ≤ budget; last tick ≥ 0. Then the status
+    /// (``PlayRestoreCheck/statusMismatch`` otherwise): `playing` is always valid; any other status must equal
+    /// ``committedStatus(level:offsets:movesSpent:)`` at those offsets and moves spent. Deterministic; cost
+    /// O(wheels · depth) plus the level fingerprint, plus one judgement for a status other than `playing`.
+    public static func restoreCheck(level: GradientLocksmithLevel,
+                                    state: GradientLocksmithState) -> PlayRestoreCheck {
+        let sectors: Int = level.sectors
+        let offsets: [Int] = state.offsets.wheels
+        guard state.levelFingerprint == level.fingerprint,
+              offsets.count == level.wheels.count,
+              level.drives.count == level.wheels.count else { return .invalidPlay }
+        for offset in offsets where offset < 0 || offset >= sectors { return .invalidPlay }
+        for (index, wheel) in level.wheels.enumerated() {
+            switch wheel.kind {
+            case .fixed:
+                if offsets[index] != wheel.start { return .invalidPlay }
+            case .geared:
+                let root: Int = level.drives.root(of: index)
+                let turn: Int = level.drives.sign(of: index) * (offsets[root] - level.wheels[root].start)
+                var expected: Int = (wheel.start + turn) % sectors
+                if expected < 0 { expected += sectors }
+                if offsets[index] != expected { return .invalidPlay }
+            case .free:
+                break
+            }
+        }
+        guard state.movesSpent >= 0, state.movesSpent <= level.budget,
+              state.lastTick >= 0 else { return .invalidPlay }
+        if state.status == .playing { return .valid }
+        let committed: LockStatus = committedStatus(level: level, offsets: state.offsets,
+                                                    movesSpent: state.movesSpent)
+        return state.status == committed ? .valid : .statusMismatch
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PlayRestoreCheck/valid``. The state is kept exactly as given, its last tick included, and the undo and redo
+    /// lists start empty (the history before the save is not kept), so an undo or redo right after a restore is
+    /// refused, and an action with a tick below `state.lastTick` is refused as a stale tick, as in any play.
+    /// Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: GradientLocksmithLevel, restoring state: GradientLocksmithState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
     }
 }

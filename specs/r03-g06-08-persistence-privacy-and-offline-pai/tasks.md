@@ -77,7 +77,7 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0608-009 [P] [US1] (agent G) `CoreTests/GradientLocksmithPlayRestoreTests.swift` (write first): the play
+- [X] T-R03G0608-009 [P] [US1] (agent G) `CoreTests/GradientLocksmithPlayRestoreTests.swift` (write first): the play
   restore accepts the 12 play states of US1 (built from witnesses and the named turns of research D10) and refuses
   counterexample 1 (gl-002 claimed `solved` at its start offsets: `statusMismatch`) and counterexample 2 (gl-041's
   fixed wheel 0 turned, and its geared wheel 2 one step out of step with wheel 1: `invalidPlay`), a wrong offset
@@ -86,87 +86,87 @@
   reaches on gl-081 and gl-082 (each free wheel turned by k, followers dragged); `LockStatus(canonicalText:)` inverts
   `canonicalText` for every case and refuses "blocked pinUnmet 01 0", "blocked conflict -1 2", "Solved" and "failed
   bored"; a restored play's next action at a lower tick is refused `staleTick`; undo right after a restore is refused
-  `nothingToUndo`.
-- [ ] T-R03G0608-010 [P] [US1] (agent E) `Core/GradientLocksmithPlay.swift`: `public static func
+  `nothingToUndo`. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-010 [P] [US1] (agent E) `Core/GradientLocksmithPlay.swift`: `public static func
   restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3 (fingerprint;
   "one offset per wheel, each in 0 … S − 1"; a fixed wheel at its start; a geared wheel g at (start_g + sign(g) ·
   (offset_r − start_r)) mod S for its root r; "0 ≤ movesSpent ≤ budget; lastTick ≥ 0"; status `playing` or exactly
   `committedStatus`; `invalidPlay` before `statusMismatch`; an empty history); `LockStatus.canonicalText` public and
   `public init?(canonicalText:)`, the exact inverse, with `CurriculumText.canonicalInteger`. Every existing Play test
-  stays green.
-- [ ] T-R03G0608-011 [P] [US1] (agent H) `SceneTests/GradientLocksmithSaveTests.swift` and
+  stays green. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-011 [P] [US1] (agent H) `SceneTests/GradientLocksmithSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): the 12 saved states of research D10 encode canonically
   (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly `aided`, `lastTick`,
   `movesSpent`, `offsets`, `status`; offsets in wheel order), decode equal, re-encode byte for byte; the conflict state
   is found by the rule of clarification Q3 and its level and turns are printed `PROBE conflict-state <id> <turns>`;
-  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0608-012 [P] [US1] (agent F) `Scene/GradientLocksmithSave.swift` per contract and data-model: `LockCodes`
+  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-012 [P] [US1] (agent F) `Scene/GradientLocksmithSave.swift` per contract and data-model: `LockCodes`
   ("r03-g06"), `LockSaveRefusal`, `LockCatalogCache` on `BundledCatalogCache`, `GradientLocksmithGame:
   PuzzleSessionGame` (play keys "aided, lastTick, movesSpent, offsets, status"; offsets not an integer array
   `damaged`; a non-string status `damaged`, unknown text `invalidPlay`, then `restoreCheck` through
   `PuzzleSaveRefusal.check`; `perform` maps the play's refusal to its `LockRejectReason` raw value),
   `GradientLocksmithSave = PuzzleSave<GradientLocksmithGame>` ("at most 65,536 bytes" checked before parsing),
-  `LockWatching`.
-- [ ] T-R03G0608-013 [P] [US1] (agent H) `SceneTests/GradientLocksmithExperienceCoreTests.swift` (write first):
+  `LockWatching`. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-013 [P] [US1] (agent H) `SceneTests/GradientLocksmithExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-R03G0608-004); `level.open` of a locked level
   gives `r03-g06.locked`, 2.5 gives `r03-g06.not-whole`, digest unchanged (FR-R03G0608-008); `lock.turn` of gl-001's
   wheel 0 gives `r03-g06.fixedWheel`, of gl-041's wheel 2 `r03-g06.gearedWheel`, direction 0 `r03-g06.badDirection`;
   three `hint.next`, snapshot, restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped;
-  `controls` lists the 12 ids of research D6 in order.
-- [ ] T-R03G0608-014 [US1] (agent F) `Scene/GradientLocksmithExperienceCore.swift`: a `PuzzleExperienceCore` with
+  `controls` lists the 12 ids of research D6 in order. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-014 [US1] (agent F) `Scene/GradientLocksmithExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g06.gradient-locksmith.v2", `schemaVersion` 2, `gameControls` (`lock.turn [wheel 0…5, direction
   -1…1]`), `playAction` with canonical control ids, `displayName` "Gradient Locksmith", `firstLevelID` "gl-001",
-  `qualityTiers` 4 with its own `qualityTier` and `setQualityTier(_:)`.
+  `qualityTiers` 4 with its own `qualityTier` and `setQualityTier(_:)`. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0608-015 [P] [US2] (agent H, in `SceneTests/GradientLocksmithSaveTests.swift`): the 6 R03-G06-07 progress
+- [X] T-R03G0608-015 [P] [US2] (agent H, in `SceneTests/GradientLocksmithSaveTests.swift`): the 6 R03-G06-07 progress
   fixtures (copied into the `migrations` section of `save-fixtures.json`) migrate to schema 2 with every solved,
   unaided, card and tutorial fact kept, level = `last` or gl-001 at its start offsets, unaided, default settings, no
   kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one per
   refusal case, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown status text, a
-  non-string status, offsets that are not an array of integers) give their refusals.
-- [ ] T-R03G0608-016 [US2] (agent F, in `Scene/GradientLocksmithSave.swift`) the 1 → 2 step through
-  `PuzzleSave.migrateOneToTwo` per research D5; a progress failing `LockProgress.decode` fails the step.
+  non-string status, offsets that are not an array of integers) give their refusals. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-016 [US2] (agent F, in `Scene/GradientLocksmithSave.swift`) the 1 → 2 step through
+  `PuzzleSave.migrateOneToTwo` per research D5; a progress failing `LockProgress.decode` fails the step. — Verified 2026-12-06: 2026-12-06: met by the shared PuzzleSave.migrateOneToTwo (plan I2); locksmith-host exit 0 proves the 6 migrations
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0608-017 [US4] (agent H, in `SceneTests/GradientLocksmithExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0608-017 [US4] (agent H, in `SceneTests/GradientLocksmithExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, each witness pair as `lock.turn [wheel, direction]`, then `play.commit`);
   100 solved, 100 kept, reconcile drops 0, the final save ≤ 65,536 bytes and round-trips; the largest honest save of
   research D8 fits; print `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>`
-  (SC-R03G0608-006: timing printed, never asserted on CI).
+  (SC-R03G0608-006: timing printed, never asserted on CI). — Verified 2026-12-06: 2026-12-06: locksmith-host exit 0 (PROBE offline-completion 100/100 bytes=39908; worst-case-save bytes=55500 of 65536)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0608-018 [P] [US5] (agent G) `CoreTests/GradientLocksmithPrivacyAuditTests.swift`: every `.swift` file
+- [X] T-R03G0608-018 [P] [US5] (agent G) `CoreTests/GradientLocksmithPrivacyAuditTests.swift`: every `.swift` file
   under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded string
-  built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or locale).
+  built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or locale). — Verified 2026-12-06: 2026-12-06: locksmith-host exit 0 (PROBE privacy-audit files=28 findings=0)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0608-019 [P] [US3] (agent G) `CoreTests/GradientLocksmithSolutionsTests.swift` (write first): Locksmith's
+- [X] T-R03G0608-019 [P] [US3] (agent G) `CoreTests/GradientLocksmithSolutionsTests.swift` (write first): Locksmith's
   trace (turn, undo, redo, restart, blocked-commit cases) replays to a solve; the keep rule on gl-021 (a 5-move solve,
   then 3 keeps 3; a later 4 keeps 3; a tie keeps the older); counterexample 3 (gl-041's witness kept for gl-005)
   dropped with count 1, the level stays solved; > 64 actions dropped; kept actions encode as the action's own JSON
   (`{"turn":{"control":"wheel.1","direction":1,"tick":1,"wheel":1}}`, `{"commit":{"control":"commit","tick":2}}`);
-  `commit(tick:)` gives the canonical control; 100 of 100 witnesses verify.
-- [ ] T-R03G0608-020 [P] [US3] (agent E) `Core/GradientLocksmithSolutions.swift` per contract and research D2:
+  `commit(tick:)` gives the canonical control; 100 of 100 witnesses verify. — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-020 [P] [US3] (agent E) `Core/GradientLocksmithSolutions.swift` per contract and research D2:
   `GradientLocksmithAction: TraceableAction`, `LockKeptSolution`, `LockTrace`, `LockSolutions` (`verifies` and
-  `reconcile` through `KeptSolutions`).
-- [ ] T-R03G0608-021 [US3] (agent H, in `SceneTests/GradientLocksmithExperienceCoreTests.swift`): watching gl-001,
+  `reconcile` through `KeptSolutions`). — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
+- [X] T-R03G0608-021 [US3] (agent H, in `SceneTests/GradientLocksmithExperienceCoreTests.swift`): watching gl-001,
   gl-041, gl-082: `watchText` "Step p of n" each step, ends solved, `r03-g06.watch-end` past the end,
   `r03-g06.watching` for a play action and for `hint.next`, `r03-g06.no-solution` without one; stop restores the digest
-  exactly (SC-R03G0608-007).
+  exactly (SC-R03G0608-007). — Verified 2026-12-06: 2026-12-06: run-check locksmith-host exit 0 (73 tests; digests pinned after two agreeing runs)
 
 ## Phase 8: Simulator evidence and stills
 
