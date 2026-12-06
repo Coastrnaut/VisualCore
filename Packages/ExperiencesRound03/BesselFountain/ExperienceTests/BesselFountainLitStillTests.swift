@@ -28,12 +28,13 @@
 //     setting at tier 0, 128 × 128 px; every 8 × 8 region shows at most 3 flashes in any 60-frame window
 //     (`FlashCounter.mostInWindow`). Prints `PROBE flashes`.
 //   - reduceFlashingHalvesTheGlowAndLimits (T-018; SC-006): bf-081 with Reduce Flashing has no `lastError`, runs the
-//     glow graph's flash limiter (once) and keeps 0.3 … 0.7 of the normal band gain at 512 × 512. Prints
+//     glow graph's flash limiter (once) and keeps 0.3 … 0.7 of the normal band gain at 256 × 256. Prints
 //     `PROBE reduce-flashing`.
 //   - reduceMotionHoldsTheBeat (T-018; SC-006; FR-003): bf-081 with Reduce Motion draws byte-equal frames at frame
 //     indices 0 and 137; without it beat 137 changes the frame (the ripple). Prints `PROBE held-beat`.
 //   - tiersKeepTheClassOrder (T-021): bf-081 at tiers 0 … 3 keeps SC-002's class order (passed crown > sheet >
-//     beads > metal > backdrop) and the sheet's highest ring brighter than its lowest; tier 3's band changes by
+//     beads > metal > backdrop) and, on the ripple-held frame (`steadyLook`, rings with ≥ 4 pixels), the sheet's
+//     highest ring brighter than its lowest; tier 3's band changes by
 //     < 0.005 (no glow).
 //   - tierStepsRebuildOnlyChangedDetail (T-021): tier steps 0 → 2 → 3 → 0 rebuild exactly the parts whose coded mesh
 //     the detail tier changed (or, past the shared retire bound, every part once), recompile no program otherwise and
@@ -55,14 +56,15 @@
 //     (eroded by 1 px) has its mean linear luminance, sRGB-encoded, within one 8-bit step of the encoded dim cap
 //     0.25. Prints `PROBE lit-dim-crown`.
 //   - startSettingTouchedLidIsAmber (T-021; US3; SC-004; clarification 4): the first curriculum entry whose start
-//     setting touches a lid, tier 0, 512 × 512 px, drawn and not stored: every touched slab with ≥ 30 measured
+//     setting touches a lid while the sheet stays below every touched slab's top face (water above a pierced slab
+//     hides the amber), tier 0, 512 × 512 px, drawn and not stored: every touched slab with ≥ 30 measured
 //     top-face pixels reads amber (red above blue) with mean linear luminance below the glow's soft start; if no
 //     entry's start touches a lid, the twin's lidTouched stays below the soft start on the parity grid and the test
 //     records "twin-only". Prints `PROBE lit-touched-lid`.
 //   - litStillsShowTheLook (T-022; SC-002, SC-008): the five levels at tier 0, target settings, beat 0, 256 × 256 px;
-//     on the frame before the glow pass the class order and the ring order hold; each glowing still prints
-//     `PROBE lit-still <id> sha256=<hex>` (`StillProbe`) and, when `VC_WRITE_STILLS` names a folder (the runner
-//     passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as <id>.png.
+//     on the frame before the glow pass the class order holds, and the ring order holds on the ripple-held frame;
+//     each glowing still prints `PROBE lit-still <id> sha256=<hex>` (`StillProbe`) and, when `VC_WRITE_STILLS`
+//     names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as <id>.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock asserts. Explicit types, plain loops.
 #if os(iOS)
 import BesselFountainCore

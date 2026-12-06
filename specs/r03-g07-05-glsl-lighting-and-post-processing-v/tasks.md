@@ -269,8 +269,8 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0705-029 Bring the header of `ExperienceTests/BesselFountainLitStillTests.swift` in line with the recorded
+- [X] T-R03G0705-029 Bring the header of `ExperienceTests/BesselFountainLitStillTests.swift` in line with the recorded
   still measures: Reduce Flashing at 256 × 256 (`glowSize`), the ring order read on the ripple-held frame
   (`steadyLook`, rings with ≥ 4 pixels) in the tiersKeepTheClassOrder and litStillsShowTheLook entries, and the
   touched-lid entry's selection (the first start whose touched slabs keep the sheet below the slab top); comments only,
-  rerun `--name lit-27-docs` (the still suite on iOS 27.2) per plan §Implementation decisions (partial)
+  rerun `--name lit-27-docs` (the still suite on iOS 27.2) per plan §Implementation decisions (partial) — Verified 2026-12-06: header updated (256 px Reduce Flashing, ripple-held ring order, touched-lid selection; comments only); run-check lit-27-docs-2 exit 0 (14 tests, iOS 27.2; lit-27-docs exit 0 before the final rewrap)

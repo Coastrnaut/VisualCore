@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainLitStillTests",
+    "--result-name",
+    "r03g0705-lit-27-docs"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests --result-name r03g0705-lit-27-docs",
+  "elapsed_seconds": 29.793,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:47:38+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.lit-27-docs.log",
+  "log_sha256": "5c0d89c26a940c9c4cd24b7cd1af1b75847be7376d13d51bc27b858d4c03e32a",
+  "name": "lit-27-docs",
+  "started": "2026-12-06T16:47:08+00:00",
+  "timed_out": false
+}
