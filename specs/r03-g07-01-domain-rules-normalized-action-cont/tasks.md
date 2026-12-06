@@ -135,18 +135,18 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G0701-015 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
+- [X] T-R03G0701-015 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
   agreeing host runs. Then run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
     BesselFountainCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreMathTests/DrumModesTests`.
+    VisualCoreMathTests/DrumModesTests`. — Verified 2026-12-06: Verified 2026-12-06: pins from two agreeing host runs (three also predicted by agent B's model); R03-G07-01.core-27, core-26 (59 test lines each), math-27, math-26 (DrumModesTests) exit 0
 - [ ] T-R03G0701-016 (lead) Confirm that the `round03-host-tests` job (unfiltered) covers `BesselFountainCoreTests` and
   that the VisualCore host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name
   ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0701-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/BesselFountain`. The shared table's own `///` docs are proven by `api`.
+- [X] T-R03G0701-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/BesselFountain`. The shared table's own `///` docs are proven by `api`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.documented-api exit 0
 - [ ] T-R03G0701-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).

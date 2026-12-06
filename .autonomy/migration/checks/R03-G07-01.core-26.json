@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "BesselFountainCoreTests",
+    "--result-name",
+    "r03g0701-core-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing BesselFountainCoreTests --result-name r03g0701-core-26",
+  "elapsed_seconds": 29.568,
+  "exit_code": 0,
+  "finished": "2026-12-06T11:48:30+00:00",
+  "gate": "R03-G07-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-01.core-26.log",
+  "log_sha256": "715ef961e4094aa8df1807482395a38216c09e73a1a46da07a07887639f9a7cf",
+  "name": "core-26",
+  "started": "2026-12-06T11:48:00+00:00",
+  "timed_out": false
+}
