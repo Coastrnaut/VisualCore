@@ -197,3 +197,11 @@ folder of T-002; US4 needs T-004) → US5 (needs the suites it runs) → Polish 
 
 The N1 lift with the five earlier games unchanged first (small and risky only in bytes), then MVP US1 (host
 regression), then US2 and US3 (simulator goldens), US4, and US5 last, since its command runs the other parts.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0609-028 Keep `ScenePointerScript.twist(from:twist:arc:moves:t0:release:)` byte-for-byte as it was
+  (no `direction` parameter) and have it forward to a new declaration
+  `twist(from:twist:arc:moves:t0:release:direction:)` (no default; the body moved there, not copied) in
+  `Packages/VisualCore/Sources/VisualCoreScenes/SceneInputTestKit.swift`; API baseline gains the new line; the
+  SceneInputTestKitTests and the Locksmith session suite unchanged and passing per FR-R03G0609-012 (contradicts)
