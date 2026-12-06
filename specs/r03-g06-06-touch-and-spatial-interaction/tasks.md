@@ -332,7 +332,9 @@ Ownership: one writer per file; the lifts go first, then the adopters; agents dr
   keeps its lifecycle (sheet failure stays lit); lit stills, golden frames and parity in round2-core-27/26,
   round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with every one of 638 core and 60
   still PROBE lines found verbatim in earlier logs)
-- [ ] T-R03G0606-041 Closing checks again after T-034 … T-040: API baseline, documented API, package manifests, docs,
+- [X] T-R03G0606-041 Closing checks again after T-034 … T-040: API baseline, documented API, package manifests, docs,
   VisualCore tests, ci-local a and b, the reference regression in two chunks, script tests alone,
   `validate_autocreator.py` and `build_catalog.py --check` last per T-R03G0606-032 (partial: the convergence work
-  reopens them).
+  reopens them). — Verified 2026-12-05: public-api-r2 (baseline 6058 declarations, 0 undocumented), documented-api-r2
+  for twelve folders, round2-visualcore, round2-host-a/b, reference-1-r2, reference-2-r2, script-tests-r2 (alone),
+  autocreator-r2 and catalog-r2 (last) all exit 0; five package manifests rewritten
