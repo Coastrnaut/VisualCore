@@ -405,3 +405,24 @@ and the lit drawings' one-line `RadialBackdropFrame` forwarders are shapes, not 
   VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the reference
   regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last) per
   T-R03G0606-047 (partial: reopened by the convergence work). — Verified 2026-12-06: 2026-12-05/06: public-api-r4 (6126 declarations), documented-api-r4-* (12), manifest-r4-* (5), r4-visualcore, r4-host-a, r4-host-b, r4-core-27/26, r4-still-27/26, r4-mem-27/26, r4-reference-1, r4-reference-2, script-tests-r4 (alone), autocreator-r4, catalog-r4 (last); all exit 0
+
+## Phase 13: Convergence
+
+Converge round 4 (2026-12-06), after implement round 4. Every FR and SC has passing evidence; the fourth round-three
+copy check over the files the round-4 convergence touched (clone detector at eight lines, every hit read by the lead)
+found two logic bodies two games still repeat. Not appended, with the reason: the closure arguments handed to the
+shared session and regression kits, the host's stored-property declarations, the import headers and the one-line
+`SceneAccessibilitySummary` and `FaultChecks` delegations are shapes, not copied logic.
+
+- [ ] T-R03G0606-055 Lift the empty-point grid search of Gradient Locksmith's and Color Alchemy Spires' InputTests
+  (`emptyPoint`: a margin-inset 9 × 9 grid scanned row by row, the first point that picks nothing) into
+  `PickableSampling` with tests; both delegate with every pointer transcript unchanged per FR-R03G0606-004 (partial:
+  two ~11-line copies).
+- [ ] T-R03G0606-056 Lift the orbit-only camera-drag check of Harmonic Helix's and Ripple Clockwork's InputTests (a
+  drag over empty space moves the orbit, gives no action and matches the pure orbit) into the shared input-test kit
+  (a `CameraDragStyle` option or a sibling of `checkCameraDrag`) with tests; both delegate with every expectation
+  text unchanged per FR-R03G0606-004 (partial: two ~9-line copies; supersedes plan I17's per-game body).
+- [ ] T-R03G0606-057 Closing checks again after T-055 and T-056 (API baseline, documented API, package manifests,
+  docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
+  reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last)
+  per T-R03G0606-054 (partial: reopened by the convergence work).
