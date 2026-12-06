@@ -283,3 +283,10 @@ The lead installs, builds, runs, ticks and commits.
 3. Then US1.
 4. Then the clues, the spoken crown directions, the comfort and the first view (US4, US5).
 5. Finally, the views with the stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0707-031 Record in plan.md's amendments that the solve celebration scales the crown core of `u_core` and
+  the rising sheet's blaze gain `u_glow.z` (`BesselFountainShaders.setGlow(_:look:rises:celebration:)`), because
+  `u_core` holds no blaze term; the code is unchanged. Per T-R03G0707-017 and plan §Celebration (partial: task text
+  against source).
