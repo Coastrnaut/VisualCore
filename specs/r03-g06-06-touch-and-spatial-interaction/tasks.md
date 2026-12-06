@@ -369,3 +369,39 @@ of `TwistControlSession` (moving them would change behaviour); bodies under eigh
   docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
   reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check`
   last) per T-R03G0606-041 (partial: reopened by the convergence work). — Verified 2026-12-05: 2026-12-05: public-api-r3 (6100 declarations), documented-api-r3-* (12 folders), manifest-r3-* (5), r3-visualcore, r3-host-a, r3-host-b, r3-core-27b/r3-core-26, r3-still-27/26, r3-mem-27/26, r3-reference-1, r3-reference-2, script-tests-r3 (alone), autocreator-r3, catalog-r3 (last); all exit 0
+
+## Phase 12: Convergence
+
+Converge round 3 (2026-12-05), after implement round 3. Every FR and SC has passing evidence; the third round-three
+copy check over the files the round-3 convergence touched (clone detector at eight lines, every hit read by the lead)
+found six bodies two or more games still repeat. Not appended, with the reason: the settings and output struct
+declarations (public per-game types with the shared range checks already delegated), the import and type headers, the
+one- to four-line `PuzzleSessionTestHosting` and `TwistTouchHandling` witnesses, the one-line `FaultChecks` delegations
+and the lit drawings' one-line `RadialBackdropFrame` forwarders are shapes, not copied logic.
+
+- [ ] T-R03G0606-048 Lift the per-control element check of Gradient Locksmith's and Color Alchemy Spires' InputTests
+  (label, value, traits, static text not a button, action names, frame holds the model frame and meets the touch
+  target) into `SceneAccessibilityProbe` with tests; both games delegate with every expectation text unchanged per
+  FR-R03G0606-008 (partial: two ~25-line copies).
+- [ ] T-R03G0606-049 Lift the camera-drag and Reset-view check (drag over empty space gives no action and moves the
+  camera, Reset view appears, the elements stay, the Reset view action restores the authored view and disappears)
+  into the shared input-test kit with tests; Gradient Locksmith, Color Alchemy Spires and Harmonic Archipelago (and
+  Ripple Clockwork's drag half) delegate per FR-R03G0606-004, FR-R03G0606-008 (partial: three ~25-line copies).
+- [ ] T-R03G0606-050 Move Harmonic Helix's and Ripple Clockwork's `accessibility(_ view:)` element and name collection
+  onto `SceneAccessibilityProbe.elements(of:)` and `containerNames(of:)`, and lift their SessionTests'
+  `accessibilityValue()` (status text plus every element's label and value) into the kit; every checkpoint PROBE
+  unchanged per FR-R03G0606-008, FR-R03G0606-011 (partial: two ~15-line and two ~12-line copies).
+- [ ] T-R03G0606-051 Lift the pick-point search of Gradient Locksmith's and Color Alchemy Spires' InputTests
+  (`partPoint`: sampled points of a pickable, on screen, clear of a twist centre, picked as wanted) into
+  `PickableSampling` with tests; both delegate with every pointer transcript unchanged per FR-R03G0606-003 (partial:
+  two ~15-line copies).
+- [ ] T-R03G0606-052 Lift the highlight-parity readback body of Harmonic Helix's and Ripple Clockwork's InputTests
+  (leak check, `ParityGrid.covers`, expected table, raised count) into the shared parity kit with tests; both delegate
+  with the `highlight-parity` PROBE unchanged per FR-R03G0606-006 (partial: two ~13-line copies).
+- [ ] T-R03G0606-053 Lift the F011 accessibility-turn fault body of Harmonic Helix and Ripple Clockwork (increment and
+  activate the element, the forwarded control and result, the bare digest, a non-blank frame, close) into
+  `FaultChecks` with tests; both delegate per FR-R03G0606-008, FR-R03G0606-012 (partial: two ~13-line copies).
+- [ ] T-R03G0606-054 Closing checks again after T-048 … T-053 (API baseline, documented API, package manifests, docs,
+  VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the reference
+  regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last) per
+  T-R03G0606-047 (partial: reopened by the convergence work).
