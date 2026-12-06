@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1; same hue as wheel 2 at spoke 2 | Wheel 2: free; sector 1 of 4; shows hue 1 (circle, two marks) at spoke 1; same hue as wheel 1 at spoke 2 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 1 (circle, two marks), differs",
+      "core" : "334edb30087d79f172f0fa09b75768abe94b77aba194f9b1d844af6f3bda4433",
+      "frame" : "58b4eef4d52e09ce982bae0e2551989eb7cedd7f8b66d8cdc2fb71fabf7676c3",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Drag a wheel around the lock to turn it one sector, or select it and use the arrows. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1; same hue as wheel 2 at spoke 2 | Wheel 2: free; sector 1 of 4; shows hue 1 (circle, two marks) at spoke 1; same hue as wheel 1 at spoke 2 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 1 (circle, two marks), differs",
+      "core" : "334edb30087d79f172f0fa09b75768abe94b77aba194f9b1d844af6f3bda4433",
+      "frame" : "58b4eef4d52e09ce982bae0e2551989eb7cedd7f8b66d8cdc2fb71fabf7676c3",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1; same hue as wheel 2 at spoke 2 | Wheel 2: free; sector 1 of 4; shows hue 1 (circle, two marks) at spoke 1; same hue as wheel 1 at spoke 2 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 1 (circle, two marks), differs",
+      "core" : "334edb30087d79f172f0fa09b75768abe94b77aba194f9b1d844af6f3bda4433",
+      "frame" : "58b4eef4d52e09ce982bae0e2551989eb7cedd7f8b66d8cdc2fb71fabf7676c3",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: Turn until every pin sees its colour step, then press Check. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 4 of 4; shows hue 3 (triangle, one mark) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 3 (triangle, one mark), differs",
+      "core" : "673a82bd0e2128311e80bc39ea7455957643cf81eba818470d31af87ba5a32ed",
+      "frame" : "41e0ca21a8f4be5ef0fea1da121a3cdbb1c2f866a107d425b48b4abc5411b55d",
+      "name" : "drag"
+    },
+    {
+      "accessibility" : "status: Turn until every pin sees its colour step, then press Check. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 3 of 4; shows hue 11 (diamond, three marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 11 (diamond, three marks), differs",
+      "core" : "77a04dddde779d16caca206e647b2529eb3d86a91aeea420e6fe3fc888e7b0ca",
+      "frame" : "3abfca3ef54712756d1ad940febae6bd3364a83691fc727966db64925949fa68",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: Pin 1 needs hue 7 (square, two marks) but wheel 2 shows hue 11 (diamond, three marks) at spoke 1. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 3 of 4; shows hue 11 (diamond, three marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 11 (diamond, three marks), differs",
+      "core" : "1385a6237e834c454d087a2d9c449c1084d514be96f6b6c00640e4d550d4f928",
+      "frame" : "3abfca3ef54712756d1ad940febae6bd3364a83691fc727966db64925949fa68",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: Turn until every pin sees its colour step, then press Check. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 3 of 4; shows hue 11 (diamond, three marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 11 (diamond, three marks), differs",
+      "core" : "77a04dddde779d16caca206e647b2529eb3d86a91aeea420e6fe3fc888e7b0ca",
+      "frame" : "3abfca3ef54712756d1ad940febae6bd3364a83691fc727966db64925949fa68",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every pin holds: the lock opens. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 2 of 4; shows hue 7 (square, two marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 7 (square, two marks), holds",
+      "core" : "81cf9384aabe9aa0b2f2e3b302819d0e1f1153a2af05a71a182c2103537312a7",
+      "frame" : "d90c7b0a58656fc2310e86395bbec0cef6789eb90b642b27a775f8a64159d7de",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every pin holds: the lock opens. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 2 of 4; shows hue 7 (square, two marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 7 (square, two marks), holds",
+      "core" : "81cf9384aabe9aa0b2f2e3b302819d0e1f1153a2af05a71a182c2103537312a7",
+      "frame" : "d90c7b0a58656fc2310e86395bbec0cef6789eb90b642b27a775f8a64159d7de",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every pin holds: the lock opens. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 2 of 4; shows hue 7 (square, two marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 7 (square, two marks), holds",
+      "core" : "81cf9384aabe9aa0b2f2e3b302819d0e1f1153a2af05a71a182c2103537312a7",
+      "frame" : "23554e994f1582dde9f8c78413c485466cff06f018f4298e6127baa35e7d5953",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 2 | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 2 of 4; shows hue 7 (square, two marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 7 (square, two marks), holds",
+      "core" : "81cf9384aabe9aa0b2f2e3b302819d0e1f1153a2af05a71a182c2103537312a7",
+      "frame" : "58b4eef4d52e09ce982bae0e2551989eb7cedd7f8b66d8cdc2fb71fabf7676c3",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every pin holds: the lock opens. | Wheel 1: fixed; sector 1 of 4; shows hue 0 (circle, one mark) at spoke 1 | Wheel 2: free; sector 2 of 4; shows hue 7 (square, two marks) at spoke 1 | Pin 1: between wheel 1 and wheel 2, spoke 1: inner hue 0 (circle, one mark), needs hue 7 (square, two marks), shows hue 7 (square, two marks), holds",
+      "core" : "81cf9384aabe9aa0b2f2e3b302819d0e1f1153a2af05a71a182c2103537312a7",
+      "frame" : "23554e994f1582dde9f8c78413c485466cff06f018f4298e6127baa35e7d5953",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }

@@ -18,6 +18,7 @@
 // footprint is process-wide, so other suites in the same process move it;
 // `scripts/color_alchemy_spires_regression.py --only memory` runs this suite alone with the switch). Small
 // 128 × 128 frames keep the run short. No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
+// R03-G06-09 T-R03G0609-005 (agent H): the frame is the shared FootprintCycles.recordMessages (N1).
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -38,14 +39,12 @@ import VisualCoreTestSupport
     /// The level every fresh core opens.
     static let firstID: String = "cas-001"
 
-    /// The cycles' frame: the shared footprint frame with the game's isolated switch, Helix's and Archipelago's
+    /// The cycles' frame: `FootprintCycles.recordMessages` with the game's isolated switch, Helix's and Archipelago's
     /// early stop (the run messages alone after an unreadable footprint) and the process footprint.
     static func frame(_ plan: PuzzleMemoryCycles.Plan,
                       _ body: (Int) async throws -> [String]) async throws -> [String] {
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
-            name: plan.name, earlyStop: .recordAndReturn, footprint: { ProcessMemory.footprint() }, body: body)
-        return run.messages
+        try await FootprintCycles.recordMessages(name: plan.name, cycles: plan.cycles, bound: plan.bound,
+            footprint: { ProcessMemory.footprint() }, body: body)
     }
 
     /// A fresh core at `tier`, checked to open cas-001 there.

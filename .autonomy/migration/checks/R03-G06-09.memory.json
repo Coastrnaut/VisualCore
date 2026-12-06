@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/gradient_locksmith_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/gradient_locksmith_regression.py --only memory",
+  "elapsed_seconds": 8.5,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:27:48+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.memory.log",
+  "log_sha256": "98a7a3f074a3e90a41732674412c63e75f7529fde29faa6726089e1322993125",
+  "name": "memory",
+  "started": "2026-12-06T07:27:39+00:00",
+  "timed_out": false
+}

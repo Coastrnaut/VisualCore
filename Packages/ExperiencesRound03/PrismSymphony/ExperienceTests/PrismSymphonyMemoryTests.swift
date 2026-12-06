@@ -22,6 +22,7 @@
 // `FootprintCycles.recordRun` frame (`.returnToFrame`, early stop `.summarize`); the isolated switch is
 // `FootprintCycles.isolatedKey(game: "prism-symphony")`. The PROBE lines, the memory lines and the recorded messages
 // and their order are unchanged.
+// R03-G06-09 T-R03G0609-005 (agent H): the frame is the shared FootprintCycles.recordMessages (N1).
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -45,15 +46,13 @@ import VisualCoreTestSupport
     /// "PRISM_SYMPHONY_MEMORY_ISOLATED".
     static let isolatedKey: String = FootprintCycles.isolatedKey(game: name)
 
-    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the summarizing early stop
+    /// The cycles' frame: `FootprintCycles.recordMessages` with the game's isolated switch, the summarizing early stop
     /// (the summary line, the readings-count note and the not-isolated line) and the process footprint; returns
     /// the messages to record.
     static func frame(_ plan: PuzzleMemoryCycles.Plan,
                       _ body: (Int) async throws -> [String]) async throws -> [String] {
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
-            name: plan.name, earlyStop: .summarize, footprint: { ProcessMemory.footprint() }, body: body)
-        return run.messages
+        try await FootprintCycles.recordMessages(name: plan.name, cycles: plan.cycles, bound: plan.bound,
+            earlyStop: .summarize, footprint: { ProcessMemory.footprint() }, body: body)
     }
 
     /// A fresh core at `tier`, checked to open ps-001 there; its level, settings and the snapshot compiled at the

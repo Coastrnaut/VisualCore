@@ -77,14 +77,15 @@ public enum ScenePointerScript {
     }
 
     /// A twist: down at `start` at `t0`, `moves` moves of `arc` view points each, tangential about `twist.centre`
-    /// and turned to the direction of positive `twist.travel`, then up at the last point (no up when `release` is
-    /// false); with the summed travel of the moves. Without a twist (nil) it is the drag of step (`arc`, 0) and the
+    /// and turned to the sign of `direction` in `twist.travel` (positive travel for +1, the default; negative for
+    /// -1; R03-G06-09), then up at the last point (no up when `release` is false); with the summed travel of the
+    /// moves. Without a twist (nil) it is the drag of step (`arc`, 0) and the
     /// travel is 0.
     ///
     /// A finger at the centre moves along the tangent of a 1e-9 radius. Precondition: `moves` ≥ 1. Range: any finite
     /// input. Cost: O(moves). Deterministic.
     public static func twist(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int, t0: Double = 1,
-                             release: Bool = true) -> (events: [PointerEvent], travel: Double) {
+                             release: Bool = true, direction: Int = 1) -> (events: [PointerEvent], travel: Double) {
         guard let twist else {
             return (drag(from: start, step: Vec2(arc, 0), moves: moves, t0: t0, release: release), 0)
         }
@@ -97,7 +98,7 @@ public enum ScenePointerScript {
             let ry: Double = p.y - twist.centre.y
             let length: Double = max((rx * rx + ry * ry).squareRoot(), 1e-9)
             var delta: Vec2 = Vec2(-ry / length * arc, rx / length * arc)
-            if twist.travel(at: p, delta: delta) < 0 { delta = Vec2(-delta.x, -delta.y) }
+            if twist.travel(at: p, delta: delta) * Double(direction) < 0 { delta = Vec2(-delta.x, -delta.y) }
             travel += twist.travel(at: p, delta: delta)
             p = Vec2(p.x + delta.x, p.y + delta.y)
             events.append(PointerEvent(id: pointerID, phase: .moved, location: p, timestamp: t0 + Double(i) / rate))

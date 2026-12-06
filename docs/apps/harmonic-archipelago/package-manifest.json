@@ -192,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoMemoryTests.swift",
-      "sha256": "4eb2b11ced051b88482292e7d22dd36f51bb22e9dd296aaf2927565448ae7992"
+      "sha256": "3ea99272b7befb25e1180f6497bf797b80266cd194c72ec2c519724b1a2e0710"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPersistenceStillTests.swift",

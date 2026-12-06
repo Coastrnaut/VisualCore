@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+    "RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --only-testing HarmonicHelixExperienceTests/HarmonicHelixMemoryTests RippleClockworkExperienceTests/RippleClockworkMemoryTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresMemoryTests",
+  "elapsed_seconds": 18.285,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:28:06+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.adoption-memory-sim27.log",
+  "log_sha256": "cf5c9b454f5e3838e6772f5f095efd47b475b608f768c298af7e4d561e59e2af",
+  "name": "adoption-memory-sim27",
+  "started": "2026-12-06T07:27:48+00:00",
+  "timed_out": false
+}

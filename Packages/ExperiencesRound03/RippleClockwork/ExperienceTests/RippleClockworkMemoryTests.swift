@@ -22,6 +22,7 @@
 // M5: constants, labels "cycle <n> lit" / "cycle <n> geometry", order prepare, then per drawing make, cycle, record,
 // check) inside the same `FootprintCycles.recordRun` frame, and the isolated switch is
 // `FootprintCycles.isolatedKey(game: memoryName)`; the printed lines and recorded texts are unchanged.
+// R03-G06-09 T-R03G0609-005 (agent H): the frame is the shared FootprintCycles.recordMessages (N1).
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -45,16 +46,13 @@ import VisualCoreTestSupport
     /// "RIPPLE_CLOCKWORK_MEMORY_ISOLATED".
     static let isolatedKey: String = FootprintCycles.isolatedKey(game: memoryName)
 
-    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the early stop
+    /// The cycles' frame: `FootprintCycles.recordMessages` with the game's isolated switch, the early stop
     /// `.recordAndReturn` and the process footprint. An early stop (no footprint) returns the loop's note alone; not
     /// isolated returns nothing after the not-isolated line; isolated returns the drift notes.
     static func frame(_ plan: PuzzleMemoryCycles.Plan,
                       _ body: (Int) async throws -> [String]) async throws -> [String] {
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
-            name: plan.name, earlyStop: .recordAndReturn,
-            footprint: { () -> Int? in ProcessMemory.footprint() }, body: body)
-        return run.messages
+        try await FootprintCycles.recordMessages(name: plan.name, cycles: plan.cycles, bound: plan.bound,
+            footprint: { ProcessMemory.footprint() }, body: body)
     }
 
     /// A fresh core at rc-001 and `tier`, then the tick-0 snapshot at the core's tier and its ripple sheet at

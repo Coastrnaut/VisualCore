@@ -3,7 +3,8 @@
 //   - a step drag: down, `moves` moves of the step stamped t0 + i / 60, up at the last point (none without release);
 //   - a straight drag ends its moves at the end point, the up there; a tap is down and up 0.05 s apart;
 //   - a twist keeps every move at positive travel, sums that travel and keeps the finger near its radius; without a
-//     ring it is the step drag of (arc, 0) with travel 0;
+//     ring it is the step drag of (arc, 0) with travel 0; direction -1 (R03-G06-09) keeps every move at negative
+//     travel and mirrors the positive sum;
 //   - point sampling: all points up to the limit, the strided middle points above it, tube samples, nothing for a
 //     sphere or a missing id;
 //   - the output log keeps every output in order;
@@ -99,6 +100,15 @@ private func kitSquare(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -
         #expect(flat.events == ScenePointerScript.drag(from: start, step: Vec2(2, 0), moves: 3),
                 "no ring: the drag of (arc, 0)")
         #expect(flat.travel == 0, "no ring: no travel")
+        let back: (events: [PointerEvent], travel: Double) = ScenePointerScript.twist(from: start, twist: ring,
+                                                                                       arc: 2, moves: 6, t0: 10,
+                                                                                       direction: -1)
+        for i in 1...6 {
+            let from: Vec2 = back.events[i - 1].location
+            let travel: Double = ring.travel(at: from, delta: back.events[i].location - from)
+            #expect(travel < 0, "direction -1: move \(i) travels negatively: \(travel)")
+        }
+        #expect(abs(back.travel + script.travel) < 1e-6, "direction -1 mirrors the sum: \(back.travel)")
     }
 
     @Test func pointSamplingStridesFromTheMiddle() throws {

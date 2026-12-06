@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/gradient-locksmith/stills-golden"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/gradient-locksmith/stills-golden",
+  "elapsed_seconds": 0.037,
+  "exit_code": 1,
+  "finished": "2026-12-06T07:28:33+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.stills.log",
+  "log_sha256": "97ab0be0ec2ad08e061cdbc3a991d17df3897223a49a69afd98d806829b485cd",
+  "name": "stills",
+  "started": "2026-12-06T07:28:33+00:00",
+  "timed_out": false
+}

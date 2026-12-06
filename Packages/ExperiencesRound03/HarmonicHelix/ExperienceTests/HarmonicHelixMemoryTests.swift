@@ -27,6 +27,7 @@
 // record each message, check), inside the same `FootprintCycles.recordRun` frame, whose isolated switch is now spelled
 // by `FootprintCycles.isolatedKey(game:)` (lift M5); the opening checks, the drawings' reason checks, the summary
 // lines, every issue text and every PROBE line are unchanged.
+// R03-G06-09 T-R03G0609-005 (agent H): the frame is the shared FootprintCycles.recordMessages (N1).
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -47,14 +48,12 @@ import VisualCoreTestSupport
     /// The switch under which the footprint bound applies (the suite runs alone): "HARMONIC_HELIX_MEMORY_ISOLATED".
     static let isolatedKey: String = FootprintCycles.isolatedKey(game: name)
 
-    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the default early stop
+    /// The cycles' frame: `FootprintCycles.recordMessages` with the game's isolated switch, the default early stop
     /// (`.recordAndReturn`: after an early stop only the cycles' messages) and the process footprint.
     static func frame(_ plan: PuzzleMemoryCycles.Plan,
                       _ body: (Int) async throws -> [String]) async throws -> [String] {
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
-            name: plan.name, earlyStop: .recordAndReturn, footprint: { ProcessMemory.footprint() }, body: body)
-        return run.messages
+        try await FootprintCycles.recordMessages(name: plan.name, cycles: plan.cycles, bound: plan.bound,
+            footprint: { ProcessMemory.footprint() }, body: body)
     }
 
     /// A fresh core at `tier`, checked to open hh-001 there; returns the scene of its play (tick 0, the core's tier).

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithGoldenFrameTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --only-testing GradientLocksmithExperienceTests/GradientLocksmithGoldenFrameTests GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+  "elapsed_seconds": 14.638,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:30:20+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.sim27-golden-stills.log",
+  "log_sha256": "e48b43ff2d556098d0bcf7d4751c89c99fd8e80c59daa4648f0683f8b9880cf3",
+  "name": "sim27-golden-stills",
+  "started": "2026-12-06T07:30:05+00:00",
+  "timed_out": false
+}

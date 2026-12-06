@@ -42,6 +42,22 @@
 //   `LOCK_HIGHLIGHT` over `LOCK_PROGRAM` 0, 1 and 2, read `u_highlight` and `u_highlightCode` through
 //   `vc_highlightCovered`, and join `programOrder`; classes 0 … 3 define no highlight. Every grid prints
 //   `PROBE look-parity <case> <maxError>` and must be within 2/255.
+// R03-G06-09 T-R03G0609-013 (agent D) (FR-R03G0609-005; US2; analysis A1): tierGridsMatchTheTwin compares 36 tier
+// grids, one representative case per part class at each of the four look tiers, at the same 64 × 64 cells, every cell
+// within 2/255:
+//   - the representatives are the R03-G06-05 cases `glass-h0`, `silver`, `gold`, `stem`, `ring-h0`, `dim-h0`,
+//     `belt-b0`, `hubOpen` and `hubClosed`; tier 0 of each class is that case itself (drawn again inside the new
+//     test, so it prints its R03-G06-05 PROBE line once more with the same value);
+//   - the 27 others are new cases `<class>-tier<t>` (class glass, silver, gold, stem, ring, dim, belt, hubOpen or
+//     hubClosed, t = 1 … 3) with the representative's hue 0 and beat 0, drawn as the earlier grids (`ParityScene`
+//     bound with `setLookUniforms` to `LockLookTable.standard`'s look of the case's own tier) against
+//     `LockShading.color` at that look.
+//   `ParityCase` gains a tier (default 0), so every earlier case keeps tier 0, its name, bound, fragment and PROBE
+//   value; the earlier tests still read the tier-0 look through `tier`. Every tier-dependent field the twin reads
+//   (film strength, pulse and rhythm amplitude, and the rest of the look) is a look uniform of `setLookUniforms`; the
+//   glow is a post pass outside `lock_shade` and the grids are full-screen fragments, so no per-tier geometry enters.
+//   Each grid goes through the shared `ParityGrid.inspect`. The test expects 36 grids compared and the nine classes ×
+//   four tiers covered.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -70,7 +86,7 @@ import VisualCoreTestSupport
     static let shadeFunction: String = "lock_shade"
     /// The GLSL backdrop function of the backdrop fragment.
     static let backdropFunction: String = "lock_backdrop"
-    /// The tier of every grid.
+    /// The tier of every R03-G06-05 and R03-G06-06 grid (R03-G06-09: the tier grids carry their own `ParityCase.tier`).
     static let tier: Int = 0
 
     /// The nine part classes of `LockPartClass` (raw values 0 … 8), each of which needs a grid.
@@ -91,7 +107,8 @@ import VisualCoreTestSupport
 
     /// One parity case: a printed name, the part class (nil for the backdrop), the hue step and the beat;
     /// R03-G06-06: the highlight strength (0: the R03-G06-05 call and fragment), the wanted code
-    /// (`HighlightUniforms.wholePart` −1 or a pin code p + 1) and whether the cells carry the pin code grid.
+    /// (`HighlightUniforms.wholePart` −1 or a pin code p + 1) and whether the cells carry the pin code grid;
+    /// R03-G06-09: the look tier (default 0, the tier of every earlier case).
     struct ParityCase: Sendable {
         let name: String
         let partClass: LockPartClass?
@@ -100,6 +117,7 @@ import VisualCoreTestSupport
         var highlight: Double = 0
         var want: Int = HighlightUniforms.wholePart
         var pinGrid: Bool = false
+        var tier: Int = 0
     }
 
     /// The 18 grids (see the file header).
@@ -148,6 +166,38 @@ import VisualCoreTestSupport
         for beat in [0, 120] {
             out.append(ParityCase(name: "belt-b\(beat)-hl", partClass: .belt, hue: 0, beat: beat, highlight: s,
                                   want: whole))
+        }
+        return out
+    }()
+
+    /// The look tiers of the R03-G06-09 tier grids, 0 … 3 (`LockLookTable.standard.tiers.count`).
+    static let tierCount: Int = 4
+
+    /// The representative of each part class for the R03-G06-09 tier grids: the class's name in the new case names
+    /// and the name of its R03-G06-05 case (hue 0, beat 0).
+    static let tierRepresentatives: [(className: String, base: String)] = [
+        ("glass", "glass-h0"), ("silver", "silver"), ("gold", "gold"), ("stem", "stem"), ("ring", "ring-h0"),
+        ("dim", "dim-h0"), ("belt", "belt-b0"), ("hubOpen", "hubOpen"), ("hubClosed", "hubClosed"),
+    ]
+
+    /// The case of `className` at `tier` built on its R03-G06-05 representative `base`: `base` itself at tier 0, else
+    /// a new case "<className>-tier<tier>" with `base`'s class, hue and beat at that look tier.
+    static func tierCase(_ base: ParityCase, className: String, tier: Int) -> ParityCase {
+        if tier == 0 { return base }
+        return ParityCase(name: "\(className)-tier\(tier)", partClass: base.partClass, hue: base.hue, beat: base.beat,
+                          tier: tier)
+    }
+
+    /// The 36 tier grids of R03-G06-09 T-R03G0609-013 (see the file header): each representative × tiers 0 … 3.
+    static let tierCases: [ParityCase] = {
+        var out: [ParityCase] = []
+        for representative in tierRepresentatives {
+            guard let base = cases.first(where: { (c: ParityCase) -> Bool in c.name == representative.base }) else {
+                continue
+            }
+            for tier in 0..<tierCount {
+                out.append(tierCase(base, className: representative.className, tier: tier))
+            }
         }
         return out
     }()
@@ -279,6 +329,42 @@ import VisualCoreTestSupport
         return (grids, seen)
     }
 
+    /// Draws every case of `list` on one host as `compareGrids` does, but each `ParityScene` bound to
+    /// `LockLookTable.standard`'s look of the case's own tier, and inspects each grid with the shared
+    /// `ParityGrid.inspect` (probe "look-parity <case>", bound 2/255) against the twin at that look, recording each
+    /// problem as an issue. Returns the grids compared and the (class, tier) pairs seen as class raw value ×
+    /// `tierCount` + tier. The host is destroyed with no leaked GPU object.
+    static func compareTierGrids(_ list: [ParityCase], label: String) throws -> (grids: Int, pairs: Set<Int>) {
+        var items: [(parityCase: ParityCase, look: LockLook)] = []
+        for parityCase in list {
+            let look: LockLook = try LockLookTable.standard.look(tier: parityCase.tier)
+            items.append((parityCase, look))
+        }
+        var grids: Int = 0
+        var pairs: Set<Int> = []
+        let leaked: Int = try ParityRun.draw(items, side: grid, scene: {
+            (item: (parityCase: ParityCase, look: LockLook)) -> ParityScene in
+            let look: LockLook = item.look
+            return ParityScene(fragment: fragment(item.parityCase), name: "gl-parity-\(item.parityCase.name).frag",
+                               setUniforms: { (program: ShaderProgram) -> Void in
+                                   GradientLocksmithShaders.setLookUniforms(program, look: look)
+                               })
+        }, inspect: { (item: (parityCase: ParityCase, look: LockLook), frame: ParityFrame) -> Void in
+            let parityCase: ParityCase = item.parityCase
+            let name: String = parityCase.name
+            let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid,
+                expected: expectedTable(parityCase, look: item.look), tolerance: toleranceBytes, name: name,
+                probe: "look-parity \(name)", issues: frame.issues)
+            for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
+            guard result.worst != nil else { return }
+            grids += 1
+            if let partClass = parityCase.partClass { pairs.insert(partClass.rawValue * tierCount + parityCase.tier) }
+        })
+        #expect(leaked == 0, "\(label): \(leaked) leaked GPU objects")
+        return (grids, pairs)
+    }
+
     // MARK: - T-R03G0605-012
 
     @Test func programsCallTheComparedFunctions() {
@@ -369,6 +455,48 @@ import VisualCoreTestSupport
         }
         #expect(result.classes == wanted,
                 "glass, silver, gold, ring, stem, dim and belt have highlight grids: \(result.classes.sorted())")
+    }
+
+    // MARK: - R03-G06-09 T-R03G0609-013 the 36 tier grids (FR-R03G0609-005; US2; analysis A1)
+
+    @Test func tierGridsMatchTheTwin() throws {
+        #expect(LockLookTable.standard.tiers.count == Self.tierCount, "the standard table has \(Self.tierCount) tiers")
+        #expect(Self.tierCases.count == Self.classes.count * Self.tierCount,
+                "\(Self.tierCases.count) tier cases, not \(Self.classes.count * Self.tierCount)")
+        for parityCase in Self.cases + Self.highlightCases {
+            #expect(parityCase.tier == Self.tier, "\(parityCase.name): the earlier grids keep tier \(Self.tier)")
+        }
+        var names: Set<String> = []
+        var reused: Int = 0
+        for parityCase in Self.tierCases {
+            names.insert(parityCase.name)
+            #expect(parityCase.highlight == 0 && !parityCase.pinGrid && parityCase.partClass != nil,
+                    "\(parityCase.name): a tier grid is an unhighlighted part shading grid")
+            #expect(parityCase.hue == 0 && parityCase.beat == 0, "\(parityCase.name): a tier grid is at hue 0, beat 0")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the tier grids compile without the highlight define")
+            let earlier: Bool = Self.cases.contains { (c: ParityCase) -> Bool in c.name == parityCase.name }
+            if earlier {
+                reused += 1
+                #expect(parityCase.tier == 0, "\(parityCase.name): only the tier-0 grids are earlier cases")
+            }
+        }
+        #expect(names.count == Self.tierCases.count, "every tier grid has its own name: \(names.sorted())")
+        #expect(reused == Self.classes.count, "the nine tier-0 grids are the earlier cases: \(reused)")
+        for representative in Self.tierRepresentatives {
+            for tier in 1..<Self.tierCount {
+                #expect(names.contains("\(representative.className)-tier\(tier)"),
+                        "\(representative.className) has tier \(tier)")
+            }
+        }
+        let result: (grids: Int, pairs: Set<Int>) = try Self.compareTierGrids(Self.tierCases, label: "tier grids")
+        #expect(result.grids == Self.tierCases.count,
+                "\(result.grids) tier grids compared, not \(Self.tierCases.count)")
+        var everyPair: Set<Int> = []
+        for partClass in Self.classes {
+            for tier in 0..<Self.tierCount { everyPair.insert(partClass.rawValue * Self.tierCount + tier) }
+        }
+        #expect(result.pairs == everyPair, "every class has a grid at every tier: \(result.pairs.sorted())")
     }
 
     @Test func lookDigestIsPrinted() {

@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_VC_WRITE_STILLS=docs/apps/gradient-locksmith/stills-golden/ios26",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-26.5",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithGoldenFrameTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests"
+  ],
+  "command": "env TEST_RUNNER_VC_WRITE_STILLS=docs/apps/gradient-locksmith/stills-golden/ios26 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-26.5 --only-testing GradientLocksmithExperienceTests/GradientLocksmithGoldenFrameTests GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+  "elapsed_seconds": 32.065,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:27:33+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.sim26-golden.log",
+  "log_sha256": "95cd9b6b903f7fae68707b419bf93efb495501afb4f0580ce2b7811d0109b44c",
+  "name": "sim26-golden",
+  "started": "2026-12-06T07:27:01+00:00",
+  "timed_out": false
+}
