@@ -519,6 +519,9 @@ framebuffer pixels, origin bottom left; the frame's centre when the point is at 
 `u_halfDiagonal`, formerly private to Color Alchemy Spires and Gradient Locksmith. Its `vertexSource` is the
 backdrop's shared vertex stage (`a_position` of `Mesh.screenQuad` passed through, no varyings), and
 `ShaderProgram.setIfPresent(_:floats:)` uploads a float array uniform (`glUniform1fv`) when the program declares it.
+`setFrame(_:centre:halfDiagonal:)` and `setGradient(_:_:inner:outer:shape:)` write the backdrop's uniforms, and
+`vc/radial.glsl`'s `vc_radialBackdropQ` gives its q. The bundled `vc/glass.glsl` (`vc_glassTint`, `vc_glassColour`)
+is the lit glass of both games, equal to `GlassShading` within 2/255 (`GlassParityGPUTests`).
 
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and

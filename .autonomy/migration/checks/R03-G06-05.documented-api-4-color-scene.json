@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorAlchemySpires/Scene",
+  "elapsed_seconds": 1.545,
+  "exit_code": 0,
+  "finished": "2026-12-06T00:52:18+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.documented-api-4-color-scene.log",
+  "log_sha256": "d3f040fac12780aa6bf44363793303bf6813da17caf5c4dfbdb86b686b68b359",
+  "name": "documented-api-4-color-scene",
+  "started": "2026-12-06T00:52:17+00:00",
+  "timed_out": false
+}

@@ -223,9 +223,9 @@ enum ColorAlchemySpiresShaders {
     /// `float[6]` the turn of tray kind k mod 12 (`SpireBeamUniforms.turns`); the glass hues of the spire program.
     static let turnsUniform: String = "u_turns"
     /// `vec2` the backdrop centre in framebuffer pixels: the projected centre of the snapshot's bounding sphere.
-    static let centreUniform: String = "u_centre"
+    static let centreUniform: String = RadialBackdropFrame.centreUniform
     /// `float` half the framebuffer diagonal in pixels (q = 1 there).
-    static let halfDiagonalUniform: String = "u_halfDiagonal"
+    static let halfDiagonalUniform: String = RadialBackdropFrame.halfDiagonalUniform
     /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G05-06 research D5: `SelectionHighlight`'s
     /// strength on the highlighted part, 0 on every other); per part draw.
     static let highlightUniform: String = "u_highlight"
@@ -270,6 +270,7 @@ enum ColorAlchemySpiresShaders {
     precision highp float;
     #include "vc/lighting.glsl"
     #include "vc/surface.glsl"
+    #include "vc/glass.glsl"
     #include "vc/hue.glsl"
     #include "vc/wave.glsl"
     #include "vc/radial.glsl"
@@ -331,14 +332,10 @@ enum ColorAlchemySpiresShaders {
             }
             if (cls == 1) {
                 vec3 white = \(GLSLLiteral.vec3(SpireShading.glassWhite));
-                vec3 tint = white + (cas_hue(hue) - white) * u_glassTint;
-                float cosT = clamp(dot(vc_litNormalize(n), vc_litNormalize(v)), 0.0, 1.0);
-                vec3 sheen = u_film.z > 0.0
-                    ? vc_thinFilm(cosT, u_film.x, u_film.y) * (u_film.z
-                        * pow(1.0 - cosT, \(GLSLLiteral.float(SpireShading.sheenEdgePower)))) : vec3(0.0);
-                return vc_capLuminance(tint * \(GLSLLiteral.float(SpireShading.glassAlbedo)) * base + spec
-                    + tint * vc_rimEmission(n, v, u_rimPow, u_rimI) + sheen,
-                    \(GLSLLiteral.float(SpireShading.glassCap)));
+                vec3 tint = vc_glassTint(white, cas_hue(hue), u_glassTint);
+                vec3 glass = vc_glassColour(tint, \(GLSLLiteral.float(SpireShading.glassAlbedo)), base, spec, n, v,
+                    u_rimPow, u_rimI, u_film, \(GLSLLiteral.float(SpireShading.sheenEdgePower)));
+                return vc_capLuminance(glass, \(GLSLLiteral.float(SpireShading.glassCap)));
             }
             if (cls == 2) {
                 return vc_capLuminance(\(GLSLLiteral.vec3(SpireShading.tipColor))
@@ -376,14 +373,10 @@ enum ColorAlchemySpiresShaders {
             }
             if (cls == 1) {
                 vec3 white = \(GLSLLiteral.vec3(SpireShading.glassWhite));
-                vec3 tint = white + (cas_hue(hue) - white) * u_glassTint;
-                float cosT = clamp(dot(vc_litNormalize(n), vc_litNormalize(v)), 0.0, 1.0);
-                vec3 sheen = u_film.z > 0.0
-                    ? vc_thinFilm(cosT, u_film.x, u_film.y) * (u_film.z
-                        * pow(1.0 - cosT, \(GLSLLiteral.float(SpireShading.sheenEdgePower)))) : vec3(0.0);
-                return vc_capLuminance(tint * \(GLSLLiteral.float(SpireShading.glassAlbedo)) * base + spec
-                    + tint * vc_rimEmission(n, v, u_rimPow, u_rimI) + sheen + tint * s,
-                    \(GLSLLiteral.float(highlightCap(SpireShading.glassCap))));
+                vec3 tint = vc_glassTint(white, cas_hue(hue), u_glassTint);
+                vec3 glass = vc_glassColour(tint, \(GLSLLiteral.float(SpireShading.glassAlbedo)), base, spec, n, v,
+                    u_rimPow, u_rimI, u_film, \(GLSLLiteral.float(SpireShading.sheenEdgePower)));
+                return vc_capLuminance(glass + tint * s, \(GLSLLiteral.float(highlightCap(SpireShading.glassCap))));
             }
             if (cls == 2) {
                 vec3 role = \(GLSLLiteral.vec3(SpireShading.tipColor));
@@ -566,7 +559,7 @@ enum ColorAlchemySpiresShaders {
         uniform float u_halfDiagonal;
         out vec4 color;
         void main() {
-            float q = distance(gl_FragCoord.xy, u_centre) / max(u_halfDiagonal, 1e-6);
+            float q = vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal);
             color = vec4(cas_backdrop(q), 1.0);
         }
 
@@ -655,10 +648,8 @@ enum ColorAlchemySpiresShaders {
         program.setIfPresent(waveUniform, SIMD4<Float>(Float(look.pulseLength), Float(look.pulseAmplitude),
                                                       Float(look.rhythmAmplitude), Float(look.beatPeriod)))
         program.setIfPresent(wheelUniform, HueWheel.z12.uniforms)
-        let backdrop: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>) = look.backdrop.uniforms
-        program.setIfPresent(backdropInnerUniform, backdrop.inner)
-        program.setIfPresent(backdropOuterUniform, backdrop.outer)
-        program.setIfPresent(backdropShapeUniform, backdrop.shape)
+        RadialBackdropFrame.setGradient(program, look.backdrop, inner: backdropInnerUniform,
+                                        outer: backdropOuterUniform, shape: backdropShapeUniform)
     }
 
     /// Writes the beam core `u_core` of a beam-class draw (2, 6, 7, 8) scaled by the solve celebration `factor`
@@ -726,8 +717,7 @@ enum ColorAlchemySpiresShaders {
     /// Writes the backdrop frame: `u_centre` (pixels) and `u_halfDiagonal` (pixels). Cost: O(1).
     @MainActor
     static func setBackdropFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
-        program.setIfPresent(centreUniform, centre)
-        program.setIfPresent(halfDiagonalUniform, halfDiagonal)
+        RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: halfDiagonal)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).
@@ -737,9 +727,8 @@ enum ColorAlchemySpiresShaders {
     }
 
     /// Writes the first min(values.count, active size) elements of the `float` array uniform `name` of the bound
-    /// `program` (call after `use()`, inside a draw, so the program is of the current context generation); skipped when
-    /// the compiler removed the uniform or it is not a float array. `ShaderProgram` has no float-array setter, so this
-    /// is the one direct `glUniform1fv`. Cost: O(values).
+    /// `program` (call after `use()`, inside a draw); forwards to `ShaderProgram.setIfPresent(_:floats:)`, which skips
+    /// a uniform the compiler removed or that is not a float array. Cost: O(values).
     @MainActor
     static func setFloatArray(_ program: ShaderProgram, _ name: String, _ values: [Float]) {
         program.setIfPresent(name, floats: values)

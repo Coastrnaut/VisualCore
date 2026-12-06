@@ -472,9 +472,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// A part's mesh with uv.x 0 on every vertex and uv.y kept (code 0: stone for a spire part, the tube for a beam).
     /// Cost: O(vertices). Deterministic.
     nonisolated static func neutral(_ mesh: Mesh) -> Mesh {
-        var copy: Mesh = mesh
-        copy.uvs = mesh.uvs.map { Vec2(0, $0.y) }
-        return copy
+        VertexCode.uncoded(mesh)
     }
 
     /// The coded copy of `part` (research D4, D5) by the shared per-part rule `SpireDiscCodes.codedMesh` with `sides`

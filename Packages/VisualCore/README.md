@@ -674,7 +674,10 @@ Locksmith each held: `LookConstant` with `LookEncoding.constantsLine(_:)` (the "
 `ProjectedCoverage.meanColour(rgba:decode:)`. Both games' look digests and stills were unchanged by the adoption.
 A second round lifted the glass terms into `GlassShading` (VisualCoreShaderSource: `facing`, `rim`, `film` and
 `tint`) and the wrapping hue lookup into `HueWheel.linear(wrapping:)` (any integer hue, taken modulo the wheel's
-step count); again both games' digests and stills stayed the same.
+step count); again both games' digests and stills stayed the same. A third round added
+`GlassShading.colour(...)` (the uncapped glass composition, GPU twin `vc_glassColour` in `vc/glass.glsl`),
+`VertexCode.uncoded(_:)` (a part drawn with code 0 when its coding is refused) and
+`RadialGradientError.prefixed(_:)` (the "backdrop.<field>" refusal of a look).
 
 ## Numerical foundations (feature 203, R02-F03)
 

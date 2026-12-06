@@ -2,8 +2,11 @@
 // values of the shared radial backdrop (`vc/radial.glsl`) that Color Alchemy Spires and Gradient Locksmith each
 // computed privately: the centre `u_centre`, a world point projected into pixels (origin bottom left, as
 // `gl_FragCoord`; the frame's centre when the point lies at or behind the eye, clip w ≤ 1e-9), and `u_halfDiagonal`.
-// Pure and deterministic.
+// Pure and deterministic. Convergence round 3 (T-R03G0605-041) adds the two uniform writers both games held:
+// `setFrame(_:centre:halfDiagonal:)` and `setGradient(_:_:inner:outer:shape:)`; the fragment's q is
+// `vc_radialBackdropQ` in `vc/radial.glsl`.
 import VisualCoreMath
+import VisualCoreParameters
 
 /// The framebuffer centre and half diagonal of the radial backdrop (see the file header).
 public enum RadialBackdropFrame {
@@ -31,5 +34,31 @@ public enum RadialBackdropFrame {
     /// Half the diagonal of a `width` × `height` framebuffer in pixels. Cost: O(1). Deterministic.
     public static func halfDiagonal(width: Int, height: Int) -> Float {
         Float(0.5 * (Double(width) * Double(width) + Double(height) * Double(height)).squareRoot())
+    }
+
+    /// The uniform of the backdrop centre in pixels (`vec2`).
+    public static let centreUniform: String = "u_centre"
+
+    /// The uniform of the framebuffer's half diagonal in pixels (`float`).
+    public static let halfDiagonalUniform: String = "u_halfDiagonal"
+
+    /// Writes `centre` to `u_centre` and `halfDiagonal` to `u_halfDiagonal` of the bound `program` (call after
+    /// `use()`); a uniform the compiler removed is skipped. Cost: O(1).
+    @MainActor
+    public static func setFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
+        program.setIfPresent(centreUniform, centre)
+        program.setIfPresent(halfDiagonalUniform, halfDiagonal)
+    }
+
+    /// Writes `gradient.uniforms` (inner, outer, shape = (radius, falloff)) to the uniforms named `inner`, `outer`
+    /// and `shape` of the bound `program` (call after `use()`); a uniform the compiler removed is skipped.
+    /// Cost: O(1).
+    @MainActor
+    public static func setGradient(_ program: ShaderProgram, _ gradient: RadialGradient, inner: String,
+                                   outer: String, shape: String) {
+        let values: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>) = gradient.uniforms
+        program.setIfPresent(inner, values.inner)
+        program.setIfPresent(outer, values.outer)
+        program.setIfPresent(shape, values.shape)
     }
 }

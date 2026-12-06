@@ -42,6 +42,14 @@ public struct VertexCodeRun: Sendable, Equatable {
 /// Range: scales 2 … ``maxScale``. Cost: O(vertices) for the mesh functions, O(1) otherwise.
 /// Deterministic: pure functions of their arguments; no time, randomness or global state.
 public enum VertexCode {
+    /// `mesh` with every vertex's uv.x set to 0 (code 0) and uv.y kept: the drawing of a part whose coding was
+    /// refused (R03-G06-05 T-R03G0605-042). Cost: O(vertices). Deterministic.
+    public static func uncoded(_ mesh: Mesh) -> Mesh {
+        var copy: Mesh = mesh
+        copy.uvs = mesh.uvs.map { Vec2(0, $0.y) }
+        return copy
+    }
+
     /// The largest scale: 256 codes (a byte).
     public static let maxScale: Int = 256
     /// The smallest scale: 2 codes.

@@ -5,8 +5,12 @@
 //   - `rim(normal:toViewer:power:intensity:)`: `SurfaceShading.rimEmission`, 0 when it refuses;
 //   - `film(cosTheta:thicknessNm:filmIndex:strength:)`: zero when `strength` is not above 0, else
 //     `SurfaceShading.thinFilm` (zero when it refuses); the strength itself is applied by the caller;
-//   - `tint(white:colour:share:)`: white + (colour − white) · share.
+//   - `tint(white:colour:share:)`: white + (colour − white) · share;
+//   - `colour(tint:albedo:lit:specular:normal:toViewer:rimPower:rimIntensity:thicknessNm:filmIndex:filmStrength:
+//     edgePower:)` (T-R03G0605-040, convergence round 3): the uncapped glass colour, GPU twin `vc_glassColour` in
+//     `vc/glass.glsl`.
 // Pure and deterministic; no heap allocation.
+import Foundation
 
 /// The shared CPU glass terms of the lit games' shading twins (see the file header).
 public enum GlassShading {
@@ -50,5 +54,23 @@ public enum GlassShading {
     /// The glass tint white + (colour − white) · share. Range: any values. Cost: O(1). Deterministic.
     public static func tint(white: SIMD3<Double>, colour: SIMD3<Double>, share: Double) -> SIMD3<Double> {
         white + (colour - white) * share
+    }
+
+    /// The uncapped lit glass colour `tint · albedo · lit + specular + tint · rim + sheen`, where rim is
+    /// `rim(normal:toViewer:power:intensity:)` and sheen is `film(cosTheta:thicknessNm:filmIndex:strength:)` at
+    /// cosθ = `facing(normal:toViewer:)` times `filmStrength · (1 − cosθ)^edgePower`. The caller caps the result
+    /// (after adding any term of its own). Twin of `vc_glassColour` (`vc/glass.glsl`), term by term.
+    ///
+    /// Cost: O(1). Deterministic.
+    public static func colour(tint: SIMD3<Double>, albedo: Double, lit: SIMD3<Double>, specular: SIMD3<Double>,
+                              normal: SIMD3<Double>, toViewer: SIMD3<Double>, rimPower: Double,
+                              rimIntensity: Double, thicknessNm: Double, filmIndex: Double, filmStrength: Double,
+                              edgePower: Double) -> SIMD3<Double> {
+        let cosine: Double = facing(normal: normal, toViewer: toViewer)
+        let rimTerm: Double = rim(normal: normal, toViewer: toViewer, power: rimPower, intensity: rimIntensity)
+        let edge: Double = Foundation.pow(1 - cosine, edgePower)
+        let sheen: SIMD3<Double> = film(cosTheta: cosine, thicknessNm: thicknessNm, filmIndex: filmIndex,
+                                        strength: filmStrength) * (filmStrength * edge)
+        return tint * albedo * lit + specular + tint * rimTerm + sheen
     }
 }

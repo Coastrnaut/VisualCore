@@ -123,12 +123,8 @@ public enum LockShading {
                                                                                light: look.light))
         switch partClass {
         case .glass:
-            let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
-            let cosine: Double = facing(normal: normal, toViewer: toViewer)
-            let rim: Double = rimTerm(normal: normal, toViewer: toViewer, look: look)
-            let edge: Double = Foundation.pow(1 - cosine, sheenEdgePower)
-            let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * edge)
-            let c: SIMD3<Double> = tint * glassAlbedo * lit + spec + tint * rim + sheen
+            let c: SIMD3<Double> = glassColour(tint: glassTint(hue: hue, look: look), normal: normal,
+                                               toViewer: toViewer, look: look, lit: lit, spec: spec)
             return LitShading.capLuminance(c, cap: glassCap)
         case .silver, .stem, .hubClosed:
             return LitShading.capLuminance(silverColor * metalAlbedo * lit + spec, cap: metalCap)
@@ -190,6 +186,16 @@ public enum LockShading {
     /// Range: any integer hue. Cost: O(1). Deterministic.
     public static func glassTint(hue: Int, look: LockLook) -> SIMD3<Double> {
         GlassShading.tint(white: glassWhite, colour: hueColor(hue), share: look.glassTint)
+    }
+
+    /// The uncapped glass colour (`GlassShading.colour` at `glassAlbedo`, the look's rim and film and
+    /// `sheenEdgePower`). Cost: O(1). Deterministic.
+    static func glassColour(tint: SIMD3<Double>, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: LockLook,
+                            lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
+        GlassShading.colour(tint: tint, albedo: glassAlbedo, lit: lit, specular: spec, normal: normal,
+                            toViewer: toViewer, rimPower: look.glassRimPower, rimIntensity: look.glassRimIntensity,
+                            thicknessNm: look.filmThickness, filmIndex: look.filmIndex,
+                            filmStrength: look.filmStrength, edgePower: sheenEdgePower)
     }
 
     /// cosθ = clamp(n̂ · v̂, 0, 1); 0 when either vector's squared length is below `LitShading.zeroLengthSquared`.

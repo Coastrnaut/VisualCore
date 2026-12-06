@@ -2483,6 +2483,7 @@ VisualCoreParameters | func | public func linear(step: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func linear(wrapping hue: Int) -> SIMD3<Double>
 VisualCoreParameters | func | public func normalized(_ name: String) -> Double
 VisualCoreParameters | func | public func normalized(_ value: Double) -> Double
+VisualCoreParameters | func | public func prefixed(_ prefix: String = RadialGradientError.lookPrefix) -> (field: String, value: Double)
 VisualCoreParameters | func | public func resolve(_ supplied: [String: Double]) throws(ParameterError) -> ResolvedParameters
 VisualCoreParameters | func | public func sample(_ t: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func simulate(sRGB c: SIMD3<Double>) -> SIMD3<Double>
@@ -2571,6 +2572,7 @@ VisualCoreParameters | let | public let warnings: [String]
 VisualCoreParameters | let | public static let all: [Palette]
 VisualCoreParameters | let | public static let builtIns: [Palette]
 VisualCoreParameters | let | public static let lightness: Palette
+VisualCoreParameters | let | public static let lookPrefix: String
 VisualCoreParameters | let | public static let maxNameLength
 VisualCoreParameters | let | public static let maxParameters
 VisualCoreParameters | let | public static let maxStates
@@ -2878,6 +2880,8 @@ VisualCoreRendering | func | public static func run(scene: RenderScene, gpuParts
 VisualCoreRendering | func | public static func run<Frame, Scene: RenderScene>(
 VisualCoreRendering | func | public static func run<Prepared>(name: String, messages: Messages,
 VisualCoreRendering | func | public static func setCamera(_ program: ShaderProgram, mvp: [Float], eye: SIMD3<Float>)
+VisualCoreRendering | func | public static func setFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float)
+VisualCoreRendering | func | public static func setGradient(_ program: ShaderProgram, _ gradient: RadialGradient, inner: String,
 VisualCoreRendering | func | public static func setLight(_ program: ShaderProgram, _ light: LitLight)
 VisualCoreRendering | func | public static func square(halfExtent: Double) -> WorldRect
 VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unlit: Scene?, reason: String,
@@ -3021,6 +3025,7 @@ VisualCoreRendering | let | public static let antialias: String
 VisualCoreRendering | let | public static let blackThreshold: UInt8
 VisualCoreRendering | let | public static let bound: Int
 VisualCoreRendering | let | public static let cell: String
+VisualCoreRendering | let | public static let centreUniform: String
 VisualCoreRendering | let | public static let cycles: Int
 VisualCoreRendering | let | public static let darkening: String
 VisualCoreRendering | let | public static let extensionName
@@ -3028,6 +3033,7 @@ VisualCoreRendering | let | public static let extensions: Set<String>
 VisualCoreRendering | let | public static let eyeUniform: String
 VisualCoreRendering | let | public static let framesBeforeWarning: Int
 VisualCoreRendering | let | public static let groundUniform: String
+VisualCoreRendering | let | public static let halfDiagonalUniform: String
 VisualCoreRendering | let | public static let keyIntensityUniform: String
 VisualCoreRendering | let | public static let keyUniform: String
 VisualCoreRendering | let | public static let lightDeclarations: String
@@ -3535,6 +3541,7 @@ VisualCoreScenes | func | public static func surface(columns: Int, rows: Int, cl
 VisualCoreScenes | func | public static func torus(major: Double, minor: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func tube(path: [Vec3], radius: Double, sides: Int, caps: Bool, closed: Bool,
 VisualCoreScenes | func | public static func tube(samples: CurveSamples, radius: Double, sides: Int, caps: Bool, repeatLength: Double = 1,
+VisualCoreScenes | func | public static func uncoded(_ mesh: Mesh) -> Mesh
 VisualCoreScenes | func | public static func union(_ layers: [ProjectedCoverage], size: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public static func union(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func uvSphere(segments: Int = 32, rings: Int = 16, radius: Double = 1) -> Mesh
@@ -4203,6 +4210,7 @@ VisualCoreShaderSource | func | public func type(of name: String) -> UniformType
 VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text: String)
 VisualCoreShaderSource | func | public static func base(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func capLuminance(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func colour(tint: SIMD3<Double>, albedo: Double, lit: SIMD3<Double>, specular: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func encode(_ c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func facing(normal: SIMD3<Double>, toViewer: SIMD3<Double>) -> Double
 VisualCoreShaderSource | func | public static func film(cosTheta: Double, thicknessNm: Double, filmIndex: Double,

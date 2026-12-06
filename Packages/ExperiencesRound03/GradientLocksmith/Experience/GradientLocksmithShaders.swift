@@ -133,9 +133,9 @@ enum GradientLocksmithShaders {
     /// `float` 1 when the lock is open (`LockPinUniforms.open`), else 0.
     static let openUniform: String = "u_open"
     /// `vec2` the backdrop centre in framebuffer pixels: the projected `LockSceneSnapshot.boundsCentre`.
-    static let centreUniform: String = "u_centre"
+    static let centreUniform: String = RadialBackdropFrame.centreUniform
     /// `float` half the framebuffer diagonal in pixels (q = 1 there).
-    static let halfDiagonalUniform: String = "u_halfDiagonal"
+    static let halfDiagonalUniform: String = RadialBackdropFrame.halfDiagonalUniform
     /// `vec3` linear inner colour of the backdrop, `RadialGradient.uniforms.inner`.
     static let backdropInnerUniform: String = "u_inner"
     /// `vec3` linear outer colour of the backdrop, `RadialGradient.uniforms.outer`.
@@ -164,6 +164,7 @@ enum GradientLocksmithShaders {
     precision highp float;
     #include "vc/lighting.glsl"
     #include "vc/surface.glsl"
+    #include "vc/glass.glsl"
     #include "vc/hue.glsl"
     #include "vc/wave.glsl"
     #include "vc/code.glsl"
@@ -225,14 +226,10 @@ enum GradientLocksmithShaders {
             vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
             if (cls == \(cls(.glass))) {
                 vec3 white = \(GLSLLiteral.vec3(LockShading.glassWhite));
-                vec3 tint = white + (lock_hue(hue) - white) * u_tint;
-                float cosT = clamp(dot(vc_litNormalize(n), vc_litNormalize(v)), 0.0, 1.0);
-                vec3 sheen = u_film.z > 0.0
-                    ? vc_thinFilm(cosT, u_film.x, u_film.y) * (u_film.z
-                        * pow(1.0 - cosT, \(GLSLLiteral.float(LockShading.sheenEdgePower)))) : vec3(0.0);
-                return vc_capLuminance(tint * \(GLSLLiteral.float(LockShading.glassAlbedo)) * base + spec
-                    + tint * vc_rimEmission(n, v, u_rim.x, u_rim.y) + sheen,
-                    \(GLSLLiteral.float(LockShading.glassCap)));
+                vec3 tint = vc_glassTint(white, lock_hue(hue), u_tint);
+                vec3 glass = vc_glassColour(tint, \(GLSLLiteral.float(LockShading.glassAlbedo)), base, spec, n, v,
+                    u_rim.x, u_rim.y, u_film, \(GLSLLiteral.float(LockShading.sheenEdgePower)));
+                return vc_capLuminance(glass, \(GLSLLiteral.float(LockShading.glassCap)));
             }
             if (cls == \(cls(.silver)) || cls == \(cls(.stem)) || cls == \(cls(.hubClosed))) {
                 return lock_metal(\(GLSLLiteral.vec3(LockShading.silverColor)), base, spec);
@@ -341,7 +338,7 @@ enum GradientLocksmithShaders {
         uniform float u_halfDiagonal;
         out vec4 color;
         void main() {
-            float q = distance(gl_FragCoord.xy, u_centre) / max(u_halfDiagonal, 1e-6);
+            float q = vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal);
             color = vec4(lock_backdrop(q), 1.0);
         }
 
@@ -422,10 +419,8 @@ enum GradientLocksmithShaders {
         program.setIfPresent(waveUniform, SIMD4<Float>(Float(look.pulseLength), Float(look.pulseAmplitude),
                                                       Float(look.rhythmAmplitude), Float(look.beatPeriod)))
         program.setIfPresent(coreUniform, SIMD3<Double>(look.pegCore, look.hubCore, look.beltCore))
-        let backdrop: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>) = look.backdrop.uniforms
-        program.setIfPresent(backdropInnerUniform, backdrop.inner)
-        program.setIfPresent(backdropOuterUniform, backdrop.outer)
-        program.setIfPresent(backdropShapeUniform, backdrop.shape)
+        RadialBackdropFrame.setGradient(program, look.backdrop, inner: backdropInnerUniform,
+                                        outer: backdropOuterUniform, shape: backdropShapeUniform)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D6). Cost: O(1).
@@ -462,8 +457,7 @@ enum GradientLocksmithShaders {
     /// Writes the backdrop frame: `u_centre` (pixels) and `u_halfDiagonal` (pixels). Cost: O(1).
     @MainActor
     static func setBackdropFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
-        program.setIfPresent(centreUniform, centre)
-        program.setIfPresent(halfDiagonalUniform, halfDiagonal)
+        RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: halfDiagonal)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).
@@ -473,9 +467,8 @@ enum GradientLocksmithShaders {
     }
 
     /// Writes the first min(values.count, active size) elements of the `float` array uniform `name` of the bound
-    /// `program` (call after `use()`, inside a draw); skipped when the compiler removed the uniform or it is not a
-    /// float array. `ShaderProgram` has no float-array setter, so this is the one direct `glUniform1fv`.
-    /// Cost: O(values).
+    /// `program` (call after `use()`, inside a draw); forwards to `ShaderProgram.setIfPresent(_:floats:)`, which skips
+    /// a uniform the compiler removed or that is not a float array. Cost: O(values).
     @MainActor
     static func setFloatArray(_ program: ShaderProgram, _ name: String, _ values: [Float]) {
         program.setIfPresent(name, floats: values)

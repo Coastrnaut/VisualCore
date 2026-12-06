@@ -207,10 +207,8 @@ public struct SpireLook: Sendable, Equatable {
         do throws(RadialGradientError) {
             return try RadialGradient(inner: inner, outer: outer, radius: radius, falloff: falloff)
         } catch {
-            switch error {
-            case let .range(field, value):
-                throw .range(field: "backdrop." + field, value: value)
-            }
+            let refusal: (field: String, value: Double) = error.prefixed()
+            throw .range(field: refusal.field, value: refusal.value)
         }
     }
 

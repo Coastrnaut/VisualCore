@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G06-05: shared vertex code and its GLSL twin adopted by Color Alchemy Spires with stills unchanged, masks for parts standing on glass, a darker metal cap; R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G06-05: shared vertex code and its GLSL twin adopted by Color Alchemy Spires with stills unchanged, three copy-check rounds of lifts with stills byte-equal, masks for parts standing on glass, a darker metal cap; R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -192,6 +192,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     is not eroded.
   - Stills are written with `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell as an absolute path, so the attested
     argv stays relative and free of user paths.
+  - Three copy-check rounds lifted every body the two lit games shared into VisualCore. A lift keeps the games'
+    arithmetic term by term, so it is proven by byte-equal stills and golden frames on both runtimes, not by new
+    tolerances; only shader-text pins move. `vc/glass.glsl` is checked against `GlassShading` by
+    `GlassParityGPUTests` (2/255). A Swift multi-line string ends in one newline after its last line, and
+    `white + (colour − white) · 1` may differ from `colour` in the last place: test such lifts with a tolerance or
+    against the original expression.
 - **A shared radial gradient and flash counter, disc codes in uv.x, hue read by chroma angle** (R03-G05-05,
   2026-12-05).
   - `VisualCoreParameters/RadialGradient.swift` (`--filter RadialGradientTests`) and its GLSL twin `vc/radial.glsl`

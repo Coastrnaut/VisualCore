@@ -272,6 +272,11 @@ Implementation log (2026-12-05):
   (`lifts-27`/`lifts-26`, `lifts2-27`/`lifts2-26`). Two agent test expectations were corrected, not the code:
   `GlassShading.tint` at share 1 equals the colour within 1e-15 (the games' `white + (colour - white) × share`), and
   `RadialBackdropFrame.vertexSource` ends in a single newline after `}`.
+- Round 3 (T-040 … T-044) moved the glass composition into `GlassShading.colour` and `vc/glass.glsl`, the backdrop
+  q and uniform writers into `RadialBackdropFrame` and `vc_radialBackdropQ`, the uncoded mesh into
+  `VertexCode.uncoded` and the backdrop refusal into `RadialGradientError.prefixed`. The GLSL text changed, so the
+  nine Spires fragment pins were re-pinned; the ten lit stills and every golden frame stayed byte-equal on both
+  runtimes (`lifts3-27`, `lifts3-26`).
 
 ## Complexity Tracking
 

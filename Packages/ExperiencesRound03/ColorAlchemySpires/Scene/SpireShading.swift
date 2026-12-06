@@ -203,16 +203,16 @@ public enum SpireShading {
         return coverage.isFinite ? min(max(coverage, 0), 1) : 0
     }
 
-    /// The glass colour before its cap: tint · glassAlbedo · base + spec + tint · rim + the edge sheen.
+    /// The glass colour before its cap: tint · glassAlbedo · base + spec + tint · rim + the edge sheen
+    /// (`GlassShading.colour`).
     ///
     /// Cost: O(1). Deterministic.
     static func unhighlightedGlass(tint: SIMD3<Double>, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                                    look: SpireLook, lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
-        let cosine: Double = facing(normal: normal, toViewer: toViewer)
-        let rim: Double = rimTerm(normal: normal, toViewer: toViewer, look: look)
-        let edge: Double = Foundation.pow(1 - cosine, sheenEdgePower)
-        let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * edge)
-        return tint * glassAlbedo * lit + spec + tint * rim + sheen
+        GlassShading.colour(tint: tint, albedo: glassAlbedo, lit: lit, specular: spec, normal: normal,
+                            toViewer: toViewer, rimPower: look.glassRimPower, rimIntensity: look.glassRimIntensity,
+                            thicknessNm: look.filmThickness, filmIndex: look.filmIndex,
+                            filmStrength: look.filmStrength, edgePower: sheenEdgePower)
     }
 
     /// The R03-G05-05 linear colour (no highlight), unchanged term by term.
@@ -228,12 +228,8 @@ public enum SpireShading {
         case .stone:
             return LitShading.capLuminance(stoneColor * stoneAlbedo * lit + highlight, cap: stoneCap)
         case .glass:
-            let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
-            let cosine: Double = facing(normal: normal, toViewer: toViewer)
-            let rim: Double = rimTerm(normal: normal, toViewer: toViewer, look: look)
-            let edge: Double = Foundation.pow(1 - cosine, sheenEdgePower)
-            let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * edge)
-            let c: SIMD3<Double> = tint * glassAlbedo * lit + highlight + tint * rim + sheen
+            let c: SIMD3<Double> = unhighlightedGlass(tint: glassTint(hue: hue, look: look), normal: normal,
+                                                      toViewer: toViewer, look: look, lit: lit, spec: highlight)
             return LitShading.capLuminance(c, cap: glassCap)
         case .tip:
             return LitShading.capLuminance(tipColor * tipAlbedo * lit + highlight, cap: tipCap)

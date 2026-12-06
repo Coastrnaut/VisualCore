@@ -370,21 +370,28 @@ Color Alchemy Spires is look field declarations, imports and three pieces of log
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0605-040 Lift the glass composition both games hold — `tint · albedo · lit + specular + tint · rim +
-  film · (strength · (1 − cosθ)^edgePower)`, luminance-capped — into `GlassShading.colour(...)` (CPU,
-  VisualCoreShaderSource) and a bundled `vc/glass.glsl` twin; `SpireShading`, `LockShading` and both shader files
-  use them with look digests and the ten stills unchanged (fragment pins re-pinned) per Constitution reuse
-  (contradicts)
-- [ ] T-R03G0605-041 Lift the backdrop fragment's q (distance to `u_centre` ÷ max(`u_halfDiagonal`, 1e-6)), the
-  backdrop-frame uniform writer and the radial-gradient uniform writer (inner, outer, shape) into
-  `RadialBackdropFrame` / `vc/radial.glsl`; both games forward with stills unchanged per Constitution reuse
-  (contradicts)
-- [ ] T-R03G0605-042 Lift `neutral(_:)` (uv.x set to 0, uv.y kept) into `VertexCode.uncoded(_:)`; both lit drawings
-  forward per Constitution reuse (contradicts)
-- [ ] T-R03G0605-043 Lift the "backdrop.<field>" refusal mapping into `RadialGradientError.prefixed(_:)` (as
-  `GlowSettingError.prefixed`); both Looks forward per Constitution reuse (contradicts)
-- [ ] T-R03G0605-044 Correct both games' `setFloatArray` docs (they now forward to
-  `ShaderProgram.setIfPresent(_:floats:)`) per Constitution documentation (partial)
-- [ ] T-R03G0605-045 After T-040 … T-044: API baseline, READMEs, documented-API checks, VisualCore suite, both
-  games' host look tests, GPU tests on both runtimes (ten stills unchanged), package manifests, ci-local-a/b,
-  reference-1/2, script tests; then `/speckit-converge` again per plan: verification (partial)
+- [X] T-R03G0605-040 Lift the glass composition both games hold — `tint · albedo · lit + specular + tint · rim + film ·
+  (strength · (1 − cosθ)^edgePower)`, luminance-capped — into `GlassShading.colour(...)` (CPU, VisualCoreShaderSource)
+  and a bundled `vc/glass.glsl` twin; `SpireShading`, `LockShading` and both shader files use them with look digests and
+  the ten stills unchanged (fragment pins re-pinned) per Constitution reuse (contradicts) — Verified 2026-12-05:
+  2026-12-05: GlassShading.colour + vc/glass.glsl; glass-parity-27-b/26-b PROBE 0; lifts3-host, lifts3-26, lifts3-27b
+  exit 0; stills and golden frames byte-equal, 9 Spires fragment pins re-pinned
+- [X] T-R03G0605-041 Lift the backdrop fragment's q (distance to `u_centre` ÷ max(`u_halfDiagonal`, 1e-6)), the
+  backdrop-frame uniform writer and the radial-gradient uniform writer (inner, outer, shape) into `RadialBackdropFrame`
+  / `vc/radial.glsl`; both games forward with stills unchanged per Constitution reuse (contradicts) — Verified
+  2026-12-05: 2026-12-05: RadialBackdropFrame.setFrame/setGradient + vc_radialBackdropQ; backdrop parity PROBE 0 both
+  runtimes; stills unchanged
+- [X] T-R03G0605-042 Lift `neutral(_:)` (uv.x set to 0, uv.y kept) into `VertexCode.uncoded(_:)`; both lit drawings
+  forward per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05: VertexCode.uncoded;
+  VertexCodeUncodedTests in visualcore-tests-5 exit 0
+- [X] T-R03G0605-043 Lift the "backdrop.<field>" refusal mapping into `RadialGradientError.prefixed(_:)` (as
+  `GlowSettingError.prefixed`); both Looks forward per Constitution reuse (contradicts) — Verified 2026-12-05:
+  2026-12-05: RadialGradientError.prefixed; RadialGradientPrefixTests in visualcore-tests-5; lifts3-host exit 0
+- [X] T-R03G0605-044 Correct both games' `setFloatArray` docs (they now forward to
+  `ShaderProgram.setIfPresent(_:floats:)`) per Constitution documentation (partial) — Verified 2026-12-05: 2026-12-05:
+  both setFloatArray docs name setIfPresent(_:floats:); documented-api-4-* exit 0
+- [X] T-R03G0605-045 After T-040 … T-044: API baseline, READMEs, documented-API checks, VisualCore suite, both games'
+  host look tests, GPU tests on both runtimes (ten stills unchanged), package manifests, ci-local-a/b, reference-1/2,
+  script tests; then `/speckit-converge` again per plan: verification (partial) — Verified 2026-12-05: 2026-12-05:
+  public-api-4, documented-api-4-*, visualcore-tests-5, ci-local-a-4/b-4, reference-1-4/2-4, script-tests-4 exit 0;
+  Spires manifest written

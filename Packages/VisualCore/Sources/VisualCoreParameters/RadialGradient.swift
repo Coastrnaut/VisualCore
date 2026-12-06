@@ -13,6 +13,22 @@ public enum RadialGradientError: Error, Sendable, Equatable {
     /// `field` ("inner.r" … "inner.b", "outer.r" … "outer.b", "radius" or "falloff") holds the refused `value`: a
     /// channel non-finite or outside 0 … 1, or a radius or falloff non-finite or not above 0.
     case range(field: String, value: Double)
+
+    /// The field prefix of a look's backdrop refusal (R03-G06-05 T-R03G0605-043).
+    public static let lookPrefix: String = "backdrop."
+
+    /// This refusal as a look refusal: the field with `prefix` in front (default "backdrop.", for example
+    /// "backdrop.inner.r" or "backdrop.falloff") and the same value (a NaN stays NaN).
+    ///
+    /// - Parameter prefix: The text put in front of the field; any string.
+    /// - Returns: The prefixed field and the value found.
+    /// - Complexity: O(field length). Deterministic.
+    public func prefixed(_ prefix: String = RadialGradientError.lookPrefix) -> (field: String, value: Double) {
+        switch self {
+        case let .range(field, value):
+            return (prefix + field, value)
+        }
+    }
 }
 
 /// A radial gradient from an inner colour at the centre to an outer colour at `radius` (see the file header).

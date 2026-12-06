@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/GlassParityGPUTests",
+    "VisualCoreRenderingTests/GlassIncludeTests",
+    "VisualCoreRenderingTests/ShaderBundleTests",
+    "VisualCoreRenderingTests/RadialBackdropFrameGPUTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/GlassParityGPUTests VisualCoreRenderingTests/GlassIncludeTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/RadialBackdropFrameGPUTests",
+  "elapsed_seconds": 5.634,
+  "exit_code": 65,
+  "finished": "2026-12-06T00:52:08+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.glass-parity-27.log",
+  "log_sha256": "4aa7f975af82c91bba45119a3766be605d25a90e7c314594eece3bf17de96778",
+  "name": "glass-parity-27",
+  "started": "2026-12-06T00:52:02+00:00",
+  "timed_out": false
+}
