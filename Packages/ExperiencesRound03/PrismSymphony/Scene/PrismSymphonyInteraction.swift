@@ -27,6 +27,10 @@
 // `PrismSymphonyState`; the controller never applies an action (the caller does, and reports refusals back through
 // `rejected(_:action:state:)`). Ticks come only from the caller and times only from event timestamps: no clock, no
 // randomness, no UIKit, so transcripts replay bit-identically. Nothing here is persisted (clarification 4).
+//
+// R03-G06-06 T-R03G0606-035 (agent P1, converge round 1): the pointer set, the `suppressed` and `twisting` flags, the
+// pending count and the shared arms of `handle`, `time(now:)`, `cancel()`, `choose` and `apply` live in the shared
+// `TwistControlSession<Int>`. This file forwards to it, in the same order.
 import PrismSymphonyCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -177,17 +181,27 @@ public struct PrismSymphonyInteraction: Sendable {
 
     /// The selected adjustable prism or ring, or nil.
     public internal(set) var selection: PrismSelection?
-    /// The pending step count, or nil.
-    public internal(set) var pending: PrismPendingStep?
+    /// The pending step count, or nil: the shared session's pending turn (its control is the prism).
+    public internal(set) var pending: PrismPendingStep? {
+        get {
+            guard let turn = session.pending else { return nil }
+            return PrismPendingStep(prism: turn.control, steps: turn.steps)
+        }
+        set {
+            session.pending = newValue.map { (step: PrismPendingStep) -> TwistPendingTurn<Int> in
+                TwistPendingTurn<Int>(control: step.prism, steps: step.steps)
+            }
+        }
+    }
 
-    /// The shared twist flow over prism ids (0 … 99) and ring ids (100 + j); it owns the orbit.
-    var gesture: TwistControlGesture<Int>
-    /// The pointers down, so the end of a touch is known (the flow keeps its own list).
-    var pointers: Set<Int> = []
-    /// True while a twist of the current touch owns the pending count (a cancel then discards it).
-    var twisting: Bool = false
-    /// True when a snapshot or state of another level arrived during the current touch: it sends nothing more.
-    var suppressed: Bool = false
+    /// The shared session over prism ids (0 … 99) and ring ids (100 + j): the twist flow (it owns the orbit), the
+    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035).
+    var session: TwistControlSession<Int>
+    /// The shared twist flow of ``session`` (the keyboard path reads its orbit and resets its view).
+    var gesture: TwistControlGesture<Int> {
+        get { session.gesture }
+        set { session.gesture = newValue }
+    }
     /// The last state seen, for the texts of outputs that come from `time(now:)`.
     var lastState: PrismSymphonyState?
     /// The last tick seen, for an action that would come from `time(now:)`.
@@ -206,15 +220,14 @@ public struct PrismSymphonyInteraction: Sendable {
         self.framingRadius = snapshot.boundsRadius
         let limits: OrbitLimits = SphereFraming.orbitLimits(centre: snapshot.boundsCentre,
                                                             radius: snapshot.boundsRadius)
-        self.gesture = TwistControlGesture<Int>(orbit: BoundedOrbit(limits: limits),
-                                                stepTravel: settings.stepTravel)
+        self.session = TwistControlSession<Int>(orbit: BoundedOrbit(limits: limits), stepTravel: settings.stepTravel)
     }
 
     /// The bounded camera orbit (yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r about the first snapshot's
     /// bounding sphere).
     ///
     /// Range: always within its limits. Cost: O(1). Deterministic.
-    public var orbit: BoundedOrbit { gesture.orbit }
+    public var orbit: BoundedOrbit { session.orbit }
 
     /// The drawing and picking camera: `SphereFraming.camera(orbit:radius:)` of ``orbit`` with the first snapshot's
     /// bounding radius (near 0.25 r, far distance + 2 r). At the authored view its target, yaw, pitch, distance and
@@ -222,7 +235,7 @@ public struct PrismSymphonyInteraction: Sendable {
     ///
     /// Range: always a valid camera. Cost: O(1). Deterministic.
     public var camera: OrbitCamera {
-        SphereFraming.camera(orbit: gesture.orbit, radius: framingRadius)
+        SphereFraming.camera(orbit: session.orbit, radius: framingRadius)
     }
 
     /// The settings to draw: `state.settings` with the pending prism at ((i + k) mod n + n) mod n, or `state.settings`
@@ -254,32 +267,18 @@ public struct PrismSymphonyInteraction: Sendable {
         lastTick = tick
         guard event.location.isFinite, event.timestamp.isFinite else { return output() }
         let usable: Bool = belongs(snapshot) && consistent(state)
-        if !usable {
-            selection = nil
-            pending = nil
-            twisting = false
-            if !pointers.isEmpty {
-                suppressed = true
-                gesture.makeInert()
-            }
-        }
-        if event.phase == .began { pointers.insert(event.id) }
+        if !usable { selection = nil }
         let view: OrbitCamera = camera
         let level: PrismSymphonyLevel = self.level
         let settings: PrismSymphonyInputSettings = self.settings
-        var flow: TwistControlGesture<Int> = gesture
-        let result: TwistGestureOutput<Int> = flow.handle(event, viewport: viewport, target: {
+        let result: TwistGestureOutput<Int> = session.handle(event, viewport: viewport, usable: usable,
+                                                             ended: Self.hasEnded(state.status), target: {
             () -> TwistTarget<Int> in
             Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
                              settings: settings, usable: usable)
-        }, ended: Self.hasEnded(state.status))
-        gesture = flow
-        if event.phase == .ended || event.phase == .cancelled { pointers.remove(event.id) }
+        })
         let out: PrismInteractionOutput = apply(result, state: state, tick: tick)
-        if pointers.isEmpty {
-            suppressed = false
-            twisting = false
-        }
+        session.settle()
         return out
     }
 
@@ -322,7 +321,7 @@ public struct PrismSymphonyInteraction: Sendable {
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> PrismInteractionOutput {
         guard now.isFinite else { return output() }
-        let result: TwistGestureOutput<Int> = gesture.time(now: now)
+        let result: TwistGestureOutput<Int> = session.time(now: now)
         return apply(result, state: lastState, tick: lastTick)
     }
 
@@ -331,13 +330,10 @@ public struct PrismSymphonyInteraction: Sendable {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> PrismInteractionOutput {
-        let result: TwistGestureOutput<Int> = gesture.cancel()
-        if twisting { pending = nil }
+        let result: TwistGestureOutput<Int> = session.cancel()
         var out: PrismInteractionOutput = apply(result, state: lastState, tick: lastTick)
         out.actions = []
-        pointers = []
-        twisting = false
-        suppressed = false
+        session.settle()
         out.pending = pending
         return out
     }
@@ -390,7 +386,7 @@ public struct PrismSymphonyInteraction: Sendable {
         for event in result.events {
             switch event {
             case .select(let id):
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 if id >= PrismSymphonyPicking.ringBase {
                     let ring: Int = id - PrismSymphonyPicking.ringBase
                     guard ring < level.junctions.count else { continue }
@@ -403,29 +399,25 @@ public struct PrismSymphonyInteraction: Sendable {
                     feedback.append(.announce(PrismSymphonyInputMap.fixedText(id, level: level)))
                 }
             case .pending(let prism, let steps):
-                guard !suppressed, isAdjustable(prism) else { continue }
+                guard !session.suppressed, isAdjustable(prism) else { continue }
                 if selection != .prism(prism) { choose(.prism(prism)) }
-                pending = steps == 0 ? nil : PrismPendingStep(prism: prism, steps: steps)
-                twisting = true
+                session.pend(prism, steps: steps)
             case .commit(let prism, let steps):
-                twisting = false
-                pending = nil
-                guard !suppressed, actions.isEmpty,
+                guard session.takeCommit(), actions.isEmpty,
                       let action = commitAction(prism: prism, steps: steps, settings: shown, tick: tick) else {
                     continue
                 }
                 actions.append(action)
             case .blocked(let prism):
-                guard !suppressed, prism >= 0, prism < level.prisms.count else { continue }
+                guard !session.suppressed, prism >= 0, prism < level.prisms.count else { continue }
                 feedback.append(.cue(.lockPrism, prism: prism))
                 feedback.append(.announce(PrismSymphonyInputMap.fixedText(prism, level: level)))
             case .discardPending:
-                pending = nil
-                twisting = false
+                session.discardPending()
             case .clearSelection:
                 choose(nil)
             case .explain:
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 let status: PrismStatus = state?.status ?? .playing
                 feedback.append(.announce(PrismSymphonyInputMap.levelEndedText(status)))
             }
@@ -458,12 +450,10 @@ public struct PrismSymphonyInteraction: Sendable {
         return SteppedCommit.wrap(current + steps, places: count) // R03-G06-06 T-011 (lift L2)
     }
 
-    /// Selects `part` (or nothing); a pending count on another prism is discarded first. Cost: O(1).
+    /// Selects `part` (or nothing); a pending count on another prism is discarded first (the shared
+    /// `TwistControlSession.choose(keeping:)`). Cost: O(1).
     mutating func choose(_ part: PrismSelection?) {
-        if let current = pending, part != .prism(current.prism) {
-            pending = nil
-            twisting = false
-        }
+        session.choose(keeping: { (turn: TwistPendingTurn<Int>) -> Bool in part == .prism(turn.control) })
         selection = part
     }
 

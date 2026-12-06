@@ -33,6 +33,12 @@
 // `rejected(_:action:state:)`). Ticks come only from the caller and times only from event timestamps and
 // `time(now:)`: no clock, no randomness, no UIKit, so transcripts replay bit-identically. Nothing is persisted
 // (clarification 3).
+//
+// R03-G06-06 T-R03G0606-035, T-R03G0606-036 (agent P1, converge round 1): the pointer set, the `suppressed` and
+// `twisting` flags, the pending count and the shared arms of `handle`, `time(now:)`, `cancel()`, `choose` and `apply`
+// live in the shared `TwistControlSession<ArchipelagoGestureID>`; the first snapshot's bounding sphere, the framed
+// aspect and the body of `reframe(viewport:)` in the shared `SphereFramer`. This file forwards to them, in the same
+// order. The shared re-frame does nothing while a pointer is down, a guard this file's copy lacked.
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -198,27 +204,34 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     public let settings: ArchipelagoInputSettings
     /// The level's fingerprint, kept so a snapshot or state check costs no hash.
     let levelFingerprint: String
-    /// The bounding radius of the first snapshot: the drawing camera's near and far planes come from it.
-    let framingRadius: Double
-    /// The bounding centre of the first snapshot: the orbit's target (R03-G04-07, re-framing on a new aspect).
-    let framingCentre: Vec3
-    /// The view aspect the orbit limits were framed for (R03-G04-07): `SphereFraming.adaptedAspect`'s value, or nil
-    /// for an aspect of 1 or wider (the authored camera).
-    var framedAspect: Double?
+    /// The first snapshot's bounding sphere and the framed aspect (R03-G04-07; the shared `SphereFramer`,
+    /// R03-G06-06 T-R03G0606-036).
+    var framer: SphereFramer
 
     /// The selected island or bridge, or nil.
     public internal(set) var selection: ArchipelagoSelection?
-    /// The pending step count, or nil.
-    public internal(set) var pending: ArchipelagoPendingStep?
+    /// The pending step count, or nil: the shared session's pending turn on `.control(c)` (the only id it pends).
+    public internal(set) var pending: ArchipelagoPendingStep? {
+        get {
+            guard let turn = session.pending, case .control(let control) = turn.control else { return nil }
+            return ArchipelagoPendingStep(control: control, steps: turn.steps)
+        }
+        set {
+            session.pending = newValue.map {
+                (step: ArchipelagoPendingStep) -> TwistPendingTurn<ArchipelagoGestureID> in
+                TwistPendingTurn<ArchipelagoGestureID>(control: .control(step.control), steps: step.steps)
+            }
+        }
+    }
 
-    /// The shared twist flow over island controls, fixed islands and bridges; it owns the orbit.
-    var gesture: TwistControlGesture<ArchipelagoGestureID>
-    /// The pointers down, so the end of a touch is known (the flow keeps its own list).
-    var pointers: Set<Int> = []
-    /// True while a twist of the current touch owns the pending count (a cancel then discards it).
-    var twisting: Bool = false
-    /// True when a snapshot or state of another level arrived during the current touch: it sends nothing more.
-    var suppressed: Bool = false
+    /// The shared session over island controls, fixed islands and bridges: the twist flow (it owns the orbit), the
+    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035).
+    var session: TwistControlSession<ArchipelagoGestureID>
+    /// The shared twist flow of ``session`` (the keyboard path reads its orbit and resets its view).
+    var gesture: TwistControlGesture<ArchipelagoGestureID> {
+        get { session.gesture }
+        set { session.gesture = newValue }
+    }
     /// The last state seen, for the texts of outputs that come from `time(now:)`.
     var lastState: HarmonicArchipelagoState?
     /// The last tick seen, for an action that would come from `time(now:)`.
@@ -237,12 +250,10 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         self.level = level
         self.levelFingerprint = level.fingerprint
         self.settings = settings
-        self.framingRadius = snapshot.boundsRadius
-        self.framingCentre = snapshot.boundsCentre
-        self.framedAspect = SphereFraming.adaptedAspect(aspect)
-        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: snapshot.boundsCentre,
-                                                            radius: snapshot.boundsRadius, aspect: aspect)
-        self.gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: BoundedOrbit(limits: limits),
+        let framer: SphereFramer = SphereFramer(centre: snapshot.boundsCentre, radius: snapshot.boundsRadius,
+                                                aspect: aspect)
+        self.framer = framer
+        self.session = TwistControlSession<ArchipelagoGestureID>(orbit: framer.initialOrbit,
                                                                  stepTravel: settings.stepTravel)
     }
 
@@ -250,7 +261,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// bounding sphere).
     ///
     /// Range: always within its limits. Cost: O(1). Deterministic.
-    public var orbit: BoundedOrbit { gesture.orbit }
+    public var orbit: BoundedOrbit { session.orbit }
 
     /// The drawing and picking camera: `SphereFraming.camera(orbit:radius:)` of ``orbit`` with the first snapshot's
     /// bounding radius. At the authored view its target, yaw, pitch, distance and field of view equal
@@ -258,7 +269,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     ///
     /// Range: always a valid camera. Cost: O(1). Deterministic.
     public var camera: OrbitCamera {
-        SphereFraming.camera(orbit: gesture.orbit, radius: framingRadius)
+        framer.camera(orbit: session.orbit)
     }
 
     /// The settings to draw (research D5): `state.settings` with the pending control's island at the pending place
@@ -288,33 +299,19 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         lastTick = tick
         guard event.location.isFinite, event.timestamp.isFinite else { return output() }
         let usable: Bool = belongs(snapshot) && consistent(state)
-        if !usable {
-            selection = nil
-            pending = nil
-            twisting = false
-            if !pointers.isEmpty {
-                suppressed = true
-                gesture.makeInert()
-            }
-        }
-        if event.phase == .began, pointers.isEmpty { reframe(viewport: viewport) }
-        if event.phase == .began { pointers.insert(event.id) }
+        if !usable { selection = nil }
+        if event.phase == .began, session.pointers.isEmpty { reframe(viewport: viewport) }
         let view: OrbitCamera = camera
         let level: HarmonicArchipelagoLevel = self.level
         let settings: ArchipelagoInputSettings = self.settings
-        var flow: TwistControlGesture<ArchipelagoGestureID> = gesture
-        let result: TwistGestureOutput<ArchipelagoGestureID> = flow.handle(event, viewport: viewport, target: {
-            () -> TwistTarget<ArchipelagoGestureID> in
-            Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
-                             settings: settings, usable: usable)
-        }, ended: Self.hasEnded(state.status))
-        gesture = flow
-        if event.phase == .ended || event.phase == .cancelled { pointers.remove(event.id) }
+        let result: TwistGestureOutput<ArchipelagoGestureID> = session.handle(
+            event, viewport: viewport, usable: usable, ended: Self.hasEnded(state.status), target: {
+                () -> TwistTarget<ArchipelagoGestureID> in
+                Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
+                                 settings: settings, usable: usable)
+            })
         let out: ArchipelagoInteractionOutput = apply(result, state: state, tick: tick)
-        if pointers.isEmpty {
-            suppressed = false
-            twisting = false
-        }
+        session.settle()
         return out
     }
 
@@ -356,7 +353,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> ArchipelagoInteractionOutput {
         guard now.isFinite else { return output() }
-        let result: TwistGestureOutput<ArchipelagoGestureID> = gesture.time(now: now)
+        let result: TwistGestureOutput<ArchipelagoGestureID> = session.time(now: now)
         return apply(result, state: lastState, tick: lastTick)
     }
 
@@ -365,13 +362,10 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> ArchipelagoInteractionOutput {
-        let result: TwistGestureOutput<ArchipelagoGestureID> = gesture.cancel()
-        if twisting { pending = nil }
+        let result: TwistGestureOutput<ArchipelagoGestureID> = session.cancel()
         var out: ArchipelagoInteractionOutput = apply(result, state: lastState, tick: lastTick)
         out.actions = []
-        pointers = []
-        twisting = false
-        suppressed = false
+        session.settle()
         out.pending = pending
         return out
     }
@@ -382,16 +376,13 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// of the new aspect; an orbit still at its authored view moves to the new first view, a moved orbit keeps its
     /// yaw, pitch and distance (clamped into the new ranges), through the shared
     /// `SphereFraming.reframed(_:centre:radius:aspect:)` (R03-G06-06 research D8, lift L7). An aspect of 1 or wider
-    /// framed as before is a no-op, so landscape transcripts are unchanged. Cost: O(1). Deterministic.
+    /// framed as before is a no-op, so landscape transcripts are unchanged. With a pointer down it does nothing, so a
+    /// resize during a gesture loses or doubles nothing (the shared `SphereFramer.reframe(_:viewport:pointersDown:)`,
+    /// R03-G06-06 T-R03G0606-036). Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
-        let aspect: Double = viewport.x / viewport.y
-        let adapted: Double? = SphereFraming.adaptedAspect(aspect)
-        guard adapted != framedAspect else { return }
-        let orbit: BoundedOrbit = SphereFraming.reframed(gesture.orbit, centre: framingCentre, radius: framingRadius,
-                                                         aspect: aspect)
-        framedAspect = adapted
-        gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: orbit, stepTravel: settings.stepTravel)
+        guard let orbit = framer.reframe(session.orbit, viewport: viewport,
+                                         pointersDown: !session.pointers.isEmpty) else { return }
+        session.rebuild(orbit: orbit)
     }
 
     // MARK: - Touch-down target
@@ -445,7 +436,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         for event in result.events {
             switch event {
             case .select(let id):
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 switch id {
                 case .control(let control):
                     guard control.island >= 0, control.island < level.islands.count else { continue }
@@ -462,36 +453,31 @@ public struct HarmonicArchipelagoInteraction: Sendable {
                                                                                         settings: shown)))
                 }
             case .pending(let id, let steps):
-                guard !suppressed, case .control(let control) = id, control.isAdjustable(in: level) else {
+                guard !session.suppressed, case .control(let control) = id, control.isAdjustable(in: level) else {
                     continue
                 }
                 if selection != .island(control.island) { choose(.island(control.island)) }
-                pending = steps == 0 ? nil : ArchipelagoPendingStep(control: control, steps: steps)
-                twisting = true
+                session.pend(id, steps: steps)
             case .commit(let id, let steps):
-                twisting = false
-                pending = nil
-                guard !suppressed, actions.isEmpty, case .control(let control) = id,
+                guard session.takeCommit(), actions.isEmpty, case .control(let control) = id,
                       let action = commitAction(control: control, steps: steps, settings: shown, tick: tick) else {
                     continue
                 }
                 actions.append(action)
             case .blocked(let id):
-                guard !suppressed, case .control(let control) = id, control.island >= 0,
+                guard !session.suppressed, case .control(let control) = id, control.island >= 0,
                       control.island < level.islands.count else { continue }
                 // Input on the island's fixed control discards a count pending on its other control.
-                pending = nil
-                twisting = false
+                session.discardPending()
                 feedback.append(.cue(.lockIsland, island: control.island))
                 feedback.append(.announce(HarmonicArchipelagoInputMap.fixedText(control.island, level: level,
                                                                                 settings: shown)))
             case .discardPending:
-                pending = nil
-                twisting = false
+                session.discardPending()
             case .clearSelection:
                 choose(nil)
             case .explain:
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 let status: ArchipelagoStatus = state?.status ?? .playing
                 feedback.append(.announce(HarmonicArchipelagoInputMap.levelEndedText(status)))
             }
@@ -528,12 +514,13 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         }
     }
 
-    /// Selects `part` (or nothing); a pending count on another island is discarded first. Cost: O(1).
+    /// Selects `part` (or nothing); a pending count on another island is discarded first (the shared
+    /// `TwistControlSession.choose(keeping:)`). Cost: O(1).
     mutating func choose(_ part: ArchipelagoSelection?) {
-        if let current = pending, part != .island(current.control.island) {
-            pending = nil
-            twisting = false
-        }
+        session.choose(keeping: { (turn: TwistPendingTurn<ArchipelagoGestureID>) -> Bool in
+            guard case .control(let control) = turn.control else { return false }
+            return part == .island(control.island)
+        })
         selection = part
     }
 

@@ -31,6 +31,9 @@
 // applies an action (the caller does, and reports refusals back through `rejected(_:action:state:)`). Ticks come only
 // from the caller and times only from event timestamps and `time(now:)`: no clock, no randomness, no UIKit, so
 // transcripts replay bit-identically. Nothing is persisted (clarification 4).
+//
+// R03-G06-06 T-R03G0606-036 (agent P1, converge round 1): the first snapshot's bounding sphere, the framed aspect, the
+// first orbit and the body of `reframe(viewport:)` live in the shared `SphereFramer`; this file forwards to it.
 import ColorAlchemySpiresCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -171,13 +174,9 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     public let settings: SpireInputSettings
     /// The level's fingerprint, kept so a snapshot or state check costs no hash.
     let levelFingerprint: String
-    /// The bounding radius of the first snapshot: the drawing camera's near and far planes come from it.
-    let framingRadius: Double
-    /// The bounding centre of the first snapshot: the orbit's target.
-    let framingCentre: Vec3
-    /// The view aspect the orbit limits were framed for: `SphereFraming.adaptedAspect`'s value, or nil for an aspect
-    /// of 1 or wider (the authored camera).
-    var framedAspect: Double?
+    /// The first snapshot's bounding sphere and the framed aspect (the shared `SphereFramer`, R03-G06-06
+    /// T-R03G0606-036).
+    var framer: SphereFramer
 
     /// The selected cell or beam, or nil.
     public internal(set) var selection: SpireSelection?
@@ -220,14 +219,12 @@ public struct ColorAlchemySpiresInteraction: Sendable {
         self.level = level
         self.levelFingerprint = level.fingerprint
         self.settings = settings
-        self.framingRadius = snapshot.boundsRadius
-        self.framingCentre = snapshot.boundsCentre
-        self.framedAspect = SphereFraming.adaptedAspect(aspect)
+        let framer: SphereFramer = SphereFramer(centre: snapshot.boundsCentre, radius: snapshot.boundsRadius,
+                                                aspect: aspect)
+        self.framer = framer
         self.snapshot = snapshot
         self.downPickables = ColorAlchemySpiresPicking.pickables(snapshot)
-        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: snapshot.boundsCentre,
-                                                            radius: snapshot.boundsRadius, aspect: aspect)
-        self.gesture = CarryGesture<SpireSource, SpireDrop>(orbit: BoundedOrbit(limits: limits))
+        self.gesture = CarryGesture<SpireSource, SpireDrop>(orbit: framer.initialOrbit)
     }
 
     /// The carry in progress (its source and the drop target under the finger), or nil.
@@ -247,7 +244,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     ///
     /// Range: always a valid camera. Cost: O(1). Deterministic.
     public var camera: OrbitCamera {
-        SphereFraming.camera(orbit: gesture.orbit, radius: framingRadius)
+        framer.camera(orbit: gesture.orbit)
     }
 
     /// The stacks to draw during a carry (research D4): `ColorAlchemySpiresField.apply` of the drop under the finger
@@ -370,15 +367,12 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     /// view moves to the new first view, a moved orbit keeps its yaw, pitch and distance (clamped into the new
     /// ranges; the shared `SphereFraming.reframed(_:centre:radius:aspect:)`, R03-G06-06 lift L7). The flow is rebuilt
     /// over the new orbit (`CarryGesture.orbit` is set only inside VisualCoreScenes). An aspect framed as before is a
-    /// no-op. Cost: O(1). Deterministic.
+    /// no-op (the shared `SphereFramer.reframe(_:viewport:pointersDown:)`, R03-G06-06 T-R03G0606-036). Cost: O(1).
+    /// Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard pointers.isEmpty, viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
-        let aspect: Double = viewport.x / viewport.y
-        let adapted: Double? = SphereFraming.adaptedAspect(aspect)
-        guard adapted != framedAspect else { return }
-        let orbit: BoundedOrbit = SphereFraming.reframed(gesture.orbit, centre: framingCentre, radius: framingRadius,
-                                                         aspect: aspect)
-        framedAspect = adapted
+        guard let orbit = framer.reframe(gesture.orbit, viewport: viewport, pointersDown: !pointers.isEmpty) else {
+            return
+        }
         gesture = CarryGesture<SpireSource, SpireDrop>(orbit: orbit)
     }
 

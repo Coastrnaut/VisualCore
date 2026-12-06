@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TwistControlSessionTests|SphereFramerTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'TwistControlSessionTests|SphereFramerTests'",
+  "elapsed_seconds": 5.888,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:14:12+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.session-vc-3.log",
+  "log_sha256": "6ea5e621c3952ffb63e47a3ea32f02a4ab036124cca04b9eec9a26a0048ce45f",
+  "name": "session-vc-3",
+  "started": "2026-12-06T03:14:06+00:00",
+  "timed_out": false
+}

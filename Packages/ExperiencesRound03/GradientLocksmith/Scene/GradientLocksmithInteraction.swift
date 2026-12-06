@@ -30,6 +30,11 @@
 // `accepted(_:state:)` and `rejected(_:action:state:)`, GradientLocksmithInputMap.swift). Ticks come only from the
 // caller and times only from event timestamps and `time(now:)`: no clock, no randomness, no UIKit, so transcripts
 // replay bit-identically. Nothing is persisted (clarification: selection, pending turn and camera live per session).
+//
+// R03-G06-06 T-R03G0606-035, T-R03G0606-036 (agent P1, converge round 1): the pointer set, the `suppressed` and
+// `twisting` flags, the pending turn and the shared arms of `handle`, `time(now:)`, `cancel()`, `choose` and `apply`
+// live in the shared `TwistControlSession<LockControl>`; the first snapshot's bounding sphere, the framed aspect and
+// the body of `reframe(viewport:)` in the shared `SphereFramer`. This file forwards to them, in the same order.
 import GradientLocksmithCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -184,31 +189,36 @@ public struct GradientLocksmithInteraction: Sendable {
     public let settings: LockInputSettings
     /// The level's fingerprint, kept so a snapshot or state check costs no hash.
     let levelFingerprint: String
-    /// The bounding radius of the first snapshot: the drawing camera's near and far planes come from it.
-    let framingRadius: Double
-    /// The bounding centre of the first snapshot: the orbit's target.
-    let framingCentre: Vec3
-    /// The view aspect the orbit limits were framed for: `SphereFraming.adaptedAspect`'s value, or nil for an aspect
-    /// of 1 or wider (the authored camera).
-    var framedAspect: Double?
+    /// The first snapshot's bounding sphere and the framed aspect (the shared `SphereFramer`, T-R03G0606-036).
+    var framer: SphereFramer
 
     /// The selected wheel or pin, or nil.
     ///
     /// Range: see ``LockSelection``. Cost: O(1) to read. Deterministic.
     public internal(set) var selection: LockSelection?
-    /// The pending turn, or nil.
+    /// The pending turn, or nil: the shared session's pending turn on `.wheel(w)` (the only control it pends).
     ///
     /// Range: see ``LockPendingTurn``. Cost: O(1) to read. Deterministic.
-    public internal(set) var pending: LockPendingTurn?
+    public internal(set) var pending: LockPendingTurn? {
+        get {
+            guard let turn = session.pending, case .wheel(let wheel) = turn.control else { return nil }
+            return LockPendingTurn(wheel: wheel, count: turn.steps)
+        }
+        set {
+            session.pending = newValue.map { (turn: LockPendingTurn) -> TwistPendingTurn<LockControl> in
+                TwistPendingTurn<LockControl>(control: .wheel(turn.wheel), steps: turn.count)
+            }
+        }
+    }
 
-    /// The shared twist flow over wheels and pins; it owns the orbit.
-    var gesture: TwistControlGesture<LockControl>
-    /// The pointers down, so the end of a touch is known (the flow keeps its own list).
-    var pointers: Set<Int> = []
-    /// True while a twist of the current touch owns the pending turn (a cancel then discards it).
-    var twisting: Bool = false
-    /// True when a snapshot or state of another level arrived during the current touch: it sends nothing more.
-    var suppressed: Bool = false
+    /// The shared session over wheels and pins: the twist flow (it owns the orbit), the pointers down, the
+    /// `suppressed` and `twisting` flags and the pending turn (T-R03G0606-035).
+    var session: TwistControlSession<LockControl>
+    /// The shared twist flow of ``session`` (the keyboard path reads its orbit and resets its view).
+    var gesture: TwistControlGesture<LockControl> {
+        get { session.gesture }
+        set { session.gesture = newValue }
+    }
     /// The last state seen, for the texts of outputs that come from `time(now:)` and `cancel()`.
     var lastState: GradientLocksmithState?
     /// The last tick seen, for an output that comes from `time(now:)`.
@@ -227,20 +237,17 @@ public struct GradientLocksmithInteraction: Sendable {
         self.level = level
         self.levelFingerprint = level.fingerprint
         self.settings = settings
-        self.framingRadius = snapshot.boundsRadius
-        self.framingCentre = snapshot.boundsCentre
-        self.framedAspect = SphereFraming.adaptedAspect(aspect)
-        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: snapshot.boundsCentre,
-                                                            radius: snapshot.boundsRadius, aspect: aspect)
-        self.gesture = TwistControlGesture<LockControl>(orbit: BoundedOrbit(limits: limits),
-                                                        stepTravel: settings.stepTravel)
+        let framer: SphereFramer = SphereFramer(centre: snapshot.boundsCentre, radius: snapshot.boundsRadius,
+                                                aspect: aspect)
+        self.framer = framer
+        self.session = TwistControlSession<LockControl>(orbit: framer.initialOrbit, stepTravel: settings.stepTravel)
     }
 
     /// The bounded camera orbit (yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r about the first snapshot's
     /// bounding sphere, or the portrait limits of the framed aspect).
     ///
     /// Range: always within its limits. Cost: O(1). Deterministic.
-    public var orbit: BoundedOrbit { gesture.orbit }
+    public var orbit: BoundedOrbit { session.orbit }
 
     /// The drawing and picking camera: `SphereFraming.camera(orbit:radius:)` of ``orbit`` with the first snapshot's
     /// bounding radius. At the authored view its target, yaw, pitch, distance and field of view equal
@@ -248,7 +255,7 @@ public struct GradientLocksmithInteraction: Sendable {
     ///
     /// Range: always a valid camera. Cost: O(1). Deterministic.
     public var camera: OrbitCamera {
-        SphereFraming.camera(orbit: gesture.orbit, radius: framingRadius)
+        framer.camera(orbit: session.orbit)
     }
 
     /// The offsets to draw while a turn is pending (research D5): `GradientLocksmithLock.turned(level, offsets:
@@ -279,33 +286,19 @@ public struct GradientLocksmithInteraction: Sendable {
         lastTick = tick
         guard event.location.isFinite, event.timestamp.isFinite else { return output() }
         let usable: Bool = belongs(snapshot) && consistent(state)
-        if !usable {
-            selection = nil
-            pending = nil
-            twisting = false
-            if !pointers.isEmpty {
-                suppressed = true
-                gesture.makeInert()
-            }
-        }
-        if event.phase == .began, pointers.isEmpty { reframe(viewport: viewport) }
-        if event.phase == .began { pointers.insert(event.id) }
+        if !usable { selection = nil }
+        if event.phase == .began, session.pointers.isEmpty { reframe(viewport: viewport) }
         let view: OrbitCamera = camera
         let level: GradientLocksmithLevel = self.level
         let settings: LockInputSettings = self.settings
-        var flow: TwistControlGesture<LockControl> = gesture
-        let result: TwistGestureOutput<LockControl> = flow.handle(event, viewport: viewport, target: {
+        let result: TwistGestureOutput<LockControl> = session.handle(event, viewport: viewport, usable: usable,
+                                                                     ended: Self.hasEnded(state.status), target: {
             () -> TwistTarget<LockControl> in
             Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
                              settings: settings, usable: usable)
-        }, ended: Self.hasEnded(state.status))
-        gesture = flow
-        if event.phase == .ended || event.phase == .cancelled { pointers.remove(event.id) }
+        })
         let out: LockInteractionOutput = apply(result, state: state, tick: tick)
-        if pointers.isEmpty {
-            suppressed = false
-            twisting = false
-        }
+        session.settle()
         return out
     }
 
@@ -316,7 +309,7 @@ public struct GradientLocksmithInteraction: Sendable {
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> LockInteractionOutput {
         guard now.isFinite else { return output() }
-        let result: TwistGestureOutput<LockControl> = gesture.time(now: now)
+        let result: TwistGestureOutput<LockControl> = session.time(now: now)
         return apply(result, state: lastState, tick: lastTick)
     }
 
@@ -325,13 +318,10 @@ public struct GradientLocksmithInteraction: Sendable {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> LockInteractionOutput {
-        let result: TwistGestureOutput<LockControl> = gesture.cancel()
-        if twisting { pending = nil }
+        let result: TwistGestureOutput<LockControl> = session.cancel()
         var out: LockInteractionOutput = apply(result, state: lastState, tick: lastTick)
         out.actions = []
-        pointers = []
-        twisting = false
-        suppressed = false
+        session.settle()
         out.pending = pending
         return out
     }
@@ -345,14 +335,9 @@ public struct GradientLocksmithInteraction: Sendable {
     ///
     /// Range: any viewport. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard pointers.isEmpty, viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
-        let aspect: Double = viewport.x / viewport.y
-        let adapted: Double? = SphereFraming.adaptedAspect(aspect)
-        guard adapted != framedAspect else { return }
-        let orbit: BoundedOrbit = SphereFraming.reframed(gesture.orbit, centre: framingCentre, radius: framingRadius,
-                                                         aspect: aspect)
-        framedAspect = adapted
-        gesture = TwistControlGesture<LockControl>(orbit: orbit, stepTravel: settings.stepTravel)
+        guard let orbit = framer.reframe(session.orbit, viewport: viewport,
+                                         pointersDown: !session.pointers.isEmpty) else { return }
+        session.rebuild(orbit: orbit)
     }
 
     // MARK: - Touch-down target
@@ -399,7 +384,7 @@ public struct GradientLocksmithInteraction: Sendable {
         for (index, event) in events.enumerated() {
             switch event {
             case .select(let control):
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 var twistStart: Bool = false
                 if index + 1 < events.count, case .pending(let next, _) = events[index + 1], next == control {
                     twistStart = true
@@ -419,28 +404,26 @@ public struct GradientLocksmithInteraction: Sendable {
                                                                                    offsets: shown)))
                 }
             case .pending(let control, let count):
-                guard !suppressed, case .wheel(let wheel) = control, isFree(wheel), abs(count) <= 1 else { continue }
+                guard !session.suppressed, case .wheel(let wheel) = control, isFree(wheel), abs(count) <= 1 else {
+                    continue
+                }
                 if selection != .wheel(wheel) { choose(.wheel(wheel)) }
-                pending = count == 0 ? nil : LockPendingTurn(wheel: wheel, count: count)
-                twisting = true
+                session.pend(control, steps: count)
             case .commit(let control, let count):
-                twisting = false
-                pending = nil
-                guard !suppressed, actions.isEmpty, case .wheel(let wheel) = control,
+                guard session.takeCommit(), actions.isEmpty, case .wheel(let wheel) = control,
                       let action = commitAction(wheel: wheel, count: count, offsets: shown, tick: tick) else {
                     continue
                 }
                 actions.append(action)
             case .blocked(let control):
-                guard !suppressed, case .wheel(let wheel) = control else { continue }
+                guard !session.suppressed, case .wheel(let wheel) = control else { continue }
                 feedback += blockedFeedback(wheel)
             case .discardPending:
-                pending = nil
-                twisting = false
+                session.discardPending()
             case .clearSelection:
                 choose(nil)
             case .explain:
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 let failed: Bool = Self.isFailed(state?.status ?? .playing)
                 feedback.append(.announce(SceneAnnouncements.levelEnded(failed: failed)))
             }
@@ -492,12 +475,13 @@ public struct GradientLocksmithInteraction: Sendable {
         return out
     }
 
-    /// Selects `part` (or nothing); a pending turn on another wheel is discarded first. Cost: O(1).
+    /// Selects `part` (or nothing); a pending turn on another wheel is discarded first (the shared
+    /// `TwistControlSession.choose(keeping:)`). Cost: O(1).
     mutating func choose(_ part: LockSelection?) {
-        if let current = pending, part != .wheel(current.wheel) {
-            pending = nil
-            twisting = false
-        }
+        session.choose(keeping: { (turn: TwistPendingTurn<LockControl>) -> Bool in
+            guard case .wheel(let wheel) = turn.control else { return false }
+            return part == .wheel(wheel)
+        })
         selection = part
     }
 
