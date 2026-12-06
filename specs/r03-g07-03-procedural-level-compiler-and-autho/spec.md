@@ -75,6 +75,10 @@ arise either (no device work before ImplementationLock-100).
   - The ring count, limit, slot kinds and each full slot's allowed modes are drawn within the band's shape. A hidden
     target term (mode, level) is drawn per slot: a mode from the slot's list, a level in −L … L, at least one
     adjustable slot at a level other than 0, and Σ |level| ≤ P. Fixed slots keep their target term as their start.
+  - Twin exclusion (planning probe, research D2 step 2): the adjustable slots' mode lists are pairwise disjoint (taken
+    from one shuffled pool of 1 … 5), and every full or fixed slot's target level is nonzero. A full slot at level 0
+    looks the same at every mode, and two adjustable slots sharing a mode can trade level between them; neither twin
+    can be told apart by any crown.
   - Crowns are drawn at distinct rings of the target profile, each window containing the target's height, with a
     half-width drawn from the band's range; lids are drawn over ring spans with a ceiling above the target's highest
     height on the span by a drawn gap. In bands 1–3 crowns sit only at rings where the target height is at least 0.
@@ -386,9 +390,10 @@ slots. "Pump" says whether the pump binds (below Σ L over the adjustable slots 
 
 A slot's least step count from its start is at most ⌊|modes| / 2⌋ mode steps plus 2L level steps, so every band's
 largest move count is reachable (band 1: 2L = 4 ≥ 3 at L 2; band 2: 4 + 4 ≥ 5; band 3: 1 + 4 + 4 = 9 ≥ 7; band 5:
-3 adjustable slots of up to 2 + 6 = 8 steps each). The largest space is band 5's 35 · 35 · 7 = 8,575 settings
-(two full slots of 5 modes at L 3 and one amplitude slot), so every search stays far inside the default work budget;
-whether every certificate stays within 65,536 entries is measured by the planning probe (clarification 2 fallback).
+3 adjustable slots of up to 2 + 6 = 8 steps each). With disjoint adjustable mode lists (at most 5 modes in all) the
+largest space is 14 · 14 · 7 = 1,372 settings (two full slots of 2 modes and one amplitude slot at L 3), so every
+search stays far inside the default work budget; the planning probe measured certificates of at most 537 entries
+(research D6), far below 65,536.
 
 ### Ideas (clarification 3)
 
@@ -467,7 +472,7 @@ Impossible states, each refused or never produced:
   and progress.
 - **Limits:** 100 levels; at most 10,000 attempts per level; solver work budget 2,000,000 per candidate; certificates
   at most 65,536 entries; levels within the ranges of R03-G07-01 (R 8, 12 or 16, 1 … 4 slots, L 1 … 3, P 1 … 12,
-  1 … R + 1 crowns, 0 … 8 lids, budget 1 … 60), at most 8,575 settings by the band table.
+  1 … R + 1 crowns, 0 … 8 lids, budget 1 … 60), at most 1,372 settings by the band table.
 
 ## Counterexamples (real cases the compiler must catch)
 
