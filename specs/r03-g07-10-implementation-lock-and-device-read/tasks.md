@@ -183,10 +183,10 @@ content shortfall.
 
 **Independent test**: `check_device_rows.py --experience r03-g07.bessel-fountain` passes with 8 rows.
 
-- [ ] T-R03G0710-021 [P] [US4] Agent J drafts `docs/apps/bessel-fountain/device-rows.json` (BF-D1 … BF-D8 of the
+- [X] T-R03G0710-021 [P] [US4] Agent J drafts `docs/apps/bessel-fountain/device-rows.json` (BF-D1 … BF-D8 of the
   Clarifications, devices DEV1/2/3-R03-G07, the device scenarios, status "pending device campaign", the 30-minute
   stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0704-017, T-R03G0705-023, T-R03G0706-031,
-  T-R03G0707-024, T-R03G0708-022, T-R03G0709-023) and `device-campaign.md` (FR-R03G0710-009, 010).
+  T-R03G0707-024, T-R03G0708-022, T-R03G0709-023) and `device-campaign.md` (FR-R03G0710-009, 010). — Verified 2026-12-06: Drafted by agent J, installed 2026-12-06; 8 rows, devices DEV1/2/3-R03-G07, no claims; checked by T-022 device-rows
 - [ ] T-R03G0710-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g07`, adds the
   `BesselFountainDeviceRowsCheckTests` class; run-check `device-rows` (SC-R03G0710-005).
 

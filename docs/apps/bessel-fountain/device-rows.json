@@ -1,0 +1,241 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R03-G07",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R03-G07",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R03-G07",
+      "name": "D3"
+    }
+  ],
+  "experience": "r03-g07.bessel-fountain",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D1",
+      "measurements": [
+        "launch",
+        "first-frame",
+        "premium-lock"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "No purchase is made in this row: the entitlement comes from the testing argument, and buying is owner-only."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive (the fourteen programs of BesselFountainShaders.programOrder, the backdrop, rim, emitter, pump, crowns, lids and water-sheet programs, the highlighted emitter, crowns and lids programs and the clued and clued-highlighted crowns and lids programs built from the 16 pinned expanded sources, compile during preparation); stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal). Without the entitlement the session is refused with notEntitled, nothing is prepared or drawn and the shared paywall is shown instead of the game; no purchase is made (recorded observation).",
+      "procedure": "Open Bessel Fountain from the catalog with the testing arguments (-vcCandidates -uitestEntitlement premium -openExperience r03-g07.bessel-fountain), 200 times per device across the four tiers level-0 … level-3; the campaign records preparation, shader set-up and first present as stage times. Then open it once without the entitlement argument and observe the premium lock.",
+      "status": "pending device campaign",
+      "title": "Launch, first frame and the premium lock"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R03G0704-017",
+        "T-R03G0705-023",
+        "T-R03G0709-023"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier",
+        "memory-per-tier",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "60 frames per second with automatic tiers (30 frames per second is acceptable at tier 3, level-3) and at least 95% of refreshes on time, 200 samples per device; frame time and memory footprint recorded per pinned tier, the bf-081 scene included; the lit frame's cost per tier is the presented-frame interval (time on the graphics processor is not observable on this rendering path, docs/performance/budgets.md); the height of every water ring, which crowns are reached and which lids are touched, the pump tiles in use and the silhouette of every emitter, crown sleeve and lid slab are the same on every tier (recorded observation).",
+      "procedure": "Run the hero and full-playthrough scenarios and level bf-081 (the curriculum's largest scene: 16 rings, three emitters, 4 crowns and 2 lids) pinned to tiers level-0, level-1, level-2 and level-3 in turn, then with automatic tiers (the quality governor); the campaign records each frame's interval and the memory footprint per tier while the emitters' mode and level dials are stepped one step either way and the water sheet rises and sinks, the ripple runs, the crowns glow as they are reached or not, the lids show where the water touches them, the pump tiles fill, the fountain is checked and the rise celebration plays, and the owner looks at the lit picture on the device screen.",
+      "status": "pending device campaign",
+      "title": "Frame time and memory per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R03G0705-023",
+        "T-R03G0709-023"
+      ],
+      "devices": [
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner keeps D3 unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192); the tier steps down under serious thermal state and never moves more than one tier per 30 frames; thermal state and every tier change recorded.",
+      "procedure": "On D3 only (OD-08: 30 minutes on D3 for a round-three game), run the 30-minute stress session at the tier the quality governor chooses: levels opened from the list, level dials swept sideways and mode dials twisted round their emitters and both stepped with the Mode and Level buttons of the panel, fountains checked that rise and that do not rise yet (an unmet crown, a touched lid), refusals provoked (a fixed slot, the mode dial of a level-only slot, a level at its limit, a full pump, a spent move budget), undo, redo and restart, hints shown at all three levels, crowns, lids, water rings and the pump tapped and read, the camera orbited, pinched and reset, kept solutions watched, the app sent to the background and resumed; the campaign samples memory footprint, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the 30-minute stress session (D3 only)"
+    },
+    {
+      "covers": [
+        "T-R03G0706-031"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D4",
+      "measurements": [
+        "touch-to-frame",
+        "sweep-feel",
+        "sweep-to-step",
+        "voiceover-adjust",
+        "hardware-keyboard"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner sweeps, twists, taps, pinches and double-taps, turns VoiceOver on and off and connects a hardware keyboard to each device; the campaign does not synthesise touches, gestures or key presses on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device (median under 80 ms and 95th percentile under 150 ms, docs/performance/budgets.md, proposal); a sweep or twist of a dial previews at most one step and its release sends exactly one step of +1 or −1 of that dial, while the preview never changes the play; a step the rules refuse keeps the shown setting, shows its cue once (shakeSlot at a level's limit, flashPump over a full pump) and on release sends nothing and announces \"Slot s is at its limit, level ±L\" or \"The pump is full — lower another slot first\"; choosing another part discards a previewed step without spending a move; a drag on a fixed slot is refused once with the cue lockSlot and \"Slot s is fixed\", a drag on the mode beads of a level-only slot once with the cue lockSlot and \"Slot s plays one mode — change its level\", and the drag then orbits; a tap on a crown reads \"Crown at ring k: needs … to …, height …\" with \"reached\" or \"not reached\", a tap on a lid \"Lid over rings a to b: ceiling …\" with \"clear\" or \"touched at ring k\", a tap on a water ring \"Ring k: height …\" and a tap on the pump \"Pump n of P in use\", the last two leaving the selection as it was and none sending anything; a step key with no slot selected announces \"Select a slot first\"; a drag elsewhere orbits the camera at π/600 rad per point and a pinch or double tap changes only the view, never the play; the VoiceOver adjustment, the keyboard and touch give the same actions and move counts for the same intent; the sweep follows the finger and feels immediate to the owner (recorded observation).",
+      "procedure": "Sweep sideways on the level beads of an emitter (the upper part of its column; the level previews one step up or down while the sweep lasts) and release; sweep back the other way; twist the mode beads of a mode-and-level slot round its emitter (where the ring is small on screen the step follows the finger's sideways travel); sweep a fixed slot and the mode beads of a level-only slot; step a level past its limit and a level over a full pump; tap an emitter, a crown and a lid to select them and hear their readings, and a water ring and the pump to hear theirs; choose another part while a step is previewed; drag a crown, a lid, the rim and empty space to orbit the camera, pinch to change the distance and double-tap empty space to reset the view; tap empty space to clear the selection. With VoiceOver on, focus a slot's mode or level adjustable element and swipe up or down to step it, focus a crown's, a lid's and the pump's element, and use the custom actions Undo, Redo, Restart and Check and the container's Reset view. Then with a hardware keyboard: Tab and Shift-Tab, C and Shift-C, L and Shift-L, → and ←, ↑ and ↓ (also with no slot selected), Escape, ⌘Z, ⇧⌘Z, ⌘R, Space and 0.",
+      "status": "pending device campaign",
+      "title": "Touch and spatial interaction: the sweep feel of emitters, VoiceOver and the hardware keyboard"
+    },
+    {
+      "covers": [
+        "T-R03G0707-024",
+        "T-R03G0706-031"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "BF-D5",
+      "measurements": [
+        "voiceover-observation",
+        "tutorial-observation",
+        "dynamic-type-layout"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "The four instructions (\"Sweep sideways on an emitter's column to step its level, or select it and use the arrows.\", \"When the crest passes through every crown, press Check.\", \"A level can go below zero: the sunken wave lifts the outer rings.\", \"Undo, Redo and Restart are free; only steps use moves.\") are shown and spoken once each, in order; every dial element reads its label \"Slot s mode\" or \"Slot s level\" and its value (its kind, \"fixed\", \"level only\" or \"mode and level\"; \"mode m, k of M\"; \"level ℓ of ±L\", signed and \"0\" at rest), every crown element its label \"Crown at ring k\" and its value (\"needs … to …, height …, reached\", or \"not reached\" with \"raise by …\" or \"lower by …\"), every lid element its label \"Lid over rings a to b\" and its value (\"ceiling …, clear\" or \"touched at ring k\"), the pump element \"Pump n of P in use\"; heights are read with two decimals and states in words, never by colour name, and \"Solved — undo or restart to keep playing\" is spoken on each solve; at the largest text size the level list's 5 bands of 20 levels show number, state and unaided mark unclipped and legible; recorded observation, non-gating (P-08).",
+      "procedure": "From a reset progress with VoiceOver on, play the tutorial on levels bf-001 and bf-002: step slot 1's level with its adjustable element (increment, decrement), read the crown's element, solve bf-001 and bf-002 (bf-002 needs a level below zero) with the custom actions Undo, Redo, Restart and Check where needed and acknowledge the last instruction; then, at the largest accessibility text size, open the level list and scroll through its five bands.",
+      "status": "pending device campaign",
+      "title": "Tutorial, VoiceOver and Dynamic Type (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R03G0708-022"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D6",
+      "measurements": [
+        "progress-kept",
+        "offline-completion"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner ends the app from the app switcher and turns airplane mode on and off."
+      ],
+      "pass": "After each reopen bf-002 is open with the same slot modes and levels and moves spent (the undo history is not kept, by design), bf-001 is solved and its kept solution is offered; with airplane mode on every level bf-001 … bf-100 opens and is solved, and no network, store, account or permission prompt appears; recorded observation.",
+      "procedure": "Solve level bf-001, open bf-002 and make one accepted step without checking, send the app to the background, end it from the app switcher and reopen Bessel Fountain. Then turn airplane mode on (Wi-Fi and cellular off), end and reopen the app again, and let the campaign open and solve levels bf-001 … bf-100 in order with their bundled certified witnesses through the core's controls.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination and offline play"
+    },
+    {
+      "covers": [
+        "T-R03G0708-022"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D7",
+      "measurements": [
+        "scenarios",
+        "journeys",
+        "watch"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "Every scenario of the device set reaches the digests of the scenario manifest; levels bf-001, bf-002 and bf-003 read \"Every crown is reached and no lid is touched: the fountain rises.\" and show as solved in the level list with bf-004 open; Watch steps the kept solution of bf-001 to \"Step n of n\" ending solved, and Stop returns to the play that was left with the progress and kept solutions unchanged; recorded observation.",
+      "procedure": "Run the device scenario set by id; then, with -vcResetData -vcSkipWelcome -vcCandidates -uitestEntitlement premium -openExperience r03-g07.bessel-fountain, dismiss the tutorial and solve levels bf-001, bf-002 and bf-003 with the panel's slot buttons, Mode down, Mode up, Level down, Level up and Check, reading the status after each; end and reopen the app, choose Watch on bf-001, Step to its last step and Stop.",
+      "status": "pending device campaign",
+      "title": "Full playthrough of levels 1–3 and watching a kept solution"
+    },
+    {
+      "covers": [
+        "T-R03G0707-024"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "BF-D8",
+      "measurements": [
+        "reduce-flashing-observation",
+        "reduce-motion-observation",
+        "clues-observation",
+        "portrait-first-view"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns Reduce Motion, Reduce Flashing and Differentiate Without Color on and off in Settings and holds D1 upright for the portrait view."
+      ],
+      "pass": "With Reduce Flashing on the rise celebration ramps the glow from 1.0 to 1.25 over 1.0 s and holds it, with no flash (the shared limiter of 0.3 mean-luminance change per second never clips it), the glow uses the reduced graph, the move counter turns bold outlined for 1 s instead of pulsing on flashBudget and the pump readout \"Pump n of P\" does the same on flashPump, while the pump tiles in the scene never flash; with Reduce Motion on no emitter shakes or wobbles (the refusal is still shown and announced), the water's ripple holds still at beat 0, and the camera cuts instead of gliding when the view resets or a level opens; with Differentiate Without Color on every crown carries circle solid while reached, triangle stripes while too low and square stripes while too high, and every lid slab ring dots while clear and plus crosshatch while touched, each clue changing on the same frame as the glow, while the water, emitters, pump tiles and rim carry none; in portrait on D1 every crown's four mid-height sleeve points, the top centre of every emitter's plinth and of every pump tile lie at least 22 points inside every edge of the first view; recorded observation.",
+      "procedure": "With Reduce Flashing on, solve a level, step a level over a full pump (a refusal whose cue is flashPump), spend a level's move budget and then try one more step (a refusal whose cue is flashBudget); with Reduce Motion on, step a level past its limit (cue shakeSlot) and sweep a fixed slot (cue lockSlot), reset the view, open a level and watch the water of a playing level; with Differentiate Without Color on, open bf-022 (two emitters under a lid), bf-042 (crowns below and above their windows, a fixed slot) and bf-081 (16 rings, the largest scene); then turn each setting off and repeat. On D1 in portrait, open bf-001 and bf-082 and look at the first view.",
+      "status": "pending device campaign",
+      "title": "Reduce Motion, Reduce Flashing, Differentiate Without Color and the portrait first view"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero"
+  ],
+  "schema": 1
+}
