@@ -4554,6 +4554,7 @@ VisualCoreSimulation | func | public func bandIndex(ofLevel index: Int) -> Int
 VisualCoreSimulation | func | public func bound(speed: Double = 0) -> Double
 VisualCoreSimulation | func | public func bounds(at pose: Pose2D) -> AABB2D
 VisualCoreSimulation | func | public func breach(_ difficulties: [PuzzleDifficulty]) -> (index: Int, isDrop: Bool)?
+VisualCoreSimulation | func | public func catalog() throws(Failure) -> Catalog
 VisualCoreSimulation | func | public func cell(of node: Int) -> (x: Int, y: Int)
 VisualCoreSimulation | func | public func cell(x: Int, y: Int) -> Int
 VisualCoreSimulation | func | public func cheapestCost(from: Int, to: Int) -> Int?
@@ -4759,6 +4760,7 @@ VisualCoreSimulation | func | public static func issues(_ varieties: [LevelVarie
 VisualCoreSimulation | func | public static func joined(_ values: [Int]) -> String
 VisualCoreSimulation | func | public static func keeps<A>(_ new: KeptSolution<A>, over old: KeptSolution<A>?) -> Bool
 VisualCoreSimulation | func | public static func keys(prefix: String) -> (reduceMotion: String, reduceFlashing: String)
+VisualCoreSimulation | func | public static func level<Entry, Level>(_ id: String, in entries: [Entry], level: (Entry) -> Level,
 VisualCoreSimulation | func | public static func levelID(prefix: String, index: Int) -> String
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
 VisualCoreSimulation | func | public static func marksNeedRenderer(_ subject: String) -> String
@@ -4840,6 +4842,7 @@ VisualCoreSimulation | init | public init(level: PuzzleLevel<Rules>, certificate
 VisualCoreSimulation | init | public init(level: PuzzleLevel<Rules>, difficulty: PuzzleDifficulty)
 VisualCoreSimulation | init | public init(level: String, actions: [Action], moves: Int)
 VisualCoreSimulation | init | public init(limit: Int, perFrame: Int, threshold: Double, foodChannel: Int, cost: Int64) throws(NutrientError)
+VisualCoreSimulation | init | public init(load: () throws(Failure) -> Catalog)
 VisualCoreSimulation | init | public init(low: Double, high: Double, ramp: Double = 0) throws(NutrientError)
 VisualCoreSimulation | init | public init(maxDrop: Int = 1, maxJump: Int = 3) throws(ContentError)
 VisualCoreSimulation | init | public init(min: Vec2, max: Vec2)
@@ -5163,6 +5166,7 @@ VisualCoreSimulation | struct | public struct AlterationOutcome: Sendable, Equat
 VisualCoreSimulation | struct | public struct Announcement: Sendable, Equatable
 VisualCoreSimulation | struct | public struct AnnouncementPlanner: Sendable, Equatable
 VisualCoreSimulation | struct | public struct BroadPhasePair2D: Sendable, Equatable, Hashable
+VisualCoreSimulation | struct | public struct BundledCatalogCache<Catalog: Sendable, Failure: Error>: Sendable
 VisualCoreSimulation | struct | public struct CollisionCapsule: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CollisionCircle: Sendable, Equatable
 VisualCoreSimulation | struct | public struct Contact2D: Sendable, Equatable

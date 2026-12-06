@@ -49,17 +49,17 @@
 
 ## Phase 2: Foundational (shared VisualCore lift L1; blocks the adoption and the Locksmith save)
 
-- [ ] T-R03G0608-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreSimulationTests/BundledCatalogCacheTests.swift`
+- [X] T-R03G0608-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreSimulationTests/BundledCatalogCacheTests.swift`
   (write first): a cache over a counting loader calls it exactly once across three `catalog()` calls and returns the
   same value; a failing loader's typed error is thrown, equal, on every call, and the loader is not retried;
   `level(_:in:level:id:)` finds the first entry with the id, returns nil for an unknown id and for an empty list, and
-  resolves a duplicate id to the first.
-- [ ] T-R03G0608-004 [P] (agent A) `Sources/VisualCoreSimulation/BundledCatalogCache.swift` (new) per
+  resolves a duplicate id to the first. — Verified 2026-12-06: 2026-12-06: run-check R03-G06-08 shared-host exit 0 (6 tests)
+- [X] T-R03G0608-004 [P] (agent A) `Sources/VisualCoreSimulation/BundledCatalogCache.swift` (new) per
   contracts/persistence.md: `public struct BundledCatalogCache<Catalog: Sendable, Failure: Error>: Sendable` with
-  `init(load:)`, `catalog() throws(Failure)` and `static level(_:in:level:id:)`; `///` docs with cost and range.
-- [ ] T-R03G0608-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
+  `init(load:)`, `catalog() throws(Failure)` and `static level(_:in:level:id:)`; `///` docs with cost and range. — Verified 2026-12-06: 2026-12-06: run-check R03-G06-08 shared-host exit 0
+- [X] T-R03G0608-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter BundledCatalogCacheTests`); `check_public_api.py --update`, then `--name api-baseline` and `--name
-  api-documented` (with `--sources Packages/VisualCore/Sources`).
+  api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-06: 2026-12-06: shared-host, api-baseline (6137 declarations) and api-documented exit 0
 - [ ] T-R03G0608-006 [P] (agent C) Helix, Ripple and Prism adoption per research D1: in each `Scene/<Game>Save.swift`
   the `<Game>CatalogCache` enum keeps its name and members; `loaded` becomes a `BundledCatalogCache`, `catalog()`
   returns `try loaded.catalog()`, and `level(_:in:)` calls `BundledCatalogCache.level` over `catalog.entries`
