@@ -46,3 +46,20 @@ public enum SteppedCommit {
         return remainder < 0 ? remainder + places : remainder
     }
 }
+
+extension SteppedCommit {
+    /// The one-step direction of applying `count` places to a control at `current` of `places` values: ±1 when
+    /// ``resolve(current:count:places:)`` is `.step(±1)`, nil otherwise (`.set`, or nil for count 0, fewer than two
+    /// places or `current` outside 0 ..< places) (R03-G07-06 research D8, lift L7: Gradient Locksmith's
+    /// `commitAction(wheel:count:offsets:tick:)` mapping, so a game whose twists are limited to ±1 sends one step or
+    /// nothing).
+    ///
+    /// Exactly the resolve mapping: the count is clamped first, so with two places any non-zero count is a step (as
+    /// `resolve` gives); with three or more places a count beyond ±1 is a set and gives nil.
+    ///
+    /// Range: −1, +1 or nil. Cost: O(1). Deterministic.
+    public static func unitStep(current: Int, count: Int, places: Int) -> Int? {
+        guard case .step(let direction)? = resolve(current: current, count: count, places: places) else { return nil }
+        return direction
+    }
+}

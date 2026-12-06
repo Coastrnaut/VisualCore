@@ -70,7 +70,7 @@
 
 ## Phase 2: Foundational (lifts L1–L9 and adoptions; block every story)
 
-- [ ] T-R03G0706-003 [P] (agent A) L1–L4, L6, L7, L9 tests, written first:
+- [X] T-R03G0706-003 [P] (agent A) L1–L4, L6, L7, L9 tests, written first:
   - `SceneHitSplitTests`: `isUpper` at, below and above the height (boundary upper), non-finite false; `upper` returns
     `fallbackUpper` for a fallback hit; equal to Archipelago's `isCrown` on its four fixture levels' lattice hits;
   - `SceneNearestTests`: Double and `Vec3` forms (ties lower, empty and non-finite nil, non-finite entries skipped),
@@ -82,9 +82,9 @@
   - `SteppedCommitUnitStepTests`: ±1 for counts ±1 over places 2 … 7 and every current; nil for 0, `.set` counts and
     invalid inputs;
   - `VertexCodeTrianglesTests`: a coded test mesh with codes 0 … 4 at scales 16 and 32; ranges of one and several
-    codes; an empty range result.
-- [ ] T-R03G0706-004 (agent A) L1–L4, L6, L7, L9 sources per contract with `///` docs. Expected: T-003 passes
-  (`--name visualcore-lifts-a`).
+    codes; an empty range result. — Verified 2026-12-06: visualcore-lifts-a exit 0 (35 tests in 6 suites: SceneHitSplitTests, SceneNearestTests, SceneAnnouncementsNumbersTests, TwistGestureStartTests, SteppedCommitUnitStepTests, VertexCodeTrianglesTests; earlier games' bodies compared verbatim)
+- [X] T-R03G0706-004 (agent A) L1–L4, L6, L7, L9 sources per contract with `///` docs. Expected: T-003 passes
+  (`--name visualcore-lifts-a`). — Verified 2026-12-06: visualcore-lifts-a exit 0; sources SceneHitSplit, SceneNearest, SceneAnnouncements+Numbers, TwistGestureOutput+Start, VertexCode+Triangles, SteppedCommit.unitStep with /// docs; contract and plan implement amendments for L1 (y only), L2 (Prism keeps its body), L4 (ties to even), L7 (commit mapping only)
 - [X] T-R03G0706-005 [P] (agent B) L8 tests: `SelectionHighlightRangeTests` (host): `covered(strength:low:high:code:)`
   equals `covered(strength:want:code:)` when low = high on a 6 × 6 × 6 grid, covers low … high inclusive after
   rounding, whole part for low < 0, 0 for a non-positive or NaN strength; `HighlightUniformsTests` (iOS simulator):

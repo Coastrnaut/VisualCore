@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneHitSplitTests|SceneNearestTests|SceneAnnouncementsNumbersTests|TwistGestureStartTests|SteppedCommitUnitStepTests|VertexCodeTrianglesTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneHitSplitTests|SceneNearestTests|SceneAnnouncementsNumbersTests|TwistGestureStartTests|SteppedCommitUnitStepTests|VertexCodeTrianglesTests'",
+  "elapsed_seconds": 7.853,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:12:46+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.visualcore-lifts-a.log",
+  "log_sha256": "d33fe8799d0e6108c4f4b34e95188aa723b1dcef40416fc63e269575322f2ffb",
+  "name": "visualcore-lifts-a",
+  "started": "2026-12-06T17:12:39+00:00",
+  "timed_out": false
+}
