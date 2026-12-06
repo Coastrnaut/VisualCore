@@ -133,10 +133,10 @@
 ## Phase 8: Polish and cross-cutting
 
 - [X] T-R03G0709-020 (lead) Every Fountain suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-06: .autonomy/migration/checks/R03-G07-09.sim27-all.json, .autonomy/migration/checks/R03-G07-09.sim26-all.json exit 0 (Core, Scene and Experience suites pass on both runtimes)
-- [ ] T-R03G0709-021 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
+- [X] T-R03G0709-021 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`, `--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`), the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`), every existing package manifest checked.
+  `--name reference-2`), every existing package manifest checked. — Verified 2026-12-06: .autonomy/migration/checks/R03-G07-09.ci-local-a.json, ci-local-b, reference-1, reference-2 and the six <game>-package checks exit 0 (the Fountain has no package manifest yet; it joins at R03-G07-10)
 - [X] T-R03G0709-022 (lead) README R03-G07 row, `docs/automatedtesting.md` (the R03-G07-09 bullet);
   `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`). — Verified 2026-12-06: .autonomy/migration/checks/R03-G07-09.docs.json, .autonomy/migration/checks/R03-G07-09.docs-steering.json exit 0; README R03-G07 row and docs/automatedtesting.md bullet
 - [ ] T-R03G0709-023 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
