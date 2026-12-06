@@ -212,6 +212,16 @@ them. Agent A starts first (contract fixed); B waits for A's file to be installe
 the same time and are installed after A. Agents draft in isolated scratchpad copies, never build, commit or push; the
 lead installs, builds, retests, ticks and commits.
 
+## Implementation decisions
+
+- **Class constants (probe T-002, 2026-12-06, run-check `probe`):** the research D2 proposals stand unchanged:
+  waterAlbedo 0.30, glowBase 0.10, glowSpan 0.30, risingGain 2.5, metalAlbedo 0.30, metalCap 0.07, crownAlbedo 0.30,
+  crownCore 1.4, dimLevel 0.10, glassAlbedo 0.30, lidTint 0.8, lidSheen 0.40, beadAlbedo 0.30, beadCore 0.15,
+  pumpCore 0.15, caps 0.25. Mean linear luminance over 64 normals: passed crown 1.218 (face-on 1.221) > rising water
+  at t = 1 0.692 > mode bead 0.213, positive bead 0.199, negative bead 0.146 > metal 0.052 > backdrop centre 0.027;
+  every capped class's max ≤ its cap; water emission at t = 1: not rising with the largest ripple gain 0.311 < 0.55,
+  rising at ripple 1 0.576 > 0.55.
+
 ## Analysis amendments
 
 `/speckit-analyze` on 2026-12-06 cross-checked spec, plan, research, data model, contract, quickstart, checklist and

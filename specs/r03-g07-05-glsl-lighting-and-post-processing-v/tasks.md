@@ -43,10 +43,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0705-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G07-04
+- [X] T-R03G0705-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G07-04
   record (git diff of their sources since 560e243d0 is empty); that gate's host, simulator, ci-local and reference
-  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
-- [ ] T-R03G0705-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-06: 2026-12-06: run-check baseline exit 0 (git diff 560e243d0 of the three packages empty); R03-G07-04 record checks reused, no rerun
+- [X] T-R03G0705-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `BesselFountainScene` and its tests
   (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) for `BesselFountainExperience` and its
   tests (plus VisualCoreTestSupport); then `SceneTests/BesselFountainLookProbeTests.swift` evaluates the research D2
@@ -58,7 +58,7 @@
   largest ripple and rhythm gain stays below the glow threshold 0.55 and the rising peak exceeds it (research D10);
   crownPassed exceeds 0.55 at a face-on normal; otherwise adjust only albedos, cores, caps, glowBase, glowSpan and
   risingGain and rerun. Record the constants in plan §Implementation decisions. Run `--name probe` (`swift test
-  --package-path Packages/ExperiencesRound03 --filter BesselFountainLookProbeTests`).
+  --package-path Packages/ExperiencesRound03 --filter BesselFountainLookProbeTests`). — Verified 2026-12-06: 2026-12-06: run-check probe exit 0 (crown 1.218 > rising water 0.692 > beads 0.146-0.213 > metal 0.052 > backdrop 0.027; caps held; still emission 0.311 < 0.55 < rising 0.576); constants unchanged, plan Implementation decisions
 
 ## Phase 2: Foundational (shared MeshHeightRamp, adoption, then the look)
 
