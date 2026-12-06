@@ -31,6 +31,7 @@
 // `PrismShellTest` holds the kit and the game's helpers shared with `PrismSymphonyFaultTests` (T-R03G0310-008). Seed
 // 0 everywhere; frames are small (96 × 96 pixels off screen, 128 × 128 points live). No sleep, no clock, no
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G06-10 (T-R03G0610-007): adopts the lift S5 (`Kit.curriculumEntry`, `kit.win`) for `entry` and `win`.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -94,12 +95,9 @@ import VisualCoreTestSupport
 
     // MARK: Witnesses
 
-    /// The bundled curriculum's entry of level `number` (1 … 100).
+    /// The bundled curriculum's entry of level `number` (1 … 100; the shared `Kit.curriculumEntry`).
     static func entry(_ number: Int) throws -> PrismCurriculumEntry {
-        let curriculum: PrismCurriculum = try PrismCurriculum.load()
-        let index: Int = number - 1
-        try #require(index >= 0 && index < curriculum.entries.count, "no curriculum entry \(number)")
-        return curriculum.entries[index]
+        try Kit.curriculumEntry(try PrismCurriculum.load().entries, number)
     }
 
     /// The certified witness of level `number` as controls: each catalog turn as `prism.turn [prism, delta]`, then
@@ -114,13 +112,11 @@ import VisualCoreTestSupport
         return out
     }
 
-    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved`.
+    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved` (the shared
+    /// `kit.win`).
     static func win(_ shell: Shell, _ number: Int) throws {
-        let label: String = "win \(number)"
-        kit.send(shell, [(control: "level.open", values: [Double(number)])], label: label)
-        kit.send(shell, try witness(number), label: label)
-        #expect(shell.engine.outcome?.code == PrismSymphonyExperienceCore.solvedCode,
-                "\(label): outcome \(shell.engine.outcome?.code ?? "none")")
+        try kit.win(shell, number, solvedCode: PrismSymphonyExperienceCore.solvedCode,
+                    witness: { (level: Int) throws -> [Control] in try witness(level) })
     }
 
     /// The control of a play action of the input controller (the tick is the engine's, not the controller's).

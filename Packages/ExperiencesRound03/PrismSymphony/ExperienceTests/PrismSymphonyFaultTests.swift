@@ -57,6 +57,7 @@
 // loops.
 // R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
 // `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
+// R03-G06-10 (T-R03G0610-007): F024 adopts the lift S7 `FaultChecks.keyboardHandoff` (focus and selection stay here).
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -283,27 +284,28 @@ typealias PrismPortForwarder = ExperiencePortForwarder<PrismSymphonyAction>
     // MARK: - F024/F049 keyboard focus handoff
 
     @Test func keyboardFocusF024F049() async throws {
-        let shell: PrismShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let turn: PrismShellTest.Control = try Self.turn(shell)
-        let prism: Int = try PrismShellTest.firstAdjustable(shell)
-        let made: (view: PrismSymphonyInputView, forwarder: PrismPortForwarder) = try Self.inputView(for: shell)
-        made.view.accessibilityFocus(id: prism)
-        #expect(made.view.interaction?.selection == .prism(prism), "focus selected prism \(prism)")
-        let wanted: [PrismKeyCommand] = [.pendingUp, .apply]
-        let table: [UIKeyCommand] = made.view.keyCommands ?? []
-        for command in wanted {
-            let key: UIKeyCommand? = PrismSymphonyInputTests.key(for: command, in: table)
-            let found: UIKeyCommand = try #require(key, "the key table has \(command)")
-            let resolved: PrismKeyCommand = try #require(PrismSymphonyInputView.command(of: found))
-            made.view.perform(resolved)
-        }
-        #expect(made.forwarder.sent == [PrismPortForwarder.text(turn)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([turn])
-        #expect(try kit.digest(shell) == bare, "the key turn differs from prism.turn [p, 1]")
-        try kit.close(shell, host, label: "F024")
+        // The shared F024 (`FaultChecks.keyboardHandoff`): shell, host and frame; then the focus below; then → and
+        // Return from the key table (the input tests' lookup), the forwarded turn, the bare digest and the close.
+        try await FaultChecks.keyboardHandoff(
+            kit, unit: "turn", resolve: { (key: UIKeyCommand) -> PrismKeyCommand? in
+                PrismSymphonyInputView.command(of: key)
+            },
+            lookup: { (command: PrismKeyCommand, keys: [UIKeyCommand]) -> UIKeyCommand? in
+                PrismSymphonyInputTests.key(for: command, in: keys)
+            },
+            focus: { (shell: PrismShellTest.Shell) -> KeyboardHandoff<PrismSymphonyAction, PrismKeyCommand> in
+                let turn: PrismShellTest.Control = try Self.turn(shell)
+                let prism: Int = try PrismShellTest.firstAdjustable(shell)
+                let made: (view: PrismSymphonyInputView, forwarder: PrismPortForwarder) =
+                    try Self.inputView(for: shell)
+                made.view.accessibilityFocus(id: prism)
+                #expect(made.view.interaction?.selection == .prism(prism), "focus selected prism \(prism)")
+                let view: PrismSymphonyInputView = made.view
+                return KeyboardHandoff(forwarder: made.forwarder, keys: made.view.keyCommands ?? [],
+                                       commands: [.pendingUp, .apply], control: turn,
+                                       reference: "prism.turn [p, 1]",
+                                       perform: { (command: PrismKeyCommand) in view.perform(command) })
+            })
     }
 
     // MARK: - F025/F050 long procedural scene

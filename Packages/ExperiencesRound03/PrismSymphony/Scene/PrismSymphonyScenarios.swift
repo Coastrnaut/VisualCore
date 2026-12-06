@@ -81,6 +81,7 @@
 // through `moves` (`ArchivedScenarioMoving`) and the tail's rejection rows are `refuseShared` blocks in their old
 // positions; every entry, step count and expectation is unchanged, so the manifest still regenerates byte-identical.
 // The core also opts in to `QualityTierReading` here (the presenter's draw tier, research R2 P6).
+// R03-G06-10 (T-R03G0610-007): adopts the lifts S1 playWitness, S2 sendAlternating and spendAndFail (research R2).
 import Foundation
 import PrismSymphonyCore
 import VisualCoreExperience
@@ -254,7 +255,7 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
     }
 
     /// Wins the open level `number` by its certified witness (the first turn after `firstSteps` steps, the others
-    /// `gap` steps apart) and `play.commit`, which must solve it.
+    /// `gap` steps apart) and `play.commit`, which must solve it (the shared `playWitness`, R03-G06-10 S1).
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
         guard let entry = catalogEntry(number), core.levelID == entry.level.id else {
             require(false)
@@ -262,11 +263,7 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
         }
         let turns: [(control: String, values: [Double])] = Self.witnessTurns(entry)
         require(turns.count == entry.turnCount)
-        for (index, command) in turns.enumerated() {
-            send(command.control, command.values, steps: index == 0 ? firstSteps : gap, expect: .accepted)
-        }
-        send("play.commit", steps: turns.isEmpty ? firstSteps : 1, expect: .accepted)
-        require(core.outcome?.code == PrismSymphonyExperienceCore.solvedCode)
+        playWitness(turns, firstSteps: firstSteps, gap: gap, solvedCode: PrismSymphonyExperienceCore.solvedCode)
     }
 
     /// The input entries of ps-001: its witness's first two turns (the first twice when it has one) and an undo,
@@ -353,7 +350,8 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
     /// Never solving: a catalog level has exactly one solving setting (`solvingSettings == 1`), and the play turns
     /// only a, so every setting it passes leaves every other prism at its start index; the move is played only when
     /// the target moves some other adjustable prism off its start (true for ps-001 … ps-005, whose targets all move
-    /// prism 1), so no setting on the way and none at the commit can solve. The failed outcome is checked as well.
+    /// prism 1), so no setting on the way and none at the commit can solve. The failed outcome is checked as well (the
+    /// shared `spendAndFail`, R03-G06-10 S2).
     mutating func fail() {
         let level: PrismSymphonyLevel = core.play.level
         guard let entry = catalogEntry(levelID: level.id), let a = level.adjustablePrisms.first else {
@@ -368,11 +366,8 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
         }
         require(entry.solvingSettings == 1 && elsewhere && !level.certifiedImpossible)
         let remaining: Int = level.budget - core.playState.movesSpent
-        for index in 0..<max(remaining, 0) {
-            send("prism.turn", [Double(a), index % 2 == 0 ? 1 : -1], expect: .accepted)
-        }
-        send("play.commit", expect: .accepted)
-        require(core.outcome?.code == PrismSymphonyExperienceCore.failedCode)
+        spendAndFail(("prism.turn", [Double(a), 1]), ("prism.turn", [Double(a), -1]), count: remaining,
+                     failedCode: PrismSymphonyExperienceCore.failedCode)
     }
 
     /// The catalog entry whose level id is `id`, or nil. Cost: O(levels).
@@ -382,7 +377,8 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
     }
 
     /// The longest legal sweep of the open level: `prism.turn [a, 1]` of its first adjustable prism while the budget
-    /// allows (the first turn after `firstSteps` steps, the others 1 step apart); no commit, so nothing is judged.
+    /// allows (the first turn after `firstSteps` steps, the others 1 step apart); no commit, so nothing is judged (the
+    /// shared `sendAlternating` with the same turn twice, R03-G06-10 S2).
     mutating func sweep(firstSteps: Int = 1) {
         let level: PrismSymphonyLevel = core.play.level
         guard let a = level.adjustablePrisms.first else {
@@ -391,9 +387,8 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
         }
         let remaining: Int = level.budget - core.playState.movesSpent
         require(remaining > 0)
-        for index in 0..<max(remaining, 0) {
-            send("prism.turn", [Double(a), 1], steps: index == 0 ? firstSteps : 1, expect: .accepted)
-        }
+        let turn: (control: String, values: [Double]) = ("prism.turn", [Double(a), 1])
+        sendAlternating(turn, turn, count: remaining, firstSteps: firstSteps)
     }
 
     /// Sets every adjustable prism of the open level `number` whose certified target index differs from its current

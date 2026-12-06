@@ -64,6 +64,7 @@
 // `PuzzleStatusMirror.fill`, the guide update from `PuzzleGuideText.show`, the tutorial step from
 // `GuideTutorialSteps`, the hint request from `PuzzleHintSearch.requestNext` and the cue log from `CueLog`; the
 // mirror's twelve forwarders of `status` are gone (nothing read them). Every word, identifier and probe is unchanged.
+// R03-G06-10 (T-R03G0610-007): adopts the lifts Q1, Q2, Q3, Q4, Q5, Q7 and Q8 (research R2); words, ids unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -182,10 +183,9 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private(set) var activeSource: PrismSymphonyInputSource = .canvas
     /// The latest core seen.
     private(set) var latestCore: PrismSymphonyExperienceCore?
-    /// The scene cache of ``cacheLevelID``; nil before the first compile and after `shedCaches`.
-    private var sceneCache: PrismSceneCache?
-    /// The level the scene cache belongs to.
-    private var cacheLevelID: String?
+    /// The scene cache of the last compiled level, empty before the first compile and after `shedCaches` (the shared
+    /// `LevelSceneCacheSlot`, R03-G06-10 Q2).
+    private let cacheSlot: LevelSceneCacheSlot<PrismSceneCache> = LevelSceneCacheSlot<PrismSceneCache>()
     /// The kept snapshot per tier with its mesh key (the shared `TierSnapshotCache`).
     private var scenes: TierSnapshotCache<PrismSymphonySnapshotKey, PrismSceneSnapshot> =
         TierSnapshotCache<PrismSymphonySnapshotKey, PrismSceneSnapshot>()
@@ -214,10 +214,13 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     var warmFailure: String? { warm.failure }
     /// The port of the controls (set by `makeControls`, `send` and `pointer`).
     private weak var port: ExperienceActionPort?
+    /// The tutorial step and the levels whose idea card was acknowledged (the shared `GuideTutorialState`,
+    /// R03-G06-10 Q1): it advances on ``tutorialMoveControls`` and the solves of ps-001 and ps-002.
+    private var tutorial: GuideTutorialState<PrismTutorial> =
+        GuideTutorialState<PrismTutorial>(moveControls: PrismSymphonyPresenter.tutorialMoveControls,
+                                          first: "ps-001", second: "ps-002")
     /// The tutorial step shown (0 turn, 1 check, 2 back, 3 free, 4 done).
-    private(set) var tutorialStep: Int = 0
-    /// Levels whose idea card was acknowledged.
-    private var dismissedCards: Set<String> = []
+    var tutorialStep: Int { tutorial.step }
     /// The message line and the way the controls send actions (the shared `PuzzleMessenger`): a message is mirrored
     /// in the panel status, refreshes the guide from the latest core and is announced by the guide view.
     private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
@@ -238,22 +241,20 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private var cues: CueLog<GuideCuePresentation> = CueLog(limit: PrismSymphonyPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
     var cueLog: [GuideCuePresentation] { cues.entries }
-    /// The progress the level list shows.
-    private var listedProgress: PrismProgress = .fresh
 
-    /// A presenter with the given accessibility settings.
+    /// A presenter with the given accessibility settings. The guide's acknowledge and hint buttons and the level
+    /// list's open and refusal are wired to it, held weakly (the shared `PuzzleGuideWiring`, R03-G06-10 Q8).
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
-        guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
-        guideView.onHint = { [weak self] in self?.requestHint() }
-        levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
-            self.send("level.open", [Double(number)], port: port)
-        }
-        levelListView.onRefused = { [weak self] refusal in
-            self?.say(refusal.text)
-        }
+        PuzzleGuideWiring.wire(self, guide: guideView, levels: levelListView,
+                               acknowledge: { (owner: PrismSymphonyPresenter) in owner.acknowledge() },
+                               hint: { (owner: PrismSymphonyPresenter) in owner.requestHint() },
+                               open: { (owner: PrismSymphonyPresenter, id: String) in
+                                   guard let port = owner.port, let number = Core.levelNumber(of: id) else { return }
+                                   owner.send("level.open", [Double(number)], port: port)
+                               },
+                               refused: { (owner: PrismSymphonyPresenter, text: String) in owner.say(text) })
     }
 
     // MARK: Values read from the core
@@ -306,21 +307,17 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     // MARK: Scene
 
     /// The snapshot of `level` at `settings` and `tier`: the kept one of that tier when its key matches, else a cache
-    /// snapshot (the cache is made again for another level).
+    /// snapshot (the cache is made again for another level; borrowed from ``cacheSlot``, so its dictionaries are not
+    /// copied while it mutates).
     private func compiled(_ level: PrismSymphonyLevel, settings: PrismSettings,
                           tier: Int) throws -> PrismSceneSnapshot {
         let key: PrismSymphonySnapshotKey = PrismSymphonySnapshotKey(levelID: level.id, indices: settings.indices,
                                                                      selection: nil, tier: tier)
         return try scenes.value(key: key, tier: tier) {
-            var cache: PrismSceneCache = (cacheLevelID == level.id ? sceneCache : nil)
-                ?? PrismSceneCache(level: level)
-            // Released while the local copy mutates, so the cache's dictionaries are not copied.
-            sceneCache = nil
-            defer {
-                sceneCache = cache
-                cacheLevelID = level.id
+            try cacheSlot.borrow(levelID: level.id, make: { PrismSceneCache(level: level) }) {
+                (cache: inout PrismSceneCache) -> PrismSceneSnapshot in
+                try cache.snapshot(settings: settings, tier: tier)
             }
-            return try cache.snapshot(settings: settings, tier: tier)
         }
     }
 
@@ -349,16 +346,10 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
             canvas = PrismSymphonyInteraction(level: shown.level, snapshot: base)
             // Set before the swap, so nothing the old view still delivers makes the interactions again.
             interactionLevelID = shown.level.id
-            let view: PrismSymphonyInputView = PrismSymphonyInputView()
-            view.onOutput = { [weak self] (output: PrismInteractionOutput) in
+            // The shared swap (R03-G06-10 Q3): the old view's cancel belongs to the level left and is not delivered.
+            inputHost.installInput(PrismSymphonyInputView()) { [weak self] (output: PrismInteractionOutput) in
                 self?.deliver(output, from: .panel)
             }
-            inputHost.install(view, cancel: { (old: UIView) in
-                guard let old = old as? PrismSymphonyInputView else { return }
-                // The old view's cancel belongs to the level left: it is not delivered.
-                old.onOutput = nil
-                old.cancelGesture()
-            })
             activeSource = .canvas
             slot.drawnOrbit = nil
         }
@@ -496,8 +487,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     public func shedCaches() {
         slot.shed()
         scenes.keepOnly(tier: currentKey?.tier)
-        sceneCache = nil
-        cacheLevelID = nil
+        cacheSlot.drop()
     }
 
     /// The probes of a drawn frame: `PrismSymphonyFrameProbes.frameProbes` (the two left backdrop corners, `dark`:
@@ -510,14 +500,12 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     // MARK: State in words
 
-    /// Takes `core` in: the level list, the tutorial step and the hint follow it.
+    /// Takes `core` in: the level list (only when its progress changed, `LevelListView.follow`), the tutorial step and
+    /// the hint follow it.
     private func follow(_ core: PrismSymphonyExperienceCore) {
         latestCore = core
-        tutorialStep = max(tutorialStep, core.progress.tutorialStep)
-        if listedProgress != core.progress {
-            listedProgress = core.progress
-            levelListView.update(PrismLevelList(progress: core.progress), progress: core.progress)
-        }
+        tutorial.follow(core.progress)
+        levelListView.follow(core.progress)
         hints.follow(current: core.hintKey)
     }
 
@@ -556,8 +544,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
                     message: message)
         let number: Int = status.levelNumber
         refreshRows(core, controls: listed)
-        let instruction: String? = PrismTutorial.instruction(progress: PrismTutorial.restore(step: tutorialStep),
-                                                             levelID: core.levelID, enabled: core.settings.tutorial)
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: core.settings.tutorial)
         let watch: (level: String, step: String)? = core.watchState.flatMap { (watching: PrismWatching) in
             core.watchText.map { (step: String) in (level: watching.level, step: step) }
         }
@@ -576,12 +563,8 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// the idea card and the tutorial instruction, and the clue-fallback note (the shared `PuzzleGuideText`).
     private func showGuide(_ core: PrismSymphonyExperienceCore) {
         let enabled: Bool = core.settings.tutorial
-        let instruction: String? = PrismTutorial.instruction(progress: PrismTutorial.restore(step: tutorialStep),
-                                                             levelID: core.levelID, enabled: enabled)
-        var card: String?
-        if !dismissedCards.contains(core.levelID) {
-            card = PrismTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
-        }
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: enabled)
+        let card: String? = tutorial.card(levelID: core.levelID, progress: core.progress, enabled: enabled)
         let shown = core.shown
         let status: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                           settings: shown.state.settings)
@@ -644,7 +627,8 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// Handles one interaction output from `source`: a pending step clears the other source's, the source becomes
-    /// the active one when it selects or previews, every action is sent, every piece of feedback is shown.
+    /// the active one when it selects or previews, every action is sent (the shared `PuzzleMessenger.sendMoves`,
+    /// R03-G06-10 Q4), every piece of feedback is shown.
     func deliver(_ output: PrismInteractionOutput, from source: PrismSymphonyInputSource) {
         if output.pending != nil, let core = latestCore {
             let state: PrismSymphonyState = core.shown.state
@@ -655,14 +639,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         }
         if output.pending != nil || output.selection != nil { activeSource = source }
         present(output.feedback)
-        for move in output.actions {
-            guard let port else { break }
-            let sent = Self.control(for: move)
-            let result: ActionResult = send(sent.control, sent.values, port: port, explainPlayRefusal: false)
-            if !result.isAccepted, let feedback = rejection(result, move: move, source: source) {
-                present(feedback)
-            }
-        }
+        PuzzleMessenger.sendMoves(output.actions, port: port,
+                                  control: { (move: PrismSymphonyAction) -> (control: String, values: [Double]) in
+                                      Self.control(for: move)
+                                  },
+                                  send: { (control: String, values: [Double],
+                                           held: ExperienceActionPort) -> ActionResult in
+                                      self.send(control, values, port: held, explainPlayRefusal: false)
+                                  },
+                                  refused: { (result: ActionResult, move: PrismSymphonyAction) in
+                                      if let feedback = self.rejection(result, move: move, source: source) {
+                                          self.present(feedback)
+                                      }
+                                  })
         if let core = latestCore {
             _ = try? refreshScene(core)
             refreshRows(core, controls: controls(core))
@@ -682,15 +671,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// The interaction's feedback for a refused play action: the refused play is copied from the latest core and
-    /// asked once more, which gives the typed refusal. Nil for a refusal that is not the play's.
+    /// asked once more, which gives the typed refusal (the shared `PuzzleCoreParts.refusedCopy`, R03-G06-10 Q5). Nil
+    /// for a refusal that is not the play's.
     private func rejection(_ result: ActionResult, move: PrismSymphonyAction,
                            source: PrismSymphonyInputSource) -> [PrismFeedback]? {
-        guard case .rejected(.rule(let code)) = result, let core = latestCore, core.watchState == nil,
-              code.hasPrefix(PrismCodes.codePrefix + ".") else { return nil }
-        var copy: PrismSymphonyPlay = core.play
-        guard case .failure(let refused) = copy.apply(move) else { return nil }
-        let interaction: PrismSymphonyInteraction? = source == .panel ? inputView?.interaction : canvas
-        return interaction?.rejected(refused.reason, action: move, state: core.playState)
+        PuzzleCoreParts.refusedCopy(
+            result, core: latestCore,
+            apply: { (play: inout PrismSymphonyPlay) -> Result<PrismSymphonyState, ActionRejected> in
+                play.apply(move)
+            },
+            answer: { (refused: ActionRejected, core: PrismSymphonyExperienceCore) -> [PrismFeedback]? in
+                let interaction: PrismSymphonyInteraction? = source == .panel ? inputView?.interaction : canvas
+                return interaction?.rejected(refused.reason, action: move, state: core.playState)
+            })
     }
 
     /// Shows the announcements of `feedback` and logs the cue presentations.
@@ -767,27 +760,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     // MARK: Tutorial and hints
 
     /// The tutorial's events (R03-G03-07): an accepted turn or set completes step 0; a solve of ps-001 step 1; a solve
-    /// of ps-002 step 2 (the shared `GuideTutorialSteps.advance`).
+    /// of ps-002 step 2 (`GuideTutorialState.advance`, the shared `GuideTutorialSteps.advance`).
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
-                                                  moveControls: Self.tutorialMoveControls, solved: core.isSolved,
-                                                  levelID: core.levelID, first: "ps-001", second: "ps-002")
+        tutorial.advance(after: control, solved: core.isSolved, levelID: core.levelID)
     }
 
-    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step (the
-    /// shared `GuideAcknowledgement.decide`).
+    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step
+    /// (`GuideTutorialState.acknowledge`, the shared `GuideAcknowledgement.decide`); with nothing to acknowledge it
+    /// says so and leaves the guide as it is.
     func acknowledge() {
         guard let core = latestCore else { return }
-        let card: String? = PrismTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
-                                                   enabled: core.settings.tutorial)
-        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
-                                           tutorialStep: tutorialStep) {
-        case .dismissCard:
-            dismissedCards.insert(core.levelID)
-        case .finishTutorial:
-            tutorialStep = GuideAcknowledgement.lastTutorialStep + 1
-        case .nothing:
+        if tutorial.acknowledge(levelID: core.levelID, progress: core.progress,
+                                enabled: core.settings.tutorial) == .nothing {
             say(PrismGuideFeedback.nothingToAcknowledge)
             return
         }

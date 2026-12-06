@@ -51,6 +51,10 @@
       "sha256": "4424fb8416ee14f369f974812de53cd82df387b1cfc6897601f4ea01f7273698"
     },
     {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyTutorial+Text.swift",
+      "sha256": "b2c1462ac6b08cb694c296cf436147da723314abdfe82e89a1692b6b6cc85e2d"
+    },
+    {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyTutorial.swift",
       "sha256": "6243ff87620ef7340a572320e0a4fb2e0e4963f8c165fa6acf7e0996ed72f657"
     },
@@ -140,7 +144,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
-      "sha256": "38e0c9979d961b19ce6bd6a29cba41ead993d88a1a8a55410f8b282af187790b"
+      "sha256": "a87073ddb86ded327dfc024947b813a8d5d378009aa3894114d7434967402745"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyShaders.swift",
@@ -156,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift",
-      "sha256": "9d5298b1c3909f7483465b4c78ab4b7e23d7b4d326bf221067145340e83a943f"
+      "sha256": "1a4c1bae26f45b6b4ac846b68ac70fcf7d9d6889b3054e2ea4254b01930e08c0"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGoldenFrameTests.swift",
@@ -188,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift",
-      "sha256": "65a915170f624d63e00bb5ce06918dc01a696e3082a5060b09fa10b1535f10f5"
+      "sha256": "132f085073f48e68043a26ac3f6293fcf18cc8fa51475a1a027671831f6f1bbe"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",
@@ -244,7 +248,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift",
-      "sha256": "fa7276a59757cd92b65bf9b083a9d4bc808aefe5a2b692b09e8db5e635bcc76f"
+      "sha256": "e5261110c25a36e383c3f307e9a9e5f886b523a3333768349c5eb37c4f0b1dca"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScene.swift",
@@ -256,7 +260,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySchemaExample.swift",
-      "sha256": "9bba5d9dd5a0df3bc54ad7b7a036094c1fa6218929c7b24beb79558391e9ebba"
+      "sha256": "0369f90d9dcdf37028b2f0cdfa7671def1def153467ce33af5decf547df1d790"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/Fixtures/interaction-transcripts.json",

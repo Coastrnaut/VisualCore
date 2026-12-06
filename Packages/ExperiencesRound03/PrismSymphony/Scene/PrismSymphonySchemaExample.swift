@@ -16,14 +16,18 @@
 // solutions, all equal). Nothing here reads a clock or a random source.
 // R03-G04-10 (T-R03G0410-007): adopts the shared lifts — the restore, envelope and migration example are the shared
 // `SchemaOneExample` (research R2 L1) over this game's id, payload and seed, so every example and digest is unchanged.
+// R03-G06-10 (T-R03G0610-007): adopts the lift S4 `SchemaOneExampling` (the three forwarders are its defaults).
 import Foundation
 import PrismSymphonyCore
 import VisualCoreExperience
 import VisualCorePersistence
 
-extension PrismSymphonyExperienceCore {
+/// The core stores its schema-1 example through the shared `SchemaOneExampling` (R03-G06-10 S4): it supplies the id,
+/// the seed and the payload; `schemaOneRestoredDigest(id:)`, `schemaOneExample()` and `schemaOneMigrationExample()`
+/// are the protocol's defaults, with the same calls of the shared `SchemaOneExample`.
+extension PrismSymphonyExperienceCore: SchemaOneExampling {
     /// The experience id the examples and the scenario manifest are written for: "r03-g03.prism-symphony".
-    static let exampleExperienceID: String = "r03-g03.prism-symphony"
+    public static let exampleExperienceID: String = "r03-g03.prism-symphony"
 
     /// The seed of the schema-1 example's envelope: 0, the opening seed (every seed prepares ps-001).
     public static let schemaOneExampleSeed: UInt64 = 0
@@ -32,34 +36,4 @@ extension PrismSymphonyExperienceCore {
     /// progress: nothing solved, no card seen, tutorial step 0, no last level), the object
     /// ``PrismSymphonySave/migrateOneToTwo(_:)`` accepts. Cost: O(1). Deterministic.
     public static var schemaOnePayload: Data { PrismProgress.fresh.encoded() }
-
-    /// The digest the engine computes for a restore of the schema-1 payload: the payload parsed as one JSON object,
-    /// migrated through ``migrations`` from version 1, serialised with sorted keys, restored by
-    /// ``restore(payload:seed:)`` and digested with `id` as domain. Nil when any of these steps fails.
-    ///
-    /// Cost: one migration, one restore and one digest (the catalog is cached per process). Deterministic.
-    static func schemaOneRestoredDigest(id: ExperienceID) -> StateDigest? {
-        SchemaOneExample.restoredDigest(Self.self, id: id, payload: schemaOnePayload, seed: schemaOneExampleSeed)
-    }
-
-    /// The stored example of payload schema 1 (research R4): an `ExperienceSnapshot` of schema version 1 at step 0 with
-    /// seed 0 whose payload is ``schemaOnePayload`` and whose digest is the one its restore through ``migrations`` and
-    /// ``restore(payload:seed:)`` gives, equal to a fresh `prepare(seed: 0)`'s digest. Nil when the id, the migration,
-    /// the restore or the envelope fails (never for the bundled catalog).
-    ///
-    /// Cost: one migration, one restore, one digest and one envelope check. Deterministic.
-    public static func schemaOneExample() -> ExperienceSnapshot? {
-        SchemaOneExample.snapshot(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
-                                  seed: schemaOneExampleSeed)
-    }
-
-    /// The schema-1 example in the form the app registry's migration check stores (`ExperienceRegistration`'s
-    /// `examples: [MigrationExample]`): ``schemaOneExample()`` encoded, version 1, with its digest as the expected
-    /// digest. Nil when the example or its encoding fails.
-    ///
-    /// Cost: as ``schemaOneExample()`` plus one encoding. Deterministic.
-    public static func schemaOneMigrationExample() -> MigrationExample? {
-        SchemaOneExample.migrationExample(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
-                                          seed: schemaOneExampleSeed)
-    }
 }
