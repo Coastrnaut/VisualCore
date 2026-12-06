@@ -67,7 +67,10 @@ let package = Package(
                     dependencies: ["BesselFountainCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
-                                   .product(name: "VisualCoreScenes", package: visualCore)],
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   // R03-G07-08: the privacy audit and the shared kept-solution merge.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "BesselFountain/CoreTests",
                     // R03-G07-07: the progress fixtures.
                     resources: [.copy("Fixtures")]),
@@ -83,7 +86,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G07-07: the shared guide comfort, sentences and hint route.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G07-08: the strict JSON and the save envelope.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "BesselFountain/Scene"),
         .testTarget(name: "BesselFountainSceneTests",
                     dependencies: ["BesselFountainScene", "BesselFountainCore",
@@ -97,7 +102,9 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G07-07: the shared guide comfort, sentences and hint route.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G07-08: the strict JSON of the save tests.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "BesselFountain/SceneTests",
                     // R03-G07-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
