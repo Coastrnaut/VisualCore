@@ -50,9 +50,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0710-001 Check the duplicate rule (no Bessel Fountain registration, presenter, scenario manifest,
+- [X] T-R03G0710-001 Check the duplicate rule (no Bessel Fountain registration, presenter, scenario manifest,
   package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03` passes;
-  run-check `baseline` (spec "Rejecting this feature as a duplicate").
+  run-check `baseline` (spec "Rejecting this feature as a duplicate"). — Verified 2026-12-06: Verified 2026-12-06: no Bessel Fountain registration, presenter, manifests or rows; baseline exit 0
 
 ## Phase 2: Foundational — lifts B1 … B3 and the four adoptions (blocks US1 and US2)
 
