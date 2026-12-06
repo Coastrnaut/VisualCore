@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "interaction-sim-26",
+    "--only-testing",
+    "GradientLocksmithSceneTests/GradientLocksmithInteractionTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name interaction-sim-26 --only-testing GradientLocksmithSceneTests/GradientLocksmithInteractionTests",
+  "elapsed_seconds": 11.02,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:50:13+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.interaction-sim-26.log",
+  "log_sha256": "76716f5b63d2c8a8b20e41b48a3a27921805f84c1b45fb9d61dd7899f3751729",
+  "name": "interaction-sim-26",
+  "started": "2026-12-06T02:50:02+00:00",
+  "timed_out": false
+}

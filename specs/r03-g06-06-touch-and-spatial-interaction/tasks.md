@@ -275,3 +275,42 @@ agents H and K; K2 last.
 MVP: the lifts plus US1 (a sweep turns a free wheel). Then US2 (fixed and geared answers), US3 (taps, readings,
 picking and camera), US4 (keyboard and VoiceOver), US5 (refusals), the iOS view and highlight, each proven by its own
 run-check.
+
+## Phase 10: Convergence
+
+Converge round 1 (2026-12-05). Found by assessing the code against the spec, plus the round-three copy check over the
+twist-control consumers, Color Alchemy Spires and Gradient Locksmith (two read-only audits, spot-checked by the lead).
+Ownership: one writer per file; the lifts go first, then the adopters; agents draft in scratchpad copies.
+
+- [ ] T-R03G0606-034 Replay the 39 interaction transcripts on both simulator runtimes and compare every PROBE line
+  with the host (`--only-testing GradientLocksmithSceneTests/GradientLocksmithInteractionTests`, `--name
+  interaction-sim-27`, `interaction-sim-26`) per SC-R03G0606-001, SC-R03G0606-006 (partial: host only so far).
+- [ ] T-R03G0606-035 Lift the twist-control session (the pointer set, `suppressed`, `twisting`, the pending turn and
+  commit, `handle`, `time(now:)`, `cancel()`, `choose`) into VisualCoreScenes as `TwistControlSession<ID>` with host
+  tests; Gradient Locksmith, Harmonic Archipelago and Prism Symphony delegate with every interaction digest unchanged
+  per FR-R03G0606-012 (partial: three renamed copies remain).
+- [ ] T-R03G0606-036 Lift the sphere-framing state (initial orbit, `reframe(viewport:)` with its pointer guard) into
+  VisualCoreScenes as `SphereFramer` with host tests; Gradient Locksmith, Harmonic Archipelago and Color Alchemy Spires
+  delegate, which also gives Archipelago the `pointers.isEmpty` guard it lacks per FR-R03G0606-012, FR-R03G0606-005
+  (contradicts: Archipelago rebuilds its gesture on a reframe during a touch).
+- [ ] T-R03G0606-037 Lift the history commands (Undo, Redo, Restart, Check and Reset view: action names, `named(_:)`,
+  their five key bindings and the command arms) into VisualCoreScenes as `SceneHistoryCommand`, plus
+  `SteppedDrag.nudge(_:by:limit:)` and `SteppedDrag.place(digit:current:places:)`, with host tests; all six games
+  delegate with keys, controls and digests unchanged per FR-R03G0606-012, FR-R03G0606-007 (partial: six copies).
+- [ ] T-R03G0606-038 Give `SceneInteractionView` a `trailingElements()` hook and an optional selected-by-focus rule,
+  and move Harmonic Helix's and Ripple Clockwork's input views onto it (their own key titles, dispatch and element
+  models stay); their `*InputTests` unchanged on both runtimes per FR-R03G0606-012 (partial: two ~150-line copies of
+  the view body).
+- [ ] T-R03G0606-039 Lift the input-test support the games repeat into a test kit (pointer drag and twist scripts,
+  pickable sampling, the accessibility element probes, `encodedLuminance`, `linearMean`, `liftHueDistance`,
+  `ProjectedCoverage.exclusive`, `isQuiet` timing, the output log) guarded `#if DEBUG || VISUALCORE_AUTOMATION`; the
+  six `*InputTests` delegate, and Prism, Archipelago, Ripple and Helix use `StillProbe.record`, with every PROBE line
+  unchanged per FR-R03G0606-012 (partial).
+- [ ] T-R03G0606-040 Adopt `LitDrawingLifecycle` and `LitPartDrawing` in Harmonic Helix and Ripple Clockwork, and lift
+  the lit-drawing glue the four newer games repeat (test switches, build counters, setup, resize, render and teardown
+  forwarding, `litDrawing(of:)`, `apply(_:reduceFlashing:to:)`) into VisualCoreRendering as `LitPartRenderScene`; all
+  six games' lit stills, golden frames and parity probes byte-unchanged on both runtimes per FR-R03G0606-012 and the
+  owner's reuse rule (partial).
+- [ ] T-R03G0606-041 Closing checks again after T-034 … T-040: API baseline, documented API, package manifests, docs,
+  VisualCore tests, ci-local a and b, the reference regression in two chunks, script tests alone,
+  `validate_autocreator.py` and `build_catalog.py --check` last per T-R03G0606-032 (partial: the convergence work reopens them).
