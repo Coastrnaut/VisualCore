@@ -39,10 +39,13 @@ Canonical overrides:
   A shared piece is changed only after a failing test and an ADR.
 - **Reuse first (owner rulings 2026-12-03).** Bessel Fountain is the fifth twist-control consumer and the third lit
   game with a highlight. Whatever its interaction would otherwise copy from an earlier game is lifted into VisualCore
-  first and adopted by the earlier games with their pinned transcript digests unchanged. Already seen once is the
-  split of one pickable into two controls by the height of the hit point (Harmonic Archipelago's crown and rock):
-  proposal, if the plan's copy check confirms a second copy here, a shared height split in VisualCoreScenes adopted by
-  Harmonic Archipelago (final cut at plan, with any further copy the copy check finds).
+  first and adopted by the earlier games with their pinned transcript digests unchanged. The plan's copy check
+  (research D8) names nine lifts: L1 the height split of a hit (adopted by Harmonic Archipelago), L2 nearest of n
+  with radial distance (Color Alchemy Spires, Gradient Locksmith; Prism Symphony where equal), L3 signed numbers
+  (Prism Symphony, Ripple Clockwork, Harmonic Archipelago, Harmonic Helix), L4 two-decimal numbers, L5 the quiet-output
+  rule of the input views (those four and Gradient Locksmith), L6 the twist start of a gesture output and L7 the
+  one-step commit (Gradient Locksmith), L8 the code-range highlight and L9 the triangles of a code range (proposals
+  until built).
 - **Device-only items:** touch latency, feel and VoiceOver on D1–D3 (after ImplementationLock-100).
   **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -483,8 +486,9 @@ cap 0.40, and the shared recognizers' drag start (10 points) and double-tap inte
 - **Replay.** The interaction emits only R03-G07-01 actions. A game is replayed from its action list, never from
   pointer events. Pointer transcripts are test fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue (`shakeSlot` shakes the emitter for 0.25 s,
-  `lockSlot` shows a short lock mark, both not at all with Reduce Motion; `flashPump` pulses the pump tiles and
-  `flashBudget` the move counter, also with Reduce Motion as a static highlight) and announces the reason. It never
+  `lockSlot` shows a lock mark over the plinth for 0.5 s, with Reduce Motion the shake is omitted and the lock mark
+  is shown without fading; `flashPump` pulses the pump tiles and `flashBudget` the move counter once for 0.5 s, with
+  Reduce Motion as a static highlight for 0.5 s) and announces the reason. It never
   changes state locally. The texts are the fixed table of the Clarifications (shared `SceneAnnouncements` wherever one
   fits).
 - **UI.**
@@ -538,8 +542,8 @@ piece an earlier game already holds (it lifts that piece instead). It only maps 
 
 ## Proposed files (not yet built)
 
-- Shared (proposal, final cut at plan): any lift the copy check confirms, with tests, in `Packages/VisualCore` or
-  `Packages/VisualCoreRendering`.
+- Shared (proposal): the lifts L1–L9 of research D8 with tests, in `Packages/VisualCore` (VisualCoreScenes) and
+  `Packages/VisualCoreRendering` (`HighlightUniforms`, `vc/highlight.glsl`, VisualCoreUI `SceneInteractionView`).
 - `BesselFountain/Scene/BesselFountainInteraction.swift`: the controller on the shared flow, selection and pending
   step.
 - `BesselFountain/Scene/BesselFountainInputMap.swift`: the keyboard map, accessibility commands, refusal and reading
