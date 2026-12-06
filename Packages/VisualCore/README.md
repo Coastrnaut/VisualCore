@@ -682,6 +682,10 @@ The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting`
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for
 any other plan error); all six round-three scene compilers use it instead of their own loops.
+The closed band of revolution (R03-G07-04) is `Mesh.band(inner:outer:bottom:top:segments:)` (`MeshPlacement.swift`):
+the rectangle inner … outer × bottom … top revolved about +y, a solid cylinder when the inner radius is 0 and a thick
+ring otherwise (its profile repeats its first point so the last ring meets the first). Bessel Fountain builds its rim,
+crown sleeves, lid slabs, emitter plinths, columns and level discs from it.
 
 The per-vertex part code (R03-G06-05) is `VertexCode` (`VertexCode.swift`): `coded(_:runs:scale:)` copies a merged
 mesh and writes uv.x = code ÷ scale for consecutive runs of vertices (`VertexCodeRun(count:code:)`; scale 2 … 256,
