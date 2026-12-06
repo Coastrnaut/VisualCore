@@ -9,7 +9,8 @@
 // "move"), the reference the digest is compared with ("dial.turn [0, 1]", or the control's name) and how the element
 // is driven (increment then activate by default). Issues go to the kit's `record` with the games' texts; no test
 // framework is imported. No PROBE line is printed (none of the bodies printed one). No sleep, no clock, no random
-// source.
+// source. R03-G06-10 T-R03G0610-004 (agent C, lift S7): the checks after the drive are `forwardedTail`
+// (FaultChecks+Keyboard), shared with F024's `keyboardHandoff`; texts, order and label unchanged.
 import Foundation
 import UIKit
 import VisualCoreExperience
@@ -48,14 +49,9 @@ extension FaultChecks {
         } else {
             incrementAndActivate(element)
         }
-        let expected: String = ExperiencePortForwarder<Action>.text(control)
-        kit.expect(forwarder.sent == [expected], "sent \(forwarder.sent)")
-        kit.expect(forwarder.results == [.accepted], "results \(forwarder.results)")
-        let bare: String = try await kit.bareDigest([control])
-        kit.expect(try kit.digest(shell) == bare,
-                   "the accessibility \(unit) differs from \(reference ?? control.control)")
-        kit.expect(kit.nonBlank(try kit.still(host)), "the frame after the \(unit) is blank")
-        try kit.close(shell, host, label: "F011")
+        try await forwardedTail(kit, shell: shell, host: host, forwarder: forwarder, control: control,
+                                differs: "the accessibility \(unit) differs from \(reference ?? control.control)",
+                                blankFrame: "the frame after the \(unit) is blank", label: "F011")
     }
 }
 
