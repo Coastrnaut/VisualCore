@@ -48,6 +48,63 @@ Canonical overrides:
   and `flashLimit`; `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's `BesselFountainBasin`
   (`heights`, `judge`, `FountainJudgement.rises`).
 
+## Clarifications
+
+### Session 2026-12-06
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitShading.base/specular(normal:toViewer:light:)`, `luminance`,
+`capLuminance(_:cap:)`, `fitted` and `encode`, and `LitLight(keyLight:keyIntensity:ambientSky:…)`;
+`GlassShading.facing`, `rim`, `film`, `tint(white:colour:share:)` and `colour(tint:albedo:lit:specular:…)`;
+`VertexCode.coded(_:runs:scale:)` with `VertexCodeRun(count:code:)`, `value(code:scale:)` and `code(uvx:scale:)`;
+`TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`, `maxStep` and `reducedBeat`;
+`RadialGradient(inner:outer:radius:falloff:)` with `color(at:)`; `DrumModes.scale` 1,024 (every row starts at 1,024 at
+the centre), so |h| ≤ 1,024 · Σ |level| ≤ 1,024 · P. The R03-G07-04 layouts (verified from
+`BesselFountainSceneCompiler`): the crowns part merges one band per crown in level order (a solid column on ring 0);
+the lids part merges one band per slab of `lidSlabs` in order; an emitter merges its cached stand, its m mode-bead
+spheres, then its |ℓ| level beads (spheres for ℓ > 0, discs for ℓ < 0); the pump merges P bevelled boxes in tile order,
+the first `pumpUsed` tall. Ripple Clockwork's `ClockRippleSheet` writes uv.x = (s + 1) ÷ 2 with s = (z − planeZ) ÷
+amplitude clamped to −1 … 1 (0 for a zero amplitude).
+
+- Q: How does a crown, lid, emitter or pump vertex tell the shader which piece it belongs to? → A: by the R03-G07-04
+  merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one piece built
+  with the compiler's own call and detail row): crowns code c + 1 per crown (scale 32; at most 17 crowns), lids code
+  s + 1 per slab (scale 16; at most 8 slabs), emitter code 0 for the stand, 1 … m for the mode beads and m + 1 …
+  m + |ℓ| for the level beads (scale 16; at most 1 + 5 + 3 codes), pump code j + 1 per tile (scale 16; at most 12).
+  Totals that do not match are the edge case "part codes cannot be built". Rejected: codes from vertex positions (a
+  sleeve on ring 1 and a slab's inner edge share radii; the order is exact) and one part per piece (up to 40 more draw
+  calls).
+- Q: How does the sheet's glow follow the heights without a per-ring uniform? → A: the sheet's lit copy carries a
+  height ramp in uv.x: t = (clamp(y ÷ Y, −1, 1) + 1) ÷ 2 with y the vertex's world height and Y the level's reach, the
+  world height of 1,024 · P units (the most any setting of the level can raise a ring); the emission gain is glowBase +
+  glowSpan · t, times `risingGain` when the fountain rises, times the ripple gain. The look keeps the not-rising peak
+  below the glow threshold and the rising peak above it. Rejected: a fixed scale of 12,288 units (most levels would use
+  a third of the ramp), the setting's own maximum (a ring's glow would change when another ring changes) and a
+  per-ring uniform array (17 floats and a ring index per vertex for what one number per vertex says).
+- Q: Which parts glow, and in which colours? → A: the sheet emits water blue (0.20, 0.65, 0.95) times its gain; a
+  passed crown's whole sleeve emits gold (1.0, 0.78, 0.35) times `crownCore`, an unpassed one is dim gold with its
+  linear colour capped at 0.25; lid slabs are frosted glass through the shared `GlassShading` (white tint, sheen on
+  tiers 0 … 2), a touched slab tinted amber (1.0, 0.55, 0.15) by `lidTint`, capped below the glow's soft start; mode
+  beads cool white (0.85, 0.90, 1.0), level beads cyan (0.30, 0.90, 1.0) for ℓ > 0 and magenta (1.0, 0.35, 0.80) for
+  ℓ < 0, times `beadCore`; used pump tiles amber (1.0, 0.70, 0.30) times `pumpCore`, unused tiles lit dark metal; rim,
+  plinths, locks and columns lit silver metal. Beads and tiles stay below the soft start. Rejected: glowing lids (a
+  touched lid would bloom like a goal) and colour-only bead signs (spheres and discs already differ in shape).
+- Q: At which settings are the lit stills drawn? → A: the five curriculum levels (bf-001, bf-021, bf-041, bf-061,
+  bf-081) at their target settings (every crown passed, no lid touched, the fountain rising), tier 0, beat 0,
+  256 × 256, stored per runtime under `docs/apps/bessel-fountain/stills-lit/<runtime>/`, each runtime's PNGs within
+  2/255 per channel of the other's; the dim-crown check uses the first of the five whose start setting leaves a crown
+  unpassed, and the touched-lid check the first curriculum entry, in curriculum order, whose start setting touches a
+  lid, both drawn but not stored (if no entry's start touches a lid, the lid check runs in the CPU twin only and the
+  reason is recorded). Rejected: start settings for the stored stills (the blaze and the passed crowns would not show)
+  and byte equality across runtimes (the blur's float rounding is not guaranteed equal).
+- Q: What, if anything, moves to VisualCore? → A: the height ramp, which Ripple Clockwork already writes inline and
+  this game would copy: a shared piece in VisualCoreScenes that returns a copy of a mesh whose uv.x is
+  (clamp((p · axis − plane) ÷ scale, −1, 1) + 1) ÷ 2 per vertex (0.5 for a scale of 0 or less), uv.y kept. Ripple
+  Clockwork's sheet forwards to it with its scene digests and lit stills unchanged (else its inline loop stays and the
+  reason is recorded). It needs no GLSL twin: the shaders read uv.x as given. Everything else is used as it is; nothing
+  game-specific moves. Rejected: a Bessel Fountain copy (owner ruling 2026-12-03) and a new per-vertex stream (a change
+  to the shared `Mesh` and `ShaderMeshRenderer`).
+
 ## Product meaning
 
 The look is what makes Bessel Fountain recognisable: a round basin of dark water stands in a deep teal night whose
@@ -211,8 +268,9 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   highlight, in linear light, in GLSL ES programs of the experience compiled through the shared shader path; the base
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
 - **FR-R03G0705-002**: The fountain sheet MUST be shaded as lit water: a liquid tint, the shared rim emission at grazing
-  angles, and an emissive height glow that is a monotone function of the world height (from the sheet's own vertex
-  heights, which R03-G07-04 places exactly at the scaled ring heights); the rim (basin), plinths, locks and columns MUST
+  angles, and an emissive height glow that is a monotone function of the world height, carried per vertex in the
+  sheet's lit copy as the shared height ramp over the level's reach (clarification 2; the sheet's vertices lie exactly
+  at the scaled ring heights, R03-G07-04); the rim (basin), plinths, locks and columns MUST
   be lit metal, the lid slabs frosted glass through the shared glass shading, none of them emitting above the glow's
   soft start.
 - **FR-R03G0705-003**: The ripple MUST be the shared `TravellingWave` gain along the sheet's radius (position = the
@@ -251,7 +309,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G0705-012**: Invalid look settings (non-finite values, out-of-range glow, height glow, ripple, sheen or
   backdrop parameters, a tier outside 0 … 3, a beat period outside its range) MUST be refused with reason code
   `r3-g07.look`; five lit stills per runtime MUST be drawn off screen through the GL path and stored as PNG evidence
-  with their SHA-256; the photosensitive check MUST use the shared flash counter.
+  with their SHA-256; the photosensitive check MUST use the shared flash counter; the height ramp MUST be a shared
+  VisualCore piece (proposal), adopted by Ripple Clockwork with its scene digests and lit stills unchanged.
 
 ### Input schema (proposal)
 
@@ -276,18 +335,22 @@ for none, else threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 �
 Beat period 480 frames on every tier (8 s at 60 frames per second); backdrop inner (0.010, 0.030, 0.040), outer
 (0.002, 0.005, 0.008), radius 1, falloff 1.5 on every tier.
 
-**Height glow (proposal).** With y the sheet vertex's world height and Y the largest |height| the level's rules allow
-(scaled), the glow gain is glowBase + glowSpan · clamp((y + Y) ÷ (2Y), 0, 1), times `risingGain` when the fountain
-rises; the sheet's emission is the water tint times that gain times the ripple gain.
+**Height glow (proposal).** With y the sheet vertex's world height and Y the level's reach (the world height of
+1,024 · P units), t = (clamp(y ÷ Y, −1, 1) + 1) ÷ 2 is carried in uv.x of the sheet's lit copy (the shared height
+ramp); the glow gain is glowBase + glowSpan · t, times `risingGain` when the fountain rises; the sheet's emission is
+the water tint times that gain times the ripple gain.
 
-**Part codes (proposal).** Crowns part: code c + 1 for a vertex of crown c's sleeve or column; lids part: code s + 1
-for a vertex of slab s (slabs in `lidSlabs` order); emitter part: code 0 for the stand, codes 1 … m for the mode beads
-and m + 1 … for the level beads (exact run lengths from the detail row); pump part: code j + 1 for tile j. The decode is
-the shared one.
+**Part codes (proposal).** Crowns part: code c + 1 for a vertex of crown c's sleeve or column (scale 32); lids part:
+code s + 1 for a vertex of slab s (slabs in `lidSlabs` order; scale 16); emitter part: code 0 for the stand, codes
+1 … m for the mode beads and m + 1 … m + |ℓ| for the level beads (scale 16); pump part: code j + 1 for tile j (scale
+16). Run lengths are the exact vertex counts of one piece built with the compiler's own call; the decode is the shared
+one.
 
 ### Key Entities
 
 - **FountainLook / FountainLookTable**: the look settings of one tier (above); the four tiers and their digest.
+- **Shared height ramp** (VisualCore, proposal): a mesh copy whose uv.x carries the normalised height of each vertex
+  along an axis about a plane and scale (clarification 5); used by Ripple Clockwork's sheet and this game's sheet.
 - **FountainPartCodes**: the coding rules of the crowns, lids, emitter and pump parts (runs by merge order and exact
   vertex counts).
 - **FountainStateUniforms**: per crown its passed flag, per lid slab its touched flag, per emitter its level sign, the
@@ -321,7 +384,8 @@ the shared one.
   frame indices are byte-equal.
 - **SC-R03G0705-007**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); at least 6
   invalid look settings are refused with `r3-g07.look`; a forced shader failure draws the flat fallback; 0 leaked GPU
-  objects after release; 0 changes to the play fingerprint.
+  objects after release; 0 changes to the play fingerprint; the shared height ramp passes its own VisualCore tests and
+  Ripple Clockwork's scene digests and lit stills keep their values after adopting it.
 - **SC-R03G0705-008**: 5 lit stills per runtime are stored with their SHA-256 and differ between the runtimes by at
   most 2/255 per channel; the lit frame's GPU cost is measured on devices only, never claimed from the simulator.
 
@@ -371,15 +435,17 @@ object kept after release.
 This feature is rejected if it duplicates R03-F05 surface functions, the R02-F07 emissive pass or the flash limit, the
 R03-G02-05 shared lighting or governor, the R03-G03-05 glow setting or lit part drawing, the R03-G04-05 look encoding
 or travelling-wave gain, the R03-G05-05 radial gradient or flash counter, the R03-G06-05 part code or glass shading, or
-the R03-G06-06 lit drawing lifecycle, effect slot or still probes; or if it puts a piece into the Bessel Fountain
-targets that a second game would copy instead of VisualCore. A new shared piece goes to VisualCore with a CPU twin where
-it has GLSL, `///` docs, tests, an API baseline update and the reference regression.
+the R03-G06-06 lit drawing lifecycle, effect slot or still probes; or if it puts the height ramp (or any piece a
+second game would copy) into the Bessel Fountain targets instead of VisualCore while Ripple Clockwork keeps its own. A
+new shared piece goes to VisualCore with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and
+the reference regression.
 
 ## Exit gates
 
-Host tests of the look table, twin, height glow, part codes and states; parity, stills, safety, fallback and leak tests
-on iOS 27.2 and 26.5; VisualCore tests and the public API baseline if a shared piece is added; CI command locally; the
-reference regression in two chunks (if VisualCore changes); docs check; script tests; converge clean; seal and record.
+Host tests of the look table, twin, height glow, part codes and states; VisualCore tests of the shared height ramp and
+the public API baseline; Ripple Clockwork's scene digests and lit stills after adoption; parity, stills, safety,
+fallback and leak tests on iOS 27.2 and 26.5; CI command locally; the reference regression in two chunks; docs check;
+script tests; converge clean; seal and record.
 
 ## Proposed files (not yet built)
 
@@ -394,8 +460,8 @@ reference regression in two chunks (if VisualCore changes); docs check; script t
   glow.
 - `Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainLookParityTests.swift` and
   `BesselFountainLitStillTests.swift` — simulator parity, stills, safety, fallback and leaks.
-- VisualCore (shared, only if the copy check at plan finds a piece a second game would copy): the piece, its GLSL
-  twin, tests and README entries.
+- VisualCore (shared): the height ramp in VisualCoreScenes with tests and a README entry; Ripple Clockwork's sheet
+  switched to it.
 
 ## Assumptions
 
