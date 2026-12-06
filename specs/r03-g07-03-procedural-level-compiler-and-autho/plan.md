@@ -189,6 +189,31 @@ Gradient Locksmith compiler and curriculum of R03-G06-03.
 | A generated basin uses an idea before its band teaches it | Every producible idea is introduced in its band or earlier; `untaught` rejects a fault |
 | The lifted assembly changes an earlier catalog | Each earlier game's byte-equality and pinned digest tests run after adoption (`host-adopt`) |
 
+## Analysis amendments (`/speckit-analyze`, 2026-12-06)
+
+Checked against the source at 01171475d: `BesselFountainBasin.judge` (`reason` nil when the fountain rises),
+`FountainSolverResult`'s four cases, `FountainSolverError`'s `budget` and `start`, `FountainWitness` (`stepCount`,
+`raisingSettings`, `contrast`, `certificate`), `BesselFountainReplay.verify(_:witness:)`, `actions(for:)` and
+`verifyCertificate(_:_:) throws(RefutationError) -> Int`, `DrumTerm` and `DrumModes.profile(rings:terms:)` in
+VisualCoreMath (already a dependency of `BesselFountainCore`), `CurriculumText.catalogDigest` (both the `lines:` and
+the `entries:line:` forms exist), `CurriculumFillFailure`, and the five adopters' `compileDetailed` bodies. No blocker;
+coverage 12/12 FR and 8/8 SC; no constitution conflict (pure logic, no GL, no device, no purchase, no network).
+
+- **A1 (research D2).** The generator's signature is `generate(_:band:random:)`, as the contract states.
+- **A2 (contract §Compiler).** A thrown `FountainSolverError` is rejected `invalidLevel`; the candidate closure checks
+  `untaught` before `duplicate`, the order of the architecture diagram; the filler only grows `seen`.
+- **A3 (research D5).** The stored contrast reason is the judgement digest's text, `crown.<ring>` or
+  `lid.<lid>.<ring>` (`FountainReason` cases `crownUnmet` and `lidContact`); decode maps any other text to `resource`.
+- **A4 (T-R03G0703-007).** Ripple Clockwork's `authoredPerBand` is a static of its compiler, not of its manifest, and
+  its authored values are tuples; the adoption passes that static and keeps the tuple shape. Its hand-written mapping
+  of `CurriculumFillError` equals the generic `as:` mapping (`exhausted` unchanged, `shape(r)` → `shape(band:reason:)`),
+  so the stored bytes cannot change.
+- **A5 (T-R03G0703-008).** Bessel Fountain has no package manifest yet (`docs/apps` holds none); only the five
+  adopters' manifests are rewritten. Gradient Locksmith now has one (written at R03-G06).
+
+Stale assumptions to verify before execution: the baseline commit of T-001 is R03-G07-02's record; the probe figures
+(research D6) are from the debug host build and are not re-run unless the band table changes.
+
 ## Complexity Tracking
 
 None.

@@ -43,7 +43,7 @@
 
 ## D2 — Constructive generation
 
-- **Decision:** `BesselFountainCompiler.generate(_:random:)`:
+- **Decision:** `BesselFountainCompiler.generate(_:band:random:)`:
   1. Draw R from the band's rings, the slot count, the fixed count (the adjustable count = slots − fixed must be in
      the band's range, else `nil`), the full count (at most the adjustable count) and L; shuffle the kinds over the
      slots.

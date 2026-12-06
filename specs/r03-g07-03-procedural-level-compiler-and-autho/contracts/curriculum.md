@@ -151,10 +151,11 @@ non-negative crown rings for bands 1–3 (`!shape.binds`). The level budget is s
 `accept` checks, in order: the judgement raises the target (`targetFails`), the solver's kind (`trivial`,
 `unsolvable`, `undecided`), a certificate (`uncertified`), one raising setting (`ambiguous`), the witness target equal
 to `target` (`targetFails`), the steps range (`outOfBand`), steps + slack ≤ 60 (`overBudget`), a contrast
-(`noContrast`), `BesselFountainReplay.verify` on the level with its final budget (`unverified`). The candidate closure
-repairs while the solver reports more than one raising setting (`repair` nil → `ambiguous`), rejects `duplicate` when
-the fingerprint or the geometry key is already in the filler's `seen` set, and `untaught` when an idea is not
-introduced by the band. A generate `nil` is `noCandidate`, a refused level `invalidLevel`. Authored levels use the
+(`noContrast`), `BesselFountainReplay.verify` on the level with its final budget (`unverified`). A thrown
+`FountainSolverError` (`budget`, `start`) is `invalidLevel`. The candidate closure repairs while the solver reports
+more than one raising setting (`repair` nil → `ambiguous`), then rejects `untaught` when an idea is not introduced by
+the band, then `duplicate` when the fingerprint or the geometry key is already in the filler's `seen` set (the
+filler only grows `seen`). A generate `nil` is `noCandidate`, a refused level `invalidLevel`. Authored levels use the
 same checks with steps 1 … 60; a failing authored recipe throws `.recipe(index:reason:)`. The band is assembled by
 `CurriculumBandAssembly.assemble` with `as: FountainCurriculumError.self`. `compileBand` depends only on the manifest
 and the band index, so `compile` equals the concatenation of its 5 bands and the variety plan; a geometry key
