@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/bessel_fountain_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/bessel_fountain_regression.py --only memory",
+  "elapsed_seconds": 9.136,
+  "exit_code": 0,
+  "finished": "2026-12-06T20:07:23+00:00",
+  "gate": "R03-G07-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-09.memory.log",
+  "log_sha256": "f807ef4f6dded754cb8aa58d6e11f78890bef35f18cb5b1489fd228aaf6bce4e",
+  "name": "memory",
+  "started": "2026-12-06T20:07:14+00:00",
+  "timed_out": false
+}

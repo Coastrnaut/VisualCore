@@ -110,12 +110,12 @@
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
-- [ ] T-R03G0709-015 [P] [US4] (agent F) `ExperienceTests/BesselFountainMemoryTests.swift`: 12 cycles of the lit and
+- [X] T-R03G0709-015 [P] [US4] (agent F) `ExperienceTests/BesselFountainMemoryTests.swift`: 12 cycles of the lit and
   geometry drawings through `PuzzleMemoryCycles.run` with the `FootprintCycles.recordMessages` frame (3 frames at tier
   0, warning, 1 frame, close; 0 `gpuParts` after each warning and close; no leak); bound 16 × 1,048,576 bytes applied
-  only with `BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`FootprintCycles.isolatedKey(game:)`).
-- [ ] T-R03G0709-016 [US4] (lead) Run the suite alone on sim-27.2 with
-  `TEST_RUNNER_BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`--name memory`) exit 0.
+  only with `BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`FootprintCycles.isolatedKey(game:)`). — Verified 2026-12-06: 12 cycles, footprint 31,328,560 -> 31,426,864 bytes (+98,304, flat from cycle 4), gpuParts 0 after each warning and close; run alone isolated through bessel_fountain_regression.py --only memory; .autonomy/migration/checks/R03-G07-09.memory.json exit 0
+- [X] T-R03G0709-016 [US4] (lead) Run the suite alone on sim-27.2 with
+  `TEST_RUNNER_BESSEL_FOUNTAIN_MEMORY_ISOLATED=1` (`--name memory`) exit 0. — Verified 2026-12-06: 12 cycles, footprint 31,328,560 -> 31,426,864 bytes (+98,304, flat from cycle 4), gpuParts 0 after each warning and close; run alone isolated through bessel_fountain_regression.py --only memory; .autonomy/migration/checks/R03-G07-09.memory.json exit 0
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
