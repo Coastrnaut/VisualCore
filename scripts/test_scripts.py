@@ -10556,6 +10556,11 @@ class RippleClockworkPackageManifestCheckTests(RoundThreePackageManifestChecks, 
         self.assertEqual(code, 1, out)
         self.assertIn(f"FAIL: not allowed: unlisted {self.PACKAGE}/Experience/RippleClockworkExtra.swift",
                       out.splitlines())
+        # R03-G06-10: an adoption may add a file; an allowed new file passes as `unlisted`.
+        extra = f"{self.PACKAGE}/Experience/RippleClockworkExtra.swift"
+        code, out = self.run_main("--since", "HEAD", "--allow", scene, extra)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"DELTA: unlisted {extra}", out.splitlines())
         code, out = self.run_main("--since", "no-such-revision")
         self.assertEqual((code, out.strip()), (1, f"FAIL: no manifest {self.OUTPUT} at no-such-revision"))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

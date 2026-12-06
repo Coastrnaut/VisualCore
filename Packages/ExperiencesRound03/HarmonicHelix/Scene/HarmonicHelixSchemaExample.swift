@@ -15,14 +15,18 @@
 // R03-G04-10 (T-R03G0410-007): adopts the shared lift L1. The three bodies forward to `SchemaOneExample`
 // (VisualCoreExperience), which performs the same migration, restore, digest and envelope steps, so the example and its
 // expected digest are byte-identical.
+// R03-G06-10 (T-R03G0610-007): the core adopts the shared `SchemaOneExampling` (lift S4): it supplies the id (now
+// public), the seed and the payload, and the protocol's defaults give `schemaOneRestoredDigest(id:)`,
+// `schemaOneExample()` and `schemaOneMigrationExample()` with the same `SchemaOneExample` calls, so the example and
+// its expected digest stay byte-identical.
 import Foundation
 import HarmonicHelixCore
 import VisualCoreExperience
 import VisualCorePersistence
 
-extension HarmonicHelixExperienceCore {
+extension HarmonicHelixExperienceCore: SchemaOneExampling {
     /// The experience id the examples and the scenario manifest are written for: "r03-g01.harmonic-helix".
-    static let exampleExperienceID: String = "r03-g01.harmonic-helix"
+    public static let exampleExperienceID: String = "r03-g01.harmonic-helix"
 
     /// The seed of the schema-1 example's envelope: 0, the opening seed (every seed prepares hh-001).
     public static let schemaOneExampleSeed: UInt64 = 0
@@ -30,34 +34,4 @@ extension HarmonicHelixExperienceCore {
     /// The schema-1 payload of the example: the canonical bytes of ``HelixProgress/fresh`` (a first-time player's
     /// progress: nothing solved, no card seen, tutorial step 0, no last level). Cost: O(1). Deterministic.
     public static var schemaOnePayload: Data { HelixProgress.fresh.encoded() }
-
-    /// The digest the engine computes for a restore of the schema-1 payload: the payload parsed as one JSON object,
-    /// migrated through ``migrations`` from version 1, serialised with sorted keys, restored by
-    /// ``restore(payload:seed:)`` and digested with `id` as domain. Nil when any of these steps fails.
-    ///
-    /// Cost: one migration, one restore and one digest (the catalog is cached per process). Deterministic.
-    static func schemaOneRestoredDigest(id: ExperienceID) -> StateDigest? {
-        SchemaOneExample.restoredDigest(Self.self, id: id, payload: schemaOnePayload, seed: schemaOneExampleSeed)
-    }
-
-    /// The stored example of payload schema 1 (research R4): an `ExperienceSnapshot` of schema version 1 at step 0 with
-    /// seed 0 whose payload is ``schemaOnePayload`` and whose digest is the one its restore through ``migrations`` and
-    /// ``restore(payload:seed:)`` gives, equal to a fresh `prepare(seed: 0)`'s digest. Nil when the id, the migration,
-    /// the restore or the envelope fails (never for the bundled catalog).
-    ///
-    /// Cost: one migration, one restore, one digest and one envelope check. Deterministic.
-    public static func schemaOneExample() -> ExperienceSnapshot? {
-        SchemaOneExample.snapshot(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
-                                  seed: schemaOneExampleSeed)
-    }
-
-    /// The schema-1 example in the form the app registry's migration check stores (`ExperienceRegistration`'s
-    /// `examples: [MigrationExample]`): ``schemaOneExample()`` encoded, version 1, with its digest as the expected
-    /// digest. Nil when the example or its encoding fails.
-    ///
-    /// Cost: as ``schemaOneExample()`` plus one encoding. Deterministic.
-    public static func schemaOneMigrationExample() -> MigrationExample? {
-        SchemaOneExample.migrationExample(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
-                                          seed: schemaOneExampleSeed)
-    }
 }

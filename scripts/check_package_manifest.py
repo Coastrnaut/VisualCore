@@ -66,9 +66,10 @@ Write (--write): records the recomputed manifest and prints "WROTE: package mani
 
 Delta (--since REV [--allow PATH ...], feature R03-G02-10, task T-R03G0210-030): compares the manifest recorded at the
 git revision REV with the recomputed one, prints one "DELTA: <difference>" line per difference (the forms above), and
-passes only when every difference is `changed <path>` of an allowed path: "PASS: package manifest <id> since <REV>:
-<d> allowed changes, curriculum and shader pins unchanged". Any other difference prints "FAIL: not allowed:
-<difference>". Used when a shared lift must leave a game's package unchanged except for the files that adopt it.
+passes only when every difference is `changed <path>` or `unlisted <path>` (a file the adoption adds, R03-G06-10) of
+an allowed path: "PASS: package manifest <id> since <REV>: <d> allowed changes, curriculum and shader pins
+unchanged". Any other difference prints "FAIL: not allowed: <difference>". Used when a shared lift must leave a game's
+package unchanged except for the files that adopt it.
 
 Pure functions for tests: compute(root, experience) -> dict (ValueError naming the problem), compare(stored,
 computed) -> list[str] (the problems without the "FAIL: " prefix, [] when equal), delta(recorded, computed,
@@ -329,15 +330,16 @@ def write(manifest: dict, path: Path) -> None:
 
 def delta(recorded: object, computed: dict, allowed: list[str]) -> tuple[list[str], list[str]]:
     """The differences of the manifest `recorded` at an earlier revision from `computed`, split into the allowed ones
-    (`changed <path>` with the path in `allowed`) and the rest, each without a prefix, in `compare` order."""
+    (`changed <path>` or `unlisted <path>` with the path in `allowed`: an adoption may change a file or add one,
+    R03-G06-10) and the rest, each without a prefix, in `compare` order."""
     differences = compare(recorded, computed)
-    allowed_changes = {f"changed {path}" for path in allowed}
+    allowed_changes = {f"{kind} {path}" for path in allowed for kind in ("changed", "unlisted")}
     return ([d for d in differences if d in allowed_changes], [d for d in differences if d not in allowed_changes])
 
 
 def since(base: Path, experience: str, rel: str, revision: str, allowed: list[str], computed: dict) -> int:
     """--since: the manifest stored at `revision` (git show) against `computed`; exit 0 only when every difference is
-    an allowed `changed <path>`."""
+    an allowed `changed <path>` or `unlisted <path>`."""
     shown = subprocess.run(["git", "show", f"{revision}:{rel}"], cwd=base, capture_output=True, text=True)
     if shown.returncode != 0:
         print(f"FAIL: no manifest {rel} at {revision}")

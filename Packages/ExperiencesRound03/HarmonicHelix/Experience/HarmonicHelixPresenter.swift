@@ -17,6 +17,11 @@
 // hint level) and P8 (`CueLog`, the bounded cue log, limit ``HarmonicHelixPresenter/cueLogLimit``). Helix's core is
 // no `PuzzleExperienceCore`, so the puzzle-core lifts (P6, `requestNext`, `PuzzleStatusMirror.fill`) do not apply.
 // Every sentence, step and order of effects is unchanged.
+// R03-G06-10 (T-R03G0610-007): adopts the shared lifts Q1 (`GuideTutorialState` over `HelixTutorial`, the tutorial
+// step and the dismissed idea cards; ``HarmonicHelixPresenter/tutorialStep`` reads it), Q4
+// (`PuzzleMessenger.sendMoves`, the move loop of `deliver`), Q7 (`LevelListView.follow`, the list's own progress
+// instead of a `listedProgress` copy) and Q8 (`PuzzleGuideWiring`, the guide and level-list closures of `init`). Q2,
+// Q3, Q5 and Q6 do not fit Helix's types and are not adopted. Every sentence, step and order of effects is unchanged.
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. Its scene is
 // `HarmonicHelixSceneCompiler.compile(level, steps:, spinTick: HelixGolden.spin, tier: core.qualityTier)` at the
@@ -172,10 +177,12 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     var warmFailure: String? { warm.failure }
     /// The port of the controls (set by `makeControls` and `pointer`).
     private weak var port: ExperienceActionPort?
+    /// The tutorial step and the levels whose idea card was acknowledged (the shared `GuideTutorialState`,
+    /// R03-G06-10 Q1): a turn or set completes step 0, a solve of hh-001 step 1, a solve of hh-002 step 2.
+    private var tutorial: GuideTutorialState<HelixTutorial> =
+        GuideTutorialState(moveControls: HarmonicHelixPresenter.tutorialMoves, first: "hh-001", second: "hh-002")
     /// The tutorial step shown (0 turn, 1 check, 2 order, 3 free, 4 done).
-    private(set) var tutorialStep: Int = 0
-    /// Levels whose idea card was acknowledged.
-    private var dismissedCards: Set<String> = []
+    var tutorialStep: Int { tutorial.step }
     /// The message line and the way actions are sent (the shared `PuzzleMessenger`, R03-G04-10 T-R03G0410-032): a
     /// message is mirrored in the panel status, refreshes the guide and is announced by the guide view.
     private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
@@ -202,22 +209,20 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     private var cues: CueLog<HelixCuePresentation> = CueLog(limit: HarmonicHelixPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
     var cueLog: [HelixCuePresentation] { cues.entries }
-    /// The progress the level list shows.
-    private var listedProgress: HelixProgress = .fresh
 
     /// A presenter with the given accessibility settings.
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
-        guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
-        guideView.onHint = { [weak self] in self?.requestHint() }
-        levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Self.levelNumber(id) else { return }
-            self.send("level.open", [Double(number)], port: port)
-        }
-        levelListView.onRefused = { [weak self] (refusal: HelixOpenRefusal) in
-            self?.say(refusal.text)
-        }
+        // The shared `PuzzleGuideWiring` (R03-G06-10 Q8) holds the presenter weakly, as the closures did.
+        PuzzleGuideWiring.wire(self, guide: guideView, levels: levelListView,
+                               acknowledge: { (owner: HarmonicHelixPresenter) in owner.acknowledge() },
+                               hint: { (owner: HarmonicHelixPresenter) in owner.requestHint() },
+                               open: { (owner: HarmonicHelixPresenter, id: String) in
+                                   guard let port = owner.port, let number = Self.levelNumber(id) else { return }
+                                   owner.send("level.open", [Double(number)], port: port)
+                               },
+                               refused: { (owner: HarmonicHelixPresenter, text: String) in owner.say(text) })
     }
 
     // MARK: Values read from the core
@@ -431,11 +436,8 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// Takes `core` in: the level list, the tutorial step and the hint follow it.
     private func follow(_ core: HarmonicHelixExperienceCore) {
         latestCore = core
-        tutorialStep = max(tutorialStep, core.progress.tutorialStep)
-        if listedProgress != core.progress {
-            listedProgress = core.progress
-            levelListView.update(HelixLevelList(progress: core.progress), progress: core.progress)
-        }
+        tutorial.follow(core.progress)
+        levelListView.follow(core.progress)
         let kept: String? = hints.key
         hints.follow(current: Self.shown(core).state.fingerprint)
         if kept != nil, hints.key == nil { hintLevel = 0 }
@@ -469,8 +471,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         mirror.status.tutorialOn = core.settings.tutorial
         mirror.status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
         if mirror.dials != rows { mirror.dials = rows }
-        let instruction: String? = HelixTutorial.instruction(progress: HelixTutorial.restore(step: tutorialStep),
-                                                             levelID: core.levelID, enabled: core.settings.tutorial)
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: core.settings.tutorial)
         var text: String = "Harmonic Helix, level \(number) of \(Self.levelCount), \(core.levelID). "
         if let watch = core.watchText, let watching = core.watchState {
             text += "Watching the kept solution of \(watching.level), \(watch). "
@@ -491,12 +492,8 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// the idea card and the tutorial instruction, with the hint level (the shared `PuzzleGuideText`, no note).
     private func showGuide(_ core: HarmonicHelixExperienceCore) {
         let enabled: Bool = core.settings.tutorial
-        let instruction: String? = HelixTutorial.instruction(progress: HelixTutorial.restore(step: tutorialStep),
-                                                             levelID: core.levelID, enabled: enabled)
-        var card: String?
-        if !dismissedCards.contains(core.levelID) {
-            card = HelixTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
-        }
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: enabled)
+        let card: String? = tutorial.card(levelID: core.levelID, progress: core.progress, enabled: enabled)
         let status: String = HarmonicHelixCore.HelixFeedback.sentence(for: Self.shown(core).state.status)
         PuzzleGuideText.show(on: guideView, tutorial: instruction, card: card, status: status, message: message,
                              hint: hintText, watch: core.watchText, hintLevel: hintLevel)
@@ -556,14 +553,18 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         }
         if output.pending != nil || output.selection != nil { activeSource = source }
         present(output.feedback)
-        for move in output.actions {
-            guard let port else { break }
-            let sent = Self.control(for: move)
-            let result: ActionResult = send(sent.control, sent.values, port: port, explainPlayRefusal: false)
-            if !result.isAccepted, let feedback = rejection(result, move: move, source: source) {
-                present(feedback.feedback)
-            }
-        }
+        // The shared move loop (R03-G06-10 Q4): the port is read before every move, a refused one is explained.
+        PuzzleMessenger.sendMoves(
+            output.actions, port: port,
+            control: { (move: HarmonicHelixAction) in Self.control(for: move) },
+            send: { (control: String, values: [Double], held: ExperienceActionPort) -> ActionResult in
+                self.send(control, values, port: held, explainPlayRefusal: false)
+            },
+            refused: { (result: ActionResult, move: HarmonicHelixAction) in
+                if let feedback = self.rejection(result, move: move, source: source) {
+                    self.present(feedback.feedback)
+                }
+            })
         if let core = latestCore {
             _ = try? refreshScene(core)
             showGuide(core)
@@ -670,25 +671,18 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     static let tutorialMoves: Set<String> = ["dial.turn", "dial.set"]
 
     /// The tutorial's events (research D4 of R03-G01-07): a turn or set completes step 0; a solve of hh-001 step 1;
-    /// a solve of hh-002 step 2 (the shared `GuideTutorialSteps`, R03-G05-10 P7).
+    /// a solve of hh-002 step 2 (the shared `GuideTutorialSteps`, R03-G05-10 P7, through `GuideTutorialState`,
+    /// R03-G06-10 Q1).
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
-                                                  moveControls: Self.tutorialMoves,
-                                                  solved: core.playState.status == .solved, levelID: core.levelID,
-                                                  first: "hh-001", second: "hh-002")
+        tutorial.advance(after: control, solved: core.playState.status == .solved, levelID: core.levelID)
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
     func acknowledge() {
         guard let core = latestCore else { return }
-        let card: String? = HelixTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
-                                                   enabled: core.settings.tutorial)
-        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
-                                           tutorialStep: tutorialStep) {
-        case .dismissCard: dismissedCards.insert(core.levelID)
-        case .finishTutorial: tutorialStep = 4
-        case .nothing:
+        if tutorial.acknowledge(levelID: core.levelID, progress: core.progress,
+                                enabled: core.settings.tutorial) == .nothing {
             say(GuideSentences.nothingToAcknowledge)
             return
         }

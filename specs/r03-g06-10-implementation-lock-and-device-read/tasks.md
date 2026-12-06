@@ -302,3 +302,8 @@ final.
   the file header (`budgetExhausted`, `levelEnded` and `staleTick` cannot occur at the opening either); the fail pair is
   the first (+1, −1) / (−1, +1) pair the lock does not open (gl-001's budget 5 is odd), as Spires; the probes are
   `GradientLocksmithFrameProbes` (top-left, bottom-left, "dark") behind the protocol's `[String: String]`.
+- I6 (T-008 package delta): an adoption adds a file (each game's `Core/<Game>Tutorial+Text.swift`, the empty
+  `PuzzleTutorialText` conformance of I2), and `check_package_manifest.py --since --allow` refused every new file as
+  `unlisted`; `delta` now accepts `changed <path>` or `unlisted <path>` of an allowed path (any other difference still
+  fails), proved by `RippleClockworkPackageManifestCheckTests.test_since_allows_only_the_named_changes`
+  (`delta-allows-added`). The new file is staged before `--write`, since the manifest lists tracked files only.

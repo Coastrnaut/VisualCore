@@ -28,6 +28,9 @@
 // `HelixShellTest` wrote by hand) and P2 (`PresenterChecks`, the opening, tier, deactivation and memory-cycle bodies).
 // Every test method name and every issue text and PROBE line is unchanged; the game-specific bodies (the dial turn
 // against the bare core, the summary) stay here on the kit's helpers.
+// R03-G06-10 T-R03G0610-007 (agent L): adopts the shared lift S5 (`ExperienceShellKit.curriculumEntry` in
+// `HelixShellTest.entry`, `ExperienceShellKit.win` in `HelixShellTest.win`, with the same label, controls and
+// "win n: outcome <code>" text); the witness stays Helix's own.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -73,12 +76,10 @@ import VisualCoreTestSupport
 
     // MARK: Witnesses
 
-    /// The bundled curriculum's entry of level `number` (1 … 100).
+    /// The bundled curriculum's entry of level `number` (1 … 100); throws "no curriculum entry n" outside (the shared
+    /// `ExperienceShellKit.curriculumEntry`, R03-G06-10 S5).
     static func entry(_ number: Int) throws -> HelixCurriculumEntry {
-        let curriculum: HelixCurriculum = try HelixCurriculum.load()
-        let index: Int = number - 1
-        try #require(index >= 0 && index < curriculum.entries.count, "no curriculum entry \(number)")
-        return curriculum.entries[index]
+        try Kit.curriculumEntry(try HelixCurriculum.load().entries, number)
     }
 
     /// The certified witness of level `number` as controls: `dial.set` of every dial off its start to its target,
@@ -93,13 +94,11 @@ import VisualCoreTestSupport
         return out
     }
 
-    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved`.
+    /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved` (the shared
+    /// `ExperienceShellKit.win`, R03-G06-10 S5).
     static func win(_ shell: Shell, _ number: Int) throws {
-        let label: String = "win \(number)"
-        kit.send(shell, [(control: "level.open", values: [Double(number)])], label: label)
-        kit.send(shell, try witness(number), label: label)
-        #expect(shell.engine.outcome?.code == HarmonicHelixExperienceCore.solvedCode,
-                "\(label): outcome \(shell.engine.outcome?.code ?? "none")")
+        try kit.win(shell, number, solvedCode: HarmonicHelixExperienceCore.solvedCode,
+                    witness: { (level: Int) -> [Control] in try Self.witness(level) })
     }
 
     /// The control of a play action of the input controller (the tick is the engine's, not the controller's).

@@ -20,6 +20,9 @@
 // `.tailValueCounts(hint: false)`), each exactly Helix's rows in Helix's order. Helix's core is no puzzle core, so its
 // solved code, kept action count and Accessibility prelude (no hint) stay its own. Every entry, step count and
 // expectation is unchanged, so the committed scenario-manifest.json regenerates byte-identical.
+// R03-G06-10 (T-R03G0610-007): adopts the shared lifts S1 (`ScenarioScript.playWitness` in `win`) and S3
+// (`ScenarioScript.failByPatterns` in `fail`: control `dial.turn`, prefix [0], the same four patterns, the level's
+// budget); the same entries in the same order, so the committed scenario-manifest.json regenerates byte-identical.
 // The scenario manifest the verification runner plays for
 // Harmonic Helix, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Starlight Surveyors'
 // (`StarlightSurveyorsScenarios.swift`, feature 543). Every scenario is prepared with seed 0, which opens hh-001 fresh
@@ -308,17 +311,16 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
 
     /// Wins the open level `number` by its certified witness (`dial.turn [dial, ±1]` per turn; the first after
     /// `firstSteps` steps, the others `gap` steps apart) and `play.commit`, which must solve it.
+    /// The shared `playWitness` (R03-G06-10 S1) plays the turns and the commit with the same steps.
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
         guard let entry = entry(number), core.levelID == entry.level.id else {
             require(false)
             return
         }
-        for (index, move) in entry.turns.enumerated() {
-            send("dial.turn", [Double(move.dial), Double(move.delta)], steps: index == 0 ? firstSteps : gap,
-                 expect: .accepted)
+        let moves: [(control: String, values: [Double])] = entry.turns.map { (move: HelixMove) in
+            (control: "dial.turn", values: [Double(move.dial), Double(move.delta)])
         }
-        send("play.commit", steps: entry.turns.isEmpty ? firstSteps : 1, expect: .accepted)
-        require(core.outcome?.code == HarmonicHelixExperienceCore.solvedCode)
+        playWitness(moves, firstSteps: firstSteps, gap: gap, solvedCode: HarmonicHelixExperienceCore.solvedCode)
     }
 
     /// The input entries of hh-001: its witness's first two turns (the first twice when it has one) and an undo,
@@ -384,22 +386,10 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
 
     /// Spends the open level's whole budget off its witness with turns of dial 0, then commits, which must fail the
     /// level. The first of four patterns (+1/−1 alternating, −1/+1 alternating, all +1, all −1) whose commit fails is
-    /// played; it is chosen by playing each on a copy.
+    /// played; it is chosen by playing each on a copy (the shared `failByPatterns`, R03-G06-10 S3).
     mutating func fail() {
-        let budget: Int = core.play.level.budget
-        let patterns: [[Int]] = [[1, -1], [-1, 1], [1], [-1]]
-        for pattern in patterns {
-            var trial: HarmonicHelixScript = self
-            for index in 0..<budget {
-                trial.send("dial.turn", [0, Double(pattern[index % pattern.count])], expect: .accepted)
-            }
-            trial.send("play.commit", expect: .accepted)
-            if !trial.broken && trial.core.outcome?.code == HarmonicHelixExperienceCore.failedCode {
-                self = trial
-                return
-            }
-        }
-        require(false)
+        failByPatterns(control: "dial.turn", prefix: [0], patterns: [[1, -1], [-1, 1], [1], [-1]],
+                       budget: core.play.level.budget, failedCode: HarmonicHelixExperienceCore.failedCode)
     }
 
     /// The longest legal sweep of the open level: `dial.set` of every dial to its last step and back to its start

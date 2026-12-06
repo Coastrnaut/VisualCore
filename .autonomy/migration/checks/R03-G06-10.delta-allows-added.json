@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "scripts.test_scripts.RippleClockworkPackageManifestCheckTests"
+  ],
+  "command": "python3 -m unittest scripts.test_scripts.RippleClockworkPackageManifestCheckTests",
+  "elapsed_seconds": 0.986,
+  "exit_code": 0,
+  "finished": "2026-12-06T08:44:02+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.delta-allows-added.log",
+  "log_sha256": "74b87eda8ed0d11759a9e77d87ae070d85e101058f90f1845232331da2cbabe8",
+  "name": "delta-allows-added",
+  "started": "2026-12-06T08:44:01+00:00",
+  "timed_out": false
+}
