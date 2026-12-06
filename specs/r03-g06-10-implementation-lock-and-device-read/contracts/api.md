@@ -24,7 +24,7 @@ public struct GuideTutorialState<Text: PuzzleTutorialText>: Sendable {          
     public mutating func advance(control: String, moveControls: Set<String>, solved: Bool, levelID: String)
     public mutating func follow(levelID: String)
 }
-public enum PuzzleMessenger {                                                    // Q4
+public enum PuzzleMessenger {             // Q4, in VisualCoreExperienceHost (analysis A2)
     @MainActor public static func sendMoves(_ moves: [ControlEntry], port: ExperienceActionPort?,
                                             control: (ControlEntry) -> Void, send: (ControlEntry) -> Bool,
                                             refused: (ControlEntry) -> Void)
@@ -45,7 +45,7 @@ extension ScenarioScript {
                                         failedCode: String)                                                   // S3
 }
 public protocol SchemaOneExampling: ExperienceCore {                             // S4
-    static var exampleExperienceID: ExperienceID { get }                         // becomes public (an addition)
+    static var exampleExperienceID: String { get }      // each game's own, made public (analysis A3)
     static func schemaOneExample() -> SchemaOneExample
 }
 extension SchemaOneExampling {                                                   // S4 defaults
@@ -71,7 +71,7 @@ extension SingleViewHost {
 }
 extension LevelListView { @MainActor public func follow(_ levelID: String, listed: [String]) }               // Q7
 public enum PuzzleGuideWiring {                                                  // Q8
-    @MainActor public static func wire(guide: PuzzleGuideView, levels: LevelListView,
+    @MainActor public static func wire<Rules>(guide: GuidePanelView, levels: LevelListView<Rules>,
                                        acknowledge: @escaping (String) -> Void, hint: @escaping () -> Void,
                                        open: @escaping (String) -> Void, refused: @escaping (String) -> Void)
 }

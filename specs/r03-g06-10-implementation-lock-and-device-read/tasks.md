@@ -21,14 +21,15 @@
     (with `SingleViewHost.installInput`), `VisualCoreUI/LevelListView+Follow.swift`,
     `VisualCoreUI/PuzzleGuideWiring.swift` under `Packages/VisualCoreRendering/Sources/`, their tests.
   - Agent B (Q1, Q4, Q5, Q6): `VisualCoreExperience/PuzzleTutorialText.swift`, `GuideTutorialState.swift`,
-    `PuzzleMessenger.swift` (in VisualCoreExperienceHost if it needs `ExperienceActionPort`, as R03-G05-10's A2
-    found for `requestNext`), `PuzzleCoreParts+Refusal.swift`, their tests.
+    `PuzzleCoreParts+Refusal.swift`, and `VisualCoreExperienceHost/PuzzleMessenger.swift` (it takes the final class
+    `ExperienceActionPort`, which lives in the host module; analysis A2), their tests.
   - Agent C (S5, S6, S7): `VisualCoreExperienceHost/ExperienceShellKit+Win.swift`, `PresenterChecks+Fallback.swift`,
     `FaultChecks+Keyboard.swift` under `Packages/VisualCoreRendering/Sources/`, their tests.
-  - Agent D (S1 … S4): `VisualCoreExperience/ScenarioScript+Witness.swift`, `SchemaOneExampling.swift` (and the
-    `exampleExperienceID` visibility change in the existing L1 file), their tests.
+  - Agent D (S1 … S4): `VisualCoreExperience/ScenarioScript+Witness.swift`, `SchemaOneExampling.swift`, their tests
+    (each game's own `exampleExperienceID` becomes `public` in its adoption; analysis A3).
   - Agent E: `GradientLocksmith/Scene/GradientLocksmithScenarios.swift`,
-    `GradientLocksmith/Scene/GradientLocksmithSchemaExample.swift`.
+    `GradientLocksmith/Scene/GradientLocksmithSchemaExample.swift`,
+    `GradientLocksmith/Scene/GradientLocksmithExperienceCore+QualityTier.swift` (analysis A5).
   - Agent F: `GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift`.
   - Agent G: `GradientLocksmith/Experience/GradientLocksmithPresenter.swift`,
     `GradientLocksmith/Experience/GradientLocksmithExperience.swift`, the `PuzzleInputHosting` conformance in
@@ -119,7 +120,8 @@ rendered first frame and solves gl-001; without the entitlement it is refused; w
   summary prefix "Gradient Locksmith.") and `GradientLocksmithExperience.swift` (`id` `r03-g06.gradient-locksmith`,
   public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
   `ExperienceShell<GradientLocksmithPresenter>`); `GradientLocksmithLitDrawing` gains `LitFallbackReporting`
-  conformance if it lacks it (FR-R03G0610-002, 004). Acceptance: T-013.
+  conformance (it has `fallbackReason` and `releaseGPU()`, not the conformance) (FR-R03G0610-002, 004).
+  Acceptance: T-013.
 - [ ] T-R03G0610-013 [US1] Lead adds `VisualCoreExperienceHost` to the `GradientLocksmithExperience` and
   `GradientLocksmithExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), installs
   T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`,
@@ -131,7 +133,7 @@ rendered first frame and solves gl-001; without the entitlement it is refused; w
   candidate id moves from `r03-g06.gradient-locksmith` to the next catalog id) (FR-R03G0610-001, 003); run-check
   `app-build-for-testing`.
 - [ ] T-R03G0610-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
-  palette from the look table, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
+  palette from `LockLookTable`, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
   characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
   (FR-R03G0610-006); run-check `real-catalog`.
 - [ ] T-R03G0610-016 [P] [US1] Agent K drafts `GradientLocksmithCandidateTests.swift` (not in `all`; in `candidates`
@@ -139,9 +141,9 @@ rendered first frame and solves gl-001; without the entitlement it is refused; w
   without `-vcCandidates`) and `GradientLocksmithUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`,
   open Gradient Locksmith, first frame, solve gl-001 with panel buttons (wheel 2, Turn right, Check), read the solved
   text, attach a screenshot) (FR-R03G0610-011; research R8).
-- [ ] T-R03G0610-017 [US1] Lead installs T-016, adds a UI chunk `["GradientLocksmithUITests"]` under a key checked
-  unused to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
-  `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`; run-checks
+- [ ] T-R03G0610-017 [US1] Lead installs T-016, adds the UI chunk `"n6": ["GradientLocksmithUITests"]` (key checked
+  unused, analysis A6) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the
+  chunks `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`; run-checks
   `app-unit`, `app-ui` (SC-R03G0610-001).
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
@@ -158,7 +160,8 @@ no content shortfall.
   (SC-R03G0610-002). Acceptance: T-020.
 - [ ] T-R03G0610-019 [P] [US2] Agent E drafts `GradientLocksmithScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G06, "gl-", the 80 archived seeds), the backdrop probes through L3, the moves on S1 … S3 and
-  `ArchivedScenarioMoving` (witness through `GradientLocksmithReplay.actions(for:)`; the iOS analog the witness turns
+  `ArchivedScenarioMoving` (witness through `GradientLocksmithReplay.actions(for:)`, whose `GradientLocksmithAction`
+  turns map to `lock.turn [wheel, direction]` as Spires maps its actions, analysis A4; the iOS analog the witness turns
   stably sorted by wheel, else the witness order; the rejection set with `fixedWheel`, `gearedWheel`, `badDirection`,
   nothing to undo or redo, a locked `level.open`, `no-solution`; the injections `lock.turn [6, 1]`, `[w0, 0.5]`,
   `[-1, 1]`, `[w0, 2]`, `[n, 1]`), the rest from the L2, P5 defaults and `refuseShared` (FR-R03G0610-005).
@@ -235,3 +238,38 @@ The shared pieces and the five earlier games' unchanged output come first, so Lo
 code. MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the
 packaging; US5 and polish seal the gate. The package manifests are written last, after every source of the gate is
 final.
+
+## Analysis amendment log (2026-12-06)
+
+- A1 (medium, wrong name): VisualCoreUI has no `PuzzleGuideView`; the guide panel is `GuidePanelView`
+  (`VisualCoreUI/GuidePanelView.swift`), and `LevelListView` is generic over `LevelProgressRules`. Q8's contract now
+  names `GuidePanelView` and a generic `LevelListView<Rules>`.
+- A2 (medium, module boundary): `ExperienceActionPort` is a final class in VisualCoreExperienceHost; Q4's
+  `PuzzleMessenger` therefore lives in `VisualCoreExperienceHost/PuzzleMessenger.swift` (agent B), as R03-G05-10's
+  `requestNext` did. contracts/api.md amended.
+- A3 (medium, wrong fact): `exampleExperienceID` is not a VisualCore declaration; each game declares its own
+  internal `static let exampleExperienceID: String` in its SchemaExample file. S4's `SchemaOneExampling` requires
+  `static var exampleExperienceID: String { get }`, and each adopting game makes its own `public` (an addition to
+  that game's surface, no VisualCore baseline line). research R2's "makes `exampleExperienceID` public" is read this
+  way; contracts/api.md amended (type `String`, not `ExperienceID`).
+- A4 (low, underspecified): `GradientLocksmithReplay.actions(for:)` (Core) returns `[GradientLocksmithAction]`, not
+  control entries; the scenarios map each turn to `lock.turn [wheel, direction]` as Spires maps its actions.
+- A5 (medium, omission): Gradient Locksmith's core has `qualityTier` but no `QualityTierReading` conformance, which
+  P6's `drawTier(lookCount:)` needs; agent E adds the one-line conformance file, as Spires has.
+- A6 (low, choice): the UI chunk key `n6` is unused in `release_check.py` (`n5` is Spires); T-017 names it. The
+  palette type is `LockLookTable` (`GradientLocksmithLook.swift`); T-015 names it.
+- A7 (checked, no change): `GradientLocksmithShaders.programOrder` is internal (the presenter is in the same
+  module); `pinnedShaderDigests` is in `GradientLocksmithGoldenFrameTests.swift`; `GradientLocksmithSave` documents
+  the 1 → 2 step `migrateOneToTwo(_:)`; the curriculum file is `Core/Resources/GradientLocksmithCurriculum.json`; the
+  lit and geometry drawings have `releaseGPU()` and the lit one `fallbackReason`. Game identity: the one unique
+  mechanic (geared hue wheels whose turns propagate along a drive tree to followers) and shader signature (the twelve
+  programs and 14 pins of R03-G06-09) are unchanged and hashed. Runtime: iOS 27.2 and 26.5 simulators; GLES 3.0
+  sources pinned, no shader change; GL work on the main actor (`@MainActor` presenter); no device identity in any
+  artifact (DEV ids only).
+- Stale assumptions to verify at implement: the five games' exact adoption sets of T-007 (agents re-read each file);
+  every injection and rejection row reachable on its stated level (T-018 records any omission); the Q6 truncating
+  index giving HA's and CAS's words byte-identical.
+- Coverage: FR-001 T-014; FR-002 T-012; FR-003 T-009, T-014; FR-004 T-010, T-012; FR-005 T-011, T-018, T-019;
+  FR-006 T-015; FR-007, 008 T-021, T-022; FR-009, 010 T-023, T-024; FR-011 T-016, T-017; FR-012 T-002 … T-008,
+  T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; device
+  work only in T-026 [device]; no constitution conflict; no critical finding. Re-run after the amendments: no blocker.
