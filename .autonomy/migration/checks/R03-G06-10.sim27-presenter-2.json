@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithPresenterTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithFaultTests",
+    "--result-name",
+    "gl-presenter-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithExperienceTests/GradientLocksmithPresenterTests GradientLocksmithExperienceTests/GradientLocksmithFaultTests --result-name gl-presenter-27",
+  "elapsed_seconds": 0.295,
+  "exit_code": 64,
+  "finished": "2026-12-06T09:30:08+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.sim27-presenter-2.log",
+  "log_sha256": "24df65fa32f959b4c7b97610c6ae8b1321a4b98bd18aaf8f962c2c48e8089d23",
+  "name": "sim27-presenter-2",
+  "started": "2026-12-06T09:30:08+00:00",
+  "timed_out": false
+}

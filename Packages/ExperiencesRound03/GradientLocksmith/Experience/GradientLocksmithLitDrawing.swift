@@ -560,4 +560,14 @@ extension GradientLocksmithLitDrawing: GlowLitScene {
         look.glow
     }
 }
+
+/// The lit drawing reports its fallback and sheds its GPU objects through the shared `LitEffectSlot`'s
+/// `LitFallbackReporting` (R03-G06-10 T-R03G0610-012, research R7): it already has `fallbackReason` (the shared lit
+/// lifecycle's, set when a program, buffer or draw fails or the setup seam is on; the Lambert drawing then draws) and
+/// `releaseGPU()` (every lit, retired and fallback GPU object, rebuilt from the CPU state on the next frame), both on
+/// the main actor, so the conformance adds no member. The test seams `failAfterBuildsForTesting`, `partBuilds` and
+/// `gpuParts` come from `LitPartRenderScene` already.
+///
+/// Cost: none added; the members' own costs (O(1) and O(parts)). Deterministic.
+extension GradientLocksmithLitDrawing: LitFallbackReporting {}
 #endif

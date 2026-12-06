@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g06.gradient-locksmith"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g06.gradient-locksmith",
+  "elapsed_seconds": 0.063,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:34:19+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.no-device-claims.log",
+  "log_sha256": "ddc78d9b93758e6bbe91cedd124c428facafe121c8861901e5bb34cf055e8b6e",
+  "name": "no-device-claims",
+  "started": "2026-12-06T09:34:19+00:00",
+  "timed_out": false
+}

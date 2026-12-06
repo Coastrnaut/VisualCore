@@ -2061,7 +2061,7 @@
       "id": "r03-g06.gradient-locksmith",
       "code": "R03-G06",
       "title": "Gradient Locksmith",
-      "summary": "Rotate color wheels around a 3D lock until matching hues align",
+      "summary": "Turn the painted glass wheels of a concentric lock, some geared to others, until every pin on a seam sees the hue step it asks for on a twelve-step colour wheel between its two neighbours, within the turn budget; then check the lock and watch kept solutions step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -2070,11 +2070,31 @@
         "chromatic-logic"
       ],
       "order": 56,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#E6E6F2",
+        "#C7CCD9",
+        "#FFCC66",
+        "#FFB359"
+      ],
       "tile_seed": 4005899807,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Turn concentric wheels of a glass lock",
+        "Geared wheels follow their drivers",
+        "Pins ask for hue steps modulo 12",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "86a647185391f4b99ed1193fc8267f733a5542d9b90bf9c411e54df80a36cc80",
+        "levels": 100
+      },
       "available": false
     },
     {

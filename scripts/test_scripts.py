@@ -6212,13 +6212,16 @@ class ColorAlchemySpiresRegressionTests(GameRegressionScriptCase, unittest.TestC
 class GradientLocksmithRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Gradient Locksmith regression command (feature R03-G06-09, T-R03G0609-020/021, User Story 5;
     research D8) on the shared `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27, sim26,
-    memory and stills parts (no presenter run and no package part until R03-G06-10), `--only` and
+    memory, stills and package parts (the presenter run and the package part since R03-G06-10), `--only` and
     `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and
     the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
 
     TOOL = "gradient_locksmith_regression"
     NAME = "gradient-locksmith"
     MODULE = "GradientLocksmith"
+    EXPERIENCE = "r03-g06.gradient-locksmith"
+    PRESENTER = ("GradientLocksmithExperienceTests/GradientLocksmithPresenterTests "
+                 "GradientLocksmithExperienceTests/GradientLocksmithFaultTests")
     HOST_FAILING = "digestIsPinned"
     SUITES = ("GradientLocksmithCoreTests GradientLocksmithSceneTests "
               "GradientLocksmithExperienceTests/GradientLocksmithGuideTests "
@@ -6250,12 +6253,15 @@ class GradientLocksmithRegressionTests(GameRegressionScriptCase, unittest.TestCa
     def test_a_run_over_the_limit_names_the_running_test(self):
         self.check_over_limit()
 
-    def test_the_settings_have_no_presenter_run_and_no_package_part(self):
+    def test_the_settings_have_the_presenter_run_and_the_package_part(self):
+        # R03-G06-10 T-R03G0610-022: the presenter and fault suites in a run of their own, the presenter memory
+        # suite in the memory part, and the package part.
         settings = self.tool.SETTINGS
-        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills"))
-        self.assertEqual(len(settings.simulator_runs), 2)
-        self.assertIsNone(settings.experience)
-        self.assertEqual(settings.memory_tests, ("GradientLocksmithExperienceTests/GradientLocksmithMemoryTests",))
+        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills", "package"))
+        self.assertEqual(len(settings.simulator_runs), 3)
+        self.assertEqual(settings.experience, "r03-g06.gradient-locksmith")
+        self.assertEqual(settings.memory_tests, ("GradientLocksmithExperienceTests/GradientLocksmithMemoryTests",
+                                                 "GradientLocksmithExperienceTests/GradientLocksmithPresenterMemoryTests"))
         self.assertEqual(settings.memory_env, "TEST_RUNNER_GRADIENT_LOCKSMITH_MEMORY_ISOLATED=1")
 
 
@@ -10244,6 +10250,7 @@ ROUND_THREE_SHADER_NAMES = {
     "r03-g04.harmonic-archipelago": ("vertex", "fragment-island", "fragment-membrane", "fragment-stone",
                                      "fragment-storm"),
     "r03-g05.color-alchemy-spires": ("vertex", "backdrop-vertex") + tuple(f"fragment-{i}" for i in range(9)),
+    "r03-g06.gradient-locksmith": ("vertex", "backdrop-vertex") + tuple(f"fragment-{i}" for i in range(12)),
 }
 
 
@@ -10674,6 +10681,26 @@ class ColorAlchemySpiresPackageManifestCheckTests(RoundThreePackageManifestCheck
         self.check_foreign_pin_refused("fragment-island")
 
 
+class GradientLocksmithPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Gradient Locksmith (feature R03-G06-10, T-R03G0610-021, T-R03G0610-022,
+    FR-R03G0610-007, 008): fourteen shader pins; an Archipelago pin name in Locksmith's table is refused."""
+
+    GAME = "r03-g06.gradient-locksmith"
+    PACKAGE = "Packages/ExperiencesRound03/GradientLocksmith"
+    OUTPUT = "docs/apps/gradient-locksmith/package-manifest.json"
+    PINS = "ExperienceTests/GradientLocksmithGoldenFrameTests.swift"
+    STEM = "GradientLocksmith"
+    STEP = "package-manifest-r03-g06"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_fourteen_names(self):
+        self.check_real_pins()
+
+    def test_archipelago_pin_name_is_refused(self):
+        # Locksmith's row expects its own fourteen names: an Archipelago-only name in the table is not accepted.
+        self.check_foreign_pin_refused("fragment-island")
+
+
 class ColorAlchemySpiresDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
     """Feature R03-G05-10 (T-R03G0510-023, T-R03G0510-024, FR-R03G0510-009, 010, SC-R03G0510-005, 008): Color
     Alchemy Spires' rows CAS-D1 ... CAS-D8."""
@@ -10686,6 +10713,20 @@ class ColorAlchemySpiresDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittes
     DEVICE_TASKS = ["T-R03G0504-020", "T-R03G0505-026", "T-R03G0506-032", "T-R03G0507-022", "T-R03G0508-025",
                     "T-R03G0509-031"]
     STEP = "device-rows-r03-g05"
+
+
+class GradientLocksmithDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G06-10 (T-R03G0610-023, T-R03G0610-024, FR-R03G0610-009, 010, SC-R03G0610-005, 008): Gradient
+    Locksmith's rows GL-D1 ... GL-D8."""
+
+    GAME = "r03-g06.gradient-locksmith"
+    FOLDER = "gradient-locksmith"
+    STEM = "GradientLocksmith"
+    CODE = "R03-G06"
+    ROW = "GL"
+    DEVICE_TASKS = ["T-R03G0604-020", "T-R03G0605-024", "T-R03G0606-033", "T-R03G0607-026", "T-R03G0608-024",
+                    "T-R03G0609-026"]
+    STEP = "device-rows-r03-g06"
 
 
 if __name__ == "__main__":

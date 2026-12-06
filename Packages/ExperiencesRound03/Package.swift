@@ -119,7 +119,12 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G06-10: the shared presenter pieces and the experience host the presenter
+                               // adapts to.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "GradientLocksmith/Experience"),
         .testTarget(name: "GradientLocksmithExperienceTests",
                     dependencies: ["GradientLocksmithExperience", "GradientLocksmithScene", "GradientLocksmithCore",
@@ -139,7 +144,10 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G06-07: the comfort layer and the progress digest.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G06-10: the shared presenter and fault checks.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "GradientLocksmith/ExperienceTests",
                     // R03-G06-09: the golden manifest and the session transcript.
                     resources: [.copy("Fixtures")]),

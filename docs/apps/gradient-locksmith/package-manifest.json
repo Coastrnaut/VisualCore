@@ -1,0 +1,355 @@
+{
+  "curriculum_digest": "86a647185391f4b99ed1193fc8267f733a5542d9b90bf9c411e54df80a36cc80",
+  "experience": "r03-g06.gradient-locksmith",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithCompiler.swift",
+      "sha256": "669605f00c42755945a8601bdb229583bcdeb2f39c32227ca2a10b86efc3d584"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithCurriculum.swift",
+      "sha256": "708349b8957d69b6983f3a5eb3ff170dbb6c71bdacfd077fd6d6864457b0ffca"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithFeedback.swift",
+      "sha256": "34b065dedf2138e9622dd279c36736ef0f6e9c64046a1bd776ec7d1e9bde84ac"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLevel.swift",
+      "sha256": "130aa2b953ed72ad5655e7564f6fe58d35b887db88a694fe4397901d15e12e44"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLock.swift",
+      "sha256": "5b83f630c09e8f7b79ad8268b5a629319b14e802f712d1daaa3380f90112bcd4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift",
+      "sha256": "cc999e8b82cd39a52ce37e012a4ee42bb0a428750647c6ec835043ddbda1ecd5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithProgress.swift",
+      "sha256": "8605141dc7eb6f14386773d4e925d85b068a32a6df79663ab0434b4bb8501106"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPuzzle.swift",
+      "sha256": "329a9b9bd573f3a016d441d8558c8239e657fc2dc3e5c38569923d9fecc4609a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithRegression.swift",
+      "sha256": "9ff6676e6b15255c9edacccb4afa2c8edaaa982ad83f8ae180b5ec8374cbbf57"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithReplay.swift",
+      "sha256": "10be4c7dd2eada5aa9b5b5dc7b543cde07bc05460f79c57e88b2203d6aa4128c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithSolutions.swift",
+      "sha256": "da755a553b80a933bd81557b82465a8125025f9589c5874e794b672521880702"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithSolver.swift",
+      "sha256": "bdfe4ec27f6875e7eb95988c348981d46047990bac1ba794b8dbcd05973f700d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithTutorial+Text.swift",
+      "sha256": "21fca1209c68ba7c12daa3bddf9a2d426cd2da72b0bc2dc73799602ed306c72d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithTutorial.swift",
+      "sha256": "a31ad918157f6cd48dd2f2425c1a3ab5e0e1c956cceae4ed35d75217e158a3a2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Core/Resources/GradientLocksmithCurriculum.json",
+      "sha256": "a769f80861a62f19378b206737f1491c7302d9df7c31577703eae8d57c7ea875"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "9165089718e8717be9aef4972ee53c17eea2564a05b413a81961185790a9632e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithCompilerTests.swift",
+      "sha256": "4600ceecebea0c84c5afcddd150654e0717ad605a7fd0c65f62d04208f82b948"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithCounterexampleTests.swift",
+      "sha256": "e744bf8374fc331e6bc5049f75ab138f7888c25e6cdb607b48f0d4fb03ac914c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithCurriculumTests.swift",
+      "sha256": "e6dd68ba962c9f6a722fce4b751286d3a326d99559581cf476939caee744abb8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithFeedbackTests.swift",
+      "sha256": "97390c23dbfabcd92f38b5d454e6f106fd2be1c0c1215beea5ab2d19b04c997d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithLevelTests.swift",
+      "sha256": "6b39eade793fa33b53f85b9fb8ccd588fe4692292bf2e7339076de7b32a0c373"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithLockTests.swift",
+      "sha256": "1452e18c19b018425dcb05b4557f093fa51747f5080e5164f456f2efdf644574"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPlayRestoreTests.swift",
+      "sha256": "991aec8d102022614aa7a0cd338e5cd75945a98d26412897f883b4c855e033c2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPlayTests.swift",
+      "sha256": "534bbf94a886843d41b8eaedf0b62cc3e05aa92ecfc5b800a13d1cefa98cf739"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPrivacyAuditTests.swift",
+      "sha256": "e2d3b8fb310fb9507f0d074adb4a26e357d53f22f1d47d941dd27cafe5424d64"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithProbeTests.swift",
+      "sha256": "b61801cb77d01f8c2cac8fa1048705e31d3c032307f20cb5e09af4b3d91c0e4f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithProgressTests.swift",
+      "sha256": "b57254432b81b70ddf184bf032457e1c264a5232ad93fef1d57ba3cb2cd3d7c6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPuzzleTests.swift",
+      "sha256": "28e92b3c440e4d6c917745f308de5dc1aea0c48aa0b42a0b887232a9042d1da8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithRegressionTests.swift",
+      "sha256": "38bd1a836d7a7eb9ed1ca7d12ec5944091ce84853436e643343f3250e40f5b90"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithReplayTests.swift",
+      "sha256": "f6918acaf62aa32fe42b6949c140627ffd2de28b4f20f02a537b81fe542eb1eb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithSolutionsTests.swift",
+      "sha256": "8ece486d7f000f1d3f5bb057bbb80cb4e16d7aec6d7ff6eed8121feb949616dc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithSolverTests.swift",
+      "sha256": "20d236687f5769c9d1d7b84aa7d1d39d97b74460dbbe07e67b236845bc988c30"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithTutorialTests.swift",
+      "sha256": "9bd4d3d7a321adf55519102d0b33d066e006378e1eb09eaf2c07d6693382f355"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithExperience.swift",
+      "sha256": "f746c8cbe131d3c3e11aff89e8f634f83a099537fa9207f2b6b8f61fbbec1dda"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithGeometryDrawing.swift",
+      "sha256": "e7681f1df24b788bee0fe7686224fb6db8f046f8fb132665305d3ce0b562f20c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithGuideViews.swift",
+      "sha256": "2fb23a700275293d017c8932e2b87ad94ef35da28149b3f732c000302616c45b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithInputView.swift",
+      "sha256": "6f207c902c3bf109b463c815800a9b2814f1ec9e26c8ba5e197ae386e5a148fa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithLitDrawing.swift",
+      "sha256": "19111b21a9ef285e04d753671536157e74d6462abbd2163cfde9d27a75d2c30c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithPresenter.swift",
+      "sha256": "aed95f6e6f974d0a7810db099f5dc967ed24e98a3f2c8fabea516e1c67e69a71"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithShaders.swift",
+      "sha256": "7d97caecc1f472f762f7f52ab10f2197b37ed28ea7906e85072b3fbb633c567b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "378ba8ee40fe63860d61bd58ca8a2fdd44cc1636ed49a64324a94eb7becdd305"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "80f215ce0f37d2f4732c5cc5f49883dfb644e578d878d3e284f70261ca1244ba"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithFaultTests.swift",
+      "sha256": "b40b53e4c907d2e81e9aae179ce03e940a92edd6792cbfcf31c79b463dc3c747"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGoldenFrameTests.swift",
+      "sha256": "41af4af19533a1d7810df346cadfaa8f6f581eefbbd65659d3b1ff0058413590"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGuideTests.swift",
+      "sha256": "cd3f59ce871e04c7c88e58b90e473d537997a3fb70fdae786b963a9644197718"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithInputTests.swift",
+      "sha256": "62bce88bc7ec1c1315c229e9bdd73eee23ff033dde87c341e3e9952220a8e98c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithLitStillTests.swift",
+      "sha256": "bd2995a9f7811510d6dbf0386d454de5da11931f8abe059ff39b72b15542c15e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithLookParityTests.swift",
+      "sha256": "27d232c6e1ff149587e9612d34059a20a6b39c4cf1a5b9e8433573a270388aa1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithMemoryTests.swift",
+      "sha256": "c8cd14bb04aa42d4a2fa843e4c5a4faf9e84a3a70beeb4f04f4751954931585c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithPersistenceStillTests.swift",
+      "sha256": "93eb48082651b62029b408793bcb98586fd0ba491028125132faba1cd83e6f2b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithPresenterTests.swift",
+      "sha256": "25129160f8603783683cdac1a289a8cf42d674a3e6a3fd1e92c7537f5f7acf54"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithSessionTests.swift",
+      "sha256": "f1cb0c295b8165865b08ce40f32a8e880c194d4ecbec74009ba49bd533a25c06"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithShellTest.swift",
+      "sha256": "566c7723320acc1dbcf83b62ccb59d7d454a779dec7e7e81701cfb556c8a33bc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithStillTests.swift",
+      "sha256": "0ba49eaae82d0788d0e07184709cc5e12736e1388247efdf561b64c2e61a1d97"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithClues.swift",
+      "sha256": "ed9f00bcc9157729ebd29d6874c62ff41231a7ac38fd1a790c4eae2c60cd6c75"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithExperienceCore+QualityTier.swift",
+      "sha256": "7e0a7aa506cd6e030553ce7e1abe1f91d39564695ca34eb5b4bf92f05b70abcf"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithExperienceCore.swift",
+      "sha256": "8e68ebc30f7eff00e55f7961abf99e36610652bb3fac2230f9fb4041ccf5dfa7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithGolden.swift",
+      "sha256": "1f60bb7bb660df8a161e8ce879b6c423b7d6e70982e9e5e16829605dc30af1d8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithInputMap.swift",
+      "sha256": "3e7edc4ca8bd911ba858fa15933d5bd7a71eb36c043d8545fab028d458b9fb9f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithInteraction.swift",
+      "sha256": "2461c17aae8da153711888b596fe8b91acf79a30fb060bf606dd4d63b396b414"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithLook.swift",
+      "sha256": "a6da9da402ac4d5d39bb0d7be03382f498d6e3b6f48c1af858ca0e66488e8e85"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithPicking.swift",
+      "sha256": "ab4a737a6890a720e636dfa860c430862802c52f67ebc3e684bb7af387c42909"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithSave.swift",
+      "sha256": "6106a767b2ab909b6e84fd5728d6c173920a6348d7a9a2a543b5e66900c5cfa5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift",
+      "sha256": "dcb50da3895d6fc60d2f7ff94ddf393972410290c99c73c1f8ec3333dba1ab57"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScene.swift",
+      "sha256": "1b40ddc0ea0f1484107cae578c96612f2d8cbc8773c128721dcb5a793c1f48cb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithSceneCompiler.swift",
+      "sha256": "73a0a1fdbca95746fdbfa7b0d31ab320ae7aa73c7b94624153ce7e47a3454be7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithSchemaExample.swift",
+      "sha256": "01a04ba983169124b97c98f7af7237c1e992669f9899197887b972a659edae82"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/LockPartCodes.swift",
+      "sha256": "36513e9b98d12192e7107d9ba099e4c2ef579ddb107db8990e9a8ed4040e0f18"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/LockShading.swift",
+      "sha256": "11fb7242206f4846b58a3303f58d650d3db2835e692607a3844c578d8f25454c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "fe870c296a34cabdd4d5b6c87bdb9e49cefe86ce750a8727dcb3012951a52567"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "fc51ef5fe58ffb35e64242fd6deb4b0148b2f2d518585b1fab88c10ecbb6ef23"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithCluesTests.swift",
+      "sha256": "bccadacab7eef0662b92aba08d72c549a8927e9e388bb064cd56c7e211b57094"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithExperienceCoreTests.swift",
+      "sha256": "e4e2cbd7a49e31c1a75f9551793e85b2de69baeb6d085a321815cb969077c8ab"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithFirstViewTests.swift",
+      "sha256": "33dd85640f199834f0c445408fbc4325d04da11723bbadba809f3c4a54e6e671"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithGoldenTests.swift",
+      "sha256": "6081294285a0e220f31556177b7b78eda3b8a2c7a2ead6ec6b48a4149316279a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift",
+      "sha256": "7f28b501bf5a67de15c5e89ddcdbb88bd13d4a8baf69b514596306853f048bde"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithLookProbeTests.swift",
+      "sha256": "f71798f267c4511df7bae52b78a844e7bd97e64df8c61d07bd74cdfa3b27d78f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithLookTests.swift",
+      "sha256": "fec2989930ea7d3f0f2bf3c29e8702844961a42e9755a88d6c8a8111eb97a5c3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSaveTests.swift",
+      "sha256": "7eba6f87ccddcd63be225300b20a62b8d8de455bb6cb2fbad8905adc1ad84d7a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift",
+      "sha256": "42be8740ac83dbb9bcd03417a238dff3a2fc615125bcfa4f7c28a8753170df84"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneProbeTests.swift",
+      "sha256": "51e9080f963daa8a276e24372e04e006e83deee9d4a43cef401e5488e5cb93e3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift",
+      "sha256": "e7484ae9b5e59be9cdf40616a189c3fa74b1bdd72be14cdd47d7ead5ad7dc4a7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
+      "sha256": "edb40c44b8357e99ebe55f25c67e87400b1de3f305b8281542ea83205b1e6e87"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+    "fragment-0": "7606eb93f99ba2d3e141186cdcb8a35050110b6e0876aba766d5d8e1789d48a7",
+    "fragment-1": "71cf8e1dcaf64140c7e6998952f7913a1ec5f07279b3b3553fa1baf0247181fb",
+    "fragment-10": "77cbb4d804742cc7e0d80b6da80f6af17e9932e5f337b530704b0f0eba445b71",
+    "fragment-11": "d2ef2a8d4fe50dce50933fd88e40aad0d792749b632aa9eb473b7d581fa80573",
+    "fragment-2": "d50cf7b8ca898e91c439607f46e5b7a46d8e9c2b4ba55268d1f1048daecdf056",
+    "fragment-3": "3f7ee5135b6b272ff785e80db642e487e4e7264d29119aaabc7e799c6cc317f1",
+    "fragment-4": "8070f3aab3ee4dfa55150770b2cb168522b94c185e589eafd9f690b04b232d6a",
+    "fragment-5": "7c167ec028b5f90cbc9525b2f31eb939b37ac670c89d3e1d16dc144265b7be48",
+    "fragment-6": "a691f3a8b7874ddd29cfad8081860fa7cc68c924031a48ae66211ee11976b993",
+    "fragment-7": "515e052aa078c5ce0d88daecf3517be4066b92730259e9a87c1af80ef72bf9e2",
+    "fragment-8": "eb88d672e25bd729591422517f76fe683ef1b7d09d80d0c9140e0d612bb43ceb",
+    "fragment-9": "97831b5e9ec097f12cad1b3b30245075440db9596fe39cefac71701850d71727",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}

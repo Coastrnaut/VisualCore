@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreUITests/GradientLocksmithUITests",
+    "--log-name",
+    "gl-app-ui",
+    "--max-seconds",
+    "560"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/GradientLocksmithUITests --log-name gl-app-ui --max-seconds 560",
+  "elapsed_seconds": 83.835,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:35:37+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.app-ui.log",
+  "log_sha256": "92a4c288da735453b6a4d3d07bba2279439f2e4f0e4bb34e4fefabaa91c230b0",
+  "name": "app-ui",
+  "started": "2026-12-06T09:34:13+00:00",
+  "timed_out": false
+}

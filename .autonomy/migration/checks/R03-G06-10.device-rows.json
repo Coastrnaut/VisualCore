@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g06.gradient-locksmith"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g06.gradient-locksmith",
+  "elapsed_seconds": 0.067,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:34:15+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.device-rows.log",
+  "log_sha256": "870927633666df122f8b9b32428491e60e6dbbdad03a6ef10b70c7cd60065c18",
+  "name": "device-rows",
+  "started": "2026-12-06T09:34:15+00:00",
+  "timed_out": false
+}
