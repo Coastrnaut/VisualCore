@@ -1,0 +1,237 @@
+# Tasks: R03-G06-10 — Gradient Locksmith: Implementation lock and device-ready production packaging
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G06-10 --name <check> -- <command>`
+  (relative paths, an argument list, no shell wrapper).
+- **Commits:** commit after each task with explicit paths and no trailers; push once per gate or every 30 minutes,
+  each push after `python3 scripts/prepush_scan.py`.
+- **Order:** tests before the code they prove; agents draft both against contracts/api.md in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `Packages/VisualCore*/Package.swift`, `project.yml`,
+    `Apps/VisualCore/App/ExperienceRegistry.swift`, `Apps/VisualCore/Tests/Unit/AppModelTests.swift`,
+    `Catalog/registrations.json`, `Catalog/experiences.json`, the generated `scenario-manifest.json` and
+    `package-manifest.json` files, `scripts/check_package_manifest.py`, `scripts/release_check.py`,
+    `scripts/gradient_locksmith_regression.py`, `scripts/test_scripts.py`, `docs/api/*`, the documents, every run
+    and every commit.
+  - Agent A (Q2, Q3, Q7, Q8): `VisualCoreRendering/LevelSceneCacheSlot.swift`, `VisualCoreUI/PuzzleInputHosting.swift`
+    (with `SingleViewHost.installInput`), `VisualCoreUI/LevelListView+Follow.swift`,
+    `VisualCoreUI/PuzzleGuideWiring.swift` under `Packages/VisualCoreRendering/Sources/`, their tests.
+  - Agent B (Q1, Q4, Q5, Q6): `VisualCoreExperience/PuzzleTutorialText.swift`, `GuideTutorialState.swift`,
+    `PuzzleMessenger.swift` (in VisualCoreExperienceHost if it needs `ExperienceActionPort`, as R03-G05-10's A2
+    found for `requestNext`), `PuzzleCoreParts+Refusal.swift`, their tests.
+  - Agent C (S5, S6, S7): `VisualCoreExperienceHost/ExperienceShellKit+Win.swift`, `PresenterChecks+Fallback.swift`,
+    `FaultChecks+Keyboard.swift` under `Packages/VisualCoreRendering/Sources/`, their tests.
+  - Agent D (S1 … S4): `VisualCoreExperience/ScenarioScript+Witness.swift`, `SchemaOneExampling.swift` (and the
+    `exampleExperienceID` visibility change in the existing L1 file), their tests.
+  - Agent E: `GradientLocksmith/Scene/GradientLocksmithScenarios.swift`,
+    `GradientLocksmith/Scene/GradientLocksmithSchemaExample.swift`.
+  - Agent F: `GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift`.
+  - Agent G: `GradientLocksmith/Experience/GradientLocksmithPresenter.swift`,
+    `GradientLocksmith/Experience/GradientLocksmithExperience.swift`, the `PuzzleInputHosting` conformance in
+    `GradientLocksmith/Experience/GradientLocksmithInputView.swift`.
+  - Agent H: `GradientLocksmith/ExperienceTests/GradientLocksmithPresenterTests.swift`.
+  - Agent I: `GradientLocksmith/ExperienceTests/GradientLocksmithFaultTests.swift`.
+  - Agent J: `docs/apps/gradient-locksmith/device-rows.json`, `docs/apps/gradient-locksmith/device-campaign.md`.
+  - Agent K: `Apps/VisualCore/Tests/Unit/GradientLocksmithCandidateTests.swift`,
+    `Apps/VisualCore/Tests/UI/GradientLocksmith/GradientLocksmithUITests.swift`.
+  - Agents L, M, N, O, P: the Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color Alchemy
+    Spires adoptions (each game's Presenter, input view, Scenarios, SchemaExample and its presenter, fault and scenario
+    test files only).
+  - Agents draft in `scratchpad/g0610/<letter>/` only: no build, no commit, no edit of the repository tree.
+- **Seeds and fixtures:** seed 0 for every scenario and test (gl-001 opening, R03-G06-08); the certified witnesses of
+  gl-001 … gl-005 (`GradientLocksmithReplay.actions(for:)`); the 80 archived seeds of rows R03-G06-S001 … S080
+  (round3.md lines 7352 … 7431) and the fault cases F001 … F050 (lines 7436 … 7485) verbatim; no clock, no random
+  source. No placeholder level, no open-ended generation run.
+- **Tags:** [device] tasks wait for ImplementationLock-100; [owner] items are recorded as BLOCKED_OWNER_ACTION by the
+  device campaign, never done here.
+- **Paths:** `HarmonicHelix/…`, `RippleClockwork/…`, `PrismSymphony/…`, `HarmonicArchipelago/…`,
+  `ColorAlchemySpires/…`, `GradientLocksmith/…` are under `Packages/ExperiencesRound03/`; `VisualCoreExperience/…` is
+  under `Packages/VisualCore/Sources/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0610-001 Check the duplicate rule (no Gradient Locksmith registration, presenter, scenario manifest,
+  package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03` passes;
+  run-check `baseline` (spec "Rejecting this feature as a duplicate").
+
+## Phase 2: Foundational — lifts Q1 … Q8, S1 … S7 and the five adoptions (blocks US1 and US2)
+
+- [ ] T-R03G0610-002 [P] Agent A drafts tests first, then Q2 `LevelSceneCacheSlot<Cache>` (`borrow(levelID:make:_:)`
+  rebuilds only on a new level and restores the slot on a throw; `drop()` empties it), Q3 `PuzzleInputHosting` and
+  `SingleViewHost.installInput(_:deliver:)` (swaps the hosted view, wires `onOutput`, clears the old view's), Q7
+  `LevelListView.follow(_:listed:)` and Q8 `PuzzleGuideWiring.wire(…)`; the earlier games' list and guide behaviour
+  reproducible (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`.
+- [ ] T-R03G0610-003 [P] Agent B drafts tests first, then Q1 `PuzzleTutorialText` and `GuideTutorialState<Text>`
+  (step, dismissed cards; `instruction`, `card(levelID:)`, `acknowledge`, `advance` via `GuideTutorialSteps`,
+  `follow`), Q4 `PuzzleMessenger.sendMoves(…)` (each move: control hook, send, refusal hook on a refusal; no port → no
+  send), Q5 `PuzzleCoreParts.refusedCopy(…)` and Q6 `index(_:limit:)` (nil for non-finite, non-whole, negative or ≥
+  limit; truncation at 1e6 as HA and CAS) and `presenterRefusal(…)`; HA's and CAS's refusal words reproduced
+  (FR-R03G0610-012). Acceptance: T-006 `shared-host` (and `shared-rendering` for a host-module part).
+- [ ] T-R03G0610-004 [P] Agent C drafts tests first, then S5 `ExperienceShellKit.win(_:level:witness:solvedCode:)` and
+  `curriculumEntry(_:_:)`, S6 `PresenterChecks.forcedLitFallback(…)` (forced setup failure → typed reason, digest
+  unchanged, no probes, a non-blank unlit still), S7 `FaultChecks.keyboardHandoff(…)` (sharing `accessibilityTurn`'s
+  tail); issues through `record` (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`.
+- [ ] T-R03G0610-005 [P] Agent D drafts tests first, then S1 `ScenarioScript.playWitness(…)`, S2 `sendAlternating`
+  and `spendAndFail`, S3 `failByPatterns(…)` proved on a test-only counter game, seed 0, each producing the entries the
+  five games' own loops produce; S4 `SchemaOneExampling` with the three defaults and `exampleExperienceID` public
+  (FR-R03G0610-012). Acceptance: T-006 `shared-host`.
+- [ ] T-R03G0610-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`); the
+  VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
+  (`api-baseline`); `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`,
+  `api-documented-ui`, `api-documented-rendering`).
+- [ ] T-R03G0610-007 [P] Agents L, M, N, O, P draft the Helix (Q1, Q4, Q8, S1, S3, S4, S5, S7), Ripple (Q1, Q2, Q4,
+  Q5, Q7, Q8, S1, S3, S4, S5, S7), Prism (Q1 … Q5, Q7, Q8, S1, S2, S4, S5, S7), Archipelago and Spires (all lifts)
+  adoptions, with Spires' cleanup (`ArchivedScenarioMoving`, `moves`, `refuseShared`, `ArchivedScenarioChecks` in its
+  scenario tests); every public name used elsewhere, every word, identifier, probe and test method name kept
+  (FR-R03G0610-012; SC-R03G0610-006). Acceptance: T-008.
+- [ ] T-R03G0610-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
+  (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its regression
+  script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base> --allow <adopted
+  files>` (`<game>-package-delta`).
+
+## Phase 3: User Story 1 — Gradient Locksmith opens inside the one app (P1) 🎯 MVP
+
+**Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Gradient Locksmith to a
+rendered first frame and solves gl-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
+
+- [ ] T-R03G0610-009 [P] [US1] Agent E drafts `GradientLocksmithSchemaExample.swift`:
+  `GradientLocksmithExperienceCore: SchemaOneExampling` (S4), version 1, the fresh opening's R03-G06-07 progress
+  payload in the shape `GradientLocksmithSave.migrateOneToTwo` accepts; it restores to a core whose digest equals a
+  fresh preparation's (FR-R03G0610-003; research R4). Acceptance: T-020.
+- [ ] T-R03G0610-010 [P] [US1] Agent H drafts `GradientLocksmithPresenterTests.swift` on the kits (simulator, written
+  first): prepare seed 0, activate, draw one frame non-blank with the two backdrop probes "dark"; panel controls
+  select wheel 1 and turn it right (digest changes as the core's); the summary names level 1, its wheels and its
+  pins; tiers 0 … 3 keep the digest; the forced fallback (S6) keeps the digest and declares no probe; teardown and a
+  memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB; gl-001 won through S5
+  (SC-R03G0610-003; research R9). Acceptance: T-013.
+- [ ] T-R03G0610-011 [P] [US1] Agent I drafts `GradientLocksmithFaultTests.swift` on `FaultChecks`: the fourteen
+  shared bodies, `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff` (S7), plus one test per remaining
+  GL-side fault kind of research R3a, named by case ids F001 … F050, seed 0, digest unchanged and the drawing recovered
+  or a typed failure (FR-R03G0610-005). Acceptance: T-013.
+- [ ] T-R03G0610-012 [P] [US1] Agent G drafts `GradientLocksmithPresenter.swift` per research R7 (L4 … L10, P5 … P8,
+  Q1 … Q8; `LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the twelve programs of
+  `GradientLocksmithShaders.programOrder`, `TierSnapshotCache` of the lock scene, `LevelSceneCacheSlot`, prefix "gl.",
+  summary prefix "Gradient Locksmith.") and `GradientLocksmithExperience.swift` (`id` `r03-g06.gradient-locksmith`,
+  public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
+  `ExperienceShell<GradientLocksmithPresenter>`); `GradientLocksmithLitDrawing` gains `LitFallbackReporting`
+  conformance if it lacks it (FR-R03G0610-002, 004). Acceptance: T-013.
+- [ ] T-R03G0610-013 [US1] Lead adds `VisualCoreExperienceHost` to the `GradientLocksmithExperience` and
+  `GradientLocksmithExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), installs
+  T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`,
+  `sim26-presenter`.
+- [ ] T-R03G0610-014 [US1] Lead links and registers the candidate: `project.yml` (products GradientLocksmithCore,
+  GradientLocksmithScene, GradientLocksmithExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
+  `fileprivate static var gradientLocksmith`, `candidates = [gradientLocksmith]` with the schema-1 example, opening
+  seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic
+  candidate id moves from `r03-g06.gradient-locksmith` to the next catalog id) (FR-R03G0610-001, 003); run-check
+  `app-build-for-testing`.
+- [ ] T-R03G0610-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  palette from the look table, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
+  characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
+  (FR-R03G0610-006); run-check `real-catalog`.
+- [ ] T-R03G0610-016 [P] [US1] Agent K drafts `GradientLocksmithCandidateTests.swift` (not in `all`; in `candidates`
+  with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
+  without `-vcCandidates`) and `GradientLocksmithUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`,
+  open Gradient Locksmith, first frame, solve gl-001 with panel buttons (wheel 2, Turn right, Check), read the solved
+  text, attach a screenshot) (FR-R03G0610-011; research R8).
+- [ ] T-R03G0610-017 [US1] Lead installs T-016, adds a UI chunk `["GradientLocksmithUITests"]` under a key checked
+  unused to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
+  `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`; run-checks
+  `app-unit`, `app-ui` (SC-R03G0610-001).
+
+## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
+
+**Independent test**: `verify_experiences.py --only r03-g06.gradient-locksmith --dry-run` plans the scenarios with
+no content shortfall.
+
+- [ ] T-R03G0610-018 [P] [US2] Agent F drafts `GradientLocksmithScenarioTests.swift` on `ArchivedScenarioChecks`
+  (first): 141 scenarios with unique names in order, counts 80 and 50, titles from `GradientLocksmithScenarios.plan`,
+  every entry's control among the 12 declared, every scenario replayed twice to its expected digests and outcome,
+  `completion`, `full-playthrough` and `ios-compatibility` `level-solved`, `rejection` all refused, manifest < 4 MiB,
+  the committed file equal to a regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1
+  example of T-009; any rejection row left out for want of a reachable case recorded with its reason
+  (SC-R03G0610-002). Acceptance: T-020.
+- [ ] T-R03G0610-019 [P] [US2] Agent E drafts `GradientLocksmithScenarios.swift` per contracts/api.md and research
+  R3/R3a: `plan` (R03-G06, "gl-", the 80 archived seeds), the backdrop probes through L3, the moves on S1 … S3 and
+  `ArchivedScenarioMoving` (witness through `GradientLocksmithReplay.actions(for:)`; the iOS analog the witness turns
+  stably sorted by wheel, else the witness order; the rejection set with `fixedWheel`, `gearedWheel`, `badDirection`,
+  nothing to undo or redo, a locked `level.open`, `no-solution`; the injections `lock.turn [6, 1]`, `[w0, 0.5]`,
+  `[-1, 1]`, `[w0, 2]`, `[n, 1]`), the rest from the L2, P5 defaults and `refuseShared` (FR-R03G0610-005).
+  Acceptance: T-020.
+- [ ] T-R03G0610-020 [US2] Lead installs T-009, T-018 and T-019 after T-008, generates
+  `GradientLocksmith/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
+  (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
+  SC-R03G0610-002).
+
+## Phase 5: User Story 3 — The package is accounted for by hash (P2)
+
+**Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
+
+- [ ] T-R03G0610-021 [US3] Lead adds the Locksmith row of research R5 to `scripts/check_package_manifest.py` (shader
+  names vertex, backdrop-vertex, fragment-0 … fragment-11; pins `pinnedShaderDigests` of
+  `GradientLocksmithGoldenFrameTests.swift`; curriculum `Core/Resources/GradientLocksmithCurriculum.json`) and its
+  docstring (FR-R03G0610-007, 008); run-check `package-manifest-row`.
+- [ ] T-R03G0610-022 [US3] Lead writes `docs/apps/gradient-locksmith/package-manifest.json` with `--write` after the
+  last source change, adds release-check step `package-manifest-r03-g06` and the regression part `package`, adds the
+  `GradientLocksmithPackageManifestCheckTests` class on L11; run-check `package-manifest` (SC-R03G0610-004).
+
+## Phase 6: User Story 4 — The device campaign knows what to run (P2)
+
+**Independent test**: `check_device_rows.py --experience r03-g06.gradient-locksmith` passes with 8 rows.
+
+- [ ] T-R03G0610-023 [P] [US4] Agent J drafts `docs/apps/gradient-locksmith/device-rows.json` (GL-D1 … GL-D8 of the
+  Clarifications, devices DEV1/2/3-R03-G06, the device scenarios, status "pending device campaign", the 30-minute
+  stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0604-020, T-R03G0605-024, T-R03G0606-033,
+  T-R03G0607-026, T-R03G0608-024, T-R03G0609-026) and `device-campaign.md` (FR-R03G0610-009, 010).
+- [ ] T-R03G0610-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g06`, adds the
+  `GradientLocksmithDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0610-005).
+
+## Phase 7: User Story 5 — No device success is claimed (P3)
+
+- [ ] T-R03G0610-025 [US5] Lead confirms DEV1/2/3-R03-G06 pending and no file under `docs/apps/gradient-locksmith/` or
+  the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
+  `no-device-claims` (SC-R03G0610-008).
+- [ ] T-R03G0610-026 [device] After ImplementationLock-100: run GL-D1 … GL-D8 on D1, D2, D3 in order (the stress
+  session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
+  evidence ids DEV1-R03-G06, DEV2-R03-G06, DEV3-R03-G06.
+
+## Phase 8: Polish and cross-cutting
+
+- [ ] T-R03G0610-027 Lead runs `scripts/test_scripts.py` alone and the six regression commands (memory parts alone);
+  run-checks `script-tests`, `locksmith-regression`, `spires-regression`, `archipelago-regression`,
+  `prism-regression`, `ripple-regression`, `helix-regression`.
+- [ ] T-R03G0610-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0610-007), the
+  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
+- [ ] T-R03G0610-029 Lead updates `README.md` (R03-G06 row, date), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` rows for Q1 … Q8, S1 … S7, `docs/automatedtesting.md` (the lessons of this
+  gate); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0610-012).
+- [ ] T-R03G0610-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record.
+
+## Dependencies
+
+Phase 1 → Phase 2 (T-006 needs T-002 … T-005; T-008 needs T-006 and T-007) → US1 (T-013 needs T-010 … T-012; T-014
+needs T-012 and T-020's manifest; T-017 needs T-014 … T-016) and US2 (T-020 needs T-008, T-009, T-018, T-019) → US3
+(T-022 after the last source change) and US4 (independent of US1) → US5 → Polish → T-030. T-026 waits for
+ImplementationLock-100.
+
+## Parallel execution
+
+- Wave 1: agents A, B, C, D (lifts), E, F (Locksmith scenarios and their tests against contracts/api.md), J (device
+  rows): seven file sets, no overlap.
+- Wave 2 after T-006: agents L, M, N, O, P (adoptions) and G (presenter); the lead installs each adoption alone.
+- Wave 3 after T-013's install of G: agents H, I, K.
+- On the lead: T-006 first (shared pieces), then T-008 per game, T-020 while presenter tests run, T-021 and T-024
+  while app tests run.
+
+## Implementation strategy
+
+The shared pieces and the five earlier games' unchanged output come first, so Locksmith builds on proven shared
+code. MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the
+packaging; US5 and polish seal the gate. The package manifests are written last, after every source of the gate is
+final.
