@@ -147,10 +147,10 @@
 
 - [X] T-R03G0703-016 Run `--name core-27` and `--name core-26` (Bessel Fountain core on iOS 27.2 and 26.5; the loaded
   digest equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-R03G0703-004, 008). — Verified 2026-12-06: 2026-12-06, run-checks core-27, core-26 (148 tests, digest equal to the pin) and sim-27, sim-26 (610 tests) exit 0
-- [ ] T-R03G0703-017 (lead) Run the CI host commands locally: `--name ci-local-a` and `--name ci-local-b` (the two
+- [X] T-R03G0703-017 (lead) Run the CI host commands locally: `--name ci-local-a` and `--name ci-local-b` (the two
   round-three halves, `--filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` and
   `'HarmonicHelix|PrismSymphony|RippleClockwork'`) and `--name baseline-host -- swift test --package-path
-  Packages/VisualCore`; the slow type-check scan of the new test files.
+  Packages/VisualCore`; the slow type-check scan of the new test files. — Verified 2026-12-06: 2026-12-06, run-checks ci-local-a, ci-local-b and baseline-host exit 0; type-check scan at 100 ms of ExperiencesRound03 with tests reported nothing
 - [ ] T-R03G0703-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [X] T-R03G0703-019 Docs: `docs/automatedtesting.md` (the shared assembly, the probe, the Bessel Fountain curriculum
   resource) and the README R03-G07 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: 2026-12-06, docs/automatedtesting.md and README R03-G07 row; run-check docs exit 0
