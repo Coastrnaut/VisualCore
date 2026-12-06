@@ -153,6 +153,50 @@ Locksmith's R03-G06-08 decisions where the game does not differ):
   `r03-g07.save.badSolution`; the reconciling decode, which the shell uses, drops and counts it, keeps the level solved
   and replays the survivors. Impact: FR-006; US3/AC4; counterexample 3.
 
+### Session 2026-12-06
+
+Answered autonomously under the owner's standing delegation (recommended option first, existing project patterns),
+each checked read-only in the committed code on 2026-12-06:
+
+- Q: In what exact form is "a setting the rules can reach" checked on restore? → A: As the closed-form setting check
+  of the Clarifications, against the level alone: term count = slot count; a fixed slot equal to its start term; an
+  amplitude slot at its start mode; a full slot's mode in its `modes`; every level in −L … L; Σ |level| over every
+  slot, fixed slots included, ≤ P. It is exactly the set the play's `stepped` rules reach from a start with
+  Σ |start level| ≤ P (a level invariant), so a setting passes exactly when some play reaches it. Rejected: a
+  reachability search over the up to 1,000,000 settings (bounded but needless work for a fact with a closed form); a
+  per-step replay (the undo history is not saved). Impact: FR-002; counterexample 2; Edge Cases (pump, ±L).
+- Q: What does the restored game show for the selection, a pending drag, the camera, the hint ladder and the ripple,
+  and how are the two persistence stills drawn? → A: No selection, no pending step, the authored first view of
+  R03-G07-07 (`SphereFramer` at the current aspect), hint ladder level 0 with the saved aided flag, and the ripple at
+  the caller's frame time (presentation, kept out of every digest by R03-G07-06). The stills are drawn by the
+  R03-G07-05 lit drawing at 390 × 844 from that first view, clues off, Reduce Motion and Reduce Flashing off, the
+  highest quality tier, frame time 0, once from the state before saving and once from the restored (or watched) state;
+  the PNGs must be byte-equal within a runtime and within 2/255 per channel across runtimes, and are written with
+  `SHA256SUMS` to `docs/apps/bessel-fountain/stills-persistence/`. Rejected: saving the camera, selection or ripple
+  phase (presentation in the save; an orbit stored on a phone would be wrong on a rotated pad); comparing digests only
+  (it would not prove the renderer draws the restored truth). Impact: FR-001, FR-004; SC-R03G0708-008.
+- Q: Which step lists build the out-of-moves, blocked and solved states of US1? → A: Named, reproducible lists: out of
+  moves is bf-001 with level steps of slot 0 by −1, +1, −1, +1, −1, then a commit (level −1 at 5 of 5 moves: `failed
+  noMovesLeft`); blocked by an unmet crown is bf-001 with one level step of slot 0 by −1, then a commit (`blocked
+  crownUnmet 3`, the catalog's stored contrast reason `crown.3`); solved is bf-021's witness, then a commit; blocked by
+  a lid contact is the first catalog level, in catalog order, whose witness minus its last step, then a commit, judges
+  `blocked lidContact`, else the first level where, after its whole witness, one more accepted level step (slots in
+  order, +1 before −1) then a commit does; the host test fails if neither rule finds one, and the plan records the
+  level found (no catalog contrast is a lid reason: all 100 are crown reasons). Rejected: hand-written settings (they
+  could show a setting no play reaches). Impact: US1; SC-R03G0708-001.
+- Q: Which experience snapshot schema does the game write, and where is its schema 1 example registered? → A: Schema 2
+  through `PuzzleSave` (the progress-only schema 1 migrates by the shared 1 → 2 step); the registered schema 1 example
+  that the app's migration check restores belongs to the integration packaging gate R03-G07-10, as Gradient
+  Locksmith's did at R03-G06-10, and is not built here. Rejected: registering it now (the app registry does not link
+  the experience before X-R03-G07). Impact: FR-003; Exit gates.
+- Q: What shape does the per-game save limit take in the shared save? → A: `PuzzleGame` gains one requirement, `static
+  var maxSaveBytes: Int`, with a protocol-extension default of 65,536; `PuzzleSave.maxBytes` (today a fixed 65,536)
+  returns `Game.maxSaveBytes`, and the size check stays the shared `PuzzleSaveParts.object(_:maxBytes:…)` before any
+  parsing. The six earlier games declare nothing and keep 65,536 and every byte; Bessel Fountain's game type declares
+  131,072. The app's snapshot limit (`ExperienceSnapshot.maxBytes`, 1,048,576) and the storage quota (16 MiB) hold it.
+  Rejected: raising the shared default for all games (it would change the earlier games' `tooLarge` boundary and their
+  tests); a game-side check before the shared one (two size rules). Impact: FR-011, FR-012; SC-R03G0708-006.
+
 ## Product meaning
 
 A player who paid once can leave Bessel Fountain at any moment (a call, a swipe home, the system ending the app) and
@@ -174,7 +218,7 @@ into a fresh game, and compare the state digests. The states are: fresh (bf-001)
 steps), a mode turned (bf-041 after its first 2 witness steps, the second a mode step), a backward step (bf-002 after
 its first witness step, direction −1), the largest basin (bf-084 after 4 witness steps: 4 slots, 16 rings), out of
 moves, blocked by an unmet crown, blocked by a lid contact, solved, all 100 solved, aided by hint level 3, and with
-tutorial and clue settings changed; the plan names each level and step list.
+tutorial and clue settings changed; Session 2026-12-06 names each step list.
 
 **Acceptance Scenarios**:
 
@@ -471,6 +515,7 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 - Entitlement is enforced by the shell before the experience opens (E-15); this feature adds nothing to it.
 - A witness is played as its triples in order (a step of `dial` of `slot` by `direction`, with the canonical control
   id), then a commit; the catalog's budgets hold every witness with 2 … 4 moves to spare.
-- The app snapshot limit (1 MiB) and the shared store accept a 128 KiB experience payload (to be checked at plan).
+- The app snapshot limit (1 MiB) and the shared storage quota (16 MiB) accept a 128 KiB experience payload (checked
+  in code, Session 2026-12-06).
 - Lifting an earlier game's piece, or making a shared limit a per-game value, is acceptable only where that game's
   bytes, digests and codes stay the same.
