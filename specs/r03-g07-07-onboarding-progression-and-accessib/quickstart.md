@@ -15,8 +15,7 @@
    ```
 
    Expect the Fountain progress fixture digests, the 100-level hint run, the 200 first views, the crown direction
-   values, the R03-G07-06 interaction digest (updated only for the crown direction clause, with the reason recorded),
-   and the three earlier games' clue pins unchanged.
+   values, and the R03-G07-06 interaction digest and the three earlier games' clue pins unchanged.
 
 2. Run the Fountain simulator tests on `sim-27.2`, then `sim-26.5`, through `run-check --gate R03-G07-07`:
 

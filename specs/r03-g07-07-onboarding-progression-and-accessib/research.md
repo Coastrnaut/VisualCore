@@ -112,7 +112,9 @@ decision.
 ## D11 — Crown direction values
 
 - **Decision:** clarification 2, from `BesselFountainBasin.judge(level, setting:)` at the shown setting:
-  `crownValue` gains ", raise by <d>" or ", lower by <d>" after "not reached" (d = low − height or height − high,
-  units ÷ 1,024, two decimals); a reached crown gains nothing, so its R03-G07-06 value is unchanged. The
-  R03-G07-06 interaction transcript digest covers readings; the plan amendment records whether it changes (a reading
-  of an unmet crown gains the clause) and the pinned value is updated with the reason.
+  the crown's VoiceOver element value, `crownAccessibilityValue`, is the R03-G07-06 `crownValue` followed by ",
+  raise by <d>" or ", lower by <d>" after "not reached" (d = low − height or height − high, units ÷ 1,024, two
+  decimals); a reached crown gains nothing. `crownValue` itself (the tap reading, announced in the R03-G07-06 touch
+  transcripts and hashed into the pinned interaction digest) is unchanged, so the digest holds (FR-012, SC-008).
+- **Alternatives:** appending the clause to `crownValue` (changes the pinned R03-G07-06 digest without a failing
+  test); a separate VoiceOver hint (spoken only after a pause, easy to miss).

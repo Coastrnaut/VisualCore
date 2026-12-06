@@ -367,10 +367,11 @@ curriculum at the first view of a portrait and a landscape phone viewport.
   the same state. The water, emitters, pump tiles and rim carry no clue. Crowns: reached circle solid, too low
   triangle stripes, too high square stripes, cell 0.10 world units; lids: clear ring dots, touched plus crosshatch,
   cell 0.15 (clarifications 1 and 2).
-- **FR-R03G0707-009**: Accessibility values of crowns MUST add, after the R03-G07-06 reading, "raise by h" or "lower
-  by h" for an unmet crown, h the distance from the water's height to the nearer edge of its window (height units
-  ÷ 1,024, two decimals), computed from `BesselFountainBasin.judge`; the R03-G07-06 labels, dial values, lid and pump
-  readings, actions and key table are kept.
+- **FR-R03G0707-009**: The VoiceOver element value of a crown MUST add, after the R03-G07-06 reading, "raise by h"
+  or "lower by h" for an unmet crown, h the distance from the water's height to the nearer edge of its window (height
+  units ÷ 1,024, two decimals), computed from `BesselFountainBasin.judge`; the R03-G07-06 tap reading of a crown (the
+  announcement its pinned transcripts hash), labels, dial values, lid and pump readings, actions and key table are
+  kept unchanged.
 - **FR-R03G0707-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve, `flashBudget` the outlined counter and `flashPump` the outlined pump readout; the reduced curve MUST
   need no clipping by `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use

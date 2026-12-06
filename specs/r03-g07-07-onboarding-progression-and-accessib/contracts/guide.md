@@ -86,7 +86,8 @@ extension FountainShading {
 }
 extension BesselFountainInputMap {
     public static func crownDirection(_ crown: Int, level:, setting:) -> String   // "raise by 0.25" or "" when reached
-    // crownValue appends ", " + direction when it is not empty
+    public static func crownAccessibilityValue(_ crown: Int, level:, setting:) -> String  // crownValue, direction
+    // the crown elements use crownAccessibilityValue; crownValue (the tap reading) is unchanged
 }
 ```
 

@@ -162,7 +162,7 @@ docs/apps/bessel-fountain/stills-guide/<runtime>/*.png + SHA256SUMS    (lead) ev
   FountainTutorial (TutorialContract) ─ instruction / idea card ─────────────────┘      └─ note: fallback notice
   FountainLevelRules ─▶ FountainProgress / FountainLevelList ─▶ BesselFountainLevelListView ─▶ open(id)
   GuideSettings + GuideSystemFlags + shell ─▶ GuideComfort ─▶ GuideCelebration, FountainComfortMapping (cue, beat)
-  BesselFountainInputMap.crownValue ─▶ + ", raise by h" / ", lower by h" (FountainCrownSide at the shown setting)
+  BesselFountainInputMap.crownAccessibilityValue = crownValue + ", raise by h" / ", lower by h" (VoiceOver only)
 ```
 
 **Call order on a check** (the caller, later the presenter):
