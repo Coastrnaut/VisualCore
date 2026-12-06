@@ -23,10 +23,10 @@
 - [X] T-R03G0701-001 Baseline: record the last VisualCore host-full run and the X-R03-G06 follow-through check that
   covered the later VisualCore test change (`X-R03-G06.followthrough-catalog`) with `git log` on `Packages/VisualCore`;
   no baseline rerun on an unchanged commit. — Verified 2026-12-06: Packages/VisualCore sources last changed at 2efef7100 (2026-12-06T08:32Z), before X-R03-G06.visualcore-host exit 0 (2026-12-06T10:57Z); the later VisualCore test edits are covered by X-R03-G06.followthrough-catalog exit 0; no baseline rerun
-- [ ] T-R03G0701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `BesselFountainCore`, the target `BesselFountainCore` (path `BesselFountain/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `BesselFountainCoreTests` (path `BesselFountain/CoreTests`), with an
-  "R03-G07-01" comment. Proven by `host-core`.
+  "R03-G07-01" comment. Proven by `host-core`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-core exit 0 (57 BesselFountainCoreTests in 5 suites passed) builds the new targets
 
 ## Phase 2: Foundational — the shared drum-mode table (blocks every story)
 
@@ -47,7 +47,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned basin (P1) 🎯
 
-- [ ] T-R03G0701-006 [P] [US1] Write tests first in
+- [X] T-R03G0701-006 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainLevelTests.swift` (agent B):
   - 10 fixed levels (R 8, 12 and 16; 1 … 4 slots of every kind; L 1 … 3; pumps 1 … 12; 1 … 5 crowns; 0 … 3 lids)
     round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes;
@@ -58,18 +58,18 @@
     L + 1; no adjustable slot; a start overrunning the pump; a crown ring R + 1; low above high; a value 12,289; two
     crowns on one ring; crowns out of order; no crown; a lid with first after last; 9 lids; lids out of order; a crown
     on the rim excluding 0; a lid over the rim with ceiling 0; more than 1,000,000 settings; a start already risen;
-    budget 0 and 61; hold 7.
-- [ ] T-R03G0701-007 [US1] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainLevel.swift` (agent B)
+    budget 0 and 61; hold 7. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainLevelTests (10 tests, 10 fixtures pinned, 51 refusals) in R03-G07-01.host-core exit 0
+- [X] T-R03G0701-007 [US1] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainLevel.swift` (agent B)
   following the contract and the data model ("rings 8, 12 or 16; limit 1 … 3; pump 1 … 12; slots 1 … 4, at least one
   not fixed; modes strictly increasing in 1 … 5; crowns 1 … R + 1 sorted by ring, one per ring; lids 0 … 8 sorted by
   first, then last; budget 1 … 60; hold 6"), validating in the order of plan §Fail-closed paths, encoding with
   `CanonicalJSON`, the id with `CurriculumText.isSlug`, `BesselFountainError` conforming to `ReasonCodedError`.
   Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  BesselFountainCoreTests`.
+  BesselFountainCoreTests`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-core exit 0 (57 BesselFountainCoreTests in 5 suites passed)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0701-008 [P] [US3] Write tests first in
+- [X] T-R03G0701-008 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainBasinTests.swift` (agent B):
   - **Heights:** `heights` equals a plain loop over the table on every setting of 3 fixed levels.
   - **Judgements:** at least 8 fixed boards, each equal to the independent evaluation (crowns and lids re-checked over
@@ -83,13 +83,13 @@
   - **Text:** `describe(slot:)` names the kind, mode, level and the fewest mode-dial steps from the start equal to
     `RingTurns.distance` over the allowed list; `describe(crown:)` names the ring, the window and the height.
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of `r03-g07-fx-small` (63 boards) are pinned by
-    the "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G0701-009 [US3] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainBasin.swift` (agent B)
-  using `DrumModes`, `RingTurns` and `StableHash`. Evidence: `--name host-core-r2`.
+    the "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainBasinTests (11 tests, readout hash and 63-board digest pinned) in R03-G07-01.host-core-r2 exit 0
+- [X] T-R03G0701-009 [US3] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainBasin.swift` (agent B)
+  using `DrumModes`, `RingTurns` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-core-r2 exit 0 (57 BesselFountainCoreTests in 5 suites passed); its step check forwards to BesselFountainPlay.stepped
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0701-010 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0701-010 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections. Every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action. Rejections covered: `unknownControl`
@@ -103,24 +103,24 @@
     the fountain leaves the status `playing` (clarification 1); a step after a blocked commit returns to `playing`.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo from `failed`, undo from
     `solved`, undo of a wrapping mode step, an undone restart, and redo cleared by a new step and by a restart
-    (clarification 3).
-- [ ] T-R03G0701-011 [US2] [US4] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPlay.swift`
+    (clarification 3). — Verified 2026-12-06: Verified 2026-12-06: BesselFountainPlayTests (17 tests, 55-action script, chain pinned) in R03-G07-01.host-core-r3 exit 0
+- [X] T-R03G0701-011 [US2] [US4] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPlay.swift`
   (agent C) following the contract's action rules and the validation order of FR-R03G0701-008; undo and redo through
   `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding `lastTick`. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-core-r3 exit 0 (57 BesselFountainCoreTests in 5 suites passed)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0701-012 [P] [US5] Write tests first in
+- [X] T-R03G0701-012 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainPuzzleTests.swift` (agent C):
   - moves in fixed order: adjustable slots ascending; mode +1, mode −1 (full only), level +1, level −1;
   - `apply` returns nil exactly where `BesselFountainPlay.stepped` refuses (fixed slot, locked mode, ±L, pump);
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` with uniqueness `.goal` gives `valid`, shortest 3 on `r03-g07-fx-small`, and refuses a
-    non-rising witness.
-- [ ] T-R03G0701-013 [US5] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift` (agent C)
-  with rulesID `r03-g07-bessel-fountain` and State `FountainSetting`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G0701-014 [P] [US3] [US5] Write
+    non-rising witness. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainPuzzleTests (8 tests, certify valid shortest 3) in R03-G07-01.host-core-r4 exit 0
+- [X] T-R03G0701-013 [US5] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift` (agent C)
+  with rulesID `r03-g07-bessel-fountain` and State `FountainSetting`. Evidence: `--name host-core-r4`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-core-r4 exit 0 (57 BesselFountainCoreTests in 5 suites passed)
+- [X] T-R03G0701-014 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainCounterexampleTests.swift` (agent D):
   - `r03-g07-fx-small`: exactly one of 63 settings rises (slot 0 mode 3 level +1, slot 1 level −1, heights 0, −160,
     −458, −528, −193, 343, 658, 499, 0); start reason `crownUnmet(ring: 3)`; fewest moves 3 by BFS;
@@ -131,7 +131,7 @@
     commit with `certifiedImpossible` gives `failed(.impossible)` (SC-R03G0701-007);
   - counterexample 3: slot 1 at level 3 reports `crownUnmet(ring: 6)` with 2,058 and every raising step is
     `pumpOverrun`; slot 0 mode 3 level +2 with slot 1 level +1 is the unique rising setting of 75, certified with
-    uniqueness `.goal`, shortest 4 (SC-R03G0701-006).
+    uniqueness `.goal`, shortest 4 (SC-R03G0701-006). — Verified 2026-12-06: Verified 2026-12-06: BesselFountainCounterexampleTests (11 tests: fx-small, CX1 lid, CX2 refuted, CX3 greedy) in R03-G07-01.host-core-r4 exit 0
 
 ## Phase 7: Platforms, CI, regression and close
 

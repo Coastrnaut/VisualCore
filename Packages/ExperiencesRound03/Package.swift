@@ -44,12 +44,25 @@ let package = Package(
         // R03-G06-04: Gradient Locksmith's scene compiler and its GL drawing.
         .library(name: "GradientLocksmithScene", targets: ["GradientLocksmithScene"]),
         .library(name: "GradientLocksmithExperience", targets: ["GradientLocksmithExperience"]),
+        // R03-G07-01: Bessel Fountain's rule kernel (basin levels, drum-mode slots, crowns, lids and pump, play,
+        // puzzle contract).
+        .library(name: "BesselFountainCore", targets: ["BesselFountainCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
+        .target(name: "BesselFountainCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "BesselFountain/Core"),
+        .testTarget(name: "BesselFountainCoreTests",
+                    dependencies: ["BesselFountainCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "BesselFountain/CoreTests"),
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
