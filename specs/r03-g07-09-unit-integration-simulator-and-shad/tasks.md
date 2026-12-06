@@ -40,10 +40,10 @@
 
 ## Phase 2: Foundational (reuse without forking)
 
-- [ ] T-R03G0709-003 (lead) Reuse check: every shared piece named in contracts/regression.md exists with its
+- [X] T-R03G0709-003 (lead) Reuse check: every shared piece named in contracts/regression.md exists with its
   R03-G02-09 … R03-G06-09 signature (`grep` of the declarations in `Packages/VisualCore/Sources/VisualCoreExperience`,
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`); the agents' briefs name them; nothing is
-  copied. Expected: the declarations found; `check_public_api.py` (`--name api-before`) exit 0.
+  copied. Expected: the declarations found; `check_public_api.py` (`--name api-before`) exit 0. — Verified 2026-12-06: all 23 shared pieces of contracts/regression.md declared in VisualCoreExperience, VisualCoreTestSupport or VisualCoreRendering (SessionTranscript a struct, analyze A4); agent briefs name them; .autonomy/migration/checks/R03-G07-09.api-before.json exit 0
 
 ## Phase 3: US1 — Every fountain stays raisable as certified (P1) 🎯 MVP
 
