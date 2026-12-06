@@ -187,7 +187,7 @@
 - [X] T-R03G0708-025 Docs: README R03-G07 row (with the record), VisualCore README (`PuzzleGame.maxSaveBytes`),
   `docs/automatedtesting.md` (Fountain persistence suites, the per-game limit and its unchanged-boundary proof); then
   `--name docs` (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06 VisualCore README (PuzzleGame.maxSaveBytes) and docs/automatedtesting.md updated; run-check docs exit=0; README R03-G07 row with the record
-- [ ] T-R03G0708-026 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0708-026 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: 2026-12-06 run-check script-tests exit=0 (ledger tree unchanged)
 - [ ] T-R03G0708-027 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last (`--name catalog`), seal, record, update the README and push.
 
