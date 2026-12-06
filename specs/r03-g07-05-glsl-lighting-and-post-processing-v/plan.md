@@ -212,6 +212,42 @@ them. Agent A starts first (contract fixed); B waits for A's file to be installe
 the same time and are installed after A. Agents draft in isolated scratchpad copies, never build, commit or push; the
 lead installs, builds, retests, ticks and commits.
 
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-06 cross-checked spec, plan, research, data model, contract, quickstart, checklist and
+tasks against the source (`BesselFountainSceneCompiler.heightScale` 2⁻¹² with y up, `sheetThickness` 0.04,
+`sheetProfile` placing the top row at y(h_k) and the underside 0.04 below, `crownsMesh`, `lidSlabs`, `lidsMesh`,
+`standMesh`, `emitterMesh` (spheres for ℓ > 0, discs for ℓ < 0, at `Vec3(0, height, 0)`), `pumpMesh(pump:used:detail:)`,
+`beadRadius` 0.06; `FountainJudgement` with `crowns`, `lidContacts` as every touching `.lidContact(lid:ring:)` in lid,
+then ring order, `pumpUsed`, `rises`; the basin refusing a setting whose Σ |level| exceeds the pump; Ripple
+Clockwork's `ClockRippleSheet` writing uv.x = (s + 1) ÷ 2 with s from (z − planeZ) ÷ amplitude in one inline loop;
+the shared `Mesh.subMesh(triangles:)`, `Mesh.screenQuad`, `LitPartRenderScene`, `LitLight.refusal`,
+`RadialGradient.firstChannel(above:prefix:)`, `RadialGradientError.prefixed`, `LookEncoding.constantsLine`,
+`ShaderProgram.setIfPresent(_:floats:)`, `VertexCode.uncoded` and `scripts/compare_stills.py` exist). Three issues
+were found and resolved in place; no blocker remains.
+
+- **A1 (medium):** the checklist found the luminance order sheet > passed crown in US1, SC-002 and research D2,
+  contradicting the not-rising sheet held below the glow threshold; all three now say passed crown > sheet, and US1
+  AC3 fixes the ripple gain (checklist CHK011).
+- **A2 (low):** the spec's memory line left out the sheet's ramped copy budgeted here; the spec now names it with the
+  1.5 MB bound (CHK027). The limits line left the level-bead count open; now at most 3 (CHK007).
+- **A3 (low):** the touched-slab rule reads `lidContacts` by its `lid` field (a lid may appear once per touching
+  ring); T-014 maps every `.lidContact(lid:, ring:)` to the slab whose span contains the lid, so repeated rings set
+  the same flag once.
+
+Unique mechanic and shader signature: radial drum modes on a pump budget raise a fountain whose exact integer ring
+heights h(k) = Σ level · D_R(mode, k) must pass crown windows and stay under lids (R03-G07-01); the signature is a
+sheet of liquid light whose emission rises with its own height over the level's reach and ripples outward from the
+centre, gold crown sleeves that light only when the core passes them, frosted lid panes that turn amber when touched,
+beads coloured by the sign of their level, and a blaze of the whole sheet when the fountain rises, over a deep teal
+radial backdrop. No other experience lights a surface by its exact computed height and a rule verdict together.
+
+Stale assumptions to verify before execution: every crown sleeve of one detail row has the same vertex count except
+the ring-0 column (T-012 counts both); a lid slab with `first` 0 is a column with its own count; mode-bead spheres and
+level beads have fixed counts per row; P ≥ 1 for every curriculum level (else the reach is 0 and the ramp is 0.5
+everywhere, which the edge cases allow); Ripple Clockwork's uv.x is bit-equal after adoption (T-003 grid, T-005
+stills).
+
 ## Complexity Tracking
 
 None.
