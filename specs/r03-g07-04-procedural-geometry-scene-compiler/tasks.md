@@ -17,7 +17,8 @@
     `VisualCoreScenesTests/MeshBandTests.swift`.
   - Agent B drafts `Scene/BesselFountainScene.swift` and `Scene/BesselFountainSceneCompiler.swift`.
   - Agent C drafts `SceneTests/BesselFountainSceneTests.swift`.
-  - Agent D drafts `Experience/BesselFountainGeometryDrawing.swift` and `ExperienceTests/BesselFountainStillTests.swift`.
+  - Agent D drafts `Experience/BesselFountainGeometryDrawing.swift` and
+    `ExperienceTests/BesselFountainStillTests.swift`.
 - **Fixtures:** the stored curriculum of R03-G07-03 (`BesselFountainCurriculum.json`, digest pinned there; no new
   seed); hand-built levels with literal slots, crowns and lids (the smallest: 8 rings, 1 amplitude slot, 1 crown, no
   lid, pump 1; the rules maximum: 16 rings, 4 full slots of 5 modes, 17 crowns, 8 lids, pump 12; an exact crown; a
