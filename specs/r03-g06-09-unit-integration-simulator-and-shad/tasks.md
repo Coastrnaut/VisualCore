@@ -155,8 +155,8 @@
 - [X] T-R03G0609-025 (lead) README R03-G06 row, `Packages/VisualCore/README.md` row for N1, `docs/automatedtesting.md`
   (the R03-G06-09 bullet); `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`). — Verified 2026-12-06: 2026-12-06: README R03-G06 row and totals, VisualCore README rows (N1, twist direction), testing doc bullet; .autonomy/migration/checks/R03-G06-09.docs.json, .autonomy/migration/checks/R03-G06-09.docs-steering.json, .autonomy/migration/checks/R03-G06-09.docs-readme.json exit 0
 - [ ] T-R03G0609-026 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
-- [ ] T-R03G0609-027 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`--name catalog`) as the last closing step before seal and record.
+- [X] T-R03G0609-027 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`--name catalog`) as the last closing step before seal and record. — Verified 2026-12-06: 2026-12-06: converged in two rounds (round 1 appended T-028, round 2 nothing); .autonomy/migration/checks/R03-G06-09.catalog.json exit 0 as the last closing check
 
 ## Analysis amendment log (2026-12-06, speckit-analyze)
 
