@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g06.gradient-locksmith"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith",
+  "elapsed_seconds": 0.041,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:34:52+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.locksmith-package-delta-2.log",
+  "log_sha256": "228a2635e960ce31c56032ba88f563dfdbcc3bd1f937d5faf38fe7cb33a899a6",
+  "name": "locksmith-package-delta-2",
+  "started": "2026-12-06T21:34:52+00:00",
+  "timed_out": false
+}

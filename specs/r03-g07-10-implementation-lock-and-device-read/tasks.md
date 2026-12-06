@@ -292,3 +292,10 @@ final.
   twice, then −1, +1, −1; the commit fails). The rejection set derives `fixedSlot`, `levelLimit` and `pumpOverrun`
   from the open level and sends each only when bf-001 offers it (none does); `budgetExhausted`, `levelEnded` and
   `staleTick` cannot occur in a refused-only script. Reasons in the file header.
+- I5 (T-006, Locksmith): the first sim-27.2 and sim-26.5 runs (`adoption-locksmith-sim27`, `-sim26`, exit 1) failed
+  only `shaderSourcesMatchTheirPins` and `goldenAlterationsAreNamed`: R03-G07-06 (f50ce0d88) appended
+  `vc_highlightCoveredRange` to the shared `vc/highlight.glsl` after R03-G06-09 pinned Locksmith's expanded
+  fragments, so all twelve fragment digests changed while every golden frame stayed byte-equal (the adoption touches
+  no shader). The twelve pins are re-pinned from the run's printed digests (identical on both runtimes); the
+  Fountain, the only other includer, was pinned after that change. Commit 7beac29b3's message wrongly says the runs
+  passed; the reruns `-sim27-2` and `-sim26-2` are the evidence, and T-006 is ticked only on them.

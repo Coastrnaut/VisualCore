@@ -176,7 +176,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGoldenFrameTests.swift",
-      "sha256": "41af4af19533a1d7810df346cadfaa8f6f581eefbbd65659d3b1ff0058413590"
+      "sha256": "2796f21605a24771edfd102b958985021a93ec18b2601246c88adb22bb7a5e96"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGuideTests.swift",
@@ -338,18 +338,18 @@
   "schema": 1,
   "shader_pins": {
     "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
-    "fragment-0": "7606eb93f99ba2d3e141186cdcb8a35050110b6e0876aba766d5d8e1789d48a7",
-    "fragment-1": "71cf8e1dcaf64140c7e6998952f7913a1ec5f07279b3b3553fa1baf0247181fb",
-    "fragment-10": "77cbb4d804742cc7e0d80b6da80f6af17e9932e5f337b530704b0f0eba445b71",
-    "fragment-11": "d2ef2a8d4fe50dce50933fd88e40aad0d792749b632aa9eb473b7d581fa80573",
-    "fragment-2": "d50cf7b8ca898e91c439607f46e5b7a46d8e9c2b4ba55268d1f1048daecdf056",
-    "fragment-3": "3f7ee5135b6b272ff785e80db642e487e4e7264d29119aaabc7e799c6cc317f1",
-    "fragment-4": "8070f3aab3ee4dfa55150770b2cb168522b94c185e589eafd9f690b04b232d6a",
-    "fragment-5": "7c167ec028b5f90cbc9525b2f31eb939b37ac670c89d3e1d16dc144265b7be48",
-    "fragment-6": "a691f3a8b7874ddd29cfad8081860fa7cc68c924031a48ae66211ee11976b993",
-    "fragment-7": "515e052aa078c5ce0d88daecf3517be4066b92730259e9a87c1af80ef72bf9e2",
-    "fragment-8": "eb88d672e25bd729591422517f76fe683ef1b7d09d80d0c9140e0d612bb43ceb",
-    "fragment-9": "97831b5e9ec097f12cad1b3b30245075440db9596fe39cefac71701850d71727",
+    "fragment-0": "991c5aa5b122e9fbddeacbcb178de7e52b1f248c1abf636dd52bfdd046080f63",
+    "fragment-1": "145b38ac98c8acf8ab618df64f103470c8e7eaf1371bbacbf1a10932a93d30ba",
+    "fragment-10": "045cf139b76f9b87a2e0c367c42d2e9001a01b0176a11d08b8830a3568015b1b",
+    "fragment-11": "ca971495592e71e7ec727c18826e74bd03d449719970d95187e049c3eebc1cff",
+    "fragment-2": "b310bd9db393829fd1c8432d8dc9ea91196355f48abc2de376a97a75cd1cce08",
+    "fragment-3": "3ac07391c8acf621a78a758b9f8db64014f4bf4d703cbe2e6d00036da7cbdf51",
+    "fragment-4": "fc2292ed39bce0142fd1d3f79def33ce44d73960d9ed86ab9202713507f664a5",
+    "fragment-5": "d1dc57e31f8a008faefa39a3aeb11a1944e8e4203a2f9af7ac2a654b28d74f47",
+    "fragment-6": "45bc2be5cf2322958d3a48da09bbbd59ad0876ec83c11ff67a6308e7b8cdfd81",
+    "fragment-7": "fb192b98ae1cbbb7c534e033094f5a0bdd12485a1b4cf3dce2cf976918fd085b",
+    "fragment-8": "ce75760f8860e0a65894e1fc2dbcae6f83e0bcb06fa26e122acffc2e0c02a6b1",
+    "fragment-9": "ddc5c1411baacbfa4add9d391eacbe961c6c15b3bfb8ec98eece9a8b21ba2ff9",
     "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/gradient_locksmith_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/gradient_locksmith_regression.py --only sim27",
+  "elapsed_seconds": 108.871,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:32:48+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.adoption-locksmith-sim27-2.log",
+  "log_sha256": "982f984e9028218c2d7df28acd356e98284ecd90aa171cac48e3c4b5db7d1c66",
+  "name": "adoption-locksmith-sim27-2",
+  "started": "2026-12-06T21:30:59+00:00",
+  "timed_out": false
+}
