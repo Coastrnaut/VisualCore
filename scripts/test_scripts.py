@@ -1811,7 +1811,9 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     "ColorAlchemySpiresExperience",
                                     # Feature R03-G06-10: Gradient Locksmith, a candidate until X-R03-G06.
                                     "GradientLocksmithCore", "GradientLocksmithScene",
-                                    "GradientLocksmithExperience"])
+                                    "GradientLocksmithExperience",
+                                    # Feature R03-G07-10: Bessel Fountain, a candidate until X-R03-G07.
+                                    "BesselFountainCore", "BesselFountainScene", "BesselFountainExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],
