@@ -57,6 +57,8 @@
 // `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
 // `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
 // `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those protocols' extensions with the same calls.
+// The coded copies (T-R03G0606-042) are kept by the shared `CodedPartCache` of VisualCoreRendering: the reuse rule,
+// the `codings` count and the "codes: <kind> <index>: <error>; …" text are its pass; the per-part coding stays here.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -92,15 +94,8 @@ struct LockLitKey: Hashable, Sendable {
 /// same level, offsets, look, beat, camera, size and context give the same pixels; nothing reads time or randomness.
 @MainActor
 public final class GradientLocksmithLitDrawing: LitPartRenderScene {
-    /// One part's coded copy and the mesh it was made from.
-    struct CodedPart {
-        /// The snapshot mesh the copy was made from (the copy is reused while the part's mesh equals it).
-        let source: Mesh
-        /// The coded copy handed to the shared drawing (codes in uv.x, the belt's arc in uv.y).
-        let mesh: Mesh
-        /// Why the coding refused the part (the copy then has uv.x 0 on every vertex); nil when coded.
-        let failure: String?
-    }
+    /// One part's coded copy and the mesh it was made from (the shared `CodedPartCache` entry, T-R03G0606-042).
+    typealias CodedPart = CodedPartCache<LockLitKey>.Entry
 
     /// Why at least one part is drawn with code 0 (uv.x 0 on every vertex) instead of its codes, as "codes: <kind>
     /// <index>: <error>; …" in part order; nil while every part is coded. Set by every hand-over of a snapshot.
@@ -140,10 +135,13 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
     private(set) var snapshot: LockSceneSnapshot?
     /// The pin, hub and wheel uniforms of the drawn offsets (internal; tests).
     private(set) var pinUniforms: LockPinUniforms
+    /// The shared per-key cache of coded part copies (T-R03G0606-042): a part is coded again only when its mesh
+    /// changed.
+    private var codedParts: CodedPartCache<LockLitKey> = CodedPartCache<LockLitKey>()
     /// The coded copies of the drawn snapshot by part key (internal; tests).
-    private(set) var coded: [LockLitKey: CodedPart] = [:]
+    var coded: [LockLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
-    private(set) var codings: Int = 0
+    var codings: Int { codedParts.codings }
     /// The selected wheel or pin whose parts draw the highlight (internal; tests); nil for none. Set by
     /// `setHighlight(_:gain:)`.
     var highlighted: LockSelection? { selectionHighlight.key }
@@ -392,28 +390,25 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
         }
         let rows: [LockSceneDetail] = LockSceneDetail.table
         let detail: LockSceneDetail = rows[min(max(snapshot.detailTier, 0), rows.count - 1)]
+        let level: GradientLocksmithLevel = self.level
+        let offsets: LockOffsets = snapshot.offsets
+        let pass: CodedPartCache<LockLitKey>.Pass = codedParts.code(
+            snapshot.parts,
+            key: { (part: LockScenePart) -> LockLitKey in LockLitKey(kind: part.kind, index: part.index) },
+            source: { (part: LockScenePart) -> Mesh in part.mesh },
+            label: { (part: LockScenePart) -> String in "\(part.kind.rawValue) \(part.index)" },
+            coding: { (part: LockScenePart) -> CodedPart in
+                Self.code(part, level: level, offsets: offsets, detail: detail)
+            })
         var list: [LitPart<LockLitKey>] = []
-        var next: [LockLitKey: CodedPart] = [:]
-        var failures: [String] = []
         list.reserveCapacity(snapshot.parts.count + 1)
-        for part in snapshot.parts {
-            let key: LockLitKey = LockLitKey(kind: part.kind, index: part.index)
-            let entry: CodedPart
-            if let kept = coded[key], kept.source == part.mesh {
-                entry = kept
-            } else {
-                entry = Self.code(part, level: level, offsets: snapshot.offsets, detail: detail)
-                codings += 1
-            }
-            next[key] = entry
-            if let failure = entry.failure { failures.append("\(part.kind.rawValue) \(part.index): \(failure)") }
-            list.append(LitPart(key: key, mesh: entry.mesh,
+        for (part, entry) in zip(snapshot.parts, pass.entries) {
+            list.append(LitPart(key: LockLitKey(kind: part.kind, index: part.index), mesh: entry.mesh,
                                 programClass: GradientLocksmithShaders.program(of: part.kind)))
         }
         list.append(LitPart(key: LockLitKey.backdrop, mesh: GradientLocksmithShaders.backdropMesh,
                             programClass: GradientLocksmithShaders.backdropProgram))
-        coded = next
-        codeReason = failures.isEmpty ? nil : "codes: " + failures.joined(separator: "; ")
+        codeReason = pass.failureReason
         self.snapshot = snapshot
         handed = list
         publishParts()

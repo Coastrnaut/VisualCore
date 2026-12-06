@@ -43,6 +43,9 @@
 // hue reading and still publishing delegate to the shared kits (`ScenePointerScript`, `PickableSampling`,
 // `SceneOutputLog` in VisualCoreScenes; `SceneAccessibilityProbe`, `mountForTesting` in VisualCoreUI;
 // `PixelStatistics`; `StillProbe.publish`, which writes the same PNG bytes); every probe line is unchanged.
+// R03-G06-06 T-R03G0606-046 (agent A): the frame checks delegate to `SceneAccessibilityProbe` in VisualCoreUI
+// (`frame(_:holds:tolerance:)`, `frameDeviation(_:from:)`); same comparisons, same expectation messages, every probe
+// line is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -402,17 +405,11 @@ typealias PrismOutputLog = SceneOutputLog<PrismInteractionOutput>
             let frame: CGRect = element.accessibilityFrameInContainerSpace
             let f: SceneFrame = want.frame
             #expect(frame.width > 0 && frame.height > 0, "control \(want.id): empty frame \(frame)")
-            let holds: Bool = Double(frame.minX) <= f.x + Self.frameTolerance
-                && Double(frame.minY) <= f.y + Self.frameTolerance
-                && Double(frame.maxX) >= f.x + f.width - Self.frameTolerance
-                && Double(frame.maxY) >= f.y + f.height - Self.frameTolerance
+            let holds: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: Self.frameTolerance)
             #expect(holds, "control \(want.id): element \(frame) holds the projected part \(f)")
             if f.width >= Self.ungrownSize && f.height >= Self.ungrownSize {
-                let dx: Double = abs(Double(frame.minX) - f.x)
-                let dy: Double = abs(Double(frame.minY) - f.y)
-                let dw: Double = abs(Double(frame.width) - f.width)
-                let dh: Double = abs(Double(frame.height) - f.height)
-                #expect(max(max(dx, dy), max(dw, dh)) <= Self.frameTolerance, "control \(want.id): \(frame) vs \(f)")
+                let deviation: Double = SceneAccessibilityProbe.frameDeviation(frame, from: f)
+                #expect(deviation <= Self.frameTolerance, "control \(want.id): \(frame) vs \(f)")
             }
             let label: String = element.accessibilityLabel ?? ""
             let value: String = element.accessibilityValue ?? ""

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PuzzleSessionTestHost|PuzzleSessionScript"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'PuzzleSessionTestHost|PuzzleSessionScript'",
+  "elapsed_seconds": 6.952,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:06:11+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r3-sessionhost-host.log",
+  "log_sha256": "262a20037990abeab7e5ac01c844ba992951bb0424fa381505d98e39d8f1e2e8",
+  "name": "r3-sessionhost-host",
+  "started": "2026-12-06T04:06:04+00:00",
+  "timed_out": false
+}

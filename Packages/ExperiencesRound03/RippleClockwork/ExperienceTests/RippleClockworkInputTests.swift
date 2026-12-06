@@ -43,6 +43,10 @@
 // and still publishing delegate to the shared kits (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog` in
 // VisualCoreScenes; `SceneAccessibilityProbe`, `placeForTesting` in VisualCoreUI; `StillProbe.publish`, which writes
 // the same PNG bytes); every probe line is unchanged.
+// R03-G06-06 T-R03G0606-046 (agent A): the frame checks delegate to `SceneAccessibilityProbe` in VisualCoreUI
+// (`frame(_:holds:tolerance:)`, `frameDeviation(_:from:)`) and `makeView` to `mountForTesting` (placement, then every
+// output into a fresh log, as the private handler did); same comparisons, same expectation messages, every probe line
+// is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -119,14 +123,12 @@ typealias ClockOutputLog = SceneOutputLog<ClockInteractionOutput>
 
     /// A fresh input view over `fixture` at the phone viewport, and the log of its handler outputs.
     static func makeView(_ fixture: Fixture) -> (view: RippleClockworkInputView, log: ClockOutputLog) {
-        let log: ClockOutputLog = ClockOutputLog()
         let interaction: RippleClockworkInteraction = RippleClockworkInteraction(level: fixture.level,
                                                                                  snapshot: fixture.snapshot)
-        let handler: @MainActor (ClockInteractionOutput) -> Void = { (output: ClockInteractionOutput) in
-            log.record(output)
+        let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction) {
+            (_: ClockInteractionOutput) in
         }
-        let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction, handler: handler)
-        view.placeForTesting(viewport: viewport)
+        let log: ClockOutputLog = view.mountForTesting(viewport: viewport)
         view.update(snapshot: fixture.snapshot, state: fixture.state, tick: tick)
         return (view, log)
     }
@@ -356,17 +358,11 @@ typealias ClockOutputLog = SceneOutputLog<ClockInteractionOutput>
             let frame: CGRect = element.accessibilityFrameInContainerSpace
             let f: SceneFrame = want.frame
             #expect(frame.width > 0 && frame.height > 0, "gear \(want.id): empty frame \(frame)")
-            let inside: Bool = Double(frame.minX) <= f.x + Self.frameTolerance
-                && Double(frame.minY) <= f.y + Self.frameTolerance
-                && Double(frame.maxX) >= f.x + f.width - Self.frameTolerance
-                && Double(frame.maxY) >= f.y + f.height - Self.frameTolerance
+            let inside: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: Self.frameTolerance)
             #expect(inside, "gear \(want.id): element \(frame) holds the projected ring \(f)")
             if f.width >= Self.ungrownSize && f.height >= Self.ungrownSize {
-                let dx: Double = abs(Double(frame.minX) - f.x)
-                let dy: Double = abs(Double(frame.minY) - f.y)
-                let dw: Double = abs(Double(frame.width) - f.width)
-                let dh: Double = abs(Double(frame.height) - f.height)
-                #expect(max(max(dx, dy), max(dw, dh)) <= Self.frameTolerance, "gear \(want.id): \(frame) vs \(f)")
+                let deviation: Double = SceneAccessibilityProbe.frameDeviation(frame, from: f)
+                #expect(deviation <= Self.frameTolerance, "gear \(want.id): \(frame) vs \(f)")
             }
             let label: String = element.accessibilityLabel ?? ""
             #expect(label == Self.expectedLabel(fixture.level, want.id), "gear \(want.id): label \(label)")

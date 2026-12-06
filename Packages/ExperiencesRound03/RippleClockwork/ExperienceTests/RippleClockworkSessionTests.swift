@@ -42,6 +42,10 @@
 // `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch` (lift M6; `.fileName`, a recorded failure after
 // writing, a missing fixture recorded and thrown). The checkpoint order, PROBE lines, transcript, finish labels and
 // every issue text of a passing run are unchanged.
+// R03-G06-06 T-R03G0606-044 (agent H): the host's `drain`, `apply(_:)`, `act` and `checkpoint` are the shared
+// `PuzzleSessionTestHosting` defaults of VisualCoreTestSupport; the host keeps its part (recorded outputs, the feedback
+// presentation, its tick rule, its refusal report and its control sending). Ticks, codes, cues, texts, PROBE lines and
+// the transcript are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -58,7 +62,7 @@ import VisualCoreTestSupport
 /// The input view, the experience core, the guide panel and the lit drawing of one session (test only). The host
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
 /// update the view, the status line and the drawing.
-@MainActor final class RippleClockworkSessionHost: PuzzleSessionHosting {
+@MainActor final class RippleClockworkSessionHost: PuzzleSessionHosting, PuzzleSessionTestHosting {
     /// The phone viewport of the input view, points (the viewport of RippleClockworkInputTests).
     static let viewFrame: CGRect = CGRect(x: 0, y: 0, width: 390, height: 844)
     /// The guide panel's frame, points.
@@ -85,13 +89,13 @@ import VisualCoreTestSupport
     /// Whether the tutorial and status panel has been presented.
     var guideStarted: Bool
     /// The text of the last refusal, shown until the next accepted action.
-    private(set) var refusalText: String?
+    var refusalText: String?
     /// The cues of every refusal, "<cue>@<gear or -1>", in order.
     private(set) var cues: [String] = []
     /// The result code of the last action applied.
-    private(set) var lastCode: String = "accepted"
+    var lastCode: String = "accepted"
     /// The outputs of `outputs` already drained.
-    private var drained: Int = 0
+    var drainedOutputs: Int = 0
 
     /// The text the status line shows now (`PuzzleSessionHosting`).
     var shownText: String? { guide.shownText }
@@ -160,45 +164,45 @@ import VisualCoreTestSupport
         }
     }
 
-    /// Delivers every output of the input view not yet drained, in order, then updates the view and the panel.
-    func drain() throws {
-        while drained < outputs.outputs.count {
-            let output: ClockInteractionOutput = outputs.outputs[drained]
-            drained += 1
-            present(output)
-            for move in output.actions { _ = apply(move) }
-        }
-        try sync()
+    // The shared presenter defaults (`PuzzleSessionTestHosting`, VisualCoreTestSupport) drain the outputs, apply
+    // the play actions, send the other controls and take the checkpoints; the members below are the game's part.
+
+    /// Every output the input view has sent, in order (`PuzzleSessionTestHosting`).
+    var recordedOutputs: [ClockInteractionOutput] { outputs.outputs }
+
+    /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    func moves(of output: ClockInteractionOutput) -> [RippleClockworkAction] {
+        output.actions
     }
 
-    /// Applies one play action to the core. An accepted action clears the refusal text and advances the tutorial;
-    /// a refusal of the play's rules is reported through `RippleClockworkInteraction.rejected(_:action:state:)`.
-    @discardableResult
-    func apply(_ move: RippleClockworkAction) -> ActionResult {
-        let result: ActionResult = core.apply(Self.experienceAction(move))
-        lastCode = result.code
-        if result.isAccepted {
-            refusalText = nil
-            advanceTutorial(after: move)
-            tick = core.playState.lastTick + 1
-            return result
-        }
-        // The core refused without a change, so the same play refuses the same action with the typed reason.
+    /// Presents the feedback of `output` (`PuzzleSessionTestHosting`).
+    func presentFeedback(of output: ClockInteractionOutput) {
+        present(output)
+    }
+
+    /// Sends `action` to the core (`PuzzleSessionTestHosting`).
+    func applyToCore(_ action: ExperienceAction) -> ActionResult {
+        core.apply(action)
+    }
+
+    /// Moves the next tick to the play's last tick + 1 (`PuzzleSessionTestHosting`).
+    func advanceTick(after move: RippleClockworkAction) {
+        tick = core.playState.lastTick + 1
+    }
+
+    /// The core refused without a change, so the same play refuses the same action with the typed reason, which
+    /// `RippleClockworkInteraction.rejected(_:action:state:)` turns into feedback (`PuzzleSessionTestHosting`).
+    func reportRefusal(of move: RippleClockworkAction) {
         var probe: RippleClockworkPlay = core.play
         if case .failure(let rejected) = probe.apply(move) {
             present(view.interaction.rejected(rejected, action: move, state: core.playState))
         }
-        return result
     }
 
-    /// Applies a control that is not a play action (level, watching, settings) at the current tick, then updates.
-    @discardableResult
-    func act(_ control: String, _ values: [Double] = []) throws -> ActionResult {
-        let result: ActionResult = core.apply(ExperienceAction(control: control, values: values, step: tick))
-        lastCode = result.code
-        if result.isAccepted { refusalText = nil }
-        try sync()
-        return result
+    /// Sends a control that is not a play action (level, watching, settings) at the current tick, which it
+    /// leaves unchanged (`PuzzleSessionTestHosting`).
+    func sendControl(_ control: String, _ values: [Double]) -> ActionResult {
+        core.apply(ExperienceAction(control: control, values: values, step: tick))
     }
 
     /// Shows a refusal text (for example a locked level's) on the status line, which announces it.
@@ -301,15 +305,6 @@ import VisualCoreTestSupport
             text += " | \(element.accessibilityLabel ?? ""): \(element.accessibilityValue ?? "")"
         }
         return text
-    }
-
-    /// The checkpoint `name` of the current state.
-    func checkpoint(_ name: String) throws -> SessionCheckpoint {
-        let checkpoint: SessionCheckpoint = SessionCheckpoint(name: name, core: try coreDigest(),
-                                                              frame: try frameDigest(name),
-                                                              accessibility: accessibilityValue())
-        print(checkpoint.probe(code: lastCode))
-        return checkpoint
     }
 
     /// Destroys the render host and checks that no GPU object leaked and no lit part or sheet is left.

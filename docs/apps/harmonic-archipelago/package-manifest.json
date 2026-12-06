@@ -168,7 +168,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift",
-      "sha256": "caabf512fed4e80b3dff2f024590022b650e201ae68b16f0be2ee68de7b22b4b"
+      "sha256": "279f650906b722718a9f4b2fcf57744053b5f50dd8b105dcd5b87ac9dc9d4bf4"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift",
@@ -180,7 +180,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoInputTests.swift",
-      "sha256": "c2fd6fadc18eb416fc20d9d1fde955c0bca4e7e093609fb2f6d15d1cb6155e6a"
+      "sha256": "f6c7d7e397c6f01ccac6e31bb20582215168824ead8c9baa4fc95d334a482c8c"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoLitStillTests.swift",
@@ -204,7 +204,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoSessionTests.swift",
-      "sha256": "556baab5c459483a987c4d45d91b0ab2fa2d0451f060fe84f57d5ffda3222c5c"
+      "sha256": "216243972df29ddf263952a88a413ab299d104b469b538d9dcc0db51ec81dc92"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoStillTests.swift",
@@ -236,7 +236,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoInteraction.swift",
-      "sha256": "fa8146033d6dc6e2dce8f31ac228f99c9e32dfe3463c6e724a4baeee29eb9424"
+      "sha256": "38399ef6e1d51e90ac1b9d887348390a5ad9c25214cd370dafbf36e85a1411ac"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoLook.swift",

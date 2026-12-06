@@ -25,7 +25,7 @@
 //                                     unlit frame; Retry (a new context) draws lit again. The presenter's drawing is
 //                                     private to it, so the seam is driven on `RippleClockworkLitDrawing` itself
 //   F014/F039 memory warning          `shedCaches()` and the system warning, next frame drawn, digest kept
-//   F015/F040 double tap during drag  pointer events through `handlePointer`: the twist's turn is accepted exactly as
+//   F015/F040 double tap during drag  `FaultChecks.doubleTapDuringDrag`: the twist's turn is accepted exactly as
 //                                     the pure controller decides (at most once), a double tap adds none
 //   F018/F043 camera clipping         extreme frame sizes (32 × 640, 640 × 32) are non-blank
 //   F019/F044 two-finger release      two pointers ending together: the pure controller's count, at most one turn,
@@ -43,6 +43,9 @@
 // cases (F015, F019) use the input tests' ring-0 twist (6 tangential moves of 0.375 step travels, one turn). Seed 0
 // everywhere; small frames; at most 120 frames; no sleep, no clock, no wall-clock assertion. Explicit types, plain
 // loops.
+// R03-G06-06 T-R03G0606-045 (agent F): F015 runs the shared `FaultChecks.doubleTapDuringDrag`; `pureActions`,
+// `pointer` and `inputView(for:)` delegate to `FaultChecks.pureActions`, `FaultChecks.pointerActions` and
+// `SceneInteractionView.layOutForwarding(to:size:map:actions:)`. Every test method name and issue text is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -89,37 +92,29 @@ typealias ClockPortForwarder = ExperiencePortForwarder<RippleClockworkAction>
         let fixture: RippleClockworkInputTests.Fixture = try RippleClockworkInputTests.fixture(Self.inputLevel)
         let core: RippleClockworkExperienceCore = try RippleShellTest.kit.core(shell)
         #expect(core.levelID == fixture.level.id, "the shell is at \(core.levelID)")
-        let forwarder: ClockPortForwarder = ClockPortForwarder(port: shell.port, map: RippleShellTest.control)
         let interaction: RippleClockworkInteraction = RippleClockworkInputTests.makePure(fixture)
-        let handler: @MainActor (ClockInteractionOutput) -> Void = { (output: ClockInteractionOutput) in
-            forwarder.deliver(output.actions)
-        }
-        let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction, handler: handler)
-        let size: Vec2 = RippleClockworkInputTests.viewport
-        view.frame = CGRect(x: 0, y: 0, width: size.x, height: size.y)
-        view.layoutIfNeeded()
+        // The forwarding handler replaces this one before the first update (nothing is delivered before it).
+        let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction,
+                                                                      handler: { (_: ClockInteractionOutput) in })
+        let forwarder: ClockPortForwarder = view.layOutForwarding(
+            to: shell.port, size: RippleClockworkInputTests.viewport, map: RippleShellTest.control,
+            actions: { (output: ClockInteractionOutput) -> [RippleClockworkAction] in output.actions })
         view.update(snapshot: fixture.snapshot, state: core.playState, tick: core.playState.lastTick + 1)
         return (view, forwarder)
     }
 
-    /// The number of play actions the pure controller makes for `events` on rc-001 at its start.
+    /// The number of play actions the pure controller makes for `events` on rc-001 at its start (the shared
+    /// `FaultChecks.pureActions`).
     static func pureActions(_ events: [PointerEvent], fixture: RippleClockworkInputTests.Fixture) -> Int {
-        var pure: RippleClockworkInteraction = RippleClockworkInputTests.makePure(fixture)
-        var count: Int = 0
-        for event in events {
-            let output: ClockInteractionOutput = pure.handle(event, viewport: RippleShellTest.viewSize,
-                                                             snapshot: fixture.snapshot, state: fixture.state,
-                                                             tick: RippleClockworkInputTests.tick)
-            count += output.actions.count
-        }
-        return count
+        FaultChecks.pureActions(events, driver: RippleClockworkInputTests.makePure(fixture),
+                                viewport: RippleShellTest.viewSize, snapshot: fixture.snapshot, state: fixture.state,
+                                tick: RippleClockworkInputTests.tick,
+                                actions: { (output: ClockInteractionOutput) -> Int in output.actions.count })
     }
 
-    /// Hands `events` to the shell's canvas; the accepted actions it caused.
+    /// Hands `events` to the shell's canvas; the accepted actions it caused (`FaultChecks.pointerActions`).
     static func pointer(_ shell: RippleShellTest.Shell, _ events: [PointerEvent]) -> Int {
-        let before: Int = shell.engine.acceptedActions
-        for event in events { shell.handlePointer(event, viewSize: RippleShellTest.viewSize) }
-        return shell.engine.acceptedActions - before
+        FaultChecks.pointerActions(shell, events, viewSize: RippleShellTest.viewSize)
     }
 
     /// The touch on ring 0 of rc-001 at the authored camera and the one-pointer twist from it (one turn of dial 0).
@@ -237,38 +232,12 @@ typealias ClockPortForwarder = ExperiencePortForwarder<RippleClockworkAction>
     @Test func doubleTapDuringDragF015F040() async throws {
         let fixture: RippleClockworkInputTests.Fixture = try RippleClockworkInputTests.fixture(Self.inputLevel)
         let twist: (touch: Vec2, events: [PointerEvent]) = try Self.ringTwist(fixture)
-        let events: [PointerEvent] = twist.events
-        let shell: RippleShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
-        // A tap of a second pointer while the twist is held: exactly what the pure controller decides, never twice.
-        let held: Int = events.count - 1
-        var during: [PointerEvent] = Array(events[0..<held])
-        let tapTime: Double = events[held - 1].timestamp
-        during.append(PointerEvent(id: 2, phase: .began, location: twist.touch, timestamp: tapTime))
-        during.append(PointerEvent(id: 2, phase: .ended, location: twist.touch, timestamp: tapTime))
-        during.append(events[held])
-        let expected: Int = Self.pureActions(during, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, during)
-        #expect(accepted == expected && accepted <= 1, "twist + tap: \(accepted) accepted, pure \(expected)")
-
-        // A full twist, then a double tap on the same ring: the twist's one turn, the taps add none.
-        try shell.reset()
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let end: Double = events[events.count - 1].timestamp
-        var sequence: [PointerEvent] = events
-        for tap in 0..<2 {
-            let time: Double = end + 0.05 * Double(tap + 1)
-            sequence.append(PointerEvent(id: 3 + tap, phase: .began, location: twist.touch, timestamp: time))
-            sequence.append(PointerEvent(id: 3 + tap, phase: .ended, location: twist.touch, timestamp: time + 0.01))
-        }
-        let turns: Int = Self.pointer(shell, sequence)
-        #expect(turns == 1, "twist then double tap: \(turns) accepted turns")
-        #expect(Self.pureActions(sequence, fixture: fixture) == 1, "the pure controller makes one turn")
-        #expect(try kit.digest(shell) != opening, "the twist's turn changed the digest")
-        try kit.close(shell, host, label: "F015")
+        // A tap of a second pointer while the twist is held, then a full twist and a double tap on the same ring:
+        // the twist's one turn, the taps add none.
+        try await FaultChecks.doubleTapDuringDrag(kit, gesture: twist.events, tap: twist.touch,
+                                                  pure: { Self.pureActions($0, fixture: fixture) },
+                                                  pointer: { Self.pointer($0, $1) },
+                                                  name: "twist", unit: "turn")
     }
 
     // MARK: - F018/F043 camera clipping

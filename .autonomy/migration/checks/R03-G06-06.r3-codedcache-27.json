@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r3-codedcache-27",
+    "--only-testing",
+    "VisualCoreRenderingTests/CodedPartCacheTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r3-codedcache-27 --only-testing VisualCoreRenderingTests/CodedPartCacheTests",
+  "elapsed_seconds": 4.702,
+  "exit_code": 65,
+  "finished": "2026-12-06T04:03:52+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r3-codedcache-27.log",
+  "log_sha256": "ae19d63545438979f43b296231a6891d7fd093d49ea0f8dfb736daf625168823",
+  "name": "r3-codedcache-27",
+  "started": "2026-12-06T04:03:48+00:00",
+  "timed_out": false
+}

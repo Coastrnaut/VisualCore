@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r3-heldrag-26",
+    "--only-testing",
+    "VisualCoreExperienceHostTests/FaultChecksHeldDragTests",
+    "VisualCoreExperienceHostTests/FaultChecksShaderAndReleaseTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r3-heldrag-26 --only-testing VisualCoreExperienceHostTests/FaultChecksHeldDragTests VisualCoreExperienceHostTests/FaultChecksShaderAndReleaseTests",
+  "elapsed_seconds": 6.078,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:07:20+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r3-heldrag-26.log",
+  "log_sha256": "9d92b1aa830532e6df70002db39341e587c05883b45c8903683047a64f9cfdbd",
+  "name": "r3-heldrag-26",
+  "started": "2026-12-06T04:07:13+00:00",
+  "timed_out": false
+}

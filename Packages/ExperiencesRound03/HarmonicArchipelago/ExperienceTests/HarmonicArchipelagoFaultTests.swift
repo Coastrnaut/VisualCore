@@ -34,8 +34,9 @@
 //                                     private to it, so the seam is driven on `HarmonicArchipelagoLitDrawing` itself
 //   F014/F039 memory warning          `FaultChecks.memoryWarning`: `shedCaches()` and the system warning, next frame
 //                                     drawn, digest kept
-//   F015/F040 double tap during drag  pointer events through `handlePointer`: the drag's action is accepted exactly
-//                                     as the pure controller decides (at most once), a double tap adds none
+//   F015/F040 double tap during drag  `FaultChecks.doubleTapDuringDrag`: pointer events through `handlePointer`: the
+//                                     drag's action is accepted exactly as the pure controller decides (at most
+//                                     once), a double tap adds none
 //   F018/F043 camera clipping         `FaultChecks.cameraClipping`: extreme frame sizes (32 × 640, 640 × 32) are
 //                                     non-blank
 //   F019/F044 two-finger release      two pointers ending together: the pure controller's count, at most one action,
@@ -118,38 +119,27 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
         let fixture: HarmonicArchipelagoInputTests.Fixture = try HarmonicArchipelagoInputTests.fixture(Self.inputLevel)
         let core: HarmonicArchipelagoExperienceCore = try ArchipelagoShellTest.kit.core(shell)
         #expect(core.levelID == fixture.level.id, "the shell is at \(core.levelID)")
-        let forwarder: ArchipelagoPortForwarder = ArchipelagoPortForwarder(port: shell.port,
-                                                                           map: ArchipelagoShellTest.control)
         let view: HarmonicArchipelagoInputView = HarmonicArchipelagoInputView()
-        let size: Vec2 = HarmonicArchipelagoInputTests.viewport
-        view.frame = CGRect(x: 0, y: 0, width: size.x, height: size.y)
-        view.layoutIfNeeded()
-        view.onOutput = { (output: ArchipelagoInteractionOutput) in
-            forwarder.deliver(output.actions)
-        }
+        let forwarder: ArchipelagoPortForwarder = view.layOutForwarding(
+            to: shell.port, size: HarmonicArchipelagoInputTests.viewport, map: ArchipelagoShellTest.control,
+            actions: { (output: ArchipelagoInteractionOutput) -> [HarmonicArchipelagoAction] in output.actions })
         view.update(level: core.play.level, snapshot: fixture.snapshot, state: core.playState,
                     tick: core.playState.lastTick + 1)
         return (view, forwarder)
     }
 
-    /// The number of play actions the pure controller makes for `events` on ha-001 at its start.
+    /// The number of play actions the pure controller makes for `events` on ha-001 at its start (the shared
+    /// `FaultChecks.pureActions`).
     static func pureActions(_ events: [PointerEvent], fixture: HarmonicArchipelagoInputTests.Fixture) -> Int {
-        var pure: HarmonicArchipelagoInteraction = HarmonicArchipelagoInputTests.makePure(fixture)
-        var count: Int = 0
-        for event in events {
-            let output: ArchipelagoInteractionOutput = pure.handle(event, viewport: ArchipelagoShellTest.viewSize,
-                                                                   snapshot: fixture.snapshot, state: fixture.state,
-                                                                   tick: HarmonicArchipelagoInputTests.tick(fixture))
-            count += output.actions.count
-        }
-        return count
+        FaultChecks.pureActions(events, driver: HarmonicArchipelagoInputTests.makePure(fixture),
+                                viewport: ArchipelagoShellTest.viewSize, snapshot: fixture.snapshot,
+                                state: fixture.state, tick: HarmonicArchipelagoInputTests.tick(fixture),
+                                actions: { (output: ArchipelagoInteractionOutput) -> Int in output.actions.count })
     }
 
-    /// Hands `events` to the shell's canvas; the accepted actions it caused.
+    /// Hands `events` to the shell's canvas; the accepted actions it caused (`FaultChecks.pointerActions`).
     static func pointer(_ shell: ArchipelagoShellTest.Shell, _ events: [PointerEvent]) -> Int {
-        let before: Int = shell.engine.acceptedActions
-        for event in events { shell.handlePointer(event, viewSize: ArchipelagoShellTest.viewSize) }
-        return shell.engine.acceptedActions - before
+        FaultChecks.pointerActions(shell, events, viewSize: ArchipelagoShellTest.viewSize)
     }
 
     /// The touch on the first adjustable island of ha-001 whose control a view point picks at the authored camera
@@ -278,38 +268,12 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
     @Test func doubleTapDuringDragF015F040() async throws {
         let fixture: HarmonicArchipelagoInputTests.Fixture = try HarmonicArchipelagoInputTests.fixture(Self.inputLevel)
         let drag: (touch: Vec2, events: [PointerEvent]) = try Self.controlDrag(fixture)
-        let events: [PointerEvent] = drag.events
-        let shell: ArchipelagoShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
-        // A tap of a second pointer while the drag is held: exactly what the pure controller decides, never twice.
-        let held: Int = events.count - 1
-        var during: [PointerEvent] = Array(events[0..<held])
-        let tapTime: Double = events[held - 1].timestamp
-        during.append(PointerEvent(id: 2, phase: .began, location: drag.touch, timestamp: tapTime))
-        during.append(PointerEvent(id: 2, phase: .ended, location: drag.touch, timestamp: tapTime))
-        during.append(events[held])
-        let expected: Int = Self.pureActions(during, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, during)
-        #expect(accepted == expected && accepted <= 1, "drag + tap: \(accepted) accepted, pure \(expected)")
-
-        // A full drag, then a double tap on the same island: the drag's one action, the taps add none.
-        try shell.reset()
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let end: Double = events[events.count - 1].timestamp
-        var sequence: [PointerEvent] = events
-        for tap in 0..<2 {
-            let time: Double = end + 0.05 * Double(tap + 1)
-            sequence.append(PointerEvent(id: 3 + tap, phase: .began, location: drag.touch, timestamp: time))
-            sequence.append(PointerEvent(id: 3 + tap, phase: .ended, location: drag.touch, timestamp: time + 0.01))
-        }
-        let actions: Int = Self.pointer(shell, sequence)
-        #expect(actions == 1, "drag then double tap: \(actions) accepted actions")
-        #expect(Self.pureActions(sequence, fixture: fixture) == 1, "the pure controller makes one action")
-        #expect(try kit.digest(shell) != opening, "the drag's action changed the digest")
-        try kit.close(shell, host, label: "F015")
+        // A tap of a second pointer while the drag is held, then a full drag and a double tap on the same island:
+        // the drag's one action, the taps add none.
+        try await FaultChecks.doubleTapDuringDrag(kit, gesture: drag.events, tap: drag.touch,
+                                                  pure: { Self.pureActions($0, fixture: fixture) },
+                                                  pointer: { Self.pointer($0, $1) },
+                                                  name: "drag", unit: "action")
     }
 
     // MARK: - F018/F043 camera clipping

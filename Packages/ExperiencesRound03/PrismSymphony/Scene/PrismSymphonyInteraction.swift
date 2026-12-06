@@ -31,6 +31,13 @@
 // R03-G06-06 T-R03G0606-035 (agent P1, converge round 1): the pointer set, the `suppressed` and `twisting` flags, the
 // pending count and the shared arms of `handle`, `time(now:)`, `cancel()`, `choose` and `apply` live in the shared
 // `TwistControlSession<Int>`. This file forwards to it, in the same order.
+//
+// R03-G06-06 T-R03G0606-043 (agent T, implement round 3): the touch wrappers of `handle`, `time(now:)` and `cancel()`
+// (finite guard, selection cleared for another level, session, apply, settle) are the shared `TwistTouchHandling`
+// extension; this file supplies its requirements (``session``, ``lastState``, ``lastTick``, ``camera``, ``pending``,
+// ``apply(_:state:tick:)``, `clearTouchSelection()`, `twistIdleOutput()`), so they are public now, and builds the
+// touch-down target. Its `reframe(viewport:)` does nothing (declared once for both protocols): the orbit is framed
+// once, as before.
 import PrismSymphonyCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -195,17 +202,26 @@ public struct PrismSymphonyInteraction: Sendable {
     }
 
     /// The shared session over prism ids (0 … 99) and ring ids (100 + j): the twist flow (it owns the orbit), the
-    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035).
-    var session: TwistControlSession<Int>
+    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035). Public
+    /// for the shared `TwistTouchHandling` (T-R03G0606-043); callers other than this controller should only read it.
+    ///
+    /// Range: any session. Cost: O(1) to read. Deterministic.
+    public var session: TwistControlSession<Int>
     /// The shared twist flow of ``session`` (the keyboard path reads its orbit and resets its view).
     var gesture: TwistControlGesture<Int> {
         get { session.gesture }
         set { session.gesture = newValue }
     }
-    /// The last state seen, for the texts of outputs that come from `time(now:)`.
-    var lastState: PrismSymphonyState?
-    /// The last tick seen, for an action that would come from `time(now:)`.
-    var lastTick: Int = 0
+    /// The last state seen, for the texts of outputs that come from `time(now:)`; nil before any input. Public for
+    /// the shared `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: nil or any state. Cost: O(1) to read. Deterministic.
+    public var lastState: PrismSymphonyState?
+    /// The last tick seen, for an action that would come from `time(now:)`; 0 before any pointer event. Public for
+    /// the shared `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: any tick. Cost: O(1) to read. Deterministic.
+    public var lastTick: Int = 0
 
     /// A controller at the authored view with nothing selected and nothing pending (clarification 4: nothing is
     /// restored). The orbit limits are `SphereFraming.orbitLimits(centre:radius:)` of the snapshot's bounding sphere.
@@ -257,29 +273,22 @@ public struct PrismSymphonyInteraction: Sendable {
     ///
     /// The first `began` of a touch picks on `snapshot` with ``camera``; later events of the same touch use that pick
     /// and that twist whatever `snapshot` or `viewport` they carry. A snapshot or state of another level first clears
-    /// the selection and the pending count. A non-finite location or timestamp is ignored (nothing changes).
+    /// the selection and the pending count. A non-finite location or timestamp is ignored (nothing changes). The body
+    /// is the shared `TwistTouchHandling.handleTwistTouch` (T-R03G0606-043).
     ///
     /// Range: any event; `tick` ≥ 0 is expected (the rules refuse a stale one). Cost: O(1) plus the shared flow; a
     /// touch-down adds one pick and one twist. Deterministic.
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: PrismSceneSnapshot,
                                 state: PrismSymphonyState, tick: Int) -> PrismInteractionOutput {
-        lastState = state
-        lastTick = tick
-        guard event.location.isFinite, event.timestamp.isFinite else { return output() }
         let usable: Bool = belongs(snapshot) && consistent(state)
-        if !usable { selection = nil }
-        let view: OrbitCamera = camera
         let level: PrismSymphonyLevel = self.level
         let settings: PrismSymphonyInputSettings = self.settings
-        let result: TwistGestureOutput<Int> = session.handle(event, viewport: viewport, usable: usable,
-                                                             ended: Self.hasEnded(state.status), target: {
-            () -> TwistTarget<Int> in
+        return handleTwistTouch(event, viewport: viewport, state: state, tick: tick, usable: usable,
+                                ended: Self.hasEnded(state.status), target: {
+            (view: OrbitCamera) -> TwistTarget<Int> in
             Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
                              settings: settings, usable: usable)
         })
-        let out: PrismInteractionOutput = apply(result, state: state, tick: tick)
-        session.settle()
-        return out
     }
 
     /// Selects adjustable prism `prism` for accessibility focus or a keyboard path (nil: focus left the parts).
@@ -316,26 +325,20 @@ public struct PrismSymphonyInteraction: Sendable {
 
     /// Advances the shared flow's time-based transitions (the tap and double-tap timeouts) to `now`, a time on the
     /// same clock as the event timestamps; a tap recognized here reads its ring with the last state seen. A
-    /// non-finite time changes nothing.
+    /// non-finite time changes nothing. The body is the shared `TwistTouchHandling.timeTwistTouch`.
     ///
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> PrismInteractionOutput {
-        guard now.isFinite else { return output() }
-        let result: TwistGestureOutput<Int> = session.time(now: now)
-        return apply(result, state: lastState, tick: lastTick)
+        timeTwistTouch(now: now)
     }
 
     /// A system cancel (incoming call, Control Centre, teardown): every pointer is forgotten, a twist ends with no
-    /// action and clears its pending count, a camera gesture stops where it is.
+    /// action and clears its pending count, a camera gesture stops where it is. The body is the shared
+    /// `TwistTouchHandling.cancelTwistTouch`.
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> PrismInteractionOutput {
-        let result: TwistGestureOutput<Int> = session.cancel()
-        var out: PrismInteractionOutput = apply(result, state: lastState, tick: lastTick)
-        out.actions = []
-        session.settle()
-        out.pending = pending
-        return out
+        cancelTwistTouch()
     }
 
     // MARK: - Touch-down target
@@ -378,7 +381,10 @@ public struct PrismSymphonyInteraction: Sendable {
 
     /// Applies the shared flow's events in order to the selection, the pending count, the actions and the feedback.
     /// `state` (nil: the level's start) supplies the current index of a commit and the judgement of a ring reading.
-    mutating func apply(_ result: TwistGestureOutput<Int>, state: PrismSymphonyState?,
+    /// Public for the shared `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: any flow output. Cost: O(events) plus a reading. Deterministic.
+    public mutating func apply(_ result: TwistGestureOutput<Int>, state: PrismSymphonyState?,
                         tick: Int) -> PrismInteractionOutput {
         var actions: [PrismSymphonyAction] = []
         var feedback: [PrismFeedback] = []
@@ -450,6 +456,20 @@ public struct PrismSymphonyInteraction: Sendable {
         return SteppedCommit.wrap(current + steps, places: count) // R03-G06-06 T-011 (lift L2)
     }
 
+    /// Clears the selection for input of another level and nothing else (the shared session forgets the pending count
+    /// itself); `TwistTouchHandling` calls it (T-R03G0606-043).
+    ///
+    /// Range: any time. Cost: O(1). Deterministic.
+    public mutating func clearTouchSelection() {
+        selection = nil
+    }
+
+    /// Does nothing: the orbit is framed once and never follows the aspect. Declared here because both
+    /// `TwistTouchHandling` and `SceneInteractionDriving` give a no-op default and the conformance needs one witness.
+    ///
+    /// Range: any viewport. Cost: O(1). Deterministic.
+    public mutating func reframe(viewport: Vec2) {}
+
     /// Selects `part` (or nothing); a pending count on another prism is discarded first (the shared
     /// `TwistControlSession.choose(keeping:)`). Cost: O(1).
     mutating func choose(_ part: PrismSelection?) {
@@ -504,4 +524,18 @@ public struct PrismSymphonyInteraction: Sendable {
         PrismInteractionOutput(actions: actions, selection: selection, pending: pending, cameraChanged: cameraChanged,
                                feedback: feedback)
     }
+
+    /// The output of an input that changes nothing (`TwistTouchHandling`, T-R03G0606-043): `output()`
+    /// with no action, no camera change and no feedback.
+    ///
+    /// Range: any time. Cost: O(1). Deterministic.
+    public func twistIdleOutput() -> PrismInteractionOutput {
+        output()
+    }
 }
+
+/// The shared touch wrappers (`handle`, `time(now:)`, `cancel()`) of the twist session (T-R03G0606-043).
+extension PrismSymphonyInteraction: TwistTouchHandling {}
+
+/// The actions and pending turn the shared touch wrappers read and write (T-R03G0606-043).
+extension PrismInteractionOutput: TwistTouchOutput {}

@@ -35,6 +35,9 @@
 // and still publishing delegate to the shared kits (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog` in
 // VisualCoreScenes; `SceneAccessibilityProbe`, `placeForTesting` in VisualCoreUI; `StillProbe.publish`, which writes
 // the same PNG bytes); every probe line is unchanged.
+// R03-G06-06 T-R03G0606-046 (agent A): `makeView` delegates to `mountForTesting` in VisualCoreUI (placement, then every
+// output into a fresh log, as the private handler did; the init handler is a no-op the mount replaces); every probe
+// line is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -95,14 +98,12 @@ typealias HelixOutputLog = SceneOutputLog<HelixInteractionOutput>
 
     /// A fresh input view over `fixture` at the phone viewport, and the log of its handler outputs.
     static func makeView(_ fixture: Fixture) -> (view: HarmonicHelixInputView, log: HelixOutputLog) {
-        let log: HelixOutputLog = HelixOutputLog()
         let interaction: HarmonicHelixInteraction = HarmonicHelixInteraction(level: fixture.level,
                                                                              snapshot: fixture.snapshot)
-        let handler: @MainActor (HelixInteractionOutput) -> Void = { (output: HelixInteractionOutput) in
-            log.record(output)
+        let view: HarmonicHelixInputView = HarmonicHelixInputView(interaction: interaction) {
+            (_: HelixInteractionOutput) in
         }
-        let view: HarmonicHelixInputView = HarmonicHelixInputView(interaction: interaction, handler: handler)
-        view.placeForTesting(viewport: viewport)
+        let log: HelixOutputLog = view.mountForTesting(viewport: viewport)
         view.update(snapshot: fixture.snapshot, state: fixture.state, tick: tick)
         return (view, log)
     }

@@ -39,6 +39,12 @@
 // live in the shared `TwistControlSession<ArchipelagoGestureID>`; the first snapshot's bounding sphere, the framed
 // aspect and the body of `reframe(viewport:)` in the shared `SphereFramer`. This file forwards to them, in the same
 // order. The shared re-frame does nothing while a pointer is down, a guard this file's copy lacked.
+//
+// R03-G06-06 T-R03G0606-043 (agent T, implement round 3): the touch wrappers of `handle`, `time(now:)` and `cancel()`
+// (finite guard, selection cleared for another level, re-frame on a touch-down, session, apply, settle) are the shared
+// `TwistTouchHandling` extension; this file supplies its requirements (``session``, ``lastState``, ``lastTick``,
+// ``camera``, ``pending``, ``reframe(viewport:)``, ``apply(_:state:tick:)``, `clearTouchSelection()`,
+// `twistIdleOutput()`), so they and `ArchipelagoGestureID` are public now, and builds the touch-down target.
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -178,8 +184,11 @@ public struct ArchipelagoInteractionOutput: Sendable, Equatable {
 }
 
 /// The control id of the shared twist flow: an island control (adjustable or fixed), an island fixed in both, or a
-/// bridge. Internal: the public surface speaks in ``ArchipelagoControl`` and ``ArchipelagoSelection``.
-enum ArchipelagoGestureID: Sendable, Hashable {
+/// bridge. Public only because the shared `TwistTouchHandling` names the session's id (R03-G06-06 T-R03G0606-043);
+/// the rest of the public surface speaks in ``ArchipelagoControl`` and ``ArchipelagoSelection``.
+///
+/// Range: island and bridge indices of the level. Cost: O(1). Deterministic.
+public enum ArchipelagoGestureID: Sendable, Hashable {
     /// A control of an island; its limit in the flow says whether it is fixed.
     case control(ArchipelagoControl)
     /// An island fixed in both controls (selectable only).
@@ -225,17 +234,26 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     }
 
     /// The shared session over island controls, fixed islands and bridges: the twist flow (it owns the orbit), the
-    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035).
-    var session: TwistControlSession<ArchipelagoGestureID>
+    /// pointers down, the `suppressed` and `twisting` flags and the pending count (R03-G06-06 T-R03G0606-035). Public
+    /// for the shared `TwistTouchHandling` (T-R03G0606-043); callers other than this controller should only read it.
+    ///
+    /// Range: any session. Cost: O(1) to read. Deterministic.
+    public var session: TwistControlSession<ArchipelagoGestureID>
     /// The shared twist flow of ``session`` (the keyboard path reads its orbit and resets its view).
     var gesture: TwistControlGesture<ArchipelagoGestureID> {
         get { session.gesture }
         set { session.gesture = newValue }
     }
-    /// The last state seen, for the texts of outputs that come from `time(now:)`.
-    var lastState: HarmonicArchipelagoState?
-    /// The last tick seen, for an action that would come from `time(now:)`.
-    var lastTick: Int = 0
+    /// The last state seen, for the texts of outputs that come from `time(now:)`; nil before any input. Public for
+    /// the shared `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: nil or any state. Cost: O(1) to read. Deterministic.
+    public var lastState: HarmonicArchipelagoState?
+    /// The last tick seen, for an action that would come from `time(now:)`; 0 before any pointer event. Public for
+    /// the shared `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: any tick. Cost: O(1) to read. Deterministic.
+    public var lastTick: Int = 0
 
     /// A controller at the first view with nothing selected and nothing pending (clarification 3: nothing is
     /// restored). The orbit limits are `SphereFraming.orbitLimits(centre:radius:aspect:)` of the snapshot's bounding
@@ -289,30 +307,23 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     ///
     /// The first `began` of a touch picks on `snapshot` with ``camera``; later events of the same touch use that pick
     /// and that twist whatever `snapshot` or `viewport` they carry. A snapshot or state of another level first clears
-    /// the selection and the pending count. A non-finite location or timestamp is ignored (nothing changes).
+    /// the selection and the pending count. A non-finite location or timestamp is ignored (nothing changes). The first
+    /// `began` of a touch (no other pointer down) re-frames for the viewport first (``reframe(viewport:)``). The body
+    /// is the shared `TwistTouchHandling.handleTwistTouch` (T-R03G0606-043).
     ///
     /// Range: any event; `tick` ≥ 0 is expected (the rules refuse a stale one). Cost: O(1) plus the shared flow; a
     /// touch-down adds one pick and one twist. Deterministic.
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: ArchipelagoSceneSnapshot,
                                 state: HarmonicArchipelagoState, tick: Int) -> ArchipelagoInteractionOutput {
-        lastState = state
-        lastTick = tick
-        guard event.location.isFinite, event.timestamp.isFinite else { return output() }
         let usable: Bool = belongs(snapshot) && consistent(state)
-        if !usable { selection = nil }
-        if event.phase == .began, session.pointers.isEmpty { reframe(viewport: viewport) }
-        let view: OrbitCamera = camera
         let level: HarmonicArchipelagoLevel = self.level
         let settings: ArchipelagoInputSettings = self.settings
-        let result: TwistGestureOutput<ArchipelagoGestureID> = session.handle(
-            event, viewport: viewport, usable: usable, ended: Self.hasEnded(state.status), target: {
-                () -> TwistTarget<ArchipelagoGestureID> in
-                Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
-                                 settings: settings, usable: usable)
-            })
-        let out: ArchipelagoInteractionOutput = apply(result, state: state, tick: tick)
-        session.settle()
-        return out
+        return handleTwistTouch(event, viewport: viewport, state: state, tick: tick, usable: usable,
+                                ended: Self.hasEnded(state.status), target: {
+            (view: OrbitCamera) -> TwistTarget<ArchipelagoGestureID> in
+            Self.touchTarget(event, viewport: viewport, snapshot: snapshot, camera: view, level: level,
+                             settings: settings, usable: usable)
+        })
     }
 
     /// Selects island `island` for accessibility focus or a keyboard path (nil: focus left the parts). Choosing
@@ -348,26 +359,20 @@ public struct HarmonicArchipelagoInteraction: Sendable {
 
     /// Advances the shared flow's time-based transitions (the tap and double-tap timeouts) to `now`, a time on the
     /// same clock as the event timestamps; a tap recognized here reads its bridge or fixed island with the last state
-    /// seen. A non-finite time changes nothing.
+    /// seen. A non-finite time changes nothing. The body is the shared `TwistTouchHandling.timeTwistTouch`.
     ///
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> ArchipelagoInteractionOutput {
-        guard now.isFinite else { return output() }
-        let result: TwistGestureOutput<ArchipelagoGestureID> = session.time(now: now)
-        return apply(result, state: lastState, tick: lastTick)
+        timeTwistTouch(now: now)
     }
 
     /// A system cancel (incoming call, Control Centre, teardown): every pointer is forgotten, a twist ends with no
-    /// action and clears its pending count, a camera gesture stops where it is.
+    /// action and clears its pending count, a camera gesture stops where it is. The body is the shared
+    /// `TwistTouchHandling.cancelTwistTouch`.
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> ArchipelagoInteractionOutput {
-        let result: TwistGestureOutput<ArchipelagoGestureID> = session.cancel()
-        var out: ArchipelagoInteractionOutput = apply(result, state: lastState, tick: lastTick)
-        out.actions = []
-        session.settle()
-        out.pending = pending
-        return out
+        cancelTwistTouch()
     }
 
     /// Re-frames the orbit for the aspect of `viewport` (R03-G04-07 research D9, plan I7), only between touches (a
@@ -427,8 +432,11 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     // MARK: - Flow events
 
     /// Applies the shared flow's events in order to the selection, the pending count, the actions and the feedback.
-    /// `state` (nil: the level's start) supplies the current value of a commit and the readings.
-    mutating func apply(_ result: TwistGestureOutput<ArchipelagoGestureID>, state: HarmonicArchipelagoState?,
+    /// `state` (nil: the level's start) supplies the current value of a commit and the readings. Public for the shared
+    /// `TwistTouchHandling` (T-R03G0606-043).
+    ///
+    /// Range: any flow output. Cost: O(events) plus a reading. Deterministic.
+    public mutating func apply(_ result: TwistGestureOutput<ArchipelagoGestureID>, state: HarmonicArchipelagoState?,
                         tick: Int) -> ArchipelagoInteractionOutput {
         var actions: [HarmonicArchipelagoAction] = []
         var feedback: [ArchipelagoFeedback] = []
@@ -514,6 +522,14 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         }
     }
 
+    /// Clears the selection for input of another level and nothing else (the shared session forgets the pending count
+    /// itself); `TwistTouchHandling` calls it (T-R03G0606-043).
+    ///
+    /// Range: any time. Cost: O(1). Deterministic.
+    public mutating func clearTouchSelection() {
+        selection = nil
+    }
+
     /// Selects `part` (or nothing); a pending count on another island is discarded first (the shared
     /// `TwistControlSession.choose(keeping:)`). Cost: O(1).
     mutating func choose(_ part: ArchipelagoSelection?) {
@@ -557,4 +573,18 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         ArchipelagoInteractionOutput(actions: actions, selection: selection, pending: pending,
                                      cameraChanged: cameraChanged, feedback: feedback)
     }
+
+    /// The output of an input that changes nothing (`TwistTouchHandling`, T-R03G0606-043): `output()`
+    /// with no action, no camera change and no feedback.
+    ///
+    /// Range: any time. Cost: O(1). Deterministic.
+    public func twistIdleOutput() -> ArchipelagoInteractionOutput {
+        output()
+    }
 }
+
+/// The shared touch wrappers (`handle`, `time(now:)`, `cancel()`) of the twist session (T-R03G0606-043).
+extension HarmonicArchipelagoInteraction: TwistTouchHandling {}
+
+/// The actions and pending turn the shared touch wrappers read and write (T-R03G0606-043).
+extension ArchipelagoInteractionOutput: TwistTouchOutput {}

@@ -152,7 +152,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresLitDrawing.swift",
-      "sha256": "6e7863230547e2d3b0fdd66ce8ca59125c208d0f305a89be57eda1bf6bb92288"
+      "sha256": "cb73814140ee5b54d51310f4f52bd2bd28808f2386e9d7e926d658bff7fdc22b"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresPresenter.swift",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresFaultTests.swift",
-      "sha256": "6130a4d8a44b4b340e66f5e68fdcda61429af73161f1a49d4583cb71f0eb3577"
+      "sha256": "ddda53d9b0e03f3824955f76703911a51cd1e953e6be7e89037cff65e773e8b2"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift",
@@ -176,7 +176,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresInputTests.swift",
-      "sha256": "31f4b9239e502c4cfebc688f24edab2ed0c98676030defedb820dad2a652d2f8"
+      "sha256": "87a784a1bad9c9ad4a9c74c4b2e18b71877ee72a7bfbb04fd5e0f4daf4b6243f"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLitStillTests.swift",
@@ -200,7 +200,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresSessionTests.swift",
-      "sha256": "f11c40b5385acaf26a71d4957d2f2eede2e6a31703d16f0f3d64c3fe20e2de34"
+      "sha256": "50936fe0e72581c31ada52125d64fe55e4f474e84421746a7ab1aefad685e962"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresStillTests.swift",

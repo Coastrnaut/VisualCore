@@ -20,8 +20,8 @@
 //                                     itself; the shell's typed path for a throwing setup (`experience.setup-failed`)
 //                                     cannot be reached without a presenter seam (see the report)
 //   F014/F039 memory warning          `shedCaches()` and the system warning, next frame drawn, digest kept
-//   F015/F040 double tap during drag  pointer events through `handlePointer`: the drag's turn is accepted exactly
-//                                     as the pure controller decides (at most once), a double tap adds none
+//   F015/F040 double tap during drag  `FaultChecks.doubleTapDuringDrag`: the drag's turn is accepted exactly as the
+//                                     pure controller decides (at most once), a double tap adds none
 //   F018/F043 camera clipping         extreme frame sizes (32 × 640, 640 × 32) are non-blank
 //   F019/F044 two-finger release      two pointers ending together: the pure controller's count, at most one turn,
 //                                     repeated ends add none
@@ -41,6 +41,9 @@
 // `dial.set [.nan, 1]`, tampered payload `{"level":"hh-002"}`, hh-005 opened after four wins); F011, F013, F015, F019
 // and F024 (input view, lit drawing seam, pointers) stay here on the kit's helpers; the forwarder is the shared
 // `ExperiencePortForwarder<HarmonicHelixAction>`. Every test method name and issue text is unchanged.
+// R03-G06-06 T-R03G0606-045 (agent F): F015 runs the shared `FaultChecks.doubleTapDuringDrag`; `pureActions`,
+// `pointer` and `inputView(for:)` delegate to `FaultChecks.pureActions`, `FaultChecks.pointerActions` and
+// `SceneInteractionView.layOutForwarding(to:size:map:actions:)`. Every test method name and issue text is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -79,37 +82,29 @@ typealias HelixPortForwarder = ExperiencePortForwarder<HarmonicHelixAction>
         let fixture: HarmonicHelixInputTests.Fixture = try HarmonicHelixInputTests.fixture()
         let core: HarmonicHelixExperienceCore = try HelixShellTest.kit.core(shell)
         #expect(core.levelID == fixture.level.id, "the shell is at \(core.levelID)")
-        let forwarder: HelixPortForwarder = HelixPortForwarder(port: shell.port, map: HelixShellTest.control)
         let interaction: HarmonicHelixInteraction = HarmonicHelixInputTests.makePure(fixture)
-        let handler: @MainActor (HelixInteractionOutput) -> Void = { (output: HelixInteractionOutput) in
-            forwarder.deliver(output.actions)
-        }
-        let view: HarmonicHelixInputView = HarmonicHelixInputView(interaction: interaction, handler: handler)
-        let size: Vec2 = HarmonicHelixInputTests.viewport
-        view.frame = CGRect(x: 0, y: 0, width: size.x, height: size.y)
-        view.layoutIfNeeded()
+        // The forwarding handler replaces this one before the first update (nothing is delivered before it).
+        let view: HarmonicHelixInputView = HarmonicHelixInputView(interaction: interaction,
+                                                                  handler: { (_: HelixInteractionOutput) in })
+        let forwarder: HelixPortForwarder = view.layOutForwarding(
+            to: shell.port, size: HarmonicHelixInputTests.viewport, map: HelixShellTest.control,
+            actions: { (output: HelixInteractionOutput) -> [HarmonicHelixAction] in output.actions })
         view.update(snapshot: fixture.snapshot, state: core.playState, tick: core.playState.lastTick + 1)
         return (view, forwarder)
     }
 
-    /// The number of play actions the pure controller makes for `events` on hh-001 at its start.
+    /// The number of play actions the pure controller makes for `events` on hh-001 at its start (the shared
+    /// `FaultChecks.pureActions`).
     static func pureActions(_ events: [PointerEvent], fixture: HarmonicHelixInputTests.Fixture) -> Int {
-        var pure: HarmonicHelixInteraction = HarmonicHelixInputTests.makePure(fixture)
-        var count: Int = 0
-        for event in events {
-            let output: HelixInteractionOutput = pure.handle(event, viewport: HelixShellTest.viewSize,
-                                                             snapshot: fixture.snapshot, state: fixture.state,
-                                                             tick: HarmonicHelixInputTests.tick)
-            count += output.actions.count
-        }
-        return count
+        FaultChecks.pureActions(events, driver: HarmonicHelixInputTests.makePure(fixture),
+                                viewport: HelixShellTest.viewSize, snapshot: fixture.snapshot, state: fixture.state,
+                                tick: HarmonicHelixInputTests.tick,
+                                actions: { (output: HelixInteractionOutput) -> Int in output.actions.count })
     }
 
-    /// Hands `events` to the shell's canvas; the accepted actions it caused.
+    /// Hands `events` to the shell's canvas; the accepted actions it caused (`FaultChecks.pointerActions`).
     static func pointer(_ shell: HelixShellTest.Shell, _ events: [PointerEvent]) -> Int {
-        let before: Int = shell.engine.acceptedActions
-        for event in events { shell.handlePointer(event, viewSize: HelixShellTest.viewSize) }
-        return shell.engine.acceptedActions - before
+        FaultChecks.pointerActions(shell, events, viewSize: HelixShellTest.viewSize)
     }
 
     /// The touch on spiral 0 of hh-001 at the authored camera and one step of a two-step drag along it.
@@ -235,37 +230,12 @@ typealias HelixPortForwarder = ExperiencePortForwarder<HarmonicHelixAction>
         let fixture: HarmonicHelixInputTests.Fixture = try HarmonicHelixInputTests.fixture()
         let drag: (touch: Vec2, step: Vec2) = try Self.spiralDrag(fixture)
         let events: [PointerEvent] = ScenePointerScript.drag(from: drag.touch, step: drag.step, moves: 4)
-        let shell: HelixShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
-        // A tap of a second pointer while the drag is held: exactly what the pure controller decides, never twice.
-        let held: Int = events.count - 1
-        var during: [PointerEvent] = Array(events[0..<held])
-        let tapTime: Double = events[held - 1].timestamp
-        during.append(PointerEvent(id: 2, phase: .began, location: drag.touch, timestamp: tapTime))
-        during.append(PointerEvent(id: 2, phase: .ended, location: drag.touch, timestamp: tapTime))
-        during.append(events[held])
-        let expected: Int = Self.pureActions(during, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, during)
-        #expect(accepted == expected && accepted <= 1, "drag + tap: \(accepted) accepted, pure \(expected)")
-
-        // A full drag, then a double tap on the same spiral: the drag's one turn, the taps add none.
-        try shell.reset()
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let end: Double = events[events.count - 1].timestamp
-        var sequence: [PointerEvent] = events
-        for tap in 0..<2 {
-            let time: Double = end + 0.05 * Double(tap + 1)
-            sequence.append(PointerEvent(id: 3 + tap, phase: .began, location: drag.touch, timestamp: time))
-            sequence.append(PointerEvent(id: 3 + tap, phase: .ended, location: drag.touch, timestamp: time + 0.01))
-        }
-        let turns: Int = Self.pointer(shell, sequence)
-        #expect(turns == 1, "drag then double tap: \(turns) accepted turns")
-        #expect(Self.pureActions(sequence, fixture: fixture) == 1, "the pure controller makes one turn")
-        #expect(try kit.digest(shell) != opening, "the drag's turn changed the digest")
-        try kit.close(shell, host, label: "F015")
+        // A tap of a second pointer while the drag is held, then a full drag and a double tap on the same spiral:
+        // the drag's one turn, the taps add none.
+        try await FaultChecks.doubleTapDuringDrag(kit, gesture: events, tap: drag.touch,
+                                                  pure: { Self.pureActions($0, fixture: fixture) },
+                                                  pointer: { Self.pointer($0, $1) },
+                                                  name: "drag", unit: "turn")
     }
 
     // MARK: - F018/F043 camera clipping

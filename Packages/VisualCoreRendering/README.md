@@ -602,3 +602,12 @@ resize, render and teardown forwarding over a `LitDrawingLifecycle`, and `GlowLi
 `LitPartDrawing`), and Ripple Clockwork keeps its own lifecycle because a sheet build failure must not drop its other
 parts to the unlit fallback. For tests only: `SceneAccessibilityProbe`, `mountForTesting(viewport:)`,
 `deliveredTime(now:)` (VisualCoreUI) and `StillProbe.publish(_:probe:id:folder:)`.
+
+In convergence round 2 `CodedPartCache<Key>` (VisualCoreRendering) took over the coded-part reuse of the lit drawings
+(an entry is coded again only when its source mesh changed; the `codings` counter and the "codes:" refusal reason),
+adopted by Gradient Locksmith and Color Alchemy Spires with every still and coding count unchanged. For tests only:
+`FaultChecks.doubleTapDuringDrag` with `tapDuringHeldEvents`, `doubleTapAfterEvents`, `pureActions` and
+`pointerActions` (F015, five games), `SceneInteractionView.layOutForwarding(to:size:map:actions:)`, and on
+`SceneAccessibilityProbe` the frame checks (`frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`,
+`frameDeviation(_:from:)`), `actionNames(of:)`, `perform(_:on:)` and the element–entry–pure parity runner
+`driveAccessibility` with `AccessibilityStepTrace`.

@@ -33,8 +33,9 @@
 //                                     is private to it, so the seam is driven on `ColorAlchemySpiresLitDrawing` itself
 //   F014/F039 memory warning          `FaultChecks.memoryWarning`: `shedCaches()` and the system warning, next frame
 //                                     drawn, digest kept
-//   F015/F040 double tap during drag  pointer events through `handlePointer`: the carry's place is accepted exactly
-//                                     as the pure controller decides (at most once), a double tap adds none
+//   F015/F040 double tap during drag  `FaultChecks.doubleTapDuringDrag`: pointer events through `handlePointer`: the
+//                                     carry's place is accepted exactly as the pure controller decides (at most
+//                                     once), a double tap adds none
 //   F018/F043 camera clipping         `FaultChecks.cameraClipping`: extreme frame sizes (32 × 640, 640 × 32) are
 //                                     non-blank
 //   F019/F044 two-finger release      two pointers ending together: the pure controller's count, at most one action,
@@ -148,35 +149,26 @@ import VisualCoreUI
         let fixture: ColorAlchemySpiresInputTests.Fixture = try Self.fixture()
         let core: ColorAlchemySpiresExperienceCore = try SpiresShellTest.kit.core(shell)
         #expect(core.play.level.id == fixture.level.id, "the shell is at \(core.play.level.id)")
-        let forwarder: Forwarder = Forwarder(port: shell.port, map: ColorAlchemySpiresPresenter.control(for:))
         let view: ColorAlchemySpiresInputView = ColorAlchemySpiresInputView()
-        view.frame = CGRect(x: 0, y: 0, width: Self.viewSize.x, height: Self.viewSize.y)
-        view.layoutIfNeeded()
-        view.onOutput = { (output: SpireInteractionOutput) in
-            forwarder.deliver(output.actions)
-        }
+        let forwarder: Forwarder = view.layOutForwarding(
+            to: shell.port, size: Self.viewSize, map: ColorAlchemySpiresPresenter.control(for:),
+            actions: { (output: SpireInteractionOutput) -> [ColorAlchemySpiresAction] in output.actions })
         view.update(level: core.play.level, snapshot: fixture.snapshot, state: core.playState)
         return (view, forwarder)
     }
 
-    /// The number of play actions the pure controller makes for `events` on cas-001 at its start.
+    /// The number of play actions the pure controller makes for `events` on cas-001 at its start (the shared
+    /// `FaultChecks.pureActions`).
     static func pureActions(_ events: [PointerEvent], fixture: ColorAlchemySpiresInputTests.Fixture) -> Int {
-        var pure: ColorAlchemySpiresInteraction = ColorAlchemySpiresInputTests.makePure(fixture, view: Self.viewSize)
-        var count: Int = 0
-        for event in events {
-            let output: SpireInteractionOutput = pure.handle(event, viewport: Self.viewSize,
-                                                             snapshot: fixture.snapshot, state: fixture.state,
-                                                             tick: fixture.state.lastTick)
-            count += output.actions.count
-        }
-        return count
+        FaultChecks.pureActions(events, driver: ColorAlchemySpiresInputTests.makePure(fixture, view: Self.viewSize),
+                                viewport: Self.viewSize, snapshot: fixture.snapshot, state: fixture.state,
+                                tick: fixture.state.lastTick,
+                                actions: { (output: SpireInteractionOutput) -> Int in output.actions.count })
     }
 
-    /// Hands `events` to the shell's canvas; the accepted actions it caused.
+    /// Hands `events` to the shell's canvas; the accepted actions it caused (`FaultChecks.pointerActions`).
     static func pointer(_ shell: SpiresShellTest.Shell, _ events: [PointerEvent]) -> Int {
-        let before: Int = shell.engine.acceptedActions
-        for event in events { shell.handlePointer(event, viewSize: Self.viewSize) }
-        return shell.engine.acceptedActions - before
+        FaultChecks.pointerActions(shell, events, viewSize: Self.viewSize)
     }
 
     /// The carry of the first move of cas-001 at the authored camera: the view points of tray slot k and plinth c,
@@ -304,41 +296,14 @@ import VisualCoreUI
     @Test func doubleTapDuringDragF015F040() async throws {
         let fixture: ColorAlchemySpiresInputTests.Fixture = try Self.fixture()
         let drag: (slot: Vec2, plinth: Vec2, events: [PointerEvent]) = try Self.carry(fixture)
-        let events: [PointerEvent] = drag.events
-        let shell: SpiresShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
-        // A tap of a second pointer while the carry is held: exactly what the pure controller decides, never twice.
-        let held: Int = events.count - 1
-        var during: [PointerEvent] = Array(events[0..<held])
-        let tapTime: Double = events[held - 1].timestamp
-        during.append(PointerEvent(id: 2, phase: .began, location: drag.plinth, timestamp: tapTime))
-        during.append(PointerEvent(id: 2, phase: .ended, location: drag.plinth, timestamp: tapTime))
-        during.append(events[held])
-        let expected: Int = Self.pureActions(during, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, during)
-        #expect(accepted == expected && accepted <= 1, "carry + tap: \(accepted) accepted, pure \(expected)")
-
-        // A full carry, then a double tap on the same plinth: the carry's one place, the taps add none.
-        try shell.reset()
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let end: Double = events[events.count - 1].timestamp
-        var sequence: [PointerEvent] = events
-        for tap in 0..<2 {
-            let time: Double = end + 0.05 * Double(tap + 1)
-            sequence.append(PointerEvent(id: 3 + tap, phase: .began, location: drag.plinth, timestamp: time))
-            sequence.append(PointerEvent(id: 3 + tap, phase: .ended, location: drag.plinth, timestamp: time + 0.01))
-        }
-        let actions: Int = Self.pointer(shell, sequence)
-        #expect(actions == 1, "carry then double tap: \(actions) accepted actions")
-        // The pure controller keeps the opening state, so a tap on the plinth it just filled proposes a second action;
-        // the shell's core refuses it (the stack is full), so exactly one is accepted.
-        let pureCount: Int = Self.pureActions(sequence, fixture: fixture)
-        #expect(pureCount >= actions, "the pure controller proposes at least the accepted action, made \(pureCount)")
-        #expect(try kit.digest(shell) != opening, "the carry's place changed the digest")
-        try kit.close(shell, host, label: "F015")
+        // A tap of a second pointer on plinth c while the carry is held, then a full carry and a double tap on the
+        // same plinth. The pure controller keeps the opening state, so a tap on the plinth it just filled proposes a
+        // second action; the shell's core refuses it (the stack is full), so exactly one is accepted.
+        try await FaultChecks.doubleTapDuringDrag(kit, gesture: drag.events, tap: drag.plinth,
+                                                  pure: { Self.pureActions($0, fixture: fixture) },
+                                                  pointer: { Self.pointer($0, $1) },
+                                                  name: "carry", unit: "action", effect: "place",
+                                                  pureRule: .atLeastAccepted)
     }
 
     // MARK: - F018/F043 camera clipping

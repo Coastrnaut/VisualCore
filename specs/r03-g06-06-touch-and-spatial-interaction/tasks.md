@@ -347,24 +347,24 @@ spot-checked by the lead) found five bodies two or more games still repeat. Not 
 Helix's straight-drag gesture flow and Ripple Clockwork's unsuppressed twist arms are different mechanics, not copies
 of `TwistControlSession` (moving them would change behaviour); bodies under eight lines stay.
 
-- [ ] T-R03G0606-042 Lift the coded-part cache of the lit drawings (`CodedPart`, the reuse loop, the codings counter,
+- [X] T-R03G0606-042 Lift the coded-part cache of the lit drawings (`CodedPart`, the reuse loop, the codings counter,
   the "codes:" failure text, the backdrop append) into VisualCoreRendering as `CodedPartCache<Key>` with tests;
   Gradient Locksmith and Color Alchemy Spires delegate with every still, parity probe and coding count unchanged per
-  FR-R03G0606-012 (partial: two ~30-line copies).
-- [ ] T-R03G0606-043 Lift the touch wrappers around `TwistControlSession` (`handle`, `time(now:)`, `cancel()`: finite
+  FR-R03G0606-012 (partial: two ~30-line copies). — Verified 2026-12-05: 2026-12-05: r3-vcr-27, r3-vcr-26 (CodedPartCacheTests); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26; manifests PASS
+- [X] T-R03G0606-043 Lift the touch wrappers around `TwistControlSession` (`handle`, `time(now:)`, `cancel()`: finite
   guard, unusable clears the selection, session, apply, settle) into a VisualCoreScenes protocol with an extension
   and host tests; Gradient Locksmith, Harmonic Archipelago and Prism Symphony delegate with every interaction digest
-  unchanged per FR-R03G0606-012 (partial: three ~25-line copies).
-- [ ] T-R03G0606-044 Lift the session-test host (`drain`, `apply(_ move:)`, `act`, `checkpoint`, `controlID`) into
+  unchanged per FR-R03G0606-012 (partial: three ~25-line copies). — Verified 2026-12-05: 2026-12-05: r3-twist-host (TwistTouchHandlingTests), r3-host-a, r3-host-b (interaction digests unchanged); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26
+- [X] T-R03G0606-044 Lift the session-test host (`drain`, `apply(_ move:)`, `act`, `checkpoint`, `controlID`) into
   VisualCoreTestSupport defaults over `PuzzleSessionHosting`; the five SessionTests delegate with every checkpoint
-  PROBE unchanged per FR-R03G0606-011 (partial: five ~30-line copies).
-- [ ] T-R03G0606-045 Lift the tap-during-a-held-drag and double-tap fault body and the `inputView(for:)` and
+  PROBE unchanged per FR-R03G0606-011 (partial: five ~30-line copies). — Verified 2026-12-05: 2026-12-05: r3-sessionhost-host (12 tests); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26 (checkpoint probes unchanged)
+- [X] T-R03G0606-045 Lift the tap-during-a-held-drag and double-tap fault body and the `inputView(for:)` and
   `pureActions` helpers into the shared fault checks next to `twoFingerRelease`; the five FaultTests delegate with
-  every PROBE unchanged per FR-R03G0606-012 (partial: five ~25-line copies).
-- [ ] T-R03G0606-046 Lift the accessibility element checks (frame within the model frame and touch target, the
+  every PROBE unchanged per FR-R03G0606-012 (partial: five ~25-line copies). — Verified 2026-12-05: 2026-12-05: r3-heldrag-27, r3-heldrag-26 (FaultChecksHeldDragTests); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26
+- [X] T-R03G0606-046 Lift the accessibility element checks (frame within the model frame and touch target, the
   element–entry–pure parity loop) into `SceneAccessibilityProbe`, and move Harmonic Helix's and Ripple Clockwork's
   `makeView` onto `mountForTesting`; the InputTests delegate with every PROBE unchanged per FR-R03G0606-008,
-  FR-R03G0606-012 (partial: two ~30-line copies, two frame predicates, two view builders).
+  FR-R03G0606-012 (partial: two ~30-line copies, two frame predicates, two view builders). — Verified 2026-12-05: 2026-12-05: r3-vcr-27, r3-vcr-26 (SceneInputTestKitTests); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26
 - [ ] T-R03G0606-047 Closing checks again after T-042 … T-046 (API baseline, documented API, package manifests,
   docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
   reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check`

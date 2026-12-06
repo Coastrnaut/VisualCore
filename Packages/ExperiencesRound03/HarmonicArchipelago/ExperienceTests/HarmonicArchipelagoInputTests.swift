@@ -50,6 +50,9 @@
 // (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog`, `ProjectedCoverage.exclusivePixels` in
 // VisualCoreScenes; `SceneAccessibilityProbe`, `mountForTesting`, `deliveredTime` in VisualCoreUI;
 // `PixelStatistics`; `StillProbe.publish`, which writes the same PNG bytes); every probe line is unchanged.
+// R03-G06-06 T-R03G0606-046 (agent A): the frame and touch-target checks delegate to `SceneAccessibilityProbe` in
+// VisualCoreUI (`frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`); same comparisons, same
+// expectation messages, every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -477,13 +480,9 @@ typealias ArchipelagoOutputLog = SceneOutputLog<ArchipelagoInteractionOutput>
             for want in model where want.id == control.id && !want.isHidden {
                 visible += 1
                 let f: SceneFrame = want.frame
-                let holds: Bool = Double(frame.minX) <= f.x + frameTolerance
-                    && Double(frame.minY) <= f.y + frameTolerance
-                    && Double(frame.maxX) >= f.x + f.width - frameTolerance
-                    && Double(frame.maxY) >= f.y + f.height - frameTolerance
+                let holds: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: frameTolerance)
                 #expect(holds, "\(id): \(label): element \(frame) holds the projected part \(f)")
-                #expect(Double(frame.width) >= touchTarget - frameTolerance
-                        && Double(frame.height) >= touchTarget - frameTolerance,
+                #expect(SceneAccessibilityProbe.frame(frame, meetsTouchTarget: touchTarget, tolerance: frameTolerance),
                         "\(id): \(label): frame \(frame) is at least the touch target")
             }
         }

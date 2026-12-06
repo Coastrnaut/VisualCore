@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r3-vcr-27",
+    "--only-testing",
+    "VisualCoreRenderingTests/CodedPartCacheTests",
+    "VisualCoreUITests/SceneInputTestKitTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r3-vcr-27 --only-testing VisualCoreRenderingTests/CodedPartCacheTests VisualCoreUITests/SceneInputTestKitTests",
+  "elapsed_seconds": 7.728,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:04:17+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r3-vcr-27.log",
+  "log_sha256": "bfef2fec0115e7696e679994f34eb077bfe93f19bbdc07f9fcc4dfd46f771da8",
+  "name": "r3-vcr-27",
+  "started": "2026-12-06T04:04:09+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TwistTouchHandling|TwistControlSession|SphereFramer"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'TwistTouchHandling|TwistControlSession|SphereFramer'",
+  "elapsed_seconds": 7.665,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:08:29+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r3-twist-host.log",
+  "log_sha256": "3794e43e12e75ec91ca4ff543bcf449baf7f50f06782e44afff24e3039046ad9",
+  "name": "r3-twist-host",
+  "started": "2026-12-06T04:08:21+00:00",
+  "timed_out": false
+}

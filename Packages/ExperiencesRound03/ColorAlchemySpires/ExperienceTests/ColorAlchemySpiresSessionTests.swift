@@ -46,6 +46,10 @@
 // `VC_WRITE_GOLDENS=1` the transcript is written to the source fixture instead. Every refusal leaves the digest
 // unchanged; every refusal with a text is shown and announced. Every host is destroyed with no leaked GPU object and
 // no lit part left. No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G06-06 T-R03G0606-044 (agent H): the host's `drain`, `apply(_:)`, `act` and `checkpoint` are the shared
+// `PuzzleSessionTestHosting` defaults of VisualCoreTestSupport; the host keeps its part (recorded outputs, the feedback
+// presentation, its tick rule, its refusal report and its control sending) and `controlID` reads the shared
+// `controlID(identifier:prefix:)`. Ticks, codes, cues, texts, PROBE lines and the transcript are unchanged.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -65,7 +69,7 @@ import VisualCoreUI
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
 /// update the view, the status line and the drawing. It hands itself to the shared session script
 /// (`PuzzleSessionHosting`).
-@MainActor final class ColorAlchemySpiresSessionHost: PuzzleSessionHosting {
+@MainActor final class ColorAlchemySpiresSessionHost: PuzzleSessionHosting, PuzzleSessionTestHosting {
     /// The viewport of the input view, points (landscape, `ColorAlchemySpiresInputTests.viewport`).
     static let viewFrame: CGRect = CGRect(x: 0, y: 0, width: 844, height: 390)
     /// The guide panel's frame, points.
@@ -94,13 +98,13 @@ import VisualCoreUI
     /// Whether the tutorial and status panel has been presented.
     var guideStarted: Bool
     /// The last spoken text of the input (a refusal or a reading), shown until the next accepted action.
-    private(set) var spokenText: String?
+    var refusalText: String?
     /// The cues of every feedback, "<cue>@<cell or -1>/<kind or -1>", in order.
     private(set) var cues: [String] = []
     /// The result code of the last action applied.
-    private(set) var lastCode: String = "accepted"
+    var lastCode: String = "accepted"
     /// The outputs of `outputs` already drained.
-    private var drained: Int = 0
+    var drainedOutputs: Int = 0
 
     /// The driven core.
     var core: ColorAlchemySpiresExperienceCore { driver.core }
@@ -166,53 +170,50 @@ import VisualCoreUI
         }
     }
 
-    /// Delivers every output of the input view not yet drained, in order (its feedback first, then its actions),
-    /// then updates the view and the panel.
-    func drain() throws {
-        while drained < outputs.outputs.count {
-            let output: SpireInteractionOutput = outputs.outputs[drained]
-            drained += 1
-            present(output.feedback)
-            for move in output.actions { _ = apply(move) }
-        }
-        try sync()
+    // The shared presenter defaults (`PuzzleSessionTestHosting`, VisualCoreTestSupport) drain the outputs, apply
+    // the play actions, send the other controls and take the checkpoints; the members below are the game's part.
+
+    /// Every output the input view has sent, in order (`PuzzleSessionTestHosting`).
+    var recordedOutputs: [SpireInteractionOutput] { outputs.outputs }
+
+    /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    func moves(of output: SpireInteractionOutput) -> [ColorAlchemySpiresAction] {
+        output.actions
     }
 
-    /// Applies one play action to the core at its own tick. An accepted action clears the spoken text, advances the
-    /// tutorial and moves the driver's tick up to the action's; a refusal of the play's rules is reported through
-    /// `ColorAlchemySpiresInteraction.rejected(_:action:state:)`.
-    @discardableResult
-    func apply(_ move: ColorAlchemySpiresAction) -> ActionResult {
-        let result: ActionResult = driver.core.apply(Self.experienceAction(move))
-        lastCode = result.code
-        if result.isAccepted {
-            spokenText = nil
-            advanceTutorial(after: move)
-            driver.tick = max(driver.tick, move.tick)
-            return result
-        }
-        // The core refused without a change, so the same play refuses the same action with the typed reason.
+    /// Presents the feedback of `output` (`PuzzleSessionTestHosting`).
+    func presentFeedback(of output: SpireInteractionOutput) {
+        present(output.feedback)
+    }
+
+    /// Sends `action` to the driven core (`PuzzleSessionTestHosting`).
+    func applyToCore(_ action: ExperienceAction) -> ActionResult {
+        driver.core.apply(action)
+    }
+
+    /// Moves the driver's tick up to the accepted action's (`PuzzleSessionTestHosting`).
+    func advanceTick(after move: ColorAlchemySpiresAction) {
+        driver.tick = max(driver.tick, move.tick)
+    }
+
+    /// The core refused without a change, so the same play refuses the same action with the typed reason, which
+    /// `ColorAlchemySpiresInteraction.rejected(_:action:state:)` turns into feedback (`PuzzleSessionTestHosting`).
+    func reportRefusal(of move: ColorAlchemySpiresAction) {
         var probe: ColorAlchemySpiresPlay = core.play
         if case .failure(let rejected) = probe.apply(move), let interaction = view.interaction {
             present(interaction.rejected(rejected, action: move, state: core.playState).feedback)
         }
-        return result
     }
 
-    /// Applies a control that is not a play action (level, watching, settings) at the driver's next tick, then
-    /// updates.
-    @discardableResult
-    func act(_ control: String, _ values: [Double] = []) throws -> ActionResult {
-        let result: ActionResult = driver.act(control, values)
-        lastCode = result.code
-        if result.isAccepted { spokenText = nil }
-        try sync()
-        return result
+    /// Sends a control that is not a play action (level, watching, settings) at the driver's next tick
+    /// (`CoreDriver.act`; `PuzzleSessionTestHosting`).
+    func sendControl(_ control: String, _ values: [Double]) -> ActionResult {
+        driver.act(control, values)
     }
 
     /// Shows a refusal text (for example a locked level's) on the status line, which announces it.
     func showRefusal(_ text: String) {
-        spokenText = text
+        refusalText = text
         showGuide()
     }
 
@@ -223,7 +224,7 @@ import VisualCoreUI
             case .cue(let cue, cell: let cell, kind: let kind):
                 cues.append("\(cue.rawValue)@\(cell ?? -1)/\(kind ?? -1)")
             case .announce(let text):
-                spokenText = text
+                refusalText = text
             }
         }
     }
@@ -263,7 +264,7 @@ import VisualCoreUI
         let state: ColorAlchemySpiresState = core.playState
         let status: String? = SpireGuideFeedback.sentence(for: state.status, level: core.play.level,
                                                           stacks: state.stacks)
-        let feedback: String? = spokenText ?? core.watchText ?? status
+        let feedback: String? = refusalText ?? core.watchText ?? status
         guide.show(instruction: instruction, card: card, feedback: feedback)
     }
 
@@ -304,10 +305,7 @@ import VisualCoreUI
 
     /// The control id of an object element (its identifier "scene-object-<id>"), or nil.
     static func controlID(_ element: UIAccessibilityElement) -> Int? {
-        guard let identifier = element.accessibilityIdentifier, identifier.hasPrefix(elementPrefix) else {
-            return nil
-        }
-        return Int(identifier.dropFirst(elementPrefix.count))
+        controlID(identifier: element.accessibilityIdentifier, prefix: elementPrefix)
     }
 
     /// The status label's text (its text; `UILabel.accessibilityLabel` is nil outside VoiceOver) and every cell
@@ -322,15 +320,6 @@ import VisualCoreUI
             text += " | \(element.accessibilityLabel ?? ""): \(element.accessibilityValue ?? "")"
         }
         return text
-    }
-
-    /// The checkpoint `name` of the current state; prints its PROBE line.
-    func checkpoint(_ name: String) throws -> SessionCheckpoint {
-        let checkpoint: SessionCheckpoint = SessionCheckpoint(name: name, core: try coreDigest(),
-                                                              frame: try frameDigest(name),
-                                                              accessibility: accessibilityValue())
-        print(checkpoint.probe(code: lastCode))
-        return checkpoint
     }
 
     /// Destroys the render host and checks that no GPU object leaked and no lit part is left.

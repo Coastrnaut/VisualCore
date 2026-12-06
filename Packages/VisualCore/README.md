@@ -911,6 +911,15 @@ only (`#if DEBUG || VISUALCORE_AUTOMATION`): `ScenePointerScript` (drag, twist a
 `SceneOutputLog` and `ProjectedCoverage.exclusivePixels(own:others:viewProjection:size:erosion:)`; VisualCoreTestSupport
 gains `PixelStatistics` (encoded luminance, linear mean, lift hue distance).
 
+**Twist touch handling and session-test host** (`VisualCoreScenes`, `VisualCoreTestSupport`, R03-G06-06 convergence
+round 2, 2026-12-05): `TwistTouchHandling` (with `TwistTouchOutput`) is the touch wrapper around a
+`TwistControlSession`: `handleTwistTouch(_:viewport:state:tick:usable:ended:target:)` (finite guard, selection cleared
+for another level, a re-frame on the first touch-down, session, apply, settle), `timeTwistTouch(now:)` and
+`cancelTwistTouch()`; Gradient Locksmith, Harmonic Archipelago and Prism Symphony delegate with every interaction digest
+unchanged. For tests only, `PuzzleSessionTestHosting` gives a session-test host `drain()`, `apply(_:)`,
+`act(_:_:)`, `checkpoint(_:)` and `controlID(identifier:prefix:)` over a game's own core, tick and feedback hooks;
+the five round-three SessionTests delegate with every checkpoint probe unchanged.
+
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
 a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return

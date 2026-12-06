@@ -71,6 +71,8 @@
 // `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
 // `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
 // `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those protocols' extensions with the same calls.
+// The coded copies (T-R03G0606-042) are kept by the shared `CodedPartCache` of VisualCoreRendering: the reuse rule,
+// the `codings` count and the "codes: <kind> <index>: <error>; …" text are its pass; the per-part coding stays here.
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresCore
@@ -117,15 +119,8 @@ struct SpireHighlightKey: Equatable, Sendable {
 /// same level, stacks, look, beat, camera, size and context give the same pixels; nothing reads time or randomness.
 @MainActor
 public final class ColorAlchemySpiresLitDrawing: LitPartRenderScene {
-    /// One part's coded copy and the mesh it was made from.
-    struct CodedPart {
-        /// The snapshot mesh the copy was made from (the copy is reused while the part's mesh equals it).
-        let source: Mesh
-        /// The coded copy handed to the shared drawing (codes or part flags in uv.x).
-        let mesh: Mesh
-        /// Why the coding refused the part (the copy then has uv.x 0 on every vertex); nil when coded.
-        let failure: String?
-    }
+    /// One part's coded copy and the mesh it was made from (the shared `CodedPartCache` entry, T-R03G0606-042).
+    typealias CodedPart = CodedPartCache<SpireLitKey>.Entry
 
     /// Why at least one part is drawn with code 0 (uv.x 0 on every vertex) instead of its codes, as "codes: <kind>
     /// <index>: <error>; …" in part order; nil while every part is coded. Set by every hand-over of a snapshot.
@@ -184,10 +179,13 @@ public final class ColorAlchemySpiresLitDrawing: LitPartRenderScene {
     /// The parts last handed to the shared drawing in their base program classes (R03-G05-06; `publishParts` maps
     /// the highlighted ones to their variants).
     private var handed: [LitPart<SpireLitKey>] = []
+    /// The shared per-key cache of coded part copies (T-R03G0606-042): a part is coded again only when its mesh
+    /// changed.
+    private var codedParts: CodedPartCache<SpireLitKey> = CodedPartCache<SpireLitKey>()
     /// The coded copies of the drawn snapshot by part key (internal; tests).
-    private(set) var coded: [SpireLitKey: CodedPart] = [:]
+    var coded: [SpireLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
-    private(set) var codings: Int = 0
+    var codings: Int { codedParts.codings }
 
     private let level: ColorAlchemySpiresLevel
     private var cache: SpireSceneCache
@@ -473,28 +471,25 @@ public final class ColorAlchemySpiresLitDrawing: LitPartRenderScene {
         let rows: [SpireSceneDetail] = SpireSceneDetail.table
         let row: Int = min(max(snapshot.detailTier, 0), rows.count - 1)
         let sides: Int = rows[row].tubeSides
+        let level: ColorAlchemySpiresLevel = self.level
+        let stacks: SpireStacks = snapshot.stacks
+        let pass: CodedPartCache<SpireLitKey>.Pass = codedParts.code(
+            snapshot.parts,
+            key: { (part: SpireScenePart) -> SpireLitKey in SpireLitKey(kind: part.kind, index: part.index) },
+            source: { (part: SpireScenePart) -> Mesh in part.mesh },
+            label: { (part: SpireScenePart) -> String in "\(part.kind.rawValue) \(part.index)" },
+            coding: { (part: SpireScenePart) -> CodedPart in
+                Self.code(part, level: level, stacks: stacks, sides: sides)
+            })
         var list: [LitPart<SpireLitKey>] = []
-        var next: [SpireLitKey: CodedPart] = [:]
-        var failures: [String] = []
         list.reserveCapacity(snapshot.parts.count + 1)
-        for part in snapshot.parts {
-            let key: SpireLitKey = SpireLitKey(kind: part.kind, index: part.index)
-            let entry: CodedPart
-            if let kept = coded[key], kept.source == part.mesh {
-                entry = kept
-            } else {
-                entry = Self.code(part, level: level, stacks: snapshot.stacks, sides: sides)
-                codings += 1
-            }
-            next[key] = entry
-            if let failure = entry.failure { failures.append("\(part.kind.rawValue) \(part.index): \(failure)") }
-            list.append(LitPart(key: key, mesh: entry.mesh,
+        for (part, entry) in zip(snapshot.parts, pass.entries) {
+            list.append(LitPart(key: SpireLitKey(kind: part.kind, index: part.index), mesh: entry.mesh,
                                 programClass: ColorAlchemySpiresShaders.program(of: part.kind)))
         }
         list.append(LitPart(key: SpireLitKey.backdrop, mesh: ColorAlchemySpiresShaders.backdropMesh,
                             programClass: ColorAlchemySpiresShaders.backdropProgram))
-        coded = next
-        codeReason = failures.isEmpty ? nil : "codes: " + failures.joined(separator: "; ")
+        codeReason = pass.failureReason
         self.snapshot = snapshot
         handed = list
         publishParts()

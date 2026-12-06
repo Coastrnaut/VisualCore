@@ -321,3 +321,14 @@ least one task (33 tasks, one [device]).
 - I12 (evidence): a whole-game simulator pass is three runs (every class but the still and memory suites, the still
   suites, the memory suites); together they fail `releaseAndRebuild` with `.readback` (docs/automatedtesting.md).
 
+## Implement round 3 amendments (2026-12-05)
+
+- I13 (T-043): a public protocol over a public interaction struct needs public witnesses, so `session`, `lastState`,
+  `lastTick` and `apply(_:state:tick:)` of Gradient Locksmith, Harmonic Archipelago and Prism Symphony (and
+  Archipelago's `ArchipelagoGestureID`) are public now; Prism Symphony declares its no-op `reframe(viewport:)` itself
+  because `TwistTouchHandling` and `SceneInteractionDriving` both give a default.
+- I14 (T-045, T-046): the shared F015 body and the accessibility parity runner report their expectations after the
+  whole script instead of between steps; the assertions, their texts and every PROBE line are unchanged.
+- I15 (T-044): Harmonic Helix's checkpoint now reads the core digest, then the frame, then the accessibility text (the
+  shared order); the frame drawing does not touch the accessibility elements, so its PROBE lines are unchanged.
+

@@ -62,6 +62,10 @@
 // (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog`, `ProjectedCoverage.exclusivePixels` in
 // VisualCoreScenes; `SceneAccessibilityProbe`, `mountForTesting`, `deliveredTime` in VisualCoreUI;
 // `PixelStatistics`; `StillProbe.publish`); every probe line is unchanged.
+// R03-G06-06 T-R03G0606-046 (agent A): the element action names, the frame and touch-target checks and the
+// element–entry–pure loop delegate to `SceneAccessibilityProbe` in VisualCoreUI (`actionNames(of:)`,
+// `frame(_:holds:tolerance:)`, `frame(_:meetsTouchTarget:tolerance:)`, `driveAccessibility`); same comparisons, same
+// expectation messages, every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -509,19 +513,14 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
             if traits == .staticText {
                 #expect(!element.accessibilityTraits.contains(.button), "\(id): \(label): static, not a button")
             }
-            var names: [String] = []
-            for action in element.accessibilityCustomActions ?? [] { names.append(action.name) }
+            let names: [String] = SceneAccessibilityProbe.actionNames(of: element)
             #expect(names == control.actions, "\(id): \(label): actions \(names) vs \(control.actions)")
             let frame: CGRect = element.accessibilityFrameInContainerSpace
             for want in model where want.id == control.id && !want.isHidden {
                 let f: SceneFrame = want.frame
-                let holds: Bool = Double(frame.minX) <= f.x + frameTolerance
-                    && Double(frame.minY) <= f.y + frameTolerance
-                    && Double(frame.maxX) >= f.x + f.width - frameTolerance
-                    && Double(frame.maxY) >= f.y + f.height - frameTolerance
+                let holds: Bool = SceneAccessibilityProbe.frame(frame, holds: f, tolerance: frameTolerance)
                 #expect(holds, "\(id): \(label): element \(frame) holds the model frame \(f)")
-                #expect(Double(frame.width) >= touchTarget - frameTolerance
-                        && Double(frame.height) >= touchTarget - frameTolerance,
+                #expect(SceneAccessibilityProbe.frame(frame, meetsTouchTarget: touchTarget, tolerance: frameTolerance),
                         "\(id): \(label): frame \(frame) is at least the touch target")
             }
         }
@@ -539,23 +538,17 @@ typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
             let byElement: (view: GradientLocksmithInputView, log: LockOutputLog) = makeView(fixture)
             let byEntry: (view: GradientLocksmithInputView, log: LockOutputLog) = makeView(fixture)
             var pure: GradientLocksmithInteraction = makePure(fixture)
-            var pureOutputs: [LockInteractionOutput] = []
-            for step in access.steps {
-                let element: UIAccessibilityElement? =
-                    SceneAccessibilityProbe.elements(of: byElement.view)[access.control]
-                #expect(element != nil, "\(id) \(access.name): element \(access.control)")
-                switch step {
-                case .increment: element?.accessibilityIncrement()
-                case .decrement: element?.accessibilityDecrement()
-                case .activate: _ = element?.accessibilityActivate()
-                case .named(let name):
-                    #expect(SceneAccessibilityProbe.runAction(name, of: element),
-                            "\(id) \(access.name): offers \(name)")
-                case .resetView: break
+            let driven: (outputs: [LockInteractionOutput], trace: [AccessibilityStepTrace]) =
+                SceneAccessibilityProbe.driveAccessibility(access.steps, control: access.control,
+                                                           byElement: byElement.view, byEntry: byEntry.view,
+                                                           pure: &pure, state: state, tick: tick)
+            for record in driven.trace {
+                #expect(record.elementFound, "\(id) \(access.name): element \(access.control)")
+                if case .named(let name) = record.step {
+                    #expect(record.offered == true, "\(id) \(access.name): offers \(name)")
                 }
-                byEntry.view.performAccessibility(id: access.control, action: step)
-                pureOutputs.append(pure.accessibility(step, control: access.control, state: state, tick: tick))
             }
+            let pureOutputs: [LockInteractionOutput] = driven.outputs
             expectParity("\(id) accessibility \(access.name) element", view: byElement.view, log: byElement.log,
                          pure: pure, pureOutputs: pureOutputs)
             expectParity("\(id) accessibility \(access.name) entry", view: byEntry.view, log: byEntry.log,
