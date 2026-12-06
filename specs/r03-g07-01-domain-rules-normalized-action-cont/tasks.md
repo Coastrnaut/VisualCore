@@ -30,20 +30,20 @@
 
 ## Phase 2: Foundational — the shared drum-mode table (blocks every story)
 
-- [ ] T-R03G0701-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DrumModesTests.swift`
+- [X] T-R03G0701-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DrumModesTests.swift`
   (agent A, Swift Testing): every one of the 195 entries of `shape(rings:mode:)` for R ∈ {8, 12, 16}, n ∈ 1 … 5
   equals round-half-away-from-zero of 1,024 · J₀(j₀,ₙ k / R) from the power series Σ (−x²/4)ᵐ / (m!)² in `Double`
   (terms until below 10⁻¹⁸), with every unrounded value at least 10⁻⁶ from a rounding boundary; the R = 8 rows equal
   the spec's fixture table literally; every row starts at 1,024 and ends at 0; `zeros` equal the five listed
   constants and J₀ at each is within 10⁻¹² of 0; `profile(rings:terms:)` equals a plain loop on the fixture's and the
-  counterexamples' settings and returns nil for rings 10 and modes 0 and 6; `peak` is |shape| and nil outside.
-- [ ] T-R03G0701-004 Write `Packages/VisualCore/Sources/VisualCoreMath/DrumModes.swift` (agent A) following the
+  counterexamples' settings and returns nil for rings 10 and modes 0 and 6; `peak` is |shape| and nil outside. — Verified 2026-12-06: Verified 2026-12-06: DrumModesTests (8 tests, all 195 entries against the J0 series) passed in R03-G07-01.host-math exit 0
+- [X] T-R03G0701-004 Write `Packages/VisualCore/Sources/VisualCoreMath/DrumModes.swift` (agent A) following the
   contract ("ringCounts [8, 12, 16]; modes 1 … 5; scale 1,024; 195 integer literals"), every declaration with `///`
   docs giving range, cost and determinism; no import beyond the module's own. Evidence: `--name host-math -- swift
-  test --package-path Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0701-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  test --package-path Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.host-math exit 0 (305 VisualCoreMath tests, DrumModesTests suite passed)
+- [X] T-R03G0701-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `DrumModes` and `DrumTerm`) and add their row to
-  `Packages/VisualCore/README.md`.
+  `Packages/VisualCore/README.md`. — Verified 2026-12-06: Verified 2026-12-06: baseline +10 lines, DrumModes and DrumTerm only; R03-G07-01.api exit 0; README row and Drum modes paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned basin (P1) 🎯
 

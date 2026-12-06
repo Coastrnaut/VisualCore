@@ -1948,6 +1948,7 @@ VisualCoreMath | enum | public enum ChordKind: String, Sendable, Hashable, Codab
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
 VisualCoreMath | enum | public enum DiskOverlap
+VisualCoreMath | enum | public enum DrumModes
 VisualCoreMath | enum | public enum EasingCurve: String, CaseIterable, Sendable, Codable
 VisualCoreMath | enum | public enum EasingMode: String, CaseIterable, Sendable, Codable
 VisualCoreMath | enum | public enum EclipseClass: String, Sendable, Codable, CaseIterable
@@ -2134,10 +2135,12 @@ VisualCoreMath | func | public static func overlaps(_ a: Placement, _ b: Placeme
 VisualCoreMath | func | public static func parabolicTrueAnomaly(barkerParameter w: Double) -> Double
 VisualCoreMath | func | public static func passages(of orbit: ConicOrbit, from: Double, to: Double) throws(OrbitError) -> [Passage]
 VisualCoreMath | func | public static func pcg(_ v: UInt32) -> UInt32
+VisualCoreMath | func | public static func peak(rings: Int, mode: Int, ring: Int) -> Int?
 VisualCoreMath | func | public static func perspective(fovY: Double, aspect: Double, near: Double, far: Double) -> Mat4
 VisualCoreMath | func | public static func phase(of orbit: ConicOrbit, at time: Double) -> Double?
 VisualCoreMath | func | public static func place(_ candidates: [Candidate], camera: OrbitCamera, aspect: Double, canvas: Vec2,
 VisualCoreMath | func | public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int)
+VisualCoreMath | func | public static func profile(rings: Int, terms: [DrumTerm]) -> [Int]?
 VisualCoreMath | func | public static func project(_ world: Vec3, viewProjection: Mat4, viewport: Vec2) -> (point: Vec2, depth: Double)?
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
 VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
@@ -2151,6 +2154,7 @@ VisualCoreMath | func | public static func scale(_ s: Vec3) -> Mat4
 VisualCoreMath | func | public static func segments(_ points: [GridPoint]) -> [Segment3]
 VisualCoreMath | func | public static func sha256(_ message: [UInt8]) -> [UInt8]
 VisualCoreMath | func | public static func sha256Hex(_ message: [UInt8]) -> String
+VisualCoreMath | func | public static func shape(rings: Int, mode: Int) -> [Int]?
 VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, cos: Int64)
 VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
@@ -2192,6 +2196,7 @@ VisualCoreMath | init | public init(from: PlaneFraming, to: PlaneFraming)
 VisualCoreMath | init | public init(id: Int, anchor: Vec3, size: Vec2, priority: Int)
 VisualCoreMath | init | public init(id: Int, point: Vec2, minX: Double, minY: Double, maxX: Double, maxY: Double)
 VisualCoreMath | init | public init(maxSpeed: Double, maxAcceleration: Double, maxTurnRate: Double, swayAmplitude: Double,
+VisualCoreMath | init | public init(mode: Int, level: Int)
 VisualCoreMath | init | public init(orbit: OrbitBounds, targetRadius: Double, fovRange: ClosedRange<Double>, clearance: Double = 0)
 VisualCoreMath | init | public init(origin: Vec3 = .zero)
 VisualCoreMath | init | public init(periapsisDistance: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
@@ -2253,6 +2258,7 @@ VisualCoreMath | let | public let id: Int
 VisualCoreMath | let | public let inclination: Double
 VisualCoreMath | let | public let index: Int
 VisualCoreMath | let | public let kind: Kind
+VisualCoreMath | let | public let level: Int
 VisualCoreMath | let | public let level: Level
 VisualCoreMath | let | public let margin: Double
 VisualCoreMath | let | public let marks: Int
@@ -2351,6 +2357,8 @@ VisualCoreMath | let | public static let phaseRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let phaseUnits: Int64
 VisualCoreMath | let | public static let pitchLimit
 VisualCoreMath | let | public static let reducedMotion
+VisualCoreMath | let | public static let ringCounts: [Int]
+VisualCoreMath | let | public static let scale: Int
 VisualCoreMath | let | public static let schema
 VisualCoreMath | let | public static let segmentCounts: [Int]
 VisualCoreMath | let | public static let sinCosBound: Int64
@@ -2361,6 +2369,7 @@ VisualCoreMath | let | public static let tickRange: ClosedRange<Int64>
 VisualCoreMath | let | public static let tolerance
 VisualCoreMath | let | public static let version
 VisualCoreMath | let | public static let zero
+VisualCoreMath | let | public static let zeros: [Double]
 VisualCoreMath | let | public static let zoomRange: ClosedRange<Double>
 VisualCoreMath | struct | public struct Camera2D: Sendable, Equatable
 VisualCoreMath | struct | public struct CameraRail: Sendable, Equatable
@@ -2374,6 +2383,7 @@ VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseSphere: Sendable, Hashable
 VisualCoreMath | struct | public struct DriveTree: Sendable, Hashable
+VisualCoreMath | struct | public struct DrumTerm: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct EclipseBody: Sendable, Equatable
 VisualCoreMath | struct | public struct EclipseVerdict: Sendable, Equatable
 VisualCoreMath | struct | public struct ExactPolytope: Sendable, Equatable
