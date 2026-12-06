@@ -137,8 +137,8 @@
   --filter "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`, `--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`), the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`), every existing package manifest checked.
-- [ ] T-R03G0709-022 (lead) README R03-G07 row, `docs/automatedtesting.md` (the R03-G07-09 bullet);
-  `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`).
+- [X] T-R03G0709-022 (lead) README R03-G07 row, `docs/automatedtesting.md` (the R03-G07-09 bullet);
+  `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`). — Verified 2026-12-06: .autonomy/migration/checks/R03-G07-09.docs.json, .autonomy/migration/checks/R03-G07-09.docs-steering.json exit 0; README R03-G07 row and docs/automatedtesting.md bullet
 - [ ] T-R03G0709-023 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0709-024 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
