@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
+  "elapsed_seconds": 0.043,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:28:47+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.manifests-identical-locksmith.log",
+  "log_sha256": "7f50deff6c7c890e83279dd28d70e5221a1ddb1b85bd857035d996e18bf925d7",
+  "name": "manifests-identical-locksmith",
+  "started": "2026-12-06T21:28:47+00:00",
+  "timed_out": false
+}

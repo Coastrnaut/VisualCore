@@ -95,8 +95,9 @@
 // `open`, `reach`, `watch`, `levelID(number:)` and the script's `refuse` are the `ArchivedScenarioGame` defaults (L2);
 // the builder constants, `solvedCode`, `keptActionCount` and the Accessibility prelude are the puzzle-core defaults
 // (R03-G05-10 P5); the six moves are forwarded through `moves` (`ArchivedScenarioMoving`); the tail's rejection rows
-// are `refuseShared` blocks. The witness win, the sweep and the failure use this feature's S1/S2 lifts
-// (`ScenarioScript.playWitness`, `sendAlternating`, `spendAndFail`).
+// are `refuseShared` blocks. The witness win uses R03-G06-10's S1 lift (`ScenarioScript.playWitness`); the sweep,
+// the failure and the compatibility order use R03-G07-10's B2/B3 lifts (`sweepFirstPair`, `failOnFirstUnsolvedPair`
+// and `orderedIfLegal`, which sit on S2's `sendAlternating` and `spendAndFail`).
 import Foundation
 import GradientLocksmithCore
 import VisualCoreExperience
@@ -322,21 +323,20 @@ extension ScenarioScript where Core == GradientLocksmithExperienceCore {
 
     /// The iOS-compatibility turns of `entry` with `movesLeft` moves left: ``wheelOrderTurns(_:)`` when every turn
     /// applies from the start offsets (`GradientLocksmithPuzzle.apply`: a free wheel, a direction of ±1), they end on
-    /// the certified target, the lock opens there and they fit `movesLeft`; else the witness's own turns.
+    /// the certified target, the lock opens there and they fit `movesLeft`; else the witness's own turns (the shared
+    /// `orderedIfLegal`, B3 of feature R03-G07-10).
     /// Cost: O(turns · wheels · depth) plus one judgement.
     static func compatibilityTurns(_ entry: LockCurriculumEntry, movesLeft: Int) -> [LockMove] {
         let ordered: [LockMove] = wheelOrderTurns(entry)
         let puzzle: GradientLocksmithPuzzle = GradientLocksmithPuzzle(level: entry.level)
-        var offsets: LockOffsets = entry.level.startOffsets
-        var legal: Bool = ordered.count == entry.turns.count && ordered.count <= movesLeft
-        for move in ordered where legal {
-            if let next = puzzle.apply(move, to: offsets) {
-                offsets = next
-            } else {
-                legal = false
-            }
-        }
-        return legal && offsets == entry.target && puzzle.isSolved(offsets) ? ordered : entry.turns
+        return orderedIfLegal(ordered, fallback: entry.turns, start: entry.level.startOffsets, movesLeft: movesLeft,
+                              precheck: ordered.count == entry.turns.count,
+                              apply: { (move: LockMove, offsets: LockOffsets) -> LockOffsets? in
+                                  puzzle.apply(move, to: offsets)
+                              },
+                              reached: { (offsets: LockOffsets) -> Bool in
+                                  offsets == entry.target && puzzle.isSolved(offsets)
+                              })
     }
 
     /// The catalog entry of level `number` (id "gl-" and three digits), or nil. Cost: O(levels).
@@ -432,7 +432,7 @@ extension ScenarioScript where Core == GradientLocksmithExperienceCore {
     }
 
     /// Spends the open level's whole budget alternating a turn pair on one free wheel, then commits, which must fail
-    /// the level (`failed noMovesLeft`; the shared `spendAndFail`, S2).
+    /// the level (`failed noMovesLeft`; the shared `failOnFirstUnsolvedPair`, B2 of feature R03-G07-10).
     ///
     /// The pair is the first of ``GradientLocksmithScenarios/turnPairs(_:)`` whose turned setting
     /// (`GradientLocksmithLock.turned`) the lock does not open (`GradientLocksmithLock.judge`); the start is required
@@ -441,35 +441,25 @@ extension ScenarioScript where Core == GradientLocksmithExperienceCore {
     mutating func fail() {
         let level: GradientLocksmithLevel = core.play.level
         let base: LockOffsets = core.playState.offsets
-        require(base == level.startOffsets)
-        require(!GradientLocksmithLock.judge(level, offsets: base).isOpen)
-        let closed: GradientLocksmithScenarios.TurnPair? = Game.turnPairs(level).first(where: {
-            (pair: GradientLocksmithScenarios.TurnPair) -> Bool in
-            let turned: LockOffsets = GradientLocksmithLock.turned(level, offsets: base, wheel: pair.move.wheel,
-                                                                    by: pair.move.direction)
-            return !GradientLocksmithLock.judge(level, offsets: turned).isOpen
-        })
-        guard let pair = closed else {
-            require(false)
-            return
-        }
         let remaining: Int = level.budget - core.playState.movesSpent
-        spendAndFail(Game.command(pair.move), Game.command(pair.back), count: remaining,
-                     failedCode: PuzzleCoreParts.failedCode)
+        failOnFirstUnsolvedPair(Game.turnPairs(level), atStart: base == level.startOffsets,
+                                startSolved: GradientLocksmithLock.judge(level, offsets: base).isOpen,
+                                solvesAfter: { (move: LockMove) -> Bool? in
+                                    let turned: LockOffsets = GradientLocksmithLock.turned(
+                                        level, offsets: base, wheel: move.wheel, by: move.direction)
+                                    return GradientLocksmithLock.judge(level, offsets: turned).isOpen
+                                },
+                                command: Game.command, remaining: remaining, failedCode: PuzzleCoreParts.failedCode)
     }
 
     /// The longest legal sweep of the open level: the nudge `lock.turn [w0, 1]` and its inverse alternated while the
-    /// budget allows (the first turn after `firstSteps` steps, the others 1 step apart; the shared `sendAlternating`,
-    /// S2); no commit, so nothing is judged. The level must be at its start.
+    /// budget allows (the first turn after `firstSteps` steps, the others 1 step apart; the shared `sweepFirstPair`,
+    /// B2 of feature R03-G07-10); no commit, so nothing is judged. The level must be at its start.
     mutating func sweep(firstSteps: Int = 1) {
         let level: GradientLocksmithLevel = core.play.level
-        require(core.playState.offsets == level.startOffsets)
-        guard let pair = Game.turnPairs(level).first else {
-            require(false)
-            return
-        }
         let remaining: Int = level.budget - core.playState.movesSpent
-        sendAlternating(Game.command(pair.move), Game.command(pair.back), count: remaining, firstSteps: firstSteps)
+        sweepFirstPair(Game.turnPairs(level), atStart: core.playState.offsets == level.startOffsets,
+                       command: Game.command, remaining: remaining, firstSteps: firstSteps)
     }
 
     /// Plays the open level `number`'s certified turns in wheel order with ``compatibilityTurns(_:movesLeft:)`` (else

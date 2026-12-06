@@ -454,6 +454,10 @@ public final class GradientLocksmithPresenter: ExperiencePresenter {
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
     ///
+    /// The slot steps (level drop, mesh, tier, camera and the render that notes the frame and reports a fallback flip)
+    /// are the shared `LitEffectSlot` frame steps, lift B1 of feature R03-G07-10; the uniforms stay here, between the
+    /// camera and the render, as before.
+    ///
     /// Cost: one lit frame; a snapshot compile only when the shown level, offsets or tier changed.
     public func draw(_ core: GradientLocksmithExperienceCore, tier: Int, context: RenderContext,
                      frame: FrameInfo) throws {
@@ -462,26 +466,19 @@ public final class GradientLocksmithPresenter: ExperiencePresenter {
         let drawTier: Int = Self.drawTier(core)
         let shown = core.shown
         let offsets: LockOffsets = currentOffsets ?? shown.state.offsets
-        if slot.effect != nil, drawnLevelID != shown.level.id {
-            // The lit drawing is bound to one level: another level gets a new effect scene.
-            slot.teardown(context)
-            drawnLevelID = nil
-        }
+        // The lit drawing is bound to one level: another level gets a new effect scene.
+        slot.dropIfLevelChanged(shown.level.id, drawn: &drawnLevelID, context: context)
         let scene: EffectScene = try slot.effect ?? makeEffect(level: shown.level, offsets: offsets, tier: drawTier,
                                                                context: context)
         guard let lit = slot.drawing else { return }
-        if slot.drawnKey?.meshKey != currentKey?.meshKey {
-            lit.update(offsets: offsets)
-        }
-        slot.drawnKey = currentKey
-        if slot.drawnTier != drawTier {
+        slot.syncMesh(currentKey, meshChanged: { $0?.meshKey != $1?.meshKey },
+                      update: { (drawing: GradientLocksmithLitDrawing) in drawing.update(offsets: offsets) })
+        slot.syncTier(drawTier) { (effect: EffectScene) in
             GradientLocksmithLitDrawing.apply(LockLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
-                                              to: scene)
-            slot.drawnTier = drawTier
+                                              to: effect)
         }
-        if let canvas, slot.drawnOrbit != canvas.orbit {
-            lit.camera = canvas.camera
-            slot.drawnOrbit = canvas.orbit
+        slot.syncOrbit(canvas?.orbit) { (drawing: GradientLocksmithLitDrawing) in
+            if let canvas { drawing.camera = canvas.camera }
         }
         let guide: GuideComfort = comfort(core.settings)
         lit.setReduceMotion(guide.reduceMotion)
@@ -491,10 +488,7 @@ public final class GradientLocksmithPresenter: ExperiencePresenter {
         lastCelebration = celebrationFactor(shown.state, time: frame.time)
         lit.setCelebration(factor: lastCelebration)
         advanceGestureClocks()
-        let fellBack: Bool = lit.fallbackReason != nil
-        try scene.render(context, frame: frame)
-        slot.noteRendered(lit)
-        if fellBack != (lit.fallbackReason != nil) { showGuide(core) }
+        try slot.renderNoting(scene, lit: lit, context: context, frame: frame, fallbackFlipped: { showGuide(core) })
     }
 
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,

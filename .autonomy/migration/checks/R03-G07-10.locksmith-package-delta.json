@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g06.gradient-locksmith",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithPresenter.swift",
+    "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith --since HEAD --allow Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithPresenter.swift Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift",
+  "elapsed_seconds": 0.061,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:29:45+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.locksmith-package-delta.log",
+  "log_sha256": "d4e8656d83d5a98c656723d72d8b54eed4e15e639d5512428b753fd892dfe0f9",
+  "name": "locksmith-package-delta",
+  "started": "2026-12-06T21:29:45+00:00",
+  "timed_out": false
+}
