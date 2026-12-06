@@ -80,7 +80,11 @@ time, following R03-G05-10 and the owner's reuse ruling of 2026-12-03.
   hold as game-independent code; that is lifted into the shared packages and the earlier games adopt it with their
   scenario manifests, presenter tests, probes, pins and saves byte-identical. Gradient Locksmith supplies only its
   drawings, views, summary words and moves; the entry point stays per game, since the registry names each `make`.
-  Rejected: a sixth copy (owner reuse ruling). Impact: FR-R03G0610-002, 012; SC-R03G0610-006.
+  The comparison covers the presenters, entry points, scenario files, schema examples and the presenter, fault and
+  scenario tests; it lifts Q1 … Q8 (presenter side) and S1 … S7 (scenario and test side) and defers, with reasons,
+  the lit-frame scaffolding, the presenter state class and the adoptions that would change an earlier game's words
+  or behaviour (plan research R2). Rejected: a sixth copy (owner reuse ruling). Impact: FR-R03G0610-002, 012;
+  SC-R03G0610-006.
 - Q: Which Gradient Locksmith moves play each archived analog? → A: the nudge is `lock.turn [w, +1]` on the level's
   first free wheel w and its inverse `lock.turn [w, −1]`; a win is the certified witness's turns at steps 0, 1, 2, …
   then `play.commit`; Gesture is the same turns 0 steps apart; the iOS compatibility analog plays the witness's turns
@@ -448,8 +452,9 @@ documentation check pass as `run-check` attestations; Spec Kit converged; the ga
   `GradientLocksmithFaultTests.swift`
 - `Apps/VisualCore/Tests/UI/GradientLocksmith/` (the UI test)
 - `docs/apps/gradient-locksmith/package-manifest.json`, `device-rows.json`, `device-campaign.md`
-- shared: any presenter piece lifted at plan in `Packages/VisualCore` or `Packages/VisualCoreRendering` (or
-  VisualCoreUI) with its tests; the earlier presenters reduced to their game parts
+- shared: every piece lifted at plan (presenter pieces, scenario-script moves, the schema-example protocol and the
+  presenter, fault and scenario test kits) in `Packages/VisualCore` or `Packages/VisualCoreRendering` (VisualCoreUI,
+  VisualCoreExperienceHost) with its tests; the earlier games' files reduced to their game parts
 
 ## Rejecting this feature as a duplicate
 
