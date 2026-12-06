@@ -74,17 +74,17 @@
   ScenarioScriptPairs` (`shared-host`); the `LitEffectSlotFrameTests` on sim-27.2 (`shared-rendering`);
   `check_public_api.py --update` then check (`api-baseline`); `check_documented_api.py` on each touched module
   (`api-documented`, `api-documented-rendering`). — Verified 2026-12-06: Verified 2026-12-06: shared-host, shared-rendering, api-baseline (8 lines added), api-documented, api-documented-rendering exit 0
-- [ ] T-R03G0710-005 [P] Agents L, M, N, O draft the adoptions: GL and CAS presenters call B1's five steps where their
+- [X] T-R03G0710-005 [P] Agents L, M, N, O draft the adoptions: GL and CAS presenters call B1's five steps where their
   copied lines stood (uniform calls and `advanceGestureClocks()` unchanged between `syncOrbit` and `renderNoting`),
   their `fail` and `sweep` call B2 and their `compatibilityTurns` / `targetBuild` call B3 with their own precheck and
   reached test; HA calls B1's five steps and keeps `drawnCluesOn = nil` after a true `dropIfLevelChanged`; PS calls
   `syncMesh`, `syncTier`, `syncOrbit` and `renderNoting`; every public name, word, identifier, probe and test method
-  name kept (FR-R03G0710-012; SC-R03G0710-006). Acceptance: T-006.
-- [ ] T-R03G0710-006 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  name kept (FR-R03G0710-012; SC-R03G0710-006). Acceptance: T-006. — Verified 2026-12-06: Drafted by agents L, M, N, O; installed 2026-12-06 (evidence T-006)
+- [X] T-R03G0710-006 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
   (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its regression
   script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base> --allow <adopted
-  files>` (`<game>-package-delta`).
+  files>` (`<game>-package-delta`). — Verified 2026-12-06: Verified 2026-12-06: manifests-identical-{archipelago,prism,locksmith,spires}, adoption-{archipelago,prism,spires}-sim27/-sim26, adoption-locksmith-sim27-2/-sim26-2 (I5), {archipelago,prism,spires,locksmith}-package-delta(-2) exit 0
 
 ## Phase 3: User Story 1 — Bessel Fountain opens inside the one app (P1) 🎯 MVP
 
