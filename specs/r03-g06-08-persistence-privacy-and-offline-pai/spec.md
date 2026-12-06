@@ -465,8 +465,11 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore): only what the plan's copy check against Color Alchemy Spires' and Harmonic Archipelago's -08
-  files finds Locksmith would otherwise copy, each with tests.
+- Shared (VisualCore, plan research D1): `BundledCatalogCache` (VisualCoreSimulation, the once-per-process catalog
+  load and the level lookup by id) with its tests.
+- Adoption: the catalog caches of Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color
+  Alchemy Spires delegate to the shared cache with their bytes, digests, codes and names unchanged, and their package
+  manifests are rewritten where they exist.
 - `GradientLocksmith/Core/GradientLocksmithSolutions.swift`: Locksmith's kept solution and trace over the shared rules.
 - `GradientLocksmith/Core/GradientLocksmithPlay.swift` (edit): a play restored at a checked state.
 - `GradientLocksmith/Scene/GradientLocksmithSave.swift`: the game type, the saved state, its canonical JSON, validation
