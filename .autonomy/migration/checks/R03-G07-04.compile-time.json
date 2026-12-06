@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter BesselFountainSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 55.8,
+  "exit_code": 0,
+  "finished": "2026-12-06T15:04:30+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.compile-time.log",
+  "log_sha256": "39cd524ba8956be108cec589940edddc6a019eef02b118c195538587591e5260",
+  "name": "compile-time",
+  "started": "2026-12-06T15:03:34+00:00",
+  "timed_out": false
+}

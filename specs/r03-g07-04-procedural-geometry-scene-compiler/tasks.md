@@ -165,12 +165,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0704-018 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
+- [X] T-R03G0704-018 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
   Packages/ExperiencesRound03` by the two filter halves, each under 540 s) and `--name compile-time` (`swift test -c
-  release … --filter BesselFountainSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms).
-- [ ] T-R03G0704-019 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
+  release … --filter BesselFountainSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms). — Verified 2026-12-06: 2026-12-06: ci-local-a (193 s), ci-local-b, compile-time exit 0; release compile of bf-089 15.8 ms, under 50 ms
+- [X] T-R03G0704-019 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
   `check_public_api.py --update` then `--name api`, `--name documented-api-scenes` and `documented-api-bf` for the
-  game's sources, and the reference regression in two chunks `--name reference-1`, `reference-2`.
+  game's sources, and the reference regression in two chunks `--name reference-1`, `reference-2`. — Verified 2026-12-06: 2026-12-06: baseline-host, api, documented-api-scenes, documented-api-bf, reference-1, reference-2 exit 0
 - [X] T-R03G0704-020 Docs: the VisualCore README names `Mesh.band`; the README R03-G07 row and package table; a
   `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06: VisualCore README names Mesh.band, README package table names BesselFountainScene and BesselFountainExperience, testing doc entry; docs exit 0 (the R03-G07 row gains the pass text at record)
 - [ ] T-R03G0704-021 `--name script-tests` (`test_scripts.py`), run alone.
