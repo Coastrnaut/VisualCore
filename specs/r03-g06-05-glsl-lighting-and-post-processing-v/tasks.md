@@ -395,3 +395,16 @@ Color Alchemy Spires is look field declarations, imports and three pieces of log
   script tests; then `/speckit-converge` again per plan: verification (partial) — Verified 2026-12-05: 2026-12-05:
   public-api-4, documented-api-4-*, visualcore-tests-5, ci-local-a-4/b-4, reference-1-4/2-4, script-tests-4 exit 0;
   Spires manifest written
+
+## Phase 12: Convergence
+
+- [ ] T-R03G0605-046 Lift the program-source construction both shader files hold — the fragment expanded against
+  `ShaderBundle.visualCoreIncludes`, the unexpanded text kept when expansion throws — into
+  `LitProgramSource.expanded(vertex:fragment:vertexName:fragmentName:)` (VisualCoreRendering); both games' program
+  tables use it with every shader pin and still unchanged per Constitution reuse (contradicts)
+- [ ] T-R03G0605-047 Lift the backdrop's digest fields (inner and outer as vectors, radius and falloff as numbers)
+  into `RadialGradient.encodingFields` beside `LitLight.encodingFields`; both look tables use it with their digests
+  unchanged per Constitution reuse (contradicts)
+- [ ] T-R03G0605-048 After T-046 … T-047: API baseline, READMEs, documented-API checks, VisualCore suite, both
+  games' host and GPU tests on both runtimes (stills unchanged), package manifests, ci-local-a/b, reference-1/2,
+  script tests; then `/speckit-converge` again per plan: verification (partial)
