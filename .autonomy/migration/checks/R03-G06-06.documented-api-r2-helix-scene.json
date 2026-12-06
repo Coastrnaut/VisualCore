@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicHelix/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicHelix/Scene",
+  "elapsed_seconds": 1.373,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:47:22+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r2-helix-scene.log",
+  "log_sha256": "bad4a173fa4d337b002b4817e1ba8f3a37cf33b5b9fc451b340b977c07aefde8",
+  "name": "documented-api-r2-helix-scene",
+  "started": "2026-12-06T03:47:20+00:00",
+  "timed_out": false
+}

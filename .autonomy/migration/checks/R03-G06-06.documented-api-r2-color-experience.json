@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorAlchemySpires/Experience",
+  "elapsed_seconds": 0.94,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:47:32+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r2-color-experience.log",
+  "log_sha256": "f661eedc2043161f0145608ad62b3377f168bc6c2c207f7b20ad0fb691c5df72",
+  "name": "documented-api-r2-color-experience",
+  "started": "2026-12-06T03:47:31+00:00",
+  "timed_out": false
+}

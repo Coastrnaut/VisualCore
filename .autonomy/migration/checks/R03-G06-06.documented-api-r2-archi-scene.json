@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago/Scene",
+  "elapsed_seconds": 1.307,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:47:28+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r2-archi-scene.log",
+  "log_sha256": "656979b37137015e32864d1bb9697ef6acf7ef27ef37993bbc33d533a9cee7b7",
+  "name": "documented-api-r2-archi-scene",
+  "started": "2026-12-06T03:47:27+00:00",
+  "timed_out": false
+}
