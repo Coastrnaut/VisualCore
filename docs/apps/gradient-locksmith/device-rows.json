@@ -1,0 +1,241 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R03-G06",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R03-G06",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R03-G06",
+      "name": "D3"
+    }
+  ],
+  "experience": "r03-g06.gradient-locksmith",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D1",
+      "measurements": [
+        "launch",
+        "first-frame",
+        "premium-lock"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "No purchase is made in this row: the entitlement comes from the testing argument, and buying is owner-only."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive (the twelve programs of GradientLocksmithShaders.programOrder, the backdrop, the wheel, pins, belt and hub programs and the highlighted and clued wheel, pins and belt programs built from the 14 pinned expanded sources, compile during preparation); stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal). Without the entitlement the session is refused with notEntitled, nothing is prepared or drawn and the shared paywall is shown instead of the game; no purchase is made (recorded observation).",
+      "procedure": "Open Gradient Locksmith from the catalog with the testing arguments (-vcCandidates -uitestEntitlement premium -openExperience r03-g06.gradient-locksmith), 200 times per device across the four tiers level-0 … level-3; the campaign records preparation, shader set-up and first present as stage times. Then open it once without the entitlement argument and observe the premium lock.",
+      "status": "pending device campaign",
+      "title": "Launch, first frame and the premium lock"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R03G0604-020",
+        "T-R03G0605-024",
+        "T-R03G0609-026"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier",
+        "memory-per-tier",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "60 frames per second with automatic tiers (30 frames per second is acceptable at tier 3, level-3) and at least 95% of refreshes on time, 200 samples per device; frame time and memory footprint recorded per pinned tier, the gl-082 scene included; the lit frame's cost per tier is the presented-frame interval (time on the graphics processor is not observable on this rendering path, docs/performance/budgets.md); the hue of every glass sector block, whether every pin holds and the silhouette of every wheel kind (handles, teeth, belts with parallel or crossed bars) are the same on every tier (recorded observation).",
+      "procedure": "Run the hero and full-playthrough scenarios and level gl-082 (the curriculum's largest lock, 6 wheels × 12 sectors) pinned to tiers level-0, level-1, level-2 and level-3 in turn, then with automatic tiers (the quality governor); the campaign records each frame's interval and the memory footprint per tier while free wheels are twisted one sector either way and their geared wheels follow, the belts pulse, the pegs glow as their pins hold or differ, the lock is checked and the open celebration plays, and the owner looks at the lit picture on the device screen.",
+      "status": "pending device campaign",
+      "title": "Frame time and memory per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R03G0605-024",
+        "T-R03G0609-026"
+      ],
+      "devices": [
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner keeps D3 unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192); the tier steps down under serious thermal state and never moves more than one tier per 30 frames; thermal state and every tier change recorded.",
+      "procedure": "On D3 only (OD-08: 30 minutes on D3 for a round-three game), run the 30-minute stress session at the tier the quality governor chooses: levels opened from the list, free wheels twisted forward and back by drags around their rings and turned with the arrows of the panel, plays checked to open locks and to locks not yet open (an unmet pin, one hue on both sides of a seam), refusals provoked (the core, a fixed ring, a geared wheel, a spent move budget), undo, redo and restart, hints shown at all three levels, wheels, pins and belts tapped and read, the camera orbited, pinched and reset, kept solutions watched, the app sent to the background and resumed; the campaign samples memory footprint, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the 30-minute stress session (D3 only)"
+    },
+    {
+      "covers": [
+        "T-R03G0606-033"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D4",
+      "measurements": [
+        "touch-to-frame",
+        "sweep-feel",
+        "twist-to-turn",
+        "voiceover-adjust",
+        "hardware-keyboard"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner drags, taps, pinches and double-taps, turns VoiceOver on and off and connects a hardware keyboard to each device; the campaign does not synthesise touches, gestures or key presses on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device (median under 80 ms and 95th percentile under 150 ms, docs/performance/budgets.md, proposal); a twist of a free wheel previews at most one sector and its release sends exactly one turn of +1 or −1, the geared wheels of its train following it, while the preview never changes the play; choosing another part discards a previewed turn without spending a move; a drag on the core or a fixed ring is refused once with the cue lockWheel and \"Wheel w is fixed\", a drag on a geared wheel once with the cue showDriver and \"Wheel w follows wheel d — turn wheel d\", and the drag then orbits; a tap on a pin reads \"Pin p, between wheel s and wheel s + 1, spoke q: …\" with \"holds\" or \"differs\" and sends nothing; a tap on a belt selects its geared wheel; → or ← with no wheel selected announces \"Select a wheel first\"; a drag elsewhere orbits the camera at π/600 rad per point and a pinch or double tap changes only the view, never the play; the VoiceOver adjustment, the keyboard and touch give the same actions and move counts for the same intent; the sweep follows the finger and feels immediate to the owner (recorded observation).",
+      "procedure": "Drag a free wheel around its ring (the wheel previews one sector forward or back while the drag lasts) and release; twist it back the other way; start a twist close to the lock's centre, where the twist follows the finger's sideways travel; drag the core or a fixed ring and a geared wheel; tap a wheel, a pin and the belt of a geared wheel to select them and hear their readings; choose another part while a turn is previewed; drag a pin, the hub and empty space to orbit the camera, pinch to change the distance and double-tap empty space to reset the view; tap empty space to clear the selection. With VoiceOver on, focus a wheel's adjustable element and swipe up or down to turn it, focus a pin's element, and use the custom actions Undo, Redo, Restart and Check and the container's Reset view. Then with a hardware keyboard: ↑ and ↓, Tab and Shift-Tab, P and Shift-P, → and ← (also with no wheel selected), Escape, ⌘Z, ⇧⌘Z, ⌘R, Space and 0.",
+      "status": "pending device campaign",
+      "title": "Touch and spatial interaction: the sweep feel of wheels, VoiceOver and the hardware keyboard"
+    },
+    {
+      "covers": [
+        "T-R03G0607-026",
+        "T-R03G0606-033"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "GL-D5",
+      "measurements": [
+        "voiceover-observation",
+        "tutorial-observation",
+        "dynamic-type-layout"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "The four instructions (\"Drag a wheel around the lock to turn it one sector, or select it and use the arrows.\", \"Turn until every pin sees its colour step, then press Check.\", \"A wheel turns both ways: the shorter way round may be backward.\", \"Undo, Redo and Restart are free; only turns use moves.\") are shown and spoken once each, in order; every wheel element reads its label \"Wheel w\" and its value (its kind, \"fixed\", \"free\" or \"geared on wheel d, with it\" or \"against it\"; \"sector r of S\"; the hue it shows at each pinned spoke; and \"same hue as wheel k at spoke q\" for each clash), every pin element its label \"Pin p\" and its value (\"between wheel s and wheel s + 1, spoke q: inner …, needs …, shows …, holds\" or \"differs\"), hues are named by number and glyph, never by colour name, and \"Solved — undo or restart to keep playing\" is spoken on each solve; at the largest text size the level list's 5 bands of 20 levels show number, state and unaided mark unclipped and legible; recorded observation, non-gating (P-08).",
+      "procedure": "From a reset progress with VoiceOver on, play the tutorial on levels gl-001 and gl-002: select and turn a wheel with its adjustable element (increment, decrement), read each pin's element, solve gl-001 and gl-002 (the shorter way round may be a turn back) with the custom actions Undo, Redo, Restart and Check where needed and acknowledge the last instruction; then, at the largest accessibility text size, open the level list and scroll through its five bands.",
+      "status": "pending device campaign",
+      "title": "Tutorial, VoiceOver and Dynamic Type (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R03G0608-024"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D6",
+      "measurements": [
+        "progress-kept",
+        "offline-completion"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner ends the app from the app switcher and turns airplane mode on and off."
+      ],
+      "pass": "After each reopen gl-002 is open with the same wheel offsets and moves spent (the undo history is not kept, by design), gl-001 is solved and its kept solution is offered; with airplane mode on every level gl-001 … gl-100 opens and is solved, and no network, store, account or permission prompt appears; recorded observation.",
+      "procedure": "Solve level gl-001, open gl-002 and make two accepted turns without checking, send the app to the background, end it from the app switcher and reopen Gradient Locksmith. Then turn airplane mode on (Wi-Fi and cellular off), end and reopen the app again, and let the campaign open and solve levels gl-001 … gl-100 in order with their bundled certified witnesses through the core's controls.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination and offline play"
+    },
+    {
+      "covers": [
+        "T-R03G0608-024"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D7",
+      "measurements": [
+        "scenarios",
+        "journeys",
+        "watch"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "Every scenario of the device set reaches the digests of the scenario manifest; levels gl-001, gl-002 and gl-003 read \"Every pin holds: the lock opens.\" and show as solved in the level list with gl-004 open; Watch steps the kept solution of gl-001 to \"Step n of n\" ending solved, and Stop returns to the play that was left with the progress and kept solutions unchanged; recorded observation.",
+      "procedure": "Run the device scenario set by id; then, with -vcResetData -vcSkipWelcome -vcCandidates -uitestEntitlement premium -openExperience r03-g06.gradient-locksmith, dismiss the tutorial and solve levels gl-001, gl-002 and gl-003 with the panel's wheel buttons, Turn left, Turn right and Check, reading the status after each; end and reopen the app, choose Watch on gl-001, Step to its last step and Stop.",
+      "status": "pending device campaign",
+      "title": "Full playthrough of levels 1–3 and watching a kept solution"
+    },
+    {
+      "covers": [
+        "T-R03G0607-026"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "GL-D8",
+      "measurements": [
+        "reduce-flashing-observation",
+        "reduce-motion-observation",
+        "clues-observation",
+        "portrait-first-view"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns Reduce Motion, Reduce Flashing and Differentiate Without Color on and off in Settings and holds D1 upright for the portrait view."
+      ],
+      "pass": "With Reduce Flashing on the open celebration ramps the glow from 1.0 to 1.25 over 1.0 s and holds it, with no flash (the shared limiter of 0.3 mean-luminance change per second never clips it), the glow uses the reduced graph and the move counter turns bold outlined for 1 s instead of pulsing; with Reduce Motion on no wheel shakes or wobbles (the refusal is still shown and announced), the driver highlight of showDriver stays steady, the belt pulse holds still at beat 0 with every hue unchanged, and the camera cuts instead of gliding when the view resets or a level opens; with Differentiate Without Color on every glass sector block carries the hue glyph clue of the hue it shows (4 shapes × solid, stripes or dots) and every peg the clue of the hue its pin needs, so a pin holds exactly when its peg and the outer block at its spoke carry the same clue, while handles, teeth, belts and the hub carry none and every wheel kind keeps its silhouette; in portrait on D1 the centre of every glass block's top face and of every peg head lies at least 22 points inside every edge of the first view; recorded observation.",
+      "procedure": "With Reduce Flashing on, solve a level, spend a level's move budget and then try one more turn (a refusal whose cue is flashBudget); with Reduce Motion on, drag the core (cue lockWheel) and a geared wheel (cue showDriver), reset the view, open a level and watch the belts of a playing level with a geared wheel; with Differentiate Without Color on, open gl-021 (two free wheels), gl-061 (a fixed ring and a geared wheel) and gl-081 (the big lock); then turn each setting off and repeat. On D1 in portrait, open gl-001 and gl-082 and look at the first view.",
+      "status": "pending device campaign",
+      "title": "Reduce Motion, Reduce Flashing, Differentiate Without Color and the portrait first view"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero"
+  ],
+  "schema": 1
+}
