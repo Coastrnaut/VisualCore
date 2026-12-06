@@ -68,6 +68,7 @@
 // gives the core's state for tests as the pairs `level` → "cas-001", `solved` → "false".
 //
 // No purchase, store, network or clock-driven rule: only presentation reads the event clock (the gesture timeouts).
+// R03-G06-10 lifts adopted (research R2): Q1, Q2, Q3, Q4, Q5, Q6, Q7 and Q8, each named where it is used below.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import ColorAlchemySpiresScene
@@ -269,10 +270,9 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     private var canvasSize: Vec2?
     /// The kept snapshot per tier, keyed by level and stacks (shared, L4).
     private var scenes: TierSnapshotCache<ColorAlchemySpiresMeshKey, SpireSceneSnapshot> = TierSnapshotCache()
-    /// The scene cache of ``cacheLevelID``; nil before the first compile and after `shedCaches`.
-    private var sceneCache: SpireSceneCache?
-    /// The level the scene cache belongs to.
-    private var cacheLevelID: String?
+    /// The scene cache of the level compiled last (shared `LevelSceneCacheSlot`, Q2): made again for another level,
+    /// empty before the first compile and after `shedCaches`.
+    private let cacheSlot: LevelSceneCacheSlot<SpireSceneCache> = LevelSceneCacheSlot()
     /// The snapshot shown now (picking and the input view).
     private(set) var currentSnapshot: SpireSceneSnapshot?
     /// The level of ``currentSnapshot``.
@@ -287,10 +287,14 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     private var warm: WarmProgramSet = WarmProgramSet()
     /// The port of the controls (set by `makeControls`, `send` and `pointer`).
     private weak var port: ExperienceActionPort?
+    /// The tutorial step and the levels whose idea card was acknowledged (shared `GuideTutorialState`, Q1),
+    /// advancing on the move controls and the solves of the two tutorial levels.
+    private var tutorial: GuideTutorialState<SpireTutorial> = GuideTutorialState(
+        moveControls: ColorAlchemySpiresPresenter.moveControls,
+        first: ColorAlchemySpiresPresenter.tutorialLevels.first,
+        second: ColorAlchemySpiresPresenter.tutorialLevels.second)
     /// The tutorial step shown (0 place, 1 check, 2 lift, 3 free, 4 done).
-    private(set) var tutorialStep: Int = 0
-    /// Levels whose idea card was acknowledged.
-    private var dismissedCards: Set<String> = []
+    var tutorialStep: Int { tutorial.step }
     /// The message line and the way the controls send actions (shared `PuzzleMessenger`): mirrors a message in the
     /// panel status, refreshes the guide from the latest core and announces through the guide view.
     private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
@@ -314,22 +318,21 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     private var cues: CueLog<GuideCuePresentation> = CueLog(limit: ColorAlchemySpiresPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first (tests and diagnostics).
     var cueLog: [GuideCuePresentation] { cues.entries }
-    /// The progress the level list shows.
-    private var listedProgress: SpireProgress = .fresh
 
     /// A presenter with the given accessibility settings.
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
-        guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
-        guideView.onHint = { [weak self] in self?.requestHint() }
-        levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
-            self.send("level.open", [Double(number)], port: port)
-        }
-        levelListView.onRefused = { [weak self] refusal in
-            self?.say(refusal.text)
-        }
+        // The guide's buttons and the level list's taps (shared `PuzzleGuideWiring`, Q8; the presenter held weakly).
+        PuzzleGuideWiring.wire(
+            self, guide: guideView, levels: levelListView,
+            acknowledge: { (presenter: ColorAlchemySpiresPresenter) in presenter.acknowledge() },
+            hint: { (presenter: ColorAlchemySpiresPresenter) in presenter.requestHint() },
+            open: { (presenter: ColorAlchemySpiresPresenter, id: String) in
+                guard let port = presenter.port, let number = Core.levelNumber(of: id) else { return }
+                presenter.send("level.open", [Double(number)], port: port)
+            },
+            refused: { (presenter: ColorAlchemySpiresPresenter, text: String) in presenter.say(text) })
     }
 
     // MARK: Values read from the core
@@ -373,19 +376,16 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     // MARK: Scene
 
     /// The snapshot of `level` at `stacks` and `tier`: the kept one of that tier when its key matches, else a cache
-    /// snapshot (the cache is made again for another level).
+    /// snapshot (the cache is made again for another level; borrowed from the shared slot, so its dictionaries are
+    /// not copied while it mutates).
     private func compiled(_ level: ColorAlchemySpiresLevel, stacks: SpireStacks,
                           tier: Int) throws -> SpireSceneSnapshot {
         let key: ColorAlchemySpiresMeshKey = ColorAlchemySpiresMeshKey(levelID: level.id, stacks: stacks)
         return try scenes.value(key: key, tier: tier) {
-            var cache: SpireSceneCache = (cacheLevelID == level.id ? sceneCache : nil) ?? SpireSceneCache(level: level)
-            // Released while the local copy mutates, so the cache's dictionaries are not copied.
-            sceneCache = nil
-            defer {
-                sceneCache = cache
-                cacheLevelID = level.id
+            try cacheSlot.borrow(levelID: level.id, make: { SpireSceneCache(level: level) }) {
+                (cache: inout SpireSceneCache) throws -> SpireSceneSnapshot in
+                try cache.snapshot(stacks: stacks, tier: tier)
             }
-            return try cache.snapshot(stacks: stacks, tier: tier)
         }
     }
 
@@ -431,16 +431,10 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
             canvas = ColorAlchemySpiresInteraction(level: shown.level, snapshot: base, aspect: canvasAspect)
             // Set before the swap, so nothing the old view still delivers makes the interactions again.
             interactionLevelID = shown.level.id
-            let view: ColorAlchemySpiresInputView = ColorAlchemySpiresInputView()
-            view.onOutput = { [weak self] (output: SpireInteractionOutput) in
+            // The old view's cancel belongs to the level left: it is not delivered (shared `installInput`, Q3).
+            inputHost.installInput(ColorAlchemySpiresInputView()) { [weak self] (output: SpireInteractionOutput) in
                 self?.deliver(output, from: .panel)
             }
-            inputHost.install(view, cancel: { (old: UIView) in
-                guard let old = old as? ColorAlchemySpiresInputView else { return }
-                // The old view's cancel belongs to the level left: it is not delivered.
-                old.onOutput = nil
-                old.cancelGesture()
-            })
             activeSource = .canvas
             highlightOwner = .interaction
             mirror.pickedPlinth = nil
@@ -596,8 +590,7 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     public func shedCaches() {
         slot.shed()
         scenes.keepOnly(tier: currentKey?.tier)
-        sceneCache = nil
-        cacheLevelID = nil
+        cacheSlot.drop()
     }
 
     /// The probes of a drawn frame: `ColorAlchemySpiresFrameProbes.frameProbes` (the two left backdrop corners,
@@ -615,11 +608,8 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     /// Takes `core` in: the level list, the tutorial step and the hint follow it.
     private func follow(_ core: ColorAlchemySpiresExperienceCore) {
         latestCore = core
-        tutorialStep = max(tutorialStep, core.progress.tutorialStep)
-        if listedProgress != core.progress {
-            listedProgress = core.progress
-            levelListView.update(SpireLevelList(progress: core.progress), progress: core.progress)
-        }
+        tutorial.follow(core.progress)
+        levelListView.follow(core.progress)
         hint.follow(current: core.hintKey)
     }
 
@@ -700,9 +690,7 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
         mirror.status.fill(core: core, levelCount: Self.levelCount, budget: shown.level.budget, sentence: sentence,
                            message: message)
         refreshRows(core, controls: controls(core))
-        let instruction: String? = SpireTutorial.instruction(
-            progress: SpireTutorial.restore(step: tutorialStep), levelID: core.levelID,
-            enabled: core.settings.tutorial)
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: core.settings.tutorial)
         let watch: (level: String, step: String)? = core.watchState.flatMap { watching in
             core.watchText.map { (text: String) in (level: watching.level, step: text) }
         }
@@ -721,12 +709,8 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     /// the status sentence), over the idea card and the tutorial instruction, and the clue-fallback note.
     private func showGuide(_ core: ColorAlchemySpiresExperienceCore) {
         let enabled: Bool = core.settings.tutorial
-        let instruction: String? = SpireTutorial.instruction(
-            progress: SpireTutorial.restore(step: tutorialStep), levelID: core.levelID, enabled: enabled)
-        var card: String?
-        if !dismissedCards.contains(core.levelID) {
-            card = SpireTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
-        }
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: enabled)
+        let card: String? = tutorial.card(levelID: core.levelID, progress: core.progress, enabled: enabled)
         let shown = core.shown
         let status: String? = SpireGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                           stacks: shown.state.stacks)
@@ -855,14 +839,15 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
             if let armed = output.armed, armed >= 0, armed < level.tray.count { mirror.pickedKind = armed }
         }
         present(output.feedback)
-        for move in output.actions {
-            guard let port else { break }
-            let sent = Self.control(for: move)
-            let result: ActionResult = send(sent.control, sent.values, port: port, explainPlayRefusal: false)
-            if !result.isAccepted, let feedback = rejection(result, move: move, source: source) {
-                present(feedback)
-            }
-        }
+        // Every action through the port read again before each (shared `PuzzleMessenger.sendMoves`, Q4).
+        PuzzleMessenger.sendMoves(
+            output.actions, port: port, control: Self.control(for:),
+            send: { (control: String, values: [Double], port: ExperienceActionPort) -> ActionResult in
+                send(control, values, port: port, explainPlayRefusal: false)
+            },
+            refused: { (result: ActionResult, move: ColorAlchemySpiresAction) in
+                if let feedback = rejection(result, move: move, source: source) { present(feedback) }
+            })
         if let core = latestCore {
             _ = try? refreshScene(core)
             refreshRows(core, controls: controls(core))
@@ -891,15 +876,19 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     }
 
     /// The interaction's feedback for a refused play action: the refused play is copied from the latest core and
-    /// asked once more, which gives the typed refusal. Nil for a refusal that is not the play's.
+    /// asked once more, which gives the typed refusal (shared `PuzzleCoreParts.refusedCopy`, Q5). Nil for a refusal
+    /// that is not the play's.
     private func rejection(_ result: ActionResult, move: ColorAlchemySpiresAction,
                            source: PuzzleInputSource) -> [SpireFeedback]? {
-        guard case .rejected(.rule(let code)) = result, let core = latestCore, core.watchState == nil,
-              code.hasPrefix(SpireCodes.codePrefix + ".") else { return nil }
-        var copy: ColorAlchemySpiresPlay = core.play
-        guard case .failure(let refused) = copy.apply(move) else { return nil }
-        let interaction: ColorAlchemySpiresInteraction? = source == .panel ? inputView?.interaction : canvas
-        return interaction?.rejected(refused, action: move, state: core.playState).feedback
+        PuzzleCoreParts.refusedCopy(
+            result, core: latestCore,
+            apply: { (play: inout ColorAlchemySpiresPlay) -> Result<ColorAlchemySpiresState, ActionRejected> in
+                play.apply(move)
+            },
+            answer: { (refused: ActionRejected, core: ColorAlchemySpiresExperienceCore) -> [SpireFeedback]? in
+                let interaction: ColorAlchemySpiresInteraction? = source == .panel ? inputView?.interaction : canvas
+                return interaction?.rejected(refused, action: move, state: core.playState).feedback
+            })
     }
 
     /// Shows the announcements of `feedback` and logs the cue presentations.
@@ -935,35 +924,21 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
                               })
     }
 
-    /// The whole number of `value` when it is finite and within ±`limit`, else nil (never traps).
-    private static func index(_ value: Double?, limit: Double = 1_000_000) -> Int? {
-        guard let value, value.isFinite, abs(value) <= limit else { return nil }
-        return Int(value)
-    }
-
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
-    /// interaction's action. The non-play codes are the shared `PuzzleCoreParts.refusalText`.
+    /// interaction's action (shared `PuzzleCoreParts.presenterRefusal` over the play prefixes "spire." and "play.",
+    /// Q6: the non-play codes are the shared `PuzzleCoreParts.refusalText`, a level number is read through the
+    /// truncating `PuzzleCoreParts.index`). A play rule's refusal is announced by the interaction's feedback when it
+    /// came from one; a panel button gets the same words here.
     private func refusalText(_ result: ActionResult, control: String, values: [Double],
                              explainPlayRefusal: Bool) -> String? {
-        guard case .rejected(let rejection) = result else { return nil }
-        guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        let shared: String? = PuzzleCoreParts.refusalText(
-            code: code, codes: SpireCodes.self, notPossible: SceneAnnouncements.notPossible,
-            lockedText: { () -> String? in
-                guard let core = latestCore, let number = Self.index(values.first),
-                      case .failure(let refusal) = core.progress.open(Core.levelID(of: number)) else { return nil }
-                return refusal.text
+        PuzzleCoreParts.presenterRefusal(
+            result, control: control, values: values, core: latestCore, playPrefixes: ["spire.", "play."],
+            explainPlayRefusal: explainPlayRefusal, notPossible: SceneAnnouncements.notPossible,
+            playText: { (code: String, core: ColorAlchemySpiresExperienceCore) -> String in
+                let cell: Int? = control.hasPrefix("spire.") ? PuzzleCoreParts.index(values.first) : nil
+                let kind: Int? = control == "spire.place" && values.count > 1 ? PuzzleCoreParts.index(values[1]) : nil
+                return Self.playRefusalText(code, cell: cell, kind: kind, level: core.play.level, state: core.playState)
             })
-        if let shared { return shared }
-        // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button gets
-        // the same words here.
-        guard control.hasPrefix("spire.") || control.hasPrefix("play.") else { return SceneAnnouncements.notPossible }
-        guard explainPlayRefusal else { return nil }
-        let cell: Int? = control.hasPrefix("spire.") ? Self.index(values.first) : nil
-        let kind: Int? = control == "spire.place" && values.count > 1 ? Self.index(values[1]) : nil
-        return latestCore.map { (core: ColorAlchemySpiresExperienceCore) -> String in
-            Self.playRefusalText(code, cell: cell, kind: kind, level: core.play.level, state: core.playState)
-        }
     }
 
     /// The words of a play rule refusal code `r03-g05.<reason>` (`ColorAlchemySpiresInputMap.refusalText`, the
@@ -986,24 +961,16 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     /// of cas-001 step 1; a solve of cas-002 step 2.
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control, moveControls: Self.moveControls,
-                                                  solved: core.isSolved, levelID: core.levelID,
-                                                  first: Self.tutorialLevels.first,
-                                                  second: Self.tutorialLevels.second)
+        tutorial.advance(after: control, solved: core.isSolved, levelID: core.levelID)
     }
 
-    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
+    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step
+    /// (`GuideTutorialState.acknowledge`, Q1); with nothing to acknowledge it says so and leaves the guide.
     func acknowledge() {
         guard let core = latestCore else { return }
-        let card: String? = SpireTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
-                                                   enabled: core.settings.tutorial)
-        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
-                                           tutorialStep: tutorialStep) {
-        case .dismissCard:
-            dismissedCards.insert(core.levelID)
-        case .finishTutorial:
-            tutorialStep = GuideAcknowledgement.lastTutorialStep + 1
-        case .nothing:
+        let decision: GuideAcknowledgement = tutorial.acknowledge(levelID: core.levelID, progress: core.progress,
+                                                                  enabled: core.settings.tutorial)
+        if decision == .nothing {
             say(SpireGuideFeedback.nothingToAcknowledge)
             return
         }

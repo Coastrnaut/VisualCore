@@ -62,6 +62,7 @@
 // wall-clock assertion. Explicit types, plain loops.
 // R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
 // `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
+// R03-G06-10 lift adopted: S7 (F024 on `FaultChecks.keyboardHandoff`; the focus step and key lookup stay here).
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -84,6 +85,8 @@ import VisualCoreUI
     typealias Forwarder = ExperiencePortForwarder<ColorAlchemySpiresAction>
     /// The first move of the open level: plinth `cell` and the kind placed on it, or nil for a lift of `cell`.
     typealias Move = (cell: Int, kind: Int?)
+    /// What the F024 focus step hands to the shared `FaultChecks.keyboardHandoff`.
+    typealias Handoff = KeyboardHandoff<ColorAlchemySpiresAction, SpireKeyCommand>
 
     /// The level of the input and pointer cases: the opening level.
     static let inputLevel: String = ColorAlchemySpiresExperienceCore.firstLevelID
@@ -349,33 +352,31 @@ import VisualCoreUI
     // MARK: - F024/F049 keyboard focus handoff
 
     @Test func keyboardFocusF024F049() async throws {
-        let shell: SpiresShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let first: Move = try Self.move(shell)
-        let nudge: SpiresShellTest.Control = Self.control(first)
-        let made: (view: ColorAlchemySpiresInputView, forwarder: Forwarder) = try Self.inputView(for: shell)
-        let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[first.cell]
-        let element: UIAccessibilityElement = try #require(found, "plinth \(first.cell) has an accessibility element")
-        // The handoff: activating the focused plinth with nothing armed selects it and sends nothing.
-        _ = element.accessibilityActivate()
-        let selected: SpireSelection? = made.view.interaction?.selection
-        #expect(selected == .cell(first.cell), "focus selected plinth \(first.cell): \(String(describing: selected))")
-        #expect(made.forwarder.sent.isEmpty, "the focus sent \(made.forwarder.sent)")
-        var wanted: [SpireKeyCommand] = [.lift]
-        if let kind = first.kind { wanted = [.arm(kind + 1), .place] }
-        let table: [UIKeyCommand] = made.view.keyCommands ?? []
-        for command in wanted {
-            let key: UIKeyCommand? = ColorAlchemySpiresInputTests.key(for: command, in: table)
-            let resolved: UIKeyCommand = try #require(key, "the key table has \(command)")
-            let routed: SpireKeyCommand = try #require(ColorAlchemySpiresInputView.command(of: resolved))
-            made.view.perform(routed)
-        }
-        #expect(made.forwarder.sent == [Forwarder.text(nudge)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([nudge])
-        #expect(try kit.digest(shell) == bare, "the key move differs from \(nudge.control)")
-        try kit.close(shell, host, label: "F024")
+        try await FaultChecks.keyboardHandoff(
+            kit, unit: "move",
+            resolve: { (key: UIKeyCommand) -> SpireKeyCommand? in ColorAlchemySpiresInputView.command(of: key) },
+            lookup: { (command: SpireKeyCommand, table: [UIKeyCommand]) -> UIKeyCommand? in
+                ColorAlchemySpiresInputTests.key(for: command, in: table)
+            },
+            focus: { (shell: SpiresShellTest.Shell) throws -> Handoff in
+                let first: Move = try Self.move(shell)
+                let made: (view: ColorAlchemySpiresInputView, forwarder: Forwarder) = try Self.inputView(for: shell)
+                let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[first.cell]
+                let element: UIAccessibilityElement = try #require(found,
+                                                                   "plinth \(first.cell) has an accessibility element")
+                // The handoff: activating the focused plinth with nothing armed selects it and sends nothing.
+                _ = element.accessibilityActivate()
+                let selected: SpireSelection? = made.view.interaction?.selection
+                #expect(selected == .cell(first.cell),
+                        "focus selected plinth \(first.cell): \(String(describing: selected))")
+                #expect(made.forwarder.sent.isEmpty, "the focus sent \(made.forwarder.sent)")
+                var wanted: [SpireKeyCommand] = [.lift]
+                if let kind = first.kind { wanted = [.arm(kind + 1), .place] }
+                let view: ColorAlchemySpiresInputView = made.view
+                return KeyboardHandoff(forwarder: made.forwarder, keys: view.keyCommands ?? [], commands: wanted,
+                                       control: Self.control(first),
+                                       perform: { (command: SpireKeyCommand) in view.perform(command) })
+            })
     }
 
     // MARK: - F025/F050 long procedural scene

@@ -89,10 +89,13 @@
 // moves, budget ≤ 50, cells ≤ 36, kinds ≤ 6, heights ≤ 3, steps ≤ 450 per entry); deterministic; no clock, no random
 // source.
 //
-// The frame probes are a `BackdropFrameProbes` pair (R03-G04-10 L3), and `scenarios()`, `manifest(for:)`, `open`,
-// `reach`, `watch`, `levelID(number:)` and the script's `refuse` are the `ArchivedScenarioGame` defaults (L2) over
-// `keptActionCount(_:level:)`. The members marked `// P5:` are the ones the P5 defaults on
-// `ArchivedScenarioGame where Core: PuzzleExperienceCore` (research R2) replace once they land.
+// Shared pieces: the frame probes are a `BackdropFrameProbes` pair (R03-G04-10 L3); `scenarios()`, `manifest(for:)`,
+// `open`, `reach`, `watch`, `levelID(number:)` and the script's `refuse` are the `ArchivedScenarioGame` defaults (L2);
+// the builder constants, `solvedCode`, `keptActionCount` and the Accessibility prelude are the puzzle-core defaults
+// (R03-G05-10 P5, the same values); the six moves are forwarded through `moves` (`ArchivedScenarioMoving`); the
+// tail's rejection rows are `refuseShared` blocks in their old positions. Every entry, step count and expectation is
+// unchanged, so `scenario-manifest.json` regenerates byte-identical.
+// R03-G06-10 lifts adopted: S1 (`playWitness`: win, setToTarget), S2 (`sendAlternating`: sweep; `spendAndFail`: fail).
 import ColorAlchemySpiresCore
 import Foundation
 import VisualCoreExperience
@@ -130,7 +133,7 @@ typealias SpiresScript = ScenarioScript<ColorAlchemySpiresExperienceCore>
 ///
 /// Cost: one build plays a few thousand actions on value copies of the core (milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum ColorAlchemySpiresScenarios: ArchivedScenarioGame {
+public enum ColorAlchemySpiresScenarios: ArchivedScenarioMoving {
     /// The experience core the scenarios are played on.
     public typealias Core = ColorAlchemySpiresExperienceCore
 
@@ -138,22 +141,6 @@ public enum ColorAlchemySpiresScenarios: ArchivedScenarioGame {
     /// or a lift and the place of the lifted kind).
     typealias MovePair = (move: SpireMove, back: SpireMove)
 
-    // P5: the builder constants (seed 0, round 3, playthrough [1, 2, 3], 30 idle steps, 10 input steps, 5 cycles and
-    // the solved code) are P5 defaults; the game then keeps only its id, plan and probes.
-    /// The seed of every scenario: 0, which opens cas-001 fresh. Cost: O(1).
-    public static let manifestSeed: UInt64 = 0
-    /// The round of the game in the manifest: 3. Cost: O(1).
-    public static let manifestRound: Int = 3
-    /// The levels `full-playthrough` wins in order, with `level.open` between them. Cost: O(1).
-    public static let playthroughLevels: [Int] = [1, 2, 3]
-    /// The idle steps of an analog that proves the digest does not move without an action. Cost: O(1).
-    public static let idleSteps: Int = 30
-    /// The steps between the input actions of input-response, save-restore and reset. Cost: O(1).
-    public static let inputGap: Int = 10
-    /// The teardown and reentry cycles of `teardown-reentry`. Cost: O(1).
-    public static let reentryCycles: Int = 5
-    /// The outcome code of a solved play, `level-solved` (``PuzzleCoreParts/solvedCode``). Cost: O(1).
-    public static let solvedCode: String = PuzzleCoreParts.solvedCode
     /// The experience id the default manifest is written for: "r03-g05.color-alchemy-spires". Cost: O(1).
     public static let experienceID: String = ColorAlchemySpiresExperienceCore.exampleExperienceID
     /// The probes the `hero` and Graphics scenarios expect: ``ColorAlchemySpiresFrameProbes/probes``. Cost: O(1).
@@ -236,13 +223,6 @@ public enum ColorAlchemySpiresScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol values
 
-    // P5: the default `keptActionCount` reads the core's kept solution the same way.
-    /// The action count of the kept solution of level `id` in `core` (its commit included), nil when none is kept;
-    /// the shared `watch` steps through it. Cost: O(kept solutions).
-    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
-        core.keptSolution(level: id)?.actions.count
-    }
-
     /// A script on the opening (cas-001 fresh); nil when the bundled catalog does not load. Cost: one catalog read
     /// (cached per process).
     public static func opening(id: ExperienceID) -> ScenarioScript<Core>? {
@@ -262,13 +242,6 @@ public enum ColorAlchemySpiresScenarios: ArchivedScenarioGame {
     public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
         guard let pair = movePairs(script.core.play.level).first else { return ("spire.lift", [0]) }
         return command(pair.back)
-    }
-
-    // P5: the default prelude is the same `[settings.clues 1, hint.next]`.
-    /// The entries before the Accessibility win: `settings.clues [1]` and `hint.next` (neither is digested; one
-    /// hint does not make the play aided). Cost: O(1).
-    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
-        [("settings.clues", [1]), ("hint.next", [])]
     }
 
     /// The invalid zero tick injection: `spire.place [c, 6]` (a kind beyond the declared range 0 … 5).
@@ -296,38 +269,19 @@ public enum ColorAlchemySpiresScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol moves
 
-    // P5: the six forwarders below (win, playInput, playRejections, fail, sweep, setToTarget) are P5 defaults over
-    // the game's script extension.
-    /// Wins the open level `number` by its certified witness and `play.commit` (see the script's
-    /// `win(_:firstSteps:gap:)`).
-    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
-        script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// The input entries of cas-001 (see the script's `playInput()`).
-    public static func playInput(_ script: inout ScenarioScript<Core>) {
-        script.playInput()
-    }
-
-    /// The rejection entries on the opening (see the script's `playRejections()`).
-    public static func playRejections(_ script: inout ScenarioScript<Core>) {
-        script.playRejections()
-    }
-
-    /// Spends the open level's budget without solving and commits (see the script's `fail()`).
-    public static func fail(_ script: inout ScenarioScript<Core>) {
-        script.fail()
-    }
-
-    /// The longest legal sweep of the open level (see the script's `sweep(firstSteps:)`).
-    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
-        script.sweep(firstSteps: firstSteps)
-    }
-
-    /// Builds the open level `number`'s target and commits (see the script's `setToTarget(_:)`).
-    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.setToTarget(number)
-    }
+    /// The six moves, each the script's own (see the script's `win(_:firstSteps:gap:)`, `playInput()`,
+    /// `playRejections()`, `fail()`, `sweep(firstSteps:)` and `setToTarget(_:)`); the protocol members `win`,
+    /// `playInput`, `playRejections`, `fail`, `sweep` and `setToTarget` forward to them (`ArchivedScenarioMoving`).
+    /// Cost: O(1).
+    public static let moves: ArchivedScenarioMoves<Core> = ArchivedScenarioMoves(
+        win: { (script: inout SpiresScript, number: Int, firstSteps: Int, gap: Int) in
+            script.win(number, firstSteps: firstSteps, gap: gap)
+        },
+        playInput: { (script: inout SpiresScript) in script.playInput() },
+        playRejections: { (script: inout SpiresScript) in script.playRejections() },
+        fail: { (script: inout SpiresScript) in script.fail() },
+        sweep: { (script: inout SpiresScript, firstSteps: Int) in script.sweep(firstSteps: firstSteps) },
+        setToTarget: { (script: inout SpiresScript, number: Int) in script.setToTarget(number) })
 }
 
 /// Color Alchemy Spires' moves on a shared scenario script: the opening, catalog lookups, witness play, the rejection
@@ -413,7 +367,7 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
     }
 
     /// Wins the open level `number` by its certified witness (the first move after `firstSteps` steps, the others
-    /// `gap` steps apart) and `play.commit`, which must solve it.
+    /// `gap` steps apart) and `play.commit`, which must solve it (the shared `playWitness`, S1).
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
         guard let entry = catalogEntry(number), core.levelID == entry.level.id else {
             require(false)
@@ -421,11 +375,7 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
         }
         let moves: [(control: String, values: [Double])] = Self.witnessMoves(entry)
         require(moves.count == entry.moveCount)
-        for (index, command) in moves.enumerated() {
-            send(command.control, command.values, steps: index == 0 ? firstSteps : gap, expect: .accepted)
-        }
-        send("play.commit", steps: moves.isEmpty ? firstSteps : 1, expect: .accepted)
-        require(core.outcome?.code == PuzzleCoreParts.solvedCode)
+        playWitness(moves, firstSteps: firstSteps, gap: gap, solvedCode: PuzzleCoreParts.solvedCode)
     }
 
     /// The input entries of cas-001: its witness's first move, its second (or, for a one-move witness such as
@@ -473,22 +423,12 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
         refuse("spire.place", [c, -1])
         refuse("spire.lift", [36])
         refuse("spire.lift", [-1])
-        refuse("level.open", [0])
-        refuse("level.open", [101])
-        refuse("watch.start", [0])
-        refuse("watch.start", [101])
-        refuse("settings.tutorial", [2])
-        refuse("settings.tutorial", [-1])
-        refuse("settings.clues", [3])
-        refuse("settings.clues", [-1])
+        refuseShared(.tailRanges(negativeSettings: true))
         // Fractional values inside the ranges (the core refuses them `r03-g05.not-whole`).
         refuse("spire.place", [0.5, 0])
         refuse("spire.place", [c, 0.5])
         refuse("spire.lift", [0.5])
-        refuse("level.open", [1.5])
-        refuse("watch.start", [1.5])
-        refuse("settings.tutorial", [0.5])
-        refuse("settings.clues", [1.5])
+        refuseShared(.tailFractions)
         // The play's own refusals (`r03-g05.<reason>`): a rock, a fixed spire, an exhausted kind, a full stack, a kind
         // past the tray, an empty plinth, a cell past the board, nothing to undo or redo.
         refuseCells(level)
@@ -497,36 +437,18 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
             refuse("spire.place", [Double(cells), 0])
             refuse("spire.lift", [Double(cells)])
         }
-        refuse("play.undo")
-        refuse("play.redo")
+        refuseShared(.emptyHistory)
         // The adapter's refusals: a locked level (`r03-g05.locked`), watching without a kept solution
         // (`r03-g05.no-solution`).
-        refuse("level.open", [2])
-        refuse("level.open", [100])
-        refuse("watch.start", [1])
-        refuse("watch.step")
-        refuse("watch.stop")
+        refuseShared(.adapter(lastLevel: true))
         // Wrong value counts (the engine refuses them `action.wrong-value-count`).
         refuse("spire.place")
         refuse("spire.place", [c])
         refuse("spire.place", [c, 0, 0])
         refuse("spire.lift")
         refuse("spire.lift", [c, 0])
-        // P5: the rows from here to the end are `refuseShared(levelCount:)`'s shared rows once it lands (check that
-        // its rows and their positions match before adopting it, research R2 guard).
-        refuse("play.undo", [1])
-        refuse("play.redo", [1])
-        refuse("play.restart", [1])
-        refuse("play.commit", [1])
-        refuse("level.open")
-        refuse("level.open", [1, 1])
-        refuse("hint.next", [1])
-        refuse("watch.start")
-        refuse("watch.step", [1])
-        refuse("watch.stop", [1])
-        refuse("settings.tutorial")
-        refuse("settings.clues")
-        refuse("settings.clues", [1, 1])
+        // The tail's wrong value counts (the shared rows, in their old position).
+        refuseShared(.tailValueCounts(hint: true))
     }
 
     /// The `rock` and `fixedSpire` refusals of `level`: a place of kind 0 and a lift on its first rock, and on its
@@ -570,7 +492,7 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
     }
 
     /// Spends the open level's whole budget alternating a move pair on one plinth, then commits, which must fail the
-    /// level (`failed noMovesLeft`).
+    /// level (`failed noMovesLeft`; the shared `spendAndFail`, S2).
     ///
     /// The pair is the first of ``ColorAlchemySpiresScenarios/movePairs(_:)`` whose moved board
     /// (`ColorAlchemySpiresField.apply`) is judged unsolved (`ColorAlchemySpiresField.judge`); the start board is
@@ -590,20 +512,14 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
             require(false)
             return
         }
-        let forward: (control: String, values: [Double]) = Game.command(pair.move)
-        let back: (control: String, values: [Double]) = Game.command(pair.back)
         let remaining: Int = level.budget - core.playState.movesSpent
-        for index in 0..<max(remaining, 0) {
-            let command: (control: String, values: [Double]) = index % 2 == 0 ? forward : back
-            send(command.control, command.values, expect: .accepted)
-        }
-        send("play.commit", expect: .accepted)
-        require(core.outcome?.code == PuzzleCoreParts.failedCode)
+        spendAndFail(Game.command(pair.move), Game.command(pair.back), count: remaining,
+                     failedCode: PuzzleCoreParts.failedCode)
     }
 
     /// The longest legal sweep of the open level: the nudge and its inverse alternated while the budget allows (the
-    /// first move after `firstSteps` steps, the others 1 step apart); no commit, so nothing is judged. The level must
-    /// be at its start.
+    /// first move after `firstSteps` steps, the others 1 step apart; the shared `sendAlternating`, S2, which requires
+    /// a budget left); no commit, so nothing is judged. The level must be at its start.
     mutating func sweep(firstSteps: Int = 1) {
         let level: ColorAlchemySpiresLevel = core.play.level
         require(core.playState.stacks == level.startStacks)
@@ -611,19 +527,13 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
             require(false)
             return
         }
-        let forward: (control: String, values: [Double]) = Game.command(pair.move)
-        let back: (control: String, values: [Double]) = Game.command(pair.back)
         let remaining: Int = level.budget - core.playState.movesSpent
-        require(remaining > 0)
-        for index in 0..<max(remaining, 0) {
-            let command: (control: String, values: [Double]) = index % 2 == 0 ? forward : back
-            send(command.control, command.values, steps: index == 0 ? firstSteps : 1, expect: .accepted)
-        }
+        sendAlternating(Game.command(pair.move), Game.command(pair.back), count: remaining, firstSteps: firstSteps)
     }
 
     /// Builds the open level `number`'s certified target with ``targetBuild(_:movesLeft:)`` (cell order, bottom disc
-    /// first, else the witness's order), then commits, which must solve the level. The level must be at its start
-    /// (it was just opened).
+    /// first, else the witness's order), then commits, which must solve the level (each move and the commit 1 step
+    /// apart: the shared `playWitness`, S1). The level must be at its start (it was just opened).
     mutating func setToTarget(_ number: Int) {
         guard let entry = catalogEntry(number), core.levelID == entry.level.id else {
             require(false)
@@ -631,12 +541,10 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
         }
         require(core.playState.stacks == entry.level.startStacks)
         let movesLeft: Int = entry.level.budget - core.playState.movesSpent
-        for move in Self.targetBuild(entry, movesLeft: movesLeft) {
-            let command: (control: String, values: [Double]) = Game.command(move)
-            send(command.control, command.values, expect: .accepted)
+        let moves: [(control: String, values: [Double])] = Self.targetBuild(entry, movesLeft: movesLeft).map {
+            (move: SpireMove) -> (control: String, values: [Double]) in Game.command(move)
         }
-        send("play.commit", expect: .accepted)
-        require(core.outcome?.code == PuzzleCoreParts.solvedCode)
+        playWitness(moves, firstSteps: 1, gap: 1, solvedCode: PuzzleCoreParts.solvedCode)
     }
 }
 #endif

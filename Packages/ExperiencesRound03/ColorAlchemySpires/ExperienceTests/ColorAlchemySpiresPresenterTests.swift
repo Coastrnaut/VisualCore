@@ -36,6 +36,7 @@
 // The nudge of the shared checks is `spire.place [c, k]` (on cas-001 `spire.place [1, 0]`, read from the level, not
 // written here). `SpiresShellTest` holds the kit and the game's helpers. Seed 0 everywhere; frames are small (96 × 96
 // pixels off screen, 128 × 128 points live). No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
+// R03-G06-10 lifts adopted: S5 (`ExperienceShellKit.curriculumEntry`, `win`), S6 (`PresenterChecks.forcedLitFallback`).
 #if os(iOS)
 import ColorAlchemySpiresCore
 import ColorAlchemySpiresScene
@@ -128,10 +129,7 @@ import VisualCoreTestSupport
 
     /// The bundled curriculum's entry of level `number` (1 … 100).
     static func entry(_ number: Int) throws -> SpireCurriculumEntry {
-        let curriculum: SpireCurriculum = try SpireCurriculum.load()
-        let index: Int = number - 1
-        try #require(index >= 0 && index < curriculum.entries.count, "no curriculum entry \(number)")
-        return curriculum.entries[index]
+        try Kit.curriculumEntry(try SpireCurriculum.load().entries, number)
     }
 
     /// The certified witness of level `number` as controls: each move as `spire.place [cell, kind]` or
@@ -151,11 +149,7 @@ import VisualCoreTestSupport
 
     /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved`.
     static func win(_ shell: Shell, _ number: Int) throws {
-        let label: String = "win \(number)"
-        kit.send(shell, [(control: "level.open", values: [Double(number)])], label: label)
-        kit.send(shell, try witness(number), label: label)
-        #expect(shell.engine.outcome?.code == PuzzleCoreParts.solvedCode,
-                "\(label): outcome \(shell.engine.outcome?.code ?? "none")")
+        try kit.win(shell, number, solvedCode: PuzzleCoreParts.solvedCode, witness: witness)
     }
 }
 
@@ -269,38 +263,19 @@ import VisualCoreTestSupport
     // MARK: - Forced lit fallback
 
     @Test func aForcedLitFallbackKeepsTheDigestAndDeclaresNoProbe() async throws {
-        let shell: SpiresShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        let pair: (cell: Int, kind: Int) = try SpiresShellTest.placePair(shell)
-        let place: SpiresShellTest.Control = SpiresShellTest.place(pair.cell, pair.kind)
-        kit.send(shell, [place], label: "fallback")
-        let lit: StillImage = try kit.still(host)
-        #expect(kit.nonBlank(lit), "the lit frame is blank")
-        #expect(shell.frameProbes.count == SpiresShellTest.probeNames.count, "the lit frame declares probes")
-        let digest: String = try kit.digest(shell)
-
-        // The next part build fails: the memory warning releases the parts, the next frame rebuilds them.
-        let drawing: ColorAlchemySpiresLitDrawing = try #require(shell.presenter.drawing, "a lit drawing")
-        #expect(drawing.fallbackReason == nil, "lit before the seam: \(drawing.fallbackReason ?? "")")
-        drawing.failAfterBuildsForTesting = drawing.partBuilds
-        try shell.shedCaches()
-        let fellBack: StillImage = try kit.still(host)
-        #expect(drawing.fallbackReason != nil, "a refused build reports a typed reason")
-        #expect(drawing.gpuParts == 0, "no lit part survives the failure")
-        #expect(kit.nonBlank(fellBack), "the unlit fallback draws the scene")
-        #expect(host.lastError == nil, "the host keeps drawing: \(String(describing: host.lastError))")
-        #expect(shell.frameProbes.isEmpty, "the fallback declares no probe: \(shell.frameProbes.count)")
-        #expect(try kit.digest(shell) == digest, "the fallback changed the digest")
-
-        // Play goes on under the fallback and still equals the bare core.
-        let lift: SpiresShellTest.Control = SpiresShellTest.lift(pair.cell)
-        kit.send(shell, [lift], label: "fallback play")
-        #expect(kit.nonBlank(try kit.still(host)), "the fallback frame after play")
-        #expect(shell.frameProbes.isEmpty, "still no probe under the fallback")
-        let bare: String = try await kit.bareDigest([place, lift])
-        #expect(try kit.digest(shell) == bare, "the fallback's play equals the bare core's")
-        print("PROBE presenter-fallback reason=\(drawing.fallbackReason ?? "nil")")
-        try kit.close(shell, host, label: "fallback")
+        // The nudge places kind k on plinth c; play under the fallback lifts c again.
+        try await PresenterChecks.forcedLitFallback(
+            kit, nudge: SpiresShellTest.nudge, probeCount: SpiresShellTest.probeNames.count,
+            drawing: { (presenter: ColorAlchemySpiresPresenter) -> ColorAlchemySpiresLitDrawing? in
+                presenter.drawing
+            },
+            gpuParts: { (drawing: ColorAlchemySpiresLitDrawing) -> Int in drawing.gpuParts },
+            force: { (drawing: ColorAlchemySpiresLitDrawing) in
+                drawing.failAfterBuildsForTesting = drawing.partBuilds
+            },
+            play: { (_: SpiresShellTest.Shell, nudged: SpiresShellTest.Control) -> SpiresShellTest.Control in
+                SpiresShellTest.lift(Int(nudged.values[0]))
+            })
     }
 
     // MARK: - Teardown and memory
