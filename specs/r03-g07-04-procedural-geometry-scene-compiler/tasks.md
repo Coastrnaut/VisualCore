@@ -174,9 +174,9 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0704-020 Docs: the VisualCore README names `Mesh.band`; the README R03-G07 row and package table; a
   `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06: VisualCore README names Mesh.band, README package table names BesselFountainScene and BesselFountainExperience, testing doc entry; docs exit 0 (the R03-G07 row gains the pass text at record)
 - [X] T-R03G0704-021 `--name script-tests` (`test_scripts.py`), run alone. — Verified 2026-12-06: 2026-12-06: script-tests exit 0, run alone
-- [ ] T-R03G0704-022 After the push, confirm with `gh run list` that a `ci` run including BesselFountainScene passes and
+- [X] T-R03G0704-022 After the push, confirm with `gh run list` that a `ci` run including BesselFountainScene passes and
   record the `round03-host-tests` duration against its 45-minute limit in research D12; above 80 % (36 min), split the
-  job into two halves by game (round03-host-tests a/b) in `.github/workflows/ci.yml`.
+  job into two halves by game (round03-host-tests a/b) in `.github/workflows/ci.yml`. — Verified 2026-12-06: 2026-12-06: ci run 47665417190 at 0ff6c6b4b success; round03-host-tests 36 min 2 s of 45 (80.1 %), so the job is split into halves a/b by game in ci.yml; research D12 records it
 - [ ] T-R03G0704-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 

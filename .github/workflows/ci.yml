@@ -277,8 +277,18 @@ jobs:
     # R03-G01-01 (2026-12-03): the round-three game Cores are pure and run on the host. Since R03-G01-04 the package's
     # iOS-only Experience targets depend on VisualCoreRendering, whose ANGLE binary targets SwiftPM must find even
     # though a macOS build never links them; the link-only stand-ins are made as in round02-host-tests (R03-G01-10).
+    # R03-G07-04 (2026-12-06): split into two parallel halves by game. With the Bessel Fountain scene suites the whole
+    # package's host tests took 36 minutes of the 45 (run 47665417190, 80 %), past the 80 % line of research D12.
     runs-on: macos-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: a
+            filter: 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'
+          - group: b
+            filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
@@ -303,8 +313,8 @@ jobs:
       - name: ANGLE stand-ins (link only)
         if: steps.round03-standin-cache.outputs.cache-hit != 'true'
         run: python3 scripts/make_ci_angle_standins.py --out External/projectm-ios/Build/ANGLEFrameworks
-      - name: ExperiencesRound03 host tests
-        run: swift test --package-path Packages/ExperiencesRound03
+      - name: ExperiencesRound03 host tests (half ${{ matrix.group }})
+        run: swift test --package-path Packages/ExperiencesRound03 --filter '${{ matrix.filter }}'
 
   simulator-build:
     # US5/AC1: an iOS Simulator build of the pure VisualCore package (no ANGLE frameworks needed). Rendering, Showcase

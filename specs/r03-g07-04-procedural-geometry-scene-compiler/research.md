@@ -150,6 +150,10 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
   took 32 min of its 45-minute limit at 384a333db (71 %). If the first CI run with this feature's suites passes 80 %
   (36 min), the job is split into two halves by game, as round02-host-tests was; the split is a convergence task, not
   done in advance.
+- **Measured (2026-12-06):** the first ci run with the scene suites (47665417190 at 0ff6c6b4b) passed;
+  round03-host-tests took 36 min 2 s of 45 (80.1 %), just past the line, so the job was split by game into half a
+  (`BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`, the ci-local-a filter) and half b
+  (`HarmonicHelix|PrismSymphony|RippleClockwork`). A new round-three game joins one half's filter.
 
 ## D13 — Game identity and shader signature
 

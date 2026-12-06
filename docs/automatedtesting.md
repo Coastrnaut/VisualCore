@@ -63,8 +63,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   pure Cores (rules, levels, solvers) on macOS in seconds, locally and on CI; their Experience targets (UIKit, GL) are
   tested on the simulator from each game's renderer feature on.
 - **Round-three game Cores** (R03-G01-01, 2026-12-03). `swift test --package-path Packages/ExperiencesRound03` runs
-  them on the host (CI job `round03-host-tests`); on the simulators the package's scheme is `ExperiencesRound03` while
-  it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
+  them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04); on the simulators the package's
+  scheme is `ExperiencesRound03` while it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
 - **Package test ids and swift-testing** (R03-G02-06, 2026-12-03). `scripts/xcodebuild_package.py
@@ -456,6 +456,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     without a shared edge (plinth top, column bottom) is accepted by the validation.
   - A bevelled box's vertex mean is not its centre (its grid is not symmetric in vertex count); check a tile's place
     by its bounding-box midpoint.
+  - With the scene suites CI's `round03-host-tests` took 36 min of its 45 (80 %), so it runs as two halves by game,
+    the same filters as the local `ci-local-a` and `ci-local-b` runs; a new round-three game joins one half's filter.
 - **A shared band assembly and a seventh stored curriculum** (R03-G07-03, 2026-12-06).
   - `CurriculumBandAssembly` (VisualCoreSimulation, suite `CurriculumBandAssemblyTests`, 8 tests) is the band
     assembly five compilers copied: band and authored-count guards, the authored levels through the game's check
