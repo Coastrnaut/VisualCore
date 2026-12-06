@@ -147,13 +147,13 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0609-023 (lead) Every Locksmith suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
-- [ ] T-R03G0609-024 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
+- [X] T-R03G0609-023 (lead) Every Locksmith suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-06: 2026-12-06: every Locksmith suite on both runtimes, .autonomy/migration/checks/R03-G06-09.sim27-all.json, .autonomy/migration/checks/R03-G06-09.sim26-all.json exit 0
+- [X] T-R03G0609-024 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter "GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`, `--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`), the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`), every existing package manifest checked.
-- [ ] T-R03G0609-025 (lead) README R03-G06 row, `Packages/VisualCore/README.md` row for N1, `docs/automatedtesting.md`
-  (the R03-G06-09 bullet); `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`).
+  `--name reference-2`), every existing package manifest checked. — Verified 2026-12-06: 2026-12-06: ci-local a (134 + 195 tests) and b (92 + 122) pass, .autonomy/migration/checks/R03-G06-09.ci-local-a.json, .autonomy/migration/checks/R03-G06-09.ci-local-b.json; reference .autonomy/migration/checks/R03-G06-09.reference-1.json, .autonomy/migration/checks/R03-G06-09.reference-2.json exit 0; the five existing manifests .autonomy/migration/checks/R03-G06-09.<game>-package.json exit 0; shared kit .autonomy/migration/checks/R03-G06-09.vc-scenes-host.json exit 0
+- [X] T-R03G0609-025 (lead) README R03-G06 row, `Packages/VisualCore/README.md` row for N1, `docs/automatedtesting.md`
+  (the R03-G06-09 bullet); `validate_docs.py` and `validate_autocreator.py` (`--name docs`, `--name docs-steering`). — Verified 2026-12-06: 2026-12-06: README R03-G06 row and totals, VisualCore README rows (N1, twist direction), testing doc bullet; .autonomy/migration/checks/R03-G06-09.docs.json, .autonomy/migration/checks/R03-G06-09.docs-steering.json, .autonomy/migration/checks/R03-G06-09.docs-readme.json exit 0
 - [ ] T-R03G0609-026 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0609-027 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
