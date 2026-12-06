@@ -195,6 +195,6 @@ Coverage:
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0701-024 Name the shared `ReachableDigest` (and its adoption by Gradient Locksmith and Color Alchemy Spires
+- [X] T-R03G0701-024 Name the shared `ReachableDigest` (and its adoption by Gradient Locksmith and Color Alchemy Spires
   with digests unchanged) in the R03-G07-01 lesson of `docs/automatedtesting.md` and the R03-G07 row of `README.md`,
-  then `--name docs-c2 -- python3 scripts/validate_docs.py` per T-R03G0701-019 (partial)
+  then `--name docs-c2 -- python3 scripts/validate_docs.py` per T-R03G0701-019 (partial) — Verified 2026-12-06: Verified 2026-12-06: lesson and README row name ReachableDigest and its adoption; R03-G07-01.docs-c2 exit 0

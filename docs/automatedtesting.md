@@ -444,6 +444,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     agents' Python models predicted the level fingerprint, readout hash and digest before the first build.
   - A second copy of the step rule (mode wrap, ±L, pump) written by the basin agent was made to forward to the
     play's one `stepped`, so the puzzle, the digest walk and the play cannot disagree.
+  - Convergence found the bounded breadth-first digest walk copied in three kernels and lifted it as `ReachableDigest`
+    (VisualCoreMath, suite `ReachableDigestTests`, checked against a literal copy of the old loop); Gradient Locksmith
+    and Color Alchemy Spires adopt it, and their unchanged pinned digests on the host and both simulators are the
+    proof. Their package manifests were rewritten in the same commit.
 - **A shared drive tree, adopted by a round-two game, and a sixth core target** (R03-G06-01, 2026-12-05).
   - Gradient Locksmith's rules are the target `GradientLocksmithCore` (tests `GradientLocksmithCoreTests`, filter
     `GradientLocksmithCoreTests`).
