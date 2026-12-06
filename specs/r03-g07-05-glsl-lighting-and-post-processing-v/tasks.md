@@ -215,7 +215,7 @@
 - [X] T-R03G0705-025 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-06: run-checks reference-1 exit 0 (engine xcframework, projectM iOS sim build, clean) and reference-2 exit 0 (ANGLE rendering and projectM reference on iOS 27 and 26)
 - [X] T-R03G0705-026 Docs: README R03-G07 row, `docs/automatedtesting.md` (shared height ramp, its adoption check,
   the Bessel Fountain look, masks, stills path), then `--name docs`. — Verified 2026-12-06: README R03-G07 row (R03-G07-05 entry), docs/automatedtesting.md (height ramp, adoption check, look, masks, stills path, still measures); run-check docs exit 0 (545 dossiers, 0 problems)
-- [ ] T-R03G0705-027 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0705-027 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: run-check script-tests exit 0, run alone (ledger tree unchanged)
 - [ ] T-R03G0705-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
   --check` (last), seal, record.
 
