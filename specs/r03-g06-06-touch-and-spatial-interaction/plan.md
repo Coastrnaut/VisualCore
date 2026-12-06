@@ -86,7 +86,7 @@ Packages/VisualCore/Sources/VisualCoreScenes/
   SteppedControls.swift            (agent A) L1 RingTwist camera init, usable(at:touchRadius:)
   SteppedCommit.swift              (agent A) L2 wrap(_:places:)
   SceneSelectionCycle.swift        (agent A) L3 new
-  SceneControls.swift              (agent B) L4 SceneAnnouncements.levelEnded(failed:)
+  SceneAnnouncements+LevelEnded.swift (agent B) L4 new: SceneAnnouncements.levelEnded(failed:)
   SceneInputRanges.swift           (agent B) L5 firstRefusal(_:)
   ScenePicker+TouchPick.swift      (agent B) L6 new
   SphereFraming.swift              (agent B) L7 reframed(_:centre:radius:aspect:)
@@ -135,7 +135,8 @@ UITouch / UIKeyCommand / UIAccessibility ──▶ GradientLocksmithInputView : 
           │                                     ▼ target(_:) → TwistTarget<LockControl>
           │                                       free wheel: .control(w, twist: RingTwist(camera form, L1)
           │                                                    .usable(at:touchRadius:), limit: 1)
-          │                                       fixed/geared: .control(w, nil, 0); pin, belt: .selectable; hub: .blocker
+          │                                       fixed/geared: .control(w, nil, 0)
+          │                                       pin, belt: .selectable; hub: .blocker
           ▼
  TwistControlGesture<LockControl> (unchanged): arbiter, BoundedOrbit + CameraGestureMap, SteppedDrag clamp ±1
           ▼ events {select, pending, commit, blocked, discardPending, clearSelection, explain}, camera
@@ -261,3 +262,35 @@ writer: E, F, G and H never share a file. Any input view that H rewrites is unto
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
 | Nine lifts and their adoption in five games in one game gate | Owner reuse ruling (2026-12-03): lift any helper a second game would copy | Copying them into Gradient Locksmith adds a sixth copy of several, against rule 13 |
+
+## Analysis amendments (2026-12-05, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (SteppedControls, SteppedCommit, SceneInputRanges, SelectionHighlight,
+SphereFraming, ScenePicker, ScenePicker+MeshFallback, TwistControlGesture, SceneControls),
+`VisualCoreMath.OrbitCamera`, `VisualCoreRendering` (ShaderBundle, `GLSL/vc`, ShaderBundleTests),
+`VisualCoreUI.SceneInputHost`, the ExperiencesRound03 manifest, Gradient Locksmith's Scene and Experience sources,
+and Color Alchemy Spires' highlight path.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | HIGH | `SceneAnnouncements` is declared in `SteppedControls.swift` (line 236), not `SceneControls.swift`; that file is agent A's (L1 `RingTwist`), so L4 would give it two writers | L4 goes into a new file `SceneAnnouncements+LevelEnded.swift` (agent B); plan structure, tasks ownership and the contract updated |
+| A2 | MEDIUM | the lit drawing draws by `GradientLocksmithShaders.programOrder` [4, 0, 1, 2, 3] from `programSources`; T-028 did not say the variants join both | T-028: 5, 6, 7 appended to `programOrder` and `programSources`; base classes 0 … 4 (backdrop 4) unchanged, so the five R03-G06-05 programs keep their preprocessed sources |
+| A3 | LOW | a new `vc/*.glsl` must be added to the explicit include list of `ShaderBundleTests.swift` (last: `vc/glass.glsl`, R03-G06-05); T-007 named "the shader bundle test" without its file or owner | T-007 names the file; agent C owns that one-line addition |
+| A4 | LOW | verified as the contract uses them: `ScenePicker.minimumTouchRadius` 22, `pick(touch:viewport:viewProjection:among:touchRadius:)` throws `ScenePickError` below it, `nearestProjectedMesh(touch:viewport:viewProjection:…)`, `PickShape.sphere(center:radius:)` and `.mesh`, `SelectionHighlightCap.value` 0.40, `SteppedCommit.resolve(current:count:places:)`, `SceneInputRanges` touch radius 22 … 44, step travel 8 … 64, highlight gain 0 … 1, `SceneKeyBinding` (SteppedControls.swift), `ObjectControl`/`ControlAction` (SceneControls.swift), `LockShading.color(class:normal:toViewer:…)`/`linear(…)`, `OrbitCamera.eye`/`view()`/`projection(aspect:)` for the L1 camera form | as assumed; no change |
+| A5 | LOW | manifest: `GradientLocksmithScene` already depends on `VisualCoreScenes`; `GradientLocksmithExperience` lacks `VisualCoreUI`; `GradientLocksmithSceneTests` has no resources | T-002 already adds both; no change |
+| A6 | LOW | identity check: one unique mechanic (stepped twist of a free wheel that drags its geared wheels, judged at pins on the seams) and one shader signature (a per-pin highlight selected by pin code inside the single merged pins part, `LOCK_HIGHLIGHT` variant 6) — no other game highlights by element code inside one part | recorded; no change |
+| A7 | LOW | thread affinity and memory: the controller, picking and input map are value types without GL; `update(offsets:)` and `setHighlight(_:gain:)` make no GL call (renderers rebuilt at the next draw on the GL context's thread, as Spires); bundles, path layout, iOS 27.2/26.5 runtimes, GLSL ES 3.00 (no `#version` in sources), no device identity: consistent across the artifacts | recorded; no change |
+
+Stale assumptions to verify before execution (each proven by a named test, not by this text):
+
+- the sign of `RingTwist.travel` (sense · delta · perp(p − c)/|p − c|, perp(x, y) = (y, −x), screen y down) with axis
+  (0, −1, 0) makes a clockwise sweep +1 (research D3) — T-003's camera-form case and T-015's quarter-circle sweep;
+  if it is −1 the axis becomes +y (no sign flip outside the shared piece) and D3 is amended;
+- the earlier games' adopted bodies are bit-equal to the lifts — their pinned digests and stills (T-011, T-012);
+- program classes 5 … 7 are free in the lock's drawing and the base programs' preprocessed sources are unchanged
+  (T-028, the R03-G06-05 still digests);
+- baseline `git diff --stat 7fe273e2a -- Packages` is empty at the start of implement (T-001).
+
+Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
+least one task (33 tasks, one [device]).
+

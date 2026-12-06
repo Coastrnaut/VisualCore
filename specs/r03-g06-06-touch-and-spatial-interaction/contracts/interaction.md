@@ -18,7 +18,7 @@ public enum SceneSelectionCycle {                                       // L3, S
     public static func next(in order: [Int], current: Int?, forward: Bool) -> Int?
     public static func next(count: Int, current: Int?, forward: Bool) -> Int?
 }
-extension SceneAnnouncements {                                          // L4
+extension SceneAnnouncements {                         // L4, new SceneAnnouncements+LevelEnded.swift
     public static func levelEnded(failed: Bool) -> String              // outOfMoves or solved
 }
 extension SceneInputRanges {                                            // L5

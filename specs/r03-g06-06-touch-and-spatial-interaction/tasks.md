@@ -21,7 +21,7 @@
     `SteppedCommit.swift` (addition only), the new `SceneSelectionCycle.swift`, and the tests
     `RingTwistCameraTests.swift`, `SteppedCommitWrapTests.swift`, `SceneSelectionCycleTests.swift` in
     `Packages/VisualCore/Tests/VisualCoreScenesTests/`.
-  - Agent B drafts L4–L8 (pure): additions to `SceneControls.swift` (`SceneAnnouncements`), `SceneInputRanges.swift`,
+  - Agent B drafts L4–L8 (pure): the new `SceneAnnouncements+LevelEnded.swift`, additions to `SceneInputRanges.swift`,
     `SphereFraming.swift`, `SelectionHighlight.swift`, the new `ScenePicker+TouchPick.swift`, and the tests
     `SceneAnnouncementsLevelEndedTests.swift`, `SceneInputRangesRefusalTests.swift`, `ScenePickerTouchPickTests.swift`,
     `SphereFramingReframedTests.swift`, `SelectionHighlightCoverageTests.swift`.
@@ -90,8 +90,8 @@
 - [ ] T-R03G0606-006 (agent B) L4–L8 pure sources per contract. Expected: T-005 passes (`--name visualcore-lifts-b`).
 - [ ] T-R03G0606-007 [P] (agent C) `HighlightUniformsTests` (iOS simulator): the names, `wholePart` −1, the written
   values for strengths −1, 0, 0.3, 1, 2 and NaN; GPU parity of `vc_highlightCovered` with `SelectionHighlight.covered`
-  on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` in the
-  shader bundle test.
+  on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` added to
+  the include list of `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift`.
 - [ ] T-R03G0606-008 (agent C) `HighlightUniforms.swift` and `vc/highlight.glsl`. Expected: T-007 passes on sim-27.2
   and sim-26.5 (`--name highlight-27`, `highlight-26`).
 - [ ] T-R03G0606-009 [P] (agent D) `SceneInteractionViewTests` (iOS simulator) with a fake driver: `update` builds the
@@ -170,7 +170,8 @@
   pins' element frames and the focus rule.
 - [ ] T-R03G0606-028 [P] [US3] (agent K) Highlight: variant classes 5, 6, 7 (`#define LOCK_HIGHLIGHT`) in
   `GradientLocksmithShaders`, `HighlightUniforms` and `vc_highlightCovered` for the pin code, and
-  `GradientLocksmithLitDrawing.setHighlight(_:gain:)` moving only the highlighted parts to their variant class.
+  `GradientLocksmithLitDrawing.setHighlight(_:gain:)` moving only the highlighted parts to their variant class;
+  5, 6, 7 appended to `programOrder` and `programSources` (base classes 0 … 4 unchanged; as Spires `publishParts()`).
 - [ ] T-R03G0606-029 [US4] (agent K2) `ExperienceTests/GradientLocksmithInputTests.swift` and the parity cases:
   touch bridging, key commands, accessibility elements; highlighted wheel, pin and belt within 2/255 of
   `LockShading`; the five R03-G06-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
