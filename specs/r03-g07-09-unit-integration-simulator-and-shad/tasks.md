@@ -132,7 +132,7 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0709-020 (lead) Every Fountain suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
+- [X] T-R03G0709-020 (lead) Every Fountain suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-06: .autonomy/migration/checks/R03-G07-09.sim27-all.json, .autonomy/migration/checks/R03-G07-09.sim26-all.json exit 0 (Core, Scene and Experience suites pass on both runtimes)
 - [ ] T-R03G0709-021 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`, `--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`), the reference regression in two chunks (`--name reference-1`,
