@@ -69,24 +69,15 @@ public typealias ClockSaveRefusal = PuzzleSaveRefusal<ClockCodes>
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
 enum ClockCatalogCache {
-    /// The result of the one load of the bundled catalog.
-    private static let loaded: Result<ClockCurriculum, ClockCurriculumError> = {
-        () -> Result<ClockCurriculum, ClockCurriculumError> in
-        do throws(ClockCurriculumError) {
-            return .success(try ClockCurriculum.load())
-        } catch {
-            return .failure(error)
-        }
-    }()
+    /// The result of the one load of the bundled catalog: the shared `BundledCatalogCache` (R03-G06-08).
+    private static let loaded: BundledCatalogCache<ClockCurriculum, ClockCurriculumError> = BundledCatalogCache(
+        load: { () throws(ClockCurriculumError) -> ClockCurriculum in try ClockCurriculum.load() })
 
     /// The bundled catalog of this process.
     ///
     /// - Throws: the load's `ClockCurriculumError` (a damaged bundle), the same error on every call.
     static func catalog() throws(ClockCurriculumError) -> ClockCurriculum {
-        switch loaded {
-        case .success(let catalog): return catalog
-        case .failure(let error): throw error
-        }
+        try loaded.catalog()
     }
 
     /// The level id of catalog number `number`: "rc-" and the number in at least three digits (1 → "rc-001"), the
@@ -97,8 +88,8 @@ enum ClockCatalogCache {
 
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
     static func level(_ id: String, in catalog: ClockCurriculum) -> RippleClockworkLevel? {
-        for entry in catalog.entries where entry.level.id == id { return entry.level }
-        return nil
+        BundledCatalogCache<ClockCurriculum, ClockCurriculumError>.level(
+            id, in: catalog.entries, level: { $0.level }, id: { $0.id })
     }
 }
 

@@ -43,6 +43,7 @@ import Foundation
 import HarmonicHelixCore
 import VisualCoreExperience
 import VisualCorePersistence
+import VisualCoreSimulation
 
 /// Harmonic Helix's code prefix, "r03-g01", for its save and rule codes.
 ///
@@ -63,24 +64,15 @@ public typealias HelixSaveRefusal = PuzzleSaveRefusal<HelixCodes>
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
 enum HelixCatalogCache {
-    /// The result of the one load of the bundled catalog.
-    private static let loaded: Result<HelixCurriculum, HelixCurriculumError> = {
-        () -> Result<HelixCurriculum, HelixCurriculumError> in
-        do throws(HelixCurriculumError) {
-            return .success(try HelixCurriculum.load())
-        } catch {
-            return .failure(error)
-        }
-    }()
+    /// The result of the one load of the bundled catalog: the shared `BundledCatalogCache` (R03-G06-08).
+    private static let loaded: BundledCatalogCache<HelixCurriculum, HelixCurriculumError> = BundledCatalogCache(
+        load: { () throws(HelixCurriculumError) -> HelixCurriculum in try HelixCurriculum.load() })
 
     /// The bundled catalog of this process.
     ///
     /// - Throws: the load's ``HelixCurriculumError`` (a damaged bundle), the same error on every call.
     static func catalog() throws(HelixCurriculumError) -> HelixCurriculum {
-        switch loaded {
-        case .success(let catalog): return catalog
-        case .failure(let error): throw error
-        }
+        try loaded.catalog()
     }
 
     /// The level id of catalog number `number`: "hh-" and the number in at least three digits (1 → "hh-001").
@@ -93,8 +85,8 @@ enum HelixCatalogCache {
 
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
     static func level(_ id: String, in catalog: HelixCurriculum) -> HarmonicHelixLevel? {
-        for entry in catalog.entries where entry.level.id == id { return entry.level }
-        return nil
+        BundledCatalogCache<HelixCurriculum, HelixCurriculumError>.level(
+            id, in: catalog.entries, level: { $0.level }, id: { $0.id })
     }
 }
 

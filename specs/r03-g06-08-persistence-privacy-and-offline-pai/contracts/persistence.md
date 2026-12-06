@@ -49,7 +49,7 @@ public struct GradientLocksmithExperienceCore: PuzzleExperienceCore {
     public static let levelNumbers: ClosedRange<Int>           // 1…100
     public static let wheelRange: ClosedRange<Int>             // 0…5
     public static let directionRange: ClosedRange<Int>         // -1…1 (0 refused by the play: badDirection)
-    public static let actionIDs: [String]                      // the 13 ids in declaration order (research D6)
+    public static let actionIDs: [String]                      // the 12 ids in declaration order (research D6)
     public static let displayName: String                      // "Gradient Locksmith"
     public static let firstLevelID: String                     // "gl-001"
     public static var qualityTiers: Int { get }                // 4, the R03-G06-05 look table

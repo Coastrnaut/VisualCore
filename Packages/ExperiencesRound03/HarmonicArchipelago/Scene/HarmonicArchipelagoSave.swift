@@ -70,31 +70,23 @@ public typealias ArchipelagoSaveRefusal = PuzzleSaveRefusal<ArchipelagoCodes>
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
 enum ArchipelagoCatalogCache {
-    /// The result of the one load of the bundled catalog.
-    private static let loaded: Result<ArchipelagoCurriculum, ArchipelagoCurriculumError> = {
-        () -> Result<ArchipelagoCurriculum, ArchipelagoCurriculumError> in
-        do throws(ArchipelagoCurriculumError) {
-            return .success(try ArchipelagoCurriculum.load())
-        } catch {
-            return .failure(error)
-        }
-    }()
+    /// The result of the one load of the bundled catalog: the shared `BundledCatalogCache` (R03-G06-08).
+    private static let loaded = BundledCatalogCache<ArchipelagoCurriculum, ArchipelagoCurriculumError>(load: {
+        () throws(ArchipelagoCurriculumError) -> ArchipelagoCurriculum in try ArchipelagoCurriculum.load()
+    })
 
     /// The bundled catalog of this process.
     ///
     /// Cost: O(1) after the first call. Deterministic.
     /// - Throws: the load's `ArchipelagoCurriculumError` (a damaged bundle), the same error on every call.
     static func catalog() throws(ArchipelagoCurriculumError) -> ArchipelagoCurriculum {
-        switch loaded {
-        case .success(let catalog): return catalog
-        case .failure(let error): throw error
-        }
+        try loaded.catalog()
     }
 
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
     static func level(_ id: String, in catalog: ArchipelagoCurriculum) -> HarmonicArchipelagoLevel? {
-        for entry in catalog.entries where entry.level.id == id { return entry.level }
-        return nil
+        BundledCatalogCache<ArchipelagoCurriculum, ArchipelagoCurriculumError>.level(
+            id, in: catalog.entries, level: { $0.level }, id: { $0.id })
     }
 }
 

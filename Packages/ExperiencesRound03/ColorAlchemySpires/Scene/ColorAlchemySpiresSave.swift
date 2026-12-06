@@ -60,31 +60,23 @@ public typealias SpireSaveRefusal = PuzzleSaveRefusal<SpireCodes>
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
 enum SpireCatalogCache {
-    /// The result of the one load of the bundled catalog.
-    private static let loaded: Result<SpireCurriculum, SpireCurriculumError> = {
-        () -> Result<SpireCurriculum, SpireCurriculumError> in
-        do throws(SpireCurriculumError) {
-            return .success(try SpireCurriculum.load())
-        } catch {
-            return .failure(error)
-        }
-    }()
+    /// The result of the one load of the bundled catalog: the shared `BundledCatalogCache` (R03-G06-08).
+    private static let loaded = BundledCatalogCache<SpireCurriculum, SpireCurriculumError>(load: {
+        () throws(SpireCurriculumError) -> SpireCurriculum in try SpireCurriculum.load()
+    })
 
     /// The bundled catalog of this process.
     ///
     /// Cost: O(1) after the first call. Deterministic.
     /// - Throws: the load's `SpireCurriculumError` (a damaged bundle), the same error on every call.
     static func catalog() throws(SpireCurriculumError) -> SpireCurriculum {
-        switch loaded {
-        case .success(let catalog): return catalog
-        case .failure(let error): throw error
-        }
+        try loaded.catalog()
     }
 
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
     static func level(_ id: String, in catalog: SpireCurriculum) -> ColorAlchemySpiresLevel? {
-        for entry in catalog.entries where entry.level.id == id { return entry.level }
-        return nil
+        BundledCatalogCache<SpireCurriculum, SpireCurriculumError>.level(
+            id, in: catalog.entries, level: { $0.level }, id: { $0.id })
     }
 }
 

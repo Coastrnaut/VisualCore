@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelago|ColorAlchemySpires"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelago|ColorAlchemySpires'",
+  "elapsed_seconds": 109.528,
+  "exit_code": 0,
+  "finished": "2026-12-06T06:42:18+00:00",
+  "gate": "R03-G06-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-08.adopt-b.log",
+  "log_sha256": "1196b4794fe778a967078f75a5078785913a22106cf88bc623200ae30d902a77",
+  "name": "adopt-b",
+  "started": "2026-12-06T06:40:29+00:00",
+  "timed_out": false
+}

@@ -60,18 +60,18 @@
 - [X] T-R03G0608-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter BundledCatalogCacheTests`); `check_public_api.py --update`, then `--name api-baseline` and `--name
   api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-06: 2026-12-06: shared-host, api-baseline (6137 declarations) and api-documented exit 0
-- [ ] T-R03G0608-006 [P] (agent C) Helix, Ripple and Prism adoption per research D1: in each `Scene/<Game>Save.swift`
+- [X] T-R03G0608-006 [P] (agent C) Helix, Ripple and Prism adoption per research D1: in each `Scene/<Game>Save.swift`
   the `<Game>CatalogCache` enum keeps its name and members; `loaded` becomes a `BundledCatalogCache`, `catalog()`
   returns `try loaded.catalog()`, and `level(_:in:)` calls `BundledCatalogCache.level` over `catalog.entries`
-  (`id(number:)` unchanged). No test file changes.
-- [ ] T-R03G0608-007 [P] (agent D) Archipelago and Spires adoption: the same edit in
+  (`id(number:)` unchanged). No test file changes. — Verified 2026-12-06: 2026-12-06: run-check adopt-a exit 0 (Helix, Ripple, Prism suites unchanged)
+- [X] T-R03G0608-007 [P] (agent D) Archipelago and Spires adoption: the same edit in
   `HarmonicArchipelago/Scene/HarmonicArchipelagoSave.swift` and `ColorAlchemySpires/Scene/ColorAlchemySpiresSave.swift`.
-  No test file changes.
-- [ ] T-R03G0608-008 (lead) The five games unchanged: `--name adopt-a` (`swift test --package-path
+  No test file changes. — Verified 2026-12-06: 2026-12-06: run-check adopt-b exit 0 (Archipelago, Spires suites unchanged)
+- [X] T-R03G0608-008 (lead) The five games unchanged: `--name adopt-a` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'HarmonicHelix|RippleClockwork|PrismSymphony'`) and `--name adopt-b`
   (`'HarmonicArchipelago|ColorAlchemySpires'`): every save fixture, pinned digest, refusal code and control list as
   before; `check_package_manifest.py --experience <id> --write` for the five games in the same commit, then
-  `--name manifest-<game>` without `--write`.
+  `--name manifest-<game>` without `--write`. — Verified 2026-12-06: 2026-12-06: adopt-a, adopt-b and manifest-helix/ripple/prism/archipelago/spires exit 0
 
 ## Phase 3: US1 — Come back to the same lock (P1) 🎯 MVP
 
@@ -113,7 +113,7 @@
   gives `r03-g06.locked`, 2.5 gives `r03-g06.not-whole`, digest unchanged (FR-R03G0608-008); `lock.turn` of gl-001's
   wheel 0 gives `r03-g06.fixedWheel`, of gl-041's wheel 2 `r03-g06.gearedWheel`, direction 0 `r03-g06.badDirection`;
   three `hint.next`, snapshot, restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped;
-  `controls` lists the 13 ids of research D6 in order.
+  `controls` lists the 12 ids of research D6 in order.
 - [ ] T-R03G0608-014 [US1] (agent F) `Scene/GradientLocksmithExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g06.gradient-locksmith.v2", `schemaVersion` 2, `gameControls` (`lock.turn [wheel 0…5, direction
   -1…1]`), `playAction` with canonical control ids, `displayName` "Gradient Locksmith", `firstLevelID` "gl-001",

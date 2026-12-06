@@ -32,7 +32,7 @@ public name or test changes.
   in `GradientLocksmithPlay.swift`, `restoreCheck(level:state:)` (offset range, fixed and geared wheels by the drive
   tree, moves, tick, status), `init?(level:restoring:)` and `LockStatus(canonicalText:)`.
 - Scene: `GradientLocksmithSave.swift` (codes, the catalog cache on L1, `GradientLocksmithGame`, the save typealias)
-  and `GradientLocksmithExperienceCore.swift` (13 controls, the digest domain, a `PuzzleExperienceCore`).
+  and `GradientLocksmithExperienceCore.swift` (12 controls, the digest domain, a `PuzzleExperienceCore`).
 - Host and simulator tests, the save fixtures and the persistence stills.
 
 ## Technical Context
@@ -238,6 +238,14 @@ would not.
   met by an extension in the test-free Solutions file with the same behaviour; the stored JSON does not change.
 - Identity: the unique mechanic of this feature is the drive-tree reachability check of a restored lock (research D3);
   the shader signature is unchanged (no GLSL change, the R03-G06-05/07 lit programs draw the stills).
+
+## Implementation amendments (2026-12-06)
+
+- I1 (implement, agent F): the control list has 12 ids, not 13: `lock.turn` plus the shared 11-control tail of
+  `PuzzleCoreParts.tailControls` (Spires has 13 because it has two game controls). Research D6 always listed 12; the
+  count in research D6, this plan, the contract and T-013 is corrected.
+- I2 (implement, agent F): the 1 → 2 migration needs no game code: `PuzzleSave.migrateOneToTwo` already falls back to
+  `LevelProgress<LockLevelRules>.id(of: 1)` ("gl-001"); T-016 is met by the shared step, proven by T-015's tests.
 
 ## Complexity tracking
 

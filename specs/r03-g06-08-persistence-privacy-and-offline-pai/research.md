@@ -100,12 +100,13 @@ the thin form of the puzzle family). Public APIs were read in code on 2026-12-06
 
 ## D6 Controls, hint ladder and refusals
 
-- **Decision:** 13 controls: `lock.turn [wheel 0…5, direction −1…1]` (the level format's maxima; the play refuses a
-  wheel its level lacks, a fixed or geared wheel, and direction 0 as `badDirection`), then the shared tail:
-  `play.undo`, `play.redo`, `play.restart`, `play.commit`, `level.open [1…100]`, `hint.next`, `watch.start [1…100]`,
-  `watch.step`, `watch.stop`, `settings.tutorial [0…1]`, `settings.clues [0…2]`. `playAction` builds each action with
-  its canonical control id (`GradientLocksmithAction.controlID(wheel:)`, "undo", …). The ladder, the aided flag and the
-  refusals are `PuzzleSession`'s; the play's refusals are `r03-g06.<LockRejectReason raw value>`.
+- **Decision:** 12 controls (corrected at implement from "13"; the list always named 12): `lock.turn [wheel 0…5,
+  direction −1…1]` (the level format's maxima; the play refuses a wheel its level lacks, a fixed or geared wheel, and
+  direction 0 as `badDirection`), then the shared tail: `play.undo`, `play.redo`, `play.restart`, `play.commit`,
+  `level.open [1…100]`, `hint.next`, `watch.start [1…100]`, `watch.step`, `watch.stop`, `settings.tutorial [0…1]`,
+  `settings.clues [0…2]`. `playAction` builds each action with its canonical control id
+  (`GradientLocksmithAction.controlID(wheel:)`, "undo", …). The ladder, the aided flag and the refusals are
+  `PuzzleSession`'s; the play's refusals are `r03-g06.<LockRejectReason raw value>`.
 - **Alternatives rejected:** two controls `lock.forward`/`lock.backward` (doubles the list for one sign); per-wheel
   ids `wheel.<w>.turn` (the core contract wants a fixed list).
 
