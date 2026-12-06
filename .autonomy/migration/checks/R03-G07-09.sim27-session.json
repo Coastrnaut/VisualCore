@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0709-sim27-session",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainSessionTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0709-sim27-session --only-testing BesselFountainExperienceTests/BesselFountainSessionTests",
+  "elapsed_seconds": 8.071,
+  "exit_code": 0,
+  "finished": "2026-12-06T20:06:49+00:00",
+  "gate": "R03-G07-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-09.sim27-session.log",
+  "log_sha256": "74af77580f1a4546c8237ba74dda319f7cb162d0e406b39f6cf21aff8d54bfb5",
+  "name": "sim27-session",
+  "started": "2026-12-06T20:06:41+00:00",
+  "timed_out": false
+}

@@ -98,15 +98,15 @@
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
-- [ ] T-R03G0709-013 [P] [US3] (agent E) `ExperienceTests/BesselFountainSessionTests.swift`: one host of the input
+- [X] T-R03G0709-013 [P] [US3] (agent E) `ExperienceTests/BesselFountainSessionTests.swift`: one host of the input
   view, the experience core (seed 0, bf-001, `CoreDriver`), the guide panel and the lit drawing (tier 0, beat 0, 128 ×
   128) on `PuzzleSessionHosting` and `PuzzleSessionTestHosting`, through the 12 checkpoints of clarification 3
   (`fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`, `save`, `restore`, `watch-start`,
   `watch-end`); `stale` and the tail through `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`; records with
   `SessionCheckpoint`, compares or writes with `SessionTranscript.checkOrWrite`; refusals leave the digest unchanged
-  and are announced.
-- [ ] T-R03G0709-014 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
-  sim-26.5 (`--name sim27-session`, `--name sim26-session`) exit 0.
+  and are announced. — Verified 2026-12-06: 12 checkpoints (drag level 0 -> -1 via ScenePointerScript.drag, VoiceOver increment back to 0, blocked check naming ring 3, solve, save, restore, watch) match the transcript; .autonomy/migration/checks/R03-G07-09.sim27-session.json, .autonomy/migration/checks/R03-G07-09.sim26-session.json exit 0
+- [X] T-R03G0709-014 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`) exit 0. — Verified 2026-12-06: transcript of 12 checkpoints written on sim-27.2 with the switch; .autonomy/migration/checks/R03-G07-09.sim27-session.json, .autonomy/migration/checks/R03-G07-09.sim26-session.json exit 0
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 

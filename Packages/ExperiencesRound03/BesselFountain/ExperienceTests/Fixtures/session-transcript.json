@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "062e9022b71b81c979a10a2b92153af88b40ad57f119f9a0cf65b6377db6fe27",
+      "frame" : "98d638764de287f814690bb518e26589ca04a494c70c6f3b5dc9419ff2170726",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Sweep sideways on an emitter's column to step its level, or select it and use the arrows. | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "062e9022b71b81c979a10a2b92153af88b40ad57f119f9a0cf65b6377db6fe27",
+      "frame" : "98d638764de287f814690bb518e26589ca04a494c70c6f3b5dc9419ff2170726",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "062e9022b71b81c979a10a2b92153af88b40ad57f119f9a0cf65b6377db6fe27",
+      "frame" : "98d638764de287f814690bb518e26589ca04a494c70c6f3b5dc9419ff2170726",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: When the crest passes through every crown, press Check. | Slot 1 mode: level only; mode 1, 1 of 1; level −1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level −1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height −0.81, not reached, raise by 1.36 | Pump: Pump 1 of 1 in use",
+      "core" : "0aa2f74431f17aefe3969823b9bc65876a63983f4cf349f3da1484f7b3dbe30f",
+      "frame" : "db6f7126b59dae4b8b24992ca0f3fc10f52d5f026778fa23f9bcbddd9375ee6e",
+      "name" : "drag"
+    },
+    {
+      "accessibility" : "status: When the crest passes through every crown, press Check. | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "1ed062f53372a1953542ac898a0e82dd62a07c37b67395470231fcc3234c87a7",
+      "frame" : "5dc88f5059e9628fe3d393983c961e49db9fff87067e1a164fca388c1173b702",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: The crown at ring 3 needs 0.56 to 1.06 but the water stands at 0.00: raise it. | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "e6830f0a07880739dd19c6f9999b1e05a0680b570f4d57f1d2db7b8a273ab7ff",
+      "frame" : "5dc88f5059e9628fe3d393983c961e49db9fff87067e1a164fca388c1173b702",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: When the crest passes through every crown, press Check. | Slot 1 mode: level only; mode 1, 1 of 1; level 0 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level 0 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56 | Pump: Pump 0 of 1 in use",
+      "core" : "1ed062f53372a1953542ac898a0e82dd62a07c37b67395470231fcc3234c87a7",
+      "frame" : "5dc88f5059e9628fe3d393983c961e49db9fff87067e1a164fca388c1173b702",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every crown is reached and no lid is touched: the fountain rises. | Slot 1 mode: level only; mode 1, 1 of 1; level +1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level +1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.81, reached | Pump: Pump 1 of 1 in use",
+      "core" : "3e3cb9db1a676aa4b26673e01ed142f0fc1fbbf2d1a9a9fd5bb885f81d672767",
+      "frame" : "c780745923fe88c0f13116dc9796b53b272c418ddf89ed181edca1b43ecd3a48",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every crown is reached and no lid is touched: the fountain rises. | Slot 1 mode: level only; mode 1, 1 of 1; level +1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level +1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.81, reached | Pump: Pump 1 of 1 in use",
+      "core" : "3e3cb9db1a676aa4b26673e01ed142f0fc1fbbf2d1a9a9fd5bb885f81d672767",
+      "frame" : "c780745923fe88c0f13116dc9796b53b272c418ddf89ed181edca1b43ecd3a48",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every crown is reached and no lid is touched: the fountain rises. | Slot 1 mode: level only; mode 1, 1 of 1; level +1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level +1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.81, reached | Pump: Pump 1 of 1 in use",
+      "core" : "3e3cb9db1a676aa4b26673e01ed142f0fc1fbbf2d1a9a9fd5bb885f81d672767",
+      "frame" : "b75b7c7818225b87228269731bb99e3610e189f9f6878735a69130d632daec11",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 2 | Slot 1 mode: level only; mode 1, 1 of 1; level +1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level +1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.81, reached | Pump: Pump 1 of 1 in use",
+      "core" : "3e3cb9db1a676aa4b26673e01ed142f0fc1fbbf2d1a9a9fd5bb885f81d672767",
+      "frame" : "1ee1c81f2895950830ade321674d692b84d152eda27e8644ded8941bb1d87cb9",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every crown is reached and no lid is touched: the fountain rises. | Slot 1 mode: level only; mode 1, 1 of 1; level +1 of ±1 | Slot 1 level: level only; mode 1, 1 of 1; level +1 of ±1 | Crown at ring 3: Crown at ring 3: needs 0.56 to 1.06, height 0.81, reached | Pump: Pump 1 of 1 in use",
+      "core" : "3e3cb9db1a676aa4b26673e01ed142f0fc1fbbf2d1a9a9fd5bb885f81d672767",
+      "frame" : "b75b7c7818225b87228269731bb99e3610e189f9f6878735a69130d632daec11",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }
