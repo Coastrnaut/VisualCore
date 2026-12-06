@@ -136,7 +136,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyInputView.swift",
-      "sha256": "0401d72af7ae9d2824fdf911fe793844c5fad11b53067f2a938c825b6f80eb19"
+      "sha256": "22fc0baaef24f6ac1f71ff33b8fec31164f31b9005c5d21832447a72db45b135"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift",
@@ -228,7 +228,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInputMap.swift",
-      "sha256": "99d54ced73ad69781855bdc2684f3bcb21778bfbe0a2218738f7d51ed65ece85"
+      "sha256": "8a988f883d2eef9dc150bf15f6b770addbcbf7aa9c0cc66267e68805860716dc"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInteraction.swift",
