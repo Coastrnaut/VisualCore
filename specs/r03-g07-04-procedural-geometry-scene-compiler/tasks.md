@@ -177,8 +177,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0704-022 After the push, confirm with `gh run list` that a `ci` run including BesselFountainScene passes and
   record the `round03-host-tests` duration against its 45-minute limit in research D12; above 80 % (36 min), split the
   job into two halves by game (round03-host-tests a/b) in `.github/workflows/ci.yml`. — Verified 2026-12-06: 2026-12-06: ci run 47665417190 at 0ff6c6b4b success; round03-host-tests 36 min 2 s of 45 (80.1 %), so the job is split into halves a/b by game in ci.yml; research D12 records it
-- [ ] T-R03G0704-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0704-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-06: 2026-12-06: converge rounds 1 and 2 appended nothing; catalog exit 0 last
 
 ## Traceability
 
