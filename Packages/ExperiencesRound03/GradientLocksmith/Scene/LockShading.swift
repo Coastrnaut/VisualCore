@@ -25,12 +25,18 @@
 //   dimLevel) + spec, dimCap 0.25); no emission;
 // - belt (s = uv.y, the bar's arc fraction): capLuminance(amber · (beltAlbedo · base + g(s)), beltCap 0.25);
 // - hubOpen (the open hub): warm · (metalAlbedo · base + hubCore) + spec; no cap;
+// with a highlight (R03-G06-06, research D6) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
+// class adds s · role before its cap (glass: its tint; silver, stem and hubClosed: silverColor; gold: goldColor;
+// ring and dim: the hue colour h; belt: amber; hubOpen: warm), and a capped class's cap rises to
+// `SelectionHighlight.raisedCap` (max(cap, 0.40)); s = 0 takes exactly the unhighlighted path, so its output is
+// bit-equal to R03-G06-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. Nothing here allocates on the heap or reads time,
 // randomness or global state.
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit lock shading and the backdrop (data-model.md §LockShading; see the file header for the
@@ -101,23 +107,70 @@ public enum LockShading {
     ///   - arc: The belt bar's arc-length fraction 0 … 1 (uv.y) for the pulse; belts only (0 by default; non-finite
     ///     counts as 0).
     ///   - beat: The integer beat, reduced mod `look.beatPeriod`; belts only (0 by default).
+    ///   - highlight: The highlight gain (R03-G06-06), reduced by `SelectionHighlight.strength` to 0 … 1 (0 by
+    ///     default: unhighlighted, bit-equal to R03-G06-05).
     /// - Returns: `LitShading.encode(LitShading.fitted(c))`; each channel in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most four `pow` calls and five cosines or sines. Deterministic.
     public static func color(class partClass: LockPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                             look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0) -> SIMD3<Double> {
+                             look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
-                                      arc: arc, beat: beat)
+                                      arc: arc, beat: beat, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 
     /// The linear colour c of a part class before the fit and encode (see the file header): the value whose
-    /// luminance the caps bound (glass, dim and belt ≤ 0.25; silver, gold, stem and hubClosed ≤ 0.18).
+    /// luminance the caps bound (glass, dim and belt ≤ 0.25; silver, gold, stem and hubClosed ≤ 0.18), each raised to
+    /// `SelectionHighlight.raisedCap` while highlighted.
     ///
     /// Range: channels ≥ 0 for any input (the shared terms are non-negative); ring and hubOpen may exceed 1.
-    /// Parameters as ``color(class:normal:toViewer:look:hue:arc:beat:)``.
+    /// Parameters as ``color(class:normal:toViewer:look:hue:arc:beat:highlight:)``.
     /// Cost: O(1). Deterministic.
     public static func linear(class partClass: LockPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                              look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0) -> SIMD3<Double> {
+                              look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else {
+            return unhighlighted(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
+                                 arc: arc, beat: beat)
+        }
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        switch partClass {
+        case .glass:
+            let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
+            let c: SIMD3<Double> = glassColour(tint: tint, normal: normal, toViewer: toViewer, look: look, lit: lit,
+                                               spec: spec)
+            return LitShading.capLuminance(c + tint * strength, cap: SelectionHighlight<Int>.raisedCap(glassCap))
+        case .silver, .stem, .hubClosed:
+            let c: SIMD3<Double> = silverColor * metalAlbedo * lit + spec + silverColor * strength
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .gold:
+            let c: SIMD3<Double> = goldColor * metalAlbedo * lit + spec + goldColor * strength
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .ring:
+            let h: SIMD3<Double> = hueColor(hue)
+            return h * pegAlbedo * lit + spec + h * look.pegCore + h * strength
+        case .dim:
+            let d: SIMD3<Double> = hueColor(hue)
+            let c: SIMD3<Double> = d * (pegAlbedo * lit + SIMD3<Double>(repeating: dimLevel)) + spec + d * strength
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(dimCap))
+        case .belt:
+            let gain: Double = beltGain(look: look, arc: arc, beat: beat)
+            let c: SIMD3<Double> = amber * (beltAlbedo * lit + SIMD3<Double>(repeating: gain)) + amber * strength
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(beltCap))
+        case .hubOpen:
+            return warm * (metalAlbedo * lit + SIMD3<Double>(repeating: look.hubCore)) + spec + warm * strength
+        }
+    }
+
+    /// The R03-G06-05 linear colour, unchanged (the highlight-free path of
+    /// ``linear(class:normal:toViewer:look:hue:arc:beat:highlight:)``).
+    ///
+    /// Range and cost as that function. Deterministic.
+    static func unhighlighted(class partClass: LockPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: LockLook, hue: Int, arc: Double, beat: Int) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))

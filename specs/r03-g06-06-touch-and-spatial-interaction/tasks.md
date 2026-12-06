@@ -64,11 +64,11 @@
   R03-G06-05 record (7fe273e2a; `git diff --stat 7fe273e2a -- Packages` empty). Do not rerun tests on an unchanged
   commit. — Verified 2026-12-05: `git diff --stat 7fe273e2a -- Packages` empty at cb9d2858c (before any implement edit);
   no rerun on the unchanged commit.
-- [ ] T-R03G0606-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+- [X] T-R03G0606-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `GradientLocksmithSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `GradientLocksmithExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`).
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). — Verified 2026-12-05: manifest edited (SceneTests resources Fixtures; VisualCoreUI on iOS for the experience and its tests); `host-build` exit 0. The Fixtures folder is committed with T-015's transcripts before any push.
 
 ## Phase 2: Foundational (lifts L1–L9 and adoptions; block every story)
 
@@ -124,10 +124,12 @@
   (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged.
 - [ ] T-R03G0606-012 (agent H, after T-010) Adopt L9 in Prism, Archipelago and Spires input views. Expected: their
   `*InputTests` pass unchanged on both runtimes (`--name adopt-view-27`, `adopt-view-26`).
-- [ ] T-R03G0606-013 (lead) `Scene/LockShading.swift`, `Scene/GradientLocksmithLook.swift`: `highlight:` (default 0)
-  on `linear` and `color` per data-model.md; `GradientLocksmithLookTests` cases: highlight 0 is bit-equal to the
-  R03-G06-05 output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects
-  `raisedCap`; scene and look digests unchanged (`--name look-host`).
+- [X] T-R03G0606-013 (lead) `Scene/LockShading.swift`, `Scene/GradientLocksmithLook.swift`: `highlight:` (default 0) on
+  `linear` and `color` per data-model.md; `GradientLocksmithLookTests` cases: highlight 0 is bit-equal to the R03-G06-05
+  output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene
+  and look digests unchanged (`--name look-host`). — Verified 2026-12-05: LockShading `highlight:` (roles per research
+  D6, plan I4) and two GradientLocksmithLookTests cases; `look-host` 26 tests pass (look digest pin unchanged; PROBE
+  highlight-min-added 0.15).
 - [ ] T-R03G0606-014 [P] (agent I) `Scene/GradientLocksmithPicking.swift` per research D2, D3: pickables (wheels w,
   belts 100 + w, pins 200, hub 300), `elementPickables` (pins 1000 + p), `pick` over `ScenePicker.touchPick`, the pin
   split, `twist(wheel:…)` over the L1 camera form (axis −y, centre (0, 0.18, 0), radius a_w + 0.25), `target(_:level:)`.

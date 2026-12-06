@@ -84,7 +84,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "GradientLocksmith/SceneTests"),
+                    path: "GradientLocksmith/SceneTests",
+                    // R03-G06-06: the interaction transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G06-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "GradientLocksmithExperience",
                 dependencies: ["GradientLocksmithScene", "GradientLocksmithCore",
@@ -94,6 +96,9 @@ let package = Package(
                                .product(name: "VisualCoreMath", package: visualCore),
                                // R03-G06-05: the shared emissive glow and the lit shading types.
                                .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G06-06: the shared interaction view.
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
@@ -108,6 +113,8 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    // R03-G06-05: the glow, the look's shared types and the test helpers.
                                    .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),

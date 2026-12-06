@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmithLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmithLookTests",
+  "elapsed_seconds": 17.45,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:07:18+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.look-host.log",
+  "log_sha256": "61290bb4442411f70a6b6cb58792e7b305e34596a10e08131077711341012083",
+  "name": "look-host",
+  "started": "2026-12-06T02:07:01+00:00",
+  "timed_out": false
+}

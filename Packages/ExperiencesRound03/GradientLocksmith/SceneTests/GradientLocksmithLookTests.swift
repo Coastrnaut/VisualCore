@@ -34,6 +34,10 @@
 //   header and line count; the standard table holds the data-model values; `look(tier: 4)` is refused; at least six
 //   invalid settings are refused with their exact errors and "r3-g06.look"; the governor's levels are tiers and a
 //   slow trace from tier 0 reaches tier 1 at frame 30.
+// - R03-G06-06 T-R03G0606-013 (lead): `highlight:` 0 (and every non-positive or non-finite gain) is bit-equal to the
+//   unhighlighted path on every class; a gain of 0.5 brightens every class, adds light of the class's role hue
+//   (within 15°), adds at least 0.05 luminance where the role is bright enough, and keeps every capped class within
+//   `SelectionHighlight.raisedCap` (`PROBE highlight-min-added`).
 // Explicit types, plain loops, no randomness, no time assertion, no rendering.
 //
 // API assumptions beyond contracts/look.md (each call of an assumed shape goes through one helper below, so a
@@ -1530,5 +1534,106 @@ import GradientLocksmithCore
             refusedLevel = true
         }
         #expect(refusedLevel, "governor level 4 is refused")
+    }
+
+    // MARK: R03-G06-06 T-R03G0606-013 — the selection highlight
+
+    /// The hue angle of a linear colour in degrees (0 … 360; 0 for a grey).
+    static func hueAngle(_ c: SIMD3<Double>) -> Double {
+        let hi: Double = max(c.x, c.y, c.z)
+        let lo: Double = min(c.x, c.y, c.z)
+        guard hi - lo > 1e-12 else { return 0 }
+        let d: Double = hi - lo
+        var h: Double
+        if hi == c.x {
+            h = (c.y - c.z) / d
+        } else if hi == c.y {
+            h = 2 + (c.z - c.x) / d
+        } else {
+            h = 4 + (c.x - c.y) / d
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    /// The smallest angle between two hues in degrees.
+    static func hueDistance(_ a: Double, _ b: Double) -> Double {
+        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    /// The role colour a highlight adds to a class (research D6).
+    static func role(_ partClass: PartClass, hue: Int, look: LockLook) -> SIMD3<Double> {
+        switch partClass {
+        case .glass: return LockShading.glassTint(hue: hue, look: look)
+        case .silver, .stem, .hubClosed: return LockShading.silverColor
+        case .gold: return LockShading.goldColor
+        case .ring, .dim: return LockShading.hueColor(hue)
+        case .belt: return LockShading.amber
+        case .hubOpen: return LockShading.warm
+        }
+    }
+
+    @Test func highlightZeroIsBitEqualToTheUnhighlightedPath() throws {
+        for tier in 0...3 {
+            let look: LockLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                for normal in [l, viewer, -l, Self.normalized(l + viewer)] {
+                    for gain in [0.0, -1.0, Double.nan, -Double.infinity] {
+                        let plain: SIMD3<Double> = LockShading.linear(class: partClass, normal: normal,
+                                                                      toViewer: viewer, look: look, hue: 5,
+                                                                      arc: 0.4, beat: 2)
+                        let zero: SIMD3<Double> = LockShading.linear(class: partClass, normal: normal,
+                                                                     toViewer: viewer, look: look, hue: 5,
+                                                                     arc: 0.4, beat: 2, highlight: gain)
+                        #expect(plain == zero, "tier \(tier) \(partClass) gain \(gain)")
+                        let encoded: SIMD3<Double> = LockShading.color(class: partClass, normal: normal,
+                                                                       toViewer: viewer, look: look, hue: 5,
+                                                                       arc: 0.4, beat: 2, highlight: gain)
+                        #expect(encoded == Self.color(partClass, normal: normal, toViewer: viewer, look: look,
+                                                      hue: 5, arc: 0.4, beat: 2), "tier \(tier) \(partClass)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheRaisedCap() throws {
+        var minimumAdded: Double = Double.infinity
+        for tier in 0...3 {
+            let look: LockLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                for hue in 0..<12 {
+                    let plain: SIMD3<Double> = LockShading.linear(class: partClass, normal: -l, toViewer: viewer,
+                                                                  look: look, hue: hue)
+                    let lit: SIMD3<Double> = LockShading.linear(class: partClass, normal: -l, toViewer: viewer,
+                                                                look: look, hue: hue, highlight: 0.5)
+                    let label: String = "tier \(tier) \(partClass) hue \(hue)"
+                    #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
+                    let added: SIMD3<Double> = lit - plain
+                    let roleColour: SIMD3<Double> = Self.role(partClass, hue: hue, look: look)
+                    #expect(Self.hueDistance(Self.hueAngle(added), Self.hueAngle(roleColour)) <= 15,
+                            "\(label): the added light keeps the role's hue")
+                    let addedLuminance: Double = Self.luminance(lit) - Self.luminance(plain)
+                    if Self.luminance(roleColour) >= 0.10 {
+                        #expect(addedLuminance >= 0.05, "\(label): adds \(addedLuminance) ≥ 0.05")
+                        minimumAdded = min(minimumAdded, addedLuminance)
+                    }
+                    if let classCap = Self.cap(of: partClass) {
+                        let raised: Double = SelectionHighlight<Int>.raisedCap(classCap)
+                        #expect(raised == max(classCap, SelectionHighlight<Int>.cap))
+                        #expect(Self.luminance(lit) <= raised + 1e-12, "\(label): within the raised cap")
+                    }
+                    let encoded: SIMD3<Double> = LockShading.color(class: partClass, normal: -l, toViewer: viewer,
+                                                                   look: look, hue: hue, highlight: 0.5)
+                    #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
+                }
+            }
+        }
+        print("PROBE highlight-min-added \(minimumAdded)")
     }
 }
