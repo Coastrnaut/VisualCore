@@ -195,8 +195,8 @@
   `docs/automatedtesting.md` (Locksmith persistence suites, the lift's unchanged-bytes proof); then `--name docs`
   (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06: VisualCore README (BundledCatalogCache) and docs/automatedtesting.md updated; docs exit 0; the README R03-G06 row is updated with the record
 - [X] T-R03G0608-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: 2026-12-06: script-tests exit 0 (run alone)
-- [ ] T-R03G0608-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
-  `build_catalog.py --check` last (`--name catalog`), seal, record, update the README and push.
+- [X] T-R03G0608-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
+  `build_catalog.py --check` last (`--name catalog`), seal, record, update the README and push. — Verified 2026-12-06: 2026-12-06: converge round 1 appended T-030, T-031 (done); round 2 appended nothing (copy check: shapes only); catalog check exit 0 (last); sealed and recorded pass
 
 ## Dependencies
 
