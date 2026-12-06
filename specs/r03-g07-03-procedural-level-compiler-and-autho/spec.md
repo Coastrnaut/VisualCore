@@ -115,7 +115,7 @@ arise either (no device work before ImplementationLock-100).
   - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
     replaced by a partial catalog, and the app only loads the verified resource.
 - Q: What exactly is lifted into VisualCore, and who adopts it? → A: The band assembly.
-  - A game-free band assembly in VisualCoreSimulation (proposal; name settled in planning): given the band index, the
+  - A game-free band assembly in VisualCoreSimulation (proposal; `CurriculumBandAssembly`, second pass): given the band index, the
     shape count, the per-band and authored-per-band counts, the attempts, the seed, a closure that checks authored
     recipe i against the shared `seen` set and returns its value, and the `CurriculumBandFiller` candidate closure, it
     returns the band's values (authored first, in written order, then generated) and the rejection totals, or a typed
@@ -125,6 +125,67 @@ arise either (no device work before ImplementationLock-100).
     Harmonic Helix's assembly differs (it fills in its own loop) and stays.
   - **Rejected:** a generic compiler with entries, digests and witnesses (each game's entry fields, witness and
     errors differ); leaving the assembly copied (a sixth copy).
+
+### Session 2026-12-06 (clarify, second pass; resolved autonomously from the committed code)
+
+The actual public API this feature builds on, read from the committed source (commit 384a333db):
+
+- `BesselFountainSolver.solve(_ level: BesselFountainLevel, start: FountainSetting? = nil, budget: Int =
+  defaultBudget) throws(FountainSolverError) -> FountainSolverResult`; `defaultBudget` 2,000,000, `maxBudget`
+  100,000,000, `certificateLimit` 65,536; `stepCount(_:from:to:) -> Int?` (the least step count between two boards).
+  `FountainSolverResult` is `.solved(FountainWitness)`, `.trivial(FountainWitness)`,
+  `.unsolvable(work:certificate: ProductRefutation?)` or `.undecided(work:)`. `FountainWitness` carries `target:
+  FountainSetting`, `steps: [FountainMove]`, `changedSlots`, `raisingSettings`, `work`, `contrast: FountainContrast?`
+  and `certificate: ProductRefutation?` (whose `solutions: [[Int]]` lists the raising settings as domain-index vectors
+  of the adjustable slots), with `stepCount` and `isUnique`.
+- `BesselFountainBasin.heights(_:setting:) -> [Int]`, `judge(_:setting:) -> FountainJudgement` (`rises`),
+  `domain(_:slot:) -> [DrumTerm]` (mode-major in list order, then level −L … L) and `assigned(_:prefix:)`;
+  `BesselFountainPuzzle(level:)` with `moves(in:)`, `apply(_:to:)`, `isSolved(_:)` and `isBoard(_:)`.
+- `BesselFountainReplay.digest(_:actions:) -> String`, `actions(for:)`, `verify(_:witness:) -> Bool`,
+  `verifyCertificate(_:_:) throws(RefutationError) -> Int` and `pipelineParts(_:)`.
+- `CurriculumBandFiller.fill(band:perBand:authored:attempts:seed:seen:as:candidate:) throws(Failure)` for `Failure:
+  CurriculumFillFailure` (which refines `CurriculumManifestFailure`: `manifest(_:)`, `shape(band:reason:)`,
+  `recipe(index:reason:)`, plus `exhausted(band:level:rejections:)`).
+- `CurriculumDocument<Entry>(schema:id:seed:entries:rejections:digest:)` with `encoded(using:) -> Data` and
+  `decoded(_:schema:) -> Result<CurriculumDocument, CurriculumDocumentError>` (`resource`, `schema(Int)`).
+
+- Q: How wide are the crown windows and how high the lids? → A: In units of 32 height steps (the table's scale is
+  1,024 per level unit).
+  - A crown's half-width w is drawn per crown: bands 1–2 w in 128 … 384, band 3 in 96 … 256, bands 4–5 in 64 … 192,
+    each a multiple of 32; its window is h − w … h + w around the target height h, clipped to ±12,288.
+  - A lid spans 1 … 3 consecutive rings in 0 … R − 1, drawn first, then its length; its ceiling is the target's
+    highest height over the span plus a gap drawn in 64 … 256 (multiples of 32), clipped to 12,288; lids are sorted
+    by (first, last) and a lid equal to an earlier one is redrawn.
+  - A repair crown gets half-width min(the band's largest w, |h_c − h_t| − 1) around the target height; a narrowed
+    crown keeps its centre at the target height with that half-width. A difference |h_c − h_t| of 1 gives w 0, which
+    is allowed (an exact crown).
+  - **Rejected:** windows drawn independently of the target (the target would often fail them); asymmetric windows
+    (no teaching gain, one more drawn value).
+- Q: How is the start drawn from the target? → A: At most 64 draws; each moves every adjustable slot from its target
+  term by a mode offset in −⌊|modes| / 2⌋ … ⌊|modes| / 2⌋ over its list (0 for an amplitude slot) and a level in
+  −L … L. A draw whose Σ |level| exceeds the pump, that equals the target, or that already rises is skipped; the first
+  draw whose `stepCount` to the target lies in the band's move range is the start. No fitting draw: `noCandidate`.
+  - In band 1 the `lower` idea is taught by authored level 2; a generated band-1 level whose witness lowers a level is
+    allowed (`lower` is introduced in band 1).
+  - **Rejected:** a start walked by random single steps (the step count would follow a random walk, not the range).
+- Q: What shape does the lifted band assembly take? → A: A game-free `CurriculumBandAssembly` in VisualCoreSimulation
+  with one generic function `assemble<Value: Sendable, Failure: CurriculumFillFailure>(band:shapeCount:perBand:
+  authored:authoredCount:attempts:seed:as:check:candidate:) throws(Failure) -> (values: [Value], rejections:
+  [String: Int])`. Order: a band index outside 0 ..< shapeCount → `Failure.shape(band:reason: "band")`; fewer than
+  (band + 1) · authored recipes → `Failure.manifest("authored")`; then `check(i, &seen)` for each authored recipe i of
+  the band in order (the game's own refusal propagates); then the filler with the shared `seen` set; the values are the
+  authored ones followed by the generated ones in the filler's order.
+  - Proof: the five adopting games recompile their curricula byte-identically against their committed resources, and
+    their pinned tests pass unchanged; Ripple Clockwork adds a `CurriculumFillFailure` conformance (its error already
+    has the `exhausted` case).
+  - **Rejected:** passing the manifest itself (each game's manifest type differs); the assembly building entries (the
+    entry fields differ).
+- Q: What variety record does each level carry? → A: `LevelVarietyPlanner.planCurriculum` with a Bessel variety spec
+  of its own (palette and look axes chosen in planning, rules untouched), one record per level index, as the six
+  earlier games do; the renderer reads it in R03-G07-04.
+- Q: Which rings may carry crowns and lids? → A: Rings 0 … R − 1 only (every mode is 0 at the rim, so a rim crown or
+  lid would teach nothing); a crown ring is drawn among the rings with |h| > 0 at the target (bands 1–3 also h ≥ 0),
+  without repetition, and the crowns are sorted by ring.
 
 ## Product meaning
 
@@ -438,8 +499,8 @@ copies it comes from.
 
 ## Proposed files (not yet built)
 
-- `Packages/VisualCore/Sources/VisualCoreSimulation/` (one new file, name settled in planning): the lifted band
-  assembly, with its tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift`: the lifted band assembly, with its
+  tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/CurriculumBandAssemblyTests.swift`.
 - `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainCompiler.swift`: band shapes, the seeded generator,
   the uniqueness repair, the geometry key and the acceptance checks.
 - `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainCurriculum.swift`: the manifest, the authored levels
