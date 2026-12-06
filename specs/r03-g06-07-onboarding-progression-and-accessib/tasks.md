@@ -46,15 +46,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0607-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G06-06's record
+- [X] T-R03G0607-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G06-06's record
   (9c98c6ed7; the packages last changed at b06719bb7, whose closing checks exit 0). There is no rerun on an unchanged
   commit. Re-read the R03-G05-07 lessons (variants keep base programs byte-identical; converge lifted tutorial,
-  sentence and notice bodies). Expected: `git diff 9c98c6ed7..HEAD -- Packages` is empty.
-- [ ] T-R03G0607-002 (lead) `Packages/ExperiencesRound03/Package.swift`: GradientLocksmithScene, its tests and the
+  sentence and notice bodies). Expected: `git diff 9c98c6ed7..HEAD -- Packages` is empty. — Verified 2026-12-06: git diff 9c98c6ed7..HEAD -- Packages is empty (no package change since R03-G06-06's record).
+- [X] T-R03G0607-002 (lead) `Packages/ExperiencesRound03/Package.swift`: GradientLocksmithScene, its tests and the
   experience tests gain `.product(name: "VisualCoreExperience", package: visualCore)`; GradientLocksmithScene and
   the experience tests also `VisualCoreSimulation` (the clue notice's `GuideSentences`; the progress digest);
   GradientLocksmithCoreTests gains `resources: [.copy("Fixtures")]`.
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host (`--name host-build`).
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host (`--name host-build`). — Verified 2026-12-06: Scene gains VisualCoreExperience and VisualCoreSimulation, Scene tests VisualCoreExperience, experience tests both, CoreTests Fixtures; host-build exit 0 (.autonomy/migration/checks/R03-G06-07.host-build.json).
 
 ## Phase 2: Foundational (shared VisualCore lifts)
 

@@ -61,7 +61,9 @@ let package = Package(
                     dependencies: ["GradientLocksmithCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "GradientLocksmith/CoreTests"),
+                    path: "GradientLocksmith/CoreTests",
+                    // R03-G06-07: the progress fixtures.
+                    resources: [.copy("Fixtures")]),
         // R03-G06-04: the pure scene compiler (rings of hue blocks, handles, teeth, belts, pegs, hub) and its cache.
         .target(name: "GradientLocksmithScene",
                 dependencies: ["GradientLocksmithCore",
@@ -71,7 +73,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G06-07: the shared comfort cues and the clue notice's sentences.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "GradientLocksmith/Scene"),
         .testTarget(name: "GradientLocksmithSceneTests",
                     dependencies: ["GradientLocksmithScene", "GradientLocksmithCore",
@@ -83,7 +88,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G06-07: the shared comfort cues.
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "GradientLocksmith/SceneTests",
                     // R03-G06-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
@@ -120,7 +127,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G06-07: the comfort layer and the progress digest.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "GradientLocksmith/ExperienceTests"),
         // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
         .target(name: "ColorAlchemySpiresCore",
