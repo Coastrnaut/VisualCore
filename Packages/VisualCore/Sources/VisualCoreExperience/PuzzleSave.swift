@@ -2,7 +2,8 @@
 // T-R03G0408-030, convergence; lifted from Prism Symphony's R03-G03-08 save, which Harmonic Archipelago would
 // otherwise copy line for line).
 //
-// Form (one JSON object, sorted keys, no whitespace, at most 65,536 bytes checked on the raw bytes):
+// Form (one JSON object, sorted keys, no whitespace, at most `PuzzleGame.maxSaveBytes` bytes checked on the raw
+// bytes; 65,536 unless the game declares more, feature R03-G07-08 T-R03G0708-004, research D1 L1):
 //   {"kept":[…],"level":"<id>","play":{…},"progress":{…},"settings":{"clues":…,"tutorial":…}}
 // `play` is the game's own object (`PuzzleGame.playKeys`, written by `playObject`, read by `state(from:level:)`);
 // it always holds the boolean `aided`. `kept` is sorted by level id (`PuzzleSaveParts.keptList`). There is no
@@ -46,6 +47,10 @@ public protocol PuzzleGame: SendableMetatype {
     /// The keys of the play object, exactly; they include "aided".
     static var playKeys: Set<String> { get }
 
+    /// The largest accepted save payload in bytes, checked on the raw bytes before parsing. The default is 65,536; a
+    /// game whose largest honest save is larger declares its own bound (Bessel Fountain: 131,072). Cost: O(1).
+    static var maxSaveBytes: Int { get }
+
     /// The bundled catalog, loaded and checked once per process.
     /// - Throws: the catalog's own error when the bundle is damaged.
     static func loadCatalog() throws -> Catalog
@@ -82,6 +87,11 @@ public protocol PuzzleGame: SendableMetatype {
         -> (kept: [KeptSolution<Action>], dropped: Int)
 }
 
+extension PuzzleGame {
+    /// The default save limit: 65,536 bytes, the limit of every game that declares none. Cost: O(1).
+    public static var maxSaveBytes: Int { 65_536 }
+}
+
 /// The saved state of a round-three level puzzle, payload schema 2: the open level, its play with the aided flag,
 /// the progress, the kept solutions and the guide settings (see the file header for the exact form and the order of
 /// the checks).
@@ -91,8 +101,9 @@ public protocol PuzzleGame: SendableMetatype {
 public struct PuzzleSave<Game: PuzzleGame>: Sendable, Equatable {
     /// The payload schema: 2 (schema 1 is the game's progress value alone).
     public static var schema: Int { 2 }
-    /// The largest accepted payload in bytes: 65,536, checked on the raw bytes before parsing.
-    public static var maxBytes: Int { 65_536 }
+    /// The largest accepted payload in bytes, checked on the raw bytes before parsing: the game's
+    /// ``PuzzleGame/maxSaveBytes`` (65,536 unless the game declares more). Cost: O(1).
+    public static var maxBytes: Int { Game.maxSaveBytes }
     /// The keys of the save object, exactly.
     public static var keys: Set<String> { ["kept", "level", "play", "progress", "settings"] }
 

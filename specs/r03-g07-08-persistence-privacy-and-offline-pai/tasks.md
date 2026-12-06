@@ -43,16 +43,16 @@
 
 ## Phase 2: Foundational (shared L1; blocks the Fountain save)
 
-- [ ] T-R03G0708-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleSaveLimitTests.swift`
+- [X] T-R03G0708-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleSaveLimitTests.swift`
   (write first): a test game that declares nothing has `PuzzleSave.maxBytes` 65,536 (65,537 raw bytes `tooLarge`
   before parsing, a 65,536-byte payload parsed); a test game declaring 131,072 accepts a well-formed 70,000-byte save
-  and refuses 131,073 raw bytes `tooLarge` before parsing; the refusal code is `<prefix>.save.tooLarge` for both.
-- [ ] T-R03G0708-004 (lead) `Packages/VisualCore/Sources/VisualCoreExperience/PuzzleSave.swift` per
+  and refuses 131,073 raw bytes `tooLarge` before parsing; the refusal code is `<prefix>.save.tooLarge` for both. — Verified 2026-12-06: 2026-12-06 agent B's 6 tests installed; run-check shared-host exit=0 (PuzzleSaveLimitTests passed, 79 tests in 4 suites)
+- [X] T-R03G0708-004 (lead) `Packages/VisualCore/Sources/VisualCoreExperience/PuzzleSave.swift` per
   contracts/persistence.md: `PuzzleGame` gains `static var maxSaveBytes: Int { get }`, a protocol extension returns
-  65,536, `PuzzleSave.maxBytes` returns `Game.maxSaveBytes`; `///` docs and the file header updated.
-- [ ] T-R03G0708-005 (lead) Install B; `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
+  65,536, `PuzzleSave.maxBytes` returns `Game.maxSaveBytes`; `///` docs and the file header updated. — Verified 2026-12-06: 2026-12-06 L1 in PuzzleSave.swift; run-check shared-host exit=0
+- [X] T-R03G0708-005 (lead) Install B; `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
   'PuzzleSaveLimitTests|PuzzleSaveTests|PuzzleSavePartsTests|PuzzleSessionTests'`); `check_public_api.py --update`,
-  then `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`).
+  then `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-06: 2026-12-06 run-checks shared-host, api-baseline, api-documented exit=0 (6247 declarations, 0 undocumented)
 - [ ] T-R03G0708-006 (lead) The six earlier games unchanged: `--name earlier-a` (`swift test --package-path
   Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony)(Save|ExperienceCore)Tests'`)
   and `--name earlier-b` (`'(HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith)(Save|ExperienceCore)Tests'`):

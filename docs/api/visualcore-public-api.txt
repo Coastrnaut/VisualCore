@@ -1483,6 +1483,7 @@ VisualCoreExperience | var | public static var locked: String
 VisualCoreExperience | var | public static var manifestRound: Int
 VisualCoreExperience | var | public static var manifestSeed: UInt64
 VisualCoreExperience | var | public static var maxBytes: Int
+VisualCoreExperience | var | public static var maxSaveBytes: Int
 VisualCoreExperience | var | public static var migratedVersions: [Int]
 VisualCoreExperience | var | public static var migrations: MigrationChain
 VisualCoreExperience | var | public static var noSolution: String
