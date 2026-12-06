@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CheapestSolutionTests|PuzzleContrastTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CheapestSolutionTests|PuzzleContrastTests'",
+  "elapsed_seconds": 12.153,
+  "exit_code": 0,
+  "finished": "2026-12-06T12:35:00+00:00",
+  "gate": "R03-G07-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-02.host-sim-r1.log",
+  "log_sha256": "44ffbf77cff716f693fbd81272eb3a7609b2f2b37d70947290d0d04aba80a16d",
+  "name": "host-sim-r1",
+  "started": "2026-12-06T12:34:48+00:00",
+  "timed_out": false
+}
