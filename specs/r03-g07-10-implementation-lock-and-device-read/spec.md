@@ -53,6 +53,98 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
     transcript and the one regression command `scripts/bessel_fountain_regression.py`; its package part is added by
     this feature.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Facts checked (read-only, 2026-12-06): the ledger holds X-R03-G07 and its device gates, all pending (X-R03-G06 pass);
+`Catalog/experiences.json` lists `r03-g07.bessel-fountain` (premium, puzzle, order 57) with empty palette,
+capabilities and quality tiers, no content and `available` false; `Catalog/registrations.json` has no entry for it;
+`ExperienceRegistry.candidates` is empty; `project.yml` does not link Bessel Fountain; Bessel Fountain has Core, Scene
+and Experience targets with lit and geometry drawings, input and guide views, but no presenter, no public entry point,
+no schema-1 example and no scenario manifest; its core declares 12 controls (`fountain.step [slot 0 … 3, dial 0 … 1,
+direction −1 … 1]`, then the shared tail of play, level, hint, watch and settings controls); the play refuses with
+typed reasons (`levelEnded`, `staleTick`, `unknownControl`, `fixedSlot`, `modeLocked`, `badDirection`,
+`budgetExhausted`, `levelLimit`, `pumpOverrun`, `nothingToUndo`, `nothingToRedo`) with cues (`shakeSlot`, `lockSlot`,
+`flashPump`, `flashBudget`, none) and the session adds `locked`, `not-whole`, `watching`, `no-solution` and
+`watch-end` under `r03-g07.`; a save of schema 1 restores through `BesselFountainSave.migrateOneToTwo`; both drawings
+clear to black and the lit drawing also draws a full-screen backdrop quad; a witness is a list of steps `[slot, dial,
+direction]` (direction ±1) and the target a mode and level per slot; the six earlier presenters (776 … 1,090 lines)
+are built on the lifts Q1 … Q8 and S1 … S7 of R03-G06-10, and their entry points are 38 or 44 lines.
+
+Answered autonomously under the owner's standing delegation (CLAUDE.md rule 7), safest well-supported option each
+time, following R03-G06-10 and the owner's reuse ruling of 2026-12-03.
+
+- Q: Should Bessel Fountain's presenter copy an earlier game's presenter code? → A: no. It is built on the shared
+  presenter pieces unchanged, and a read-only comparison of the six presenters, entry points, scenario-move files,
+  schema examples and presenter, fault and scenario tests (at plan) finds what they still each hold as
+  game-independent code; anything found in two or more is lifted into the shared packages and the earlier games adopt
+  it with their scenario manifests, presenter tests, probes, pins and saves byte-identical; if nothing is found, the
+  plan records the comparison and lifts nothing. Bessel Fountain supplies only its drawings, views, summary words and
+  moves; the entry point stays per game, since the registry names each `make`. Rejected: a seventh copy (owner reuse
+  ruling). Impact: FR-R03G0710-002, 012; SC-R03G0710-006.
+- Q: Which Bessel Fountain moves play each archived analog? → A: the nudge is the level's first witness step
+  `fountain.step [s, d, k]` (legal from the start by construction) and its inverse `[s, d, −k]`; a win is the
+  certified witness's steps at steps 0, 1, 2, … then `play.commit`; Gesture is the same steps 0 steps apart; the iOS
+  compatibility analog plays the witness's steps sorted by (slot, dial), stable within a dial, then `play.commit`;
+  the sweep steps the nudge forward and back while the budget allows; the injections are `fountain.step [4, 1, 1]`
+  (a slot beyond the range), `[s, 1, 0.5]` (not-whole payload, `r03-g07.not-whole`), `[−1, 1, 1]` (negative
+  parameter), `[s, 1, 2]` (a direction beyond the range) and `[n, 1, 1]` with n the level's slot count (excess object
+  count; refused `unknownControl` when n < 4, out of range when n = 4); the rejection scenario adds a step of a fixed
+  slot (`fixedSlot`), the mode dial of an amplitude slot (`modeLocked`), a direction 0 (`badDirection`), a level step
+  beyond L (`levelLimit`), a step over the pump (`pumpOverrun`), nothing to undo or redo, a locked `level.open` and
+  watching without a kept solution (`no-solution`), each on a level that has the case (chosen at plan from the
+  curriculum). Every timing is in engine steps. Impact: FR-R03G0710-005; SC-R03G0710-002.
+- Q: Which frame probes does the candidate declare? → A: backdrop points of class `dark` that the drawn first frame of
+  bf-001 shows at every tier (chosen from a drawn frame at plan, as R02-G10-10 taught; R03-G07-05 keeps the backdrop
+  below 0.05 luminance); none on the fallback drawing, as in the six earlier games. Rejected: probes on the sheet, a
+  crown or a lid (their colour depends on the tier, the highlight and the profile). Impact: FR-R03G0710-004;
+  SC-R03G0710-001.
+- Q: Which snapshot example and premium proof does the candidate carry? → A: one schema-1 example (a schema-1 payload
+  of the R03-G07-07 progress that restores through `migrateOneToTwo` to a valid core), on the shared
+  `SchemaOneExampling` defaults; the premium lock through the shared paths unchanged (`locked-without-entitlement`,
+  `opens-with-entitlement`, the UI test with `-uitestEntitlement premium`, an app unit test without it). Rejected: a
+  game-specific lock check (duplicates E-15's shared gate). Impact: FR-R03G0710-003, 011; SC-R03G0710-001.
+- Q: Which device rows cover the six open device tasks? → A: eight rows in Gradient Locksmith's pattern: BF-D1
+  launch, first frame and the premium lock; BF-D2 frame time and memory per tier, the bf-081 scene (16 rings, the
+  largest) included (T-R03G0704-017, T-R03G0705-023, T-R03G0709-023); BF-D3 memory, thermal state and the 30-minute
+  stress session on D3 only (T-R03G0705-023, T-R03G0709-023); BF-D4 touch latency, sweep feel, VoiceOver and the
+  hardware keyboard (T-R03G0706-031); BF-D5 tutorial with VoiceOver and Dynamic Type at the largest size, manual and
+  non-gating (T-R03G0707-024, T-R03G0706-031); BF-D6 progress across a real termination and airplane-mode play to
+  level 100 (T-R03G0708-022); BF-D7 the playthrough of levels 1–3 and watching a kept solution (T-R03G0708-022);
+  BF-D8 crown and lid clues with Differentiate Without Color, Reduce Flashing, Reduce Motion and the portrait first
+  view on the phone (T-R03G0707-024). The package-manifest script learns Bessel Fountain by one more row in its
+  experience table (the six target folders and the scenario manifest, the bundled curriculum digest, the 16 shader
+  pins of `BesselFountainGoldenFrameTests`, output under `docs/apps/bessel-fountain/`); the device-row script finds
+  every input from the experience id and needs no change. Impact: FR-R03G0710-007 … 010; SC-R03G0710-004, 005.
+- Q (clarify): Does packaging change the input model, camera and gesture timing, geometry, normals, shading,
+  versioned persistence or the level catalog? → A: no; all stay as R03-G07-01 … 09 built and proved them (the 12
+  controls; the shared twist-control gesture with the bounded orbit at π/600 rad per point and timing in engine
+  steps; the procedural revolved sheet, rim, emitters, pump, crown and lid meshes with their analytic normals; the
+  programs pinned by the 16 expanded sources; schema 2 with its 1 → 2 migration; the 100-level bundled curriculum
+  pinned by its digest); this feature pins them by sha256 in the package manifest and adds no control, shader, schema
+  or level. Rejected: re-deciding any of them here (would undo completed, sealed gates; CLAUDE.md rule 10). Impact:
+  FR-R03G0710-007, 012; SC-R03G0710-004.
+- Q (clarify): What does the candidate show when the lit drawing cannot prepare or draw? → A: the existing fail-closed
+  path: the lit drawing sets `fallbackReason`, releases its GPU objects and hands drawing to the unlit geometry
+  drawing; the presenter keeps playing the same core (digests unchanged), the guide notes the fallback while clues are
+  on, and no probe is declared on the fallback frame. A presenter simulator test forces the fallback through the
+  setup seam (`PresenterChecks.forcedLitFallback`). Rejected: a blank frame or an error screen (loses play), a second
+  renderer (rule 4). Impact: FR-R03G0710-004; SC-R03G0710-003.
+- Q (clarify): Which resource caps apply, D3 included? → A: on the simulator, zero live GL objects after teardown,
+  presenter memory growth under 2 MiB over 12 open/close cycles (as R03-G06-10) and the R03-G07-09 isolated footprint
+  bound of 16 MB unchanged; on D3 no number is claimed here: BF-D2 and BF-D3 measure frame time, memory and thermal
+  state per tier after ImplementationLock-100, and the core's tier 0 … 3 choice is the only lever. Rejected: device
+  numbers inferred from simulator runs (rule 9). Impact: SC-R03G0710-003; FR-R03G0710-009.
+- Q (clarify): Must the iOS compatibility analog (the witness's steps sorted by slot and dial) stay legal, within
+  each level's budget, and end solved? → A: yes, checked rather than assumed: each dial's net change is the same in
+  any order (a mode dial wraps in its slot's list, a level dial adds ±1), so the sorted list reaches the stored target
+  with the witness's own step count; but an intermediate state may break −L … L or the pump (`levelLimit`,
+  `pumpOverrun`), unlike Gradient Locksmith's freely commuting turns. The builder replays the sorted list on every
+  level it uses and, where any step is refused, keeps the witness's own order there, recorded in the scenario's
+  entries, never decided at replay; the scenario test requires `level-solved`. Rejected: a scenario that may end on a
+  refusal (would make `ios-compatibility` a rejection). Impact: FR-R03G0710-005; SC-R03G0710-002.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bessel Fountain opens inside the one app (Priority: P1) 🎯
@@ -349,12 +441,6 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
   Differentiate Without Color, Reduce Flashing and Reduce Motion, portrait first view), T-R03G0708-022 (real
   termination and relaunch, airplane-mode play to level 100) and T-R03G0709-023 (frame time and memory per tier).
 - X-R03-G07 (a later gate) runs the full verification, makes the candidate available and flips the catalog flag.
-- Facts checked at specify (read-only, 2026-12-06): `Catalog/experiences.json` lists `r03-g07.bessel-fountain`
-  (premium, puzzle, order 57) with empty palette, capabilities and quality tiers, no content and `available` false;
-  `Catalog/registrations.json` has no entry for it; `ExperienceRegistry.candidates` is empty (Gradient Locksmith is
-  integrated, X-R03-G06 pass); `project.yml` does not link Bessel Fountain; Bessel Fountain has Core, Scene and
-  Experience targets with lit and geometry drawings, input and guide views, but no presenter, no public entry point,
-  no schema-1 example and no scenario manifest; its core declares 12 controls (`fountain.step` then the shared tail).
 
 ## Source provenance
 
