@@ -143,8 +143,8 @@ rendered first frame and solves gl-001; without the entitlement it is refused; w
   text, attach a screenshot) (FR-R03G0610-011; research R8).
 - [ ] T-R03G0610-017 [US1] Lead installs T-016, adds the UI chunk `"n6": ["GradientLocksmithUITests"]` (key checked
   unused, analysis A6) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the
-  chunks `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`; run-checks
-  `app-unit`, `app-ui` (SC-R03G0610-001).
+  chunks `GradientLocksmithCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `GradientLocksmithUITests`;
+  run-checks `app-unit`, `app-ui` (SC-R03G0610-001).
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 
