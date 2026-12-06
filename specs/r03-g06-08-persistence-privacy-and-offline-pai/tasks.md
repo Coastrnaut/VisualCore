@@ -236,9 +236,9 @@ One logic copy remains: the restore check's counter range and status verdict.
   tick −1; `committed` not called for `playing`); API baseline. Per FR-R03G0608-012 and the owner's reuse ruling of
   2026-12-03 (partial: the verdict is written out in Locksmith, Spires, Archipelago, Prism and Ripple, the counter
   range also in Helix). — Verified 2026-12-06: 2026-12-06: shared-host-2 (PlayRestoreCheckTests 9), api-baseline-2 (6139) and api-documented-2 exit 0
-- [ ] T-R03G0608-031 (agent K) Adopt T-030 in the `restoreCheck` (Helix: `init?(level:restoring:)`) of
+- [X] T-R03G0608-031 (agent K) Adopt T-030 in the `restoreCheck` (Helix: `init?(level:restoring:)`) of
   `GradientLocksmithPlay.swift`, `ColorAlchemySpiresPlay.swift`, `HarmonicArchipelagoPlay.swift`,
   `PrismSymphonyPlay.swift`, `RippleClockworkPlay.swift` and `HarmonicHelixPlay.swift` (counters only), each order of
   checks unchanged; then `adopt-c` (Helix, Ripple, Prism), `adopt-d` (Archipelago, Spires), `locksmith-host-2`, the six
   package manifests rewritten and checked (`manifest-<game>-2`), `vc-host-2`, `api-baseline-2`, `api-documented-2`
-  per FR-R03G0608-012 (partial).
+  per FR-R03G0608-012 (partial). — Verified 2026-12-06: 2026-12-06: adopt-c, adopt-d, locksmith-host-2, vc-host-2 exit 0; five manifests rewritten, manifest-<game>-2 exit 0 (Locksmith has no package manifest until R03-G06-10's registration); API checks are T-030's

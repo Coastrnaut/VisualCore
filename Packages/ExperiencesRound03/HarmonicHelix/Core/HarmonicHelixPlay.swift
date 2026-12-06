@@ -15,6 +15,7 @@
 // canonical JSON (sorted keys). Integers only; no clock, no random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Why a commit did not solve while moves remain.
 public enum HelixBlock: Sendable, Equatable {
@@ -177,7 +178,8 @@ public struct HarmonicHelixPlay: Sendable {
     /// with a tick below the stored last tick is refused as stale. Deterministic; cost O(dials) plus one judgement.
     public init?(level: HarmonicHelixLevel, restoring state: HarmonicHelixState) {
         guard state.levelFingerprint == level.fingerprint, state.steps.count == level.dials.count,
-              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return nil }
+              PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return nil }
         for (index, dial) in level.dials.enumerated() {
             if state.steps[index] < 0 || state.steps[index] >= dial.steps { return nil }
         }

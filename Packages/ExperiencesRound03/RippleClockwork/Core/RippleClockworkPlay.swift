@@ -345,7 +345,8 @@ extension RippleClockworkPlay {
         guard state.levelFingerprint == level.fingerprint,
               state.settings.dialSteps.count == level.dials.count,
               state.settings.ratioIndices.count == level.ratios.count,
-              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return .invalidPlay }
+              PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
         for (index, dial) in level.dials.enumerated() {
             let step: Int = state.settings.dialSteps[index]
             if step < 0 || step >= dial.steps { return .invalidPlay }
@@ -354,10 +355,11 @@ extension RippleClockworkPlay {
             let ratio: Int = state.settings.ratioIndices[index]
             if ratio < 0 || ratio >= selector.allowed.count { return .invalidPlay }
         }
-        if state.status == .playing { return .valid }
-        var probe: RippleClockworkPlay = RippleClockworkPlay(level: level)
-        probe.state = state
-        return state.status == probe.committedStatus() ? .valid : .statusMismatch
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            var probe: RippleClockworkPlay = RippleClockworkPlay(level: level)
+            probe.state = state
+            return probe.committedStatus()
+        }
     }
 
     /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives

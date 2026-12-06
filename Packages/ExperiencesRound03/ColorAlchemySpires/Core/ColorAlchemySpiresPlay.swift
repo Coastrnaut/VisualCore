@@ -487,12 +487,11 @@ extension ColorAlchemySpiresPlay {
         let derived: [Int] = ColorAlchemySpiresField.trayLeft(level, stacks: state.stacks)
         if derived.contains(where: { (left: Int) -> Bool in left < 0 }) { return .invalidPlay }
         guard state.trayLeft == derived,
-              state.movesSpent >= 0, state.movesSpent <= level.budget,
-              state.lastTick >= 0 else { return .invalidPlay }
-        if state.status == .playing { return .valid }
-        let committed: SpireStatus = committedStatus(level: level, stacks: state.stacks,
-                                                     movesSpent: state.movesSpent)
-        return state.status == committed ? .valid : .statusMismatch
+              PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            committedStatus(level: level, stacks: state.stacks, movesSpent: state.movesSpent)
+        }
     }
 
     /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives

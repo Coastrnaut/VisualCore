@@ -424,12 +424,11 @@ extension GradientLocksmithPlay {
                 break
             }
         }
-        guard state.movesSpent >= 0, state.movesSpent <= level.budget,
-              state.lastTick >= 0 else { return .invalidPlay }
-        if state.status == .playing { return .valid }
-        let committed: LockStatus = committedStatus(level: level, offsets: state.offsets,
-                                                    movesSpent: state.movesSpent)
-        return state.status == committed ? .valid : .statusMismatch
+        guard PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            committedStatus(level: level, offsets: state.offsets, movesSpent: state.movesSpent)
+        }
     }
 
     /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives

@@ -522,18 +522,17 @@ extension HarmonicArchipelagoPlay {
         guard state.levelFingerprint == level.fingerprint,
               state.settings.modes.count == islands.count,
               state.settings.steps.count == islands.count,
-              state.movesSpent >= 0, state.movesSpent <= level.budget,
-              state.lastTick >= 0 else { return .invalidPlay }
+              PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
         for (index, island) in islands.enumerated() {
             let mode: Int = state.settings.modes[index]
             let step: Int = state.settings.steps[index]
             if mode < 0 || mode >= island.modes.count { return .invalidPlay }
             if step < 0 || step >= island.steps { return .invalidPlay }
         }
-        if state.status == .playing { return .valid }
-        let committed: ArchipelagoStatus = committedStatus(level: level, settings: state.settings,
-                                                           movesSpent: state.movesSpent)
-        return state.status == committed ? .valid : .statusMismatch
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            committedStatus(level: level, settings: state.settings, movesSpent: state.movesSpent)
+        }
     }
 
     /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives

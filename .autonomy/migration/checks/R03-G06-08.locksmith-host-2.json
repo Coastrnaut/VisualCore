@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmith"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmith",
+  "elapsed_seconds": 30.989,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:06:47+00:00",
+  "gate": "R03-G06-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-08.locksmith-host-2.log",
+  "log_sha256": "b6bd3d8d4a06a6d7031ec74d0b8f6ba803806423a64c67d6239483b9a3657092",
+  "name": "locksmith-host-2",
+  "started": "2026-12-06T07:06:16+00:00",
+  "timed_out": false
+}

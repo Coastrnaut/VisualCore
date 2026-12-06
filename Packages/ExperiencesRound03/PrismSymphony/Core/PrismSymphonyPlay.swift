@@ -443,15 +443,17 @@ extension PrismSymphonyPlay {
     public static func restoreCheck(level: PrismSymphonyLevel, state: PrismSymphonyState) -> PrismRestoreCheck {
         guard state.levelFingerprint == level.fingerprint,
               state.settings.indices.count == level.prisms.count,
-              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return .invalidPlay }
+              PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
         for (index, prism) in level.prisms.enumerated() {
             let value: Int = state.settings.indices[index]
             if value < 0 || value >= prism.allowed.count { return .invalidPlay }
         }
-        if state.status == .playing { return .valid }
-        var probe: PrismSymphonyPlay = PrismSymphonyPlay(level: level)
-        probe.state = state
-        return state.status == probe.committedStatus() ? .valid : .statusMismatch
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            var probe: PrismSymphonyPlay = PrismSymphonyPlay(level: level)
+            probe.state = state
+            return probe.committedStatus()
+        }
     }
 
     /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
