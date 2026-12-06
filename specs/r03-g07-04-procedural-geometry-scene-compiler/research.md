@@ -68,8 +68,12 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
   slabs coincide. Two slabs of different ceilings never share a position (heights y(c) and y(c) + 0.05 differ from
   every y(c′) because 0.05 is 204.8 units, not an integer), but they can interpenetrate when ring spans overlap and
   ceilings differ by under 205 units; the validation accepts that (no shared positions). The probe prints the smallest
-  such gap in the curriculum; if any is under 205 units, that pair's slabs are made min(0.05, gap · 2⁻¹² ÷ 2) thick,
-  decided before the sources are written.
+  such gap in the curriculum.
+- **Probe outcome (T-002, 2026-12-06):** `PROBE lid-gap 15`: some curriculum lids over overlapping rings differ by 15
+  units. A per-pair thickness of 15 · 2⁻¹² ÷ 2 ≈ 0.002 would make those slabs invisible, so the slab stays 0.05 thick
+  for every lid and such pairs interpenetrate, which shows truthfully that the two ceilings almost coincide; no shared
+  position arises (above), so the lid part still validates closed. `PROBE fold 4085`: the most folded curriculum sheet
+  validates closed; a closed band (125 vertices at 24 segments) and a column (52) validate closed.
 - **Rejected:** one part per crown (up to 17 draw calls; 9 parts is the budget-friendly shape).
 
 ## D5 — Emitters
@@ -100,7 +104,8 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
   tier 2: 32, 4, 2; tier 3: 24, 3, 1 (spec clarification 4).
 - **Estimate (tier 0, largest the rules allow):** fountain 32 · 65 + 2 = 2,082; crowns 17 · 325 = 5,525; lids 8 · 325
   = 2,600; rim 325; emitters 4 × (plinth 132 + column 132 + 8 spheres · 169) = 6,464; pump 12 × ≈ 150 = 1,800; total
-  ≈ 18,800, below tier 3's 52,428. The probe T-R03G0704-002 prints the real counts.
+  ≈ 18,800, below tier 3's 52,428. Probe (T-002, 2026-12-06): `PROBE scene-vertices` 20,402 / 14,226 / 10,322 /
+  6,610 for rows 0 … 3: row 0 below 52,428 and strictly falling, so the rows stand.
 - **Fallback:** `SceneRowPlan.firstFitting` steps down while over budget; tested with an internal
   `compile(_:setting:tier:budget:)` and a reduced `FamilyBudget`.
 

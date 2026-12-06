@@ -40,14 +40,14 @@
   `BesselFountain/SceneTests`) and `BesselFountainExperienceTests` (path `BesselFountain/ExperienceTests`), in the
   shape of the Gradient Locksmith targets of R03-G06-04. No comment-only module file: the targets are added with their
   first real sources. Proof: the empty diff, then a build exit 0.
-- [ ] T-R03G0704-002 (lead) Probe first (research D3, D4, D7): `SceneTests/BesselFountainSceneProbeTests.swift` builds,
+- [X] T-R03G0704-002 (lead) Probe first (research D3, D4, D7): `SceneTests/BesselFountainSceneProbeTests.swift` builds,
   from the shared shapes (`Mesh.revolution` with the band profiles of research D2 written inline, `Mesh.sphere`,
   `Mesh.bevelledBox`), the rules-maximum scene with each detail row and prints `PROBE scene-vertices <row> <count>`;
   over the curriculum it prints `PROBE lid-gap <units>` (smallest ceiling gap of two lids with overlapping rings and
   different ceilings) and `PROBE fold <units>` (largest |h(k) − h(k + 1)| at start and target), and validates the
   most folded sheet and a closed band profile closed. Expected: row 0 below 52,428 and counts strictly falling;
   otherwise lower the columns and record it in research D7; a lid gap under 205 fixes the pair rule of D4. Run
-  `--name probe`.
+  `--name probe`. — Verified 2026-12-06: Verified 2026-12-06: probe exit 0 (.autonomy/migration/checks/R03-G07-04.probe.json): PROBE scene-vertices 20,402 / 14,226 / 10,322 / 6,610 (row 0 below 52,428, strictly falling; rows stand); lid-gap 15 (slabs stay 0.05, research D4 outcome); fold 4085 sheet, band and column validate closed
 
 ## Phase 2: Foundational (shared lift and types)
 

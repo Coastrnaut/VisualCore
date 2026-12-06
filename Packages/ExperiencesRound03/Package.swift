@@ -64,6 +64,12 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "BesselFountain/CoreTests"),
+        // R03-G07-04: the scene compiler's tests (host and simulators); the probe needs only the core and the shapes.
+        .testTarget(name: "BesselFountainSceneTests",
+                    dependencies: ["BesselFountainCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "BesselFountain/SceneTests"),
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
