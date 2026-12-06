@@ -1,0 +1,211 @@
+# Tasks: R03-G06-06 — Gradient Locksmith: Touch and spatial interaction
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/interaction.md](contracts/interaction.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G06-06 --name <check> -- <command>`
+  (relative paths only; every check name new).
+- **Commits:** commit after each task with explicit paths and no trailers; `prepush_scan.py` passes before each push
+  to `origin main`.
+- **Order:** write the tests before the code they prove; agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `GradientLocksmith/Scene/LockShading.swift`,
+    `GradientLocksmith/Scene/GradientLocksmithLook.swift`,
+    `GradientLocksmith/SceneTests/GradientLocksmithLookTests.swift`, `docs/api/visualcore-public-api.txt`, every
+    package manifest, the stills under
+    `docs/apps/gradient-locksmith/stills-input/`, the pinned interaction digest (set after two agreeing host runs), the
+    documents, every run and every commit.
+  - Agent A drafts L1–L3: `Packages/VisualCore/Sources/VisualCoreScenes/SteppedControls.swift` (additions only),
+    `SteppedCommit.swift` (addition only), the new `SceneSelectionCycle.swift`, and the tests
+    `RingTwistCameraTests.swift`, `SteppedCommitWrapTests.swift`, `SceneSelectionCycleTests.swift` in
+    `Packages/VisualCore/Tests/VisualCoreScenesTests/`.
+  - Agent B drafts L4–L8 (pure): additions to `SceneControls.swift` (`SceneAnnouncements`), `SceneInputRanges.swift`,
+    `SphereFraming.swift`, `SelectionHighlight.swift`, the new `ScenePicker+TouchPick.swift`, and the tests
+    `SceneAnnouncementsLevelEndedTests.swift`, `SceneInputRangesRefusalTests.swift`, `ScenePickerTouchPickTests.swift`,
+    `SphereFramingReframedTests.swift`, `SelectionHighlightCoverageTests.swift`.
+  - Agent C drafts `Packages/VisualCoreRendering/Sources/VisualCoreRendering/HighlightUniforms.swift`,
+    `…/VisualCoreRendering/GLSL/vc/highlight.glsl` and `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/
+    HighlightUniformsTests.swift`.
+  - Agent D drafts `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneInteractionView.swift` and
+    `Packages/VisualCoreRendering/Tests/VisualCoreUITests/SceneInteractionViewTests.swift`.
+  - Agent E (after A, B, C installed) drafts the adoptions in `PrismSymphony/Scene/PrismSymphony{Picking,Interaction,
+    InputMap}.swift`, `PrismSymphony/Experience/PrismSymphonyShaders.swift`, `RippleClockwork/Scene/RippleClockwork{
+    Picking,Interaction,InputMap}.swift` and `RippleClockwork/Experience/RippleClockworkShaders.swift`.
+  - Agent F (after A, B installed) drafts the adoptions in `HarmonicArchipelago/Scene/HarmonicArchipelago{Picking,
+    Interaction,InputMap}.swift` and `HarmonicHelix/Scene/HarmonicHelix{Picking,Interaction,InputMap}.swift`.
+  - Agent G (after A, B, C installed) drafts the adoptions in `ColorAlchemySpires/Scene/ColorAlchemySpires{Picking,
+    Interaction,InputMap}.swift`, `ColorAlchemySpires/Scene/SpireShading.swift` and
+    `ColorAlchemySpires/Experience/ColorAlchemySpiresShaders.swift`.
+  - Agent H (after D installed) drafts the adoptions in `PrismSymphony/Experience/PrismSymphonyInputView.swift`,
+    `HarmonicArchipelago/Experience/HarmonicArchipelagoInputView.swift` and
+    `ColorAlchemySpires/Experience/ColorAlchemySpiresInputView.swift`.
+  - Agent I (after A, B installed) drafts
+    `GradientLocksmith/Scene/GradientLocksmith{Picking,Interaction,InputMap}.swift`.
+  - Agent J drafts `GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift` and
+    `GradientLocksmith/SceneTests/Fixtures/interaction-transcripts.json`.
+  - Agent K (after C, D, I installed) drafts `GradientLocksmith/Experience/GradientLocksmithInputView.swift` and the
+    highlight edits in `GradientLocksmith/Experience/GradientLocksmithLitDrawing.swift` and
+    `GradientLocksmith/Experience/GradientLocksmithShaders.swift`.
+  - Agent K2 drafts `GradientLocksmith/ExperienceTests/GradientLocksmithInputTests.swift` and the highlight cases in
+    `GradientLocksmith/ExperienceTests/GradientLocksmithLookParityTests.swift`.
+- **Fixtures:** the R03-G06-03 curriculum levels gl-001, gl-021, gl-041 and gl-081 at their start offsets (gl-041 and
+  gl-081 have pegs in front of outer wheels in the authored view). Transcripts are fixed JSON with synthetic
+  timestamps; sweeps are expanded by the test along the wheel's projected ring; picking points lie on a fixed 8 × 8
+  lattice. Nothing is random and no seed is needed.
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks. No placeholder levels and no
+  open-ended generation runs.
+- **Paths:** game paths are under `Packages/ExperiencesRound03/` unless a full path is given.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0606-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+  R03-G06-05 record (7fe273e2a; `git diff --stat 7fe273e2a -- Packages` empty). Do not rerun tests on an unchanged
+  commit.
+- [ ] T-R03G0606-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - add `resources: [.copy("Fixtures")]` to `GradientLocksmithSceneTests`;
+  - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `GradientLocksmithExperience` and its tests.
+
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`).
+
+## Phase 2: Foundational (lifts L1–L9 and adoptions; block every story)
+
+- [ ] T-R03G0606-003 [P] (agent A) L1–L3 tests, written first:
+  - `RingTwistCameraTests`: the camera form equals the explicit initializer with `camera.viewProjection(aspect:)` and
+    `camera.eye` for 3 cameras × 2 viewports; nil for a non-finite, zero or negative viewport; `usable(at:touchRadius:)`
+    is nil within the touch radius of `centre` and self outside;
+  - `SteppedCommitWrapTests`: `wrap(v, places: n)` for v −25 … 25, n 1 … 12 equals ((v mod n) + n) mod n; n < 1 gives 0;
+  - `SceneSelectionCycleTests`: list and count forms, forward and back, wrapping, nil current (first or last), empty
+    list nil, a current not in the list (first or last).
+- [ ] T-R03G0606-004 (agent A) L1–L3 sources per contract. Expected: T-003 passes (`--name visualcore-lifts-a`).
+- [ ] T-R03G0606-005 [P] (agent B) L4–L8 tests, written first:
+  - `SceneAnnouncementsLevelEndedTests`: failed → `outOfMoves`, else `solved`;
+  - `SceneInputRangesRefusalTests`: all-finite-first order, the first range refusal, nil for valid fields;
+  - `ScenePickerTouchPickTests`: the radius clamp, a throw as nil, the fallback only inside the viewport and only over
+    eligible ids, nil fallback predicate means no fallback; equal to the Prism and Archipelago bodies on their fixtures;
+  - `SphereFramingReframedTests`: authored orbit → authored limits for the new aspect; a moved orbit keeps its
+    offsets and distance (clamped);
+  - `SelectionHighlightCoverageTests`: `raisedCap` max(cap, 0.40) (NaN → 0.40); `covered` per data-model.md.
+- [ ] T-R03G0606-006 (agent B) L4–L8 pure sources per contract. Expected: T-005 passes (`--name visualcore-lifts-b`).
+- [ ] T-R03G0606-007 [P] (agent C) `HighlightUniformsTests` (iOS simulator): the names, `wholePart` −1, the written
+  values for strengths −1, 0, 0.3, 1, 2 and NaN; GPU parity of `vc_highlightCovered` with `SelectionHighlight.covered`
+  on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` in the
+  shader bundle test.
+- [ ] T-R03G0606-008 (agent C) `HighlightUniforms.swift` and `vc/highlight.glsl`. Expected: T-007 passes on sim-27.2
+  and sim-26.5 (`--name highlight-27`, `highlight-26`).
+- [ ] T-R03G0606-009 [P] (agent D) `SceneInteractionViewTests` (iOS simulator) with a fake driver: `update` builds the
+  driver; `send`, `perform`, `performAccessibility` (reset view on id −1), `time` (quiet outputs not delivered),
+  `cancelGesture`, touch forwarding through `SceneInputHost`, key commands, element refresh on output.
+- [ ] T-R03G0606-010 (agent D) `SceneInteractionView.swift` per contract. Expected: T-009 passes on both runtimes
+  (`--name interaction-view-27`, `interaction-view-26`).
+- [ ] T-R03G0606-011 (agents E, F, G, after T-004, T-006, T-008) Adopt L1–L8 in the five games, removing each copy
+  named in research D8. Expected: every adopter's host tests pass unchanged (ci-local a and b,
+  `--name adopt-host-a`, `adopt-host-b`); Prism, Ripple and Spires parity and lit still classes on both runtimes
+  (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged.
+- [ ] T-R03G0606-012 (agent H, after T-010) Adopt L9 in Prism, Archipelago and Spires input views. Expected: their
+  `*InputTests` pass unchanged on both runtimes (`--name adopt-view-27`, `adopt-view-26`).
+- [ ] T-R03G0606-013 (lead) `Scene/LockShading.swift`, `Scene/GradientLocksmithLook.swift`: `highlight:` (default 0)
+  on `linear` and `color` per data-model.md; `GradientLocksmithLookTests` cases: highlight 0 is bit-equal to the
+  R03-G06-05 output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects
+  `raisedCap`; scene and look digests unchanged (`--name look-host`).
+- [ ] T-R03G0606-014 [P] (agent I) `Scene/GradientLocksmithPicking.swift` per research D2, D3: pickables (wheels w,
+  belts 100 + w, pins 200, hub 300), `elementPickables` (pins 1000 + p), `pick` over `ScenePicker.touchPick`, the pin
+  split, `twist(wheel:…)` over the L1 camera form (axis −y, centre (0, 0.18, 0), radius a_w + 0.25), `target(_:level:)`.
+
+## Phase 3: US1 — Sweep a free wheel round the lock (P1)
+
+**Independent test:** host touch transcripts give the expected action lists and fingerprints.
+
+- [ ] T-R03G0606-015 [P] [US1] (agent J) `SceneTests/GradientLocksmithInteractionTests.swift` and the fixtures: for
+  gl-001, gl-021, gl-041 and gl-081, sweep +1, sweep −1, a long sweep (one turn) and a sweep returned to 0 (16 of
+  SC-001), each with the expected actions (control `wheel.<w>`, direction) and final fingerprint after applying them
+  through `GradientLocksmithPlay`; the drift counterexample (touch-down wheel turned); the preview equals `turned` while
+  pending and nil after release; a quarter circle clockwise in the authored view gives +1 (research D3).
+- [ ] T-R03G0606-016 [US1] (agent I) `Scene/GradientLocksmithInteraction.swift` per contract and data-model.md over
+  `TwistControlGesture<LockControl>`, `SteppedCommit.resolve` and `LockInputSettings` (`SceneInputRanges.firstRefusal`,
+  `r3-g06.input`). Expected: T-015 passes (`--name interaction-host-1`).
+
+## Phase 4: US2 — Fixed and geared wheels answer instead of turning (P1)
+
+- [ ] T-R03G0606-017 [P] [US2] (agent J) Blocked transcripts: a drag on the core and on a fixed wheel gives
+  `lockWheel` and "Wheel w + 1 is fixed" once and orbits; a drag on a geared wheel gives `showDriver(wheel: d)` and
+  the driver text once; no action; fingerprint unchanged; a tap on each selects and reads.
+- [ ] T-R03G0606-018 [US2] (agent I) Blocked targets and their feedback. Expected: T-017 passes.
+
+## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
+
+- [ ] T-R03G0606-019 [P] [US3] (agent J) Picking tests for gl-021, gl-041 and gl-081 at the authored camera: 64
+  lattice points each pick what a CPU ray test over the part meshes names (nearest in depth; pins split by nearest
+  peg) (SC-002); counterexample 1 (a peg in front of a wheel) picks the pin.
+- [ ] T-R03G0606-020 [P] [US3] (agent J) Reading and camera tests: a tap on each pin of gl-001, gl-021, gl-041, gl-061
+  and gl-081 announces `pinValue`, whose held word equals `judge(...).pins[p].holds` and `LockPinUniforms.held[p]`; a
+  tap on a belt selects its geared wheel; the hub does nothing; camera transcripts stay within limits, reset returns
+  the aspect-framed authored view, and the fingerprint is unchanged (SC-003).
+- [ ] T-R03G0606-021 [US3] (agent I) Taps, readings (`GradientLocksmithInputMap.wheelValue`, `pinValue`), camera and
+  reframe (`SphereFraming.reframed`). Expected: T-019 and T-020 pass.
+
+## Phase 6: US4 — Play without touch (P1)
+
+- [ ] T-R03G0606-022 [P] [US4] (agent J) Parity tests: for the 16 intents of T-015, keyboard and accessibility
+  transcripts give identical action lists and move counts (SC-004); the no-selection key starts of FR-R03G0606-007;
+  one element per wheel and pin with the stated label, value and actions.
+- [ ] T-R03G0606-023 [US4] (agent I) `Scene/GradientLocksmithInputMap.swift`: `LockKeyCommand`, bindings, `controls`,
+  labels, values, `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-022 passes.
+
+## Phase 7: US5 — Clear answers to impossible moves (P2)
+
+- [ ] T-R03G0606-024 [P] [US5] (agent J) Refusal tests, 11 cases (one per `LockRejectReason` plus the two blocked
+  drags): cue and text of the spec's table (none for `staleTick`), fingerprint unchanged (SC-005); `accepted` texts
+  after turn, undo, redo, restart and commit (solved, pinUnmet, conflict).
+- [ ] T-R03G0606-025 [US5] (agent I) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
+  Expected: T-024 passes.
+
+## Phase 8: Replay, iOS view, highlight
+
+- [ ] T-R03G0606-026 [US1] (agent J, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+  Core's `GradientLocksmithReplay.digest(_:actions:)` of each fixture's action list equals the pinned value (pinned
+  after two agreeing host runs) (SC-006).
+- [ ] T-R03G0606-027 [P] [US4] (agent K) `Experience/GradientLocksmithInputView.swift` on `SceneInteractionView`, the
+  pins' element frames and the focus rule.
+- [ ] T-R03G0606-028 [P] [US3] (agent K) Highlight: variant classes 5, 6, 7 (`#define LOCK_HIGHLIGHT`) in
+  `GradientLocksmithShaders`, `HighlightUniforms` and `vc_highlightCovered` for the pin code, and
+  `GradientLocksmithLitDrawing.setHighlight(_:gain:)` moving only the highlighted parts to their variant class.
+- [ ] T-R03G0606-029 [US4] (agent K2) `ExperienceTests/GradientLocksmithInputTests.swift` and the parity cases:
+  touch bridging, key commands, accessibility elements; highlighted wheel, pin and belt within 2/255 of
+  `LockShading`; the five R03-G06-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
+  (`--name gl-input-27`, `gl-input-26`).
+
+## Phase 9: Polish and evidence
+
+- [ ] T-R03G0606-030 (lead) Stills: rerun T-029's still test on both runtimes with an absolute
+  `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; wheel selection, pin selection and pending preview for gl-001,
+  gl-041 and gl-081 under `docs/apps/gradient-locksmith/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py`
+  at most 2/255 (SC-008).
+- [ ] T-R03G0606-031 (lead) Docs: README (R03-G06 row, date), both package READMEs (the lifts),
+  `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of
+  the six games.
+- [ ] T-R03G0606-032 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
+  chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last.
+- [ ] T-R03G0606-033 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
+  ImplementationLock-100 (evidence ids `D1-R03G0606-*`, `D2-…`, `D3-…`; signed device samples).
+
+## Dependencies
+
+- Phase 1 → Phase 2. T-003/T-004 and T-005/T-006 block T-011, T-014, T-016 and every story; T-007/T-008 block T-011
+  and T-028; T-009/T-010 block T-012 and T-027; T-013 blocks T-028.
+- T-014 and US1 (T-015/T-016) → US2, US3, US4, US5.
+- T-027/T-028 → T-029 → T-030.
+- Everything → T-031, T-032; T-033 only after ImplementationLock-100.
+
+## Parallel example
+
+Agents A, B, C and D draft the shared pieces while agent I drafts the picking file and agent J the host tests against
+the contract; once A–C are installed, agents E, F, G and I work in parallel on disjoint files; once D is installed,
+agents H and K; K2 last.
+
+## Implementation strategy
+
+MVP: the lifts plus US1 (a sweep turns a free wheel). Then US2 (fixed and geared answers), US3 (taps, readings,
+picking and camera), US4 (keyboard and VoiceOver), US5 (refusals), the iOS view and highlight, each proven by its own
+run-check.
