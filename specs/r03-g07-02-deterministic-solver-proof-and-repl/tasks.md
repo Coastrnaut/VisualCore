@@ -54,9 +54,9 @@
   `PuzzleContrast.swift` (agent A) per the contract, with `///` docs giving range, cost and determinism. Evidence:
   `--name host-sim -- swift test --package-path Packages/VisualCore --filter
   'CheapestSolutionTests|PuzzleContrastTests'`. — Verified 2026-12-06: Verified 2026-12-06: CheapestSolution.swift and PuzzleContrast.swift per contract with /// docs; host-sim-r1 exit 0 (15 tests)
-- [ ] T-R03G0702-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+- [X] T-R03G0702-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`), add "Cheapest solution" and "Puzzle contrast" paragraphs and table rows to
-  `Packages/VisualCore/README.md`, and record that the baseline diff holds only the two pieces (SC-R03G0702-008).
+  `Packages/VisualCore/README.md`, and record that the baseline diff holds only the two pieces (SC-R03G0702-008). — Verified 2026-12-06: Verified 2026-12-06: baseline 6212 lines, diff +12 (CheapestSolution struct and members, PuzzleContrast enum and first) only; VisualCore README row and paragraph; api exit 0
 - [ ] T-R03G0702-006 Add `isBoard(_:)` to `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift`
   (agent B), additively in an extension, per research D13: one term per slot; fixed slots at their term; amplitude
   slots at their mode; full slots' modes in their allowed list; every |level| ≤ L; Σ |level| ≤ pump. The judgement

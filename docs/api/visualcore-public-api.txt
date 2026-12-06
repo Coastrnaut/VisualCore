@@ -4566,6 +4566,7 @@ VisualCoreSimulation | enum | public enum ProgressionProof
 VisualCoreSimulation | enum | public enum PuzzleCatalogBuilder
 VisualCoreSimulation | enum | public enum PuzzleCatalogChecker
 VisualCoreSimulation | enum | public enum PuzzleCatalogIssue: Sendable, Equatable
+VisualCoreSimulation | enum | public enum PuzzleContrast
 VisualCoreSimulation | enum | public enum PuzzleError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum PuzzleGenerator
 VisualCoreSimulation | enum | public enum PuzzleReplay
@@ -4727,6 +4728,7 @@ VisualCoreSimulation | func | public mutating func play()
 VisualCoreSimulation | func | public mutating func range(_ r: ClosedRange<Double>) -> Double
 VisualCoreSimulation | func | public mutating func record(_ action: Action)
 VisualCoreSimulation | func | public mutating func record(_ current: Snapshot)
+VisualCoreSimulation | func | public mutating func record(_ values: [Int]) -> Bool
 VisualCoreSimulation | func | public mutating func redo(from current: Snapshot) -> Snapshot?
 VisualCoreSimulation | func | public mutating func remove(_ quanta: Int64, channel: Int, at cell: Int) throws(NutrientError) -> Int64
 VisualCoreSimulation | func | public mutating func remove(at step: Int, index: Int) throws(TimelineError)
@@ -4805,6 +4807,7 @@ VisualCoreSimulation | func | public static func factor(strength: Double, delta:
 VisualCoreSimulation | func | public static func fill<Value: Sendable, Failure: CurriculumFillFailure>(
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
 VisualCoreSimulation | func | public static func fingerprint<Value: Encodable>(_ value: Value) -> String
+VisualCoreSimulation | func | public static func first<Rules: PuzzleRules, Reason>(_ rules: Rules, from target: Rules.State,
 VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UInt64
 VisualCoreSimulation | func | public static func force(for index: Int, agents: [SteeringAgent], neighbours: [Int],
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(
@@ -4941,6 +4944,7 @@ VisualCoreSimulation | init | public init(simulation: Simulation, clock: FixedSt
 VisualCoreSimulation | init | public init(solution: KeptSolution<Action>)
 VisualCoreSimulation | init | public init(start: Rules.State, solution: [Rules.Move])
 VisualCoreSimulation | init | public init(start: Simulation, dt: Double = 1.0 / 120, interval: Int = 64, capacity: Int = 32,
+VisualCoreSimulation | init | public init(start: [Int], costs: [[Int]])
 VisualCoreSimulation | init | public init(step: Double = 1.0 / 120, maxSteps: Int = 8)
 VisualCoreSimulation | init | public init(step: Int, command: Command)
 VisualCoreSimulation | init | public init(step: Int, state: State, hash: ReplayHash)
@@ -4992,6 +4996,7 @@ VisualCoreSimulation | let | public let condition: TutorialCondition
 VisualCoreSimulation | let | public let contractID: String
 VisualCoreSimulation | let | public let cost: Int
 VisualCoreSimulation | let | public let cost: Int64
+VisualCoreSimulation | let | public let costs: [[Int]]
 VisualCoreSimulation | let | public let count: Int
 VisualCoreSimulation | let | public let counterexamples: [AlterationOutcome]
 VisualCoreSimulation | let | public let decay: [Double]
@@ -5105,6 +5110,7 @@ VisualCoreSimulation | let | public let speedLimit: Double
 VisualCoreSimulation | let | public let stages: [PuzzleCatalogStage]
 VisualCoreSimulation | let | public let start: Rules.State
 VisualCoreSimulation | let | public let start: Simulation
+VisualCoreSimulation | let | public let start: [Int]
 VisualCoreSimulation | let | public let state: LevelState
 VisualCoreSimulation | let | public let state: State
 VisualCoreSimulation | let | public let step: Double
@@ -5224,6 +5230,7 @@ VisualCoreSimulation | struct | public struct Announcement: Sendable, Equatable
 VisualCoreSimulation | struct | public struct AnnouncementPlanner: Sendable, Equatable
 VisualCoreSimulation | struct | public struct BroadPhasePair2D: Sendable, Equatable, Hashable
 VisualCoreSimulation | struct | public struct BundledCatalogCache<Catalog: Sendable, Failure: Error>: Sendable
+VisualCoreSimulation | struct | public struct CheapestSolution: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CollisionCapsule: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CollisionCircle: Sendable, Equatable
 VisualCoreSimulation | struct | public struct Contact2D: Sendable, Equatable
@@ -5348,6 +5355,9 @@ VisualCoreSimulation | var | public private(set) var accumulator
 VisualCoreSimulation | var | public private(set) var agents: [SteeringAgent]
 VisualCoreSimulation | var | public private(set) var aided: Bool
 VisualCoreSimulation | var | public private(set) var aliveCount
+VisualCoreSimulation | var | public private(set) var best: [Int]?
+VisualCoreSimulation | var | public private(set) var bestChanged: Int
+VisualCoreSimulation | var | public private(set) var bestCost: Int
 VisualCoreSimulation | var | public private(set) var cells: [Double]
 VisualCoreSimulation | var | public private(set) var charges: [Double]
 VisualCoreSimulation | var | public private(set) var clampedCount
@@ -5358,6 +5368,7 @@ VisualCoreSimulation | var | public private(set) var droppedCount
 VisualCoreSimulation | var | public private(set) var droppedTime
 VisualCoreSimulation | var | public private(set) var edgeCount: Int
 VisualCoreSimulation | var | public private(set) var entries: [Entry]
+VisualCoreSimulation | var | public private(set) var fewestChanged: Int
 VisualCoreSimulation | var | public private(set) var finished: Bool
 VisualCoreSimulation | var | public private(set) var hash: ReplayHash
 VisualCoreSimulation | var | public private(set) var index: Int
@@ -5372,6 +5383,7 @@ VisualCoreSimulation | var | public private(set) var movesInStep: Int
 VisualCoreSimulation | var | public private(set) var nanRemoved
 VisualCoreSimulation | var | public private(set) var pending: Announcement?
 VisualCoreSimulation | var | public private(set) var random: SeededRandom
+VisualCoreSimulation | var | public private(set) var recorded: Int
 VisualCoreSimulation | var | public private(set) var redoList: [Snapshot]
 VisualCoreSimulation | var | public private(set) var ring: SnapshotRing<Simulation>
 VisualCoreSimulation | var | public private(set) var simulation: Simulation
