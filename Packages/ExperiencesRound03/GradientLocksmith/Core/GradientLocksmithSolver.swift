@@ -199,7 +199,15 @@ public enum GradientLocksmithSolver {
             for depth in decisionDepths(level) { decided[depth] = true }
         }
 
-        var tracker: Tracker = Tracker(startValues: startValues, sectors: sectors)
+        var costs: [[Int]] = []
+        for position in 0..<startValues.count {
+            var row: [Int] = []
+            for value in 0..<sectors {
+                row.append(RingTurns.distance(from: startValues[position], to: value, count: sectors))
+            }
+            costs.append(row)
+        }
+        var tracker: CheapestSolution = CheapestSolution(start: startValues, costs: costs)
         let outcome: ProductSearchOutcome
         do {
             outcome = try ProductSearch.run(
@@ -211,7 +219,7 @@ public enum GradientLocksmithSolver {
                     return GradientLocksmithLock.firstViolation(level, offsets: prefixed.offsets,
                                                                 throughWheel: prefixed.throughWheel)?.constraint
                 },
-                onSolution: { (values: [Int]) -> Void in tracker.record(values) })
+                onSolution: { (values: [Int]) -> Void in _ = tracker.record(values) })
         } catch {
             // Domains hold 3 … 12 values, at most 5 variables, and budget and keep limit are in range, so only a
             // budget the shared search refuses could arrive here; it is reported as this solver's budget refusal.
@@ -232,7 +240,7 @@ public enum GradientLocksmithSolver {
                                                openingSettings: outcome.solutionCount, work: outcome.work,
                                                contrast: contrast(level, target: target),
                                                certificate: outcome.refutation)
-        return tracker.bestTurns == 0 ? .trivial(witness) : .solved(witness)
+        return tracker.bestCost == 0 ? .trivial(witness) : .solved(witness)
     }
 
     // MARK: - Constraints
@@ -270,52 +278,10 @@ public enum GradientLocksmithSolver {
     /// Range: `target` a board of the level. Deterministic. Cost: at most 2 · free wheels (10) judgements; not
     /// counted as work.
     static func contrast(_ level: GradientLocksmithLevel, target: LockOffsets) -> LockContrast? {
-        let puzzle: GradientLocksmithPuzzle = GradientLocksmithPuzzle(level: level)
-        for move in puzzle.moves(in: target) {
-            guard let next = puzzle.apply(move, to: target) else { continue }
-            if let reason = GradientLocksmithLock.judge(level, offsets: next).reason {
-                return LockContrast(move: move, reason: reason)
-            }
-        }
-        return nil
-    }
-
-    // MARK: - Search state
-
-    /// Keeps the best opening value vector by (turn count, changed free wheels); the first of a tie is kept, which is
-    /// the lexicographically least because solutions arrive in odometer order.
-    private struct Tracker {
-        /// The start offset of each free wheel.
-        let startValues: [Int]
-        /// The ring size S.
-        let sectors: Int
-        /// The best value vector so far.
-        var best: [Int]? = nil
-        /// Its turn count from the start.
-        var bestTurns: Int = Int.max
-        /// Its changed free wheels.
-        var bestChanged: Int = Int.max
-
-        init(startValues: [Int], sectors: Int) {
-            self.startValues = startValues
-            self.sectors = sectors
-        }
-
-        /// Records the opening setting `values` (one offset per free wheel, odometer order). Cost: O(free wheels).
-        mutating func record(_ values: [Int]) {
-            var turns: Int = 0
-            var changed: Int = 0
-            for position in 0..<values.count {
-                turns += RingTurns.distance(from: startValues[position], to: values[position], count: sectors)
-                if values[position] != startValues[position] { changed += 1 }
-            }
-            if best != nil {
-                if turns > bestTurns { return }
-                if turns == bestTurns && changed >= bestChanged { return }
-            }
-            best = values
-            bestTurns = turns
-            bestChanged = changed
-        }
+        let found: (move: LockMove, reason: LockReason)? = PuzzleContrast.first(
+            GradientLocksmithPuzzle(level: level), from: target,
+            reason: { (next: LockOffsets) -> LockReason? in GradientLocksmithLock.judge(level, offsets: next).reason })
+        guard let found else { return nil }
+        return LockContrast(move: found.move, reason: found.reason)
     }
 }

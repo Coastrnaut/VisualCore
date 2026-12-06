@@ -31,6 +31,7 @@
 // Integers only; no clock, no random source.
 
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// A refused solve request; nothing was computed.
 public enum ClockSolverError: Error, Sendable, Equatable {
@@ -199,15 +200,14 @@ public enum RippleClockworkSolver {
     ///
     /// Range: `target` in range. Deterministic. Cost: at most 2 · controls full judgements; not counted as work.
     static func contrast(_ level: RippleClockworkLevel, target: ClockSettings) -> ClockContrast? {
-        let puzzle: RippleClockworkPuzzle = RippleClockworkPuzzle(level: level)
-        for move in puzzle.moves(in: target) {
-            guard let next = puzzle.apply(move, to: target) else { continue }
-            let judgement: ClockJudgement = RippleClockworkField.judge(level, next)
-            if !judgement.isSolved {
-                return ClockContrast(move: move, reason: RippleClockworkPlay.block(of: judgement, in: level))
-            }
-        }
-        return nil
+        let found: (move: ClockMove, reason: ClockBlock)? = PuzzleContrast.first(
+            RippleClockworkPuzzle(level: level), from: target,
+            reason: { (next: ClockSettings) -> ClockBlock? in
+                let judgement: ClockJudgement = RippleClockworkField.judge(level, next)
+                return judgement.isSolved ? nil : RippleClockworkPlay.block(of: judgement, in: level)
+            })
+        guard let found else { return nil }
+        return ClockContrast(move: found.move, reason: found.reason)
     }
 
     // MARK: - Validation

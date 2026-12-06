@@ -200,7 +200,15 @@ public enum HarmonicArchipelagoSolver {
         for index in 0..<numbered.count {
             checks[checkAtFullDepth ? variables.count : depths[index]].append(index)
         }
-        var tracker: Tracker = Tracker(startValues: startValues, sizes: sizes)
+        var costs: [[Int]] = []
+        for position in 0..<startValues.count {
+            var row: [Int] = []
+            for value in 0..<sizes[position] {
+                row.append(RingTurns.distance(from: startValues[position], to: value, count: sizes[position]))
+            }
+            costs.append(row)
+        }
+        var tracker: CheapestSolution = CheapestSolution(start: startValues, costs: costs)
         let outcome: ProductSearchOutcome
         do {
             outcome = try ProductSearch.run(
@@ -209,7 +217,7 @@ public enum HarmonicArchipelagoSolver {
                     firstViolated(level, origin: origin, variables: variables, constraints: numbered,
                                   checked: checks[prefix.count], prefix: prefix)
                 },
-                onSolution: { (setting: [Int]) -> Void in tracker.record(setting) })
+                onSolution: { (setting: [Int]) -> Void in _ = tracker.record(setting) })
         } catch {
             // Domains hold 2 … 16 values, at most 16 variables, and budget and keep limit are in range, so only a
             // budget the shared search refuses could arrive here; it is reported as this solver's budget refusal.
@@ -229,7 +237,7 @@ public enum HarmonicArchipelagoSolver {
         let tunes: [HarmonicArchipelagoPuzzle.Move] = tunesBetween(variables, from: startValues, to: best)
         let breaking: ArchipelagoContrast? = contrast(level, target: target)
         let witness: ArchipelagoWitness = ArchipelagoWitness(target: target, tunes: tunes,
-                                                             fewestMoves: tracker.fewestMoves,
+                                                             fewestMoves: tracker.fewestChanged,
                                                              solvingSettings: outcome.solutionCount,
                                                              work: outcome.work, contrast: breaking,
                                                              certificate: outcome.refutation)
@@ -366,15 +374,14 @@ public enum HarmonicArchipelagoSolver {
     ///
     /// Range: `target` in range. Deterministic. Cost: at most 4 · islands judgements; not counted as work.
     static func contrast(_ level: HarmonicArchipelagoLevel, target: ArchipelagoSettings) -> ArchipelagoContrast? {
-        let puzzle: HarmonicArchipelagoPuzzle = HarmonicArchipelagoPuzzle(level: level)
-        for move in puzzle.moves(in: target) {
-            guard let next = puzzle.apply(move, to: target) else { continue }
-            let judgement: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: next)
-            if !judgement.isSolved, let reason = judgement.reason {
-                return ArchipelagoContrast(move: move, reason: reason)
-            }
-        }
-        return nil
+        let found: (move: HarmonicArchipelagoPuzzle.Move, reason: ArchipelagoReason)? = PuzzleContrast.first(
+            HarmonicArchipelagoPuzzle(level: level), from: target,
+            reason: { (next: ArchipelagoSettings) -> ArchipelagoReason? in
+                let judgement: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: next)
+                return judgement.isSolved ? nil : judgement.reason
+            })
+        guard let found else { return nil }
+        return ArchipelagoContrast(move: found.move, reason: found.reason)
     }
 
     // MARK: - Validation
@@ -395,48 +402,5 @@ public enum HarmonicArchipelagoSolver {
             }
         }
         return start
-    }
-
-    // MARK: - Solutions
-
-    /// Keeps the best solving value vector and the fewest changed controls.
-    private struct Tracker {
-        /// The start value of each variable.
-        let startValues: [Int]
-        /// The domain size of each variable.
-        let sizes: [Int]
-        /// The best value vector so far.
-        var best: [Int]? = nil
-        /// Its tune distance from the start.
-        var bestDistance: Int = Int.max
-        /// Its changed controls.
-        var bestChanged: Int = Int.max
-        /// The fewest changed controls over the solving settings seen.
-        var fewestMoves: Int = Int.max
-
-        init(startValues: [Int], sizes: [Int]) {
-            self.startValues = startValues
-            self.sizes = sizes
-        }
-
-        /// Records the solution `values` (one per variable, odometer order): compared by (distance, changed); the
-        /// first of a tie is kept, which is the lexicographically least.
-        mutating func record(_ values: [Int]) {
-            var distance: Int = 0
-            var changed: Int = 0
-            for position in 0..<values.count {
-                distance += RingTurns.distance(from: startValues[position], to: values[position],
-                                               count: sizes[position])
-                if values[position] != startValues[position] { changed += 1 }
-            }
-            fewestMoves = min(fewestMoves, changed)
-            if best != nil {
-                if distance > bestDistance { return }
-                if distance == bestDistance && changed >= bestChanged { return }
-            }
-            best = values
-            bestDistance = distance
-            bestChanged = changed
-        }
     }
 }

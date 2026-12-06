@@ -231,7 +231,7 @@ public enum ColorAlchemySpiresSolver {
         }
 
         var board: PrefixBoard = PrefixBoard(level: level, origin: origin, plinths: plinths, table: table)
-        var tracker: Tracker = Tracker(startValues: startValues, distances: distances)
+        var tracker: CheapestSolution = CheapestSolution(start: startValues, costs: distances)
         let beams: Int = level.beams.count
         let outcome: ProductSearchOutcome
         do {
@@ -247,7 +247,7 @@ public enum ColorAlchemySpiresSolver {
                     }
                     return nil
                 },
-                onSolution: { (values: [Int]) -> Void in tracker.record(values) })
+                onSolution: { (values: [Int]) -> Void in _ = tracker.record(values) })
         } catch {
             // Domains hold 2 … 259 values, at most 36 variables, and budget and keep limit are in range, so only a
             // budget the shared search refuses could arrive here; it is reported as this solver's budget refusal.
@@ -268,7 +268,7 @@ public enum ColorAlchemySpiresSolver {
                                                  solvingStackings: outcome.solutionCount, work: outcome.work,
                                                  contrast: contrast(level, target: target),
                                                  certificate: outcome.refutation)
-        return tracker.bestDistance == 0 ? .trivial(witness) : .solved(witness)
+        return tracker.bestCost == 0 ? .trivial(witness) : .solved(witness)
     }
 
     // MARK: - Variables and constraints
@@ -388,40 +388,4 @@ public enum ColorAlchemySpiresSolver {
         }
     }
 
-    /// Keeps the best solving rank vector by (move distance, changed plinths); the first of a tie is kept, which is
-    /// the lexicographically least because solutions arrive in odometer order.
-    private struct Tracker {
-        /// The start rank of each plinth.
-        let startValues: [Int]
-        /// Per plinth, the move distance from its start stack to the stack of each rank.
-        let distances: [[Int]]
-        /// The best rank vector so far.
-        var best: [Int]? = nil
-        /// Its move distance from the start.
-        var bestDistance: Int = Int.max
-        /// Its changed plinths.
-        var bestChanged: Int = Int.max
-
-        init(startValues: [Int], distances: [[Int]]) {
-            self.startValues = startValues
-            self.distances = distances
-        }
-
-        /// Records the solution `values` (one rank per plinth, odometer order). Cost: O(plinths).
-        mutating func record(_ values: [Int]) {
-            var distance: Int = 0
-            var changed: Int = 0
-            for position in 0..<values.count {
-                distance += distances[position][values[position]]
-                if values[position] != startValues[position] { changed += 1 }
-            }
-            if best != nil {
-                if distance > bestDistance { return }
-                if distance == bestDistance && changed >= bestChanged { return }
-            }
-            best = values
-            bestDistance = distance
-            bestChanged = changed
-        }
-    }
 }

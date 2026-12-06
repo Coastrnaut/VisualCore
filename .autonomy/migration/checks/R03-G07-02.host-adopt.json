@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmithCoreTests|HarmonicArchipelagoCoreTests|ColorAlchemySpiresCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'GradientLocksmithCoreTests|HarmonicArchipelagoCoreTests|ColorAlchemySpiresCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests'",
+  "elapsed_seconds": 186.304,
+  "exit_code": 0,
+  "finished": "2026-12-06T13:12:45+00:00",
+  "gate": "R03-G07-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-02.host-adopt.log",
+  "log_sha256": "d58b5e24556205c4bed74c7a501b651e7c0df063cb0574e1b895c4dd7cce5000",
+  "name": "host-adopt",
+  "started": "2026-12-06T13:09:39+00:00",
+  "timed_out": false
+}

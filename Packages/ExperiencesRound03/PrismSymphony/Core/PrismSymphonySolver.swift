@@ -324,13 +324,14 @@ public enum PrismSymphonySolver {
     ///
     /// Range: `target` in range. Deterministic. Cost: at most 2 · adjustable prisms judgements; not counted as work.
     static func contrast(_ level: PrismSymphonyLevel, target: PrismSettings) -> PrismContrast? {
-        let puzzle: PrismSymphonyPuzzle = PrismSymphonyPuzzle(level: level)
-        for move in puzzle.moves(in: target) {
-            guard let next = puzzle.apply(move, to: target) else { continue }
-            let judgement: PrismJudgement = PrismSymphonyField.judge(level, next)
-            if !judgement.isSolved { return PrismContrast(move: move, block: PrismSymphonyPlay.block(of: judgement)) }
-        }
-        return nil
+        let found: (move: PrismMove, reason: PrismBlock)? = PuzzleContrast.first(
+            PrismSymphonyPuzzle(level: level), from: target,
+            reason: { (next: PrismSettings) -> PrismBlock? in
+                let judgement: PrismJudgement = PrismSymphonyField.judge(level, next)
+                return judgement.isSolved ? nil : PrismSymphonyPlay.block(of: judgement)
+            })
+        guard let found else { return nil }
+        return PrismContrast(move: found.move, block: found.reason)
     }
 
     // MARK: - Validation
