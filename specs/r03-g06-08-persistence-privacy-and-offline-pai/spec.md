@@ -133,6 +133,42 @@ Alchemy Spires' R03-G05-08 decisions where the game does not differ):
   `r03-g06.save.badSolution`; the reconciling decode, which the shell uses, drops and counts it, keeps the level solved
   and replays the survivors. Impact: FR-006; US3/AC4; counterexample 3.
 
+### Session 2026-12-06
+
+Answered autonomously under the owner's standing delegation (recommended option first, existing project patterns),
+each checked read-only in the committed code on 2026-12-06:
+
+- Q: How exactly is "a geared wheel in step with its driver" checked when gears form a chain? → A: Against the chain's
+  root, with the level's own `DriveTree` (`root(of:)`, `sign(of:)`): for every geared wheel g with root r (always a free
+  wheel, since a fixed wheel never drives), offset_g ≡ start_g + sign(of: g) · (offset_r − start_r) (mod S). This is
+  the closed form of what `GradientLocksmithLock.turned` does on every turn of r, so a setting passes exactly when the
+  rules can reach it. Rejected: a per-link check (the same set, a second formula to keep in step); a reachability
+  search (unbounded work for a fact with a closed form). Impact: FR-002; Edge Cases (chains); counterexample 2.
+- Q: What does the restored game show for the selection, a pending drag, the camera and the hint ladder? → A: No
+  selection, no pending turn, the authored first view of R03-G06-07 (`SphereFramer` at the current aspect) and hint
+  ladder level 0 with the saved aided flag; these are per-session presentation (R03-G06-06 keeps them out of every
+  digest). Rejected: saving the camera or selection (presentation in the save; an orbit stored on a phone would be
+  wrong on a rotated pad). Impact: FR-001, FR-004; Edge Cases (drag preview).
+- Q: Which turn lists build the out-of-moves, blocked and solved states of US1? → A: Named, reproducible lists:
+  out of moves is gl-001 with five turns of wheel 1 by −1, then a commit (offset 3 at 5 of 5 moves: `failed
+  noMovesLeft`); blocked by an unmet pin is gl-001 with one turn of wheel 1 by −1, then a commit (`blocked pinUnmet 0
+  0`); solved is gl-021's witness, then a commit; blocked by a conflict is the first catalog level, in catalog order,
+  whose witness minus its last turn, then a commit, judges `blocked conflict`, else the first level where one extra
+  turn of the witness's last wheel then a commit does; the host test fails if neither rule finds one, and the plan
+  records the level found. Rejected: hand-written offsets (they could show a setting no play reaches). Impact: US1;
+  SC-R03G0608-001.
+- Q: Which experience snapshot schema does the game write, and where is its schema 1 example registered? → A: Schema
+  2 through `PuzzleSave` (the progress-only schema 1 migrates by the 1 → 2 step); the registered schema 1 example that
+  the app's migration check restores belongs to the integration packaging gate R03-G06-10, as Color Alchemy Spires'
+  did at R03-G05-10, and is not built here. Rejected: registering it now (the app registry does not link the
+  experience before X-R03-G06). Impact: FR-003; Exit gates.
+- Q: How are the two persistence stills drawn, so that "equal before and after" is a byte comparison? → A: By the
+  R03-G06-05 lit drawing at 390 × 844 from the authored first view, clues off, Reduce Motion and Reduce Flashing off,
+  the highest quality tier, the same frame time, once from the state before saving and once from the restored (or
+  watched) state; the PNGs must be byte-equal within a runtime and within 2/255 per channel across runtimes, and are
+  written with `SHA256SUMS` to `docs/apps/gradient-locksmith/stills-persistence/`. Rejected: comparing digests only
+  (it would not prove the renderer draws the restored truth). Impact: SC-R03G0608-008.
+
 The prompt's other categories need no new decision: the input model, gesture timing, geometry and shading are
 R03-G06-04 … R03-G06-07's and stay unchanged; the level catalog is R03-G06-03's bundled 100 levels; the fallback path is
 the shared store's quarantine of an unreadable save and a fresh start; the save is at most 64 KiB and a restore
