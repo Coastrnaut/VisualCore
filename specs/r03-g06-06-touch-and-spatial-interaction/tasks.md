@@ -118,12 +118,17 @@
   (`--name interaction-view-27`, `interaction-view-26`). — Verified 2026-12-05: SceneInteractionView.swift installed
   (plan I5); `vcr-lifts-27` and `vcr-lifts-26` exit 0; the first try `interaction-view-27` failed to compile on the
   test's `focused` override and is kept as a record.
-- [ ] T-R03G0606-011 (agents E, F, G, after T-004, T-006, T-008) Adopt L1–L8 in the five games, removing each copy
-  named in research D8. Expected: every adopter's host tests pass unchanged (ci-local a and b,
-  `--name adopt-host-a`, `adopt-host-b`); Prism, Ripple and Spires parity and lit still classes on both runtimes
-  (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged.
-- [ ] T-R03G0606-012 (agent H, after T-010) Adopt L9 in Prism, Archipelago and Spires input views. Expected: their
-  `*InputTests` pass unchanged on both runtimes (`--name adopt-view-27`, `adopt-view-26`).
+- [X] T-R03G0606-011 (agents E, F, G, after T-004, T-006, T-008) Adopt L1–L8 in the five games, removing each copy named
+  in research D8. Expected: every adopter's host tests pass unchanged (ci-local a and b, `--name adopt-host-a`,
+  `adopt-host-b`); Prism, Ripple and Spires parity and lit still classes on both runtimes (`--name adopt-sim-27`,
+  `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged. — Verified 2026-12-05: host
+  adopt-host-f (520 tests) and adopt-host-egs (876 tests) exit 0 with every interaction digest unchanged; adopt-sim-27
+  and adopt-sim-26 exit 0 (7 suites each: Prism, Ripple, Spires LookParity and LitStill, Spires GoldenFrame), all 271
+  PROBE lines of each found verbatim in earlier logs
+- [X] T-R03G0606-012 (agent H, after T-010) Adopt L9 in Prism, Archipelago and Spires input views. Expected: their
+  `*InputTests` pass unchanged on both runtimes (`--name adopt-view-27`, `adopt-view-26`). — Verified 2026-12-05:
+  adopt-view-27 and adopt-view-26 exit 0: Prism, Archipelago, Spires, Helix and Ripple InputTests (5 suites each), all
+  89 PROBE lines of each found verbatim in earlier logs
 - [X] T-R03G0606-013 (lead) `Scene/LockShading.swift`, `Scene/GradientLocksmithLook.swift`: `highlight:` (default 0) on
   `linear` and `color` per data-model.md; `GradientLocksmithLookTests` cases: highlight 0 is bit-equal to the R03-G06-05
   output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene
@@ -232,10 +237,12 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0606-030 (lead) Stills: rerun T-029's still test on both runtimes with an absolute
+- [X] T-R03G0606-030 (lead) Stills: rerun T-029's still test on both runtimes with an absolute
   `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; wheel selection, pin selection and pending preview for gl-001,
-  gl-041 and gl-081 under `docs/apps/gradient-locksmith/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py`
-  at most 2/255 (SC-008).
+  gl-041 and gl-081 under `docs/apps/gradient-locksmith/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py` at
+  most 2/255 (SC-008). — Verified 2026-12-05: gl-input-26 and gl-stills-27 with TEST_RUNNER_VC_WRITE_STILLS exported in
+  the shell: 9 stills each in docs/apps/gradient-locksmith/stills-input/ios27 and ios26; stills-compare exit 0, worst
+  0/255 (byte-identical)
 - [ ] T-R03G0606-031 (lead) Docs: README (R03-G06 row, date), both package READMEs (the lifts),
   `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of
   the six games.
