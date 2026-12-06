@@ -76,7 +76,7 @@ rim = `SurfaceShading.rimEmission`, t the sheet's ramp, g the ripple gain.
 - backdrop: `RadialGradient.color(at: q)`.
 - Encode: `LitShading.fitted` then `LitShading.encode`. `softStartAbove` = 0.25 (the highest non-emissive cap), so the
   glow's soft start 0.275 at threshold 0.55 and knee 0.5 lies above every non-emissive class.
-- SC-002's order (sheet > passed crown > beads > metal > backdrop) is a tuning target: proposal metalCap 0.07 (as
+- SC-002's order (passed crown > sheet > beads > metal > backdrop) is a tuning target: proposal metalCap 0.07 (as
   Gradient Locksmith's implementation log), crownCore 1.4, beadCore 0.15, glowBase 0.10, glowSpan 0.30, risingGain 2.5.
 
 ### D3 — Part codes by merge order and exact counts

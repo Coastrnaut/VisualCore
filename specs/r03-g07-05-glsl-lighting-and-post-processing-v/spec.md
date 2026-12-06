@@ -137,12 +137,12 @@ shading with its CPU twin on a parity grid.
 **Acceptance Scenarios**:
 
 1. **Given** a compiled scene at tier 0 and the target setting, **When** it is drawn lit, **Then** the mean luminance
-   order is fountain sheet > passed crown > emitter beads > metal (rim, plinths, columns) > backdrop, and a part facing
+   order is passed crown > fountain sheet > emitter beads > metal (rim, plinths, columns) > backdrop, and a part facing
    away from the key light is still visible (ambient), never pure black.
 2. **Given** a grid of normals, view directions, heights, part codes and beats, **When** the GPU shading and its CPU
    twin are evaluated for each part class and for the backdrop, **Then** they agree within 2/255 per 8-bit channel.
-3. **Given** two places on the sheet at heights h1 < h2 with the same normal and view, **When** they are shaded,
-   **Then** the place at h2 is at least as bright as the place at h1 (the height glow is monotone).
+3. **Given** two places on the sheet at heights h1 < h2 with the same normal, view and ripple gain, **When** they are
+   shaded, **Then** the place at h2 is at least as bright as the place at h1 (the height glow is monotone).
 
 ### User Story 2 - The sheet shows the heights and ripples like water (Priority: P1)
 
@@ -367,7 +367,7 @@ one.
 - **SC-R03G0705-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each
   part class and the backdrop on 2 of 2 simulator runtimes.
 - **SC-R03G0705-002**: In 5 of 5 tier-0 stills (target settings) the mean luminance of the lit frame before the glow
-  pass decreases in the order fountain sheet, passed crown, emitter beads, metal, backdrop, and the sheet's highest
+  pass decreases in the order passed crown, fountain sheet, emitter beads, metal, backdrop, and the sheet's highest
   ring is brighter than its lowest.
 - **SC-R03G0705-003**: The height glow gain at every ring equals the look's gain of the core's height at 100 % of the
   rings over the 200 scenes of the curriculum (100 levels × start and target settings), and the part code of a vertex
@@ -396,13 +396,13 @@ one.
 - **Invalid action**: refused by the rule kernel (R03-G07-01); the frame shows the unchanged state.
 - **UI**: no controls; the quality tier comes from the governor (or a fixed tier in tests).
 - **Limits**: glow intensity ≤ 1.5; beat period 60 … 720 frames; ripple plus rhythm amplitude ≤ 0.8 of the sheet
-  gain; rising gain ≤ 4; at most 17 crowns, 8 lid slabs, 4 emitters (5 mode beads and L level beads each) and 12 pump
-  tiles; glow targets within the shared effect quota; four tiers; one part code per vertex of the coded copies (at most
-  the scene's vertex budget of R03-G07-04).
+  gain; rising gain ≤ 4; at most 17 crowns, 8 lid slabs, 4 emitters (at most 5 mode beads and 3 level beads each)
+  and 12 pump tiles; glow targets within the shared effect quota; four tiers; one part code per vertex of the coded
+  copies (at most the scene's vertex budget of R03-G07-04).
 - **Memory**: beside the R03-G07-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
-  14 MB), an owned colour and depth target (about 29 MB), the coded copies of the crowns, lids, emitter and pump meshes
-  (under 1 MB for the largest level) and, at tier 0, two half-size blur targets (about 14 MB). All are released on a
-  memory warning.
+  14 MB), an owned colour and depth target (about 29 MB), the sheet's ramped copy and the coded copies of the crowns,
+  lids, emitter and pump meshes (under 1.5 MB for the largest level) and, at tier 0, two half-size blur targets (about
+  14 MB). All are released on a memory warning.
 - **Determinism**: the look, shading, height glow, states, backdrop and governor use no time, randomness or noise; the
   beat is the only animation input.
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; Reduce Motion holds the beat; emitter

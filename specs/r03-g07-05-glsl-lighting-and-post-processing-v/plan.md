@@ -48,9 +48,9 @@ part drawing and its lifecycle (`LitPartDrawing`, `LitProgramSource`, `LitProgra
   `RippleClockworkExperienceTests/RippleClockworkLitStillTests` and `RippleClockworkGoldenFrameTests` for the adopter)
   and on VisualCore (`VisualCoreScenesTests`).
 - **Target platforms:** iOS 26+; macOS 15 host (the experience target is empty there).
-- **Performance goals:** twin grids (7 classes × 4,096 cells) and the 200-scene ramp, code and state sweep under 10 s
-  on the host; coded copies O(part vertices) per changed part; state uniforms O(crowns + lids) per setting change;
-  governor O(1) per frame; GPU cost device-only.
+- **Performance goals:** twin grids (12 twin classes and the backdrop × 4,096 cells) and the 200-scene ramp, code
+  and state sweep under 10 s on the host; coded copies O(part vertices) per changed part; state uniforms
+  O(crowns + lids) per setting change; governor O(1) per frame; GPU cost device-only.
 - **Constraints:** colour ≤ 1 per channel after the fit; glow intensity ≤ 1.5; glow targets within the shared quota;
   at most 17 crown and 8 lid flags as uniform arrays; lines ≤ 120; one writer per file.
 - **Memory budget (1,290 × 2,796 px view):** effect scene target about 14 MB, owned colour and depth about 29 MB, two
