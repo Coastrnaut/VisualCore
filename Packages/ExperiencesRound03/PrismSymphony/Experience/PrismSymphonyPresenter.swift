@@ -416,6 +416,10 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     var drawing: PrismSymphonyLitDrawing? { slot.drawing }
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
+    ///
+    /// The mesh, tier, camera and render-and-note steps are the shared `LitEffectSlot` frame steps of lift B1
+    /// (feature R03-G07-10: `syncMesh`, `syncTier`, `syncOrbit`, `renderNoting`); Prism Symphony has no level drop.
+    /// The game's uniform calls and `advanceGestureClocks()` stay between the camera step and the render.
     public func draw(_ core: PrismSymphonyExperienceCore, tier: Int, context: RenderContext,
                      frame: FrameInfo) throws {
         follow(core)
@@ -426,18 +430,15 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         let scene: EffectScene = try slot.effect ?? makeEffect(snapshot, level: shown.level, settings: settings,
                                                           tier: drawTier, context: context)
         guard let lit = PrismSymphonyPresentation.litDrawing(of: scene) else { return }
-        if slot.drawnKey?.meshKey != currentKey?.meshKey {
+        slot.syncMesh(currentKey, meshChanged: { $0?.meshKey != $1?.meshKey }) { lit in
             lit.update(snapshot: snapshot, level: shown.level, settings: settings)
         }
-        slot.drawnKey = currentKey
-        if slot.drawnTier != drawTier {
+        slot.syncTier(drawTier) { effect in
             PrismSymphonyPresentation.apply(PrismLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
-                                            to: scene)
-            slot.drawnTier = drawTier
+                                            to: effect)
         }
-        if let canvas, slot.drawnOrbit != canvas.orbit {
-            lit.camera = canvas.camera
-            slot.drawnOrbit = canvas.orbit
+        slot.syncOrbit(canvas?.orbit) { lit in
+            if let canvas { lit.camera = canvas.camera }
         }
         let guide: GuideComfort = comfort(core.settings)
         lit.setHighlight(shownSelection(watching: shown.watching),
@@ -448,10 +449,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         lastCelebration = celebrationFactor(shown.state, time: frame.time)
         lit.setCelebration(factor: lastCelebration)
         advanceGestureClocks()
-        let fellBack: Bool = lit.fallbackReason != nil
-        try scene.render(context, frame: frame)
-        slot.noteRendered(lit)
-        if fellBack != (lit.fallbackReason != nil) { showGuide(core) }
+        try slot.renderNoting(scene, lit: lit, context: context, frame: frame) { showGuide(core) }
     }
 
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,

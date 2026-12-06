@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g03.prism-symphony",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony --since HEAD --allow Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:28:09+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.prism-package-delta.log",
+  "log_sha256": "7dd424ebc2c424a143612c12468f40561038d8f4d7f2f64a0ec6e5912da177dc",
+  "name": "prism-package-delta",
+  "started": "2026-12-06T21:28:09+00:00",
+  "timed_out": false
+}
