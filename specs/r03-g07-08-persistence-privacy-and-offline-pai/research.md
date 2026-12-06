@@ -63,8 +63,9 @@ until the implement step proves them.
   fingerprint equals the level's; the term count equals the slot count; for each slot in order: a fixed slot equals
   its start term, an amplitude slot has its start mode, a full slot's mode is in its `modes`, the level is in −L … L;
   Σ |level| ≤ P; `PlayRestoreCheck.countersInRange(movesSpent:budget:lastTick:)`; any failure so far is
-  `invalidPlay`. Then the status: `playing` is valid; any other status must equal `committedStatus(level:setting:
-  movesSpent:)`, else `statusMismatch`. `init?(level:restoring:)` keeps the state exactly (its tick included) with
+  `invalidPlay`. Then the status through the shared `PlayRestoreCheck.status(_:playing:committed:)` (R03-G06-08
+  T-030): `playing` is valid; any other status must equal `committedStatus(level:setting:movesSpent:)`, else
+  `statusMismatch`. `init?(level:restoring:)` keeps the state exactly (its tick included) with
   empty undo and redo lists, nil unless `valid`. `FountainStatus(canonicalText:)` is the exact inverse of
   `canonicalText` (decimal ring and lid without sign or leading zero, `CurriculumText.canonicalInteger`); a blocked
   status whose ring or lid the level lacks parses but is a `statusMismatch` (the commit never gives it).
