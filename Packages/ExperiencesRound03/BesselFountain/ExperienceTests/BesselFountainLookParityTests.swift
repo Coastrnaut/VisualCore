@@ -54,6 +54,18 @@
 //     and on one glowing presentation a dial, a crown and a slab highlight set and cleared (and a dial at gain 0) draw
 //     the frame of a presentation that never had one, with every part back in its base class. Prints
 //     `PROBE input-unselected <id> sha256=<hex> equal=<bool> cleared=<bool>`.
+// R03-G07-09 T-R03G0709-010 (agent D) (FR-R03G0709-005; US2; analysis A1): classTierGridsMatchTheTwin completes the
+// 48 (class, tier) grids, the 12 `FountainPartClass` classes × tiers 0 … 3, at the same 64 × 64 cells, every cell
+// within 2/255:
+//   - 18 pairs are earlier grids and count as they are: every class at tier 0 (`cases`: the water grids, waterRising
+//     and the ten neutral-ramp classes) and water and lidClear at tiers 1 … 3 (`tierCases`); they are not drawn again;
+//   - the 30 others are new cases `<class>-tier<t>` (class waterRising, metal, crownPassed, crownDim, lidTouched,
+//     modeBead, beadPositive, beadNegative, tileUsed or tileUnused, t = 1 … 3) with the ramp of the class's tier-0
+//     case (waterRising t = 1, the others the neutral 0.5) and beat 0, drawn as the earlier grids (`ParityScene`
+//     bound with `setLookUniforms` to `FountainLookTable.standard`'s look of the case's own tier) against
+//     `FountainShading.color` at that look, each through the shared `ParityGrid.inspect` (one compile per grid).
+//   The test expects 30 grids compared with the 30 new pairs, and the pairs of `cases`, `tierCases` and the new cases
+//   together to be all 48 pairs (12 × 4). Every earlier case keeps its name, tier, bound, fragment and PROBE value.
 #if os(iOS)
 import BesselFountainCore
 import Foundation
@@ -179,6 +191,39 @@ import VisualCoreTestSupport
         }
         return out
     }()
+
+    /// R03-G07-09: the ten classes whose tiers 1 … 3 had no grid (every class but water and lidClear), each with the
+    /// name of its tier-0 case in `cases` (the class's name in the new case names).
+    static let classTierNames: [(className: String, partClass: FountainPartClass)] = [
+        ("waterRising", .waterRising), ("metal", .metal), ("crownPassed", .crownPassed), ("crownDim", .crownDim),
+        ("lidTouched", .lidTouched), ("modeBead", .modeBead), ("beadPositive", .beadPositive),
+        ("beadNegative", .beadNegative), ("tileUsed", .tileUsed), ("tileUnused", .tileUnused),
+    ]
+
+    /// R03-G07-09 T-R03G0709-010: the 30 new class × tier grids "<class>-tier<t>" (t = 1 … 3), each with the ramp of
+    /// the class's tier-0 case (waterRising 1, the others `neutralRamp`) and beat 0.
+    static let classTierCases: [ParityCase] = {
+        var out: [ParityCase] = []
+        for entry in classTierNames {
+            var ramp: Double = neutralRamp
+            for parityCase in cases where parityCase.name == entry.className { ramp = parityCase.ramp }
+            for tier in 1..<tierCount {
+                out.append(ParityCase(name: "\(entry.className)-tier\(tier)", partClass: entry.partClass, ramp: ramp,
+                                      beat: 0, tier: tier))
+            }
+        }
+        return out
+    }()
+
+    /// R03-G07-09: the (class, tier) pairs of `list` as slot × `tierCount` + tier, without drawing (part grids only).
+    static func listedPairs(_ list: [ParityCase]) -> Set<Int> {
+        var pairs: Set<Int> = []
+        for parityCase in list {
+            guard let partClass = parityCase.partClass else { continue }
+            pairs.insert(partClass.rawValue * tierCount + parityCase.tier)
+        }
+        return pairs
+    }
 
     /// The eight highlight grids of R03-G07-06 T-R03G0706-026 (see the file header), at strength
     /// `SelectionHighlight<Int>.strength(highlightGain)`.
@@ -416,6 +461,65 @@ import VisualCoreTestSupport
             wanted.insert(FountainPartClass.lidClear.rawValue * Self.tierCount + tier)
         }
         #expect(result.pairs == wanted, "water and lidClear have a grid at tiers 1 … 3: \(result.pairs.sorted())")
+    }
+
+    // MARK: - R03-G07-09 T-R03G0709-010 the 48 class × tier grids (FR-R03G0709-005; US2; analysis A1)
+
+    @Test func classTierGridsMatchTheTwin() throws {
+        #expect(FountainLookTable.standard.tiers.count == Self.tierCount,
+                "the standard table has \(Self.tierCount) tiers")
+        let wantedCount: Int = Self.classTierNames.count * (Self.tierCount - 1)
+        #expect(Self.classTierNames.count == 10, "\(Self.classTierNames.count) classes without tier grids, not 10")
+        #expect(Self.classTierCases.count == wantedCount,
+                "\(Self.classTierCases.count) class tier cases, not \(wantedCount)")
+        for parityCase in Self.cases + Self.highlightCases {
+            #expect(parityCase.tier == Self.tier, "\(parityCase.name): the earlier grids keep tier \(Self.tier)")
+        }
+        var names: Set<String> = []
+        for parityCase in Self.cases + Self.tierCases + Self.highlightCases + Self.classTierCases {
+            names.insert(parityCase.name)
+        }
+        let total: Int = Self.cases.count + Self.tierCases.count + Self.highlightCases.count
+            + Self.classTierCases.count
+        #expect(names.count == total, "every grid has its own name: \(names.count) of \(total)")
+        for entry in Self.classTierNames {
+            var base: ParityCase?
+            for parityCase in Self.cases where parityCase.name == entry.className { base = parityCase }
+            #expect(base?.partClass == entry.partClass, "\(entry.className) is a tier-0 case of its class")
+            for tier in 1..<Self.tierCount {
+                #expect(names.contains("\(entry.className)-tier\(tier)"), "\(entry.className) has tier \(tier)")
+            }
+        }
+        for parityCase in Self.classTierCases {
+            #expect(parityCase.highlight == 0 && parityCase.partClass != nil && parityCase.beat == 0,
+                    "\(parityCase.name): a class tier grid is an unhighlighted part grid at beat 0")
+            #expect(parityCase.tier >= 1 && parityCase.tier < Self.tierCount,
+                    "\(parityCase.name): tier \(parityCase.tier) is one of 1 … 3")
+            let wantedRamp: Double = parityCase.partClass == .waterRising ? 1 : Self.neutralRamp
+            #expect(parityCase.ramp == wantedRamp, "\(parityCase.name): ramp \(parityCase.ramp), not \(wantedRamp)")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the class tier grids compile without the highlight define")
+        }
+
+        // The 48 pairs: the earlier class and tier grids count as they are; the 30 new ones complete them.
+        let earlier: Set<Int> = Self.listedPairs(Self.cases).union(Self.listedPairs(Self.tierCases))
+        let added: Set<Int> = Self.listedPairs(Self.classTierCases)
+        #expect(earlier.count == 18, "\(earlier.count) (class, tier) pairs in the earlier grids, not 18")
+        #expect(added.count == wantedCount && earlier.isDisjoint(with: added),
+                "the new grids add \(added.count) pairs none of which an earlier grid covers")
+        var everyPair: Set<Int> = []
+        for partClass in Self.classes {
+            for tier in 0..<Self.tierCount { everyPair.insert(partClass.rawValue * Self.tierCount + tier) }
+        }
+        #expect(everyPair.count == Self.classes.count * Self.tierCount, "48 (class, tier) pairs: \(everyPair.count)")
+        #expect(earlier.union(added) == everyPair,
+                "every class has a grid at every tier: missing \(everyPair.subtracting(earlier.union(added)).sorted())")
+
+        let result: (grids: Int, pairs: Set<Int>) = try Self.compareGrids(Self.classTierCases,
+                                                                          label: "class tier grids")
+        #expect(result.grids == Self.classTierCases.count,
+                "\(result.grids) class tier grids compared, not \(Self.classTierCases.count)")
+        #expect(result.pairs == added, "the drawn grids cover the 30 new pairs: \(result.pairs.sorted())")
     }
 
     @Test func lookDigestIsPrinted() {

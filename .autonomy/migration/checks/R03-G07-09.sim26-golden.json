@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0709-sim26-golden",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainGoldenFrameTests",
+    "BesselFountainExperienceTests/BesselFountainLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name g0709-sim26-golden --only-testing BesselFountainExperienceTests/BesselFountainGoldenFrameTests BesselFountainExperienceTests/BesselFountainLookParityTests",
+  "elapsed_seconds": 23.069,
+  "exit_code": 0,
+  "finished": "2026-12-06T20:06:08+00:00",
+  "gate": "R03-G07-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-09.sim26-golden.log",
+  "log_sha256": "778d0b00d710c98f5f25df823ec95bcb2527198df204e3d93e0bdc20df353c9e",
+  "name": "sim26-golden",
+  "started": "2026-12-06T20:05:45+00:00",
+  "timed_out": false
+}

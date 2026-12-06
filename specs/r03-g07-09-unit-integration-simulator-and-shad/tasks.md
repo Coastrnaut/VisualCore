@@ -79,22 +79,22 @@
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
-- [ ] T-R03G0709-009 [P] [US2] (agent C) `ExperienceTests/BesselFountainGoldenFrameTests.swift` on
+- [X] T-R03G0709-009 [P] [US2] (agent C) `ExperienceTests/BesselFountainGoldenFrameTests.swift` on
   `GoldenFrameSuite`: the manifest names every frame; the 21 frames drawn by `BesselFountainLitDrawing` without the
   glow pass at the stored target settings, beat 0, clues off, no highlight, no celebration, their tier's look and the
   R03-G07-05 framing, 256 × 256, through `GoldenFrameRender` and `GoldenManifest.checkOrWrite` equal their pins; the
   16 expanded shader sources (`vertex`, `backdrop-vertex`, the fourteen fragment programs) pass
   `ShaderSourcePins.check` (`RECORD` prints a probe); `GoldenManifest.alterationProblems` names missing, extra and
-  malformed entries, `hero` and a shader pin (counterexample 1: the crowns program).
-- [ ] T-R03G0709-010 [P] [US2] (agent D) `ExperienceTests/BesselFountainLookParityTests.swift`: the 48 class × tier
+  malformed entries, `hero` and a shader pin (counterexample 1: the crowns program). — Verified 2026-12-06: golden manifest, 21 frames, 16 shader pins and alterations (crowns pin) pass on both runtimes; .autonomy/migration/checks/R03-G07-09.sim27-golden.json, .autonomy/migration/checks/R03-G07-09.sim26-golden.json exit 0
+- [X] T-R03G0709-010 [P] [US2] (agent D) `ExperienceTests/BesselFountainLookParityTests.swift`: the 48 class × tier
   grids (the 12 `FountainPartClass` classes × tiers 0 … 3, 64 × 64 cells, every cell compared; 30 new, A1) within
   2/255 through `ParityScene` and `ParityGrid.inspect`; an existing R03-G07-05 … 07 case that already covers a class and tier counts
-  as that grid; new cases are named `<class>-tier<t>`; the existing cases keep their names, tolerance and results.
-- [ ] T-R03G0709-011 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
+  as that grid; new cases are named `<class>-tier<t>`; the existing cases keep their names, tolerance and results. — Verified 2026-12-06: 30 new <class>-tier<t> grids within 2/255 (max 1/255), 48 pairs covered, existing cases unchanged; .autonomy/migration/checks/R03-G07-09.sim27-golden.json, .autonomy/migration/checks/R03-G07-09.sim26-golden.json exit 0
+- [X] T-R03G0709-011 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
   16 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name
-  sim27-golden`, `--name sim26-golden`) exit 0.
-- [ ] T-R03G0709-012 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-golden`
-  (`--name stills-compare`): worst difference at most 2/255.
+  sim27-golden`, `--name sim26-golden`) exit 0. — Verified 2026-12-06: manifest of 21 frames and 16 shader pins recorded on sim-27.2 with the switch (write run fails on purpose, not attested); .autonomy/migration/checks/R03-G07-09.sim27-golden.json, .autonomy/migration/checks/R03-G07-09.sim26-golden.json exit 0
+- [X] T-R03G0709-012 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-golden`
+  (`--name stills-compare`): worst difference at most 2/255. — Verified 2026-12-06: worst 0/255 limit 2/255 over 21 stills; .autonomy/migration/checks/R03-G07-09.stills-compare.json exit 0
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
