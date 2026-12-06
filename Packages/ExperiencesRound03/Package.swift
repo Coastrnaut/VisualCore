@@ -129,7 +129,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                // R03-G07-07: the shared guide views, comfort and progression.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G07-10: the experience host the presenter adapts to.
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "BesselFountain/Experience"),
         .testTarget(name: "BesselFountainExperienceTests",
                     dependencies: ["BesselFountainExperience", "BesselFountainScene", "BesselFountainCore",
@@ -150,7 +153,10 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    // R03-G07-07: the shared guide views, comfort and progression.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G07-10: the shared presenter and fault checks.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "BesselFountain/ExperienceTests",
                     // R03-G07-09: the golden manifest and the session transcript.
                     resources: [.copy("Fixtures")]),
