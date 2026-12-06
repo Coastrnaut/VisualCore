@@ -70,6 +70,54 @@ along its level dial, an adjustable element per dial whose increment and decreme
 slab and the pump) (Experience). Curriculum facts for the counterexamples: bf-037 has step budget 8 and a certified
 step count of 5; bf-100 has step budget 14 and 12 certified steps over three changed slots.
 
+### Session 2026-12-06 (clarify)
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Curriculum facts read: bf-001 has step budget 5, one amplitude slot (mode 1, level 0, level limit 1, pump 1)
+and one certified step (slot 0 level +1, one changed slot); bf-100 has step budget 14 and 12 certified steps over three
+changed slots. The six earlier games' session tests are 516 … 622 lines each on the shared `PuzzleSessionScript`;
+Gradient Locksmith's checker parts are witness, budget, fewest, moves, unique, target and digest.
+
+- Q: Which frames form the golden set, at what size? → A: as in Gradient Locksmith: one level per band (bf-001,
+  bf-021, bf-041, bf-061, bf-081) at their stored target settings, each at tiers 0 … 3, plus the hero frame bf-100 at
+  its target, tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, clues off, no
+  highlight, no celebration, the R03-G07-05 framing; keys `<level>-t<tier>` and `hero`, in the shared manifest (schema
+  1, SHA-256 of the RGBA bytes). Rejected: every level (2,100 frames, slow); frames with the shared glow graph (a
+  shared post-process already pinned by its own tests); a later beat (the rising water is pinned by the parity grids).
+  Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `FountainRegression.check(catalog:digest:)` on the shared `RegressionCheck`, returns the shared regression failures
+  (`level <id> <part>`, parts witness, budget, fewest, moves, unique, target, digest; `moves` compares the solver's
+  step list with the stored one, since the stored steps are what the replay plays; `fewest` compares the step count
+  and the changed-slot count); the host test applies each catalog alteration kind to an in-memory copy and expects
+  exactly the named failure; save byte and kept solution reuse the R03-G07-08 strict restore in a Scene host test.
+  The 16 expanded shader sources (the two vertex stages and the fourteen fragment programs, with the shared includes
+  expanded) are pinned by SHA-256 through the shared shader source pins. Rejected: mutating files on disk (unsafe in a
+  shared tree); pinning unexpanded sources (a shared include edit would pass unnamed). Impact: FR-003; SC-002;
+  counterexamples 1 and 2.
+- Q: What does the integration session do? → A: Locksmith's 12 checkpoints in the Fountain's terms on one simulator
+  host: fresh prepare (bf-001); tutorial step 1; a refused stale tick; a level step of slot 0 by −1 (against the
+  solving direction) by a touch drag through the input view; a VoiceOver increment of its level dial's adjustable
+  element back to level 0 (a further decrement would be refused by the level limit 1); a commit that does not raise
+  the target (the status names the first failure); undo; restart, the solving +1 step and commit of bf-001; save;
+  restore into a new core and view; watch start; watch to the end and stop. Each checkpoint records its name, the
+  core digest, the SHA-256 of a 128 × 128 lit frame (beat 0) and the accessibility value of the status element in
+  `session-transcript.json` (schema 1), written only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app
+  (the app links the game only at X-R03-G07); random play (not reproducible). Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G06-09 are used
+  unchanged; Bessel Fountain adds only its own settings and fixtures. The plan compares the Fountain's regression
+  files read-only with the six earlier games' (the round-three copy check over Regression, Golden, GoldenFrame,
+  Session, Memory and LookParity files); any body a seventh game would copy is lifted into the shared packages with
+  the six games' committed fixtures, pins and outputs unchanged byte for byte. Rejected: a copy in the Fountain (owner
+  ruling 2026-12-03); regenerating the earlier games' fixtures. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Locksmith: 12 cycles of open
+  (seed 0, bf-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close, through the shared
+  `FootprintCycles` loop; the lit and geometry drawings' `gpuParts` are 0 after each warning and close; the footprint
+  after each cycle stays within 16 MB of cycle 1 only when the suite runs in its own process
+  (`TEST_RUNNER_BESSEL_FOUNTAIN_MEMORY_ISOLATED=1`, set by the regression command); the GPU object checks always
+  apply. Rejected: a fixed absolute bound (simulator noise); long soak cycles (owner rule: short tests). Impact:
+  FR-009; SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Bessel Fountain that keeps working: every one of the 100 basins can be
