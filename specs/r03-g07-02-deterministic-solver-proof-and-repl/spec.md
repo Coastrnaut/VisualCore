@@ -398,8 +398,8 @@ Impossible states, each refused or never produced:
    unassigned slots as 0 instead of their height interval prunes the only raising setting of
    `r03-g07-cx-greedy`: with slot 0 at mode 3 level +2 and slot 1 taken as 0, ring 0 reads 2,048, below the crown's
    2,944, so the branch that needs slot 1 at +1 is cut. Stopping at the budget, or skipping a branch, and then
-   reporting "unique" or "unsolvable" would certify a bad level. The pruning versus plain comparison catches the first; `undecided` is a distinct
-   result, and the certificate checker refuses a gap in the tiling.
+   reporting "unique" or "unsolvable" would certify a bad level. The pruning versus plain comparison catches the
+   first; `undecided` is a distinct result, and the certificate checker refuses a gap in the tiling.
 
 ## Rejection as a duplicate
 
