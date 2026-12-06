@@ -84,16 +84,16 @@
   VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
   (`api-baseline`); `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`,
   `api-documented-ui`, `api-documented-rendering`). — Verified 2026-12-06: Verified 2026-12-06: shared-host, shared-rendering, api-baseline (6,188 declarations), api-documented, api-documented-host, api-documented-ui, api-documented-rendering all exit 0
-- [ ] T-R03G0610-007 [P] Agents L, M, N, O, P draft the Helix (Q1, Q4, Q8, S1, S3, S4, S5, S7), Ripple (Q1, Q2, Q4,
+- [X] T-R03G0610-007 [P] Agents L, M, N, O, P draft the Helix (Q1, Q4, Q8, S1, S3, S4, S5, S7), Ripple (Q1, Q2, Q4,
   Q5, Q7, Q8, S1, S3, S4, S5, S7), Prism (Q1 … Q5, Q7, Q8, S1, S2, S4, S5, S7), Archipelago and Spires (all lifts)
   adoptions, with Spires' cleanup (`ArchivedScenarioMoving`, `moves`, `refuseShared`, `ArchivedScenarioChecks` in its
   scenario tests); every public name used elsewhere, every word, identifier, probe and test method name kept
-  (FR-R03G0610-012; SC-R03G0610-006). Acceptance: T-008.
-- [ ] T-R03G0610-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  (FR-R03G0610-012; SC-R03G0610-006). Acceptance: T-008. — Verified 2026-12-06: drafts by agents L, M, N, O, P installed and retested by the lead (T-008)
+- [X] T-R03G0610-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
   (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its regression
   script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base> --allow <adopted
-  files>` (`<game>-package-delta`).
+  files>` (`<game>-package-delta`). — Verified 2026-12-06: manifests-identical-{helix,ripple,prism,archipelago,spires} exit 0; adoption-<game>-sim27 and -sim26 exit 0 for all five (Ripple sim27 on the rerun -2 after a 180 s load timeout in the unchanged RippleClockworkGoldenTests); <game>-package-delta exit 0 (Helix on -3 after I6)
 
 ## Phase 3: User Story 1 — Gradient Locksmith opens inside the one app (P1) 🎯 MVP
 
