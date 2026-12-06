@@ -78,7 +78,7 @@ Canonical overrides:
 
 ### Session 2026-12-06
 
-Answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour and
+Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour and
 existing project patterns, record the rejected alternatives).
 
 - Q: Where do hue clues go, and which hue does each carry? → A: every glass sector block carries the clue of the hue
@@ -87,6 +87,29 @@ existing project patterns, record the rejected alternatives).
   its spoke carry the same clue; a seam place is in conflict exactly when the two blocks that meet there carry the same
   clue. Handles, teeth, belts and the hub carry none. Rejected: a clue on the inner block only (the demanded hue is not
   a block's hue, so the outcome could not be read); a clue per wheel (a wheel shows a different hue at every spoke).
+- Q: Which wheel, turn and count does a hint name? → A: the witness turns free wheels in wheel order, each the
+  shorter way round (`RingTurns.plan`, +1 on a tie of S ÷ 2), so level 1 names the first free wheel the witness
+  changes, level 2 its first turn ("forward" for +1, "back" for −1) and level 3 its target sector and its turn count
+  (the ring distance from its current offset). Checked in code on 2026-12-06: `LockWitness.turns: [LockMove]`
+  (`wheel`, `direction`), `target: LockOffsets`, `turnCount`; `GradientLocksmithSolver.solve(_:start:budget:)`.
+  Rejected: the wheel with the most turns (not the turn to make first); naming a geared wheel's target (it is moved
+  only through its driver).
+- Q: How large is a hue clue on a block and on a peg, and where does its hue come from? → A: blocks use a cell of
+  0.16 world units (a block's radial width of 0.50 spans about three cells), pegs a cell of 0.14 (the peg head's
+  diameter, 2 × 0.07); both use antialias 0.08 cell units and darken the linear colour by 0.45 × coverage, as Prism
+  Symphony and Color Alchemy Spires do. The hue is the one the fragment already shades: a block's spoke hue from its
+  part code, a peg's demanded hue from its pin uniform (the glow hue when held equals it). Rejected: one cell for both
+  (a peg head would show only a fragment of a glyph); a clue from the outer hue on an unheld peg (it would match its
+  block whatever the pin needs).
+- Q: Which points must the first view keep 22 points inside the edges? → A: the centre of every glass block's top
+  face and the top of every peg head, from the start snapshot, projected with the shared aspect-aware authored camera
+  of the snapshot's bounding sphere at the view's aspect (`SphereFraming.authoredCamera(centre:radius:aspect:)`, the
+  camera the R03-G06-06 interaction resets to through `SphereFramer`). Rejected: every part vertex (block rims may
+  touch the margin without hiding a control); handles and teeth (they sit inside their wheel's ring).
+- Q: How does a wheel's value word a clash? → A: one clause per neighbour in wheel order, "same hue as wheel k at spoke
+  q" or "… at spokes q1, q2" with spokes ascending, numbers from 1, only for unpinned seam places that the judgement
+  lists as conflicts; no clause when there is none. Rejected: naming the clashing hue (the clash, not the hue, is the
+  fault; the hue is read from the pin values and the clues).
 
 ## Product meaning
 
@@ -183,8 +206,8 @@ R03-G06-06 readings; hues are named by `HueStep.name`, for example "hue 7 (squar
 4. **Given** a playing state and the hint button pressed once, twice and three times, **Then** the hint names in turn
    the wheel to work on ("Work on wheel 2."), then the first turn ("Turn wheel 2 forward one sector." or "Turn wheel 2
    back one sector."), then the exact target of that wheel ("Set wheel 2 to sector 3 of 5 (2 turns)." or "… (1
-   turn)."); each is taken from the witness solved from the current offsets: the wheel and direction of its first
-   turn, that wheel's target offset and the number of the witness's turns of that wheel.
+   turn)."); each is taken from the witness solved from the current offsets (clarification 2): the wheel and
+   direction of its first turn, that wheel's target offset and the number of the witness's turns of that wheel.
 5. **Given** the current offsets already open the lock, **Then** the hint is "Every pin would hold: press Check."
 6. **Given** the fastest answer needs more turns than are left, **Then** the hint is the shared "Not enough moves left
    to reach an answer: undo or restart."
@@ -243,8 +266,8 @@ view of a portrait and a landscape phone viewport.
 4. **Given** Reduce Motion on, **Then** the belt pulse holds still at beat 0 (the drawing's existing
    `setReduceMotion`) and the camera cuts instead of gliding when the view resets or a level opens.
 5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the centre
-   of every glass block's top face and of every peg head projects at least 22 points inside every edge of the view,
-   and the reset view returns to that first view.
+   of every glass block's top face and of every peg head projects at least 22 points inside every edge of the view
+   (clarification 4), and the reset view returns to that first view.
 
 ---
 
@@ -305,12 +328,11 @@ view of a portrait and a landscape phone viewport.
   the hue it shows and every peg the clue of the hue its pin demands (US4 scenario 1, clarification 1), drawn as a
   darkening of 0.45 × coverage with antialias 0.08 cell units through the shared `HueClueUniforms`; two clued parts
   MUST carry the same clue exactly when they carry the same hue. Handles, teeth, belts and the hub carry no clue. The
-  clue cell sizes are proposals decided in the plan (one block's radial width spans about three cells; one cell spans
-  a peg head).
+  clue cell is 0.16 world units on blocks and 0.14 on pegs (clarification 3).
 - **FR-R03G0607-009**: Accessibility values of wheels MUST add, after the R03-G06-06 groups, the unpinned seam places
   where the wheel shows the same hue as its inner or outer neighbour ("same hue as wheel k at spoke q, …", neighbours
-  in wheel order, spokes ascending), computed from `GradientLocksmithLock.judge`; the R03-G06-06 labels, pin values,
-  actions and key table are kept.
+  in wheel order, spokes ascending; clarification 5), computed from `GradientLocksmithLock.judge`; the R03-G06-06
+  labels, pin values, actions and key table are kept.
 - **FR-R03G0607-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. The cue
