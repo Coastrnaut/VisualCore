@@ -221,6 +221,22 @@ lead installs, builds, retests, ticks and commits.
   at t = 1 0.692 > mode bead 0.213, positive bead 0.199, negative bead 0.146 > metal 0.052 > backdrop centre 0.027;
   every capped class's max ≤ its cap; water emission at t = 1: not rising with the largest ripple gain 0.311 < 0.55,
   rising at ripple 1 0.576 > 0.55.
+- **Still measures (T-018, T-021, T-022, 2026-12-06, first iOS 27.2 runs):** three measuring rules replace wording
+  in tasks.md that the frames showed to be unmeasurable. (1) The SC-005 band is the 4-px dilation of the sheet's and
+  passed crowns' silhouettes minus those silhouettes only, at the stills' 256 px: subtracting every part left no
+  pixel at bf-001 and 8 at bf-041, since the band around the sheet lies on the basin's rim. (2) SC-002's ring order is
+  read on a frame drawn with the ripple and rhythm amplitudes 0 (ripple gain 1, as US1 AC3 states) and only over rings
+  with at least 4 measured pixels: at beat 0 the ripple made bf-081's trough ring (−1498) brighter than its highest
+  ring (2002) at tiers 0 … 2, and ring 0's centre fan covers about one pixel. (3) The touched-lid check (clarification
+  4) takes the first start setting whose touched slabs keep the sheet below the slab's top face, because water drawn
+  above a pierced slab hides the amber; the dim-crown and touched-lid frames stay 512 px.
+- **Glow constants revised (T-018, 2026-12-06, run-checks `probe-2`, `host-look-2`, `host-look-pin-2`):** with the
+  probe's constants the rising sheet barely crossed the glow threshold, and the SC-005 band gained 0.013, 0.022, 0.003,
+  0.010 and 0.019 on the five stills (target ≥ 0.02). glowBase 0.10 → 0.15 and risingGain 2.5 → 4.0 make the rising
+  blaze plain at every height (the product's glowing tower): band gains 0.048, 0.055, 0.024, 0.027 and 0.040, no
+  flash, Reduce Flashing ratio 0.50, class and ring order kept at every tier. The probe still holds: passed crown
+  1.218 > rising water at t = 1 1.153 > beads > metal > backdrop; not-rising emission peak 0.350 < 0.55 < rising
+  1.037. The look digest is re-pinned to 8c14a2ef…87cfe.
 
 ## Analysis amendments
 

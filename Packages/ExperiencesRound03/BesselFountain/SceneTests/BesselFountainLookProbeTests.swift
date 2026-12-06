@@ -6,7 +6,8 @@
 // non-emissive class stays at or below its cap, the not-rising water emission at the top of the ramp with the
 // largest ripple and rhythm gain stays below the glow threshold while the rising emission exceeds it, and a passed
 // crown exceeds the threshold at a face-on normal. Shared functions only: the look types are not used.
-// Deterministic; no seed.
+// Deterministic; no seed. The constants are the probe's proposals as revised by the still measures (glowBase 0.15,
+// risingGain 4.0; plan §Implementation decisions).
 import Foundation
 import Testing
 import VisualCoreShaderSource
@@ -45,9 +46,9 @@ struct BesselFountainLookProbeTests {
     // Proposed constants (research D2, D8).
     static let water: SIMD3<Double> = SIMD3<Double>(0.20, 0.65, 0.95)
     static let waterAlbedo: Double = 0.30
-    static let glowBase: Double = 0.10
+    static let glowBase: Double = 0.15
     static let glowSpan: Double = 0.30
-    static let risingGain: Double = 2.5
+    static let risingGain: Double = 4.0
     static let silver: SIMD3<Double> = SIMD3<Double>(0.78, 0.80, 0.85)
     static let metalAlbedo: Double = 0.30
     static let metalCap: Double = 0.07

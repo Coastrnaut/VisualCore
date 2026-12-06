@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainLookParityTests",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainLitStillTests",
+    "--result-name",
+    "r03g0705-lit-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing BesselFountainExperienceTests/BesselFountainLookParityTests --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests --result-name r03g0705-lit-26",
+  "elapsed_seconds": 39.021,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:25:25+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.lit-26.log",
+  "log_sha256": "71ad5afad57dea13d4b63650d127699ad2904e746c2b464020397fe7b40f119d",
+  "name": "lit-26",
+  "started": "2026-12-06T16:24:46+00:00",
+  "timed_out": false
+}

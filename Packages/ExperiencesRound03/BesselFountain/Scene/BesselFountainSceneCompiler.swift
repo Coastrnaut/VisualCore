@@ -241,14 +241,21 @@ public enum BesselFountainSceneCompiler {
         var sleeves: [Mesh] = []
         sleeves.reserveCapacity(level.crowns.count)
         for crown in level.crowns {
-            let radius: Double = ringRadius(crown.ring)
-            let inner: Double = crown.ring == 0 ? 0 : radius - sleeveHalfWidth
-            sleeves.append(try Mesh.band(inner: inner, outer: radius + sleeveHalfWidth,
-                                         bottom: worldHeight(crown.low) - sleeveMargin,
-                                         top: worldHeight(crown.high) + sleeveMargin,
-                                         segments: detail.revolutionSegments))
+            sleeves.append(try crownSleeve(crown, detail: detail))
         }
         return try Mesh.merged(sleeves)
+    }
+
+    /// The sleeve of one crown spanning its window (a solid column on ring 0); `crownsMesh` merges one per crown, and
+    /// the lit look's part codes (R03-G07-05) count its vertices.
+    ///
+    /// Range: a checked level's crown. Cost: O(revolution segments). Deterministic. - Throws: `MeshError`.
+    static func crownSleeve(_ crown: FountainCrown, detail: FountainSceneDetail) throws(MeshError) -> Mesh {
+        let radius: Double = ringRadius(crown.ring)
+        let inner: Double = crown.ring == 0 ? 0 : radius - sleeveHalfWidth
+        return try Mesh.band(inner: inner, outer: radius + sleeveHalfWidth,
+                             bottom: worldHeight(crown.low) - sleeveMargin,
+                             top: worldHeight(crown.high) + sleeveMargin, segments: detail.revolutionSegments)
     }
 
     /// The slabs the lids part draws, as (first, last, ceiling), in the order of their first lid (research D4).
@@ -292,12 +299,20 @@ public enum BesselFountainSceneCompiler {
         var meshes: [Mesh] = []
         meshes.reserveCapacity(slabs.count)
         for slab in slabs {
-            let inner: Double = slab.first == 0 ? 0 : ringRadius(slab.first) - slabMargin
-            let bottom: Double = worldHeight(slab.ceiling)
-            meshes.append(try Mesh.band(inner: inner, outer: ringRadius(slab.last) + slabMargin, bottom: bottom,
-                                        top: bottom + slabThickness, segments: detail.revolutionSegments))
+            meshes.append(try slabBand(slab, detail: detail))
         }
         return try Mesh.merged(meshes)
+    }
+
+    /// The band of one slab of `lidSlabs` (a column when it starts on ring 0); `lidsMesh` merges one per slab, and
+    /// the lit look's part codes (R03-G07-05) count its vertices.
+    ///
+    /// Range: a slab of a checked level. Cost: O(revolution segments). Deterministic. - Throws: `MeshError`.
+    static func slabBand(_ slab: FountainLid, detail: FountainSceneDetail) throws(MeshError) -> Mesh {
+        let inner: Double = slab.first == 0 ? 0 : ringRadius(slab.first) - slabMargin
+        let bottom: Double = worldHeight(slab.ceiling)
+        return try Mesh.band(inner: inner, outer: ringRadius(slab.last) + slabMargin, bottom: bottom,
+                             top: bottom + slabThickness, segments: detail.revolutionSegments)
     }
 
     /// The height of the top of the stand of a slot of `kind` under level limit `limit`: the lock's top b + 0.24 for
@@ -353,23 +368,31 @@ public enum BesselFountainSceneCompiler {
             for bead in 0..<term.mode {
                 let angle: Double = 2 * Double.pi * Double(bead) / Double(term.mode)
                 let centre: Vec3 = Vec3(modeCircle * sin(angle), base + beadRadius, -modeCircle * cos(angle))
-                meshes.append(try Mesh.sphere(centre: centre, radius: beadRadius, segments: detail.sphereSegments))
+                meshes.append(try Self.bead(centre: centre, positive: true, detail: detail))
             }
         }
         if term.level != 0 {
             for bead in 1...abs(term.level) {
                 let height: Double = top + levelPitch * Double(bead)
-                if term.level > 0 {
-                    meshes.append(try Mesh.sphere(centre: Vec3(0, height, 0), radius: beadRadius,
-                                                  segments: detail.sphereSegments))
-                } else {
-                    let disc: Mesh = try Mesh.band(inner: 0, outer: discRadius, bottom: -discHalfHeight,
-                                                   top: discHalfHeight, segments: detail.revolutionSegments)
-                    meshes.append(disc.translated(by: Vec3(0, height, 0)))
-                }
+                meshes.append(try Self.bead(centre: Vec3(0, height, 0), positive: term.level > 0, detail: detail))
             }
         }
         return try Mesh.merged(meshes).translated(by: slotCentre(slot))
+    }
+
+    /// One bead of an emitter at `centre`: a sphere of `beadRadius` (mode beads and positive level beads) or a disc
+    /// of `discRadius` (negative level beads); `emitterMesh` merges them, and the lit look's part codes (R03-G07-05)
+    /// count their vertices.
+    ///
+    /// Range: any finite centre. Cost: O(sphere segments²) or O(revolution segments). Deterministic.
+    /// - Throws: `MeshError`.
+    static func bead(centre: Vec3, positive: Bool, detail: FountainSceneDetail) throws(MeshError) -> Mesh {
+        if positive {
+            return try Mesh.sphere(centre: centre, radius: beadRadius, segments: detail.sphereSegments)
+        }
+        let disc: Mesh = try Mesh.band(inner: 0, outer: discRadius, bottom: -discHalfHeight, top: discHalfHeight,
+                                       segments: detail.revolutionSegments)
+        return disc.translated(by: centre)
     }
 
     /// The mesh of the pump gauge: P axis-aligned bevelled tiles at `pumpTileCentre`, standing on y = 0, the first
@@ -383,11 +406,20 @@ public enum BesselFountainSceneCompiler {
         for tile in 0..<max(pump, 0) {
             let height: Double = tile < used ? usedTileHeight : unusedTileHeight
             let centre: Vec3 = pumpTileCentre(tile, pump: pump)
-            tiles.append(try Mesh.bevelledBox(size: Vec3(tileSize, height, tileSize), radius: bevelRadius,
-                                              segments: detail.bevelSegments)
+            tiles.append(try pumpTile(height: height, detail: detail)
                 .translated(by: Vec3(centre.x, height / 2, centre.z)))
         }
         return try Mesh.merged(tiles)
+    }
+
+    /// One pump tile of `height` about the origin; `pumpMesh` merges P of them, and the lit look's part codes
+    /// (R03-G07-05) count their vertices.
+    ///
+    /// Range: `height` `usedTileHeight` or `unusedTileHeight`. Cost: O(bevel segments²). Deterministic.
+    /// - Throws: `MeshError`.
+    static func pumpTile(height: Double, detail: FountainSceneDetail) throws(MeshError) -> Mesh {
+        try Mesh.bevelledBox(size: Vec3(tileSize, height, tileSize), radius: bevelRadius,
+                             segments: detail.bevelSegments)
     }
 
     // MARK: Parts

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/bessel-fountain/stills-lit"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-lit",
+  "elapsed_seconds": 0.201,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:25:36+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.stills-compare.log",
+  "log_sha256": "7db6135cb2e1ca9d95f568e4902ca17a1dc7cf22f39e7675a3b2f17db4dd2d0a",
+  "name": "stills-compare",
+  "started": "2026-12-06T16:25:36+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,541 @@
+// BesselFountainShaders — feature R03-G07-05 T-R03G0705-010 (agent E) (FR-R03G0705-001, 002, 003, 004, 005, 006, 007;
+// research D2, D3, D4, D6, D9, D10; plan §Boundary APIs, §Numeric stability; contracts/look.md §Bessel Fountain
+// (iOS)). The GLSL ES 3.00 sources of the lit Bessel Fountain drawing: the shared vertex stage
+// `LitProgramUniforms.vertex` (world-space meshes; `v_normal`, `v_toViewer`, `v_uv`, `v_world`), one shading function
+// `bf_shade` that mirrors the CPU twin `FountainShading.color` term by term, one fragment program per program class
+// chosen by `#define BF_PROGRAM` (`FountainProgramClass`: 0 rim, 1 emitter, 2 pump, 3 crowns, 4 lids, 5 sheet), and
+// the backdrop (class 6): a full-screen quad shaded by `bf_backdrop` (the radial gradient of `vc/radial.glsl` around
+// the projected scene centre, `RadialBackdropFrame`). Look values, the beat, the crown and slab flags, the rising gain,
+// the pump use and each emitter's mode count and level sign are uniforms, never defines, so a tier change, a beat or a
+// setting change recompiles nothing.
+//
+// Names: GLSL ES 3.00 reserves every identifier that starts with "gl_" and every macro that starts with "GL_", so the
+// game prefix is `bf_` / `BF_`.
+//
+// The shading, in linear light (base = vc_litBase(n, v, key, keyI, sky, ground), spec = vc_litSpecular(n, v, key,
+// specPow, specI) as a grey vector; class numbers are `FountainPartClass.rawValue`; research D2):
+// - water: W · waterAlbedo · base + spec + W · vc_rimEmission(n, v, waterRimPower, waterRimIntensity) + W · (glowBase +
+//   glowSpan · t) · g, with W the water tint, t the sheet's height ramp (uv.x of its ramped copy clamped to 0 … 1,
+//   research D10) and g the ripple gain; waterRising the same with the height glow times risingGain (no cap: the
+//   glow takes it);
+// - metal (the rim, emitter stands, unused tiles): capLuminance(silver · metalAlbedo · base + spec, metalCap);
+// - crownPassed: gold · (crownAlbedo · base + crownCore) + spec (no cap); crownDim: capLuminance(gold · (crownAlbedo ·
+//   base + dimLevel) + spec, dimCap);
+// - lidClear: capLuminance(vc_glassColour(frosted, glassAlbedo, base, spec, n, v, waterRimPower, waterRimIntensity,
+//   (filmThickness, filmIndex, lidSheen), sheenEdgePower), glassCap); lidTouched the same with the tint
+//   vc_glassTint(frosted, lidAmber, lidTint);
+// - modeBead, beadPositive, beadNegative: capLuminance(colour · (beadAlbedo · base + beadCore) + spec, beadCap) with
+//   colour cool, cyan or magenta;
+// - tileUsed: capLuminance(tileAmber · (metalAlbedo · base + pumpCore) + spec, tileCap); tileUnused: metal;
+// - then the shared fit `vc_fitLuminance` (twin `LitShading.fitted`) and the sRGB encoding `vc_srgbEncode` (twin
+//   `LitShading.encode`);
+// - backdrop: vc_radialGradient(q, inner, outer, radius, falloff) (twin `RadialGradient.color(at:)`), then the sRGB
+//   encoding only (twin `FountainShading.backdropColor(q:look:)`); q = `vc_radialBackdropQ(gl_FragCoord.xy, u_centre,
+//   u_halfDiagonal)`.
+// Constants have one owner, `FountainShading`: every colour, albedo, cap, the dim level, the film and the sheen edge
+// power are interpolated into the source from its static lets; the code scales come from `FountainPartCodes`, the
+// array sizes from `FountainStateUniforms`; the look's values are uniforms written by `setLookUniforms`. The file holds
+// no shading literal of its own.
+//
+// Decoding (research D3, D4, D6, D10): the emitter program's code is `vc_vertexCode(v_uv.x, pieceScale)`: code 0 the
+// stand (metal), 1 … m a mode bead, above m a level bead (positive when the slot's sign is positive, negative when it
+// is negative; metal for sign 0, never a false glow), with (m, sign) = `u_emitter` per emitter draw. The pump's code
+// j + 1 is tile j, used while j < `u_pump`; code 0 is unused metal. The crowns' code `vc_vertexCode(v_uv.x,
+// crownScale)` c + 1 is crown c, passed when `u_crowns[c]` is 1; the lids' code s + 1 is slab s, touched when
+// `u_lids[s]` is 1; code 0 draws dim or clear (never a false glow). The sheet reads its ramp t = uv.x and the ripple
+// position length(v_world.xz) ÷ `u_reach` (the basin's outer radius, FR-R03G0705-003) at the beat `u_beat`; it is
+// waterRising while the applied rising gain `u_glow.z` exceeds 1, else water.
+//
+// `shadingFunction` carries no precision statement and no include: a full-screen parity test concatenates `header`,
+// `shadingFunction` and its own `main` (T-R03G0705-011) and expands the result with `expanded(_:named:)`. No
+// `#version` line: the shader library adds it. The programs are handed to `LitPartDrawing` pre-expanded against
+// `ShaderBundle.visualCoreIncludes`, because `ShaderMeshRenderer` expands with an empty library; a program whose
+// expansion fails keeps its include lines, so its build throws and the drawing falls back to the flat picture.
+//
+// Numeric guards (plan §Numeric stability): vectors are normalised by the shared `vc_litNormalize` and
+// `vc_rimEmission`; the luminance cap divides by max(Y, 1e-5) inside `vc_capLuminance`; the wave reduces its phase with
+// `fract`; the ripple position divides by max(u_reach, 1e-6); the backdrop divides by max(u_halfDiagonal, 1e-6);
+// codes are clamped by the shared decode and array indices into their arrays; the colour is clamped to 0 … 1 by the
+// encoding.
+#if os(iOS)
+import BesselFountainCore
+import BesselFountainScene
+import VisualCoreMath
+import VisualCoreParameters
+import VisualCoreRendering
+import VisualCoreScenes
+import VisualCoreShaderSource
+
+/// The GLSL sources and uniform names of the lit Bessel Fountain drawing (see the file header).
+enum BesselFountainShaders {
+    // MARK: Program classes
+
+    /// Program class of the basin rim (`BF_PROGRAM` 0): lit silver metal.
+    static let rimProgram: Int = FountainProgramClass.rim.rawValue
+    /// Program class of emitter parts (`BF_PROGRAM` 1): the stand metal, mode beads and signed level beads by code.
+    static let emitterProgram: Int = FountainProgramClass.emitter.rawValue
+    /// Program class of the pump part (`BF_PROGRAM` 2): used tiles amber, unused tiles metal, by tile code.
+    static let pumpProgram: Int = FountainProgramClass.pump.rawValue
+    /// Program class of the crowns part (`BF_PROGRAM` 3): passed crowns gold emissive, the others dim, by crown code.
+    static let crownsProgram: Int = FountainProgramClass.crowns.rawValue
+    /// Program class of the lids part (`BF_PROGRAM` 4): frosted glass, amber where touched, by slab code.
+    static let lidsProgram: Int = FountainProgramClass.lids.rawValue
+    /// Program class of the fountain sheet (`BF_PROGRAM` 5): lit water with the height glow and the ripple.
+    static let sheetProgram: Int = FountainProgramClass.sheet.rawValue
+    /// Program class of the full-screen backdrop quad (its own vertex and fragment stage).
+    static let backdropProgram: Int = FountainProgramClass.backdrop.rawValue
+
+    /// The part program classes 0 … 5 in `BF_PROGRAM` order.
+    static let partPrograms: [Int] = [rimProgram, emitterProgram, pumpProgram, crownsProgram, lidsProgram,
+                                      sheetProgram]
+
+    /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
+    /// rim, emitters, pump, crowns, lids and sheet.
+    static let programOrder: [Int] = [backdropProgram, rimProgram, emitterProgram, pumpProgram, crownsProgram,
+                                      lidsProgram, sheetProgram]
+
+    /// The program class of a part kind: basin → rim, emitter → emitter, pump → pump, crowns → crowns, lids → lids,
+    /// fountain → sheet. Cost: O(1). Deterministic.
+    static func program(of kind: FountainPartKind) -> Int {
+        switch kind {
+        case .basin: return rimProgram
+        case .emitter: return emitterProgram
+        case .pump: return pumpProgram
+        case .crowns: return crownsProgram
+        case .lids: return lidsProgram
+        case .fountain: return sheetProgram
+        }
+    }
+
+    // MARK: Uniform names
+
+    /// `mat4` projection · view (world-space meshes: the model is the identity), `LitProgramUniforms.mvpUniform`.
+    static let mvpUniform: String = LitProgramUniforms.mvpUniform
+    /// `vec3` world position of the camera, `LitProgramUniforms.eyeUniform`.
+    static let eyeUniform: String = LitProgramUniforms.eyeUniform
+    /// `vec2` the water rim (`FountainLook.waterRimPower`, `FountainLook.waterRimIntensity`); the lids' glass rim too.
+    static let rimUniform: String = "u_rim"
+    /// `vec3` the linear water tint, `FountainLook.waterTint`.
+    static let waterUniform: String = "u_water"
+    /// `vec3` the height glow (`FountainLook.glowBase`, `FountainLook.glowSpan`, rising gain): `setLookUniforms`
+    /// writes `FountainLook.risingGain` (the twin's waterRising), a sheet draw the applied gain (risingGain while the
+    /// fountain rises, else 1; `setGlow`).
+    static let glowUniform: String = "u_glow"
+    /// `vec4` the ripple (`FountainLook.rippleLength`, `rippleAmplitude`, `rhythmAmplitude`, `beatPeriod`).
+    static let waveUniform: String = "u_wave"
+    /// `float` the basin's outer radius in world units: the ripple position is the fragment's radius divided by it.
+    static let reachUniform: String = "u_reach"
+    /// `float[17]` the crown flags (`FountainStateUniforms.crowns`: 1 passed, 0 otherwise and padding).
+    static let crownsUniform: String = "u_crowns"
+    /// `float[8]` the slab flags (`FountainStateUniforms.lids`: 1 touched, 0 otherwise and padding).
+    static let lidsUniform: String = "u_lids"
+    /// `vec2` the lid look (`FountainLook.lidTint`, `FountainLook.lidSheen`).
+    static let lidLookUniform: String = "u_lidLook"
+    /// `vec2` the drawn emitter's (mode count m, level sign −1, 0, 1); per emitter draw.
+    static let emitterUniform: String = "u_emitter"
+    /// `float` the pump used, 0 … P (`FountainStateUniforms.pumpUsed`).
+    static let pumpUniform: String = "u_pump"
+    /// `vec3` the emissive cores (`FountainLook.crownCore`, `FountainLook.beadCore`, `FountainLook.pumpCore`).
+    static let coreUniform: String = "u_core"
+    /// `float` the beat, 0 … beatPeriod − 1 (research D6); 0 under Reduce Motion.
+    static let beatUniform: String = "u_beat"
+    /// `vec2` the backdrop centre in framebuffer pixels: the projected `FountainSceneSnapshot.boundsCentre`.
+    static let centreUniform: String = RadialBackdropFrame.centreUniform
+    /// `float` half the framebuffer diagonal in pixels (q = 1 there).
+    static let halfDiagonalUniform: String = RadialBackdropFrame.halfDiagonalUniform
+    /// `vec3` linear inner colour of the backdrop, `RadialGradient.uniforms.inner`.
+    static let backdropInnerUniform: String = "u_inner"
+    /// `vec3` linear outer colour of the backdrop, `RadialGradient.uniforms.outer`.
+    static let backdropOuterUniform: String = "u_outer"
+    /// `vec2` the backdrop's (radius, falloff), `RadialGradient.uniforms.shape`.
+    static let backdropShapeUniform: String = "u_radial"
+
+    /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
+    static let lookUniforms: [String] = [
+        LitProgramUniforms.keyUniform, LitProgramUniforms.keyIntensityUniform, LitProgramUniforms.skyUniform,
+        LitProgramUniforms.groundUniform, LitProgramUniforms.specularPowerUniform,
+        LitProgramUniforms.specularIntensityUniform, rimUniform, waterUniform, glowUniform, waveUniform,
+        lidLookUniform, coreUniform, backdropInnerUniform, backdropOuterUniform, backdropShapeUniform,
+    ]
+
+    /// The size of `u_crowns`: one slot per ring of the largest basin, `FountainStateUniforms.crownSlots` (17).
+    static let crownSlots: Int = FountainStateUniforms.crownSlots
+    /// The size of `u_lids`: the level format's slab limit, `FountainStateUniforms.lidSlots` (8).
+    static let lidSlots: Int = FountainStateUniforms.lidSlots
+
+    // MARK: Sources
+
+    /// The fragment header: the float precision and the shared terms (`vc/lighting.glsl`, `vc/surface.glsl`,
+    /// `vc/glass.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/radial.glsl`, `vc/fit.glsl`, `vc/color.glsl`).
+    static let header: String = """
+    precision highp float;
+    #include "vc/lighting.glsl"
+    #include "vc/surface.glsl"
+    #include "vc/glass.glsl"
+    #include "vc/wave.glsl"
+    #include "vc/code.glsl"
+    #include "vc/radial.glsl"
+    #include "vc/fit.glsl"
+    #include "vc/color.glsl"
+
+    """
+
+    /// The shared vertex stage `LitProgramUniforms.vertex`: `a_position` (location 0), `a_normal` (location 1) and
+    /// `a_uv` (location 2) in world space; outputs `v_normal`, `v_toViewer`, `v_uv` and `v_world`.
+    static let vertex: String = LitProgramUniforms.vertex
+
+    /// The backdrop vertex stage `RadialBackdropFrame.vertexSource`: `a_position` (location 0) is already in
+    /// normalised device coordinates (the quad of `backdropMesh`, z 0); no varyings.
+    static let backdropVertex: String = RadialBackdropFrame.vertexSource
+
+    /// The GLSL class number of `cls` (`FountainPartClass.rawValue`) as source text. Cost: O(1).
+    private static func cls(_ cls: FountainPartClass) -> String {
+        "\(cls.rawValue)"
+    }
+
+    /// A `FountainShading` scalar as a GLSL float literal. Cost: O(1).
+    private static func lit(_ value: Double) -> String {
+        GLSLLiteral.float(value)
+    }
+
+    /// A `FountainShading` colour as a GLSL vec3 literal. Cost: O(1).
+    private static func lit(_ value: SIMD3<Double>) -> String {
+        GLSLLiteral.vec3(value)
+    }
+
+    /// The look uniforms, `float bf_ripple(float position, float beat)` (the ripple gain, twin
+    /// `FountainShading.ripple`), `vec3 bf_shadeLinear(int cls, vec3 n, vec3 v, float ramp, float ripple)` (the linear
+    /// colour of class `cls`, `FountainShading.linear`, term by term as the file header), `vec3 bf_fitEncode(vec3
+    /// linear)`, `vec3 bf_shade(…)` with the same arguments as `bf_shadeLinear` (the sRGB-encoded colour 0 … 1,
+    /// `FountainShading.color`) and `vec3 bf_backdrop(float q)` (`FountainShading.backdropColor(q:look:)`). Ramp and
+    /// ripple are arguments, so a parity test passes literals; the programs pass their decoded values. Needs `header`
+    /// before it.
+    static var shadingFunction: String {
+        """
+        \(LitProgramUniforms.lightDeclarations)\
+        uniform vec2 u_rim;
+        uniform vec3 u_water;
+        uniform vec3 u_glow;
+        uniform vec4 u_wave;
+        uniform vec2 u_lidLook;
+        uniform vec3 u_core;
+        uniform vec3 u_inner;
+        uniform vec3 u_outer;
+        uniform vec2 u_radial;
+        // The ripple gain at position (radius over the basin's outer radius) and beat (`TravellingWave.gain` with core
+        // 1, research D6).
+        float bf_ripple(float position, float beat) {
+            return vc_travellingGain(1.0, u_wave.y, u_wave.x, u_wave.z, position, beat, u_wave.w);
+        }
+        // Metal: silver · metalAlbedo · base + spec, capped at metalCap.
+        vec3 bf_metal(vec3 base, vec3 spec) {
+            return vc_capLuminance(\(lit(FountainShading.silver)) * \(lit(FountainShading.metalAlbedo)) * base + spec,
+                \(lit(FountainShading.metalCap)));
+        }
+        // A bead or used tile: colour · (albedo · base + core) + spec, capped at cap.
+        vec3 bf_glowing(vec3 colour, float albedo, float core, vec3 base, vec3 spec, float cap) {
+            return vc_capLuminance(colour * (albedo * base + vec3(core)) + spec, cap);
+        }
+        // A lid slab: the shared glass of tint with the water rim and the lid sheen, capped at glassCap.
+        vec3 bf_lid(vec3 tint, vec3 base, vec3 spec, vec3 n, vec3 v) {
+            vec3 film = vec3(\(lit(FountainShading.filmThickness)), \(lit(FountainShading.filmIndex)), u_lidLook.y);
+            vec3 glass = vc_glassColour(tint, \(lit(FountainShading.glassAlbedo)), base, spec, n, v, u_rim.x, u_rim.y,
+                film, \(lit(FountainShading.sheenEdgePower)));
+            return vc_capLuminance(glass, \(lit(FountainShading.glassCap)));
+        }
+        // The linear colour of class cls before the fit (`FountainShading.linear`, term by term).
+        vec3 bf_shadeLinear(int cls, vec3 n, vec3 v, float ramp, float ripple) {
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            if (cls == \(cls(.water)) || cls == \(cls(.waterRising))) {
+                float rising = cls == \(cls(.waterRising)) ? u_glow.z : 1.0;
+                float gain = (u_glow.x + u_glow.y * clamp(ramp, 0.0, 1.0)) * rising;
+                return u_water * \(lit(FountainShading.waterAlbedo)) * base + spec
+                    + u_water * vc_rimEmission(n, v, u_rim.x, u_rim.y) + u_water * gain * ripple;
+            }
+            if (cls == \(cls(.crownPassed))) {
+                return \(lit(FountainShading.gold)) * (\(lit(FountainShading.crownAlbedo)) * base + vec3(u_core.x))
+                    + spec;
+            }
+            if (cls == \(cls(.crownDim))) {
+                return vc_capLuminance(\(lit(FountainShading.gold)) * (\(lit(FountainShading.crownAlbedo)) * base
+                    + vec3(\(lit(FountainShading.dimLevel)))) + spec, \(lit(FountainShading.dimCap)));
+            }
+            if (cls == \(cls(.lidClear))) {
+                return bf_lid(\(lit(FountainShading.frostedWhite)), base, spec, n, v);
+            }
+            if (cls == \(cls(.lidTouched))) {
+                vec3 tint = vc_glassTint(\(lit(FountainShading.frostedWhite)), \(lit(FountainShading.lidAmber)),
+                    u_lidLook.x);
+                return bf_lid(tint, base, spec, n, v);
+            }
+            if (cls == \(cls(.modeBead))) {
+                return bf_glowing(\(lit(FountainShading.cool)), \(lit(FountainShading.beadAlbedo)), u_core.y, base,
+                    spec, \(lit(FountainShading.beadCap)));
+            }
+            if (cls == \(cls(.beadPositive))) {
+                return bf_glowing(\(lit(FountainShading.cyan)), \(lit(FountainShading.beadAlbedo)), u_core.y, base,
+                    spec, \(lit(FountainShading.beadCap)));
+            }
+            if (cls == \(cls(.beadNegative))) {
+                return bf_glowing(\(lit(FountainShading.magenta)), \(lit(FountainShading.beadAlbedo)), u_core.y, base,
+                    spec, \(lit(FountainShading.beadCap)));
+            }
+            if (cls == \(cls(.tileUsed))) {
+                return bf_glowing(\(lit(FountainShading.tileAmber)), \(lit(FountainShading.metalAlbedo)), u_core.z,
+                    base, spec, \(lit(FountainShading.tileCap)));
+            }
+            return bf_metal(base, spec);
+        }
+        // A linear colour fitted (the shared `vc_fitLuminance`, twin of `LitShading.fitted`) and sRGB-encoded.
+        vec3 bf_fitEncode(vec3 linear) {
+            return vc_srgbEncode(vc_fitLuminance(linear));
+        }
+        // The sRGB-encoded colour 0 … 1 (`FountainShading.color`).
+        vec3 bf_shade(int cls, vec3 n, vec3 v, float ramp, float ripple) {
+            return bf_fitEncode(bf_shadeLinear(cls, n, v, ramp, ripple));
+        }
+        // The sRGB-encoded backdrop 0 … 1 at distance q (`FountainShading.backdropColor(q:look:)`: no fit).
+        vec3 bf_backdrop(float q) {
+            return vc_srgbEncode(vc_radialGradient(q, u_inner, u_outer, u_radial.x, u_radial.y));
+        }
+
+        """
+    }
+
+    /// The `main` of each part program (after `header`, the define and `shadingFunction`): decodes the class, the
+    /// ramp and the ripple for `BF_PROGRAM` (see the file header) and writes `vec4(bf_shade(…), 1)` (opaque).
+    private static var partMain: String {
+        """
+        uniform float u_beat;
+        uniform float u_reach;
+        uniform float u_crowns[\(crownSlots)];
+        uniform float u_lids[\(lidSlots)];
+        uniform vec2 u_emitter;
+        uniform float u_pump;
+        in vec3 v_normal;
+        in vec3 v_toViewer;
+        in vec2 v_uv;
+        in vec3 v_world;
+        out vec4 color;
+        void main() {
+            int cls = \(cls(.metal));
+            float ramp = 0.0;
+            float ripple = 1.0;
+        #if BF_PROGRAM == 1
+            int code = vc_vertexCode(v_uv.x, \(FountainPartCodes.pieceScale));
+            int modes = int(u_emitter.x + 0.5);
+            if (code == 0) {
+                cls = \(cls(.metal));
+            } else if (code <= modes) {
+                cls = \(cls(.modeBead));
+            } else if (u_emitter.y > 0.5) {
+                cls = \(cls(.beadPositive));
+            } else if (u_emitter.y < -0.5) {
+                cls = \(cls(.beadNegative));
+            } else {
+                cls = \(cls(.metal));
+            }
+        #elif BF_PROGRAM == 2
+            int code = vc_vertexCode(v_uv.x, \(FountainPartCodes.pieceScale));
+            cls = (code > 0 && float(code) < u_pump + 0.5) ? \(cls(.tileUsed)) : \(cls(.tileUnused));
+        #elif BF_PROGRAM == 3
+            int code = vc_vertexCode(v_uv.x, \(FountainPartCodes.crownScale));
+            bool passed = code > 0 && u_crowns[clamp(code - 1, 0, \(crownSlots - 1))] > 0.5;
+            cls = passed ? \(cls(.crownPassed)) : \(cls(.crownDim));
+        #elif BF_PROGRAM == 4
+            int code = vc_vertexCode(v_uv.x, \(FountainPartCodes.pieceScale));
+            bool touched = code > 0 && u_lids[clamp(code - 1, 0, \(lidSlots - 1))] > 0.5;
+            cls = touched ? \(cls(.lidTouched)) : \(cls(.lidClear));
+        #elif BF_PROGRAM == 5
+            ramp = v_uv.x;
+            ripple = bf_ripple(length(v_world.xz) / max(u_reach, 1e-6), u_beat);
+            cls = u_glow.z > 1.0 ? \(cls(.waterRising)) : \(cls(.water));
+        #endif
+            color = vec4(bf_shade(cls, v_normal, v_toViewer, ramp, ripple), 1.0);
+        }
+
+        """
+    }
+
+    /// The fragment program of part program class `program` (0 rim, 1 emitter, 2 pump, 3 crowns, 4 lids, 5 sheet):
+    /// `header`, `#define BF_PROGRAM <program>`, `shadingFunction` and the decoding `main`. Cost: O(source length).
+    /// Deterministic.
+    static func fragment(program: Int) -> String {
+        header + "#define BF_PROGRAM \(program)\n" + shadingFunction + partMain
+    }
+
+    /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes `vec4(bf_backdrop(q), 1)`
+    /// with q = `vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal)`.
+    static var backdropFragment: String {
+        header + shadingFunction + """
+        uniform vec2 u_centre;
+        uniform float u_halfDiagonal;
+        out vec4 color;
+        void main() {
+            float q = vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal);
+            color = vec4(bf_backdrop(q), 1.0);
+        }
+
+        """
+    }
+
+    /// The backdrop quad in normalised device coordinates: the shared `Mesh.screenQuad`. Cost: O(1). Deterministic.
+    static let backdropMesh: Mesh = Mesh.screenQuad
+
+    /// `source` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes` (also used by
+    /// the parity test for its own `main`). The expanded text has no includes left, so a second expansion is a no-op.
+    /// - Throws: `ShaderSourceError` when an include is unknown.
+    static func expanded(_ source: String, named name: String) throws -> String {
+        try LitProgramSource.expandIncludes(source, named: name)
+    }
+
+    /// The shader-library name of the shared part vertex stage (diagnostics only).
+    static let vertexName: String = "bessel-fountain-lit.vert"
+    /// The shader-library name of the backdrop vertex stage (diagnostics only).
+    static let backdropVertexName: String = "bessel-fountain-backdrop.vert"
+    /// The shader-library name of the backdrop fragment program (diagnostics only).
+    static let backdropFragmentName: String = "bessel-fountain-backdrop.frag"
+
+    /// The shader-library name of program class `program`'s fragment (diagnostics only). Cost: O(1).
+    static func fragmentName(program: Int) -> String {
+        switch program {
+        case rimProgram: return "bessel-fountain-rim.frag"
+        case emitterProgram: return "bessel-fountain-emitter.frag"
+        case pumpProgram: return "bessel-fountain-pump.frag"
+        case crownsProgram: return "bessel-fountain-crowns.frag"
+        case lidsProgram: return "bessel-fountain-lids.frag"
+        case sheetProgram: return "bessel-fountain-sheet.frag"
+        case backdropProgram: return backdropFragmentName
+        default: return "bessel-fountain-unknown.frag"
+        }
+    }
+
+    /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
+    /// 0 … 5, the backdrop stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer
+    /// build throws and the drawing falls back (fail closed); an index outside 0 … 6 gives a fragment with an `#error`
+    /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
+    static func programSource(classIndex: Int) -> LitProgramSource {
+        if let source = programSources[classIndex] { return source }
+        return LitProgramSource(vertex: vertex,
+                                fragment: "#error unknown Bessel Fountain program class \(classIndex)\n",
+                                vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
+    }
+
+    /// The seven programs (six part classes and the backdrop), expanded once.
+    private static let programSources: [Int: LitProgramSource] = {
+        var table: [Int: LitProgramSource] = [:]
+        for program in partPrograms {
+            table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
+                                                       vertexName: vertexName,
+                                                       fragmentName: fragmentName(program: program))
+        }
+        table[backdropProgram] = LitProgramSource.expanded(vertex: backdropVertex, fragment: backdropFragment,
+                                                           vertexName: backdropVertexName,
+                                                           fragmentName: backdropFragmentName)
+        return table
+    }()
+
+    // MARK: Ripple reach
+
+    /// The basin's outer radius of `level` in world units, `u_reach` (FR-R03G0705-003: the ripple position is a
+    /// fragment's radius divided by it): `FountainPartCodes.basinRadius(level:)`, the twin's value.
+    /// Cost: O(1). Deterministic.
+    static func rippleReach(level: BesselFountainLevel) -> Double {
+        FountainPartCodes.basinRadius(level: level)
+    }
+
+    // MARK: Uniform upload
+
+    /// Writes the look uniforms of `look` into the bound `program` (call after `use()`): the `LitLight` terms, the
+    /// water rim (power, intensity), the water tint, the height glow (base, span, `look.risingGain`: the twin's
+    /// waterRising), the ripple (length, amplitude, rhythm, period), the lid look (tint, sheen), the cores (crown,
+    /// bead, pump) and the backdrop's `RadialGradient.uniforms`, each as Float. The `FountainShading` constants are
+    /// part of the source. A uniform the compiler removed from this program is skipped. Cost: O(1).
+    @MainActor
+    static func setLookUniforms(_ program: ShaderProgram, look: FountainLook) {
+        LitProgramUniforms.setLight(program, look.light)
+        program.setIfPresent(rimUniform, SIMD2<Float>(Float(look.waterRimPower), Float(look.waterRimIntensity)))
+        program.setIfPresent(waterUniform, look.waterTint)
+        program.setIfPresent(glowUniform, SIMD3<Double>(look.glowBase, look.glowSpan, look.risingGain))
+        program.setIfPresent(waveUniform, SIMD4<Float>(Float(look.rippleLength), Float(look.rippleAmplitude),
+                                                      Float(look.rhythmAmplitude), Float(look.beatPeriod)))
+        program.setIfPresent(lidLookUniform, SIMD2<Float>(Float(look.lidTint), Float(look.lidSheen)))
+        program.setIfPresent(coreUniform, SIMD3<Double>(look.crownCore, look.beadCore, look.pumpCore))
+        RadialBackdropFrame.setGradient(program, look.backdrop, inner: backdropInnerUniform,
+                                        outer: backdropOuterUniform, shape: backdropShapeUniform)
+    }
+
+    /// Writes the sheet's applied height glow `u_glow` (after `setLookUniforms`): (glowBase, glowSpan, risingGain while
+    /// the fountain `rises`, else 1), so the sheet program shades waterRising or water (research D4). Cost: O(1).
+    @MainActor
+    static func setGlow(_ program: ShaderProgram, look: FountainLook, rises: Bool) {
+        program.setIfPresent(glowUniform, SIMD3<Double>(look.glowBase, look.glowSpan, rises ? look.risingGain : 1))
+    }
+
+    /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D6). Cost: O(1).
+    @MainActor
+    static func setBeat(_ program: ShaderProgram, beat: Int, look: FountainLook) {
+        program.setIfPresent(beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
+    }
+
+    /// Writes `u_reach`, the basin's outer radius (`rippleReach(level:)`). Cost: O(1).
+    @MainActor
+    static func setReach(_ program: ShaderProgram, reach: Double) {
+        program.setIfPresent(reachUniform, reach)
+    }
+
+    /// Writes the crown flags `u_crowns` (17 entries; missing or non-finite entries 0, so an unknown crown draws dim,
+    /// never a false glow). Cost: O(1).
+    @MainActor
+    static func setCrowns(_ program: ShaderProgram, flags: [Float]) {
+        setFloatArray(program, crownsUniform, padded(flags, count: crownSlots))
+    }
+
+    /// Writes the slab flags `u_lids` (8 entries; missing or non-finite entries 0, so an unknown slab draws clear).
+    /// Cost: O(1).
+    @MainActor
+    static func setLids(_ program: ShaderProgram, flags: [Float]) {
+        setFloatArray(program, lidsUniform, padded(flags, count: lidSlots))
+    }
+
+    /// Writes one emitter's `u_emitter` = (mode count `modes`, level sign `sign` clamped to −1 … 1). Cost: O(1).
+    @MainActor
+    static func setEmitter(_ program: ShaderProgram, modes: Int, sign: Int) {
+        program.setIfPresent(emitterUniform, SIMD2<Float>(Float(max(modes, 0)), Float(min(max(sign, -1), 1))))
+    }
+
+    /// Writes `u_pump`, the pump used (0 or more). Cost: O(1).
+    @MainActor
+    static func setPump(_ program: ShaderProgram, used: Int) {
+        program.setIfPresent(pumpUniform, Double(max(used, 0)))
+    }
+
+    /// Writes the backdrop frame: `u_centre` (pixels) and `u_halfDiagonal` (pixels). Cost: O(1).
+    @MainActor
+    static func setBackdropFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
+        RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: halfDiagonal)
+    }
+
+    /// Writes `u_mvp` and `u_eye`. Cost: O(1).
+    @MainActor
+    static func setCamera(_ program: ShaderProgram, mvp: [Float], eye: SIMD3<Float>) {
+        LitProgramUniforms.setCamera(program, mvp: mvp, eye: eye)
+    }
+
+    /// `values` cut or padded with 0 to `count` entries, non-finite entries 0. Cost: O(count). Deterministic.
+    static func padded(_ values: [Float], count: Int) -> [Float] {
+        var result: [Float] = Array(repeating: 0, count: max(count, 0))
+        for (slot, value) in values.prefix(result.count).enumerated() { result[slot] = value.isFinite ? value : 0 }
+        return result
+    }
+
+    /// Writes the first min(values.count, active size) elements of the `float` array uniform `name` of the bound
+    /// `program` (call after `use()`, inside a draw); forwards to `ShaderProgram.setIfPresent(_:floats:)`, which skips
+    /// a uniform the compiler removed or that is not a float array. Cost: O(values).
+    @MainActor
+    static func setFloatArray(_ program: ShaderProgram, _ name: String, _ values: [Float]) {
+        program.setIfPresent(name, floats: values)
+    }
+}
+#endif

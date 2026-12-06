@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainSceneTests|BesselFountainSceneProbeTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainSceneTests|BesselFountainSceneProbeTests'",
+  "elapsed_seconds": 52.094,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:13:28+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.scene-refactor.log",
+  "log_sha256": "3acd3924be69f6f919ee7c76e656bca253cefe7b2d6ad441498897176b1281db",
+  "name": "scene-refactor",
+  "started": "2026-12-06T16:12:36+00:00",
+  "timed_out": false
+}

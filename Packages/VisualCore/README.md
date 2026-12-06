@@ -859,6 +859,17 @@ adds `ProjectedCoverage.depth(_:)`, `union(_:size:)`, `exclusive(depth:erode:)`,
 band, far, farCount): the still masks and the glow-band statistic of the five lit still tests. Contract:
 [look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+## Height ramp (R03-G07-05)
+
+VisualCoreScenes' `MeshHeightRamp` writes the normalised height of every vertex along an axis into uv.x, for looks
+that colour a surface by its height. `ramp(_:plane:scale:)` is (s + 1) ÷ 2 with s = clamp((value − plane) ÷ scale,
+−1, 1); a scale that is ≤ 0 or non-finite, or a NaN height, gives 0.5, never NaN. `ramped(_:axis:plane:scale:)`
+returns a copy of a mesh with uv.x set from h = p · axis for each position, uv.y, positions, normals and indices kept
+(one uv per position). For the axes (0, 0, 1) and (0, 1, 0) the result is bit-equal to the inline loop it replaces.
+Ripple Clockwork's sheet uses it with its scene digests and lit stills' SHA-256 unchanged, and Bessel Fountain ramps
+its fountain sheet over the level's reach. Contract:
+[look.md](../../specs/r03-g07-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshHeightRampTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter MeshHeightRampTests",
+  "elapsed_seconds": 7.214,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:06:59+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.vc-ramp.log",
+  "log_sha256": "b5faa06c844b9c30c64b31020e89768730ab458a8e39e841ca0f1ccb135f834a",
+  "name": "vc-ramp",
+  "started": "2026-12-06T16:06:52+00:00",
+  "timed_out": false
+}
