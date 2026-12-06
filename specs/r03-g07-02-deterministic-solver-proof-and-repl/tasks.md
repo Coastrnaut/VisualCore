@@ -27,10 +27,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0702-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
+- [X] T-R03G0702-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
   `Packages/ExperiencesRound03/BesselFountain` tree last changed at R03-G07-01 (1a87563ce and later, record 8fe8b9993),
   and that R03-G07-01's `baseline-host`, `ci-local` halves and reference chunks passed on that tree. No new run on an
-  unchanged commit (faster gates).
+  unchanged commit (faster gates). — Verified 2026-12-06: Verified 2026-12-06: git log shows Packages/VisualCore and BesselFountain last changed at 1a87563ce (R03-G07-01 T-022/023, recorded 8fe8b9993); R03-G07-01 baseline-host, ci-local halves and reference chunks passed on that tree; no rerun on an unchanged commit
 
 ## Phase 2: Foundational — the shared pieces and the board rule (blocks every story)
 
