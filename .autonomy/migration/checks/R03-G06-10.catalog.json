@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/build_catalog.py",
+    "--check"
+  ],
+  "command": "python3 scripts/build_catalog.py --check",
+  "elapsed_seconds": 0.047,
+  "exit_code": 0,
+  "finished": "2026-12-06T10:53:13+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.catalog.log",
+  "log_sha256": "90e8b9e4537b18b55f5d826d4dfbcc3c9acc67fc62d3827ac3b99fb42788c441",
+  "name": "catalog",
+  "started": "2026-12-06T10:53:13+00:00",
+  "timed_out": false
+}

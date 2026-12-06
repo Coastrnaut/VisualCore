@@ -213,8 +213,8 @@ no content shortfall.
 - [X] T-R03G0610-029 Lead updates `README.md` (R03-G06 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for Q1 … Q8, S1 … S7, `docs/automatedtesting.md` (the lessons of this
   gate); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0610-012). — Verified 2026-12-06: README (R03-G06 row, 60 round-three features, package row), VisualCore and VisualCoreRendering READMEs (Q1 … Q8, S1 … S7), docs/automatedtesting.md (R03-G06-10 lessons); docs and autocreator exit 0
-- [ ] T-R03G0610-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`catalog`) as the last step before seal and record.
+- [X] T-R03G0610-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record. — Verified 2026-12-06: speckit-converge 2026-12-06: 0 findings, nothing appended; catalog exit 0 as the last check
 
 ## Dependencies
 
