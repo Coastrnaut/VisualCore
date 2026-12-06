@@ -3570,6 +3570,7 @@ VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius
 VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera
 VisualCoreScenes | func | public static func authoredDistance(radius: Double, aspect: Double) -> Double
 VisualCoreScenes | func | public static func backToFront(depths: [Double]) throws(MeshError) -> [Int]
+VisualCoreScenes | func | public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
 VisualCoreScenes | func | public static func bevelledBox(size: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func bounded(by planes: [ClipPlane], min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func box(halfExtents: Vec3) throws(SDFError) -> SDFShape
