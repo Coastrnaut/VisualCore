@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0706-bf-26",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainInputTests",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainLookParityTests",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name g0706-bf-26 --only-testing BesselFountainExperienceTests/BesselFountainInputTests --only-testing BesselFountainExperienceTests/BesselFountainLookParityTests --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests",
+  "elapsed_seconds": 46.073,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:43:23+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.bf-input-26.log",
+  "log_sha256": "d2c68abb342795d5287f44f11bfe39eeebbf610a85ed158d01e0f95dfc3829a6",
+  "name": "bf-input-26",
+  "started": "2026-12-06T17:42:37+00:00",
+  "timed_out": false
+}

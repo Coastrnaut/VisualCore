@@ -106,7 +106,7 @@
 - [X] T-R03G0706-010 (lead) `Scene/FountainShading.swift`, `Scene/BesselFountainLook.swift`: `highlight:` (default 0)
   on `linear` and `color` per data-model.md; `BesselFountainLookTests` cases: highlight 0 is bit-equal to the R03-G07-05
   output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene
-  and look digests unchanged (`--name look-host`). — Verified 2026-12-06: look-host exit 0 (53 tests in 4 suites; highlight 0 bit-equal on every class, gain 0.5 adds ≥ 0.15 luminance within 15° of the role hue under raisedCap, PROBE fountain-highlight-min-added 0.15; scene and look digest pins unchanged); BesselFountainLook.swift needed no change (the role colours live in FountainShading.highlightRole)
+  and look digests unchanged (`--name look-host`). — Verified 2026-12-06: look-host exit 0 (53 tests in 4 suites; highlight 0 bit-equal on every class, gain 0.5 adds ≥ 0.15 luminance within 15° of the role hue under raisedCap, PROBE fountain-highlight-min-added 0.15; scene and look digest pins unchanged); BesselFountainLook.swift needed no change (the role colours live in FountainShading.highlightRole) Amended 2026-12-06 after bf-input-27/27b (no passed-crown highlight visible: crownCore 1.4 fits a passed crown to white): FountainShading.saturatedIfWhite shows the role at full saturation for an over-white uncapped class; look-host-2 exit 0 (81 tests, PROBE saturated crownPassed on tiers 0 … 3)
 - [X] T-R03G0706-011 [P] (agent D) `Scene/BesselFountainPicking.swift` per research D2, D3: pickables (emitters s,
   crowns 100, lids 200, water 300, pump 400, rim 500), `elementPickables` (dials 1000 + 2s and 1001 + 2s from the coded
   triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l; the snapshot's meshes are uncoded, so the codes
@@ -173,16 +173,16 @@
 - [X] T-R03G0706-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   Core's replay digest of each fixture's action list equals the pinned value (pinned after two agreeing host runs)
   (SC-006); `--name interaction-host-2`. — Verified 2026-12-06: interaction-host-1 and interaction-host-2 printed the same digest f7e94ab2…a468ce1; pinned; interaction-host-3 exit 0 asserting it (transcriptsReplayAndDigestIsPinned)
-- [ ] T-R03G0706-024 [P] [US4] (agent F) `Experience/BesselFountainInputView.swift` on `SceneInteractionView`, the
-  element frames and the focus rule.
-- [ ] T-R03G0706-025 [P] [US3] (agent F) Highlight: variant classes 7, 8, 9 (`#define FOUNTAIN_HIGHLIGHT`) of the
+- [X] T-R03G0706-024 [P] [US4] (agent F) `Experience/BesselFountainInputView.swift` on `SceneInteractionView`, the
+  element frames and the focus rule. — Verified 2026-12-06: bf-input-27d and bf-input-26 exit 0: BesselFountainInputTests.inputViewMatchesThePureController (16 keys, element ids 1000+2s, 1001+2s, 2000+c, 3000+l, 400 with labels, values, frames; taps, a sweep with its preview, reset view) and highlightOnTheFallbackChangesNothing
+- [X] T-R03G0706-025 [P] [US3] (agent F) Highlight: variant classes 7, 8, 9 (`#define FOUNTAIN_HIGHLIGHT`) of the
   emitter, crowns and lids programs in `BesselFountainShaders`, `HighlightUniforms.set(_:strength:codes:)` and
   `vc_highlightCoveredRange`, and `BesselFountainLitDrawing.setHighlight(_:gain:)` moving only the highlighted part to
-  its variant class; 7, 8, 9 appended to `programOrder` and `programSources` (base classes 0 … 6 unchanged).
-- [ ] T-R03G0706-026 [US4] (agent G) `ExperienceTests/BesselFountainInputTests.swift` and the parity cases: touch
+  its variant class; 7, 8, 9 appended to `programOrder` and `programSources` (base classes 0 … 6 unchanged). — Verified 2026-12-06: bf-input-27d and bf-input-26 exit 0: variant classes 7, 8, 9 (one program build per variant used, no mesh recoded; PROBE highlight-rebuild), highlightGridsMatchTheTwin within 2/255 incl. the code-range gate; base classes 0 … 6 byte-equal (unselected lit stills equal the R03-G07-05 PNG hashes); implement amendment: an over-white uncapped highlight shows its role saturated (bf_highlightSaturated)
+- [X] T-R03G0706-026 [US4] (agent G) `ExperienceTests/BesselFountainInputTests.swift` and the parity cases: touch
   bridging, key commands, accessibility elements; highlighted mode beads, level beads, crown and slab within 2/255 of
   `FountainShading`; the five R03-G07-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
-  (`--name bf-input-27`, `bf-input-26`).
+  (`--name bf-input-27`, `bf-input-26`). — Verified 2026-12-06: bf-input-27c failed (bf-041's crowns covered at its start setting; test now records covered levels, PROBE input-crowns-covered [bf-041]); bf-input-27d and bf-input-26 exit 0 (23 tests in 3 suites; SC-007 the five lit stills byte-identical with nothing selected, PROBE input-unselected equal=true)
 - [X] T-R03G0706-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
   (`--only-testing BesselFountainSceneTests/BesselFountainInteractionTests`, `--name interaction-sim-27`,
   `interaction-sim-26`) (SC-001, SC-006). — Verified 2026-12-06: interaction-sim-27 and interaction-sim-26 exit 0 (28 tests each); every PROBE line equal to interaction-host-3 (sorted diff empty), digest f7e94ab2…a468ce1

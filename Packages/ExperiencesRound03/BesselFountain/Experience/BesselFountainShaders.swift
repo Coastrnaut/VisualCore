@@ -57,6 +57,22 @@
 // `fract`; the ripple position divides by max(u_reach, 1e-6); the backdrop divides by max(u_halfDiagonal, 1e-6);
 // codes are clamped by the shared decode and array indices into their arrays; the colour is clamped to 0 … 1 by the
 // encoding.
+//
+// Highlight — feature R03-G07-06 T-R03G0706-025 (agent F) (FR-R03G0706-006; SC-R03G0706-007; research D6, D8 lift L8;
+// data-model.md §Highlight coverage; contracts/interaction.md §BesselFountainExperience (iOS)): three more program
+// classes draw a highlighted part: `emitterHighlightProgram` 7, `crownsHighlightProgram` 8 and `lidsHighlightProgram`
+// 9, the emitter, crowns and lids sources with `#define FOUNTAIN_HIGHLIGHT` after their `BF_PROGRAM` 1, 3, 4. Only
+// those three sources carry the highlight text (`highlightFunction` and the extra lines of `partMain(highlight:)`,
+// each inside `#ifdef FOUNTAIN_HIGHLIGHT`): they include `vc/highlight.glsl`, declare `u_highlight`,
+// `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms`), the six-argument overloads `bf_shadeLinear(…, hl)`
+// and `bf_shade(…, hl)` — the twin of `FountainShading.linear(…, highlight:)` term by term: s = min(hl, 1); water,
+// waterRising and crownPassed add s · role to the unhighlighted colour (no cap); every capped class adds s · role
+// before its cap, which rises to `SelectionHighlight.raisedCap` (max(cap, 0.40)); the roles are
+// `FountainShading.highlightRole`'s (u_water, silver, gold, frostedWhite, the lid tint, cool, cyan, magenta,
+// tileAmber); hl ≤ 0 is the five-argument function — and the gate before the final write of `main`: hs =
+// vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code), with code the fragment's emitter,
+// crown or slab code. Classes 0 … 6 are built from exactly the R03-G07-05 text (the source of each is byte-equal), so
+// the five lit stills with nothing selected are unchanged; 7, 8 and 9 are appended to `programOrder`.
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -89,10 +105,23 @@ enum BesselFountainShaders {
     static let partPrograms: [Int] = [rimProgram, emitterProgram, pumpProgram, crownsProgram, lidsProgram,
                                       sheetProgram]
 
+    /// Program class of a highlighted emitter part (R03-G07-06: `BF_PROGRAM` 1 with `FOUNTAIN_HIGHLIGHT`; a code
+    /// range of its beads, or the whole part).
+    static let emitterHighlightProgram: Int = 7
+    /// Program class of the highlighted crowns part (`BF_PROGRAM` 3 with `FOUNTAIN_HIGHLIGHT`; one crown by its code).
+    static let crownsHighlightProgram: Int = 8
+    /// Program class of the highlighted lids part (`BF_PROGRAM` 4 with `FOUNTAIN_HIGHLIGHT`; one slab by its code).
+    static let lidsHighlightProgram: Int = 9
+
+    /// The highlight variant classes 7, 8, 9 (R03-G07-06).
+    static let highlightPrograms: [Int] = [emitterHighlightProgram, crownsHighlightProgram, lidsHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
-    /// rim, emitters, pump, crowns, lids and sheet.
+    /// rim, emitters, pump, crowns, lids and sheet; then (R03-G07-06) the highlight variants of the emitter, crowns
+    /// and lids (every part is opaque and depth tested, so a highlighted part drawn last gives the same coverage).
     static let programOrder: [Int] = [backdropProgram, rimProgram, emitterProgram, pumpProgram, crownsProgram,
-                                      lidsProgram, sheetProgram]
+                                      lidsProgram, sheetProgram, emitterHighlightProgram, crownsHighlightProgram,
+                                      lidsHighlightProgram]
 
     /// The program class of a part kind: basin → rim, emitter → emitter, pump → pump, crowns → crowns, lids → lids,
     /// fountain → sheet. Cost: O(1). Deterministic.
@@ -105,6 +134,33 @@ enum BesselFountainShaders {
         case .lids: return lidsProgram
         case .fountain: return sheetProgram
         }
+    }
+
+    /// The highlight variant of program class `program` (R03-G07-06): emitter 1 → 7, crowns 3 → 8, lids 4 → 9;
+    /// every other class (rim, pump, sheet, backdrop, a variant) unchanged. Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int {
+        switch program {
+        case emitterProgram: return emitterHighlightProgram
+        case crownsProgram: return crownsHighlightProgram
+        case lidsProgram: return lidsHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `BF_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 1, 8 → 3, 9 → 4);
+    /// every other class is its own. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case emitterHighlightProgram: return emitterProgram
+        case crownsHighlightProgram: return crownsProgram
+        case lidsHighlightProgram: return lidsProgram
+        default: return program
+        }
+    }
+
+    /// Whether class `program` defines `FOUNTAIN_HIGHLIGHT` (7, 8 and 9). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        program == emitterHighlightProgram || program == crownsHighlightProgram || program == lidsHighlightProgram
     }
 
     // MARK: Uniform names
@@ -149,6 +205,15 @@ enum BesselFountainShaders {
     static let backdropOuterUniform: String = "u_outer"
     /// `vec2` the backdrop's (radius, falloff), `RadialGradient.uniforms.shape`.
     static let backdropShapeUniform: String = "u_radial"
+    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G07-06; `HighlightUniforms.strength`); declared
+    /// only by the highlight variants 7, 8, 9.
+    static let highlightUniform: String = HighlightUniforms.strength
+    /// `float` the first code the highlight covers: −1 the whole part (`HighlightUniforms.code`); declared only by the
+    /// highlight variants 7, 8, 9.
+    static let highlightCodeUniform: String = HighlightUniforms.code
+    /// `float` the last code the highlight covers (`HighlightUniforms.codeHigh`); declared only by the highlight
+    /// variants 7, 8, 9.
+    static let highlightCodeHighUniform: String = HighlightUniforms.codeHigh
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -303,9 +368,139 @@ enum BesselFountainShaders {
         """
     }
 
+    /// The highlighted cap of a class whose unhighlighted cap is `cap`: `SelectionHighlight.raisedCap(cap)`
+    /// (max(cap, 0.40); R03-G07-06 research D6), as `FountainShading.linear(…, highlight:)` uses it. Cost: O(1).
+    /// Deterministic.
+    static func raisedCap(_ cap: Double) -> Double {
+        SelectionHighlight<Int>.raisedCap(cap)
+    }
+
+    /// The highlight shading of the variants 7, 8, 9 (R03-G07-06; after `shadingFunction`, all of it inside
+    /// `#ifdef FOUNTAIN_HIGHLIGHT`): the `vc/highlight.glsl` include, `vec3 bf_shadeLinear(int cls, vec3 n, vec3 v,
+    /// float ramp, float ripple, float hl)` (`FountainShading.linear(…, highlight:)`, term by term; hl ≤ 0 is the
+    /// five-argument function) and `vec3 bf_shade(…, float hl)` (`FountainShading.color(…, highlight:)`).
+    static var highlightFunction: String {
+        """
+        #ifdef FOUNTAIN_HIGHLIGHT
+        #include "vc/highlight.glsl"
+        // R03-G07-06: the linear colour of class cls with highlight strength hl (`FountainShading.linear(…,
+        // highlight:)`, term by term): s = min(hl, 1) times the class's role colour is added before the cap, and a
+        // capped class's cap is raised to max(cap, 0.40); hl <= 0 is exactly the five-argument function.
+        // R03-G07-06: an uncapped highlighted colour the fit would turn white shows its role at full saturation
+        // (`FountainShading.saturatedIfWhite`).
+        vec3 bf_highlightSaturated(vec3 c, vec3 role) {
+            float peak = max(role.x, max(role.y, role.z));
+            if (vc_litLuminance(c) >= 1.0 && peak > 0.0) {
+                return role / peak;
+            }
+            return c;
+        }
+        vec3 bf_shadeLinear(int cls, vec3 n, vec3 v, float ramp, float ripple, float hl) {
+            if (!(hl > 0.0)) {
+                return bf_shadeLinear(cls, n, v, ramp, ripple);
+            }
+            float s = min(hl, 1.0);
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            if (cls == \(cls(.water)) || cls == \(cls(.waterRising))) {
+                return bf_highlightSaturated(bf_shadeLinear(cls, n, v, ramp, ripple) + u_water * s, u_water);
+            }
+            if (cls == \(cls(.crownPassed))) {
+                return bf_highlightSaturated(bf_shadeLinear(cls, n, v, ramp, ripple) + \(lit(FountainShading.gold)) * s,
+                    \(lit(FountainShading.gold)));
+            }
+            if (cls == \(cls(.crownDim))) {
+                vec3 role = \(lit(FountainShading.gold));
+                return vc_capLuminance(role * (\(lit(FountainShading.crownAlbedo)) * base
+                    + vec3(\(lit(FountainShading.dimLevel)))) + spec + role * s,
+                    \(lit(raisedCap(FountainShading.dimCap))));
+            }
+            if (cls == \(cls(.lidClear)) || cls == \(cls(.lidTouched))) {
+                vec3 role = \(lit(FountainShading.frostedWhite));
+                if (cls == \(cls(.lidTouched))) {
+                    role = vc_glassTint(\(lit(FountainShading.frostedWhite)), \(lit(FountainShading.lidAmber)),
+                        u_lidLook.x);
+                }
+                vec3 film = vec3(\(lit(FountainShading.filmThickness)), \(lit(FountainShading.filmIndex)), u_lidLook.y);
+                vec3 glass = vc_glassColour(role, \(lit(FountainShading.glassAlbedo)), base, spec, n, v, u_rim.x,
+                    u_rim.y, film, \(lit(FountainShading.sheenEdgePower)));
+                return vc_capLuminance(glass + role * s, \(lit(raisedCap(FountainShading.glassCap))));
+            }
+            if (cls == \(cls(.modeBead)) || cls == \(cls(.beadPositive)) || cls == \(cls(.beadNegative))) {
+                vec3 role = \(lit(FountainShading.cool));
+                if (cls == \(cls(.beadPositive))) {
+                    role = \(lit(FountainShading.cyan));
+                } else if (cls == \(cls(.beadNegative))) {
+                    role = \(lit(FountainShading.magenta));
+                }
+                return vc_capLuminance(role * (\(lit(FountainShading.beadAlbedo)) * base + vec3(u_core.y)) + spec
+                    + role * s, \(lit(raisedCap(FountainShading.beadCap))));
+            }
+            if (cls == \(cls(.tileUsed))) {
+                vec3 role = \(lit(FountainShading.tileAmber));
+                return vc_capLuminance(role * (\(lit(FountainShading.metalAlbedo)) * base + vec3(u_core.z)) + spec
+                    + role * s, \(lit(raisedCap(FountainShading.tileCap))));
+            }
+            vec3 role = \(lit(FountainShading.silver));
+            return vc_capLuminance(role * \(lit(FountainShading.metalAlbedo)) * base + spec + role * s,
+                \(lit(raisedCap(FountainShading.metalCap))));
+        }
+        // R03-G07-06: the sRGB-encoded colour with highlight strength hl (`FountainShading.color(…, highlight:)`).
+        vec3 bf_shade(int cls, vec3 n, vec3 v, float ramp, float ripple, float hl) {
+            return bf_fitEncode(bf_shadeLinear(cls, n, v, ramp, ripple, hl));
+        }
+        #endif
+
+        """
+    }
+
     /// The `main` of each part program (after `header`, the define and `shadingFunction`): decodes the class, the
-    /// ramp and the ripple for `BF_PROGRAM` (see the file header) and writes `vec4(bf_shade(…), 1)` (opaque).
-    private static var partMain: String {
+    /// ramp and the ripple for `BF_PROGRAM` (see the file header) and writes `vec4(bf_shade(…), 1)` (opaque). With
+    /// `highlight` (the variants 7, 8, 9; R03-G07-06) it also declares the three highlight uniforms and, before that
+    /// write, shades a covered fragment (`vc_highlightCoveredRange` of its part code > 0) with `bf_shade(…, hs)`; both
+    /// insertions sit inside `#ifdef FOUNTAIN_HIGHLIGHT`. Without `highlight` the text is the R03-G07-05 `main`
+    /// byte for byte. Cost: O(source length). Deterministic.
+    private static func partMain(highlight: Bool) -> String {
+        partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + (highlight ? highlightGate : "") + partMainWrite
+    }
+
+    /// The highlight uniforms of the variants (inside `#ifdef FOUNTAIN_HIGHLIGHT`): strength, first and last code.
+    private static var highlightDeclarations: String {
+        """
+        #ifdef FOUNTAIN_HIGHLIGHT
+        uniform float \(highlightUniform);
+        uniform float \(highlightCodeUniform);
+        uniform float \(highlightCodeHighUniform);
+        #endif
+
+        """
+    }
+
+    /// The highlight gate of the variants (inside `#ifdef FOUNTAIN_HIGHLIGHT`, before the final write): the covered
+    /// strength hs of the fragment's emitter, crown or slab code (0 for any other program) and, when hs > 0, the
+    /// highlighted colour and an early return.
+    private static var highlightGate: String {
+        """
+        #ifdef FOUNTAIN_HIGHLIGHT
+        #if BF_PROGRAM == 1 || BF_PROGRAM == 3 || BF_PROGRAM == 4
+            float hs = vc_highlightCoveredRange(\(highlightUniform), \(highlightCodeUniform), \
+        \(highlightCodeHighUniform), code);
+        #else
+            float hs = vc_highlightCoveredRange(\(highlightUniform), \(highlightCodeUniform), \
+        \(highlightCodeHighUniform), 0);
+        #endif
+            if (hs > 0.0) {
+                color = vec4(bf_shade(cls, v_normal, v_toViewer, ramp, ripple, hs), 1.0);
+                return;
+            }
+        #endif
+
+        """
+    }
+
+    /// The first piece of `partMain(highlight:)`: the per-draw uniforms of the R03-G07-05 `main`.
+    private static var partMainUniforms: String {
         """
         uniform float u_beat;
         uniform float u_reach;
@@ -313,6 +508,13 @@ enum BesselFountainShaders {
         uniform float u_lids[\(lidSlots)];
         uniform vec2 u_emitter;
         uniform float u_pump;
+
+        """
+    }
+
+    /// The second piece of `partMain(highlight:)`: the inputs, the output and the decoding of the R03-G07-05 `main`.
+    private static var partMainDecode: String {
+        """
         in vec3 v_normal;
         in vec3 v_toViewer;
         in vec2 v_uv;
@@ -352,6 +554,13 @@ enum BesselFountainShaders {
             ripple = bf_ripple(length(v_world.xz) / max(u_reach, 1e-6), u_beat);
             cls = u_glow.z > 1.0 ? \(cls(.waterRising)) : \(cls(.water));
         #endif
+
+        """
+    }
+
+    /// The last piece of `partMain(highlight:)`: the opaque write of the R03-G07-05 `main` and its closing brace.
+    private static var partMainWrite: String {
+        """
             color = vec4(bf_shade(cls, v_normal, v_toViewer, ramp, ripple), 1.0);
         }
 
@@ -359,10 +568,16 @@ enum BesselFountainShaders {
     }
 
     /// The fragment program of part program class `program` (0 rim, 1 emitter, 2 pump, 3 crowns, 4 lids, 5 sheet):
-    /// `header`, `#define BF_PROGRAM <program>`, `shadingFunction` and the decoding `main`. Cost: O(source length).
-    /// Deterministic.
+    /// `header`, `#define BF_PROGRAM <program>`, `shadingFunction` and the decoding `main`, the R03-G07-05 text byte
+    /// for byte. For a highlight variant (7, 8, 9; R03-G07-06): `header`, `#define BF_PROGRAM <base>`,
+    /// `#define FOUNTAIN_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`.
+    /// Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
-        header + "#define BF_PROGRAM \(program)\n" + shadingFunction + partMain
+        guard isHighlightVariant(program) else {
+            return header + "#define BF_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
+        }
+        return header + "#define BF_PROGRAM \(baseProgram(of: program))\n#define FOUNTAIN_HIGHLIGHT\n"
+            + shadingFunction + highlightFunction + partMain(highlight: true)
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes `vec4(bf_backdrop(q), 1)`
@@ -407,14 +622,18 @@ enum BesselFountainShaders {
         case lidsProgram: return "bessel-fountain-lids.frag"
         case sheetProgram: return "bessel-fountain-sheet.frag"
         case backdropProgram: return backdropFragmentName
+        case emitterHighlightProgram: return "bessel-fountain-emitter-highlight.frag"
+        case crownsHighlightProgram: return "bessel-fountain-crowns-highlight.frag"
+        case lidsHighlightProgram: return "bessel-fountain-lids-highlight.frag"
         default: return "bessel-fountain-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5, the backdrop stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer
-    /// build throws and the drawing falls back (fail closed); an index outside 0 … 6 gives a fragment with an `#error`
-    /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
+    /// 0 … 5 and the highlight variants 7 … 9, the backdrop stages for 6. When the expansion fails the unexpanded
+    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
+    /// 0 … 9 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
+    /// Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -422,10 +641,11 @@ enum BesselFountainShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The seven programs (six part classes and the backdrop), expanded once.
+    /// The ten programs (six part classes, the backdrop and, since R03-G07-06, the three highlight variants),
+    /// expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms {
+        for program in partPrograms + highlightPrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -515,6 +735,15 @@ enum BesselFountainShaders {
     @MainActor
     static func setBackdropFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
         RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: halfDiagonal)
+    }
+
+    /// Writes the highlight uniforms of one highlight-variant draw (R03-G07-06): `u_highlight`, `u_highlightCode` and
+    /// `u_highlightCodeHigh` through `HighlightUniforms.set(_:strength:codes:)` (strength reduced to 0 … 1; all three
+    /// written on every call, so no draw inherits a previous draw's highlight; skipped where the program lacks them,
+    /// as in classes 0 … 6). Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, strength: Double, codes: ClosedRange<Int>) {
+        HighlightUniforms.set(program, strength: strength, codes: codes)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).

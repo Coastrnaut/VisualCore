@@ -24,10 +24,12 @@
 //   c = cool, cyan or magenta;
 // - tileUsed: capLuminance(tileAmber · (metalAlbedo · base + pumpCore) + spec, tileCap 0.25);
 // with a highlight (R03-G07-06, research D6) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
-// class adds s · role before its cap (water and waterRising: waterTint; metal and tileUnused: silver; crownPassed and
-// crownDim: gold; lidClear: frostedWhite; lidTouched: the lid tint; modeBead: cool; beadPositive: cyan;
-// beadNegative: magenta; tileUsed: tileAmber), and a capped class's cap rises to `SelectionHighlight.raisedCap`
-// (max(cap, 0.40)); s = 0 takes exactly the unhighlighted path, so its output is bit-equal to R03-G07-05's;
+// class adds s · role before its cap (water and waterRising: waterTint; metal and tileUnused: silver; crownPassed
+// and crownDim: gold; lidClear: frostedWhite; lidTouched: the lid tint; modeBead: cool; beadPositive: cyan;
+// beadNegative: magenta; tileUsed: tileAmber), a capped class's cap rises to `SelectionHighlight.raisedCap`
+// (max(cap, 0.40)), and an uncapped class whose sum reaches linear luminance 1, which the fit would draw white, shows
+// its role at full saturation instead (`saturatedIfWhite`: a passed crown turns from white to deep gold); s = 0 takes
+// exactly the unhighlighted path, so its output is bit-equal to R03-G07-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. The constants are the probe's (T-R03G0705-002); a retune
 // changes one named constant here and the look digest. Nothing here allocates on the heap or reads time, randomness
@@ -152,8 +154,9 @@ public enum FountainShading {
         let added: SIMD3<Double> = role * strength
         switch partClass {
         case .water, .waterRising, .crownPassed:
-            return unhighlighted(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp, ripple: ripple,
-                                 look: look) + added
+            let c: SIMD3<Double> = unhighlighted(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                                 ripple: ripple, look: look)
+            return saturatedIfWhite(c + added, role: role)
         case .metal, .tileUnused:
             return LitShading.capLuminance(silver * metalAlbedo * lit + spec + added,
                                            cap: SelectionHighlight<Int>.raisedCap(metalCap))
@@ -171,6 +174,19 @@ public enum FountainShading {
             let c: SIMD3<Double> = tileAmber * (metalAlbedo * lit + SIMD3<Double>(repeating: look.pumpCore)) + spec
             return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(tileCap))
         }
+    }
+
+    /// A highlighted uncapped colour `c` that the fit would turn white (linear luminance ≥ 1; a passed crown's
+    /// emission already reaches it, so nothing added could show): `role` at full saturation (divided by its largest
+    /// channel, which the fit keeps), else `c` unchanged (R03-G07-06 implement amendment; GLSL twin
+    /// `bf_highlightSaturated`).
+    ///
+    /// Range: a role with a positive largest channel (every role colour); `c` any finite colour. Cost: O(1).
+    /// Deterministic.
+    public static func saturatedIfWhite(_ c: SIMD3<Double>, role: SIMD3<Double>) -> SIMD3<Double> {
+        let peak: Double = max(role.x, role.y, role.z)
+        guard LitShading.luminance(c) >= 1, peak > 0 else { return c }
+        return role / peak
     }
 
     /// The role colour a highlight adds to a class (R03-G07-06, research D6): waterTint for the water classes,

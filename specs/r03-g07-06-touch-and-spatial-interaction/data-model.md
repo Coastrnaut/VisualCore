@@ -65,7 +65,9 @@ Frames from `elementPickables` through the shared projection; hidden parts give 
 ### FountainShading highlight
 
 `FountainShading.color(…, highlight: Double = 0)` and `linear(…, highlight:)`: 0 is the R03-G07-05 path bit for bit;
-> 0 adds strength · role before the cap and raises the class cap with `SelectionHighlight.raisedCap`.
+> 0 adds strength · role before the cap and raises the class cap with `SelectionHighlight.raisedCap`; an uncapped
+class whose sum reaches linear luminance 1 (a passed crown) shows its role at full saturation instead
+(`saturatedIfWhite`; implement amendment).
 
 ### Highlight coverage (drawing)
 

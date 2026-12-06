@@ -47,6 +47,21 @@
 // switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`, `programBuilds`, `retiredCount`,
 // `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods, `litDrawing(of:)` and
 // `apply(_:reduceFlashing:to:)` come from those protocols' extensions.
+//
+// Highlight — feature R03-G07-06 T-R03G0706-025 (agent F) (FR-R03G0706-006; SC-R03G0706-007; research D6;
+// data-model.md §Highlight coverage; contracts/interaction.md §BesselFountainExperience (iOS)): `setHighlight(_:gain:)`
+// stores the selection in a shared `SelectionHighlight<FountainSelection>` (strength
+// `SelectionHighlight.strength(gain)`). A selected dial of slot s draws emitter part s in the emitter highlight
+// variant 7 with the codes of the dial: the mode dial 1 … m (its m mode beads), the level dial m + 1 … m + |ℓ| (its
+// level beads) or, at ℓ = 0, the whole part (code −1, `HighlightUniforms.wholePart`), with (m, ℓ) the slot's term in
+// the drawn snapshot's setting; a selected crown c draws the crowns part in the crowns variant 8 with c + 1 … c + 1;
+// a selected slab l the lids part in the lids variant 9 with l + 1 … l + 1. Only the highlighted part changes class
+// (the shared drawing rebuilds just its renderer; no mesh is coded again), so with nothing selected every part keeps
+// its R03-G07-05 class and the picture is unchanged. `setHighlight` makes no GL call; every draw of a variant class
+// writes `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` through `HighlightUniforms.set(_:strength:codes:)`
+// (the base classes lack them and are not written). The codes follow the drawn setting, so a step of the selected
+// level dial moves the highlight to the new beads on the next hand-over. The flat fallback draws no highlight; the
+// selection is kept and shows again when a new context brings the lit path back.
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -117,7 +132,8 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
-    /// `programBuilds` counts the six part classes and the backdrop in use) and the seams. Cost: O(1).
+    /// `programBuilds` counts the six part classes, the backdrop and each highlight variant in use) and the seams.
+    /// Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<BesselFountainGeometryDrawing> { life }
 
     /// The snapshot handed to the shared drawing, or nil before the first accepted snapshot (internal; tests).
@@ -132,6 +148,17 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
     var coded: [FountainLitKey: CodedPart] { codedParts.entries }
     /// The number of lit copies made since creation (internal; tests prove that only changed parts are coded).
     var codings: Int { codedParts.codings }
+    /// The selected dial, crown or slab whose part draws the highlight (internal; tests); nil for none. Set by
+    /// `setHighlight(_:gain:)`.
+    var highlighted: FountainSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    var highlightStrength: Double { selectionHighlight.strength }
+
+    /// The highlighted selection and its strength (R03-G07-06: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<FountainSelection> = .init()
+    /// The parts last handed to the shared drawing in their base program classes (`publishParts` moves the
+    /// highlighted one to its variant).
+    private var handed: [LitPart<FountainLitKey>] = []
 
     private let level: BesselFountainLevel
     private var cache: FountainSceneCache
@@ -177,6 +204,77 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
         let tierChanged: Bool = look.tier != self.look.tier
         self.look = look
         if tierChanged { refresh() }
+    }
+
+    /// Highlights `selection` with strength `SelectionHighlight.strength(gain)` from the next frame on (R03-G07-06
+    /// FR-R03G0706-006; research D6: `FountainInputSettings.highlightGain`): a dial of slot s its emitter part in the
+    /// variant class 7 with the dial's codes (mode 1 … m, level m + 1 … m + |ℓ|, the whole part at ℓ = 0), a crown c
+    /// the crowns part in the variant class 8 with code c + 1, a slab l the lids part in the variant class 9 with code
+    /// l + 1. nil, a non-finite or non-positive gain highlights nothing (the R03-G07-05 parts, classes and picture bit
+    /// for bit); an index no part carries highlights nothing. Only the part whose highlight changed is handed again
+    /// (no mesh is coded again, only its renderer is rebuilt on the next frame); no GL call is made here. While the
+    /// drawing falls back to the flat picture no highlight is drawn.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the highlight changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: FountainSelection?, gain: Double) {
+        let before: SelectionHighlight<FountainSelection> = selectionHighlight
+        selectionHighlight.set(selection, gain: gain)
+        if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// The (strength, codes) of a draw of part (`kind`, `index`) at the drawn setting (internal; tests): see
+    /// `highlight(_:strength:key:level:setting:)`; nothing before the first accepted snapshot. Cost: O(1).
+    /// Deterministic.
+    func highlight(kind: FountainPartKind, index: Int) -> (strength: Double, codes: ClosedRange<Int>) {
+        guard let snapshot else { return Self.noHighlight }
+        return Self.highlight(selectionHighlight.key, strength: selectionHighlight.strength,
+                              key: FountainLitKey(kind: kind, index: index), level: level, setting: snapshot.setting)
+    }
+
+    /// The highlight of a part that draws none: strength 0 over the whole part (−1 … −1).
+    nonisolated static let noHighlight: (strength: Double, codes: ClosedRange<Int>) =
+        (0, HighlightUniforms.wholePart...HighlightUniforms.wholePart)
+
+    /// The highlight of part `key` under `selection` at `strength` with the emitters showing `setting`
+    /// (data-model.md §Highlight coverage): for emitter s and a selected dial of slot s with term (m, ℓ) =
+    /// `setting.slots[s]`, (strength, 1 … m) for the mode dial (nothing when m < 1), (strength, m + 1 … m + |ℓ|) for
+    /// the level dial and (strength, −1 … −1) at ℓ = 0; for the crowns part and a selected crown c of `level`,
+    /// (strength, c + 1 … c + 1); for the lids part and a selected slab l (0 ≤ l < min(lids, 8)), (strength,
+    /// l + 1 … l + 1); `noHighlight` for every other part, the backdrop and nothing selected.
+    ///
+    /// Range: any inputs. Cost: O(1). Deterministic.
+    nonisolated static func highlight(_ selection: FountainSelection?, strength: Double, key: FountainLitKey,
+                                      level: BesselFountainLevel,
+                                      setting: FountainSetting) -> (strength: Double, codes: ClosedRange<Int>) {
+        guard let selection, strength > 0, let kind = key.kind else { return noHighlight }
+        switch (selection, kind) {
+        case (.dial(let slot, let dial), .emitter):
+            guard slot == key.index, setting.slots.indices.contains(slot) else { return noHighlight }
+            let term: DrumTerm = setting.slots[slot]
+            let modes: Int = term.mode
+            switch dial {
+            case .mode:
+                guard modes >= 1 else { return noHighlight }
+                return (strength, 1...modes)
+            case .level:
+                let beads: Int = Int(clamping: term.level.magnitude)
+                guard beads > 0 else {
+                    return (strength, HighlightUniforms.wholePart...HighlightUniforms.wholePart)
+                }
+                let first: Int = max(modes, 0) + 1
+                let (last, overflow): (Int, Bool) = first.addingReportingOverflow(beads - 1)
+                guard !overflow else { return noHighlight }
+                return (strength, first...last)
+            }
+        case (.crown(let crown), .crowns):
+            guard level.crowns.indices.contains(crown) else { return noHighlight }
+            return (strength, (crown + 1)...(crown + 1))
+        case (.slab(let slab), .lids):
+            guard slab >= 0, slab < min(level.lids.count, FountainStateUniforms.lidSlots) else { return noHighlight }
+            return (strength, (slab + 1)...(slab + 1))
+        default:
+            return noHighlight
+        }
     }
 
     /// Sets the beat of the next frame (research D6): the caller's frame index modulo the beat period; any integer is
@@ -349,8 +447,26 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
                             programClass: BesselFountainShaders.backdropProgram))
         codeReason = pass.failureReason
         self.snapshot = snapshot
-        parts.update(list)
+        handed = list
+        publishParts()
         fallback?.update(snapshot)
+    }
+
+    /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 at the drawn setting) in its
+    /// program's highlight variant class (`BesselFountainShaders.highlightVariant(of:)`) and every other in its base
+    /// class (R03-G07-06); with nothing highlighted the list is the handed one unchanged. No GL call. Cost: O(parts).
+    private func publishParts() {
+        guard let setting = snapshot?.setting else { return }
+        let selection: FountainSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
+        let level: BesselFountainLevel = self.level
+        parts.update(handed.map { (part: LitPart<FountainLitKey>) -> LitPart<FountainLitKey> in
+            guard Self.highlight(selection, strength: strength, key: part.key, level: level,
+                                 setting: setting).strength > 0 else { return part }
+            let programClass: Int = BesselFountainShaders.highlightVariant(of: part.programClass)
+            guard programClass != part.programClass else { return part }
+            return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
+        })
     }
 
     // MARK: Lit frame
@@ -365,8 +481,9 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// the look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth
     /// writes on, camera, beat and reach; the crowns their flags, the lids their flags, the pump its use, each emitter
-    /// its (mode count, level sign) by slot, the sheet its applied rising gain. Called by the shared lifecycle after it
-    /// synced the parts (`LitPartRenderScene`).
+    /// its (mode count, level sign) by slot, the sheet its applied rising gain; a highlight variant (R03-G07-06) its
+    /// base class's uniforms and its highlight strength and codes. Called by the shared lifecycle after it synced the
+    /// parts (`LitPartRenderScene`).
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: FountainSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
@@ -380,6 +497,9 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
         let beat: Int = drawnBeat()
         let state: FountainStateUniforms = stateUniforms
         let reach: Double = self.reach
+        let drawnLevel: BesselFountainLevel = level
+        let selection: FountainSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
         try parts.draw(context: context, order: BesselFountainShaders.programOrder) { key, classIndex, program in
             BesselFountainShaders.setLookUniforms(program, look: look)
             if classIndex == BesselFountainShaders.backdropProgram {
@@ -392,7 +512,13 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
             BesselFountainShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             BesselFountainShaders.setBeat(program, beat: beat, look: look)
             BesselFountainShaders.setReach(program, reach: reach)
-            switch classIndex {
+            if BesselFountainShaders.isHighlightVariant(classIndex) {
+                // R03-G07-06: a variant draw writes its highlight (strength 0 over −1 … −1 when it no longer covers).
+                let lit: (strength: Double, codes: ClosedRange<Int>) = Self.highlight(
+                    selection, strength: strength, key: key, level: drawnLevel, setting: snapshot.setting)
+                BesselFountainShaders.setHighlight(program, strength: lit.strength, codes: lit.codes)
+            }
+            switch BesselFountainShaders.baseProgram(of: classIndex) {
             case BesselFountainShaders.emitterProgram:
                 let slot: Int = key.index
                 let modes: Int = state.modes.indices.contains(slot) ? state.modes[slot] : 0

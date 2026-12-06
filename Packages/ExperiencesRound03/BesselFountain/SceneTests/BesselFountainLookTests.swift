@@ -61,7 +61,8 @@
 // - R03-G07-06 T-R03G0706-010 (lead): `highlight:` 0 (and every non-positive or non-finite gain) is bit-equal to the
 //   R03-G07-05 path on every class, linear and encoded; a gain of 0.5 brightens every class by at least 0.05 linear
 //   luminance (for a role colour of luminance ≥ 0.10), adds light within 15° of the class's role hue
-//   (`FountainShading.highlightRole`) and stays within `SelectionHighlight.raisedCap` of a capped class's cap
+//   (`FountainShading.highlightRole`) and stays within `SelectionHighlight.raisedCap` of a capped class's cap; an
+//   uncapped class over white (a passed crown) shows its role at full saturation, visibly different once encoded
 //   (`PROBE fountain-highlight-min-added`).
 import BesselFountainCore
 import Foundation
@@ -1863,6 +1864,7 @@ struct BesselFountainLookTests {
 
     @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheRaisedCap() throws {
         var minimumAdded: Double = Double.infinity
+        var saturated: [String] = []
         for tier in 0...3 {
             let look: FountainLook = try Self.look(tier)
             let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
@@ -1872,8 +1874,19 @@ struct BesselFountainLookTests {
                 let lit: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
                                                      highlight: 0.5)
                 let label: String = "tier \(tier) \(partClass)"
-                #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
                 let roleColour: SIMD3<Double> = FountainShading.highlightRole(partClass, look: look)
+                if Self.cap(of: partClass) == nil && Self.luminance(plain + roleColour * 0.5) >= 1 {
+                    // Over white (a passed crown): the role at full saturation, visibly different once encoded.
+                    let peak: Double = max(roleColour.x, roleColour.y, roleColour.z)
+                    #expect(lit == roleColour / peak, "\(label): the saturated role")
+                    let plainEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer, look: look)
+                    let litEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer, look: look,
+                                                               highlight: 0.5)
+                    #expect(Self.difference(litEncoded, plainEncoded) >= 0.05, "\(label): visibly different")
+                    saturated.append("\(tier):\(partClass)")
+                    continue
+                }
+                #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
                 #expect(Self.hueDistance(Self.hueAngle(lit - plain), Self.hueAngle(roleColour)) <= 15,
                         "\(label): the added light keeps the role's hue")
                 let addedLuminance: Double = Self.luminance(lit) - Self.luminance(plain)
@@ -1891,6 +1904,6 @@ struct BesselFountainLookTests {
                 #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
             }
         }
-        print("PROBE fountain-highlight-min-added \(minimumAdded)")
+        print("PROBE fountain-highlight-min-added \(minimumAdded) saturated \(saturated)")
     }
 }

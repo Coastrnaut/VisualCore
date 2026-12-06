@@ -296,3 +296,10 @@ least one task (31 tasks, one [device]).
 - L5 `TwistSelectionOutput` exposes `feedback: [Feedback]` instead of `feedbackIsEmpty`, plus a driver-side
   `TwistSelectionState`; a new file holds it and `SceneInteractionView.swift` is unchanged.
 - L7: Locksmith adopts `unitStep` at its commit mapping only; its pending guard `abs(count) <= 1` accepts 0 and stays.
+- Highlight of an over-white part: a passed crown (crownCore 1.4) already fits to white, so adding gold cannot show
+  (bf-input-27, 27b: no crown highlight changed a frame). An uncapped class whose highlighted sum reaches linear
+  luminance 1 shows its role at full saturation instead (`FountainShading.saturatedIfWhite`, GLSL
+  `bf_highlightSaturated`): the selected passed crown turns from white to deep gold. Capped classes are unchanged.
+- bf-041's two crowns sit inside the water column at its start setting and are covered from the authored camera; the
+  input and still tests record such levels (`PROBE input-crowns-covered`) instead of requiring a tap or a visible
+  highlight there; the crowns stay reachable through their accessibility elements and keys.
