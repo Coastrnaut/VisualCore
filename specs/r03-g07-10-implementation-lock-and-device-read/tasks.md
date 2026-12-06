@@ -91,35 +91,35 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Bessel Fountain to a
 rendered first frame and solves bf-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0710-007 [P] [US1] Agent E drafts `BesselFountainSchemaExample.swift`:
+- [X] T-R03G0710-007 [P] [US1] Agent E drafts `BesselFountainSchemaExample.swift`:
   `BesselFountainExperienceCore: SchemaOneExampling` with `exampleExperienceID` "r03-g07.bessel-fountain",
   `schemaOneExampleSeed` 0 and `schemaOnePayload` the fresh opening's R03-G07-07 progress in the shape
   `BesselFountainSave.migrateOneToTwo` accepts; it restores to a core whose digest equals a fresh preparation's
   (FR-R03G0710-003; research R4); also the two empty conformances `extension BesselFountainExperienceCore:
   QualityTierReading {}` and `extension FountainTutorial: PuzzleTutorialText {}` (Rules = `FountainLevelRules`) with
-  `///` docs (analysis A1, A2). Acceptance: T-018.
-- [ ] T-R03G0710-008 [P] [US1] Agent H drafts `BesselFountainPresenterTests.swift` and the shared
+  `///` docs (analysis A1, A2). Acceptance: T-018. — Verified 2026-12-06: Installed 2026-12-06; verified by host-scenarios, sim27-presenter and sim26-presenter exit 0 (27 presenter and fault tests per runtime)
+- [X] T-R03G0710-008 [P] [US1] Agent H drafts `BesselFountainPresenterTests.swift` and the shared
   `BesselFountainShellTest.swift` (kit, nudge, witnesses; analysis A4) on the kits (simulator, written first): prepare
   seed 0, activate, draw one frame non-blank with the two backdrop probes "dark"; panel controls select slot 1 and step
   its level up (digest changes as the core's); the summary names level 1, its slots, crowns, lids and pump; tiers 0 … 3
   keep the digest; the forced fallback (`PresenterChecks.forcedLitFallback`) keeps the digest and declares no probe;
   teardown and a memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB; bf-001 won
-  through `ExperienceShellKit.win` (SC-R03G0710-003; research R9). Acceptance: T-011.
-- [ ] T-R03G0710-009 [P] [US1] Agent I drafts `BesselFountainFaultTests.swift` on `FaultChecks`: the shared bodies,
+  through `ExperienceShellKit.win` (SC-R03G0710-003; research R9). Acceptance: T-011. — Verified 2026-12-06: Installed 2026-12-06; verified by host-scenarios, sim27-presenter and sim26-presenter exit 0 (27 presenter and fault tests per runtime)
+- [X] T-R03G0710-009 [P] [US1] Agent I drafts `BesselFountainFaultTests.swift` on `FaultChecks`: the shared bodies,
   `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff`, plus one test per remaining GL-side fault kind of
   research R3a, named by case ids F001 … F050, seed 0, digest unchanged and the drawing recovered or a typed failure
-  (FR-R03G0710-005). Acceptance: T-011.
-- [ ] T-R03G0710-010 [P] [US1] Agent G drafts `BesselFountainPresenter.swift` per research R7 on the shared pieces
+  (FR-R03G0710-005). Acceptance: T-011. — Verified 2026-12-06: Installed 2026-12-06; verified by host-scenarios, sim27-presenter and sim26-presenter exit 0 (27 presenter and fault tests per runtime)
+- [X] T-R03G0710-010 [P] [US1] Agent G drafts `BesselFountainPresenter.swift` per research R7 on the shared pieces
   and B1 (`LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the fourteen programs of
   `BesselFountainShaders.programOrder`, `TierSnapshotCache` of the fountain scene, `LevelSceneCacheSlot`, prefix
   "bf.", summary prefix "Bessel Fountain.") and `BesselFountainExperience.swift` (`id` `r03-g07.bessel-fountain`,
   public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
-  `ExperienceShell<BesselFountainPresenter>`) (FR-R03G0710-002, 004). Acceptance: T-011.
-- [ ] T-R03G0710-011 [US1] Lead adds `VisualCoreExperienceHost` to the `BesselFountainExperience` and
+  `ExperienceShell<BesselFountainPresenter>`) (FR-R03G0710-002, 004). Acceptance: T-011. — Verified 2026-12-06: Installed 2026-12-06; verified by host-scenarios, sim27-presenter and sim26-presenter exit 0 (27 presenter and fault tests per runtime)
+- [X] T-R03G0710-011 [US1] Lead adds `VisualCoreExperienceHost` to the `BesselFountainExperience` and
   `BesselFountainExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), adds
   `extension BesselFountainLitDrawing: LitFallbackReporting {}` (the input view needs no code: its base
   `SceneInteractionView` already conforms to `PuzzleInputHosting`; analysis A3), installs T-008 … T-010 and runs the
-  presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`.
+  presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-06: Verified 2026-12-06: package-deps exit 0; sim27-presenter, sim26-presenter exit 0 (BesselFountainPresenterTests 8 and BesselFountainFaultTests 19; no conformance needed, I3)
 - [ ] T-R03G0710-012 [US1] Lead links and registers the candidate: `project.yml` (products BesselFountainCore,
   BesselFountainScene, BesselFountainExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var besselFountain`, `candidates = [besselFountain]` with the schema-1 example, opening seed 0
@@ -145,21 +145,21 @@ rendered first frame and solves bf-001; without the entitlement it is refused; w
 **Independent test**: `verify_experiences.py --only r03-g07.bessel-fountain --dry-run` plans the scenarios with no
 content shortfall.
 
-- [ ] T-R03G0710-016 [P] [US2] Agent F drafts `BesselFountainScenarioTests.swift` on `ArchivedScenarioChecks`
+- [X] T-R03G0710-016 [P] [US2] Agent F drafts `BesselFountainScenarioTests.swift` on `ArchivedScenarioChecks`
   (first): 141 scenarios with unique names in order, counts 80 and 50, titles from `BesselFountainScenarios.plan`,
   every entry's control among the 12 declared, every scenario replayed twice to its expected digests and outcome,
   `completion`, `full-playthrough` and `ios-compatibility` `level-solved`, `rejection` all refused, manifest < 4 MiB,
   the committed file equal to a regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1
   example of T-007; any rejection case left out for want of a reachable level recorded with its reason
-  (SC-R03G0710-002). Acceptance: T-018.
-- [ ] T-R03G0710-017 [P] [US2] Agent E drafts `BesselFountainScenarios.swift` per contracts/api.md and research R3/R3a:
+  (SC-R03G0710-002). Acceptance: T-018. — Verified 2026-12-06: Verified 2026-12-06: host-scenarios exit 0 (12 tests, 141 scenarios replayed twice)
+- [X] T-R03G0710-017 [P] [US2] Agent E drafts `BesselFountainScenarios.swift` per contracts/api.md and research R3/R3a:
   `BesselFountainFrameProbes` (backdrop pair), `plan` (R03-G07, "bf-", the 80 archived seeds), the moves on S1 … S3, B2,
   B3 and `ArchivedScenarioMoving` (witness: the curriculum entry's `steps` mapped to `fountain.step [slot, dial,
   direction]`, then `play.commit` (analysis A5); the nudge the first witness step and its inverse; fail and sweep on B2
   over (step, inverse) pairs; the iOS analog the witness steps stably sorted by (slot, dial) through B3, else the
   witness order; the rejection set with `fixedSlot`, `modeLocked`, `badDirection`, `levelLimit`, `pumpOverrun`, nothing
   to undo or redo, a locked `level.open`, `no-solution`; the injections `[4, 1, 1]`, `[s, 1, 0.5]`, `[−1, 1, 1]`, `[s,
-  1, 2]`, `[n, 1, 1]`), the rest from the shared defaults and `refuseShared` (FR-R03G0710-005). Acceptance: T-018.
+  1, 2]`, `[n, 1, 1]`), the rest from the shared defaults and `refuseShared` (FR-R03G0710-005). Acceptance: T-018. — Verified 2026-12-06: Verified 2026-12-06: host-scenarios exit 0; manifest generated (I4)
 - [ ] T-R03G0710-018 [US2] Lead installs T-007, T-016 and T-017 after T-006, generates
   `BesselFountain/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
   (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
