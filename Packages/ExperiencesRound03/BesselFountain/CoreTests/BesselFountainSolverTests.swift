@@ -16,6 +16,8 @@
 // result from the need on. `r03-g07-cx-pump`, `r03-g07-cx-pump-forgotten` and bf-s05-root-dead give `unsolvable` with
 // hand-derived certificates; a rising start gives `trivial` with 0 steps; refusals carry "r3-g07.solver", the budget
 // checked first.
+// The brute force (`brute`, `bruteIfSmall`), `r03-g07-cx-pump-forgotten` and the hand-worked certificates of it and of
+// `r03-g07-cx-pump` (`FountainSolverFixtures`) are shared with `BesselFountainReplayTests`.
 //
 // The small levels (budget 20; R 8, 12 and 16; L 1 … 3; 1 … 3 slots; fixed, amplitude and full slots; lids; each
 // checked before the run with an independent model of the R03-G07-01 rules: legal, the start not risen, and the
@@ -31,7 +33,8 @@ import VisualCoreMath
 import VisualCoreSimulation
 @testable import BesselFountainCore
 
-/// The small levels of the solver tests (budget 20) and the pump-forgotten level of research D14.
+/// The small levels of the solver tests (budget 20), the pump-forgotten level of research D14 and the hand-worked
+/// certificates of the two pump counterexamples; shared with `BesselFountainReplayTests`.
 enum FountainSolverFixtures {
     typealias Level = BesselFountainLevel
     typealias E = BesselFountainError
@@ -67,6 +70,39 @@ enum FountainSolverFixtures {
         try Level(id: "r03-g07-cx-pump-forgotten", rings: 8, limit: 2, pump: 2,
                   slots: [F.slot(.amplitude, [1], 1, 0), F.slot(.amplitude, [2], 2, 0)],
                   crowns: [F.crown(0, 2_944, 3_200), F.crown(1, 2_844, 2_972)], lids: [], budget: 6)
+    }
+
+    /// The hand-worked certificate of r03-g07-cx-pump-forgotten (domain index i is level i − 2). Crown 0 (constraint
+    /// 0) needs 1,024 (a + b) in 2,944 … 3,200, crown 1 (constraint 1) needs 1,001 a + 906 b in 2,844 … 2,972, the pump
+    /// (constraint 2) Σ |level| ≤ 2. a ≤ 0: ring 0 reaches at most 1,024 a + 2,048 < 2,944. a = 1: ring 1 reaches at
+    /// most 1,001 + 1,812 = 2,813 < 2,844. a = 2: b = −2, −1, 0, 2 give 0, 1,024, 2,048, 4,096 at ring 0; b = 1 rises
+    /// (3,072 and 2,908) but draws 3.
+    static func pumpForgottenCertificate() -> ProductRefutation {
+        let entries: [RefutationEntry] = [
+            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
+            .deadEnd(prefix: [2], constraint: 0), .deadEnd(prefix: [3], constraint: 1),
+            .deadEnd(prefix: [4, 0], constraint: 0), .deadEnd(prefix: [4, 1], constraint: 0),
+            .deadEnd(prefix: [4, 2], constraint: 0), .deadEnd(prefix: [4, 3], constraint: 2),
+            .deadEnd(prefix: [4, 4], constraint: 0),
+        ]
+        return ProductRefutation(domainSizes: [5, 5], entries: entries)
+    }
+
+    /// The hand-worked certificate of r03-g07-cx-pump (amplitude modes 1 and 3; crown 0 needs 1,024 (a + b) in
+    /// 1,920 … 2,176, so a + b = 2; crown 1 needs h(4) = 686 a − 365 b in −128 … 128). a ≤ −1: ring 0 reaches at most
+    /// 1,024 a + 2,048 < 1,920. a = 2: ring 4 is at least 1,372 − 730 = 642 > 128. a = 0: only b = 2 passes crown 0,
+    /// and h(4) = −730. a = 1: only b = 1 passes crown 0, and h(4) = 321. 13 dead ends.
+    static func pumpCertificate() -> ProductRefutation {
+        let entries: [RefutationEntry] = [
+            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
+            .deadEnd(prefix: [2, 0], constraint: 0), .deadEnd(prefix: [2, 1], constraint: 0),
+            .deadEnd(prefix: [2, 2], constraint: 0), .deadEnd(prefix: [2, 3], constraint: 0),
+            .deadEnd(prefix: [2, 4], constraint: 1), .deadEnd(prefix: [3, 0], constraint: 0),
+            .deadEnd(prefix: [3, 1], constraint: 0), .deadEnd(prefix: [3, 2], constraint: 0),
+            .deadEnd(prefix: [3, 3], constraint: 1), .deadEnd(prefix: [3, 4], constraint: 0),
+            .deadEnd(prefix: [4], constraint: 1),
+        ]
+        return ProductRefutation(domainSizes: [5, 5], entries: entries)
     }
 
     /// The small level `id` (see the file header; terms are written (mode, level) in slot order).
@@ -332,11 +368,11 @@ enum FountainSolverFixtures {
 
     // MARK: Brute force
 
-    /// What the brute force found from one start.
+    /// What the brute force found from one start (shared with `BesselFountainReplayTests`).
     struct Brute {
         /// The best raising setting within the pump, nil when none.
         let target: FountainSetting?
-        /// Its step count from the start.
+        /// Its step count from the start (0 when there is none).
         let steps: Int
         /// Its adjustable slots whose term differs from the start.
         let changed: Int
@@ -344,6 +380,11 @@ enum FountainSolverFixtures {
         let solutions: [[Int]]
         /// The number of raising settings when the pump is ignored (counterexample 2).
         let pumpBlind: Int
+        /// The number of settings within the pump (every board), rising or not.
+        let withinPump: Int
+
+        /// The fewest steps from the start to a raising setting within the pump, nil when there is none.
+        var fewestSteps: Int? { target == nil ? nil : steps }
     }
 
     /// The step count and changed slots from `start` to `target` over the adjustable slots: `RingTurns.distance` on
@@ -375,12 +416,15 @@ enum FountainSolverFixtures {
         var bestChanged: Int = 0
         var solutions: [[Int]] = []
         var pumpBlind: Int = 0
+        var withinPump: Int = 0
         for index in 0..<total {
             let vector: [Int] = values(level, index: index)
             let candidate: FountainSetting = setting(level, values: vector)
+            let within: Bool = pumpUsed(candidate) <= level.pump
+            if within { withinPump += 1 }
             guard Basin.judge(level, setting: candidate).rises else { continue }
             pumpBlind += 1
-            guard pumpUsed(candidate) <= level.pump else { continue }
+            guard within else { continue }
             solutions.append(vector)
             let c: (steps: Int, changed: Int) = cost(level, from: start, to: candidate)
             if target == nil || c.steps < bestSteps || (c.steps == bestSteps && c.changed < bestChanged) {
@@ -390,7 +434,13 @@ enum FountainSolverFixtures {
             }
         }
         return Brute(target: target, steps: bestSteps, changed: bestChanged, solutions: solutions,
-                     pumpBlind: pumpBlind)
+                     pumpBlind: pumpBlind, withinPump: withinPump)
+    }
+
+    /// ``brute(_:start:)`` from the level's start, or nil when the level has more than ``settingLimit`` settings.
+    static func bruteIfSmall(_ level: Level) -> Brute? {
+        guard settingCount(level) != nil else { return nil }
+        return brute(level, start: level.startSetting)
     }
 
     /// The steps of research D5 from `start` to `target`: first, slot by slot, the mode steps (`RingTurns.plan` on
@@ -965,14 +1015,7 @@ enum FountainSolverFixtures {
         #expect(Basin.judge(level, setting: rising).rises)
         #expect(Basin.judge(level, setting: rising).pumpUsed == 3)
         #expect(!Puzzle(level: level).isBoard(rising))
-        let entries: [RefutationEntry] = [
-            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
-            .deadEnd(prefix: [2], constraint: 0), .deadEnd(prefix: [3], constraint: 1),
-            .deadEnd(prefix: [4, 0], constraint: 0), .deadEnd(prefix: [4, 1], constraint: 0),
-            .deadEnd(prefix: [4, 2], constraint: 0), .deadEnd(prefix: [4, 3], constraint: 2),
-            .deadEnd(prefix: [4, 4], constraint: 0),
-        ]
-        let expected: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
+        let expected: ProductRefutation = Small.pumpForgottenCertificate()
         let result: FountainSolverResult = try Solver.solve(level)
         #expect(result == .unsolvable(work: 11, certificate: expected))
         #expect(try Self.checkedCount(level, expected) == 0)
@@ -989,17 +1032,7 @@ enum FountainSolverFixtures {
         let level: Level = try Counter.second()
         #expect(level.id == "r03-g07-cx-pump")
         #expect(level.certifiedImpossible)
-        let entries: [RefutationEntry] = [
-            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
-            .deadEnd(prefix: [2, 0], constraint: 0), .deadEnd(prefix: [2, 1], constraint: 0),
-            .deadEnd(prefix: [2, 2], constraint: 0), .deadEnd(prefix: [2, 3], constraint: 0),
-            .deadEnd(prefix: [2, 4], constraint: 1),
-            .deadEnd(prefix: [3, 0], constraint: 0), .deadEnd(prefix: [3, 1], constraint: 0),
-            .deadEnd(prefix: [3, 2], constraint: 0), .deadEnd(prefix: [3, 3], constraint: 1),
-            .deadEnd(prefix: [3, 4], constraint: 0),
-            .deadEnd(prefix: [4], constraint: 1),
-        ]
-        let expected: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
+        let expected: ProductRefutation = Small.pumpCertificate()
         #expect(try Solver.solve(level) == .unsolvable(work: 16, certificate: expected))
         #expect(try Self.checkedCount(level, expected) == 0)
         let plain: FountainSolverResult = try Solver.solve(level, start: nil, budget: 100, checkAtFullDepth: true)

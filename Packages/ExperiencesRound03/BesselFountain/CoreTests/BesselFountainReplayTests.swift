@@ -3,10 +3,11 @@
 // contracts/bessel-fountain-solver.md). The public checks of Bessel Fountain's solver output, the replay digest and the
 // shared pipeline:
 // - Certificates: every certificate of the ten R03-G07-01 fixtures (bf-03-pump and r03-g07-cx-pump unsolvable), of
-//   r03-g07-cx-pump-forgotten and of r03-g07-r-wide is accepted by `verifyCertificate`, which returns the count of an
-//   independent brute force over every domain index vector of the adjustable slots (terms built here, mode-major then
-//   level −L … L; judged by `BesselFountainBasin.judge(...).rises` and Σ |level| ≤ pump over every slot); the listed
-//   solutions equal the brute force's, and the brute force's within-pump and rising counts equal the R03-G07-01
+//   r03-g07-cx-pump-forgotten and of r03-g07-r-wide is accepted by `verifyCertificate`, which returns the count of
+//   the brute force shared with the solver tests (`BesselFountainSolverTests.bruteIfSmall`: every domain index vector
+//   of the adjustable slots in odometer order, judged by `BesselFountainBasin.judge(...).rises` and Σ |level| ≤ pump
+//   over every slot); the domains built here (mode-major then level −L … L) give the certificate's domain sizes; the
+//   listed solutions equal the brute force's, and the brute force's within-pump and rising counts equal the R03-G07-01
 //   `reachableCounts` and `risingCounts`. fx-small is unique (1), bf-09-twelve (3) and bf-10-rim (107) are
 //   multi-solution. Two hand-worked certificates (cx-pump and cx-pump-forgotten) are accepted and equal the solver's.
 //   Refused: domain sizes of another level (size), a dead end whose constraint some completion meets (notViolated,
@@ -32,13 +33,15 @@
 // Pinning rule (tasks.md, Fixtures): a pinned value "RECORD" prints the computed digest and records an issue; the lead
 // pins the value after two host runs agree.
 //
-// Levels defined here (hand-worked from the R 8 table rows D₈(1) = 1,024, 1,001, …; D₈(2) = 1,024, 906, …):
-// - r03-g07-cx-pump-forgotten (research D14): amplitude slots of modes 1 and 2, L 2, pump 2; crowns (0, 2,944 … 3,200)
-//   and (1, 2,844 … 2,972). h(0) = 1,024 (a + b) needs a + b = 3 and h(1) = 1,001 a + 906 b in the window holds only
-//   for (a, b) = (2, 1) (2,908; (1, 2) gives 2,813): it rises but draws 3 > 2, so the level is unsolvable.
-// - r03-g07-r-wide: two amplitude slots of mode 1, L 2, pump 4; crown (0, 1,024 … 4,096): rises exactly when
-//   a + b ∈ 1 … 4, 4 + 3 + 2 + 1 = 10 settings, all within the pump. From (2, 1) the accepted moves (slot 0 −1,
-//   slot 1 ±1; slot 0 +1 is refused by ±L) reach a + b = 2, 4 and 2: all rise, so `noContrast`.
+// Levels used here (hand-worked from the R 8 table rows D₈(1) = 1,024, 1,001, …; D₈(2) = 1,024, 906, …):
+// - r03-g07-cx-pump-forgotten (research D14; the shared fixture `FountainSolverFixtures.pumpForgotten()`, which also
+//   holds its hand-worked certificate and that of r03-g07-cx-pump): amplitude slots of modes 1 and 2, L 2, pump 2;
+//   crowns (0, 2,944 … 3,200) and (1, 2,844 … 2,972). h(0) = 1,024 (a + b) needs a + b = 3 and h(1) = 1,001 a + 906 b
+//   in the window holds only for (a, b) = (2, 1) (2,908; (1, 2) gives 2,813): it rises but draws 3 > 2, so the level
+//   is unsolvable.
+// - r03-g07-r-wide (defined here): two amplitude slots of mode 1, L 2, pump 4; crown (0, 1,024 … 4,096): rises
+//   exactly when a + b ∈ 1 … 4, 4 + 3 + 2 + 1 = 10 settings, all within the pump. From (2, 1) the accepted moves
+//   (slot 0 −1, slot 1 ±1; slot 0 +1 is refused by ±L) reach a + b = 2, 4 and 2: all rise, so `noContrast`.
 // Explicit types, plain loops; no closure literals inside expectations.
 import Foundation
 import Testing
@@ -57,22 +60,15 @@ import VisualCoreSimulation
     typealias LT = BesselFountainLevelTests
     typealias CX = FountainCounterexampleFixture
     typealias PF = FountainPlayFixture
+    typealias Small = FountainSolverFixtures
+    typealias ST = BesselFountainSolverTests
+    typealias Brute = BesselFountainSolverTests.Brute
 
     /// The pinned digest of ``script()`` on r03-g07-fx-small. "RECORD" until the lead pins the value printed by two
     /// agreeing host runs (T-R03G0702-011); the simulators must reproduce it.
     static let pinnedDigest: String = "cb7a784f2cf7dbb494fb583acbf5ee0196921480d2b53d9adee8270cda4d8e09"
 
-    /// The largest setting space the brute force walks: 4,096.
-    static let bruteForceLimit: Int = 4_096
-
     // MARK: - Levels
-
-    /// r03-g07-cx-pump-forgotten (research D14): unsolvable, because its only rising setting draws 3 from a pump of 2.
-    static func pumpForgotten() throws -> Level {
-        try Level(id: "r03-g07-cx-pump-forgotten", rings: 8, limit: 2, pump: 2,
-                  slots: [PF.slot(.amplitude, [1], 1, 0), PF.slot(.amplitude, [2], 2, 0)],
-                  crowns: [PF.crown(0, 2_944, 3_200), PF.crown(1, 2_844, 2_972)], lids: [], budget: 6)
-    }
 
     /// r03-g07-r-wide: two amplitude slots of mode 1 (L 2, pump 4) under one wide crown (0, 1,024 … 4,096); 10 of 25
     /// settings rise (a + b in 1 … 4).
@@ -95,21 +91,11 @@ import VisualCoreSimulation
         var result: [Level] = []
         result.append(try LT.pumped())
         result.append(try CX.second())
-        result.append(try pumpForgotten())
+        result.append(try Small.pumpForgotten())
         return result
     }
 
     // MARK: - Helpers
-
-    /// The brute force of a level: the rising settings within the pump (count, index vectors in odometer order and
-    /// the fewest steps to one of them), the settings within the pump, and the rising settings ignoring the pump.
-    struct Brute {
-        let count: Int
-        let solutions: [[Int]]
-        let fewestSteps: Int?
-        let withinPump: Int
-        let risingAnyPump: Int
-    }
 
     /// The adjustable slots of `level`, recomputed from the slot kinds.
     static func adjustable(_ level: Level) -> [Int] {
@@ -129,62 +115,6 @@ import VisualCoreSimulation
             result.append(terms)
         }
         return result
-    }
-
-    /// The steps from `from` to `to` on `slot`: the ring distance of the modes on the allowed list plus |Δlevel|.
-    static func slotSteps(_ level: Level, slot: Int, from: DrumTerm, to: DrumTerm) -> Int {
-        let modes: [Int] = level.slots[slot].modes
-        let first: Int = modes.firstIndex(of: from.mode) ?? 0
-        let second: Int = modes.firstIndex(of: to.mode) ?? 0
-        let forward: Int = abs(second - first)
-        return min(forward, modes.count - forward) + abs(to.level - from.level)
-    }
-
-    /// The independent brute force over every domain index vector in odometer order (last slot fastest); nil above
-    /// 4,096 settings. A setting rises when `judge(...).rises`; it is within the pump when Σ |level| over every slot,
-    /// fixed slots included, is at most the pump.
-    static func bruteForce(_ level: Level) -> Brute? {
-        let slots: [Int] = adjustable(level)
-        let terms: [[DrumTerm]] = domains(level)
-        var total: Int = 1
-        for domain in terms {
-            total *= domain.count
-            if total > bruteForceLimit { return nil }
-        }
-        let start: FountainSetting = level.startSetting
-        var values: [Int] = Array(repeating: 0, count: slots.count)
-        var count: Int = 0
-        var solutions: [[Int]] = []
-        var fewest: Int? = nil
-        var within: Int = 0
-        var risingAny: Int = 0
-        for _ in 0..<total {
-            var setting: FountainSetting = start
-            for position in 0..<slots.count { setting.slots[slots[position]] = terms[position][values[position]] }
-            var drawn: Int = 0
-            for term in setting.slots { drawn += abs(term.level) }
-            let rises: Bool = Basin.judge(level, setting: setting).rises
-            if drawn <= level.pump { within += 1 }
-            if rises { risingAny += 1 }
-            if rises && drawn <= level.pump {
-                count += 1
-                solutions.append(values)
-                var steps: Int = 0
-                for slot in slots {
-                    steps += slotSteps(level, slot: slot, from: start.slots[slot], to: setting.slots[slot])
-                }
-                if let best = fewest, best <= steps {} else { fewest = steps }
-            }
-            var position: Int = slots.count - 1
-            while position >= 0 {
-                values[position] += 1
-                if values[position] < terms[position].count { break }
-                values[position] = 0
-                position -= 1
-            }
-        }
-        return Brute(count: count, solutions: solutions, fewestSteps: fewest, withinPump: within,
-                     risingAnyPump: risingAny)
     }
 
     /// The solver's witness and certificate of `level` from `start`: the witness of a solved or trivial result (nil
@@ -267,39 +197,6 @@ import VisualCoreSimulation
         level.crowns.count + level.lids.count + 1
     }
 
-    /// The hand-worked certificate of r03-g07-cx-pump-forgotten (domain index i is level i − 2). Crown 0 (constraint
-    /// 0) needs 1,024 (a + b) in 2,944 … 3,200, crown 1 (constraint 1) needs 1,001 a + 906 b in 2,844 … 2,972, the pump
-    /// (constraint 2) Σ |level| ≤ 2. a ≤ 0: ring 0 reaches at most 1,024 a + 2,048 < 2,944. a = 1: ring 1 reaches at
-    /// most 1,001 + 1,812 = 2,813 < 2,844. a = 2: b = −2, −1, 0, 2 give 0, 1,024, 2,048, 4,096 at ring 0; b = 1 rises
-    /// (3,072 and 2,908) but draws 3.
-    static func pumpForgottenCertificate() -> ProductRefutation {
-        let entries: [RefutationEntry] = [
-            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
-            .deadEnd(prefix: [2], constraint: 0), .deadEnd(prefix: [3], constraint: 1),
-            .deadEnd(prefix: [4, 0], constraint: 0), .deadEnd(prefix: [4, 1], constraint: 0),
-            .deadEnd(prefix: [4, 2], constraint: 0), .deadEnd(prefix: [4, 3], constraint: 2),
-            .deadEnd(prefix: [4, 4], constraint: 0),
-        ]
-        return ProductRefutation(domainSizes: [5, 5], entries: entries)
-    }
-
-    /// The hand-worked certificate of r03-g07-cx-pump (amplitude modes 1 and 3; crown 0 needs 1,024 (a + b) in
-    /// 1,920 … 2,176, so a + b = 2; crown 1 needs h(4) = 686 a − 365 b in −128 … 128). a ≤ −1: ring 0 reaches at most
-    /// 1,024 a + 2,048 < 1,920. a = 2: ring 4 is at least 1,372 − 730 = 642 > 128. a = 0: only b = 2 passes crown 0,
-    /// and h(4) = −730. a = 1: only b = 1 passes crown 0, and h(4) = 321.
-    static func pumpCertificate() -> ProductRefutation {
-        let entries: [RefutationEntry] = [
-            .deadEnd(prefix: [0], constraint: 0), .deadEnd(prefix: [1], constraint: 0),
-            .deadEnd(prefix: [2, 0], constraint: 0), .deadEnd(prefix: [2, 1], constraint: 0),
-            .deadEnd(prefix: [2, 2], constraint: 0), .deadEnd(prefix: [2, 3], constraint: 0),
-            .deadEnd(prefix: [2, 4], constraint: 1), .deadEnd(prefix: [3, 0], constraint: 0),
-            .deadEnd(prefix: [3, 1], constraint: 0), .deadEnd(prefix: [3, 2], constraint: 0),
-            .deadEnd(prefix: [3, 3], constraint: 1), .deadEnd(prefix: [3, 4], constraint: 0),
-            .deadEnd(prefix: [4], constraint: 1),
-        ]
-        return ProductRefutation(domainSizes: [5, 5], entries: entries)
-    }
-
     // MARK: - Certificates (T-R03G0702-009)
 
     @Test func bruteForceAgreesWithTheLevelFixtures() throws {
@@ -307,19 +204,19 @@ import VisualCoreSimulation
         #expect(levels.count == LT.reachableCounts.count)
         for index in 0..<levels.count {
             let level: Level = levels[index]
-            guard let brute = Self.bruteForce(level) else {
+            guard let brute = ST.bruteIfSmall(level) else {
                 Issue.record("\(level.id): more than 4,096 settings")
                 continue
             }
             #expect(brute.withinPump == LT.reachableCounts[index], "\(level.id): settings within the pump")
-            #expect(brute.count == LT.risingCounts[index], "\(level.id): rising settings")
+            #expect(brute.solutions.count == LT.risingCounts[index], "\(level.id): rising settings")
         }
-        let wide: Brute? = Self.bruteForce(try Self.wide())
-        #expect(wide?.count == 10)
+        let wide: Brute? = ST.bruteIfSmall(try Self.wide())
+        #expect(wide?.solutions.count == 10)
         #expect(wide?.withinPump == 25)
-        let forgotten: Brute? = Self.bruteForce(try Self.pumpForgotten())
-        #expect(forgotten?.count == 0)
-        #expect(forgotten?.risingAnyPump == 1, "one rising setting, beyond the pump")
+        let forgotten: Brute? = ST.bruteIfSmall(try Small.pumpForgotten())
+        #expect(forgotten?.solutions.count == 0)
+        #expect(forgotten?.pumpBlind == 1, "one rising setting, beyond the pump")
         #expect(forgotten?.withinPump == 13)
     }
 
@@ -328,7 +225,7 @@ import VisualCoreSimulation
         var unique: Int = 0
         var multiple: Int = 0
         for level in try Self.solvableLevels() {
-            guard let expected = Self.bruteForce(level) else {
+            guard let expected = ST.bruteIfSmall(level) else {
                 Issue.record("\(level.id): more than 4,096 settings")
                 continue
             }
@@ -338,12 +235,12 @@ import VisualCoreSimulation
                 continue
             }
             let proven: Int = try Replay.verifyCertificate(level, certificate)
-            #expect(proven == expected.count, "\(level.id): proven count")
+            #expect(proven == expected.solutions.count, "\(level.id): proven count")
             #expect(certificate.solutions == expected.solutions, "\(level.id): listed solutions")
             #expect(certificate.domainSizes == Replay.domainSizes(level), "\(level.id): domain sizes")
             if let witness = found.witness {
-                #expect(witness.raisingSettings == expected.count, "\(level.id): raising settings")
-                #expect(witness.isUnique == (expected.count == 1), "\(level.id): uniqueness flag")
+                #expect(witness.raisingSettings == expected.solutions.count, "\(level.id): raising settings")
+                #expect(witness.isUnique == (expected.solutions.count == 1), "\(level.id): uniqueness flag")
                 #expect(witness.stepCount == expected.fewestSteps, "\(level.id): fewest steps")
             } else {
                 Issue.record("\(level.id): solvable")
@@ -359,7 +256,7 @@ import VisualCoreSimulation
 
     @Test func unsolvableLevelsAreProvenUnsolvable() throws {
         for level in try Self.unsolvableLevels() {
-            #expect(Self.bruteForce(level)?.count == 0, "\(level.id): no rising setting within the pump")
+            #expect(ST.bruteIfSmall(level)?.solutions.count == 0, "\(level.id): no rising setting within the pump")
             switch try Solver.solve(level) {
             case .unsolvable(_, let kept):
                 guard let certificate = kept else {
@@ -375,7 +272,7 @@ import VisualCoreSimulation
             }
         }
         // cx-pump-forgotten: (+2, +1) rises, but draws 3 from a pump of 2.
-        let forgotten: Level = try Self.pumpForgotten()
+        let forgotten: Level = try Small.pumpForgotten()
         let over: FountainSetting = PF.setting([PF.term(1, 2), PF.term(2, 1)])
         let judgement: FountainJudgement = Basin.judge(forgotten, setting: over)
         #expect(judgement.rises)
@@ -389,7 +286,7 @@ import VisualCoreSimulation
     @Test func uniqueAndMultiSolutionLevelsAreProven() throws {
         let cases: [(Level, Int)] = [(try LT.fxSmall(), 1), (try LT.twelve(), 3), (try LT.rim(), 107)]
         for (level, count) in cases {
-            #expect(Self.bruteForce(level)?.count == count, "\(level.id): brute force")
+            #expect(ST.bruteIfSmall(level)?.solutions.count == count, "\(level.id): brute force")
             guard let certificate = try Self.certificate(level) else {
                 Issue.record("\(level.id): no certificate")
                 continue
@@ -406,7 +303,7 @@ import VisualCoreSimulation
 
     @Test func handWrittenCertificatesAreAcceptedAndEqualTheSolvers() throws {
         let cases: [(Level, ProductRefutation)] = [
-            (try Self.pumpForgotten(), Self.pumpForgottenCertificate()), (try CX.second(), Self.pumpCertificate()),
+            (try Small.pumpForgotten(), Small.pumpForgottenCertificate()), (try CX.second(), Small.pumpCertificate()),
         ]
         for (level, certificate) in cases {
             #expect(Self.refusal(level, certificate) == nil, "\(level.id): accepted")
@@ -420,7 +317,7 @@ import VisualCoreSimulation
         #expect(Replay.domainSizes(try LT.fxSmall()) == [15, 5])
         #expect(Replay.domainSizes(try LT.fixedJet()) == [7, 14])
         #expect(Replay.domainSizes(try LT.rim()) == [5, 10, 5, 10])
-        #expect(Replay.domainSizes(try Self.pumpForgotten()) == [5, 5])
+        #expect(Replay.domainSizes(try Small.pumpForgotten()) == [5, 5])
         for level in try LT.fixtures() {
             let terms: [[DrumTerm]] = Self.domains(level)
             var sizes: [Int] = []
@@ -430,12 +327,12 @@ import VisualCoreSimulation
     }
 
     @Test func wrongDomainSizesAreRefused() throws {
-        let error: RefutationError? = Self.refusal(try LT.fxSmall(), Self.pumpForgottenCertificate())
+        let error: RefutationError? = Self.refusal(try LT.fxSmall(), Small.pumpForgottenCertificate())
         if case .size = error {} else { Issue.record("expected a size refusal, got \(String(describing: error))") }
         #expect(error?.reasonCode == "vc.refutation.size")
-        let entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        let entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         let short: ProductRefutation = ProductRefutation(domainSizes: [5], entries: entries)
-        let forgotten: Level = try Self.pumpForgotten()
+        let forgotten: Level = try Small.pumpForgotten()
         if case .size = Self.refusal(forgotten, short) {} else { Issue.record("expected a size refusal") }
         let swapped: ProductRefutation = ProductRefutation(domainSizes: [5, 15], entries: [.deadEnd(prefix: [],
                                                                                                     constraint: 0)])
@@ -443,9 +340,9 @@ import VisualCoreSimulation
     }
 
     @Test func deadEndWhoseConstraintSomeCompletionMeetsIsRefused() throws {
-        let level: Level = try Self.pumpForgotten()
+        let level: Level = try Small.pumpForgotten()
         // Prefix [3] (a = +1): crown 0 can still be met (b = +2 gives 3,072).
-        var entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        var entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         entries[3] = .deadEnd(prefix: [3], constraint: 0)
         let met: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
         let error: RefutationError? = Self.refusal(level, met)
@@ -453,7 +350,7 @@ import VisualCoreSimulation
         #expect(error?.reasonCode == "vc.refutation.notViolated")
         // (+2, +1) passes both crowns, so only the pump (constraint 2) is violated there; numbers outside never are.
         for constraint in [0, 1, -1, 3] {
-            var tampered: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+            var tampered: [RefutationEntry] = Small.pumpForgottenCertificate().entries
             tampered[7] = .deadEnd(prefix: [4, 3], constraint: constraint)
             let certificate: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: tampered)
             #expect(Self.refusal(level, certificate) == RefutationError.notViolated(entry: 7),
@@ -494,10 +391,10 @@ import VisualCoreSimulation
     }
 
     @Test func gapIsRefused() throws {
-        var entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        var entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         entries.remove(at: 1)
         let tampered: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
-        let error: RefutationError? = Self.refusal(try Self.pumpForgotten(), tampered)
+        let error: RefutationError? = Self.refusal(try Small.pumpForgotten(), tampered)
         #expect(error == RefutationError.gap(entry: 1))
         #expect(error?.reasonCode == "vc.refutation.gap")
         let small: Level = try LT.fxSmall()
@@ -515,10 +412,10 @@ import VisualCoreSimulation
     }
 
     @Test func overlapIsRefused() throws {
-        var entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        var entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         entries.insert(entries[1], at: 2)
         let tampered: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
-        let error: RefutationError? = Self.refusal(try Self.pumpForgotten(), tampered)
+        let error: RefutationError? = Self.refusal(try Small.pumpForgotten(), tampered)
         #expect(error == RefutationError.overlap(entry: 2))
         #expect(error?.reasonCode == "vc.refutation.overlap")
         let small: Level = try LT.fxSmall()
@@ -537,10 +434,10 @@ import VisualCoreSimulation
 
     @Test func listedSolutionThatDoesNotRiseIsRefused() throws {
         // cx-pump-forgotten: (+2, −2) listed as a solution (ring 0 reads 0).
-        var entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        var entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         entries[4] = .solution([4, 0])
         let tampered: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
-        let error: RefutationError? = Self.refusal(try Self.pumpForgotten(), tampered)
+        let error: RefutationError? = Self.refusal(try Small.pumpForgotten(), tampered)
         #expect(error == RefutationError.notSolved(entry: 4))
         #expect(error?.reasonCode == "vc.refutation.notSolved")
         // fx-small: the solver's first dead end expanded into listed settings, none of which rises.
@@ -574,8 +471,8 @@ import VisualCoreSimulation
 
     @Test func listedSolutionBeyondThePumpIsRefused() throws {
         // cx-pump-forgotten: (+2, +1) rises (judged by crowns and lids alone) but draws 3 from a pump of 2.
-        let level: Level = try Self.pumpForgotten()
-        var entries: [RefutationEntry] = Self.pumpForgottenCertificate().entries
+        let level: Level = try Small.pumpForgotten()
+        var entries: [RefutationEntry] = Small.pumpForgottenCertificate().entries
         entries[7] = .solution([4, 3])
         let tampered: ProductRefutation = ProductRefutation(domainSizes: [5, 5], entries: entries)
         #expect(Self.refusal(level, tampered) == RefutationError.notSolved(entry: 7))

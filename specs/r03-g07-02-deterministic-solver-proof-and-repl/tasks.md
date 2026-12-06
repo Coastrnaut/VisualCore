@@ -184,7 +184,7 @@ Coverage:
   only with its committed suite unchanged and passing (host, then the ci-local halves), and rewrite every touched
   game's package manifest (`check_package_manifest.py --experience <id> --write`) in the same commit. Prism
   Symphony's tracker and Color Alchemy Spires' and Harmonic Helix's contrast loops keep their own rule (research §0). — Verified 2026-12-06: 2026-12-06: host-adopt exit 0 (five Core suites, test files unchanged), ci-local-a-r2 and ci-local-b-r2 exit 0, five manifests rewritten and PASS
-- [ ] T-R03G0702-020 Merge the duplicated test fixture and brute force of `BesselFountainSolverTests.swift` and
+- [X] T-R03G0702-020 Merge the duplicated test fixture and brute force of `BesselFountainSolverTests.swift` and
   `BesselFountainReplayTests.swift` per the owner reuse ruling and plan §Project Structure (unrequested): one
   `r03-g07-cx-pump-forgotten` builder (`FountainSolverFixtures.pumpForgotten()`) and one brute force, used by both
-  suites, with every assertion and count unchanged; evidence a host run of `BesselFountainCoreTests`.
+  suites, with every assertion and count unchanged; evidence a host run of `BesselFountainCoreTests`. — Verified 2026-12-06: 2026-12-06: ci-local-a-r2 exit 0, BesselFountainCoreTests 104 tests in 7 suites unchanged
