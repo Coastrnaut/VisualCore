@@ -243,9 +243,12 @@
   most 2/255 (SC-008). — Verified 2026-12-05: gl-input-26 and gl-stills-27 with TEST_RUNNER_VC_WRITE_STILLS exported in
   the shell: 9 stills each in docs/apps/gradient-locksmith/stills-input/ios27 and ios26; stills-compare exit 0, worst
   0/255 (byte-identical)
-- [ ] T-R03G0606-031 (lead) Docs: README (R03-G06 row, date), both package READMEs (the lifts),
-  `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of
-  the six games.
+- [X] T-R03G0606-031 (lead) Docs: README (R03-G06 row, date), both package READMEs (the lifts),
+  `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of the
+  six games. — Verified 2026-12-05: README row drafted for the record; VisualCore and VisualCoreRendering READMEs (lifts
+  L1-L9); docs/automatedtesting.md Last updated and an R03-G06-06 entry; public-api exit 0 (baseline matches, 0
+  undocumented); documented-api for the Scene and Experience folders of six games exit 0; five package manifests
+  rewritten and passing (Gradient Locksmith has none before R03-G06-10)
 - [ ] T-R03G0606-032 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
   chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last.
 - [ ] T-R03G0606-033 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
