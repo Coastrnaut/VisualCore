@@ -36,8 +36,7 @@ Canonical overrides:
   the product search, the refutation certificate and its checker, the fingerprint chain, `PuzzleReplay` and the ring
   arithmetic. The sound prefix judgement the search needs already exists in the basin (R03-G07-01 built and tested it
   for the counterexample proof), so no second judge is written. The plan audits the earlier solvers for any further
-  game-free piece this solver would copy (for example the choice of the cheapest solution with its tie-break) and
-  lifts what a second game would repeat.
+  game-free piece this solver would copy; the second clarification session settles the two it found.
 - **Model:** R03-G06-02 (Gradient Locksmith's solver) supplies the result shape: a witness of fewest moves, a
   refutation certificate as the uniqueness proof, a contrast and a replay digest. In the source's words the solver is
   a "bounded integer-frequency enumeration": the variables are the adjustable slots' terms, each a whole mode number
@@ -105,6 +104,63 @@ and on every platform.
   slot at its term, every amplitude slot at its mode, every full slot's mode in its allowed list, every level within
   ±L and Σ |level| within the pump. A new public `BesselFountainPuzzle.isBoard(_:)` states this rule. Verification
   always starts from the level's start setting; a solve with another start serves queries only.
+
+### Session 2026-12-06 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome`, `RefutationChecker.verify(_:violates:solves:)
+throws(RefutationError) -> Int`, `PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)`,
+`RingTurns.distance` and `plan`; in `BesselFountainCore`: `BesselFountainBasin.domain(_:slot:)`, `assigned(_:prefix:)`,
+`firstViolation(_:assigned:) -> FountainViolation?` (`kind`, `constraint`), `violates(_:assigned:constraint:)`,
+`judge(_:setting:) -> FountainJudgement` (`reason`, `rises`, `pumpUsed`), `BesselFountainPuzzle` (`moves(in:)`,
+`apply(_:to:)`, `isSolved(_:)`), `BesselFountainAction.step(slot:dial:direction:control:tick:)` with
+`controlID(slot:dial:)` ("slot.<s>.mode" or "slot.<s>.level") and `.commit(control:tick:)`, and
+`BesselFountainPlay.committedStatus`; and in `GradientLocksmithCore`: `GradientLocksmithSolver` (its private
+`Tracker` and `contrast`) and `GradientLocksmithReplay`.
+
+- Q: How does the search ask for a dead end, and how does the certificate checker judge one named constraint? → A:
+  The search's `violated(prefix)` is `firstViolation(level, assigned: assigned(level, prefix: prefix))?.constraint` at
+  every prefix length, the root included (fixed slots alone can already fail a constraint). The domain sizes are
+  `domain(level, slot:).count` for each adjustable slot, and a value is an index into that list.
+  - The checker's `violates(prefix, c)` is `violates(level, assigned: assigned(level, prefix: prefix), constraint: c)`
+    for a prefix no longer than the adjustable slots (false otherwise).
+  - `solves(setting)` holds exactly when the setting has one value per adjustable slot and `firstViolation` of the
+    full assignment is nil (every crown met, no lid touched, the pump not overrun).
+  - Rejected: a second judgement for the checker; the basin's interval form is already exact on full settings and
+    sound on prefixes (R03-G07-01).
+- Q: Which start settings are accepted, and with which errors? → A: `public func isBoard(_ state: FountainSetting) ->
+  Bool` on `BesselFountainPuzzle`, with the rule of clarification 8. `FountainSolverError.budget(Int)` for a budget
+  outside 1 … 100,000,000 and `.start("board")` otherwise, both with the reason code `r3-g07.solver`, checked before
+  any work (budget first).
+- Q: What are the public names of the solver, the witness and the replay? → A: Mirroring R03-G06-02:
+  - `BesselFountainSolver.solve(_:start:budget:) throws(FountainSolverError) -> FountainSolverResult`, with
+    `defaultBudget` 2,000,000, `maxBudget` 100,000,000 and `certificateLimit` 65,536, plus `constraintCount(_:)`
+    (crowns + lids + 1) and `stepCount(_:from:to:)` (clarification 3);
+  - `FountainSolverResult`: `solved(FountainWitness)`, `trivial(FountainWitness)`, `unsolvable(work:certificate:)`,
+    `undecided(work:)`;
+  - `FountainWitness` (`target`, `steps`, `changedSlots`, `raisingSettings`, `work`, `contrast`, `certificate`, plus
+    the computed `stepCount` and `isUnique`) and `FountainContrast(move: FountainMove, reason: FountainReason)`;
+  - `BesselFountainReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`,
+    `verifyCertificate(_:_:)` and `pipelineParts(_:)`.
+- Q: How are the witness steps played, given the move budget and the impossibility flag? → A:
+  `BesselFountainReplay.actions(for:)` turns witness step i (0-based) into `.step(slot:dial:direction:control:
+  controlID(slot:dial:), tick: i + 1)`, then `.commit(control: "commit", tick: n + 1)`.
+  - The play ends in `solved` exactly when n ≤ the level's budget and the level is not `certifiedImpossible`.
+  - Past the budget the play refuses step n + 1… with `budgetExhausted`; a `certifiedImpossible` level fails its
+    commit with `.impossible`. `verify` returns false in both cases, and the puzzle-contract check of the steps still
+    runs.
+  - The contrast's play test (witness, contrast, commit gives `blocked(reason)`) runs where n + 1 < budget and the
+    level is not `certifiedImpossible`; elsewhere the reason is compared with the judgement.
+- Q: Two loops are repeated by the earlier solvers: the keeper of the cheapest solution (a `Tracker` in Color Alchemy
+  Spires, Gradient Locksmith, Harmonic Archipelago, Prism Symphony and Ripple Clockwork) and the contrast search (the
+  first accepted move from the target that does not solve, with its reason, in six solvers). Are they lifted? → A:
+  Yes, under the owner's reuse ruling, where they are game-free. The plan reads all of them, states the exact common
+  rule (cost, then changed variables, first of a tie in odometer order; the first accepted, unsolved successor in the
+  rules' move order), and lifts each rule that at least two solvers share exactly into VisualCoreSimulation with `///`
+  docs, tests and an API baseline update. Bessel Fountain uses the lifted pieces; each earlier solver adopts them in
+  this gate's convergence only where its suite stays unchanged, and keeps its own code otherwise, with the reason
+  recorded.
+  - Rejected: writing a sixth private tracker and a seventh private contrast loop.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -244,9 +300,10 @@ every platform, and a changed action changes it.
   start that is not a board of the level (clarification 8), MUST be refused with a typed error (`r3-g07.solver`;
   budget checked first).
 - **FR-R03G0702-012**: The witness MUST convert to the R03-F07 shape, and `PuzzleValidator.certify` MUST agree with it
-  on small levels. New game code goes into new files of `BesselFountainCore`, with tests in `BesselFountainCoreTests`;
-  any game-free piece found by the reuse audit goes into VisualCore with `///` docs, an API baseline update and its own
-  tests.
+  on small levels. New game code goes into new files of `BesselFountainCore`, with tests in `BesselFountainCoreTests`.
+  The cheapest-solution keeper and the contrast search MUST be shared, game-free VisualCoreSimulation pieces with
+  `///` docs, an API baseline update and their own tests where two earlier solvers share the rule exactly
+  (clarification session 2, question 5); the earlier solvers adopt them only with their suites unchanged.
 
 ### Input schema (proposal)
 
@@ -307,7 +364,7 @@ Impossible states, each refused or never produced:
   on at least 5 small levels. At least 4 invalid inputs are refused with `r3-g07.solver`.
 - **SC-R03G0702-008**:
   - The host and simulator tests pass, and the CI job runs them.
-  - The VisualCore API baseline changes only by a lifted shared piece, if the audit finds one.
+  - The VisualCore API baseline changes only by the lifted shared pieces.
   - Every R03-G07-01 pin is unchanged.
   - The reference regression passes 7 of 7.
 
@@ -340,8 +397,8 @@ Impossible states, each refused or never produced:
 3. **A greedy or careless bound, a budget cut or a lost branch mistaken for proof.** A prefix bound that treats the
    unassigned slots as 0 instead of their height interval prunes the only raising setting of
    `r03-g07-cx-greedy`: with slot 0 at mode 3 level +2 and slot 1 taken as 0, ring 0 reads 2,048, below the crown's
-   2,944, so the branch that needs slot 1 at +1 is cut. Stopping at the budget, or skipping a branch, and then reporting "unique" or "unsolvable"
-   would certify a bad level. The pruning versus plain comparison catches the first; `undecided` is a distinct
+   2,944, so the branch that needs slot 1 at +1 is cut. Stopping at the budget, or skipping a branch, and then
+   reporting "unique" or "unsolvable" would certify a bad level. The pruning versus plain comparison catches the first; `undecided` is a distinct
    result, and the certificate checker refuses a gap in the tiling.
 
 ## Rejection as a duplicate
@@ -360,7 +417,7 @@ feature adds no second judge and no second puzzle contract.
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass. The simulator tests pass with the replay digest on both runtimes.
-- The API baseline is updated if a shared piece is lifted, and every R03-G07-01 pin is unchanged.
+- The API baseline is updated for the lifted pieces, and every R03-G07-01 pin is unchanged.
 - The reference regression passes in two chunks, and the gate is sealed and recorded.
 
 ## Proposed files (not yet built)
@@ -371,7 +428,8 @@ feature adds no second judge and no second puzzle contract.
   certificate checkers, and the R03-F07 parts.
 - Edits: `BesselFountainPuzzle.swift` gets `isBoard(_:)` (FR-R03G0702-007).
 - Tests: `BesselFountainSolverTests.swift` and `BesselFountainReplayTests.swift` in `BesselFountain/CoreTests/`.
-- A shared VisualCore file and its tests only if the reuse audit of the plan finds a game-free piece.
+- Shared VisualCoreSimulation files for the cheapest-solution keeper and the contrast search, with their tests
+  (clarification session 2, question 5); names fixed by the plan.
 
 ## Assumptions
 
