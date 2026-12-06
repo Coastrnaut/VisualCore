@@ -223,13 +223,13 @@ the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0607-027 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0607-027 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
   GradientLocksmith` and the two adopter chunks again if any shared file changed since T-008 (`--name ci-local-b`,
-  `--name ci-local-c`). Expected: the Helix, Ripple, Prism, Archipelago and Spires digests unchanged.
-- [ ] T-R03G0607-028 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
-  with its `--sources`, one folder per call (`--name api-documented`).
-- [ ] T-R03G0607-029 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore changed.
+  `--name ci-local-c`). Expected: the Helix, Ripple, Prism, Archipelago and Spires digests unchanged. — Verified 2026-12-06: ci-local-a exit 0 (91 scene + 174 core tests); no shared or adopter file changed since T-008, so ci-local-b/-c are not rerun (adopters-a/-b stand).
+- [X] T-R03G0607-028 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
+  with its `--sources`, one folder per call (`--name api-documented`). — Verified 2026-12-06: api-check exit 0 (6133 declarations, baseline matches); api-documented exit 0 for GradientLocksmith Core, Scene, Experience and the five adopters' Core folders.
+- [X] T-R03G0607-029 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore changed. — Verified 2026-12-06: reference-1 exit 0 and reference-2 exit 0 (engine xcframework, projectM iOS sim build and clean; ANGLE rendering and projectM reference on iOS 27 and 26).
 - [ ] T-R03G0607-030 Docs:
   - the README R03-G06 row and totals;
   - `Packages/VisualCore/README.md` (`GuideHintRoute`, `LevelProgress.cardNotes`);
