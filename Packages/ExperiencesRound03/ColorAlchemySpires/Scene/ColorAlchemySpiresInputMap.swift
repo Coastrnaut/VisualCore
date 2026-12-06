@@ -352,12 +352,14 @@ public enum ColorAlchemySpiresInputMap {
         }
     }
 
-    /// The level-ended text: the shared out-of-moves text for any failed status, else the shared solved text.
+    /// The level-ended text: the shared out-of-moves text for any failed status, else the shared solved text
+    /// (`SceneAnnouncements.levelEnded(failed:)`, R03-G06-06 lift L4).
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     public static func levelEndedText(_ status: SpireStatus) -> String {
-        if case .failed = status { return SceneAnnouncements.outOfMoves }
-        return SceneAnnouncements.solved
+        let failed: Bool
+        if case .failed = status { failed = true } else { failed = false }
+        return SceneAnnouncements.levelEnded(failed: failed)
     }
 
     // MARK: - Helpers
@@ -455,12 +457,10 @@ extension ColorAlchemySpiresInteraction {
             }
             return selectCell(next, state: state)
         case .nextBeam, .previousBeam:
-            let count: Int = level.beams.count
-            guard usable, count > 0 else { return output() }
-            var next: Int = command == .nextBeam ? 0 : count - 1
-            if case .beam(let current) = selection, current >= 0, current < count {
-                next = command == .nextBeam ? (current + 1) % count : (current + count - 1) % count
-            }
+            var current: Int?
+            if case .beam(let beam) = selection { current = beam }
+            guard usable, let next = SceneSelectionCycle.next(count: level.beams.count, current: current,
+                                                              forward: command == .nextBeam) else { return output() }
             selection = .beam(next)
             return output(feedback: [.announce(ColorAlchemySpiresInputMap.beamReading(next, level: level,
                                                                                       stacks: state.stacks))])
@@ -580,17 +580,14 @@ extension ColorAlchemySpiresInteraction {
     }
 
     /// Moves the armed kind to the next (`up`) or previous kind with discs left, wrapping; from no armed kind among
-    /// them, the first (up) or the last. No kind left: nothing changes. Cost: O(kinds).
+    /// them, the first (up) or the last (`SceneSelectionCycle.next(in:current:forward:)`, R03-G06-06 lift L3). No kind
+    /// left: nothing changes. Cost: O(kinds).
     mutating func cycleArmed(up: Bool, state: ColorAlchemySpiresState) {
         let kinds: [Int] = (0..<level.tray.count).filter { (kind: Int) -> Bool in
             kind < state.trayLeft.count && state.trayLeft[kind] > 0
         }
-        guard let first = kinds.first, let last = kinds.last else { return }
-        guard let current = armed, let at = kinds.firstIndex(of: current) else {
-            armed = up ? first : last
-            return
-        }
-        armed = up ? kinds[(at + 1) % kinds.count] : kinds[(at + kinds.count - 1) % kinds.count]
+        guard let next = SceneSelectionCycle.next(in: kinds, current: armed, forward: up) else { return }
+        armed = next
     }
 
     // MARK: - Refusals

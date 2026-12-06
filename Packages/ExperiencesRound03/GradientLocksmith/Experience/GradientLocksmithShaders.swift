@@ -51,6 +51,22 @@
 // `vc_rimEmission`; the luminance cap divides by max(Y, 1e-5) inside `vc_capLuminance`; the wave reduces its phase with
 // `fract`; the backdrop divides by max(u_halfDiagonal, 1e-6); codes and array indices are clamped into their arrays;
 // the colour is clamped to 0 … 1 by the encoding.
+//
+// Highlight — feature R03-G06-06 T-R03G0606-028 (agent K) (FR-R03G0606-006; SC-R03G0606-007; research D6; plan
+// analysis A2; contracts/interaction.md §GradientLocksmithExperience (iOS)). Three variant classes draw a selected
+// part: `wheelHighlightProgram` 5, `pinsHighlightProgram` 6 and `beltHighlightProgram` 7, the wheel, pins and belt
+// sources with `#define LOCK_HIGHLIGHT` after their `LOCK_PROGRAM` 0, 1, 2. Only under that define the source
+// includes `vc/highlight.glsl`, declares `uniform float u_highlight` and `uniform float u_highlightCode`
+// (`HighlightUniforms`), the seven-argument overloads `lock_shadeLinear(…, hl)` and `lock_shade(…, hl)` — the twin of
+// `LockShading.linear(…, highlight:)` term by term: s = min(hl, 1); glass adds s · tint to its sum, silver, stem and
+// hubClosed s · silverColor, gold s · goldColor, ring and dim s · h, belt s · amber and hubOpen s · warm, and every
+// capped class uses `SelectionHighlight.raisedCap` (max(cap, 0.40)); hl ≤ 0 is the six-argument function — and the
+// gate at the end of `main`: hs = vc_highlightCovered(u_highlight, u_highlightCode, code), with code the fragment's
+// wheel code (program 0), pin code (program 1, so a pin highlight with code p + 1 covers only that pin's fragments) or
+// 0 (the belt); hs > 0 shades with `lock_shade(…, hs)`, otherwise the R03-G06-05 call. Classes 0 … 4 carry the
+// highlight text only inside `#ifdef LOCK_HIGHLIGHT`, so their preprocessed sources are the R03-G06-05 ones and the
+// lit stills stay byte-identical with nothing selected (the lesson of R03-G05-06 analysis A6). Every cap is
+// interpolated from Swift, as every other constant.
 #if os(iOS)
 import CVisualCoreGL
 import GradientLocksmithCore
@@ -75,10 +91,45 @@ enum GradientLocksmithShaders {
     static let hubProgram: Int = 3
     /// Program class of the full-screen backdrop quad (its own vertex and fragment stage).
     static let backdropProgram: Int = 4
+    /// Program class of a highlighted wheel part (R03-G06-06: `LOCK_PROGRAM` 0 with `LOCK_HIGHLIGHT`).
+    static let wheelHighlightProgram: Int = 5
+    /// Program class of the highlighted pins part (`LOCK_PROGRAM` 1 with `LOCK_HIGHLIGHT`; one pin by its code).
+    static let pinsHighlightProgram: Int = 6
+    /// Program class of a highlighted belt part (`LOCK_PROGRAM` 2 with `LOCK_HIGHLIGHT`).
+    static let beltHighlightProgram: Int = 7
 
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
-    /// wheel, pins, belt and hub parts.
-    static let programOrder: [Int] = [backdropProgram, wheelProgram, pinsProgram, beltProgram, hubProgram]
+    /// wheel, pins, belt and hub parts, then (R03-G06-06, plan A2) the highlight variants of wheel, pins and belt
+    /// (empty while nothing is selected, so the unselected frame draws exactly the R03-G06-05 sequence).
+    static let programOrder: [Int] = [backdropProgram, wheelProgram, pinsProgram, beltProgram, hubProgram,
+                                      wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram]
+
+    /// The highlight variant of part program class `program` (R03-G06-06): wheel 0 → 5, pins 1 → 6, belt 2 → 7; every
+    /// other class (the hub, the backdrop, a variant) is returned unchanged. Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int {
+        switch program {
+        case wheelProgram: return wheelHighlightProgram
+        case pinsProgram: return pinsHighlightProgram
+        case beltProgram: return beltHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `LOCK_PROGRAM` of class `program`: a highlight variant shades as its base class (5, 6, 7 → 0, 1, 2); every
+    /// other class is its own. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case wheelHighlightProgram: return wheelProgram
+        case pinsHighlightProgram: return pinsProgram
+        case beltHighlightProgram: return beltProgram
+        default: return program
+        }
+    }
+
+    /// Whether class `program` defines `LOCK_HIGHLIGHT` (5, 6 and 7). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        program == wheelHighlightProgram || program == pinsHighlightProgram || program == beltHighlightProgram
+    }
 
     /// The program class of a part kind: wheel → 0, pins → 1, belt → 2, hub → 3. Cost: O(1). Deterministic.
     static func program(of kind: LockPartKind) -> Int {
@@ -142,6 +193,12 @@ enum GradientLocksmithShaders {
     static let backdropOuterUniform: String = "u_outer"
     /// `vec2` the backdrop's (radius, falloff), `RadialGradient.uniforms.shape`.
     static let backdropShapeUniform: String = "u_radial"
+    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G06-06; `HighlightUniforms.strength`); declared
+    /// only by the highlight variants 5, 6, 7.
+    static let highlightUniform: String = HighlightUniforms.strength
+    /// `float` the code the highlight covers: −1 the whole part, p + 1 pin p (`HighlightUniforms.code`); declared only
+    /// by the highlight variants 5, 6, 7.
+    static let highlightCodeUniform: String = HighlightUniforms.code
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -194,7 +251,10 @@ enum GradientLocksmithShaders {
     /// step `hue` (0 … 11), belt arc fraction `arc` and beat `beat`, term by term as `LockShading.color` (see the file
     /// header) — and `vec3 lock_backdrop(float q)`, the sRGB-encoded backdrop at distance q
     /// (`LockShading.backdrop(q:look:)`). Hue, arc and beat are arguments, so a parity test passes literals; the
-    /// programs pass their decoded values and uniforms. Needs `header` before it.
+    /// programs pass their decoded values and uniforms. Needs `header` before it. R03-G06-06: under
+    /// `#define LOCK_HIGHLIGHT` (placed before it) it also includes `vc/highlight.glsl` and defines the seven-argument
+    /// `lock_shadeLinear(…, float hl)` and `lock_shade(…, float hl)` (see the file header); without the define the
+    /// preprocessed text is the R03-G06-05 one.
     static var shadingFunction: String {
         """
         \(LitProgramUniforms.lightDeclarations)\
@@ -255,6 +315,54 @@ enum GradientLocksmithShaders {
             vec3 warm = \(GLSLLiteral.vec3(LockShading.warm));
             return warm * (\(GLSLLiteral.float(LockShading.metalAlbedo)) * base + vec3(u_core.y)) + spec;
         }
+        #ifdef LOCK_HIGHLIGHT
+        #include "vc/highlight.glsl"
+        // R03-G06-06: the linear colour with highlight strength hl (`LockShading.linear(…, highlight:)`, term by
+        // term); hl <= 0 is exactly the six-argument function above.
+        vec3 lock_shadeLinear(int cls, vec3 n, vec3 v, float hue, float arc, float beat, float hl) {
+            if (!(hl > 0.0)) {
+                return lock_shadeLinear(cls, n, v, hue, arc, beat);
+            }
+            float s = min(hl, 1.0);
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            if (cls == \(cls(.glass))) {
+                vec3 white = \(GLSLLiteral.vec3(LockShading.glassWhite));
+                vec3 tint = vc_glassTint(white, lock_hue(hue), u_tint);
+                vec3 glass = vc_glassColour(tint, \(GLSLLiteral.float(LockShading.glassAlbedo)), base, spec, n, v,
+                    u_rim.x, u_rim.y, u_film, \(GLSLLiteral.float(LockShading.sheenEdgePower)));
+                return vc_capLuminance(glass + tint * s, \(GLSLLiteral.float(raisedCap(LockShading.glassCap))));
+            }
+            if (cls == \(cls(.silver)) || cls == \(cls(.stem)) || cls == \(cls(.hubClosed))) {
+                vec3 role = \(GLSLLiteral.vec3(LockShading.silverColor));
+                return vc_capLuminance(role * \(GLSLLiteral.float(LockShading.metalAlbedo)) * base + spec + role * s,
+                    \(GLSLLiteral.float(raisedCap(LockShading.metalCap))));
+            }
+            if (cls == \(cls(.gold))) {
+                vec3 role = \(GLSLLiteral.vec3(LockShading.goldColor));
+                return vc_capLuminance(role * \(GLSLLiteral.float(LockShading.metalAlbedo)) * base + spec + role * s,
+                    \(GLSLLiteral.float(raisedCap(LockShading.metalCap))));
+            }
+            if (cls == \(cls(.ring))) {
+                vec3 h = lock_hue(hue);
+                return h * \(GLSLLiteral.float(LockShading.pegAlbedo)) * base + spec + h * u_core.x + h * s;
+            }
+            if (cls == \(cls(.dim))) {
+                vec3 d = lock_hue(hue);
+                return vc_capLuminance(d * (\(GLSLLiteral.float(LockShading.pegAlbedo)) * base
+                    + vec3(\(GLSLLiteral.float(LockShading.dimLevel)))) + spec + d * s,
+                    \(GLSLLiteral.float(raisedCap(LockShading.dimCap))));
+            }
+            if (cls == \(cls(.belt))) {
+                vec3 amber = \(GLSLLiteral.vec3(LockShading.amber));
+                return vc_capLuminance(amber * (\(GLSLLiteral.float(LockShading.beltAlbedo)) * base
+                    + vec3(lock_gain(arc, beat))) + amber * s,
+                    \(GLSLLiteral.float(raisedCap(LockShading.beltCap))));
+            }
+            vec3 warm = \(GLSLLiteral.vec3(LockShading.warm));
+            return warm * (\(GLSLLiteral.float(LockShading.metalAlbedo)) * base + vec3(u_core.y)) + spec + warm * s;
+        }
+        #endif
         // A linear colour fitted (the shared `vc_fitLuminance`, twin of `LitShading.fitted`) and sRGB-encoded.
         vec3 lock_fitEncode(vec3 linear) {
             return vc_srgbEncode(vc_fitLuminance(linear));
@@ -263,6 +371,12 @@ enum GradientLocksmithShaders {
         vec3 lock_shade(int cls, vec3 n, vec3 v, float hue, float arc, float beat) {
             return lock_fitEncode(lock_shadeLinear(cls, n, v, hue, arc, beat));
         }
+        #ifdef LOCK_HIGHLIGHT
+        // R03-G06-06: the sRGB-encoded colour with highlight strength hl (`LockShading.color(…, highlight:)`).
+        vec3 lock_shade(int cls, vec3 n, vec3 v, float hue, float arc, float beat, float hl) {
+            return lock_fitEncode(lock_shadeLinear(cls, n, v, hue, arc, beat, hl));
+        }
+        #endif
         // The sRGB-encoded backdrop 0 … 1 at distance q (`LockShading.backdrop(q:look:)`: the encoding only, no fit).
         vec3 lock_backdrop(float q) {
             return vc_srgbEncode(vc_radialGradient(q, u_inner, u_outer, u_radial.x, u_radial.y));
@@ -271,10 +385,24 @@ enum GradientLocksmithShaders {
         """
     }
 
-    /// The `main` of each part program (after `header`, the define and `shadingFunction`): decodes the class and the
-    /// hue for `LOCK_PROGRAM` (see the file header) and writes `vec4(lock_shade(…), 1)` (opaque).
+    /// The highlighted cap of a class whose unhighlighted cap is `cap`: `SelectionHighlight.raisedCap(cap)`
+    /// (max(cap, 0.40); R03-G06-06 research D6), as `LockShading.linear(…, highlight:)` uses it. Cost: O(1).
+    /// Deterministic.
+    static func raisedCap(_ cap: Double) -> Double {
+        SelectionHighlight<Int>.raisedCap(cap)
+    }
+
+    /// The `main` of each part program (after `header`, the defines and `shadingFunction`): decodes the class and the
+    /// hue for `LOCK_PROGRAM` (see the file header) and writes `vec4(lock_shade(…), 1)` (opaque). R03-G06-06: only
+    /// under `LOCK_HIGHLIGHT` it declares `u_highlight` and `u_highlightCode` and, where
+    /// `vc_highlightCovered(u_highlight, u_highlightCode, code)` is positive (code: the wheel or pin code, 0 for the
+    /// belt), writes `lock_shade(…, hs)` instead.
     private static var partMain: String {
         """
+        #ifdef LOCK_HIGHLIGHT
+        uniform float u_highlight;
+        uniform float u_highlightCode;
+        #endif
         uniform float u_beat;
         uniform float u_hues[\(hueSlots)];
         uniform float u_metal;
@@ -317,17 +445,30 @@ enum GradientLocksmithShaders {
         #else
             cls = u_open > 0.5 ? \(cls(.hubOpen)) : \(cls(.hubClosed));
         #endif
+        #ifdef LOCK_HIGHLIGHT
+        #if LOCK_PROGRAM == 0 || LOCK_PROGRAM == 1
+            float hs = vc_highlightCovered(u_highlight, u_highlightCode, code);
+        #else
+            float hs = vc_highlightCovered(u_highlight, u_highlightCode, 0);
+        #endif
+            if (hs > 0.0) {
+                color = vec4(lock_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, hs), 1.0);
+                return;
+            }
+        #endif
             color = vec4(lock_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat), 1.0);
         }
 
         """
     }
 
-    /// The fragment program of part program class `program` (0 wheel, 1 pins, 2 belt, 3 hub): `header`,
-    /// `#define LOCK_PROGRAM <program>`, `shadingFunction` and the decoding `main`. Cost: O(source length).
-    /// Deterministic.
+    /// The fragment program of part program class `program` (0 wheel, 1 pins, 2 belt, 3 hub; R03-G06-06: 5, 6, 7 the
+    /// highlight variants of 0, 1, 2): `header`, `#define LOCK_PROGRAM <base>`, for a variant `#define LOCK_HIGHLIGHT`,
+    /// `shadingFunction` and the decoding `main`. Classes 0 … 3 are built as in R03-G06-05 (no highlight define).
+    /// Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
-        header + "#define LOCK_PROGRAM \(program)\n" + shadingFunction + partMain
+        let variant: String = isHighlightVariant(program) ? "#define LOCK_HIGHLIGHT\n" : ""
+        return header + "#define LOCK_PROGRAM \(baseProgram(of: program))\n" + variant + shadingFunction + partMain
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes
@@ -370,15 +511,19 @@ enum GradientLocksmithShaders {
         case pinsProgram: return "gradient-locksmith-pins.frag"
         case beltProgram: return "gradient-locksmith-belt.frag"
         case hubProgram: return "gradient-locksmith-hub.frag"
+        case wheelHighlightProgram: return "gradient-locksmith-wheel-highlight.frag"
+        case pinsHighlightProgram: return "gradient-locksmith-pins-highlight.frag"
+        case beltHighlightProgram: return "gradient-locksmith-belt-highlight.frag"
         case backdropProgram: return backdropFragmentName
         default: return "gradient-locksmith-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 3, the backdrop stages for 4. When the expansion fails the unexpanded fragment is returned, so the renderer
-    /// build throws and the drawing falls back (fail closed); an index outside 0 … 4 gives a fragment with an `#error`
-    /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
+    /// 0 … 3 and the highlight variants 5 … 7, the backdrop stages for 4. When the expansion fails the unexpanded
+    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
+    /// 0 … 7 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
+    /// Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -386,10 +531,13 @@ enum GradientLocksmithShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The five programs (four part classes and the backdrop), expanded once.
+    /// The eight programs (four part classes, the backdrop and, since R03-G06-06, the three highlight variants),
+    /// expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in [wheelProgram, pinsProgram, beltProgram, hubProgram] {
+        let programs: [Int] = [wheelProgram, pinsProgram, beltProgram, hubProgram,
+                               wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram]
+        for program in programs {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -445,6 +593,14 @@ enum GradientLocksmithShaders {
         var values: [Float] = Array(repeating: 0, count: pinSlots)
         for (slot, value) in packed.prefix(pinSlots).enumerated() { values[slot] = value.isFinite ? value : 0 }
         setFloatArray(program, pinsUniform, values)
+    }
+
+    /// Writes the highlight uniforms of one part draw (R03-G06-06): `u_highlight` and `u_highlightCode` through
+    /// `HighlightUniforms.set` (strength reduced to 0 … 1; both written on every call, so no draw inherits a previous
+    /// draw's highlight; skipped where the program lacks them, as in classes 0 … 4). Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, strength: Double, code: Int) {
+        HighlightUniforms.set(program, strength: strength, code: code)
     }
 
     /// Writes `u_open`: 1 when the lock is open, else 0. Cost: O(1).

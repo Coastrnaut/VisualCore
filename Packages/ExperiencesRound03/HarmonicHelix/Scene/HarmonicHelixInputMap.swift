@@ -13,7 +13,9 @@
 //     `none`, no announcement), built on the shared `SceneAnnouncements` texts.
 // Shared kit (R03-G02-06 T-R03G0206-024, research D1): `HelixKeyModifiers` is `SceneKeyModifiers`, the key table's
 // special keys are `SceneKeyInput` constants and a key press is matched by `SceneKeyBinding.command(in:input:
-// modifiers:)` over `HelixKeyBinding.sceneTable`.
+// modifiers:)` over `HelixKeyBinding.sceneTable`. R03-G06-06 T-R03G0606-011 (research D8): dial cycling is
+// `SceneSelectionCycle.next(count:current:forward:)` (lift L3) and the level-ended text
+// `SceneAnnouncements.levelEnded(failed:)` (lift L4).
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -159,12 +161,9 @@ extension HarmonicHelixInteraction {
         let dials: Int = level.dials.count
         switch command {
         case .nextDial, .previousDial:
-            guard consistent(state), dials > 0 else { return output() }
-            let next: Int
-            if let selection, selection >= 0, selection < dials {
-                next = command == .nextDial ? (selection + 1) % dials : (selection + dials - 1) % dials
-            } else {
-                next = command == .nextDial ? 0 : dials - 1
+            guard consistent(state), let next = SceneSelectionCycle.next(count: dials, current: selection,
+                                                                         forward: command == .nextDial) else {
+                return output()
             }
             choose(next)
             return output()
@@ -316,11 +315,11 @@ extension HarmonicHelixInteraction {
     }
 
     /// The level-ended text: "Out of moves — undo or restart to keep playing" for a failed status, else
-    /// "Solved — undo or restart to keep playing".
+    /// "Solved — undo or restart to keep playing" (`SceneAnnouncements.levelEnded(failed:)`).
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     static func levelEndedText(_ status: HelixStatus) -> String {
-        if case .failed = status { return SceneAnnouncements.outOfMoves }
-        return SceneAnnouncements.solved
+        if case .failed = status { return SceneAnnouncements.levelEnded(failed: true) }
+        return SceneAnnouncements.levelEnded(failed: false)
     }
 }

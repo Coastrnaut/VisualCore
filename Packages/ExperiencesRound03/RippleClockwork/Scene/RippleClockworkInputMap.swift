@@ -132,14 +132,10 @@ extension RippleClockworkInteraction {
         lastStatus = state.status
         switch command {
         case .nextGear, .previousGear:
-            let order: [Int] = controllableGears
-            guard consistent(state), let first = order.first, let last = order.last else { return output() }
-            let next: Int
-            if let selection, let at = order.firstIndex(of: selection) {
-                next = command == .nextGear ? order[(at + 1) % order.count]
-                                            : order[(at + order.count - 1) % order.count]
-            } else {
-                next = command == .nextGear ? first : last
+            // R03-G06-06 T-011 (lift L3): the shared list cycle over the controllable gears.
+            guard consistent(state), let next = SceneSelectionCycle.next(in: controllableGears, current: selection,
+                                                                         forward: command == .nextGear) else {
+                return output()
             }
             choose(next)
             return output()
@@ -357,7 +353,8 @@ extension RippleClockworkInteraction {
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     static func levelEndedText(_ status: ClockStatus) -> String {
-        if case .failed = status { return SceneAnnouncements.outOfMoves }
-        return SceneAnnouncements.solved
+        // R03-G06-06 T-011 (lift L4): the shared level-ended text.
+        if case .failed = status { return SceneAnnouncements.levelEnded(failed: true) }
+        return SceneAnnouncements.levelEnded(failed: false)
     }
 }

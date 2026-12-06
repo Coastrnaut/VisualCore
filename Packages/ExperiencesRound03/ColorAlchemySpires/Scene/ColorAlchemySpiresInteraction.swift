@@ -64,17 +64,17 @@ public struct SpireInputSettings: Sendable, Equatable {
     /// The emission added to the selected cell, beam or armed slot, as a factor of its role colour (0.0 … 1.0).
     public let highlightGain: Double
 
-    /// Validated settings, checked in the order touchRadius, highlightGain with `SceneInputRanges.check` (finite and
-    /// inside the range).
+    /// Validated settings, checked in the order touchRadius, highlightGain with `SceneInputRanges.firstRefusal`
+    /// (each field finite and inside its range, judged whole in that order; R03-G06-06 lift L5).
     ///
     /// Range: see the type. Cost: O(1). Deterministic.
     /// - Throws: ``SpireInputError/setting(name:value:)`` for the first value refused in that order.
     public init(touchRadius: Double, highlightGain: Double) throws(SpireInputError) {
-        guard SceneInputRanges.check(touchRadius, in: Self.touchRadiusRange) else {
-            throw .setting(name: "touchRadius", value: touchRadius)
-        }
-        guard SceneInputRanges.check(highlightGain, in: Self.highlightGainRange) else {
-            throw .setting(name: "highlightGain", value: highlightGain)
+        if let refused = SceneInputRanges.firstRefusal([
+            (name: "touchRadius", value: touchRadius, range: Self.touchRadiusRange),
+            (name: "highlightGain", value: highlightGain, range: Self.highlightGainRange)
+        ]) {
+            throw .setting(name: refused.name, value: refused.value)
         }
         self.init(unchecked: touchRadius, highlightGain: highlightGain)
     }
@@ -368,23 +368,16 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     /// during a gesture loses or doubles nothing): when the adapted aspect differs from the framed one, the limits
     /// become `SphereFraming.orbitLimits(centre:radius:aspect:)` of the new aspect; an orbit still at its authored
     /// view moves to the new first view, a moved orbit keeps its yaw, pitch and distance (clamped into the new
-    /// ranges). The flow is rebuilt over the new orbit (`CarryGesture.orbit` is set only inside VisualCoreScenes). An
-    /// aspect framed as before is a no-op. Cost: O(1). Deterministic.
+    /// ranges; the shared `SphereFraming.reframed(_:centre:radius:aspect:)`, R03-G06-06 lift L7). The flow is rebuilt
+    /// over the new orbit (`CarryGesture.orbit` is set only inside VisualCoreScenes). An aspect framed as before is a
+    /// no-op. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
         guard pointers.isEmpty, viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
         let aspect: Double = viewport.x / viewport.y
         let adapted: Double? = SphereFraming.adaptedAspect(aspect)
         guard adapted != framedAspect else { return }
-        let old: BoundedOrbit = gesture.orbit
-        let atAuthored: Bool = old.yaw == old.limits.authoredYaw && old.pitch == old.limits.authoredPitch
-            && old.distance == old.limits.authoredDistance
-        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: framingCentre, radius: framingRadius,
-                                                            aspect: aspect)
-        var orbit: BoundedOrbit = BoundedOrbit(limits: limits)
-        if !atAuthored {
-            orbit.orbit(dYaw: old.yaw - limits.authoredYaw, dPitch: old.pitch - limits.authoredPitch)
-            orbit.setDistance(old.distance)
-        }
+        let orbit: BoundedOrbit = SphereFraming.reframed(gesture.orbit, centre: framingCentre, radius: framingRadius,
+                                                         aspect: aspect)
         framedAspect = adapted
         gesture = CarryGesture<SpireSource, SpireDrop>(orbit: orbit)
     }

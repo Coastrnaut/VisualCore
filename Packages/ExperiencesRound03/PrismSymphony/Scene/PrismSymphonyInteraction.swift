@@ -72,15 +72,13 @@ public struct PrismSymphonyInputSettings: Sendable, Equatable {
     ///   outside its range.
     public init(stepTravel: Double, touchRadius: Double,
                 highlightGain: Double) throws(PrismSymphonyInputError) {
-        // R03-G05-06 T-009: each check is the shared `SceneInputRanges.check` (finite and inside), same order.
-        guard SceneInputRanges.check(stepTravel, in: Self.stepTravelRange) else {
-            throw .setting(name: "stepTravel", value: stepTravel)
-        }
-        guard SceneInputRanges.check(touchRadius, in: Self.touchRadiusRange) else {
-            throw .setting(name: "touchRadius", value: touchRadius)
-        }
-        guard SceneInputRanges.check(highlightGain, in: Self.highlightGainRange) else {
-            throw .setting(name: "highlightGain", value: highlightGain)
+        // R03-G06-06 T-011 (lift L5): the shared per-field check (finite and inside), same order, same error.
+        if let refused = SceneInputRanges.firstRefusal([
+            (name: "stepTravel", value: stepTravel, range: Self.stepTravelRange),
+            (name: "touchRadius", value: touchRadius, range: Self.touchRadiusRange),
+            (name: "highlightGain", value: highlightGain, range: Self.highlightGainRange),
+        ]) {
+            throw .setting(name: refused.name, value: refused.value)
         }
         self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightGain: highlightGain)
     }
@@ -365,8 +363,9 @@ public struct PrismSymphonyInteraction: Sendable {
                 twist = PrismSymphonyPicking.twist(prism: prism, near: point, level: level, viewport: viewport,
                                                    camera: camera, minimumExtent: settings.touchRadius)
             }
-            // Research D3: a finger down within the touch radius of the centre cannot read a twist.
-            if let ring = twist, (event.location - ring.centre).length < settings.touchRadius { twist = nil }
+            // Research D3: a finger down within the touch radius of the centre cannot read a twist (R03-G06-06
+            // T-011, lift L1: the shared `RingTwist.usable(at:touchRadius:)`).
+            twist = twist?.usable(at: event.location, touchRadius: settings.touchRadius)
             return .control(prism, twist: twist, limit: level.prisms[prism].allowed.count - 1)
         case .fixedPrism(let prism):
             return .control(prism, twist: nil, limit: 0)
@@ -456,7 +455,7 @@ public struct PrismSymphonyInteraction: Sendable {
         let count: Int = level.prisms[prism].allowed.count
         let current: Int = settings.indices[prism]
         guard count > 0, current >= 0, current < count else { return nil }
-        return ((current + steps) % count + count) % count
+        return SteppedCommit.wrap(current + steps, places: count) // R03-G06-06 T-011 (lift L2)
     }
 
     /// Selects `part` (or nothing); a pending count on another prism is discarded first. Cost: O(1).

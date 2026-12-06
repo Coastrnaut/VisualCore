@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphony|RippleClockwork|ColorAlchemySpires"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|ColorAlchemySpires'",
+  "elapsed_seconds": 328.88,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:21:18+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.adopt-host-egs.log",
+  "log_sha256": "3a4609d8b24d80a42d9e5ed14cd95e43d31fe12961460f5d86a0fe2e726079ca",
+  "name": "adopt-host-egs",
+  "started": "2026-12-06T02:15:49+00:00",
+  "timed_out": false
+}

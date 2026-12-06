@@ -14,6 +14,9 @@
 //   - a pick refused by the picker (it throws) gives `.empty` and no point.
 // The ring twist of gear g (research D3) is the shared `RingTwist` around the gear centre with the ring axis
 // normalize(0, −V, A) (the plane normal of the compiled ring), the ring radius A ÷ 1,024 and the camera eye.
+// R03-G06-06 T-R03G0606-011 (research D8, lifts L1 and L6): the touch pick (clamp, throw → miss, no mesh fallback)
+// is the shared `ScenePicker.touchPick(…fallbackEligible: nil)` and the twist the shared
+// `RingTwist(centre:axis:radius:camera:viewport:minimumExtent:)`, both equal to the bodies they replace.
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import Foundation
 import RippleClockworkCore
@@ -133,18 +136,11 @@ public enum RippleClockworkPicking {
     /// Deterministic.
     public static func target(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                               touchRadius: Double) -> (target: ClockPickTarget, point: Vec3?) {
-        guard touch.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return (.empty, nil) }
-        let radius: Double = touchRadius.isFinite ? max(touchRadius, ScenePicker.minimumTouchRadius)
-                                                  : ScenePicker.minimumTouchRadius
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        let result: PickResult?
-        do throws(ScenePickError) {
-            result = try ScenePicker.pick(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                          among: pickables, touchRadius: radius)
-        } catch {
+        // R03-G06-06 T-011 (lift L6): the shared touch pick without a mesh fallback.
+        guard let hit = ScenePicker.touchPick(touch: touch, viewport: viewport, camera: camera, among: pickables,
+                                              touchRadius: touchRadius, fallbackEligible: nil) else {
             return (.empty, nil)
         }
-        guard let hit = result else { return (.empty, nil) }
         let target: ClockPickTarget = ClockPickTarget(pickableID: hit.id)
         if case .empty = target { return (.empty, nil) }
         return (target, hit.point)
@@ -178,9 +174,9 @@ public enum RippleClockworkPicking {
         let ring: ClockGear = level.gears[gear]
         let axis: Vec3 = Vec3(0, -Double(ring.lift), Double(ring.radius)).normalized
         let radius: Double = Double(ring.radius) / RippleClockworkSceneCompiler.gridPerWorld
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        return RingTwist(centre: centre, axis: axis, radius: radius, viewport: viewport,
-                         viewProjection: viewProjection, eye: camera.eye, minimumExtent: minimumExtent)
+        // R03-G06-06 T-011 (lift L1): the shared camera form (view-projection at w ÷ h and the camera eye).
+        return RingTwist(centre: centre, axis: axis, radius: radius, camera: camera, viewport: viewport,
+                         minimumExtent: minimumExtent)
     }
 
     // MARK: - Helpers

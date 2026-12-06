@@ -11,7 +11,8 @@
 // The drag direction of a spiral press is the screen image of world +z at the hit point (the braid's long axis),
 // or screen +x when that image is shorter than 0.25 of the image of world +x, or when a point lies behind the camera:
 // the shared `ScreenAxis.direction` with axis +z and reference +x; the tube pick shape is the shared
-// `PickShape.curve` (R03-G02-06 T-R03G0206-024, research D1).
+// `PickShape.curve` (R03-G02-06 T-R03G0206-024, research D1). The touch query is the shared `ScenePicker.touchPick`
+// without a mesh fallback (R03-G06-06 T-R03G0606-011, research D8 lift L6).
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -105,28 +106,21 @@ public enum HarmonicHelixPicking {
     /// The part under a touch at `touch` (screen points, origin top left) in a `viewport` (w × h points) seen through
     /// `camera`, and the picked world point (nil for `.empty`).
     ///
-    /// Uses `ScenePicker.pick(touch:viewport:viewProjection:among:touchRadius:)` with `camera.viewProjection(aspect:
-    /// w / h)`: the nearest surface hit in depth wins; with no surface hit, a tube whose projected centre line passes
-    /// within `touchRadius` of the touch (the point is then on the centre line). A radius below 22 is raised to 22. A
-    /// viewport that is not finite and positive, a non-finite touch, a touch outside the viewport, a miss, or a pick
-    /// the picker refuses (it throws) gives `(.empty, nil)`.
+    /// Uses the shared `ScenePicker.touchPick` with no mesh fallback (`ScenePicker.pick(touch:viewport:viewProjection:
+    /// among:touchRadius:)` with `camera.viewProjection(aspect: w / h)`): the nearest surface hit in depth wins; with
+    /// no surface hit, a tube whose projected centre line passes within `touchRadius` of the touch (the point is then
+    /// on the centre line). A radius below 22 (or not finite) is raised to 22. A viewport that is not finite and
+    /// positive, a non-finite touch, a miss (the picker's own: a touch outside the viewport, edges inside, has no
+    /// ray), or a pick the picker refuses (it throws) gives `(.empty, nil)`.
     ///
     /// Range: any input. Cost: one 4 × 4 inverse plus O(Σ shape cost) (≤ 31 pickables, once per touch-down).
     /// Deterministic.
     public static func target(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                               touchRadius: Double) -> (target: HelixPickTarget, point: Vec3?) {
-        guard touch.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return (.empty, nil) }
-        let radius: Double = touchRadius.isFinite ? max(touchRadius, ScenePicker.minimumTouchRadius)
-                                                  : ScenePicker.minimumTouchRadius
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        let result: PickResult?
-        do throws(ScenePickError) {
-            result = try ScenePicker.pick(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                          among: pickables, touchRadius: radius)
-        } catch {
+        guard let hit = ScenePicker.touchPick(touch: touch, viewport: viewport, camera: camera, among: pickables,
+                                              touchRadius: touchRadius, fallbackEligible: nil) else {
             return (.empty, nil)
         }
-        guard let hit = result else { return (.empty, nil) }
         let target: HelixPickTarget = HelixPickTarget(pickableID: hit.id)
         if case .empty = target { return (.empty, nil) }
         return (target, hit.point)

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelago|HarmonicHelix"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelago|HarmonicHelix'",
+  "elapsed_seconds": 239.515,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:15:40+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.adopt-host-f.log",
+  "log_sha256": "102e757be46061c81aac71e9039eabd714f7ff0963a9b36eeaabb26425668f59",
+  "name": "adopt-host-f",
+  "started": "2026-12-06T02:11:40+00:00",
+  "timed_out": false
+}

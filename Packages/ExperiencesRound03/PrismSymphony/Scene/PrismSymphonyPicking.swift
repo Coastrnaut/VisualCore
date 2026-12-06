@@ -13,6 +13,9 @@
 //     the touch radius (≥ 22 points; equal distances within 1e-9 · max(1, d): the lower id); voices and links take no
 //     part in the fallback;
 //   - a pick refused by the picker (it throws) gives `.empty` and no point.
+// R03-G06-06 T-R03G0606-011 (research D8, lifts L1 and L6): the touch pick (clamp, throw → miss, the mesh fallback
+// over ids below 200) is the shared `ScenePicker.touchPick(…fallbackEligible:)` and the twist the shared
+// `RingTwist(centre:axis:radius:camera:viewport:minimumExtent:)`, both equal to the bodies they replace.
 // The twist of prism p (research D3) is the shared `RingTwist` about the world x axis (the extrusion axis of the
 // prism's n-gon, about which a setting turns it) at the occurrence centre of `PrismSceneLayout.centres` nearest the
 // picked point, with the n-gon's circumradius 0.28 and the camera eye: +1 sense when +x points towards the camera, so
@@ -94,27 +97,10 @@ public enum PrismSymphonyPicking {
     public static func target(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                               level: PrismSymphonyLevel,
                               touchRadius: Double) -> (target: PrismPickTarget, point: Vec3?) {
-        guard touch.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return (.empty, nil) }
-        let radius: Double = touchRadius.isFinite ? max(touchRadius, ScenePicker.minimumTouchRadius)
-                                                  : ScenePicker.minimumTouchRadius
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        let result: PickResult?
-        do throws(ScenePickError) {
-            result = try ScenePicker.pick(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                          among: pickables, touchRadius: radius)
-        } catch {
-            return (.empty, nil)
-        }
-        let hit: (id: Int, point: Vec3)
-        if let found = result {
-            hit = (found.id, found.point)
-        } else if touch.x >= 0, touch.x <= viewport.x, touch.y >= 0, touch.y <= viewport.y,
-                  let near = fallback(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                      pickables: pickables, radius: radius) {
-            hit = near
-        } else {
-            return (.empty, nil)
-        }
+        // R03-G06-06 T-011 (lift L6): the shared touch pick with the prism-and-ring fallback.
+        guard let hit = ScenePicker.touchPick(touch: touch, viewport: viewport, camera: camera, among: pickables,
+                                              touchRadius: touchRadius,
+                                              fallbackEligible: Self.fallbackEligible) else { return (.empty, nil) }
         let target: PrismPickTarget = classify(hit.id, level: level)
         if case .empty = target { return (.empty, nil) }
         return (target, hit.point)
@@ -137,10 +123,9 @@ public enum PrismSymphonyPicking {
         guard prism >= 0, prism < level.prisms.count, point.isFinite, viewport.isFinite, viewport.x > 0,
               viewport.y > 0 else { return nil }
         guard let centre = occurrence(prism: prism, near: point, level: level) else { return nil }
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
+        // R03-G06-06 T-011 (lift L1): the shared camera form (view-projection at w ÷ h and the camera eye).
         return RingTwist(centre: centre, axis: prismAxis, radius: PrismSymphonySceneCompiler.prismRadius,
-                         viewport: viewport, viewProjection: viewProjection, eye: camera.eye,
-                         minimumExtent: minimumExtent)
+                         camera: camera, viewport: viewport, minimumExtent: minimumExtent)
     }
 
     /// The occurrence centres of `prism`, by voice: `centres[v][k]` for every voice v whose path holds the prism at
@@ -189,17 +174,11 @@ public enum PrismSymphonyPicking {
         }
     }
 
-    /// The screen fallback for mesh pickables (the file header): the prism or ring mesh (ids below 200) whose
-    /// projected triangles come nearest `touch` within `radius`, with the world point of the nearest triangle point,
-    /// through the shared `ScenePicker.nearestProjectedMesh`; nil when none is within reach.
+    /// The ids the screen fallback for mesh pickables may return (the file header): the prism and ring meshes, ids
+    /// 0 … 199 (`ScenePicker.touchPick`'s `fallbackEligible`; voices and links take no part).
     ///
-    /// Cost: one projection per vertex plus O(triangles) per mesh. Deterministic.
-    static func fallback(touch: Vec2, viewport: Vec2, viewProjection: Mat4, pickables: [Pickable],
-                         radius: Double) -> (id: Int, point: Vec3)? {
-        let eligible: (Int) -> Bool = { (id: Int) -> Bool in id >= 0 && id < voiceBase }
-        guard let near = ScenePicker.nearestProjectedMesh(touch: touch, viewport: viewport,
-                                                          viewProjection: viewProjection, among: pickables,
-                                                          radius: radius, eligible: eligible) else { return nil }
-        return (near.id, near.point)
+    /// Range: any id. Cost: O(1). Deterministic.
+    static func fallbackEligible(_ id: Int) -> Bool {
+        id >= 0 && id < voiceBase
     }
 }

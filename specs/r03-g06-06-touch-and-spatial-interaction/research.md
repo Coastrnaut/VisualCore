@@ -99,7 +99,7 @@ with every pinned digest, still and test unchanged (contract names in brackets):
 | L5 settings check | Prism, Ripple, Archipelago, Spires settings inits | Prism, Ripple, Spires (per-field order; Archipelago checks all fields finite first and keeps its body) | `SceneInputRanges.firstRefusal(_:)` |
 | L6 touch pick | Prism, Archipelago, Ripple, Helix, Spires `*Picking` (clamp, throw → miss, optional fallback) | the five | `ScenePicker.touchPick(…fallbackEligible:)` |
 | L7 reframe | Archipelago, Spires `reframe(viewport:)` | both | `SphereFraming.reframed(_:centre:radius:aspect:)` |
-| L8 highlight cap, coverage, uniforms, GLSL | Spires `highlightCap`, `setHighlight`, the two `want` blocks; Prism and Ripple strength clamp | Spires (all); Prism, Ripple (`HighlightUniforms.set` without a code) | `SelectionHighlight.raisedCap`, `.covered`, `HighlightUniforms`, `vc/highlight.glsl` |
+| L8 highlight cap, coverage, uniforms, GLSL | Spires `highlightCap`, `setHighlight`, the two `want` blocks; Prism and Ripple strength clamp | Spires (Swift side; its GLSL `want` blocks stay, plan I7); Prism, Ripple (`HighlightUniforms.set` without a code) | `SelectionHighlight.raisedCap`, `.covered`, `HighlightUniforms`, `vc/highlight.glsl` |
 | L9 input-view body | Prism, Archipelago, Spires `*InputView` (send, perform, accessibility routing, quiet time filter, cancel, deliver, touch and key forwarding, window and layout hooks, refresh) | the three | `SceneInteractionDriving`, `SceneInteractionView<Driver>` (VisualCoreUI) |
 
 Not lifted (recorded so the next copy check does not reopen them): the `TwistGestureEvent` → selection mapping (the

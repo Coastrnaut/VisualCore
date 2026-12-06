@@ -45,7 +45,8 @@
 // Highlight — feature R03-G05-06 T-R03G0506-027 (agent F) (FR-R03G0506-006; SC-R03G0506-007, 008; research D5;
 // contracts/interaction.md §ColorAlchemySpiresExperience (iOS)): `setHighlight(_:armed:gain:)` stores the selection
 // and the armed tray kind in a shared `SelectionHighlight` (strength = `SelectionHighlight.strength(gain)`), and every
-// part draw writes `u_highlight` and `u_highlightCode` (`ColorAlchemySpiresShaders.setHighlight`): a selected cell c
+// part draw writes `u_highlight` and `u_highlightCode` (the shared `HighlightUniforms.set` since R03-G06-06, research
+// D8 lift L8; before it `ColorAlchemySpiresShaders.setHighlight`, the same writes in the same order): a selected cell c
 // highlights its part (plinth, rock or fixed c) whole (code −1); a selected beam b its beam part b (tube, emitter and
 // receiver, code −1); an armed kind k the tray part with code k + 1 (only that slot's glass). A uniform only: no mesh
 // is coded and no GL call is made when it is set; the highlighted parts move to the highlight variant program classes
@@ -347,13 +348,13 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// other part, the backdrop and nothing highlighted. Cost: O(1). Deterministic.
     nonisolated static func highlight(_ highlight: SpireHighlightKey?, strength: Double,
                                       key: SpireLitKey) -> (strength: Double, code: Int) {
-        let none: (strength: Double, code: Int) = (0, ColorAlchemySpiresShaders.wholePartCode)
+        let none: (strength: Double, code: Int) = (0, HighlightUniforms.wholePart)
         guard let highlight, strength > 0, let kind = key.kind else { return none }
         switch (highlight.selection, kind) {
         case (.cell(let cell)?, .plinth), (.cell(let cell)?, .rock), (.cell(let cell)?, .fixed):
-            if cell == key.index { return (strength, ColorAlchemySpiresShaders.wholePartCode) }
+            if cell == key.index { return (strength, HighlightUniforms.wholePart) }
         case (.beam(let beam)?, .beam):
-            if beam == key.index { return (strength, ColorAlchemySpiresShaders.wholePartCode) }
+            if beam == key.index { return (strength, HighlightUniforms.wholePart) }
         default:
             break
         }
@@ -604,9 +605,10 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
             vcglDepthMask(GLboolean(GL_TRUE))
             ColorAlchemySpiresShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
             ColorAlchemySpiresShaders.setBeat(program, beat: beat, look: look)
-            // R03-G05-06 T-027: every part draw writes the highlight (0 and −1 when the part is not highlighted).
+            // R03-G05-06 T-027: every part draw writes the highlight (0 and −1 when the part is not highlighted);
+            // R03-G06-06 lift L8: through the shared `HighlightUniforms.set`.
             let lit: (strength: Double, code: Int) = Self.highlight(highlighted, strength: strength, key: key)
-            ColorAlchemySpiresShaders.setHighlight(program, strength: lit.strength, code: lit.code)
+            HighlightUniforms.set(program, strength: lit.strength, code: lit.code)
             if classIndex == ColorAlchemySpiresShaders.spireProgram
                 || classIndex == ColorAlchemySpiresShaders.spireHighlightProgram {
                 ColorAlchemySpiresShaders.setTurns(program, turns: turns)

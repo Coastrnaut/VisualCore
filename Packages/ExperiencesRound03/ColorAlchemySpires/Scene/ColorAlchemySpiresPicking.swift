@@ -12,6 +12,8 @@
 //   - with no surface hit, the shared `ScenePicker.nearestProjectedMesh` within the touch radius (≥ 22 points) over the
 //     plinths, the beams and the tray (rocks and fixed spires take no part; equal distances: the lower id);
 //   - a pick refused by the picker (it throws) gives `.none`;
+//   - since R03-G06-06 (research D8, lift L6) the clamp, the pick, the miss on a throw and the fallback are the shared
+//     `ScenePicker.touchPick(…fallbackEligible:)`; this file keeps the eligibility and the classification;
 //   - the touch-down target (research D2): tray slot k with discs left → `.source(.tray(k))`, an empty slot →
 //     `.blockedSource(.tray(k))`, a plinth holding discs → `.source(.plinth(c))`, an empty plinth or a rock →
 //     `.selectable(.cell(c))`, a fixed spire → `.blockedSource(.cell(c))`, a beam → `.selectable(.beam(b))`, nothing →
@@ -134,40 +136,28 @@ public enum ColorAlchemySpiresPicking {
     /// The part under a touch at `touch` (screen points, origin top left) in a `viewport` (w × h points) seen through
     /// `camera`.
     ///
-    /// Uses `ScenePicker.pick(touch:viewport:viewProjection:among:touchRadius:)` with `camera.viewProjection(aspect:
-    /// w / h)`: the nearest surface hit in depth wins. A tray hit is the slot ``slot(atWorldX:kinds:)`` of the hit
-    /// point's world x. With no surface hit and the touch inside the viewport, the plinth, beam or tray part whose
-    /// projected triangles come nearest the touch within `touchRadius` (a tray fallback is split by the world x of the
-    /// nearest triangle point). A radius below 22 (or not finite) is raised to 22. A cell or beam id outside `level`
-    /// gives `.none`. A viewport that is not finite and positive, a touch that is not finite, a miss, or a pick the
-    /// picker refuses (it throws) gives `.none`.
+    /// Uses the shared `ScenePicker.touchPick(touch:viewport:camera:among:touchRadius:fallbackEligible:)` (R03-G06-06
+    /// lift L6), which picks with `camera.viewProjection(aspect: w / h)`: the nearest surface hit in depth wins.
+    /// A tray hit is the slot ``slot(atWorldX:kinds:)`` of the hit point's world x. With no surface hit and the touch
+    /// inside the viewport, the plinth, beam or tray part whose projected triangles come nearest the touch within
+    /// `touchRadius` (a tray fallback is split by the world x of the nearest triangle point). A radius below 22 (or not
+    /// finite) is raised to 22. A cell or beam id outside `level` gives `.none`. A viewport that is not finite and
+    /// positive, a touch that is not finite, a miss, or a pick the picker refuses (it throws) gives `.none`.
     ///
     /// Range: any input. Cost: one 4 × 4 inverse plus O(Σ triangles) for the ray test; the fallback adds one
     /// projection per plinth, beam and tray vertex and O(triangles) 2-D distance tests (≤ 49 pickables, once per
     /// touch-down and at most once per carrying move). Deterministic.
     public static func pick(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                             level: ColorAlchemySpiresLevel, touchRadius: Double) -> SpirePick {
-        guard touch.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return .none }
-        let radius: Double = touchRadius.isFinite ? max(touchRadius, ScenePicker.minimumTouchRadius)
-                                                  : ScenePicker.minimumTouchRadius
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        let result: PickResult?
-        do throws(ScenePickError) {
-            result = try ScenePicker.pick(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                          among: pickables, touchRadius: radius)
-        } catch {
-            return .none
-        }
-        if let found = result { return classify(found.id, point: found.point, level: level) }
-        guard touch.x >= 0, touch.x <= viewport.x, touch.y >= 0, touch.y <= viewport.y else { return .none }
         let eligible: (Int) -> Bool = { (id: Int) -> Bool in
             if id >= 0, id < beamBase { return id < level.cells.count && level.cells[id].kind == .plinth }
             return id >= beamBase && id <= trayID
         }
-        guard let near = ScenePicker.nearestProjectedMesh(touch: touch, viewport: viewport,
-                                                          viewProjection: viewProjection, among: pickables,
-                                                          radius: radius, eligible: eligible) else { return .none }
-        return classify(near.id, point: near.point, level: level)
+        guard let hit = ScenePicker.touchPick(touch: touch, viewport: viewport, camera: camera, among: pickables,
+                                              touchRadius: touchRadius, fallbackEligible: eligible) else {
+            return .none
+        }
+        return classify(hit.id, point: hit.point, level: level)
     }
 
     /// The tray slot of world x `x` for a tray of `kinds` kinds: the k in 0 ..< kinds minimising

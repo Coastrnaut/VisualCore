@@ -2,22 +2,24 @@
 // clarifications 3 and 5; research D6; data-model.md §PrismKeyCommand, §Accessibility elements; contracts/
 // interaction.md, section "PrismSymphonyExperience (iOS)"). The UIKit bridge of the pure `PrismSymphonyInteraction`:
 // it holds no rules and draws nothing. Every helper a second game would copy comes from the shared bridge in
-// `VisualCoreUI` (`SceneInputHost`, `SceneKeyCommands`, `SceneAccessibility`, `SceneTextSize`), as Ripple
-// Clockwork's input view of R03-G02-06, so nothing here is copied from another game. Since R03-G05-06 T-010 the
-// touch forwarding, the focus and resign-active observers and the accessibility refresh are `SceneInputHost`'s.
+// `VisualCoreUI`, so nothing here is copied from another game. Since R03-G06-06 T-R03G0606-012 (lift L9) the body
+// (dispatch of touches, keys and accessibility actions, the gesture timeouts and cancel, the observers, the key
+// commands and the accessibility refresh) is `SceneInteractionView`'s, driven through the conformance of
+// `PrismSymphonyInteraction` to `SceneInteractionDriving` at the end of this file; the plumbing below it is
+// `SceneInputHost`'s.
 //
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
 //   smallest id ≥ 1 not held by another live touch (`SceneInputHost`), stable for the touch's life; a cancelled
 //   touch is sent as `cancelled`. Leaving the window or the app resigning active cancels the whole gesture.
 // - `keyCommands` are the 22 rows (14 kinds) of `PrismSymphonyInputMap.bindings` (data-model.md §PrismKeyCommand):
 //   Tab / ⇧Tab, R / ⇧R, → / ←, 1 … 9, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0, built by
-//   `SceneKeyCommands.make`. Arrows are never mirrored for right-to-left layouts.
+//   `SceneKeyCommands.make` and titled by `title(_:)`. Arrows are never mirrored for right-to-left layouts.
 // - Accessibility: one element per entry of `PrismSymphonyInputMap.controls(level:state:pending:)` (adjustable
 //   prisms, fixed prisms, chord rings; control id = pickable id: prism p is p, ring j is 100 + j), framed by the
-//   shared projection (`SceneControls.elements`) of the snapshot's pickables (`PrismSymphonyPicking.pickables`)
-//   through the interaction's camera at the view's size; a frame smaller than the HUD touch target (44 pt × the text
-//   size factor) is grown about its centre (`SceneElement.grown(minimum:viewport:)`). "Reset view" is a container
-//   action while `orbit.isMoved`. On an adjustable prism, increment and decrement select the prism first when needed
+//   shared projection (`projectedElements(controls:framing:)`) of the snapshot's pickables
+//   (`PrismSymphonyPicking.pickables`) through the interaction's camera at the view's size; a frame smaller than the
+//   HUD touch target (44 pt × the text size factor) is grown about its centre. "Reset view" is a container action
+//   while `orbit.isMoved`. On an adjustable prism, increment and decrement select the prism first when needed
 //   (`select(prism:state:)`), then send pending up or pending down; activate selects it and sends apply. Activating
 //   a ring selects it (`select(ring:state:)`); a fixed prism's activation is left to the interaction's refusal path
 //   (nothing is sent here). The named actions Undo, Redo, Restart and Check send their commands. Moving VoiceOver
@@ -28,8 +30,8 @@
 //   with `PrismSymphonyInteraction.rejected(_:action:state:)`, sets the drawing's highlight
 //   (`PrismSymphonyLitDrawing.setHighlight(_:gain:)`) and preview (`previewSettings`) and calls `update` again.
 //
-// The internal entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`,
-// `accessibilityFocus(id:)` and `time(now:)` let simulator tests drive the view without real `UITouch` objects.
+// The entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`, `accessibilityFocus(id:)` and
+// `time(now:)` let simulator tests drive the view without real `UITouch` objects.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -40,44 +42,26 @@ import VisualCoreScenes
 import VisualCoreUI
 
 /// The UIKit input bridge of Prism Symphony: touches, hardware keys and VoiceOver or Switch Control actions in, the
-/// pure interaction's outputs out (see the file header).
+/// pure interaction's outputs out (see the file header). The body is `SceneInteractionView`'s; this class builds the
+/// interaction, supplies the element model and the focus rule.
 ///
 /// Cost: O(1) per touch or key plus the interaction's own cost; an accessibility refresh is O(pickables + controls).
 /// Deterministic: the same updates, events and commands give the same outputs, in the same order.
 @MainActor
-public final class PrismSymphonyInputView: UIView {
-    /// Receives every output of the interaction, in order; nil drops them (the interaction still advances).
-    public var onOutput: ((PrismInteractionOutput) -> Void)?
-
+public final class PrismSymphonyInputView: SceneInteractionView<PrismSymphonyInteraction> {
     /// The input settings every interaction of this view is made with (step travel, touch radius, highlight gain).
     public let settings: PrismSymphonyInputSettings
 
     /// The pure interaction (selection, pending step, camera orbit) after the last event; nil before the first
-    /// `update`. A different level makes a new one (nothing selected, the authored view).
-    public private(set) var interaction: PrismSymphonyInteraction?
+    /// `update`. A different level makes a new one (nothing selected, the authored view). The base's `driver`.
+    ///
+    /// Range: nil or an interaction of the last level. Cost: O(1) to read. Deterministic.
+    public var interaction: PrismSymphonyInteraction? { driver }
 
     /// The level of the last `update`, nil before the first.
     private var level: PrismSymphonyLevel?
-    /// The snapshot of the last `update`, nil before the first.
-    private var snapshot: PrismSceneSnapshot?
-    /// The play state of the last `update`, nil before the first.
-    private var state: PrismSymphonyState?
-    /// The tick of the last `update` (its `tick`, or the state's `lastTick`).
-    private(set) var tick: Int = 0
-    /// The pickables of `snapshot` (recomputed only when the snapshot changes; internal, tests).
+    /// The pickables of the last snapshot (recomputed only when the snapshot changes; internal, tests).
     private(set) var pickables: [Pickable] = []
-
-    /// Live touches, the focus and resign-active observers and the accessibility elements.
-    // R03-G05-06 T-010: plumbing in SceneInputHost
-    private let host: SceneInputHost = SceneInputHost()
-
-    /// The element model of the last accessibility refresh (internal; tests): one entry per control, hidden entries
-    /// included, frames already grown to the minimum touch target.
-    var accessibilityModel: [SceneElement] { host.elementModel }
-    /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    var objectElements: [UIAccessibilityElement] { host.objectElements }
-    /// Whether the container offers "Reset view" now (internal; tests).
-    var showsResetView: Bool { host.showsResetView }
 
     /// The control id of ring j is `ringIDBase` + j, as `PrismSymphonyPicking` numbers the ring pickables.
     static let ringIDBase: Int = PrismSymphonyPicking.ringBase
@@ -88,16 +72,7 @@ public final class PrismSymphonyInputView: UIView {
     /// `update(level:snapshot:state:tick:)`. Cost: O(1).
     public init(settings: PrismSymphonyInputSettings = .standard) {
         self.settings = settings
-        super.init(frame: .zero)
-        isMultipleTouchEnabled = true
-        isOpaque = false
-        backgroundColor = .clear
-        isAccessibilityElement = false
-        accessibilityIdentifier = "prism-symphony-input"
-        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
-        registerForTraitChanges(traits) { (view: PrismSymphonyInputView, _: UITraitCollection) in
-            view.refreshAccessibility()
-        }
+        super.init(accessibilityIdentifier: "prism-symphony-input")
     }
 
     /// Not supported: the view is made in code only.
@@ -115,60 +90,33 @@ public final class PrismSymphonyInputView: UIView {
     /// then O(pickables + controls). Deterministic.
     public func update(level: PrismSymphonyLevel, snapshot: PrismSceneSnapshot, state: PrismSymphonyState,
                        tick: Int? = nil) {
-        if self.level != level || interaction == nil {
-            host.removeAllTouches()
-            interaction = PrismSymphonyInteraction(level: level, snapshot: snapshot, settings: settings)
+        if self.level != level || driver == nil {
+            replaceDriver(PrismSymphonyInteraction(level: level, snapshot: snapshot, settings: settings))
             self.level = level
         }
-        if self.snapshot != snapshot {
-            pickables = PrismSymphonyPicking.pickables(snapshot)
-            self.snapshot = snapshot
-        }
-        self.state = state
-        self.tick = tick ?? state.lastTick
-        refreshAccessibility()
+        if self.snapshot != snapshot { pickables = PrismSymphonyPicking.pickables(snapshot) }
+        setScene(snapshot: snapshot, state: state, tick: tick ?? state.lastTick)
     }
 
-    // MARK: Test and presenter entry points (internal)
+    // MARK: Game hooks
 
-    /// Sends one pointer event (view points, event timestamp) to the interaction and delivers its output; ignored
-    /// before the first update. The touch handlers call this; tests call it with synthetic events.
-    func send(_ event: PointerEvent) {
-        guard var current = interaction, let snapshot, let state else { return }
-        let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
-        let output: PrismInteractionOutput = current.handle(event, viewport: viewport, snapshot: snapshot,
-                                                            state: state, tick: tick)
-        interaction = current
-        deliver(output)
-    }
-
-    /// Sends one key command to the interaction and delivers its output; ignored before the first update. The key
-    /// command action calls this; tests call it directly.
-    func perform(_ command: PrismKeyCommand) {
-        guard var current = interaction, let state else { return }
-        let output: PrismInteractionOutput = current.command(command, state: state, tick: tick)
-        interaction = current
-        deliver(output)
-    }
-
-    /// Routes one accessibility action of control `id` (or "Reset view", id −1) exactly as VoiceOver and Switch
-    /// Control do (research D6) through the pure controller's `accessibility(_:control:state:tick:)`, so the view
-    /// and a host transcript give the same output; reset view on the container sends `resetView`.
-    func performAccessibility(id: Int, action: ControlAction) {
-        guard var current = interaction, let state else { return }
-        if id == SceneAccessibility.resetViewID {
-            if action == .resetView || action == .activate { perform(.resetView) }
-            return
-        }
-        let output: PrismInteractionOutput = current.accessibility(action, control: id, state: state, tick: tick)
-        interaction = current
-        deliver(output)
+    /// The input map's controls (with the interaction's pending step), framed by the snapshot's pickables through
+    /// the interaction's camera at the view's size (`projectedElements(controls:framing:)`).
+    ///
+    /// Range: one entry per control. Cost: O(pickables + controls). Deterministic.
+    public override func elementModel() -> [SceneElement] {
+        guard let interaction = driver, let level, let state else { return [] }
+        let list: [ObjectControl] = PrismSymphonyInputMap.controls(level: level, state: state,
+                                                                   pending: interaction.pending)
+        return projectedElements(controls: list, framing: pickables)
     }
 
     /// Accessibility focus moved onto control `id` (nil: off the controls): an adjustable prism or a ring that is not
     /// selected becomes selected; a fixed prism, nil or an unknown id changes nothing. The focus notification calls
     /// this; tests call it directly.
-    func accessibilityFocus(id: Int?) {
+    ///
+    /// Range: nil or any id. Cost: O(controls). Deterministic.
+    public override func accessibilityFocus(id: Int?) {
         guard let id else { return }
         if let ring = Self.ring(ofID: id) {
             selectRing(ring)
@@ -177,61 +125,20 @@ public final class PrismSymphonyInputView: UIView {
         }
     }
 
-    /// Advances the interaction's gesture timeouts (double tap) to `now`, the event-clock time in seconds the
-    /// presenter's frame passes in; delivers the output when anything happened. The presenter calls it once per
-    /// frame so the arbiter's double-tap window expires on time.
-    ///
-    /// Range: any time on the `UITouch.timestamp` clock; a non-finite time changes nothing. Cost: O(1) plus the
-    /// arbiter. Deterministic for the same events and times.
-    public func time(now: Double) {
-        guard var current = interaction else { return }
-        let selection: PrismSelection? = current.selection, pending: PrismPendingStep? = current.pending
-        let output: PrismInteractionOutput = current.time(now: now)
-        interaction = current
-        if Self.isQuiet(output), output.selection == selection, output.pending == pending { return }
-        deliver(output)
-    }
-
-    /// Cancels the gesture in progress (system cancel, teardown) and forgets every live touch: a twist ends with no
-    /// action and no pending step from the drag.
-    ///
-    /// Range: any time. Cost: O(1). Deterministic.
-    public func cancelGesture() {
-        host.removeAllTouches()
-        guard var current = interaction else { return }
-        let output: PrismInteractionOutput = current.cancel()
-        interaction = current
-        deliver(output)
-    }
-
-    // MARK: Output
-
-    /// Refreshes the accessibility elements and hands `output` to `onOutput`.
-    private func deliver(_ output: PrismInteractionOutput) {
-        refreshAccessibility()
-        onOutput?(output)
-    }
-
-    /// True when `output` carries no action, no camera change and no feedback (the caller compares the selection
-    /// and the pending step).
-    private static func isQuiet(_ output: PrismInteractionOutput) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-    }
+    // MARK: Selection
 
     /// Selects adjustable prism `prism` through `select(prism:state:)` when it is not the selection.
     private func selectPrism(_ prism: Int) {
-        guard var current = interaction, let state, current.selection != .prism(prism) else { return }
-        let output: PrismInteractionOutput = current.select(prism: prism, state: state)
-        interaction = current
-        deliver(output)
+        apply { (current: inout PrismSymphonyInteraction, state: PrismSymphonyState) -> PrismInteractionOutput? in
+            current.selection != .prism(prism) ? current.select(prism: prism, state: state) : nil
+        }
     }
 
     /// Selects ring `ring` through `select(ring:state:)` when it is not the selection.
     private func selectRing(_ ring: Int) {
-        guard var current = interaction, let state, current.selection != .ring(ring) else { return }
-        let output: PrismInteractionOutput = current.select(ring: ring, state: state)
-        interaction = current
-        deliver(output)
+        apply { (current: inout PrismSymphonyInteraction, state: PrismSymphonyState) -> PrismInteractionOutput? in
+            current.selection != .ring(ring) ? current.select(ring: ring, state: state) : nil
+        }
     }
 
     /// The ring index of control id `id` (100 + j), nil for any other id. Cost: O(1). Deterministic.
@@ -245,36 +152,7 @@ public final class PrismSymphonyInputView: UIView {
         return accessibilityModel.contains { $0.id == id && $0.kind == .adjustable }
     }
 
-    // MARK: Touches
-
-    /// Sends the host's pointer events of `touches` in `phase` (oldest first, ties by pointer id, then position).
-    private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
-    }
-
-    /// Forwards new touches as `began`.
-    public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.began, touches) }
-    /// Forwards moved touches as `moved`.
-    public override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.moved, touches) }
-    /// Forwards lifted touches as `ended`.
-    public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.ended, touches) }
-    /// Forwards cancelled touches as `cancelled`.
-    public override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        forward(.cancelled, touches)
-    }
-
     // MARK: Keys
-
-    /// True: the view takes the hardware key commands.
-    public override var canBecomeFirstResponder: Bool { true }
-
-    /// One key command per row of `PrismSymphonyInputMap.bindings`, in table order.
-    public override var keyCommands: [UIKeyCommand]? { Self.keyCommandTable }
-
-    /// The key commands, built once from the shared table (`SceneKeyCommands.make`).
-    private static let keyCommandTable: [UIKeyCommand] = SceneKeyCommands.make(
-        table: PrismSymphonyInputMap.bindings, action: #selector(PrismSymphonyInputView.handleKeyCommand(_:)),
-        title: PrismSymphonyInputView.title(_:))
 
     /// The discoverability title of `command` (shown in the hardware-keyboard overlay). Cost: O(1). Deterministic.
     nonisolated static func title(_ command: PrismKeyCommand) -> String {
@@ -295,70 +173,34 @@ public final class PrismSymphonyInputView: UIView {
         case .resetView: return "Reset view"
         }
     }
+}
 
-    /// The command of a UIKit key command made from `PrismSymphonyInputMap.bindings`, nil for any other (internal;
-    /// tests).
-    static func command(of key: UIKeyCommand) -> PrismKeyCommand? {
-        SceneKeyCommands.command(of: key, in: PrismSymphonyInputMap.bindings)
+/// `PrismSymphonyInteraction` as the driver of `SceneInteractionView` (R03-G06-06 lift L9): `orbit`, `camera`,
+/// `handle`, `command`, `accessibility`, `time` and `cancel` are the interaction's own; `reframe(viewport:)` is the
+/// protocol's no-op default (the first view does not depend on the aspect).
+extension PrismSymphonyInteraction: SceneInteractionDriving {
+    /// True when `output` carries no action, no camera change and no feedback and leaves the selection and the
+    /// pending step of `before` unchanged.
+    ///
+    /// Range: any output. Cost: O(1). Deterministic.
+    public static func isQuiet(_ output: PrismInteractionOutput, before: PrismSymphonyInteraction) -> Bool {
+        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
+            && output.selection == before.selection && output.pending == before.pending
     }
 
-    /// The action of every key command: sends its `PrismKeyCommand`.
-    @objc private func handleKeyCommand(_ sender: UIKeyCommand) {
-        guard let command = Self.command(of: sender) else { return }
-        perform(command)
-    }
+    /// The command "Reset view" on the container sends: `.resetView`.
+    ///
+    /// Range: `.resetView`. Cost: O(1). Deterministic.
+    public static var resetViewCommand: PrismKeyCommand { .resetView }
 
-    // MARK: View lifecycle
+    /// The hardware-key table: `PrismSymphonyInputMap.bindings` (22 rows).
+    ///
+    /// Range: the input map's rows. Cost: O(1). Deterministic.
+    public static var keyBindings: [SceneKeyBinding<PrismKeyCommand>] { PrismSymphonyInputMap.bindings }
 
-    /// Entering a window observes accessibility focus and app deactivation and takes the keys; leaving it cancels
-    /// the gesture in progress and stops observing.
-    public override func didMoveToWindow() {
-        super.didMoveToWindow()
-        if window != nil {
-            host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
-                guard let self else { return }
-                self.accessibilityFocus(id: self.host.elementID(for: identity))
-            }, onResign: { [weak self] in
-                self?.cancelGesture()
-            })
-            becomeFirstResponder()
-        } else {
-            host.stop()
-            if host.hasTouches { cancelGesture() }
-        }
-    }
-
-    /// Refreshes the accessibility frames when the size changes.
-    public override func layoutSubviews() {
-        super.layoutSubviews()
-        refreshAccessibility()
-    }
-
-    // MARK: Accessibility
-
-    /// An empty control set; the force-try cannot trap (no control, no duplicate).
-    static let noControls: SceneControls = try! SceneControls([])
-
-    /// Rebuilds the element model from the input map's controls, the pickables, the interaction's camera and the
-    /// view's size and hands it to the host, which updates the existing UIKit elements in place when the visible ids,
-    /// kinds and actions are unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout
-    /// change. "Reset view" follows `orbit.isMoved`.
-    func refreshAccessibility() {
-        guard let interaction, let level, snapshot != nil, let state else { return }
-        let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
-        let aspect: Double = viewport.y > 0 ? viewport.x / viewport.y : 1
-        let viewProjection: Mat4 = interaction.camera.viewProjection(aspect: aspect)
-        let minimum: Double = SceneTextSize.minimumTarget(for: traitCollection.preferredContentSizeCategory)
-        let list: [ObjectControl] = PrismSymphonyInputMap.controls(level: level, state: state,
-                                                                   pending: interaction.pending)
-        let controls: SceneControls = (try? SceneControls(list)) ?? Self.noControls
-        let model: [SceneElement] = controls
-            .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
-            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
-        let reset: Bool = interaction.orbit.isMoved
-        host.refresh(model: model, showsResetView: reset, in: self) { [weak self] (id: Int, action: ControlAction) in
-            self?.performAccessibility(id: id, action: action)
-        }
-    }
+    /// The discoverability title of `command`: `PrismSymphonyInputView.title(_:)`.
+    ///
+    /// Range: any command. Cost: O(1). Deterministic.
+    public static func keyTitle(_ command: PrismKeyCommand) -> String { PrismSymphonyInputView.title(command) }
 }
 #endif

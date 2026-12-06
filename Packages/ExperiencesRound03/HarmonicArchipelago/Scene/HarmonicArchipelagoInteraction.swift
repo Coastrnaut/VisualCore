@@ -380,23 +380,16 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// view calls it on layout; `handle` calls it on a touch-down with no other touch): when the
     /// adapted aspect differs from the framed one, the limits become `SphereFraming.orbitLimits(centre:radius:aspect:)`
     /// of the new aspect; an orbit still at its authored view moves to the new first view, a moved orbit keeps its
-    /// yaw, pitch and distance (clamped into the new ranges). An aspect of 1 or wider framed as before is a no-op, so
-    /// landscape transcripts are unchanged. Cost: O(1). Deterministic.
+    /// yaw, pitch and distance (clamped into the new ranges), through the shared
+    /// `SphereFraming.reframed(_:centre:radius:aspect:)` (R03-G06-06 research D8, lift L7). An aspect of 1 or wider
+    /// framed as before is a no-op, so landscape transcripts are unchanged. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
         guard viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
         let aspect: Double = viewport.x / viewport.y
         let adapted: Double? = SphereFraming.adaptedAspect(aspect)
         guard adapted != framedAspect else { return }
-        let old: BoundedOrbit = gesture.orbit
-        let atAuthored: Bool = old.yaw == old.limits.authoredYaw && old.pitch == old.limits.authoredPitch
-            && old.distance == old.limits.authoredDistance
-        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: framingCentre, radius: framingRadius,
-                                                            aspect: aspect)
-        var orbit: BoundedOrbit = BoundedOrbit(limits: limits)
-        if !atAuthored {
-            orbit.orbit(dYaw: old.yaw - limits.authoredYaw, dPitch: old.pitch - limits.authoredPitch)
-            orbit.setDistance(old.distance)
-        }
+        let orbit: BoundedOrbit = SphereFraming.reframed(gesture.orbit, centre: framingCentre, radius: framingRadius,
+                                                         aspect: aspect)
         framedAspect = adapted
         gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: orbit, stepTravel: settings.stepTravel)
     }
@@ -420,11 +413,12 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         case .control(let control):
             let limit: Int = control.places(in: level) - 1
             guard control.kind == .phase else { return .control(.control(control), twist: nil, limit: limit) }
-            var twist: RingTwist? = HarmonicArchipelagoPicking.twist(island: control.island, level: level,
+            // Research D3: a finger down within the touch radius of the centre cannot read a twist (the shared
+            // `RingTwist.usable(at:touchRadius:)`, R03-G06-06 lift L1).
+            let twist: RingTwist? = HarmonicArchipelagoPicking.twist(island: control.island, level: level,
                                                                      viewport: viewport, camera: camera,
-                                                                     minimumExtent: settings.touchRadius)
-            // Research D3: a finger down within the touch radius of the centre cannot read a twist.
-            if let ring = twist, (event.location - ring.centre).length < settings.touchRadius { twist = nil }
+                                                                     minimumExtent: settings.touchRadius)?
+                .usable(at: event.location, touchRadius: settings.touchRadius)
             return .control(.control(control), twist: twist, limit: limit)
         case .fixedControl(let control):
             return .control(.control(control), twist: nil, limit: 0)

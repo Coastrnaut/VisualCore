@@ -459,10 +459,12 @@ enum PrismSymphonyShaders {
     /// Writes `u_highlight` (when active: the prism and ring programs; the voice and link programs drop it) as `gain`
     /// (R03-G03-06). Every prism (and every ring) renderer shares one program, so the drawing calls this on every
     /// part draw, with 0 for every part but the selected one; a non-finite or negative gain is written as 0, and a
-    /// gain above 1 as 1. Cost: O(1).
+    /// gain above 1 as 1. R03-G06-06 T-R03G0606-011 (research D8, lift L8): the shared
+    /// `HighlightUniforms.set(_:strength:)` without a code (`SelectionHighlight.strength`, equal to the former clamp
+    /// for every gain); `u_highlightCode`, which no Prism Symphony program declares, is skipped. Cost: O(1).
     @MainActor
     static func setHighlight(_ program: ShaderProgram, gain: Double) {
-        program.setIfPresent(highlightUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
+        HighlightUniforms.set(program, strength: gain)
     }
 
     /// Writes the clue uniforms of a part draw (R03-G03-07; research D5), each only when active: `u_clues` 1 when

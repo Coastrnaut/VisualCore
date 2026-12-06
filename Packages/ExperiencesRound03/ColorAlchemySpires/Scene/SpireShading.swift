@@ -25,8 +25,8 @@
 //   3: the specular is under the cap; no gain term, so a dim beam never pulses);
 // with a highlight (R03-G05-06, research D5) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
 // class adds s · role (stoneColor, the glass tint, tipColor, rockColor, or the hue colour h of a beam class) before
-// its cap, and a capped class's cap rises to `SelectionHighlight.cap` 0.40 (a held beam has no cap); s = 0 takes
-// exactly the unhighlighted path, so its output is bit-equal to R03-G05-05's;
+// its cap, and a capped class's cap rises to `SelectionHighlight.raisedCap` (max(cap, 0.40); R03-G06-06 lift L8; a
+// held beam has no cap); s = 0 takes exactly the unhighlighted path, so its output is bit-equal to R03-G05-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. Nothing here allocates on the heap or reads time,
 // randomness or global state.
@@ -117,7 +117,7 @@ public enum SpireShading {
 
     /// The linear colour c of a part class before the fit and encode (see the file header): the value whose
     /// luminance the caps bound (stone ≤ 0.18, glass, tip and dim beam classes ≤ 0.25, rock ≤ 0.08; each raised to
-    /// `SelectionHighlight.cap` 0.40 while highlighted).
+    /// `SelectionHighlight.cap` 0.40 while highlighted, through `SelectionHighlight.raisedCap`).
     ///
     /// Range: channels ≥ 0 for any input (the shared terms are non-negative); a held beam class may exceed 1.
     /// Parameters as ``color(_:normal:toViewer:look:hue:arc:beat:held:highlight:)``.
@@ -133,27 +133,26 @@ public enum SpireShading {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))
-        let cap: Double = SelectionHighlight<Int>.cap
         switch partClass {
         case .stone:
             let c: SIMD3<Double> = stoneColor * stoneAlbedo * lit + spec + stoneColor * strength
-            return LitShading.capLuminance(c, cap: max(stoneCap, cap))
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(stoneCap))
         case .glass:
             let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
             let base: SIMD3<Double> = unhighlightedGlass(tint: tint, normal: normal, toViewer: toViewer, look: look,
                                                          lit: lit, spec: spec)
-            return LitShading.capLuminance(base + tint * strength, cap: max(glassCap, cap))
+            return LitShading.capLuminance(base + tint * strength, cap: SelectionHighlight<Int>.raisedCap(glassCap))
         case .tip:
             let c: SIMD3<Double> = tipColor * tipAlbedo * lit + spec + tipColor * strength
-            return LitShading.capLuminance(c, cap: max(tipCap, cap))
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(tipCap))
         case .rock:
             let c: SIMD3<Double> = rockColor * rockAlbedo * lit + spec + rockColor * strength
-            return LitShading.capLuminance(c, cap: max(rockCap, cap))
+            return LitShading.capLuminance(c, cap: SelectionHighlight<Int>.raisedCap(rockCap))
         case .beam, .emitter, .receiver:
             let h: SIMD3<Double> = hueColor(hue)
             guard held else {
                 let c: SIMD3<Double> = h * (beamAlbedo * lit + SIMD3<Double>(repeating: dimLevel)) + spec
-                return LitShading.capLuminance(c + h * strength, cap: max(dimCap, cap))
+                return LitShading.capLuminance(c + h * strength, cap: SelectionHighlight<Int>.raisedCap(dimCap))
             }
             return unhighlighted(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
                                  beat: beat, held: true) + h * strength

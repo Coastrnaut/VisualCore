@@ -27,6 +27,8 @@
 // Shared kit (R03-G02-06 T-R03G0206-024, research D1): the declarations are `GestureDeclaration.sceneDefaults`, the
 // camera map is `CameraGestureMap.standard`, the pending turn is `SteppedDrag.steps` and the camera kind of a
 // declaration is `CameraGestureMap.kind(ofDeclaration:)`; the results are bit-identical to the former local code.
+// R03-G06-06 T-R03G0606-011 (research D8): the wrapped preview step is `SteppedCommit.wrap(_:places:)` (lift L2) and
+// the tap's next dial on a spiral `SceneSelectionCycle.next(in:current:forward:)` (lift L3), bit-identical too.
 import HarmonicHelixCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -229,7 +231,8 @@ public struct HarmonicHelixInteraction: Sendable {
         HelixSceneFraming.camera(framing, orbit: orbit)
     }
 
-    /// The steps to draw: `state.steps` with the pending turn applied (mod steps), or `state.steps`.
+    /// The steps to draw: `state.steps` with the pending turn applied (mod steps, `SteppedCommit.wrap(_:places:)`),
+    /// or `state.steps`.
     ///
     /// Range: any state; a state of another level or dial count gives `state.steps` unchanged. Cost: O(dials).
     /// Deterministic.
@@ -239,8 +242,7 @@ public struct HarmonicHelixInteraction: Sendable {
         }
         let count: Int = level.dials[pending.dial].steps
         var steps: [Int] = state.steps
-        let raw: Int = (steps[pending.dial] + pending.steps) % count
-        steps[pending.dial] = raw < 0 ? raw + count : raw
+        steps[pending.dial] = SteppedCommit.wrap(steps[pending.dial] + pending.steps, places: count)
         return steps
     }
 
@@ -467,12 +469,11 @@ public struct HarmonicHelixInteraction: Sendable {
     }
 
     /// The dial a tap on `spiral` selects: the spiral's next dial after the selected one when that lies on the same
-    /// spiral (wrapping), else the spiral's lowest dial; nil when no dial turns the spiral.
+    /// spiral (wrapping), else the spiral's lowest dial; nil when no dial turns the spiral
+    /// (`SceneSelectionCycle.next(in:current:forward:)` forward over the spiral's dials in index order).
     func tapDial(spiral: Int) -> Int? {
         let dials: [Int] = level.dials.indices.filter { (index: Int) -> Bool in level.dials[index].spiral == spiral }
-        guard let first = dials.first else { return nil }
-        guard let selection, let at = dials.firstIndex(of: selection) else { return first }
-        return dials[(at + 1) % dials.count]
+        return SceneSelectionCycle.next(in: dials, current: selection, forward: true)
     }
 
     /// True when `state` belongs to this level: same fingerprint and one step per dial.

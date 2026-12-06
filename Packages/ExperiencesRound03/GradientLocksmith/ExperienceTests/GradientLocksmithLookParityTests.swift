@@ -21,6 +21,27 @@
 // the shared cell preamble, the case's call and the clamped colour; the class, hue and beat are literals of the test
 // fragment, so the per-draw uniforms of the lit drawing are not needed. The four programs and the backdrop fragment
 // are checked to call those same functions, so the grids test what the drawing draws. Explicit types, plain loops.
+// R03-G06-06 T-R03G0606-029 (agent K2) (FR-R03G0606-006; SC-R03G0606-007; research D6, D8 lift L8;
+// contracts/interaction.md §GradientLocksmithExperience): highlightGridsMatchTheTwin adds nine grids at the same
+// 64 × 64 cells and the tier-0 look, each at the strength s = `SelectionHighlight<Int>.strength(0.5)` of the standard
+// `LockInputSettings.highlightGain`, through the gate of the highlight variants (classes 5 wheel, 6 pins, 7 belt):
+// code = vc_vertexCode(u, 64), hs = vc_highlightCovered(s, want, code), the R03-G06-05 `lock_shade(…)` where hs is 0
+// and the seven-argument `lock_shade(…, hs)` elsewhere; the twin is `LockShading.color(…, highlight:)` with
+// `SelectionHighlight<Int>.covered(strength: s, want:, code:)`:
+//   - the wheel (whole part, want `HighlightUniforms.wholePart` −1, u 0): `wheel-glass-h0-hl`, `wheel-glass-h7-hl`,
+//     `wheel-silver-hl` and `wheel-gold-hl`;
+//   - one pin (want p + 1 = 4 for pin 3) over the pin code grid u = (1 + ⌊x ÷ 8⌋) ÷ 64 (codes 1 … 8, exact in float,
+//     so `VertexCode.code(uvx:scale: 64)` and the GLSL decode agree): `pin-ring-h8-hl`, `pin-stem-hl` and
+//     `pin-dim-h5-hl` — the cells of code 4 take the highlighted shading and every other pin's cells the R03-G06-05
+//     one (other pins unchanged);
+//   - the belt (whole part): `belt-b0-hl` and `belt-b120-hl`.
+//   The overload and the uniforms sit inside `#ifdef LOCK_HIGHLIGHT` (research D6: the five R03-G06-05 programs keep
+//   their sources), so these grids' fragments put `#define LOCK_HIGHLIGHT` (and `#include "vc/highlight.glsl"` when the
+//   shaders' own text does not already include it) before `shadingFunction`, as the variant programs do; the 18
+//   R03-G06-05 grids' fragments are unchanged. The test also checks the variant sources: classes 5, 6 and 7 define
+//   `LOCK_HIGHLIGHT` over `LOCK_PROGRAM` 0, 1 and 2, read `u_highlight` and `u_highlightCode` through
+//   `vc_highlightCovered`, and join `programOrder`; classes 0 … 3 define no highlight. Every grid prints
+//   `PROBE look-parity <case> <maxError>` and must be within 2/255.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -55,12 +76,30 @@ import VisualCoreTestSupport
     /// The nine part classes of `LockPartClass` (raw values 0 … 8), each of which needs a grid.
     static let classes: [LockPartClass] = [.glass, .silver, .gold, .stem, .ring, .dim, .belt, .hubOpen, .hubClosed]
 
-    /// One parity case: a printed name, the part class (nil for the backdrop), the hue step and the beat.
+    /// The highlight gain of the R03-G06-06 grids: the standard `LockInputSettings.highlightGain`, 0.5.
+    static let highlightGain: Double = 0.5
+    /// The pin whose code the pin grids highlight (code p + 1 = 4).
+    static let highlightPin: Int = 3
+    /// The pin grid's columns per pin code: code = 1 + ⌊x ÷ `pinBand`⌋ (1 … 8).
+    static let pinBand: Int = 8
+    /// The GLSL library file of `vc_highlightCovered` (lift L8).
+    static let highlightInclude: String = "vc/highlight.glsl"
+    /// The define of the highlight variant programs (research D6).
+    static let highlightDefine: String = "#define LOCK_HIGHLIGHT"
+    /// The highlight variant classes (contract: 5 wheel, 6 pins, 7 belt) and the base class each shades as.
+    static let variants: [(variant: Int, base: Int)] = [(5, 0), (6, 1), (7, 2)]
+
+    /// One parity case: a printed name, the part class (nil for the backdrop), the hue step and the beat;
+    /// R03-G06-06: the highlight strength (0: the R03-G06-05 call and fragment), the wanted code
+    /// (`HighlightUniforms.wholePart` −1 or a pin code p + 1) and whether the cells carry the pin code grid.
     struct ParityCase: Sendable {
         let name: String
         let partClass: LockPartClass?
         let hue: Int
         let beat: Int
+        var highlight: Double = 0
+        var want: Int = HighlightUniforms.wholePart
+        var pinGrid: Bool = false
     }
 
     /// The 18 grids (see the file header).
@@ -87,8 +126,70 @@ import VisualCoreTestSupport
         return out
     }()
 
+    /// The nine highlight grids of R03-G06-06 T-R03G0606-029 (see the file header), at strength
+    /// `SelectionHighlight<Int>.strength(highlightGain)`.
+    static let highlightCases: [ParityCase] = {
+        let s: Double = SelectionHighlight<Int>.strength(highlightGain)
+        let whole: Int = HighlightUniforms.wholePart
+        let pin: Int = highlightPin + 1
+        var out: [ParityCase] = []
+        for hue in [0, 7] {
+            out.append(ParityCase(name: "wheel-glass-h\(hue)-hl", partClass: .glass, hue: hue, beat: 0, highlight: s,
+                                  want: whole))
+        }
+        out.append(ParityCase(name: "wheel-silver-hl", partClass: .silver, hue: 0, beat: 0, highlight: s, want: whole))
+        out.append(ParityCase(name: "wheel-gold-hl", partClass: .gold, hue: 0, beat: 0, highlight: s, want: whole))
+        out.append(ParityCase(name: "pin-ring-h8-hl", partClass: .ring, hue: 8, beat: 0, highlight: s, want: pin,
+                              pinGrid: true))
+        out.append(ParityCase(name: "pin-stem-hl", partClass: .stem, hue: 0, beat: 0, highlight: s, want: pin,
+                              pinGrid: true))
+        out.append(ParityCase(name: "pin-dim-h5-hl", partClass: .dim, hue: 5, beat: 0, highlight: s, want: pin,
+                              pinGrid: true))
+        for beat in [0, 120] {
+            out.append(ParityCase(name: "belt-b\(beat)-hl", partClass: .belt, hue: 0, beat: beat, highlight: s,
+                                  want: whole))
+        }
+        return out
+    }()
+
+    /// The pin grid's uv.x of cell column `cx`: (1 + ⌊cx ÷ `pinBand`⌋) ÷ `LockPartCodes.pinScale` (exact in float).
+    static func pinUV(_ cx: Int) -> Double {
+        Double(1 + cx / pinBand) / Double(LockPartCodes.pinScale)
+    }
+
+    /// The code of cell column `cx` of `parityCase`: the pin grid's decoded pin code, else 0 (a whole-part grid).
+    static func cellCode(_ parityCase: ParityCase, cx: Int) -> Int {
+        parityCase.pinGrid ? VertexCode.code(uvx: pinUV(cx), scale: LockPartCodes.pinScale) : 0
+    }
+
+    /// The statements of a highlight grid's `main` after the shared cell preamble (the variants' gate, see the file
+    /// header): the arc fraction s, the cell's code, the covered strength hs and `vec3 o`.
+    static func highlightStatements(_ parityCase: ParityCase, partClass: LockPartClass) -> String {
+        let arguments: String = "\(partClass.rawValue), n, v, \(GLSLLiteral.float(Double(parityCase.hue))), s, "
+            + "\(GLSLLiteral.float(Double(parityCase.beat)))"
+        let scale: String = GLSLLiteral.float(Double(LockPartCodes.pinScale))
+        let u: String = parityCase.pinGrid
+            ? "(1.0 + floor(cell.x / \(GLSLLiteral.float(Double(pinBand))))) / \(scale)"
+            : "0.0"
+        let strength: String = GLSLLiteral.float(parityCase.highlight)
+        let want: String = GLSLLiteral.float(Double(parityCase.want))
+        return """
+            float s = (cell.x + cell.y) / \(GLSLLiteral.float(arcDivisor));
+            int code = vc_vertexCode(\(u), \(LockPartCodes.pinScale));
+            float hs = vc_highlightCovered(\(strength), \(want), code);
+            vec3 o = \(shadeFunction)(\(arguments));
+            if (hs > 0.0) {
+                o = \(shadeFunction)(\(arguments), hs);
+            }
+
+        """
+    }
+
     /// The statements of `parityCase`'s `main` after the shared cell preamble: the arc fraction s and `vec3 o`.
     static func statements(_ parityCase: ParityCase) -> String {
+        if parityCase.highlight > 0, let partClass = parityCase.partClass {
+            return highlightStatements(parityCase, partClass: partClass)
+        }
         let call: String
         if let partClass = parityCase.partClass {
             call = "\(shadeFunction)(\(partClass.rawValue), n, v, \(GLSLLiteral.float(Double(parityCase.hue))), s, "
@@ -110,17 +211,37 @@ import VisualCoreTestSupport
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """
-        return GradientLocksmithShaders.header + "\n" + GradientLocksmithShaders.shadingFunction + "\n" + main
+        return GradientLocksmithShaders.header + "\n" + highlightPrefix(parityCase)
+            + GradientLocksmithShaders.shadingFunction + "\n" + main
     }
 
-    /// The expected sRGB colour 0 … 1 of cell (`cx`, `cy`): the twin's shading, or the encoded linear backdrop.
+    /// What a highlight grid puts before `shadingFunction` (R03-G06-06): `highlightDefine` and, when the shaders' own
+    /// header and shading function do not already include it, `#include "vc/highlight.glsl"`; "" for every
+    /// R03-G06-05 grid (their fragments are unchanged).
+    static func highlightPrefix(_ parityCase: ParityCase) -> String {
+        guard parityCase.highlight > 0 else { return "" }
+        let shaders: String = GradientLocksmithShaders.header + GradientLocksmithShaders.shadingFunction
+        let include: String = shaders.contains(highlightInclude) ? "" : "#include \"\(highlightInclude)\"\n"
+        return highlightDefine + "\n" + include
+    }
+
+    /// The expected sRGB colour 0 … 1 of cell (`cx`, `cy`): the twin's shading, or the encoded linear backdrop;
+    /// R03-G06-06: a highlight grid's twin at the covered strength of the cell's code.
     static func twin(_ parityCase: ParityCase, cx: Int, cy: Int, look: LockLook) -> SIMD3<Double> {
         let s: Double = Double(cx + cy) / arcDivisor
         guard let partClass = parityCase.partClass else {
             return LitShading.encode(LockShading.backdrop(q: backdropReach * s, look: look))
         }
+        guard parityCase.highlight > 0 else {
+            return LockShading.color(class: partClass, normal: ParityGrid.normal(cx),
+                                     toViewer: ParityGrid.toViewer(cy), look: look, hue: parityCase.hue, arc: s,
+                                     beat: parityCase.beat)
+        }
+        let covered: Double = SelectionHighlight<Int>.covered(strength: parityCase.highlight,
+                                                              want: Double(parityCase.want),
+                                                              code: cellCode(parityCase, cx: cx))
         return LockShading.color(class: partClass, normal: ParityGrid.normal(cx), toViewer: ParityGrid.toViewer(cy),
-                                 look: look, hue: parityCase.hue, arc: s, beat: parityCase.beat)
+                                 look: look, hue: parityCase.hue, arc: s, beat: parityCase.beat, highlight: covered)
     }
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
@@ -185,6 +306,68 @@ import VisualCoreTestSupport
         var everyClass: Set<Int> = [Self.backdropSlot]
         for partClass in Self.classes { everyClass.insert(partClass.rawValue) }
         #expect(result.classes == everyClass, "every class and the backdrop have a grid: \(result.classes.sorted())")
+    }
+
+    // MARK: - R03-G06-06 T-R03G0606-029 the highlight grids (FR-R03G0606-006; SC-R03G0606-007; research D6)
+
+    @Test func highlightGridsMatchTheTwin() throws {
+        let strength: Double = SelectionHighlight<Int>.strength(Self.highlightGain)
+        #expect(strength == 0.5, "the standard gain gives strength 0.5: \(strength)")
+        #expect(LockInputSettings.standard.highlightGain == Self.highlightGain, "the grids use the standard gain")
+        #expect(HighlightUniforms.wholePart == -1, "a whole-part highlight wants code -1")
+        for parityCase in Self.cases {
+            #expect(parityCase.highlight == 0, "\(parityCase.name): the R03-G06-05 grids carry no highlight")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the R03-G06-05 grids compile without the highlight define")
+        }
+
+        // The variant sources: the base programs define no highlight; 5, 6 and 7 are their highlight variants.
+        for base in 0...3 {
+            let source: String = GradientLocksmithShaders.fragment(program: base)
+            #expect(!source.contains(Self.highlightDefine), "program \(base) defines no highlight")
+        }
+        for pair in Self.variants {
+            let source: String = GradientLocksmithShaders.fragment(program: pair.variant)
+            #expect(source.contains(Self.highlightDefine), "program \(pair.variant) defines LOCK_HIGHLIGHT")
+            #expect(source.contains("#define LOCK_PROGRAM \(pair.base)"),
+                    "program \(pair.variant) shades as program \(pair.base)")
+            #expect(source.contains("vc_highlightCovered("), "program \(pair.variant) gates by vc_highlightCovered")
+            #expect(source.contains(HighlightUniforms.strength) && source.contains(HighlightUniforms.code),
+                    "program \(pair.variant) reads \(HighlightUniforms.strength) and \(HighlightUniforms.code)")
+            #expect(source.contains("\(Self.shadeFunction)("), "program \(pair.variant) shades with lock_shade")
+            #expect(GradientLocksmithShaders.programOrder.contains(pair.variant),
+                    "program \(pair.variant) is drawn (programOrder)")
+        }
+        var ordered: Set<Int> = []
+        for program in GradientLocksmithShaders.programOrder { ordered.insert(program) }
+        let order: [Int] = GradientLocksmithShaders.programOrder
+        #expect(ordered == Set(0...7) && order.count == 8,
+                "programOrder holds the R03-G06-05 classes and the three variants once each: \(order)")
+
+        // The pin grid has highlighted and plain cells; every highlight case has its own name.
+        var codes: Set<Int> = []
+        for cx in 0..<Self.grid {
+            codes.insert(Self.cellCode(ParityCase(name: "", partClass: .dim, hue: 0, beat: 0, pinGrid: true), cx: cx))
+        }
+        #expect(codes == Set(1...(Self.grid / Self.pinBand)), "the pin grid's codes: \(codes.sorted())")
+        #expect(codes.contains(Self.highlightPin + 1) && codes.count > 1,
+                "the pin grid has the highlighted pin and other pins: \(codes.sorted())")
+        var names: Set<String> = []
+        for parityCase in Self.cases + Self.highlightCases { names.insert(parityCase.name) }
+        #expect(names.count == Self.cases.count + Self.highlightCases.count, "every grid has its own name")
+        #expect(Self.highlightCases.count == 9, "\(Self.highlightCases.count) highlight grids, not 9")
+
+        let look: LockLook = try LockLookTable.standard.look(tier: Self.tier)
+        let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(Self.highlightCases, look: look,
+                                                                            label: "highlight grids")
+        #expect(result.grids == Self.highlightCases.count,
+                "\(result.grids) highlight grids compared, not \(Self.highlightCases.count)")
+        var wanted: Set<Int> = []
+        for partClass in [LockPartClass.glass, .silver, .gold, .ring, .stem, .dim, .belt] {
+            wanted.insert(partClass.rawValue)
+        }
+        #expect(result.classes == wanted,
+                "glass, silver, gold, ring, stem, dim and belt have highlight grids: \(result.classes.sorted())")
     }
 
     @Test func lookDigestIsPrinted() {

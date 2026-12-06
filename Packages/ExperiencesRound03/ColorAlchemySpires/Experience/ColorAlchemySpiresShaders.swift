@@ -64,7 +64,8 @@
 // exactly their R03-G05-05 source after preprocessing (an added caller changed the compiled code of one frame), and
 // three highlight variants (`spireHighlightProgram` …, the same source with `#define CAS_HIGHLIGHT`) draw only the
 // highlighted part, so with nothing highlighted the lit stills are byte-identical to R03-G05-05 (SC-007). The
-// highlight cap `SelectionHighlight.cap` is interpolated from Swift like every other constant.
+// highlight cap `SelectionHighlight.cap` is interpolated from Swift like every other constant (since R03-G06-06 through
+// the shared `SelectionHighlight.raisedCap`, research D8 lift L8; the same literals).
 //
 // Clues — feature R03-G05-07 T-R03G0507-015 (agent F) (US4; research D2, D9; plan A3; contracts/guide.md
 // §ColorAlchemySpiresExperience (iOS)): two more variant classes, `beamClueProgram` 7 (`CAS_PROGRAM` 2 with
@@ -226,14 +227,10 @@ enum ColorAlchemySpiresShaders {
     static let centreUniform: String = RadialBackdropFrame.centreUniform
     /// `float` half the framebuffer diagonal in pixels (q = 1 there).
     static let halfDiagonalUniform: String = RadialBackdropFrame.halfDiagonalUniform
-    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G05-06 research D5: `SelectionHighlight`'s
-    /// strength on the highlighted part, 0 on every other); per part draw.
-    static let highlightUniform: String = "u_highlight"
-    /// `float` which pixels of the drawn part the highlight covers (R03-G05-06 research D5): −1 the whole part, k + 1
-    /// only the glass of tray kind k (spire code k + 1; the tray's armed slot); per part draw.
-    static let highlightCodeUniform: String = "u_highlightCode"
-    /// The `u_highlightCode` of a whole-part highlight (and of every unhighlighted draw): −1.
-    static let wholePartCode: Int = -1
+    // The highlight uniforms `u_highlight` (the strength 0 … 1 of the drawn part) and `u_highlightCode` (−1 the whole
+    // part, k + 1 only the glass of tray kind k: spire code k + 1, the tray's armed slot) and their writer are the
+    // shared `HighlightUniforms` (VisualCoreRendering; R03-G06-06 research D8, lift L8), with the same names, values
+    // and write order as the R03-G05-06 private copies they replace.
     /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G05-07; `HueClueUniforms.on`).
     static let cluesUniform: String = HueClueUniforms.on
     /// `float` the clue cell size in world units, `SpireClueSet.cell` (`HueClueUniforms.cell`).
@@ -431,10 +428,11 @@ enum ColorAlchemySpiresShaders {
 
     """
 
-    /// The highlighted cap of a class whose unhighlighted cap is `cap`: max(cap, `SelectionHighlight.cap` 0.40)
-    /// (R03-G05-06 research D5). Cost: O(1). Deterministic.
+    /// The highlighted cap of a class whose unhighlighted cap is `cap` (R03-G05-06 research D5): the shared
+    /// `SelectionHighlight.raisedCap(_:)`, max(cap, 0.40) (R03-G06-06 lift L8; a short name keeps the interpolated
+    /// GLSL lines as they were). Cost: O(1). Deterministic.
     static func highlightCap(_ cap: Double) -> Double {
-        max(cap, SelectionHighlight<Int>.cap)
+        SelectionHighlight<Int>.raisedCap(cap)
     }
 
     /// The `main` of each part program (after `header`, the define, `shadingFunction` and `segmentFunction`).
@@ -702,15 +700,6 @@ enum ColorAlchemySpiresShaders {
         program.setIfPresent(targetUniform, Double(beam.map { (($0.target % 12) + 12) % 12 } ?? 0))
         program.setIfPresent(cellsUniform, Double(beam?.cells ?? 0))
         program.setIfPresent(heldUniform, beam?.held == true ? 1.0 : 0.0)
-    }
-
-    /// Writes the highlight of one part draw (R03-G05-06 research D5): `u_highlight` = `strength` (0 for a non-finite
-    /// or non-positive value, at most 1) and `u_highlightCode` = `code` (−1 the whole part, k + 1 the glass of tray
-    /// kind k). Every part draw writes both, so an unhighlighted draw writes 0 and −1. Cost: O(1).
-    @MainActor
-    static func setHighlight(_ program: ShaderProgram, strength: Double, code: Int) {
-        program.setIfPresent(highlightUniform, SelectionHighlight<Int>.strength(strength))
-        program.setIfPresent(highlightCodeUniform, Double(code))
     }
 
     /// Writes the backdrop frame: `u_centre` (pixels) and `u_halfDiagonal` (pixels). Cost: O(1).

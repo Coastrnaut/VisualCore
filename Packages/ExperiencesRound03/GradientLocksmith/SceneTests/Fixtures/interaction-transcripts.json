@@ -1,0 +1,1584 @@
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 1"
+        ],
+        "fingerprint": "584f6e3726204302abef539c4ddb67fbf7dbce95d5c22019cb3a0f0c425e08c5",
+        "moves": 1,
+        "replayDigest": "748d952cdc6f377569e072f04ef5314a4e6e1cb7f3ca41066e84f254b271a0d3"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 1
+      },
+      "kind": "sweepPlus",
+      "level": "gl-001",
+      "name": "gl-001-sweep-plus",
+      "note": [
+        "Quarter circle clockwise from above (6 x 15 deg) on wheel 1: pending +1 (half a step = 12 pt of",
+        "ring travel is passed), release sends one turn +1 at tick 1. Offsets [0, 0] -> [0, 1] (turned:",
+        "the wheel and every wheel geared on it), 1 move, playing."
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 1",
+          "preview": "1 1",
+          "selection": "wheel 1",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 -1 1"
+        ],
+        "fingerprint": "022dc8456065acc82d744fd22af282d194b51040f48b945a288e07c086e67814",
+        "moves": 1,
+        "replayDigest": "e749340d8ad59c214a24c67f42e19ac6e34924f418fd5ed809a3600a715dd89b"
+      },
+      "intent": {
+        "direction": -1,
+        "wheel": 1
+      },
+      "kind": "sweepMinus",
+      "level": "gl-001",
+      "name": "gl-001-sweep-minus",
+      "note": [
+        "Quarter circle anticlockwise from above on wheel 1: pending -1, one turn -1 at tick 1. Offsets",
+        "[0, 0] -> [0, 3], 1 move."
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "1 -1",
+          "preview": "1 -1",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 1"
+        ],
+        "fingerprint": "584f6e3726204302abef539c4ddb67fbf7dbce95d5c22019cb3a0f0c425e08c5",
+        "moves": 1,
+        "replayDigest": "748d952cdc6f377569e072f04ef5314a4e6e1cb7f3ca41066e84f254b271a0d3"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 1
+      },
+      "kind": "sweepLong",
+      "level": "gl-001",
+      "name": "gl-001-sweep-long",
+      "note": [
+        "One and a quarter turns clockwise (30 x 15 deg): the clamp +-1 keeps the pending count at +1, so",
+        "one turn, one move (counterexample 3). Offsets [0, 0] -> [0, 1]."
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 1",
+          "preview": "1 1",
+          "steps": 30,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "replayDigest": "7be57c12984d333df151a1f733f8be9273a6f2d4125f80059cd09969b53caf49"
+      },
+      "intent": {
+        "direction": 0,
+        "wheel": 1
+      },
+      "kind": "sweepReturned",
+      "level": "gl-001",
+      "name": "gl-001-sweep-returned",
+      "note": [
+        "A quarter circle out and the same path back: the summed ring travel returns to about 0, the",
+        "pending count to 0, release sends nothing and spends nothing; the fingerprint is the start",
+        "state."
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 1",
+          "preview": "1 1",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.2 +1 1"
+        ],
+        "fingerprint": "158e4113c7d3986018af59e0e75985e84c172f20a57285bceec5aecd69e746a9",
+        "moves": 1,
+        "replayDigest": "f7e5959c5c6e1bfa514be3513b3cfd9a7e0465b79d6937012cba88c62a563dcc"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 2
+      },
+      "kind": "sweepPlus",
+      "level": "gl-021",
+      "name": "gl-021-sweep-plus",
+      "note": [
+        "Quarter circle clockwise from above (6 x 15 deg) on wheel 2: pending +1 (half a step = 12 pt of",
+        "ring travel is passed), release sends one turn +1 at tick 1. Offsets [0, 1, 2] -> [0, 1, 3]",
+        "(turned: the wheel and every wheel geared on it), 1 move, playing."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "preview": "2 1",
+          "selection": "wheel 2",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.2 -1 1"
+        ],
+        "fingerprint": "27095b8903c20feeec40e85bb595ea4a413e73077de88aa57b56eebce41819d4",
+        "moves": 1,
+        "replayDigest": "3e1d5bd66b504d92257cf64cc654ebceb9cced8f71e7a7be2683f593b25daa5c"
+      },
+      "intent": {
+        "direction": -1,
+        "wheel": 2
+      },
+      "kind": "sweepMinus",
+      "level": "gl-021",
+      "name": "gl-021-sweep-minus",
+      "note": [
+        "Quarter circle anticlockwise from above on wheel 2: pending -1, one turn -1 at tick 1. Offsets",
+        "[0, 1, 2] -> [0, 1, 1], 1 move."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "2 -1",
+          "preview": "2 -1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.2 +1 1"
+        ],
+        "fingerprint": "158e4113c7d3986018af59e0e75985e84c172f20a57285bceec5aecd69e746a9",
+        "moves": 1,
+        "replayDigest": "f7e5959c5c6e1bfa514be3513b3cfd9a7e0465b79d6937012cba88c62a563dcc"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 2
+      },
+      "kind": "sweepLong",
+      "level": "gl-021",
+      "name": "gl-021-sweep-long",
+      "note": [
+        "One and a quarter turns clockwise (30 x 15 deg): the clamp +-1 keeps the pending count at +1, so",
+        "one turn, one move (counterexample 3). Offsets [0, 1, 2] -> [0, 1, 3]."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "preview": "2 1",
+          "steps": 30,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "8f7005a813a7f18a57af1f21471027543d2e54b676907046e3b331e4087d2c57",
+        "moves": 0,
+        "replayDigest": "7f8c09c15c5332559af40081b94737df23f250c3b12434a8e9d6bbc7b5f1175c"
+      },
+      "intent": {
+        "direction": 0,
+        "wheel": 2
+      },
+      "kind": "sweepReturned",
+      "level": "gl-021",
+      "name": "gl-021-sweep-returned",
+      "note": [
+        "A quarter circle out and the same path back: the summed ring travel returns to about 0, the",
+        "pending count to 0, release sends nothing and spends nothing; the fingerprint is the start",
+        "state."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "preview": "2 1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.3 +1 1"
+        ],
+        "fingerprint": "4c7bf961fe6c269c94fdc99aaac1b2872a74ea7bc77b3c0f3d5b01139d7fe17e",
+        "moves": 1,
+        "replayDigest": "f1ff20411a399c27e8768207cbaa2fece029b162fe7e19fdad74b89fa97d2d60"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 3
+      },
+      "kind": "sweepPlus",
+      "level": "gl-041",
+      "name": "gl-041-sweep-plus",
+      "note": [
+        "Quarter circle clockwise from above (6 x 15 deg) on wheel 3: pending +1 (half a step = 12 pt of",
+        "ring travel is passed), release sends one turn +1 at tick 1. Offsets [0, 6, 2, 0] -> [0, 6, 2,",
+        "1] (turned: the wheel and every wheel geared on it), 1 move, playing."
+      ],
+      "steps": [
+        {
+          "at": "ring 3",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "3 1",
+          "preview": "3 1",
+          "selection": "wheel 3",
+          "steps": 6,
+          "wheel": 3
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.3 -1 1"
+        ],
+        "fingerprint": "4858472c5f2cbdffd1916bff3887424d81b44ce577e4b8174b11b7b9b5db07c9",
+        "moves": 1,
+        "replayDigest": "cc383243a38916a87fc6942159208f3d8e7f2a95960eaa6c193de7a442f25b22"
+      },
+      "intent": {
+        "direction": -1,
+        "wheel": 3
+      },
+      "kind": "sweepMinus",
+      "level": "gl-041",
+      "name": "gl-041-sweep-minus",
+      "note": [
+        "Quarter circle anticlockwise from above on wheel 3: pending -1, one turn -1 at tick 1. Offsets",
+        "[0, 6, 2, 0] -> [0, 6, 2, 6], 1 move."
+      ],
+      "steps": [
+        {
+          "at": "ring 3",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "3 -1",
+          "preview": "3 -1",
+          "steps": 6,
+          "wheel": 3
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.3 +1 1"
+        ],
+        "fingerprint": "4c7bf961fe6c269c94fdc99aaac1b2872a74ea7bc77b3c0f3d5b01139d7fe17e",
+        "moves": 1,
+        "replayDigest": "f1ff20411a399c27e8768207cbaa2fece029b162fe7e19fdad74b89fa97d2d60"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 3
+      },
+      "kind": "sweepLong",
+      "level": "gl-041",
+      "name": "gl-041-sweep-long",
+      "note": [
+        "One and a quarter turns clockwise (30 x 15 deg): the clamp +-1 keeps the pending count at +1, so",
+        "one turn, one move (counterexample 3). Offsets [0, 6, 2, 0] -> [0, 6, 2, 1]."
+      ],
+      "steps": [
+        {
+          "at": "ring 3",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "3 1",
+          "preview": "3 1",
+          "steps": 30,
+          "wheel": 3
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "9b590b3a6fcfc3d33357cce4af6fba7d362444a79a5927742e4cd0547ceb2ad7",
+        "moves": 0,
+        "replayDigest": "77564b6a2677de450df81f69b39b095b5f3fd60b42743d16d87a34f17debafd0"
+      },
+      "intent": {
+        "direction": 0,
+        "wheel": 3
+      },
+      "kind": "sweepReturned",
+      "level": "gl-041",
+      "name": "gl-041-sweep-returned",
+      "note": [
+        "A quarter circle out and the same path back: the summed ring travel returns to about 0, the",
+        "pending count to 0, release sends nothing and spends nothing; the fingerprint is the start",
+        "state."
+      ],
+      "steps": [
+        {
+          "at": "ring 3",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "3 1",
+          "preview": "3 1",
+          "steps": 6,
+          "wheel": 3
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 3
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.4 +1 1"
+        ],
+        "fingerprint": "b55b4e09ce7855fc1f881cac14515009385ce3f64bb3a74adb3e651f3f85a48b",
+        "moves": 1,
+        "replayDigest": "fe2a51da3f189fd7a4ae2199d24a34aff3a98d188f522a14469a17f537ebab22"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 4
+      },
+      "kind": "sweepPlus",
+      "level": "gl-081",
+      "name": "gl-081-sweep-plus",
+      "note": [
+        "Quarter circle clockwise from above (6 x 15 deg) on wheel 4: pending +1 (half a step = 12 pt of",
+        "ring travel is passed), release sends one turn +1 at tick 1. Offsets [0, 1, 5, 8, 8, 8] -> [0,",
+        "1, 5, 8, 0, 7] (turned: the wheel and every wheel geared on it), 1 move, playing."
+      ],
+      "steps": [
+        {
+          "at": "ring 4",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "4 1",
+          "preview": "4 1",
+          "selection": "wheel 4",
+          "steps": 6,
+          "wheel": 4
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.4 -1 1"
+        ],
+        "fingerprint": "554bd9c7ede57e8b240be029e1a21f58a35c7239a5f9c9a4918bbf3256d4b370",
+        "moves": 1,
+        "replayDigest": "12fbd11face9ff2e3dcd55b901d36b1707dcff646e05f43c81812f298a426523"
+      },
+      "intent": {
+        "direction": -1,
+        "wheel": 4
+      },
+      "kind": "sweepMinus",
+      "level": "gl-081",
+      "name": "gl-081-sweep-minus",
+      "note": [
+        "Quarter circle anticlockwise from above on wheel 4: pending -1, one turn -1 at tick 1. Offsets",
+        "[0, 1, 5, 8, 8, 8] -> [0, 1, 5, 8, 7, 0], 1 move."
+      ],
+      "steps": [
+        {
+          "at": "ring 4",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "4 -1",
+          "preview": "4 -1",
+          "steps": 6,
+          "wheel": 4
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.4 +1 1"
+        ],
+        "fingerprint": "b55b4e09ce7855fc1f881cac14515009385ce3f64bb3a74adb3e651f3f85a48b",
+        "moves": 1,
+        "replayDigest": "fe2a51da3f189fd7a4ae2199d24a34aff3a98d188f522a14469a17f537ebab22"
+      },
+      "intent": {
+        "direction": 1,
+        "wheel": 4
+      },
+      "kind": "sweepLong",
+      "level": "gl-081",
+      "name": "gl-081-sweep-long",
+      "note": [
+        "One and a quarter turns clockwise (30 x 15 deg): the clamp +-1 keeps the pending count at +1, so",
+        "one turn, one move (counterexample 3). Offsets [0, 1, 5, 8, 8, 8] -> [0, 1, 5, 8, 0, 7]."
+      ],
+      "steps": [
+        {
+          "at": "ring 4",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "4 1",
+          "preview": "4 1",
+          "steps": 30,
+          "wheel": 4
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "db8fd31fb592b9c88488cf4cd1f61f7439213aa5a76a9041594c580aff06a32c",
+        "moves": 0,
+        "replayDigest": "dc8012968e923dc385623eae7d07025b4c0e71c71cf5035514ead2ba2a3a3c65"
+      },
+      "intent": {
+        "direction": 0,
+        "wheel": 4
+      },
+      "kind": "sweepReturned",
+      "level": "gl-081",
+      "name": "gl-081-sweep-returned",
+      "note": [
+        "A quarter circle out and the same path back: the summed ring travel returns to about 0, the",
+        "pending count to 0, release sends nothing and spends nothing; the fingerprint is the start",
+        "state."
+      ],
+      "steps": [
+        {
+          "at": "ring 4",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "4 1",
+          "preview": "4 1",
+          "steps": 6,
+          "wheel": 4
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 4
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 1"
+        ],
+        "fingerprint": "52a64f841b20182265ce086f453a6370977ac70bd52dbb5bbbe717714d7ba16e",
+        "moves": 1,
+        "replayDigest": "0cccb60a67153d3f89cc180bfaff462db2dac3af103ca449dc44ec63ae0e1d98"
+      },
+      "kind": "edge",
+      "level": "gl-021",
+      "name": "gl-021-drift-outward",
+      "note": [
+        "Counterexample 2: the sweep starts on wheel 1 (0-based) and drifts outward onto wheel 2 (the",
+        "release point picks wheel 2); the turn is for the touch-down wheel 1. Offsets [0, 1, 2] -> [0,",
+        "2, 2]."
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "drift": 2,
+          "op": "sweep",
+          "pending": "1 1",
+          "preview": "1 1",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "pick": "wheel 2",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "8f7005a813a7f18a57af1f21471027543d2e54b676907046e3b331e4087d2c57",
+        "moves": 0,
+        "replayDigest": "7f8c09c15c5332559af40081b94737df23f250c3b12434a8e9d6bbc7b5f1175c"
+      },
+      "kind": "edge",
+      "level": "gl-021",
+      "name": "gl-021-second-finger",
+      "note": [
+        "A second finger during the sweep discards the pending turn (no commit) and the pinch takes the",
+        "camera; nothing is sent, the state stays at the start."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "preview": "2 1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "empty",
+          "id": 2,
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "offset": [
+            60,
+            0
+          ],
+          "op": "pointer",
+          "phase": "moved",
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "op": "pointer",
+          "phase": "ended"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "8f7005a813a7f18a57af1f21471027543d2e54b676907046e3b331e4087d2c57",
+        "moves": 0,
+        "replayDigest": "7f8c09c15c5332559af40081b94737df23f250c3b12434a8e9d6bbc7b5f1175c"
+      },
+      "kind": "edge",
+      "level": "gl-021",
+      "name": "gl-021-system-cancel",
+      "note": [
+        "The system cancels the touch mid-sweep: the preview ends and nothing is sent."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "preview": "2 1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "op": "cancel",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "8f7005a813a7f18a57af1f21471027543d2e54b676907046e3b331e4087d2c57",
+        "moves": 0,
+        "replayDigest": "7f8c09c15c5332559af40081b94737df23f250c3b12434a8e9d6bbc7b5f1175c"
+      },
+      "kind": "edge",
+      "level": "gl-021",
+      "name": "gl-021-pointer-cancelled",
+      "note": [
+        "The pointer is cancelled mid-sweep: the pending -1 is discarded, nothing is sent."
+      ],
+      "steps": [
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "2 -1",
+          "preview": "2 -1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "cancelled",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.2 +1 7"
+        ],
+        "fingerprint": "158e4113c7d3986018af59e0e75985e84c172f20a57285bceec5aecd69e746a9",
+        "moves": 1,
+        "replayDigest": "f7e5959c5c6e1bfa514be3513b3cfd9a7e0465b79d6937012cba88c62a563dcc"
+      },
+      "kind": "edge",
+      "level": "gl-021",
+      "name": "gl-021-presenter-tick",
+      "note": [
+        "The action carries the presenter tick (7), not a counter of its own."
+      ],
+      "steps": [
+        {
+          "n": 7,
+          "op": "tick"
+        },
+        {
+          "at": "ring 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "2 1",
+          "steps": 6,
+          "wheel": 2
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "ca467a16841a0b6ba6827181607a980edb5c16023206e39ac8706fa07d4a6264",
+        "moves": 1,
+        "replayDigest": "c5b873c74ab5fc440ae8f5f12cbe6ada0b037b3077012c15bd5d5257ebac3699",
+        "spoken": [
+          "@solved"
+        ]
+      },
+      "kind": "edge",
+      "level": "gl-001",
+      "name": "gl-001-ended-sweep",
+      "note": [
+        "The witness (turn +1, commit) solved the level; a sweep explains once with the shared solved",
+        "text and nothing is pending or sent (US5 AC4)."
+      ],
+      "setup": [
+        "turn wheel.1 +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "4ca7313b185f222d9cf0dd4f50726e22ce0f4d8553972409a2f5cc5643fa952f",
+        "moves": 5,
+        "replayDigest": "7e333cc7cfaef9ce79bc1821fe18eaf395b3edb27947446579ec5f2b11a037fe",
+        "spoken": [
+          "@outOfMoves"
+        ]
+      },
+      "kind": "edge",
+      "level": "gl-001",
+      "name": "gl-001-failed-sweep",
+      "note": [
+        "Five turns -1 leave wheel 1 at offset 3 (not the target 1) with the budget 5 spent; the commit",
+        "fails (noMovesLeft). A sweep explains once with the shared out-of-moves text."
+      ],
+      "setup": [
+        "turn wheel.1 -1 1",
+        "turn wheel.1 -1 2",
+        "turn wheel.1 -1 3",
+        "turn wheel.1 -1 4",
+        "turn wheel.1 -1 5",
+        "commit 6"
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "preview": "none",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockWheel"
+        ],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "replayDigest": "7be57c12984d333df151a1f733f8be9273a6f2d4125f80059cd09969b53caf49",
+        "spoken": [
+          "Wheel 1 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-001",
+      "name": "gl-001-core-drag",
+      "note": [
+        "A drag on the core (wheel 0, fixed): no action, lockWheel and \"Wheel 1 is fixed\" once, the drag",
+        "orbits."
+      ],
+      "steps": [
+        {
+          "at": "wheel 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockWheel"
+        ],
+        "fingerprint": "7160d844b329941a2654999ddcf9c79882d91e48538bcde9e5283e565b5aa7bb",
+        "moves": 0,
+        "replayDigest": "76ea566abd78a3d0b0a13a66f2dfce523635943fbea78cb3c57b52aecd42021e",
+        "spoken": [
+          "Wheel 1 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-061",
+      "name": "gl-061-core-drag",
+      "note": [
+        "A drag on gl-061's core: as the core of gl-001."
+      ],
+      "steps": [
+        {
+          "at": "wheel 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockWheel"
+        ],
+        "fingerprint": "7160d844b329941a2654999ddcf9c79882d91e48538bcde9e5283e565b5aa7bb",
+        "moves": 0,
+        "replayDigest": "76ea566abd78a3d0b0a13a66f2dfce523635943fbea78cb3c57b52aecd42021e",
+        "spoken": [
+          "Wheel 3 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-061",
+      "name": "gl-061-fixed-drag",
+      "note": [
+        "Wheel 2 (0-based) of gl-061 is a fixed ring between free wheels: lockWheel, \"Wheel 3 is fixed\"."
+      ],
+      "steps": [
+        {
+          "at": "wheel 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "showDriver 3"
+        ],
+        "fingerprint": "7160d844b329941a2654999ddcf9c79882d91e48538bcde9e5283e565b5aa7bb",
+        "moves": 0,
+        "replayDigest": "76ea566abd78a3d0b0a13a66f2dfce523635943fbea78cb3c57b52aecd42021e",
+        "spoken": [
+          "Wheel 5 follows wheel 4 \u2014 turn wheel 4"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-061",
+      "name": "gl-061-geared-drag",
+      "note": [
+        "Wheel 4 of gl-061 is geared on wheel 3 (with it): showDriver(3) and the driver text, 1-based."
+      ],
+      "steps": [
+        {
+          "at": "wheel 4",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "showDriver 1"
+        ],
+        "fingerprint": "9b590b3a6fcfc3d33357cce4af6fba7d362444a79a5927742e4cd0547ceb2ad7",
+        "moves": 0,
+        "replayDigest": "77564b6a2677de450df81f69b39b095b5f3fd60b42743d16d87a34f17debafd0",
+        "spoken": [
+          "Wheel 3 follows wheel 2 \u2014 turn wheel 2"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-041",
+      "name": "gl-041-geared-drag",
+      "note": [
+        "Wheel 2 of gl-041 is geared on free wheel 1 (with it): showDriver(1)."
+      ],
+      "steps": [
+        {
+          "at": "wheel 2",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "showDriver 4"
+        ],
+        "fingerprint": "db8fd31fb592b9c88488cf4cd1f61f7439213aa5a76a9041594c580aff06a32c",
+        "moves": 0,
+        "replayDigest": "dc8012968e923dc385623eae7d07025b4c0e71c71cf5035514ead2ba2a3a3c65",
+        "spoken": [
+          "Wheel 6 follows wheel 5 \u2014 turn wheel 5"
+        ]
+      },
+      "kind": "blocked",
+      "level": "gl-081",
+      "name": "gl-081-geared-drag",
+      "note": [
+        "Wheel 5 of gl-081 is geared on wheel 4 against it: showDriver(4)."
+      ],
+      "steps": [
+        {
+          "at": "wheel 5",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "by": [
+            80,
+            0
+          ],
+          "moves": 8,
+          "op": "drag"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended",
+          "selection": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 3"
+        ],
+        "fingerprint": "ca467a16841a0b6ba6827181607a980edb5c16023206e39ac8706fa07d4a6264",
+        "moves": 1,
+        "refusalSpoken": [
+          "@solved"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ],
+        "replayDigest": "d349cf881b17874e1d30ba613c81c21c39cf13dda2b11d5b238d6a8dd1c07b97"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-levelEnded",
+      "note": [
+        "Solved by the witness; a turn is refused levelEnded (cue none) and the solved text is announced."
+      ],
+      "setup": [
+        "turn wheel.1 +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.1 +1 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "commit 7"
+        ],
+        "fingerprint": "4ca7313b185f222d9cf0dd4f50726e22ce0f4d8553972409a2f5cc5643fa952f",
+        "moves": 5,
+        "refusalSpoken": [
+          "@outOfMoves"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ],
+        "replayDigest": "2d37bc535243f5b63906b975fcb9fb59cae3f646427629e57a4e0c866a84232b"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-levelEnded-failed",
+      "note": [
+        "Failed by five turns -1 and a commit (offset 3, budget spent); a commit is refused levelEnded",
+        "and the out-of-moves text is announced."
+      ],
+      "setup": [
+        "turn wheel.1 -1 1",
+        "turn wheel.1 -1 2",
+        "turn wheel.1 -1 3",
+        "turn wheel.1 -1 4",
+        "turn wheel.1 -1 5",
+        "commit 6"
+      ],
+      "steps": [
+        {
+          "action": "commit 7",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 3"
+        ],
+        "fingerprint": "584f6e3726204302abef539c4ddb67fbf7dbce95d5c22019cb3a0f0c425e08c5",
+        "moves": 1,
+        "refusalSpoken": [],
+        "refusals": [
+          "staleTick none"
+        ],
+        "replayDigest": "7cb678fa667250dcf39e4110744f3e27d5adf5dbed79f107dba7088ac8169e3a"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-staleTick",
+      "note": [
+        "The last accepted tick is 5; a turn at tick 3 is stale: cue none and nothing announced."
+      ],
+      "setup": [
+        "turn wheel.1 +1 5"
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.1 +1 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 1 as wheel.9"
+        ],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "unknownControl shakeWheel"
+        ],
+        "replayDigest": "02f57ee576f22f2c22185c890735019b5902b9a5b78575689dd193a5b95b6d73"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-unknownControl",
+      "note": [
+        "A turn of wheel 1 under control \"wheel.9\" is unknownControl: shakeWheel and the shared not-",
+        "possible text."
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.1 +1 1 as wheel.9",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.0 +1 1"
+        ],
+        "fingerprint": "9b590b3a6fcfc3d33357cce4af6fba7d362444a79a5927742e4cd0547ceb2ad7",
+        "moves": 0,
+        "refusalSpoken": [
+          "Wheel 1 is fixed"
+        ],
+        "refusals": [
+          "fixedWheel lockWheel"
+        ],
+        "replayDigest": "e7f82a189b16429a81903123a81d4e85b37014e87236a5ac3617e698723909bd"
+      },
+      "kind": "refusal",
+      "level": "gl-041",
+      "name": "gl-041-refusal-fixedWheel",
+      "note": [
+        "A turn of the core is fixedWheel: lockWheel and \"Wheel 1 is fixed\"."
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.0 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.2 -1 1"
+        ],
+        "fingerprint": "9b590b3a6fcfc3d33357cce4af6fba7d362444a79a5927742e4cd0547ceb2ad7",
+        "moves": 0,
+        "refusalSpoken": [
+          "Wheel 3 follows wheel 2 \u2014 turn wheel 2"
+        ],
+        "refusals": [
+          "gearedWheel showDriver 1"
+        ],
+        "replayDigest": "e7f82a189b16429a81903123a81d4e85b37014e87236a5ac3617e698723909bd"
+      },
+      "kind": "refusal",
+      "level": "gl-041",
+      "name": "gl-041-refusal-gearedWheel",
+      "note": [
+        "A turn of geared wheel 2 is gearedWheel: showDriver(1) and the driver text."
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.2 -1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +2 1"
+        ],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "badDirection shakeWheel"
+        ],
+        "replayDigest": "02f57ee576f22f2c22185c890735019b5902b9a5b78575689dd193a5b95b6d73"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-badDirection",
+      "note": [
+        "A turn by +2 is badDirection: shakeWheel and the shared not-possible text."
+      ],
+      "steps": [
+        {
+          "action": "turn wheel.1 +2 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "turn wheel.1 +1 6"
+        ],
+        "fingerprint": "dfcbeafa6ad7d73abb1fbe5a072c577a74fa9d2b93fa727dfa4d42a05b62bff6",
+        "moves": 5,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ],
+        "replayDigest": "3130dc87e24871c6d397ca34ef5f4e098f845bf1921457d99a5a2638bbcfae63"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-budgetExhausted",
+      "note": [
+        "Five turns (+1 -1 +1 -1 +1) spend the budget 5; the sweep sends turn +1 at tick 6, the rules",
+        "refuse it (budgetExhausted): flashBudget and the shared no-moves text; the interaction does not",
+        "retry."
+      ],
+      "setup": [
+        "turn wheel.1 +1 1",
+        "turn wheel.1 -1 2",
+        "turn wheel.1 +1 3",
+        "turn wheel.1 -1 4",
+        "turn wheel.1 +1 5"
+      ],
+      "steps": [
+        {
+          "at": "ring 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 1",
+          "steps": 6,
+          "wheel": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToUndo"
+        ],
+        "refusals": [
+          "nothingToUndo none"
+        ],
+        "replayDigest": "02f57ee576f22f2c22185c890735019b5902b9a5b78575689dd193a5b95b6d73"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-nothingToUndo",
+      "note": [
+        "Cmd-Z on a fresh play: nothingToUndo, cue none, the shared text."
+      ],
+      "steps": [
+        {
+          "command": "undo",
+          "op": "key"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "fingerprint": "76c587ab75a1bb49513f4082c2c7da7d0ec78e8ea2f029324abb33373d68b632",
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToRedo"
+        ],
+        "refusals": [
+          "nothingToRedo none"
+        ],
+        "replayDigest": "02f57ee576f22f2c22185c890735019b5902b9a5b78575689dd193a5b95b6d73"
+      },
+      "kind": "refusal",
+      "level": "gl-001",
+      "name": "gl-001-refusal-nothingToRedo",
+      "note": [
+        "Shift-Cmd-Z on a fresh play: nothingToRedo, cue none, the shared text."
+      ],
+      "steps": [
+        {
+          "command": "redo",
+          "op": "key"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    844,
+    390
+  ]
+}

@@ -340,11 +340,14 @@ enum RippleClockworkShaders {
 
     /// Writes `u_highlight` (when active: the ring program; the other programs drop it) as `gain` (R03-G02-06).
     /// Every ring renderer shares one program, so the drawing calls this on every part draw, with 0 for every part
-    /// but the selected gear's ring; a non-finite or negative gain is written as 0. Cost: O(1).
+    /// but the selected gear's ring; a non-finite or negative gain is written as 0, and a gain above 1 as 1.
+    /// R03-G06-06 T-R03G0606-011 (research D8, lift L8): the shared `HighlightUniforms.set(_:strength:)` without a
+    /// code (`SelectionHighlight.strength`). Before the lift a gain above 1 was written unclamped; no caller passes
+    /// one (the drawing's gain is `SelectionHighlight`'s strength, 0 … 1), so every written value is unchanged.
+    /// `u_highlightCode`, which no Ripple Clockwork program declares, is skipped. Cost: O(1).
     @MainActor
     static func setHighlight(_ program: ShaderProgram, gain: Double) {
-        let value: Double = gain.isFinite ? max(gain, 0) : 0
-        program.setIfPresent(highlightUniform, value)
+        HighlightUniforms.set(program, strength: gain)
     }
 
     /// Writes the core gain `u_core` of a node part draw scaled by the celebration `factor` (R03-G02-07; research

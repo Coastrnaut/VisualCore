@@ -24,6 +24,9 @@
 // Spoken numbers are 1-based: island i is "Island <i + 1>", bridge b "Bridge <b + 1>", stone s (its order on the
 // bridge) "stone <s + 1>", volume v "storm <v + 1>", step s "step <s + 1>", place a "place <a + 1> of n"; a mode m is
 // the island's mode number itself (its lobe count). Pure and deterministic: no clock, no randomness, no UIKit.
+// R03-G06-06 T-R03G0606-011 (research D8): the level-ended text, the wrapped preview place and the island and bridge
+// cycling are the shared `SceneAnnouncements.levelEnded(failed:)`, `SteppedCommit.wrap(_:places:)` and
+// `SceneSelectionCycle` (lifts L4, L2, L3).
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -292,12 +295,13 @@ public enum HarmonicArchipelagoInputMap {
         }
     }
 
-    /// The level-ended text: the shared out-of-moves text for any failed status, else the shared solved text.
+    /// The level-ended text: the shared out-of-moves text for any failed status, else the shared solved text
+    /// (`SceneAnnouncements.levelEnded(failed:)`).
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     public static func levelEndedText(_ status: ArchipelagoStatus) -> String {
-        if case .failed = status { return SceneAnnouncements.outOfMoves }
-        return SceneAnnouncements.solved
+        if case .failed = status { return SceneAnnouncements.levelEnded(failed: true) }
+        return SceneAnnouncements.levelEnded(failed: false)
     }
 
     // MARK: - Helpers
@@ -368,7 +372,8 @@ public enum HarmonicArchipelagoInputMap {
     }
 
     /// `settings` with `pending`'s island at the pending place, ((v + k) mod places + places) mod places of its mode
-    /// index or step; nil when the control is not adjustable or `settings` does not fit the level. Cost: O(islands).
+    /// index or step (`SteppedCommit.wrap(_:places:)`); nil when the control is not adjustable or `settings` does not
+    /// fit the level. Cost: O(islands).
     static func preview(level: HarmonicArchipelagoLevel, settings: ArchipelagoSettings,
                         pending: ArchipelagoPendingStep) -> ArchipelagoSettings? {
         let control: ArchipelagoControl = pending.control
@@ -378,10 +383,10 @@ public enum HarmonicArchipelagoInputMap {
         switch control.kind {
         case .mode:
             let current: Int = settings.modes[control.island]
-            shifted.modes[control.island] = ((current + pending.steps) % places + places) % places
+            shifted.modes[control.island] = SteppedCommit.wrap(current + pending.steps, places: places)
         case .phase:
             let current: Int = settings.steps[control.island]
-            shifted.steps[control.island] = ((current + pending.steps) % places + places) % places
+            shifted.steps[control.island] = SteppedCommit.wrap(current + pending.steps, places: places)
         }
         return shifted
     }
@@ -409,21 +414,20 @@ extension HarmonicArchipelagoInteraction {
         let usable: Bool = consistent(state)
         switch command {
         case .nextIsland, .previousIsland:
-            let order: [Int] = level.adjustableIslands
-            guard usable, let first = order.first, let last = order.last else { return output() }
-            var next: Int = command == .nextIsland ? first : last
-            if case .island(let current) = selection, let at = order.firstIndex(of: current) {
-                next = command == .nextIsland ? order[(at + 1) % order.count]
-                                              : order[(at + order.count - 1) % order.count]
+            var current: Int?
+            if case .island(let island) = selection { current = island }
+            guard usable, let next = SceneSelectionCycle.next(in: level.adjustableIslands, current: current,
+                                                              forward: command == .nextIsland) else {
+                return output()
             }
             choose(.island(next))
             return output()
         case .nextBridge, .previousBridge:
-            let count: Int = level.bridges.count
-            guard usable, count > 0 else { return output() }
-            var next: Int = command == .nextBridge ? 0 : count - 1
-            if case .bridge(let current) = selection, current >= 0, current < count {
-                next = command == .nextBridge ? (current + 1) % count : (current + count - 1) % count
+            var current: Int?
+            if case .bridge(let bridge) = selection { current = bridge }
+            guard usable, let next = SceneSelectionCycle.next(count: level.bridges.count, current: current,
+                                                              forward: command == .nextBridge) else {
+                return output()
             }
             choose(.bridge(next))
             return output(feedback: [.announce(HarmonicArchipelagoInputMap.bridgeReading(next, level: level,

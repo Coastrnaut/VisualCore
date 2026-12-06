@@ -260,8 +260,9 @@ public enum PrismSymphonyInputMap {
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     public static func levelEndedText(_ status: PrismStatus) -> String {
-        if case .failed = status { return SceneAnnouncements.outOfMoves }
-        return SceneAnnouncements.solved
+        // R03-G06-06 T-011 (lift L4): the shared level-ended text.
+        if case .failed = status { return SceneAnnouncements.levelEnded(failed: true) }
+        return SceneAnnouncements.levelEnded(failed: false)
     }
 
     /// The cue of a refusal reason, as `PrismSymphonyPlay` gives it: shakePrism (unknown control, index out of range,
@@ -352,11 +353,12 @@ public enum PrismSymphonyInputMap {
     }
 
     /// The index `steps` places from `prism`'s index in `settings` (wrapped), or nil when out of range.
+    /// Every prism of a level has 1 … 11 allowed transfers (the level's checked init), so the count is never 0.
     /// Cost: O(1).
     static func place(level: PrismSymphonyLevel, settings: PrismSettings, prism: Int, steps: Int) -> Int? {
         guard prism >= 0, prism < level.prisms.count, prism < settings.indices.count else { return nil }
         let count: Int = level.prisms[prism].allowed.count
-        return ((settings.indices[prism] + steps) % count + count) % count
+        return SteppedCommit.wrap(settings.indices[prism] + steps, places: count) // R03-G06-06 T-011 (lift L2)
     }
 }
 
@@ -380,22 +382,19 @@ extension PrismSymphonyInteraction {
         let usable: Bool = consistent(state)
         switch command {
         case .nextPrism, .previousPrism:
-            let order: [Int] = level.adjustablePrisms
-            guard usable, let first = order.first, let last = order.last else { return output() }
-            var next: Int = command == .nextPrism ? first : last
-            if case .prism(let current) = selection, let at = order.firstIndex(of: current) {
-                next = command == .nextPrism ? order[(at + 1) % order.count]
-                                             : order[(at + order.count - 1) % order.count]
-            }
+            // R03-G06-06 T-011 (lift L3): the shared list cycle over the adjustable prisms.
+            var current: Int? = nil
+            if case .prism(let prism) = selection { current = prism }
+            guard usable, let next = SceneSelectionCycle.next(in: level.adjustablePrisms, current: current,
+                                                              forward: command == .nextPrism) else { return output() }
             choose(.prism(next))
             return output()
         case .nextRing, .previousRing:
-            let count: Int = level.junctions.count
-            guard usable, count > 0 else { return output() }
-            var next: Int = command == .nextRing ? 0 : count - 1
-            if case .ring(let current) = selection, current >= 0, current < count {
-                next = command == .nextRing ? (current + 1) % count : (current + count - 1) % count
-            }
+            // R03-G06-06 T-011 (lift L3): the shared range cycle over the junctions.
+            var current: Int? = nil
+            if case .ring(let ring) = selection { current = ring }
+            guard usable, let next = SceneSelectionCycle.next(count: level.junctions.count, current: current,
+                                                              forward: command == .nextRing) else { return output() }
             choose(.ring(next))
             return output(feedback: [.announce(PrismSymphonyInputMap.ringReading(next, level: level,
                                                                                  settings: state.settings))])

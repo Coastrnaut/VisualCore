@@ -20,6 +20,8 @@
 // The twist of island i (research D3) is the shared `RingTwist` about world +y at world(anchor) + (0, 0.08, 0) with
 // the crown's outer radius 0.42: a phase step turns the crown anticlockwise about +y, and the ring's sense follows +y
 // as seen from the eye, so the crown follows the finger from above and from below.
+// R03-G06-06 T-R03G0606-011 (research D8): the touch query is the shared `ScenePicker.touchHit` (lift L6; its
+// `meshFallback` flag feeds the fallback crown rule) and the twist the shared camera `RingTwist` (lift L1).
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import HarmonicArchipelagoCore
 import VisualCoreMath
@@ -160,13 +162,13 @@ public enum HarmonicArchipelagoPicking {
     /// The part under a touch at `touch` (screen points, origin top left) in a `viewport` (w × h points) seen through
     /// `camera`, and the picked world point (nil for `.empty`).
     ///
-    /// Uses `ScenePicker.pick(touch:viewport:viewProjection:among:touchRadius:)` with `camera.viewProjection(aspect:
-    /// w / h)`: the nearest surface hit in depth wins. An island hit is split into crown and rock by the hit point's
-    /// world y against world(anchor).y + ``crownSplit`` (the boundary counts as the crown) and named by the file
-    /// header's rule. With no surface hit, the island or membrane part whose projected triangles come nearest the
-    /// touch within `touchRadius` (its point is the world point of the nearest triangle point); a fallback island
-    /// counts as its crown when its phase is adjustable, else as its rock. A radius below 22 (or not finite) is raised
-    /// to 22.
+    /// Uses the shared `ScenePicker.touchHit` (`ScenePicker.pick` with `camera.viewProjection(aspect: w / h)`, then
+    /// the mesh fallback over ``fallbackEligible(_:)``): the nearest surface hit in depth wins. An island hit is split
+    /// into crown and rock by the hit point's world y against world(anchor).y + ``crownSplit`` (the boundary counts as
+    /// the crown) and named by the file header's rule. With no surface hit, the island or membrane part whose
+    /// projected triangles come nearest the touch within `touchRadius` (its point is the world point of the nearest
+    /// triangle point); a fallback island counts as its crown when its phase is adjustable, else as its rock. A radius
+    /// below 22 (or not finite) is raised to 22.
     /// An island or bridge id outside `level` gives `.empty`. A viewport that is not finite and positive, a touch that
     /// is not finite or lies outside the viewport, a miss, or a pick the picker refuses (it throws) gives
     /// `(.empty, nil)`.
@@ -177,30 +179,16 @@ public enum HarmonicArchipelagoPicking {
     public static func target(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                               level: HarmonicArchipelagoLevel,
                               touchRadius: Double) -> (target: ArchipelagoPickTarget, point: Vec3?) {
-        guard touch.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return (.empty, nil) }
-        let radius: Double = touchRadius.isFinite ? max(touchRadius, ScenePicker.minimumTouchRadius)
-                                                  : ScenePicker.minimumTouchRadius
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        let result: PickResult?
-        do throws(ScenePickError) {
-            result = try ScenePicker.pick(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                          among: pickables, touchRadius: radius)
-        } catch {
+        guard let hit = ScenePicker.touchHit(touch: touch, viewport: viewport, camera: camera, among: pickables,
+                                             touchRadius: touchRadius, fallbackEligible: Self.fallbackEligible) else {
             return (.empty, nil)
         }
-        let hit: (id: Int, point: Vec3, crown: Bool?)
-        if let found = result {
-            hit = (found.id, found.point, nil)
-        } else if touch.x >= 0, touch.x <= viewport.x, touch.y >= 0, touch.y <= viewport.y,
-                  let near = fallback(touch: touch, viewport: viewport, viewProjection: viewProjection,
-                                      pickables: pickables, radius: radius) {
-            let crown: Bool = near.id >= 0 && near.id < level.islands.count
-                && level.islands[near.id].hasPhaseControl
-            hit = (near.id, near.point, crown)
+        let crown: Bool
+        if hit.meshFallback {
+            crown = hit.id >= 0 && hit.id < level.islands.count && level.islands[hit.id].hasPhaseControl
         } else {
-            return (.empty, nil)
+            crown = isCrown(hit.point, island: hit.id, level: level)
         }
-        let crown: Bool = hit.crown ?? isCrown(hit.point, island: hit.id, level: level)
         let target: ArchipelagoPickTarget = classify(hit.id, crown: crown, level: level)
         if case .empty = target { return (.empty, nil) }
         return (target, hit.point)
@@ -209,21 +197,19 @@ public enum HarmonicArchipelagoPicking {
     /// Research D3: the crown twist of island `island` as seen through `camera` in a `viewport` (w × h points), or
     /// nil.
     ///
-    /// The shared `RingTwist` about (0, 1, 0) with centre ``crownCentre(island:level:)`` (world(anchor) +
-    /// (0, 0.08, 0)), the crown's outer vertex radius 0.42 and `camera.eye`. Nil (the caller then uses screen +x
-    /// travel) when the island is out of range, the viewport is not finite (or not positive), the centre is behind
-    /// the camera, the crown is seen edge-on, or its projected extent is below `minimumExtent`.
+    /// The shared camera `RingTwist` (`RingTwist(centre:axis:radius:camera:viewport:minimumExtent:)`) about (0, 1, 0)
+    /// with centre ``crownCentre(island:level:)`` (world(anchor) + (0, 0.08, 0)), the crown's outer vertex radius 0.42
+    /// and `camera.eye`. Nil (the caller then uses screen +x travel) when the island is out of range, the viewport is
+    /// not finite (or not positive), the centre is behind the camera, the crown is seen edge-on, or its projected
+    /// extent is below `minimumExtent`.
     ///
     /// Range: any input; `minimumExtent` is the touch radius (22 … 44 points). Cost: five projections.
     /// Deterministic.
     public static func twist(island: Int, level: HarmonicArchipelagoLevel, viewport: Vec2, camera: OrbitCamera,
                              minimumExtent: Double) -> RingTwist? {
-        guard let centre = crownCentre(island: island, level: level), viewport.isFinite, viewport.x > 0,
-              viewport.y > 0 else { return nil }
-        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
+        guard let centre = crownCentre(island: island, level: level) else { return nil }
         return RingTwist(centre: centre, axis: crownAxis, radius: HarmonicArchipelagoSceneCompiler.crownOuter,
-                         viewport: viewport, viewProjection: viewProjection, eye: camera.eye,
-                         minimumExtent: minimumExtent)
+                         camera: camera, viewport: viewport, minimumExtent: minimumExtent)
     }
 
     /// The world centre of island `island`'s crown: world(anchor) + (0, 0.08, 0); nil for an island outside the
@@ -272,17 +258,11 @@ public enum HarmonicArchipelagoPicking {
         }
     }
 
-    /// The screen fallback for mesh pickables (the file header): the island or membrane mesh (ids below 200) whose
-    /// projected triangles come nearest `touch` within `radius`, with the world point of the nearest triangle point,
-    /// through the shared `ScenePicker.nearestProjectedMesh`; nil when none is within reach.
+    /// The ids the shared mesh screen fallback may return (the file header): the island and membrane meshes, ids
+    /// 0 … 199; stones and the storm take no part.
     ///
-    /// Cost: one projection per vertex plus O(triangles) per mesh. Deterministic.
-    static func fallback(touch: Vec2, viewport: Vec2, viewProjection: Mat4, pickables: [Pickable],
-                         radius: Double) -> (id: Int, point: Vec3)? {
-        let eligible: (Int) -> Bool = { (id: Int) -> Bool in id >= 0 && id < stoneBase }
-        guard let near = ScenePicker.nearestProjectedMesh(touch: touch, viewport: viewport,
-                                                          viewProjection: viewProjection, among: pickables,
-                                                          radius: radius, eligible: eligible) else { return nil }
-        return (near.id, near.point)
+    /// Range: any id. Cost: O(1). Deterministic.
+    static func fallbackEligible(_ id: Int) -> Bool {
+        id >= 0 && id < stoneBase
     }
 }

@@ -130,63 +130,89 @@
   and look digests unchanged (`--name look-host`). — Verified 2026-12-05: LockShading `highlight:` (roles per research
   D6, plan I4) and two GradientLocksmithLookTests cases; `look-host` 26 tests pass (look digest pin unchanged; PROBE
   highlight-min-added 0.15).
-- [ ] T-R03G0606-014 [P] (agent I) `Scene/GradientLocksmithPicking.swift` per research D2, D3: pickables (wheels w,
+- [X] T-R03G0606-014 [P] (agent I) `Scene/GradientLocksmithPicking.swift` per research D2, D3: pickables (wheels w,
   belts 100 + w, pins 200, hub 300), `elementPickables` (pins 1000 + p), `pick` over `ScenePicker.touchPick`, the pin
   split, `twist(wheel:…)` over the L1 camera form (axis −y, centre (0, 0.18, 0), radius a_w + 0.25), `target(_:level:)`.
+  — Verified 2026-12-05: host checks interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in
+  GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
 
 ## Phase 3: US1 — Sweep a free wheel round the lock (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0606-015 [P] [US1] (agent J) `SceneTests/GradientLocksmithInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0606-015 [P] [US1] (agent J) `SceneTests/GradientLocksmithInteractionTests.swift` and the fixtures: for
   gl-001, gl-021, gl-041 and gl-081, sweep +1, sweep −1, a long sweep (one turn) and a sweep returned to 0 (16 of
   SC-001), each with the expected actions (control `wheel.<w>`, direction) and final fingerprint after applying them
   through `GradientLocksmithPlay`; the drift counterexample (touch-down wheel turned); the preview equals `turned` while
-  pending and nil after release; a quarter circle clockwise in the authored view gives +1 (research D3).
-- [ ] T-R03G0606-016 [US1] (agent I) `Scene/GradientLocksmithInteraction.swift` per contract and data-model.md over
+  pending and nil after release; a quarter circle clockwise in the authored view gives +1 (research D3). — Verified
+  2026-12-05: host checks interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in
+  GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-016 [US1] (agent I) `Scene/GradientLocksmithInteraction.swift` per contract and data-model.md over
   `TwistControlGesture<LockControl>`, `SteppedCommit.resolve` and `LockInputSettings` (`SceneInputRanges.firstRefusal`,
-  `r3-g06.input`). Expected: T-015 passes (`--name interaction-host-1`).
+  `r3-g06.input`). Expected: T-015 passes (`--name interaction-host-1`). — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
 
 ## Phase 4: US2 — Fixed and geared wheels answer instead of turning (P1)
 
-- [ ] T-R03G0606-017 [P] [US2] (agent J) Blocked transcripts: a drag on the core and on a fixed wheel gives
-  `lockWheel` and "Wheel w + 1 is fixed" once and orbits; a drag on a geared wheel gives `showDriver(wheel: d)` and
-  the driver text once; no action; fingerprint unchanged; a tap on each selects and reads.
-- [ ] T-R03G0606-018 [US2] (agent I) Blocked targets and their feedback. Expected: T-017 passes.
+- [X] T-R03G0606-017 [P] [US2] (agent J) Blocked transcripts: a drag on the core and on a fixed wheel gives `lockWheel`
+  and "Wheel w + 1 is fixed" once and orbits; a drag on a geared wheel gives `showDriver(wheel: d)` and the driver text
+  once; no action; fingerprint unchanged; a tap on each selects and reads. — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-018 [US2] (agent I) Blocked targets and their feedback. Expected: T-017 passes. — Verified 2026-12-05:
+  host checks interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in
+  GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
-- [ ] T-R03G0606-019 [P] [US3] (agent J) Picking tests for gl-021, gl-041 and gl-081 at the authored camera: 64
-  lattice points each pick what a CPU ray test over the part meshes names (nearest in depth; pins split by nearest
-  peg) (SC-002); counterexample 1 (a peg in front of a wheel) picks the pin.
-- [ ] T-R03G0606-020 [P] [US3] (agent J) Reading and camera tests: a tap on each pin of gl-001, gl-021, gl-041, gl-061
+- [X] T-R03G0606-019 [P] [US3] (agent J) Picking tests for gl-021, gl-041 and gl-081 at the authored camera: 64 lattice
+  points each pick what a CPU ray test over the part meshes names (nearest in depth; pins split by nearest peg)
+  (SC-002); counterexample 1 (a peg in front of a wheel) picks the pin. — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-020 [P] [US3] (agent J) Reading and camera tests: a tap on each pin of gl-001, gl-021, gl-041, gl-061
   and gl-081 announces `pinValue`, whose held word equals `judge(...).pins[p].holds` and `LockPinUniforms.held[p]`; a
-  tap on a belt selects its geared wheel; the hub does nothing; camera transcripts stay within limits, reset returns
-  the aspect-framed authored view, and the fingerprint is unchanged (SC-003).
-- [ ] T-R03G0606-021 [US3] (agent I) Taps, readings (`GradientLocksmithInputMap.wheelValue`, `pinValue`), camera and
-  reframe (`SphereFraming.reframed`). Expected: T-019 and T-020 pass.
+  tap on a belt selects its geared wheel; the hub does nothing; camera transcripts stay within limits, reset returns the
+  aspect-framed authored view, and the fingerprint is unchanged (SC-003). — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-021 [US3] (agent I) Taps, readings (`GradientLocksmithInputMap.wheelValue`, `pinValue`), camera and
+  reframe (`SphereFraming.reframed`). Expected: T-019 and T-020 pass. — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
 
 ## Phase 6: US4 — Play without touch (P1)
 
-- [ ] T-R03G0606-022 [P] [US4] (agent J) Parity tests: for the 16 intents of T-015, keyboard and accessibility
-  transcripts give identical action lists and move counts (SC-004); the no-selection key starts of FR-R03G0606-007;
-  one element per wheel and pin with the stated label, value and actions.
-- [ ] T-R03G0606-023 [US4] (agent I) `Scene/GradientLocksmithInputMap.swift`: `LockKeyCommand`, bindings, `controls`,
-  labels, values, `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-022 passes.
+- [X] T-R03G0606-022 [P] [US4] (agent J) Parity tests: for the 16 intents of T-015, keyboard and accessibility
+  transcripts give identical action lists and move counts (SC-004); the no-selection key starts of FR-R03G0606-007; one
+  element per wheel and pin with the stated label, value and actions. — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-023 [US4] (agent I) `Scene/GradientLocksmithInputMap.swift`: `LockKeyCommand`, bindings, `controls`,
+  labels, values, `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-022 passes. —
+  Verified 2026-12-05: host checks interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in
+  GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
-- [ ] T-R03G0606-024 [P] [US5] (agent J) Refusal tests, 11 cases (one per `LockRejectReason` plus the two blocked
+- [X] T-R03G0606-024 [P] [US5] (agent J) Refusal tests, 11 cases (one per `LockRejectReason` plus the two blocked
   drags): cue and text of the spec's table (none for `staleTick`), fingerprint unchanged (SC-005); `accepted` texts
-  after turn, undo, redo, restart and commit (solved, pinUnmet, conflict).
-- [ ] T-R03G0606-025 [US5] (agent I) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
-  Expected: T-024 passes.
+  after turn, undo, redo, restart and commit (solved, pinUnmet, conflict). — Verified 2026-12-05: host checks
+  interaction-host-1 and interaction-host-2 (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests
+  and GradientLocksmithLookTests, pinned interaction digest 2601989d…)
+- [X] T-R03G0606-025 [US5] (agent I) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
+  Expected: T-024 passes. — Verified 2026-12-05: host checks interaction-host-1 and interaction-host-2 (exit 0; 150 + 76
+  swift-testing tests in GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned interaction digest
+  2601989d…)
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0606-026 [US1] (agent J, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0606-026 [US1] (agent J, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   Core's `GradientLocksmithReplay.digest(_:actions:)` of each fixture's action list equals the pinned value (pinned
-  after two agreeing host runs) (SC-006).
+  after two agreeing host runs) (SC-006). — Verified 2026-12-05: host checks interaction-host-1 and interaction-host-2
+  (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned
+  interaction digest 2601989d…)
 - [ ] T-R03G0606-027 [P] [US4] (agent K) `Experience/GradientLocksmithInputView.swift` on `SceneInteractionView`, the
   pins' element frames and the focus rule.
 - [ ] T-R03G0606-028 [P] [US3] (agent K) Highlight: variant classes 5, 6, 7 (`#define LOCK_HIGHLIGHT`) in
