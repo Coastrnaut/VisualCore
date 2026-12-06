@@ -282,3 +282,6 @@ final.
   takes its lit drawing from `PrismSymphonyPresentation.litDrawing(of:)` (the same object as `slot.drawing`).
 - I2 (B2, B3, T-003): the contract signatures held unchanged; `remaining` is computed before the `require`s (pure,
   no output change); GL's and CAS's pair typealiases are labelled `(move:, back:)` tuples and pass in directly.
+- I3 (T-011): `BesselFountainLitDrawing` already conforms to `LitFallbackReporting` (R03-G07-09,
+  `BesselFountainLitDrawing.swift`), and the input view conforms through `SceneInteractionView` (analysis A3): the
+  lead adds no conformance; T-011's lead part is the package dependency (`package-deps`) and the installs.
