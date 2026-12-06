@@ -98,3 +98,14 @@ public struct HueWheel: Sendable, Equatable {
         SIMD4<Float>(Float(steps), Float(lightness), Float(chroma), Float(startDegrees * Double.pi / 180))
     }
 }
+
+// R03-G06-05 T-R03G0605-036 (convergence round 2; CLAUDE.md rule 13): the integer hue colour that the shading twins of
+// Color Alchemy Spires and Gradient Locksmith each held as `hueColor(_:)`.
+extension HueWheel {
+    /// The linear colour of the integer hue `hue` reduced into 0 … steps − 1 first (exact for every Int), then
+    /// `linear(step:)`. Cost: as `linear(step:)`. Deterministic.
+    public func linear(wrapping hue: Int) -> SIMD3<Double> {
+        let step: Int = ((hue % steps) + steps) % steps
+        return linear(step: Double(step))
+    }
+}

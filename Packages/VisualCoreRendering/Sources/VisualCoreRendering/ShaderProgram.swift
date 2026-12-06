@@ -160,6 +160,18 @@ public final class ShaderProgram {
     /// Sets a column-major 4×4 matrix uniform only when `name` is active; otherwise skipped without a warning
     /// (a matrix of other than 16 floats is still warned by `set(_:matrix4:)`). Cost: O(1).
     public func setIfPresent(_ name: String, matrix4 m: [Float]) { if uniforms[name] != nil { set(name, matrix4: m) } }
+    /// Writes the first min(values.count, active size) elements of the `float` array uniform `name` (call after
+    /// `use()`, inside a draw); skipped without a warning when the uniform is absent, not a float array element or
+    /// `values` is empty. One `glUniform1fv` (R03-G06-05 T-R03G0605-037: the games' former `setFloatArray`).
+    /// Cost: O(values).
+    public func setIfPresent(_ name: String, floats values: [Float]) {
+        guard let uniform = uniforms[name], uniform.type == GLenum(GL_FLOAT) else { return }
+        let count: Int = min(values.count, Int(uniform.size))
+        guard count > 0 else { return }
+        values.withUnsafeBufferPointer { buffer in
+            vcglUniform1fv(uniform.location, GLsizei(count), buffer.baseAddress)
+        }
+    }
 
     private func apply(_ name: String, _ accepted: [Int32], _ write: (GLint) -> Void) {
         guard !released, let registry, registry.accept(generation: generation) else { return }

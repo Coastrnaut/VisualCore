@@ -2480,6 +2480,7 @@ VisualCoreParameters | func | public func firstChannel(above cap: Double, prefix
 VisualCoreParameters | func | public func formatted(_ name: String) -> String
 VisualCoreParameters | func | public func isModified(_ name: String) -> Bool
 VisualCoreParameters | func | public func linear(step: Double) -> SIMD3<Double>
+VisualCoreParameters | func | public func linear(wrapping hue: Int) -> SIMD3<Double>
 VisualCoreParameters | func | public func normalized(_ name: String) -> Double
 VisualCoreParameters | func | public func normalized(_ value: Double) -> Double
 VisualCoreParameters | func | public func resolve(_ supplied: [String: Double]) throws(ParameterError) -> ResolvedParameters
@@ -2823,6 +2824,7 @@ VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD2
 VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD3<Double>)
 VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD3<Float>)
 VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD4<Float>)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, floats values: [Float])
 VisualCoreRendering | func | public func setIfPresent(_ name: String, int v: Int)
 VisualCoreRendering | func | public func setIfPresent(_ name: String, matrix4 m: [Float])
 VisualCoreRendering | func | public func setUpAgain(_ context: RenderContext) throws -> Bool
@@ -3053,6 +3055,7 @@ VisualCoreRendering | let | public static let tier: Int
 VisualCoreRendering | let | public static let version
 VisualCoreRendering | let | public static let vertex: String
 VisualCoreRendering | let | public static let vertexSource
+VisualCoreRendering | let | public static let vertexSource: String
 VisualCoreRendering | let | public static let visualCoreIncludes: ShaderLibrary
 VisualCoreRendering | let | public static let visualCoreLibrary: [String: String]
 VisualCoreRendering | protocol | public protocol GPUResource: AnyObject
@@ -4172,6 +4175,7 @@ VisualCoreShaderSource | enum | public enum BlendMode: Hashable, Sendable
 VisualCoreShaderSource | enum | public enum CullMode: Hashable, Sendable
 VisualCoreShaderSource | enum | public enum DefineError: Error, Equatable, Sendable
 VisualCoreShaderSource | enum | public enum GLSLLiteral
+VisualCoreShaderSource | enum | public enum GlassShading
 VisualCoreShaderSource | enum | public enum InfoLogParser
 VisualCoreShaderSource | enum | public enum LitShading
 VisualCoreShaderSource | enum | public enum LitShadingError: Error, Sendable, Equatable
@@ -4200,6 +4204,8 @@ VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text:
 VisualCoreShaderSource | func | public static func base(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func capLuminance(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func encode(_ c: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func facing(normal: SIMD3<Double>, toViewer: SIMD3<Double>) -> Double
+VisualCoreShaderSource | func | public static func film(cosTheta: Double, thicknessNm: Double, filmIndex: Double,
 VisualCoreShaderSource | func | public static func fitted(_ c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func float(_ value: Double) -> String
 VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: Double, curve: Double) throws(SurfaceShadingError) -> Double
@@ -4207,10 +4213,12 @@ VisualCoreShaderSource | func | public static func luminance(_ c: SIMD3<Double>)
 VisualCoreShaderSource | func | public static func make(vertex: ExpandedShader, fragment: ExpandedShader) -> String
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
 VisualCoreShaderSource | func | public static func refusal(_ error: LitShadingError, keyLight: SIMD3<Double>, ambientSky: SIMD3<Double>,
+VisualCoreShaderSource | func | public static func rim(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func sha256Hex(_ text: String) -> String
 VisualCoreShaderSource | func | public static func specular(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> Double
 VisualCoreShaderSource | func | public static func thinFilm(cosTheta: Double, thicknessNm: Double,
+VisualCoreShaderSource | func | public static func tint(white: SIMD3<Double>, colour: SIMD3<Double>, share: Double) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func validate(name: String, value: String) throws(DefineError)
 VisualCoreShaderSource | func | public static func vec3(_ value: SIMD3<Double>) -> String
 VisualCoreShaderSource | init | public init()

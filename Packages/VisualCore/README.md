@@ -672,6 +672,9 @@ Locksmith each held: `LookConstant` with `LookEncoding.constantsLine(_:)` (the "
 `RadialGradient.firstChannel(above:prefix:)` (the "backdrop.inner.r" … "backdrop.outer.b" brightness check),
 `Mesh.subMesh(triangles:)` and `Mesh.screenQuad` (`MeshSelection.swift`), and
 `ProjectedCoverage.meanColour(rgba:decode:)`. Both games' look digests and stills were unchanged by the adoption.
+A second round lifted the glass terms into `GlassShading` (VisualCoreShaderSource: `facing`, `rim`, `film` and
+`tint`) and the wrapping hue lookup into `HueWheel.linear(wrapping:)` (any integer hue, taken modulo the wheel's
+step count); again both games' digests and stills stayed the same.
 
 ## Numerical foundations (feature 203, R02-F03)
 

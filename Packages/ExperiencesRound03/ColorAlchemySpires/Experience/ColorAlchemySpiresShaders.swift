@@ -287,14 +287,7 @@ enum ColorAlchemySpiresShaders {
 
     /// The backdrop vertex stage: `a_position` (location 0) is already in normalised device coordinates (the quad of
     /// `backdropMesh`, z 0); no varyings.
-    static let backdropVertex: String = """
-    precision highp float;
-    layout(location = 0) in vec3 a_position;
-    void main() {
-        gl_Position = vec4(a_position.xy, 0.0, 1.0);
-    }
-
-    """
+    static let backdropVertex: String = RadialBackdropFrame.vertexSource
 
     /// The look uniforms, `vec3 cas_hue(float hue)`, `float cas_gain(float a, float beat)`, `vec3 cas_shadeLinear(int
     /// cls, vec3 n, vec3 v, float hue, float arc, float beat, float held)`, `vec3 cas_fitEncode(vec3 linear)`,
@@ -749,12 +742,7 @@ enum ColorAlchemySpiresShaders {
     /// is the one direct `glUniform1fv`. Cost: O(values).
     @MainActor
     static func setFloatArray(_ program: ShaderProgram, _ name: String, _ values: [Float]) {
-        guard let uniform = program.uniforms[name], uniform.type == GLenum(GL_FLOAT) else { return }
-        let count: Int = min(values.count, Int(uniform.size))
-        guard count > 0 else { return }
-        values.withUnsafeBufferPointer { buffer in
-            vcglUniform1fv(uniform.location, GLsizei(count), buffer.baseAddress)
-        }
+        program.setIfPresent(name, floats: values)
     }
 }
 #endif

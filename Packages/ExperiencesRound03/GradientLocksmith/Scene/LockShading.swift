@@ -182,29 +182,21 @@ public enum LockShading {
     ///
     /// Range: any integer. Cost: O(1). Deterministic.
     public static func hueColor(_ hue: Int) -> SIMD3<Double> {
-        let step: Int = ((hue % 12) + 12) % 12
-        return HueWheel.z12.linear(step: Double(step))
+        HueWheel.z12.linear(wrapping: hue)
     }
 
     /// The block tint of hue `hue`: glassWhite + (hue colour − glassWhite) · look.glassTint.
     ///
     /// Range: any integer hue. Cost: O(1). Deterministic.
     public static func glassTint(hue: Int, look: LockLook) -> SIMD3<Double> {
-        glassWhite + (hueColor(hue) - glassWhite) * look.glassTint
+        GlassShading.tint(white: glassWhite, colour: hueColor(hue), share: look.glassTint)
     }
 
     /// cosθ = clamp(n̂ · v̂, 0, 1); 0 when either vector's squared length is below `LitShading.zeroLengthSquared`.
     ///
     /// Cost: O(1): two square roots. Deterministic.
     static func facing(normal: SIMD3<Double>, toViewer: SIMD3<Double>) -> Double {
-        let nn: Double = (normal * normal).sum()
-        let vv: Double = (toViewer * toViewer).sum()
-        guard nn >= LitShading.zeroLengthSquared, vv >= LitShading.zeroLengthSquared, nn.isFinite, vv.isFinite else {
-            return 0
-        }
-        let cosine: Double = (normal * toViewer).sum() / (nn.squareRoot() * vv.squareRoot())
-        guard cosine.isFinite else { return 0 }
-        return min(max(cosine, 0), 1)
+        GlassShading.facing(normal: normal, toViewer: toViewer)
     }
 
     /// The shared rim emission of the glass, or 0 if the shared term refuses (never for a checked look:
@@ -212,12 +204,8 @@ public enum LockShading {
     ///
     /// Cost: O(1): two square roots and one `pow`. Deterministic.
     static func rimTerm(normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: LockLook) -> Double {
-        do throws(SurfaceShadingError) {
-            return try SurfaceShading.rimEmission(normal: normal, toViewer: toViewer, power: look.glassRimPower,
-                                                  intensity: look.glassRimIntensity)
-        } catch {
-            return 0
-        }
+        GlassShading.rim(normal: normal, toViewer: toViewer, power: look.glassRimPower,
+                         intensity: look.glassRimIntensity)
     }
 
     /// The shared thin-film reflectance at `cosTheta`, or zero when the look's film strength is 0 or the shared term
@@ -225,12 +213,7 @@ public enum LockShading {
     ///
     /// Range: each channel 0 … 1. Cost: O(1): one square root and three cosines. Deterministic.
     static func film(cosTheta: Double, look: LockLook) -> SIMD3<Double> {
-        guard look.filmStrength > 0 else { return .zero }
-        do throws(SurfaceShadingError) {
-            return try SurfaceShading.thinFilm(cosTheta: cosTheta, thicknessNm: look.filmThickness,
-                                               filmIndex: look.filmIndex)
-        } catch {
-            return .zero
-        }
+        GlassShading.film(cosTheta: cosTheta, thicknessNm: look.filmThickness, filmIndex: look.filmIndex,
+                          strength: look.filmStrength)
     }
 }

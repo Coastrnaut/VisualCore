@@ -516,7 +516,9 @@ The bundled `vc/code.glsl` (`vc_vertexCode(uvx, scale)`, R03-G06-05) decodes the
 
 `RadialBackdropFrame` (R03-G06-05 convergence) gives the radial backdrop's `u_centre` (a world point projected into
 framebuffer pixels, origin bottom left; the frame's centre when the point is at or behind the eye) and
-`u_halfDiagonal`, formerly private to Color Alchemy Spires and Gradient Locksmith.
+`u_halfDiagonal`, formerly private to Color Alchemy Spires and Gradient Locksmith. Its `vertexSource` is the
+backdrop's shared vertex stage (`a_position` of `Mesh.screenQuad` passed through, no varyings), and
+`ShaderProgram.setIfPresent(_:floats:)` uploads a float array uniform (`glUniform1fv`) when the program declares it.
 
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and

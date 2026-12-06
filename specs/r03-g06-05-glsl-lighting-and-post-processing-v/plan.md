@@ -267,6 +267,11 @@ Implementation log (2026-12-05):
   (`LockPartCodes.tailVertices`), so a wheel missing one vertex is refused (T-013).
 - Color Alchemy Spires: the GLSL decode `vc_vertexCode(v_uv.x, 8)` was kept: the five stills equal the committed PNGs
   on both runtimes (`spires-27-glsl`, `spires-26-glsl`); its nine fragment pins were re-pinned.
+- Convergence rounds 1 and 2 lifted every body the two lit games held twice into VisualCore (T-030 … T-038): the
+  lifted functions keep the games' arithmetic byte for byte, so the look digests, GPU pins and ten stills did not move
+  (`lifts-27`/`lifts-26`, `lifts2-27`/`lifts2-26`). Two agent test expectations were corrected, not the code:
+  `GlassShading.tint` at share 1 equals the colour within 1e-15 (the games' `white + (colour - white) × share`), and
+  `RadialBackdropFrame.vertexSource` ends in a single newline after `}`.
 
 ## Complexity Tracking
 

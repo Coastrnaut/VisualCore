@@ -17,6 +17,17 @@ public enum RadialBackdropFrame {
         return SIMD2<Float>(Float(x), Float(y))
     }
 
+    /// The backdrop vertex stage: `a_position` (location 0) is already in normalised device coordinates (the quad
+    /// `Mesh.screenQuad`, z 0) and passes through as `gl_Position`; no varyings (R03-G06-05 T-R03G0605-038).
+    public static let vertexSource: String = """
+    precision highp float;
+    layout(location = 0) in vec3 a_position;
+    void main() {
+        gl_Position = vec4(a_position.xy, 0.0, 1.0);
+    }
+
+    """
+
     /// Half the diagonal of a `width` × `height` framebuffer in pixels. Cost: O(1). Deterministic.
     public static func halfDiagonal(width: Int, height: Int) -> Float {
         Float(0.5 * (Double(width) * Double(width) + Double(height) * Double(height)).squareRoot())

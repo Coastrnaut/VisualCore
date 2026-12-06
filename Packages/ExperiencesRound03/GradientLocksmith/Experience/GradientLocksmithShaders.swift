@@ -179,14 +179,7 @@ enum GradientLocksmithShaders {
 
     /// The backdrop vertex stage: `a_position` (location 0) is already in normalised device coordinates (the quad of
     /// `backdropMesh`, z 0); no varyings.
-    static let backdropVertex: String = """
-    precision highp float;
-    layout(location = 0) in vec3 a_position;
-    void main() {
-        gl_Position = vec4(a_position.xy, 0.0, 1.0);
-    }
-
-    """
+    static let backdropVertex: String = RadialBackdropFrame.vertexSource
 
     /// The GLSL class number of `cls` (`LockPartClass.rawValue`) as source text. Cost: O(1).
     private static func cls(_ cls: LockPartClass) -> String {
@@ -485,12 +478,7 @@ enum GradientLocksmithShaders {
     /// Cost: O(values).
     @MainActor
     static func setFloatArray(_ program: ShaderProgram, _ name: String, _ values: [Float]) {
-        guard let uniform = program.uniforms[name], uniform.type == GLenum(GL_FLOAT) else { return }
-        let count: Int = min(values.count, Int(uniform.size))
-        guard count > 0 else { return }
-        values.withUnsafeBufferPointer { buffer in
-            vcglUniform1fv(uniform.location, GLsizei(count), buffer.baseAddress)
-        }
+        program.setIfPresent(name, floats: values)
     }
 }
 #endif

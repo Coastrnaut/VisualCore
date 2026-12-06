@@ -345,19 +345,25 @@ pins (re-pinned only where the generated text moves), Spires stills and Gradient
 Round 2 (2026-12-05), copy check repeated after T-030 … T-035 with doc comments excluded: the remaining overlap with
 Color Alchemy Spires is look field declarations, imports and three pieces of logic, identical after renaming.
 
-- [ ] T-R03G0605-036 Lift the CPU glass terms that `SpireShading` and `LockShading` hold with identical bodies —
-  `facing(normal:toViewer:)` (cosθ clamped to 0 … 1, 0 below `LitShading.zeroLengthSquared` or non-finite),
-  `rimTerm` (`SurfaceShading.rimEmission`, 0 when refused), `film` (zero when the strength is 0 or
-  `SurfaceShading.thinFilm` refuses), `hueColor` (`HueWheel.z12` at the hue reduced into 0 … 11) and `glassTint`
-  (white + (hue colour − white) · share) — into `VisualCoreShaderSource` as `GlassShading` with host tests; both
-  shading twins forward and both look digests, twin probes and parity results stay unchanged per Constitution reuse
-  (contradicts)
-- [ ] T-R03G0605-037 Lift the float-array uniform upload (`setFloatArray`: first min(count, active size) elements
+- [X] T-R03G0605-036 Lift the CPU glass terms that `SpireShading` and `LockShading` hold with identical bodies —
+  `facing(normal:toViewer:)` (cosθ clamped to 0 … 1, 0 below `LitShading.zeroLengthSquared` or non-finite), `rimTerm`
+  (`SurfaceShading.rimEmission`, 0 when refused), `film` (zero when the strength is 0 or `SurfaceShading.thinFilm`
+  refuses), `hueColor` (`HueWheel.z12` at the hue reduced into 0 … 11) and `glassTint` (white + (hue colour − white) ·
+  share) — into `VisualCoreShaderSource` as `GlassShading` with host tests; both shading twins forward and both look
+  digests, twin probes and parity results stay unchanged per Constitution reuse (contradicts) — Verified 2026-12-05:
+  2026-12-05: GlassShading + HueWheel.linear(wrapping:); both looks forward; lifts2-host, visualcore-tests-4 exit 0;
+  digests unchanged
+- [X] T-R03G0605-037 Lift the float-array uniform upload (`setFloatArray`: first min(count, active size) elements
   through `vcglUniform1fv`, skipped when the uniform is absent or not a float) into `VisualCoreRendering` as
-  `ShaderProgram.setIfPresent(_:floats:)`; both games' shader files forward per Constitution reuse (contradicts)
-- [ ] T-R03G0605-038 Lift the backdrop vertex stage (NDC pass-through of `a_position.xy` at location 0) into
-  `VisualCoreRendering` as `RadialBackdropFrame.vertexSource`; both games use it with their backdrop-vertex shader
-  pins unchanged (the text is byte-equal) per Constitution reuse (contradicts)
-- [ ] T-R03G0605-039 After T-036 … T-038: API baseline, READMEs, documented-API checks, `visualcore-tests-3`, both
+  `ShaderProgram.setIfPresent(_:floats:)`; both games' shader files forward per Constitution reuse (contradicts) —
+  Verified 2026-12-05: 2026-12-05: ShaderProgram.setIfPresent(_:floats:); both games forward; lifts2-27/26 exit 0,
+  stills unchanged
+- [X] T-R03G0605-038 Lift the backdrop vertex stage (NDC pass-through of `a_position.xy` at location 0) into
+  `VisualCoreRendering` as `RadialBackdropFrame.vertexSource`; both games use it with their backdrop-vertex shader pins
+  unchanged (the text is byte-equal) per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05:
+  RadialBackdropFrame.vertexSource; backdrop-vertex-27-b2/26-b2 exit 0; pins unchanged
+- [X] T-R03G0605-039 After T-036 … T-038: API baseline, READMEs, documented-API checks, `visualcore-tests-3`, both
   games' host look tests, both games' GPU tests on both runtimes (ten stills unchanged), Spires package manifest,
-  ci-local-a/b, reference-1/2, script tests; then `/speckit-converge` again per plan: verification (partial)
+  ci-local-a/b, reference-1/2, script tests; then `/speckit-converge` again per plan: verification (partial) — Verified
+  2026-12-05: 2026-12-05: public-api-3, documented-api-3-*, ci-local-a-3/b-3, reference-1-3/2-3, script-tests-3 exit 0;
+  Spires manifest written
