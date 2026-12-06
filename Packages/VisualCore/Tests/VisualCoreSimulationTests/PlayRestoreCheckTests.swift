@@ -4,6 +4,9 @@
 // it proves.
 // - `PlayRestoreCheck` has exactly `valid`, `invalidPlay` and `statusMismatch`: the switch below has no default, so a
 //   fourth case fails to compile; the three are pairwise unequal and each equals itself.
+// - R03-G06-08 T-R03G0608-030: `countersInRange` holds exactly for 0 ≤ moves ≤ budget and tick ≥ 0; `status` gives
+//   `valid` for `playing` without calling `committed`, `valid` for a stored status equal to the commit, else
+//   `statusMismatch`.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -43,5 +46,56 @@ import VisualCoreSimulation
         let task: Task<PlayRestoreCheck, Never> = Task.detached { () -> PlayRestoreCheck in verdict }
         let returned: PlayRestoreCheck = await task.value
         #expect(returned == .statusMismatch)
+    }
+
+    /// A small status for the `status` verdict tests.
+    fileprivate enum Phase: Equatable {
+        case playing
+        case solved
+        case failed
+    }
+
+    @Test func countersInRangeAtTheMoveBounds() {
+        let budget: Int = 12
+        #expect(PlayRestoreCheck.countersInRange(movesSpent: 0, budget: budget, lastTick: 5))
+        #expect(PlayRestoreCheck.countersInRange(movesSpent: budget, budget: budget, lastTick: 5))
+        #expect(!PlayRestoreCheck.countersInRange(movesSpent: budget + 1, budget: budget, lastTick: 5))
+        #expect(!PlayRestoreCheck.countersInRange(movesSpent: -1, budget: budget, lastTick: 5))
+    }
+
+    @Test func countersInRangeAtTheTickBound() {
+        #expect(PlayRestoreCheck.countersInRange(movesSpent: 3, budget: 12, lastTick: 0))
+        #expect(!PlayRestoreCheck.countersInRange(movesSpent: 3, budget: 12, lastTick: -1))
+    }
+
+    @Test func countersInRangeWithAZeroBudget() {
+        #expect(PlayRestoreCheck.countersInRange(movesSpent: 0, budget: 0, lastTick: 0))
+    }
+
+    @Test func statusPlayingIsValidWithoutCallingCommitted() {
+        var calls: Int = 0
+        let verdict: PlayRestoreCheck = PlayRestoreCheck.status(Phase.playing, playing: Phase.playing) { () -> Phase in
+            calls += 1
+            return Phase.solved
+        }
+        #expect(verdict == .valid)
+        #expect(calls == 0)
+    }
+
+    @Test func statusEqualToTheCommitIsValid() {
+        var calls: Int = 0
+        let verdict: PlayRestoreCheck = PlayRestoreCheck.status(Phase.solved, playing: Phase.playing) { () -> Phase in
+            calls += 1
+            return Phase.solved
+        }
+        #expect(verdict == .valid)
+        #expect(calls == 1)
+    }
+
+    @Test func statusDifferentFromTheCommitIsAMismatch() {
+        let verdict: PlayRestoreCheck = PlayRestoreCheck.status(Phase.failed, playing: Phase.playing) { () -> Phase in
+            Phase.solved
+        }
+        #expect(verdict == .statusMismatch)
     }
 }

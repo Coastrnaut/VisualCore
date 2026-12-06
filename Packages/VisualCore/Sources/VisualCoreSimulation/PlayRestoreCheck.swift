@@ -18,3 +18,37 @@ public enum PlayRestoreCheck: Sendable, Equatable {
     /// The values are in range but the status is neither `playing` nor exactly what a commit at those values gives.
     case statusMismatch
 }
+
+// R03-G06-08 T-R03G0608-030: the counter range and status verdict, lifted from Gradient Locksmith, Color Alchemy
+// Spires, Harmonic Archipelago, Prism Symphony and Ripple Clockwork; the counter range also from Harmonic Helix.
+extension PlayRestoreCheck {
+    /// Whether a stored play's counters are in range: `0 ≤ movesSpent ≤ budget` and `lastTick ≥ 0`.
+    ///
+    /// A negative `budget` admits no value of `movesSpent`, so the result is `false`. Cost: O(1). Deterministic.
+    /// - Parameters:
+    ///   - movesSpent: The moves the stored play has spent; in range when in `0 … budget`.
+    ///   - budget: The level's move budget; any value.
+    ///   - lastTick: The stored play's last tick; in range when `≥ 0`.
+    /// - Returns: `true` when both counters are in range.
+    public static func countersInRange(movesSpent: Int, budget: Int, lastTick: Int) -> Bool {
+        movesSpent >= 0 && movesSpent <= budget && lastTick >= 0
+    }
+
+    /// The status verdict of a stored play whose ranges already passed.
+    ///
+    /// ``valid`` when `stored` equals `playing` (and `committed` is then not called); ``valid`` when `stored` equals
+    /// `committed()`; else ``statusMismatch``. Never returns ``invalidPlay``: the caller checks the ranges first.
+    /// Cost: one call of `committed` unless `stored` is `playing`, plus at most two `==` comparisons. Deterministic
+    /// when `committed` is.
+    /// - Parameters:
+    ///   - stored: The status the stored play carries.
+    ///   - playing: The game's in-progress status.
+    ///   - committed: The status a commit at the stored values gives; called at most once.
+    /// - Returns: ``valid`` or ``statusMismatch``.
+    public static func status<Status: Equatable>(
+        _ stored: Status, playing: Status, committed: () -> Status
+    ) -> PlayRestoreCheck {
+        if stored == playing { return .valid }
+        return stored == committed() ? .valid : .statusMismatch
+    }
+}

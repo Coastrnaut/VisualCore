@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PlayRestoreCheckTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter PlayRestoreCheckTests",
+  "elapsed_seconds": 2.382,
+  "exit_code": 0,
+  "finished": "2026-12-06T06:56:33+00:00",
+  "gate": "R03-G06-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-08.shared-host-2.log",
+  "log_sha256": "fa9300d08791c2ff2eff56c9442801b2048a9f30cedf40113496419dfe50dba4",
+  "name": "shared-host-2",
+  "started": "2026-12-06T06:56:31+00:00",
+  "timed_out": false
+}

@@ -227,7 +227,7 @@ Solutions and Play files and the five earlier games. The Save and Solutions span
 closure arguments research D1 classes as shapes; the Play spans before line 330 are R03-G06-01 code outside this scope.
 One logic copy remains: the restore check's counter range and status verdict.
 
-- [ ] T-R03G0608-030 (agent J) Lift the restore verdict's shared rules into
+- [X] T-R03G0608-030 (agent J) Lift the restore verdict's shared rules into
   `Packages/VisualCore/Sources/VisualCoreSimulation/PlayRestoreCheck.swift`: `static func countersInRange(movesSpent:
   budget:lastTick:) -> Bool` (0 ≤ moves spent ≤ budget and last tick ≥ 0) and `static func status<Status: Equatable>(_
   stored: Status, playing: Status, committed: () -> Status) -> PlayRestoreCheck` (`valid` for `playing` without
@@ -235,7 +235,7 @@ One logic copy remains: the restore check's counter range and status verdict.
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/PlayRestoreCheckTests.swift` (bounds 0, budget, budget + 1, −1,
   tick −1; `committed` not called for `playing`); API baseline. Per FR-R03G0608-012 and the owner's reuse ruling of
   2026-12-03 (partial: the verdict is written out in Locksmith, Spires, Archipelago, Prism and Ripple, the counter
-  range also in Helix).
+  range also in Helix). — Verified 2026-12-06: 2026-12-06: shared-host-2 (PlayRestoreCheckTests 9), api-baseline-2 (6139) and api-documented-2 exit 0
 - [ ] T-R03G0608-031 (agent K) Adopt T-030 in the `restoreCheck` (Helix: `init?(level:restoring:)`) of
   `GradientLocksmithPlay.swift`, `ColorAlchemySpiresPlay.swift`, `HarmonicArchipelagoPlay.swift`,
   `PrismSymphonyPlay.swift`, `RippleClockworkPlay.swift` and `HarmonicHelixPlay.swift` (counters only), each order of
