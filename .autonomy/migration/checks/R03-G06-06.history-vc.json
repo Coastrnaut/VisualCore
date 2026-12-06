@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneHistoryCommandTests|SteppedDragNudgeTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneHistoryCommandTests|SteppedDragNudgeTests'",
+  "elapsed_seconds": 7.517,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:59:42+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.history-vc.log",
+  "log_sha256": "cbe27baf66b73445d42abe4203837dbcdedb7783ebbd19a05e8128277c8bb403",
+  "name": "history-vc",
+  "started": "2026-12-06T02:59:34+00:00",
+  "timed_out": false
+}

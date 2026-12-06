@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith'",
+  "elapsed_seconds": 135.783,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:09:36+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.history-host-b.log",
+  "log_sha256": "8f7c88cc8415a699844f01ea8498ed71c74de545b2ddaa7206e9cc18b8ff6d92",
+  "name": "history-host-b",
+  "started": "2026-12-06T03:07:20+00:00",
+  "timed_out": false
+}

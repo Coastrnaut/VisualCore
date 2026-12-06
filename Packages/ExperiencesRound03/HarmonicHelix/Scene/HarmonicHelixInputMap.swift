@@ -16,6 +16,9 @@
 // modifiers:)` over `HelixKeyBinding.sceneTable`. R03-G06-06 T-R03G0606-011 (research D8): dial cycling is
 // `SceneSelectionCycle.next(count:current:forward:)` (lift L3) and the level-ended text
 // `SceneAnnouncements.levelEnded(failed:)` (lift L4).
+// R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
+// the shared `SceneHistoryCommand` through ``HelixKeyCommand/history`` (same names, keys and order); → and ← use
+// `SteppedDrag.nudge`.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -61,14 +64,15 @@ public enum HelixKeyCommand: String, Sendable, CaseIterable {
     ///
     /// Range: any name. Cost: O(1). Deterministic.
     public static func command(action name: String) -> HelixKeyCommand? {
-        switch name {
-        case HarmonicHelixInteraction.undoAction: .undo
-        case HarmonicHelixInteraction.redoAction: .redo
-        case HarmonicHelixInteraction.restartAction: .restart
-        case HarmonicHelixInteraction.checkAction: .check
-        default: nil
-        }
+        history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
     }
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``HelixKeyBinding/table``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<HelixKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 }
 
 /// The modifier keys of a key binding, as plain flags: the shared `SceneKeyModifiers` (raw bits 1 shift, 2 command,
@@ -108,19 +112,21 @@ public struct HelixKeyBinding: Sendable, Equatable {
     /// ⌘Z, ⇧⌘Z, ⌘R, Space, 0.
     ///
     /// Range: 11 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
-    public static let table: [HelixKeyBinding] = [
-        HelixKeyBinding(input: "\t", modifiers: [], command: .nextDial),
-        HelixKeyBinding(input: "\t", modifiers: [.shift], command: .previousDial),
-        HelixKeyBinding(input: HelixKeyBinding.rightArrow, modifiers: [], command: .pendingUp),
-        HelixKeyBinding(input: HelixKeyBinding.leftArrow, modifiers: [], command: .pendingDown),
-        HelixKeyBinding(input: "\r", modifiers: [], command: .apply),
-        HelixKeyBinding(input: HelixKeyBinding.escape, modifiers: [], command: .clearPending),
-        HelixKeyBinding(input: "z", modifiers: [.command], command: .undo),
-        HelixKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-        HelixKeyBinding(input: "r", modifiers: [.command], command: .restart),
-        HelixKeyBinding(input: " ", modifiers: [], command: .check),
-        HelixKeyBinding(input: "0", modifiers: [], command: .resetView),
-    ]
+    public static let table: [HelixKeyBinding] = {
+        var rows: [HelixKeyBinding] = [
+            HelixKeyBinding(input: "\t", modifiers: [], command: .nextDial),
+            HelixKeyBinding(input: "\t", modifiers: [.shift], command: .previousDial),
+            HelixKeyBinding(input: HelixKeyBinding.rightArrow, modifiers: [], command: .pendingUp),
+            HelixKeyBinding(input: HelixKeyBinding.leftArrow, modifiers: [], command: .pendingDown),
+            HelixKeyBinding(input: "\r", modifiers: [], command: .apply),
+            HelixKeyBinding(input: HelixKeyBinding.escape, modifiers: [], command: .clearPending),
+        ]
+        // R03-G06-06 T-R03G0606-037: ⌘Z, ⇧⌘Z, ⌘R, Space and 0 from the shared history rows.
+        for row in HelixKeyCommand.history.bindings {
+            rows.append(HelixKeyBinding(input: row.input, modifiers: row.modifiers, command: row.command))
+        }
+        return rows
+    }()
 
     /// ``table`` as shared `SceneKeyBinding` rows, in the same order with the same inputs, modifiers and commands
     /// (the iOS input view builds its `UIKeyCommand`s from it with `SceneKeyCommands.make`).
@@ -134,13 +140,13 @@ public struct HelixKeyBinding: Sendable, Equatable {
 
 extension HarmonicHelixInteraction {
     /// The named action of a dial control that sends undo: "Undo".
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of a dial control that sends redo: "Redo".
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of a dial control that sends restart: "Restart".
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of a dial control that sends commit: "Check".
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The colour names of the spiral roles of R03-G01-04, by spiral index: cyan, magenta, gold.
     static let colourNames: [String] = ["Cyan", "Magenta", "Gold"]
     /// The minus sign of a negative pending turn in a spoken value: U+2212.
@@ -174,7 +180,7 @@ extension HarmonicHelixInteraction {
             }
             let current: Int = pending?.dial == dial ? (pending?.steps ?? 0) : 0
             let limit: Int = level.dials[dial].steps - 1
-            let steps: Int = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+            let steps: Int = SteppedDrag.nudge(current, by: command == .pendingUp ? 1 : -1, limit: limit)
             pending = steps == 0 ? nil : HelixPendingTurn(dial: dial, steps: steps)
             return output()
         case .apply:
@@ -216,7 +222,7 @@ extension HarmonicHelixInteraction {
     ///
     /// Range: 1 … 8 controls. Cost: O(dials²) (dial counts per spiral, at most 64 steps). Deterministic.
     public func controls(state: HarmonicHelixState) -> SceneControls {
-        let actions: [String] = [Self.undoAction, Self.redoAction, Self.restartAction, Self.checkAction]
+        let actions: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         let usable: Bool = consistent(state)
         var list: [ObjectControl] = []
         for (index, dial) in level.dials.enumerated() {

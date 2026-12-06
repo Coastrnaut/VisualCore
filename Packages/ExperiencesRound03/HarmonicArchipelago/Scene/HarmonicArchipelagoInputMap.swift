@@ -27,6 +27,9 @@
 // R03-G06-06 T-R03G0606-011 (research D8): the level-ended text, the wrapped preview place and the island and bridge
 // cycling are the shared `SceneAnnouncements.levelEnded(failed:)`, `SteppedCommit.wrap(_:places:)` and
 // `SceneSelectionCycle` (lifts L4, L2, L3).
+// R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
+// the shared `SceneHistoryCommand` through ``HarmonicArchipelagoInputMap/history`` (same names, keys and order); the
+// pending counts use `SteppedDrag.nudge` and `SteppedDrag.place`.
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -76,13 +79,13 @@ public enum ArchipelagoKeyCommand: Sendable, Equatable, Hashable {
 /// Pure and deterministic: equal inputs give equal results on every platform.
 public enum HarmonicArchipelagoInputMap {
     /// The named action of an adjustable element that sends undo: "Undo".
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of an adjustable element that sends redo: "Redo".
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of an adjustable element that sends restart: "Restart".
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of an adjustable element that sends commit: "Check".
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The highest mode-place digit: 8 (an island allows at most 8 modes).
     static let maxDigit: Int = 8
     /// The minus sign of a negative pending count in a spoken value: U+2212.
@@ -110,14 +113,16 @@ public enum HarmonicArchipelagoInputMap {
         rows += [
             SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
             SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
-            SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
-            SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-            SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
-            SceneKeyBinding(input: " ", modifiers: [], command: .check),
-            SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
         ]
-        return rows
+        return rows + history.bindings
     }()
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``bindings``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<ArchipelagoKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
     /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
@@ -131,13 +136,7 @@ public enum HarmonicArchipelagoInputMap {
     ///
     /// Range: any name. Cost: O(1). Deterministic.
     public static func command(action name: String) -> ArchipelagoKeyCommand? {
-        switch name {
-        case undoAction: .undo
-        case redoAction: .redo
-        case restartAction: .restart
-        case checkAction: .check
-        default: nil
-        }
+        history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
     }
 
     // MARK: - Accessibility controls
@@ -169,7 +168,7 @@ public enum HarmonicArchipelagoInputMap {
         let preview: ArchipelagoSettings? = pending.flatMap { (step: ArchipelagoPendingStep) -> ArchipelagoSettings? in
             Self.preview(level: level, settings: shown, pending: step)
         }
-        let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        let shared: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         let bridgeSettings: ArchipelagoSettings = preview ?? shown
         let held: [Bool] = ArchipelagoMembraneStates(level: level, settings: bridgeSettings).held
         let judged: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: bridgeSettings)
@@ -490,11 +489,14 @@ extension HarmonicArchipelagoInteraction {
         let steps: Int
         switch command {
         case .modePlace(let digit):
-            steps = (digit - 1) - state.settings.modes[island]
+            // R03-G06-06 T-R03G0606-037: the shared digit place (the range was checked above, so never nil here).
+            guard let placed = SteppedDrag.place(digit: digit, current: state.settings.modes[island],
+                                                 places: places) else { return output() }
+            steps = placed
         case .phaseUp, .modeUp, .phaseDown, .modeDown:
             let current: Int = pending?.control == control ? (pending?.steps ?? 0) : 0
             let delta: Int = command == .phaseUp || command == .modeUp ? 1 : -1
-            steps = min(max(current + delta, -limit), limit)
+            steps = SteppedDrag.nudge(current, by: delta, limit: limit)
         default:
             return output()
         }

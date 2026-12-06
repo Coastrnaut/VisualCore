@@ -15,6 +15,9 @@
 //   - `rejected(_:action:state:)` and the refusal table of research D7 on the shared `SceneAnnouncements`
 //     (`staleTick`: cue `none`, no text).
 // Spoken numbers are 1-based: prism p is "Prism <p + 1>", ring j is "Ring <j + 1>", place i is "place <i + 1> of n".
+// R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from the
+// shared `SceneHistoryCommand` through ``PrismSymphonyInputMap/history`` (same names, keys and order); →, ← and the
+// digits use `SteppedDrag.nudge` and `SteppedDrag.place`.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import PrismSymphonyCore
 import VisualCoreMath
@@ -60,13 +63,13 @@ public enum PrismKeyCommand: Sendable, Equatable, Hashable {
 /// Pure and deterministic: equal inputs give equal results on every platform.
 public enum PrismSymphonyInputMap {
     /// The named action of an adjustable prism's control that sends undo: "Undo".
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of an adjustable prism's control that sends redo: "Redo".
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of an adjustable prism's control that sends restart: "Restart".
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of an adjustable prism's control that sends commit: "Check".
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The minus sign of a negative pending count in a spoken value: U+2212.
     static let minusSign: String = "\u{2212}"
 
@@ -90,14 +93,16 @@ public enum PrismSymphonyInputMap {
         rows += [
             SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
             SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
-            SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
-            SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-            SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
-            SceneKeyBinding(input: " ", modifiers: [], command: .check),
-            SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
         ]
-        return rows
+        return rows + history.bindings
     }()
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``bindings``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<PrismKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
     /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
@@ -111,13 +116,7 @@ public enum PrismSymphonyInputMap {
     ///
     /// Range: any name. Cost: O(1). Deterministic.
     public static func command(action name: String) -> PrismKeyCommand? {
-        switch name {
-        case undoAction: .undo
-        case redoAction: .redo
-        case restartAction: .restart
-        case checkAction: .check
-        default: nil
-        }
+        history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
     }
 
     // MARK: - Accessibility controls
@@ -151,7 +150,7 @@ public enum PrismSymphonyInputMap {
         }
         let transfers: [Int] = PrismSymphonyField.transfers(level, shown)
         let judged: PrismJudgement = PrismSymphonyField.judge(level, shown)
-        let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        let shared: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         var list: [ObjectControl] = []
         for (prism, spec) in level.prisms.enumerated() {
             let control: ObjectControl?
@@ -408,11 +407,13 @@ extension PrismSymphonyInteraction {
             let steps: Int
             switch command {
             case .place(let digit):
-                guard digit >= 1, digit <= count else { return output() }
-                steps = (digit - 1) - state.settings.indices[prism]
+                // R03-G06-06 T-R03G0606-037: the shared digit place, nil outside 1 … count.
+                guard let placed = SteppedDrag.place(digit: digit, current: state.settings.indices[prism],
+                                                     places: count) else { return output() }
+                steps = placed
             default:
                 let current: Int = pending?.prism == prism ? (pending?.steps ?? 0) : 0
-                steps = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+                steps = SteppedDrag.nudge(current, by: command == .pendingUp ? 1 : -1, limit: limit)
             }
             pending = steps == 0 ? nil : PrismPendingStep(prism: prism, steps: steps)
             return output()

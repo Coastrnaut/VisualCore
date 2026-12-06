@@ -19,6 +19,9 @@
 //     arrival the judge's (the last hue of the trace) and its need the beam's target;
 //   - `rejected(_:action:state:)` and the refusal table of research D11 on the shared `SceneAnnouncements`
 //     (`staleTick`: cue `none`, no text).
+// R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from the
+// shared `SceneHistoryCommand` through ``ColorAlchemySpiresInputMap/history`` (same names, keys and order); the digits
+// arm a kind, not a place, so `SteppedDrag.place` does not apply.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import ColorAlchemySpiresCore
 import VisualCoreMath
@@ -67,13 +70,13 @@ public enum ColorAlchemySpiresInputMap {
     /// The named action of a plinth element that lifts its top disc: "Lift top disc".
     public static let liftAction: String = "Lift top disc"
     /// The named action of every element that sends undo: "Undo".
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of every element that sends redo: "Redo".
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of every element that sends restart: "Restart".
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of every element that sends commit: "Check".
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The refusal text of a rock: "Rocks hold no discs".
     public static let rockText: String = "Rocks hold no discs"
     /// The refusal text of a fixed spire (and of a drag on one): "Fixed spires cannot change".
@@ -110,14 +113,16 @@ public enum ColorAlchemySpiresInputMap {
             SceneKeyBinding(input: "\r", modifiers: [], command: .place),
             SceneKeyBinding(input: deleteInput, modifiers: [], command: .lift),
             SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clear),
-            SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
-            SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-            SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
-            SceneKeyBinding(input: " ", modifiers: [], command: .check),
-            SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
         ]
-        return rows
+        return rows + history.bindings
     }()
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``bindings``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<SpireKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
     /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
@@ -132,13 +137,7 @@ public enum ColorAlchemySpiresInputMap {
     ///
     /// Range: any name. Cost: O(1). Deterministic.
     public static func command(action name: String) -> SpireKeyCommand? {
-        switch name {
-        case undoAction: .undo
-        case redoAction: .redo
-        case restartAction: .restart
-        case checkAction: .check
-        default: nil
-        }
+        history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
     }
 
     // MARK: - Accessibility controls
@@ -162,7 +161,7 @@ public enum ColorAlchemySpiresInputMap {
     public static func controls(level: ColorAlchemySpiresLevel, state: ColorAlchemySpiresState,
                                 armed: Int?) -> [ObjectControl] {
         let shown: ColorAlchemySpiresState = shownState(level: level, state: state)
-        let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        let shared: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         let conflicts: [SpireConflict] = ColorAlchemySpiresField.conflicts(level, stacks: shown.stacks)
         var list: [ObjectControl] = []
         for cell in 0..<level.cells.count {

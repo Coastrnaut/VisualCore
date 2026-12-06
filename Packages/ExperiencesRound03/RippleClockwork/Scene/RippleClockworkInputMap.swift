@@ -15,6 +15,9 @@
 //     ratio on selector-only gears;
 //   - `rejected(_:action:state:)` and the fixed announcement table of research D9 (`staleTick`: cue `none`, no
 //     announcement), built on the shared `SceneAnnouncements` texts.
+// R03-G06-06 T-R03G0606-037 (agent P2): the four history action names, their lookup and the five history key rows
+// come from the shared `SceneHistoryCommand` through ``ClockKeyCommand/history`` (same names, keys and order); → and
+// ← use `SteppedDrag.nudge`.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import RippleClockworkCore
 import VisualCoreMath
@@ -55,21 +58,26 @@ public enum ClockKeyCommand: String, Sendable, CaseIterable {
     /// Space, 0 (data-model.md §ClockKeyCommand).
     ///
     /// Range: 13 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
-    public static let table: [SceneKeyBinding<ClockKeyCommand>] = [
-        SceneKeyBinding(input: "\t", modifiers: [], command: .nextGear),
-        SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousGear),
-        SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .pendingUp),
-        SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .pendingDown),
-        SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
-        SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
-        SceneKeyBinding(input: SceneKeyInput.upArrow, modifiers: [], command: .faster),
-        SceneKeyBinding(input: SceneKeyInput.downArrow, modifiers: [], command: .slower),
-        SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
-        SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-        SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
-        SceneKeyBinding(input: " ", modifiers: [], command: .check),
-        SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
-    ]
+    public static let table: [SceneKeyBinding<ClockKeyCommand>] = {
+        let rows: [SceneKeyBinding<ClockKeyCommand>] = [
+            SceneKeyBinding(input: "\t", modifiers: [], command: .nextGear),
+            SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousGear),
+            SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .pendingUp),
+            SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .pendingDown),
+            SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
+            SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
+            SceneKeyBinding(input: SceneKeyInput.upArrow, modifiers: [], command: .faster),
+            SceneKeyBinding(input: SceneKeyInput.downArrow, modifiers: [], command: .slower),
+        ]
+        return rows + history.bindings
+    }()
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``table``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<ClockKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
     /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
@@ -87,11 +95,7 @@ public enum ClockKeyCommand: String, Sendable, CaseIterable {
         switch name {
         case RippleClockworkInteraction.fasterAction: .faster
         case RippleClockworkInteraction.slowerAction: .slower
-        case RippleClockworkInteraction.undoAction: .undo
-        case RippleClockworkInteraction.redoAction: .redo
-        case RippleClockworkInteraction.restartAction: .restart
-        case RippleClockworkInteraction.checkAction: .check
-        default: nil
+        default: history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
         }
     }
 }
@@ -102,13 +106,13 @@ extension RippleClockworkInteraction {
     /// The named action of a selector gear's control that shifts its ratio down: "Slower".
     public static let slowerAction: String = "Slower"
     /// The named action of a gear control that sends undo: "Undo".
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of a gear control that sends redo: "Redo".
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of a gear control that sends restart: "Restart".
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of a gear control that sends commit: "Check".
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The refusal text of a Faster press at the last allowed ratio: "No faster ratio".
     public static let noFasterRatio: String = "No faster ratio"
     /// The refusal text of a Slower press at the first allowed ratio: "No slower ratio".
@@ -146,7 +150,7 @@ extension RippleClockworkInteraction {
             }
             let current: Int = pending?.dial == target ? (pending?.steps ?? 0) : 0
             let limit: Int = level.dials[target].steps - 1
-            let steps: Int = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+            let steps: Int = SteppedDrag.nudge(current, by: command == .pendingUp ? 1 : -1, limit: limit)
             pending = steps == 0 ? nil : ClockPendingTurn(dial: target, steps: steps)
             return output()
         case .apply:
@@ -221,7 +225,7 @@ extension RippleClockworkInteraction {
     /// Range: 1 … 8 controls (every level has a control). Cost: O(gears). Deterministic.
     public func controls(state: RippleClockworkState) -> SceneControls {
         let settings: ClockSettings = consistent(state) ? state.settings : level.startSettings
-        let shared: [String] = [Self.undoAction, Self.redoAction, Self.restartAction, Self.checkAction]
+        let shared: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         var list: [ObjectControl] = []
         for gear in controllableGears {
             let dialIndex: Int? = dial(ofGear: gear)

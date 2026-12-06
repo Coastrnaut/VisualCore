@@ -18,6 +18,8 @@
 //   - the readings of research D10: numbers from 1, hues by `HueStep.name` (number and glyph), never colour names;
 //   - `accepted(_:state:)`, `rejected(_:action:state:)`, `refusalText` and `commitText`: the table of the spec's
 //     clarifications on the shared `SceneAnnouncements` (`staleTick`: no text).
+// R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
+// the shared `SceneHistoryCommand` through ``GradientLocksmithInputMap/history`` (same names, keys and order).
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import GradientLocksmithCore
 import VisualCoreMath
@@ -61,13 +63,13 @@ public enum LockKeyCommand: Sendable, Equatable, Hashable {
 /// Pure and deterministic: equal inputs give equal results on every platform.
 public enum GradientLocksmithInputMap {
     /// The named action of a wheel's control that sends undo: "Undo". Range: fixed. Cost: O(1). Deterministic.
-    public static let undoAction: String = "Undo"
+    public static let undoAction: String = SceneHistoryCommand.undoAction
     /// The named action of a wheel's control that sends redo: "Redo". Range: fixed. Cost: O(1). Deterministic.
-    public static let redoAction: String = "Redo"
+    public static let redoAction: String = SceneHistoryCommand.redoAction
     /// The named action of a wheel's control that sends restart: "Restart". Range: fixed. Cost: O(1). Deterministic.
-    public static let restartAction: String = "Restart"
+    public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of a wheel's control that sends commit: "Check". Range: fixed. Cost: O(1). Deterministic.
-    public static let checkAction: String = "Check"
+    public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The text of a turn with no wheel selected (FR-R03G0606-007): "Select a wheel first".
     ///
     /// Range: fixed. Cost: O(1). Deterministic.
@@ -77,22 +79,27 @@ public enum GradientLocksmithInputMap {
     /// `SceneKeyInput.upArrow`, `.downArrow`, "\t", "p", `.rightArrow`, `.leftArrow`, `.escape`, "z", "r", " " and "0".
     ///
     /// Range: 14 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
-    public static let bindings: [SceneKeyBinding<LockKeyCommand>] = [
-        SceneKeyBinding(input: SceneKeyInput.upArrow, modifiers: [], command: .selectOutward),
-        SceneKeyBinding(input: SceneKeyInput.downArrow, modifiers: [], command: .selectInward),
-        SceneKeyBinding(input: "\t", modifiers: [], command: .nextFree),
-        SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousFree),
-        SceneKeyBinding(input: "p", modifiers: [], command: .nextPin),
-        SceneKeyBinding(input: "p", modifiers: [.shift], command: .previousPin),
-        SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .turn(1)),
-        SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .turn(-1)),
-        SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearSelection),
-        SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
-        SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
-        SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
-        SceneKeyBinding(input: " ", modifiers: [], command: .check),
-        SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
-    ]
+    public static let bindings: [SceneKeyBinding<LockKeyCommand>] = {
+        let rows: [SceneKeyBinding<LockKeyCommand>] = [
+            SceneKeyBinding(input: SceneKeyInput.upArrow, modifiers: [], command: .selectOutward),
+            SceneKeyBinding(input: SceneKeyInput.downArrow, modifiers: [], command: .selectInward),
+            SceneKeyBinding(input: "\t", modifiers: [], command: .nextFree),
+            SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousFree),
+            SceneKeyBinding(input: "p", modifiers: [], command: .nextPin),
+            SceneKeyBinding(input: "p", modifiers: [.shift], command: .previousPin),
+            SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .turn(1)),
+            SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .turn(-1)),
+            SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearSelection),
+        ]
+        return rows + history.bindings
+    }()
+
+    /// The five history commands of the shared kit (R03-G06-06 T-R03G0606-037): undo, redo, restart, check and reset
+    /// view; their key rows ⌘Z, ⇧⌘Z, ⌘R, Space and 0 end ``bindings``.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    static let history: SceneHistoryCommandMap<LockKeyCommand> = SceneHistoryCommandMap(
+        undo: .undo, redo: .redo, restart: .restart, check: .check, resetView: .resetView)
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
     /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
@@ -106,13 +113,7 @@ public enum GradientLocksmithInputMap {
     ///
     /// Range: any name. Cost: O(1). Deterministic.
     public static func command(action name: String) -> LockKeyCommand? {
-        switch name {
-        case undoAction: .undo
-        case redoAction: .redo
-        case restartAction: .restart
-        case checkAction: .check
-        default: nil
-        }
+        history.command(action: name) // R03-G06-06 T-R03G0606-037: `SceneHistoryCommand.named`
     }
 
     // MARK: - Accessibility controls
@@ -130,7 +131,7 @@ public enum GradientLocksmithInputMap {
     public static func controls(level: GradientLocksmithLevel, state: GradientLocksmithState) -> [ObjectControl] {
         let shown: LockOffsets = offsets(level: level, state: state)
         let judged: LockJudgement = GradientLocksmithLock.judge(level, offsets: shown)
-        let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        let shared: [String] = SceneHistoryCommand.actionNames // R03-G06-06 T-R03G0606-037
         var list: [ObjectControl] = []
         list.reserveCapacity(level.wheels.count + level.pins.count)
         for wheel in level.wheels.indices {
