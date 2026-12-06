@@ -140,8 +140,8 @@
   coverage (the unfiltered `round03-host-tests` job and the VisualCore job) and run the commands locally:
   `--name ci-local-a` and `ci-local-b` (the two halves) and `--name baseline-host -- swift test --package-path
   Packages/VisualCore`.
-- [ ] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/BesselFountain`.
+- [X] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Packages/ExperiencesRound03/BesselFountain`. — Verified 2026-12-06: Verified 2026-12-06: documented-api exit 0 (every VisualCore API Bessel Fountain uses is documented, CheapestSolution and PuzzleContrast included)
 - [ ] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [X] T-R03G0702-016 Docs: add the shared keeper and contrast and the solver commands to `docs/automatedtesting.md`
   and update the R03-G07 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md (shared keeper and contrast, no mutating calls inside #expect, pump-safe witness order, Last updated) and README R03-G07 row; docs exit 0
