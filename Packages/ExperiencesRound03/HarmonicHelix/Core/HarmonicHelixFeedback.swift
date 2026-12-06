@@ -14,6 +14,11 @@
 // ("step 5 of 16"), while the hint carries the raw step for a `set`. The texts carry numbers only: the spiral's clue
 // shape name is presentation (HarmonicHelixScene) and the Core cannot see it; the caller may append it.
 // A hint never changes the play. Integers and fixed strings only; no clock, no random source.
+//
+// R03-G06-07 T-R03G0607-006 (agent H1) (research D2; contracts/guide.md §L1): the hint dispatch is the shared
+// `GuideHintRoute.route` (VisualCoreSimulation) with ladder level max(level, 1) (this ladder starts at 1, so the route
+// never answers "no hint") and the change count as the cost; the route's `solvedAlready` maps to `.none`, `undecided`
+// (or a solver refusal) to `.notFound` and `unsolvable` to `.noAnswer`. Every hint is unchanged.
 import Foundation
 import VisualCoreSimulation
 
@@ -124,29 +129,34 @@ public enum HelixFeedback {
     /// Cost: one `HarmonicHelixSolver.solve` within the default budget (1,000,000 spiral checks) plus O(dials).
     /// Deterministic.
     public static func hint(level: Int, play: HarmonicHelixPlay) -> HelixHint {
-        switch play.state.status {
-        case .solved: return .none
-        case .failed(let failure): return .failed(failure)
-        case .playing, .blocked: break
-        }
         let rules: HarmonicHelixLevel = play.level
-        let result: HelixSolveResult
-        do {
-            result = try HarmonicHelixSolver.solve(rules, start: play.state.steps)
-        } catch {
-            // A play's steps always hold one in-range entry per dial and the default budget is valid, so the solver
-            // cannot refuse; were it to, no answer is claimed.
-            return .notFound
+        let steps: [Int] = play.state.steps
+        let ended: GuidePlayEnd<HelixFailure>? = switch play.state.status {
+        case .solved: .solved
+        case .failed(let failure): .failed(failure)
+        case .playing, .blocked: nil
         }
-        switch result {
-        case .trivial: return .ready
+        // A play's steps always hold one in-range entry per dial and the default budget is valid, so the solver
+        // cannot refuse; were it to, the route answers `undecided` (`.notFound`) and no answer is claimed.
+        let route: GuideHintRoute<HelixWitness, HelixFailure> = GuideHintRoute.route(
+            ladderLevel: max(level, 1), ended: ended, movesLeft: rules.budget - play.state.movesSpent,
+            cost: { changeCount($0, steps: steps) },
+            solve: { () throws -> GuideSolveOutcome<HelixWitness> in
+                switch try HarmonicHelixSolver.solve(rules, start: steps) {
+                case .solved(let witness): return .solved(witness)
+                case .trivial: return .trivial
+                case .unsolvable: return .unsolvable
+                case .undecided: return .undecided
+                }
+            })
+        switch route {
+        case .none, .solvedAlready: return .none
+        case .failed(let failure): return .failed(failure)
+        case .ready: return .ready
         case .unsolvable: return .noAnswer
         case .undecided: return .notFound
-        case .solved(let witness):
-            var changes: Int = 0
-            for dial in 0..<witness.target.count where witness.target[dial] != play.state.steps[dial] { changes += 1 }
-            let movesLeft: Int = rules.budget - play.state.movesSpent
-            if changes > movesLeft { return .notEnoughMoves }
+        case .notEnoughMoves: return .notEnoughMoves
+        case .witness(let witness, _):
             guard let first = witness.turns.first, first.dial >= 0, first.dial < rules.dials.count else {
                 return .ready
             }
@@ -160,5 +170,14 @@ public enum HelixFeedback {
             default: return .step(spiral: spiral, dial: dial, dialNumber: dialNumber, step: witness.target[dial])
             }
         }
+    }
+
+    /// The hint route's cost of `witness`: the dials whose step in `steps` differs from the witness target, over the
+    /// witness's dials (one `set` each). Range: `steps` holds at least one entry per witness dial, as a play's steps
+    /// always do. Cost: O(dials). Exact and deterministic.
+    static func changeCount(_ witness: HelixWitness, steps: [Int]) -> Int {
+        var changes: Int = 0
+        for dial in 0..<witness.target.count where witness.target[dial] != steps[dial] { changes += 1 }
+        return changes
     }
 }

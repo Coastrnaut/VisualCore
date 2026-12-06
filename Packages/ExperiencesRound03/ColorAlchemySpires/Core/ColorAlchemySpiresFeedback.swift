@@ -26,6 +26,10 @@
 // A4). The witness moves plinths only, so no hint names a fixed spire or a rock. A hint never changes the play, its
 // move count or its fingerprint (the play is passed by value and only read). Integers and fixed strings only; no
 // clock, no random source. Modelled on Harmonic Archipelago's feedback (R03-G04-07).
+//
+// Feature R03-G06-07 T-R03G0607-007 (agent H2) (research D2; contracts/guide.md §L1): the dispatch above runs through
+// the shared `GuideHintRoute.route` (VisualCoreSimulation) with the witness's move count as the cost and budget −
+// moves spent as the moves left; the route's cases map one to one onto `SpireHint` and every hint is unchanged.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -219,38 +223,47 @@ public enum SpireGuideFeedback {
     /// plus O(witness moves). Deterministic.
     public static func hint(level: ColorAlchemySpiresLevel, play: ColorAlchemySpiresPlay,
                             ladderLevel: Int) -> SpireHint {
-        guard ladderLevel >= 1 else { return .none }
+        let ended: GuidePlayEnd<SpireFailure>?
         switch play.state.status {
-        case .solved: return .solved
+        case .solved: ended = .solved
+        case .failed(let failure): ended = .failed(failure)
+        case .playing, .blocked: ended = nil
+        }
+        // A play's stacks are always a board of its level and the default budget is valid, so the solver cannot
+        // refuse a play of this level; were it to, the route claims no answer (`.undecided`).
+        let route: GuideHintRoute<SpireWitness, SpireFailure> = GuideHintRoute.route(
+            ladderLevel: ladderLevel, ended: ended, movesLeft: level.budget - play.state.movesSpent,
+            cost: { $0.moveCount },
+            solve: { try guideOutcome(ColorAlchemySpiresSolver.solve(level, start: play.state.stacks)) })
+        switch route {
+        case .none: return .none
+        case .solvedAlready: return .solved
         case .failed(let failure): return .failed(failure)
-        case .playing, .blocked: break
-        }
-        let current: SpireStacks = play.state.stacks
-        let result: SpireSolverResult
-        do {
-            result = try ColorAlchemySpiresSolver.solve(level, start: current)
-        } catch {
-            // A play's stacks are always a board of its level and the default budget is valid, so the solver cannot
-            // refuse a play of this level; were it to, no answer is claimed.
-            return .undecided
-        }
-        switch result {
-        case .trivial: return .ready
+        case .ready: return .ready
         case .undecided: return .undecided
         case .unsolvable: return .unsolvable
-        case .solved(let witness):
-            return witnessHint(level: level, movesSpent: play.state.movesSpent, witness: witness,
-                               ladderLevel: min(ladderLevel, HintLadder.maximumLevel))
+        case .notEnoughMoves: return .notEnoughMoves
+        case .witness(let witness, let hintLevel): return witnessHint(witness: witness, ladderLevel: hintLevel)
         }
     }
 
-    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3): `.notEnoughMoves` when the witness's move
-    /// count exceeds the moves left, else the first move's plinth, the first move, or that plinth's target stack and
-    /// its share of the witness's moves. A witness without moves (never reported as `solved`) gives `.ready`.
+    /// The shared solve outcome of a solver result (R03-G06-07 L1): `solved(w)` → `.solved(w)`, `trivial` →
+    /// `.trivial`, `unsolvable` → `.unsolvable`, `undecided` → `.undecided` (no hint reads the payloads of the last
+    /// three). Range: any result. Cost: O(1). Deterministic.
+    static func guideOutcome(_ result: SpireSolverResult) -> GuideSolveOutcome<SpireWitness> {
+        switch result {
+        case .solved(let witness): .solved(witness)
+        case .trivial: .trivial
+        case .unsolvable: .unsolvable
+        case .undecided: .undecided
+        }
+    }
+
+    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3) once the shared route has found its move
+    /// count within the moves left: the first move's plinth, the first move, or that plinth's target stack and its
+    /// share of the witness's moves. A witness without moves (never reported as `solved`) gives `.ready`.
     /// Cost: O(witness moves + stack).
-    static func witnessHint(level: ColorAlchemySpiresLevel, movesSpent: Int, witness: SpireWitness,
-                            ladderLevel: Int) -> SpireHint {
-        if witness.moveCount > level.budget - movesSpent { return .notEnoughMoves }
+    static func witnessHint(witness: SpireWitness, ladderLevel: Int) -> SpireHint {
         guard let first = witness.moves.first else { return .ready }
         let cell: Int
         let kind: Int?

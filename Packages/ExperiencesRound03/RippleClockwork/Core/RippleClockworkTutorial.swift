@@ -14,6 +14,10 @@
 // on; a step left mid-way on rc-001 resumes the next time rc-001 or rc-002 opens. An idea card shows the catalog note
 // of its level until the progress records it as seen. Fixed strings and the bundled catalog only; no clock, no random
 // source.
+//
+// R03-G06-07 T-R03G0607-006 (agent H1) (research D2; contracts/guide.md §L2): the idea-card notes are the shared
+// `LevelProgress.cardNotes(catalogNotes:)` (VisualCoreSimulation) over the bundled catalog's notes; the notes are
+// unchanged.
 import Foundation
 import VisualCoreSimulation
 
@@ -61,13 +65,7 @@ public enum ClockTutorial {
     /// unreadable catalog (a damaged bundle) gives no notes, so no card is shown rather than a wrong one.
     static let cardNotes: [String: String] = {
         guard let catalog = try? ClockCurriculum.load() else { return [:] }
-        var notes: [String: String] = [:]
-        for id in cardLevels {
-            guard let number = ClockProgress.number(of: id), number - 1 < catalog.entries.count,
-                  let note = catalog.entries[number - 1].note else { continue }
-            notes[id] = note
-        }
-        return notes
+        return ClockProgress.cardNotes(catalogNotes: catalog.entries.map(\.note))
     }()
 
     /// The text of step `stepID` (spec US1), or "" for an id that is not one of the 4 steps. Cost: O(1).

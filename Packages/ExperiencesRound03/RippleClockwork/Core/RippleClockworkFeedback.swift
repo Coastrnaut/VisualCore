@@ -21,6 +21,11 @@
 // allowed ratio value at the witness index, as the gear value "ratio <q>" does, with the shift count |Δ index|.
 // A hint never changes the play, its move count or its fingerprint. Integers and fixed strings only; no clock, no
 // random source.
+//
+// R03-G06-07 T-R03G0607-006 (agent H1) (research D2; contracts/guide.md §L1): the hint dispatch is the shared
+// `GuideHintRoute.route` (VisualCoreSimulation) with `answerCost` as the cost; the route's `undecided` (or a solver
+// refusal) maps to `.noAnswer` and `unsolvable` to `.notFound`, and `witnessHint` keeps its body after the cost check,
+// which the route now makes. Every hint is unchanged.
 import Foundation
 import VisualCoreSimulation
 
@@ -151,36 +156,45 @@ public enum ClockFeedback {
     /// Cost: at most one `RippleClockworkSolver.solve` within the default budget (1,000,000 visited search nodes)
     /// plus O(controls). Deterministic.
     public static func hint(level: RippleClockworkLevel, play: RippleClockworkPlay, ladderLevel: Int) -> ClockHint {
-        guard ladderLevel >= 1 else { return .none }
-        switch play.state.status {
-        case .solved: return .solvedAlready
-        case .failed(let failure): return .failed(failure)
-        case .playing, .blocked: break
-        }
         let current: ClockSettings = play.state.settings
-        let result: ClockSolveResult
-        do {
-            result = try RippleClockworkSolver.solve(level, start: current)
-        } catch {
-            // A play's settings always hold one in-range value per control and the default budget is valid, so the
-            // solver cannot refuse a play of this level; were it to, no answer is claimed.
-            return .noAnswer
+        let ended: GuidePlayEnd<ClockFailure>? = switch play.state.status {
+        case .solved: .solved
+        case .failed(let failure): .failed(failure)
+        case .playing, .blocked: nil
         }
-        switch result {
-        case .trivial: return .ready
+        // A play's settings always hold one in-range value per control and the default budget is valid, so the
+        // solver cannot refuse a play of this level; were it to, the route answers `undecided` (`.noAnswer`).
+        let route: GuideHintRoute<ClockWitness, ClockFailure> = GuideHintRoute.route(
+            ladderLevel: ladderLevel, ended: ended, movesLeft: level.budget - play.state.movesSpent,
+            cost: { answerCost(current: current, target: $0.target) },
+            solve: { () throws -> GuideSolveOutcome<ClockWitness> in
+                switch try RippleClockworkSolver.solve(level, start: current) {
+                case .solved(let witness): return .solved(witness)
+                case .trivial: return .trivial
+                case .unsolvable: return .unsolvable
+                case .undecided: return .undecided
+                }
+            })
+        switch route {
+        case .none: return .none
+        case .solvedAlready: return .solvedAlready
+        case .failed(let failure): return .failed(failure)
+        case .ready: return .ready
         case .undecided: return .noAnswer
         case .unsolvable: return .notFound
-        case .solved(let witness):
+        case .notEnoughMoves: return .notEnoughMoves
+        case .witness(let witness, let ladder):
             return witnessHint(level: level, current: current, movesSpent: play.state.movesSpent, witness: witness,
-                               ladderLevel: min(ladderLevel, HintLadder.maximumLevel))
+                               ladderLevel: ladder)
         }
     }
 
-    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3): `.notEnoughMoves` when the answer's cost
-    /// exceeds the moves left, else the first move's control, direction or target. Cost: O(controls).
+    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3): the first move's control, direction or
+    /// target (`.ready` for a witness without a valid first move). The answer's cost was checked against the moves
+    /// left by the hint route before this is called; `movesSpent` is kept in the signature and no longer read.
+    /// Cost: O(controls). Deterministic.
     static func witnessHint(level: RippleClockworkLevel, current: ClockSettings, movesSpent: Int,
                             witness: ClockWitness, ladderLevel: Int) -> ClockHint {
-        if answerCost(current: current, target: witness.target) > level.budget - movesSpent { return .notEnoughMoves }
         let dialCount: Int = level.dials.count
         guard let first = witness.moves.first, first.control >= 0,
               first.control < dialCount + level.ratios.count else { return .ready }

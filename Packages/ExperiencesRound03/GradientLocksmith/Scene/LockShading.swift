@@ -165,6 +165,49 @@ public enum LockShading {
         }
     }
 
+    /// The clue overload of ``color(class:normal:toViewer:look:hue:arc:beat:highlight:)`` (R03-G06-07, research D4):
+    /// the linear colour times 1 − `LockClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite counts as 0)
+    /// before the fit and encode. Coverage 0 gives output bit-equal to the plain overload.
+    ///
+    /// Range: as the plain overload. Cost: O(1) plus the plain shading. Deterministic.
+    public static func color(class partClass: LockPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                             look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                             highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
+                                      arc: arc, beat: beat, highlight: highlight, clueCoverage: clueCoverage)
+        return LitShading.encode(LitShading.fitted(c))
+    }
+
+    /// The clue overload of ``linear(class:normal:toViewer:look:hue:arc:beat:highlight:)`` (R03-G06-07): the plain
+    /// linear colour (its cap already applied) times 1 − `LockClueSet.darkening` · `clueCoverage` (clamped to 0 … 1;
+    /// non-finite counts as 0). Coverage 0 returns the plain linear colour bit for bit.
+    ///
+    /// Range: as the plain overload, each channel scaled by 0.55 … 1. Cost: O(1). Deterministic.
+    public static func linear(class partClass: LockPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: LockLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                              highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
+                                      arc: arc, beat: beat, highlight: highlight)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        guard coverage > 0 else { return c }
+        return c * (1 - LockClueSet.darkening * coverage)
+    }
+
+    /// The hue-clue coverage 0 … 1 of a part class at world point `position` with normal `normal` (R03-G06-07,
+    /// clarifications 1 and 3): for a glass block, a ring or a dim peg (`LockClueSet.carriesClue`) the shared
+    /// `HueGlyphClue.coverage` of hue `hue` reduced into 0 … 11, with the class's `LockClueSet.cell(for:)` and
+    /// `LockClueSet.antialias`; 0 for every other class.
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(_ partClass: LockPartClass, position: SIMD3<Double>, normal: SIMD3<Double>,
+                                    hue: Int) -> Double {
+        guard LockClueSet.carriesClue(partClass), let cell = LockClueSet.cell(for: partClass) else { return 0 }
+        let step: Int = ((hue % 12) + 12) % 12
+        let coverage: Double = HueGlyphClue.coverage(position: position, normal: normal, cell: cell,
+                                                     wheelStep: Double(step), antialias: LockClueSet.antialias)
+        return coverage.isFinite ? min(max(coverage, 0), 1) : 0
+    }
+
     /// The R03-G06-05 linear colour, unchanged (the highlight-free path of
     /// ``linear(class:normal:toViewer:look:hue:arc:beat:highlight:)``).
     ///

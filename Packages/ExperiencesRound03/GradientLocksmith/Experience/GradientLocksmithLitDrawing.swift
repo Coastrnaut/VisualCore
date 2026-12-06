@@ -53,6 +53,19 @@
 // writes are skipped there). The unlit fallback draws no highlight; the selection is kept and shows again when a new
 // context restores the lit path.
 //
+// Clues and celebration — feature R03-G06-07 T-R03G0607-019 (agent F) (US4; research D9; plan §Per-fragment hue clue,
+// §Celebration; contracts/guide.md §GradientLocksmithExperience (iOS)):
+// - `setClues(_:)` stores the clue switch; while on, every wheel part and the pins part are published in their clue
+//   classes 8 and 9 (`GradientLocksmithShaders.clueVariant(of:)`), or 10 and 11 while highlighted, and every clue draw
+//   writes the six `HueClueUniforms` (`GradientLocksmithShaders.setClue`: on, cell `LockClueSet.blockCell` 0.16 for a
+//   wheel and `LockClueSet.pegCell` 0.14 for the pins, antialias 0.08, darkening 0.45, no root). Off (the default)
+//   publishes every part in its R03-G06-05 or R03-G06-06 class exactly as before, so those stills stay
+//   byte-identical. Belts, the hub and the backdrop carry no clue. The unlit fallback draws no clue.
+// - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration.glowFactor(t:reduced:)`, clamped
+//   1 … 2, non-finite 1); every part draw rewrites `u_core` as (pegCore · factor, hubCore · factor, beltCore) after the
+//   look uniforms (`GradientLocksmithShaders.setCelebration`). A uniform only: nothing is rebuilt; factor 1 writes the
+//   unchanged value.
+//
 // Shared glue — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a
 // `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
 // `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
@@ -147,6 +160,12 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
     var highlighted: LockSelection? { selectionHighlight.key }
     /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
     var highlightStrength: Double { selectionHighlight.strength }
+    /// Whether the wheels and the pins draw their colour-independent hue clues (internal; tests); set by
+    /// `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The solve celebration factor of every part draw (internal; tests), 1 … 2 (1 while nothing is celebrated); set
+    /// by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
 
     /// The highlighted selection and its strength (R03-G06-06: the shared `SelectionHighlight` rule).
     private var selectionHighlight: SelectionHighlight<LockSelection> = .init()
@@ -210,6 +229,32 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
         let before: SelectionHighlight<LockSelection> = selectionHighlight
         selectionHighlight.set(selection, gain: gain)
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// Turns the colour-independent hue clues on or off from the next frame on (R03-G06-07 research D9): while on,
+    /// every glass block draws the hue-glyph clue of its spoke hue and every ringed or dim peg head that of its
+    /// demanded hue (`HueGlyphClue`, derived per fragment), the wheels in clue class 8 and the pins in 9 (10 and 11
+    /// while highlighted); handles, teeth, stems, belts and the hub draw none. Only the wheel and pins parts change
+    /// class (the shared drawing rebuilds just their renderers; the meshes stay coded); no GL call is made here, and
+    /// while the drawing falls back to the Lambert picture no clue is drawn.
+    ///
+    /// Range: `on` false gives the R03-G06-06 classes and picture bit for bit. Cost: O(parts) when it changes, O(1)
+    /// otherwise. Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        if !handed.isEmpty { publishParts() }
+    }
+
+    /// Sets the solve celebration glow from the next frame on: every part draw writes its cores `u_core` =
+    /// (`look.pegCore` · factor, `look.hubCore` · factor, `look.beltCore`) (plan §Celebration), so the held rings and
+    /// the open hub brighten; `GuideCelebration.glowFactor(t:reduced:)` supplies the factor frame by frame. A uniform
+    /// only: nothing is rebuilt and no GL call is made here.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2; 1 writes the look's unchanged cores.
+    /// Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = GradientLocksmithShaders.celebrationFactor(factor)
     }
 
     /// The (`u_highlight`, `u_highlightCode`) of a draw of part (`kind`, `index`) (internal; tests): see
@@ -286,7 +331,8 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
     }
 
     /// The program class part (`kind`, `index`) is drawn in (internal; tests): its base class, or (R03-G06-06) its
-    /// highlight variant while highlighted; nil before the part was built. Cost: O(1).
+    /// highlight variant while highlighted, or for a wheel or the pins (R03-G06-07) its clue variant while the clues
+    /// are on; nil before the part was built. Cost: O(1).
     func programClass(_ kind: LockPartKind, _ index: Int) -> Int? {
         parts.programClass(for: LockLitKey(kind: kind, index: index))
     }
@@ -417,16 +463,19 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
 
     /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
     /// variant class (`GradientLocksmithShaders.highlightVariant(of:)`) and every other in its base class
-    /// (R03-G06-06). No GL call. Cost: O(parts).
+    /// (R03-G06-06); while the clues are on, a wheel or the pins part then moves to its clue variant (0 → 8, 1 → 9,
+    /// 5 → 10, 6 → 11; R03-G06-07). No GL call. Cost: O(parts).
     private func publishParts() {
         let selection: LockSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
         let level: GradientLocksmithLevel = self.level
+        let cluesOn: Bool = self.cluesOn
         parts.update(handed.map { (part: LitPart<LockLitKey>) -> LitPart<LockLitKey> in
-            guard Self.highlight(selection, strength: strength, key: part.key, level: level).strength > 0 else {
-                return part
+            var programClass: Int = part.programClass
+            if Self.highlight(selection, strength: strength, key: part.key, level: level).strength > 0 {
+                programClass = GradientLocksmithShaders.highlightVariant(of: programClass)
             }
-            let programClass: Int = GradientLocksmithShaders.highlightVariant(of: part.programClass)
+            if cluesOn { programClass = GradientLocksmithShaders.clueVariant(of: programClass) }
             guard programClass != part.programClass else { return part }
             return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
         })
@@ -444,7 +493,8 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth writes
     /// on, camera and beat; wheel parts their spoke hues and metal; the pins part the packed pin states; the hub the
-    /// open flag; every part (R03-G06-06) its highlight (0 and −1 unless highlighted; skipped by the base classes).
+    /// open flag; every part (R03-G06-06) its highlight (0 and −1 unless highlighted; skipped by the base classes);
+    /// every part (R03-G06-07) the celebrated cores and the clue classes the clue uniforms with their part's cell.
     /// Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`).
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: LockSceneSnapshot) throws {
@@ -462,6 +512,7 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
         let drawnLevel: GradientLocksmithLevel = level
         let selection: LockSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: GradientLocksmithShaders.programOrder) { key, classIndex, program in
             GradientLocksmithShaders.setLookUniforms(program, look: look)
             if classIndex == GradientLocksmithShaders.backdropProgram {
@@ -473,18 +524,25 @@ public final class GradientLocksmithLitDrawing: LitPartRenderScene {
             vcglDepthMask(GLboolean(GL_TRUE))
             GradientLocksmithShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             GradientLocksmithShaders.setBeat(program, beat: beat, look: look)
+            // R03-G06-07 (plan §Celebration): the celebrated cores after the look's; factor 1 writes the look's value.
+            GradientLocksmithShaders.setCelebration(program, look: look, factor: celebration)
             // R03-G06-06: every part draw writes the highlight (0 and −1 when the part is not highlighted).
             let lit: (strength: Double, code: Int) = Self.highlight(selection, strength: strength, key: key,
                                                                     level: drawnLevel)
             GradientLocksmithShaders.setHighlight(program, strength: lit.strength, code: lit.code)
+            let clue: Bool = GradientLocksmithShaders.isClueVariant(classIndex)
             switch GradientLocksmithShaders.baseProgram(of: classIndex) {
             case GradientLocksmithShaders.wheelProgram:
                 let wheel: Int = key.index
                 let hues: [Int] = state.wheelHues.indices.contains(wheel) ? state.wheelHues[wheel] : []
                 let gold: Bool = wheels.indices.contains(wheel) && wheels[wheel].kind == .geared
                 GradientLocksmithShaders.setWheel(program, hues: hues, gold: gold)
+                // R03-G06-07: a clue draw writes the six clue uniforms with the block cell.
+                if clue { GradientLocksmithShaders.setClue(program, on: true, cell: LockClueSet.blockCell) }
             case GradientLocksmithShaders.pinsProgram:
                 GradientLocksmithShaders.setPins(program, packed: state.packed)
+                // R03-G06-07: a clue draw writes the six clue uniforms with the peg cell.
+                if clue { GradientLocksmithShaders.setClue(program, on: true, cell: LockClueSet.pegCell) }
             case GradientLocksmithShaders.hubProgram:
                 GradientLocksmithShaders.setOpen(program, open: state.open)
             default:

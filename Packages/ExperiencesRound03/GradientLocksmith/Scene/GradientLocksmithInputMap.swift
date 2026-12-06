@@ -165,7 +165,8 @@ public enum GradientLocksmithInputMap {
     ///   - its kind: "fixed", "free", or "geared on wheel <d + 1>, with it" / "geared on wheel <d + 1>, against it";
     ///   - its offset: "sector <r + 1> of <S>" (r its offset wrapped into 0 … S − 1; a missing offset reads 0);
     ///   - when pins stand on its seams (inner or outer), "shows <HueStep.name> at spoke <q + 1>, …" for each such
-    ///     spoke in ascending order, the hue `GradientLocksmithLock.shown` gives at `offsets`.
+    ///     spoke in ascending order, the hue `GradientLocksmithLock.shown` gives at `offsets`;
+    ///   - since R03-G06-07, its clash clause ``clashes(_:level:offsets:)`` when that is not empty.
     /// An index outside the level gives "".
     ///
     /// Example: "geared on wheel 2, against it; sector 3 of 6; shows hue 4 (triangle, two marks) at spoke 1".
@@ -198,7 +199,38 @@ public enum GradientLocksmithInputMap {
             }
             groups.append("shows " + parts.joined(separator: ", "))
         }
+        let clash: String = clashes(wheel, level: level, offsets: offsets)
+        if !clash.isEmpty { groups.append(clash) }
         return groups.joined(separator: "; ")
+    }
+
+    /// The clash clause of wheel `wheel` at `offsets` (R03-G06-07, clarification 5, research D11): for each neighbour
+    /// in wheel order (wheel − 1 across seam wheel − 1, then wheel + 1 across seam wheel) whose shared unpinned seam
+    /// places `GradientLocksmithLock.judge(level, offsets:).conflicts` lists, "same hue as wheel <k + 1> at spoke
+    /// <q + 1>" or "same hue as wheel <k + 1> at spokes <q1 + 1>, <q2 + 1>, …" with spokes ascending; the clauses
+    /// joined by "; ". "" when the wheel clashes with no neighbour or the index is outside the level.
+    ///
+    /// Example: "same hue as wheel 1 at spoke 3; same hue as wheel 3 at spokes 1, 4".
+    ///
+    /// Range: any index and offsets. Cost: one judgement, O(pins + W · S). Deterministic.
+    public static func clashes(_ wheel: Int, level: GradientLocksmithLevel, offsets: LockOffsets) -> String {
+        guard wheel >= 0, wheel < level.wheels.count else { return "" }
+        let conflicts: [LockReason] = GradientLocksmithLock.judge(level, offsets: offsets).conflicts
+        var clauses: [String] = []
+        for (seam, neighbour) in [(wheel - 1, wheel - 1), (wheel, wheel + 1)] {
+            var spokes: [Int] = []
+            for conflict in conflicts {
+                if case .conflict(let conflictSeam, let spoke) = conflict, conflictSeam == seam {
+                    spokes.append(spoke)
+                }
+            }
+            guard !spokes.isEmpty else { continue }
+            spokes.sort()
+            let numbers: String = spokes.map { String($0 + 1) }.joined(separator: ", ")
+            let noun: String = spokes.count == 1 ? "spoke" : "spokes"
+            clauses.append("same hue as wheel \(neighbour + 1) at \(noun) \(numbers)")
+        }
+        return clauses.joined(separator: "; ")
     }
 
     /// The announced reading of wheel `wheel` (FR-R03G0606-004): ``wheelLabel(_:)``, ", ", then

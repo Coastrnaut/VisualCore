@@ -12,7 +12,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixFeedback.swift",
-      "sha256": "18b8e9504ae03ba24a33d14cc13f48db0ba680df6d1aa2cf7177d6cbd47a7f2f"
+      "sha256": "fffd80632dbc9b04efb9d0f080d1d2700272a83a852abe082ddf7e4a37190bee"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift",
@@ -52,7 +52,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixTutorial.swift",
-      "sha256": "bc587d7cb6e64fb0adc67295238b1444c4412779156ef55314630ac3c8a53802"
+      "sha256": "f259293446bf6c4cb8533e8484d925f0f4f589ed7280feaba111270525d310e4"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/Resources/HarmonicHelixCurriculum.json",

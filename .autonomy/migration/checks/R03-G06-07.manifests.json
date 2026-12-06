@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py"
+  ],
+  "command": "python3 scripts/check_package_manifest.py",
+  "elapsed_seconds": 0.033,
+  "exit_code": 2,
+  "finished": "2026-12-06T06:02:30+00:00",
+  "gate": "R03-G06-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-07.manifests.log",
+  "log_sha256": "8beb2f5c4f008ade646c582bbc8ab9569025d1c89d36a7a10a244a84310fb177",
+  "name": "manifests",
+  "started": "2026-12-06T06:02:30+00:00",
+  "timed_out": false
+}

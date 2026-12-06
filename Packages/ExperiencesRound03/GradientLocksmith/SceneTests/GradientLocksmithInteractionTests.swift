@@ -757,6 +757,21 @@ import GradientLocksmithCore
             }
             groups.append("shows " + entries.joined(separator: ", "))
         }
+        // R03-G06-07 (clarification 5): one clause per neighbour in wheel order for the unpinned seam places where
+        // both sides show one hue, computed from the shown hues alone.
+        for (seam, neighbour) in [(wheel - 1, wheel - 1), (wheel, wheel + 1)]
+        where neighbour >= 0 && neighbour < level.wheels.count {
+            var clashing: [Int] = []
+            for spoke in 0..<level.sectors where !level.pins.contains(where: { $0.seam == seam && $0.spoke == spoke }) {
+                let mine: HueStep = shownHue(level, offsets, wheel: wheel, spoke: spoke)
+                if mine == shownHue(level, offsets, wheel: neighbour, spoke: spoke) { clashing.append(spoke) }
+            }
+            if !clashing.isEmpty {
+                let noun: String = clashing.count == 1 ? "spoke" : "spokes"
+                let numbers: String = clashing.map { String($0 + 1) }.joined(separator: ", ")
+                groups.append("same hue as wheel \(neighbour + 1) at \(noun) \(numbers)")
+            }
+        }
         return groups.joined(separator: "; ")
     }
 

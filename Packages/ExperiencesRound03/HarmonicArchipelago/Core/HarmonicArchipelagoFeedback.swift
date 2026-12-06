@@ -23,6 +23,10 @@
 // adjustable controls only, so no hint names a fixed control; on a two-place mode list the witness tunes +1, so the
 // hint says "forward" and "1 tune". A hint never changes the play, its move count or its fingerprint. Integers and
 // fixed strings only; no clock, no random source. Modelled on Prism Symphony's feedback (R03-G03-07).
+//
+// Feature R03-G06-07 T-R03G0607-007 (agent H2) (research D2; contracts/guide.md §L1): the dispatch above runs through
+// the shared `GuideHintRoute.route` (VisualCoreSimulation) with `answerCost` as the cost and budget − moves spent as
+// the moves left; the route's cases map one to one onto `ArchipelagoHint` and every hint is unchanged.
 import Foundation
 import VisualCoreSimulation
 
@@ -193,37 +197,50 @@ public enum ArchipelagoGuideFeedback {
     /// plus O(islands + tunes). Deterministic.
     public static func hint(level: HarmonicArchipelagoLevel, play: HarmonicArchipelagoPlay,
                             ladderLevel: Int) -> ArchipelagoHint {
-        guard ladderLevel >= 1 else { return .none }
+        let ended: GuidePlayEnd<ArchipelagoFailure>?
         switch play.state.status {
-        case .solved: return .solved
-        case .failed(let failure): return .failed(failure)
-        case .playing, .blocked: break
+        case .solved: ended = .solved
+        case .failed(let failure): ended = .failed(failure)
+        case .playing, .blocked: ended = nil
         }
         let current: ArchipelagoSettings = play.state.settings
-        let result: ArchipelagoSolverResult
-        do {
-            result = try HarmonicArchipelagoSolver.solve(level, start: current)
-        } catch {
-            // A play's settings always hold one in-range mode index and phase step per island and the default budget
-            // is valid, so the solver cannot refuse a play of this level; were it to, no answer is claimed.
-            return .undecided
-        }
-        switch result {
-        case .trivial: return .ready
+        // A play's settings always hold one in-range mode index and phase step per island and the default budget is
+        // valid, so the solver cannot refuse a play of this level; were it to, the route claims no answer
+        // (`.undecided`).
+        let route: GuideHintRoute<ArchipelagoWitness, ArchipelagoFailure> = GuideHintRoute.route(
+            ladderLevel: ladderLevel, ended: ended, movesLeft: level.budget - play.state.movesSpent,
+            cost: { answerCost(current: current, target: $0.target) },
+            solve: { try guideOutcome(HarmonicArchipelagoSolver.solve(level, start: current)) })
+        switch route {
+        case .none: return .none
+        case .solvedAlready: return .solved
+        case .failed(let failure): return .failed(failure)
+        case .witness(let witness, let hintLevel):
+            return witnessHint(level: level, witness: witness, ladderLevel: hintLevel)
+        case .notEnoughMoves: return .notEnoughMoves
+        case .ready: return .ready
         case .undecided: return .undecided
         case .unsolvable: return .unsolvable
-        case .solved(let witness):
-            return witnessHint(level: level, current: current, movesSpent: play.state.movesSpent, witness: witness,
-                               ladderLevel: min(ladderLevel, HintLadder.maximumLevel))
         }
     }
 
-    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3): `.notEnoughMoves` when the answer's cost
-    /// exceeds the moves left, else the first tune's island, control and direction, or target. Cost: O(islands +
-    /// tunes).
-    static func witnessHint(level: HarmonicArchipelagoLevel, current: ArchipelagoSettings, movesSpent: Int,
-                            witness: ArchipelagoWitness, ladderLevel: Int) -> ArchipelagoHint {
-        if answerCost(current: current, target: witness.target) > level.budget - movesSpent { return .notEnoughMoves }
+    /// The shared solve outcome of a solver result (R03-G06-07 L1): `solved(w)` → `.solved(w)`, `trivial` →
+    /// `.trivial`, `unsolvable` → `.unsolvable`, `undecided` → `.undecided` (no hint reads the payloads of the last
+    /// three). Range: any result. Cost: O(1). Deterministic.
+    static func guideOutcome(_ result: ArchipelagoSolverResult) -> GuideSolveOutcome<ArchipelagoWitness> {
+        switch result {
+        case .solved(let witness): .solved(witness)
+        case .trivial: .trivial
+        case .unsolvable: .unsolvable
+        case .undecided: .undecided
+        }
+    }
+
+    /// The hint of a solving witness at hint level `ladderLevel` (1 … 3) once the shared route has found the answer's
+    /// cost (``answerCost(current:target:)``) within the moves left: the first tune's island, control and direction,
+    /// or target. Cost: O(islands + tunes).
+    static func witnessHint(level: HarmonicArchipelagoLevel, witness: ArchipelagoWitness,
+                            ladderLevel: Int) -> ArchipelagoHint {
         guard let first = witness.tunes.first, first.island >= 0, first.island < level.islands.count,
               first.island < witness.target.modes.count, first.island < witness.target.steps.count else {
             return .ready

@@ -67,6 +67,24 @@
 // highlight text only inside `#ifdef LOCK_HIGHLIGHT`, so their preprocessed sources are the R03-G06-05 ones and the
 // lit stills stay byte-identical with nothing selected (the lesson of R03-G05-06 analysis A6). Every cap is
 // interpolated from Swift, as every other constant.
+//
+// Clues — feature R03-G06-07 T-R03G0607-019 (agent F) (US4; research D9; plan §Per-fragment hue clue;
+// contracts/guide.md §GradientLocksmithExperience (iOS)): four more variant classes draw the wheels and the pins part
+// while the clues are on: `wheelClueProgram` 8 and `pinsClueProgram` 9 (`LOCK_PROGRAM` 0 and 1 with `#define
+// LOCK_CLUE`), and `wheelHighlightClueProgram` 10 and `pinsHighlightClueProgram` 11 (with `LOCK_HIGHLIGHT` and
+// `LOCK_CLUE`). Only under `#ifdef LOCK_CLUE` the part source includes the shared `vc/hueclue.glsl` (over
+// `vc/clue3d.glsl`), declares the six `HueClueUniforms` uniforms (`u_clues`, `u_clueCell`, `u_clueAA`, `u_clueDark`,
+// `u_clueShape`, `u_cluePattern`; the root pair is unused by Locksmith and removed by the compiler) and replaces the
+// end of `main`: the linear colour `lock_shadeLinear(…)` (with the highlight strength in classes 10 and 11 under the
+// same gate as 5 and 6) is multiplied, only while `u_clues > 0.5` and the class carries a clue (glass, ring, dim:
+// `LockClueSet.carriesClue`), by 1 − u_clueDark · vc_hueClueSurface(v_world, n̂, u_clueCell, hue, u_clueAA) with n̂ =
+// vc_litNormalize(v_normal) and `hue` the step the fragment already shades (a block's spoke hue `u_hues[code − 1]`, a
+// pin's demanded hue |u_pins[p]| − 1; handles, teeth, stems and uncoded pegs get none), then fitted and encoded by
+// `lock_fitEncode` — the twin `LockShading.linear(…, highlight:, clueCoverage:)` with the coverage of `HueGlyphClue`.
+// Classes 0 … 7 define no `LOCK_CLUE`, so after preprocessing their source is the R03-G06-06 source token for token and
+// their stills stay byte-identical (the R03-G05-06 lesson; nothing outside the `#ifdef` was added). The solve
+// celebration rewrites `u_core` after the look (`setCelebration(_:look:factor:)`): (pegCore · factor, hubCore · factor,
+// beltCore).
 #if os(iOS)
 import CVisualCoreGL
 import GradientLocksmithCore
@@ -97,38 +115,76 @@ enum GradientLocksmithShaders {
     static let pinsHighlightProgram: Int = 6
     /// Program class of a highlighted belt part (`LOCK_PROGRAM` 2 with `LOCK_HIGHLIGHT`).
     static let beltHighlightProgram: Int = 7
+    /// Program class of a wheel part while the clues are on (R03-G06-07: `LOCK_PROGRAM` 0 with `LOCK_CLUE`).
+    static let wheelClueProgram: Int = 8
+    /// Program class of the pins part while the clues are on (`LOCK_PROGRAM` 1 with `LOCK_CLUE`).
+    static let pinsClueProgram: Int = 9
+    /// Program class of a highlighted wheel part while the clues are on (`LOCK_PROGRAM` 0 with `LOCK_HIGHLIGHT` and
+    /// `LOCK_CLUE`).
+    static let wheelHighlightClueProgram: Int = 10
+    /// Program class of the highlighted pins part while the clues are on (`LOCK_PROGRAM` 1 with `LOCK_HIGHLIGHT` and
+    /// `LOCK_CLUE`).
+    static let pinsHighlightClueProgram: Int = 11
 
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
     /// wheel, pins, belt and hub parts, then (R03-G06-06, plan A2) the highlight variants of wheel, pins and belt
-    /// (empty while nothing is selected, so the unselected frame draws exactly the R03-G06-05 sequence).
+    /// (empty while nothing is selected, so the unselected frame draws exactly the R03-G06-05 sequence), then
+    /// (R03-G06-07, research D9) the clue variants 8, 9, 10 and 11 (empty while the clues are off, so the order of
+    /// every R03-G06-06 draw is unchanged).
     static let programOrder: [Int] = [backdropProgram, wheelProgram, pinsProgram, beltProgram, hubProgram,
-                                      wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram]
+                                      wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram,
+                                      wheelClueProgram, pinsClueProgram, wheelHighlightClueProgram,
+                                      pinsHighlightClueProgram]
 
-    /// The highlight variant of part program class `program` (R03-G06-06): wheel 0 → 5, pins 1 → 6, belt 2 → 7; every
-    /// other class (the hub, the backdrop, a variant) is returned unchanged. Cost: O(1). Deterministic.
+    /// The highlight variant of part program class `program` (R03-G06-06): wheel 0 → 5, pins 1 → 6, belt 2 → 7;
+    /// (R03-G06-07) wheel clue 8 → 10, pins clue 9 → 11; every other class (the hub, the backdrop, a highlight
+    /// variant) is returned unchanged. Cost: O(1). Deterministic.
     static func highlightVariant(of program: Int) -> Int {
         switch program {
         case wheelProgram: return wheelHighlightProgram
         case pinsProgram: return pinsHighlightProgram
         case beltProgram: return beltHighlightProgram
+        case wheelClueProgram: return wheelHighlightClueProgram
+        case pinsClueProgram: return pinsHighlightClueProgram
         default: return program
         }
     }
 
-    /// The `LOCK_PROGRAM` of class `program`: a highlight variant shades as its base class (5, 6, 7 → 0, 1, 2); every
-    /// other class is its own. Cost: O(1). Deterministic.
+    /// The clue variant of program class `program` (R03-G06-07 research D9): wheel 0 → 8, pins 1 → 9, highlighted
+    /// wheel 5 → 10, highlighted pins 6 → 11; every other class unchanged (belts, the hub and the backdrop carry no
+    /// clue). Cost: O(1). Deterministic.
+    static func clueVariant(of program: Int) -> Int {
+        switch program {
+        case wheelProgram: return wheelClueProgram
+        case pinsProgram: return pinsClueProgram
+        case wheelHighlightProgram: return wheelHighlightClueProgram
+        case pinsHighlightProgram: return pinsHighlightClueProgram
+        default: return program
+        }
+    }
+
+    /// The `LOCK_PROGRAM` of class `program`: a highlight or clue variant shades as its base class (5, 8, 10 → 0;
+    /// 6, 9, 11 → 1; 7 → 2); every other class is its own. Cost: O(1). Deterministic.
     static func baseProgram(of program: Int) -> Int {
         switch program {
-        case wheelHighlightProgram: return wheelProgram
-        case pinsHighlightProgram: return pinsProgram
+        case wheelHighlightProgram, wheelClueProgram, wheelHighlightClueProgram: return wheelProgram
+        case pinsHighlightProgram, pinsClueProgram, pinsHighlightClueProgram: return pinsProgram
         case beltHighlightProgram: return beltProgram
         default: return program
         }
     }
 
-    /// Whether class `program` defines `LOCK_HIGHLIGHT` (5, 6 and 7). Cost: O(1). Deterministic.
+    /// Whether class `program` defines `LOCK_HIGHLIGHT` (5, 6, 7 and, since R03-G06-07, 10 and 11). Cost: O(1).
+    /// Deterministic.
     static func isHighlightVariant(_ program: Int) -> Bool {
         program == wheelHighlightProgram || program == pinsHighlightProgram || program == beltHighlightProgram
+            || program == wheelHighlightClueProgram || program == pinsHighlightClueProgram
+    }
+
+    /// Whether class `program` defines `LOCK_CLUE` (8, 9, 10 and 11; R03-G06-07). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        program == wheelClueProgram || program == pinsClueProgram || program == wheelHighlightClueProgram
+            || program == pinsHighlightClueProgram
     }
 
     /// The program class of a part kind: wheel → 0, pins → 1, belt → 2, hub → 3. Cost: O(1). Deterministic.
@@ -199,6 +255,22 @@ enum GradientLocksmithShaders {
     /// `float` the code the highlight covers: −1 the whole part, p + 1 pin p (`HighlightUniforms.code`); declared only
     /// by the highlight variants 5, 6, 7.
     static let highlightCodeUniform: String = HighlightUniforms.code
+    /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G06-07; `HueClueUniforms.on`); declared only by the
+    /// clue variants 8 … 11.
+    static let cluesUniform: String = HueClueUniforms.on
+    /// `float` the clue cell size in world units (`HueClueUniforms.cell`): `LockClueSet.blockCell` (0.16) for a wheel,
+    /// `LockClueSet.pegCell` (0.14) for the pins.
+    static let clueCellUniform: String = HueClueUniforms.cell
+    /// `float` the clue antialias width in cell units, `LockClueSet.antialias` (`HueClueUniforms.antialias`).
+    static let clueAntialiasUniform: String = HueClueUniforms.antialias
+    /// `float` the clue darkening, `LockClueSet.darkening` (`HueClueUniforms.darkening`; the factor lies in
+    /// 1 − darkening … 1).
+    static let clueDarkeningUniform: String = HueClueUniforms.darkening
+    /// The clue uniforms the clue classes declare, in `HueClueUniforms.write` order (the root pair is unused).
+    static let clueUniforms: [String] = [
+        HueClueUniforms.on, HueClueUniforms.cell, HueClueUniforms.antialias, HueClueUniforms.darkening,
+        HueClueUniforms.rootShape, HueClueUniforms.rootPattern,
+    ]
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -396,9 +468,21 @@ enum GradientLocksmithShaders {
     /// hue for `LOCK_PROGRAM` (see the file header) and writes `vec4(lock_shade(…), 1)` (opaque). R03-G06-06: only
     /// under `LOCK_HIGHLIGHT` it declares `u_highlight` and `u_highlightCode` and, where
     /// `vc_highlightCovered(u_highlight, u_highlightCode, code)` is positive (code: the wheel or pin code, 0 for the
-    /// belt), writes `lock_shade(…, hs)` instead.
+    /// belt), writes `lock_shade(…, hs)` instead. R03-G06-07: only under `LOCK_CLUE` (classes 8 … 11) the include of
+    /// `vc/hueclue.glsl`, the six clue uniforms and the clue ending of `main` (the linear colour of a glass, ring or
+    /// dim fragment darkened by 1 − u_clueDark · coverage while `u_clues > 0.5`, then `lock_fitEncode`); without
+    /// `LOCK_CLUE` the preprocessed text is the R03-G06-06 one.
     private static var partMain: String {
         """
+        #ifdef LOCK_CLUE
+        #include "vc/hueclue.glsl"
+        uniform float u_clues;
+        uniform float u_clueCell;
+        uniform float u_clueAA;
+        uniform float u_clueDark;
+        uniform int u_clueShape;
+        uniform int u_cluePattern;
+        #endif
         #ifdef LOCK_HIGHLIGHT
         uniform float u_highlight;
         uniform float u_highlightCode;
@@ -445,6 +529,21 @@ enum GradientLocksmithShaders {
         #else
             cls = u_open > 0.5 ? \(cls(.hubOpen)) : \(cls(.hubClosed));
         #endif
+        #ifdef LOCK_CLUE
+        #ifdef LOCK_HIGHLIGHT
+            float hs = vc_highlightCovered(u_highlight, u_highlightCode, code);
+            vec3 lin = lock_shadeLinear(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, hs);
+        #else
+            vec3 lin = lock_shadeLinear(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat);
+        #endif
+            bool clued = cls == \(cls(.glass)) || cls == \(cls(.ring)) || cls == \(cls(.dim));
+            if (u_clues > 0.5 && clued) {
+                float coverage = vc_hueClueSurface(v_world, vc_litNormalize(v_normal), u_clueCell, float(hue),
+                                                   u_clueAA);
+                lin *= 1.0 - u_clueDark * coverage;
+            }
+            color = vec4(lock_fitEncode(lin), 1.0);
+        #else
         #ifdef LOCK_HIGHLIGHT
         #if LOCK_PROGRAM == 0 || LOCK_PROGRAM == 1
             float hs = vc_highlightCovered(u_highlight, u_highlightCode, code);
@@ -457,18 +556,22 @@ enum GradientLocksmithShaders {
             }
         #endif
             color = vec4(lock_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat), 1.0);
+        #endif
         }
 
         """
     }
 
     /// The fragment program of part program class `program` (0 wheel, 1 pins, 2 belt, 3 hub; R03-G06-06: 5, 6, 7 the
-    /// highlight variants of 0, 1, 2): `header`, `#define LOCK_PROGRAM <base>`, for a variant `#define LOCK_HIGHLIGHT`,
-    /// `shadingFunction` and the decoding `main`. Classes 0 … 3 are built as in R03-G06-05 (no highlight define).
-    /// Cost: O(source length). Deterministic.
+    /// highlight variants of 0, 1, 2; R03-G06-07: 8, 9 the clue variants of 0, 1 and 10, 11 those of 5, 6): `header`,
+    /// `#define LOCK_PROGRAM <base>`, for a highlight variant `#define LOCK_HIGHLIGHT`, for a clue variant
+    /// `#define LOCK_CLUE`, `shadingFunction` and the decoding `main`. Classes 0 … 3 are built as in R03-G06-05 (no
+    /// variant define) and 5 … 7 as in R03-G06-06. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
         let variant: String = isHighlightVariant(program) ? "#define LOCK_HIGHLIGHT\n" : ""
-        return header + "#define LOCK_PROGRAM \(baseProgram(of: program))\n" + variant + shadingFunction + partMain
+        let clue: String = isClueVariant(program) ? "#define LOCK_CLUE\n" : ""
+        return header + "#define LOCK_PROGRAM \(baseProgram(of: program))\n" + variant + clue + shadingFunction
+            + partMain
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes
@@ -514,16 +617,20 @@ enum GradientLocksmithShaders {
         case wheelHighlightProgram: return "gradient-locksmith-wheel-highlight.frag"
         case pinsHighlightProgram: return "gradient-locksmith-pins-highlight.frag"
         case beltHighlightProgram: return "gradient-locksmith-belt-highlight.frag"
+        case wheelClueProgram: return "gradient-locksmith-wheel-clue.frag"
+        case pinsClueProgram: return "gradient-locksmith-pins-clue.frag"
+        case wheelHighlightClueProgram: return "gradient-locksmith-wheel-highlight-clue.frag"
+        case pinsHighlightClueProgram: return "gradient-locksmith-pins-highlight-clue.frag"
         case backdropProgram: return backdropFragmentName
         default: return "gradient-locksmith-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 3 and the highlight variants 5 … 7, the backdrop stages for 4. When the expansion fails the unexpanded
-    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
-    /// 0 … 7 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
-    /// Deterministic.
+    /// 0 … 3, the highlight variants 5 … 7 and the clue variants 8 … 11, the backdrop stages for 4. When the expansion
+    /// fails the unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail
+    /// closed); an index outside 0 … 11 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the
+    /// first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -531,12 +638,13 @@ enum GradientLocksmithShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The eight programs (four part classes, the backdrop and, since R03-G06-06, the three highlight variants),
-    /// expanded once.
+    /// The twelve programs (four part classes, the backdrop, since R03-G06-06 the three highlight variants and, since
+    /// R03-G06-07, the four clue variants), expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
         let programs: [Int] = [wheelProgram, pinsProgram, beltProgram, hubProgram,
-                               wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram]
+                               wheelHighlightProgram, pinsHighlightProgram, beltHighlightProgram,
+                               wheelClueProgram, pinsClueProgram, wheelHighlightClueProgram, pinsHighlightClueProgram]
         for program in programs {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
@@ -568,6 +676,32 @@ enum GradientLocksmithShaders {
         program.setIfPresent(coreUniform, SIMD3<Double>(look.pegCore, look.hubCore, look.beltCore))
         RadialBackdropFrame.setGradient(program, look.backdrop, inner: backdropInnerUniform,
                                         outer: backdropOuterUniform, shape: backdropShapeUniform)
+    }
+
+    /// The solve celebration factor as written (R03-G06-07 plan §Celebration): a non-finite `factor` gives 1, others
+    /// are clamped to 1 … 2. Cost: O(1). Deterministic.
+    static func celebrationFactor(_ factor: Double) -> Double {
+        factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// Writes the emissive cores `u_core` of a part draw scaled by the solve celebration `factor` (R03-G06-07 plan
+    /// §Celebration; `GuideCelebration.glowFactor`), after `setLookUniforms`: (`look.pegCore` · f, `look.hubCore` · f,
+    /// `look.beltCore`) with f = `celebrationFactor(factor)`, so factor 1 writes the look's unchanged value (the same
+    /// Double products, hence the same Float bits). A program without `u_core` is skipped. Cost: O(1). Deterministic.
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: LockLook, factor: Double) {
+        let scale: Double = celebrationFactor(factor)
+        program.setIfPresent(coreUniform, SIMD3<Double>(look.pegCore * scale, look.hubCore * scale, look.beltCore))
+    }
+
+    /// Writes the clue uniforms of a clue-class draw (R03-G06-07 research D9): `HueClueUniforms.write` with `on`,
+    /// `cell` (`LockClueSet.blockCell` for a wheel, `LockClueSet.pegCell` for the pins), `LockClueSet.antialias`
+    /// (0.08), `LockClueSet.darkening` (0.45) and no root (the hue clue is derived per fragment). Every clue draw
+    /// writes all six, so none inherits another's. Cost: O(1). Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, on: Bool, cell: Double) {
+        HueClueUniforms.write(program, on: on, cell: cell, antialias: LockClueSet.antialias,
+                              darkening: LockClueSet.darkening, root: nil)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D6). Cost: O(1).

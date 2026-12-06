@@ -15,6 +15,10 @@
 // only while the tutorial setting is on; a step left mid-way on ha-001 resumes the next time ha-001 or ha-002 opens.
 // An idea card shows the catalog note of its level until the progress records it as seen. Fixed strings and the
 // bundled catalog only; no clock, no random source. Modelled on Prism Symphony's tutorial (R03-G03-07).
+//
+// Feature R03-G06-07 T-R03G0607-007 (agent H2) (research D2; contracts/guide.md §L2): the card-notes loader delegates
+// to the shared `LevelProgress.cardNotes(catalogNotes:)` (VisualCoreSimulation); the notes, cards and texts are
+// unchanged.
 import Foundation
 import VisualCoreSimulation
 
@@ -60,17 +64,16 @@ public enum ArchipelagoTutorial {
     /// The events that complete steps 0 … 3 in order.
     static let canonicalEvents: [TutorialEvent] = [.moved, .solved("ha-001"), .solved("ha-002"), .acknowledged]
 
-    /// The catalog notes of the 8 card levels by id, read once from the bundled catalog (the entry whose level id is
-    /// the card id). An unreadable catalog (a damaged bundle) gives no notes, so no card is shown rather than a wrong
-    /// one.
+    /// The catalog notes of the 8 card levels by id, read once from the bundled catalog through the shared
+    /// `LevelProgress.cardNotes(catalogNotes:)` (R03-G06-07 L2): the note of catalog entry n − 1 for card level n (the
+    /// bundled catalog, pinned by its digest, lists ha-001 … ha-100 in order, so that entry is the one whose level id
+    /// is the card id). An unreadable catalog (a damaged bundle) gives no notes, so no card is shown rather than a
+    /// wrong one.
+    ///
+    /// Range: keys ⊆ ``cardLevels``. Cost: one catalog load, built once. Deterministic.
     static let cardNotes: [String: String] = {
         guard let catalog = try? ArchipelagoCurriculum.load() else { return [:] }
-        var notes: [String: String] = [:]
-        for entry in catalog.entries where cardLevels.contains(entry.level.id) {
-            guard let note = entry.note else { continue }
-            notes[entry.level.id] = note
-        }
-        return notes
+        return ArchipelagoProgress.cardNotes(catalogNotes: catalog.entries.map(\.note))
     }()
 
     /// The text of step `stepID` (spec US1), or "" for an id that is not one of the 4 steps. Cost: O(1).

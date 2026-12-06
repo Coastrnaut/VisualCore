@@ -16,7 +16,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkFeedback.swift",
-      "sha256": "a57388cdfe20c26744801e71f1d35d64472880ac7d6dcaa173efe88145288d24"
+      "sha256": "406942c418e804d6825d8b66e11a8174873b9781bbee04bd46d1c1fb4fe79c50"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkField.swift",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkTutorial.swift",
-      "sha256": "d54cfb275492f0966cd5c4ab6d8bf601ccb5e5e15d475bb2a87597caac59bec0"
+      "sha256": "9c0c226d702a8a69e9365368f7577b9497173850602c4d9d445cdb5913003a3a"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/CoreTests/Fixtures/.gitkeep",
