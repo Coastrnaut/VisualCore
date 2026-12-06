@@ -155,6 +155,42 @@ Each decision is an assumption taken under the owner's standing delegation, with
 - **Scope of the archived clarify list.** Only the stored level schema (schema 1, canonical JSON) is decided here;
   camera, gesture timing, geometry, shading, persistence, catalog and resource caps belong to later R03-G07 features.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answered autonomously under the owner's standing delegation, taking the safest well-supported option each time, as in
+R03-G01-01 … R03-G06-01. Facts checked read-only in committed code: `RingTurns.distance(from:to:count:)` and
+`RingTurns.plan(from:to:count:)`, `PuzzleRules` (`moves(in:)`, `apply(_:to:) -> State?`, `isSolved(_:)`,
+`FairnessBudget.maxNodes` = 1,000,000), `ProductSearch` with its prefix test and `RefutationChecker`, `CanonicalJSON`
+(`data(_:)`, `fingerprint(_:)`), `CurriculumText.isSlug(_:maxLength:)`, and the Gradient Locksmith kernel's
+commit-only outcome and snapshot undo.
+
+- Q: Does a step that raises the fountain end the level, or only a commit? → A: Only a commit. After a step the status
+  stays `playing` and the judgement is available to read; a commit then sets `solved`, `blocked(reason)` or
+  `failed(reason)` as decided at specify, the same commit-only outcome as Color Alchemy Spires and Gradient Locksmith.
+  - Rejected: an automatic win on the rising step (the plan-then-commit shape and the 6-tick glow would differ from
+    the other round-three kernels).
+- Q: What happens when the last move of the budget is spent without raising the fountain? → A: Nothing until the
+  player acts: further steps are rejected with `budgetExhausted` and the `flashBudget` cue, undo, redo and restart
+  still work, and a commit then gives `failed(.noMovesLeft)`.
+  - Rejected: failing at once when the budget reaches zero (the player could not undo a last move before committing).
+- Q: What does restart do to the history? → A: Restart returns every slot to its start mode and level and the moves
+  spent to 0, and is itself one undoable snapshot step: undo after restart returns to the setting before it, and the
+  redo list is cleared, as any new action clears it.
+  - Rejected: restart clearing the undo history (a mistaken restart would lose the player's progress).
+- Q: Is a mode step on a silent slot (level 0) allowed, and how does uniqueness treat it? → A: Allowed; it costs one
+  move and changes no height. The mode stays part of the state (it is a visible dial), so two settings that differ
+  only in a silent slot's mode are two solved settings: a level whose rising setting leaves a full slot silent has at
+  least two solutions and cannot be certified unique. R03-G07-02's generator therefore never keeps such a level as a
+  unique one. A mode step never changes |level|, so the pump never refuses it.
+  - Rejected: folding a silent slot's mode out of the state (the dial the player sees would not be the state, and
+    undo of a mode step on a silent slot would be invisible in the fingerprint).
+- Q: Must the crowns be passed in ring order, or all at once? → A: All at once, at the crest: the profile is one
+  surface, so "in order from the jet outward" fixes only the order of the reported reason (the first crown not passed,
+  in ring order) and the order of crowns in the judgement. No crown is "passed earlier" than another.
+  - Rejected: a sequential "visit" over time (the truth has no time at the crest, decision "The source's u(t)").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned basin that loads the same everywhere (Priority: P1)
@@ -295,7 +331,8 @@ is mode(0, −1), level(0, +1), level(1, −1) (3 moves). These 63 boards are th
   the same mode by +1 and by −1 (two moves of the contract with one result).
 - **Level bounds:** a level step beyond ±L is rejected (`levelLimit`), never clamped or wrapped.
 - **Silent slot:** a slot at level 0 contributes nothing, whatever its mode; its mode is still part of the state, so a
-  uniqueness proof counts settings, and R03-G07-02 decides how a generated level treats silent slots.
+  uniqueness proof counts settings and a rising setting with a silent full slot is never unique (clarification
+  2026-12-06).
 - **Sign:** a negative level is the same mode in opposite phase; heights may be negative (the surface sinks below the
   still level), and a crown or lid may lie below 0.
 - **Rim:** every mode is 0 at ring R, so h(R) = 0 always; a crown on the rim that excludes 0 or a lid over the rim with
