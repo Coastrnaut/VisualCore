@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/BesselFountain/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/BesselFountain/Experience",
+  "elapsed_seconds": 0.596,
+  "exit_code": 0,
+  "finished": "2026-12-06T16:26:11+00:00",
+  "gate": "R03-G07-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-05.docs-api-besselfountain-experience.log",
+  "log_sha256": "5ec186a66baa6ef4e6a2c054cda003d0be2dd6bb99fe3bba3e1896741c466b63",
+  "name": "docs-api-besselfountain-experience",
+  "started": "2026-12-06T16:26:10+00:00",
+  "timed_out": false
+}

@@ -3372,6 +3372,7 @@ VisualCoreScenes | enum | public enum Kind: String, Sendable, Codable, CaseItera
 VisualCoreScenes | enum | public enum LSystem
 VisualCoreScenes | enum | public enum MeshBounds: Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshError: Error, Sendable, Equatable
+VisualCoreScenes | enum | public enum MeshHeightRamp
 VisualCoreScenes | enum | public enum MeshOutline
 VisualCoreScenes | enum | public enum Mode: String, Sendable, Codable
 VisualCoreScenes | enum | public enum Outcome: Sendable, Equatable
@@ -3657,6 +3658,8 @@ VisualCoreScenes | func | public static func project(_ p: Vec3, light: ShadowLig
 VisualCoreScenes | func | public static func project(mesh: Mesh, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [[Vec2]]
 VisualCoreScenes | func | public static func projectTriangle(_ a: Vec3, _ b: Vec3, _ c: Vec3, light: ShadowLight,
 VisualCoreScenes | func | public static func raisedCap(_ cap: Double) -> Double
+VisualCoreScenes | func | public static func ramp(_ value: Double, plane: Double, scale: Double) -> Double
+VisualCoreScenes | func | public static func ramped(_ mesh: Mesh, axis: Vec3, plane: Double, scale: Double) -> Mesh
 VisualCoreScenes | func | public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double) -> BoundedOrbit
 VisualCoreScenes | func | public static func resolve(current: Int, count: Int, places: Int) -> Outcome?
 VisualCoreScenes | func | public static func revolution(profile: [Vec2], segments: Int,

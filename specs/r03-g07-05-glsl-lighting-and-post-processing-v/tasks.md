@@ -79,9 +79,9 @@
   still (`--name ripple-27`, `--name ripple-26`); else the loop stays and the reason is recorded in the implementation
   log. The lead rewrites `docs/apps/ripple-clockwork/package-manifest.json` with `--write` in the same commit when a
   hashed file changed. — Verified 2026-12-06: 2026-12-06: ClockRippleSheet forwards to MeshHeightRamp; ripple-host exit 0 (103 tests, scene digests pinned); ripple-27 and ripple-26 exit 0 (16 tests each), all five lit stills equal the committed SHA-256 on both runtimes; package manifest rewritten (77 files)
-- [ ] T-R03G0705-006 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
+- [X] T-R03G0705-006 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
   README (§Height ramp), `check_documented_api.py` per new or changed source directory after B–F install;
-  `--name visualcore-tests` (whole VisualCore suite).
+  `--name visualcore-tests` (whole VisualCore suite). — Verified 2026-12-06: check_public_api.py --update (+MeshHeightRamp, ramp, ramped) then run-check api exit 0; VisualCore README §Height ramp; run-checks docs-api-besselfountain-scene, docs-api-besselfountain-experience, docs-api-rippleclockwork-scene exit 0; run-check visualcore-tests exit 0 (12 test runs passed, 0 failed)
 - [X] T-R03G0705-007 [P] (agent C) `Scene/BesselFountainLook.swift`: `FountainLookError` (reason code "r3-g07.look":
   `.tier`, `.range(field:value:)` with shared refusals mapped through `LitLight.refusal`, `GlowSettingError.prefixed`,
   `RadialGradientError.prefixed` to "light.", "glow.", "backdrop.", `.codes(part:)`), `FountainLook` (fields and ranges
