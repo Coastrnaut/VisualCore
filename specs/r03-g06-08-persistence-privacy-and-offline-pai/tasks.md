@@ -217,3 +217,28 @@
 
 MVP is US1 (save and restore with equal digests); US2 and US4 are needed for the record; US3 and US5 complete it.
 Every story is proven by its host suite before the simulator runs; stills come last.
+
+## Phase 10: Convergence
+
+Converge round 1 (2026-12-06). Found by assessing the code against the spec, plan and tasks (every requirement has
+host and simulator evidence: locksmith-host, persist-27, persist-26, stills-compare), plus the round-three copy check
+(`clones_g0608.py`, eight normalised lines, name and identifier modes) over the new Locksmith Save, ExperienceCore,
+Solutions and Play files and the five earlier games. The Save and Solutions spans are the delegations, case tables and
+closure arguments research D1 classes as shapes; the Play spans before line 330 are R03-G06-01 code outside this scope.
+One logic copy remains: the restore check's counter range and status verdict.
+
+- [ ] T-R03G0608-030 (agent J) Lift the restore verdict's shared rules into
+  `Packages/VisualCore/Sources/VisualCoreSimulation/PlayRestoreCheck.swift`: `static func countersInRange(movesSpent:
+  budget:lastTick:) -> Bool` (0 ≤ moves spent ≤ budget and last tick ≥ 0) and `static func status<Status: Equatable>(_
+  stored: Status, playing: Status, committed: () -> Status) -> PlayRestoreCheck` (`valid` for `playing` without
+  calling `committed`, `valid` when equal to it, else `statusMismatch`); tests in
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests/PlayRestoreCheckTests.swift` (bounds 0, budget, budget + 1, −1,
+  tick −1; `committed` not called for `playing`); API baseline. Per FR-R03G0608-012 and the owner's reuse ruling of
+  2026-12-03 (partial: the verdict is written out in Locksmith, Spires, Archipelago, Prism and Ripple, the counter
+  range also in Helix).
+- [ ] T-R03G0608-031 (agent K) Adopt T-030 in the `restoreCheck` (Helix: `init?(level:restoring:)`) of
+  `GradientLocksmithPlay.swift`, `ColorAlchemySpiresPlay.swift`, `HarmonicArchipelagoPlay.swift`,
+  `PrismSymphonyPlay.swift`, `RippleClockworkPlay.swift` and `HarmonicHelixPlay.swift` (counters only), each order of
+  checks unchanged; then `adopt-c` (Helix, Ripple, Prism), `adopt-d` (Archipelago, Spires), `locksmith-host-2`, the six
+  package manifests rewritten and checked (`manifest-<game>-2`), `vc-host-2`, `api-baseline-2`, `api-documented-2`
+  per FR-R03G0608-012 (partial).
