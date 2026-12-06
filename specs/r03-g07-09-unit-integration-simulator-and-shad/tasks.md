@@ -119,12 +119,12 @@
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
-- [ ] T-R03G0709-017 [P] [US5] (agent F) `scripts/bessel_fountain_regression.py`: `Settings.for_game` settings (parts
+- [X] T-R03G0709-017 [P] [US5] (agent F) `scripts/bessel_fountain_regression.py`: `Settings.for_game` settings (parts
   host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory; the
-  memory suite alone) and a snippet of its script test class on `GameRegressionScriptCase`.
-- [ ] T-R03G0709-018 [US5] (lead) `scripts/test_scripts.py`: the Fountain class on `GameRegressionScriptCase`
+  memory suite alone) and a snippet of its script test class on `GameRegressionScriptCase`. — Verified 2026-12-06: Settings.for_game with parts host, sim27, sim26, memory, stills (no presenter run, no package part); the memory part ran it (.autonomy/migration/checks/R03-G07-09.memory.json exit 0); script test class 8 tests
+- [X] T-R03G0709-018 [US5] (lead) `scripts/test_scripts.py`: the Fountain class on `GameRegressionScriptCase`
   (dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the earlier
-  classes unchanged; script tests alone (`--name script-tests`) exit 0.
+  classes unchanged; script tests alone (`--name script-tests`) exit 0. — Verified 2026-12-06: BesselFountainRegressionTests (8 tests) on GameRegressionScriptCase, earlier classes unchanged; script tests alone, .autonomy/migration/checks/R03-G07-09.script-tests.json exit 0
 - [ ] T-R03G0709-019 [US5] (lead) Run the seven commands (`--name fountain-regression`; `--name
   locksmith-regression`, `--name spires-regression`, `--name archipelago-regression`, `--name prism-regression`,
   `--name ripple-regression`, `--name helix-regression` with `--only host`) exit 0; CI's round-three host job (half a
