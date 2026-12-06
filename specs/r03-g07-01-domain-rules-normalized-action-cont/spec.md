@@ -349,6 +349,8 @@ is mode(0, −1), level(0, +1), level(1, −1) (3 moves). These 63 boards are th
 - **Stale actions:** an action whose tick is older than the last applied action is rejected (`staleTick`). Equal ticks
   are allowed (a drag of several dial steps arrives on one tick). Rejections are part of a replay and reproduce the
   same fingerprint and reason.
+- **After a blocked commit:** `blocked(reason)` is not an end; the next accepted step returns the status to
+  `playing` and the player may commit again (corrected at checklist 2026-12-06).
 - **Ended level:** after `solved` or `failed` a step or commit is rejected with `levelEnded`; undo, redo and restart
   still work (undo from `solved` returns to the setting before the solving commit).
 - **Phase wrapping (source numeric risk):** phases are only 0 or a half turn, carried by the sign of an integer level;
