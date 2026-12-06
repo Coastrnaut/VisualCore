@@ -365,7 +365,7 @@ of `TwistControlSession` (moving them would change behaviour); bodies under eigh
   element–entry–pure parity loop) into `SceneAccessibilityProbe`, and move Harmonic Helix's and Ripple Clockwork's
   `makeView` onto `mountForTesting`; the InputTests delegate with every PROBE unchanged per FR-R03G0606-008,
   FR-R03G0606-012 (partial: two ~30-line copies, two frame predicates, two view builders). — Verified 2026-12-05: 2026-12-05: r3-vcr-27, r3-vcr-26 (SceneInputTestKitTests); r3-core-27b/r3-core-26 (592 probes each, equal to round 2), r3-still-27/26 (60 probes unchanged), r3-mem-27/26
-- [ ] T-R03G0606-047 Closing checks again after T-042 … T-046 (API baseline, documented API, package manifests,
+- [X] T-R03G0606-047 Closing checks again after T-042 … T-046 (API baseline, documented API, package manifests,
   docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
   reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check`
-  last) per T-R03G0606-041 (partial: reopened by the convergence work).
+  last) per T-R03G0606-041 (partial: reopened by the convergence work). — Verified 2026-12-05: 2026-12-05: public-api-r3 (6100 declarations), documented-api-r3-* (12 folders), manifest-r3-* (5), r3-visualcore, r3-host-a, r3-host-b, r3-core-27b/r3-core-26, r3-still-27/26, r3-mem-27/26, r3-reference-1, r3-reference-2, script-tests-r3 (alone), autocreator-r3, catalog-r3 (last); all exit 0

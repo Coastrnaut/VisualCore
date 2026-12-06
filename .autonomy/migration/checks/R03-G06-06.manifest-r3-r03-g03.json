@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g03.prism-symphony"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony",
+  "elapsed_seconds": 0.051,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:25:26+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.manifest-r3-r03-g03.log",
+  "log_sha256": "25f02753725dd215244aa5f369c4227410fd4b63a7d91debb287bbf7b0809100",
+  "name": "manifest-r3-r03-g03",
+  "started": "2026-12-06T04:25:26+00:00",
+  "timed_out": false
+}
