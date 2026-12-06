@@ -161,6 +161,14 @@
 - [ ] T-R03G0703-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
   (`--name catalog`), seal and record.
 
+## Phase 7: Convergence
+
+- [ ] T-R03G0703-023 Correct the text to the code: spec clarification 4 names `CurriculumText.joined` for the
+  target terms, which takes only `[Int]`; the digest line joins "<mode>.<level>" with "," itself (internal
+  `FountainCurriculum.termsText`). The contract's compiler rules gain the authored `untaught` refusal
+  (`.recipe(index:reason: "untaught")`, the same idea check as generated levels). Evidence: `validate_docs.py` per
+  FR-R03G0703-010 and contract §Compiler (contradicts).
+
 ## Dependencies
 
 - T-001 → T-002 (the probe confirms the shapes) → T-010 … T-013 (agents B and C draft against the settled table).
