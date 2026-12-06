@@ -216,8 +216,8 @@
 - [X] T-R03G0705-026 Docs: README R03-G07 row, `docs/automatedtesting.md` (shared height ramp, its adoption check,
   the Bessel Fountain look, masks, stills path), then `--name docs`. — Verified 2026-12-06: README R03-G07 row (R03-G07-05 entry), docs/automatedtesting.md (height ramp, adoption check, look, masks, stills path, still measures); run-check docs exit 0 (545 dossiers, 0 problems)
 - [X] T-R03G0705-027 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: run-check script-tests exit 0, run alone (ledger tree unchanged)
-- [ ] T-R03G0705-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
-  --check` (last), seal, record.
+- [X] T-R03G0705-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` (last), seal, record. — Verified 2026-12-06: converge round 1 appended T-029 (implemented, lit-27-docs-2 exit 0); converge round 2 appended nothing (12 FR, 8 SC, 5 US, 4 plan decisions, constitution I–XIII); catalog check last before seal
 
 ## Traceability
 
