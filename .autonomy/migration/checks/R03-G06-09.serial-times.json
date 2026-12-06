@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "GradientLocksmithRegressionTests|GradientLocksmithGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GradientLocksmithRegressionTests|GradientLocksmithGoldenTests'",
+  "elapsed_seconds": 3.685,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:23:28+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.serial-times.log",
+  "log_sha256": "bf2e38554b145bd082b27cf5273b7c704b53da6a88486156fc6e77996d1213e2",
+  "name": "serial-times",
+  "started": "2026-12-06T07:23:24+00:00",
+  "timed_out": false
+}

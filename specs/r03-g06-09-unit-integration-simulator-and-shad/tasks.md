@@ -67,30 +67,30 @@
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0609-007 [P] [US1] (agent A) `CoreTests/GradientLocksmithRegressionTests.swift` (write first): the
+- [X] T-R03G0609-007 [P] [US1] (agent A) `CoreTests/GradientLocksmithRegressionTests.swift` (write first): the
   shipped catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under
   10 s); 100 of 100 witnesses open through `GradientLocksmithPlay` in exactly their `turnCount` turns; each of the five
   catalog kinds (level layout; budget; witness target; witness turns; curriculum digest) on an in-memory copy gives
   its named failure and no other level fails (counterexample 2: gl-037 budget 8 → 4 gives `level gl-037 budget` and
   `level gl-037 witness`, research D2); the digest alteration through `RegressionExpect.digestAlterationProblems`; the
-  regression pin equals the R03-G06-03 curriculum pin.
-- [ ] T-R03G0609-008 [P] [US1] (agent A) `Core/GradientLocksmithRegression.swift`: `LockRegression`
+  regression pin equals the R03-G06-03 curriculum pin. — Verified 2026-12-06: host GradientLocksmith 131 and 208 tests pass, PROBE regression band 0-4 failures=0, counterexample gl-037 budget 8 -> 4 named (R03-G06-09.host-regression, exit 0)
+- [X] T-R03G0609-008 [P] [US1] (agent A) `Core/GradientLocksmithRegression.swift`: `LockRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at
   `GradientLocksmithSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays each
-  stored `LockMove` as `.turn(wheel:direction:control: "turn", tick:)` at ticks 0, 1, 2, …, then `.commit`. `///` on
-  every public declaration.
-- [ ] T-R03G0609-009 [P] [US1] (agent B) `SceneTests/GradientLocksmithGoldenTests.swift` (write first): the golden set
+  stored `LockMove` as `.turn(wheel:direction:control:tick:)` (control `wheel.<n>`, amended) at ticks 0, 1, 2, …, then `.commit`. `///` on
+  every public declaration. — Verified 2026-12-06: host GradientLocksmith 131 and 208 tests pass, PROBE regression band 0-4 failures=0, counterexample gl-037 budget 8 -> 4 named (R03-G06-09.host-regression, exit 0)
+- [X] T-R03G0609-009 [P] [US1] (agent B) `SceneTests/GradientLocksmithGoldenTests.swift` (write first): the golden set
   (`GoldenFrameSet.problems` empty: 21 frames, keys `gl-001-t0` … `gl-081-t3` then `hero`, tick 0, size 256, hero
   gl-100); a changed save byte and an altered kept solution refused by name (R03-G06-08 codes, through
   `PuzzleSaveAlteration`); the 100 witnesses open through `GradientLocksmithExperienceCore` (`CoreDriver.witnessRun`,
-  `lock.turn` then `play.commit`) with the turns spent exact; `TierChecks.problems` empty for tiers 0 … 3 (FR-008).
-- [ ] T-R03G0609-010 [P] [US1] (agent B) `Scene/GradientLocksmithGolden.swift`: `LockGolden` (`levels` gl-001, gl-021,
-  gl-041, gl-061, gl-081; `heroLevel` gl-100; `tiers` 4; `beat` 0; `size` 256; `frames` from `GoldenFrameSet.frames`).
-- [ ] T-R03G0609-011 [US1] (lead) Install T-007 … T-010; host `swift test --package-path Packages/ExperiencesRound03
+  `lock.turn` then `play.commit`) with the turns spent exact; `TierChecks.problems` empty for tiers 0 … 3 (FR-008). — Verified 2026-12-06: golden set 21 frames, flipped save byte and kept solution refused, 100 witnesses through the core, tiers presentation-only (R03-G06-09.host-regression, exit 0)
+- [X] T-R03G0609-010 [P] [US1] (agent B) `Scene/GradientLocksmithGolden.swift`: `LockGolden` (`levels` gl-001, gl-021,
+  gl-041, gl-061, gl-081; `heroLevel` gl-100; `tiers` 4; `beat` 0; `size` 256; `frames` from `GoldenFrameSet.frames`). — Verified 2026-12-06: golden set 21 frames, flipped save byte and kept solution refused, 100 witnesses through the core, tiers presentation-only (R03-G06-09.host-regression, exit 0)
+- [X] T-R03G0609-011 [US1] (lead) Install T-007 … T-010; host `swift test --package-path Packages/ExperiencesRound03
   --filter GradientLocksmith` (`--name host-regression`); serial timing of the new suites (`swift test --package-path
   Packages/ExperiencesRound03 --no-parallel --filter "GradientLocksmithRegressionTests|GradientLocksmithGoldenTests"`,
-  `--name serial-times`): every test under 10 s (FR-012).
+  `--name serial-times`): every test under 10 s (FR-012). — Verified 2026-12-06: host-regression exit 0 (131 and 208 tests); serial-times exit 0: slowest test 0.135 s, suites 0.258 s and 0.125 s, all under 10 s
 
 ## Phase 4: US2 — The picture does not drift (P1)
 

@@ -57,10 +57,11 @@ Each host alteration test expects the named failure present and no failure of an
 ## D3 Witness replay
 
 - **Decision:** `RegressionCheck.replay` with Locksmith's closures: a fresh `GradientLocksmithPlay` of the entry's
-  level, the stored turns in order at ticks 0, 1, 2, … (`.turn(wheel:direction:control: "turn", tick:)`), then the
-  commit; the status must be solved with exactly `turnCount` turns spent and the offsets equal to the stored target.
-  Pure Core replay in the checker (host); the experience-core replay (`lock.turn`, `play.commit`) in the Scene test
-  through the shared `CoreDriver.witnessRun`.
+  level, the stored turns in order at ticks 0, 1, 2, … (`.turn(wheel:direction:control:tick:)` with the canonical
+  control `wheel.<n>` of `GradientLocksmithAction.controlID(wheel:)`; amended at implement, agent A: the play refuses
+  any other control), then the commit; the status must be solved with exactly `turnCount` turns spent and the
+  offsets equal to the stored target. Pure Core replay in the checker (host); the experience-core replay
+  (`lock.turn`, `play.commit`) in the Scene test through the shared `CoreDriver.witnessRun`.
 - **Alternatives:** setting the target offsets directly (would leave the stored turns, which the hint ladder and
   watching use, unreplayed).
 
