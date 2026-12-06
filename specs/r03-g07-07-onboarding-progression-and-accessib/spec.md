@@ -82,6 +82,56 @@ Canonical overrides:
   `unsolvable(work:certificate:)` and `undecided(work:)`; the witness gives the target setting and the ±1 steps
   (`FountainMove`: slot, dial, direction) that reach it from the start it was given.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with
+deterministic behaviour and existing project patterns, record the rejected alternatives). Public APIs checked in code
+on 2026-12-06: `FountainWitness` (`target: FountainSetting`, `steps: [FountainMove]` with `slot`, `dial`,
+`direction`, `stepCount`), `BesselFountainSolver.solve(_:start:budget:)`, `BesselFountainBasin.judge(_:setting:)`
+(`crowns: [FountainCrownState]` with `crown`, `height`, `passed`), `FountainReason` (`crownUnmet(ring:)`,
+`lidContact(lid:ring:)`), `FountainCue` (`shakeSlot`, `lockSlot`, `flashPump`, `flashBudget`, `none`), the scene
+constants of `BesselFountainSceneCompiler` (ring pitch 0.25, height scale 2⁻¹², sleeve half width 0.05 and margin
+0.01, slab margin 0.10 and thickness 0.05), `GuideRefusalCue` (`shake`, `lock`, `flashBudget`, `none`) and
+`SurfaceClue` with `ClueShape` and `CluePattern`.
+
+- Q: Which clue does each crown and lid carry, and how large is a clue cell? → A: a crown carries circle solid while
+  reached, triangle stripes while too low (the triangle points up: raise the water) and square stripes while too high
+  (a cap: lower it); a lid slab carries ring dots while clear and plus crosshatch while touched. Cells come from the
+  scene geometry: a crown cell is 0.10 world units (the sleeve's width, 2 × 0.05, so one glyph spans a sleeve's
+  height of 0.11 … 0.15 for the catalog's windows); a slab cell is 0.15 (its top face is at least 0.20 wide); both use
+  antialias 0.08 cell units and darken the linear colour by 0.45 × coverage, as Harmonic Archipelago and Gradient
+  Locksmith do. Rejected: a clue only on unmet crowns (a reached crown would read as an unclued part); arrows drawn as
+  meshes (geometry changes the R03-G07-04 scene digests); one cell for both (a slab's thin side shows only fragments
+  either way, its top face carries the glyph).
+- Q: When is a crown too low or too high, and what distance does its value speak? → A: from the judgement at the drawn
+  setting: too low when its ring's height is below `low`, too high when above `high`, reached otherwise (the
+  judgement's `passed`); the distance is `low − height` or `height − high` in height units ÷ 1,024, two decimals
+  ("raise by 0.25"). An unreadable setting (never reached in play: a wrong length or a mode outside the table) passes no
+  crown and gives every crown the too-low clue and no distance clause. Rejected: the distance to the window's centre
+  (it names a target the player need not reach); the distance in levels (a level moves every ring by a different
+  height).
+- Q: How do the hint sentences word a mode step, a level target and the step count? → A: a mode step +1 is "forward"
+  (the next mode in the slot's allowed list, wrapping, as `BesselFountainPlay.stepped` does), −1 "back"; a level step
+  +1 is "Raise …", −1 "Lower …". The level-3 target is the witness target's term of that slot, "Set slot s to mode m,
+  level ℓ (k steps)." with ℓ by the shared signed numbers ("+2", "−1", "0") and k the number of the witness's steps
+  whose slot is s (mode and level steps together; "(1 step)" for one). For an amplitude slot (one mode) the mode is
+  still named. Rejected: naming the mode by its list index (the beads show the mode number); a separate sentence per
+  dial (two hints for one slot).
+- Q: Which points must the first view keep 22 points inside the edges? → A: from the start snapshot, every crown's
+  sleeve at mid-height (y of (low + high) ÷ 2) at its ring radius in the four directions θ = 0, π/2, π, 3π/2 (the axis
+  point for a ring-0 crown), the top centre of every emitter's plinth (the slot centre at y = b) and the top centre of
+  every pump tile, projected with the shared aspect-aware authored camera of the snapshot's bounding sphere at the
+  view's aspect (`SphereFraming.authoredCamera(centre:radius:aspect:)`, the camera the R03-G07-06 interaction resets
+  to). Rejected: every vertex (the rim may touch the margin without hiding a control); the crowns' visibility (bf-041's
+  inner crowns are covered by the fountain at the authored view, which framing cannot change).
+- Q: How is the `flashPump` cue presented, given the lit drawing draws no pump flash? → A: through the shared
+  `flashBudget` presentation applied to the HUD's pump readout ("Pump n of P"): it pulses normally and takes the bold
+  outlined style for 1 s with Reduce Flashing; the pump tiles in the scene never flash. Rejected: a pump-tile flash in
+  the shader (a new luminance step that Reduce Flashing would have to remove again); mapping it to `none` (a
+  predicted pump overrun would lose its only visual cue).
+
 ## Product meaning
 
 A new player meets a round basin of glowing water with up to four emitters standing on its rim. Without a manual, the
@@ -243,9 +293,9 @@ curriculum at the first view of a portrait and a landscape phone viewport.
    shake or wobble; the refusal is still shown and announced.
 4. **Given** Reduce Motion on, **Then** the water's ripple holds still at beat 0 (the drawing's existing
    `setReduceMotion`) and the camera cuts instead of gliding when the view resets or a level opens.
-5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the centre
-   of every crown, the top of every emitter's plinth and the centre of every pump tile project at least 22 points
-   inside every edge of the view, and the reset view returns to that first view.
+5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** every
+   crown's four mid-height points, the top of every emitter's plinth and the top of every pump tile (clarification 4)
+   project at least 22 points inside every edge of the view, and the reset view returns to that first view.
 
 ---
 
@@ -304,8 +354,8 @@ curriculum at the first view of a portrait and a landscape phone viewport.
 - **FR-R03G0707-006**: Hints MUST come in three levels (slot; first step; exact target of that slot) computed by
   `BesselFountainSolver.solve(level, start: currentSetting)` through the shared `GuideHintRoute`. The witness's first
   step gives the slot, dial and direction; the witness target gives that slot's mode and level, and the count of the
-  witness's steps of that slot its step count. Hints MUST NOT change the play state, the move count or the
-  fingerprint; the shared hint ladder resets to level 1 after any accepted action, undo, redo or restart.
+  witness's steps of that slot its step count (clarification 3). Hints MUST NOT change the play state, the move count
+  or the fingerprint; the shared hint ladder resets to level 1 after any accepted action, undo, redo or restart.
 - **FR-R03G0707-007**: The special hints of US3 scenarios 5 and 6 and the edge cases (`undecided`, `unsolvable`,
   solved, failed) MUST each have one fixed sentence, the shared ones from `GuideSentences`. The cost of the fastest
   answer is the witness's step count from the current setting, compared with the moves left (budget minus moves
@@ -314,8 +364,9 @@ curriculum at the first view of a portrait and a landscape phone viewport.
   the drawn setting (reached, too low, too high) and every lid slab the clue of its state (clear, touched), drawn with
   the shared `SurfaceClue` as a darkening of 0.45 × coverage with antialias 0.08 cell units through the shared
   `SurfaceClueUniforms`; two clued parts MUST carry the same clue exactly when they are both crowns or both lids in
-  the same state. The water, emitters, pump tiles and rim carry no clue. The shapes, patterns and cell sizes are fixed
-  by the clarification session.
+  the same state. The water, emitters, pump tiles and rim carry no clue. Crowns: reached circle solid, too low
+  triangle stripes, too high square stripes, cell 0.10 world units; lids: clear ring dots, touched plus crosshatch,
+  cell 0.15 (clarifications 1 and 2).
 - **FR-R03G0707-009**: Accessibility values of crowns MUST add, after the R03-G07-06 reading, "raise by h" or "lower
   by h" for an unmet crown, h the distance from the water's height to the nearer edge of its window (height units
   ÷ 1,024, two decimals), computed from `BesselFountainBasin.judge`; the R03-G07-06 labels, dial values, lid and pump
@@ -324,7 +375,8 @@ curriculum at the first view of a portrait and a landscape phone viewport.
   reduced curve, `flashBudget` the outlined counter and `flashPump` the outlined pump readout; the reduced curve MUST
   need no clipping by `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use
   `GlowSetting.graph(reduceFlashing: true)`. The cue mapping is `shakeSlot` → `shake`, `lockSlot` → `lock`,
-  `flashBudget` → `flashBudget`, `flashPump` → the pump-readout form of `flashBudget`, `none` → `none`. When the
+  `flashBudget` → `flashBudget`, `flashPump` → `flashBudget` presented on the HUD's pump readout (clarification 5),
+  `none` → `none`. When the
   shell's Reduce Motion resolves to on, the shake, wobble, ripple and camera glides MUST be replaced as in US5.
 - **FR-R03G0707-011**: The progress MUST be the shared `LevelProgress` with Bessel Fountain's ids, cards, tutorial
   length and reason code `r3-g07.progress`: schema 1, one canonical encoding whose SHA-256 is stable across the host
@@ -386,10 +438,10 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **SC-R03G0707-007**: The canonical encoding of 6 Fountain fixture progresses has the same SHA-256 on the host and
   both simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple, Prism,
   Archipelago, Spires and Locksmith progress digests are unchanged.
-- **SC-R03G0707-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, the centre of every crown, the top of
-  every emitter's plinth and the centre of every pump tile project at least 22 points inside every edge of the first
-  view (200 of 200 views); at a square view the first view equals the R03-G07-04 camera bit for bit, and the
-  R03-G07-05 look digest, lit stills and the R03-G07-06 interaction digest and input stills are unchanged. GL stills of
+- **SC-R03G0707-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every crown's four mid-height points,
+  the top of every emitter's plinth and the top of every pump tile (clarification 4) project at least 22 points inside
+  every edge of the first view (200 of 200 views); at a square view the first view equals the R03-G07-04 camera bit
+  for bit, and the R03-G07-05 look digest, lit stills and the R03-G07-06 interaction digest and input stills are unchanged. GL stills of
   the clue frames (3 levels), the Reduce Flashing celebration end frame and a portrait first view are stored per
   runtime with their SHA-256 and differ between the runtimes by at most 2/255 per channel.
 
