@@ -206,9 +206,9 @@ content shortfall.
   `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression`.
 - [ ] T-R03G0710-026 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0710-007), the
   VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
-- [ ] T-R03G0710-027 Lead updates `README.md` (R03-G07 row, date), `Packages/VisualCore/README.md` and
+- [X] T-R03G0710-027 Lead updates `README.md` (R03-G07 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for B1 … B3, `docs/automatedtesting.md` (the lessons of this gate);
-  runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0710-012).
+  runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0710-012). — Verified 2026-12-06: 2026-12-06, run-checks docs and autocreator exit 0
 - [ ] T-R03G0710-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`catalog`) as the last step before seal and record.
 
