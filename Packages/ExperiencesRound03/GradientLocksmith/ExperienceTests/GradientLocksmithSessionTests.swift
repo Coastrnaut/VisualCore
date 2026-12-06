@@ -505,7 +505,7 @@ import VisualCoreUI
                                                                         wheel: wheel, by: back)
         let events: [PointerEvent] = ScenePointerScript.twist(from: start, twist: ring, arc: arc,
                                                               moves: Self.dragMoves, t0: Self.dragStart,
-                                                              direction: back).events
+                                                              release: true, direction: back).events
         let outputsBeforeDrag: Int = host.outputs.outputs.count
         var index: Int = 0
         while index < events.count {

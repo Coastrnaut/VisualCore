@@ -77,15 +77,26 @@ public enum ScenePointerScript {
     }
 
     /// A twist: down at `start` at `t0`, `moves` moves of `arc` view points each, tangential about `twist.centre`
-    /// and turned to the sign of `direction` in `twist.travel` (positive travel for +1, the default; negative for
-    /// -1; R03-G06-09), then up at the last point (no up when `release` is false); with the summed travel of the
-    /// moves. Without a twist (nil) it is the drag of step (`arc`, 0) and the
+    /// and turned to the direction of positive `twist.travel`, then up at the last point (no up when `release` is
+    /// false); with the summed travel of the moves. Without a twist (nil) it is the drag of step (`arc`, 0) and the
     /// travel is 0.
     ///
     /// A finger at the centre moves along the tangent of a 1e-9 radius. Precondition: `moves` ≥ 1. Range: any finite
     /// input. Cost: O(moves). Deterministic.
     public static func twist(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int, t0: Double = 1,
-                             release: Bool = true, direction: Int = 1) -> (events: [PointerEvent], travel: Double) {
+                             release: Bool = true) -> (events: [PointerEvent], travel: Double) {
+        self.twist(from: start, twist: twist, arc: arc, moves: moves, t0: t0, release: release, direction: 1)
+    }
+
+    /// The twist of ``twist(from:twist:arc:moves:t0:release:)`` with every move turned to the sign of `direction` in
+    /// `twist.travel`: positive travel for +1 (that twist), negative travel for -1, so the summed travel is negative
+    /// (feature R03-G06-09, a turn against the ring's sense). Without a twist (nil) it is the drag of step (`arc`, 0)
+    /// and the travel is 0, whatever the direction.
+    ///
+    /// Precondition: `moves` ≥ 1. Range: any finite input; `direction` is read by its sign (0 counts as +1).
+    /// Cost: O(moves). Deterministic.
+    public static func twist(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int, t0: Double,
+                             release: Bool, direction: Int) -> (events: [PointerEvent], travel: Double) {
         guard let twist else {
             return (drag(from: start, step: Vec2(arc, 0), moves: moves, t0: t0, release: release), 0)
         }

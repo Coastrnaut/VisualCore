@@ -200,8 +200,8 @@ regression), then US2 and US3 (simulator goldens), US4, and US5 last, since its 
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0609-028 Keep `ScenePointerScript.twist(from:twist:arc:moves:t0:release:)` byte-for-byte as it was
+- [X] T-R03G0609-028 Keep `ScenePointerScript.twist(from:twist:arc:moves:t0:release:)` byte-for-byte as it was
   (no `direction` parameter) and have it forward to a new declaration
   `twist(from:twist:arc:moves:t0:release:direction:)` (no default; the body moved there, not copied) in
   `Packages/VisualCore/Sources/VisualCoreScenes/SceneInputTestKit.swift`; API baseline gains the new line; the
-  SceneInputTestKitTests and the Locksmith session suite unchanged and passing per FR-R03G0609-012 (contradicts)
+  SceneInputTestKitTests and the Locksmith session suite unchanged and passing per FR-R03G0609-012 (contradicts) — Verified 2026-12-06: 2026-12-06: original declaration restored and forwarding, the direction form a new declaration (baseline 6141); .autonomy/migration/checks/R03-G06-09.t028-vc-scenes.json, .autonomy/migration/checks/R03-G06-09.t028-api.json, .autonomy/migration/checks/R03-G06-09.t028-documented-api.json, .autonomy/migration/checks/R03-G06-09.t028-sim27-session.json exit 0, transcript unchanged

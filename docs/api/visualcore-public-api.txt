@@ -3630,6 +3630,7 @@ VisualCoreScenes | func | public static func touchPick(touch: Vec2, viewport: Ve
 VisualCoreScenes | func | public static func tube(path: [Vec3], radius: Double, sides: Int, caps: Bool, closed: Bool,
 VisualCoreScenes | func | public static func tube(samples: CurveSamples, radius: Double, sides: Int, caps: Bool, repeatLength: Double = 1,
 VisualCoreScenes | func | public static func twist(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int, t0: Double = 1,
+VisualCoreScenes | func | public static func twist(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int, t0: Double,
 VisualCoreScenes | func | public static func uncoded(_ mesh: Mesh) -> Mesh
 VisualCoreScenes | func | public static func union(_ layers: [ProjectedCoverage], size: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public static func union(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape

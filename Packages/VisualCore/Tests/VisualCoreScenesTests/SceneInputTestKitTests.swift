@@ -102,7 +102,7 @@ private func kitSquare(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -
         #expect(flat.travel == 0, "no ring: no travel")
         let back: (events: [PointerEvent], travel: Double) = ScenePointerScript.twist(from: start, twist: ring,
                                                                                        arc: 2, moves: 6, t0: 10,
-                                                                                       direction: -1)
+                                                                                       release: true, direction: -1)
         for i in 1...6 {
             let from: Vec2 = back.events[i - 1].location
             let travel: Double = ring.travel(at: from, delta: back.events[i].location - from)

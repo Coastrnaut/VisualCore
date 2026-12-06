@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneInputTestKitTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SceneInputTestKitTests",
+  "elapsed_seconds": 6.376,
+  "exit_code": 0,
+  "finished": "2026-12-06T08:06:27+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.t028-vc-scenes.log",
+  "log_sha256": "4b7328e65d879202119e6a2113d9d27d73ca046ef3c0efd69dffa09c6fd52fea",
+  "name": "t028-vc-scenes",
+  "started": "2026-12-06T08:06:20+00:00",
+  "timed_out": false
+}
