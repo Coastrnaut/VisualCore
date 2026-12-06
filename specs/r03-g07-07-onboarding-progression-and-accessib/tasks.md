@@ -224,21 +224,21 @@ CPU twin and the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0707-025 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
+- [X] T-R03G0707-025 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
   Packages/ExperiencesRound03` with the ci-local round-three filters a and b), the VisualCore host tests (`--name
   visualcore-tests`) and the adopter chunk again if any shared file changed since T-006. Expected: the Helix, Ripple,
-  Prism, Archipelago, Spires and Locksmith digests unchanged.
-- [ ] T-R03G0707-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
-  with its `--sources`, one folder per call (`--name api-documented`).
-- [ ] T-R03G0707-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore changed.
-- [ ] T-R03G0707-028 Docs:
+  Prism, Archipelago, Spires and Locksmith digests unchanged. — Verified 2026-12-06: 2026-12-06 run-checks ci-local-a (BesselFountain) and ci-local-b (Prism, Locksmith, Spires) exit 0, adopters exit 0 earlier; visualcore-tests exit 0 (87 tests); earlier games' pinned digests unchanged
+- [X] T-R03G0707-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
+  with its `--sources`, one folder per call (`--name api-documented`). — Verified 2026-12-06: 2026-12-06 run-checks api-check and api-documented-core/scene/experience/lift exit 0
+- [X] T-R03G0707-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore changed. — Verified 2026-12-06: 2026-12-06 run-checks reference-1 and reference-2 exit 0
+- [X] T-R03G0707-028 Docs:
   - `Packages/VisualCore/README.md` (`SurfaceClueMark`, `CluePattern.spokenName`);
   - `docs/automatedtesting.md`;
   - the Bessel Fountain package manifest (`--write`);
-  - `scripts/validate_docs.py` (`--name docs`).
-- [ ] T-R03G0707-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
-  (`--name autocreator`).
+  - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-06: 2026-12-06 VisualCore README (lift row), docs/automatedtesting.md (R03-G07-07 lessons), adopters' manifests rewritten; Bessel Fountain is not yet a packaged experience (check_package_manifest knows r03-g01 … r03-g06), so it has no manifest; run-check docs exit 0
+- [X] T-R03G0707-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
+  (`--name autocreator`). — Verified 2026-12-06: 2026-12-06 run-checks script-tests (alone) and autocreator exit 0
 - [ ] T-R03G0707-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the
   README R03-G07 row and totals, seal, run `scripts/build_catalog.py --check` last (`--name catalog`), record and
   push.

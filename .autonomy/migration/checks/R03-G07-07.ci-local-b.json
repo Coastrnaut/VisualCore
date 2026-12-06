@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphony|GradientLocksmith|ColorAlchemySpires"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphony|GradientLocksmith|ColorAlchemySpires'",
+  "elapsed_seconds": 120.676,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:43:45+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.ci-local-b.log",
+  "log_sha256": "ee518d0f675e1250c8a2e88d1b1f7e07f05db6a619f5ee8922e6394e81b6ebac",
+  "name": "ci-local-b",
+  "started": "2026-12-06T18:41:45+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountain",
+  "elapsed_seconds": 69.705,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:41:44+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.ci-local-a.log",
+  "log_sha256": "43708e33d803c7dcbe759032c330c523f7acda7373282977e3545230a35beaa2",
+  "name": "ci-local-a",
+  "started": "2026-12-06T18:40:35+00:00",
+  "timed_out": false
+}
