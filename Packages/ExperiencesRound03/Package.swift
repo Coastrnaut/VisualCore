@@ -53,7 +53,9 @@ let package = Package(
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G06-09: the shared regression check (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "GradientLocksmith/Core",
                 // R03-G06-03: the compiled and verified curriculum.
                 resources: [.copy("Resources/GradientLocksmithCurriculum.json")]),
@@ -138,7 +140,9 @@ let package = Package(
                                    // R03-G06-07: the comfort layer and the progress digest.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "GradientLocksmith/ExperienceTests"),
+                    path: "GradientLocksmith/ExperienceTests",
+                    // R03-G06-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
         .target(name: "ColorAlchemySpiresCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

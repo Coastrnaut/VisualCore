@@ -37,12 +37,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0609-001 Baseline: R03-G06-08 recorded pass; ExperiencesRound03 at its recorded tests. Do not rerun on an
-  unchanged commit. Re-read research §0 and §D9.
-- [ ] T-R03G0609-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `GradientLocksmithCore` gains
+- [X] T-R03G0609-001 Baseline: R03-G06-08 recorded pass; ExperiencesRound03 at its recorded tests. Do not rerun on an
+  unchanged commit. Re-read research §0 and §D9. — Verified 2026-12-06: R03-G06-08 recorded pass at b7aebaffd; no rerun on the unchanged commit; research §0 and §D9 re-read
+- [X] T-R03G0609-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `GradientLocksmithCore` gains
   `VisualCoreExperience`; `GradientLocksmithExperienceTests` gains `resources: [.copy("Fixtures")]`; seed
   `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty until generated). Expected: `swift build
-  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`).
+  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`). — Verified 2026-12-06: GradientLocksmithCore gains VisualCoreExperience; ExperienceTests gains resources [.copy("Fixtures")]; two schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G06-09.host-build.json)
 
 ## Phase 2: Foundational (the N1 lift and its adoption; block US4 and the closing checks)
 
