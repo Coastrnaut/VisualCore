@@ -130,7 +130,8 @@ compile; refusals.
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: bf-021's stored `steps` applied with `BesselFountainPuzzle.apply` give an equal
     digest list on a second compile (SC-005);
-  - `compilingLeavesThePlayStateUnchanged`: the play state's fingerprint before and after (SC-007);
+  - `compilingLeavesThePlayStateUnchanged`: `BesselFountainState.fingerprint` of a `BesselFountainPlay` before
+    and after (SC-007);
   - `cacheEqualsCompileAndReuses`: `FountainSceneCache` snapshots equal `compile`; after 3 steps `levelBuilds` is 1
     per row, `fountainBuilds` 1 per snapshot, `emitterBuilds` only for new (slot, term) pairs, `pumpBuilds` only for
     new uses (FR-010);

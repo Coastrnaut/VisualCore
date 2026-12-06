@@ -208,6 +208,36 @@ band lands first. The lead installs, builds, retests, ticks and commits. Lessons
 - equal neighbouring lids are allowed by the level: one slab per distinct lid;
 - the experience tests run in their own process; stills are written only from a run without `VC_WRITE_*` reloads.
 
+## Analysis amendments (2026-12-06, `/speckit-analyze`)
+
+Checked read-only against `Packages/ExperiencesRound03/Package.swift`, the BesselFountainCore sources
+(`BesselFountainLevel`, `BesselFountainBasin`, `BesselFountainPuzzle`, `BesselFountainPlay`,
+`BesselFountainCurriculum`), VisualCoreScenes (`MeshShapes.swift`, `MeshPlacement.swift`, `MeshBounds.swift`,
+`SceneMeshBuild.swift`, `SceneRowPlan.swift`, `BatchPlanner.swift`, `SphereFraming.swift`), VisualCoreRendering
+(`RenderHost.swift`, `PartMeshDrawing.swift`) and the Gradient Locksmith scene, drawing and still sources.
+
+- **A1** (spec §Proposed files): the probe test file and the band's source and test file were missing from the list;
+  added.
+- **A2** (tasks T-011): the play fingerprint is `BesselFountainState.fingerprint` of a `BesselFountainPlay`; named.
+- **Facts confirmed:** `FountainCurriculumEntry` has `level`, `target` (`FountainSetting`) and `steps`
+  (`[FountainMove]`); `BesselFountainPuzzle.apply(_:to:)` returns `FountainSetting?`; `BesselFountainLevel` refuses
+  two crowns on one ring and allows equal neighbouring lids (research D4); `Mesh.sphere(centre:radius:segments:
+  budget:)`, `MeshBounds.sphere(enclosing:)` returning (centre, radius), `SceneRowPlan.firstFitting` with
+  `SceneBudgetFailure`, `FamilyBudget.round3(.waveMathematics, tier:)` with the four budgets of the spec;
+  `RenderHost.renderOffscreen(width:height:time:)` and `recreateContext()`; `PartMeshDrawing<Key>` is a generic class;
+  BesselFountainCore depends only on VisualCoreMath and VisualCoreSimulation, so the scene target adds
+  VisualCoreScenes; the VisualCore package has the test target `VisualCoreScenesTests` for `MeshBandTests`.
+- **Game identity and shader signature:** the unique mechanic is choosing radial drum modes and levels so the integer
+  ring heights pass every crown window under every lid within the pump (R03-G07-01, -02). This gate adds no GLSL; the
+  shader signature (a liquid sheet with emissive crowns and ripples) is R03-G07-05's and is demanded there. GLSL ES 3.00
+  of the shared mesh program is unchanged; the drawing is `@MainActor`, the compiler pure and `Sendable`; no texture
+  is added; no bundle, target app or device identity is touched.
+- **Second pass:** no blocker remains; FR-001 … 012 and SC-001 … 008 each have a task.
+- **Stale assumptions to verify before execution:** Packages unchanged since 3d87a3cb1 (T-001); the probe's counts,
+  lid gap and fold (T-002) before the rows and lid rule are fixed; that a repeated first point in a revolution profile
+  validates closed after the weld (T-002, T-003); the scheme `ExperiencesRound03-Package` and the `sim-27.2` and
+  `sim-26.5` destinations resolve (T-016).
+
 ## Complexity Tracking
 
 None.

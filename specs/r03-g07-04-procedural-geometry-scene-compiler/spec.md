@@ -387,9 +387,11 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainScene.swift` — snapshot, parts, detail table.
 - `Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSceneCompiler.swift` — the compiler and its cache.
 - `Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainSceneTests.swift` — host tests.
+- `Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainSceneProbeTests.swift` — the planning probe.
 - `Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainStillTests.swift` — stills.
-- Any VisualCore helper the plan finds a second game would copy, with tests and the API baseline.
+- `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement.swift` (addition `Mesh.band`) and
+  `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshBandTests.swift`, with the API baseline (plan research D2).
 - Edits: `Package.swift` (the new targets).
 
 ## Assumptions
