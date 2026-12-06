@@ -178,10 +178,10 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0708-023 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0708-023 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` (CI half a) and `--name ci-local-b`
   (`'HarmonicHelix|PrismSymphony|RippleClockwork'`), and `--name vc-host -- swift test --package-path
-  Packages/VisualCore`; the earlier games' privacy audits stay at 0 (SC-R03G0708-005).
+  Packages/VisualCore`; the earlier games' privacy audits stay at 0 (SC-R03G0708-005). — Verified 2026-12-06: 2026-12-06 run-checks ci-local-a, ci-local-b and vc-host exit=0 (no failure; privacy audits findings=0)
 - [ ] T-R03G0708-024 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
 - [ ] T-R03G0708-025 Docs: README R03-G07 row (with the record), VisualCore README (`PuzzleGame.maxSaveBytes`),
