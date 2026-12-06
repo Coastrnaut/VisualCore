@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0706-stills-27b",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainInputTests/selectionStills()"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0706-stills-27b --only-testing 'BesselFountainExperienceTests/BesselFountainInputTests/selectionStills()'",
+  "elapsed_seconds": 0.116,
+  "exit_code": 1,
+  "finished": "2026-12-06T17:44:21+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.stills-input-27b.log",
+  "log_sha256": "40319fe3ef9a3ef127da0ffccb11cf39e6a58963fed2b5bcf0a18d344b8369e7",
+  "name": "stills-input-27b",
+  "started": "2026-12-06T17:44:21+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/bessel-fountain/stills-input"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-input",
+  "elapsed_seconds": 1.376,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:44:49+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.stills-input-compare.log",
+  "log_sha256": "844d232ddada8d1d9a55ab20229b5ffdae963689c66d1d8f563c6a5ba8347930",
+  "name": "stills-input-compare",
+  "started": "2026-12-06T17:44:47+00:00",
+  "timed_out": false
+}

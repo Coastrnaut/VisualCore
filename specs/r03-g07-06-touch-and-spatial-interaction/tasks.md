@@ -189,10 +189,10 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0706-028 (lead) Stills: rerun T-026's still test on both runtimes with an absolute
+- [X] T-R03G0706-028 (lead) Stills: rerun T-026's still test on both runtimes with an absolute
   `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; dial selection, crown selection and pending preview for bf-001,
   bf-041 and bf-081 under `docs/apps/bessel-fountain/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py` at
-  most 2/255 (SC-008).
+  most 2/255 (SC-008). — Verified 2026-12-06: stills-input-27c and stills-input-26b exit 0 (BesselFountainInputTests, 3 tests; stills-input-27 ran 0 tests and stills-input-27b was refused by the wrapper's id form — both recorded); nine stills (dial, crown, preview of bf-001, bf-041, bf-081) under docs/apps/bessel-fountain/stills-input/ios27|ios26; stills-input-compare exit 0, worst 0/255 over 9 stills, SHA-256 in its log (bf-041's crown still equals its plain frame: both crowns covered)
 - [ ] T-R03G0706-029 (lead) Docs: README (R03-G07 row, date), both package READMEs (the lifts),
   `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of the
   changed games.
