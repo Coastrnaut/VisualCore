@@ -440,6 +440,10 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     var litFrameDrawn: Bool { slot.litFrameDrawn }
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
+    ///
+    /// The per-frame lit-effect steps are the shared lift B1 of `LitEffectSlot` (feature R03-G07-10):
+    /// `dropIfLevelChanged`, `syncMesh`, `syncTier`, `syncOrbit` and `renderNoting`, called where the copied lines
+    /// stood; the uniforms and the gesture clocks stay here between the camera and the render.
     public func draw(_ core: HarmonicArchipelagoExperienceCore, tier: Int, context: RenderContext,
                      frame: FrameInfo) throws {
         follow(core)
@@ -447,27 +451,22 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         let drawTier: Int = Self.drawTier(core)
         let shown = core.shown
         let settings: ArchipelagoSettings = currentSettings ?? shown.state.settings
-        if slot.effect != nil, drawnLevelID != shown.level.id {
-            // The lit drawing is bound to one level: another level gets a new effect scene.
-            slot.teardown(context)
-            drawnLevelID = nil
+        // The lit drawing is bound to one level: another level gets a new effect scene.
+        if slot.dropIfLevelChanged(shown.level.id, drawn: &drawnLevelID, context: context) {
             drawnCluesOn = nil
         }
         let scene: EffectScene = try slot.effect ?? makeEffect(level: shown.level, settings: settings,
                                                                tier: drawTier, context: context)
         guard let lit = slot.drawing else { return }
-        if slot.drawnKey?.meshKey != currentKey?.meshKey {
+        slot.syncMesh(currentKey, meshChanged: { $0?.meshKey != $1?.meshKey }) { lit in
             lit.update(settings: settings)
         }
-        slot.drawnKey = currentKey
-        if slot.drawnTier != drawTier {
+        slot.syncTier(drawTier) { effect in
             HarmonicArchipelagoLitDrawing.apply(ArchipelagoLookTable.standard.tiers[drawTier],
-                                                reduceFlashing: reduceFlashing, to: scene)
-            slot.drawnTier = drawTier
+                                                reduceFlashing: reduceFlashing, to: effect)
         }
-        if let canvas, slot.drawnOrbit != canvas.orbit {
-            lit.camera = canvas.camera
-            slot.drawnOrbit = canvas.orbit
+        slot.syncOrbit(canvas?.orbit) { lit in
+            if let canvas { lit.camera = canvas.camera }
         }
         let guide: GuideComfort = comfort(core.settings)
         lit.setReduceMotion(guide.reduceMotion)
@@ -481,10 +480,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         lastCelebration = celebrationFactor(shown.state, time: frame.time)
         lit.setCelebration(factor: lastCelebration)
         advanceGestureClocks()
-        let fellBack: Bool = lit.fallbackReason != nil
-        try scene.render(context, frame: frame)
-        slot.noteRendered(lit)
-        if fellBack != (lit.fallbackReason != nil) { showGuide(core) }
+        try slot.renderNoting(scene, lit: lit, context: context, frame: frame) { showGuide(core) }
     }
 
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,
