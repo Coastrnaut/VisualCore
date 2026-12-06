@@ -33,4 +33,16 @@ public enum SteppedCommit {
         if clamped == 1 || clamped == -1 { return .step(clamped) }
         return .set(index: ((current + clamped) % places + places) % places)
     }
+
+    /// The place `value` wrapped into 0 ..< places: ((value mod places) + places) mod places (R03-G06-06 research D8,
+    /// lift L2, the wrapped place of Prism Symphony's interaction and input map, Harmonic Archipelago's input map and
+    /// Ripple Clockwork's and Harmonic Helix's preview). Computed as r = value % places, then r + places when r < 0,
+    /// which equals the formula and cannot overflow.
+    ///
+    /// Range: 0 when `places` is below 1; otherwise 0 ..< places for any `value`. Cost: O(1). Deterministic.
+    public static func wrap(_ value: Int, places: Int) -> Int {
+        guard places >= 1 else { return 0 }
+        let remainder: Int = value % places
+        return remainder < 0 ? remainder + places : remainder
+    }
 }

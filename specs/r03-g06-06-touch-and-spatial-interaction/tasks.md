@@ -60,9 +60,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0606-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0606-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G06-05 record (7fe273e2a; `git diff --stat 7fe273e2a -- Packages` empty). Do not rerun tests on an unchanged
-  commit.
+  commit. — Verified 2026-12-05: `git diff --stat 7fe273e2a -- Packages` empty at cb9d2858c (before any implement edit);
+  no rerun on the unchanged commit.
 - [ ] T-R03G0606-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `GradientLocksmithSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `GradientLocksmithExperience` and its tests.
@@ -71,14 +72,18 @@
 
 ## Phase 2: Foundational (lifts L1–L9 and adoptions; block every story)
 
-- [ ] T-R03G0606-003 [P] (agent A) L1–L3 tests, written first:
+- [X] T-R03G0606-003 [P] (agent A) L1–L3 tests, written first:
   - `RingTwistCameraTests`: the camera form equals the explicit initializer with `camera.viewProjection(aspect:)` and
     `camera.eye` for 3 cameras × 2 viewports; nil for a non-finite, zero or negative viewport; `usable(at:touchRadius:)`
     is nil within the touch radius of `centre` and self outside;
   - `SteppedCommitWrapTests`: `wrap(v, places: n)` for v −25 … 25, n 1 … 12 equals ((v mod n) + n) mod n; n < 1 gives 0;
   - `SceneSelectionCycleTests`: list and count forms, forward and back, wrapping, nil current (first or last), empty
-    list nil, a current not in the list (first or last).
-- [ ] T-R03G0606-004 (agent A) L1–L3 sources per contract. Expected: T-003 passes (`--name visualcore-lifts-a`).
+    list nil, a current not in the list (first or last). — Verified 2026-12-05: the three suites drafted by agent A
+    (swift-testing, as the folder), 18 tests in 3 suites pass in `visualcore-lifts-a`; the D3 sense case (axis −y,
+    clockwise quarter sweep gives +travel) is in RingTwistCameraTests.
+- [X] T-R03G0606-004 (agent A) L1–L3 sources per contract. Expected: T-003 passes (`--name visualcore-lifts-a`). —
+  Verified 2026-12-05: L1–L3 installed (additions only to SteppedControls.swift and SteppedCommit.swift, new
+  SceneSelectionCycle.swift); `visualcore-lifts-a` exit 0 (18 tests).
 - [ ] T-R03G0606-005 [P] (agent B) L4–L8 tests, written first:
   - `SceneAnnouncementsLevelEndedTests`: failed → `outOfMoves`, else `solved`;
   - `SceneInputRangesRefusalTests`: all-finite-first order, the first range refusal, nil for valid fields;

@@ -159,6 +159,36 @@ public struct RingTwist: Sendable, Equatable {
     }
 }
 
+extension RingTwist {
+    /// The twist of the ring of `radius` world units around `centre` with normal `axis`, seen through `camera` in a
+    /// `viewport` of w × h points (R03-G06-06 research D8, lift L1, from the `twist` functions of Prism Symphony's,
+    /// Ripple Clockwork's and Harmonic Archipelago's picking).
+    ///
+    /// Equal to ``init(centre:axis:radius:viewport:viewProjection:eye:minimumExtent:)`` called with
+    /// `camera.viewProjection(aspect: viewport.x / viewport.y)` and `camera.eye`; nil, in addition to that
+    /// initializer's cases, when the viewport is not finite or a side is 0 or negative.
+    ///
+    /// Range: any input; `minimumExtent` is the touch radius (22 … 44 points) in the games. Cost: five projections,
+    /// O(1). Deterministic.
+    public init?(centre: Vec3, axis: Vec3, radius: Double, camera: OrbitCamera, viewport: Vec2,
+                 minimumExtent: Double) {
+        guard viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return nil }
+        let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
+        self.init(centre: centre, axis: axis, radius: radius, viewport: viewport, viewProjection: viewProjection,
+                  eye: camera.eye, minimumExtent: minimumExtent)
+    }
+
+    /// This twist, or nil when a finger down at `touch` lies within `touchRadius` of ``centre`` (|touch − centre| <
+    /// touchRadius): a finger that close cannot read a twist, and the caller uses screen +x travel instead (R03-G06-06
+    /// research D3 and D8, lift L1, the near-centre line of the twist games' `touchTarget`).
+    ///
+    /// Range: any input; a NaN in `touch` or `touchRadius` compares false and keeps the twist. Cost: O(1).
+    /// Deterministic.
+    public func usable(at touch: Vec2, touchRadius: Double) -> RingTwist? {
+        (touch - centre).length < touchRadius ? nil : self
+    }
+}
+
 /// The modifier keys of a key binding, as plain flags (the iOS bridge maps them to `UIKeyModifierFlags`).
 ///
 /// Range: any combination of shift (bit 1) and command (bit 2). Cost: O(1). Deterministic.
