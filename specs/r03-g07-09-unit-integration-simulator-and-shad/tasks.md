@@ -49,33 +49,33 @@
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0709-004 [P] [US1] (agent A) `CoreTests/BesselFountainRegressionTests.swift` (write first): the shipped
+- [X] T-R03G0709-004 [P] [US1] (agent A) `CoreTests/BesselFountainRegressionTests.swift` (write first): the shipped
   catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under 10 s); 100
   of 100 witnesses raise the fountain through `BesselFountainPlay` in exactly their `stepCount` steps; each of the five
   catalog kinds (level layout; budget; witness target; witness steps; curriculum digest) on an in-memory copy gives
   its named failure and no other level fails (counterexample 2: bf-037 budget 8 → 4 gives `level bf-037 budget` and
   `level bf-037 witness`, research D2); the digest alteration through `RegressionExpect.digestAlterationProblems`; the
-  regression pin equals `BesselFountainCurriculumTests.pinnedDigest`.
-- [ ] T-R03G0709-005 [P] [US1] (agent A) `Core/BesselFountainRegression.swift`: `FountainRegression`
+  regression pin equals `BesselFountainCurriculumTests.pinnedDigest`. — Verified 2026-12-06: host BesselFountain 137 and 210 tests pass, PROBE regression band 0-4 failures=0, counterexample bf-037 budget 8 -> 4 named, PROBE geometry-alteration bf-001 crown-up-0 (.autonomy/migration/checks/R03-G07-09.host-regression.json exit 0)
+- [X] T-R03G0709-005 [P] [US1] (agent A) `Core/BesselFountainRegression.swift`: `FountainRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at
   `BesselFountainSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays the actions
   of `BesselFountainReplay.actions(for:)` built from the stored steps (ticks 1 … n, canonical control, commit at
-  n + 1). `///` on every public declaration.
-- [ ] T-R03G0709-006 [P] [US1] (agent B) `SceneTests/BesselFountainGoldenTests.swift` (write first): the golden set
+  n + 1). `///` on every public declaration. — Verified 2026-12-06: host BesselFountain 137 and 210 tests pass, PROBE regression band 0-4 failures=0, counterexample bf-037 budget 8 -> 4 named, PROBE geometry-alteration bf-001 crown-up-0 (.autonomy/migration/checks/R03-G07-09.host-regression.json exit 0)
+- [X] T-R03G0709-006 [P] [US1] (agent B) `SceneTests/BesselFountainGoldenTests.swift` (write first): the golden set
   (`GoldenFrameSet.problems` empty: 21 frames, keys `bf-001-t0` … `bf-081-t3` then `hero`, tick 0, size 256, hero
   bf-100); a changed save byte and an altered kept solution refused by name (R03-G07-08 codes, through
   `PuzzleSaveAlteration`); the 100 witnesses raise the fountain through `BesselFountainExperienceCore`
   (`CoreDriver.witnessRun`, `fountain.step` then `play.commit`) with the steps spent exact; `TierChecks.problems`
-  empty for tiers 0 … 3 (FR-008).
-- [ ] T-R03G0709-007 [P] [US1] (agent B) `Scene/BesselFountainGolden.swift`: `FountainGolden` (`levels` bf-001,
+  empty for tiers 0 … 3 (FR-008). — Verified 2026-12-06: golden set 21 frames, flipped save byte and reversed kept solution refused, PROBE core-witness solved=100/100, tiers presentation-only (.autonomy/migration/checks/R03-G07-09.host-regression.json exit 0)
+- [X] T-R03G0709-007 [P] [US1] (agent B) `Scene/BesselFountainGolden.swift`: `FountainGolden` (`levels` bf-001,
   bf-021, bf-041, bf-061, bf-081; `heroLevel` bf-100; `tiers` 4; `beat` 0; `size` 256; `frames` from
-  `GoldenFrameSet.frames`).
-- [ ] T-R03G0709-008 [US1] (lead) Install T-004 … T-007; host `swift test --package-path Packages/ExperiencesRound03
+  `GoldenFrameSet.frames`). — Verified 2026-12-06: golden set 21 frames, flipped save byte and reversed kept solution refused, PROBE core-witness solved=100/100, tiers presentation-only (.autonomy/migration/checks/R03-G07-09.host-regression.json exit 0)
+- [X] T-R03G0709-008 [US1] (lead) Install T-004 … T-007; host `swift test --package-path Packages/ExperiencesRound03
   --filter BesselFountain` (`--name host-regression`) exit 0; serial timing (`swift test --package-path
   Packages/ExperiencesRound03 --no-parallel --filter "BesselFountainRegressionTests|BesselFountainGoldenTests"`,
   `--name serial-times`): every test under 10 s (FR-012); API baseline and documented API for the new public
-  declarations (`--name api`, `--name documented-api`).
+  declarations (`--name api`, `--name documented-api`). — Verified 2026-12-06: host-regression exit 0; serial-times exit 0 (slowest test 0.127 s, suites 0.239 s and 0.171 s, all under 10 s); api exit 0 (game modules outside the baseline, 6247 declarations unchanged); documented-api-2 exit 0 (the first attempt, documented-api, exit 2 on wrong arguments, stays on record)
 
 ## Phase 4: US2 — The picture does not drift (P1)
 

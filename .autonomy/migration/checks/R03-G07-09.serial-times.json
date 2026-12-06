@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "BesselFountainRegressionTests|BesselFountainGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'BesselFountainRegressionTests|BesselFountainGoldenTests'",
+  "elapsed_seconds": 4.155,
+  "exit_code": 0,
+  "finished": "2026-12-06T20:03:19+00:00",
+  "gate": "R03-G07-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-09.serial-times.log",
+  "log_sha256": "0c7fef87657f97811ef5aa946532c0ef6ea6ec9c6c9e694b0f2f1c058d98dbbf",
+  "name": "serial-times",
+  "started": "2026-12-06T20:03:15+00:00",
+  "timed_out": false
+}

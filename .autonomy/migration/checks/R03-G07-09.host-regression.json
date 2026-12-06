@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountain",
+  "elapsed_seconds": 72.772,
+  "exit_code": 0,
+  "finished": "2026-12-06T20:03:03+00:00",
+  "gate": "R03-G07-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-09.host-regression.log",
+  "log_sha256": "25b8f9e539264abdcdc03868647c7ddbebd12bea7d310b0613205737906e7d6d",
+  "name": "host-regression",
+  "started": "2026-12-06T20:01:51+00:00",
+  "timed_out": false
+}
