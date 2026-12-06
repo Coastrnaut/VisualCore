@@ -213,16 +213,22 @@
   after two agreeing host runs) (SC-006). — Verified 2026-12-05: host checks interaction-host-1 and interaction-host-2
   (exit 0; 150 + 76 swift-testing tests in GradientLocksmithInteractionTests and GradientLocksmithLookTests, pinned
   interaction digest 2601989d…)
-- [ ] T-R03G0606-027 [P] [US4] (agent K) `Experience/GradientLocksmithInputView.swift` on `SceneInteractionView`, the
-  pins' element frames and the focus rule.
-- [ ] T-R03G0606-028 [P] [US3] (agent K) Highlight: variant classes 5, 6, 7 (`#define LOCK_HIGHLIGHT`) in
+- [X] T-R03G0606-027 [P] [US4] (agent K) `Experience/GradientLocksmithInputView.swift` on `SceneInteractionView`, the
+  pins' element frames and the focus rule. — Verified 2026-12-05: gl-input-27d (sim-27.2) and gl-input-26 (sim-26.5)
+  exit 0: input view PROBE keys=14, twist turn1+1x1, reset; variant programs 2; highlight parity within 1/255
+- [X] T-R03G0606-028 [P] [US3] (agent K) Highlight: variant classes 5, 6, 7 (`#define LOCK_HIGHLIGHT`) in
   `GradientLocksmithShaders`, `HighlightUniforms` and `vc_highlightCovered` for the pin code, and
-  `GradientLocksmithLitDrawing.setHighlight(_:gain:)` moving only the highlighted parts to their variant class;
-  5, 6, 7 appended to `programOrder` and `programSources` (base classes 0 … 4 unchanged; as Spires `publishParts()`).
-- [ ] T-R03G0606-029 [US4] (agent K2) `ExperienceTests/GradientLocksmithInputTests.swift` and the parity cases:
-  touch bridging, key commands, accessibility elements; highlighted wheel, pin and belt within 2/255 of
-  `LockShading`; the five R03-G06-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
-  (`--name gl-input-27`, `gl-input-26`).
+  `GradientLocksmithLitDrawing.setHighlight(_:gain:)` moving only the highlighted parts to their variant class; 5, 6, 7
+  appended to `programOrder` and `programSources` (base classes 0 … 4 unchanged; as Spires `publishParts()`). — Verified
+  2026-12-05: gl-input-27d (sim-27.2) and gl-input-26 (sim-26.5) exit 0: input view PROBE keys=14, twist turn1+1x1,
+  reset; variant programs 2; highlight parity within 1/255
+- [X] T-R03G0606-029 [US4] (agent K2) `ExperienceTests/GradientLocksmithInputTests.swift` and the parity cases: touch
+  bridging, key commands, accessibility elements; highlighted wheel, pin and belt within 2/255 of `LockShading`; the
+  five R03-G06-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes (`--name gl-input-27`,
+  `gl-input-26`). — Verified 2026-12-05: gl-input-27d and gl-input-26 exit 0 (GradientLocksmithInputTests and
+  GradientLocksmithLookParityTests); highlighted wheel, pin and belt parity within 1/255; five unselected lit stills
+  equal to R03-G06-05 (equal=true); selection stills identical on both runtimes; pin mask counts glass under the pin
+  (implement round 2)
 
 ## Phase 9: Polish and evidence
 

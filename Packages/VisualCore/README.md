@@ -879,6 +879,23 @@ inside). Color Alchemy Spires carries its discs through the flow; Prism Symphony
 Archipelago and Harmonic Helix take their clamps and ranges from the shared pieces. Contract:
 [interaction.md](../../specs/r03-g05-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Ring-twist camera form and the twist-control lifts** (`VisualCoreScenes`, R03-G06-06, 2026-12-05): eight bodies
+that the round-three twist-control games each repeated now live once. `RingTwist.init?(centre:axis:radius:camera:
+viewport:minimumExtent:)` builds the ring from a camera and a viewport (nil when the projected ring is smaller than
+`minimumExtent`) and `usable(at:touchRadius:)` says whether a touch lies close enough to the ring to turn it.
+`SteppedCommit.wrap(_:places:)` wraps a signed place count into 0 ..< places. `SceneSelectionCycle.next(in:current:
+forward:)` and `next(count:current:forward:)` step a keyboard or VoiceOver selection forward or back with wrap-around.
+`SceneAnnouncements.levelEnded(failed:)` is the shared end-of-level sentence. `SceneInputRanges.firstRefusal(_:)`
+names the first out-of-range input setting in field order. `ScenePicker.touchPick(…fallbackEligible:)` and
+`touchHit(…)` pick by depth inside the touch radius and fall back to the mesh only for eligible parts, returning the
+id, the point and whether the fallback was used. `SphereFraming.reframed(_:centre:radius:aspect:)` keeps a user's
+orbit while the aspect changes. `SelectionHighlight.raisedCap(_:)` lifts a class cap to leave room for the highlight,
+and `covered(strength:want:code:)` says whether a vertex code is covered (want rounded to the nearest whole; a negative
+want covers the whole part); its GLSL twin is `vc_highlightCovered` in VisualCoreRendering. Prism Symphony, Ripple
+Clockwork, Harmonic Archipelago, Harmonic Helix and Color Alchemy Spires delegate to them with every interaction digest
+and probe unchanged, and Gradient Locksmith is built on them. Contract:
+[interaction.md](../../specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
 a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return

@@ -582,3 +582,13 @@ updated in place while ids, kinds and actions are unchanged, otherwise new eleme
 the custom actions and the container's "Reset view"; `staticTextElements(for:in:)` builds static text elements. Each
 game's view keeps its commands, texts and element model. The four earlier input views and Color Alchemy Spires use it
 (VisualCoreUI therefore also depends on VisualCoreMath).
+
+`SceneInteractionView.swift` (iOS, R03-G06-06, 2026-12-05) is the whole input view of a scene, generic over a game's
+`SceneInteractionDriving` driver (its gesture flow, quiet test `isQuiet(_:before:)`, camera, `reframe` on a new
+aspect, key bindings and titles and the reset-view command). It owns a `SceneInputHost`, routes touches, keys and
+accessibility actions to the driver, keeps the snapshot, state and tick (`replaceDriver`, `setScene(snapshot:state:
+tick:)`, `apply`) and builds the projected accessibility elements (`projectedElements`). Prism Symphony, Harmonic
+Archipelago, Color Alchemy Spires and Gradient Locksmith use it; each keeps its own driver, texts and element model.
+`HighlightUniforms.swift` writes `u_highlight` and `u_highlightCode` (`set(_:strength:code:)`, `wholePart` −1), and
+`GLSL/vc/highlight.glsl` holds `vc_highlightCovered(strength, wantCode, code)`, the twin of
+`SelectionHighlight.covered`.

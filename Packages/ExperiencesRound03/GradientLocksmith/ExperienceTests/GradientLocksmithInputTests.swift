@@ -475,11 +475,21 @@ import VisualCoreUI
     }
 
     /// The measured pixels of pin `pin`: the code-(pin + 1) triangles of the coded pins part, every other pin's
-    /// triangles and every other part excluded.
+    /// triangles and every other part excluded except the wheels' glass blocks. A pin stands on a wheel, so its cells
+    /// over glass count (as in the lit still test's dim-peg rule); excluding the glass left gl-001 and gl-081 with no
+    /// measurable pin.
     static func pinPixels(_ snapshot: LockSceneSnapshot, coded: [LockScenePart], pin: Int, size: Int) -> [Int] {
         var own: [Mesh] = []
         var others: [Mesh] = []
         for part in coded {
+            if part.kind == .wheel {
+                let byCode: [Int: [Int]] = GradientLocksmithLitStillTests.codeTriangles(part.mesh,
+                                                                                        scale: LockPartCodes.wheelScale)
+                for (code, triangles) in byCode where code == 0 {
+                    others.append(GradientLocksmithLitStillTests.subMesh(part.mesh, triangles: triangles))
+                }
+                continue
+            }
             guard part.kind == .pins else {
                 others.append(part.mesh)
                 continue

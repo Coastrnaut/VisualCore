@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "gl-input-27c",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithInputTests",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name gl-input-27c --only-testing GradientLocksmithExperienceTests/GradientLocksmithInputTests --only-testing GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+  "elapsed_seconds": 22.138,
+  "exit_code": 65,
+  "finished": "2026-12-06T02:25:43+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.gl-input-27c.log",
+  "log_sha256": "ece8d4597e6d24c6e5a9168d7c83ec48cc2bae68be1e381b3dcd403af0e5e2b8",
+  "name": "gl-input-27c",
+  "started": "2026-12-06T02:25:21+00:00",
+  "timed_out": false
+}
