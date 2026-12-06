@@ -62,16 +62,16 @@
 
 ## Phase 2: Foundational (shared MeshHeightRamp, adoption, then the look)
 
-- [ ] T-R03G0705-003 [P] (agent A) Tests first:
+- [X] T-R03G0705-003 [P] (agent A) Tests first:
   `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshHeightRampTests.swift` — `ramped` on a 3 × 3 surface with
   heights −2 … 2 along (0, 0, 1) at plane 0.5, scale 1 writes uv.x = (clamp((z − 0.5) ÷ 1, −1, 1) + 1) ÷ 2 per vertex
   and keeps positions, normals, indices and uv.y bit-equal; along (0, 1, 0) it reads y; scale 0, −1, NaN and +∞ give
   0.5 everywhere; a NaN position gives 0.5, never NaN; values clamp to 0 and 1 beyond ±scale; `ramp(_:plane:scale:)`
   equals each vertex's uv.x; Ripple Clockwork's inline rule (s = amplitude > 0 ? min(max((z − planeZ) ÷ amplitude,
   −1), 1) : 0; uv.x = (s + 1) ÷ 2) equals `ramped(axis: (0, 0, 1))` bit for bit over a 33 × 33 grid of heights with
-  amplitudes 0, 0.25, 1.5 and planes −0.3, 0, 0.7. Run `--name vc-ramp`.
-- [ ] T-R03G0705-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/MeshHeightRamp.swift` per research D1 and
-  contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-ramp`).
+  amplitudes 0, 0.25, 1.5 and planes −0.3, 0, 0.7. Run `--name vc-ramp`. — Verified 2026-12-06: 2026-12-06: run-check vc-ramp exit 0 (8 tests, incl. bit equality with Ripple Clockwork's inline rule)
+- [X] T-R03G0705-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/MeshHeightRamp.swift` per research D1 and
+  contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-ramp`). — Verified 2026-12-06: 2026-12-06: run-check vc-ramp exit 0
 - [ ] T-R03G0705-005 (agent B, after T-004) Adoption in Ripple Clockwork: `ClockRippleSheet` replaces its inline uv.x
   loop by `MeshHeightRamp.ramped(mesh, axis: Vec3(0, 0, 1), plane: planeZ, scale: amplitude)`; no other change. Its
   host tests pass unchanged (`--name ripple-host`, `--filter "RippleClockworkLookTests|RippleClockworkSceneTests"`,
