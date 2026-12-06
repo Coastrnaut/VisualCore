@@ -350,9 +350,9 @@ why, and the play state does not change.
 - **FR-R03G0706-003**: A drag from a steppable dial MUST twist it (mode: the shared ring twist about world −y through
   the mode-bead circle, with the shared screen +x fallback; level: screen +x), clamp ±1. While twisting, the
   preview MUST show, at the drawing's current tier, `BesselFountainPlay.stepped(level, setting:, slot:, dial:,
-  direction: k)` for a pending k = ±1 that the rules accept, and the shown setting for k = 0 or a refused k. On release with an accepted k ≠ 0, exactly one
-  `.step(slot:dial:direction: k, control: "slot.<s>.<dial>", tick:)` MUST be sent through `SteppedCommit`; nothing
-  otherwise.
+  direction: k)` for a pending k = ±1 that the rules accept, and the shown setting for k = 0 or a refused k. On
+  release with an accepted k ≠ 0, exactly one `.step(slot:dial:direction: k, control: "slot.<s>.<dial>", tick:)`
+  MUST be sent through `SteppedCommit`; nothing otherwise.
 - **FR-R03G0706-004**: A tap on an emitter MUST select the dial under the touch and announce the slot's reading:
   "Slot s + 1", its kind ("fixed", "level only" or "mode and level"), "mode m, k of M" and "level ℓ of ±L" (signed,
   "level 0" at rest); a tap on a crown MUST select it and announce "Crown at ring k: needs <low> to <high>, height <h>,
