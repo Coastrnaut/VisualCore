@@ -9,6 +9,9 @@
 // `flatPrism(outline:depth:centre:budget:)`: feature R03-G06-04 T-R03G0604-003 (research D10), lifted from Color
 // Alchemy Spires' `prism`, which Gradient Locksmith needs as well.
 //
+// `band(inner:outer:bottom:top:segments:budget:)`: feature R03-G07-04 T-R03G0704-003 (research D2), lifted on its
+// first use by Bessel Fountain (rim, crown sleeves, lid slabs, plinths, columns, discs); any round scene would copy it.
+//
 // Every function is pure and deterministic (IEEE 754 arithmetic, no fused multiply-add assumed); the meshes validate
 // closed with the shared `validate(requireClosed:)` because the revolution poles sit on the axis.
 
@@ -56,6 +59,37 @@ extension Mesh {
                                  budget: MeshBudget = .default) throws(MeshError) -> Mesh {
         let mesh: Mesh = try Mesh.extrusion(outline: outline, depth: depth, caps: true, budget: budget)
         return mesh.laidFlat().translated(by: centre)
+    }
+
+    /// The closed solid of revolution of the rectangle `inner` … `outer` × `bottom` … `top` about +y: a solid
+    /// cylinder when `inner` == 0, else a band (a thick ring with a hole).
+    ///
+    /// The cylinder revolves the profile (0, bottom), (outer, bottom), (outer, top), (0, top): two poles on the axis
+    /// and two rings, 2 (s + 1) + 2 vertices. The band revolves (inner, bottom), (outer, bottom), (outer, top),
+    /// (inner, top), (inner, bottom), whose first point is repeated at the end so the last ring meets the first:
+    /// 5 (s + 1) vertices, closed after the validation's weld by position (the rule `bevelledBox` relies on). Here s
+    /// is `segments` clamped to `segmentRange`, as `Mesh.revolution(profile:segments:budget:)` clamps it. Normals come
+    /// from the profile tangent, so the outer wall's normals point away from the axis.
+    ///
+    /// Range: every value finite, 0 ≤ `inner` < `outer`, `bottom` < `top`. Cost: O(segments). Deterministic: equal
+    /// inputs give bit-equal meshes. - Throws: `.invalidInput` for a value out of range; the revolution's
+    /// `.budget` when the counts exceed `budget`.
+    public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
+                            budget: MeshBudget = .default) throws(MeshError) -> Mesh {
+        guard inner.isFinite, outer.isFinite, bottom.isFinite, top.isFinite else {
+            throw .invalidInput("band values must be finite")
+        }
+        guard inner >= 0 else { throw .invalidInput("band inner radius must not be negative") }
+        guard inner < outer else { throw .invalidInput("band inner radius must be below the outer radius") }
+        guard bottom < top else { throw .invalidInput("band bottom must be below its top") }
+        let profile: [Vec2]
+        if inner == 0 {
+            profile = [Vec2(0, bottom), Vec2(outer, bottom), Vec2(outer, top), Vec2(0, top)]
+        } else {
+            profile = [Vec2(inner, bottom), Vec2(outer, bottom), Vec2(outer, top), Vec2(inner, top),
+                       Vec2(inner, bottom)]
+        }
+        return try Mesh.revolution(profile: profile, segments: segments, budget: budget)
     }
 
     /// Two unit vectors e1, e2 such that (e1, `direction`, e2) is right-handed and orthonormal.

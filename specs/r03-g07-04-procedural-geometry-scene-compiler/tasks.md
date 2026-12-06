@@ -51,13 +51,13 @@
 
 ## Phase 2: Foundational (shared lift and types)
 
-- [ ] T-R03G0704-003 [P] (agent A) `Mesh.band(inner:outer:bottom:top:segments:budget:)` in
+- [X] T-R03G0704-003 [P] (agent A) `Mesh.band(inner:outer:bottom:top:segments:budget:)` in
   `VisualCoreScenes/MeshPlacement.swift` per research D2 and the contract (header comment names R03-G07-04
   T-R03G0704-003), with tests in `VisualCoreScenesTests/MeshBandTests.swift`: both forms validate closed with
   `validate(requireClosed: true)`; vertex counts 2 (s + 1) + 2 and 5 (s + 1); every position's radius is inner, outer
   or 0 and its height bottom or top within 1e-12; outer-wall normals point away from the axis; refusals for a
   non-finite value, inner < 0, inner ≥ outer and bottom ≥ top; equal inputs give equal digests. `///` on the
-  declaration. Run `--name host-band`.
+  declaration. Run `--name host-band`. — Verified 2026-12-06: Verified 2026-12-06: host-band exit 0 (.autonomy/migration/checks/R03-G07-04.host-band.json): MeshBand 7 tests (closed at 3/8/24/64 segments, counts 52 and 125, positions on the rectangle, outer normals, refusals, digests); both runtimes in T-016
 - [ ] T-R03G0704-004 [P] (agent B) `Scene/BesselFountainScene.swift`: `FountainPartKind` (basin, fountain, crowns, lids,
   emitter, pump), `FountainColorRole`, `FountainCrownRecord` {crown, ring, low, high, height, passed},
   `FountainLidRecord` {lid, first, last, ceiling, touched}, `FountainScenePart` {kind, index, role, mesh},

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshBandTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter MeshBandTests",
+  "elapsed_seconds": 6.297,
+  "exit_code": 0,
+  "finished": "2026-12-06T14:37:52+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.host-band.log",
+  "log_sha256": "b051e60971e0acc75742881c3c85df344ca4633cdc077497d58cd59208e0b17c",
+  "name": "host-band",
+  "started": "2026-12-06T14:37:45+00:00",
+  "timed_out": false
+}
