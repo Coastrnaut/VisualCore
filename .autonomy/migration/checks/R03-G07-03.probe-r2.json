@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainProbeTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainProbeTests",
+  "elapsed_seconds": 4.547,
+  "exit_code": 0,
+  "finished": "2026-12-06T13:38:54+00:00",
+  "gate": "R03-G07-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-03.probe-r2.log",
+  "log_sha256": "ba50b967e3328dd2c00793979311c9559784f7b85b5a3c735c256c4ed0a55934",
+  "name": "probe-r2",
+  "started": "2026-12-06T13:38:49+00:00",
+  "timed_out": false
+}
