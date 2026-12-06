@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost",
+  "elapsed_seconds": 1.436,
+  "exit_code": 0,
+  "finished": "2026-12-06T08:32:31+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.api-documented-host.log",
+  "log_sha256": "bf701883a3963ab3a9b3ae8db61496be0263604c5198d93ef9276aa780c64097",
+  "name": "api-documented-host",
+  "started": "2026-12-06T08:32:30+00:00",
+  "timed_out": false
+}

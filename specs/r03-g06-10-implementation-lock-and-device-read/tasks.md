@@ -61,29 +61,29 @@
 
 ## Phase 2: Foundational — lifts Q1 … Q8, S1 … S7 and the five adoptions (blocks US1 and US2)
 
-- [ ] T-R03G0610-002 [P] Agent A drafts tests first, then Q2 `LevelSceneCacheSlot<Cache>` (`borrow(levelID:make:_:)`
+- [X] T-R03G0610-002 [P] Agent A drafts tests first, then Q2 `LevelSceneCacheSlot<Cache>` (`borrow(levelID:make:_:)`
   rebuilds only on a new level and restores the slot on a throw; `drop()` empties it), Q3 `PuzzleInputHosting` and
   `SingleViewHost.installInput(_:deliver:)` (swaps the hosted view, wires `onOutput`, clears the old view's), Q7
   `LevelListView.follow(_:listed:)` and Q8 `PuzzleGuideWiring.wire(…)`; the earlier games' list and guide behaviour
-  reproducible (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0610-003 [P] Agent B drafts tests first, then Q1 `PuzzleTutorialText` and `GuideTutorialState<Text>`
+  reproducible (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`. — Verified 2026-12-06: Verified 2026-12-06: shared-rendering exit 0 on sim-27.2 (LevelSceneCacheSlotTests, PuzzleInputHostingTests, LevelListFollowTests, PuzzleGuideWiringTests; Q7 follows LevelProgress, Q8 generic over the owner, Q3 on SceneInteractionView: implement amendment I1)
+- [X] T-R03G0610-003 [P] Agent B drafts tests first, then Q1 `PuzzleTutorialText` and `GuideTutorialState<Text>`
   (step, dismissed cards; `instruction`, `card(levelID:)`, `acknowledge`, `advance` via `GuideTutorialSteps`,
   `follow`), Q4 `PuzzleMessenger.sendMoves(…)` (each move: control hook, send, refusal hook on a refusal; no port → no
   send), Q5 `PuzzleCoreParts.refusedCopy(…)` and Q6 `index(_:limit:)` (nil for non-finite, non-whole, negative or ≥
   limit; truncation at 1e6 as HA and CAS) and `presenterRefusal(…)`; HA's and CAS's refusal words reproduced
-  (FR-R03G0610-012). Acceptance: T-006 `shared-host` (and `shared-rendering` for a host-module part).
-- [ ] T-R03G0610-004 [P] Agent C drafts tests first, then S5 `ExperienceShellKit.win(_:level:witness:solvedCode:)` and
+  (FR-R03G0610-012). Acceptance: T-006 `shared-host` (and `shared-rendering` for a host-module part). — Verified 2026-12-06: Verified 2026-12-06: shared-host exit 0 (GuideTutorialStateTests, PuzzleCorePartsRefusalTests: HA and CAS refusal words reproduced); PuzzleMessengerMovesTests in shared-rendering exit 0 (implement amendment I2)
+- [X] T-R03G0610-004 [P] Agent C drafts tests first, then S5 `ExperienceShellKit.win(_:level:witness:solvedCode:)` and
   `curriculumEntry(_:_:)`, S6 `PresenterChecks.forcedLitFallback(…)` (forced setup failure → typed reason, digest
   unchanged, no probes, a non-blank unlit still), S7 `FaultChecks.keyboardHandoff(…)` (sharing `accessibilityTurn`'s
-  tail); issues through `record` (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0610-005 [P] Agent D drafts tests first, then S1 `ScenarioScript.playWitness(…)`, S2 `sendAlternating`
+  tail); issues through `record` (FR-R03G0610-012). Acceptance: T-006 `shared-rendering`. — Verified 2026-12-06: Verified 2026-12-06: shared-rendering exit 0 (ExperienceShellKitWinTests, PresenterChecksFallbackTests, FaultChecksKeyboardTests; accessibilityTurn shares forwardedTail; implement amendment I3)
+- [X] T-R03G0610-005 [P] Agent D drafts tests first, then S1 `ScenarioScript.playWitness(…)`, S2 `sendAlternating`
   and `spendAndFail`, S3 `failByPatterns(…)` proved on a test-only counter game, seed 0, each producing the entries the
   five games' own loops produce; S4 `SchemaOneExampling` with the three defaults and `exampleExperienceID` public
-  (FR-R03G0610-012). Acceptance: T-006 `shared-host`.
-- [ ] T-R03G0610-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`); the
+  (FR-R03G0610-012). Acceptance: T-006 `shared-host`. — Verified 2026-12-06: Verified 2026-12-06: shared-host exit 0 (ScenarioScriptWitnessTests 11, SchemaOneExamplingTests 3; each lift equals the games' own loop; implement amendment I4)
+- [X] T-R03G0610-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`); the
   VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
   (`api-baseline`); `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`,
-  `api-documented-ui`, `api-documented-rendering`).
+  `api-documented-ui`, `api-documented-rendering`). — Verified 2026-12-06: Verified 2026-12-06: shared-host, shared-rendering, api-baseline (6,188 declarations), api-documented, api-documented-host, api-documented-ui, api-documented-rendering all exit 0
 - [ ] T-R03G0610-007 [P] Agents L, M, N, O, P draft the Helix (Q1, Q4, Q8, S1, S3, S4, S5, S7), Ripple (Q1, Q2, Q4,
   Q5, Q7, Q8, S1, S3, S4, S5, S7), Prism (Q1 … Q5, Q7, Q8, S1, S2, S4, S5, S7), Archipelago and Spires (all lifts)
   adoptions, with Spires' cleanup (`ArchivedScenarioMoving`, `moves`, `refuseShared`, `ArchivedScenarioChecks` in its

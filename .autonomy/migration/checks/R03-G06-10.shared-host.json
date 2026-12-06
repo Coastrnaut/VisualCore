@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore"
+  ],
+  "command": "swift test --package-path Packages/VisualCore",
+  "elapsed_seconds": 46.793,
+  "exit_code": 0,
+  "finished": "2026-12-06T08:30:42+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.shared-host.log",
+  "log_sha256": "e3a0cb9e3d564ddda5cdc9b7a9d45a41179ec98bf2fa2d356226f47920ae3037",
+  "name": "shared-host",
+  "started": "2026-12-06T08:29:55+00:00",
+  "timed_out": false
+}
