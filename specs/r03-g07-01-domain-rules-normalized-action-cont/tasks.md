@@ -147,11 +147,11 @@
   ci-local -- swift test --package-path Packages/ExperiencesRound03`.
 - [X] T-R03G0701-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/BesselFountain`. The shared table's own `///` docs are proven by `api`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.documented-api exit 0
-- [ ] T-R03G0701-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G0701-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`).
-- [ ] T-R03G0701-019 Docs: update `docs/automatedtesting.md` (the new target, the shared table and their commands) and
-  the README (the R03-G07 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+  reference-2`). — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.baseline-host, reference-1 and reference-2 exit 0
+- [X] T-R03G0701-019 Docs: update `docs/automatedtesting.md` (the new target, the shared table and their commands) and
+  the README (the R03-G07 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md lesson and Last updated line, README R03-G07 row and package row; R03-G07-01.docs-r2 exit 0
 - [ ] T-R03G0701-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R03G0701-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then `build_catalog.py
   --check` last (`--name catalog`), seal and record the gate.
