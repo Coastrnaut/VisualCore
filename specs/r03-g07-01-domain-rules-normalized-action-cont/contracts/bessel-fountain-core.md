@@ -115,17 +115,26 @@ public enum BesselFountainAction: Sendable, Equatable, Codable {
     public var control: String { get }
     public static func controlID(slot: Int, dial: FountainDial) -> String   // "slot.<s>.mode" | "slot.<s>.level"
 }
-public enum FountainRejectReason: String, Sendable, Codable {
+public enum FountainRejectReason: String, Error, Sendable, Codable {   // Error: the failure of stepped's Result
     case levelEnded, staleTick, unknownControl, fixedSlot, modeLocked, badDirection, budgetExhausted, levelLimit,
          pumpOverrun, nothingToUndo, nothingToRedo
 }
-public enum FountainCue: String, Sendable, Codable { case shakeSlot, lockSlot, flashPump, flashBudget, none }
+public enum FountainCue: String, Sendable, Codable {
+    case shakeSlot, lockSlot, flashPump, flashBudget, none
+    public init(reason: FountainRejectReason)          // the cue of spec §Invalid action for each reason
+}
 public struct ActionRejected: Error, Sendable, Equatable {
     public let reason: FountainRejectReason; public let cue: FountainCue
+    public init(reason: FountainRejectReason, cue: FountainCue)
+    public init(reason: FountainRejectReason)          // cue = FountainCue(reason:)
 }
 public enum FountainFailure: String, Sendable, Equatable { case noMovesLeft, impossible }
 public enum FountainStatus: Sendable, Equatable {
     case playing, solved, blocked(FountainReason), failed(FountainFailure)
+}
+extension FountainStatus {
+    public var canonicalText: String { get }  // playing | solved | blocked crownUnmet <r> | blocked lidContact <l> <r>
+                                              // | failed noMovesLeft | failed impossible; covered by the fingerprint
 }
 public struct BesselFountainState: Sendable, Equatable {
     levelFingerprint, setting: FountainSetting, movesSpent, lastTick, status

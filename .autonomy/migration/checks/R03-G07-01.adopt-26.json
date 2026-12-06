@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "BesselFountainCoreTests",
+    "--only-testing",
+    "GradientLocksmithCoreTests",
+    "--only-testing",
+    "ColorAlchemySpiresCoreTests",
+    "--result-name",
+    "r03g0701-adopt-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing BesselFountainCoreTests --only-testing GradientLocksmithCoreTests --only-testing ColorAlchemySpiresCoreTests --result-name r03g0701-adopt-26",
+  "elapsed_seconds": 42.923,
+  "exit_code": 0,
+  "finished": "2026-12-06T12:19:06+00:00",
+  "gate": "R03-G07-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-01.adopt-26.log",
+  "log_sha256": "8190797a781a4850ee3efa1f9057228fa8c22dda4afa23c2ee8c2db8d1fa63d3",
+  "name": "adopt-26",
+  "started": "2026-12-06T12:18:23+00:00",
+  "timed_out": false
+}

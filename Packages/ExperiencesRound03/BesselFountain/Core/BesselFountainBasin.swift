@@ -309,28 +309,16 @@ public enum BesselFountainBasin {
 
     /// The SHA-256 of the canonical text of every board reachable from the start by the moves of the file header
     /// (breadth-first, each new board once; see the file header for the line format); nil as soon as more than
-    /// ``digestLimit`` (4,096) boards are reached.
+    /// ``digestLimit`` (4,096) boards are reached. The walk is the shared `ReachableDigest`.
     ///
     /// Cost: O(boards · moves · (slots · R + lids · R)), at most 4,097 boards. Deterministic and identical on every
     /// platform.
     public static func judgementDigest(_ level: BesselFountainLevel) -> String? {
-        let start: FountainSetting = level.startSetting
-        var seen: Set<FountainSetting> = [start]
-        var queue: [FountainSetting] = [start]
-        var head: Int = 0
-        var text: String = ""
-        while head < queue.count {
-            let board: FountainSetting = queue[head]
-            head += 1
-            text += digestLine(level, setting: board, judgement: judge(level, setting: board))
-            for successor in successors(level, of: board) {
-                guard let next = successor.next, !seen.contains(next) else { continue }
-                seen.insert(next)
-                if seen.count > digestLimit { return nil }
-                queue.append(next)
-            }
-        }
-        return StableHash.sha256Hex(Array(text.utf8))
+        ReachableDigest.sha256(from: level.startSetting, limit: digestLimit, line: { board in
+            digestLine(level, setting: board, judgement: judge(level, setting: board))
+        }, successors: { board in
+            successors(level, of: board).compactMap { $0.next }
+        })
     }
 
     /// The text of slot `slot` at `setting`: its index, kind, mode (with the allowed list of a full slot), level

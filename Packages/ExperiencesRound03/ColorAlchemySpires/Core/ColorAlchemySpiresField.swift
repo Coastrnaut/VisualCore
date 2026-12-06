@@ -247,28 +247,16 @@ public enum ColorAlchemySpiresField {
 
     /// The SHA-256 of the canonical text of every board reachable from the start by puzzle moves (breadth-first, in
     /// move order; see the file header for the line format); nil as soon as more than ``digestLimit`` (4,096) boards
-    /// are reached.
+    /// are reached. The walk is the shared `ReachableDigest`.
     ///
     /// Cost: O(boards · moves · cells · heights), at most 4,097 boards. Deterministic and identical on every platform.
     public static func judgementDigest(_ level: ColorAlchemySpiresLevel) -> String? {
         let list: [SpireMove] = moves(level)
-        let start: SpireStacks = level.startStacks
-        var seen: Set<SpireStacks> = [start]
-        var queue: [SpireStacks] = [start]
-        var head: Int = 0
-        var text: String = ""
-        while head < queue.count {
-            let board: SpireStacks = queue[head]
-            head += 1
-            text += digestLine(stacks: board, judgement: judge(level, stacks: board))
-            for move in list {
-                guard let next = apply(move, to: board, in: level), !seen.contains(next) else { continue }
-                seen.insert(next)
-                if seen.count > digestLimit { return nil }
-                queue.append(next)
-            }
-        }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return ReachableDigest.sha256(from: level.startStacks, limit: digestLimit, line: { board in
+            digestLine(stacks: board, judgement: judge(level, stacks: board))
+        }, successors: { board in
+            list.compactMap { move in apply(move, to: board, in: level) }
+        })
     }
 
     /// One LF-terminated digest line of a board and its judgement (see the file header for the format).

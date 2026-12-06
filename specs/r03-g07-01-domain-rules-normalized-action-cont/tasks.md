@@ -184,11 +184,11 @@ Coverage:
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0701-022 Lift the bounded breadth-first digest walk (start board, successors in move order, one
+- [X] T-R03G0701-022 Lift the bounded breadth-first digest walk (start board, successors in move order, one
   LF-terminated line per board, nil above the limit, `StableHash.sha256Hex` of the text) into VisualCoreSimulation
   with `///` docs and tests, and adopt it in `BesselFountainBasin.judgementDigest`,
   `GradientLocksmithLock.judgementDigest` and `ColorAlchemySpiresField.judgementDigest` with every pinned digest
   unchanged; API baseline, VisualCore README, host and simulator evidence of the three games per Constitution XIII
-  and the owner reuse ruling of 2026-12-03 (partial)
-- [ ] T-R03G0701-023 Record `FountainCue.init(reason:)`, `ActionRejected.init(reason:)`, `FountainStatus.canonicalText`
-  and the `Error` conformance of `FountainRejectReason` in `contracts/bessel-fountain-core.md` per contract (unrequested)
+  and the owner reuse ruling of 2026-12-03 (partial) — Verified 2026-12-06: Verified 2026-12-06: ReachableDigest in VisualCoreMath (4 tests against a literal copy of the old loop); R03-G07-01.host-math-c1, adopt-host (Bessel Fountain, Gradient Locksmith, Color Alchemy Spires cores, pinned digests unchanged), adopt-27, adopt-26, reach-27, reach-26, api-c1, manifests-c1, manifests-c1-cas, docs-c1 exit 0
+- [X] T-R03G0701-023 Record `FountainCue.init(reason:)`, `ActionRejected.init(reason:)`, `FountainStatus.canonicalText`
+  and the `Error` conformance of `FountainRejectReason` in `contracts/bessel-fountain-core.md` per contract (unrequested) — Verified 2026-12-06: Verified 2026-12-06: the four declarations recorded in contracts/bessel-fountain-core.md; R03-G07-01.docs-c1 exit 0

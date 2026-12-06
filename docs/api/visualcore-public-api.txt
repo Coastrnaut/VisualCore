@@ -1971,6 +1971,7 @@ VisualCoreMath | enum | public enum PointGroup: Sendable, Equatable, Hashable, C
 VisualCoreMath | enum | public enum PolylineCourse
 VisualCoreMath | enum | public enum PolytopeError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PrecisionAdvisor
+VisualCoreMath | enum | public enum ReachableDigest
 VisualCoreMath | enum | public enum RingTurns
 VisualCoreMath | enum | public enum ScreenProjection
 VisualCoreMath | enum | public enum SegmentDistance
@@ -2153,6 +2154,7 @@ VisualCoreMath | func | public static func scale(_ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func scale(_ s: Vec3) -> Mat4
 VisualCoreMath | func | public static func segments(_ points: [GridPoint]) -> [Segment3]
 VisualCoreMath | func | public static func sha256(_ message: [UInt8]) -> [UInt8]
+VisualCoreMath | func | public static func sha256<Board: Hashable>(from start: Board, limit: Int, line: (Board) -> String,
 VisualCoreMath | func | public static func sha256Hex(_ message: [UInt8]) -> String
 VisualCoreMath | func | public static func shape(rings: Int, mode: Int) -> [Int]?
 VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, cos: Int64)

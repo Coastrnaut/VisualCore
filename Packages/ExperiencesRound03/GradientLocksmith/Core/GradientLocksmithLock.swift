@@ -260,7 +260,7 @@ public enum GradientLocksmithLock {
 
     /// The SHA-256 of the canonical text of every board reachable from the start by puzzle moves (each free wheel in
     /// wheel order, +1 then −1; breadth-first, each new board once; see the file header for the line format); nil as
-    /// soon as more than ``digestLimit`` (4,096) boards are reached.
+    /// soon as more than ``digestLimit`` (4,096) boards are reached. The walk is the shared `ReachableDigest`.
     ///
     /// Cost: O(boards · free · (W · depth + pins + W · S)), at most 4,097 boards. Deterministic and identical on every
     /// platform.
@@ -270,24 +270,11 @@ public enum GradientLocksmithLock {
             moves.append((wheel: wheel, direction: 1))
             moves.append((wheel: wheel, direction: -1))
         }
-        let start: LockOffsets = level.startOffsets
-        var seen: Set<LockOffsets> = [start]
-        var queue: [LockOffsets] = [start]
-        var head: Int = 0
-        var text: String = ""
-        while head < queue.count {
-            let board: LockOffsets = queue[head]
-            head += 1
-            text += digestLine(offsets: board, judgement: judge(level, offsets: board))
-            for move in moves {
-                let next: LockOffsets = turned(level, offsets: board, wheel: move.wheel, by: move.direction)
-                guard !seen.contains(next) else { continue }
-                seen.insert(next)
-                if seen.count > digestLimit { return nil }
-                queue.append(next)
-            }
-        }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return ReachableDigest.sha256(from: level.startOffsets, limit: digestLimit, line: { board in
+            digestLine(offsets: board, judgement: judge(level, offsets: board))
+        }, successors: { board in
+            moves.map { move in turned(level, offsets: board, wheel: move.wheel, by: move.direction) }
+        })
     }
 
     /// The text of pin `pin` at `offsets`: its index, seam, spoke and δ, the inner hue and the demanded hue, the hue

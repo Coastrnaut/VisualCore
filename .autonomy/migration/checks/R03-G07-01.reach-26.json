@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/ReachableDigestTests",
+    "--result-name",
+    "r03g0701-reach-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/ReachableDigestTests --result-name r03g0701-reach-26",
+  "elapsed_seconds": 16.127,
+  "exit_code": 0,
+  "finished": "2026-12-06T12:19:22+00:00",
+  "gate": "R03-G07-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-01.reach-26.log",
+  "log_sha256": "316d61914db0af15603919365abfd2c4384ab247a6b94239b8a477a1c8076ee6",
+  "name": "reach-26",
+  "started": "2026-12-06T12:19:06+00:00",
+  "timed_out": false
+}
