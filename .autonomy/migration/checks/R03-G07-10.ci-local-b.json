@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelix|PrismSymphony|RippleClockwork"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+  "elapsed_seconds": 447.518,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:15:09+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.ci-local-b.log",
+  "log_sha256": "d1ed85bcf17e30f5faa7e6ed5e64b8d67e8deaf09fba48fafdd74fddf2f63cd4",
+  "name": "ci-local-b",
+  "started": "2026-12-06T23:07:42+00:00",
+  "timed_out": false
+}

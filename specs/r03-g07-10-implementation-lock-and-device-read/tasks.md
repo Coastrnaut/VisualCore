@@ -204,8 +204,8 @@ content shortfall.
 - [X] T-R03G0710-025 Lead runs `scripts/test_scripts.py` alone and the seven regression commands (memory parts
   alone); run-checks `script-tests`, `fountain-regression`, `locksmith-regression`, `spires-regression`,
   `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression`. — Verified 2026-12-06: 2026-12-06, script-tests-2 (1296) and the seven regressions fountain, locksmith, spires, archipelago, prism, ripple, helix exit 0
-- [ ] T-R03G0710-026 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0710-007), the
-  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
+- [X] T-R03G0710-026 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0710-007), the
+  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`). — Verified 2026-12-06: 2026-12-06, ci-local-a, ci-local-b, vc-host-2, reference-1 and reference-2 exit 0 (vc-host exit 1 fixed, see note)
 - [X] T-R03G0710-027 Lead updates `README.md` (R03-G07 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for B1 … B3, `docs/automatedtesting.md` (the lessons of this gate);
   runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0710-012). — Verified 2026-12-06: 2026-12-06, run-checks docs and autocreator exit 0
@@ -330,3 +330,7 @@ entry points share no protocol for `make`), and the `*FrameProbes` enums (one-li
   Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago presenter tests adopt it per FR-R03G0710-012
   (partial). Evidence: `shared-host-2` (`ExperienceShellKitTests` and the new suite on sim-27.2), the four games'
   `--only sim27` and `--only sim26` runs, API baseline updated if public (`api-baseline-2`).
+
+Implement round 2 note (2026-12-06): the first `vc-host` run failed in `RealCatalogTests` (the registrations list
+lacked the Fountain candidate added by T-014); the list gains `r03-g07.bessel-fountain` and `vc-host-2` passes. The
+failed attempt stays on record.
