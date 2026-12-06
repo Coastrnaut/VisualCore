@@ -5,6 +5,12 @@
 // highlight gain 0 … 1; a value is accepted when it is finite and inside its range), so the next game does not copy
 // them. Each game keeps its own field order, typed errors and any range of its own (Helix's rim). Pure Double
 // comparisons; no clock, no randomness, no UIKit.
+//
+// R03-G06-06 T-R03G0606-006 (agent B; research D8 lift L5; contract
+// specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md): `firstRefusal(_:)`, the whole settings
+// check (each field finite and inside its range, in field order) lifted from the settings inits of Prism Symphony,
+// Ripple Clockwork and Color Alchemy Spires. Harmonic Archipelago checks every field's finiteness first and keeps
+// its own body.
 
 /// The shared ranges of a scene's input settings and the check every setting passes.
 ///
@@ -30,5 +36,23 @@ public enum SceneInputRanges {
     /// Range: false for NaN, ±∞ and any value outside `range`. Cost: O(1). Deterministic.
     public static func check(_ value: Double, in range: ClosedRange<Double>) -> Bool {
         value.isFinite && range.contains(value)
+    }
+
+    // R03-G06-06 T-R03G0606-006 (agent B; research D8 lift L5): the settings check of Prism Symphony's, Ripple
+    // Clockwork's and Color Alchemy Spires' settings inits (one ``check(_:in:)`` per field, in field order), so a
+    // game's settings init reduces to one call and its own typed error.
+
+    /// The first refused field of a settings check: the first (name, value), in array order, whose value fails
+    /// ``check(_:in:)`` (not finite, or outside its range); nil when every field is valid. A field is judged whole
+    /// before the next is looked at, so an out-of-range field is refused before a later non-finite one.
+    ///
+    /// Range: any fields (an empty list gives nil); the result is one of the given (name, value) pairs unchanged.
+    /// Cost: O(fields). Deterministic.
+    public static func firstRefusal(_ fields: [(name: String, value: Double, range: ClosedRange<Double>)])
+        -> (name: String, value: Double)? {
+        for field in fields where !check(field.value, in: field.range) {
+            return (name: field.name, value: field.value)
+        }
+        return nil
     }
 }

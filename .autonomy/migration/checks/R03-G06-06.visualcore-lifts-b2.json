@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneInputRangesRefusalTests|SceneAnnouncementsLevelEndedTests|ScenePickerTouchPickTests|SphereFramingReframedTests|SelectionHighlightCoverageTests|RingTwistCameraTests|SteppedCommitWrapTests|SceneSelectionCycleTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneInputRangesRefusalTests|SceneAnnouncementsLevelEndedTests|ScenePickerTouchPickTests|SphereFramingReframedTests|SelectionHighlightCoverageTests|RingTwistCameraTests|SteppedCommitWrapTests|SceneSelectionCycleTests'",
+  "elapsed_seconds": 6.067,
+  "exit_code": 0,
+  "finished": "2026-12-06T02:06:00+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.visualcore-lifts-b2.log",
+  "log_sha256": "2b7d5b22524ef2b81f1dfad39be2daf5c4dafaa996bd50d5256c6ee2032b707c",
+  "name": "visualcore-lifts-b2",
+  "started": "2026-12-06T02:05:54+00:00",
+  "timed_out": false
+}

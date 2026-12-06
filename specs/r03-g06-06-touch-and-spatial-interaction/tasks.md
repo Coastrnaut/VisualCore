@@ -84,15 +84,20 @@
 - [X] T-R03G0606-004 (agent A) L1–L3 sources per contract. Expected: T-003 passes (`--name visualcore-lifts-a`). —
   Verified 2026-12-05: L1–L3 installed (additions only to SteppedControls.swift and SteppedCommit.swift, new
   SceneSelectionCycle.swift); `visualcore-lifts-a` exit 0 (18 tests).
-- [ ] T-R03G0606-005 [P] (agent B) L4–L8 tests, written first:
+- [X] T-R03G0606-005 [P] (agent B) L4–L8 tests, written first:
   - `SceneAnnouncementsLevelEndedTests`: failed → `outOfMoves`, else `solved`;
-  - `SceneInputRangesRefusalTests`: all-finite-first order, the first range refusal, nil for valid fields;
+  - `SceneInputRangesRefusalTests`: per-field order (finite and in range together), nil for valid fields;
   - `ScenePickerTouchPickTests`: the radius clamp, a throw as nil, the fallback only inside the viewport and only over
     eligible ids, nil fallback predicate means no fallback; equal to the Prism and Archipelago bodies on their fixtures;
   - `SphereFramingReframedTests`: authored orbit → authored limits for the new aspect; a moved orbit keeps its
     offsets and distance (clamped);
-  - `SelectionHighlightCoverageTests`: `raisedCap` max(cap, 0.40) (NaN → 0.40); `covered` per data-model.md.
-- [ ] T-R03G0606-006 (agent B) L4–L8 pure sources per contract. Expected: T-005 passes (`--name visualcore-lifts-b`).
+  - `SelectionHighlightCoverageTests`: `raisedCap` max(cap, 0.40) (NaN → 0.40); `covered` per data-model.md. — Verified
+    2026-12-05: five suites drafted by agent B (swift-testing); `visualcore-lifts-b1` (20 tests) and, after the L5
+    per-field revision (plan I1), `visualcore-lifts-b2` (43 tests in the 8 lift suites) exit 0.
+- [X] T-R03G0606-006 (agent B) L4–L8 pure sources per contract. Expected: T-005 passes (`--name visualcore-lifts-b`). —
+  Verified 2026-12-05: L4–L8 installed (new SceneAnnouncements+LevelEnded.swift and ScenePicker+TouchPick.swift with
+  touchHit, plan I2; additions to SceneInputRanges, SphereFraming, SelectionHighlight; covered rounds the want, I3);
+  `visualcore-lifts-b2` exit 0.
 - [ ] T-R03G0606-007 [P] (agent C) `HighlightUniformsTests` (iOS simulator): the names, `wholePart` −1, the written
   values for strengths −1, 0, 0.3, 1, 2 and NaN; GPU parity of `vc_highlightCovered` with `SelectionHighlight.covered`
   on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` added to

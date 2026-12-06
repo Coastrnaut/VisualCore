@@ -6,6 +6,13 @@
 // does not copy it: a nil key, a non-finite or a non-positive gain selects nothing; otherwise the key is selected at
 // min(gain, 1), and a selected part's luminance cap rises to 0.40. Pure Double arithmetic; no clock, no randomness,
 // no UIKit.
+//
+// R03-G06-06 T-R03G0606-006 (agent B; research D8 lift L8; data-model.md; contract
+// specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md): `raisedCap(_:)`, Color Alchemy Spires'
+// `ColorAlchemySpiresShaders.highlightCap` (and the max(class cap, 0.40) of `SpireShading.linear`), and
+// `covered(strength:want:code:)`, the CPU twin of the two `want` blocks of Spires' part programs (and of
+// `vc_highlightCovered` in GLSL/vc/highlight.glsl): a positive strength covers the draw when the wanted code, rounded
+// half up as `int(floor(u_highlightCode + 0.5))`, is negative (the whole part) or equals the pixel's code.
 
 /// The selected key of a scene and the strength its highlight is drawn with.
 ///
@@ -65,6 +72,32 @@ public struct SelectionHighlight<Key: Equatable & Sendable>: Sendable, Equatable
     public func strength(for key: Key) -> Double {
         guard let selected = self.key, selected == key else { return 0 }
         return strength
+    }
+
+    // MARK: Highlight cap and coverage (R03-G06-06 lift L8)
+
+    /// The luminance cap of a highlighted class whose unhighlighted cap is `cap`: max(cap, ``cap`` 0.40); a NaN cap
+    /// gives 0.40 (Swift's `max` would carry the NaN through).
+    ///
+    /// Range: at least 0.40 (+∞ for +∞). Cost: O(1). Deterministic.
+    public static func raisedCap(_ cap: Double) -> Double {
+        let lowest: Double = SelectionHighlightCap.value
+        guard !cap.isNaN else { return lowest }
+        return max(cap, lowest)
+    }
+
+    /// The highlight strength a draw applies to a pixel of element code `code`: ``strength(_:)`` of `strength` when
+    /// it is above 0 and the wanted code w = ⌊want + 0.5⌋ is negative (the whole part) or equals `code`; 0 otherwise.
+    /// The CPU twin of `vc_highlightCovered` (GLSL/vc/highlight.glsl). The comparison is made in `Double`, so no
+    /// `want` traps: a NaN want covers nothing, −∞ is the whole part, +∞ matches no code.
+    ///
+    /// Range: 0 … 1. Cost: O(1). Deterministic.
+    public static func covered(strength: Double, want: Double, code: Int) -> Double {
+        let value: Double = Self.strength(strength)
+        guard value > 0 else { return 0 }
+        let wanted: Double = (want + 0.5).rounded(.down)
+        guard wanted < 0 || wanted == Double(code) else { return 0 }
+        return value
     }
 }
 

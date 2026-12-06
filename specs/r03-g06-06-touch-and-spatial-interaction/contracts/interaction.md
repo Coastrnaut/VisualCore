@@ -22,7 +22,8 @@ extension SceneAnnouncements {                         // L4, new SceneAnnouncem
     public static func levelEnded(failed: Bool) -> String              // outOfMoves or solved
 }
 extension SceneInputRanges {                                            // L5
-    /// The first (name, value) that is not finite (all fields first), else the first outside its range; nil: valid.
+    /// The first (name, value), in field order, that is not finite or lies outside its range; nil: valid
+    /// (the per-field order of Prism, Ripple and Spires; implement round 1).
     public static func firstRefusal(_ fields: [(name: String, value: Double, range: ClosedRange<Double>)])
         -> (name: String, value: Double)?
 }
@@ -31,6 +32,11 @@ extension ScenePicker {                                                 // L6, S
     /// the viewport and `fallbackEligible` is given — `nearestProjectedMesh` over the eligible ids.
     public static func touchPick(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
                                  touchRadius: Double, fallbackEligible: ((Int) -> Bool)?) -> (id: Int, point: Vec3)?
+    /// As `touchPick`, also saying whether the mesh fallback supplied the hit (Archipelago's crown rule needs it;
+    /// implement round 1); `touchPick` delegates to it.
+    public static func touchHit(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
+                                touchRadius: Double, fallbackEligible: ((Int) -> Bool)?)
+        -> (id: Int, point: Vec3, meshFallback: Bool)?
 }
 extension SphereFraming {                                               // L7
     /// The orbit for a new aspect: authored limits for `aspect`; a moved orbit keeps its offsets from the authored

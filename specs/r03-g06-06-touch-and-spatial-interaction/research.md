@@ -52,21 +52,23 @@ choice, why, and what was rejected. Source signatures were read on 2026-12-05.
 
 - **Decision:** `previewOffsets(_ state:)` is `GradientLocksmithLock.turned(level, offsets: state.offsets, wheel: w,
   by: k)` for a pending (w, k ≠ 0), nil otherwise. The caller hands it to
-  `GradientLocksmithLitDrawing.update(offsets:)`, which codes only the wheels whose mesh moved through `LockSceneCache` and re-derives `LockPinUniforms`; when the
-  pending count returns to 0 or the gesture ends, the caller hands the state's offsets back.
+  `GradientLocksmithLitDrawing.update(offsets:)`, which codes only the wheels whose mesh moved through
+  `LockSceneCache` and re-derives `LockPinUniforms`; when the pending count returns to 0 or the gesture ends, the
+  caller hands the state's offsets back.
 - **Rationale:** the compiler's own parts and the rules' own truth; ≤ 5 wheel parts rebuilt per change.
 - **Alternatives:** a model-matrix rotation of the wheel (the pins and geared wheels would not follow; identity-model
   drawing); a ghost overlay.
 
 ## D6 — Highlight
 
-- **Decision:** `LockShading` gains a highlight term per class: strength s = `SelectionHighlight.strength(gain)` adds
-  s · role (wheel: the wheel's glass tint at the pixel's spoke hue and the metal for handle and teeth; pins: the pin's
-  stem colour; belt: the belt colour) before the cap, and the class cap rises to `SelectionHighlight.raisedCap(_:)`
-  (max(cap, 0.40)). The GLSL twin lives only in highlight variants of the wheel, pins and belt programs (`#define
-  LOCK_HIGHLIGHT`; classes 5, 6, 7), so the five R03-G06-05 programs' preprocessed sources are unchanged (the lesson of
-  R03-G05-06 analysis A6). The pins variant highlights only fragments whose pin code equals `u_highlightCode` (p + 1).
-  The uniforms, their writer and the coverage rule come from the lifted shared pieces (D8).
+- **Decision:** `LockShading` gains a highlight term per class: strength s = `SelectionHighlight.strength(gain)` adds s
+  · role (wheel: the wheel's glass tint at the pixel's spoke hue and the metal for handle and teeth; pins: the hue
+  colour of a ring or dim peg and the silver of a stem — implement round 1, so the pin keeps its role hue (SC-007);
+  belt: amber; hub: silver closed, warm open) before the cap, and the class cap rises to
+  `SelectionHighlight.raisedCap(_:)` (max(cap, 0.40)). The GLSL twin lives only in highlight variants of the wheel, pins
+  and belt programs (`#define LOCK_HIGHLIGHT`; classes 5, 6, 7), so the five R03-G06-05 programs' preprocessed sources
+  are unchanged (the lesson of R03-G05-06 analysis A6). The pins variant highlights only fragments whose pin code equals
+  `u_highlightCode` (p + 1). The uniforms, their writer and the coverage rule come from the lifted shared pieces (D8).
 - **Rationale:** byte-identical unselected stills; one uniform pair per draw; per-pin highlight without new parts.
 - **Alternatives:** the branch inside the base programs (changed a still in R03-G05-06); an outline pass.
 
@@ -94,7 +96,7 @@ with every pinned digest, still and test unchanged (contract names in brackets):
 | L2 wrapped place | Prism (interaction and input map), Archipelago input map, Ripple, Helix | all five where the formula is literal | `SteppedCommit.wrap(_:places:)` |
 | L3 selection cycling | Prism, Archipelago, Ripple (list); Prism, Archipelago, Helix, Spires (range) | the listed copies | `SceneSelectionCycle.next(in:current:forward:)`, `.next(count:current:forward:)` |
 | L4 level-ended text | all five input maps | all five | `SceneAnnouncements.levelEnded(failed:)` |
-| L5 settings check | Prism, Ripple, Archipelago, Spires settings inits | the four | `SceneInputRanges.firstRefusal(_:)` |
+| L5 settings check | Prism, Ripple, Archipelago, Spires settings inits | Prism, Ripple, Spires (per-field order; Archipelago checks all fields finite first and keeps its body) | `SceneInputRanges.firstRefusal(_:)` |
 | L6 touch pick | Prism, Archipelago, Ripple, Helix, Spires `*Picking` (clamp, throw → miss, optional fallback) | the five | `ScenePicker.touchPick(…fallbackEligible:)` |
 | L7 reframe | Archipelago, Spires `reframe(viewport:)` | both | `SphereFraming.reframed(_:centre:radius:aspect:)` |
 | L8 highlight cap, coverage, uniforms, GLSL | Spires `highlightCap`, `setHighlight`, the two `want` blocks; Prism and Ripple strength clamp | Spires (all); Prism, Ripple (`HighlightUniforms.set` without a code) | `SelectionHighlight.raisedCap`, `.covered`, `HighlightUniforms`, `vc/highlight.glsl` |

@@ -158,7 +158,7 @@ Adopters after the lifts:
 Prism / Ripple / Archipelago picking .twist(...)       ─▶ RingTwist(camera form) + usable(at:touchRadius:)   L1
 five games' wrapped place, cycling, level-ended text   ─▶ SteppedCommit.wrap, SceneSelectionCycle,
                                                           SceneAnnouncements.levelEnded                      L2–L4
-four settings inits                                    ─▶ SceneInputRanges.firstRefusal (same order, errors) L5
+three settings inits (not Archipelago's)              ─▶ SceneInputRanges.firstRefusal (same order, errors) L5
 five *Picking target bodies                            ─▶ ScenePicker.touchPick (same fallback predicates)  L6
 Archipelago / Spires reframe                           ─▶ SphereFraming.reframed                            L7
 Spires highlight cap, writer, GLSL want blocks         ─▶ SelectionHighlight.raisedCap/covered,
@@ -294,3 +294,12 @@ Stale assumptions to verify before execution (each proven by a named test, not b
 Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
 least one task (33 tasks, one [device]).
 
+### Implement round 1 amendments (2026-12-05)
+
+| ID | Finding | Resolution |
+|---|---|---|
+| I1 | L5: Prism, Ripple and Spires check each field (finite and in range together) in field order; Archipelago checks every field finite first; the two orders refuse differently when an out-of-range field precedes a non-finite one | `firstRefusal` takes the per-field order; Archipelago keeps its body (adoptions stay bit-equal) |
+| I2 | L6: Archipelago's crown rule must know whether the mesh fallback supplied the hit | `ScenePicker.touchHit(…) -> (id, point, meshFallback)?` added; `touchPick` delegates to it |
+| I3 | L8: `covered` compares the rounded want ⌊want + 0.5⌋ (as Spires' GLSL), not the raw float | the CPU twin and `vc_highlightCovered` both round; parity rows pin want −0.25 |
+| I4 | LockShading pins role: the stem colour would shift a ring's hue past 15° | ring and dim add their hue colour, the stem silver (research D6) |
+| I5 | L9: the three views' `time` filters compare the output with the driver before the call; their reframe and key tables are part of the shared body; an actor-isolated protocol would isolate the pure Scene interactions | `SceneInteractionDriving` is not actor-isolated and adds `camera`, `reframe(viewport:)` (default no-op), `keyBindings`, `keyTitle(_:)`, `resetViewCommand` and `isQuiet(_:before:)`; the view sets its driver through `replaceDriver(_:)` and `setScene(snapshot:state:tick:)` (agent D's NOTES drive agent H) |

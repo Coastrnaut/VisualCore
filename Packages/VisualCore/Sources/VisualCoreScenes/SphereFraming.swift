@@ -22,6 +22,11 @@
 // to 0.25 … 1, and d to 550,000 so the orbit's upper bound stays inside `OrbitCamera.distanceRange`. For a ≥ 1, or an
 // aspect that is not finite or not positive, the three functions return the two-argument results themselves (the
 // same code), so every adopter's pins hold.
+//
+// R03-G06-06 T-R03G0606-006 (agent B; research D8 lift L7; contract
+// specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md): `reframed(_:centre:radius:aspect:)`, the
+// orbit carried over to a new aspect, lifted from Harmonic Archipelago's and Color Alchemy Spires'
+// `reframe(viewport:)`.
 import Foundation
 import VisualCoreMath
 
@@ -163,5 +168,28 @@ public enum SphereFraming {
     public static func adaptedAspect(_ aspect: Double) -> Double? {
         guard aspect.isFinite, aspect > 0, aspect < 1 else { return nil }
         return max(aspect, minimumAspect)
+    }
+
+    // MARK: Reframing on a new aspect (R03-G06-06 lift L7)
+
+    /// The orbit for a view of aspect `aspect`: over ``orbitLimits(centre:radius:aspect:)``; an `orbit` still exactly
+    /// at its authored view (yaw, pitch and distance equal to its limits' authored values) gives the new first view,
+    /// a moved one keeps its offsets from the authored view (yaw and pitch, through `BoundedOrbit.orbit(dYaw:dPitch:)`)
+    /// and its distance (`setDistance`), each clamped into the new ranges. The body of Harmonic Archipelago's and
+    /// Color Alchemy Spires' `reframe(viewport:)`; the caller keeps its own "same adapted aspect" and between-touches
+    /// guards.
+    ///
+    /// Range: any orbit and input (sanitized as ``orbitLimits(centre:radius:aspect:)``); the result lies inside its
+    /// limits. Cost: O(1). Deterministic.
+    public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double) -> BoundedOrbit {
+        let atAuthored: Bool = orbit.yaw == orbit.limits.authoredYaw && orbit.pitch == orbit.limits.authoredPitch
+            && orbit.distance == orbit.limits.authoredDistance
+        let limits: OrbitLimits = orbitLimits(centre: centre, radius: radius, aspect: aspect)
+        var result: BoundedOrbit = BoundedOrbit(limits: limits)
+        if !atAuthored {
+            result.orbit(dYaw: orbit.yaw - limits.authoredYaw, dPitch: orbit.pitch - limits.authoredPitch)
+            result.setDistance(orbit.distance)
+        }
+        return result
     }
 }
