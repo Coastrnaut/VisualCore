@@ -306,6 +306,10 @@ in the artifact named.
    rounds the tie 0.625 to even, giving "0.62", so the example now uses 650 units (0.63). The crown ending is
    ": lower it.", as research D5 and the tasks state; the scenario's ", lower it." was a typo (found at implement,
    2026-12-06).
+7. **Celebration uniforms (T-017, converge round 1).** `u_core` holds the crown, bead and pump cores but no blaze
+   term. `setCelebration(factor:)` therefore scales the crown core in `u_core` and the rising sheet's blaze gain
+   `u_glow.z`, written by `BesselFountainShaders.setGlow(_:look:rises:celebration:)` as `risingGain · f`. Factor 1
+   writes both unchanged, which keeps the R03-G07-05 lit stills byte-identical (guide-27c and guide-26 runs).
 
 Checked and found as the artifacts state:
 

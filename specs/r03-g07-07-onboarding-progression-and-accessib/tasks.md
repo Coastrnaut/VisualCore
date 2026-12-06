@@ -286,7 +286,7 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0707-031 Record in plan.md's amendments that the solve celebration scales the crown core of `u_core` and
+- [X] T-R03G0707-031 Record in plan.md's amendments that the solve celebration scales the crown core of `u_core` and
   the rising sheet's blaze gain `u_glow.z` (`BesselFountainShaders.setGlow(_:look:rises:celebration:)`), because
   `u_core` holds no blaze term; the code is unchanged. Per T-R03G0707-017 and plan §Celebration (partial: task text
-  against source).
+  against source). — Verified 2026-12-06: 2026-12-06 plan amendment 7; source checked (BesselFountainShaders.setGlow line 884); clues-off lit stills byte-identical in guide-27c and guide-26
