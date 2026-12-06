@@ -27,9 +27,12 @@ public enum LockGolden { public static let frames: [GoldenFrame] }   // 21 frame
 extension FootprintCycles {
     /// The messages of `recordRun` over `cycles` cycles with `bound`, the isolated key `isolatedKey(game: name)`,
     /// `earlyStop` and `footprint`; what each round-three memory suite's frame returned.
+    /// `environment`, `isolation` and `log` default as in `recordRun` (amended at implement, agent G).
     public static func recordMessages(name: String, cycles: Int, bound: Int, earlyStop: EarlyStop = .recordAndReturn,
-                                      footprint: () -> Int?, body: (Int) async throws -> [String])
-        async throws -> [String] }
+                                      environment: [String: String] = ProcessInfo.processInfo.environment,
+                                      isolation: isolated (any Actor)? = #isolation,
+                                      log: (String) -> Void = { print($0) }, footprint: () -> Int?,
+                                      body: (Int) async throws -> [String]) async rethrows -> [String] }
 ```
 
 Fail-closed: a refused, undecided or unsolvable solve is `fewest`; an entry whose replay is refused is `witness`; a

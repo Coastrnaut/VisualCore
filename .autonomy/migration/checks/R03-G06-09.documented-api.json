@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+  "elapsed_seconds": 12.12,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:21:23+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.documented-api.log",
+  "log_sha256": "76b2b837751abf30ad910c1abe498bb9e22d7e53e9b569409b685eae87542d74",
+  "name": "documented-api",
+  "started": "2026-12-06T07:21:11+00:00",
+  "timed_out": false
+}

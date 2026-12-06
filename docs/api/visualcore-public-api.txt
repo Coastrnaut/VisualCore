@@ -5678,6 +5678,7 @@ VisualCoreTestSupport | func | public static func probeLine(band: Int, levels: I
 VisualCoreTestSupport | func | public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
 VisualCoreTestSupport | func | public static func problems(id: ExperienceID, controls: Int, prefix: String, firstSeed: String,
 VisualCoreTestSupport | func | public static func problems<Core: ExperienceCore>(start: Core, cores: [(name: String, core: Core)],
+VisualCoreTestSupport | func | public static func recordMessages(name: String, cycles: Int, bound: Int,
 VisualCoreTestSupport | func | public static func recordRun(cycles: Int, bound: Int, isolatedKey: String, name: String,
 VisualCoreTestSupport | func | public static func refusal<Game: PuzzleGame>(_ data: Data, catalog: Game.Catalog,
 VisualCoreTestSupport | func | public static func regenerated(_ manifest: ScenarioManifest) -> Data?

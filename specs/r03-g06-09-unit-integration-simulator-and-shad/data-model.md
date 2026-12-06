@@ -25,7 +25,7 @@ no highlight, no celebration, the R03-G06-05 framing.
 
 ## Shader source pins (test constant)
 
-`vertex`, `vertex-backdrop` and the twelve fragment programs by their file names (`fragmentName(program:)` for
+`vertex`, `backdrop-vertex` and the twelve fragment programs by their file names (`fragmentName(program:)` for
 programs 0 … 11) → SHA-256 of the expanded UTF-8 source (`GradientLocksmithShaders.expanded(_:named:)`, the shared
 includes expanded); `RECORD` until filled from the iOS 27.2 run. 14 pins.
 

@@ -7,6 +7,9 @@
 // records them. Every printed PROBE line and every issue text is byte-equal to the games' copies; where the games
 // differ, a parameter chooses. Lines are printed through `log` (default `print`), so tests can read them. No clock, no
 // random source; files are written only where a name says write and only under the write switch.
+// Feature R03-G06-09 T-R03G0609-003 (agent G) (research D9, lift N1) adds `FootprintCycles.recordMessages`, the
+// memory frame Color Alchemy Spires, Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix each
+// held a copy of.
 import Foundation
 
 // MARK: - L6: the golden manifest
@@ -258,6 +261,25 @@ extension FootprintCycles {
             if !isIsolated { log(notIsolatedLine(name: name)) }
             return (messages, readings)
         }
+    }
+
+    /// The memory frame of the round-three games' memory tests (R03-G06-09 N1): the messages of
+    /// `recordRun(cycles:bound:isolatedKey:name:earlyStop:environment:isolation:log:footprint:body:)` with the
+    /// isolated key `isolatedKey(game: name)`, the readings dropped. Replaces the `frame(_:_:)` copies of Color Alchemy
+    /// Spires, Harmonic Archipelago, Prism Symphony (`.summarize`), Ripple Clockwork and Harmonic Helix (the default
+    /// `.recordAndReturn`); every logged line and returned message is `recordRun`'s. The game passes its footprint read
+    /// (for example `{ ProcessMemory.footprint() }`, which VisualCoreTestSupport cannot reach, rule R5). Runs on the
+    /// caller's actor (`isolation`). Rethrows the body's error. Cost: as `recordRun`.
+    public static func recordMessages(name: String, cycles: Int, bound: Int,
+                                      earlyStop: EarlyStop = .recordAndReturn,
+                                      environment: [String: String] = ProcessInfo.processInfo.environment,
+                                      isolation: isolated (any Actor)? = #isolation,
+                                      log: (String) -> Void = { print($0) },
+                                      footprint: () -> Int?,
+                                      body: (Int) async throws -> [String]) async rethrows -> [String] {
+        try await recordRun(cycles: cycles, bound: bound, isolatedKey: isolatedKey(game: name), name: name,
+                            earlyStop: earlyStop, environment: environment, isolation: isolation, log: log,
+                            footprint: footprint, body: body).messages
     }
 }
 

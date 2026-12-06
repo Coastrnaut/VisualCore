@@ -46,15 +46,15 @@
 
 ## Phase 2: Foundational (the N1 lift and its adoption; block US4 and the closing checks)
 
-- [ ] T-R03G0609-003 [P] (agent G) N1 `FootprintCycles.recordMessages(name:cycles:bound:earlyStop:footprint:body:)
+- [X] T-R03G0609-003 [P] (agent G) N1 `FootprintCycles.recordMessages(name:cycles:bound:earlyStop:footprint:body:)
   -> [String]` in `Packages/VisualCore/Sources/VisualCoreTestSupport/RegressionBodies.swift`: returns
   `recordRun(cycles:bound:isolatedKey: isolatedKey(game: name), name:earlyStop:footprint:body:).messages`; `///` docs;
   a host test in `Tests/VisualCoreTestSupportTests/` (write first) shows equal messages to `recordRun(…).messages` for
   both early-stop choices with a fixed footprint sequence and that the isolated key is
-  `isolatedKey(game: name)`. Expected: `swift test --package-path Packages/VisualCore --filter FootprintCycles`.
-- [ ] T-R03G0609-004 (lead) Install T-003; `check_public_api.py --update` then check (`--name api`),
+  `isolatedKey(game: name)`. Expected: `swift test --package-path Packages/VisualCore --filter FootprintCycles`. — Verified 2026-12-06: FootprintCycles.recordMessages installed (signature amended: environment, isolation, log defaults as recordRun; async rethrows) with 3 host tests; shared-host exit 0
+- [X] T-R03G0609-004 (lead) Install T-003; `check_public_api.py --update` then check (`--name api`),
   `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), `swift test
-  --package-path Packages/VisualCore` (`--name shared-host`).
+  --package-path Packages/VisualCore` (`--name shared-host`). — Verified 2026-12-06: api exit 0 after --update (6140 declarations, 0 undocumented), documented-api exit 0, shared-host exit 0 (R03-G06-09.api, .documented-api, .shared-host)
 - [ ] T-R03G0609-005 [P] (agent H) Adoption: each earlier game's `ExperienceTests/<Game>MemoryTests.swift`
   `frame(_:_:)` becomes one `FootprintCycles.recordMessages` call (Prism keeps `.summarize`, the others the default);
   header comments name R03-G06-09 N1. No other line changes.
