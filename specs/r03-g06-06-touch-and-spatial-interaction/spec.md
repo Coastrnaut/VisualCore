@@ -128,6 +128,38 @@ gives the same play state whatever the input method.
   - **Fallback:** when the lit drawing has fallen back to the unlit drawing, no highlight is drawn; the preview still
     shows the previewed offsets, the selection is shown by the accessibility value and announced, and play continues.
 
+- Q: Which text and cue does each refusal give (the fixed table of FR-R03G0606-009)? → A (clarify 2026-12-05,
+  recommended; the cues are the rules' own `ActionRejected.cue`): `levelEnded` — the shared `SceneAnnouncements.solved`
+  for a solved play, `SceneAnnouncements.outOfMoves` for a failed one (as Harmonic Archipelago's `levelEndedText`);
+  `staleTick` — nothing; `unknownControl`, `badDirection` — `SceneAnnouncements.notPossible`; `fixedWheel` — "Wheel
+  w + 1 is fixed"; `gearedWheel` — "Wheel w + 1 follows wheel d + 1 — turn wheel d + 1"; `budgetExhausted` —
+  `SceneAnnouncements.noMovesLeft`; `nothingToUndo` / `nothingToRedo` — the shared texts. Rejected: game-local copies
+  of the shared texts (the reuse ruling); one generic text for every refusal (it hides the geared-wheel lesson).
+- Q: What is announced after an accepted action? → A (clarify 2026-12-05, recommended): after a turn, the turned
+  wheel's reading (FR-R03G0606-004); after undo, redo or restart, the selected wheel's or pin's reading, or nothing with
+  no selection; after a commit, `SceneAnnouncements.solved` when solved, else for `blocked(.pinUnmet(seam: s, spoke:
+  q))` "Not open yet — the pin at seam s + 1, spoke q + 1 differs" and for `blocked(.conflict(seam: s, spoke: q))` "Not
+  open yet — seam s + 1, spoke q + 1 shows one hue on both sides" (`LockReason` verified in
+  `GradientLocksmithLock.swift`). Rejected: announcing every pin after each turn (long VoiceOver queues on 60 pins);
+  silence after a commit (a blind player cannot tell blocked from solved).
+- Q: Does the interaction change geometry, normals, the scene digest or the look? → A (clarify 2026-12-05,
+  recommended): no. Meshes, normals, part codes and scene digests of R03-G06-04/05 are unchanged; the preview is a
+  normal `LockSceneCache.snapshot(offsets:tier:)` of the `turned` offsets; the highlight is one float uniform per part
+  draw keyed by part (and, for the pins part, by the pin code), added to `LockShading` and the lit fragments. The five
+  R03-G06-05 lit stills stay byte-identical with nothing selected (SC-R03G0606-007). Rejected: a separate outline pass
+  (a second draw per part, outside the R03-G06-04 budgets); per-vertex highlight attributes (mesh rebuild on every
+  selection).
+- Q: Do the cited shared and game APIs exist as named? → A (clarify 2026-12-05, verified in source):
+  `GradientLocksmithLock.turned(_:offsets:wheel:by:)`, `judge(_:offsets:)`, `LockPinUniforms.held`,
+  `LockSceneCache.snapshot(offsets:tier:)`, `TwistTarget.control(_:twist:limit:)`, `SteppedDrag.steps(travel:
+  stepTravel:limit:)` (round half away from zero, so a pending ±1 needs half a step of travel), `SteppedCommit.resolve(
+  current:count:places:)`, `RingTwist.init?(centre:axis:radius:viewport:viewProjection:eye:minimumExtent:)` (its
+  `travel` is 0 within `minimumExtent` of the centre), `SelectionHighlight<Key>` with `cap` 0.40, `SceneInputRanges`
+  and `OrbitCamera` (VisualCoreMath). No contradiction with the spec was found. The three per-game ring-twist wrappers
+  (`HarmonicArchipelagoPicking.twist(island:…)`, `PrismSymphonyPicking.twist(prism:…)`,
+  `RippleClockworkPicking.twist(gear:…)`) each repeat the viewport check, `camera.viewProjection(aspect:)` and
+  `camera.eye`: the lift of FR-R03G0606-012 is confirmed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sweep a free wheel round the lock (Priority: P1)
@@ -406,7 +438,7 @@ map's π/600 rad per point), the step clamp ±1, the highlighted cap 0.40, and t
 - **Invalid actions.** The rules refuse; the interaction reports the cue (`shakeWheel` shakes the wheel for 0.25 s,
   `lockWheel` shows a short lock mark, both not at all with Reduce Motion; `showDriver` highlights the driving wheel
   and its belt for 0.6 s; `flashBudget` pulses the move counter) and announces the reason. It never changes state
-  locally.
+  locally. The texts are the fixed table of the Clarifications (shared `SceneAnnouncements` wherever one fits).
 - **UI.**
   - The pending-turn preview is drawn as the lock at the previewed offsets, pins included.
   - The move counter shows "moves left n".
