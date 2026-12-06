@@ -53,10 +53,10 @@
 - [X] T-R03G0708-005 (lead) Install B; `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
   'PuzzleSaveLimitTests|PuzzleSaveTests|PuzzleSavePartsTests|PuzzleSessionTests'`); `check_public_api.py --update`,
   then `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-06: 2026-12-06 run-checks shared-host, api-baseline, api-documented exit=0 (6247 declarations, 0 undocumented)
-- [ ] T-R03G0708-006 (lead) The six earlier games unchanged: `--name earlier-a` (`swift test --package-path
+- [X] T-R03G0708-006 (lead) The six earlier games unchanged: `--name earlier-a` (`swift test --package-path
   Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony)(Save|ExperienceCore)Tests'`)
   and `--name earlier-b` (`'(HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith)(Save|ExperienceCore)Tests'`):
-  every save fixture, pinned digest, refusal code and the 65,537-byte `tooLarge` case as before; no test file changes.
+  every save fixture, pinned digest, refusal code and the 65,537-byte `tooLarge` case as before; no test file changes. — Verified 2026-12-06: 2026-12-06 run-checks earlier-a exit=0 (28+21 tests) and earlier-b exit=0 (34+31 tests); no earlier test file changed
 
 ## Phase 3: US1 — Come back to the same fountain (P1) 🎯 MVP
 

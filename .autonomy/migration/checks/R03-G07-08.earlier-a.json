@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "(HarmonicHelix|RippleClockwork|PrismSymphony)(Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony)(Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 47.275,
+  "exit_code": 0,
+  "finished": "2026-12-06T19:10:45+00:00",
+  "gate": "R03-G07-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-08.earlier-a.log",
+  "log_sha256": "0038a11ebf6293ddecc00caac9a384928b29cbecfbe610081b894feadfe620bf",
+  "name": "earlier-a",
+  "started": "2026-12-06T19:09:58+00:00",
+  "timed_out": false
+}
