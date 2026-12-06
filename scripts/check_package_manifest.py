@@ -14,6 +14,7 @@ T-R03G0510-021, FR-R03G0510-007, FR-R03G0510-008, specs/r03-g05-10-implementatio
   python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago      (check)
   python3 scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires      (check)
   python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith        (check)
+  python3 scripts/check_package_manifest.py --experience r03-g07.bessel-fountain           (check)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --write    (record)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --root <fixture root>
 
@@ -45,9 +46,13 @@ Packages/ExperiencesRound03/ColorAlchemySpires or Packages/ExperiencesRound03/Gr
                                           (ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift)
                 r03-g06.gradient-locksmith  vertex, backdrop-vertex, fragment-0 … fragment-11
                                           (ExperienceTests/GradientLocksmithGoldenFrameTests.swift)
+                r03-g07.bessel-fountain   vertex, backdrop-vertex, bessel-fountain-<part>.frag (14, keyed by file
+                                          name; R03-G07-10 research R5)
+                                          (ExperienceTests/BesselFountainGoldenFrameTests.swift)
   output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json,
               docs/apps/prism-symphony/package-manifest.json, docs/apps/harmonic-archipelago/package-manifest.json,
-              docs/apps/color-alchemy-spires/package-manifest.json, docs/apps/gradient-locksmith/package-manifest.json
+              docs/apps/color-alchemy-spires/package-manifest.json, docs/apps/gradient-locksmith/package-manifest.json,
+              docs/apps/bessel-fountain/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -156,13 +161,28 @@ EXPERIENCES = {
         "shader_names": ("vertex", "backdrop-vertex") + tuple(f"fragment-{n}" for n in range(12)),
         "output": "docs/apps/gradient-locksmith/package-manifest.json",
     },
+    "r03-g07.bessel-fountain": {
+        "package": "Packages/ExperiencesRound03/BesselFountain",
+        "scenario_manifest": "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/BesselFountain/Core/Resources/BesselFountainCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/"
+                         "BesselFountainGoldenFrameTests.swift",
+        "shader_table": "pinnedShaderDigests",
+        "shader_names": ("vertex", "backdrop-vertex") + tuple(
+            f"bessel-fountain-{part}.frag" for part in (
+                "rim", "emitter", "pump", "crowns", "lids", "sheet", "backdrop", "emitter-highlight",
+                "crowns-highlight", "lids-highlight", "crowns-clue", "lids-clue", "crowns-highlight-clue",
+                "lids-highlight-clue")),
+        "output": "docs/apps/bessel-fountain/package-manifest.json",
+    },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # The pin table: `static let pinnedShaderDigests: [String: String] = [` … the first line that is only `]`.
 PIN_TABLE = r"\b{name}\s*:\s*\[\s*String\s*:\s*String\s*\]\s*=\s*\[(?P<body>.*?)^\s*\]"
 # One pin entry inside the table: `"vertex": "f64c…",` (a value of 64 hex or the word RECORD, or anything else that
-# is then refused by name).
-PIN_ENTRY = re.compile(r'^\s*"(?P<name>[A-Za-z0-9-]+)"\s*:\s*"(?P<value>[^"]*)"\s*,?\s*$', re.MULTILINE)
+# is then refused by name). A name may hold a `.` (Bessel Fountain keys its pins by file name, `…-rim.frag`;
+# R03-G07-10 research R5); an entry wrapped after its colon matches too, since `\s*` spans the line break.
+PIN_ENTRY = re.compile(r'^\s*"(?P<name>[A-Za-z0-9.-]+)"\s*:\s*"(?P<value>[^"]*)"\s*,?\s*$', re.MULTILINE)
 
 
 def sha256_file(path: Path) -> str:

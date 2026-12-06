@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_real_pins_are_the_sixteen_names",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_locksmith_pin_name_is_refused",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_dotted_and_wrapped_entries_are_read",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_earlier_rows_keep_their_names",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_shader_names_per_row",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_recorded_minimal_tree_passes",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_changed_byte_fails",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_deleted_file_fails",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_new_file_fails",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_shader_pin_mismatch_fails",
+    "test_scripts.BesselFountainPackageManifestCheckTests.test_missing_pin_name_fails"
+  ],
+  "command": "python3 -m unittest -v test_scripts.BesselFountainPackageManifestCheckTests.test_real_pins_are_the_sixteen_names test_scripts.BesselFountainPackageManifestCheckTests.test_locksmith_pin_name_is_refused test_scripts.BesselFountainPackageManifestCheckTests.test_dotted_and_wrapped_entries_are_read test_scripts.BesselFountainPackageManifestCheckTests.test_earlier_rows_keep_their_names test_scripts.BesselFountainPackageManifestCheckTests.test_shader_names_per_row test_scripts.BesselFountainPackageManifestCheckTests.test_recorded_minimal_tree_passes test_scripts.BesselFountainPackageManifestCheckTests.test_changed_byte_fails test_scripts.BesselFountainPackageManifestCheckTests.test_deleted_file_fails test_scripts.BesselFountainPackageManifestCheckTests.test_new_file_fails test_scripts.BesselFountainPackageManifestCheckTests.test_shader_pin_mismatch_fails test_scripts.BesselFountainPackageManifestCheckTests.test_missing_pin_name_fails",
+  "elapsed_seconds": 0.16,
+  "exit_code": 1,
+  "finished": "2026-12-06T21:08:22+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.package-manifest-row.log",
+  "log_sha256": "e6809d3640a3d44d8d4389017eedb86690e884b959ad7e1ea58849facb602483",
+  "name": "package-manifest-row",
+  "started": "2026-12-06T21:08:22+00:00",
+  "timed_out": false
+}

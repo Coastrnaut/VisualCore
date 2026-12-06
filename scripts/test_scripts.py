@@ -10304,6 +10304,10 @@ ROUND_THREE_SHADER_NAMES = {
                                      "fragment-storm"),
     "r03-g05.color-alchemy-spires": ("vertex", "backdrop-vertex") + tuple(f"fragment-{i}" for i in range(9)),
     "r03-g06.gradient-locksmith": ("vertex", "backdrop-vertex") + tuple(f"fragment-{i}" for i in range(12)),
+    "r03-g07.bessel-fountain": ("vertex", "backdrop-vertex") + tuple(
+        f"bessel-fountain-{part}.frag" for part in (
+            "rim", "emitter", "pump", "crowns", "lids", "sheet", "backdrop", "emitter-highlight", "crowns-highlight",
+            "lids-highlight", "crowns-clue", "lids-clue", "crowns-highlight-clue", "lids-highlight-clue")),
 }
 
 
@@ -10752,6 +10756,45 @@ class GradientLocksmithPackageManifestCheckTests(RoundThreePackageManifestChecks
     def test_archipelago_pin_name_is_refused(self):
         # Locksmith's row expects its own fourteen names: an Archipelago-only name in the table is not accepted.
         self.check_foreign_pin_refused("fragment-island")
+
+
+class BesselFountainPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Bessel Fountain (feature R03-G07-10, T-R03G0710-019, T-R03G0710-020,
+    FR-R03G0710-007, 008; research R5): sixteen shader pins keyed by file name (a `.` in the name), some wrapped
+    after the colon; a Locksmith pin name in the Fountain's table is refused."""
+
+    GAME = "r03-g07.bessel-fountain"
+    PACKAGE = "Packages/ExperiencesRound03/BesselFountain"
+    OUTPUT = "docs/apps/bessel-fountain/package-manifest.json"
+    PINS = "ExperienceTests/BesselFountainGoldenFrameTests.swift"
+    STEM = "BesselFountain"
+    STEP = "package-manifest-r03-g07"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_sixteen_names(self):
+        self.check_real_pins()
+
+    def test_locksmith_pin_name_is_refused(self):
+        # The Fountain's row expects its own sixteen names: a Locksmith-only name in the table is not accepted.
+        self.check_foreign_pin_refused("fragment-11")
+
+    def test_dotted_and_wrapped_entries_are_read(self):
+        # A name with a `.` is one name, and an entry wrapped after its colon (as the Fountain's long names are)
+        # reads the same as a one-line entry.
+        one = "1" * 64
+        two = "2" * 64
+        text = ("struct T {\n    static let pinnedShaderDigests: [String: String] = [\n"
+                f'        "vertex": "{one}",\n'
+                f'        "bessel-fountain-rim.frag":\n            "{two}",\n'
+                "    ]\n}\n")
+        pins = self.tool.parse_shader_pins(text, "pinnedShaderDigests", ("vertex", "bessel-fountain-rim.frag"))
+        self.assertEqual(pins, {"bessel-fountain-rim.frag": two, "vertex": one})
+
+    def test_earlier_rows_keep_their_names(self):
+        # The widened name class adds the `.` only: every earlier row still names exactly its own pins.
+        for game in ROUND_THREE_SHADER_NAMES:
+            if game != self.GAME:
+                self.assertNotIn(".", "".join(self.tool.EXPERIENCES[game]["shader_names"]), game)
 
 
 class ColorAlchemySpiresDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):

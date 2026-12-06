@@ -169,11 +169,11 @@ content shortfall.
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0710-019 [US3] Lead widens `PIN_ENTRY`'s name class to `[A-Za-z0-9.-]+` and adds the Fountain row of
+- [X] T-R03G0710-019 [US3] Lead widens `PIN_ENTRY`'s name class to `[A-Za-z0-9.-]+` and adds the Fountain row of
   research R5 to `scripts/check_package_manifest.py` (the 16 names keyed in `BesselFountainGoldenFrameTests`; pins
   `pinnedShaderDigests`; curriculum `Core/Resources/BesselFountainCurriculum.json`) and its docstring; the six other
   rows' outputs unchanged (`check_package_manifest.py` for each exits 0) (FR-R03G0710-007, 008); run-check
-  `package-manifest-row`.
+  `package-manifest-row`. — Verified 2026-12-06: Verified 2026-12-06: package-manifest-row-2 exit 0 (11 tests: dotted and wrapped pins, 16 real pins, earlier rows unchanged); the six earlier rows' checks exit 0
 - [ ] T-R03G0710-020 [US3] Lead writes `docs/apps/bessel-fountain/package-manifest.json` with `--write` after the last
   source change, adds release-check step `package-manifest-r03-g07` and the regression part `package`, adds the
   `BesselFountainPackageManifestCheckTests` class (a dotted pin name and a wrapped entry accepted, a changed, a missing
