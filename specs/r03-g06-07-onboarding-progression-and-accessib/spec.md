@@ -474,8 +474,8 @@ copies the shared progress, list, hint, sentence or comfort code, or if it adds 
 
 - Host tests: the Locksmith progress configuration over solve sequences, the tutorial transcripts, the status
   sentences, hints on all 100 levels, the progress encoding and its refusals, the clue set, the wheel clash values,
-  the first view of all 100 levels at both phone aspects; the Helix, Ripple, Prism, Archipelago and Spires progress
-  tests unchanged.
+  the first view of all 100 levels at both phone aspects; the Helix, Ripple, Prism, Archipelago and Spires progress,
+  tutorial and feedback tests unchanged (they delegate to any lifted piece).
 - Simulator tests on iOS 27.2 and 26.5: the level-list and guide views (labels, refusals), the clue stills, the Reduce
   Flashing still, the Reduce Motion frames, the portrait first-view still, the progress digest; the R03-G06-05 lit
   stills and R03-G06-06 input stills unchanged.
