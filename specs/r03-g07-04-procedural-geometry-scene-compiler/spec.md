@@ -34,8 +34,8 @@ Canonical overrides:
     P 1 … 12 bounding Σ |level|; 1 … 4 slots, each fixed, amplitude-only or full, with its allowed modes, mode and
     level; 1 … R + 1 crowns, each a window low … high at one ring; 0 … 8 lids, each a ceiling over rings first … last),
     `BesselFountainBasin` (`heights`, `judge`), `BesselFountainPuzzle` (`isBoard`) and `BesselFountainPlay`.
-- **Shared features reused (never forked):** R03-F04 geometry in VisualCoreScenes (`Mesh.revolution`, `Mesh.tube`,
-  `Mesh.merged`, `MeshPlacement.sphere`, `MeshPlacement.flatPrism`, `Mesh.bevelledBox`, `MeshValidation`,
+- **Shared features reused (never forked):** R03-F04 geometry in VisualCoreScenes (`Mesh.revolution`, `Mesh.merged`,
+  `Mesh.sphere`, `Mesh.translated(by:)` (MeshPlacement.swift), `Mesh.bevelledBox`, `Mesh.validate`,
   `Mesh.digest`, `MeshBounds.sphere(enclosing:)`, `SphereFraming`); the scene helpers lifted in R03-G05-04 and
   R03-G06-04 (`SceneMeshBuild`, `SceneRowPlan`, `MeshOutline`); R03-F06 `BatchPlanner` and the Round 3 `FamilyBudget`
   table (family "Wave mathematics", tiers 0 … 3); the shared `ProjectedCoverage` (VisualCoreScenes) and
@@ -52,7 +52,7 @@ facts were checked read-only:
 - `Mesh.revolution(profile:segments:budget:)` turns a (radius, height) profile about +y, reverses a clockwise profile
   (shoelace over the profile closed along the axis), makes a point with radius ≤ 1e-9 one pole vertex, joins
   consecutive points only (no wrap from the last point to the first) and duplicates the seam vertex of each ring.
-- `MeshPlacement.sphere(centre:radius:segments:budget:)` is closed with (2s + 1)² vertices;
+- `Mesh.sphere(centre:radius:segments:budget:)` (MeshPlacement.swift) is closed with (2s + 1)² vertices;
   `Mesh.bevelledBox(size:radius:segments:budget:)` is closed after welding by position; `Mesh.merged`
   concatenates.
 - `SceneMeshBuild.closed(_:as:_:)` builds and validates a part with closure required; `SceneRowPlan.firstFitting(from:
@@ -272,7 +272,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   level beads, spheres for positive and flat discs for negative; the column's length shows the level limit L.
 - **FR-R03G0704-007**: The pump MUST become one closed part of P tiles at a fixed place beside the basin, the first
   Σ |level| of them tall (used) and the rest low, recording the pump and its use.
-- **FR-R03G0704-008**: Each tier 0 … 3 MUST have a detail row (revolution segments, sphere segments, tube sides) and
+- **FR-R03G0704-008**: Each tier 0 … 3 MUST have a detail row (revolution segments, sphere segments, bevel segments) and
   the scene MUST fit that tier's "Wave mathematics" budget as planned by the shared batch planner. When it does not,
   the compiler MUST step down to the next row and record it, and MUST refuse with `.budget` if the last row does not
   fit. Ring heights, sleeves, slabs, beads and tiles are never dropped.
@@ -302,7 +302,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - **Scene part**: kind (basin, fountain, crowns, lids, emitter, pump), index, mesh, colour role and its records.
 - **Scene snapshot**: the parts in order, the ring heights, the crown, lid, slot and pump records, the tier, the
   detail row, the bounding sphere and the digest.
-- **Detail table**: per tier, the revolution segments, sphere segments and tube sides.
+- **Detail table**: per tier, the revolution segments, sphere segments and bevel segments.
 - **Level mesh cache**: the meshes that depend on the level and detail row only, keyed by level fingerprint and row.
 
 ## Success Criteria *(mandatory)*
@@ -369,7 +369,7 @@ inputs.
 ## Rejection as a duplicate
 
 This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: it must call the shared revolution,
-tube, sphere, box, merge, validation, bounds and batch-planning functions and the shared scene helpers, not copy them.
+band, sphere, box, merge, validation, bounds and batch-planning functions and the shared scene helpers, not copy them.
 It is also rejected if it adds a private copy of the coverage mask or of the part drawing, reuses another game's scene
 types, or keeps a private helper another game would copy instead of lifting it to VisualCore.
 
