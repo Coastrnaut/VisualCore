@@ -230,15 +230,15 @@ the greyscale stills.
   with its `--sources`, one folder per call (`--name api-documented`). — Verified 2026-12-06: api-check exit 0 (6133 declarations, baseline matches); api-documented exit 0 for GradientLocksmith Core, Scene, Experience and the five adopters' Core folders.
 - [X] T-R03G0607-029 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
   VisualCore changed. — Verified 2026-12-06: reference-1 exit 0 and reference-2 exit 0 (engine xcframework, projectM iOS sim build and clean; ANGLE rendering and projectM reference on iOS 27 and 26).
-- [ ] T-R03G0607-030 Docs:
+- [X] T-R03G0607-030 Docs:
   - the README R03-G06 row and totals;
   - `Packages/VisualCore/README.md` (`GuideHintRoute`, `LevelProgress.cardNotes`);
   - `docs/automatedtesting.md`;
   - the Gradient Locksmith package manifest if one exists, else none;
-  - `scripts/validate_docs.py` (`--name docs`).
+  - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-06: Verified 2026-12-06: README R03-G06 row (R03-G06-07 pass sentence, guide spec link) and totals (57 round-three game features); VisualCore README and testing doc updated at T-019..T-025; no Gradient Locksmith package manifest exists; validate_docs.py exit 0 (docs check).
 - [X] T-R03G0607-031 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: script-tests exit 0 (359.6 s, run alone; ledger tree unchanged).
-- [ ] T-R03G0607-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
+- [X] T-R03G0607-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push. — Verified 2026-12-06: Verified 2026-12-06: converge round 1 appended nothing (copy check: shapes only); catalog check exit 0 (last); sealed 31 passing; recorded pass.
 
 ## Dependencies
 
