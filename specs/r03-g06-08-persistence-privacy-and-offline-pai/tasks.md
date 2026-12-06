@@ -191,9 +191,9 @@
   including their privacy audits at 0 (SC-R03G0608-005), are the adopt-a and adopt-b runs of T-008. — Verified 2026-12-06: 2026-12-06: ci-local-a and vc-host exit 0; the other games' suites and audits are adopt-a and adopt-b (exit 0)
 - [ ] T-R03G0608-026 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
-- [ ] T-R03G0608-027 Docs: README R03-G06 row (with the record), VisualCore README (`BundledCatalogCache`),
+- [X] T-R03G0608-027 Docs: README R03-G06 row (with the record), VisualCore README (`BundledCatalogCache`),
   `docs/automatedtesting.md` (Locksmith persistence suites, the lift's unchanged-bytes proof); then `--name docs`
-  (`validate_docs.py`).
+  (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06: VisualCore README (BundledCatalogCache) and docs/automatedtesting.md updated; docs exit 0; the README R03-G06 row is updated with the record
 - [ ] T-R03G0608-028 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0608-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last (`--name catalog`), seal, record, update the README and push.

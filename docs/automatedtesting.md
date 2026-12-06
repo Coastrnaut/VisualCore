@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G06-06: a second convergence round shares the coded-part cache, touch wrappers, session-test host, F015 body and accessibility checks; still suites run apart like memory suites, no mutating calls inside #expect, a twist session, sphere framer, history commands, input-test kit and lit-drawing glue shared; ring-twist camera form and seven more twist-control lifts adopted by five games with unchanged digests, a generic scene interaction view, highlight variants that keep the unselected stills byte-equal, pins measured over the glass they stand on; R03-G06-05: shared vertex code and its GLSL twin adopted by Color Alchemy Spires with stills unchanged, three copy-check rounds of lifts with stills byte-equal, masks for parts standing on glass, a darker metal cap; R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-06 (R03-G06-08: a shared load-once catalog cache adopted by five games with unchanged suites, a restore check by drive tree, digest pins that fail when empty; R03-G06-06: a second convergence round shares the coded-part cache, touch wrappers, session-test host, F015 body and accessibility checks; still suites run apart like memory suites, no mutating calls inside #expect, a twist session, sphere framer, history commands, input-test kit and lit-drawing glue shared; ring-twist camera form and seven more twist-control lifts adopted by five games with unchanged digests, a generic scene interaction view, highlight variants that keep the unselected stills byte-equal, pins measured over the glass they stand on; R03-G06-05: shared vertex code and its GLSL twin adopted by Color Alchemy Spires with stills unchanged, three copy-check rounds of lifts with stills byte-equal, masks for parts standing on glass, a darker metal cap; R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -165,6 +165,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A sentence several games show lives once in `GuideSentences` (VisualCoreSimulation, which every Core and Scene
     target can import); `GuideSentencesTests` pin the bytes, and each game's own feedback and clue suites, unchanged,
     prove the delegation kept its wording.
+- **A shared load-once catalog cache and a restore check by drive tree** (R03-G06-08, 2026-12-06).
+  - `BundledCatalogCacheTests` (VisualCore host, `--filter BundledCatalogCacheTests`) pin the load-once rule: one
+    loader call over three reads, the same typed failure on every read, first-match level lookup. The five adopters'
+    unchanged suites (`adopt-a`: Helix, Ripple, Prism; `adopt-b`: Archipelago, Spires) and their rewritten package
+    manifests are the proof that every save byte, digest, refusal code and control list stayed the same.
+  - Gradient Locksmith's persistence suites (`--filter
+    'GradientLocksmith(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`, host and both
+    simulators) accept every offset setting the drive tree reaches by budget-bounded free-wheel turns on gl-081 and
+    gl-082 (`PROBE drive-tree-offsets`, 649 and 1,665 settings) and refuse each with a geared follower bumped one step.
+  - The 12 saved states are built from catalog witnesses and named turns only; their save and state digests were
+    pinned after two agreeing host runs, and the pins test fails on an empty pin, so a skipped comparison cannot pass.
+  - `PROBE offline-completion 100/100 bytes=39908` and `PROBE worst-case-save bytes=55500` (800 kept actions at their
+    longest form) are printed, not timed on CI. `GradientLocksmithPersistenceStillTests` (simulator) prove the restored
+    gl-081 and the last watched step of gl-041 byte-equal to their directly drawn frames.
+  - A control count in a plan is checked against the shared tail: `PuzzleCoreParts.tailControls` gives 11 ids, so a
+    game with one game control has 12 (the research said 13 while listing 12).
 - **A shared hint route, a shared card-notes loader, and a hint proof on geared locks** (R03-G06-07, 2026-12-06).
   - `GuideHintRouteTests` and `LevelProgressCardNotesTests` (VisualCoreSimulation, host) pin the route's order (ladder
     level, ended play, one solve, cost against the moves left) and the notes by catalog index. The five adopters'
