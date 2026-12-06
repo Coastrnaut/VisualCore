@@ -112,7 +112,8 @@
   triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l; the snapshot's meshes are uncoded, so the codes
   come from `FountainPartCodes.coded(_:level:setting:)` at scale 32 for crowns and 16 otherwise — analysis A1),
   `pick` over `ScenePicker.touchHit`, the dial split through `SceneHitSplit` (fallback: mode), the crown, slab and ring
-  split through `SceneNearest`, `twist(slot:…)` over the camera form (axis −y, centre the emitter axis at b + 0.06, radius 0.24), `target(_:level:)`.
+  split through `SceneNearest`, `twist(slot:…)` over the camera form (axis −y, centre the emitter axis at b + 0.06,
+  radius 0.24), `target(_:level:)`.
 
 ## Phase 3: US1 — Sweep an emitter's dial (P1)
 
