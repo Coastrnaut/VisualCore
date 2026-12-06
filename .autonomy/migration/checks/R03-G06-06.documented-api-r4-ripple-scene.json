@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/RippleClockwork/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/RippleClockwork/Scene",
+  "elapsed_seconds": 1.217,
+  "exit_code": 0,
+  "finished": "2026-12-06T04:57:00+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r4-ripple-scene.log",
+  "log_sha256": "50ba2b393161287f3c743f604b3ddab5b35a1fd328ce54fa3e1b7412a0625151",
+  "name": "documented-api-r4-ripple-scene",
+  "started": "2026-12-06T04:56:59+00:00",
+  "timed_out": false
+}

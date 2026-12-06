@@ -401,7 +401,7 @@ and the lit drawings' one-line `RadialBackdropFrame` forwarders are shapes, not 
 - [X] T-R03G0606-053 Lift the F011 accessibility-turn fault body of Harmonic Helix and Ripple Clockwork (increment and
   activate the element, the forwarded control and result, the bare digest, a non-blank frame, close) into
   `FaultChecks` with tests; both delegate per FR-R03G0606-008, FR-R03G0606-012 (partial: two ~13-line copies). — Verified 2026-12-05: 2026-12-05: r4-f011-27, r4-f011-26 (FaultChecksAccessibilityTurnTests); five games adopt (plan I18); r4-core-27/r4-core-26 (592 probes each, equal to round 3), r4-still-27/26 (60 unchanged), r4-mem-27/26, r4-host-a, r4-host-b
-- [ ] T-R03G0606-054 Closing checks again after T-048 … T-053 (API baseline, documented API, package manifests, docs,
+- [X] T-R03G0606-054 Closing checks again after T-048 … T-053 (API baseline, documented API, package manifests, docs,
   VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the reference
   regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last) per
-  T-R03G0606-047 (partial: reopened by the convergence work).
+  T-R03G0606-047 (partial: reopened by the convergence work). — Verified 2026-12-06: 2026-12-05/06: public-api-r4 (6126 declarations), documented-api-r4-* (12), manifest-r4-* (5), r4-visualcore, r4-host-a, r4-host-b, r4-core-27/26, r4-still-27/26, r4-mem-27/26, r4-reference-1, r4-reference-2, script-tests-r4 (alone), autocreator-r4, catalog-r4 (last); all exit 0
