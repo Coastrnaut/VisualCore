@@ -171,8 +171,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [ ] T-R03G0704-019 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
   `check_public_api.py --update` then `--name api`, `--name documented-api-scenes` and `documented-api-bf` for the
   game's sources, and the reference regression in two chunks `--name reference-1`, `reference-2`.
-- [ ] T-R03G0704-020 Docs: the VisualCore README names `Mesh.band`; the README R03-G07 row and package table; a
-  `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`).
+- [X] T-R03G0704-020 Docs: the VisualCore README names `Mesh.band`; the README R03-G07 row and package table; a
+  `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06: VisualCore README names Mesh.band, README package table names BesselFountainScene and BesselFountainExperience, testing doc entry; docs exit 0 (the R03-G07 row gains the pass text at record)
 - [ ] T-R03G0704-021 `--name script-tests` (`test_scripts.py`), run alone.
 - [ ] T-R03G0704-022 After the push, confirm with `gh run list` that a `ci` run including BesselFountainScene passes and
   record the `round03-host-tests` duration against its 45-minute limit in research D12; above 80 % (36 min), split the
