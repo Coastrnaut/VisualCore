@@ -64,6 +64,52 @@ highlight-clue variants) and `GradientLocksmithInputView` (touch drags of a free
 whose increment and decrement turn it, a static element per pin) (Experience). Curriculum fact for a counterexample:
 gl-037 has turn budget 8 and a certified turn count of 5.
 
+### Session 2026-12-06 (clarify)
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Curriculum facts read: gl-001 has turn budget 5 and one certified turn (wheel 1 by +1, one changed wheel);
+gl-100 has turn budget 14 and 12 certified turns over three changed wheels. The five earlier games' session tests are
+516 … 612 lines each on the shared `PuzzleSessionScript`, `PuzzleSessionTail` and `PuzzleSessionHosting`.
+
+- Q: Which frames form the golden set, at what size? → A: as in Color Alchemy Spires: one level per band (gl-001,
+  gl-021, gl-041, gl-061, gl-081) at their stored target settings, each at tiers 0 … 3, plus the hero frame gl-100 at
+  its target, tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, clues off, no
+  highlight, no celebration, the R03-G06-05 framing; keys `<level>-t<tier>` and `hero`, in the shared manifest (schema
+  1, SHA-256 of the RGBA bytes). Rejected: every level (2,100 frames, slow); frames with the shared glow graph (a
+  shared post-process already pinned by its own tests); a later beat (belt travel and ring pulse are pinned by the
+  parity grids at beats 0 and 120). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `LockRegression.check(catalog:digest:)` on the shared `RegressionCheck`, returns the shared regression failures
+  (`level <id> <part>`, parts witness, budget, fewest, moves, unique, target, digest; `moves` compares the solver's
+  turn list with the stored one, since the stored turns are what the replay plays; `fewest` compares the turn count
+  and the changed-wheel count); the host test applies each catalog alteration kind to an in-memory copy and expects
+  exactly the named failure; save byte and kept solution reuse the R03-G06-08 strict restore in a Scene host test.
+  The 14 expanded shader sources (the two vertex stages and the twelve fragment programs, with the shared includes
+  expanded) are pinned by SHA-256 through the shared shader source pins. Rejected: mutating files on disk (unsafe in a
+  shared tree); pinning unexpanded sources (a shared include edit would pass unnamed). Impact: FR-003; SC-002;
+  counterexamples 1 and 2.
+- Q: What does the integration session do? → A: Spires' 12 checkpoints in Locksmith's terms on one simulator host:
+  fresh prepare (gl-001); tutorial step 1; a refused stale tick; a turn of wheel 1 by one sector against the solving
+  direction by a touch drag through the input view; a further turn of wheel 1 by the VoiceOver decrement of its
+  adjustable element; a commit that does not open (the status names the first failure); undo; restart, the solving
+  turn and commit of gl-001; save; restore into a new core and view; watch start; watch to the end and stop. Each
+  checkpoint records its name, the core digest, the SHA-256 of a 128 × 128 lit frame (beat 0) and the accessibility
+  value of the status element in `session-transcript.json` (schema 1), written only with `VC_WRITE_GOLDENS=1`.
+  Rejected: a UI test through the app (the app links the game only at X-R03-G06); random play (not reproducible).
+  Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G05-09 are used
+  unchanged; Gradient Locksmith adds only its own settings and fixtures. The plan compares Spires' regression files
+  read-only with the four earlier games' (the round-three copy check over Regression, Golden, GoldenFrame, Session,
+  Memory and LookParity files); any body a sixth game would copy is lifted into the shared packages with the five
+  games' committed fixtures, pins and outputs unchanged byte for byte. Rejected: a copy in Locksmith (owner ruling
+  2026-12-03); regenerating the earlier games' fixtures. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Spires: 12 cycles of open (seed
+  0, gl-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close, through the shared `FootprintCycles`
+  loop; the lit and geometry drawings' `gpuParts` are 0 after each warning and close; the footprint after each cycle
+  stays within 16 MB of cycle 1 only when the suite runs in its own process
+  (`TEST_RUNNER_GRADIENT_LOCKSMITH_MEMORY_ISOLATED=1`, set by the regression command); the GPU object checks always
+  apply. Rejected: a fixed absolute bound (simulator noise). Impact: FR-009; SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Gradient Locksmith that keeps working: every one of the 100 locks stays
