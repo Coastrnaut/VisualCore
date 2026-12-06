@@ -69,13 +69,13 @@
   r03-g02.ripple-clockwork. Evidence: `--name host-adopt` (`--filter "GradientLocksmithCoreTests|
   ColorAlchemySpiresCoreTests|HarmonicArchipelagoCoreTests|PrismSymphonyCoreTests|RippleClockworkCoreTests"`; the
   per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games. — Verified 2026-12-06: 2026-12-06, run-checks host-adopt (5 games' core suites, byte equality and pins unchanged) and manifest-<game> x5 exit 0
-- [ ] T-R03G0703-009 (lead) `R3/Package.swift`: `BesselFountainCore` gains `resources:
+- [X] T-R03G0703-009 (lead) `R3/Package.swift`: `BesselFountainCore` gains `resources:
   [.copy("Resources/BesselFountainCurriculum.json")]`. Until the first compile the file holds `{}` in the working tree
-  only; this task is committed and ticked together with T-R03G0703-015, which replaces the file.
+  only; this task is committed and ticked together with T-R03G0703-015, which replaces the file. — Verified 2026-12-06: 2026-12-06, Package.swift resources entry for BesselFountainCore; committed with the resource
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair basins (P1) 🎯
 
-- [ ] T-R03G0703-010 [P] [US1] [US3] Write tests first in `Tests/BesselFountainCompilerTests.swift` (agent B):
+- [X] T-R03G0703-010 [P] [US1] [US3] Write tests first in `Tests/BesselFountainCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a full slot, a fixed slot, a binding pump, a trough,
     a lid), `level(from:id:budget:)` gives the recipe's rings, limit, pump, kinds, modes, start terms, crowns and lids
     exactly.
@@ -94,17 +94,17 @@
     1; on accepted levels of at most 4,096 settings an in-test brute force with the public judgement agrees.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and budget, and for a level and
     its twin with two slots exchanged (spec counterexample 2), and differs when a crown window moves;
-    `ideas(_:witness:)` follows the contract's idea-use rules for one level per idea.
-- [ ] T-R03G0703-011 [US1] [US3] Write `Core/BesselFountainCompiler.swift` (agent B) per the contract and research D2,
+    `ideas(_:witness:)` follows the contract's idea-use rules for one level per idea. — Verified 2026-12-06: 2026-12-06, 16 tests in BesselFountainCompilerTests; run-checks host-core and host-core-r2 exit 0
+- [X] T-R03G0703-011 [US1] [US3] Write `Core/BesselFountainCompiler.swift` (agent B) per the contract and research D2,
   D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`, `undecided`,
   `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`, `untaught`; bands
   through `CurriculumBandAssembly.assemble`; ids through `CurriculumText.levelID(prefix: "bf", index:)`;
   `compileBand` uses global level indices so `compile` equals its 5 bands; a geometry key repeated across bands throws
-  `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`; `--name documented-api-core` over `Core`.
+  `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`; `--name documented-api-core` over `Core`. — Verified 2026-12-06: 2026-12-06, agent B draft installed; run-checks host-core, host-core-r2 and documented-api-core exit 0
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0703-012 [P] [US2] [US4] [US5] Write tests first in `Tests/BesselFountainCurriculumTests.swift` (agent C),
+- [X] T-R03G0703-012 [P] [US2] [US4] [US5] Write tests first in `Tests/BesselFountainCurriculumTests.swift` (agent C),
   compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0703-001, 003).** 100 entries, 20 per band in band order, ids `bf-001` … `bf-100`; every witness
@@ -125,23 +125,23 @@
     standard seed.
   - **Refusals (SC-R03G0703-007).** At least 6 with `r3-g07.curriculum`: shape ranges, failing authored recipes, an id
     that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
-    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0703-013 [US2] [US4] [US5] Write `Core/BesselFountainCurriculum.swift` (agent C): the types of the data
+    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. — Verified 2026-12-06: 2026-12-06, 27 tests in BesselFountainCurriculumTests; run-checks host-core and host-core-r2 exit 0
+- [X] T-R03G0703-013 [US2] [US4] [US5] Write `Core/BesselFountainCurriculum.swift` (agent C): the types of the data
   model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 32; slack
   0 … 10"), `FountainCurriculumManifest.standard` (id `bessel-fountain`, a fixed 64-bit seed, the spec band table, 10
   authored recipes per the spec's Ideas and research D7), JSON per research D5 through `CurriculumDocument` with
   `CanonicalJSON.encoder`, the digest of clarification 4 through `CurriculumText.catalogDigest`, `decode` with schema
   and digest checks, `load()` through `CurriculumText.resourceData(bundle: .module, name:)`; manifest checks through
-  the shared `CurriculumManifestCheck`.
+  the shared `CurriculumManifestCheck`. — Verified 2026-12-06: 2026-12-06, agent C draft installed (10 authored recipes); run-check host-core exit 0
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0703-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
+- [X] T-R03G0703-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
   not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
   clarification 2 (never the checks), recording each change in research.md §Tuning and the spec table. Evidence: the
-  rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0703-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
-  and run `--name host-core-r2` (all pass, byte equality holds).
+  rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-06: 2026-12-06, no tuning needed: all bands filled, 174 rejections, medians 1/3/4/6/7.5; research Tuning
+- [X] T-R03G0703-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-06: 2026-12-06, resource written with VC_WRITE_CURRICULUM, digest equal in two host runs and pinned; run-check host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 

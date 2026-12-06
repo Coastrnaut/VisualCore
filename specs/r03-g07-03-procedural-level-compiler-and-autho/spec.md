@@ -87,12 +87,12 @@ arise either (no device work before ImplementationLock-100).
   - The start is the target moved by drawn steps of the adjustable slots (mode steps over the list, level steps
     within ±L and the pump); the solver's least step count from that start must lie in the band's move range.
   - **Uniqueness repair:** while the solver reports more than one raising setting, the first raising setting other
-    than the target in `witness.certificate.solutions` (its odometer order) is the competitor; a crown is added at
-    the first ring, by ring order, where the competitor's height differs from the target's and that carries no crown,
-    with the target's height and a half-width below that difference, or, when every such ring already carries a
-    crown, the first such crown is narrowed around the target's height so the competitor's height falls outside; up
-    to the band's crown maximum. A candidate still ambiguous, or whose competitor has the target's height at every
-    ring, is rejected as `ambiguous`; without a listed competitor (certificate nil) it is rejected as `uncertified`.
+    than the target in `witness.certificate.solutions` (its odometer order) is the competitor; at the first ring, by
+    ring order, where the competitor's height differs from the target's, a crown around the target's height with a
+    half-width below that difference replaces the crown already on that ring, or is added when the ring carries none
+    and the crown count is below the band's maximum (research D3; at most 17 rounds). A candidate still ambiguous,
+    one that would need a crown past the maximum, or whose competitor has the target's height at every ring, is
+    rejected as `ambiguous`; without a listed competitor (certificate nil) it is rejected as `uncertified`.
   - **Fallback (planning probe):** if a band's `undecided` or `uncertified` rejections keep it from filling within its
     attempts, the probe narrows that band in this order: fewer full-slot modes, then a smaller limit, then fewer
     slots; the narrowed values are recorded in research and the table here. No band is ever widened beyond the

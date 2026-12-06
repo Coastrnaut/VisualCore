@@ -128,3 +128,12 @@
 - **Decision:** one band per test case; the brute force with the public judgement and `PuzzleValidator.certify` on
   the levels of at most 4,096 settings (every probe draft qualifies); every certificate re-checked with
   `verifyCertificate`. Each class stays under 30 s on the host (measured; the probe's 300 solves took 0.19 s).
+
+## Tuning
+
+- **First compile (2026-12-06, host, debug build, run-checks `host-core` and `host-core-r2`).** Every band filled at
+  the standard manifest's 2,000 attempts per level; 174 rejections in all; the test prints
+  `PROBE curriculum-compile-seconds` 0.040, 0.085, 0.192, 0.347 and 0.403 for bands 1 … 5; band medians of witness
+  steps 1, 3, 4, 6, 7.5 (strictly rising); 100 of 100 levels brute-forced (largest space 1,372 settings); the
+  resource is 76,511 bytes; digest `0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf`, equal in the
+  writing run and two host runs, pinned. No attempt limit, authored recipe or band was changed.

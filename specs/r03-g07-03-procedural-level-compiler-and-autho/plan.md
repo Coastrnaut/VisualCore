@@ -211,6 +211,10 @@ coverage 12/12 FR and 8/8 SC; no constitution conflict (pure logic, no GL, no de
 - **A5 (T-R03G0703-008).** Bessel Fountain has no package manifest yet (`docs/apps` holds none); only the five
   adopters' manifests are rewritten. Gradient Locksmith now has one (written at R03-G06).
 
+- **A6 (spec clarification 2, implement, 2026-12-06).** The repair text now states research D3's rule, the one the
+  probe measured and the compiler implements: the crown at the first differing ring is replaced or added (below the
+  crown maximum), not added at the first uncrowned differing ring; at most 17 rounds (the most crowns a level holds).
+
 Stale assumptions to verify before execution: the baseline commit of T-001 is R03-G07-02's record; the probe figures
 (research D6) are from the debug host build and are not re-run unless the band table changes.
 
