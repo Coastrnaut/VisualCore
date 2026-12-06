@@ -28,7 +28,9 @@ Spires, the latest hue game; R03-G03-07 Prism Symphony, the first). Public APIs 
 
   The five adopters map their solver result onto `GuideSolveOutcome` and the route onto their own hint enum; their
   `witnessHint` bodies keep everything after the cost check. Harmonic Helix passes `max(level, 1)` (its ladder starts
-  at 1) and its change count as the cost.
+  at 1) and its change count as the cost, and maps `solvedAlready` → `.none`, `undecided` → `.notFound`,
+  `unsolvable` → `.noAnswer` (its present answers). Every adopter maps its solver's `trivial(_)` and
+  `undecided(work:)` onto the payload-free `GuideSolveOutcome` cases; no hint reads those payloads.
 - **Rationale:** the owner's 2026-12-03 ruling lifts any helper a second game would copy; six copies of one dispatch
   is exactly the drift the ruling forbids. Each adopter's hint, tutorial and progress tests pin the behaviour
   unchanged.

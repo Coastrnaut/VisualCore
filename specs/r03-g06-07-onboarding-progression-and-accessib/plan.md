@@ -56,8 +56,9 @@ unless that test fails.
   - VisualCoreSimulation gains two files (L1, L2); no new dependency edge.
   - GradientLocksmithCore needs nothing new: `LevelProgression`, `TutorialContract`, `GuideSentences` and the new
     `GuideHintRoute` are in VisualCoreSimulation, which it already has.
-  - GradientLocksmithScene and its tests gain `VisualCoreExperience` (for `AccessibilityChoice`, `GuideComfort`);
-    GradientLocksmithScene already has `VisualCoreParameters` (`HueGlyphClue`).
+  - GradientLocksmithScene gains `VisualCoreExperience` (`GuideComfort`, `GuideRefusalCue`, `GuideCuePresentation`)
+    and `VisualCoreSimulation` (`GuideSentences.clueNotice` behind `LockComfortMapping.notice`); its tests gain
+    `VisualCoreExperience`. GradientLocksmithScene already has `VisualCoreParameters` (`HueGlyphClue`).
   - GradientLocksmithExperience already has `VisualCoreUI` (since R03-G06-06) and `VisualCoreRendering`
     (`HueClueUniforms`); its tests gain `VisualCoreExperience` and `VisualCoreSimulation`.
   - GradientLocksmithCoreTests gains `resources: [.copy("Fixtures")]`.
@@ -266,6 +267,33 @@ blocks at a clash carry identical glyphs that the eye may read as one block.
 
 Agents draft in `scratchpad/g0607/<letter>/`. They do not build or commit. The lead installs, builds, retests, ticks
 and commits.
+
+## Analysis amendments (2026-12-06)
+
+Checked against the source of `Package.swift` (the Locksmith and Spires targets), `GuideComfort.swift`
+(`GuideRefusalCue`, `GuideCelebration.cue`), `HueClueUniforms.write`, `vc/hueclue.glsl`, `LockPinUniforms` (the
+packed pins), `GradientLocksmithShaders` (programs 0 … 7, `programSources`), `GradientLocksmithSolver`
+(`LockSolverResult`, `LockWitness`), `HintLadder.maximumLevel` and the five adopters' `hint` functions.
+
+- **A1 (packages):** `LockComfortMapping.notice` calls `GuideSentences.clueNotice` (VisualCoreSimulation), which
+  GradientLocksmithScene did not link (Spires' Scene links both). Scene gains VisualCoreExperience and
+  VisualCoreSimulation. Technical Context and T-002 corrected.
+- **A2 (AccessibilityChoice):** the type exists in both VisualCoreSimulation and VisualCoreExperience; a Scene file
+  importing both must not name it unqualified. Locksmith Scene needs only `GuideComfort`, `GuideRefusalCue` and
+  `GuideCuePresentation`; the rationale is corrected.
+- **A3 (first-view points):** SC-008 named "peg head centre"; clarification 4, research D1 and US5 name the top of
+  every peg head. SC-008 aligned.
+- **A4 (route mappings):** Harmonic Helix answers an ended solve with `.none`, a refused or undecided solve with
+  `.notFound` and an unsolvable one with `.noAnswer`; the route's cases map onto those unchanged. The Locksmith
+  solver's `trivial` carries a witness and `undecided` its work; both map onto the payload-free outcome cases.
+  Research D2 records it.
+- **Verified unchanged:** the packed pin value is the shown hue + 1 when held and −(demanded hue + 1) when unheld,
+  so |p| − 1 is the demanded hue in both cases (the clue design of D4); `HueClueUniforms.write` takes one cell
+  per call, so the wheel and pins clue programs each write their own; `vc_hueClueSurface` rounds a raw step,
+  which `u_hues` and the pins carry; the Spires clue programs include `vc/hueclue.glsl` only under their
+  `#ifdef`, the pattern D9 follows.
+- **Stale assumptions to verify before execution:** T-001's baseline (`git diff 9c98c6ed7..HEAD -- Packages` empty);
+  the R03-G06-06 lit and input digests as pinned at its record; no newer adopter change since R03-G06-06.
 
 ## Complexity Tracking
 

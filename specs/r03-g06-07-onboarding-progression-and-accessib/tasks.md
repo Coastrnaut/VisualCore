@@ -51,8 +51,9 @@
   commit. Re-read the R03-G05-07 lessons (variants keep base programs byte-identical; converge lifted tutorial,
   sentence and notice bodies). Expected: `git diff 9c98c6ed7..HEAD -- Packages` is empty.
 - [ ] T-R03G0607-002 (lead) `Packages/ExperiencesRound03/Package.swift`: GradientLocksmithScene, its tests and the
-  experience tests gain `.product(name: "VisualCoreExperience", package: visualCore)`; the experience tests also
-  `VisualCoreSimulation` (the progress digest); GradientLocksmithCoreTests gains `resources: [.copy("Fixtures")]`.
+  experience tests gain `.product(name: "VisualCoreExperience", package: visualCore)`; GradientLocksmithScene and
+  the experience tests also `VisualCoreSimulation` (the clue notice's `GuideSentences`; the progress digest);
+  GradientLocksmithCoreTests gains `resources: [.copy("Fixtures")]`.
   Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host (`--name host-build`).
 
 ## Phase 2: Foundational (shared VisualCore lifts)

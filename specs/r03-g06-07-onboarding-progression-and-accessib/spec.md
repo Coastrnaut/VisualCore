@@ -397,12 +397,12 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **SC-R03G0607-007**: The canonical encoding of 6 Locksmith fixture progresses has the same SHA-256 on the host and
   both simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple, Prism,
   Archipelago and Spires progress digests are unchanged.
-- **SC-R03G0607-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every block top and peg head centre
-  projects at least 22 points inside every edge of the first view (200 of 200 views); at a square view the first view
-  equals the R03-G06-05 camera bit for bit, and the R03-G06-05 look digest, lit stills and the R03-G06-06 interaction
-  digests and input stills are unchanged. GL stills of the clue frames (3 levels), the Reduce Flashing celebration end
-  frame and a portrait first view are stored per runtime with their SHA-256 and differ between the runtimes by at
-  most 2/255 per channel.
+- **SC-R03G0607-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, the centre of every glass block's top
+  face and the top of every peg head (clarification 4) projects at least 22 points inside every edge of the first view
+  (200 of 200 views); at a square view the first view equals the R03-G06-05 camera bit for bit, and the R03-G06-05 look
+  digest, lit stills and the R03-G06-06 interaction digests and input stills are unchanged. GL stills of the clue frames
+  (3 levels), the Reduce Flashing celebration end frame and a portrait first view are stored per runtime with their
+  SHA-256 and differ between the runtimes by at most 2/255 per channel.
 
 ## Non-functional guardrails
 
