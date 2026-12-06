@@ -155,11 +155,11 @@
 - [X] T-R03G0703-019 Docs: `docs/automatedtesting.md` (the shared assembly, the probe, the Bessel Fountain curriculum
   resource) and the README R03-G07 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: 2026-12-06, docs/automatedtesting.md and README R03-G07 row; run-check docs exit 0
 - [X] T-R03G0703-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-06: 2026-12-06, run-check script-tests exit 0, run alone
-- [ ] T-R03G0703-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
+- [X] T-R03G0703-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
   watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if it has
-  not finished, in research.md §Tuning (SC-R03G0703-008).
-- [ ] T-R03G0703-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
-  (`--name catalog`), seal and record.
+  not finished, in research.md §Tuning (SC-R03G0703-008). — Verified 2026-12-06: 2026-12-06, ci run on fcfc43be1: checks and simulator-build success, host jobs in progress at record; research Tuning
+- [X] T-R03G0703-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
+  (`--name catalog`), seal and record. — Verified 2026-12-06: 2026-12-06, converge round 1 appended T-023 (done), round 2 converged; run-check catalog exit 0
 
 ## Phase 7: Convergence
 

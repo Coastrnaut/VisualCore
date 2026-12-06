@@ -137,3 +137,6 @@
   steps 1, 3, 4, 6, 7.5 (strictly rising); 100 of 100 levels brute-forced (largest space 1,372 settings); the
   resource is 76,511 bytes; digest `0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf`, equal in the
   writing run and two host runs, pinned. No attempt limit, authored recipe or band was changed.
+- **CI (2026-12-06, T-R03G0703-021).** The `ci` run on the commit holding the resource (fcfc43be1) passed `checks`
+  and `simulator-build`; `round03-host-tests`, both `round02-host-tests` halves, `host-tests` and `app-build` were
+  in progress at the record. Its outcome is read with `gh run list` before the next gate's first push.
