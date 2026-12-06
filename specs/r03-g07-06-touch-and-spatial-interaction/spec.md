@@ -150,8 +150,9 @@ gives the same play state whatever the input method.
   - **Fallback:** when the lit drawing has fallen back to the unlit drawing, no highlight is drawn; the preview still
     shows the previewed setting, the selection is shown by the accessibility value and announced, and play continues.
 - Q: Which text and cue does each refusal give (the fixed table of FR-R03G0706-009)? → A (the cues are the rules' own
-  `ActionRejected.cue`): `levelEnded` — the shared level-ended text (`SceneAnnouncements.solved` for a solved play,
-  `SceneAnnouncements.outOfMoves` for a failed one); `staleTick` — nothing; `unknownControl`, `badDirection` —
+  `ActionRejected.cue`): `levelEnded` — the ended-level text (`SceneAnnouncements.levelEnded(failed:)` for a solved
+  play or one failed with `noMovesLeft`; "No setting raises this fountain" for one failed with `impossible`);
+  `staleTick` — nothing; `unknownControl`, `badDirection` —
   `SceneAnnouncements.notPossible`; `fixedSlot` — "Slot s + 1 is fixed"; `modeLocked` — "Slot s + 1 plays one mode —
   change its level"; `levelLimit` — "Slot s + 1 is at its limit, level ±L"; `pumpOverrun` — "The pump is full — lower
   another slot first"; `budgetExhausted` — `SceneAnnouncements.noMovesLeft`; `nothingToUndo` / `nothingToRedo` — the
@@ -160,13 +161,32 @@ gives the same play state whatever the input method.
   after undo, redo or restart, the selection's reading, or nothing with no selection; after a commit,
   `SceneAnnouncements.solved` when it rises, for `blocked(.crownUnmet(ring: k))` "Not risen yet — the crown at ring
   k is not reached", for `blocked(.lidContact(lid: l, ring: k))` "Not risen yet — lid l + 1 touches the water at ring
-  k", and for a failed play the shared level-ended text (`FountainFailure.impossible`: "No setting raises this
-  fountain"). Rejected: announcing every crown after each step (long VoiceOver queues).
+  k", for `failed(.noMovesLeft)` `SceneAnnouncements.outOfMoves`, and for `failed(.impossible)` "No setting raises
+  this fountain". Rejected: announcing every crown after each step (long VoiceOver queues).
 - Q: Does the interaction change geometry, normals, the scene digest or the look? → A: no. Meshes, normals, part
   codes and scene digests of R03-G07-04/05 are unchanged; the preview is a normal `FountainSceneCache` snapshot of the
   `stepped` setting; the highlight is the shared highlight uniform per part draw, keyed by part and code range, added
   to `FountainShading` and the lit fragments through `vc/highlight.glsl`. The five R03-G07-05 lit stills stay
   byte-identical with nothing selected (SC-R03G0706-007).
+- Q: The shared `SceneAnnouncements.levelEnded(failed:)` gives the out-of-moves text for every failed play, but a
+  Bessel Fountain play can also fail as `FountainFailure.impossible` (a certified-impossible level); which text does
+  an ended level give? (source read 2026-12-06: `SceneAnnouncements+LevelEnded.swift`, `BesselFountainPlay.swift`)
+  → A: the shared function for a solved play and for `noMovesLeft`; the game's one extra text "No setting raises this
+  fountain" for `impossible`, in the fixed table and checked by the refusal transcript (SC-R03G0706-005). Rejected:
+  the out-of-moves text for an impossible level (it tells the player to undo, which cannot help); changing the shared
+  function (a shared change without a failing test in another game).
+- Q: How do the dials meet `SteppedCommit.resolve(current:count:places:)`, which returns nil unless 0 ≤ current <
+  places and places ≥ 2? (source read 2026-12-06: `SteppedCommit.swift`) → A: the mode dial's current is the index of
+  the slot's mode in its allowed list and places is that list's length (2 … 5 for a full slot); the level dial's
+  current is level + L and places is 2L + 1 (3 … 7). A dial that cannot step (fixed slot, amplitude slot's mode) has
+  limit 0, so resolve is never called for it. A host test runs every dial of the five fixture levels through
+  resolve with counts −1, 0, +1 and expects `.step(±1)` or nil, never `.set`. Rejected: a local ±1 mapping beside
+  the shared one.
+- Q: At which quality tier is the preview compiled, given `FountainSceneCache.snapshot(setting:tier:)` needs one?
+  (source read 2026-12-06: `BesselFountainSceneCompiler.swift`) → A: at the tier the drawing is showing (the shared
+  governor's current tier), so the preview and the shown frame never differ in mesh density; a tier change during a
+  gesture recompiles the preview at the new tier. Rejected: always tier 0 (a denser mesh than the frame on a lowered
+  tier, and a visible jump at release).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -328,9 +348,9 @@ why, and the play state does not change.
   gives its nearest ring. The nearest hit in depth wins; with no surface hit, the shared screen fallback picks an
   emitter (its mode dial), a crown or a slab within the shared minimum touch radius (22 points).
 - **FR-R03G0706-003**: A drag from a steppable dial MUST twist it (mode: the shared ring twist about world −y through
-  the mode-bead circle, with the shared screen +x fallback; level: screen +x), clamp ±1. While twisting, the preview
-  MUST show `BesselFountainPlay.stepped(level, setting:, slot:, dial:, direction: k)` for a pending k = ±1 that the rules
-  accept, and the shown setting for k = 0 or a refused k. On release with an accepted k ≠ 0, exactly one
+  the mode-bead circle, with the shared screen +x fallback; level: screen +x), clamp ±1. While twisting, the
+  preview MUST show, at the drawing's current tier, `BesselFountainPlay.stepped(level, setting:, slot:, dial:,
+  direction: k)` for a pending k = ±1 that the rules accept, and the shown setting for k = 0 or a refused k. On release with an accepted k ≠ 0, exactly one
   `.step(slot:dial:direction: k, control: "slot.<s>.<dial>", tick:)` MUST be sent through `SteppedCommit`; nothing
   otherwise.
 - **FR-R03G0706-004**: A tap on an emitter MUST select the dial under the touch and announce the slot's reading:
