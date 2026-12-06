@@ -1,0 +1,1282 @@
+{
+ "schema": 1,
+ "format": "saves: the 12 saved states of US1 (research D10; extra false) and three malformed-save bases (extra true), each built by driving BesselFountainExperienceCore with its own controls on the bundled catalog: steps start with run n (the core after the witnesses of bf-001 ... bf-n were played in order, each level opened, each witness triple [slot, dial, direction] sent as fountain.step [slot, dial (0 mode, 1 level), direction], then play.commit; run 0 is prepare(seed: 0)), then open n (level.open n), witness n with count m (the first m witness steps of bf-n, all of them without count) or control with values; level, status (canonical text), moves (moves spent) and solved (levels solved) are the expected facts. The pinned save and state digests live in the test sources (the placeholder PIN until the lead pins them after two agreeing host runs; every run prints PROBE save-digest and PROBE state-digest). migrations: the 6 R03-G07-07 progress fixtures (name, schema 1 canonical bytes and pinned SHA-256, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read). malformed: saves that BesselFountainSave.decode refuses; either raw bytes, or a base save (by name) whose encoded save is parsed, edited (set: path -> value, remove: path; an array index is a decimal string), re-serialized with sorted keys and, with pad, filled with trailing spaces to that many bytes; refusal is the FountainSaveRefusal case and value its associated id (empty for none).",
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare(seed: 0): bf-001 at its start (amplitude slot 0, mode 1, level 0), nothing solved, standard settings",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "level": "bf-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "mid-bf-081",
+   "description": "the witness run through bf-080, bf-081 opened and its first 3 witness steps (slot 0 level +1, slot 1 mode +1, slot 2 mode +1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "count": 3
+    }
+   ],
+   "level": "bf-081",
+   "status": "playing",
+   "moves": 3,
+   "solved": 80
+  },
+  {
+   "name": "bf-041-mode-step",
+   "description": "the witness run through bf-040, bf-041 opened and its first 2 witness steps (slot 0 level -1, then the mode step of full slot 1 from mode 4 to mode 2)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    },
+    {
+     "witness": 41,
+     "count": 2
+    }
+   ],
+   "level": "bf-041",
+   "status": "playing",
+   "moves": 2,
+   "solved": 40
+  },
+  {
+   "name": "bf-002-first-step",
+   "description": "bf-001 solved, bf-002 opened and its first witness step (slot 0 level by -1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2,
+     "count": 1
+    }
+   ],
+   "level": "bf-002",
+   "status": "playing",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "mid-bf-084",
+   "description": "the witness run through bf-083, bf-084 opened and its first 4 witness steps (fixed slot 2 untouched)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 83
+    },
+    {
+     "open": 84
+    },
+    {
+     "witness": 84,
+     "count": 4
+    }
+   ],
+   "level": "bf-084",
+   "status": "playing",
+   "moves": 4,
+   "solved": 83
+  },
+  {
+   "name": "out-of-moves",
+   "description": "fresh, then level steps of slot 0 by -1, +1, -1, +1, -1 (level -1, 5 of 5 moves) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "bf-001",
+   "status": "failed noMovesLeft",
+   "moves": 5,
+   "solved": 0
+  },
+  {
+   "name": "blocked-crown",
+   "description": "fresh, then one level step of slot 0 by -1 and a commit (the catalog contrast reason crown.3)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "fountain.step",
+     "values": [
+      0,
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "bf-001",
+   "status": "blocked crownUnmet 3",
+   "moves": 1,
+   "solved": 0
+  },
+  {
+   "name": "blocked-lid",
+   "description": "spec Session 2026-12-06 Q3, first rule: the first catalog level whose witness minus its last step, then a commit, judges blocked lidContact is bf-082 (9 of its 10 witness steps; lid 0 touched at ring 0); the witness run through bf-081, bf-082 opened, 9 witness steps, a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 81
+    },
+    {
+     "open": 82
+    },
+    {
+     "witness": 82,
+     "count": 9
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "bf-082",
+   "status": "blocked lidContact 0 0",
+   "moves": 9,
+   "solved": 81
+  },
+  {
+   "name": "solved",
+   "description": "the witness run through bf-020, bf-021 opened, its witness (3 steps) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "bf-021",
+   "status": "solved",
+   "moves": 3,
+   "solved": 21
+  },
+  {
+   "name": "all-100",
+   "description": "the 100 witnesses solved in order (each level opened, its steps, a commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "level": "bf-100",
+   "status": "solved",
+   "moves": 12,
+   "solved": 100
+  },
+  {
+   "name": "aided",
+   "description": "the witness run through bf-020, bf-021 opened, hint.next three times (hint level 3, aided), then its 3 witness steps (no commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "witness": 21
+    }
+   ],
+   "level": "bf-021",
+   "status": "playing",
+   "moves": 3,
+   "solved": 20
+  },
+  {
+   "name": "settings-changed",
+   "description": "fresh, then settings.tutorial 0 and settings.clues 1 (tutorial off, clues on)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "level": "bf-001",
+   "status": "playing",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "bf-001-solved",
+   "description": "a malformed-save base: bf-001 solved by its witness (one kept solution)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    }
+   ],
+   "level": "bf-001",
+   "status": "solved",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "bf-002-start",
+   "description": "a malformed-save base: bf-001 solved, bf-002 opened at its start (setting [[2, 1]])",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "level": "bf-002",
+   "status": "playing",
+   "moves": 0,
+   "solved": 1
+  },
+  {
+   "name": "bf-084-start",
+   "description": "a malformed-save and refusal base: the witness run through bf-083, bf-084 opened at its start (slot 0 full modes [1, 3] at [3, 0]; slot 1 amplitude [4, 0]; slot 2 fixed [2, 1]; slot 3 amplitude [2, -1]; L 2, P 6, budget 7)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 83
+    },
+    {
+     "open": 84
+    }
+   ],
+   "level": "bf-084",
+   "status": "playing",
+   "moves": 0,
+   "solved": 83
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"bf-001\",\"schema\":1,\"solved\":[\"bf-001\"],\"tutorialStep\":2,\"unaided\":[\"bf-001\"]}",
+   "sha256": "5885c5a8785df4c91bd46a019ad9896412d51c5775f3732cb545b0e5484f06bc"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"bf-006\",\"schema\":1,\"solved\":[\"bf-001\",\"bf-002\",\"bf-003\",\"bf-004\",\"bf-005\"],\"tutorialStep\":4,\"unaided\":[\"bf-002\",\"bf-004\"]}",
+   "sha256": "93e011615fac6996883176e95df9e773a3e1cf1eeef3da94d9373c8d2b1d2ef8"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"bf-021\"],\"last\":\"bf-021\",\"schema\":1,\"solved\":[\"bf-001\",\"bf-002\",\"bf-003\",\"bf-004\",\"bf-005\",\"bf-006\",\"bf-007\",\"bf-008\",\"bf-009\",\"bf-010\",\"bf-021\"],\"tutorialStep\":4,\"unaided\":[\"bf-021\"]}",
+   "sha256": "269d5bc6293fb626bda49aa093ca6f90acde3c8d86f509e7182982fd8e958bad"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"bf-021\",\"bf-041\",\"bf-061\",\"bf-081\"],\"last\":\"bf-081\",\"schema\":1,\"solved\":[\"bf-001\",\"bf-002\",\"bf-003\",\"bf-004\",\"bf-005\",\"bf-006\",\"bf-007\",\"bf-008\",\"bf-009\",\"bf-010\",\"bf-021\",\"bf-022\",\"bf-023\",\"bf-024\",\"bf-025\",\"bf-026\",\"bf-027\",\"bf-028\",\"bf-029\",\"bf-030\",\"bf-041\",\"bf-042\",\"bf-043\",\"bf-044\",\"bf-045\",\"bf-046\",\"bf-047\",\"bf-048\",\"bf-049\",\"bf-050\",\"bf-061\",\"bf-062\",\"bf-063\",\"bf-064\",\"bf-065\",\"bf-066\",\"bf-067\",\"bf-068\",\"bf-069\",\"bf-070\",\"bf-081\"],\"tutorialStep\":4,\"unaided\":[\"bf-061\",\"bf-081\"]}",
+   "sha256": "5a5b865395f44563c1d69a9270c2186c4d24198cc56b0d96089a87088ac030c1"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"bf-021\",\"bf-022\",\"bf-041\",\"bf-042\",\"bf-061\",\"bf-062\",\"bf-081\",\"bf-082\"],\"last\":\"bf-100\",\"schema\":1,\"solved\":[\"bf-001\",\"bf-002\",\"bf-003\",\"bf-004\",\"bf-005\",\"bf-006\",\"bf-007\",\"bf-008\",\"bf-009\",\"bf-010\",\"bf-011\",\"bf-012\",\"bf-013\",\"bf-014\",\"bf-015\",\"bf-016\",\"bf-017\",\"bf-018\",\"bf-019\",\"bf-020\",\"bf-021\",\"bf-022\",\"bf-023\",\"bf-024\",\"bf-025\",\"bf-026\",\"bf-027\",\"bf-028\",\"bf-029\",\"bf-030\",\"bf-031\",\"bf-032\",\"bf-033\",\"bf-034\",\"bf-035\",\"bf-036\",\"bf-037\",\"bf-038\",\"bf-039\",\"bf-040\",\"bf-041\",\"bf-042\",\"bf-043\",\"bf-044\",\"bf-045\",\"bf-046\",\"bf-047\",\"bf-048\",\"bf-049\",\"bf-050\",\"bf-051\",\"bf-052\",\"bf-053\",\"bf-054\",\"bf-055\",\"bf-056\",\"bf-057\",\"bf-058\",\"bf-059\",\"bf-060\",\"bf-061\",\"bf-062\",\"bf-063\",\"bf-064\",\"bf-065\",\"bf-066\",\"bf-067\",\"bf-068\",\"bf-069\",\"bf-070\",\"bf-071\",\"bf-072\",\"bf-073\",\"bf-074\",\"bf-075\",\"bf-076\",\"bf-077\",\"bf-078\",\"bf-079\",\"bf-080\",\"bf-081\",\"bf-082\",\"bf-083\",\"bf-084\",\"bf-085\",\"bf-086\",\"bf-087\",\"bf-088\",\"bf-089\",\"bf-090\",\"bf-091\",\"bf-092\",\"bf-093\",\"bf-094\",\"bf-095\",\"bf-096\",\"bf-097\",\"bf-098\",\"bf-099\",\"bf-100\"],\"tutorialStep\":4,\"unaided\":[\"bf-001\",\"bf-002\",\"bf-004\",\"bf-005\",\"bf-007\",\"bf-008\",\"bf-010\",\"bf-011\",\"bf-013\",\"bf-014\",\"bf-016\",\"bf-017\",\"bf-019\",\"bf-020\",\"bf-022\",\"bf-023\",\"bf-025\",\"bf-026\",\"bf-028\",\"bf-029\",\"bf-031\",\"bf-032\",\"bf-034\",\"bf-035\",\"bf-037\",\"bf-038\",\"bf-040\",\"bf-041\",\"bf-043\",\"bf-044\",\"bf-046\",\"bf-047\",\"bf-049\",\"bf-050\",\"bf-052\",\"bf-053\",\"bf-055\",\"bf-056\",\"bf-058\",\"bf-059\",\"bf-061\",\"bf-062\",\"bf-064\",\"bf-065\",\"bf-067\",\"bf-068\",\"bf-070\",\"bf-071\",\"bf-073\",\"bf-074\",\"bf-076\",\"bf-077\",\"bf-079\",\"bf-080\",\"bf-082\",\"bf-083\",\"bf-085\",\"bf-086\",\"bf-088\",\"bf-089\",\"bf-091\",\"bf-092\",\"bf-094\",\"bf-095\",\"bf-097\",\"bf-098\",\"bf-100\"]}",
+   "sha256": "9870e9a7fd647a5227a683be8531a14a9a6e964f868df9401e7c6cd6c50243ee"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "setting"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key-offsets",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "offsets"
+     ],
+     "value": [
+      0
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "non-string-status",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": {
+      "0": [
+       1,
+       0
+      ]
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-flat-integers",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      1,
+      0
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-triple",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-single",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      [
+       1,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "0",
+      "0"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "setting-object-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "0"
+     ],
+     "value": {
+      "level": 0,
+      "mode": 1
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": true
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "bf-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "settings-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "volume"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "bf-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "bf-101"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "bf-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "bf-003"
+  },
+  {
+   "name": "bad-settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "bad-settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "unknown-status-text",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-capitalised",
+   "base": "bf-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "Solved"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-leading-zero",
+   "base": "blocked-crown",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked crownUnmet 03"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-negative-lid",
+   "base": "blocked-crown",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked lidContact -1 2"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "status-unknown-failure",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed bored"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "setting-count",
+   "base": "bf-084-start",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "setting",
+      "3"
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "amplitude-mode-changed",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "0",
+      "0"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "full-mode-off-list",
+   "base": "bf-084-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "0",
+      "0"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "level-beyond-limit",
+   "base": "bf-084-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "1",
+      "1"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-fixed-slot-turned",
+   "base": "bf-084-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting",
+      "2",
+      "1"
+     ],
+     "value": 0
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-over-pump",
+   "base": "bf-084-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       -2
+      ]
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": 6
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "movesSpent"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-bf-002-solved",
+   "base": "bf-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "blocked-with-every-move-spent",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked crownUnmet 3"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-with-moves-left",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed noMovesLeft"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "failed impossible"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-blocked-reason",
+   "base": "blocked-crown",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked lidContact 0 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "crown-not-in-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked crownUnmet 7"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "lid-not-in-level",
+   "base": "blocked-lid",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "status"
+     ],
+     "value": "blocked lidContact 3 0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "step": {
+          "control": "slot.0.level",
+          "dial": "level",
+          "direction": 1,
+          "slot": 0,
+          "tick": 1
+         }
+        },
+        {
+         "commit": {
+          "control": "commit",
+          "tick": 2
+         }
+        }
+       ],
+       "level": "bf-001",
+       "moves": 1
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "bf-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "bf-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "bf-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "bf-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "step": {
+        "control": "slot.0.level",
+        "dial": "level",
+        "direction": 1,
+        "slot": 0,
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "bf-001"
+  },
+  {
+   "name": "kept-noncanonical-control",
+   "base": "bf-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "step": {
+        "control": "slot.1.level",
+        "dial": "level",
+        "direction": 1,
+        "slot": 0,
+        "tick": 1
+       }
+      },
+      {
+       "commit": {
+        "control": "commit",
+        "tick": 2
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "bf-001"
+  },
+  {
+   "name": "too-large-131073-bytes",
+   "base": "fresh",
+   "pad": 131073,
+   "refusal": "tooLarge",
+   "value": ""
+  }
+ ]
+}

@@ -62,7 +62,7 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0708-007 [P] [US1] (agent E) `CoreTests/BesselFountainPlayRestoreTests.swift` (write first): the play
+- [X] T-R03G0708-007 [P] [US1] (agent E) `CoreTests/BesselFountainPlayRestoreTests.swift` (write first): the play
   restore accepts the 12 play states of US1 (built from witnesses and the named steps of research D10) and refuses
   counterexample 1 (bf-002 claimed `solved` at its start setting: `statusMismatch`) and counterexample 2 (bf-084's
   fixed slot 2 at level 0, and its levels at Σ |level| = 7 over pump 6 with each within ±2: `invalidPlay`), a wrong
@@ -72,92 +72,92 @@
   bf-081 and bf-084 reached by stepping one adjustable dial; `FountainStatus(canonicalText:)` inverts `canonicalText`
   for every case and refuses "blocked crownUnmet 03", "blocked lidContact -1 2", "Solved" and "failed bored"; a
   restored play's next action at a lower tick is refused `staleTick`; undo right after a restore is refused
-  `nothingToUndo`.
-- [ ] T-R03G0708-008 [P] [US1] (agent C) `Core/BesselFountainPlay.swift`: `public static func
+  `nothingToUndo`. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-008 [P] [US1] (agent C) `Core/BesselFountainPlay.swift`: `public static func
   restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3 (fingerprint;
   "one term per slot"; a fixed slot at its start term; an amplitude slot at its start mode; a full slot's mode in its
   list; "every level in −L … L"; "Σ |level| ≤ P"; `PlayRestoreCheck.countersInRange`; the status through
   `PlayRestoreCheck.status(_:playing:committed:)`; `invalidPlay` before `statusMismatch`; an empty history);
   `public init?(canonicalText:)` on `FountainStatus`, the exact inverse, with `CurriculumText.canonicalInteger`. Every
-  existing Play test stays green.
-- [ ] T-R03G0708-009 [P] [US1] (agent F) `SceneTests/BesselFountainSaveTests.swift` and
+  existing Play test stays green. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-009 [P] [US1] (agent F) `SceneTests/BesselFountainSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): the 12 saved states of research D10 encode canonically
   (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly `aided`, `lastTick`,
   `movesSpent`, `setting`, `status`; `setting` as `[mode, level]` pairs in slot order), decode equal, re-encode byte
   for byte; the lid-contact state is found by the rule of spec Session Q3 and printed `PROBE lid-state <id> <steps>`;
-  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0708-010 [P] [US1] (agent D) `Scene/BesselFountainSave.swift` per contract and data-model:
+  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-010 [P] [US1] (agent D) `Scene/BesselFountainSave.swift` per contract and data-model:
   `FountainCodes` ("r03-g07"), `FountainSaveRefusal`, `FountainCatalogCache` on `BundledCatalogCache`,
   `BesselFountainGame: PuzzleSessionGame` (`maxSaveBytes` 131,072; play keys "aided, lastTick, movesSpent, setting,
   status"; a setting that is not an array of two-integer arrays `damaged`; a non-string status `damaged`, unknown text
   `invalidPlay`, then `restoreCheck` through `PuzzleSaveRefusal.check`; `perform` maps the play's refusal to its
-  `FountainRejectReason` raw value), `BesselFountainSave = PuzzleSave<BesselFountainGame>`, `FountainWatching`.
-- [ ] T-R03G0708-011 [P] [US1] (agent F) `SceneTests/BesselFountainExperienceCoreTests.swift` (write first):
+  `FountainRejectReason` raw value), `BesselFountainSave = PuzzleSave<BesselFountainGame>`, `FountainWatching`. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-011 [P] [US1] (agent F) `SceneTests/BesselFountainExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-R03G0708-004); `level.open` of a locked
   level gives `r03-g07.locked`, 2.5 gives `r03-g07.not-whole`, digest unchanged (FR-R03G0708-008); `fountain.step`
   of bf-084's fixed slot 2 gives `r03-g07.fixedSlot`, the mode dial of bf-001's amplitude slot 0
   `r03-g07.modeLocked`, direction 0 `r03-g07.badDirection`, slot 3 on bf-001 `r03-g07.unknownControl`; three
   `hint.next`, snapshot, restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped;
-  `controls` lists the 12 ids of research D6 in order.
-- [ ] T-R03G0708-012 [US1] (agent D) `Scene/BesselFountainExperienceCore.swift`: a `PuzzleExperienceCore` with
+  `controls` lists the 12 ids of research D6 in order. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-012 [US1] (agent D) `Scene/BesselFountainExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g07.bessel-fountain.v2", `schemaVersion` 2, `gameControls` (`fountain.step [slot 0…3, dial
   0…1, direction -1…1]`), `playAction` with canonical control ids (`BesselFountainAction.controlID(slot:dial:)`),
   `displayName` "Bessel Fountain", `firstLevelID` "bf-001", `qualityTiers` 4 with its own `qualityTier` and
-  `setQualityTier(_:)`.
+  `setQualityTier(_:)`. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0708-013 [P] [US2] (agent F, in `SceneTests/BesselFountainSaveTests.swift`): the 6 R03-G07-07 progress
+- [X] T-R03G0708-013 [P] [US2] (agent F, in `SceneTests/BesselFountainSaveTests.swift`): the 6 R03-G07-07 progress
   fixtures (copied into the `migrations` section of `save-fixtures.json`) migrate to schema 2 with every solved,
   unaided, card and tutorial fact kept, level = `last` or bf-001 at its start setting, unaided, default settings, no
   kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one
   per refusal case, plus 131,073 bytes, an extra key, a missing key, a locked level, bad settings, an unknown status
-  text, a non-string status, a setting that is not an array of two-integer arrays) give their refusals.
-- [ ] T-R03G0708-014 [US2] (agent D, in `Scene/BesselFountainSave.swift`) the 1 → 2 step through the shared
+  text, a non-string status, a setting that is not an array of two-integer arrays) give their refusals. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-014 [US2] (agent D, in `Scene/BesselFountainSave.swift`) the 1 → 2 step through the shared
   `PuzzleSave.migrateOneToTwo` per research D5 (no game code expected); a progress failing `FountainProgress.decode`
-  fails the step.
+  fails the step. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0708-015 [US4] (agent F, in `SceneTests/BesselFountainExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0708-015 [US4] (agent F, in `SceneTests/BesselFountainExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, each witness triple as `fountain.step [slot, dial, direction]` with dial
   mode 0 and level 1, then `play.commit`); 100 solved, 100 kept, reconcile drops 0, the final save round-trips; the
   largest honest save of research D8 is above 65,536 and at most 131,072 bytes and round-trips; print `PROBE
   offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-R03G0708-006: timing printed,
-  never asserted on CI).
+  never asserted on CI). — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0); PROBE offline-completion 100/100 bytes=48678; PROBE worst-case-save bytes=68831 (> 65,536, ≤ 131,072: L1 kept)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0708-016 [P] [US5] (agent E) `CoreTests/BesselFountainPrivacyAuditTests.swift`: every `.swift` file
+- [X] T-R03G0708-016 [P] [US5] (agent E) `CoreTests/BesselFountainPrivacyAuditTests.swift`: every `.swift` file
   under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded
   string built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or
-  locale); print `PROBE privacy-audit files=<n> findings=0`.
+  locale); print `PROBE privacy-audit files=<n> findings=0`. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0708-017 [P] [US3] (agent E) `CoreTests/BesselFountainSolutionsTests.swift` (write first): Fountain's
+- [X] T-R03G0708-017 [P] [US3] (agent E) `CoreTests/BesselFountainSolutionsTests.swift` (write first): Fountain's
   trace (step, undo, redo, restart, blocked-commit cases) replays to a solve; the keep rule on bf-021 (a 5-move solve,
   then 3 keeps 3; a later 4 keeps 3; a tie keeps the older); counterexample 3 (bf-041's witness kept for bf-001)
   dropped with count 1, the level stays solved; > 64 actions dropped; kept actions encode as the action's own JSON
   (`{"step":{"control":"slot.0.level","dial":"level","direction":1,"slot":0,"tick":1}}`,
   `{"commit":{"control":"commit","tick":2}}`); `commit(tick:)` gives the canonical control; 100 of 100 witnesses
-  verify.
-- [ ] T-R03G0708-018 [P] [US3] (agent C) `Core/BesselFountainSolutions.swift` per contract and research D2:
+  verify. — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-018 [P] [US3] (agent C) `Core/BesselFountainSolutions.swift` per contract and research D2:
   `BesselFountainAction: TraceableAction`, `FountainKeptSolution`, `FountainTrace`, `FountainSolutions`
-  (`verifies` and `reconcile` through `KeptSolutions`).
-- [ ] T-R03G0708-019 [US3] (agent F, in `SceneTests/BesselFountainExperienceCoreTests.swift`): watching bf-001,
+  (`verifies` and `reconcile` through `KeptSolutions`). — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
+- [X] T-R03G0708-019 [US3] (agent F, in `SceneTests/BesselFountainExperienceCoreTests.swift`): watching bf-001,
   bf-041, bf-084: `watchText` "Step p of n" each step, ends solved, `r03-g07.watch-end` past the end,
   `r03-g07.watching` for a play action and for `hint.next`, `r03-g07.no-solution` without one; stop restores the
-  digest exactly (SC-R03G0708-007).
+  digest exactly (SC-R03G0708-007). — Verified 2026-12-06: 2026-12-06 run-checks fountain-host and fountain-host-2 exit=0 (42 core + 35 scene tests; pins 24/24, placeholders 0)
 
 ## Phase 8: Simulator evidence and stills
 

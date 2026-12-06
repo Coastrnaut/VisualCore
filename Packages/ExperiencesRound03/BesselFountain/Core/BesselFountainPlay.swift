@@ -20,6 +20,9 @@
 // with every move spent the level fails with `.noMovesLeft` (clarification 2); else it is `blocked` with the
 // judgement's one reason. The state is fingerprinted with `CanonicalJSON.fingerprint` without the last tick. Integers
 // only; no clock, no random source.
+// Feature R03-G07-08 T-R03G0708-008 (agent C) (research D3; contracts/persistence.md) adds the save form's pieces at
+// the end of the file: `FountainStatus(canonicalText:)`, the exact inverse of `canonicalText`, and the restore check
+// `restoreCheck(level:state:)` with the restoring initializer `init?(level:restoring:)` (empty undo and redo lists).
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -411,5 +414,112 @@ extension FountainStatus {
         case .blocked(.lidContact(let lid, let ring)): "blocked lidContact \(lid) \(ring)"
         case .failed(let failure): "failed " + failure.rawValue
         }
+    }
+}
+
+// MARK: - Canonical text, inverse (R03-G07-08)
+
+// Feature R03-G07-08 T-R03G0708-008 (research D3; data-model.md; contracts/persistence.md). The save form stores the
+// status as its canonical text; `FountainStatus(canonicalText:)` gives the status whose `canonicalText` is exactly the
+// given string and nil for any other string (an unknown word, a missing or extra field, a sign, a leading zero, a
+// non-decimal digit, an integer beyond `Int`, a double or edge space). Rings and lids are never negative, so no sign
+// is accepted. A `blocked` ring or lid the judge of the level would never give is still parsed here; the restore
+// check refuses it as a status mismatch.
+
+extension FountainStatus {
+    /// The status whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `playing`,
+    /// `solved`, `failed noMovesLeft`, `failed impossible`, `blocked crownUnmet <ring>` or
+    /// `blocked lidContact <lid> <ring>`, integers decimal with no sign and no leading zero ("0" itself allowed,
+    /// ``CurriculumText/canonicalInteger(_:)``), single spaces, no leading or trailing space. Exact inverse of
+    /// ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let parts: [Substring] = canonicalText.split(separator: " ", omittingEmptySubsequences: false)
+        let status: FountainStatus
+        switch parts.count {
+        case 1:
+            switch parts[0] {
+            case "playing": status = .playing
+            case "solved": status = .solved
+            default: return nil
+            }
+        case 2:
+            guard parts[0] == "failed", let failure = FountainFailure(rawValue: String(parts[1])) else { return nil }
+            status = .failed(failure)
+        case 3:
+            guard parts[0] == "blocked", parts[1] == "crownUnmet",
+                  let ring = CurriculumText.canonicalInteger(parts[2]) else { return nil }
+            status = .blocked(.crownUnmet(ring: ring))
+        case 4:
+            guard parts[0] == "blocked", parts[1] == "lidContact",
+                  let lid = CurriculumText.canonicalInteger(parts[2]),
+                  let ring = CurriculumText.canonicalInteger(parts[3]) else { return nil }
+            status = .blocked(.lidContact(lid: lid, ring: ring))
+        default:
+            return nil
+        }
+        guard status.canonicalText == canonicalText else { return nil }
+        self = status
+    }
+}
+
+// MARK: - Restore (R03-G07-08)
+
+// Feature R03-G07-08 T-R03G0708-008 (research D3; spec clarification Q1; contracts/persistence.md). A play is restored
+// from a stored state only when the state is a valid play of the level: the level fingerprint matches; one term per
+// slot; a fixed slot at its start term; an amplitude slot at its start mode; a full slot's mode in its allowed list;
+// every level in −L … L; Σ |level| over every slot ≤ P; 0 ≤ moves spent ≤ budget; the last tick ≥ 0 (each failure:
+// `invalidPlay`). This is exactly the set the steps reach: a step never changes a fixed slot or an amplitude mode,
+// keeps modes in their lists and levels within ±L, and the pump refuses only raises above P. Then the status is
+// `playing` or exactly the status the play's own commit rule (`committedStatus(level:setting:movesSpent:)`, reused,
+// not copied) gives at that setting and moves spent (else `statusMismatch`). The restored play's undo and redo lists
+// start empty; its history before the save is not kept.
+
+extension BesselFountainPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PlayRestoreCheck/invalidPlay``), in order: the level fingerprint equals `level.fingerprint`; one term per
+    /// slot; for each slot in order, a fixed slot's term equals its start term, an amplitude slot's mode equals its
+    /// start mode, a full slot's mode is one of its `modes`, and the level is in −L … L (L = `level.limit`);
+    /// Σ |level| over every slot (fixed slots included) ≤ `level.pump`; 0 ≤ moves spent ≤ budget; last tick ≥ 0
+    /// (``PlayRestoreCheck/countersInRange(movesSpent:budget:lastTick:)``). Then the status
+    /// (``PlayRestoreCheck/statusMismatch`` otherwise): `playing` is always valid; any other status must equal
+    /// ``committedStatus(level:setting:movesSpent:)`` at that setting and moves spent. Deterministic; cost
+    /// O(slots · modes) plus the level fingerprint, plus one judgement for a status other than `playing`.
+    public static func restoreCheck(level: BesselFountainLevel, state: BesselFountainState) -> PlayRestoreCheck {
+        let terms: [DrumTerm] = state.setting.slots
+        guard state.levelFingerprint == level.fingerprint, terms.count == level.slots.count else {
+            return .invalidPlay
+        }
+        var total: Int = 0
+        for (index, slot) in level.slots.enumerated() {
+            let term: DrumTerm = terms[index]
+            switch slot.kind {
+            case .fixed:
+                if term != DrumTerm(mode: slot.mode, level: slot.level) { return .invalidPlay }
+            case .amplitude:
+                if term.mode != slot.mode { return .invalidPlay }
+            case .full:
+                if !slot.modes.contains(term.mode) { return .invalidPlay }
+            }
+            // Checked before `abs`, so `abs` never sees `Int.min`.
+            guard term.level >= -level.limit && term.level <= level.limit else { return .invalidPlay }
+            total += abs(term.level)
+        }
+        guard total <= level.pump else { return .invalidPlay }
+        guard PlayRestoreCheck.countersInRange(movesSpent: state.movesSpent, budget: level.budget,
+                                               lastTick: state.lastTick) else { return .invalidPlay }
+        return PlayRestoreCheck.status(state.status, playing: .playing) {
+            committedStatus(level: level, setting: state.setting, movesSpent: state.movesSpent)
+        }
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PlayRestoreCheck/valid``. The state is kept exactly as given, its last tick included, and the undo and redo
+    /// lists start empty (the history before the save is not kept), so an undo or redo right after a restore is
+    /// refused, and an action with a tick below `state.lastTick` is refused as a stale tick, as in any play.
+    /// Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: BesselFountainLevel, restoring state: BesselFountainState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
     }
 }
