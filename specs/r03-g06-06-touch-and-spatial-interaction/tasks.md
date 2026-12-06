@@ -98,17 +98,26 @@
   Verified 2026-12-05: L4–L8 installed (new SceneAnnouncements+LevelEnded.swift and ScenePicker+TouchPick.swift with
   touchHit, plan I2; additions to SceneInputRanges, SphereFraming, SelectionHighlight; covered rounds the want, I3);
   `visualcore-lifts-b2` exit 0.
-- [ ] T-R03G0606-007 [P] (agent C) `HighlightUniformsTests` (iOS simulator): the names, `wholePart` −1, the written
+- [X] T-R03G0606-007 [P] (agent C) `HighlightUniformsTests` (iOS simulator): the names, `wholePart` −1, the written
   values for strengths −1, 0, 0.3, 1, 2 and NaN; GPU parity of `vc_highlightCovered` with `SelectionHighlight.covered`
-  on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` added to
-  the include list of `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift`.
-- [ ] T-R03G0606-008 (agent C) `HighlightUniforms.swift` and `vc/highlight.glsl`. Expected: T-007 passes on sim-27.2
-  and sim-26.5 (`--name highlight-27`, `highlight-26`).
-- [ ] T-R03G0606-009 [P] (agent D) `SceneInteractionViewTests` (iOS simulator) with a fake driver: `update` builds the
+  on a 4 × 4 grid of (strength, want, code) through the shared draw harness (exact); `vc/highlight.glsl` added to the
+  include list of `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift`. — Verified
+  2026-12-05: HighlightUniformsTests (5 tests, swift-testing; parity rows pin the rounded want, plan I3) and the
+  ShaderBundleTests include entry pass on sim-27.2 and sim-26.5 (`vcr-lifts-27`, `vcr-lifts-26`; PROBE highlight-parity
+  0).
+- [X] T-R03G0606-008 (agent C) `HighlightUniforms.swift` and `vc/highlight.glsl`. Expected: T-007 passes on sim-27.2 and
+  sim-26.5 (`--name highlight-27`, `highlight-26`). — Verified 2026-12-05: HighlightUniforms.swift and vc/highlight.glsl
+  installed; `vcr-lifts-27` and `vcr-lifts-26` exit 0 (the planned names highlight-27/26 were run as one
+  VisualCoreRendering chunk with the view tests).
+- [X] T-R03G0606-009 [P] (agent D) `SceneInteractionViewTests` (iOS simulator) with a fake driver: `update` builds the
   driver; `send`, `perform`, `performAccessibility` (reset view on id −1), `time` (quiet outputs not delivered),
-  `cancelGesture`, touch forwarding through `SceneInputHost`, key commands, element refresh on output.
-- [ ] T-R03G0606-010 (agent D) `SceneInteractionView.swift` per contract. Expected: T-009 passes on both runtimes
-  (`--name interaction-view-27`, `interaction-view-26`).
+  `cancelGesture`, touch forwarding through `SceneInputHost`, key commands, element refresh on output. — Verified
+  2026-12-05: SceneInteractionViewTests (13 tests, fake driver; a test property renamed off UIKit's `focused`) pass with
+  SceneInputHostTests on sim-27.2 and sim-26.5 (`vcr-lifts-27`, `vcr-lifts-26`).
+- [X] T-R03G0606-010 (agent D) `SceneInteractionView.swift` per contract. Expected: T-009 passes on both runtimes
+  (`--name interaction-view-27`, `interaction-view-26`). — Verified 2026-12-05: SceneInteractionView.swift installed
+  (plan I5); `vcr-lifts-27` and `vcr-lifts-26` exit 0; the first try `interaction-view-27` failed to compile on the
+  test's `focused` override and is kept as a record.
 - [ ] T-R03G0606-011 (agents E, F, G, after T-004, T-006, T-008) Adopt L1–L8 in the five games, removing each copy
   named in research D8. Expected: every adopter's host tests pass unchanged (ci-local a and b,
   `--name adopt-host-a`, `adopt-host-b`); Prism, Ripple and Spires parity and lit still classes on both runtimes

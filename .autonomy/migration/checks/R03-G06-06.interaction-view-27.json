@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0606-iv-27",
+    "--only-testing",
+    "VisualCoreUITests/SceneInteractionViewTests",
+    "--only-testing",
+    "VisualCoreUITests/SceneInputHostTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name g0606-iv-27 --only-testing VisualCoreUITests/SceneInteractionViewTests --only-testing VisualCoreUITests/SceneInputHostTests",
+  "elapsed_seconds": 5.212,
+  "exit_code": 65,
+  "finished": "2026-12-06T02:05:42+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.interaction-view-27.log",
+  "log_sha256": "75b048e0bc87f7d43b3142786049e6614438d7816de043fa6baad91d22def576",
+  "name": "interaction-view-27",
+  "started": "2026-12-06T02:05:37+00:00",
+  "timed_out": false
+}
