@@ -193,11 +193,11 @@
   `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; dial selection, crown selection and pending preview for bf-001,
   bf-041 and bf-081 under `docs/apps/bessel-fountain/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py` at
   most 2/255 (SC-008). — Verified 2026-12-06: stills-input-27c and stills-input-26b exit 0 (BesselFountainInputTests, 3 tests; stills-input-27 ran 0 tests and stills-input-27b was refused by the wrapper's id form — both recorded); nine stills (dial, crown, preview of bf-001, bf-041, bf-081) under docs/apps/bessel-fountain/stills-input/ios27|ios26; stills-input-compare exit 0, worst 0/255 over 9 stills, SHA-256 in its log (bf-041's crown still equals its plain frame: both crowns covered)
-- [ ] T-R03G0706-029 (lead) Docs: README (R03-G07 row, date), both package READMEs (the lifts),
+- [X] T-R03G0706-029 (lead) Docs: README (R03-G07 row, date), both package READMEs (the lifts),
   `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of the
-  changed games.
-- [ ] T-R03G0706-030 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
-  chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last.
+  changed games. — Verified 2026-12-06: 2026-12-06: root README R03-G07 row (R03-G07-06 pass, interaction spec link) and counts (66, R03-G07-06); package READMEs and docs/automatedtesting.md committed earlier (7cf6ebdd9, 6614c2688)
+- [X] T-R03G0706-030 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
+  chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last. — Verified 2026-12-06: 2026-12-06: run-checks visualcore-tests, ci-local-a, ci-local-b, reference-1, reference-2, docs, docs-api, api, script-tests (alone), autocreator, catalog (last) all exit 0
 - [ ] T-R03G0706-031 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids `D1-R03G0706-*`, `D2-…`, `D3-…`; signed device samples).
 
