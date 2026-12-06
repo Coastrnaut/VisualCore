@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreScenesTests",
+    "--result-name",
+    "r03g0704-scenes-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreScenesTests --result-name r03g0704-scenes-27",
+  "elapsed_seconds": 14.742,
+  "exit_code": 0,
+  "finished": "2026-12-06T14:51:52+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.scenes-27.log",
+  "log_sha256": "7c1e26acf8c68d7343010a782fa804f74c29ea921f6d35a5bb488d44dc161804",
+  "name": "scenes-27",
+  "started": "2026-12-06T14:51:37+00:00",
+  "timed_out": false
+}
