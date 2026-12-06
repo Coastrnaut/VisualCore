@@ -48,7 +48,7 @@
 
 | Kind | Caught by | Named part |
 |---|---|---|
-| level layout (a crown band changed: 0 or 2 raising settings) | `FountainRegression.check` (host) | `unique`, `fewest` |
+| level layout (a crown band moved: 0 or 2 raising settings) | `FountainRegression.check` (host) | `unique`, `fewest` |
 | budget (bf-037 8 → 4) | same | `budget`, `witness` |
 | witness target (one slot's level changed) | same | `target`, `witness` |
 | witness steps (one step's direction flipped) | same | `moves`, `witness` |
