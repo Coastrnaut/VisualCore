@@ -60,7 +60,10 @@ let package = Package(
         .testTarget(name: "GradientLocksmithCoreTests",
                     dependencies: ["GradientLocksmithCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G06-08: the privacy audit and the shared regression helpers.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "GradientLocksmith/CoreTests",
                     // R03-G06-07: the progress fixtures.
                     resources: [.copy("Fixtures")]),
@@ -76,7 +79,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G06-07: the shared comfort cues and the clue notice's sentences.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G06-08: the shared versioned save store.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "GradientLocksmith/Scene"),
         .testTarget(name: "GradientLocksmithSceneTests",
                     dependencies: ["GradientLocksmithScene", "GradientLocksmithCore",
@@ -90,7 +95,9 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G06-07: the shared comfort cues.
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G06-08: the save store's envelope.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "GradientLocksmith/SceneTests",
                     // R03-G06-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),

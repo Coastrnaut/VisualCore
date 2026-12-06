@@ -38,14 +38,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0608-001 Baseline: ExperiencesRound03 and VisualCore at R03-G06-07's recorded tests (its record commit
+- [X] T-R03G0608-001 Baseline: ExperiencesRound03 and VisualCore at R03-G06-07's recorded tests (its record commit
   b3dffb36e); do not rerun on an unchanged commit. Re-read research §0. Expected: `git diff b3dffb36e..HEAD --
-  Packages` is empty.
-- [ ] T-R03G0608-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `GradientLocksmithScene` +
+  Packages` is empty. — Verified 2026-12-06: 2026-12-06: git diff b3dffb36e..HEAD -- Packages empty; R03-G06-07 record b3dffb36e is the baseline
+- [X] T-R03G0608-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `GradientLocksmithScene` +
   `VisualCorePersistence`; `GradientLocksmithCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
   `GradientLocksmithSceneTests` + `VisualCorePersistence` (it already has
   `VisualCoreExperience`). Expected: `--name host-build`
-  (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0.
+  (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-06: 2026-12-06: run-check R03-G06-08 host-build exit 0
 
 ## Phase 2: Foundational (shared VisualCore lift L1; blocks the adoption and the Locksmith save)
 
