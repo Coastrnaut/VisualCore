@@ -1909,6 +1909,7 @@ VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
+VisualCoreMath | enum | public enum LookConstant: Sendable, Equatable
 VisualCoreMath | enum | public enum LookEncoding
 VisualCoreMath | enum | public enum LoopPeriod
 VisualCoreMath | enum | public enum MathInfo
@@ -2049,6 +2050,7 @@ VisualCoreMath | func | public static func assess(mantissaBits: Int, magnitude: 
 VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Double
 VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera: OrbitCamera, aspect: Double, canvas: Vec2) -> Vec2?
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
+VisualCoreMath | func | public static func constantsLine(_ constants: [LookConstant]) -> String
 VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
@@ -2474,6 +2476,7 @@ VisualCoreParameters | func | public func clamped(_ value: Double) -> Double
 VisualCoreParameters | func | public func color(at q: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func definition(_ name: String) -> ParameterDefinition?
 VisualCoreParameters | func | public func encode(to encoder: Encoder) throws
+VisualCoreParameters | func | public func firstChannel(above cap: Double, prefix: String = "backdrop") -> (field: String, value: Double)?
 VisualCoreParameters | func | public func formatted(_ name: String) -> String
 VisualCoreParameters | func | public func isModified(_ name: String) -> Bool
 VisualCoreParameters | func | public func linear(step: Double) -> SIMD3<Double>
@@ -2721,6 +2724,7 @@ VisualCoreRendering | enum | public enum ParityRun
 VisualCoreRendering | enum | public enum ParticleBlend: Sendable, Equatable, CaseIterable
 VisualCoreRendering | enum | public enum ProcessMemory
 VisualCoreRendering | enum | public enum PuzzleMemoryCycles
+VisualCoreRendering | enum | public enum RadialBackdropFrame
 VisualCoreRendering | enum | public enum RenderHostError: Error, Equatable, Sendable
 VisualCoreRendering | enum | public enum RenderMemoryCycle
 VisualCoreRendering | enum | public enum RenderingInfo
@@ -2851,6 +2855,7 @@ VisualCoreRendering | func | public nonisolated static func message(for error: O
 VisualCoreRendering | func | public nonisolated static func uniformType(glType: GLenum) -> UniformType
 VisualCoreRendering | func | public static func == (lhs: Pipeline, rhs: Pipeline) -> Bool
 VisualCoreRendering | func | public static func apply(_ pipeline: Pipeline, resources: ResourceRegistry) -> Bool
+VisualCoreRendering | func | public static func centre(_ centre: Vec3, viewProjection: Mat4, width: Int, height: Int) -> SIMD2<Float>
 VisualCoreRendering | func | public static func data(_ image: StillImage, format: StillImageFormat,
 VisualCoreRendering | func | public static func detect(in registry: ResourceRegistry) -> FloatRenderSupport
 VisualCoreRendering | func | public static func draw<Item>(_ items: [Item], side: Int, scene: (Item) -> ParityScene,
@@ -2859,6 +2864,7 @@ VisualCoreRendering | func | public static func fit(world: WorldRect, viewSize: 
 VisualCoreRendering | func | public static func fittedSize(width: Int, height: Int) -> (width: Int, height: Int)?
 VisualCoreRendering | func | public static func footprint() -> Int?
 VisualCoreRendering | func | public static func frame(_ camera: OrbitCamera, width: Int, height: Int) -> LitCameraFrame
+VisualCoreRendering | func | public static func halfDiagonal(width: Int, height: Int) -> Float
 VisualCoreRendering | func | public static func isAvailable(_ format: StillImageFormat) -> Bool
 VisualCoreRendering | func | public static func isLit(_ rgba: [UInt8], offset: Int, threshold: UInt8 = blackThreshold) -> Bool
 VisualCoreRendering | func | public static func line(id: String, sha256: String) -> String
@@ -3351,6 +3357,7 @@ VisualCoreScenes | func | public func hitTest(_ world: Vec2) -> SceneNode?
 VisualCoreScenes | func | public func interleavedPositionNormal() -> [Float]
 VisualCoreScenes | func | public func laidFlat() -> Mesh
 VisualCoreScenes | func | public func level(_ index: Int) -> StreamingLevel
+VisualCoreScenes | func | public func meanColour(rgba: [UInt8], decode: [Double]) -> (mean: SIMD3<Double>, pixels: Int)
 VisualCoreScenes | func | public func mesh() -> Mesh
 VisualCoreScenes | func | public func mesh() throws(MeshError) -> Mesh
 VisualCoreScenes | func | public func mesh(budget: MeshBudget = .default) throws(MeshError) -> Mesh
@@ -3369,6 +3376,7 @@ VisualCoreScenes | func | public func rule(for symbol: Character) -> PlantRule?
 VisualCoreScenes | func | public func scaled(by factor: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public func size(longEdge: Int, aspect: ExportAspect) -> ExportSize
 VisualCoreScenes | func | public func strength(for key: Key) -> Double
+VisualCoreScenes | func | public func subMesh(triangles: [Int]) -> Mesh
 VisualCoreScenes | func | public func toCamera(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toNDC(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toPixels(_ p: Vec2) -> Vec2?
@@ -3884,6 +3892,7 @@ VisualCoreScenes | let | public static let ringRange
 VisualCoreScenes | let | public static let round3: [FamilyBudget]
 VisualCoreScenes | let | public static let sceneDefaults: [GestureDeclaration]
 VisualCoreScenes | let | public static let schema
+VisualCoreScenes | let | public static let screenQuad: Mesh
 VisualCoreScenes | let | public static let segmentRange
 VisualCoreScenes | let | public static let shift: SceneKeyModifiers
 VisualCoreScenes | let | public static let sizeRange: ClosedRange<Int>
@@ -4197,6 +4206,7 @@ VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: 
 VisualCoreShaderSource | func | public static func luminance(_ c: SIMD3<Double>) -> Double
 VisualCoreShaderSource | func | public static func make(vertex: ExpandedShader, fragment: ExpandedShader) -> String
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
+VisualCoreShaderSource | func | public static func refusal(_ error: LitShadingError, keyLight: SIMD3<Double>, ambientSky: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func sha256Hex(_ text: String) -> String
 VisualCoreShaderSource | func | public static func specular(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> Double

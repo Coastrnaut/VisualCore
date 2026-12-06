@@ -357,11 +357,7 @@ enum GradientLocksmithShaders {
 
     /// The backdrop quad in normalised device coordinates: the shared unit plane (`Mesh.plane(subdivisions: 1)`, four
     /// corners, two triangles) scaled to −1 … 1 at z 0. Cost: O(1). Deterministic.
-    static let backdropMesh: Mesh = {
-        var mesh: Mesh = Mesh.plane(subdivisions: 1)
-        mesh.positions = mesh.positions.map { Vec3($0.x * 2, $0.y * 2, 0) }
-        return mesh
-    }()
+    static let backdropMesh: Mesh = Mesh.screenQuad
 
     /// `source` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes` (also used by
     /// the parity test for its own `main`). The expanded text has no includes left, so a second expansion is a no-op.

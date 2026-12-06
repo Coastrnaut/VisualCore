@@ -1,0 +1,24 @@
+// RadialBackdropFrame — feature R03-G06-05 T-R03G0605-033 (convergence round 1; CLAUDE.md rule 13). The two framebuffer
+// values of the shared radial backdrop (`vc/radial.glsl`) that Color Alchemy Spires and Gradient Locksmith each
+// computed privately: the centre `u_centre`, a world point projected into pixels (origin bottom left, as
+// `gl_FragCoord`; the frame's centre when the point lies at or behind the eye, clip w ≤ 1e-9), and `u_halfDiagonal`.
+// Pure and deterministic.
+import VisualCoreMath
+
+/// The framebuffer centre and half diagonal of the radial backdrop (see the file header).
+public enum RadialBackdropFrame {
+    /// `centre` projected by `viewProjection` into a `width` × `height` framebuffer in pixels (origin bottom left);
+    /// the frame's centre when clip w ≤ 1e-9. Cost: O(1). Deterministic.
+    public static func centre(_ centre: Vec3, viewProjection: Mat4, width: Int, height: Int) -> SIMD2<Float> {
+        let clip: Vec4 = viewProjection * Vec4(centre, 1)
+        guard clip.w > 1e-9 else { return SIMD2<Float>(Float(width) / 2, Float(height) / 2) }
+        let x: Double = (clip.x / clip.w * 0.5 + 0.5) * Double(width)
+        let y: Double = (clip.y / clip.w * 0.5 + 0.5) * Double(height)
+        return SIMD2<Float>(Float(x), Float(y))
+    }
+
+    /// Half the diagonal of a `width` × `height` framebuffer in pixels. Cost: O(1). Deterministic.
+    public static func halfDiagonal(width: Int, height: Int) -> Float {
+        Float(0.5 * (Double(width) * Double(width) + Double(height) * Double(height)).squareRoot())
+    }
+}

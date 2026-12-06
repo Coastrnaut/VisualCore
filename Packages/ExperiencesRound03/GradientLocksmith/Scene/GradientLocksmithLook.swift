@@ -127,13 +127,8 @@ public struct LockLook: Sendable, Equatable {
         guard LockLook.beatPeriodRange.contains(beatPeriod) else {
             throw .range(field: "beatPeriod", value: Double(beatPeriod))
         }
-        let channels: [(String, Double)] = [
-            ("backdrop.inner.r", backdrop.inner.x), ("backdrop.inner.g", backdrop.inner.y),
-            ("backdrop.inner.b", backdrop.inner.z), ("backdrop.outer.r", backdrop.outer.x),
-            ("backdrop.outer.g", backdrop.outer.y), ("backdrop.outer.b", backdrop.outer.z),
-        ]
-        for (field, value) in channels where !(value <= LockLook.backdropChannelCap) {
-            throw .range(field: field, value: value)
+        if let refusal = backdrop.firstChannel(above: LockLook.backdropChannelCap) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         if let glow, !(glow.softStart > LockLook.softStartAbove) {
             throw .range(field: "glow.softStart", value: glow.softStart)
@@ -178,26 +173,9 @@ public struct LockLook: Sendable, Equatable {
                                 ambientGround: ambientGround, specularPower: specularPower,
                                 specularIntensity: specularIntensity)
         } catch {
-            switch error {
-            case .keyLight:
-                let lengthSquared: Double = (keyLight * keyLight).sum()
-                throw .range(field: "light.keyLight", value: lengthSquared.isFinite ? lengthSquared : .nan)
-            case let .keyIntensity(value):
-                throw .range(field: "light.keyIntensity", value: value)
-            case .ambient:
-                var found: Double = .nan
-                for channel in [ambientSky.x, ambientSky.y, ambientSky.z,
-                                ambientGround.x, ambientGround.y, ambientGround.z]
-                where !(channel >= 0 && channel <= 1) {
-                    found = channel
-                    break
-                }
-                throw .range(field: "light.ambient", value: found)
-            case let .specularPower(value):
-                throw .range(field: "light.specularPower", value: value)
-            case let .specularIntensity(value):
-                throw .range(field: "light.specularIntensity", value: value)
-            }
+            let refusal: (field: String, value: Double) = LitLight.refusal(
+                error, keyLight: keyLight, ambientSky: ambientSky, ambientGround: ambientGround)
+            throw .range(field: refusal.field, value: refusal.value)
         }
     }
 
@@ -349,14 +327,7 @@ public struct LockLookTable: Sendable, Equatable {
 
     /// The canonical line of the shading constants shared by every tier, LF-terminated.
     private static func constantsLine() -> String {
-        var fields: [String] = ["constants"]
-        for constant in LockShading.canonicalConstants {
-            switch constant {
-            case let .color(value): fields.append(LookEncoding.vector(value))
-            case let .scalar(value): fields.append(LookEncoding.number(value))
-            }
-        }
-        return LookEncoding.line(fields)
+        LookEncoding.constantsLine(LockShading.canonicalConstants)
     }
 
     /// The canonical line of one look, LF-terminated.

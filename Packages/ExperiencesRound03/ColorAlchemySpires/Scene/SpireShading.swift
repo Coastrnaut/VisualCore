@@ -31,6 +31,7 @@
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. Nothing here allocates on the heap or reads time,
 // randomness or global state.
 import Foundation
+import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreScenes
 import VisualCoreShaderSource
@@ -80,21 +81,13 @@ public enum SpireShading {
     /// beamAlbedo, dimLevel, dimCap, each colour as one `SIMD3`.
     ///
     /// Cost: O(1). Deterministic.
-    static let canonicalConstants: [Constant] = [
+    static let canonicalConstants: [LookConstant] = [
         .color(stoneColor), .scalar(stoneAlbedo), .scalar(stoneCap),
         .color(glassWhite), .scalar(glassAlbedo), .scalar(glassCap), .scalar(sheenEdgePower),
         .color(tipColor), .scalar(tipAlbedo), .scalar(tipCap),
         .color(rockColor), .scalar(rockAlbedo), .scalar(rockCap),
         .scalar(beamAlbedo), .scalar(dimLevel), .scalar(dimCap),
     ]
-
-    /// One constant of ``canonicalConstants``: a colour or a scalar.
-    enum Constant: Sendable, Equatable {
-        /// A linear RGB colour.
-        case color(SIMD3<Double>)
-        /// A scalar.
-        case scalar(Double)
-    }
 
     /// The sRGB-encoded colour 0 … 1 of a part class (see the file header); zero vectors give the guarded shared
     /// terms.

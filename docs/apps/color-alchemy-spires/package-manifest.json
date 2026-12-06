@@ -152,7 +152,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresLitDrawing.swift",
-      "sha256": "73d71a20c8180bf57185f21ac2b7e6a768056ef6d0939ede0410dac6fd8aba17"
+      "sha256": "29599a62af1f899d0a47e5a00a3aa38b8cab1ad340bc28f375ac15a7013e869d"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresPresenter.swift",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresShaders.swift",
-      "sha256": "0c0dd093032cbd9acb328345e7342890db31ed9d61ac6c2cee73d90f28a8568f"
+      "sha256": "d39a3ba5b52a5cbd47dc816e5b6a712207eabb68475c5c153af512124ecd2801"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresFaultTests.swift",
@@ -180,7 +180,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLitStillTests.swift",
-      "sha256": "dc6c808e5555e4b49707279ffe1b17617874cd9b8c27794a39f516e6655547e4"
+      "sha256": "7f2f25899dec51c7f706fe7af87c19584e4732e61103e501eb9771653cc79dcb"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLookParityTests.swift",
@@ -240,7 +240,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresLook.swift",
-      "sha256": "3f3093b527033054a61fe92bca1832e1d7de52a7a71dcaa68f5224694d1fe9e5"
+      "sha256": "00ebb7c80e38826cf81d6bb67195c8cded0c93eecd22a7eb0183ec440742e7d7"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresPicking.swift",
@@ -272,7 +272,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/SpireShading.swift",
-      "sha256": "7b5baa9e12919a3c5068e8662e80d0c9743a407d7860f0cedef18924c071e4d2"
+      "sha256": "be9d4db17f1e1500355f35edb2976acc519a2f7d8fd0c1c1c7c2e4b193b3bb35"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresCluesTests.swift",

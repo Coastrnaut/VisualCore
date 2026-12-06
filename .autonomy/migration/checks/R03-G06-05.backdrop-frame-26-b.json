@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/RadialBackdropFrameTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/RadialBackdropFrameTests",
+  "elapsed_seconds": 11.394,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:52:51+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.backdrop-frame-26-b.log",
+  "log_sha256": "0ab8cde4507ffae6f40512997512f4d17a89df0e09b9258ffb838fbbfbd2f44b",
+  "name": "backdrop-frame-26-b",
+  "started": "2026-12-05T23:52:40+00:00",
+  "timed_out": false
+}

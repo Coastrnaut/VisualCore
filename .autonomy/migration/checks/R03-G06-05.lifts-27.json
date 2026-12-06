@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLitStillTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+  "elapsed_seconds": 149.723,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:49:49+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.lifts-27.log",
+  "log_sha256": "52a8cd355930a1a3f101c508469f34db6c2b2767451b1ec1372c442b758917f5",
+  "name": "lifts-27",
+  "started": "2026-12-05T23:47:19+00:00",
+  "timed_out": false
+}

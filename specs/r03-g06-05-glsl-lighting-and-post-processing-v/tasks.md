@@ -303,27 +303,39 @@ the other round-three games found five pieces of logic that this gate copied fro
 VisualCore should own (CLAUDE.md rule 13; constitution reuse). Each lift keeps both games' pins: look digests, shader
 pins (re-pinned only where the generated text moves), Spires stills and Gradient Locksmith stills byte-identical.
 
-- [ ] T-R03G0605-030 Lift the light refusal mapping (`LitShadingError` → field "light.keyLight" with the squared
-  length or NaN, "light.keyIntensity", "light.ambient" with the first refused channel sky then ground,
-  "light.specularPower", "light.specularIntensity") into `VisualCoreShaderSource` as
-  `LitLight.refusal(_:keyLight:ambientSky:ambientGround:) -> (field: String, value: Double)` with host tests; both
-  `ColorAlchemySpiresLook.light(...)` and `LockLook.light(...)` forward to it per Constitution reuse (contradicts)
-- [ ] T-R03G0605-031 Lift the backdrop channel cap check (the six fields "backdrop.inner.r" … "backdrop.outer.b",
-  first channel not ≤ cap) into `VisualCoreParameters` as `RadialGradient.firstChannel(above:)` with host tests;
-  both looks forward to it per Constitution reuse (contradicts)
-- [ ] T-R03G0605-032 Lift the shading constants enum and its canonical line (`.color` → `LookEncoding.vector`,
-  `.scalar` → `LookEncoding.number`, first field "constants") into `VisualCoreMath` as `LookConstant` and
+- [X] T-R03G0605-030 Lift the light refusal mapping (`LitShadingError` → field "light.keyLight" with the squared length
+  or NaN, "light.keyIntensity", "light.ambient" with the first refused channel sky then ground, "light.specularPower",
+  "light.specularIntensity") into `VisualCoreShaderSource` as `LitLight.refusal(_:keyLight:ambientSky:ambientGround:) ->
+  (field: String, value: Double)` with host tests; both `ColorAlchemySpiresLook.light(...)` and `LockLook.light(...)`
+  forward to it per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05: LitLight.refusal in
+  VisualCoreShaderSource (LitLightRefusalTests); both looks forward; lifts-host exit 0, look digests unchanged
+  (6bb8f349…, 7c78e9c1…)
+- [X] T-R03G0605-031 Lift the backdrop channel cap check (the six fields "backdrop.inner.r" … "backdrop.outer.b", first
+  channel not ≤ cap) into `VisualCoreParameters` as `RadialGradient.firstChannel(above:)` with host tests; both looks
+  forward to it per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05:
+  RadialGradient.firstChannel(above:prefix:) (RadialGradientChannelTests); both looks forward; lifts-host exit 0
+- [X] T-R03G0605-032 Lift the shading constants enum and its canonical line (`.color` → `LookEncoding.vector`, `.scalar`
+  → `LookEncoding.number`, first field "constants") into `VisualCoreMath` as `LookConstant` and
   `LookEncoding.constantsLine(_:)` with host tests; `SpireShading` and `LockShading` use it and both look digests stay
-  pinned unchanged per Constitution reuse (contradicts)
-- [ ] T-R03G0605-033 Lift the backdrop frame (`backdropCentre(_:viewProjection:width:height:)` with the clip w ≤ 1e-9
-  fallback, `halfDiagonal(width:height:)`) into `VisualCoreRendering` as `RadialBackdropFrame` and the NDC backdrop
-  quad (`Mesh.plane(subdivisions: 1)` scaled to −1 … 1 at z 0) into `VisualCoreScenes` as `Mesh.screenQuad`, with
-  host tests; both lit drawings and shader files use them; Spires and Gradient Locksmith lit stills unchanged on both
-  runtimes per Constitution reuse (contradicts)
-- [ ] T-R03G0605-034 Lift the still-test helpers `subMesh(_:triangles:)` (index-only copy) and `meanColour(_:_:)`
-  (sRGB-decoded mean over a mask) into `VisualCoreTestSupport` (guarded `#if DEBUG || VISUALCORE_AUTOMATION` where it
-  is a library target) with host tests; both lit still test files use them per Constitution reuse (contradicts)
-- [ ] T-R03G0605-035 After T-030 … T-034: API baseline and both READMEs, `check_documented_api.py` for the four game
-  directories, `--name visualcore-tests-2`, both games' host look tests, Spires and Gradient Locksmith lit, golden
-  and parity tests on both runtimes (stills SHA-256 unchanged), ci-local-a/b, reference-1/2, package manifest of
-  Color Alchemy Spires, script tests; then `/speckit-converge` again per plan: verification (partial)
+  pinned unchanged per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05: LookConstant and
+  LookEncoding.constantsLine (LookConstantTests); SpireShading and LockShading use it; both look digests unchanged on
+  host, iOS 27.2 and 26.5 (lifts-host, lifts-27, lifts-26)
+- [X] T-R03G0605-033 Lift the backdrop frame (`backdropCentre(_:viewProjection:width:height:)` with the clip w ≤ 1e-9
+  fallback, `halfDiagonal(width:height:)`) into `VisualCoreRendering` as `RadialBackdropFrame` and the NDC backdrop quad
+  (`Mesh.plane(subdivisions: 1)` scaled to −1 … 1 at z 0) into `VisualCoreScenes` as `Mesh.screenQuad`, with host tests;
+  both lit drawings and shader files use them; Spires and Gradient Locksmith lit stills unchanged on both runtimes per
+  Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05: RadialBackdropFrame (backdrop-frame-27-b,
+  backdrop-frame-26-b exit 0) and Mesh.screenQuad (MeshSelectionTests); both drawings and shader files use them;
+  lifts-27 and lifts-26 exit 0 with all ten stills equal to the committed SHA-256
+- [X] T-R03G0605-034 Lift the still-test helpers `subMesh(_:triangles:)` (index-only copy) and `meanColour(_:_:)`
+  (sRGB-decoded mean over a mask) into `VisualCoreTestSupport` (guarded `#if DEBUG || VISUALCORE_AUTOMATION` where it is
+  a library target) with host tests; both lit still test files use them per Constitution reuse (contradicts) — Verified
+  2026-12-05: 2026-12-05: Mesh.subMesh(triangles:) and ProjectedCoverage.meanColour(rgba:decode:) in VisualCoreScenes
+  (MeshSelectionTests; pure, so no Release guard needed); both lit still tests forward; lifts-27, lifts-26 exit 0
+- [X] T-R03G0605-035 After T-030 … T-034: API baseline and both READMEs, `check_documented_api.py` for the four game
+  directories, `--name visualcore-tests-2`, both games' host look tests, Spires and Gradient Locksmith lit, golden and
+  parity tests on both runtimes (stills SHA-256 unchanged), ci-local-a/b, reference-1/2, package manifest of Color
+  Alchemy Spires, script tests; then `/speckit-converge` again per plan: verification (partial) — Verified 2026-12-05:
+  2026-12-05: public API baseline 5888 (check passes), both READMEs, documented-api PASS for four game directories,
+  visualcore-tests-2 exit 0, lifts-host/lifts-27/lifts-26 exit 0, Spires manifest rewritten, ci-local-a-2/b-2,
+  reference-1-2/2-2, script-tests-2 exit 0

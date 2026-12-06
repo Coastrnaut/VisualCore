@@ -346,16 +346,12 @@ public final class GradientLocksmithLitDrawing: RenderScene {
     /// behind the eye (clip w ≤ 1e-9). Cost: O(1). Deterministic.
     nonisolated static func backdropCentre(_ centre: Vec3, viewProjection: Mat4, width: Int,
                                            height: Int) -> SIMD2<Float> {
-        let clip: Vec4 = viewProjection * Vec4(centre, 1)
-        guard clip.w > 1e-9 else { return SIMD2<Float>(Float(width) / 2, Float(height) / 2) }
-        let x: Double = (clip.x / clip.w * 0.5 + 0.5) * Double(width)
-        let y: Double = (clip.y / clip.w * 0.5 + 0.5) * Double(height)
-        return SIMD2<Float>(Float(x), Float(y))
+        RadialBackdropFrame.centre(centre, viewProjection: viewProjection, width: width, height: height)
     }
 
     /// Half the diagonal of a `width` × `height` framebuffer in pixels, `u_halfDiagonal`. Cost: O(1). Deterministic.
     nonisolated static func halfDiagonal(width: Int, height: Int) -> Float {
-        Float(0.5 * (Double(width) * Double(width) + Double(height) * Double(height)).squareRoot())
+        RadialBackdropFrame.halfDiagonal(width: width, height: height)
     }
 
     // MARK: Snapshots

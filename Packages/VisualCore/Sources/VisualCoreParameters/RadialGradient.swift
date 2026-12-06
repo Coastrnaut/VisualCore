@@ -71,3 +71,22 @@ public struct RadialGradient: Sendable, Equatable {
         (SIMD3<Float>(inner), SIMD3<Float>(outer), SIMD2<Float>(Float(radius), Float(falloff)))
     }
 }
+
+// R03-G06-05 T-R03G0605-031 (convergence round 1; CLAUDE.md rule 13): the backdrop brightness check that Color Alchemy
+// Spires and Gradient Locksmith each held, lifted with the same field names and order.
+extension RadialGradient {
+    /// The first channel, in the order inner r, g, b, outer r, g, b, that is not at or below `cap` (NaN included), as
+    /// the field "<prefix>.inner.r" … "<prefix>.outer.b" and its value; nil when every channel is at or below `cap`.
+    ///
+    /// Range: any `cap`; `prefix` any text ("backdrop" in the games). Cost: O(1). Deterministic.
+    public func firstChannel(above cap: Double, prefix: String = "backdrop") -> (field: String, value: Double)? {
+        let channels: [(String, Double)] = [
+            ("inner.r", inner.x), ("inner.g", inner.y), ("inner.b", inner.z),
+            ("outer.r", outer.x), ("outer.g", outer.y), ("outer.b", outer.z),
+        ]
+        for (name, value) in channels where !(value <= cap) {
+            return (prefix + "." + name, value)
+        }
+        return nil
+    }
+}

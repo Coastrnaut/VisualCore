@@ -514,6 +514,10 @@ The bundled `vc/code.glsl` (`vc_vertexCode(uvx, scale)`, R03-G06-05) decodes the
 (`VertexCodeParityTests`). Contract:
 [look.md](../../specs/r03-g06-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+`RadialBackdropFrame` (R03-G06-05 convergence) gives the radial backdrop's `u_centre` (a world point projected into
+framebuffer pixels, origin bottom left; the frame's centre when the point is at or behind the eye) and
+`u_halfDiagonal`, formerly private to Color Alchemy Spires and Gradient Locksmith.
+
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and
 `setCamera(_:mvp:eye:)`; `frame(_:width:height:)` returns a `LitCameraFrame` (view-projection, its floats and the eye).

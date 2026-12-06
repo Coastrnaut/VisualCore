@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpires|GradientLocksmith"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpires|GradientLocksmith'",
+  "elapsed_seconds": 66.715,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:45:50+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.lifts-host.log",
+  "log_sha256": "b992c2b9109d4aea2b7723b72352c3104af17a2f4cb0fb7645575f59947d07f3",
+  "name": "lifts-host",
+  "started": "2026-12-05T23:44:43+00:00",
+  "timed_out": false
+}

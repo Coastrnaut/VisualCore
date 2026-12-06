@@ -666,6 +666,13 @@ every code of scales 8, 16 and 64 on both runtimes. Color Alchemy Spires' disc c
 Locksmith's block, peg and belt codes use it. Contract:
 [look.md](../../specs/r03-g06-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+Since the R03-G06-05 convergence the lit games also share five small pieces that Color Alchemy Spires and Gradient
+Locksmith each held: `LookConstant` with `LookEncoding.constantsLine(_:)` (the "constants" line of a look digest),
+`LitLight.refusal(_:keyLight:ambientSky:ambientGround:)` (the "light.<field>" name and value of a refused light),
+`RadialGradient.firstChannel(above:prefix:)` (the "backdrop.inner.r" … "backdrop.outer.b" brightness check),
+`Mesh.subMesh(triangles:)` and `Mesh.screenQuad` (`MeshSelection.swift`), and
+`ProjectedCoverage.meanColour(rgba:decode:)`. Both games' look digests and stills were unchanged by the adoption.
+
 ## Numerical foundations (feature 203, R02-F03)
 
 Time and randomness reuse `FixedStepClock`, `SceneClock`, `SplitMix64` and `SeededRandom` unchanged; their output and

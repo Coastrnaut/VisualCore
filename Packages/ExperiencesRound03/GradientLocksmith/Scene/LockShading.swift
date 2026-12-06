@@ -29,6 +29,7 @@
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. Nothing here allocates on the heap or reads time,
 // randomness or global state.
 import Foundation
+import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreShaderSource
 
@@ -79,21 +80,13 @@ public enum LockShading {
     /// beltCap, warm, headHeight, each colour as one `SIMD3`.
     ///
     /// Cost: O(1). Deterministic.
-    static let canonicalConstants: [Constant] = [
+    static let canonicalConstants: [LookConstant] = [
         .color(glassWhite), .scalar(glassAlbedo), .scalar(glassCap), .scalar(sheenEdgePower),
         .color(silverColor), .color(goldColor), .scalar(metalAlbedo), .scalar(metalCap),
         .scalar(pegAlbedo), .scalar(dimLevel), .scalar(dimCap),
         .color(amber), .scalar(beltAlbedo), .scalar(beltCap),
         .color(warm), .scalar(headHeight),
     ]
-
-    /// One constant of ``canonicalConstants``: a colour or a scalar.
-    enum Constant: Sendable, Equatable {
-        /// A linear RGB colour.
-        case color(SIMD3<Double>)
-        /// A scalar.
-        case scalar(Double)
-    }
 
     /// The sRGB-encoded colour 0 … 1 of a part class (see the file header); zero vectors give the guarded shared
     /// terms.

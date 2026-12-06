@@ -250,16 +250,7 @@ import VisualCoreTestSupport
 
     /// `mesh` restricted to the triangles listed in `triangles` (indices of triangles, not of vertices).
     static func subMesh(_ mesh: Mesh, triangles: [Int]) -> Mesh {
-        var copy: Mesh = mesh
-        var indices: [UInt32] = []
-        indices.reserveCapacity(triangles.count * 3)
-        for t in triangles {
-            indices.append(mesh.indices[t * 3])
-            indices.append(mesh.indices[t * 3 + 1])
-            indices.append(mesh.indices[t * 3 + 2])
-        }
-        copy.indices = indices
-        return copy
+        mesh.subMesh(triangles: triangles)
     }
 
     /// The code-split sub-meshes of a disc-coded plinth, fixed or tray mesh (analysis A2): per part class (stone,
@@ -554,15 +545,7 @@ import VisualCoreTestSupport
 
     /// The mean linear colour of `frame` (decoded through `decodeTable`) over the set cells of `mask`, and their count.
     static func meanColour(_ frame: StillImage, _ mask: ProjectedCoverage) -> (mean: SIMD3<Double>, pixels: Int) {
-        var sum: SIMD3<Double> = .zero
-        var pixels: Int = 0
-        for p in 0..<mask.cells.count where mask.cells[p] {
-            let o: Int = p * 4
-            sum += SIMD3<Double>(decodeTable[Int(frame.rgba[o])], decodeTable[Int(frame.rgba[o + 1])],
-                                 decodeTable[Int(frame.rgba[o + 2])])
-            pixels += 1
-        }
-        return (pixels > 0 ? sum / Double(pixels) : .zero, pixels)
+        mask.meanColour(rgba: frame.rgba, decode: decodeTable)
     }
 
     /// T-038 (FR-002): on the frame before the glow pass, every glass kind k with at least 30 measured pixels (the
