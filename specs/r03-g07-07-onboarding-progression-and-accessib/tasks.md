@@ -239,9 +239,9 @@ CPU twin and the greyscale stills.
   - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-06: 2026-12-06 VisualCore README (lift row), docs/automatedtesting.md (R03-G07-07 lessons), adopters' manifests rewritten; Bessel Fountain is not yet a packaged experience (check_package_manifest knows r03-g01 … r03-g06), so it has no manifest; run-check docs exit 0
 - [X] T-R03G0707-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
   (`--name autocreator`). — Verified 2026-12-06: 2026-12-06 run-checks script-tests (alone) and autocreator exit 0
-- [ ] T-R03G0707-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the
+- [X] T-R03G0707-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the
   README R03-G07 row and totals, seal, run `scripts/build_catalog.py --check` last (`--name catalog`), record and
-  push.
+  push. — Verified 2026-12-06: 2026-12-06 converge round 1 appended T-031 (done), round 2 appended nothing (copy check: case-mapping shapes only); README row and totals updated; run-check catalog exit 0 (last)
 
 ## Traceability
 
