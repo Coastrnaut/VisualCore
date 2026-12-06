@@ -1,0 +1,173 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R03-G07-08",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:08:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.api-baseline.log",
+      "log_sha256": "ddfd8e5a69374219c458cf8642473333c731a542ec97180c71a10336af72cf1d",
+      "name": "api-baseline"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:08:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.api-documented.log",
+      "log_sha256": "b5eff069bbd8a0388d6816f316a0a6bc4b9fdc0059f133c72bdec6f39b4a480d",
+      "name": "api-documented"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:43:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.catalog.log",
+      "log_sha256": "d58265ed00735127a605a1fe5bd00472a67fa464ada099ddabad353eeaa26c3c",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:22:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.ci-local-a.log",
+      "log_sha256": "f2d0e7fe654b9d223a0f39e07a1c81c122c2c607d2aafc8bda8d5fe8463cc083",
+      "name": "ci-local-a"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:32:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.ci-local-b.log",
+      "log_sha256": "d024c70a6b1e17b4477267a78cabcafa023b34c61bdc0690f9f6eb7bb051f997",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:34:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.docs.log",
+      "log_sha256": "a9f781ced04980573dc4cd73bdf74542a7e286cda0c2dfd9b53bb7496caec7f8",
+      "name": "docs"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony)(Save|ExperienceCore)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:10:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.earlier-a.log",
+      "log_sha256": "0038a11ebf6293ddecc00caac9a384928b29cbecfbe610081b894feadfe620bf",
+      "name": "earlier-a"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith)(Save|ExperienceCore)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:10:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.earlier-b.log",
+      "log_sha256": "e5a6fe3b37b6344c4e706f5236a5e51ce4b907a611d8c493577b99ccde8524d9",
+      "name": "earlier-b"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:16:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.fountain-host-2.log",
+      "log_sha256": "f9844ce85c097b6f4bd66c192dc9c3b2235a67dc45466b11e6254bbf197bd2d4",
+      "name": "fountain-host-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:42:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.fountain-host-3.log",
+      "log_sha256": "32bd4bc319785f90a7d60d493dcb123ab716462a904f357115f8def170982df4",
+      "name": "fountain-host-3"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:16:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.fountain-host.log",
+      "log_sha256": "c7c4705a58e6553f685e10361ff85474f4e4fe574a7356c9aab77d08b4437107",
+      "name": "fountain-host"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:07:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.host-build.log",
+      "log_sha256": "c0bb60fbc471ed523231818e75b74564685f9f4b532855c06abf85b0a4ec75bd",
+      "name": "host-build"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name persist-26 --only-testing BesselFountainCoreTests/BesselFountainSolutionsTests BesselFountainCoreTests/BesselFountainPlayRestoreTests BesselFountainCoreTests/BesselFountainPrivacyAuditTests BesselFountainSceneTests/BesselFountainSaveTests BesselFountainSceneTests/BesselFountainExperienceCoreTests BesselFountainExperienceTests/BesselFountainPersistenceStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:18:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.persist-26.log",
+      "log_sha256": "6039fb63e7ca75794dad6235f97713a55235c734782e9fa7a744f2140c6bcff1",
+      "name": "persist-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name persist-27 --only-testing BesselFountainCoreTests/BesselFountainSolutionsTests BesselFountainCoreTests/BesselFountainPlayRestoreTests BesselFountainCoreTests/BesselFountainPrivacyAuditTests BesselFountainSceneTests/BesselFountainSaveTests BesselFountainSceneTests/BesselFountainExperienceCoreTests BesselFountainExperienceTests/BesselFountainPersistenceStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:18:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.persist-27.log",
+      "log_sha256": "d9d173710ef5290afe4452cf5a616866e7a646b3735687351ce9507ab0bb093e",
+      "name": "persist-27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:33:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.reference-1.log",
+      "log_sha256": "a4878679a3356ada89319d9b4da40f55608aaf894dcc7685b3744a274af9fcb4",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:34:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.reference-2.log",
+      "log_sha256": "a4f2ca08b3fbe4ef995c2dcb7232ff2ca346492fb8d4f19dc7989e413a38d57f",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:40:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.script-tests.log",
+      "log_sha256": "a4f324c334546ee3c8e15157ae3cb5f53a804ac9b8cdd0ce02fe359767f6b568",
+      "name": "script-tests"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter 'PuzzleSaveLimitTests|PuzzleSaveTests|PuzzleSavePartsTests|PuzzleSessionTests'",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:07:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.shared-host.log",
+      "log_sha256": "faded43a474a0779a58f8156c12b99a0dfbf7214bf6c7da59ce2d3a1942afb7c",
+      "name": "shared-host"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-persistence",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:18:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.stills-compare.log",
+      "log_sha256": "4397f374b1b1d8af0d263dcd530615252cbe62d4a7a11e850d9434b65b10ae54",
+      "name": "stills-compare"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-06T19:33:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-08.vc-host.log",
+      "log_sha256": "b679c5f885a837f1c98ae806be1e67c52d8c179d55968e45a7bb28eb1db9bb03",
+      "name": "vc-host"
+    }
+  ],
+  "revision": "49f458b6655fd9d0c46afb7792a554253fa8fb85",
+  "revision_number": 1,
+  "sealed": "2026-12-06T19:43:40+00:00"
+}
