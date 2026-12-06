@@ -13,13 +13,14 @@ T-R03G0510-021, FR-R03G0510-007, FR-R03G0510-008, specs/r03-g05-10-implementatio
   python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony            (check)
   python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago      (check)
   python3 scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires      (check)
+  python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith        (check)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --write    (record)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --root <fixture root>
 
 Inputs, found from the experience id through the constant table EXPERIENCES (one row per experience; <P> is the row's
 package, e.g. Packages/ExperiencesRound03/HarmonicHelix, Packages/ExperiencesRound03/RippleClockwork,
-Packages/ExperiencesRound03/PrismSymphony, Packages/ExperiencesRound03/HarmonicArchipelago or
-Packages/ExperiencesRound03/ColorAlchemySpires):
+Packages/ExperiencesRound03/PrismSymphony, Packages/ExperiencesRound03/HarmonicArchipelago,
+Packages/ExperiencesRound03/ColorAlchemySpires or Packages/ExperiencesRound03/GradientLocksmith):
 
   package     <P>, its six target folders Core, CoreTests, Scene, SceneTests, Experience, ExperienceTests (the files
               git knows there: tracked, plus untracked files that are not ignored, so that a new source file is
@@ -27,7 +28,7 @@ Packages/ExperiencesRound03/ColorAlchemySpires):
   curriculum  the top-level "digest" of the row's curriculum resource (64 lowercase hex):
               Core/Resources/HarmonicHelixCurriculum.json, Core/Resources/RippleClockworkCurriculum.json,
               Core/Resources/PrismSymphonyCurriculum.json, Core/Resources/HarmonicArchipelagoCurriculum.json,
-              Core/Resources/ColorAlchemySpiresCurriculum.json
+              Core/Resources/ColorAlchemySpiresCurriculum.json, Core/Resources/GradientLocksmithCurriculum.json
   pins        exactly the row's `shader_names` in the Swift table `pinnedShaderDigests` of the row's golden-frame test
               (64 lowercase hex each; "RECORD" is refused):
                 r03-g01.harmonic-helix    vertex, fragment-spiral, fragment-ring, fragment-matte
@@ -42,9 +43,11 @@ Packages/ExperiencesRound03/ColorAlchemySpires):
                                           (ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift)
                 r03-g05.color-alchemy-spires  vertex, backdrop-vertex, fragment-0 … fragment-8
                                           (ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift)
+                r03-g06.gradient-locksmith  vertex, backdrop-vertex, fragment-0 … fragment-11
+                                          (ExperienceTests/GradientLocksmithGoldenFrameTests.swift)
   output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json,
               docs/apps/prism-symphony/package-manifest.json, docs/apps/harmonic-archipelago/package-manifest.json,
-              docs/apps/color-alchemy-spires/package-manifest.json
+              docs/apps/color-alchemy-spires/package-manifest.json, docs/apps/gradient-locksmith/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -140,6 +143,17 @@ EXPERIENCES = {
         "shader_table": "pinnedShaderDigests",
         "shader_names": ("vertex", "backdrop-vertex") + tuple(f"fragment-{n}" for n in range(9)),
         "output": "docs/apps/color-alchemy-spires/package-manifest.json",
+    },
+    "r03-g06.gradient-locksmith": {
+        "package": "Packages/ExperiencesRound03/GradientLocksmith",
+        "scenario_manifest": "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/GradientLocksmith/Core/Resources/"
+                      "GradientLocksmithCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/"
+                         "GradientLocksmithGoldenFrameTests.swift",
+        "shader_table": "pinnedShaderDigests",
+        "shader_names": ("vertex", "backdrop-vertex") + tuple(f"fragment-{n}" for n in range(12)),
+        "output": "docs/apps/gradient-locksmith/package-manifest.json",
     },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
