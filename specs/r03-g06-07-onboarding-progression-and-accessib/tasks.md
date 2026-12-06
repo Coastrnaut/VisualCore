@@ -236,7 +236,7 @@ the greyscale stills.
   - `docs/automatedtesting.md`;
   - the Gradient Locksmith package manifest if one exists, else none;
   - `scripts/validate_docs.py` (`--name docs`).
-- [ ] T-R03G0607-031 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0607-031 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: script-tests exit 0 (359.6 s, run alone; ledger tree unchanged).
 - [ ] T-R03G0607-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
 
