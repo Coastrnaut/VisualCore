@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/BesselFountain/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/BesselFountain/Experience",
+  "elapsed_seconds": 0.546,
+  "exit_code": 0,
+  "finished": "2026-12-06T14:52:51+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.documented-api-bf.log",
+  "log_sha256": "50a88b9e2a49303d2e14eb379c1ebe0a1a892a25a7c23878102480204caff8d1",
+  "name": "documented-api-bf",
+  "started": "2026-12-06T14:52:51+00:00",
+  "timed_out": false
+}

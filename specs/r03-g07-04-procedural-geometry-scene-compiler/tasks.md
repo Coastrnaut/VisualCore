@@ -148,18 +148,18 @@ compile; refusals.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G0704-014 [P] [US5] (agent D) `ExperienceTests/BesselFountainStillTests.swift` (iOS only):
+- [X] T-R03G0704-014 [P] [US5] (agent D) `ExperienceTests/BesselFountainStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the five ids at target settings, 256 × 256 through `RenderHost.renderOffscreen`; the
   reference `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95, stray ≤ 0.02;
   `PROBE still <id> <runtime> sha256=<hex>`; PNGs only under `VC_WRITE_STILLS`) (SC-006); `releaseAndRebuild`
-  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`.
-- [ ] T-R03G0704-015 [US5] (agent D) `Experience/BesselFountainGeometryDrawing.swift`, a `RenderScene` per the contract
+  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`. — Verified 2026-12-06: 2026-12-06: stills-27, stills-26 exit 0; 5 stills drawn 1.0, stray 0.0, PNG sha256 equal on 27.2 and 26.5
+- [X] T-R03G0704-015 [US5] (agent D) `Experience/BesselFountainGeometryDrawing.swift`, a `RenderScene` per the contract
   over `PartMeshDrawing<FountainPartKey>` with the colour roles of clarification 5; clear black; memory warning
-  observed from `setup` to `teardown`; failure seams internal.
-- [ ] T-R03G0704-016 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing BesselFountainSceneTests
+  observed from `setup` to `teardown`; failure seams internal. — Verified 2026-12-06: 2026-12-06: sim-27, sim-26 exit 0; 3 experience tests (stills, release and rebuild) pass
+- [X] T-R03G0704-016 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing BesselFountainSceneTests
   BesselFountainExperienceTests`) and `--name scenes-27`, `scenes-26` (`VisualCoreScenesTests`, VisualCore package
   scheme). Expected: digests equal to the host, stills pass. Then `stills-27`, `stills-26` with
-  `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/bessel-fountain/stills/{ios27,ios26}/`.
+  `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/bessel-fountain/stills/{ios27,ios26}/`. — Verified 2026-12-06: 2026-12-06: sim-27, sim-26, scenes-27, scenes-26 (725 tests), stills-27, stills-26 exit 0; digests equal to the host
 - [ ] T-R03G0704-017 [device] After ImplementationLock-100: frame time and memory of the largest curriculum scene on
   D1–D3 (device campaign evidence id assigned then). Not done in this gate.
 

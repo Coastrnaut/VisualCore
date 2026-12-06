@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/BesselFountain/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/BesselFountain/Scene",
+  "elapsed_seconds": 0.796,
+  "exit_code": 0,
+  "finished": "2026-12-06T14:52:51+00:00",
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-04.documented-api-scenes.log",
+  "log_sha256": "28e65c1dc72ea3821bc3c89904863fc49905c33809a99d86e964eaf50dba604b",
+  "name": "documented-api-scenes",
+  "started": "2026-12-06T14:52:50+00:00",
+  "timed_out": false
+}
