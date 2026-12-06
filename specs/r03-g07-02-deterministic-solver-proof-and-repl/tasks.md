@@ -143,8 +143,8 @@
 - [ ] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/BesselFountain`.
 - [ ] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0702-016 Docs: add the shared keeper and contrast and the solver commands to `docs/automatedtesting.md`
-  and update the R03-G07 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0702-016 Docs: add the shared keeper and contrast and the solver commands to `docs/automatedtesting.md`
+  and update the R03-G07 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md (shared keeper and contrast, no mutating calls inside #expect, pump-safe witness order, Last updated) and README R03-G07 row; docs exit 0
 - [ ] T-R03G0702-017 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0702-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended (earlier solvers adopt
   the shared pieces there only per research D12); then `build_catalog.py --check` last (`--name catalog`), seal and
