@@ -591,7 +591,11 @@ tick:)`, `apply`) and builds the projected accessibility elements (`projectedEle
 Archipelago, Color Alchemy Spires and Gradient Locksmith use it; each keeps its own driver, texts and element model.
 `HighlightUniforms.swift` writes `u_highlight` and `u_highlightCode` (`set(_:strength:code:)`, `wholePart` −1), and
 `GLSL/vc/highlight.glsl` holds `vc_highlightCovered(strength, wantCode, code)`, the twin of
-`SelectionHighlight.covered`.
+`SelectionHighlight.covered`. Since R03-G07-06 `set(_:strength:codes:)` also writes `u_highlightCodeHigh` and
+`vc_highlightCoveredRange(strength, low, high, code)` covers a code range (the twin of
+`SelectionHighlight.covered(strength:low:high:code:)`); `vc_highlightCovered` is unchanged. In VisualCoreUI,
+`TwistSelectionOutput` and `TwistSelectionState` give every select-then-twist driver a default
+`isQuiet(_:before:)`; the five twist-control input views use it.
 
 In the R03-G06-06 convergence `SceneInteractionView` gained `trailingElements()` (read-only elements after the
 controls) and an optional select-on-focus rule (`selectsOnFocus`, with three defaulted driver hooks), and Harmonic

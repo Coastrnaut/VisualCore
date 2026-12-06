@@ -965,6 +965,17 @@ Round 3 of that convergence added `PickableSampling.centroids(of:limit:)`, `isIn
 input tests) and `ParityGrid.highlightReadback` (the highlight-parity
 readback check with its PROBE line) for tests only.
 
+**Round-three copy-check lifts** (`VisualCoreScenes`, R03-G07-06, 2026-12-06): `SceneHitSplit.isUpper(_:at:)` and
+`upper(point:meshFallback:at:fallbackUpper:)` split one hit by height (Harmonic Archipelago's crown rule);
+`SceneNearest.index(of:among:)` (Double and `Vec3`, ties to the lower index, non-finite skipped),
+`index(of:spans:)` and `radial(_:)` pick the nearest of n (Color Alchemy Spires and Gradient Locksmith adopt; Prism
+Symphony keeps its own body); `SceneAnnouncements.minusSign`, `signed(_:)` and `decimal(_:places:)` write locale-free
+signed numbers (four input maps adopt); `TwistGestureOutput.startsTwist(at:)` and `SteppedCommit.unitStep(current:
+count:places:)` (Gradient Locksmith adopts); `VertexCode.triangles(of:codes:scale:)` lists the triangles of a code
+range; `SelectionHighlight.covered(strength:low:high:code:)` covers a code range and equals the single-code form when
+low = high. Every adopter's pinned digests and tests are unchanged. Contract:
+[interaction.md](../../specs/r03-g07-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
 a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return
