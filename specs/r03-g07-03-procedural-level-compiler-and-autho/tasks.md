@@ -30,13 +30,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0703-001 Baseline: VisualCore, `docs/api` and the R03-G07-01/02 Bessel Fountain sources are unchanged since
+- [X] T-R03G0703-001 Baseline: VisualCore, `docs/api` and the R03-G07-01/02 Bessel Fountain sources are unchanged since
   R03-G07-02's record (`git diff --exit-code --stat 384a333db` over `Packages/VisualCore/Sources`, `docs/api` and
-  `Core`); record it as `--name baseline`. Re-read research §0.
-- [ ] T-R03G0703-002 (lead) Probe (research D6): `Tests/BesselFountainProbeTests.swift` (written in planning) draws 60
+  `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-06: 2026-12-06, run-check baseline exit 0
+- [X] T-R03G0703-002 (lead) Probe (research D6): `Tests/BesselFountainProbeTests.swift` (written in planning) draws 60
   rough basins per band shape and prints `PROBE <band> …` lines with work, certificate size, raising count, twins and
   steps (no wall-clock assertion; it expects only that each shape draws a basin). Evidence: `--name probe` and
-  `probe-r2` (`--filter BesselFountainProbeTests`, run at planning); the figures agree with research D6.
+  `probe-r2` (`--filter BesselFountainProbeTests`, run at planning); the figures agree with research D6. — Verified 2026-12-06: 2026-12-06, run-checks probe and probe-r2 exit 0; figures in research D6
 
 ## Phase 2: Foundational — the shared band assembly and its adoptions (US5, blocks the compiler)
 
