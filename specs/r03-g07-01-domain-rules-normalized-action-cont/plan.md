@@ -35,6 +35,7 @@ runs `VisualCoreMathTests`.
   - VisualCoreMath: `RingTurns.distance(from:to:count:)` and `plan(from:to:count:)`, `StableHash.sha256Hex`, and the
     new `DrumModes` with `DrumTerm`.
   - VisualCoreSimulation: `CanonicalJSON.data(_:)` and `fingerprint(_:)`, `CurriculumText.isSlug(_:maxLength:)`,
+    `SnapshotHistory` (undo and redo, lifted at R03-G06-01),
     `PuzzleRules`, `PuzzleLevel`, `PuzzleValidator.certify`, `PuzzleUniqueness.goal`, `ProductSearch.run(domainSizes:
     budget:keepLimit:violated:onSolution:)` and `RefutationChecker.verify(_:violates:solves:)` (used by the tests to
     prove the prefix form; the solver is R03-G07-02), `ReasonCodedError`.

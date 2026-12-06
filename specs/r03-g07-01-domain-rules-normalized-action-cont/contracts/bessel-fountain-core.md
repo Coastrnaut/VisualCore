@@ -129,11 +129,12 @@ public enum FountainStatus: Sendable, Equatable {
 }
 public struct BesselFountainState: Sendable, Equatable {
     levelFingerprint, setting: FountainSetting, movesSpent, lastTick, status
-    public var fingerprint: String { get }                // canonical JSON without lastTick
+    public var fingerprint: String { get }                // CanonicalJSON.fingerprint of the state without lastTick
 }
 public struct BesselFountainPlay: Sendable, Equatable {
     public let level: BesselFountainLevel
     public private(set) var state: BesselFountainState
+    // undo and redo snapshots kept in a SnapshotHistory<BesselFountainState> (VisualCoreSimulation)
     public init(level: BesselFountainLevel)
     public var judgement: FountainJudgement { get }       // available after every step (status stays playing)
     public mutating func apply(_ action: BesselFountainAction) -> Result<BesselFountainState, ActionRejected>
