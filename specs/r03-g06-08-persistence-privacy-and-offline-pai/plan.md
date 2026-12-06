@@ -44,8 +44,8 @@ public name or test changes.
   - `GradientLocksmithCore` already has `VisualCoreSimulation` (`KeptSolutions`, `PlayRestoreCheck`, `DriveTree` via
     VisualCoreMath).
   - `GradientLocksmithCoreTests` gain `VisualCoreTestSupport` (the shared audit) and `VisualCoreExperience` (the
-    restore verdict's refusal); `GradientLocksmithSceneTests` gain `VisualCorePersistence` and
-    `VisualCoreExperience`.
+    restore verdict's refusal); `GradientLocksmithSceneTests` gain `VisualCorePersistence` (they already link
+    `VisualCoreExperience` since R03-G06-07).
 - **Storage:** the shared `SavedStateStore` through the engine; the game writes only its payload.
 - **Testing:** Swift Testing on the host (`swift test`), and on sim-27.2 / sim-26.5 through
   `scripts/xcodebuild_package.py`. `ExperienceConformance.run` covers the shared checks.
@@ -101,7 +101,7 @@ and on a solving commit `recordSolve(id, unaided: !aided)` and `KeptSolutions.me
 
 - `GradientLocksmithScene` + `VisualCorePersistence`.
 - `GradientLocksmithCoreTests` + `VisualCoreTestSupport`, `VisualCoreExperience`.
-- `GradientLocksmithSceneTests` + `VisualCorePersistence`, `VisualCoreExperience`.
+- `GradientLocksmithSceneTests` + `VisualCorePersistence`.
 - `VisualCoreSimulationTests` covers L1.
 
 ## Project structure and file ownership (one writer per file)
@@ -219,6 +219,25 @@ objects). Truth (play, progress, kept solutions) never depends on the renderer.
 **Second risk:** neighbouring hue steps are 30° apart on the wheel, so a ring one sector off shows a subtle shift
 rather than an obvious one; the byte-for-byte still comparison and the equal fingerprints catch it where the eye
 would not.
+
+## Analysis amendments (2026-12-06)
+
+- F1 (analysis): `GradientLocksmithSceneTests` already links `VisualCoreExperience` (R03-G06-07); the plan and T-002
+  now add only `VisualCorePersistence` to it.
+- U1 (analysis): the adopters get host evidence only (T-008: their suites with every pinned save digest, fixture,
+  code and control list, plus the package manifest check). L1 changes only the body of an internal Scene enum that no
+  presenter or shader reads, so a simulator pass would test nothing the host suites do not; the X gates' follow-through
+  runs cover the app.
+- Verified unchanged (read in code): `GradientLocksmithPlay.committedStatus` is public and static;
+  `GradientLocksmithLevel.drives` and `sectors` are public; `DriveTree.root(of:)` and `sign(of:)` are public, the sign
+  relative to the root; a fixed wheel never drives (GradientLocksmithLevel.swift header), so every chain root is free;
+  `PuzzleSession` sets the aided flag when the ladder reaches its top (three `hint.next`); `PuzzleSaveParts.integers`
+  and `CurriculumText.canonicalInteger` exist.
+- Stale assumption to verify at T-020: a `static func commit(tick:)` beside the enum case `commit(control:tick:)`
+  compiles (different argument labels). If the compiler refuses it, the case keeps its name and the requirement is
+  met by an extension in the test-free Solutions file with the same behaviour; the stored JSON does not change.
+- Identity: the unique mechanic of this feature is the drive-tree reachability check of a restored lock (research D3);
+  the shader signature is unchanged (no GLSL change, the R03-G06-05/07 lit programs draw the stills).
 
 ## Complexity tracking
 

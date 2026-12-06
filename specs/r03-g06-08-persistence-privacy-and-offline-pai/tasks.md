@@ -43,7 +43,8 @@
   Packages` is empty.
 - [ ] T-R03G0608-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `GradientLocksmithScene` +
   `VisualCorePersistence`; `GradientLocksmithCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
-  `GradientLocksmithSceneTests` + `VisualCorePersistence` and `VisualCoreExperience`. Expected: `--name host-build`
+  `GradientLocksmithSceneTests` + `VisualCorePersistence` (it already has
+  `VisualCoreExperience`). Expected: `--name host-build`
   (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0.
 
 ## Phase 2: Foundational (shared VisualCore lift L1; blocks the adoption and the Locksmith save)
