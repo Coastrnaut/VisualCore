@@ -20,9 +20,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0701-001 Baseline: record the last VisualCore host-full run and the X-R03-G06 follow-through check that
+- [X] T-R03G0701-001 Baseline: record the last VisualCore host-full run and the X-R03-G06 follow-through check that
   covered the later VisualCore test change (`X-R03-G06.followthrough-catalog`) with `git log` on `Packages/VisualCore`;
-  no baseline rerun on an unchanged commit.
+  no baseline rerun on an unchanged commit. — Verified 2026-12-06: Packages/VisualCore sources last changed at 2efef7100 (2026-12-06T08:32Z), before X-R03-G06.visualcore-host exit 0 (2026-12-06T10:57Z); the later VisualCore test edits are covered by X-R03-G06.followthrough-catalog exit 0; no baseline rerun
 - [ ] T-R03G0701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `BesselFountainCore`, the target `BesselFountainCore` (path `BesselFountain/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `BesselFountainCoreTests` (path `BesselFountain/CoreTests`), with an
