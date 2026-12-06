@@ -60,7 +60,7 @@ public struct BesselFountainLevel: Sendable, Equatable {
                                                           // order of plan §Fail-closed
     public static func decode(_ data: Data) throws(BesselFountainError) -> BesselFountainLevel
     public func canonicalData() -> Data                   // CanonicalJSON
-    public var fingerprint: String { get }                // CanonicalJSON.fingerprint
+    public var fingerprint: String { get }                // StableHash.sha256Hex(Array(canonicalData()))
     public var startSetting: FountainSetting { get }
     public var adjustableSlots: [Int] { get }             // ascending
 }

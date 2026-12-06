@@ -204,6 +204,45 @@ names the first unmet crown and lists every lid contact; heights and windows are
 renderer (R03-G07-04/05) must light crowns and lids from the crest judgement only, never from the animated surface,
 and mark the crest pose clearly; that is checked there with CPU state masks and screenshots.
 
+## Analysis amendments (`/speckit-analyze`, 2026-12-06)
+
+- A1 (MEDIUM, FR-R03G0701-002, contract, research D4):
+  - *Finding.* The contract gave the level's fingerprint as `CanonicalJSON.fingerprint`, which hashes a different
+    encoding (unescaped slashes, no LF) than FR-R03G0701-002's "SHA-256 of that encoding".
+  - *Fix.* The level fingerprint is `StableHash.sha256Hex(Array(canonicalData()))`, as in Gradient Locksmith;
+    `CanonicalJSON.fingerprint` is used only for the play state (T-R03G0701-011).
+- A2 (LOW, FR-R03G0701-007, contract): the spec words the prefix as "slots 0 … j set, the rest unknown"; the
+  contract's `assigned: [DrumTerm?]` admits any unknown subset. The slot-order prefix is the case the search uses
+  (`assigned(prefix:)`), and soundness is tested on every partial assignment, so the wider form satisfies the
+  requirement; no text changed.
+- Checked and consistent:
+  - **Signatures:** `CanonicalJSON.data(_:)` (sorted keys, one LF) and `fingerprint(_:)`, `StableHash.sha256Hex(_:
+    [UInt8])`, `SnapshotHistory` (`record`, `undo(from:)`, `redo(from:)`), `RingTurns.distance(from:to:count:)` and
+    `plan(from:to:count:)`, `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)` with an `Int?`
+    violated index, `RefutationChecker.verify(_:violates:solves:)`, `PuzzleUniqueness.goal`,
+    `FairnessBudget.maxNodes` 1,000,000.
+  - **Paths and CI:** `Packages/ExperiencesRound03/Package.swift` declares one library per Core (as
+    `GradientLocksmithCore`); ci.yml's "ExperiencesRound03 host tests" runs the package unfiltered;
+    `VisualCoreMathTests` is the VisualCore math test target; `check_public_api.py`, `check_documented_api.py`, `validate_docs.py` and
+    `xcodebuild_package.py` exist; no `BesselFountain` or `DrumModes` name exists in `Packages` yet.
+  - **Names:** reasons `levelEnded`, `staleTick`, `unknownControl`, `fixedSlot`, `modeLocked`, `badDirection`,
+    `budgetExhausted`, `levelLimit`, `pumpOverrun`, `nothingToUndo`, `nothingToRedo`; cues `shakeSlot`, `lockSlot`,
+    `flashPump`, `flashBudget`, `none`; `crownUnmet`, `lidContact`; `noMovesLeft`, `impossible`; hold 6 — the same in
+    spec, data model, contract and tasks.
+  - **Coverage:** 12 of 12 requirements and 8 of 8 success criteria have tasks; US2 has 4 and US3 2 acceptance
+    scenarios, as T-R03G0701-010 cites; every task maps to a story or a requirement; no constitution conflict.
+  - **Unique mechanic and shader signature:** the mechanic is choosing drum modes and signed levels under a pump to
+    pass crowns below lids (spec §Rejection as a duplicate); the shader signature is the program `BesselFountainScene`
+    of R03-G07-05, first drawn there.
+- Not applicable to this feature (pure logic): GLES shader version, texture and mesh memory, thread affinity, bundle
+  and device identity. The game identity is the catalogue's `r03-g07.bessel-fountain`, premium; target runtimes are
+  the iOS 27.2 and 26.5 simulators and the macOS host.
+
+Stale assumptions to verify before execution:
+- No type named `DrumModes` or `DrumTerm` exists in `Packages` (checked 2026-12-06).
+- `Packages/VisualCore` is unchanged since the X-R03-G06 follow-through when T-R03G0701-001 runs.
+- The `round03-host-tests` job is still unfiltered.
+
 ## Complexity Tracking
 
 None: a new target in an existing package and one shared file, no constitution deviation.

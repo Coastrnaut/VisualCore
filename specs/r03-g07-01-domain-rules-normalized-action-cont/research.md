@@ -41,8 +41,10 @@ tests written in this feature are the only evidence.
 
 ## D4 — Canonical encoding
 
-- **Decision:** `CanonicalJSON.data(_:)` and `CanonicalJSON.fingerprint(_:)` (lifted at R03-G06-01); decoding accepts
-  only bytes equal to the re-encoding; the id check is `CurriculumText.isSlug(_:maxLength: 64)`.
+- **Decision:** the level's bytes are `CanonicalJSON.data(_:)` (lifted at R03-G06-01) and its fingerprint is
+  `StableHash.sha256Hex` of exactly those bytes (FR-R03G0701-002); the play state's fingerprint is
+  `CanonicalJSON.fingerprint(_:)` without `lastTick`; decoding accepts only bytes equal to the re-encoding; the id
+  check is `CurriculumText.isSlug(_:maxLength: 64)` (corrected at analyze, A1).
 - **Rationale:** the same rule as Gradient Locksmith; no second canonicaliser.
 
 ## D5 — Certification uniqueness
