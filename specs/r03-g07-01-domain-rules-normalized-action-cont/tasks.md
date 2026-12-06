@@ -192,3 +192,9 @@ Coverage:
   and the owner reuse ruling of 2026-12-03 (partial) — Verified 2026-12-06: Verified 2026-12-06: ReachableDigest in VisualCoreMath (4 tests against a literal copy of the old loop); R03-G07-01.host-math-c1, adopt-host (Bessel Fountain, Gradient Locksmith, Color Alchemy Spires cores, pinned digests unchanged), adopt-27, adopt-26, reach-27, reach-26, api-c1, manifests-c1, manifests-c1-cas, docs-c1 exit 0
 - [X] T-R03G0701-023 Record `FountainCue.init(reason:)`, `ActionRejected.init(reason:)`, `FountainStatus.canonicalText`
   and the `Error` conformance of `FountainRejectReason` in `contracts/bessel-fountain-core.md` per contract (unrequested) — Verified 2026-12-06: Verified 2026-12-06: the four declarations recorded in contracts/bessel-fountain-core.md; R03-G07-01.docs-c1 exit 0
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0701-024 Name the shared `ReachableDigest` (and its adoption by Gradient Locksmith and Color Alchemy Spires
+  with digests unchanged) in the R03-G07-01 lesson of `docs/automatedtesting.md` and the R03-G07 row of `README.md`,
+  then `--name docs-c2 -- python3 scripts/validate_docs.py` per T-R03G0701-019 (partial)
