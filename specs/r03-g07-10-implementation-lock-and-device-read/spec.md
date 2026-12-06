@@ -79,10 +79,13 @@ time, following R03-G06-10 and the owner's reuse ruling of 2026-12-03.
   presenter pieces unchanged, and a read-only comparison of the six presenters, entry points, scenario-move files,
   schema examples and presenter, fault and scenario tests (at plan) finds what they still each hold as
   game-independent code; anything found in two or more is lifted into the shared packages and the earlier games adopt
-  it with their scenario manifests, presenter tests, probes, pins and saves byte-identical; if nothing is found, the
-  plan records the comparison and lifts nothing. Bessel Fountain supplies only its drawings, views, summary words and
-  moves; the entry point stays per game, since the registry names each `make`. Rejected: a seventh copy (owner reuse
-  ruling). Impact: FR-R03G0710-002, 012; SC-R03G0710-006.
+  it with their scenario manifests, presenter tests, probes, pins and saves byte-identical. The comparison (plan
+  research R2) lifts B1 (the five lit-frame steps of `draw` on `LitEffectSlot`; adopters Gradient Locksmith, Color
+  Alchemy Spires, Harmonic Archipelago, Prism Symphony), B2 (the pair fail and sweep moves) and B3 (the ordered list
+  kept only if legal; both adopted by Gradient Locksmith and Color Alchemy Spires), and leaves the rest per game with
+  reasons. Bessel Fountain supplies only its drawings, views, summary words and moves; the entry point stays per
+  game, since the registry names each `make`. Rejected: a seventh copy (owner reuse ruling). Impact:
+  FR-R03G0710-002, 012; SC-R03G0710-006.
 - Q: Which Bessel Fountain moves play each archived analog? → A: the nudge is the level's first witness step
   `fountain.step [s, d, k]` (legal from the start by construction) and its inverse `[s, d, −k]`; a win is the
   certified witness's steps at steps 0, 1, 2, … then `play.commit`; Gesture is the same steps 0 steps apart; the iOS
@@ -467,8 +470,9 @@ documentation check pass as `run-check` attestations; Spec Kit converged; the ga
   `BesselFountainFaultTests.swift`
 - `Apps/VisualCore/Tests/UI/BesselFountain/` (the UI test)
 - `docs/apps/bessel-fountain/package-manifest.json`, `device-rows.json`, `device-campaign.md`
-- shared: every piece lifted at plan, if the copy check finds any, in `Packages/VisualCore` or
-  `Packages/VisualCoreRendering` with its tests; the earlier games' files reduced to their game parts
+- shared: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitEffectSlot+Frame.swift` (B1) and
+  `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioScript+Pairs.swift` (B2, B3) with their tests; the four
+  adopting games' presenters and scenario files reduced to their game parts
 
 ## Rejecting this feature as a duplicate
 
