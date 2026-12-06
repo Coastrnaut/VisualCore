@@ -125,10 +125,10 @@
 - [X] T-R03G0709-018 [US5] (lead) `scripts/test_scripts.py`: the Fountain class on `GameRegressionScriptCase`
   (dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the earlier
   classes unchanged; script tests alone (`--name script-tests`) exit 0. — Verified 2026-12-06: BesselFountainRegressionTests (8 tests) on GameRegressionScriptCase, earlier classes unchanged; script tests alone, .autonomy/migration/checks/R03-G07-09.script-tests.json exit 0
-- [ ] T-R03G0709-019 [US5] (lead) Run the seven commands (`--name fountain-regression`; `--name
+- [X] T-R03G0709-019 [US5] (lead) Run the seven commands (`--name fountain-regression`; `--name
   locksmith-regression`, `--name spires-regression`, `--name archipelago-regression`, `--name prism-regression`,
   `--name ripple-regression`, `--name helix-regression` with `--only host`) exit 0; CI's round-three host job (half a
-  filter) runs the new host suites.
+  filter) runs the new host suites. — Verified 2026-12-06: seven commands pass: .autonomy/migration/checks/R03-G07-09.fountain-regression.json (host, sim27, sim26, memory, stills PASS) and .autonomy/migration/checks/R03-G07-09.{locksmith,spires,archipelago,prism,ripple,helix}-regression.json (--only host) exit 0; CI half a filter already names BesselFountain
 
 ## Phase 8: Polish and cross-cutting
 
