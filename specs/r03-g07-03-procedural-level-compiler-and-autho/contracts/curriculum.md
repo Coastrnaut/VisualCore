@@ -156,7 +156,8 @@ to `target` (`targetFails`), the steps range (`outOfBand`), steps + slack ≤ 60
 more than one raising setting (`repair` nil → `ambiguous`), then rejects `untaught` when an idea is not introduced by
 the band, then `duplicate` when the fingerprint or the geometry key is already in the filler's `seen` set (the
 filler only grows `seen`). A generate `nil` is `noCandidate`, a refused level `invalidLevel`. Authored levels use the
-same checks with steps 1 … 60; a failing authored recipe throws `.recipe(index:reason:)`. The band is assembled by
+same checks with steps 1 … 60, the idea check included; a failing authored recipe throws `.recipe(index:reason:)`
+(an idea introduced after its band: reason `untaught`). The band is assembled by
 `CurriculumBandAssembly.assemble` with `as: FountainCurriculumError.self`. `compileBand` depends only on the manifest
 and the band index, so `compile` equals the concatenation of its 5 bands and the variety plan; a geometry key
 repeated across bands throws `exhausted` with `["duplicate": 1]`.

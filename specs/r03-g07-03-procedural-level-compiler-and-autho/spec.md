@@ -110,8 +110,8 @@ arise either (no device work before ImplementationLock-100).
   levels come first in their written order, then the 18 generated levels sorted by steps, then fingerprint. Level ids
   are `bf-001` … `bf-100` (`CurriculumText.levelID(prefix: "bf", index:)`).
   - The digest is `CurriculumText.catalogDigest` over the catalog id and one line per level:
-    `<fingerprint> <steps> <target>`, the target as its terms `<mode>.<level>` slot by slot joined by ","
-    (`CurriculumText.joined`).
+    `<fingerprint> <steps> <target>`, the target as its terms `<mode>.<level>` slot by slot joined by "," (joined
+    by the curriculum itself: `CurriculumText.joined` takes integers only).
   - The geometry key is the `CanonicalJSON` fingerprint of the level without id and budget, its slots sorted by
     (kind, modes, start mode, start level). Exchanging two slots gives the same puzzle (heights are a sum over slots),
     so such a twin is a duplicate. The basin has no other symmetry: it is radial, and negating every level turns lids

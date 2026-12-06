@@ -163,11 +163,11 @@
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0703-023 Correct the text to the code: spec clarification 4 names `CurriculumText.joined` for the
+- [X] T-R03G0703-023 Correct the text to the code: spec clarification 4 names `CurriculumText.joined` for the
   target terms, which takes only `[Int]`; the digest line joins "<mode>.<level>" with "," itself (internal
   `FountainCurriculum.termsText`). The contract's compiler rules gain the authored `untaught` refusal
   (`.recipe(index:reason: "untaught")`, the same idea check as generated levels). Evidence: `validate_docs.py` per
-  FR-R03G0703-010 and contract §Compiler (contradicts).
+  FR-R03G0703-010 and contract §Compiler (contradicts). — Verified 2026-12-06: 2026-12-06, spec clarification 4 and contract corrected; run-check docs-r2 exit 0
 
 ## Dependencies
 
