@@ -226,6 +226,10 @@ def steps(stamp: str) -> list[Step]:
                                           "r03-g06.gradient-locksmith"]),
         Step("device-rows-r03-g06", [PY, "scripts/check_device_rows.py", "--experience",
                                      "r03-g06.gradient-locksmith"]),
+        Step("package-manifest-r03-g07", [PY, "scripts/check_package_manifest.py", "--experience",
+                                          "r03-g07.bessel-fountain"]),
+        Step("device-rows-r03-g07", [PY, "scripts/check_device_rows.py", "--experience",
+                                     "r03-g07.bessel-fountain"]),
         Step("public-api", [PY, "scripts/check_public_api.py"]),
         Step("documented-api-showcase", [PY, "scripts/check_documented_api.py", "--sources", "Showcase/App"]),
         Step("documented-api-interactive-demo", [PY, "scripts/check_documented_api.py", "--sources", "Harnesses/InteractiveDemo"]),
@@ -388,11 +392,12 @@ UI_CHUNKS = {
     "n4": ["HarmonicArchipelagoUITests"],  # R03-G04-10 (T-R03G0410-017): the premium candidate solves ha-001
     "n5": ["ColorAlchemySpiresUITests"],   # R03-G05-10 (T-R03G0510-017): the premium candidate solves cas-001
     "n6": ["GradientLocksmithUITests"],    # R03-G06-10 (T-R03G0610-017): the premium candidate solves gl-001
+    "n7": ["BesselFountainUITests"],       # R03-G07-10 (T-R03G0710-015): the premium candidate solves bf-001
 }
 # Chunks that run on one simulator (feature 066 A08-P06): the oscilloscope draws every frame on the main thread, and
 # two parallel clones competing for the host's CPU kept XCTest's idle wait from settling (single tests took 60–89 s in
 # parallel, 23–41 s serially, with the same total time).
-SERIAL_CHUNKS = {"p2", "q2", "r2", "s2", "t2", "u2", "v2", "w2", "x2", "y2", "z2", "a3", "b3", "c3", "d3", "e3", "f3", "h3", "i3", "k3", "l3", "m3", "n3", "o3", "p3", "q3", "r3", "s3", "t3", "u3", "v3", "w3", "x3", "y3", "z3", "a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4", "i4", "k4", "l4", "m4", "n4", "n5", "n6"}
+SERIAL_CHUNKS = {"p2", "q2", "r2", "s2", "t2", "u2", "v2", "w2", "x2", "y2", "z2", "a3", "b3", "c3", "d3", "e3", "f3", "h3", "i3", "k3", "l3", "m3", "n3", "o3", "p3", "q3", "r3", "s3", "t3", "u3", "v3", "w3", "x3", "y3", "z3", "a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4", "i4", "k4", "l4", "m4", "n4", "n5", "n6", "n7"}
 UNIFIED_LIMIT = 590       # seconds, below the ten-minute limit of one foreground command
 RELEASE_FORBIDDEN = ["DebugLaunch", "DebugExperience", "DebugInventory", "ScenarioLaunch", "ScenarioHostView",
                      # Feature 194 (UA-F08, FR-U08-016): the entitlement fixture and the fake store exist only in

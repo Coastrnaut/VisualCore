@@ -1480,6 +1480,35 @@
       "manifest": "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn the painted glass wheels of a concentric lock, some geared to others, until every pin on a seam sees the hue step it asks for on a twelve-step colour wheel between its two neighbours, within the turn budget; then check the lock and watch kept solutions step by step."
+    },
+    "r03-g07.bessel-fountain": {
+      "capabilities": [
+        "Raise a fountain with radial wave modes",
+        "Step each emitter's mode and level",
+        "Reach every crown, touch no lid",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#33A6F2",
+        "#C7CCD9",
+        "#FFC759",
+        "#FF8C26"
+      ],
+      "content": {
+        "catalog_sha256": "0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Step the radial wave modes and levels of a fountain's emitters until its rings rise to reach every glowing crown and touch no lid, within the step budget and the pump's limit; then check the fountain and watch kept solutions step by step."
     }
   }
 }

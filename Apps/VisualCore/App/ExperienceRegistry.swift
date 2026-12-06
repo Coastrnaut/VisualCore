@@ -87,6 +87,8 @@ import ColorAlchemySpiresScene
 import ColorAlchemySpiresExperience
 import GradientLocksmithScene
 import GradientLocksmithExperience
+import BesselFountainScene
+import BesselFountainExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -212,7 +214,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [besselFountain].compactMap { $0 }
+
+    /// R03-G07 Bessel Fountain (features R03-G07-01…10): a candidate since R03-G07-10 (2026-12-06), premium, opened
+    /// only with the shared entitlement, unavailable until X-R03-G07. Snapshot schema 2 since R03-G07-08; its schema-1
+    /// example is registered.
+    fileprivate static var besselFountain: ExperienceRegistration? {
+        guard let id = BesselFountainExperience.id else { return nil }
+        let examples = [BesselFountainExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: BesselFountainExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return BesselFountainExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens bf-001 (the opening of the progress save, R03-G07-08).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { BesselFountainScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R03-G06 Gradient Locksmith (features R03-G06-01…10): integrated at X-R03-G06 (2026-12-06), premium, opened only
     /// with the shared entitlement. Snapshot schema 2 since R03-G06-08; its schema-1 example is registered.

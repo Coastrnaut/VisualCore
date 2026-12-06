@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreUITests/BesselFountainUITests",
+    "--log-name",
+    "bf-app-ui",
+    "--max-seconds",
+    "560"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/BesselFountainUITests --log-name bf-app-ui --max-seconds 560",
+  "elapsed_seconds": 87.281,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:51:23+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.app-ui.log",
+  "log_sha256": "e547a94fbf5d99d953dfb02b9c96d65dfe23c2abb6ce58e021b99443e8aaf9fd",
+  "name": "app-ui",
+  "started": "2026-12-06T21:49:55+00:00",
+  "timed_out": false
+}

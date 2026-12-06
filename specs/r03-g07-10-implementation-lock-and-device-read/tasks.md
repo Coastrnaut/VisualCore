@@ -120,25 +120,25 @@ rendered first frame and solves bf-001; without the entitlement it is refused; w
   `extension BesselFountainLitDrawing: LitFallbackReporting {}` (the input view needs no code: its base
   `SceneInteractionView` already conforms to `PuzzleInputHosting`; analysis A3), installs T-008 … T-010 and runs the
   presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-06: Verified 2026-12-06: package-deps exit 0; sim27-presenter, sim26-presenter exit 0 (BesselFountainPresenterTests 8 and BesselFountainFaultTests 19; no conformance needed, I3)
-- [ ] T-R03G0710-012 [US1] Lead links and registers the candidate: `project.yml` (products BesselFountainCore,
+- [X] T-R03G0710-012 [US1] Lead links and registers the candidate: `project.yml` (products BesselFountainCore,
   BesselFountainScene, BesselFountainExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var besselFountain`, `candidates = [besselFountain]` with the schema-1 example, opening seed 0
   and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic candidate id
   moves from `r03-g07.bessel-fountain` to `r03-g08.phase-prism`, analysis A6) (FR-R03G0710-001, 003); run-check
-  `app-build-for-testing`.
-- [ ] T-R03G0710-013 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  `app-build-for-testing`. — Verified 2026-12-06: Verified 2026-12-06: app-build-for-testing exit 0 (candidates = [besselFountain]; synthetic id r03-g08.phase-prism)
+- [X] T-R03G0710-013 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
   palette from `FountainLookTable`, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
   characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
-  (FR-R03G0710-006); run-check `real-catalog`.
-- [ ] T-R03G0710-014 [P] [US1] Agent K drafts `BesselFountainCandidateTests.swift` (not in `all`; in `candidates`
+  (FR-R03G0710-006); run-check `real-catalog`. — Verified 2026-12-06: Verified 2026-12-06: real-catalog exit 0 (100 experiences, 56 available; summary 238 characters); CatalogSearchTests in app-unit pass
+- [X] T-R03G0710-014 [P] [US1] Agent K drafts `BesselFountainCandidateTests.swift` (not in `all`; in `candidates`
   with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
   without `-vcCandidates`) and `BesselFountainUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`, open
   Bessel Fountain, first frame, solve bf-001 with panel buttons (slot 1, Level up, Check), read the solved text, attach
-  a screenshot) (FR-R03G0710-011; research R8).
-- [ ] T-R03G0710-015 [US1] Lead installs T-014, adds the UI chunk `"n7": ["BesselFountainUITests"]` (key checked
+  a screenshot) (FR-R03G0710-011; research R8). — Verified 2026-12-06: Drafted by agent K; installed 2026-12-06 (evidence T-015)
+- [X] T-R03G0710-015 [US1] Lead installs T-014, adds the UI chunk `"n7": ["BesselFountainUITests"]` (key checked
   unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
   `BesselFountainCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `BesselFountainUITests`; run-checks
-  `app-unit`, `app-ui` (SC-R03G0710-001).
+  `app-unit`, `app-ui` (SC-R03G0710-001). — Verified 2026-12-06: Verified 2026-12-06: app-unit exit 0 (161 tests incl. BesselFountainCandidateTests 7), app-ui exit 0 (BesselFountainUITests solves bf-001)
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 

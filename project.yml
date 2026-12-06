@@ -364,6 +364,12 @@ targets:
         product: GradientLocksmithScene
       - package: ExperiencesRound03
         product: GradientLocksmithExperience
+      - package: ExperiencesRound03
+        product: BesselFountainCore
+      - package: ExperiencesRound03
+        product: BesselFountainScene
+      - package: ExperiencesRound03
+        product: BesselFountainExperience
     postBuildScripts:
       - name: Bundle licenses (UA-F04)
         basedOnDependencyAnalysis: false

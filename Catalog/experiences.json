@@ -2101,7 +2101,7 @@
       "id": "r03-g07.bessel-fountain",
       "code": "R03-G07",
       "title": "Bessel Fountain",
-      "summary": "Choose radial wave modes that raise a fountain into a target sculpture",
+      "summary": "Step the radial wave modes and levels of a fountain's emitters until its rings rise to reach every glowing crown and touch no lid, within the step budget and the pump's limit; then check the fountain and watch kept solutions step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -2110,11 +2110,31 @@
         "wave-mathematics"
       ],
       "order": 57,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#33A6F2",
+        "#C7CCD9",
+        "#FFC759",
+        "#FF8C26"
+      ],
       "tile_seed": 1183118468,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Raise a fountain with radial wave modes",
+        "Step each emitter's mode and level",
+        "Reach every crown, touch no lid",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf",
+        "levels": 100
+      },
       "available": false
     },
     {
