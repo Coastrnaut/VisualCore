@@ -13,8 +13,8 @@
 - **Ownership (no overlaps):**
   - The lead owns:
     - `Packages/ExperiencesRound03/Package.swift`;
-    - `Scene/FountainShading.swift`, `Scene/BesselFountainInputMap.swift`, and the crown value reference in
-      `SceneTests/BesselFountainInteractionTests.swift`;
+    - `Scene/FountainShading.swift` and `Scene/BesselFountainInputMap.swift`. `BesselFountainInteractionTests.swift`
+      is not edited (plan amendment 2);
     - the API baseline under `docs/api/`, the adopters' and Bessel Fountain's package manifests, the stills under
       `docs/apps/bessel-fountain/stills-guide/`, and the pinned digests (set after two agreeing host runs);
     - the documents, every run and every commit.
@@ -66,8 +66,8 @@
   `scripts/check_documented_api.py` on the file (`--name api-baseline`).
 - [ ] T-R03G0707-005 [P] (agent H) Harmonic Helix, Ripple Clockwork and Harmonic Archipelago: replace each
   `public struct HelixClue` / `ClockClue` / `ArchipelagoClue` declaration with `public typealias … = SurfaceClueMark`
-  (keeping its `///` docs on the alias, naming the lift), and Archipelago's private `patternName` returns
-  `pattern.spokenName`. No call site, name text, case or sentence changes.
+  (keeping its `///` docs on the alias, naming the lift), and Archipelago's internal
+  `ArchipelagoClueSet.patternName` returns `pattern.spokenName`. No call site, name text, case or sentence changes.
 - [ ] T-R03G0707-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
   --filter "HarmonicHelix|RippleClockwork|HarmonicArchipelago"`): every clue, look and guide suite unchanged, every
   PROBE unchanged; rewrite the three package manifests (`scripts/check_package_manifest.py --experience <id>
@@ -147,7 +147,8 @@ CPU twin and the greyscale stills.
   - `FountainClueUniforms(level:setting:)` has exactly 17 entries (0, 1, 2 by crown side; 0 beyond the crowns);
   - `FountainComfortMapping.refusalCue`: shakeSlot → shake, lockSlot → lock, flashPump → flashBudget with
     `target(.flashPump) == .pumpReadout`, flashBudget → flashBudget with target `.moveCounter`, none → none;
-  - the fallback notice is "Crown marks need the full renderer." only with clues on and the fallback active;
+  - the fallback notice is `GuideSentences.marksNeedRenderer("Crown")` ("Crown marks need the full renderer.") only
+    with clues on and the fallback active;
   - `settingsLeavePlayAndProgressUnchanged`: on bf-001, bf-041 and bf-081 every `GuideSettings` resolution with
     every system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
 - [ ] T-R03G0707-015 (lead) `Scene/FountainShading.swift`: `clueCoverage(_:position:normal:state:)` (0 for a role
@@ -158,9 +159,9 @@ CPU twin and the greyscale stills.
 - [ ] T-R03G0707-016 [US4] (lead) `Scene/BesselFountainInputMap.swift`: `crownDirection(_:level:setting:)` ("raise
   by d" / "lower by d" / "") and `crownAccessibilityValue(_:level:setting:)` (the R03-G07-06 `crownValue`, then ", "
   and the direction when not empty) used for the crown elements' values; `crownValue`, labels, dial values, lid and
-  pump readings, actions and key table unchanged. The lead adds the clause, computed independently from the
-  judgement, to the crown element value reference in `SceneTests/BesselFountainInteractionTests.swift`; the pinned
-  interaction digest `f7e94ab2…` stays (`--name scene-host`).
+  pump readings, actions and key table unchanged. The R03-G07-06 interaction suite runs unedited: its
+  control check needs the element value to contain `crownValue`, and the pinned interaction digest `f7e94ab2…` stays
+  (`--name scene-host`). T-019 asserts the exact element values.
 - [ ] T-R03G0707-017 [P] [US4] (agent F) `Experience/BesselFountainShaders.swift` and
   `Experience/BesselFountainLitDrawing.swift` per research D9:
   - program classes `crownsClueProgram` 10, `lidsClueProgram` 11 (`#define FOUNTAIN_CLUE`),
@@ -240,6 +241,22 @@ CPU twin and the greyscale stills.
 - [ ] T-R03G0707-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the
   README R03-G07 row and totals, seal, run `scripts/build_catalog.py --check` last (`--name catalog`), record and
   push.
+
+## Traceability
+
+| Requirements | Tasks |
+|---|---|
+| FR-001, FR-002 (tutorial and cards) | T-007, T-008 |
+| FR-003, FR-004 (opening rule, list) | T-009 … T-011, T-020 |
+| FR-005 … FR-007 (sentences, hints, words) | T-012, T-013 |
+| FR-008 (clues) | T-014, T-015, T-017, T-021 |
+| FR-009 (crown directions) | T-016, T-019 |
+| FR-010 (comfort) | T-014, T-018, T-021 |
+| FR-011 (determinism, settings) | T-009, T-010, T-014 |
+| FR-012 (first view, unchanged pins) | T-019, T-022, T-025 |
+| Shared lift (plan L1) | T-003 … T-006, T-026 … T-028 |
+
+Every SC-001 … SC-008 is named in the task that proves it. Coverage is 12 of 12 FRs and 8 of 8 SCs.
 
 ## Dependencies
 

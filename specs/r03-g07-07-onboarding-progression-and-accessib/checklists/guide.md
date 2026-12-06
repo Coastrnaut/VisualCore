@@ -66,10 +66,10 @@ ImplementationLock-100.
   the same state? [FR-008; clarification 1; Impossible states]
 - [x] CHK017 Are the VoiceOver values specified with exact wording for the crown direction, and is it stated which
   value carries it? [FR-009; US4 scenario 4; clarification 2; research D11] Corrected on 2026-12-06: FR-009 named
-  "accessibility values of crowns", which the R03-G07-06 tap reading shares; that reading is announced in the pinned
-  touch transcripts, so appending to it would break SC-008's unchanged interaction digest. FR-009, research D11, the
-  contract, the plan diagram and the quickstart now put the clause in the VoiceOver element value
-  (`crownAccessibilityValue`) only and keep the tap reading unchanged.
+  "accessibility values of crowns", which the R03-G07-06 tap reading shares; R03-G07-06's reading and tap tests
+  require that reading to end in ", reached" or ", not reached", so appending to it would break them (analyze
+  amendment 1). FR-009, research D11, the contract, the plan diagram and the quickstart now put the clause in the
+  VoiceOver element value (`crownAccessibilityValue`) only and keep the tap reading unchanged.
 - [x] CHK018 Are the Reduce Flashing and Reduce Motion substitutions defined per cue and per animation, including
   `flashPump`, `lockSlot`, the ripple and the camera? [FR-010; US5 scenarios 1 … 4; clarification 5; research D8]
 - [x] CHK019 Is colour independence defined for the degraded (unlit) path? [Edge cases]

@@ -21,8 +21,8 @@ extension CluePattern {
 **Guarantees:** unchecked value; equality is field equality.
 
 **Adopters:** Harmonic Helix (`public typealias HelixClue = SurfaceClueMark`), Ripple Clockwork (`ClockClue`) and
-Harmonic Archipelago (`ArchipelagoClue`, whose private `patternName` calls `spokenName`); their call sites, names,
-tests and pinned digests are unchanged.
+Harmonic Archipelago (`ArchipelagoClue`, whose internal `ArchipelagoClueSet.patternName` returns `spokenName`);
+their call sites, names, tests and pinned digests are unchanged.
 
 ## BesselFountainCore
 
@@ -78,7 +78,7 @@ public struct FountainClueUniforms: Sendable, Equatable {
 }
 public enum FountainComfortMapping {
     refusalCue(_:), target(_:), cue(_:comfort:), beat(_:comfort:), notice(cluesOn:fallbackActive:),
-    notice(comfort:fallbackActive:), fallbackNotice            // "Crown marks need the full renderer."
+    notice(comfort:fallbackActive:), fallbackNotice            // GuideSentences.marksNeedRenderer("Crown")
 }
 extension FountainShading {
     clueCoverage(_ role:, position:, normal:, state: FountainClueState?) -> Double

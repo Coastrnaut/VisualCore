@@ -20,7 +20,7 @@ ruling of 2026-12-03), and the three earlier games keep their type names as type
 
 - **L1 `SurfaceClueMark`:** `shape`, `pattern`, `name`, `init(shape:pattern:name:)`, `Sendable`, `Equatable`; plus
   `CluePattern.spokenName` ("solid", "stripes", "dots", "crosshatch"), the pattern word Harmonic Archipelago spells in
-  a private `patternName` and Bessel Fountain needs for its clue names.
+  the internal `ArchipelagoClueSet.patternName` and Bessel Fountain needs for its clue names.
 
 Everything else the guide layer needs already delegates to shared code (the comfort mappings are one-line calls of
 `GuideCelebration.cue`, `heldBeat` and `GuideSentences.clueNotice`; the hint dispatch is `GuideHintRoute`; the card
@@ -137,7 +137,6 @@ Packages/ExperiencesRound03/
   BesselFountain/Scene/BesselFountainInputMap.swift                    (lead) direction clause in crown values
   BesselFountain/SceneTests/BesselFountainCluesTests.swift             (agent D) clue set, twin, cues, notice
   BesselFountain/SceneTests/BesselFountainFirstViewTests.swift         (agent E) 200 views, pins, crown values
-  BesselFountain/SceneTests/BesselFountainInteractionTests.swift       (lead) reference crown values gain the clause
   BesselFountain/Experience/BesselFountainShaders.swift                (agent F) clue variants, uniforms, include
   BesselFountain/Experience/BesselFountainLitDrawing.swift             (agent F) setClues, setCelebration
   BesselFountain/Experience/BesselFountainGuideViews.swift             (agent F) level list and guide typealiases
@@ -279,3 +278,49 @@ and commits.
 ## Complexity Tracking
 
 None. The shared addition is one value type and one property; no dependency edge is added to VisualCore.
+
+## Amendments (analyze, 2026-12-06)
+
+The analyze pass checked every API the artifacts name against the source at 21dc0e763. Each fix below was applied
+in the artifact named.
+
+1. **Digest rationale (research D11, checklist CHK017).** The pinned R03-G07-06 interaction digest hashes each
+   transcript's name, final fingerprint and replay digest, not its announcements. The tap reading is held by the
+   R03-G07-06 reading and tap tests instead: they require `crownValue` to end in ", reached" or ", not reached".
+   The decision stands; only its reason was corrected.
+2. **No edit of R03-G07-06 tests (tasks ownership, T-016; plan file list).** The R03-G07-06 control check asserts
+   that a crown element's value *contains* `crownValue`, so the appended clause keeps it green.
+   `BesselFountainInteractionTests.swift` is not touched. The exact element values are asserted in the new
+   `BesselFountainFirstViewTests.swift` (T-019).
+3. **`patternName` (plan Summary, research D2, contract, T-005).** It is an internal static
+   `ArchipelagoClueSet.patternName(_:)`, not a private member of the clue type. H replaces its body with
+   `pattern.spokenName`.
+4. **Fallback notice (contract, T-014).** It is built as `GuideSentences.marksNeedRenderer("Crown")`, as Harmonic
+   Archipelago builds its notice, so the sentence is not copied.
+
+Checked and found as the artifacts state:
+
+- the clue structs' bodies (pure fields and an initialiser, so a typealias replaces them);
+- `ClueShape` and `CluePattern` in VisualCoreParameters (`CodedState.swift`);
+- `TutorialCondition` (`.move`, `.solveLevel`, `.acknowledge`) and `TutorialEvent` (`.moved`);
+- `GuideHintRoute.route(ladderLevel:ended:movesLeft:…)`;
+- `GuideComfort.heldBeat` and `cameraTransition`, `GuideCelebration.cue`;
+- `SphereFraming.authoredCamera(centre:radius:aspect:)` and `SphereFramer`;
+- `SurfaceClueUniforms.write(_:shape:pattern:cell:)`;
+- `FlashLimiterModel(limitPerSecond:)`, `GlowSetting.graph(reduceFlashing:)`;
+- `FountainCue` (5 cases) and `FountainStateUniforms.crowns` and `lids`;
+- `FountainWitness.stepCount`;
+- `SceneAnnouncements.decimal(_:places:)`;
+- the five scripts the tasks name.
+
+**Stable assumptions to verify before execution:** `git diff 21dc0e763..HEAD -- Packages` is empty at T-001.
+
+The game identity is unchanged:
+
+- **Mechanic:** radial Bessel modes summed by slot to meet crown windows under lid ceilings.
+- **Shader signature:** the crown, lid and fountain classes with the new `FOUNTAIN_CLUE` variants.
+- **Runtimes:** sim-27.2 and sim-26.5.
+- **Shading language:** GLSL ES 3.00 only.
+- **Rendering cost:** no new texture or mesh.
+- **Threading:** main-thread GL.
+- **Device identifiers:** none.

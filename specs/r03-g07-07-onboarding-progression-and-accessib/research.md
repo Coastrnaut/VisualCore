@@ -22,9 +22,9 @@ decision.
   finds one repeated body: the clue value type (`shape: ClueShape`, `pattern: CluePattern`, `name: String`,
   `init(shape:pattern:name:)`, `Sendable, Equatable`) in `HelixClue` (R03-G01-07), `ClockClue` (R03-G02-07) and
   `ArchipelagoClue` (R03-G04-07). Bessel Fountain's crown and lid clues would be the fourth copy. Lift L1
-  `SurfaceClueMark` into VisualCoreParameters with `CluePattern.spokenName` (Archipelago's private `patternName`
-  words); the three games declare `public typealias HelixClue = SurfaceClueMark` (and the other two), so every call
-  site, initialiser and test compiles unchanged and their clue pins hold.
+  `SurfaceClueMark` into VisualCoreParameters with `CluePattern.spokenName` (the words of Archipelago's internal
+  `ArchipelagoClueSet.patternName`); the three games declare `public typealias HelixClue = SurfaceClueMark` (and
+  the other two), so every call site, initialiser and test compiles unchanged and their clue pins hold.
 - **Not lifted:**
   - the comfort mappings (each is already three one-line calls into `GuideCelebration.cue`, `heldBeat` and
     `GuideSentences.clueNotice`; the per-game part is the cue table);
@@ -114,7 +114,9 @@ decision.
 - **Decision:** clarification 2, from `BesselFountainBasin.judge(level, setting:)` at the shown setting:
   the crown's VoiceOver element value, `crownAccessibilityValue`, is the R03-G07-06 `crownValue` followed by ",
   raise by <d>" or ", lower by <d>" after "not reached" (d = low − height or height − high, units ÷ 1,024, two
-  decimals); a reached crown gains nothing. `crownValue` itself (the tap reading, announced in the R03-G07-06 touch
-  transcripts and hashed into the pinned interaction digest) is unchanged, so the digest holds (FR-012, SC-008).
-- **Alternatives:** appending the clause to `crownValue` (changes the pinned R03-G07-06 digest without a failing
-  test); a separate VoiceOver hint (spoken only after a pause, easy to miss).
+  decimals); a reached crown gains nothing. `crownValue` itself (the tap reading, which R03-G07-06's reading and
+  tap tests require to end in ", reached" or ", not reached") is unchanged. The element check of R03-G07-06
+  asserts only that the element value contains `crownValue`, so it holds. The pinned interaction digest hashes
+  names, fingerprints and replay digests and is unaffected either way (FR-012, SC-008).
+- **Alternatives:** appending the clause to `crownValue` (breaks the R03-G07-06 reading tests' suffix check); a
+  separate VoiceOver hint (spoken only after a pause, easy to miss).
