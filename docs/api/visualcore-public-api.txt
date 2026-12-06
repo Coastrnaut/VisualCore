@@ -4529,6 +4529,7 @@ VisualCoreSimulation | enum | public enum Collision2D
 VisualCoreSimulation | enum | public enum ColorVisionChoice: String, Sendable, Codable, CaseIterable, Identifiable
 VisualCoreSimulation | enum | public enum Contacts2D
 VisualCoreSimulation | enum | public enum ContentError: Error, Equatable, Sendable
+VisualCoreSimulation | enum | public enum CurriculumBandAssembly
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
@@ -4766,6 +4767,7 @@ VisualCoreSimulation | func | public static func < (a: CutEdge, b: CutEdge) -> B
 VisualCoreSimulation | func | public static func < (a: PuzzleDifficulty, b: PuzzleDifficulty) -> Bool
 VisualCoreSimulation | func | public static func == (a: GrowthNetwork, b: GrowthNetwork) -> Bool
 VisualCoreSimulation | func | public static func apply(_ bodies: inout [RigidBodyState2D], springs: [Spring2D], dt: Double)
+VisualCoreSimulation | func | public static func assemble<Value: Sendable, Failure: CurriculumFillFailure>(
 VisualCoreSimulation | func | public static func band(of number: Int) -> Int
 VisualCoreSimulation | func | public static func bestFirst(in graph: RouteGraph, from: Int, to: Int, estimate: (Int) -> Int =
 VisualCoreSimulation | func | public static func between(_ source: Int, and sink: Int, in graph: RouteGraph) throws(RouteError) -> CutResult
@@ -4954,6 +4956,7 @@ VisualCoreSimulation | init | public init(text: String, kind: AnnouncementKind, 
 VisualCoreSimulation | init | public init(trustedJSON data: Data)
 VisualCoreSimulation | init | public init(uniform: Double = 0, poles: [MagneticPole] = []) throws(SwarmError)
 VisualCoreSimulation | init | public init(value: Value, order: Int, fingerprint: String, key: String)
+VisualCoreSimulation | init | public init(values: [Value], rejections: [String: Int])
 VisualCoreSimulation | init | public init(verdict: PuzzleVerdict, explored: Int = 0, shortest: Int? = nil, solvedStates: Int = 0,
 VisualCoreSimulation | init | public init(version: Int, seed: String, words: [String])
 VisualCoreSimulation | init | public init(watch: SolutionWatch<Action>, play: Play)
@@ -5133,6 +5136,7 @@ VisualCoreSimulation | let | public let uniqueness: PuzzleUniqueness
 VisualCoreSimulation | let | public let upper: Double
 VisualCoreSimulation | let | public let value: Value
 VisualCoreSimulation | let | public let values: [String: Double]
+VisualCoreSimulation | let | public let values: [Value]
 VisualCoreSimulation | let | public let varietyHash: String
 VisualCoreSimulation | let | public let verdict: PuzzleVerdict
 VisualCoreSimulation | let | public let version: Int
@@ -5236,6 +5240,7 @@ VisualCoreSimulation | struct | public struct CollisionCircle: Sendable, Equatab
 VisualCoreSimulation | struct | public struct Contact2D: Sendable, Equatable
 VisualCoreSimulation | struct | public struct ContactManifold2D: Sendable, Equatable
 VisualCoreSimulation | struct | public struct ControlStream<Command>
+VisualCoreSimulation | struct | public struct CurriculumBandAssembled<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumBandFill<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumCandidate<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumDocument<Entry: Codable & Sendable>: Codable, Sendable

@@ -40,20 +40,20 @@
 
 ## Phase 2: Foundational — the shared band assembly and its adoptions (US5, blocks the compiler)
 
-- [ ] T-R03G0703-003 [P] [US5] Write tests first in `SimTests/CurriculumBandAssemblyTests.swift` (agent A), with a
+- [X] T-R03G0703-003 [P] [US5] Write tests first in `SimTests/CurriculumBandAssemblyTests.swift` (agent A), with a
   test error type conforming to `CurriculumFillFailure` and a fixed seed: a band of 4 values with 2 authored gives the
   authored values first in index order (`check` called with global indices band · 2 + 0 and + 1), then the generated
   values in the filler's order; the `seen` set the candidate closure sees holds the keys `check` inserted; a band index
   of −1 or `shapeCount` → `.shape(band:reason: "band")` before any `check`; an authored count below (band + 1) · 2 →
   `.manifest("authored")` before any `check`; a throwing `check` propagates its own error and stops; a candidate that
   always rejects → `.exhausted` with the band, the first generated level's global index and its counts; the same
-  inputs give the same values and rejections twice.
-- [ ] T-R03G0703-004 [US5] Write `Sim/CurriculumBandAssembly.swift` (agent A) exactly per the contract and research D1,
+  inputs give the same values and rejections twice. — Verified 2026-12-06: 2026-12-06, 8 tests in CurriculumBandAssemblyTests, run-check host-sim exit 0
+- [X] T-R03G0703-004 [US5] Write `Sim/CurriculumBandAssembly.swift` (agent A) exactly per the contract and research D1,
   with `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim` (`--filter
-  CurriculumBandAssemblyTests`).
-- [ ] T-R03G0703-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
+  CurriculumBandAssemblyTests`). — Verified 2026-12-06: 2026-12-06, run-check host-sim exit 0
+- [X] T-R03G0703-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumBandAssembly` and `CurriculumBandAssembled` are new); the VisualCore README table row and paragraph;
-  `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`).
+  `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`). — Verified 2026-12-06: 2026-12-06, run-checks api and documented-api-sim exit 0; VisualCore README row and paragraph
 - [ ] T-R03G0703-006 [P] [US5] (agent D) Adoptions in `R3/GradientLocksmith/Core/GradientLocksmithCompiler.swift`,
   `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift` and
   `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift`: `compileDetailed`'s band check, authored check,
