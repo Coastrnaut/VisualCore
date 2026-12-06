@@ -58,15 +58,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0706-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0706-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G07-05 record (c92a857d7; `git diff --stat c92a857d7 -- Packages` empty). Do not rerun tests on an unchanged
-  commit.
-- [ ] T-R03G0706-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  commit. — Verified 2026-12-06: `git diff --stat c92a857d7 -- Packages` empty at 2b6283a9e (before any implement edit); no rerun on the unchanged commit.
+- [X] T-R03G0706-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `BesselFountainSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `BesselFountainExperience` and its tests.
 
   Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). The
-  Fixtures folder is committed with T-015's transcripts before any push.
+  Fixtures folder is committed with T-015's transcripts before any push. — Verified 2026-12-06: manifest edited (BesselFountainSceneTests resources Fixtures; VisualCoreUI on iOS for the experience and its tests); `host-build` exit 0. The Fixtures folder is committed with T-012's transcripts before any push.
 
 ## Phase 2: Foundational (lifts L1–L9 and adoptions; block every story)
 
