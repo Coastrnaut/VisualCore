@@ -107,72 +107,72 @@
   on `linear` and `color` per data-model.md; `BesselFountainLookTests` cases: highlight 0 is bit-equal to the R03-G07-05
   output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene
   and look digests unchanged (`--name look-host`). — Verified 2026-12-06: look-host exit 0 (53 tests in 4 suites; highlight 0 bit-equal on every class, gain 0.5 adds ≥ 0.15 luminance within 15° of the role hue under raisedCap, PROBE fountain-highlight-min-added 0.15; scene and look digest pins unchanged); BesselFountainLook.swift needed no change (the role colours live in FountainShading.highlightRole)
-- [ ] T-R03G0706-011 [P] (agent D) `Scene/BesselFountainPicking.swift` per research D2, D3: pickables (emitters s,
+- [X] T-R03G0706-011 [P] (agent D) `Scene/BesselFountainPicking.swift` per research D2, D3: pickables (emitters s,
   crowns 100, lids 200, water 300, pump 400, rim 500), `elementPickables` (dials 1000 + 2s and 1001 + 2s from the coded
   triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l; the snapshot's meshes are uncoded, so the codes
   come from `FountainPartCodes.coded(_:level:setting:)` at scale 32 for crowns and 16 otherwise — analysis A1),
   `pick` over `ScenePicker.touchHit`, the dial split through `SceneHitSplit` (fallback: mode), the crown, slab and ring
   split through `SceneNearest`, `twist(slot:…)` over the camera form (axis −y, centre the emitter axis at b + 0.06,
-  radius 0.24), `target(_:level:)`.
+  radius 0.24), `target(_:level:)`. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): pickablesCoverEveryPart, splitsFollowTheIndependentRules, targetsOfEveryPick, twistRingMatchesIndependentRing
 
 ## Phase 3: US1 — Sweep an emitter's dial (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0706-012 [P] [US1] (agent E) `SceneTests/BesselFountainInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0706-012 [P] [US1] (agent E) `SceneTests/BesselFountainInteractionTests.swift` and the fixtures: for
   bf-001, bf-021, bf-041 and bf-081, a mode sweep +1, a level sweep −1, a long sweep (one step) and a sweep returned to
   0 (16 of SC-001), each with the expected actions (control `slot.<s>.<dial>`, direction) and final fingerprint after
   applying them through `BesselFountainPlay`; the drift counterexample (column to plinth steps the level); the preview
   equals `stepped` while pending and nil after release; a sweep to the right on each dial of bf-001 gives +1 (research
-  D3).
-- [ ] T-R03G0706-013 [US1] (agent D) `Scene/BesselFountainInteraction.swift` per contract and data-model.md over
+  D3). — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): touchTranscripts (16 intents), sweepRightIsPlusOneOnEveryDial, the drift transcript; fixture interaction-transcripts.json (36 transcripts)
+- [X] T-R03G0706-013 [US1] (agent D) `Scene/BesselFountainInteraction.swift` per contract and data-model.md over
   `TwistControlGesture<FountainControl>`, `SteppedCommit.unitStep`, `TwistGestureOutput.startsTwist`, `stepped` and
   `FountainInputSettings` (`SceneInputRanges.firstRefusal`, `r3-g07.input`). Expected: T-012 passes
-  (`--name interaction-host-1`).
+  (`--name interaction-host-1`). — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): steppedCommitNeverSets, forgedFlowEventsSendNothing, inputSettingsRefuseOutOfRange with the T-012 transcripts
 
 ## Phase 4: US2 — Locked dials and impossible steps answer instead of moving (P1)
 
-- [ ] T-R03G0706-014 [P] [US2] (agent E) Blocked and refused-pending transcripts: a drag on each dial of a fixed slot
+- [X] T-R03G0706-014 [P] [US2] (agent E) Blocked and refused-pending transcripts: a drag on each dial of a fixed slot
   and on an amplitude slot's mode dial gives `lockSlot` and its text once and orbits; a level sweep past ±L gives
   `shakeSlot` once and the limit text on release; a level sweep past the pump gives `flashPump` once and the pump text;
-  no action; fingerprint unchanged; a tap on each selects and reads.
-- [ ] T-R03G0706-015 [US2] (agent D) Locked targets, the pending refusal and their feedback. Expected: T-014 passes.
+  no action; fingerprint unchanged; a tap on each selects and reads. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): blockedDragsAndRefusedStepsAnswer
+- [X] T-R03G0706-015 [US2] (agent D) Locked targets, the pending refusal and their feedback. Expected: T-014 passes. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): blockedDragsAndRefusedStepsAnswer, limitAndPumpByKeyPress
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
-- [ ] T-R03G0706-016 [P] [US3] (agent E) Picking tests for bf-021, bf-041 and bf-081 at the authored camera: 64
+- [X] T-R03G0706-016 [P] [US3] (agent E) Picking tests for bf-021, bf-041 and bf-081 at the authored camera: 64
   lattice points each pick what a CPU ray test over the part meshes names (nearest in depth; dial by height, crown,
-  slab and ring by radius) (SC-002); counterexample 1 (a crown in front of the water) picks the crown.
-- [ ] T-R03G0706-017 [P] [US3] (agent E) Reading and camera tests: a tap on each crown and slab of bf-001, bf-021,
+  slab and ring by radius) (SC-002); counterexample 1 (a crown in front of the water) picks the crown. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): pickingAgreesWithTheRayTest (PROBE picking 64/64 on bf-021, bf-041, bf-081), crownInFrontOfWaterPicksTheCrown
+- [X] T-R03G0706-017 [P] [US3] (agent E) Reading and camera tests: a tap on each crown and slab of bf-001, bf-021,
   bf-041, bf-061 and bf-081 announces `crownValue` / `slabValue`, whose state word equals the judgement and
   `FountainStateUniforms`; a tap on the water reads the nearest ring's height and keeps the selection; the pump reads n
   of P; the rim does nothing; camera transcripts stay within limits, reset returns the aspect-framed authored view, and
-  the fingerprint is unchanged (SC-003).
-- [ ] T-R03G0706-018 [US3] (agent D) Taps, readings (`BesselFountainInputMap` values with `SceneAnnouncements.decimal`
-  and `signed`), camera and reframe. Expected: T-016 and T-017 pass.
+  the fingerprint is unchanged (SC-003). — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): crownAndSlabTapsRead (14 taps; bf-041 crowns 0 and 1 covered from the authored camera), readingsAgreeWithTheJudgement, waterPumpAndRimTaps, cameraStaysWithinLimits, resetReturnsTheAuthoredView, authoredOrbitCameraEqualsStillCamera
+- [X] T-R03G0706-018 [US3] (agent D) Taps, readings (`BesselFountainInputMap` values with `SceneAnnouncements.decimal`
+  and `signed`), camera and reframe. Expected: T-016 and T-017 pass. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): the T-016 and T-017 tests
 
 ## Phase 6: US4 — Play without touch (P1)
 
-- [ ] T-R03G0706-019 [P] [US4] (agent E) Parity tests: for the 16 intents of T-012, keyboard and accessibility
+- [X] T-R03G0706-019 [P] [US4] (agent E) Parity tests: for the 16 intents of T-012, keyboard and accessibility
   transcripts give identical action lists and move counts (SC-004); the no-selection key starts of FR-R03G0706-007
-  ("Select a slot first"); one element per dial, crown, slab and the pump with the stated label, value and actions.
-- [ ] T-R03G0706-020 [US4] (agent D) `Scene/BesselFountainInputMap.swift`: `FountainKeyCommand`, bindings, `controls`,
-  labels, values, `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-019 passes.
+  ("Select a slot first"); one element per dial, crown, slab and the pump with the stated label, value and actions. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): keyboardAndAccessibilityMatchTouch (PROBE parity keyboard 16/16 accessibility 16/16), noSelectionKeyStarts, accessibilityControls
+- [X] T-R03G0706-020 [US4] (agent D) `Scene/BesselFountainInputMap.swift`: `FountainKeyCommand`, bindings, `controls`,
+  labels, values, `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-019 passes. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): keyTableAndCommands with the T-019 tests
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
-- [ ] T-R03G0706-021 [P] [US5] (agent E) Refusal tests, 13 cases (one per `FountainRejectReason` plus the two blocked
+- [X] T-R03G0706-021 [P] [US5] (agent E) Refusal tests, 13 cases (one per `FountainRejectReason` plus the two blocked
   drags): cue and text of the spec's table (none for `staleTick`), fingerprint unchanged (SC-005); `levelLimit` and
   `pumpOverrun` by release and by key press with no action; `accepted` texts after step, undo, redo, restart and commit
-  (solved, crownUnmet, lidContact, noMovesLeft, impossible).
-- [ ] T-R03G0706-022 [US5] (agent D) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
-  Expected: T-021 passes.
+  (solved, crownUnmet, lidContact, noMovesLeft, impossible). — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): refusalsAnnounceAndKeepTheState, refusalAndCommitTexts, limitAndPumpByKeyPress, acceptedTexts (lidContact live on bf-022)
+- [X] T-R03G0706-022 [US5] (agent D) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
+  Expected: T-021 passes. — Verified 2026-12-06: interaction-host-1 exit 1 (two test-side faults: the ring rule fed the nominal radius instead of the point's √(x²+z²) at half-pitch ties; a tap test required crowns 0 and 1 of bf-041, covered from the authored camera — fixed in the test, covered parts recorded by PROBE); interaction-host-2 and interaction-host-3 exit 0 (28 tests): the T-021 tests
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0706-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0706-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   Core's replay digest of each fixture's action list equals the pinned value (pinned after two agreeing host runs)
-  (SC-006); `--name interaction-host-2`.
+  (SC-006); `--name interaction-host-2`. — Verified 2026-12-06: interaction-host-1 and interaction-host-2 printed the same digest f7e94ab2…a468ce1; pinned; interaction-host-3 exit 0 asserting it (transcriptsReplayAndDigestIsPinned)
 - [ ] T-R03G0706-024 [P] [US4] (agent F) `Experience/BesselFountainInputView.swift` on `SceneInteractionView`, the
   element frames and the focus rule.
 - [ ] T-R03G0706-025 [P] [US3] (agent F) Highlight: variant classes 7, 8, 9 (`#define FOUNTAIN_HIGHLIGHT`) of the

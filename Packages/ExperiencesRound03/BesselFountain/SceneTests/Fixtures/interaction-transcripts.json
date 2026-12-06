@@ -1,0 +1,1416 @@
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSlot"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Slot 1 plays one mode \u2014 change its level"
+        ]
+      },
+      "intent": {
+        "dial": "mode",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "modePlus",
+      "level": "bf-001",
+      "name": "bf-001-mode-plus",
+      "note": [
+        "The level has no full slot: slot 0 is an amplitude slot, so its mode dial is locked",
+        "(limit 0). The drag reports blocked once (lockSlot and the locked-mode text), orbits the",
+        "camera and sends nothing; no move spent."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none",
+          "selection": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": -1,
+        "slot": 0
+      },
+      "kind": "levelMinus",
+      "level": "bf-001",
+      "name": "bf-001-level-minus",
+      "note": [
+        "Down on slot 0's column (its level dial, hit height >= b + 0.12), 30 pt to the left: -1;",
+        "release sends one level step -1 at tick 1, 1 move; level 0 -> -1 (L 1, pump 1: 1 <= 1)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1",
+          "points": 30,
+          "preview": "0 level -1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "longSweep",
+      "level": "bf-001",
+      "name": "bf-001-long-sweep",
+      "note": [
+        "Slot 0's level dial swept 120 pt to the right (5 steps of travel): the clamp +-1 keeps the",
+        "pending count at +1 and release sends exactly one step +1 at tick 1 (counterexample 3);",
+        "level 0 -> +1 (pump 1 <= 1)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 120,
+          "preview": "0 level 1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 0,
+        "slot": 0
+      },
+      "kind": "returned",
+      "level": "bf-001",
+      "name": "bf-001-returned",
+      "note": [
+        "Slot 0's level dial swept 30 pt right (+1 pending) and 30 pt back (count 0, preview gone);",
+        "release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 30,
+          "preview": "0 level 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSlot"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Slot 1 plays one mode \u2014 change its level"
+        ]
+      },
+      "intent": {
+        "dial": "mode",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "modePlus",
+      "level": "bf-021",
+      "name": "bf-021-mode-plus",
+      "note": [
+        "The level has no full slot: slot 0 is an amplitude slot, so its mode dial is locked",
+        "(limit 0). The drag reports blocked once (lockSlot and the locked-mode text), orbits the",
+        "camera and sends nothing; no move spent."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none",
+          "selection": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": -1,
+        "slot": 0
+      },
+      "kind": "levelMinus",
+      "level": "bf-021",
+      "name": "bf-021-level-minus",
+      "note": [
+        "Down on slot 0's column (its level dial, hit height >= b + 0.12), 30 pt to the left: -1;",
+        "release sends one level step -1 at tick 1, 1 move; level 0 -> -1 (pump 1 <= 4)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1",
+          "points": 30,
+          "preview": "0 level -1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "longSweep",
+      "level": "bf-021",
+      "name": "bf-021-long-sweep",
+      "note": [
+        "Slot 0's level dial swept 120 pt to the right (5 steps of travel): the clamp +-1 keeps the",
+        "pending count at +1 and release sends exactly one step +1 at tick 1 (counterexample 3);",
+        "level 0 -> +1 (pump 1 <= 4)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 120,
+          "preview": "0 level 1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 0,
+        "slot": 0
+      },
+      "kind": "returned",
+      "level": "bf-021",
+      "name": "bf-021-returned",
+      "note": [
+        "Slot 0's level dial swept 30 pt right (+1 pending) and 30 pt back (count 0, preview gone);",
+        "release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 30,
+          "preview": "0 level 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.1.mode +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "mode",
+        "direction": 1,
+        "slot": 1
+      },
+      "kind": "modePlus",
+      "level": "bf-041",
+      "name": "bf-041-mode-plus",
+      "note": [
+        "Down on slot 1's plinth (its mode dial), 30 pt to the right in 4 moves: travel 30 / 24",
+        "rounds to +1 (screen +x, the ring twist being nil or smaller than the touch radius); release",
+        "sends one mode step +1 at tick 1, 1 move; slot 1 is full, modes [2, 4] at 4: +1 wraps to mode 2, level kept."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 mode 1",
+          "points": 30,
+          "preview": "1 mode 1",
+          "selection": "dial 1 mode"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": -1,
+        "slot": 0
+      },
+      "kind": "levelMinus",
+      "level": "bf-041",
+      "name": "bf-041-level-minus",
+      "note": [
+        "Down on slot 0's column (its level dial, hit height >= b + 0.12), 30 pt to the left: -1;",
+        "release sends one level step -1 at tick 1, 1 move; level 1 -> 0 (lowering never meets the pump)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1",
+          "points": 30,
+          "preview": "0 level -1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "longSweep",
+      "level": "bf-041",
+      "name": "bf-041-long-sweep",
+      "note": [
+        "Slot 0's level dial swept 120 pt to the right (5 steps of travel): the clamp +-1 keeps the",
+        "pending count at +1 and release sends exactly one step +1 at tick 1 (counterexample 3);",
+        "level 1 -> 2 (L 2; pump 2 + 1 = 3 <= 4)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 120,
+          "preview": "0 level 1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 0,
+        "slot": 0
+      },
+      "kind": "returned",
+      "level": "bf-041",
+      "name": "bf-041-returned",
+      "note": [
+        "Slot 0's level dial swept 30 pt right (+1 pending) and 30 pt back (count 0, preview gone);",
+        "release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 30,
+          "preview": "0 level 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.1.mode +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "mode",
+        "direction": 1,
+        "slot": 1
+      },
+      "kind": "modePlus",
+      "level": "bf-081",
+      "name": "bf-081-mode-plus",
+      "note": [
+        "Down on slot 1's plinth (its mode dial), 30 pt to the right in 4 moves: travel 30 / 24",
+        "rounds to +1 (screen +x, the ring twist being nil or smaller than the touch radius); release",
+        "sends one mode step +1 at tick 1, 1 move; slot 1 is full, modes [2, 4] at 2: +1 gives mode 4, level kept."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 mode 1",
+          "points": 30,
+          "preview": "1 mode 1",
+          "selection": "dial 1 mode"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": -1,
+        "slot": 0
+      },
+      "kind": "levelMinus",
+      "level": "bf-081",
+      "name": "bf-081-level-minus",
+      "note": [
+        "Down on slot 0's column (its level dial, hit height >= b + 0.12), 30 pt to the left: -1;",
+        "release sends one level step -1 at tick 1, 1 move; level -1 -> -2 (L 2; pump 2 + 0 + 1 = 3 <= 4)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1",
+          "points": 30,
+          "preview": "0 level -1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 1,
+        "slot": 0
+      },
+      "kind": "longSweep",
+      "level": "bf-081",
+      "name": "bf-081-long-sweep",
+      "note": [
+        "Slot 0's level dial swept 120 pt to the right (5 steps of travel): the clamp +-1 keeps the",
+        "pending count at +1 and release sends exactly one step +1 at tick 1 (counterexample 3);",
+        "level -1 -> 0 (lowering)."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 120,
+          "preview": "0 level 1",
+          "selection": "dial 0 level"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "level",
+        "direction": 0,
+        "slot": 0
+      },
+      "kind": "returned",
+      "level": "bf-081",
+      "name": "bf-081-returned",
+      "note": [
+        "Slot 0's level dial swept 30 pt right (+1 pending) and 30 pt back (count 0, preview gone);",
+        "release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1",
+          "points": 30,
+          "preview": "0 level 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.1.level +1 1"
+        ],
+        "moves": 1
+      },
+      "kind": "edge",
+      "level": "bf-041",
+      "name": "bf-041-drift",
+      "note": [
+        "Counterexample 2: down on slot 1's column (level 1), 30 pt right (+1), then the finger drifts",
+        "down onto the plinth, keeping at least 14 pt of x travel (still +1); the release point picks",
+        "slot 1's mode dial, yet the level dial taken at touch-down steps: level 1 -> 2 (L 2, pump 3)."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 level 1",
+          "points": 30
+        },
+        {
+          "dial": "mode",
+          "minTravel": 14,
+          "op": "drift",
+          "pending": "1 level 1",
+          "pick": "dial 1 mode",
+          "slot": 1
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "bf-041",
+      "name": "bf-041-second-finger",
+      "note": [
+        "A second finger during a level sweep discards the pending step (the pinch takes the camera);",
+        "lifting both fingers sends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "1 level 1",
+          "points": 30
+        },
+        {
+          "at": "empty",
+          "id": 2,
+          "op": "pointer",
+          "pending": "none",
+          "phase": "began",
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "op": "pointer",
+          "phase": "ended"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "bf-041",
+      "name": "bf-041-cancel",
+      "note": [
+        "A system cancel during a level sweep of slot 0 ends the preview and sends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1",
+          "points": 30
+        },
+        {
+          "op": "cancel",
+          "pending": "none",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 1,
+        "spoken": [
+          "@levelEndedSolved"
+        ]
+      },
+      "kind": "edge",
+      "level": "bf-001",
+      "name": "bf-001-ended-sweep",
+      "note": [
+        "After the witness (level +1) and a commit the level is solved. A sweep on slot 0's level dial",
+        "explains once with the shared level-ended text; nothing is pending or sent."
+      ],
+      "setup": [
+        "step slot.0.level +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSlot"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Slot 2 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "bf-044",
+      "name": "bf-044-fixed-mode-drag",
+      "note": [
+        "Slot 1 of bf-044 is fixed (mode 5, level +1): a drag from its plinth gives lockSlot and",
+        "\"Slot 2 is fixed\" once, orbits and sends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "selection": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSlot"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Slot 2 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "bf-044",
+      "name": "bf-044-fixed-level-drag",
+      "note": [
+        "A drag from the upper half of fixed slot 1's lock (its level dial): the same answer."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "selection": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSlot"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Slot 2 plays one mode \u2014 change its level"
+        ]
+      },
+      "kind": "blocked",
+      "level": "bf-021",
+      "name": "bf-021-amplitude-mode-drag",
+      "note": [
+        "Slot 1 of bf-021 is an amplitude slot (mode 3 only): a drag from its plinth gives lockSlot",
+        "and the locked-mode text once, orbits and sends nothing."
+      ],
+      "steps": [
+        {
+          "at": "dial 1 mode",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "selection": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [
+          "shakeSlot"
+        ],
+        "moves": 1,
+        "spoken": [
+          "Slot 1 is at its limit, level +1"
+        ]
+      },
+      "kind": "blocked",
+      "level": "bf-001",
+      "name": "bf-001-limit-release",
+      "note": [
+        "Slot 0 at level +1 = L: a sweep right is pending +1 but stepped refuses levelLimit; the",
+        "preview keeps the shown setting, shakeSlot shows once, release announces the limit text and",
+        "sends nothing (1 move from the setup)."
+      ],
+      "setup": [
+        "step slot.0.level +1 1"
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "0 level 1 refused levelLimit",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [
+          "flashPump"
+        ],
+        "moves": 2,
+        "spoken": [
+          "The pump is full \u2014 lower another slot first"
+        ]
+      },
+      "kind": "blocked",
+      "level": "bf-081",
+      "name": "bf-081-pump-release",
+      "note": [
+        "Levels -1, +1, +2 use the whole pump (4). Slot 0 swept left (-1 -> -2, within L 2) would take",
+        "the pump to 5: stepped refuses pumpOverrun; flashPump once, the pump text on release, nothing",
+        "sent (2 moves from the setup)."
+      ],
+      "setup": [
+        "step slot.2.level +1 1",
+        "step slot.1.level +1 2"
+      ],
+      "steps": [
+        {
+          "at": "dial 0 level",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "0 level -1 refused pumpOverrun",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [
+          "@levelEndedSolved"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-ended",
+      "note": [
+        "Solved by the setup; a forged step is refused levelEnded: the shared solved level-ended text."
+      ],
+      "setup": [
+        "step slot.0.level +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.level -1 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [],
+        "refusals": [
+          "staleTick none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-stale",
+      "note": [
+        "The setup's step carries tick 5; an undo at tick 3 is refused staleTick: nothing announced."
+      ],
+      "setup": [
+        "step slot.0.level +1 5"
+      ],
+      "steps": [
+        {
+          "action": "undo 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.5.level +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "unknownControl shakeSlot"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-unknown",
+      "note": [
+        "Slot 5 is outside the basin: unknownControl, the shared not-possible text."
+      ],
+      "steps": [
+        {
+          "action": "step slot.5.level +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.1.level +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Slot 2 is fixed"
+        ],
+        "refusals": [
+          "fixedSlot lockSlot"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-044",
+      "name": "bf-044-refuse-fixed",
+      "note": [
+        "Slot 1 of bf-044 is fixed: fixedSlot with lockSlot and \"Slot 2 is fixed\"."
+      ],
+      "steps": [
+        {
+          "action": "step slot.1.level +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.mode +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Slot 1 plays one mode \u2014 change its level"
+        ],
+        "refusals": [
+          "modeLocked lockSlot"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-mode-locked",
+      "note": [
+        "The mode dial of amplitude slot 0: modeLocked with lockSlot and the locked text."
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.mode +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +2 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "badDirection shakeSlot"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-direction",
+      "note": [
+        "A direction of +2: badDirection, the shared not-possible text."
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.level +2 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 6"
+        ],
+        "moves": 5,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-budget",
+      "note": [
+        "Five setup steps spend the whole budget (5); a sixth step is legal for stepped (+1 -> 0) and",
+        "refused budgetExhausted: flashBudget and the shared no-moves text."
+      ],
+      "setup": [
+        "step slot.0.level +1 1",
+        "step slot.0.level -1 2",
+        "step slot.0.level +1 3",
+        "step slot.0.level -1 4",
+        "step slot.0.level +1 5"
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.level -1 6",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level +1 2"
+        ],
+        "moves": 1,
+        "refusalSpoken": [
+          "Slot 1 is at its limit, level +1"
+        ],
+        "refusals": [
+          "levelLimit shakeSlot"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-limit",
+      "note": [
+        "Slot 0 at +1 = L; one more step up: levelLimit, shakeSlot and the limit text."
+      ],
+      "setup": [
+        "step slot.0.level +1 1"
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.level +1 2",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "step slot.0.level -1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "The pump is full \u2014 lower another slot first"
+        ],
+        "refusals": [
+          "pumpOverrun flashPump"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-061",
+      "name": "bf-061-refuse-pump",
+      "note": [
+        "bf-061 starts at levels -1, -1, +2 (pump 4 of 4): slot 0 to -2 would use 5: pumpOverrun."
+      ],
+      "steps": [
+        {
+          "action": "step slot.0.level -1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToUndo"
+        ],
+        "refusals": [
+          "nothingToUndo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-undo",
+      "note": [
+        "An undo at the start: nothingToUndo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "undo 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToRedo"
+        ],
+        "refusals": [
+          "nothingToRedo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "bf-001",
+      "name": "bf-001-refuse-redo",
+      "note": [
+        "A redo at the start: nothingToRedo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "redo 1",
+          "op": "forge"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    844,
+    390
+  ]
+}

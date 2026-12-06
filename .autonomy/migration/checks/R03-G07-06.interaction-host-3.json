@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainInteractionTests",
+  "elapsed_seconds": 14.603,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:28:00+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.interaction-host-3.log",
+  "log_sha256": "a75473f34e02ab53d60dc37db67278e47f9276f612e7c6433e0c48a1853fd6d0",
+  "name": "interaction-host-3",
+  "started": "2026-12-06T17:27:46+00:00",
+  "timed_out": false
+}
