@@ -163,7 +163,7 @@ the greyscale stills.
   table unchanged. The lead adds the same clause, computed independently from `GradientLocksmithLock.shown`, to the
   wheel value reference in `SceneTests/GradientLocksmithInteractionTests.swift`; the pinned interaction digest stays
   (`--name scene-host`). — Verified 2026-12-06: lead: GradientLocksmithInputMap.clashes and the wheel value clause; independent reference added in GradientLocksmithInteractionTests; scene-host exit 0, interaction digest unchanged.
-- [ ] T-R03G0607-019 [P] [US4] (agent F) `Experience/GradientLocksmithShaders.swift` and
+- [X] T-R03G0607-019 [P] [US4] (agent F) `Experience/GradientLocksmithShaders.swift` and
   `Experience/GradientLocksmithLitDrawing.swift` per research D9:
   - program classes `wheelClueProgram` 8, `pinsClueProgram` 9 (`#define LOCK_CLUE`), `wheelHighlightClueProgram` 10
     and `pinsHighlightClueProgram` 11 (with `LOCK_HIGHLIGHT`), added to `programOrder`; under `LOCK_CLUE` only:
@@ -174,7 +174,7 @@ the greyscale stills.
   - `setClues(_ on:)` moves every wheel and the pins part into its clue class (or highlight clue class) and writes
     `HueClueUniforms.write` on every clue draw (cell 0.16 wheels, 0.14 pins); `setCelebration(factor:)` clamped to
     1 … 2 (non-finite 1) writes `u_core` = (pegCore × factor, hubCore × factor, beltCore); factor 1 writes the
-    unchanged value.
+    unchanged value. — Verified 2026-12-06: agent F clue programs 8-11 and setClues/setCelebration; guide-27b and guide-26 exit 0: clue parity max 1/255 on blocks, rings and dim pegs (handle 0), clues off byte-identical, R03-G06-05 lit and R03-G06-06 input stills unchanged.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -195,23 +195,23 @@ the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0607-022 [P] (agent F) `Experience/GradientLocksmithGuideViews.swift`: `GradientLocksmithLevelListView` =
+- [X] T-R03G0607-022 [P] (agent F) `Experience/GradientLocksmithGuideViews.swift`: `GradientLocksmithLevelListView` =
   `LevelListView<LockLevelRules>`, and `GradientLocksmithGuideView` = `GuidePanelView` with an internal `init()` using
-  the prefix "gl" (the Spires file's shape).
-- [ ] T-R03G0607-023 (agent G) `ExperienceTests/GradientLocksmithGuideTests.swift`:
+  the prefix "gl" (the Spires file's shape). — Verified 2026-12-06: agent F GradientLocksmithGuideViews; guide-27b and guide-26 exit 0, PROBE guide-view cells=100.
+- [X] T-R03G0607-023 (agent G) `ExperienceTests/GradientLocksmithGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the Lambert fallback with clues on;
   - clues: lit clue parity against `LockShading` within 2/255 on gl-021 (blocks and pegs); clues off byte-identical;
     Reduce Motion frames 0.5 s apart identical (SC-006); the reduced glow graph equals the shared one; `PROBE
     progress-digest` equals the host's;
   - stills (with `VC_WRITE_STILLS`): the clue frames of gl-021, gl-061 and gl-081, the reduced celebration end frame of
-    gl-001 and the first view of gl-082 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0607-024 (lead) Simulator runs of `GradientLocksmithGuideTests`, `GradientLocksmithLookParityTests`,
+    gl-001 and the first view of gl-082 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-06: agent G; guide-27b and guide-26 exit 0 (30 tests in 4 suites), progress digest 475284a7… equal to the host; still SHA-256 identical on both runtimes.
+- [X] T-R03G0607-024 (lead) Simulator runs of `GradientLocksmithGuideTests`, `GradientLocksmithLookParityTests`,
   `GradientLocksmithLitStillTests` and `GradientLocksmithInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5
-  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0607-025 (lead) Stills into `docs/apps/gradient-locksmith/stills-guide/<runtime>/` with a SHA256SUMS file.
+  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified 2026-12-06: guide-27 failed only on the R03-G06-06 programOrder pin (8 classes), extended to the 4 clue variants; guide-27b exit 0 and guide-26 exit 0, progress digest equal to the host, lit and input stills unchanged.
+- [X] T-R03G0607-025 (lead) Stills into `docs/apps/gradient-locksmith/stills-guide/<runtime>/` with a SHA256SUMS file.
   Compare them with `scripts/compare_stills.py --dir docs/apps/gradient-locksmith/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-06: 5 stills per runtime written by GradientLocksmithGuideTests with TEST_RUNNER_VC_WRITE_STILLS into docs/apps/gradient-locksmith/stills-guide/ios27 and ios26 with SHA256SUMS; stills-compare exit 0: worst 0/255 over 5 stills, both SHA256SUMS ok.
 - [ ] T-R03G0607-026 [device] After ImplementationLock-100, on D1–D3, check Gradient Locksmith:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;
