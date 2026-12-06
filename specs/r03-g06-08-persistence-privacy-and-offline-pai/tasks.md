@@ -170,17 +170,17 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0608-022 (agent I) `ExperienceTests/GradientLocksmithPersistenceStillTests.swift` per research D10: gl-081
+- [X] T-R03G0608-022 (agent I) `ExperienceTests/GradientLocksmithPersistenceStillTests.swift` per research D10: gl-081
   after its first 3 witness turns before save and after restore equal byte for byte (fingerprints equal first); gl-041
   watching last step equals the solved witness frame; the highest tier, the authored first view, 390 × 844, beat 0, no
   selection or preview, celebration 0, clues off; stills written when `VC_WRITE_STILLS` is set
   (persist-gl081-before.png, persist-gl081-after.png, persist-gl041-witness.png, persist-gl041-watch-last.png), SHA-256
-  printed; every host destroyed with no leaked GPU object.
-- [ ] T-R03G0608-023 (lead) Locksmith host run (`--name locksmith-host`, twice for the pins, filter
+  printed; every host destroyed with no leaked GPU object. — Verified 2026-12-06: 2026-12-06: persist-27 and persist-26 exit 0 (PersistenceStillTests 2: gl-081 before/after and gl-041 witness/watch-last differing=0)
+- [X] T-R03G0608-023 (lead) Locksmith host run (`--name locksmith-host`, twice for the pins, filter
   `'GradientLocksmith(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`); simulator runs of the
   Locksmith suites plus the still test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save
   digests equal the host's; stills into `docs/apps/gradient-locksmith/stills-persistence/ios27` and `ios26` with
-  SHA256SUMS; `--name stills-compare` (SC-R03G0608-008).
+  SHA256SUMS; `--name stills-compare` (SC-R03G0608-008). — Verified 2026-12-06: 2026-12-06: locksmith-host, persist-27, persist-26 exit 0 (save-digest pins equal on host and both runtimes); stills ios27 and ios26 with SHA256SUMS identical across runtimes; stills-compare exit 0
 - [ ] T-R03G0608-024 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100 (evidence ids D1-R03G0608-relaunch, D2-…, D3-…). Do not update D3 from iPadOS 26.5.
 

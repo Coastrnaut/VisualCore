@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithCoreTests/GradientLocksmithSolutionsTests",
+    "GradientLocksmithCoreTests/GradientLocksmithPlayRestoreTests",
+    "GradientLocksmithCoreTests/GradientLocksmithPrivacyAuditTests",
+    "GradientLocksmithSceneTests/GradientLocksmithSaveTests",
+    "GradientLocksmithSceneTests/GradientLocksmithExperienceCoreTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithPersistenceStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithCoreTests/GradientLocksmithSolutionsTests GradientLocksmithCoreTests/GradientLocksmithPlayRestoreTests GradientLocksmithCoreTests/GradientLocksmithPrivacyAuditTests GradientLocksmithSceneTests/GradientLocksmithSaveTests GradientLocksmithSceneTests/GradientLocksmithExperienceCoreTests GradientLocksmithExperienceTests/GradientLocksmithPersistenceStillTests",
+  "elapsed_seconds": 31.436,
+  "exit_code": 0,
+  "finished": "2026-12-06T06:44:39+00:00",
+  "gate": "R03-G06-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-08.persist-27.log",
+  "log_sha256": "04c4a569dbbf7d8922b2bc9f9fee15534c40f1f2390b7a5a78e4cd6fd81cf7dd",
+  "name": "persist-27",
+  "started": "2026-12-06T06:44:08+00:00",
+  "timed_out": false
+}
