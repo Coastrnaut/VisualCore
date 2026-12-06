@@ -245,8 +245,9 @@
   problems)
 - [X] T-R03G0605-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05:
   script-tests exit 0, run alone; ledger tree unchanged
-- [ ] T-R03G0605-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
-  --check` (last), seal, record.
+- [X] T-R03G0605-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` (last), seal, record. — Verified 2026-12-05: 2026-12-05: converge round 5 appended nothing (rounds 1-4 lifts
+  T-030..T-048 done); catalog check exit 0
 
 ## Traceability
 
