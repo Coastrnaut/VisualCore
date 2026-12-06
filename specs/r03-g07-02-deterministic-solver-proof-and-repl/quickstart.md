@@ -42,5 +42,5 @@ Evidence: `python3 scripts/migration_ledger.py run-check --gate R03-G07-02 --nam
    --only-testing VisualCoreSimulationTests/CheapestSolutionTests --only-testing
    VisualCoreSimulationTests/PuzzleContrastTests`.
 
-4. **Regression.** The API baseline, the documented-API check, the package manifest check, the CI commands locally,
-   the reference regression in two chunks, the script tests on their own, the docs check and the catalog check last.
+4. **Regression.** The API baseline, the documented-API check, the CI commands locally, the reference regression in
+   two chunks, the script tests on their own, the docs check and the catalog check last.

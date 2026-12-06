@@ -139,8 +139,8 @@ docs/api/visualcore-public-api.txt, Packages/VisualCore/README.md, README.md, do
 ```
 
 The committed `BesselFountainPuzzleTests.swift` and its pins are not touched; `isBoard` is tested in the solver tests.
-Bessel Fountain's package manifest is rewritten (`check_package_manifest.py --write`) in the commit that adds its
-files. Earlier solvers adopt the shared pieces only in convergence, with their suites unchanged (research D12).
+Bessel Fountain has no package manifest yet (analysis A1). Earlier solvers adopt the shared pieces only in
+convergence, with their suites unchanged (research D12).
 
 ## Fail-closed paths and numeric stability
 
@@ -166,8 +166,8 @@ files. Earlier solvers adopt the shared pieces only in convergence, with their s
    - BesselFountainCoreTests → `host-core` (then `-r2` …).
 2. Simulators: `core-27` and `core-26` (BesselFountainCoreTests) and `sim-27` and `sim-26` (the two shared test
    classes), run as parallel runtime pairs.
-3. The API baseline (`api`), the documented-API check (`documented-api`), the package manifest check and the
-   VisualCore host baseline (`baseline-host`).
+3. The API baseline (`api`), the documented-API check (`documented-api`) and the VisualCore host baseline
+   (`baseline-host`).
 4. CI: `round03-host-tests` runs the whole package and the VisualCore job runs its package (`ci-local`, in halves a/b
    for ExperiencesRound03).
 5. The reference regression in two chunks, the script tests on their own, `docs`, and the catalog check last.
@@ -224,3 +224,37 @@ Revert the commits. The shared pieces are additive, and the puzzle edit only add
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-06)
+
+- **A1 (MEDIUM, T-R03G0702-013, plan §Project Structure).** Bessel Fountain has no package manifest yet:
+  `docs/apps/` holds no `bessel-fountain` directory and `check_package_manifest.py` lists experiences up to R03-G05
+  in its usage (the R03-G06 manifest was added later). Its manifest belongs to the integration gate. Resolution: T-013
+  drops the Bessel Fountain manifest step; a manifest is rewritten (`--write`) only for an earlier game whose
+  packaged file changes when it adopts a shared piece in convergence (research D12).
+- **A2 (LOW, T-R03G0702-011, research D9).** `PuzzleValidator.certify(_:rules:)` takes a `PuzzleLevel<R>` with a
+  `FairnessBudget`, whose `maxLength` must be at least the witness step count (≤ 32) and `maxBranching` at least the
+  moves per board (≤ 16, under the default 64). The certify levels use a step count ≥ 1 (`minLength` 1; trivial starts
+  are not certified).
+- **A3 (LOW, SC-R03G0702-008).** `check_public_api.py` skips the `Experiences*` packages. The game's new public names
+  are outside the baseline, which changes only by `CheapestSolution` and `PuzzleContrast`; they are covered by
+  `check_documented_api.py` (T-014) and the `///` rule.
+- **A4 (LOW, research D4).** An amplitude slot's allowed list has one mode, so `RingTurns.distance` with count 1 is 0
+  and its cost is |Δlevel| alone; the cost table needs no special case.
+- No CRITICAL or HIGH finding. All 12 requirements and all 8 success criteria have tasks, and every task maps to a
+  story or a requirement. The CI job `ExperiencesRound03 host tests` runs the whole package unfiltered (in halves
+  locally), so the new test files join it without a filter change.
+- Not applicable: bundles, schemes, the GLES shader version, texture and mesh memory, thread affinity and device
+  identity (pure values with non-escaping closures). The unique mechanic (radial drum modes raising a fountain through
+  crowns and under lids within a shared pump) is R03-G07-01's; the shader signature belongs to the renderer feature
+  R03-G07-04.
+
+Stale assumptions to verify before execution:
+
+- no `CheapestSolution` or `PuzzleContrast` exists in `Packages` (checked 2026-12-06);
+- `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)`, `RefutationChecker.verify(_:violates:solves:)`
+  and `PuzzleValidator.certify(_:rules:)` keep their signatures (read 2026-12-06);
+- `BesselFountainBasin.assigned(_:prefix:)`, `firstViolation(_:assigned:)`, `violates(_:assigned:constraint:)` and
+  `domain(_:slot:)` keep their signatures;
+- `BesselFountainAction` keeps its cases `step`, `undo`, `redo`, `restart` and `commit`, and `BesselFountainPlay.apply`
+  returns `Result<BesselFountainState, ActionRejected>`.

@@ -136,10 +136,9 @@
   - `--name sim-27` and `sim-26`, with `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreSimulationTests/CheapestSolutionTests --only-testing VisualCoreSimulationTests/PuzzleContrastTests`.
     Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`.
-- [ ] T-R03G0702-013 (lead) Rewrite and check the package manifest (`python3 scripts/check_package_manifest.py
-  --experience r03-g07.bessel-fountain --write`, then `--name manifest` without `--write`), confirm the CI coverage
-  (the unfiltered `round03-host-tests` job and the VisualCore job) and run the commands locally: `--name ci-local-a`
-  and `ci-local-b` (the two halves) and `--name baseline-host -- swift test --package-path Packages/VisualCore`.
+- [ ] T-R03G0702-013 (lead) Confirm that Bessel Fountain has no package manifest yet (analysis A1), confirm the CI
+  coverage (the unfiltered `round03-host-tests` job and the VisualCore job) and run the commands locally:
+  `--name ci-local-a` and `ci-local-b` (the two halves) and `--name baseline-host -- swift test --package-path Packages/VisualCore`.
 - [ ] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/BesselFountain`.
 - [ ] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
