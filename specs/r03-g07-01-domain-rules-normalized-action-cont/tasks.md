@@ -152,7 +152,7 @@
   reference-2`). — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.baseline-host, reference-1 and reference-2 exit 0
 - [X] T-R03G0701-019 Docs: update `docs/automatedtesting.md` (the new target, the shared table and their commands) and
   the README (the R03-G07 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md lesson and Last updated line, README R03-G07 row and package row; R03-G07-01.docs-r2 exit 0
-- [ ] T-R03G0701-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [X] T-R03G0701-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-06: Verified 2026-12-06: R03-G07-01.script-tests exit 0, run alone
 - [ ] T-R03G0701-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then `build_catalog.py
   --check` last (`--name catalog`), seal and record the gate.
 
