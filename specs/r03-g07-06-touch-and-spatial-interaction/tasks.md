@@ -103,10 +103,10 @@
   reason is recorded in plan.md). Expected: every adopter's host tests pass unchanged (`--name adopt-host-a`,
   `adopt-host-b`, the ci-local filters); the adopters' `*InputTests` and `*InteractionTests` on both runtimes
   (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged.
-- [ ] T-R03G0706-010 (lead) `Scene/FountainShading.swift`, `Scene/BesselFountainLook.swift`: `highlight:` (default 0)
+- [X] T-R03G0706-010 (lead) `Scene/FountainShading.swift`, `Scene/BesselFountainLook.swift`: `highlight:` (default 0)
   on `linear` and `color` per data-model.md; `BesselFountainLookTests` cases: highlight 0 is bit-equal to the R03-G07-05
   output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene
-  and look digests unchanged (`--name look-host`).
+  and look digests unchanged (`--name look-host`). — Verified 2026-12-06: look-host exit 0 (53 tests in 4 suites; highlight 0 bit-equal on every class, gain 0.5 adds ≥ 0.15 luminance within 15° of the role hue under raisedCap, PROBE fountain-highlight-min-added 0.15; scene and look digest pins unchanged); BesselFountainLook.swift needed no change (the role colours live in FountainShading.highlightRole)
 - [ ] T-R03G0706-011 [P] (agent D) `Scene/BesselFountainPicking.swift` per research D2, D3: pickables (emitters s,
   crowns 100, lids 200, water 300, pump 400, rim 500), `elementPickables` (dials 1000 + 2s and 1001 + 2s from the coded
   triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l; the snapshot's meshes are uncoded, so the codes

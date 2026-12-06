@@ -68,17 +68,26 @@ extension HighlightUniforms {
 
 public protocol TwistSelectionOutput: Equatable {                    // VisualCoreUI
     associatedtype Action
+    associatedtype Feedback
     associatedtype Selection: Equatable
     associatedtype Pending: Equatable
     var actions: [Action] { get }                                    // only isEmpty is read
     var cameraChanged: Bool { get }
-    var feedbackIsEmpty: Bool { get }
+    var feedback: [Feedback] { get }                                 // only isEmpty is read
     var selection: Selection? { get }
     var pending: Pending? { get }
 }
-// SceneInteractionDriving gets a default isQuiet(_:before:) where Output: TwistSelectionOutput and the driver exposes
-// the same selection and pending: actions empty, no camera change, no feedback, selection and pending unchanged
-// (the byte-equal body of the five input views).
+public protocol TwistSelectionState {                                // the driver side
+    associatedtype Selection: Equatable
+    associatedtype Pending: Equatable
+    var selection: Selection? { get }
+    var pending: Pending? { get }
+}
+// TwistSelectionOutput gets isEventless (no actions, no camera change, no feedback) and isQuiet(before:) over a
+// TwistSelectionState; SceneInteractionDriving (iOS) gets a default isQuiet(_:before:) where Self: TwistSelectionState
+// and Output: TwistSelectionOutput with the same Selection and Pending: eventless, selection and pending unchanged
+// (the byte-equal body of the five input views). Implement amendment: `feedback: [Feedback]` replaces the sketched
+// `feedbackIsEmpty: Bool`, so every existing output conforms with an empty extension.
 ```
 
 ## BesselFountainScene (pure)

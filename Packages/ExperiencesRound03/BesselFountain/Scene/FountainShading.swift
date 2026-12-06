@@ -23,6 +23,11 @@
 // - modeBead, beadPositive, beadNegative: capLuminance(c · (beadAlbedo · base + beadCore) + spec, beadCap 0.25) with
 //   c = cool, cyan or magenta;
 // - tileUsed: capLuminance(tileAmber · (metalAlbedo · base + pumpCore) + spec, tileCap 0.25);
+// with a highlight (R03-G07-06, research D6) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
+// class adds s · role before its cap (water and waterRising: waterTint; metal and tileUnused: silver; crownPassed and
+// crownDim: gold; lidClear: frostedWhite; lidTouched: the lid tint; modeBead: cool; beadPositive: cyan;
+// beadNegative: magenta; tileUsed: tileAmber), and a capped class's cap rises to `SelectionHighlight.raisedCap`
+// (max(cap, 0.40)); s = 0 takes exactly the unhighlighted path, so its output is bit-equal to R03-G07-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. The constants are the probe's (T-R03G0705-002); a retune
 // changes one named constant here and the look digest. Nothing here allocates on the heap or reads time, randomness
@@ -30,6 +35,7 @@
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit fountain shading and the backdrop (data-model.md §FountainShading; see the file header
@@ -111,12 +117,15 @@ public enum FountainShading {
     ///   - ripple: The ripple gain g (``ripple(radius:look:beat:)``; non-finite counts as 1); water classes only
     ///     (1 by default).
     ///   - look: The tier's look.
+    ///   - highlight: The selection highlight gain (R03-G07-06), reduced by `SelectionHighlight.strength` to 0 … 1
+    ///     (0 by default: unhighlighted, bit-equal to R03-G07-05).
     /// - Returns: `LitShading.encode(LitShading.fitted(c))`; each channel in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most three `pow` calls and three cosines. Deterministic.
     public static func color(class partClass: FountainPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                             ramp: Double = 0, ripple: Double = 1, look: FountainLook) -> SIMD3<Double> {
+                             ramp: Double = 0, ripple: Double = 1, look: FountainLook,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
-                                      ripple: ripple, look: look)
+                                      ripple: ripple, look: look, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 
@@ -124,10 +133,69 @@ public enum FountainShading {
     /// luminance the caps bound (metal and tileUnused ≤ 0.07; crownDim, lid, bead and tileUsed classes ≤ 0.25).
     ///
     /// Range: channels ≥ 0 for any input (the shared terms are non-negative); water, waterRising and crownPassed may
-    /// exceed 1. Parameters as ``color(class:normal:toViewer:ramp:ripple:look:)``.
+    /// exceed 1. With a highlight of strength s > 0 every class adds s · its role colour before its cap and a capped
+    /// class's cap is `SelectionHighlight.raisedCap` of it. Parameters as
+    /// ``color(class:normal:toViewer:ramp:ripple:look:highlight:)``.
     /// Cost: O(1). Deterministic.
     public static func linear(class partClass: FountainPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                              ramp: Double = 0, ripple: Double = 1, look: FountainLook) -> SIMD3<Double> {
+                              ramp: Double = 0, ripple: Double = 1, look: FountainLook,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else {
+            return unhighlighted(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp, ripple: ripple,
+                                 look: look)
+        }
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        let role: SIMD3<Double> = highlightRole(partClass, look: look)
+        let added: SIMD3<Double> = role * strength
+        switch partClass {
+        case .water, .waterRising, .crownPassed:
+            return unhighlighted(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp, ripple: ripple,
+                                 look: look) + added
+        case .metal, .tileUnused:
+            return LitShading.capLuminance(silver * metalAlbedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .crownDim:
+            let c: SIMD3<Double> = gold * (crownAlbedo * lit + SIMD3<Double>(repeating: dimLevel)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(dimCap))
+        case .lidClear, .lidTouched:
+            let c: SIMD3<Double> = glassColour(tint: role, normal: normal, toViewer: toViewer, look: look, lit: lit,
+                                               spec: spec)
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(glassCap))
+        case .modeBead, .beadPositive, .beadNegative:
+            let c: SIMD3<Double> = role * (beadAlbedo * lit + SIMD3<Double>(repeating: look.beadCore)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(beadCap))
+        case .tileUsed:
+            let c: SIMD3<Double> = tileAmber * (metalAlbedo * lit + SIMD3<Double>(repeating: look.pumpCore)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(tileCap))
+        }
+    }
+
+    /// The role colour a highlight adds to a class (R03-G07-06, research D6): waterTint for the water classes,
+    /// silver for metal and tileUnused, gold for the crowns, frostedWhite for lidClear, the lid tint for lidTouched,
+    /// cool, cyan and magenta for the beads and tileAmber for tileUsed.
+    ///
+    /// Range: a checked look; every channel 0 … 1. Cost: O(1). Deterministic.
+    public static func highlightRole(_ partClass: FountainPartClass, look: FountainLook) -> SIMD3<Double> {
+        switch partClass {
+        case .water, .waterRising: return look.waterTint
+        case .metal, .tileUnused: return silver
+        case .crownPassed, .crownDim: return gold
+        case .lidClear: return frostedWhite
+        case .lidTouched: return lidTint(look: look)
+        case .modeBead: return cool
+        case .beadPositive: return cyan
+        case .beadNegative: return magenta
+        case .tileUsed: return tileAmber
+        }
+    }
+
+    /// The R03-G07-05 linear colour, unchanged (the highlight-free path of
+    /// ``linear(class:normal:toViewer:ramp:ripple:look:highlight:)``). Cost: O(1). Deterministic.
+    static func unhighlighted(class partClass: FountainPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              ramp: Double, ripple: Double, look: FountainLook) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))

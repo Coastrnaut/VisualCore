@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainLookTests|BesselFountainSceneTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainLookTests|BesselFountainSceneTests'",
+  "elapsed_seconds": 60.636,
+  "exit_code": 0,
+  "finished": "2026-12-06T17:10:09+00:00",
+  "gate": "R03-G07-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-06.look-host.log",
+  "log_sha256": "855edd809b518b412ddba27431c8da3e8a37fbb73e419c3dfeafa47d57a1103b",
+  "name": "look-host",
+  "started": "2026-12-06T17:09:08+00:00",
+  "timed_out": false
+}

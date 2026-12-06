@@ -58,6 +58,11 @@
 //   intensity:radius:quality:)` maps the shared glow's refusal to "glow.<field>".
 // - `FountainStateUniforms` fields `crowns: [Float]`, `lids: [Float]`, `rises: Bool`, `pumpUsed: Int`, `modes: [Int]`,
 //   `sign: [Int]` (per slot; longer arrays are padded with 0).
+// - R03-G07-06 T-R03G0706-010 (lead): `highlight:` 0 (and every non-positive or non-finite gain) is bit-equal to the
+//   R03-G07-05 path on every class, linear and encoded; a gain of 0.5 brightens every class by at least 0.05 linear
+//   luminance (for a role colour of luminance ≥ 0.10), adds light within 15° of the class's role hue
+//   (`FountainShading.highlightRole`) and stays within `SelectionHighlight.raisedCap` of a capped class's cap
+//   (`PROBE fountain-highlight-min-added`).
 import BesselFountainCore
 import Foundation
 import Testing
@@ -134,16 +139,24 @@ struct BesselFountainLookTests {
 
     /// The twin's linear colour before the fit and encode (the only call of `FountainShading.linear`).
     static func linear(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: FountainLook,
-                       ramp: Double = 0, ripple: Double = 1) -> SIMD3<Double> {
-        FountainShading.linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp, ripple: ripple,
-                               look: look)
+                       ramp: Double = 0, ripple: Double = 1, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return FountainShading.linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                          ripple: ripple, look: look)
+        }
+        return FountainShading.linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                      ripple: ripple, look: look, highlight: highlight)
     }
 
     /// The twin's sRGB colour (the only call of `FountainShading.color`).
     static func color(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: FountainLook,
-                      ramp: Double = 0, ripple: Double = 1) -> SIMD3<Double> {
-        FountainShading.color(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp, ripple: ripple,
-                              look: look)
+                      ramp: Double = 0, ripple: Double = 1, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return FountainShading.color(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                         ripple: ripple, look: look)
+        }
+        return FountainShading.color(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                     ripple: ripple, look: look, highlight: highlight)
     }
 
     /// The twin's ripple gain at normalised radius `position` and `beat` (the only call of `FountainShading.ripple`).
@@ -1792,5 +1805,92 @@ struct BesselFountainLookTests {
             refusedLevel = true
         }
         #expect(refusedLevel, "governor level 4 is refused")
+    }
+
+    // MARK: R03-G07-06 T-R03G0706-010 — the selection highlight
+
+    /// The hue angle in degrees 0 … 360 of a colour (0 for a grey).
+    static func hueAngle(_ c: SIMD3<Double>) -> Double {
+        let hi: Double = max(c.x, c.y, c.z)
+        let lo: Double = min(c.x, c.y, c.z)
+        guard hi - lo > 1e-12 else { return 0 }
+        let d: Double = hi - lo
+        var h: Double
+        if hi == c.x {
+            h = (c.y - c.z) / d
+        } else if hi == c.y {
+            h = 2 + (c.z - c.x) / d
+        } else {
+            h = 4 + (c.x - c.y) / d
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    /// The angular distance 0 … 180 of two hue angles.
+    static func hueDistance(_ a: Double, _ b: Double) -> Double {
+        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    @Test func highlightZeroIsBitEqualToTheUnhighlightedPath() throws {
+        for tier in 0...3 {
+            let look: FountainLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                for normal in [l, viewer, -l, Self.normalized(l + viewer)] {
+                    for (ramp, ripple) in [(0.0, 1.0), (0.7, 1.3)] {
+                        let plain: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                               look: look, ramp: ramp, ripple: ripple)
+                        let encoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                look: look, ramp: ramp, ripple: ripple)
+                        for gain in [0.0, -1.0, Double.nan, -Double.infinity] {
+                            let zero: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                                  look: look, ramp: ramp, ripple: ripple,
+                                                                  highlight: gain)
+                            #expect(plain == zero, "tier \(tier) \(partClass) gain \(gain)")
+                            let zeroEncoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                        look: look, ramp: ramp, ripple: ripple,
+                                                                        highlight: gain)
+                            #expect(encoded == zeroEncoded, "tier \(tier) \(partClass) gain \(gain)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheRaisedCap() throws {
+        var minimumAdded: Double = Double.infinity
+        for tier in 0...3 {
+            let look: FountainLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                let plain: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look)
+                let lit: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
+                                                     highlight: 0.5)
+                let label: String = "tier \(tier) \(partClass)"
+                #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
+                let roleColour: SIMD3<Double> = FountainShading.highlightRole(partClass, look: look)
+                #expect(Self.hueDistance(Self.hueAngle(lit - plain), Self.hueAngle(roleColour)) <= 15,
+                        "\(label): the added light keeps the role's hue")
+                let addedLuminance: Double = Self.luminance(lit) - Self.luminance(plain)
+                if Self.luminance(roleColour) >= 0.10 {
+                    #expect(addedLuminance >= 0.05, "\(label): adds \(addedLuminance) ≥ 0.05")
+                    minimumAdded = min(minimumAdded, addedLuminance)
+                }
+                if let classCap = Self.cap(of: partClass) {
+                    let raised: Double = SelectionHighlight<Int>.raisedCap(classCap)
+                    #expect(raised == max(classCap, SelectionHighlight<Int>.cap))
+                    #expect(Self.luminance(lit) <= raised + 1e-12, "\(label): within the raised cap")
+                }
+                let encoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer, look: look,
+                                                        highlight: 0.5)
+                #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
+            }
+        }
+        print("PROBE fountain-highlight-min-added \(minimumAdded)")
     }
 }
