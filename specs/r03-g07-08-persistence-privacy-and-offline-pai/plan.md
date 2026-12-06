@@ -215,6 +215,28 @@ objects). Truth (play, progress, kept solutions) never depends on the renderer.
 **Second risk:** the interference sheet animates with the beat; any frame-time drift between the two renders would
 move every ripple. Both frames use frame time 0 and Reduce Motion off, and the byte-for-byte comparison catches drift.
 
+## Analysis amendments (2026-12-06)
+
+- Verified in code (read-only): `PuzzleGame` (`PuzzleSave.swift` line 30, `SendableMetatype`) and
+  `PuzzleSessionGame: PuzzleGame`; `PuzzleSave.maxBytes` is a fixed 65,536 passed to `PuzzleSaveParts.object`;
+  `PlayRestoreCheck.status(_:playing:committed:)` and `countersInRange(movesSpent:budget:lastTick:)` are public;
+  `CurriculumText.canonicalInteger(_:)`, `SourcePrivacyAudit.scan(directory:)`, `ExperienceConformance.run`,
+  `PuzzleCoreParts.tailControls(levelNumbers:hints:)`, `PuzzleExperienceCore.watchText` and
+  `PuzzleWatching<Action, Play>` exist; all six earlier games have `SceneTests/<Game>SaveTests.swift` and
+  `<Game>ExperienceCoreTests.swift`, so T-006's filters select real suites.
+- F1 (analysis): `BesselFountainExperienceTests` already link `VisualCoreExperience`, `VisualCoreSimulation` and
+  `VisualCoreTestSupport`; the persistence still test needs no package change (Locksmith's imports no
+  `VisualCorePersistence`). T-002 stays as written.
+- F2 (analysis): `PuzzleSaveLimitTests` cannot reuse the private test game of `PuzzleSaveTests`; agent B defines two
+  minimal test games (one declaring nothing, one declaring 131,072) in its own file.
+- Stale assumption to verify at T-015: the largest honest save is above 65,536 bytes (plan-time arithmetic: 70,512
+  bytes of kept solutions alone). If the measured value is at most 65,536, L1 is not needed: the lead records that,
+  removes Fountain's `maxSaveBytes` declaration and L1 before the record, and the spec's limit returns to 65,536.
+- Identity: the unique mechanic of this feature is the closed-form setting check of a restored basin (fixed and
+  amplitude slots, mode lists, ±L and the pump; research D3); the shader signature is unchanged (no GLSL change, the
+  R03-G07-05/07 lit programs draw the stills).
+- No blocker remains; coverage: FR-001 … 012 and SC-001 … 008 each map to at least one task.
+
 ## Complexity tracking
 
 None.
