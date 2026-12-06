@@ -183,9 +183,9 @@
   bridging, key commands, accessibility elements; highlighted mode beads, level beads, crown and slab within 2/255 of
   `FountainShading`; the five R03-G07-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
   (`--name bf-input-27`, `bf-input-26`).
-- [ ] T-R03G0706-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
+- [X] T-R03G0706-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
   (`--only-testing BesselFountainSceneTests/BesselFountainInteractionTests`, `--name interaction-sim-27`,
-  `interaction-sim-26`) (SC-001, SC-006).
+  `interaction-sim-26`) (SC-001, SC-006). — Verified 2026-12-06: interaction-sim-27 and interaction-sim-26 exit 0 (28 tests each); every PROBE line equal to interaction-host-3 (sorted diff empty), digest f7e94ab2…a468ce1
 
 ## Phase 9: Polish and evidence
 
