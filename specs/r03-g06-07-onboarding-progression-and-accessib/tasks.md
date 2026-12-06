@@ -58,18 +58,18 @@
 
 ## Phase 2: Foundational (shared VisualCore lifts)
 
-- [ ] T-R03G0607-003 [P] (agent A) `GuideHintRoute.swift` and `GuideHintRouteTests.swift` per contract §L1 and
+- [X] T-R03G0607-003 [P] (agent A) `GuideHintRoute.swift` and `GuideHintRouteTests.swift` per contract §L1 and
   research D2, with `///` docs (range, cost, determinism). Tests: ladder level 0 and −1 give `.none` without calling
   `solve`; an ended play gives `.solvedAlready` or `.failed(f)` without calling `solve`; a throwing `solve` gives
   `.undecided`; `undecided`, `unsolvable` and `trivial` map to their routes; `solved(w)` gives `.notEnoughMoves` when
   `cost(w) > movesLeft` (and not when equal); the witness level is 1, 2, 3, 3 for ladder levels 1, 2, 3, 7; `solve` is
-  called exactly once otherwise.
-- [ ] T-R03G0607-004 [P] (agent A) `LevelProgress+CardNotes.swift` and `LevelProgressCardNotesTests.swift` per contract
+  called exactly once otherwise. — Verified 2026-12-06: agent A GuideHintRoute + 5 route tests installed; lifts-host exit 0 (9 tests in 2 suites).
+- [X] T-R03G0607-004 [P] (agent A) `LevelProgress+CardNotes.swift` and `LevelProgressCardNotesTests.swift` per contract
   §L2, with a test rules type: keys are exactly the card ids whose index exists and whose note is not nil; a short
-  catalog drops the cards past its end; an empty catalog gives `[:]`; values are the notes at `number(of:) − 1`.
-- [ ] T-R03G0607-005 (lead) Install A; run `--name lifts-host` (`swift test --package-path Packages/VisualCore
+  catalog drops the cards past its end; an empty catalog gives `[:]`; values are the notes at `number(of:) − 1`. — Verified 2026-12-06: agent A LevelProgress.cardNotes + 4 tests installed; lifts-host exit 0.
+- [X] T-R03G0607-005 (lead) Install A; run `--name lifts-host` (`swift test --package-path Packages/VisualCore
   --filter "GuideHintRoute|LevelProgressCardNotes"`); update the API baseline (`scripts/check_public_api.py --update`)
-  and run `scripts/check_documented_api.py` on the two files (`--name api-baseline`).
+  and run `scripts/check_documented_api.py` on the two files (`--name api-baseline`). — Verified 2026-12-06: lifts-host exit 0; API baseline updated (6133 declarations, 0 undocumented); api-baseline exit 0; api-documented-lifts exit 0.
 - [ ] T-R03G0607-006 [P] (agent H1) Harmonic Helix, Ripple Clockwork and Prism Symphony: each `hint` function routes
   through `GuideHintRoute.route` (Helix with `max(level, 1)` and its change count as the cost; Ripple and Prism with
   their `answerCost`) and maps the route onto its own hint enum with the same cases as before; each `witnessHint`

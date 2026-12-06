@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GuideHintRoute|LevelProgressCardNotes"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'GuideHintRoute|LevelProgressCardNotes'",
+  "elapsed_seconds": 13.658,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:50:10+00:00",
+  "gate": "R03-G06-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-07.lifts-host.log",
+  "log_sha256": "f850d409c6ada0bae24cc2af1b7fcd7fee8e09459f0e2e0237dafb3495fb3765",
+  "name": "lifts-host",
+  "started": "2026-12-06T05:49:56+00:00",
+  "timed_out": false
+}

@@ -4481,7 +4481,10 @@ VisualCoreSimulation | enum | public enum CurriculumManifestCheck
 VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum GridNeighbourhood: String, Sendable, Codable, CaseIterable
+VisualCoreSimulation | enum | public enum GuideHintRoute<Witness: Sendable, Failure: Sendable & Equatable>: Sendable
+VisualCoreSimulation | enum | public enum GuidePlayEnd<Failure: Sendable & Equatable>: Sendable, Equatable
 VisualCoreSimulation | enum | public enum GuideSentences
+VisualCoreSimulation | enum | public enum GuideSolveOutcome<Witness: Sendable>: Sendable
 VisualCoreSimulation | enum | public enum HapticKind: String, Sendable, Equatable, CaseIterable
 VisualCoreSimulation | enum | public enum HeightfieldEdges: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum HeightfieldError: Error, Equatable, Sendable
@@ -4712,6 +4715,7 @@ VisualCoreSimulation | func | public static func breadthFirst(in graph: RouteGra
 VisualCoreSimulation | func | public static func build<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func canonicalInteger(_ part: Substring) -> Int?
 VisualCoreSimulation | func | public static func capped(_ v: Vec2, to limit: Double) -> Vec2
+VisualCoreSimulation | func | public static func cardNotes(catalogNotes: [String?]) -> [String: String]
 VisualCoreSimulation | func | public static func catalogDigest(id: String, lines: [String]) -> String
 VisualCoreSimulation | func | public static func catalogDigest<Entry>(id: String, entries: [Entry], line: (Entry) -> String) -> String
 VisualCoreSimulation | func | public static func certify<R: PuzzleRules>(_ level: PuzzleLevel<R>, rules: R) -> PuzzleCertificate
@@ -4776,6 +4780,7 @@ VisualCoreSimulation | func | public static func reconcile<A>(_ kept: [KeptSolut
 VisualCoreSimulation | func | public static func replayed<Rules: PuzzleRules>(_ rules: Rules, moves: [Rules.Move],
 VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, name: String) -> Data?
 VisualCoreSimulation | func | public static func restored(contract: TutorialContract, events: [TutorialEvent],
+VisualCoreSimulation | func | public static func route(ladderLevel: Int, ended: GuidePlayEnd<Failure>?, movesLeft: Int,
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
 VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String

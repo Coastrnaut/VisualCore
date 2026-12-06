@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 3.05,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:50:23+00:00",
+  "gate": "R03-G06-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-07.api-documented-lifts.log",
+  "log_sha256": "f52db5e49dad77b2de0645452e72e2dd103cb96d42ed8ac5e346ef7c407dcba8",
+  "name": "api-documented-lifts",
+  "started": "2026-12-06T05:50:20+00:00",
+  "timed_out": false
+}
