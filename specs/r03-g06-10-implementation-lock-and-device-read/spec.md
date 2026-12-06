@@ -114,6 +114,32 @@ time, following R03-G05-10 and the owner's reuse ruling of 2026-12-03.
   `GradientLocksmithGoldenFrameTests`, output under `docs/apps/gradient-locksmith/`); the device-row script finds
   every input from the experience id and needs no change. Impact: FR-R03G0610-007 … 010; SC-R03G0610-004, 005.
 
+- Q (clarify): Does packaging change the input model, camera and gesture timing, geometry, normals, shading,
+  versioned persistence or the level catalog? → A: no; all stay as R03-G06-01 … 09 built and proved them (the 12
+  controls, the ring-twist camera and gesture timing in engine steps, the procedural wheel, pin, belt, hub and
+  backdrop meshes with their analytic normals, the programs pinned by the 14 expanded sources, schema 2 with its
+  1 → 2 migration, the 100-level bundled curriculum); this feature pins them by sha256 in the package manifest and
+  adds no control, shader, schema or level. Rejected: re-deciding any of them here (would undo completed, sealed
+  gates; CLAUDE.md rule 10). Impact: FR-R03G0610-007, 012; SC-R03G0610-004.
+- Q (clarify): What does the candidate show when the lit drawing cannot prepare or draw? → A: the existing fail-closed
+  path: the lit drawing sets `fallbackReason`, releases its GPU objects and hands drawing to the unlit geometry
+  drawing; the presenter keeps playing the same core (digests unchanged), the guide notes the fallback while clues
+  are on, and no probe is declared on the fallback frame. A presenter simulator test forces the fallback through the
+  setup seam. Rejected: a blank frame or an error screen (loses play), a second renderer (rule 4). Impact:
+  FR-R03G0610-004; SC-R03G0610-003.
+- Q (clarify): Which resource caps apply, D3 included? → A: on the simulator, zero live GL objects after teardown,
+  presenter memory growth under 2 MiB over 12 open/close cycles (as R03-G05-10) and the R03-G06-09 isolated
+  footprint bound of 16 MB unchanged; on D3 no number is claimed here: GL-D2 and GL-D3 measure frame time, memory and
+  thermal state per tier after ImplementationLock-100, and the core's tier 0 … 3 choice is the only lever. Rejected:
+  device numbers inferred from simulator runs (rule 9). Impact: SC-R03G0610-003; FR-R03G0610-009.
+- Q (clarify): Must the iOS compatibility analog (the witness's turns sorted by wheel) stay within each level's turn
+  budget and end solved? → A: yes, by construction: a turn adds ±1 to its wheel's offset and the drive tree's fixed
+  multiple to each follower, so the turns commute; the sorted list reaches the stored target with the witness's own
+  turn count, which the witness already proves within budget. The scenario test still replays it on every level it
+  uses and requires `level-solved`; should any level fail, the builder falls back to the witness's own order there,
+  recorded in the scenario's entries, never decided at replay. Rejected: a scenario that may end `budgetExhausted`
+  (would make `ios-compatibility` a rejection). Impact: FR-R03G0610-005; SC-R03G0610-002.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Gradient Locksmith opens inside the one app (Priority: P1) 🎯
@@ -309,9 +335,7 @@ budget) are refused by the core with a typed reason, as R03-G06-01 … 08 proved
 - No random source and no clock in any scenario or digest: scenarios are deterministic control lists from seed 0.
 - Originality and licensing: every added file is written in this repository; no third-party code, font, image, sound
   or data is added.
-- Resource caps: on the simulator, zero live GL objects after teardown, presenter memory growth under 2 MiB over 12
-  open/close cycles and the R03-G06-09 isolated footprint bound of 16 MB unchanged; on D3 no number is claimed here
-  (GL-D2 and GL-D3 measure it after ImplementationLock-100).
+- Resource caps: as the clarification on caps settles (simulator bounds only; D3 measured by GL-D2 and GL-D3).
 - Evidence types: exact command exit (`run-check` attestations), independent replay (the scenario test replays every
   scenario twice), renderer screenshots (UI test attachment, `hero` still), source hashes (package manifest),
   simulator result bundles; signed device samples only in the device campaign after ImplementationLock-100.
