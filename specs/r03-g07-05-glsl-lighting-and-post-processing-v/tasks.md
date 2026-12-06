@@ -72,13 +72,13 @@
   amplitudes 0, 0.25, 1.5 and planes −0.3, 0, 0.7. Run `--name vc-ramp`. — Verified 2026-12-06: 2026-12-06: run-check vc-ramp exit 0 (8 tests, incl. bit equality with Ripple Clockwork's inline rule)
 - [X] T-R03G0705-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/MeshHeightRamp.swift` per research D1 and
   contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-ramp`). — Verified 2026-12-06: 2026-12-06: run-check vc-ramp exit 0
-- [ ] T-R03G0705-005 (agent B, after T-004) Adoption in Ripple Clockwork: `ClockRippleSheet` replaces its inline uv.x
+- [X] T-R03G0705-005 (agent B, after T-004) Adoption in Ripple Clockwork: `ClockRippleSheet` replaces its inline uv.x
   loop by `MeshHeightRamp.ramped(mesh, axis: Vec3(0, 0, 1), plane: planeZ, scale: amplitude)`; no other change. Its
   host tests pass unchanged (`--name ripple-host`, `--filter "RippleClockworkLookTests|RippleClockworkSceneTests"`,
   scene digests pinned) and its lit still and golden frame tests on both runtimes print the committed SHA-256 for every
   still (`--name ripple-27`, `--name ripple-26`); else the loop stays and the reason is recorded in the implementation
   log. The lead rewrites `docs/apps/ripple-clockwork/package-manifest.json` with `--write` in the same commit when a
-  hashed file changed.
+  hashed file changed. — Verified 2026-12-06: 2026-12-06: ClockRippleSheet forwards to MeshHeightRamp; ripple-host exit 0 (103 tests, scene digests pinned); ripple-27 and ripple-26 exit 0 (16 tests each), all five lit stills equal the committed SHA-256 on both runtimes; package manifest rewritten (77 files)
 - [ ] T-R03G0705-006 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
   README (§Height ramp), `check_documented_api.py` per new or changed source directory after B–F install;
   `--name visualcore-tests` (whole VisualCore suite).

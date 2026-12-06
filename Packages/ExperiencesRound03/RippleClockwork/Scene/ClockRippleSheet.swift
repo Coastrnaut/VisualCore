@@ -10,9 +10,11 @@
 // so |h| ≤ rippleAmplitude · R for any gear count. The sheet is a `Mesh.surface` grid of `rippleGrid` cells per side
 // spanning ±1.3 R in x and y, vertex (x, y) at z = planeZ + h, with planeZ = (lowest z of the path part's vertices)
 // − 0.25 R − rippleAmplitude · R, so every crest stays at least 0.25 R below the path. The tick is reduced mod 512
-// (mᵢ is whole, so the sheet has the cycle's period). uv.x of a vertex is (s + 1) ÷ 2 with the normalised height
-// s = (z − planeZ) ÷ (rippleAmplitude · R) (0 for a zero amplitude); uv.y keeps the grid's v. The shortest wave
-// (i = 7, λ ≈ 0.29 R) spans at least 3.5 cells on the coarsest grid (32 cells over 2.6 R).
+// (mᵢ is whole, so the sheet has the cycle's period). uv.x of a vertex comes from the shared height ramp
+// (`MeshHeightRamp.ramped`, axis +z, plane planeZ, scale rippleAmplitude · R; feature R03-G07-05 T-R03G0705-005):
+// (s + 1) ÷ 2 with s = clamp((z − planeZ) ÷ (rippleAmplitude · R), −1, 1), 0.5 for a zero amplitude; uv.y keeps
+// the grid's v. The shortest wave (i = 7, λ ≈ 0.29 R) spans at least 3.5 cells on the coarsest grid
+// (32 cells over 2.6 R).
 //
 // Pure: built on the caller's thread; the drawing uploads the mesh on the render thread. Nothing here reads time,
 // randomness, GPU state or UIKit.
@@ -48,7 +50,8 @@ public struct ClockRippleSheet: Sendable, Equatable {
         let phase: Int
     }
 
-    /// The sheet mesh in world coordinates (identity model matrix): a grid surface facing +z, uv.x = (s + 1) ÷ 2.
+    /// The sheet mesh in world coordinates (identity model matrix): a grid surface facing +z, uv.x from the shared
+    /// height ramp (`MeshHeightRamp.ramped`), (s + 1) ÷ 2.
     public let mesh: Mesh
     /// The z of the rest plane: the path's lowest z − 0.25 R − rippleAmplitude · R.
     public let planeZ: Double
@@ -121,10 +124,7 @@ public struct ClockRippleSheet: Sendable, Equatable {
         } catch {
             throw .sheet(error.summary)
         }
-        for index in 0..<mesh.positions.count {
-            let s: Double = amplitude > 0 ? min(max((mesh.positions[index].z - planeZ) / amplitude, -1), 1) : 0
-            mesh.uvs[index] = Vec2((s + 1) / 2, mesh.uvs[index].y)
-        }
+        mesh = MeshHeightRamp.ramped(mesh, axis: Vec3(0, 0, 1), plane: planeZ, scale: amplitude)
         return ClockRippleSheet(mesh: mesh, planeZ: planeZ, centreX: centre.x, centreY: centre.y, reach: reach,
                                 amplitude: amplitude, grid: grid, tick: reduced, waves: waves)
     }
