@@ -173,3 +173,18 @@ Coverage:
 | FR-R03G0702-011 | 007, 008 |
 | FR-R03G0702-012 | 002 … 005, 011, 013, 018 |
 | SC-R03G0702-001 … 008 | 005, 007, 009, 011, 012, 013, 015 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0702-019 Adopt the shared pieces in the earlier solvers per FR-R03G0702-012 and research D12 (partial):
+  replace the private `Tracker` of `GradientLocksmithSolver`, `HarmonicArchipelagoSolver` and
+  `ColorAlchemySpiresSolver` with `CheapestSolution` (a tabulated cost row per variable; Harmonic Archipelago's
+  `fewestMoves` from `fewestChanged`), and the private contrast loop of `GradientLocksmithSolver`,
+  `RippleClockworkSolver`, `PrismSymphonySolver` and `HarmonicArchipelagoSolver` with `PuzzleContrast.first`, each
+  only with its committed suite unchanged and passing (host, then the ci-local halves), and rewrite every touched
+  game's package manifest (`check_package_manifest.py --experience <id> --write`) in the same commit. Prism
+  Symphony's tracker and Color Alchemy Spires' and Harmonic Helix's contrast loops keep their own rule (research §0).
+- [ ] T-R03G0702-020 Merge the duplicated test fixture and brute force of `BesselFountainSolverTests.swift` and
+  `BesselFountainReplayTests.swift` per the owner reuse ruling and plan §Project Structure (unrequested): one
+  `r03-g07-cx-pump-forgotten` builder (`FountainSolverFixtures.pumpForgotten()`) and one brute force, used by both
+  suites, with every assertion and count unchanged; evidence a host run of `BesselFountainCoreTests`.
