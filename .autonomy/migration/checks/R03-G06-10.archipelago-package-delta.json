@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g04.harmonic-archipelago",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPresenterTests.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoTutorial+Text.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago --since HEAD --allow Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPresenterTests.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoTutorial+Text.swift",
+  "elapsed_seconds": 0.05,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:23:13+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.archipelago-package-delta.log",
+  "log_sha256": "d5eddcde94f410ab71071e81f062fbbc2fbfdf9c05abb508168f9a5fb19d5b7b",
+  "name": "archipelago-package-delta",
+  "started": "2026-12-06T09:23:13+00:00",
+  "timed_out": false
+}

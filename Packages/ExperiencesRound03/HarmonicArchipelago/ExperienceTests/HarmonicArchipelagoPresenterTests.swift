@@ -39,6 +39,7 @@
 // blank". `ArchipelagoShellTest` holds the kit and the game's helpers the fault suite shares. Seed 0 everywhere;
 // frames are small (96 × 96 pixels off screen, 128 × 128 points live). No sleep, no clock, no wall-clock assertion.
 // Explicit types, plain loops.
+// R03-G06-10 (T-R03G0610-007, research R2): adopts S5 curriculumEntry and win, S6 forcedLitFallback.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -115,10 +116,7 @@ import VisualCoreTestSupport
 
     /// The bundled curriculum's entry of level `number` (1 … 100).
     static func entry(_ number: Int) throws -> ArchipelagoCurriculumEntry {
-        let curriculum: ArchipelagoCurriculum = try ArchipelagoCurriculum.load()
-        let index: Int = number - 1
-        try #require(index >= 0 && index < curriculum.entries.count, "no curriculum entry \(number)")
-        return curriculum.entries[index]
+        try Kit.curriculumEntry(try ArchipelagoCurriculum.load().entries, number)
     }
 
     /// The certified witness of level `number` as controls: each catalog tune as `island.tunePhase [island, by]` for
@@ -135,11 +133,7 @@ import VisualCoreTestSupport
 
     /// Opens level `number` and plays its witness through the shell; the outcome is `level-solved`.
     static func win(_ shell: Shell, _ number: Int) throws {
-        let label: String = "win \(number)"
-        kit.send(shell, [(control: "level.open", values: [Double(number)])], label: label)
-        kit.send(shell, try witness(number), label: label)
-        #expect(shell.engine.outcome?.code == HarmonicArchipelagoExperienceCore.solvedCode,
-                "\(label): outcome \(shell.engine.outcome?.code ?? "none")")
+        try kit.win(shell, number, solvedCode: HarmonicArchipelagoExperienceCore.solvedCode, witness: witness)
     }
 
     /// The control of a play action of the input controller (the tick is the engine's, not the controller's).
@@ -259,38 +253,20 @@ import VisualCoreTestSupport
     // MARK: - Forced lit fallback
 
     @Test func aForcedLitFallbackKeepsTheDigestAndDeclaresNoProbe() async throws {
-        let shell: ArchipelagoShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        let island: Int = try ArchipelagoShellTest.firstAdjustable(shell)
-        kit.send(shell, [try ArchipelagoShellTest.tune(shell, island, by: 1)], label: "fallback")
-        let lit: StillImage = try kit.still(host)
-        #expect(kit.nonBlank(lit), "the lit frame is blank")
-        #expect(shell.frameProbes.count == ArchipelagoShellTest.probeNames.count, "the lit frame declares probes")
-        let digest: String = try kit.digest(shell)
-
-        // The next part build fails: the memory warning releases the parts, the next frame rebuilds them.
-        let drawing: HarmonicArchipelagoLitDrawing = try #require(shell.presenter.drawing, "a lit drawing")
-        #expect(drawing.fallbackReason == nil, "lit before the seam: \(drawing.fallbackReason ?? "")")
-        drawing.failAfterBuildsForTesting = drawing.partBuilds
-        try shell.shedCaches()
-        let fellBack: StillImage = try kit.still(host)
-        #expect(drawing.fallbackReason != nil, "a refused build reports a typed reason")
-        #expect(drawing.gpuParts == 0, "no lit part survives the failure")
-        #expect(kit.nonBlank(fellBack), "the unlit fallback draws the scene")
-        #expect(host.lastError == nil, "the host keeps drawing: \(String(describing: host.lastError))")
-        #expect(shell.frameProbes.isEmpty, "the fallback declares no probe: \(shell.frameProbes.count)")
-        #expect(try kit.digest(shell) == digest, "the fallback changed the digest")
-
-        // Play goes on under the fallback and still equals the bare core.
-        let back: ArchipelagoShellTest.Control = try ArchipelagoShellTest.tune(shell, island, by: -1)
-        kit.send(shell, [back], label: "fallback play")
-        #expect(kit.nonBlank(try kit.still(host)), "the fallback frame after play")
-        #expect(shell.frameProbes.isEmpty, "still no probe under the fallback")
-        let forward: ArchipelagoShellTest.Control = try ArchipelagoShellTest.tune(shell, island, by: 1)
-        let bare: String = try await kit.bareDigest([forward, back])
-        #expect(try kit.digest(shell) == bare, "the fallback's play equals the bare core's")
-        print("PROBE presenter-fallback reason=\(drawing.fallbackReason ?? "nil")")
-        try kit.close(shell, host, label: "fallback")
+        // The nudge tunes the first adjustable island by +1; play goes on with its tune back by −1.
+        try await PresenterChecks.forcedLitFallback(
+            kit, nudge: ArchipelagoShellTest.nudge, probeCount: ArchipelagoShellTest.probeNames.count,
+            drawing: { (presenter: HarmonicArchipelagoPresenter) -> HarmonicArchipelagoLitDrawing? in
+                presenter.drawing
+            },
+            gpuParts: { (drawing: HarmonicArchipelagoLitDrawing) -> Int in drawing.gpuParts },
+            force: { (drawing: HarmonicArchipelagoLitDrawing) in
+                drawing.failAfterBuildsForTesting = drawing.partBuilds
+            },
+            play: { (shell: ArchipelagoShellTest.Shell, _: ArchipelagoShellTest.Control) throws
+                -> ArchipelagoShellTest.Control in
+                try ArchipelagoShellTest.tune(shell, try ArchipelagoShellTest.firstAdjustable(shell), by: -1)
+            })
     }
 
     // MARK: - Teardown and memory (SC-003)

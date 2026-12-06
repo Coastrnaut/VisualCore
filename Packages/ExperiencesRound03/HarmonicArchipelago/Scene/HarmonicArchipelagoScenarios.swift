@@ -82,6 +82,7 @@
 // Accessibility prelude are the puzzle-core defaults, the six moves are forwarded through `moves`
 // (`ArchivedScenarioMoving`) and the tail's rejection rows are `refuseShared` blocks in their old positions; every
 // entry, step count and expectation is unchanged, so the manifest still regenerates byte-identical.
+// R03-G06-10 (T-R03G0610-007, research R2): adopts S1 playWitness (win), S2 sendAlternating and spendAndFail.
 import Foundation
 import HarmonicArchipelagoCore
 import VisualCoreExperience
@@ -278,11 +279,7 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
         }
         let tunes: [(control: String, values: [Double])] = Self.witnessTunes(entry)
         require(tunes.count == entry.tuneCount)
-        for (index, command) in tunes.enumerated() {
-            send(command.control, command.values, steps: index == 0 ? firstSteps : gap, expect: .accepted)
-        }
-        send("play.commit", steps: tunes.isEmpty ? firstSteps : 1, expect: .accepted)
-        require(core.outcome?.code == HarmonicArchipelagoExperienceCore.solvedCode)
+        playWitness(tunes, firstSteps: firstSteps, gap: gap, solvedCode: HarmonicArchipelagoExperienceCore.solvedCode)
     }
 
     /// The input entries of ha-001: its witness's first two tunes (the first twice when it has one) and an undo,
@@ -413,11 +410,8 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
         require(!HarmonicArchipelagoField.judge(level, settings: base).isSolved)
         require(!HarmonicArchipelagoField.judge(level, settings: turned).isSolved)
         let remaining: Int = level.budget - core.playState.movesSpent
-        for index in 0..<max(remaining, 0) {
-            send("island.tunePhase", [Double(a), index % 2 == 0 ? 1 : -1], expect: .accepted)
-        }
-        send("play.commit", expect: .accepted)
-        require(core.outcome?.code == HarmonicArchipelagoExperienceCore.failedCode)
+        spendAndFail(("island.tunePhase", [Double(a), 1]), ("island.tunePhase", [Double(a), -1]), count: remaining,
+                     failedCode: HarmonicArchipelagoExperienceCore.failedCode)
     }
 
     /// The longest legal sweep of the open level: `island.tunePhase [a, 1]` of its first adjustable island while the
@@ -430,10 +424,8 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
             return
         }
         let remaining: Int = level.budget - core.playState.movesSpent
-        require(remaining > 0)
-        for index in 0..<max(remaining, 0) {
-            send("island.tunePhase", [Double(a), 1], steps: index == 0 ? firstSteps : 1, expect: .accepted)
-        }
+        let tune: (control: String, values: [Double]) = ("island.tunePhase", [Double(a), 1])
+        sendAlternating(tune, tune, count: remaining, firstSteps: firstSteps)
     }
 
     /// Sets the open level `number` to its certified target with the sets of `HarmonicArchipelagoReplay.setActions`

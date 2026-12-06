@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+  "elapsed_seconds": 0.038,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:16:41+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.manifests-identical-archipelago.log",
+  "log_sha256": "4af21c9930a375a02ea9803f104f726c73af03755a7e0e117716e1b54080690f",
+  "name": "manifests-identical-archipelago",
+  "started": "2026-12-06T09:16:41+00:00",
+  "timed_out": false
+}

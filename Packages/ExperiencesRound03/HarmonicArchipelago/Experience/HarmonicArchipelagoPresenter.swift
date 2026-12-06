@@ -11,6 +11,7 @@
 // the Scene target), the status rows from `PuzzleStatusMirror.fill`, the guide update from `PuzzleGuideText.show`,
 // the tutorial step from `GuideTutorialSteps`, the hint request from `PuzzleHintSearch.requestNext` and the cue log
 // from `CueLog`; every word, identifier, probe and the order of the mirror writes and guide effects are unchanged.
+// R03-G06-10 (T-R03G0610-007): adopts lifts Q1 tutorial, Q2 cache slot, Q3 input, Q4 moves, Q5-Q6 refusal, Q7, Q8.
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. The presenter keeps an
 // `ArchipelagoSceneSnapshot` of the shown level at the preview settings of the active interaction (the island settings
@@ -211,10 +212,9 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     private var canvasSize: Vec2?
     /// The kept snapshot per tier, keyed by level and island settings (shared, L4).
     private var scenes: TierSnapshotCache<HarmonicArchipelagoMeshKey, ArchipelagoSceneSnapshot> = TierSnapshotCache()
-    /// The scene cache of ``cacheLevelID``; nil before the first compile and after `shedCaches`.
-    private var sceneCache: ArchipelagoSceneCache?
-    /// The level the scene cache belongs to.
-    private var cacheLevelID: String?
+    /// The scene cache of the last compiled level (shared `LevelSceneCacheSlot`, R03-G06-10 Q2); empty before the
+    /// first compile and after `shedCaches`.
+    private let cacheSlot: LevelSceneCacheSlot<ArchipelagoSceneCache> = LevelSceneCacheSlot()
     /// The snapshot shown now (picking and the input view).
     private(set) var currentSnapshot: ArchipelagoSceneSnapshot?
     /// The level of ``currentSnapshot``.
@@ -231,10 +231,12 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     private var warm: WarmProgramSet = WarmProgramSet()
     /// The port of the controls (set by `makeControls`, `send` and `pointer`).
     private weak var port: ExperienceActionPort?
+    /// The tutorial step and the levels whose idea card was acknowledged (shared `GuideTutorialState`, R03-G06-10
+    /// Q1), advancing on ``tutorialMoveControls`` and the solves of ha-001 and ha-002.
+    private var tutorial: GuideTutorialState<ArchipelagoTutorial> = GuideTutorialState(
+        moveControls: HarmonicArchipelagoPresenter.tutorialMoveControls, first: "ha-001", second: "ha-002")
     /// The tutorial step shown (0 tune, 1 check, 2 back, 3 free, 4 done).
-    private(set) var tutorialStep: Int = 0
-    /// Levels whose idea card was acknowledged.
-    private var dismissedCards: Set<String> = []
+    var tutorialStep: Int { tutorial.step }
     /// The message line and the way the controls send actions (shared `PuzzleMessenger`, T-R03G0410-032): mirrors a
     /// message in the panel status, refreshes the guide from the latest core and announces through the guide view.
     private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
@@ -258,22 +260,20 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     private var cues: CueLog<GuideCuePresentation> = CueLog(limit: HarmonicArchipelagoPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
     var cueLog: [GuideCuePresentation] { cues.entries }
-    /// The progress the level list shows.
-    private var listedProgress: ArchipelagoProgress = .fresh
 
     /// A presenter with the given accessibility settings.
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
-        guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
-        guideView.onHint = { [weak self] in self?.requestHint() }
-        levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
-            self.send("level.open", [Double(number)], port: port)
-        }
-        levelListView.onRefused = { [weak self] refusal in
-            self?.say(refusal.text)
-        }
+        // The guide's buttons and the level list forward to this presenter, held weakly (shared `PuzzleGuideWiring`).
+        PuzzleGuideWiring.wire(self, guide: guideView, levels: levelListView,
+                               acknowledge: { (owner: HarmonicArchipelagoPresenter) in owner.acknowledge() },
+                               hint: { (owner: HarmonicArchipelagoPresenter) in owner.requestHint() },
+                               open: { (owner: HarmonicArchipelagoPresenter, id: String) in
+                                   guard let port = owner.port, let number = Core.levelNumber(of: id) else { return }
+                                   owner.send("level.open", [Double(number)], port: port)
+                               },
+                               refused: { (owner: HarmonicArchipelagoPresenter, text: String) in owner.say(text) })
     }
 
     // MARK: Values read from the core
@@ -328,15 +328,11 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
                           tier: Int) throws -> ArchipelagoSceneSnapshot {
         let key: HarmonicArchipelagoMeshKey = HarmonicArchipelagoMeshKey(levelID: level.id, settings: settings)
         return try scenes.value(key: key, tier: tier) {
-            var cache: ArchipelagoSceneCache = (cacheLevelID == level.id ? sceneCache : nil)
-                ?? ArchipelagoSceneCache(level: level)
-            // Released while the local copy mutates, so the cache's dictionaries are not copied.
-            sceneCache = nil
-            defer {
-                sceneCache = cache
-                cacheLevelID = level.id
+            // The slot is empty while the cache mutates, so the cache's dictionaries are not copied.
+            try cacheSlot.borrow(levelID: level.id, make: { ArchipelagoSceneCache(level: level) }) {
+                (cache: inout ArchipelagoSceneCache) -> ArchipelagoSceneSnapshot in
+                try cache.snapshot(settings: settings, tick: 0, tier: tier)
             }
-            return try cache.snapshot(settings: settings, tick: 0, tier: tier)
         }
     }
 
@@ -374,16 +370,11 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
             canvas = HarmonicArchipelagoInteraction(level: shown.level, snapshot: base, aspect: canvasAspect)
             // Set before the swap, so nothing the old view still delivers makes the interactions again.
             interactionLevelID = shown.level.id
+            // The old view's output is cleared before its gesture is cancelled: its cancel belongs to the level left.
             let view: HarmonicArchipelagoInputView = HarmonicArchipelagoInputView()
-            view.onOutput = { [weak self] (output: ArchipelagoInteractionOutput) in
+            inputHost.installInput(view) { [weak self] (output: ArchipelagoInteractionOutput) in
                 self?.deliver(output, from: .panel)
             }
-            inputHost.install(view, cancel: { (old: UIView) in
-                guard let old = old as? HarmonicArchipelagoInputView else { return }
-                // The old view's cancel belongs to the level left: it is not delivered.
-                old.onOutput = nil
-                old.cancelGesture()
-            })
             activeSource = .canvas
             slot.drawnOrbit = nil
         }
@@ -529,8 +520,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     public func shedCaches() {
         slot.shed()
         scenes.keepOnly(tier: currentKey?.tier)
-        sceneCache = nil
-        cacheLevelID = nil
+        cacheSlot.drop()
     }
 
     /// The probes of a drawn frame: `HarmonicArchipelagoFrameProbes.frameProbes` (the two left backdrop corners,
@@ -546,11 +536,8 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// Takes `core` in: the level list, the tutorial step and the hint follow it.
     private func follow(_ core: HarmonicArchipelagoExperienceCore) {
         latestCore = core
-        tutorialStep = max(tutorialStep, core.progress.tutorialStep)
-        if listedProgress != core.progress {
-            listedProgress = core.progress
-            levelListView.update(ArchipelagoLevelList(progress: core.progress), progress: core.progress)
-        }
+        tutorial.follow(core.progress)
+        levelListView.follow(core.progress)
         hint.follow(current: core.hintKey)
     }
 
@@ -604,9 +591,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
                     message: message)
         let number: Int = status.levelNumber
         refreshRows(core, controls: listed)
-        let instruction: String? = ArchipelagoTutorial.instruction(
-            progress: ArchipelagoTutorial.restore(step: tutorialStep), levelID: core.levelID,
-            enabled: core.settings.tutorial)
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: core.settings.tutorial)
         let watch: (level: String, step: String)? = core.watchState.flatMap { (watching: ArchipelagoWatching) in
             core.watchText.map { (text: String) in (level: watching.level, step: text) }
         }
@@ -626,12 +611,8 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// the idea card and the tutorial instruction, and the clue-fallback note (the shared `PuzzleGuideText`).
     private func showGuide(_ core: HarmonicArchipelagoExperienceCore) {
         let enabled: Bool = core.settings.tutorial
-        let instruction: String? = ArchipelagoTutorial.instruction(
-            progress: ArchipelagoTutorial.restore(step: tutorialStep), levelID: core.levelID, enabled: enabled)
-        var card: String?
-        if !dismissedCards.contains(core.levelID) {
-            card = ArchipelagoTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
-        }
+        let instruction: String? = tutorial.instruction(levelID: core.levelID, enabled: enabled)
+        let card: String? = tutorial.card(levelID: core.levelID, progress: core.progress, enabled: enabled)
         let shown = core.shown
         let status: String? = ArchipelagoGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                                 settings: shown.state.settings)
@@ -708,14 +689,17 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         }
         if output.pending != nil || output.selection != nil { activeSource = source }
         present(output.feedback)
-        for move in output.actions {
-            guard let port else { break }
-            let sent = Self.control(for: move)
-            let result: ActionResult = send(sent.control, sent.values, port: port, explainPlayRefusal: false)
-            if !result.isAccepted, let feedback = rejection(result, move: move, source: source) {
-                present(feedback)
-            }
-        }
+        PuzzleMessenger.sendMoves(
+            output.actions, port: port,
+            control: { (move: HarmonicArchipelagoAction) -> (control: String, values: [Double]) in
+                Self.control(for: move)
+            },
+            send: { (control: String, values: [Double], held: ExperienceActionPort) -> ActionResult in
+                self.send(control, values, port: held, explainPlayRefusal: false)
+            },
+            refused: { (result: ActionResult, move: HarmonicArchipelagoAction) in
+                if let feedback = self.rejection(result, move: move, source: source) { self.present(feedback) }
+            })
         if let core = latestCore {
             _ = try? refreshScene(core)
             refreshRows(core, controls: controls(core))
@@ -745,12 +729,15 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// asked once more, which gives the typed refusal. Nil for a refusal that is not the play's.
     private func rejection(_ result: ActionResult, move: HarmonicArchipelagoAction,
                            source: PuzzleInputSource) -> [ArchipelagoFeedback]? {
-        guard case .rejected(.rule(let code)) = result, let core = latestCore, core.watchState == nil,
-              code.hasPrefix(ArchipelagoCodes.codePrefix + ".") else { return nil }
-        var copy: HarmonicArchipelagoPlay = core.play
-        guard case .failure(let refused) = copy.apply(move) else { return nil }
-        let interaction: HarmonicArchipelagoInteraction? = source == .panel ? inputView?.interaction : canvas
-        return interaction?.rejected(refused, action: move, state: core.playState)
+        PuzzleCoreParts.refusedCopy(
+            result, core: latestCore,
+            apply: { (play: inout HarmonicArchipelagoPlay) -> Result<ArchipelagoStatus, ActionRejected> in
+                play.apply(move)
+            },
+            answer: { (refused: ActionRejected, core: HarmonicArchipelagoExperienceCore) -> [ArchipelagoFeedback]? in
+                let interaction: HarmonicArchipelagoInteraction? = source == .panel ? inputView?.interaction : canvas
+                return interaction?.rejected(refused, action: move, state: core.playState)
+            })
     }
 
     /// Shows the announcements of `feedback` and logs the cue presentations.
@@ -786,34 +773,20 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
                               })
     }
 
-    /// The whole number of `value` when it is finite and within ±`limit`, else nil (never traps).
-    private static func index(_ value: Double?, limit: Double = 1_000_000) -> Int? {
-        guard let value, value.isFinite, abs(value) <= limit else { return nil }
-        return Int(value)
-    }
-
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
-    /// interaction's action. The non-play codes are the shared `PuzzleCoreParts.refusalText`.
+    /// interaction's action. The non-play codes, the play prefixes ("island." and "play.") and the truncating index of
+    /// the locked level and the island are the shared `PuzzleCoreParts.presenterRefusal` and `index` (R03-G06-10 Q6).
     private func refusalText(_ result: ActionResult, control: String, values: [Double],
                              explainPlayRefusal: Bool) -> String? {
-        guard case .rejected(let rejection) = result else { return nil }
-        guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        let shared: String? = PuzzleCoreParts.refusalText(
-            code: code, codes: ArchipelagoCodes.self, notPossible: SceneAnnouncements.notPossible,
-            lockedText: { () -> String? in
-                guard let core = latestCore, let number = Self.index(values.first),
-                      case .failure(let refusal) = core.progress.open(Core.levelID(of: number)) else { return nil }
-                return refusal.text
-            })
-        if let shared { return shared }
         // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button gets
         // the same words here.
-        guard control.hasPrefix("island.") || control.hasPrefix("play.") else { return SceneAnnouncements.notPossible }
-        guard explainPlayRefusal else { return nil }
-        let island: Int? = control.hasPrefix("island.") ? Self.index(values.first) : nil
-        return latestCore.map { (core: HarmonicArchipelagoExperienceCore) -> String in
-            Self.playRefusalText(code, island: island, level: core.play.level, state: core.playState)
-        }
+        PuzzleCoreParts.presenterRefusal(
+            result, control: control, values: values, core: latestCore, playPrefixes: ["island.", "play."],
+            explainPlayRefusal: explainPlayRefusal, notPossible: SceneAnnouncements.notPossible,
+            playText: { (code: String, core: HarmonicArchipelagoExperienceCore) -> String in
+                let island: Int? = control.hasPrefix("island.") ? PuzzleCoreParts.index(values.first) : nil
+                return Self.playRefusalText(code, island: island, level: core.play.level, state: core.playState)
+            })
     }
 
     /// The words of a play rule refusal code `r03-g04.<reason>` (`HarmonicArchipelagoInputMap.refusalText`, the shared
@@ -832,23 +805,14 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// of ha-002 step 2.
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
-                                                  moveControls: Self.tutorialMoveControls, solved: core.isSolved,
-                                                  levelID: core.levelID, first: "ha-001", second: "ha-002")
+        tutorial.advance(after: control, solved: core.isSolved, levelID: core.levelID)
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
     func acknowledge() {
         guard let core = latestCore else { return }
-        let card: String? = ArchipelagoTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
-                                                         enabled: core.settings.tutorial)
-        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
-                                           tutorialStep: tutorialStep) {
-        case .dismissCard:
-            dismissedCards.insert(core.levelID)
-        case .finishTutorial:
-            tutorialStep = GuideAcknowledgement.lastTutorialStep + 1
-        case .nothing:
+        if tutorial.acknowledge(levelID: core.levelID, progress: core.progress,
+                                enabled: core.settings.tutorial) == .nothing {
             say(ArchipelagoGuideFeedback.nothingToAcknowledge)
             return
         }

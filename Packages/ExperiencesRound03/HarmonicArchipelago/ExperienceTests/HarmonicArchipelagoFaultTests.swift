@@ -62,6 +62,7 @@
 // wall-clock assertion. Explicit types, plain loops.
 // R03-G06-06 T-R03G0606-053 (agent Z): F011 finds and requires its element here, then runs the shared
 // `FaultChecks.accessibilityTurn` (the drive, the forwarded control, the bare digest, a non-blank frame).
+// R03-G06-10 (T-R03G0610-007, research R2): adopts S7 keyboardHandoff (F024's open, key presses and shared tail).
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -312,30 +313,27 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
     // MARK: - F024/F049 keyboard focus handoff
 
     @Test func keyboardFocusF024F049() async throws {
-        let shell: ArchipelagoShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let turn: ArchipelagoShellTest.Control = try Self.turn(shell)
-        let island: Int = try ArchipelagoShellTest.firstAdjustable(shell)
-        let phase: Bool = try Self.tunesPhase(shell, island: island)
-        let made: (view: HarmonicArchipelagoInputView, forwarder: ArchipelagoPortForwarder) =
-            try Self.inputView(for: shell)
-        made.view.accessibilityFocus(id: try Self.elementID(shell, island: island))
-        let selected: ArchipelagoSelection? = made.view.interaction?.selection
-        #expect(selected == .island(island), "focus selected island \(island): \(String(describing: selected))")
-        let wanted: [ArchipelagoKeyCommand] = [phase ? .phaseUp : .modeUp, .apply]
-        let table: [UIKeyCommand] = made.view.keyCommands ?? []
-        for command in wanted {
-            let key: UIKeyCommand? = HarmonicArchipelagoInputTests.key(for: command, in: table)
-            let found: UIKeyCommand = try #require(key, "the key table has \(command)")
-            let resolved: ArchipelagoKeyCommand = try #require(HarmonicArchipelagoInputView.command(of: found))
-            made.view.perform(resolved)
-        }
-        #expect(made.forwarder.sent == [ArchipelagoPortForwarder.text(turn)], "sent \(made.forwarder.sent)")
-        #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await kit.bareDigest([turn])
-        #expect(try kit.digest(shell) == bare, "the key tune differs from \(turn.control)")
-        try kit.close(shell, host, label: "F024")
+        try await FaultChecks.keyboardHandoff(
+            kit, unit: "tune",
+            resolve: { (key: UIKeyCommand) -> ArchipelagoKeyCommand? in HarmonicArchipelagoInputView.command(of: key) },
+            lookup: { (command: ArchipelagoKeyCommand, keys: [UIKeyCommand]) -> UIKeyCommand? in
+                HarmonicArchipelagoInputTests.key(for: command, in: keys)
+            },
+            focus: { (shell: ArchipelagoShellTest.Shell)
+                throws -> KeyboardHandoff<HarmonicArchipelagoAction, ArchipelagoKeyCommand> in
+                let turn: ArchipelagoShellTest.Control = try Self.turn(shell)
+                let island: Int = try ArchipelagoShellTest.firstAdjustable(shell)
+                let phase: Bool = try Self.tunesPhase(shell, island: island)
+                let made: (view: HarmonicArchipelagoInputView, forwarder: ArchipelagoPortForwarder) =
+                    try Self.inputView(for: shell)
+                made.view.accessibilityFocus(id: try Self.elementID(shell, island: island))
+                let selected: ArchipelagoSelection? = made.view.interaction?.selection
+                #expect(selected == .island(island), "focus selected island \(island): \(String(describing: selected))")
+                let view: HarmonicArchipelagoInputView = made.view
+                return KeyboardHandoff(forwarder: made.forwarder, keys: view.keyCommands ?? [],
+                                       commands: [phase ? .phaseUp : .modeUp, .apply], control: turn,
+                                       perform: { (command: ArchipelagoKeyCommand) in view.perform(command) })
+            })
     }
 
     // MARK: - F025/F050 long procedural scene

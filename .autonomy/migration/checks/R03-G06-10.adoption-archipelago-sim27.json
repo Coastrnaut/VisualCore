@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_archipelago_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/harmonic_archipelago_regression.py --only sim27",
+  "elapsed_seconds": 187.929,
+  "exit_code": 0,
+  "finished": "2026-12-06T09:19:51+00:00",
+  "gate": "R03-G06-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-10.adoption-archipelago-sim27.log",
+  "log_sha256": "59bd9328f3a2b43583e73b0392e80bafa27146130cfb695853d56ac0f19a54bc",
+  "name": "adoption-archipelago-sim27",
+  "started": "2026-12-06T09:16:43+00:00",
+  "timed_out": false
+}
