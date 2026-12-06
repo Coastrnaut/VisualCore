@@ -285,3 +285,10 @@ final.
 - I3 (T-011): `BesselFountainLitDrawing` already conforms to `LitFallbackReporting` (R03-G07-09,
   `BesselFountainLitDrawing.swift`), and the input view conforms through `SceneInteractionView` (analysis A3): the
   lead adds no conformance; T-011's lead part is the package dependency (`package-deps`) and the installs.
+- I4 (T-017, research R3a): on bf-005 (level 2, L 2, budget 5) no step pair from the start keeps the fountain down,
+  so B2 alone would break the failure analog (acceptance rows 15 and 75). The Fountain's `fail()` uses B2 whenever a
+  pair from the start qualifies (bf-001 … bf-004); otherwise it takes the shortest legal path (breadth-first) to a
+  setting with a qualifying pair, then the shared `spendAndFail` for the rest of the budget (on bf-005 `[0,1,-1]`
+  twice, then −1, +1, −1; the commit fails). The rejection set derives `fixedSlot`, `levelLimit` and `pumpOverrun`
+  from the open level and sends each only when bf-001 offers it (none does); `budgetExhausted`, `levelEnded` and
+  `staleTick` cannot occur in a refused-only script. Reasons in the file header.
