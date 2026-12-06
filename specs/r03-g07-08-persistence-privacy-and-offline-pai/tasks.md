@@ -33,9 +33,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0708-001 Baseline: ExperiencesRound03 and VisualCore at R03-G07-07's recorded tests (its record commit
+- [X] T-R03G0708-001 Baseline: ExperiencesRound03 and VisualCore at R03-G07-07's recorded tests (its record commit
   4e8250a7a); do not rerun on an unchanged commit. Re-read research §0. Expected: `git diff 4e8250a7a..HEAD --
-  Packages` is empty.
+  Packages` is empty. — Verified 2026-12-06: 2026-12-06: git diff 4e8250a7a..HEAD -- Packages empty; R03-G07-07 record 4e8250a7a is the baseline
 - [ ] T-R03G0708-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `BesselFountainScene` +
   `VisualCorePersistence`; `BesselFountainCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
   `BesselFountainSceneTests` + `VisualCorePersistence`. Expected: `--name host-build` (`swift build --build-tests
