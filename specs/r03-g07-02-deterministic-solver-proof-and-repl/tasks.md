@@ -142,7 +142,7 @@
   Packages/VisualCore`. — Verified 2026-12-06: Verified 2026-12-06: no docs/apps/bessel-fountain manifest yet (analysis A1); ci.yml runs Packages/VisualCore (line 97) and Packages/ExperiencesRound03 unfiltered (line 307); ci-local-a exit 0 (195 tests incl. 7 Bessel suites), ci-local-b exit 0, baseline-host exit 0 (12 test runs, 3,009 tests)
 - [X] T-R03G0702-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/BesselFountain`. — Verified 2026-12-06: Verified 2026-12-06: documented-api exit 0 (every VisualCore API Bessel Fountain uses is documented, CheapestSolution and PuzzleContrast included)
-- [ ] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0702-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-06: Verified 2026-12-06: reference-1 exit 0 (3/3 steps), reference-2 exit 0 (4/4 steps)
 - [X] T-R03G0702-016 Docs: add the shared keeper and contrast and the solver commands to `docs/automatedtesting.md`
   and update the R03-G07 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md (shared keeper and contrast, no mutating calls inside #expect, pump-safe witness order, Last updated) and README R03-G07 row; docs exit 0
 - [ ] T-R03G0702-017 Run the script tests on their own: `--name script-tests`.
