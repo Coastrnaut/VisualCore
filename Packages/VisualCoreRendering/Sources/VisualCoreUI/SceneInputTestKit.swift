@@ -25,6 +25,10 @@
 //   - `SceneAccessibilityProbe.checkCameraDrag(_:events:view:log:pure:viewport:snapshot:state:tick:authored:style:
 //     hasAction:)`: a camera drag over empty space gives no action and moves the camera like the pure driver, "Reset
 //     view" appears, the elements stay, and the container's "Reset view" restores the authored view and disappears.
+// R03-G06-06 T-R03G0606-056 (agent W): the orbit-only camera-drag check of Harmonic Helix's and Ripple Clockwork's
+// input tests, lifted with the same order and expectation texts:
+//   - `SceneAccessibilityProbe.checkOrbitDrag(events:view:pure:viewport:snapshot:state:tick:hasAction:)`: a drag over
+//     empty space moves the view's orbit, gives no action and leaves the view's orbit equal to the pure driver's.
 // Test support (rule R5): compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`, never in a Release app.
 #if os(iOS)
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -284,6 +288,33 @@ public enum SceneAccessibilityProbe {
             : containerNames(of: view).contains(SceneAccessibility.resetViewName)
         if still { failures.append("\(id): no Reset view once the camera is back") }
         return CameraDragResult(reset: reset, failures: failures)
+    }
+
+    /// The orbit-only camera-drag check of the input tests whose "Reset view" is judged by the caller. Sends `events`
+    /// (a drag over empty space) to `view` and, event by event after it, to a copy of `pure` (`handle` at `viewport`
+    /// with `snapshot`, `state`, `tick`). Fails, in this order, with these texts: "the camera drag moved the orbit"
+    /// (the view's orbit is not `isMoved`, or the view has no driver), "a camera drag gives no action" (any pure
+    /// output that `hasAction`, once for the drag), "camera drag: orbit" (the view's orbit differs from the pure
+    /// one's). The texts carry no prefix, so a caller records them as its own expectation texts.
+    ///
+    /// Range: any events. Cost: the drivers' per event. Deterministic.
+    public static func checkOrbitDrag<Driver: SceneInteractionDriving>(
+        events: [PointerEvent], view: SceneInteractionView<Driver>, pure start: Driver, viewport: Vec2,
+        snapshot: Driver.Snapshot, state: Driver.State, tick: Int, hasAction: (Driver.Output) -> Bool
+    ) -> [String] {
+        var failures: [String] = []
+        var pure: Driver = start
+        var pureOutputs: [Driver.Output] = []
+        for event in events {
+            view.send(event)
+            pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: snapshot, state: state, tick: tick))
+        }
+        if !(view.driver?.orbit.isMoved ?? false) { failures.append("the camera drag moved the orbit") }
+        var acted: Bool = false
+        for output in pureOutputs where hasAction(output) { acted = true }
+        if acted { failures.append("a camera drag gives no action") }
+        if view.driver?.orbit != pure.orbit { failures.append("camera drag: orbit") }
+        return failures
     }
 
     /// The first key command of `keys` that `bindings` routes to `command` (`SceneKeyCommands.command(of:in:)`),

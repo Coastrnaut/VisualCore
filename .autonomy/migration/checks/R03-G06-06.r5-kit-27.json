@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r5-kit-27",
+    "--only-testing",
+    "VisualCoreUITests/SceneInputTestKitTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r5-kit-27 --only-testing VisualCoreUITests/SceneInputTestKitTests",
+  "elapsed_seconds": 6.143,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:06:26+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r5-kit-27.log",
+  "log_sha256": "cfb85e46b836bc579839f2dcbdb4ae8fdce01b32854a58308088bb6248e7618d",
+  "name": "r5-kit-27",
+  "started": "2026-12-06T05:06:20+00:00",
+  "timed_out": false
+}

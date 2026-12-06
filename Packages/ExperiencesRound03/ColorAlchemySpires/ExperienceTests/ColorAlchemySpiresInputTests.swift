@@ -61,6 +61,9 @@
 // check and the pick-point search delegate to `SceneAccessibilityProbe.elementFailures`, `checkCameraDrag`
 // (VisualCoreUI) and `PickableSampling.centroids(of:limit:)` / `point(among:…)` (VisualCoreScenes); same order, same
 // arithmetic, the same expectation texts (recorded as issues), every pointer transcript and probe line unchanged.
+// R03-G06-06 T-R03G0606-055 (agent W): the empty-point grid search delegates to
+// `PickableSampling.gridPoint(viewport:margin:steps:accepts:)` (VisualCoreScenes); the same 9 × 9 grid in the same
+// order and arithmetic, so every pointer transcript is unchanged.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -231,15 +234,9 @@ typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
     /// The first point of a coarse scan of `view` that picks nothing at `camera`, or nil.
     static func emptyPoint(_ fixture: Fixture, camera: OrbitCamera,
                            view: Vec2 = ColorAlchemySpiresInputTests.viewport) -> Vec2? {
-        let steps: Int = 8
-        for row in 0...steps {
-            for column in 0...steps {
-                let point: Vec2 = Vec2(margin + (view.x - 2 * margin) * Double(column) / Double(steps),
-                                       margin + (view.y - 2 * margin) * Double(row) / Double(steps))
-                if pick(fixture, point, camera: camera, view: view) == .none { return point }
-            }
-        }
-        return nil
+        PickableSampling.gridPoint(viewport: view, margin: margin, steps: 8, accepts: { (point: Vec2) -> Bool in
+            pick(fixture, point, camera: camera, view: view) == .none
+        })
     }
 
     /// The data-model key table spelled with the UIKit constants: 22 inputs with their modifier flags.

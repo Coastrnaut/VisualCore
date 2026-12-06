@@ -46,6 +46,9 @@
 // table with its raised count, the comparison, the PROBE line and the bounds) is the shared
 // `ParityGrid.highlightReadback` (VisualCoreTestSupport); same calls in the same order, same problem texts, so every
 // `PROBE input-highlight-parity` value is unchanged.
+// R03-G06-06 T-R03G0606-056 (agent W): the camera drag over empty space delegates to
+// `SceneAccessibilityProbe.checkOrbitDrag` (VisualCoreUI): the same events to the view and the pure controller,
+// the same three checks in the same order with the same texts (recorded as issues); every PROBE line unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -315,16 +318,12 @@ typealias HelixOutputLog = SceneOutputLog<HelixInteractionOutput>
         var afterNames: [String] = []
         if let empty {
             let dx: Double = empty.x < Self.viewport.x / 2 ? 20 : -20
-            var pure: HarmonicHelixInteraction = Self.makePure(fixture)
-            var pureOutputs: [HelixInteractionOutput] = []
-            for event in ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
-                fresh.view.send(event)
-                pureOutputs.append(pure.handle(event, viewport: Self.viewport, snapshot: fixture.snapshot,
-                                               state: fixture.state, tick: Self.tick))
-            }
-            #expect(fresh.view.interaction.orbit.isMoved, "the camera drag moved the orbit")
-            #expect(Self.actions(pureOutputs).isEmpty, "a camera drag gives no action")
-            #expect(fresh.view.interaction.orbit == pure.orbit, "camera drag: orbit")
+            let failures: [String] = SceneAccessibilityProbe.checkOrbitDrag(
+                events: ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4), view: fresh.view,
+                pure: Self.makePure(fixture), viewport: Self.viewport, snapshot: fixture.snapshot,
+                state: fixture.state, tick: Self.tick,
+                hasAction: { (output: HelixInteractionOutput) -> Bool in !output.actions.isEmpty })
+            for failure in failures { Issue.record(Comment(rawValue: failure)) }
             afterNames = Self.accessibility(fresh.view).names
             #expect(afterNames.contains(SceneAccessibilityName.resetView), "Reset view after a camera drag")
         }

@@ -14,6 +14,9 @@
 // unless it is hidden); `checkCameraDrag` over a small orbiting driver passes a drag that moves the camera (with and
 // without a log, each style), and names a drag that acts (once, or once per event), a pure driver that stays, a
 // wrong element count and a missing log entry.
+// R03-G06-06 T-R03G0606-056 (agent W): `checkOrbitDrag` passes a drag that moves the orbit like the pure driver,
+// and names, in order and without a prefix, a view orbit that stays, a drag that acts (once) and a pure driver whose
+// orbit differs.
 // Explicit types, plain loops, no wall-clock asserts.
 #if os(iOS)
 import Foundation
@@ -385,6 +388,43 @@ private func kitElement(_ label: String, value: String, traits: UIAccessibilityT
         let extra: SceneOutputLog<DragProbeOutput> = SceneOutputLog<DragProbeOutput>()
         let unlogged: CameraDragResult = drag(early.view, log: extra, pure: moving)
         #expect(unlogged.failures == ["t-001: camera drag outputs"], "a log that missed the drag")
+    }
+
+    /// `checkOrbitDrag` of a four-move drag on `view` against `pure`.
+    private func orbitDrag(_ view: DragProbeView, pure: DragProbeDriver) -> [String] {
+        let events: [PointerEvent] = ScenePointerScript.drag(from: Vec2(30, 30), step: Vec2(20, 0), moves: 4)
+        return SceneAccessibilityProbe.checkOrbitDrag(
+            events: events, view: view, pure: pure, viewport: Vec2(390, 844), snapshot: 1, state: 1, tick: 1,
+            hasAction: { (output: DragProbeOutput) -> Bool in output.acted })
+    }
+
+    @Test func orbitDragPassesAMovingDrag() {
+        let moving: DragProbeDriver = DragProbeDriver(step: 0.05, acts: false)
+        let mounted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        let failures: [String] = orbitDrag(mounted.view, pure: moving)
+        #expect(failures.isEmpty, "a moving drag passes: \(failures)")
+        #expect(mounted.view.driver?.orbit.isMoved == true, "the view's orbit moved")
+        #expect(mounted.view.driver?.orbit != moving.orbit, "the start driver is copied, not moved")
+    }
+
+    @Test func orbitDragNamesEachFault() {
+        let still: DragProbeDriver = DragProbeDriver(step: 0, acts: false)
+        let stayed: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(still)
+        #expect(orbitDrag(stayed.view, pure: still) == ["the camera drag moved the orbit"], "a view orbit that stays")
+
+        let acting: DragProbeDriver = DragProbeDriver(step: 0.05, acts: true)
+        let acted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(acting)
+        #expect(orbitDrag(acted.view, pure: acting) == ["a camera drag gives no action"], "one failure for the drag")
+
+        let moving: DragProbeDriver = DragProbeDriver(step: 0.05, acts: false)
+        let mounted: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(moving)
+        let differs: [String] = orbitDrag(mounted.view, pure: still)
+        #expect(differs == ["camera drag: orbit"], "a pure driver whose orbit differs: \(differs)")
+
+        let all: (view: DragProbeView, log: SceneOutputLog<DragProbeOutput>) = dragView(still)
+        let every: [String] = orbitDrag(all.view, pure: DragProbeDriver(step: 0.05, acts: true))
+        #expect(every == ["the camera drag moved the orbit", "a camera drag gives no action", "camera drag: orbit"],
+                "every fault, in check order: \(every)")
     }
 
     @Test func placeForTestingSetsTheFrame() {

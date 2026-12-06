@@ -414,14 +414,14 @@ found two logic bodies two games still repeat. Not appended, with the reason: th
 shared session and regression kits, the host's stored-property declarations, the import headers and the one-line
 `SceneAccessibilitySummary` and `FaultChecks` delegations are shapes, not copied logic.
 
-- [ ] T-R03G0606-055 Lift the empty-point grid search of Gradient Locksmith's and Color Alchemy Spires' InputTests
+- [X] T-R03G0606-055 Lift the empty-point grid search of Gradient Locksmith's and Color Alchemy Spires' InputTests
   (`emptyPoint`: a margin-inset 9 × 9 grid scanned row by row, the first point that picks nothing) into
   `PickableSampling` with tests; both delegate with every pointer transcript unchanged per FR-R03G0606-004 (partial:
-  two ~11-line copies).
-- [ ] T-R03G0606-056 Lift the orbit-only camera-drag check of Harmonic Helix's and Ripple Clockwork's InputTests (a
+  two ~11-line copies). — Verified 2026-12-06: 2026-12-06: r5-kit-host (gridPointScansRowByRow); r5-core-27/26 (592 probes each, equal to round 4), r5-still-27/26, r5-mem-27/26, r5-host-a, r5-host-b
+- [X] T-R03G0606-056 Lift the orbit-only camera-drag check of Harmonic Helix's and Ripple Clockwork's InputTests (a
   drag over empty space moves the orbit, gives no action and matches the pure orbit) into the shared input-test kit
   (a `CameraDragStyle` option or a sibling of `checkCameraDrag`) with tests; both delegate with every expectation
-  text unchanged per FR-R03G0606-004 (partial: two ~9-line copies; supersedes plan I17's per-game body).
+  text unchanged per FR-R03G0606-004 (partial: two ~9-line copies; supersedes plan I17's per-game body). — Verified 2026-12-06: 2026-12-06: r5-kit-27, r5-kit-26 (orbit-drag tests); r5-core-27/26 (592 probes each, equal to round 4), r5-still-27/26, r5-mem-27/26, r5-host-a, r5-host-b
 - [ ] T-R03G0606-057 Closing checks again after T-055 and T-056 (API baseline, documented API, package manifests,
   docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
   reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last)

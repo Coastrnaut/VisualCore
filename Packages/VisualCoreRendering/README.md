@@ -614,6 +614,7 @@ adopted by Gradient Locksmith and Color Alchemy Spires with every still and codi
 
 Convergence round 3 added, for tests only: `SceneAccessibilityProbe.elementFailures` (per-control label, value,
 traits, action names and frame checks), `checkCameraDrag` with `CameraDragStyle` and `CameraDragResult` (a camera drag
-gives no action, Reset view appears and restores the authored view), `SceneAccessibilitySummary` (status plus element
-labels and values, element names, object elements in id order) and `FaultChecks.accessibilityTurn` with
+gives no action, Reset view appears and restores the authored view), `checkOrbitDrag` (the orbit-only drag of Harmonic
+Helix and Ripple Clockwork), `SceneAccessibilitySummary` (status plus element labels and values, element names, object
+elements in id order) and `FaultChecks.accessibilityTurn` with
 `incrementAndActivate` (F011, all five round-three games).

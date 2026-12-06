@@ -342,3 +342,8 @@ least one task (33 tasks, one [device]).
 - I18 (T-053): the F011 accessibility-turn body is shared by all five round-three games that had it (the task named
   two; Prism Symphony, Harmonic Archipelago and Color Alchemy Spires had the same body and adopt it too).
 
+## Implement round 5 amendments (2026-12-06)
+
+- I19 (T-056, supersedes I17): Harmonic Helix and Ripple Clockwork share `SceneAccessibilityProbe.checkOrbitDrag`
+  (orbit moved, no action, orbit equals the pure one), which reads the view's orbit through its driver.
+

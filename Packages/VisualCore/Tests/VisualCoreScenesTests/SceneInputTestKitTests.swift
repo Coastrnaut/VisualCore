@@ -12,6 +12,8 @@
 // R03-G06-06 T-R03G0606-051 (agent X): the pick-point search — triangle centroids every max(1, count ÷ limit)-th
 // triangle, the strict inside-margin test, and the first point that projects on screen, clears a twist centre and is
 // picked (off-screen, edge, too-close and refused points skipped in order; nil when none).
+// R03-G06-06 T-R03G0606-055 (agent W): the grid search visits the margin-inset (steps + 1)² grid row by row with the
+// games' arithmetic (bit-identical points), returns the first accepted point, and nil when none is accepted.
 // Explicit types, plain loops; every test runs in milliseconds.
 import Foundation
 import Testing
@@ -189,6 +191,36 @@ private func kitSquare(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -
         #expect(none == nil, "no accepted point: nil")
         #expect(PickableSampling.point(among: [], viewport: viewport, margin: 10, project: project,
                                        accepts: { (_: Vec2) -> Bool in true }) == nil, "no points: nil")
+    }
+
+    @Test func gridPointScansRowByRow() {
+        let viewport: Vec2 = Vec2(844, 390)
+        let margin: Double = 20
+        let steps: Int = 8
+        var visited: [Vec2] = []
+        let none: Vec2? = PickableSampling.gridPoint(viewport: viewport, margin: margin, steps: steps,
+                                                     accepts: { (point: Vec2) -> Bool in
+                                                         visited.append(point)
+                                                         return false
+                                                     })
+        #expect(none == nil, "nothing accepted: nil")
+        var want: [Vec2] = []
+        for row in 0...steps {
+            for column in 0...steps {
+                want.append(Vec2(margin + (viewport.x - 2 * margin) * Double(column) / Double(steps),
+                                 margin + (viewport.y - 2 * margin) * Double(row) / Double(steps)))
+            }
+        }
+        #expect(visited == want, "the 9 × 9 grid row by row, bit-identical: \(visited.count) points")
+        #expect(visited.first == Vec2(20, 20), "the first point is the top-left inset corner")
+        #expect(visited.last == Vec2(824, 370), "the last point is the bottom-right inset corner")
+        #expect(visited[1] == Vec2(120.5, 20), "the second point is one column step right")
+        let found: Vec2? = PickableSampling.gridPoint(viewport: viewport, margin: margin, steps: steps,
+                                                      accepts: { (point: Vec2) -> Bool in point.y > 100 })
+        #expect(found == want[18], "the first accepted point: row 2, column 0: \(String(describing: found))")
+        let first: Vec2? = PickableSampling.gridPoint(viewport: Vec2(100, 100), margin: 10, steps: 1,
+                                                      accepts: { (_: Vec2) -> Bool in true })
+        #expect(first == Vec2(10, 10), "one step: the corners only, the top-left first")
     }
 
     @MainActor @Test func outputLogKeepsTheOrder() {

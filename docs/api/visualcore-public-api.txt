@@ -3562,6 +3562,7 @@ VisualCoreScenes | func | public static func firstPoint<Hit>(among worlds: [Vec3
 VisualCoreScenes | func | public static func firstRefusal(_ fields: [(name: String, value: Double, range: ClosedRange<Double>)])
 VisualCoreScenes | func | public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
 VisualCoreScenes | func | public static func glowBand(source: ProjectedCoverage, parts: ProjectedCoverage, bandRadius: Int,
+VisualCoreScenes | func | public static func gridPoint(viewport: Vec2, margin: Double, steps: Int, accepts: (Vec2) -> Bool) -> Vec2?
 VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
 VisualCoreScenes | func | public static func hull(_ points: [Vec2]) -> [Vec2]
 VisualCoreScenes | func | public static func interpret(_ word: String, grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
@@ -5921,6 +5922,7 @@ VisualCoreUI | func | public static func actionNames(of element: UIAccessibility
 VisualCoreUI | func | public static func adjust(_ editor: inout ParameterEditor, _ name: String, up: Bool)
 VisualCoreUI | func | public static func background(for scheme: ColorScheme) -> SIMD3<Double>
 VisualCoreUI | func | public static func checkCameraDrag<Driver: SceneInteractionDriving>(
+VisualCoreUI | func | public static func checkOrbitDrag<Driver: SceneInteractionDriving>(
 VisualCoreUI | func | public static func chosen(instruction: String?, card: String?, feedback: String?) -> String?
 VisualCoreUI | func | public static func clearsFocusSelection(_ output: Output) -> Bool
 VisualCoreUI | func | public static func command(of key: UIKeyCommand) -> Driver.Command?

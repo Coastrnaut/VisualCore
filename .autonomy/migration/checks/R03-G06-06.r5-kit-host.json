@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneInputTestKit|PickableSampling"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneInputTestKit|PickableSampling'",
+  "elapsed_seconds": 6.313,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:06:20+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.r5-kit-host.log",
+  "log_sha256": "17663290aa09a290f672735679fe1a35fa14117f852837ca5440e2375135d7de",
+  "name": "r5-kit-host",
+  "started": "2026-12-06T05:06:14+00:00",
+  "timed_out": false
+}

@@ -15,6 +15,10 @@
 //   - `PickableSampling.firstPoint(among:viewport:margin:clearOf:clearance:project:hit:)` and
 //     `point(among:viewport:margin:clearOf:clearance:project:accepts:)`: the first world point that projects on screen
 //     (more than `margin` inside the viewport), lies more than `clearance` from a twist centre and is picked as wanted.
+// R03-G06-06 T-R03G0606-055 (agent W): the empty-point grid search of the same two input tests (`emptyPoint`), lifted
+// with the same scan order and arithmetic so every returned point is bit-identical:
+//   - `PickableSampling.gridPoint(viewport:margin:steps:accepts:)`: the first point of a margin-inset
+//     (steps + 1) × (steps + 1) grid, row by row, that `accepts` (for example "the pick names nothing").
 // Test support (rule R5): compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`, never in a Release app. Pure and
 // deterministic: no clock, no randomness, no UIKit.
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -204,6 +208,26 @@ public enum PickableSampling {
             among: worlds, viewport: viewport, margin: margin, clearOf: centre, clearance: clearance,
             project: project, hit: { (point: Vec2) -> Bool? in accepts(point) ? true : nil })
         return found?.point
+    }
+
+    /// The first point, row by row (top to bottom, each row left to right), of a grid of (`steps` + 1) ×
+    /// (`steps` + 1) view points spanning the viewport inset by `margin` points on every edge (corners included)
+    /// that `accepts`, or nil when none does. Grid point (column c, row r) is
+    /// (margin + (viewport.x − 2 · margin) · c ÷ steps, margin + (viewport.y − 2 · margin) · r ÷ steps), evaluated
+    /// in that order.
+    ///
+    /// Precondition: `steps` ≥ 1. Range: any finite viewport and margin (a margin past half a side mirrors the grid).
+    /// Cost: at most (steps + 1)² calls of `accepts`. Deterministic when the closure is.
+    public static func gridPoint(viewport: Vec2, margin: Double, steps: Int, accepts: (Vec2) -> Bool) -> Vec2? {
+        precondition(steps >= 1, "PickableSampling needs at least one grid step")
+        for row in 0...steps {
+            for column in 0...steps {
+                let point: Vec2 = Vec2(margin + (viewport.x - 2 * margin) * Double(column) / Double(steps),
+                                       margin + (viewport.y - 2 * margin) * Double(row) / Double(steps))
+                if accepts(point) { return point }
+            }
+        }
+        return nil
     }
 }
 
