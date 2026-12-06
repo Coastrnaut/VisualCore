@@ -78,8 +78,8 @@ Canonical overrides:
 
 ### Session 2026-12-06
 
-Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour and
-existing project patterns, record the rejected alternatives).
+Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with
+deterministic behaviour and existing project patterns, record the rejected alternatives).
 
 - Q: Where do hue clues go, and which hue does each carry? → A: every glass sector block carries the clue of the hue
   it shows (its spoke hue), and every peg the clue of the hue its pin demands, (inner + δ) mod 12 — the hue a held
