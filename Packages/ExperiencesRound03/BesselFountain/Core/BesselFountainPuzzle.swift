@@ -89,3 +89,35 @@ public struct BesselFountainPuzzle: PuzzleRules {
         BesselFountainBasin.judge(level, setting: state).rises
     }
 }
+
+// Board rule — feature R03-G07-02 T-006 (agent B) (FR-R03G0702-007, 011; clarification 8; research D13; contract
+// specs/r03-g07-02-deterministic-solver-proof-and-repl/contracts/bessel-fountain-solver.md). Additive: the settings a
+// player can hold on the level. The pump is counted as `BesselFountainPlay.stepped` counts it: Σ |level| over every
+// slot, fixed slots included.
+extension BesselFountainPuzzle {
+    /// Whether `state` is a setting the player can hold: one term per slot; every fixed slot at its term (its mode and
+    /// level); every amplitude slot at its mode; every full slot's mode in its allowed list; every |level| ≤ L; and
+    /// Σ |level| over every slot (fixed slots included, as the play's pump rule counts it) ≤ the pump. False for a
+    /// setting of another length; never traps.
+    ///
+    /// Range: any `state`. Cost: O(slots · modes). Deterministic; depends only on the level and `state`.
+    public func isBoard(_ state: FountainSetting) -> Bool {
+        guard state.slots.count == level.slots.count else { return false }
+        var drawn: Int = 0
+        for index in 0..<level.slots.count {
+            let slot: FountainSlot = level.slots[index]
+            let term: DrumTerm = state.slots[index]
+            switch slot.kind {
+            case .fixed:
+                if term.mode != slot.mode || term.level != slot.level { return false }
+            case .amplitude:
+                if term.mode != slot.mode { return false }
+            case .full:
+                if !slot.modes.contains(term.mode) { return false }
+            }
+            if term.level < -level.limit || term.level > level.limit { return false }
+            drawn += abs(term.level)
+        }
+        return drawn <= level.pump
+    }
+}

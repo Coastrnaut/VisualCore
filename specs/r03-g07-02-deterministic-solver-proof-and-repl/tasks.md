@@ -57,14 +57,14 @@
 - [X] T-R03G0702-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`), add "Cheapest solution" and "Puzzle contrast" paragraphs and table rows to
   `Packages/VisualCore/README.md`, and record that the baseline diff holds only the two pieces (SC-R03G0702-008). — Verified 2026-12-06: Verified 2026-12-06: baseline 6212 lines, diff +12 (CheapestSolution struct and members, PuzzleContrast enum and first) only; VisualCore README row and paragraph; api exit 0
-- [ ] T-R03G0702-006 Add `isBoard(_:)` to `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift`
+- [X] T-R03G0702-006 Add `isBoard(_:)` to `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainPuzzle.swift`
   (agent B), additively in an extension, per research D13: one term per slot; fixed slots at their term; amplitude
   slots at their mode; full slots' modes in their allowed list; every |level| ≤ L; Σ |level| ≤ pump. The judgement
-  and every R03-G07-01 pin stay unchanged (FR-R03G0702-007).
+  and every R03-G07-01 pin stay unchanged (FR-R03G0702-007). — Verified 2026-12-06: Verified 2026-12-06: isBoard added in an extension (puzzle body unchanged, pump counted over every slot as stepped does); boardRuleAcceptsSettingsWithinThePumpOnly and boardRuleHandProbes pass; host-core-r2 exit 0 (104 tests, R03-G07-01 suites and pins unchanged)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G0702-007 [P] [US1] [US2] Write the tests first (agent D) in
+- [X] T-R03G0702-007 [P] [US1] [US2] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainSolverTests.swift`:
   - `isBoard` accepts every start and every setting reachable in the brute force, and refuses a moved fixed slot, an
     amplitude slot at another mode, a full slot's mode outside its list, a level of L + 1, an overrun pump and a wrong
@@ -85,8 +85,8 @@
   - budget cases: an over-budget level gives `undecided(work: budget)`, and with an ample budget its result; a solve
     from a rising start gives `trivial` with 0 steps;
   - at least 4 refusals carry `r3-g07.solver`: budget 0, budget 100,000,001, a start of the wrong count and a start
-    that is not a board (budget checked first when both are wrong).
-- [ ] T-R03G0702-008 [US1] [US2] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainSolver.swift`
+    that is not a board (budget checked first when both are wrong). — Verified 2026-12-06: Verified 2026-12-06: BesselFountainSolverTests 21 tests (board rule, brute force on 10 fixtures + 4 counterexamples + cx-pump-forgotten + 24 small levels, every board as start, named outcomes incl. fx-small wrap and sign change, pruning = plain, root dead end, hand-worked counts, budget 1..16 on cx-pump, trivial starts, 11 refusals); passed on first run host-core, host-core-r2 exit 0
+- [X] T-R03G0702-008 [US1] [US2] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainSolver.swift`
   (agent B) per the contract and research D1 … D8 over `ProductSearch`, `ProductRefutation`, `CheapestSolution`,
   `PuzzleContrast` and `RingTurns`:
   - the adjustable slots in slot order, each with domain `domain(level, slot:)`, values ascending;
@@ -95,11 +95,11 @@
     (≤ 1,000,000);
   - the witness steps in the pump-safe order of research D5; the contrast per D8. Evidence: `--name host-core --
     swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainCoreTests`; the R03-G07-01 pins hold
-    in the same run.
+    in the same run. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainSolver.swift over ProductSearch, CheapestSolution, PuzzleContrast and RingTurns per contract (pump-safe two-phase steps); host-core-r2 exit 0 (104 tests in 7 suites)
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0702-009 [P] [US3] [US4] Write the tests first (agent C) in
+- [X] T-R03G0702-009 [P] [US3] [US4] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/BesselFountain/CoreTests/BesselFountainReplayTests.swift`:
   - every certificate of the small levels (and of `r03-g07-cx-pump` and `r03-g07-cx-pump-forgotten`) is accepted by
     `verifyCertificate`, which returns the brute-force count; a unique level (count 1) and a multi-solution level
@@ -111,15 +111,15 @@
     the witness actions, the contrast as one action and a commit give exactly `blocked(reason)`;
   - one level reports `noContrast`;
   - `verify` is true for every witness within budget, and false for a dropped step, a target off by one level, a
-    witness needing more steps than the budget, and a `certifiedImpossible` level.
-- [ ] T-R03G0702-010 [US3] [US4] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainReplay.swift`
+    witness needing more steps than the budget, and a `certifiedImpossible` level. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainReplayTests 26 tests (certificates = brute force, hand certificates of cx-pump and cx-pump-forgotten, tampered refusals incl. over-pump solution and sizes, contrasts exact and blocked(reason), noContrast on r03-g07-r-wide, verify true/false cases); host-core-r2 exit 0
+- [X] T-R03G0702-010 [US3] [US4] Write `Packages/ExperiencesRound03/BesselFountain/Core/BesselFountainReplay.swift`
   (agent C) per the contract and research D6, D7: `actions(for:)` (ticks 1 … n, commit n + 1), `verify`, and
   `verifyCertificate` through `BesselFountainBasin.violates` and the full `firstViolation`, never the solver. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-06: Verified 2026-12-06: BesselFountainReplay.swift (actions, verify, verifyCertificate through Basin.violates and full firstViolation, never the solver); host-core-r2 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0702-011 [US5] Add the replay-digest and pipeline tests to `BesselFountainReplayTests.swift` (agent C),
+- [X] T-R03G0702-011 [US5] Add the replay-digest and pipeline tests to `BesselFountainReplayTests.swift` (agent C),
   and `digest` and `pipelineParts` to `BesselFountainReplay.swift`:
   - the digest of a fixed 20-action list on `r03-g07-fx-small` is pinned by the RECORD rule. The list mixes steps, a
     rejected action, undo, redo, restart and commit;
@@ -127,7 +127,7 @@
   - the digest equals `FingerprintChain.digest` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness steps, reports `valid` with shortest equal to the step
     count on at least 5 small levels;
-  - `pipelineParts` gives (steps, step count, work). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (steps, step count, work). Evidence: `--name host-core-r3`. — Verified 2026-12-06: Verified 2026-12-06: digest over PuzzleReplay pinned cb7a784f…4d8e09 after two agreeing host runs (host-core-replay, host-core RECORD); changed action changes it; equals hand chain and SHA-256 of LF lines; certify valid with shortest = step count on >= 5 levels; pipelineParts; host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 
