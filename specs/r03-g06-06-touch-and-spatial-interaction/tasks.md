@@ -422,7 +422,7 @@ shared session and regression kits, the host's stored-property declarations, the
   drag over empty space moves the orbit, gives no action and matches the pure orbit) into the shared input-test kit
   (a `CameraDragStyle` option or a sibling of `checkCameraDrag`) with tests; both delegate with every expectation
   text unchanged per FR-R03G0606-004 (partial: two ~9-line copies; supersedes plan I17's per-game body). — Verified 2026-12-06: 2026-12-06: r5-kit-27, r5-kit-26 (orbit-drag tests); r5-core-27/26 (592 probes each, equal to round 4), r5-still-27/26, r5-mem-27/26, r5-host-a, r5-host-b
-- [ ] T-R03G0606-057 Closing checks again after T-055 and T-056 (API baseline, documented API, package manifests,
+- [X] T-R03G0606-057 Closing checks again after T-055 and T-056 (API baseline, documented API, package manifests,
   docs, VisualCore tests, ci-local a and b, the three-run simulator pass of the six games on both runtimes, the
   reference regression in two chunks, script tests alone, `validate_autocreator.py`, `build_catalog.py --check` last)
-  per T-R03G0606-054 (partial: reopened by the convergence work).
+  per T-R03G0606-054 (partial: reopened by the convergence work). — Verified 2026-12-06: 2026-12-06: public-api-r5 (6128 declarations), documented-api-r5-* (12), manifest-r5-* (5), r5-visualcore, r5-host-a, r5-host-b, r5-core-27/26, r5-still-27/26, r5-mem-27/26, r5-reference-1, r5-reference-2, script-tests-r5 (alone), autocreator-r5, catalog-r5 (last); all exit 0

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/RippleClockwork/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/RippleClockwork/Experience",
+  "elapsed_seconds": 0.913,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:22:52+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r5-ripple-experience.log",
+  "log_sha256": "e64d4d6f8cb346b00f1c4a3cd5c5aa015edd4173222e1e945aac3221c4955ec5",
+  "name": "documented-api-r5-ripple-experience",
+  "started": "2026-12-06T05:22:51+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/GradientLocksmith/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GradientLocksmith/Scene",
+  "elapsed_seconds": 1.098,
+  "exit_code": 0,
+  "finished": "2026-12-06T05:22:45+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.documented-api-r5-gradi-scene.log",
+  "log_sha256": "7b645ed0bcb7ab55533db7b3cd55f2577fe3cc2ff216b4f5905d9f787628e7ec",
+  "name": "documented-api-r5-gradi-scene",
+  "started": "2026-12-06T05:22:44+00:00",
+  "timed_out": false
+}
