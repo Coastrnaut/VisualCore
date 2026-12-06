@@ -273,3 +273,32 @@ final.
   FR-006 T-015; FR-007, 008 T-021, T-022; FR-009, 010 T-023, T-024; FR-011 T-016, T-017; FR-012 T-002 … T-008,
   T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; device
   work only in T-026 [device]; no constitution conflict; no critical finding. Re-run after the amendments: no blocker.
+
+## Implement amendment log (2026-12-06)
+
+- I1 (contract, Q2, Q3, Q7, Q8): `LevelSceneCacheSlot` also exposes read-only `cache` and `levelID`;
+  `PuzzleInputHosting` has `associatedtype Output` and `cancelGesture()`, and `SceneInteractionView` conforms once, so
+  every game's input view conforms with no game code; `installInput(_:deliver:)` takes the view and a
+  `(View.Output) -> Void`; Q7 is `LevelListView.follow(_ progress:) -> Bool` (the games compare progress, not ids; each
+  presenter's `listedProgress` goes); Q8 `PuzzleGuideWiring.wire(_:guide:levels:acknowledge:hint:open:refused:)` holds
+  the owner weakly and takes `GuidePanelView` and `LevelListView<Rules>`.
+- I2 (contract, Q1, Q4, Q5, Q6): the tutorial enums have no three texts; `PuzzleTutorialText` requires their three
+  shared statics `restore(step:)`, `instruction(progress:levelID:enabled:)`, `ideaCard(levelID:progress:enabled:)`, and
+  each game adds an empty conformance in its Core module; `GuideTutorialState(moveControls:first:second:)`, and
+  `acknowledge` returns the `GuideAcknowledgement`; `PuzzleMessenger.sendMoves` is a static on the existing
+  `PuzzleMessenger` class (file `PuzzleMessenger+Moves.swift`) over the game's moves with a `control` mapping and an
+  autoclosure port; `refusedCopy` and `presenterRefusal` take the codes from `Core.Game.Codes`; Q6 `index` keeps HA's
+  and CAS's exact semantics (nil for nil, NaN, infinity or |v| > 1e6, else `Int(v)` truncated), not tasks.md's wording.
+- I3 (contract, S5, S6, S7): `curriculumEntry` takes the 1-based number and throws "no curriculum entry n"; `win` is
+  synchronous with a witness closure (asked after `level.open`, as the games did); `forcedLitFallback` takes the
+  closure set of `shaderFallbackAndRetry` (drawing, gpuParts, force, nudge, probeCount, play); `keyboardHandoff` takes
+  `resolve`, an optional `lookup` and a `focus` closure returning a `KeyboardHandoff`, and shares its tail with
+  `accessibilityTurn` (`forwardedTail`); only failure-path texts of a bare `#require` gained words.
+- I4 (contract, S1–S4): there is no `ControlEntry` type; the lifts take the games' `(control:, values:)` tuples;
+  `SchemaOneExampling` requires the id, seed and payload each game already has, and its defaults keep the games'
+  signatures (`schemaOneRestoredDigest(id:) -> StateDigest?`, `schemaOneExample() -> ExperienceSnapshot?`).
+- I5 (Locksmith scenarios, T-019): gl-001 … gl-005 have one free wheel, so w0 = 1 and the wheel-sorted iOS order equals
+  the witness order; `gearedWheel` never occurs on a reachable level and is left out of `rejection` with its reason in
+  the file header (`budgetExhausted`, `levelEnded` and `staleTick` cannot occur at the opening either); the fail pair is
+  the first (+1, −1) / (−1, +1) pair the lock does not open (gl-001's budget 5 is odd), as Spires; the probes are
+  `GradientLocksmithFrameProbes` (top-left, bottom-left, "dark") behind the protocol's `[String: String]`.
