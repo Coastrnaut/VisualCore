@@ -48,6 +48,11 @@
 //     `PROBE input-unhighlighted <id> sha256=<hex> equal=<bool>`.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops. The only
 // use of an internal accessor not yet in the drawing goes through the `programClass` seam below.
+// R03-G06-06 T-R03G0606-039 (agent S): the pointer scripts, accessibility probes, output log, quiet-time filter,
+// measured pixels, pixel readings and still publishing delegate to the shared kits (`ScenePointerScript`,
+// `SceneOutputLog`, `ProjectedCoverage.exclusivePixels` in VisualCoreScenes; `SceneAccessibilityProbe`,
+// `mountForTesting`, `deliveredTime` in VisualCoreUI; `PixelStatistics`; `StillProbe.publish`); every probe line is
+// unchanged.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import Foundation
@@ -62,14 +67,8 @@ import VisualCoreUI
 @testable import ColorAlchemySpiresExperience
 @testable import ColorAlchemySpiresScene
 
-/// Collects every output the input view hands to `onOutput` (test only).
-@MainActor final class SpireOutputLog {
-    var outputs: [SpireInteractionOutput] = []
-
-    func record(_ output: SpireInteractionOutput) {
-        outputs.append(output)
-    }
-}
+/// Collects every output the input view hands to `onOutput` (test only; the shared `SceneOutputLog`).
+typealias SpireOutputLog = SceneOutputLog<SpireInteractionOutput>
 
 @Suite(.serialized) @MainActor struct ColorAlchemySpiresInputTests {
     /// The input view's viewport, points (landscape, the host transcripts' viewport).
@@ -141,13 +140,8 @@ import VisualCoreUI
 
     /// A fresh input view over `fixture` at `viewport`, and the log of its outputs.
     static func makeView(_ fixture: Fixture) -> (view: ColorAlchemySpiresInputView, log: SpireOutputLog) {
-        let log: SpireOutputLog = SpireOutputLog()
         let view: ColorAlchemySpiresInputView = ColorAlchemySpiresInputView()
-        view.frame = CGRect(x: 0, y: 0, width: viewport.x, height: viewport.y)
-        view.layoutIfNeeded()
-        view.onOutput = { (output: SpireInteractionOutput) in
-            log.record(output)
-        }
+        let log: SpireOutputLog = view.mountForTesting(viewport: viewport)
         view.update(level: fixture.level, snapshot: fixture.snapshot, state: fixture.state)
         return (view, log)
     }
@@ -157,18 +151,6 @@ import VisualCoreUI
         -> ColorAlchemySpiresInteraction {
         ColorAlchemySpiresInteraction(level: fixture.level, snapshot: fixture.snapshot, settings: .standard,
                                       aspect: view.x / view.y)
-    }
-
-    /// The pure `time(now:)` output as the view delivers it: nil when quiet and nothing changed (the view sends
-    /// nothing then).
-    static func pureTime(_ pure: inout ColorAlchemySpiresInteraction, now: Double) -> SpireInteractionOutput? {
-        let selection: SpireSelection? = pure.selection
-        let armed: Int? = pure.armed
-        let carry: SpireCarry? = pure.carry
-        let output: SpireInteractionOutput = pure.time(now: now)
-        let quiet: Bool = output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-        if quiet, output.selection == selection, output.armed == armed, output.carry == carry { return nil }
-        return output
     }
 
     /// The actions of `outputs`, in order.
@@ -264,57 +246,6 @@ import VisualCoreUI
         return nil
     }
 
-    /// A one-pointer drag: down at `start` at time `t0`, `moves` evenly spaced moves to `end` 1/60 s apart, then up
-    /// at `end` (no up when `release` is false).
-    static func drag(from start: Vec2, to end: Vec2, moves: Int, t0: Double, release: Bool = true) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: t0)]
-        for i in 1...moves {
-            let f: Double = Double(i) / Double(moves)
-            let p: Vec2 = Vec2(start.x + (end.x - start.x) * f, start.y + (end.y - start.y) * f)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: t0 + Double(i) / 60))
-        }
-        if release {
-            events.append(PointerEvent(id: 1, phase: .ended, location: end,
-                                       timestamp: t0 + Double(moves + 1) / 60))
-        }
-        return events
-    }
-
-    /// The view's object elements (UIKit elements whose identifier is scene-object-<id>), by id.
-    static func elements(_ view: ColorAlchemySpiresInputView) -> [Int: UIAccessibilityElement] {
-        var out: [Int: UIAccessibilityElement] = [:]
-        let prefix: String = "scene-object-"
-        for item in view.accessibilityElements ?? [] {
-            guard let element = item as? UIAccessibilityElement,
-                  let identifier = element.accessibilityIdentifier, identifier.hasPrefix(prefix),
-                  let id = Int(identifier.dropFirst(prefix.count)) else { continue }
-            out[id] = element
-        }
-        return out
-    }
-
-    /// The names of the view's container custom actions.
-    static func containerNames(_ view: ColorAlchemySpiresInputView) -> [String] {
-        var names: [String] = []
-        for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
-        return names
-    }
-
-    /// Runs the custom action `name` of `element`; whether it was found.
-    @discardableResult
-    static func runAction(_ name: String, of element: UIAccessibilityElement?) -> Bool {
-        for action in element?.accessibilityCustomActions ?? [] where action.name == name {
-            if let handler = action.actionHandler { _ = handler(action) }
-            return true
-        }
-        return false
-    }
-
-    /// `"<input>#<modifier raw value>"` of a key.
-    static func keyName(_ input: String, _ flags: UIKeyModifierFlags) -> String {
-        "\(input.debugDescription)#\(flags.rawValue)"
-    }
-
     /// The data-model key table spelled with the UIKit constants: 22 inputs with their modifier flags.
     static func expectedKeys() -> Set<String> {
         let shiftCommand: UIKeyModifierFlags = [.command, .shift]
@@ -325,15 +256,12 @@ import VisualCoreUI
             (" ", []), ("0", []),
         ]
         for digit in 1...6 { table.append((String(digit), [])) }
-        var out: Set<String> = []
-        for (input, flags) in table { out.insert(keyName(input, flags)) }
-        return out
+        return SceneAccessibilityProbe.keyNames(table)
     }
 
     /// The view's key command of `command`, or nil.
     static func key(for command: SpireKeyCommand, in keys: [UIKeyCommand]) -> UIKeyCommand? {
-        for key in keys where ColorAlchemySpiresInputView.command(of: key) == command { return key }
-        return nil
+        SceneAccessibilityProbe.key(for: command, in: keys, bindings: ColorAlchemySpiresInteraction.keyBindings)
     }
 
     /// The name of a command's kind (14 kinds).
@@ -377,27 +305,6 @@ import VisualCoreUI
 
     // MARK: Still helpers
 
-    /// The PNG of `image`, its probe line and, when `folder` is set, the file <name>.png there.
-    static func publish(_ image: StillImage, name: String, folder: String?) throws {
-        let hex: String = try StillProbe.record(image, id: name, folder: folder)
-        print("PROBE input-still \(name) sha256=\(hex)")
-    }
-
-    /// The measured pixel indices of `own` at `size` under `matrix`: covered by `own` and by none of `others`,
-    /// eroded by 1 px.
-    static func exclusivePixels(_ own: [Mesh], others: [Mesh], matrix: Mat4, size: Int) -> [Int] {
-        guard !own.isEmpty else { return [] }
-        let mine: ProjectedCoverage = ProjectedCoverage.mask(own, viewProjection: matrix, size: size)
-        let rest: ProjectedCoverage = ProjectedCoverage.mask(others, viewProjection: matrix, size: size)
-        let count: Int = size * size
-        var cells: [Bool] = [Bool](repeating: false, count: count)
-        for p in 0..<count { cells[p] = mine.cells[p] && !rest.cells[p] }
-        let eroded: ProjectedCoverage = ProjectedCoverage(size: size, cells: cells).eroded(radius: 1)
-        var out: [Int] = []
-        for p in 0..<count where eroded.cells[p] { out.append(p) }
-        return out
-    }
-
     /// The measured pixels of the parts of `snapshot` that `keep` selects (every other part excluded).
     static func partPixels(_ snapshot: SpireSceneSnapshot, size: Int,
                            keep: (SpireScenePart) -> Bool) -> [Int] {
@@ -406,8 +313,8 @@ import VisualCoreUI
         for part in snapshot.parts {
             if keep(part) { own.append(part.mesh) } else { others.append(part.mesh) }
         }
-        return exclusivePixels(own, others: others,
-                               matrix: ColorAlchemySpiresLitStillTests.viewProjection(snapshot), size: size)
+        let matrix: Mat4 = ColorAlchemySpiresLitStillTests.viewProjection(snapshot)
+        return ProjectedCoverage.exclusivePixels(own: own, others: others, viewProjection: matrix, size: size)
     }
 
     /// The measured pixels of the code-`code` triangles of the coded part (`kind`, `index`) (`stone` true: of its
@@ -431,48 +338,8 @@ import VisualCoreUI
                 }
             }
         }
-        return exclusivePixels(own, others: others,
-                               matrix: ColorAlchemySpiresLitStillTests.viewProjection(snapshot), size: size)
-    }
-
-    /// The mean sRGB-encoded luminance (Rec. 709 weights on the encoded channels) of `pixels` in `image`.
-    static func encodedLuminance(_ image: StillImage, pixels: [Int]) -> Double {
-        var sum: Double = 0
-        var count: Int = 0
-        for p in pixels {
-            let o: Int = p * 4
-            guard o + 2 < image.rgba.count else { continue }
-            let r: Double = Double(image.rgba[o]) / 255
-            let g: Double = Double(image.rgba[o + 1]) / 255
-            let b: Double = Double(image.rgba[o + 2]) / 255
-            sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
-            count += 1
-        }
-        return count == 0 ? 0 : sum / Double(count)
-    }
-
-    /// The mean linear colour of `pixels` in `image` (each sRGB-encoded channel decoded first).
-    static func linearMean(_ image: StillImage, pixels: [Int]) -> SIMD3<Double> {
-        let table: [Double] = ColorAlchemySpiresLitStillTests.decodeTable
-        var sum: SIMD3<Double> = .zero
-        var count: Int = 0
-        for p in pixels {
-            let o: Int = p * 4
-            guard o + 2 < image.rgba.count else { continue }
-            sum += SIMD3<Double>(table[Int(image.rgba[o])], table[Int(image.rgba[o + 1])],
-                                 table[Int(image.rgba[o + 2])])
-            count += 1
-        }
-        return count == 0 ? .zero : sum / Double(count)
-    }
-
-    /// The hue distance of the highlight's lift over `pixels` from the hue of `reference`, or nil when either hue is
-    /// undefined.
-    static func liftHueDistance(plain: StillImage, lit: StillImage, pixels: [Int],
-                                reference: SIMD3<Double>) -> Double? {
-        let lift: SIMD3<Double> = linearMean(lit, pixels: pixels) - linearMean(plain, pixels: pixels)
-        guard let measured = HueReading.hue(lift), let wanted = HueReading.hue(reference) else { return nil }
-        return HueReading.distance(measured, wanted)
+        let matrix: Mat4 = ColorAlchemySpiresLitStillTests.viewProjection(snapshot)
+        return ProjectedCoverage.exclusivePixels(own: own, others: others, viewProjection: matrix, size: size)
     }
 
     /// The printed value of an optional reading.
@@ -519,13 +386,14 @@ import VisualCoreUI
         var titles: Set<String> = []
         var kinds: Set<String> = []
         for (row, command) in commands.enumerated() {
-            let name: String = keyName(command.input ?? "", command.modifierFlags)
+            let name: String = SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags)
             keys.insert(name)
             titles.insert(command.title)
             guard row < bindings.count else { continue }
             let binding: SceneKeyBinding<SpireKeyCommand> = bindings[row]
             kinds.insert(kindName(binding.command))
-            let want: String = keyName(binding.input, SceneKeyCommands.modifierFlags(binding.modifiers))
+            let want: String = SceneAccessibilityProbe.keyName(binding.input,
+                                                               SceneKeyCommands.modifierFlags(binding.modifiers))
             #expect(name == want, "row \(row): \(name) vs \(want)")
             #expect(ColorAlchemySpiresInputView.command(of: command) == binding.command, "row \(row): command")
             #expect(ColorAlchemySpiresInputMap.command(input: binding.input, modifiers: binding.modifiers)
@@ -578,7 +446,7 @@ import VisualCoreUI
         for kind in 0..<level.tray.count { expectedIDs.insert(ColorAlchemySpiresPicking.trayElementBase + kind) }
         for beam in 0..<level.beams.count { expectedIDs.insert(ColorAlchemySpiresPicking.beamBase + beam) }
         #expect(ids == expectedIDs, "\(id): control ids \(ids.sorted())")
-        let before: [Int: UIAccessibilityElement] = elements(fresh.view)
+        let before: [Int: UIAccessibilityElement] = SceneAccessibilityProbe.elements(of: fresh.view)
         let model: [SceneElement] = fresh.view.accessibilityModel
         #expect(model.count == controls.count, "\(id): model \(model.count), controls \(controls.count)")
         var visibleIDs: [Int] = []
@@ -588,7 +456,8 @@ import VisualCoreUI
                 "\(id): every element is visible at the authored view: \(visibleIDs.count) of \(controls.count)")
         #expect(before.count == visibleIDs.count, "\(id): \(before.count) UIKit elements")
         #expect(!fresh.view.showsResetView, "\(id): no Reset view before the camera moves")
-        #expect(!containerNames(fresh.view).contains(SceneAccessibility.resetViewName), "\(id): no Reset view action")
+        #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
+                "\(id): no Reset view action")
         for control in controls {
             guard let element = before[control.id] else {
                 Issue.record("\(id): control \(control.id) (\(control.label)) has no element")
@@ -637,13 +506,16 @@ import VisualCoreUI
             var pure: ColorAlchemySpiresInteraction = makePure(fixture)
             var pureOutputs: [SpireInteractionOutput] = []
             for step in access.steps {
-                let element: UIAccessibilityElement? = elements(byElement.view)[access.control]
+                let element: UIAccessibilityElement? =
+                    SceneAccessibilityProbe.elements(of: byElement.view)[access.control]
                 #expect(element != nil, "\(id) \(access.name): element \(access.control)")
                 switch step {
                 case .increment: element?.accessibilityIncrement()
                 case .decrement: element?.accessibilityDecrement()
                 case .activate: _ = element?.accessibilityActivate()
-                case .named(let name): #expect(runAction(name, of: element), "\(id) \(access.name): offers \(name)")
+                case .named(let name):
+                    #expect(SceneAccessibilityProbe.runAction(name, of: element),
+                            "\(id) \(access.name): offers \(name)")
                 case .resetView: break
                 }
                 byEntry.view.performAccessibility(id: access.control, action: step)
@@ -688,7 +560,7 @@ import VisualCoreUI
                                                tick: tick))
             }
             view.view.time(now: 3)
-            if let timed = pureTime(&pure, now: 3) { pureOutputs.append(timed) }
+            if let timed = pure.deliveredTime(now: 3) { pureOutputs.append(timed) }
             #expect(pure.selection == .cell(tapPlinth.cell), "\(id): the tap selects plinth \(tapPlinth.cell)")
             #expect(actions(pureOutputs).isEmpty, "\(id): a tap with nothing armed sends no action")
             expectParity("\(id) pointer tap", view: view.view, log: view.log, pure: pure, pureOutputs: pureOutputs)
@@ -713,7 +585,8 @@ import VisualCoreUI
             let view: (view: ColorAlchemySpiresInputView, log: SpireOutputLog) = makeView(fixture)
             var pure: ColorAlchemySpiresInteraction = makePure(fixture)
             var pureOutputs: [SpireInteractionOutput] = []
-            let events: [PointerEvent] = drag(from: slotPoint, to: target.point, moves: dragMoves, t0: 10)
+            let events: [PointerEvent] = ScenePointerScript.drag(from: slotPoint, to: target.point, moves: dragMoves,
+                                                                 t0: 10)
             let expected: SpireStacks? = ColorAlchemySpiresField.apply(.place(cell: target.cell, kind: armedKind),
                                                                       to: state.stacks, in: level)
             for (i, event) in events.enumerated() {
@@ -744,7 +617,8 @@ import VisualCoreUI
             let dx: Double = empty.x < viewport.x / 2 ? 120 : -120
             var pure: ColorAlchemySpiresInteraction = makePure(fixture)
             var pureOutputs: [SpireInteractionOutput] = []
-            let events: [PointerEvent] = drag(from: empty, to: Vec2(empty.x + dx, empty.y), moves: dragMoves, t0: 20)
+            let events: [PointerEvent] = ScenePointerScript.drag(from: empty, to: Vec2(empty.x + dx, empty.y),
+                                                                 moves: dragMoves, t0: 20)
             let logged: Int = fresh.log.outputs.count
             for event in events {
                 fresh.view.send(event)
@@ -755,9 +629,11 @@ import VisualCoreUI
             #expect(Array(fresh.log.outputs.dropFirst(logged)) == pureOutputs, "\(id): camera drag outputs")
             #expect(fresh.view.interaction?.camera == pure.camera, "\(id): camera drag: camera")
             #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = fresh.view.showsResetView && containerNames(fresh.view).contains(SceneAccessibility.resetViewName)
+            reset = fresh.view.showsResetView
+                && SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
             #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(!elements(fresh.view).isEmpty, "\(id): the elements stay after a camera drag")
+            #expect(!SceneAccessibilityProbe.elements(of: fresh.view).isEmpty,
+                    "\(id): the elements stay after a camera drag")
             var resetAction: UIAccessibilityCustomAction? = nil
             for action in fresh.view.accessibilityCustomActions ?? []
                 where action.name == SceneAccessibility.resetViewName {
@@ -840,7 +716,8 @@ import VisualCoreUI
             let camera: OrbitCamera = pure.camera
             if let from = Self.partPoint(fixture, .slot(Self.armedKind), camera: camera, view: still),
                let to = Self.partPoint(fixture, .cell(previewCell), camera: camera, view: still) {
-                for event in Self.drag(from: from, to: to, moves: Self.dragMoves, t0: 1, release: false) {
+                for event in ScenePointerScript.drag(from: from, to: to, moves: Self.dragMoves, t0: 1,
+                                                     release: false) {
                     _ = pure.handle(event, viewport: still, snapshot: snapshot, state: state, tick: state.lastTick)
                 }
                 #expect(pure.previewStacks(state) == preview, "\(id): the carry previews kind 1 on \(previewCell)")
@@ -913,14 +790,15 @@ import VisualCoreUI
             ColorAlchemySpiresLitStillTests.finish(host, id)
 
             // The rises and the hue (SC-007) on the lit drawing alone.
-            let cellRise: Double = Self.encodedLuminance(litCell, pixels: cellPixels)
-                - Self.encodedLuminance(plain, pixels: cellPixels)
-            let beamRise: Double = Self.encodedLuminance(litBeam, pixels: beamPixels)
-                - Self.encodedLuminance(plain, pixels: beamPixels)
-            let slotRise: Double = Self.encodedLuminance(litArmed, pixels: slotPixels)
-                - Self.encodedLuminance(plain, pixels: slotPixels)
-            let cellHue: Double? = Self.liftHueDistance(plain: plain, lit: litCell, pixels: stonePixels,
-                                                        reference: SpireShading.stoneColor)
+            let cellRise: Double = PixelStatistics.encodedLuminance(litCell.rgba, pixels: cellPixels)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: cellPixels)
+            let beamRise: Double = PixelStatistics.encodedLuminance(litBeam.rgba, pixels: beamPixels)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: beamPixels)
+            let slotRise: Double = PixelStatistics.encodedLuminance(litArmed.rgba, pixels: slotPixels)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: slotPixels)
+            let cellHue: Double? = PixelStatistics.liftHueDistance(plain: plain.rgba, lit: litCell.rgba,
+                                                                   pixels: stonePixels,
+                                                                   reference: SpireShading.stoneColor)
             print("PROBE input-selection \(id) cell=\(cell) px=\(cellPixels.count) stone-px=\(stonePixels.count) "
                   + "rise=\(Self.format(cellRise)) lift-hue=\(Self.format(cellHue)) beam=\(beam) held=\(held[beam]) "
                   + "px=\(beamPixels.count) rise=\(Self.format(beamRise)) slot-px=\(slotPixels.count) "
@@ -944,10 +822,10 @@ import VisualCoreUI
             #expect(armedStill != noneStill, "\(id): the armed slot changes the presented frame")
             #expect(previewStill != armedStill, "\(id): the preview changes the presented frame")
 
-            try Self.publish(cellStill, name: "\(id)-cell", folder: folder)
-            try Self.publish(beamStill, name: "\(id)-beam", folder: folder)
-            try Self.publish(armedStill, name: "\(id)-armed", folder: folder)
-            try Self.publish(previewStill, name: "\(id)-preview", folder: folder)
+            try StillProbe.publish(cellStill, probe: "input-still", id: "\(id)-cell", folder: folder)
+            try StillProbe.publish(beamStill, probe: "input-still", id: "\(id)-beam", folder: folder)
+            try StillProbe.publish(armedStill, probe: "input-still", id: "\(id)-armed", folder: folder)
+            try StillProbe.publish(previewStill, probe: "input-still", id: "\(id)-preview", folder: folder)
         }
     }
 

@@ -20,6 +20,18 @@
 // What stays with each game: building the driver (`replaceDriver(_:)` from its own `update`), its element model
 // (`elementModel()`, usually through `projectedElements(controls:framing:)`), its focus rule
 // (`accessibilityFocus(id:)`), its selection helpers (`apply(_:)`) and its texts.
+//
+// R03-G06-06 T-R03G0606-038 (agent Q): Harmonic Helix and Ripple Clockwork are the fifth and sixth users. For them
+// the view gained two optional rules, both off by default so the first four users are unchanged:
+// - `trailingElements()`: read-only entries after the control elements (Helix's rings, Ripple's nodes and capsules).
+//   The view keeps one static-text UIKit element per visible entry (`trailingObjectElements`) and makes new ones only
+//   when the visible entries change, so VoiceOver keeps its focus; the host lists them after the control elements.
+// - "Selected by focus" (`init(accessibilityIdentifier:selectsOnFocus:)`): moving accessibility focus onto control
+//   `id` selects it through the driver's `selectForFocus(_:state:)` when `focusSelection` differs; moving focus off
+//   the controls clears a selection that focus made. Any delivered output the driver calls
+//   `clearsFocusSelection(_:)` forgets that focus made the selection.
+// `performAccessibility(id:action:)` is overridable for a game whose accessibility dispatch delivers more than one
+// output per action (select first, then the command).
 #if os(iOS)
 import CoreGraphics
 import Foundation
@@ -76,6 +88,15 @@ public protocol SceneInteractionDriving {
     static var keyBindings: [SceneKeyBinding<Command>] { get }
     /// The discoverability title of `command` (shown in the hardware-keyboard overlay).
     static func keyTitle(_ command: Command) -> String
+
+    /// The control id the "selected by focus" rule compares with (nil: nothing selected). The default is nil (a
+    /// driver whose view does not select on focus).
+    var focusSelection: Int? { get }
+    /// Selects control `id` (nil: clears the selection) for the "selected by focus" rule and returns the output to
+    /// deliver; nil delivers nothing. The default selects nothing and returns nil.
+    mutating func selectForFocus(_ id: Int?, state: State) -> Output?
+    /// True when `output` leaves nothing selected, so a selection made by focus is forgotten. The default is false.
+    static func clearsFocusSelection(_ output: Output) -> Bool
 }
 
 extension SceneInteractionDriving {
@@ -83,6 +104,21 @@ extension SceneInteractionDriving {
     ///
     /// Range: any viewport. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {}
+
+    /// Nil: the driver takes no part in the "selected by focus" rule.
+    ///
+    /// Range: nil. Cost: O(1). Deterministic.
+    public var focusSelection: Int? { nil }
+
+    /// Selects nothing and returns nil: the driver takes no part in the "selected by focus" rule.
+    ///
+    /// Range: any id and state. Cost: O(1). Deterministic.
+    public mutating func selectForFocus(_ id: Int?, state: State) -> Output? { nil }
+
+    /// False: no output forgets a selection made by focus.
+    ///
+    /// Range: any output. Cost: O(1). Deterministic.
+    public static func clearsFocusSelection(_ output: Output) -> Bool { false }
 }
 
 /// The empty control set a refused control list falls back to; the force-try cannot trap (no control, no duplicate).
@@ -121,6 +157,27 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
     /// Range: any tick. Cost: O(1) to read. Deterministic.
     public private(set) var tick: Int = 0
 
+    /// Whether moving accessibility focus onto a control selects it (the "selected by focus" rule, set at init).
+    ///
+    /// Range: true or false. Cost: O(1) to read. Deterministic.
+    public let selectsOnFocus: Bool
+
+    /// True while the selection was made by moving accessibility focus onto a control; always false while
+    /// `selectsOnFocus` is false.
+    ///
+    /// Range: true or false. Cost: O(1) to read. Deterministic.
+    public private(set) var selectedByFocus: Bool = false
+
+    /// One read-only UIKit element (trait `.staticText`) per visible entry of the last `trailingElements()`, in
+    /// order; the host lists them after the control elements. The same objects while the visible entries are
+    /// unchanged.
+    ///
+    /// Range: one per visible trailing entry. Cost: O(1) to read. Deterministic.
+    public private(set) var trailingObjectElements: [UIAccessibilityElement] = []
+
+    /// The visible trailing entries behind `trailingObjectElements`.
+    private var trailingModel: [SceneElement] = []
+
     /// Live touches, the focus and resign-active observers and the accessibility elements.
     private let host: SceneInputHost = SceneInputHost()
 
@@ -130,10 +187,12 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
         title: { (command: Driver.Command) -> String in Driver.keyTitle(command) })
 
     /// An empty, transparent, multi-touch input view named `identifier` for UI tests; it refreshes its elements when
-    /// the preferred text size changes. Nothing is delivered before a driver and a scene are set.
+    /// the preferred text size changes. Nothing is delivered before a driver and a scene are set. `selectsOnFocus`
+    /// turns on the "selected by focus" rule (default off; see `selectOnFocus(id:)`).
     ///
     /// Range: any identifier. Cost: O(1). Deterministic.
-    public init(accessibilityIdentifier identifier: String) {
+    public init(accessibilityIdentifier identifier: String, selectsOnFocus: Bool = false) {
+        self.selectsOnFocus = selectsOnFocus
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
         isOpaque = false
@@ -250,9 +309,12 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
     /// driver's `accessibility(_:control:state:tick:)`, so the view and a host transcript give the same output.
     /// "Reset view" on the container (id `SceneAccessibility.resetViewID`, activate or `.resetView`) performs the
     /// driver's `resetViewCommand`; any other action on that id does nothing. Ignored before a driver and a state.
+    /// The UIKit elements and the container's custom actions call this method, so a game whose dispatch delivers
+    /// more than one output per action (select first, then the command) overrides it with `perform(_:)` and
+    /// `apply(_:)`.
     ///
     /// Range: any id and action. Cost: the driver's. Deterministic.
-    public func performAccessibility(id: Int, action: ControlAction) {
+    open func performAccessibility(id: Int, action: ControlAction) {
         guard var current = driver, let state else { return }
         if id == SceneAccessibility.resetViewID {
             if action == .resetView || action == .activate { perform(Driver.resetViewCommand) }
@@ -298,10 +360,44 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
     open func elementModel() -> [SceneElement] { [] }
 
     /// Accessibility focus moved onto control `id` (nil: off the controls or an element that is not ours). The
-    /// default does nothing; a game whose focus selects overrides it (using `apply(_:)`).
+    /// default applies the "selected by focus" rule (`selectOnFocus(id:)`) when `selectsOnFocus` is true and does
+    /// nothing otherwise; a game with another focus rule overrides it (using `apply(_:)`).
     ///
-    /// Range: nil or any id. Cost: O(1) here. Deterministic.
-    open func accessibilityFocus(id: Int?) {}
+    /// Range: nil or any id. Cost: O(1) here plus the driver's. Deterministic.
+    open func accessibilityFocus(id: Int?) {
+        if selectsOnFocus { selectOnFocus(id: id) }
+    }
+
+    /// The "selected by focus" rule: focus on control `id` that is not the driver's `focusSelection` selects it
+    /// (`selectForFocus(id, state:)`), delivers the output and marks the selection as made by focus; nil clears the
+    /// selection through `selectForFocus(nil, state:)` only when focus made it and something is still selected.
+    /// Ignored before a driver and a state are set; a nil output of the driver delivers nothing and marks nothing.
+    ///
+    /// Range: nil or any id. Cost: O(1) plus the driver's. Deterministic.
+    public func selectOnFocus(id: Int?) {
+        guard var current = driver, let state else { return }
+        if let id {
+            guard current.focusSelection != id else { return }
+            let output: Driver.Output? = current.selectForFocus(id, state: state)
+            driver = current
+            guard let output else { return }
+            deliver(output)
+            selectedByFocus = true
+        } else if selectedByFocus {
+            selectedByFocus = false
+            guard current.focusSelection != nil else { return }
+            let output: Driver.Output? = current.selectForFocus(nil, state: state)
+            driver = current
+            if let output { deliver(output) }
+        }
+    }
+
+    /// The game's read-only entries listed after the control elements (parts a player may want read out, no
+    /// actions), framed like the controls, usually through `projectedElements(controls:framing:)`; hidden entries
+    /// get no element. The default is empty. Called only while a driver, a snapshot and a state are set.
+    ///
+    /// Range: any entries. Cost: the game's. Deterministic.
+    open func trailingElements() -> [SceneElement] { [] }
 
     /// The elements of `controls` framed by the projection of `framing` through the driver's camera at the view's
     /// size, each grown about its centre to the HUD touch target for the current text size
@@ -310,21 +406,32 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
     ///
     /// Range: any controls and pickables. Cost: O(controls + pickables). Deterministic.
     public func projectedElements(controls: [ObjectControl], framing: [Pickable]) -> [SceneElement] {
+        let set: SceneControls = (try? SceneControls(controls)) ?? noSceneControls
+        return projectedElements(controls: set, framing: framing)
+    }
+
+    /// The elements of the control set `controls` framed by the projection of `framing` through the driver's camera
+    /// at the view's size, each grown about its centre to the HUD touch target for the current text size
+    /// (`SceneTextSize.minimumTarget`). Empty without a driver.
+    ///
+    /// Range: any control set and pickables. Cost: O(controls + pickables). Deterministic.
+    public func projectedElements(controls: SceneControls, framing: [Pickable]) -> [SceneElement] {
         guard let driver else { return [] }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
         let aspect: Double = viewport.y > 0 ? viewport.x / viewport.y : 1
         let viewProjection: Mat4 = driver.camera.viewProjection(aspect: aspect)
         let minimum: Double = SceneTextSize.minimumTarget(for: traitCollection.preferredContentSizeCategory)
-        let set: SceneControls = (try? SceneControls(controls)) ?? noSceneControls
-        return set
+        return controls
             .elements(pickables: framing, viewProjection: viewProjection, viewport: viewport)
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
     }
 
     // MARK: Output
 
-    /// Refreshes the accessibility elements and hands `output` to `onOutput`.
+    /// Forgets that focus made the selection when the driver says `output` clears it, refreshes the accessibility
+    /// elements and hands `output` to `onOutput`.
     private func deliver(_ output: Driver.Output) {
+        if Driver.clearsFocusSelection(output) { selectedByFocus = false }
         refreshAccessibility()
         onOutput?(output)
     }
@@ -411,15 +518,22 @@ open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView {
 
     /// Rebuilds the element model (`elementModel()`) and hands it to the host, which updates the existing UIKit
     /// elements in place when the visible ids, kinds and actions are unchanged (so VoiceOver keeps its focus),
-    /// otherwise makes new ones and posts a layout change. "Reset view" follows `orbit.isMoved`. Does nothing before
-    /// a driver, a snapshot and a state are set.
+    /// otherwise makes new ones and posts a layout change. The visible entries of `trailingElements()` follow as
+    /// read-only elements, made anew (with a layout change) only when those entries change. "Reset view" follows
+    /// `orbit.isMoved`. Does nothing before a driver, a snapshot and a state are set.
     ///
-    /// Range: any time. Cost: `elementModel()` plus O(n + a). Deterministic.
+    /// Range: any time. Cost: `elementModel()` and `trailingElements()` plus O(n + a + t). Deterministic.
     public func refreshAccessibility() {
         guard let driver, snapshot != nil, state != nil else { return }
         let model: [SceneElement] = elementModel()
-        host.refresh(model: model, showsResetView: driver.orbit.isMoved, in: self) {
-            [weak self] (id: Int, action: ControlAction) in
+        let trailing: [SceneElement] = trailingElements().filter { (entry: SceneElement) -> Bool in !entry.isHidden }
+        if trailing != trailingModel {
+            // New entries make new elements; unchanged ones keep the same objects (the host compares by identity).
+            trailingModel = trailing
+            trailingObjectElements = SceneInputHost.staticTextElements(for: trailing, in: self)
+        }
+        host.refresh(model: model, showsResetView: driver.orbit.isMoved, in: self,
+                     trailing: trailingObjectElements) { [weak self] (id: Int, action: ControlAction) in
             self?.performAccessibility(id: id, action: action)
         }
     }

@@ -52,6 +52,11 @@
 // `HighlightUniforms.set` (0 and −1 for a part that is not highlighted; the base classes lack both uniforms, so the
 // writes are skipped there). The unlit fallback draws no highlight; the selection is kept and shows again when a new
 // context restores the lit path.
+//
+// Shared glue — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a
+// `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
+// `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
+// `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those protocols' extensions with the same calls.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -86,7 +91,7 @@ struct LockLitKey: Hashable, Sendable {
 /// changed parts; a look within the same tier, a beat or a pin state change sets uniforms only. Deterministic: the
 /// same level, offsets, look, beat, camera, size and context give the same pixels; nothing reads time or randomness.
 @MainActor
-public final class GradientLocksmithLitDrawing: RenderScene {
+public final class GradientLocksmithLitDrawing: LitPartRenderScene {
     /// One part's coded copy and the mesh it was made from.
     struct CodedPart {
         /// The snapshot mesh the copy was made from (the copy is reused while the part's mesh equals it).
@@ -96,11 +101,6 @@ public final class GradientLocksmithLitDrawing: RenderScene {
         /// Why the coding refused the part (the copy then has uv.x 0 on every vertex); nil when coded.
         let failure: String?
     }
-
-    /// Why the Lambert drawing draws instead of the lit one; nil while the lit path draws. Set when a part program (or
-    /// another lit GPU object) cannot be built, a lit draw throws or the setup seam is on; cleared by the next `setup`
-    /// (a new context).
-    public var fallbackReason: String? { life.fallbackReason }
 
     /// Why at least one part is drawn with code 0 (uv.x 0 on every vertex) instead of its codes, as "codes: <kind>
     /// <index>: <error>; …" in part order; nil while every part is coded. Set by every hand-over of a snapshot.
@@ -130,32 +130,11 @@ public final class GradientLocksmithLitDrawing: RenderScene {
     /// drawing's own pixels do not depend on it).
     public private(set) var reduceFlashing: Bool
 
-    /// The number of lit renderers currently built (0 … the snapshot's part count + 1, the backdrop quad included);
-    /// 0 after `releaseGPU()`, `teardown` or a fallback and before the first frame. Cost: O(1).
-    public var gpuParts: Int { parts.gpuParts }
-
-    /// Test seam (internal): when true, `setup` starts the Lambert fallback as if a program had failed (forwarded to
-    /// the shared lifecycle).
-    var failSetupForTesting: Bool {
-        get { life.failSetupForTesting }
-        set { life.failSetupForTesting = newValue }
-    }
-    /// Test seam (internal): when set, building the renderer after this many builds in total throws, so the drawing
-    /// takes the fallback path (forwarded to the shared drawing; the parts are built in snapshot order, the backdrop
-    /// quad last).
-    var failAfterBuildsForTesting: Int? {
-        get { parts.failAfterBuildsForTesting }
-        set { parts.failAfterBuildsForTesting = newValue }
-    }
-    /// Lit renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
-    var partBuilds: Int { parts.partBuilds }
-    /// Program requests that found no live program of their class since the last release (internal): at most one per
-    /// class, the four part classes, the backdrop and (R03-G06-06) each highlight variant in use.
-    var programBuilds: Int { parts.programBuilds }
-    /// The superseded renderers held until the next release (internal; tests check the limit).
-    var retiredCount: Int { parts.retiredCount }
-    /// The owned Lambert drawing while falling back (internal; tests).
-    var fallback: GradientLocksmithGeometryDrawing? { life.fallback }
+    /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the Lambert `fallback`, `gpuParts` (the
+    /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
+    /// `programBuilds` counts the four part classes, the backdrop and each highlight variant in use) and the seams.
+    /// Cost: O(1).
+    public var litLifecycle: any LitLifecycleControl<GradientLocksmithGeometryDrawing> { life }
     /// The snapshot handed to the shared drawing, or nil before the first accepted snapshot (internal; tests: masks
     /// through `ProjectedCoverage`).
     private(set) var snapshot: LockSceneSnapshot?
@@ -181,7 +160,7 @@ public final class GradientLocksmithLitDrawing: RenderScene {
     private var cache: LockSceneCache
     private var pinOffsets: LockOffsets
     private let parts: LitPartDrawing<LockLitKey>
-    /// The shared lit drawing lifecycle: setup, render with the Lambert fallback, teardown.
+    /// The shared lit drawing lifecycle: setup, render with the Lambert fallback, teardown (`litLifecycle`).
     private let life: LitDrawingLifecycle<LockLitKey, GradientLocksmithGeometryDrawing>
 
     /// A lit drawing of `level` at `offsets` with `look`; `reduceFlashing` is recorded for the presentation. The pin
@@ -339,52 +318,13 @@ public final class GradientLocksmithLitDrawing: RenderScene {
         return EffectScene.glowWrapped(content: lit, glow: look.glow, reduceFlashing: reduceFlashing)
     }
 
-    /// The lit drawing inside a scene made by `effectScene(...)`; nil for any other scene. Cost: O(1).
-    public static func litDrawing(of scene: EffectScene) -> GradientLocksmithLitDrawing? {
-        scene.content as? GradientLocksmithLitDrawing
-    }
-
-    /// Switches a scene made by `effectScene(...)` to `look` (a governor step): the drawing's look (see `setLook(_:)`),
-    /// its Reduce Flashing record, the glow graph (assigned only when it changes), `bypassEffects` and the scene's own
-    /// limiter (off). Cost: O(1), or one cached snapshot on a tier change.
-    public static func apply(_ look: LockLook, reduceFlashing: Bool, to scene: EffectScene) {
-        if let lit = litDrawing(of: scene) {
-            lit.setLook(look)
-            lit.setReduceFlashing(reduceFlashing)
-        }
-        scene.applyGlow(look.glow, reduceFlashing: reduceFlashing)
-    }
-
     // MARK: RenderScene
 
-    /// Drops an earlier fallback (a new context is a new attempt), asks the shared drawing to sync on the next frame
-    /// and observes the memory warning; with the setup seam on it starts the fallback. The renderers are built on the
-    /// first frame. Never throws in practice.
-    public func setup(_ context: RenderContext) throws {
-        life.setup(context, unlit: { self.unlitDrawing() }, onMemoryWarning: { [weak self] in self?.releaseGPU() })
-    }
-
-    /// Nothing depends on the size: the aspect, the backdrop centre and the half diagonal are read every frame and the
-    /// owned target follows the context's size.
-    public func resize(_ context: RenderContext) {
-        fallback?.resize(context)
-    }
-
-    /// Draws the snapshot lit into `context.framebuffer`: the black clear, the backdrop, then wheel, pins, belt and hub
-    /// parts with depth testing, then the colour blit. While falling back, or when a build or draw fails now, the
-    /// Lambert drawing draws instead; with no snapshot only the black clear. Never throws in practice.
-    public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        try life.render(context, frame: frame, content: snapshot, unlit: { self.unlitDrawing() },
-                        drawLit: { (context: RenderContext, snapshot: LockSceneSnapshot) throws in
-                            try self.drawLit(context, snapshot: snapshot)
-                        })
-    }
-
-    /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
-    /// warning.
-    public func teardown(_ context: RenderContext) {
-        life.teardown(context)
-    }
+    /// What a lit frame draws (`LitPartRenderScene`): the handed snapshot; nil before the first accepted snapshot (the
+    /// black clear draws). The `RenderScene` methods come from `LitPartRenderScene`: the black clear, the backdrop,
+    /// then wheel, pins, belt and hub parts with depth testing, then the colour blit; the Lambert drawing while
+    /// falling back. Cost: O(1).
+    public var litContent: LockSceneSnapshot? { snapshot }
 
     // MARK: Codes
 
@@ -499,9 +439,10 @@ public final class GradientLocksmithLitDrawing: RenderScene {
 
     // MARK: Private
 
-    /// The Lambert drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails; nil
+    /// The Lambert drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails
+    /// (`LitPartRenderScene`); nil
     /// before the first accepted snapshot (then no fallback is kept and `render` draws the black clear).
-    private func unlitDrawing() -> GradientLocksmithGeometryDrawing? {
+    public func unlitDrawing() -> GradientLocksmithGeometryDrawing? {
         snapshot.map { GradientLocksmithGeometryDrawing(snapshot: $0) }
     }
 
@@ -509,7 +450,9 @@ public final class GradientLocksmithLitDrawing: RenderScene {
     /// look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth writes
     /// on, camera and beat; wheel parts their spoke hues and metal; the pins part the packed pin states; the hub the
     /// open flag; every part (R03-G06-06) its highlight (0 and −1 unless highlighted; skipped by the base classes).
-    private func drawLit(_ context: RenderContext, snapshot: LockSceneSnapshot) throws {
+    /// Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`).
+    /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
+    public func drawLit(_ context: RenderContext, content snapshot: LockSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         let camera: OrbitCamera = self.camera ?? GradientLocksmithSceneCompiler.camera(snapshot)
         let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
@@ -553,6 +496,15 @@ public final class GradientLocksmithLitDrawing: RenderScene {
                 break
             }
         }
+    }
+}
+
+extension GradientLocksmithLitDrawing: GlowLitScene {
+    /// The shared glow setting of `look` (`GlowLitScene`: `litDrawing(of:)` and `apply(_:reduceFlashing:to:)`, a
+    /// governor step: the drawing's look, its Reduce Flashing record, the glow graph assigned only when it changes,
+    /// `bypassEffects` and the scene's own limiter off). Cost: O(1).
+    public static func glow(of look: LockLook) -> GlowSetting? {
+        look.glow
     }
 }
 #endif

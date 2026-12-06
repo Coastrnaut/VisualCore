@@ -306,3 +306,18 @@ least one task (33 tasks, one [device]).
 | I6 | L8 in Ripple: its `setHighlight` did not cap a gain above 1; `HighlightUniforms.set` writes min(gain, 1) | adopted: the only callers pass 0 or `SelectionHighlight.strength` (0 … 1), so every written value is unchanged; the doc says so |
 | I7 | L8 GLSL in Spires: `vc/highlight.glsl` expands into the shared `partMain`, which changes the pinned raw-source digests of eight Spires fragments (`ColorAlchemySpiresGoldenFrameTests`) and two source assertions of R03-G05-06 | Spires adopts only the Swift side of L8 (`raisedCap`, `HighlightUniforms`); its two GLSL `want` blocks stay (sealed pins are never re-recorded, rule 10); Gradient Locksmith is the include's first user |
 
+## Implement round 2 amendments (2026-12-05)
+
+- I8 (T-036): `SphereFramer.reframe` refuses while a pointer is down; Harmonic Archipelago, which lacked that guard,
+  now has it through the shared body (no test reframed mid-touch, so no pin moved).
+- I9 (T-037): only the history names, bindings and the nudge and digit place are shared; the undo, redo, restart,
+  check and reset-view arms stay per game (Gradient Locksmith passes control labels, Color Alchemy Spires keeps its
+  pending state, each resets its own camera flow). Color Alchemy Spires' digits arm a kind and do not use `place`.
+- I10 (T-040): Ripple Clockwork keeps its own lit lifecycle: a sheet build failure leaves its other parts lit, and its
+  part-build counters exclude the sheet; it adopts only `GlowLitScene`. Harmonic Helix's lit drawing now builds through
+  `LitPartDrawing`; on the never-taken failure paths an include expansion error reports as a compile error.
+- I11 (T-039): when a still cannot be written to the folder, the shared `StillProbe.publish` prints no PROBE line
+  (the copies printed first); stills are written only on demand, so no evidence run is affected.
+- I12 (evidence): a whole-game simulator pass is three runs (every class but the still and memory suites, the still
+  suites, the memory suites); together they fail `releaseAndRebuild` with `.readback` (docs/automatedtesting.md).
+

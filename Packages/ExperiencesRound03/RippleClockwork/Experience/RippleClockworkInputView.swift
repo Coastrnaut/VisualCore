@@ -4,7 +4,13 @@
 // rules and draws nothing. Every helper a second game would copy comes from the shared bridge in `VisualCoreUI`
 // (`SceneInputHost`, `SceneKeyCommands`, `SceneAccessibility`), so nothing here is copied from Harmonic Helix. Since
 // R03-G05-06 T-010 the touch forwarding, the focus and resign-active observers and the accessibility refresh (gear
-// elements, then the part elements as the host's trailing elements) are `SceneInputHost`'s.
+// elements, then the part elements as the host's trailing elements) are `SceneInputHost`'s. Since R03-G06-06
+// T-R03G0606-038 (agent Q, lift L9) the whole body (entry points, gesture timeouts and cancel, touches, key commands,
+// lifecycle, the accessibility refresh with its projection, grown frames and trailing part elements, and the
+// "selected by focus" rule) is `SceneInteractionView`'s, driven through the conformance of
+// `RippleClockworkInteraction` to `SceneInteractionDriving` at the end of this file. The key titles, the
+// accessibility dispatch (`performAccessibility(id:action:)`, which selects the gear first as its own delivery) and
+// the element models (gears, parts) stay here.
 //
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
 //   smallest id ≥ 1 not held by another live touch (`SceneInputHost`), stable for the touch's life; a cancelled
@@ -34,8 +40,8 @@
 //   with `RippleClockworkInteraction.rejected(_:action:state:)`, sets the drawing's highlight and preview and calls
 //   `update(snapshot:state:tick:)`.
 //
-// The internal entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`,
-// `accessibilityFocus(gear:)` and `time(now:)` let simulator tests drive the view without real `UITouch` objects.
+// The entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`, `accessibilityFocus(gear:)` and
+// `time(now:)` let simulator tests drive the view without real `UITouch` objects.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -47,62 +53,38 @@ import VisualCoreScenes
 import VisualCoreUI
 
 /// The UIKit input bridge of Ripple Clockwork: touches, hardware keys and VoiceOver or Switch Control actions in, the
-/// pure interaction's outputs out (see the file header).
+/// pure interaction's outputs out (see the file header). The body is `SceneInteractionView`'s; this class supplies the
+/// element models, the accessibility dispatch and the key titles.
 ///
 /// Cost: O(1) per touch or key plus the interaction's own cost; an accessibility refresh is O(pickables + gears).
 /// Deterministic: the same events, commands and updates give the same outputs, in the same order.
 @MainActor
-public final class RippleClockworkInputView: UIView {
-    /// The pure interaction (selection, pending turn, camera orbit) after the last event.
-    public private(set) var interaction: RippleClockworkInteraction
+public final class RippleClockworkInputView: SceneInteractionView<RippleClockworkInteraction> {
+    /// The pure interaction (selection, pending turn, camera orbit) after the last event: the base's `driver`, set
+    /// at init, so never absent.
+    ///
+    /// Range: an interaction of the level the view was made for. Cost: O(1) to read. Deterministic.
+    public var interaction: RippleClockworkInteraction { driver ?? initialInteraction }
 
-    /// Receives every output of the interaction, in order.
-    private let handler: @MainActor (ClockInteractionOutput) -> Void
+    /// The interaction the view was made with (the fallback of `interaction`; the base's `driver` is set at init).
+    private let initialInteraction: RippleClockworkInteraction
 
-    /// The snapshot of the last `update`, nil before the first.
-    private var snapshot: ClockSceneSnapshot?
-    /// The play state of the last `update`, nil before the first.
-    private var state: RippleClockworkState?
-    /// The tick of the last `update`.
-    private var tick: Int = 0
-    /// The pickables of `snapshot` (recomputed only when the snapshot changes).
+    /// The pickables of the last snapshot (recomputed only when the snapshot changes).
     private(set) var pickables: [Pickable] = []
 
-    /// Live touches, the focus and resign-active observers and the accessibility elements.
-    // R03-G05-06 T-010: plumbing in SceneInputHost
-    private let host: SceneInputHost = SceneInputHost()
-
-    /// The element model of the last accessibility refresh (internal; tests): one entry per controllable gear, hidden
-    /// entries included, frames already grown to the minimum touch target.
-    var accessibilityModel: [SceneElement] { host.elementModel }
-    /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    var objectElements: [UIAccessibilityElement] { host.objectElements }
     /// One read-only element per visible node, then per visible capsule, after the gear elements (internal; tests;
-    /// R03-G02-07): trait `.staticText`, framed at the part's projected bounds grown to the minimum touch target.
-    private(set) var partElements: [UIAccessibilityElement] = []
-    /// The part entries behind `partElements` (visible only), so an unchanged part layout keeps its elements.
-    private var partModel: [SceneElement] = []
-    /// Whether the container offers "Reset view" now (internal; tests).
-    var showsResetView: Bool { host.showsResetView }
-    /// True while the selection was made by moving accessibility focus onto a gear.
-    private var selectedByFocus: Bool = false
+    /// R03-G02-07): trait `.staticText`, framed at the part's projected bounds grown to the minimum touch target. The
+    /// base's `trailingObjectElements`.
+    var partElements: [UIAccessibilityElement] { trailingObjectElements }
 
     /// An input view driving `interaction`; `handler` receives every output. Nothing is delivered before the first
     /// `update(snapshot:state:tick:)`. Cost: O(1).
     public init(interaction: RippleClockworkInteraction,
                 handler: @escaping @MainActor (ClockInteractionOutput) -> Void) {
-        self.interaction = interaction
-        self.handler = handler
-        super.init(frame: .zero)
-        isMultipleTouchEnabled = true
-        isOpaque = false
-        backgroundColor = .clear
-        isAccessibilityElement = false
-        accessibilityIdentifier = "ripple-clockwork-input"
-        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
-        registerForTraitChanges(traits) { (view: RippleClockworkInputView, _: UITraitCollection) in
-            view.refreshAccessibility()
-        }
+        initialInteraction = interaction
+        super.init(accessibilityIdentifier: "ripple-clockwork-input", selectsOnFocus: true)
+        replaceDriver(interaction)
+        onOutput = { (output: ClockInteractionOutput) in handler(output) }
     }
 
     /// Not supported: the view is made in code only.
@@ -120,137 +102,45 @@ public final class RippleClockworkInputView: UIView {
     public func update(snapshot: ClockSceneSnapshot, state: RippleClockworkState, tick: Int) {
         if self.snapshot != snapshot {
             pickables = RippleClockworkPicking.pickables(level: interaction.level, snapshot: snapshot)
-            self.snapshot = snapshot
         }
-        self.state = state
-        self.tick = tick
-        refreshAccessibility()
+        setScene(snapshot: snapshot, state: state, tick: tick)
     }
 
-    // MARK: Test and presenter entry points (internal)
-
-    /// Sends one pointer event (view points, event timestamp) to the interaction and delivers its output; ignored
-    /// before the first update. The touch handlers call this; tests call it with synthetic events.
-    func send(_ event: PointerEvent) {
-        guard let snapshot, let state else { return }
-        let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
-        deliver(interaction.handle(event, viewport: viewport, snapshot: snapshot, state: state, tick: tick))
-    }
-
-    /// Sends one key command to the interaction and delivers its output; ignored before the first update. The key
-    /// command action calls this; tests call it directly.
-    func perform(_ command: ClockKeyCommand) {
-        guard let state else { return }
-        deliver(interaction.handle(command, state: state, tick: tick))
-    }
+    // MARK: Accessibility dispatch
 
     /// Routes one accessibility action of gear `id` (or "Reset view", id −1) exactly as VoiceOver and Switch Control
     /// do (research D8): increment and decrement select the gear first when it is not selected, then send pending up
     /// or pending down on a gear with a phase dial, faster or slower on a selector-only gear; activate selects the
     /// gear and sends apply on a dial gear; Faster and Slower select the gear, then shift; Undo, Redo, Restart and
     /// Check send their commands; reset view sends `resetView`.
-    func performAccessibility(id: Int, action: ControlAction) {
+    ///
+    /// Range: any id and action. Cost: O(1) plus the interaction's. Deterministic.
+    public override func performAccessibility(id: Int, action: ControlAction) {
         guard state != nil else { return }
         if case .activate = action, id == SceneAccessibility.resetViewID {
             perform(.resetView)
             return
         }
         guard let command = interaction.accessibilityCommand(action, gear: id) else { return }
-        switch command {
-        case .pendingUp, .pendingDown, .apply, .faster, .slower: focusGear(id)
-        default: break
-        }
+        if RippleClockworkInteraction.selectsFirst(command) { focusGear(id) }
         perform(command)
     }
 
     /// Accessibility focus moved onto gear `gear` (nil: off the gears): selects that gear when it is not selected;
-    /// nil clears the selection only when focus made it. The focus notification calls this; tests call it directly.
+    /// nil clears the selection only when focus made it (the base's "selected by focus" rule). The focus
+    /// notification reaches it through `accessibilityFocus(id:)`; tests call it directly.
     func accessibilityFocus(gear: Int?) {
-        guard let state else { return }
-        if let gear {
-            guard interaction.selection != gear else { return }
-            deliver(interaction.select(gear: gear, state: state))
-            selectedByFocus = true
-        } else if selectedByFocus {
-            selectedByFocus = false
-            guard interaction.selection != nil else { return }
-            deliver(interaction.select(gear: nil, state: state))
-        }
-    }
-
-    /// Advances the interaction's gesture timeouts (double tap) to `now`, the event-clock time in seconds the
-    /// presenter's frame passes in; delivers the output when anything happened. The presenter calls it once per
-    /// frame so the arbiter's double-tap window (0.3 s) expires on time; a tap itself resolves at release.
-    ///
-    /// Range: any time on the `UITouch.timestamp` clock; a non-finite time changes nothing. Cost: O(1) plus the
-    /// arbiter. Deterministic for the same events and times.
-    public func time(now: Double) {
-        let selection: Int? = interaction.selection, pending: ClockPendingTurn? = interaction.pending
-        let output: ClockInteractionOutput = interaction.time(now: now)
-        if Self.isQuiet(output), output.selection == selection, output.pending == pending { return }
-        deliver(output)
-    }
-
-    /// Cancels the gesture in progress (system cancel, teardown) and forgets every live touch: a twist ends with no
-    /// action and no pending turn from the drag.
-    ///
-    /// Range: any time. Cost: O(1). Deterministic.
-    public func cancelGesture() {
-        host.removeAllTouches()
-        deliver(interaction.cancel())
-    }
-
-    // MARK: Output
-
-    /// Refreshes the accessibility elements and hands `output` to the handler.
-    private func deliver(_ output: ClockInteractionOutput) {
-        if output.selection == nil { selectedByFocus = false }
-        refreshAccessibility()
-        handler(output)
-    }
-
-    /// True when `output` carries no action, no camera change and no feedback (the caller compares the selection
-    /// and the pending turn).
-    private static func isQuiet(_ output: ClockInteractionOutput) -> Bool {
-        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
+        accessibilityFocus(id: gear)
     }
 
     /// Selects gear `id` through `select(gear:state:)` when it is not the selected gear.
     private func focusGear(_ id: Int) {
-        guard let state, interaction.selection != id else { return }
-        deliver(interaction.select(gear: id, state: state))
-    }
-
-    // MARK: Touches
-
-    /// Sends the host's pointer events of `touches` in `phase` (oldest first, ties by pointer id, then position).
-    private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
-    }
-
-    /// Forwards new touches as `began`.
-    public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.began, touches) }
-    /// Forwards moved touches as `moved`.
-    public override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.moved, touches) }
-    /// Forwards lifted touches as `ended`.
-    public override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { forward(.ended, touches) }
-    /// Forwards cancelled touches as `cancelled`.
-    public override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        forward(.cancelled, touches)
+        apply { (current: inout RippleClockworkInteraction, state: RippleClockworkState) -> ClockInteractionOutput? in
+            current.selection != id ? current.select(gear: id, state: state) : nil
+        }
     }
 
     // MARK: Keys
-
-    /// True: the view takes the hardware key commands.
-    public override var canBecomeFirstResponder: Bool { true }
-
-    /// The 13 key commands of the `ClockKeyCommand.table` key table, in table order.
-    public override var keyCommands: [UIKeyCommand]? { Self.keyCommandTable }
-
-    /// The key commands, built once from the shared table (`SceneKeyCommands.make`).
-    private static let keyCommandTable: [UIKeyCommand] = SceneKeyCommands.make(
-        table: ClockKeyCommand.table, action: #selector(RippleClockworkInputView.handleKeyCommand(_:)),
-        title: RippleClockworkInputView.title(_:))
 
     /// The discoverability title of `command` (shown in the hardware-keyboard overlay). Cost: O(1). Deterministic.
     nonisolated static func title(_ command: ClockKeyCommand) -> String {
@@ -271,73 +161,23 @@ public final class RippleClockworkInputView: UIView {
         }
     }
 
-    /// The command of a UIKit key command made from `ClockKeyCommand.table`, nil for any other (internal; tests).
-    static func command(of key: UIKeyCommand) -> ClockKeyCommand? {
-        guard let row = SceneKeyCommands.index(of: key), row < ClockKeyCommand.table.count else { return nil }
-        return ClockKeyCommand.table[row].command
+    // MARK: Element models
+
+    /// The gear controls of the current state, framed by the snapshot's pickables through the interaction's camera
+    /// at the view's size and grown to the minimum touch target (`projectedElements(controls:framing:)`).
+    ///
+    /// Range: one entry per controllable gear, hidden entries included. Cost: O(pickables + gears). Deterministic.
+    public override func elementModel() -> [SceneElement] {
+        guard let state else { return [] }
+        return projectedElements(controls: interaction.controls(state: state), framing: pickables)
     }
 
-    /// The action of every key command: sends its `ClockKeyCommand`.
-    @objc private func handleKeyCommand(_ sender: UIKeyCommand) {
-        guard let command = Self.command(of: sender) else { return }
-        perform(command)
-    }
-
-    // MARK: View lifecycle
-
-    /// Entering a window observes accessibility focus and app deactivation and takes the keys; leaving it cancels
-    /// the gesture in progress and stops observing.
-    public override func didMoveToWindow() {
-        super.didMoveToWindow()
-        if window != nil {
-            host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
-                guard let self else { return }
-                self.accessibilityFocus(gear: self.host.elementID(for: identity))
-            }, onResign: { [weak self] in
-                self?.cancelGesture()
-            })
-            becomeFirstResponder()
-        } else {
-            host.stop()
-            if host.hasTouches { cancelGesture() }
-        }
-    }
-
-    /// Refreshes the accessibility frames when the size changes.
-    public override func layoutSubviews() {
-        super.layoutSubviews()
-        refreshAccessibility()
-    }
-
-    // MARK: Accessibility
-
-    /// Rebuilds the element model from the gear controls, the pickables, the interaction's camera and the view's
-    /// size and hands it to the host, which updates the existing UIKit elements in place when the visible gears, kinds
-    /// and actions are unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout change.
-    /// "Reset view" follows `orbit.isMoved`. The node and capsule elements (R03-G02-07) follow the gear elements (the
-    /// host's trailing elements) and are rebuilt only when their entries change.
-    func refreshAccessibility() {
-        guard snapshot != nil, let state else { return }
-        let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
-        let aspect: Double = viewport.y > 0 ? viewport.x / viewport.y : 1
-        let viewProjection: Mat4 = interaction.camera.viewProjection(aspect: aspect)
-        let minimum: Double = SceneTextSize.minimumTarget(for: traitCollection.preferredContentSizeCategory)
-        let model: [SceneElement] = interaction.controls(state: state)
-            .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
-            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
-        let reset: Bool = interaction.orbit.isMoved
-        let parts: [SceneElement] = Self.partControls(level: interaction.level)
-            .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
-            .filter { !$0.isHidden }
-            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
-        if parts != partModel {
-            partModel = parts
-            partElements = SceneInputHost.staticTextElements(for: parts, in: self)
-        }
-        host.refresh(model: model, showsResetView: reset, in: self, trailing: partElements) {
-            [weak self] (id: Int, action: ControlAction) in
-            self?.performAccessibility(id: id, action: action)
-        }
+    /// The node, then capsule controls of the level (`partControls(level:)`), framed the same way; the base keeps
+    /// one read-only element per visible part after the gears (R03-G02-07).
+    ///
+    /// Range: one entry per node and volume. Cost: O(pickables + parts). Deterministic.
+    public override func trailingElements() -> [SceneElement] {
+        projectedElements(controls: Self.partControls(level: interaction.level), framing: pickables)
     }
 
     /// The pickable id of node n: 100 + n, as `RippleClockworkPicking` numbers the node spheres (its constant is
@@ -366,5 +206,94 @@ public final class RippleClockworkInputView: UIView {
 
     /// An empty control set; the force-try cannot trap (no control, no duplicate), as Harmonic Helix's `noControls`.
     static let noPartControls: SceneControls = try! SceneControls([])
+}
+
+/// `RippleClockworkInteraction` as the driver of `SceneInteractionView` (R03-G06-06 T-R03G0606-038): `orbit`,
+/// `camera`, `handle`, `time` and `cancel` are the interaction's own; it does not re-frame on layout (the default).
+extension RippleClockworkInteraction: SceneInteractionDriving {
+    /// The container's "Reset view" id, −1 (`SceneAccessibility.resetViewID`, which is main-actor isolated).
+    fileprivate static let containerID: Int = -1
+
+    /// True when an accessibility action sending `command` selects its gear first: pending up or down, apply,
+    /// faster, slower (research D8).
+    ///
+    /// Range: any command. Cost: O(1). Deterministic.
+    static func selectsFirst(_ command: ClockKeyCommand) -> Bool {
+        switch command {
+        case .pendingUp, .pendingDown, .apply, .faster, .slower: return true
+        default: return false
+        }
+    }
+
+    /// One key command: the interaction's `handle(_:state:tick:)`.
+    ///
+    /// Range: any command. Cost: O(gears). Deterministic.
+    public mutating func command(_ command: ClockKeyCommand, state: RippleClockworkState,
+                                 tick: Int) -> ClockInteractionOutput {
+        handle(command, state: state, tick: tick)
+    }
+
+    /// The pure form of the view's accessibility dispatch, for host transcripts: activate on id −1 sends
+    /// `resetView`; otherwise the command is `accessibilityCommand(_:gear:)`, and pending up or down, apply, faster
+    /// and slower select gear `id` first when it is not selected. The output is the command's (the selection is
+    /// folded into it); no command changes nothing and returns the current selection and pending turn.
+    /// `RippleClockworkInputView` overrides `performAccessibility(id:action:)` and delivers the selection as its own
+    /// output instead of calling this.
+    ///
+    /// Range: any action and id. Cost: O(gears). Deterministic.
+    public mutating func accessibility(_ action: ControlAction, control id: Int, state: RippleClockworkState,
+                                       tick: Int) -> ClockInteractionOutput {
+        if case .activate = action, id == Self.containerID { return handle(.resetView, state: state, tick: tick) }
+        guard let command = accessibilityCommand(action, gear: id) else {
+            return ClockInteractionOutput(selection: selection, pending: pending)
+        }
+        if Self.selectsFirst(command), selection != id { _ = select(gear: id, state: state) }
+        return handle(command, state: state, tick: tick)
+    }
+
+    /// The selected gear, for the "selected by focus" rule.
+    ///
+    /// Range: nil or a gear index. Cost: O(1). Deterministic.
+    public var focusSelection: Int? { selection }
+
+    /// Selects gear `id` (nil: clears) through `select(gear:state:)`.
+    ///
+    /// Range: nil or any id. Cost: O(1). Deterministic.
+    public mutating func selectForFocus(_ id: Int?, state: RippleClockworkState) -> ClockInteractionOutput? {
+        select(gear: id, state: state)
+    }
+
+    /// True when `output` leaves no gear selected.
+    ///
+    /// Range: any output. Cost: O(1). Deterministic.
+    public static func clearsFocusSelection(_ output: ClockInteractionOutput) -> Bool {
+        output.selection == nil
+    }
+
+    /// True when `output` carries no action, no camera change and no feedback and leaves the selection and the
+    /// pending turn of `before` unchanged.
+    ///
+    /// Range: any output. Cost: O(1). Deterministic.
+    public static func isQuiet(_ output: ClockInteractionOutput, before: RippleClockworkInteraction) -> Bool {
+        output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
+            && output.selection == before.selection && output.pending == before.pending
+    }
+
+    /// The command "Reset view" on the container sends: `.resetView`.
+    ///
+    /// Range: `.resetView`. Cost: O(1). Deterministic.
+    public static var resetViewCommand: ClockKeyCommand { .resetView }
+
+    /// The hardware-key table: `ClockKeyCommand.table` (13 rows).
+    ///
+    /// Range: the table's rows. Cost: O(1). Deterministic.
+    public static var keyBindings: [SceneKeyBinding<ClockKeyCommand>] { ClockKeyCommand.table }
+
+    /// The discoverability title of `command`: `RippleClockworkInputView.title(_:)`.
+    ///
+    /// Range: any command. Cost: O(1). Deterministic.
+    public static func keyTitle(_ command: ClockKeyCommand) -> String {
+        RippleClockworkInputView.title(command)
+    }
 }
 #endif

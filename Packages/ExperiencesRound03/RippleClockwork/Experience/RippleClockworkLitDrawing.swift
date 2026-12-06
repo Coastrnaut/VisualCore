@@ -65,6 +65,16 @@
 // camera preamble and uniforms of `drawLit` are `LitProgramUniforms.frame` and `LitProgramUniforms.setCamera` (the
 // same matrix, floats and eye; `u_mvp` and `u_eye` are active in every class's program, so `setIfPresent` makes the
 // same GL calls as `set`).
+//
+// Shared presentation glue — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the drawing is a `GlowLitScene`
+// (its glow is `look.glow?.setting`), so `RippleClockworkPresentation.litDrawing(of:)` and
+// `apply(_:reduceFlashing:to:)` forward to that protocol's extension (the same `setLook`, `setReduceFlashing` and
+// `applyGlow` calls). The part table and lifecycle stay in this file rather than move onto `LitPartDrawing` and
+// `LitDrawingLifecycle`: the ripple sheet fails alone (a sheet build that throws only sets `sheetReason` and every
+// part still draws lit, where a shared-drawing build that throws starts the unlit fallback), and the counters split
+// parts from the sheet (`partBuilds` and the seam `failAfterBuildsForTesting` count part builds only, `sheetBuilds`
+// and `rendererBuilds` add the sheet, `gpuParts` leaves it out), so the shared types would change the sheet's failure
+// path, PROBE counts and reason texts.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -569,7 +579,7 @@ public enum RippleClockworkPresentation {
     /// The lit drawing inside a scene made by `scene(...)` or `RippleClockworkLitDrawing.effectScene(...)`; nil for
     /// any other scene.
     public static func litDrawing(of scene: EffectScene) -> RippleClockworkLitDrawing? {
-        scene.content as? RippleClockworkLitDrawing
+        RippleClockworkLitDrawing.litDrawing(of: scene)
     }
 
     /// Switches a scene made by `scene(...)` to quality `tier` (a governor step): the drawing's look uniforms, the glow
@@ -583,13 +593,19 @@ public enum RippleClockworkPresentation {
         apply(look, reduceFlashing: reduceFlashing, to: scene)
     }
 
-    /// Switches a scene made by `scene(...)` to `look` (see `apply(tier:reduceFlashing:to:)`). Cost: O(1).
+    /// Switches a scene made by `scene(...)` to `look` (see `apply(tier:reduceFlashing:to:)`; the shared
+    /// `GlowLitScene.apply(_:reduceFlashing:to:)`). Cost: O(1).
     public static func apply(_ look: ClockLook, reduceFlashing: Bool, to scene: EffectScene) {
-        if let lit = litDrawing(of: scene) {
-            lit.setLook(look)
-            lit.setReduceFlashing(reduceFlashing)
-        }
-        scene.applyGlow(look.glow?.setting, reduceFlashing: reduceFlashing)
+        RippleClockworkLitDrawing.apply(look, reduceFlashing: reduceFlashing, to: scene)
+    }
+}
+
+extension RippleClockworkLitDrawing: GlowLitScene {
+    /// The shared glow setting of `look`: `look.glow?.setting` (`GlowLitScene`: `litDrawing(of:)` and
+    /// `apply(_:reduceFlashing:to:)`, a governor step: the drawing's look, its Reduce Flashing record, the glow graph
+    /// assigned only when it changes, `bypassEffects` and the scene's own limiter off). Cost: O(1).
+    public static func glow(of look: ClockLook) -> GlowSetting? {
+        look.glow?.setting
     }
 }
 #endif

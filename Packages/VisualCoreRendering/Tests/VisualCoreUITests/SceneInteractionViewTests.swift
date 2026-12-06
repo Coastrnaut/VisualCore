@@ -6,8 +6,15 @@
 // forgets the touches; synthetic touches go through `SceneInputHost` (oldest first, smallest free id); the key
 // commands follow the driver's table; every delivery refreshes the elements before `onOutput` sees the output; a
 // layout without a touch down re-frames the driver; leaving the window with a touch down cancels the gesture.
+//
+// R03-G06-06 T-R03G0606-038 (agent Q): the "selected by focus" rule (`selectsOnFocus`: focus selects a control that
+// is not selected, focus leaving the controls clears only a selection focus made, an output that clears the selection
+// forgets it, off by default) and the trailing read-only elements (`trailingElements()`: one static-text element per
+// visible entry after the control elements, the same objects while the entries are unchanged), plus the protocol's
+// default focus hooks (`SceneInteractionFocusTrailingTests`, swift-testing).
 #if os(iOS)
 import CoreGraphics
+import Testing
 import UIKit
 import VisualCoreMath
 import VisualCoreScenes
@@ -111,6 +118,18 @@ struct FakeSceneDriver: SceneInteractionDriving {
 
     static func keyTitle(_ command: FakeSceneCommand) -> String {
         command == .apply ? "Apply" : "Reset view"
+    }
+
+    var focusSelection: Int? { selection }
+
+    mutating func selectForFocus(_ id: Int?, state: Int) -> FakeSceneOutput? {
+        log.append("focus \(id.map { String($0) } ?? "nil") st\(state)")
+        selection = id
+        return FakeSceneOutput(actions: ["focus"], selection: selection)
+    }
+
+    static func clearsFocusSelection(_ output: FakeSceneOutput) -> Bool {
+        output.selection == nil
     }
 }
 
@@ -393,6 +412,211 @@ final class SceneInteractionViewTests: XCTestCase {
         view.removeFromSuperview()
         XCTAssertEqual(view.driver?.log.filter { $0 == "cancel" }.count, 1, "no touch down: nothing to cancel")
         XCTAssertTrue(view.focusRequests.isEmpty)
+    }
+}
+
+/// A driver that keeps every protocol default (no re-frame, no focus selection): only the requirements without one.
+struct MinimalSceneDriver: SceneInteractionDriving {
+    typealias Snapshot = Int
+    typealias State = Int
+
+    var orbit: BoundedOrbit = BoundedOrbit(limits: FakeSceneDriver.limits)
+
+    var camera: OrbitCamera { orbit.camera }
+
+    mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: Int, state: Int,
+                         tick: Int) -> FakeSceneOutput {
+        FakeSceneOutput()
+    }
+
+    mutating func command(_ command: FakeSceneCommand, state: Int, tick: Int) -> FakeSceneOutput {
+        FakeSceneOutput()
+    }
+
+    mutating func accessibility(_ action: ControlAction, control id: Int, state: Int, tick: Int) -> FakeSceneOutput {
+        FakeSceneOutput()
+    }
+
+    mutating func time(now: Double) -> FakeSceneOutput { FakeSceneOutput() }
+
+    mutating func cancel() -> FakeSceneOutput { FakeSceneOutput() }
+
+    static func isQuiet(_ output: FakeSceneOutput, before: MinimalSceneDriver) -> Bool { true }
+
+    static var resetViewCommand: FakeSceneCommand { .resetView }
+
+    static var keyBindings: [SceneKeyBinding<FakeSceneCommand>] { [] }
+
+    static func keyTitle(_ command: FakeSceneCommand) -> String { "" }
+}
+
+/// A game view over the fake driver that keeps the base's focus rule: one adjustable control (id 0, a sphere at the
+/// origin) and, after it, the trailing read-only entries "Plate" (id 100, a sphere at the origin) and "Far" (id 101,
+/// a sphere far outside the view, so hidden).
+final class FocusSceneInputView: SceneInteractionView<FakeSceneDriver> {
+    /// The label of the visible trailing entry; a change makes new trailing elements.
+    var plateLabel: String = "Plate"
+
+    /// A view named "focus-scene-input" with the "selected by focus" rule on or off.
+    init(selectsOnFocus: Bool) {
+        super.init(accessibilityIdentifier: "focus-scene-input", selectsOnFocus: selectsOnFocus)
+    }
+
+    /// Not supported: the view is made in code only.
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("FocusSceneInputView is made in code only")
+    }
+
+    /// The game's update: a new driver for level 1 once, then the scene.
+    func update(snapshot: Int, state: Int) {
+        if driver == nil { replaceDriver(FakeSceneDriver(level: 1)) }
+        setScene(snapshot: snapshot, state: state, tick: state)
+    }
+
+    override func elementModel() -> [SceneElement] {
+        guard let control = try? ObjectControl(id: 0, label: "Ball", value: "v", kind: .adjustable) else { return [] }
+        return projectedElements(controls: [control],
+                                 framing: [Pickable(id: 0, shape: .sphere(center: Vec3(0, 0, 0), radius: 0.5))])
+    }
+
+    override func trailingElements() -> [SceneElement] {
+        var list: [ObjectControl] = []
+        if let plate = try? ObjectControl(id: 100, label: plateLabel) { list.append(plate) }
+        if let far = try? ObjectControl(id: 101, label: "Far") { list.append(far) }
+        guard let set = try? SceneControls(list) else { return [] }
+        let framing: [Pickable] = [
+            Pickable(id: 100, shape: .sphere(center: Vec3(0, 0, 0), radius: 0.5)),
+            Pickable(id: 101, shape: .sphere(center: Vec3(1_000, 0, 0), radius: 0.5)),
+        ]
+        return projectedElements(controls: set, framing: framing)
+    }
+}
+
+/// The delivered outputs of a focus view, in order.
+@MainActor
+final class FocusOutputLog {
+    var items: [FakeSceneOutput] = []
+}
+
+@Suite("SceneInteractionView focus rule and trailing elements")
+@MainActor
+struct SceneInteractionFocusTrailingTests {
+    /// A 320 × 480 focus view at its first scene (snapshot 10, state 3), logging its outputs.
+    static func makeView(selectsOnFocus: Bool) -> (view: FocusSceneInputView, log: FocusOutputLog) {
+        let view: FocusSceneInputView = FocusSceneInputView(selectsOnFocus: selectsOnFocus)
+        view.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
+        let log: FocusOutputLog = FocusOutputLog()
+        view.onOutput = { (output: FakeSceneOutput) in log.items.append(output) }
+        view.update(snapshot: 10, state: 3)
+        return (view, log)
+    }
+
+    @Test("focus selects a control once and leaving the controls clears the selection focus made")
+    func focusSelectsAndLeavingClears() {
+        let made: (view: FocusSceneInputView, log: FocusOutputLog) = Self.makeView(selectsOnFocus: true)
+        let view: FocusSceneInputView = made.view
+        #expect(view.selectsOnFocus)
+        view.accessibilityFocus(id: 0)
+        #expect(view.driver?.selection == 0, "focus selected control 0")
+        #expect(view.selectedByFocus, "the selection is marked as made by focus")
+        #expect(made.log.items == [FakeSceneOutput(actions: ["focus"], selection: 0)])
+        view.accessibilityFocus(id: 0)
+        #expect(made.log.items.count == 1, "focus on the selected control delivers nothing")
+        view.accessibilityFocus(id: nil)
+        #expect(view.driver?.selection == nil, "focus leaving the controls cleared the selection")
+        #expect(!view.selectedByFocus)
+        #expect(made.log.items.count == 2)
+        view.accessibilityFocus(id: nil)
+        #expect(made.log.items.count == 2, "a second focus move off the controls delivers nothing")
+        #expect(view.driver?.log == ["focus 0 st3", "focus nil st3"])
+    }
+
+    @Test("focus leaving the controls keeps a selection that focus did not make")
+    func focusKeepsOtherSelections() {
+        let made: (view: FocusSceneInputView, log: FocusOutputLog) = Self.makeView(selectsOnFocus: true)
+        made.view.performAccessibility(id: 0, action: .increment)
+        #expect(made.view.driver?.selection == 0, "increment selected control 0")
+        #expect(!made.view.selectedByFocus)
+        made.view.accessibilityFocus(id: nil)
+        #expect(made.view.driver?.selection == 0, "the selection stays")
+        #expect(made.log.items.count == 1, "nothing delivered for the focus move")
+    }
+
+    @Test("an output that clears the selection forgets that focus made it")
+    func clearingOutputForgetsFocus() {
+        let made: (view: FocusSceneInputView, log: FocusOutputLog) = Self.makeView(selectsOnFocus: true)
+        made.view.accessibilityFocus(id: 0)
+        #expect(made.view.selectedByFocus)
+        made.view.apply { (driver: inout FakeSceneDriver, _: Int) -> FakeSceneOutput? in
+            driver.selection = nil
+            return FakeSceneOutput(actions: ["clear"], selection: nil)
+        }
+        #expect(!made.view.selectedByFocus, "the cleared selection is no longer focus-made")
+        made.view.accessibilityFocus(id: nil)
+        #expect(made.log.items.count == 2, "focus leaving delivers nothing more")
+    }
+
+    @Test("the rule is off by default and before a scene")
+    func ruleOffByDefault() {
+        let off: (view: FocusSceneInputView, log: FocusOutputLog) = Self.makeView(selectsOnFocus: false)
+        #expect(!off.view.selectsOnFocus)
+        off.view.accessibilityFocus(id: 0)
+        #expect(off.view.driver?.selection == nil, "no selection without the rule")
+        #expect(off.log.items.isEmpty)
+        let early: FocusSceneInputView = FocusSceneInputView(selectsOnFocus: true)
+        early.selectOnFocus(id: 0)
+        #expect(early.driver == nil, "nothing happens before a driver and a state")
+        #expect(!early.selectedByFocus)
+    }
+
+    @Test("trailing entries become read-only elements after the controls, kept while unchanged")
+    func trailingElementsFollowTheControls() throws {
+        let view: FocusSceneInputView = Self.makeView(selectsOnFocus: true).view
+        #expect(view.trailingObjectElements.count == 1, "the hidden entry has no element")
+        let plate: UIAccessibilityElement = try #require(view.trailingObjectElements.first)
+        #expect(plate.accessibilityLabel == "Plate")
+        #expect(plate.accessibilityTraits == .staticText)
+        #expect(plate.accessibilityCustomActions?.isEmpty ?? true, "read-only: no actions")
+        let listed: [NSObject] = (view.accessibilityElements ?? []).compactMap { $0 as? NSObject }
+        let expected: [NSObject] = view.objectElements + view.trailingObjectElements
+        #expect(listed.count == expected.count)
+        for (shown, wanted) in zip(listed, expected) {
+            #expect(shown === wanted, "controls first, then the trailing elements")
+        }
+        view.refreshAccessibility()
+        #expect(view.trailingObjectElements.first === plate, "unchanged entries keep the same element")
+        view.plateLabel = "Plate 2"
+        view.refreshAccessibility()
+        let renamed: UIAccessibilityElement = try #require(view.trailingObjectElements.first)
+        #expect(renamed !== plate, "changed entries make new elements")
+        #expect(renamed.accessibilityLabel == "Plate 2")
+    }
+
+    @Test("a view without trailing entries lists only its controls")
+    func noTrailingByDefault() {
+        let view: FakeSceneInputView = FakeSceneInputView()
+        view.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
+        view.update(level: 1, snapshot: 10, state: 3)
+        #expect(view.trailingObjectElements.isEmpty)
+        #expect((view.accessibilityElements ?? []).count == view.objectElements.count)
+    }
+
+    @Test("the protocol's focus defaults select nothing")
+    func protocolFocusDefaults() {
+        var driver: MinimalSceneDriver = MinimalSceneDriver()
+        #expect(driver.focusSelection == nil)
+        #expect(driver.selectForFocus(0, state: 3) == nil)
+        #expect(!MinimalSceneDriver.clearsFocusSelection(FakeSceneOutput()))
+        let view: SceneInteractionView<MinimalSceneDriver> =
+            SceneInteractionView<MinimalSceneDriver>(accessibilityIdentifier: "minimal", selectsOnFocus: true)
+        view.replaceDriver(driver)
+        view.setScene(snapshot: 1, state: 2, tick: 2)
+        var delivered: Int = 0
+        view.onOutput = { (_: FakeSceneOutput) in delivered += 1 }
+        view.accessibilityFocus(id: 0)
+        #expect(delivered == 0, "a nil focus output delivers nothing")
+        #expect(!view.selectedByFocus)
     }
 }
 #endif

@@ -70,6 +70,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreUI
 @testable import HarmonicArchipelagoExperience
 
 /// Forwards the play actions of an input view's outputs to a port and keeps what was sent (test only; the shared
@@ -166,9 +167,9 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
                 guard has, let hit = HarmonicArchipelagoInputTests.controlTouch(fixture, island: island, kind: kind,
                                                                                 camera: camera) else { continue }
                 let events: [PointerEvent] = kind == .phase
-                    ? HarmonicArchipelagoInputTests.twistDrag(from: hit.touch, twist: hit.twist, arc: arc,
-                                                              moves: Self.dragMoves)
-                    : HarmonicArchipelagoInputTests.drag(from: hit.touch, step: Vec2(arc, 0), moves: Self.dragMoves)
+                    ? ScenePointerScript.twist(from: hit.touch, twist: hit.twist, arc: arc,
+                                                              moves: Self.dragMoves).events
+                    : ScenePointerScript.drag(from: hit.touch, step: Vec2(arc, 0), moves: Self.dragMoves)
                 return (hit.touch, events)
             }
         }
@@ -235,7 +236,7 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
         let id: Int = try Self.elementID(shell, island: island)
         let made: (view: HarmonicArchipelagoInputView, forwarder: ArchipelagoPortForwarder) =
             try Self.inputView(for: shell)
-        let found: UIAccessibilityElement? = HarmonicArchipelagoInputTests.elements(made.view)[id]
+        let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[id]
         let element: UIAccessibilityElement = try #require(found, "control \(id) has an accessibility element")
         element.accessibilityIncrement()
         _ = element.accessibilityActivate()

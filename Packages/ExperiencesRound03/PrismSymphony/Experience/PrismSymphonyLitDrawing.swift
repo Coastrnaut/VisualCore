@@ -51,6 +51,12 @@
 //   default) draws the reduced beat unchanged.
 // - `setCelebration(factor:)` stores the solve celebration glow (`GuideCelebration.glowFactor(t:reduced:)`); voice
 //   and ring draws scale their emissive core `u_core` by it. 1 (the default) writes nothing extra.
+//
+// Shared glue — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a
+// `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
+// `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
+// `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those protocols' extensions with the same calls
+// (`PrismSymphonyPresentation.litDrawing(of:)` and `apply(_:reduceFlashing:to:)` forward to them).
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -72,16 +78,11 @@ import VisualCoreScenes
 /// beat or ring-state change sets uniforms only. Deterministic: the same snapshot, level, settings, look, beat, camera,
 /// size and context give the same pixels; nothing reads time or randomness.
 @MainActor
-public final class PrismSymphonyLitDrawing: RenderScene {
+public final class PrismSymphonyLitDrawing: LitPartRenderScene {
     /// The failure injected by the test seams.
     struct InjectedFailure: Error, CustomStringConvertible {
         let description: String
     }
-
-    /// Why the unlit drawing draws instead of the lit one; nil while the lit path draws. Set when a part program (or
-    /// another lit GPU object) cannot be built, a lit draw throws or the setup seam is on; cleared by the next `setup`
-    /// (a new context).
-    public var fallbackReason: String? { life.fallbackReason }
 
     /// Why at least one voice is drawn at its constant source hue h(v, 0) instead of its hue colouring; nil while
     /// every voice is coloured. Set by the colouring of the current snapshot and settings.
@@ -101,32 +102,10 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     /// drawing's own pixels do not depend on it).
     public private(set) var reduceFlashing: Bool
 
-    /// The number of lit part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
-    /// `teardown` or a fallback and before the first frame. Cost: O(1).
-    public var gpuParts: Int { parts.gpuParts }
-
-    /// Test seam (internal): when true, `setup` starts the unlit fallback as if a program had failed (forwarded to
-    /// the shared lifecycle).
-    var failSetupForTesting: Bool {
-        get { life.failSetupForTesting }
-        set { life.failSetupForTesting = newValue }
-    }
-    /// Test seam (internal): when set, building the part renderer after this many part builds in total throws, so the
-    /// drawing takes the fallback path (forwarded to the shared drawing).
-    var failAfterBuildsForTesting: Int? {
-        get { parts.failAfterBuildsForTesting }
-        set { parts.failAfterBuildsForTesting = newValue }
-    }
-    /// Lit part renderers built since creation (internal; lets the tests prove that an update rebuilds only changed
-    /// parts).
-    var partBuilds: Int { parts.partBuilds }
-    /// Program requests that found no live program of their class since the last release (internal): at most one per
-    /// class (4) between two releases.
-    var programBuilds: Int { parts.programBuilds }
-    /// The superseded renderers held until the next release (internal; tests check the limit).
-    var retiredCount: Int { parts.retiredCount }
-    /// The owned unlit drawing while falling back (internal; tests).
-    var fallback: PrismSymphonyGeometryDrawing? { life.fallback }
+    /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the unlit `fallback`, `gpuParts`, the build
+    /// counters (`partBuilds`, `programBuilds`, `retiredCount`) and the seams `failSetupForTesting` and
+    /// `failAfterBuildsForTesting` (T-R03G0606-040). Cost: O(1).
+    public var litLifecycle: any LitLifecycleControl<PrismSymphonyGeometryDrawing> { life }
     /// The ring states of the current level and settings (internal; tests).
     private(set) var ringStates: PrismRingStates
     /// The voice meshes handed to the shared drawing, by voice index (internal; tests).
@@ -326,33 +305,10 @@ public final class PrismSymphonyLitDrawing: RenderScene {
 
     // MARK: RenderScene
 
-    /// Drops an earlier fallback (a new context is a new attempt), asks the shared drawing to sync on the next frame
-    /// and observes the memory warning; with the setup seam on it starts the fallback. The renderers are built on the
-    /// first frame. Never throws in practice.
-    public func setup(_ context: RenderContext) throws {
-        life.setup(context, unlit: { self.unlitDrawing() }, onMemoryWarning: { [weak self] in self?.releaseGPU() })
-    }
-
-    /// Nothing depends on the size: the aspect is read every frame and the owned target follows the context's size.
-    public func resize(_ context: RenderContext) {
-        fallback?.resize(context)
-    }
-
-    /// Draws the snapshot lit into `context.framebuffer`: the black clear, then link, prism, ring and voice parts with
-    /// depth testing, then the colour blit. While falling back, or when a build or draw fails now, the unlit drawing
-    /// draws instead. Never throws in practice.
-    public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        try life.render(context, frame: frame, content: snapshot, unlit: { self.unlitDrawing() },
-                        drawLit: { (context: RenderContext, _: PrismSceneSnapshot) throws in
-                            try self.drawLit(context)
-                        })
-    }
-
-    /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
-    /// warning.
-    public func teardown(_ context: RenderContext) {
-        life.teardown(context)
-    }
+    /// What a lit frame draws (`LitPartRenderScene`, T-R03G0606-040); nil draws the black clear. The `RenderScene`
+    /// methods come from `LitPartRenderScene`: the lit parts with depth testing and the colour blit, the unlit
+    /// drawing while falling back. Cost: O(1).
+    public var litContent: PrismSceneSnapshot? { snapshot }
 
     // MARK: Colouring
 
@@ -414,14 +370,17 @@ public final class PrismSymphonyLitDrawing: RenderScene {
 
     /// The unlit drawing of the snapshot that the shared lifecycle sets up when the lit path fails (when its setup
     /// throws, no fallback is kept and `render` draws the black clear).
-    private func unlitDrawing() -> PrismSymphonyGeometryDrawing? {
+    public func unlitDrawing() -> PrismSymphonyGeometryDrawing? {
         PrismSymphonyGeometryDrawing(snapshot: snapshot)
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
     /// beat (filtered by the comfort, R03-G03-07), (for rings) the junction's sounded state and chord colour, the
     /// selection highlight (R03-G03-06) and the clue (R03-G03-07).
-    private func drawLit(_ context: RenderContext) throws {
+    /// Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`); the snapshot drawn is the
+    /// drawing's own (`litContent`).
+    /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
+    public func drawLit(_ context: RenderContext, content _: PrismSceneSnapshot) throws {
         let camera: OrbitCamera = self.camera ?? PrismSymphonySceneCompiler.camera(snapshot)
         let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: context.pixelWidth,
                                                                    height: context.pixelHeight)
@@ -487,7 +446,7 @@ public enum PrismSymphonyPresentation {
     /// The lit drawing inside a scene made by `scene(...)` or `PrismSymphonyLitDrawing.effectScene(...)`; nil for any
     /// other scene.
     public static func litDrawing(of scene: EffectScene) -> PrismSymphonyLitDrawing? {
-        scene.content as? PrismSymphonyLitDrawing
+        PrismSymphonyLitDrawing.litDrawing(of: scene)
     }
 
     /// Switches a scene made by `scene(...)` to quality `tier` (a governor step): the drawing's look uniforms, the glow
@@ -504,11 +463,16 @@ public enum PrismSymphonyPresentation {
     /// Switches a scene made by `scene(...)` to `look` (see `apply(tier:reduceFlashing:to:)`). Cost: O(1), or
     /// O(voice vertices) when the cross-over length changes.
     public static func apply(_ look: PrismLook, reduceFlashing: Bool, to scene: EffectScene) {
-        if let lit = litDrawing(of: scene) {
-            lit.setLook(look)
-            lit.setReduceFlashing(reduceFlashing)
-        }
-        scene.applyGlow(look.glow, reduceFlashing: reduceFlashing)
+        PrismSymphonyLitDrawing.apply(look, reduceFlashing: reduceFlashing, to: scene)
+    }
+}
+
+extension PrismSymphonyLitDrawing: GlowLitScene {
+    /// The shared glow setting of `look` (`GlowLitScene`: `litDrawing(of:)` and `apply(_:reduceFlashing:to:)`, a
+    /// governor step: the drawing's look, its Reduce Flashing record, the glow graph assigned only when it changes,
+    /// `bypassEffects` and the scene's own limiter off). Cost: O(1).
+    public static func glow(of look: PrismLook) -> GlowSetting? {
+        look.glow
     }
 }
 #endif

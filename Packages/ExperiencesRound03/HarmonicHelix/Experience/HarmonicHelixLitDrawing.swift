@@ -50,6 +50,19 @@
 // stays too (T-R03G0505-033): the vertex stage takes `u_model`, `u_view` and `u_projection` separately, not one
 // `u_mvp`, and the light uniforms have other names and packing (`u_keyLight`, `u_specular` vec2), so
 // `LitProgramUniforms.frame`, `setCamera` and `setLight` would change the GL calls and the shader pins.
+//
+// The shared lit lifecycle — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the part table that this file
+// held privately (renderers, retired renderers, the depth target, sync, release, the fallback hand-over, the memory
+// warning) is the shared `LitPartDrawing<PartKey>` inside a `LitDrawingLifecycle`, and the drawing is a
+// `LitPartRenderScene`, so `setup`, `resize`, `render`, `teardown`, `fallbackReason`, `fallback`, `gpuParts` and
+// `partBuilds` come from that protocol's extension. The steps and GL calls are the former ones: the part class is the
+// program class (`HelixPartClass.rawValue`), the programs are the same vertex stage and pre-expanded fragments
+// (`LitProgramSource.expanded`), the target is the same RGBA8 + depth target labelled "harmonic-helix-lit" cleared
+// black with depth 1, the retire limit is the same 16, and the lit draw skips the shared draw's own sync
+// (`syncFirst: false`) so the retired limit is checked once per frame as before. `failProgramForTesting` sets the
+// shared refusal seam with the former text "program build refused by the test seam"; the lifecycle's setup seam
+// (`failSetupForTesting`, off) and build seam (`failAfterBuildsForTesting`, nil) are new and unused by default. The
+// presentation's glow wiring stays (see above).
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -68,17 +81,15 @@ import VisualCoreScenes
 /// Cost per frame: one draw per part plus a clear and a blit. Rebuilds are lazy and limited to changed parts; a look
 /// change sets uniforms only. Deterministic: the same snapshot, look, camera, size and context give the same pixels.
 @MainActor
-public final class HarmonicHelixLitDrawing: RenderScene {
-    typealias PartKey = HarmonicHelixGeometryDrawing.PartKey
-
-    /// The failure injected by the test seam.
-    struct InjectedFailure: Error, CustomStringConvertible {
-        let description: String
+public final class HarmonicHelixLitDrawing: LitPartRenderScene {
+    /// A lit part's identity across snapshots: its kind and its index within the kind (the shared drawing's key; the
+    /// same identity as `HarmonicHelixGeometryDrawing.PartKey`).
+    struct PartKey: Hashable, Sendable {
+        /// The part's kind.
+        let kind: HelixPartKind
+        /// The part's index within its kind.
+        let index: Int
     }
-
-    /// Why the unlit drawing draws instead of the lit one; nil while the lit path draws. Set when a program (or
-    /// another lit GPU object) cannot be built or a lit draw throws; cleared by the next `setup` (a new context).
-    public private(set) var fallbackReason: String?
 
     /// The camera of every frame; nil frames the snapshot with `HelixSceneFraming.camera` (the stills' camera). The
     /// unlit fallback always uses `HelixSceneFraming.camera`.
@@ -105,31 +116,46 @@ public final class HarmonicHelixLitDrawing: RenderScene {
     /// Whether parts draw their clues (internal; tests); set by `setClues(level:on:)`.
     private(set) var cluesOn: Bool = false
 
-    /// The number of lit part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
-    /// `teardown` or a fallback and before the first frame.
-    public var gpuParts: Int { renderers.count }
+    #if DEBUG || VISUALCORE_AUTOMATION
+    /// Test seam (internal): when true, every renderer build throws "program build refused by the test seam" as if
+    /// program creation had failed, so the drawing takes the fallback path (the shared drawing's
+    /// `refuseBuildsForTesting`).
+    var failProgramForTesting: Bool {
+        get { parts.refuseBuildsForTesting != nil }
+        set { parts.refuseBuildsForTesting = newValue ? "program build refused by the test seam" : nil }
+    }
+    #endif
 
-    /// Test seam (internal): when true, the next renderer build throws as if program creation had failed, so the
-    /// drawing takes the fallback path.
-    var failProgramForTesting: Bool = false
-    /// Lit part renderers built since creation (internal; lets the tests prove that an update rebuilds only changed
-    /// parts).
-    private(set) var partBuilds: Int = 0
-    /// The owned unlit drawing while falling back (internal; tests).
-    private(set) var fallback: HarmonicHelixGeometryDrawing?
+    /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the unlit `fallback`, `gpuParts` (0 …
+    /// the snapshot's part count; 0 after `releaseGPU()`, `teardown` or a fallback and before the first frame) and
+    /// `partBuilds` (lit part renderers built since creation). Cost: O(1).
+    public var litLifecycle: any LitLifecycleControl<HarmonicHelixGeometryDrawing> { life }
 
     private var snapshot: HelixSceneSnapshot
-    private var renderers: [PartKey: ShaderMeshRenderer] = [:]
-    private var retired: [ShaderMeshRenderer] = []
-    private var target: RenderTarget?
-    private var registry: ResourceRegistry?
-    private var builtGeneration: Int?
-    private var needsSync: Bool = true
-    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
-    private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
+    /// The snapshot's parts by key: the role a part draw reads (the last part of a repeated key, whose renderer the
+    /// shared drawing keeps).
+    private var partsByKey: [PartKey: HelixScenePart] = [:]
+    private let parts: LitPartDrawing<PartKey>
+    /// The shared lit drawing lifecycle: setup, render with the unlit fallback, teardown (`litLifecycle`).
+    private let life: LitDrawingLifecycle<PartKey, HarmonicHelixGeometryDrawing>
 
     /// The draw order of the part classes: matte (volumes, markers), spirals, rings.
     static let classOrder: [HelixPartClass] = [.matte, .spiral, .ring]
+
+    /// `classOrder` as the shared drawing's program classes (`HelixPartClass.rawValue`).
+    private static let programOrder: [Int] = classOrder.map { (partClass: HelixPartClass) -> Int in
+        partClass.rawValue
+    }
+
+    /// The program of class `classIndex` (a `HelixPartClass.rawValue`): the shared vertex stage and the class's
+    /// fragment with its VisualCore includes expanded, under the former stage names. Cost: O(text). Deterministic.
+    private nonisolated static func programSource(classIndex: Int) -> LitProgramSource {
+        let partClass: HelixPartClass = HelixPartClass(rawValue: classIndex) ?? .matte
+        return LitProgramSource.expanded(vertex: HarmonicHelixShaders.vertex,
+                                         fragment: HarmonicHelixShaders.fragment(partClass: partClass),
+                                         vertexName: HarmonicHelixShaders.vertexName,
+                                         fragmentName: HarmonicHelixShaders.fragmentName(partClass: partClass))
+    }
 
     /// A lit drawing of `snapshot` with `look` through `camera` (nil: `HelixSceneFraming.camera` of each snapshot);
     /// no GPU work happens before the host's `setup` and first frame. Cost: O(1).
@@ -137,6 +163,12 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         self.snapshot = snapshot
         self.look = look
         self.camera = camera
+        self.parts = LitPartDrawing<PartKey>(label: "harmonic-helix-lit") { (classIndex: Int) -> LitProgramSource in
+            HarmonicHelixLitDrawing.programSource(classIndex: classIndex)
+        }
+        self.life = LitDrawingLifecycle<PartKey, HarmonicHelixGeometryDrawing>(parts: self.parts)
+        parts.clearColor = Vec4(0, 0, 0, 1)
+        hand(snapshot)
     }
 
     /// Replaces the snapshot; the next frame rebuilds only the parts whose mesh changed (and retires parts that no
@@ -144,8 +176,24 @@ public final class HarmonicHelixLitDrawing: RenderScene {
     /// uploaded one (O(vertices)).
     public func update(snapshot: HelixSceneSnapshot) {
         self.snapshot = snapshot
-        needsSync = true
+        hand(snapshot)
         fallback?.update(snapshot)
+    }
+
+    /// Hands the snapshot's parts, keyed by (kind, index), to the shared drawing in snapshot order with their class's
+    /// program class, and keeps them by key for the part draws. No GL call. Cost: O(parts).
+    private func hand(_ snapshot: HelixSceneSnapshot) {
+        var list: [LitPart<PartKey>] = []
+        var byKey: [PartKey: HelixScenePart] = [:]
+        list.reserveCapacity(snapshot.parts.count)
+        for part in snapshot.parts {
+            let key: PartKey = PartKey(kind: part.kind, index: part.index)
+            byKey[key] = part
+            list.append(LitPart(key: key, mesh: part.mesh,
+                                programClass: HarmonicHelixShaders.partClass(part.kind).rawValue))
+        }
+        partsByKey = byKey
+        parts.update(list)
     }
 
     /// Replaces the look; the next frame sets its uniforms. Nothing is rebuilt (tier switches are uniforms, research
@@ -226,172 +274,37 @@ public final class HarmonicHelixLitDrawing: RenderScene {
     /// are only forgotten. Also run on the system's memory warning between `setup` and `teardown`. Idempotent.
     /// Cost: O(parts).
     public func releaseGPU() {
-        releaseLit()
+        parts.release()
         fallback?.releaseGPU()
     }
 
     // MARK: RenderScene
 
-    /// Records the registry, drops an earlier fallback (a new context is a new attempt) and observes the memory
-    /// warning. The renderers are built on the first frame. Never throws.
-    public func setup(_ context: RenderContext) throws {
-        registry = context.resources
-        if let fallback {
-            fallback.teardown(context)
-            self.fallback = nil
-        }
-        fallbackReason = nil
-        needsSync = true
-        memoryWarnings.start { [weak self] in self?.releaseGPU() }
-    }
+    /// What a lit frame draws (`LitPartRenderScene`): the snapshot. The `RenderScene` methods come from
+    /// `LitPartRenderScene`: `setup` records nothing but drops an earlier fallback and observes the memory warning;
+    /// `render` draws the black clear, then matte, spirals and rings with depth testing, then the colour blit, or the
+    /// unlit drawing while falling back or when a build or draw fails now; `teardown` releases everything and stops
+    /// observing. Cost: O(1).
+    public var litContent: HelixSceneSnapshot? { snapshot }
 
-    /// Nothing depends on the size: the aspect is read every frame and the depth target follows the context's size.
-    public func resize(_ context: RenderContext) {
-        fallback?.resize(context)
-    }
-
-    /// Draws the snapshot lit into `context.framebuffer`: the black clear, then matte, spirals and rings with depth
-    /// testing, then the colour blit. While falling back, or when a build or draw fails now, the unlit drawing draws
-    /// instead. Never throws.
-    public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        registry = context.resources
-        GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                   height: context.pixelHeight)
-        if let fallback {
-            try fallback.render(context, frame: frame)
-            return
-        }
-        guard context.pixelWidth > 0, context.pixelHeight > 0 else {
-            try clearScene.render(context, frame: frame)
-            return
-        }
-        do {
-            try syncRenderers(context.resources)
-            try drawLit(context)
-        } catch {
-            GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
-                                       height: context.pixelHeight)
-            try startFallback("lit: \(error)", context: context)
-            try fallback?.render(context, frame: frame)
-        }
-    }
-
-    /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
-    /// warning.
-    public func teardown(_ context: RenderContext) {
-        registry = context.resources
-        releaseLit()
-        fallback?.teardown(context)
-        memoryWarnings.stop()
+    /// The unlit drawing of the snapshot with the clue lightness switch that the shared lifecycle sets up when the lit
+    /// path fails (`LitPartRenderScene`). Cost: O(1).
+    public func unlitDrawing() -> HarmonicHelixGeometryDrawing? {
+        let unlit: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
+        unlit.setClueLightness(cluesOn, level: clueLevel)
+        return unlit
     }
 
     // MARK: Private
 
-    /// Records `reason`, releases every lit GPU object and sets up the owned unlit drawing on `context`.
-    private func startFallback(_ reason: String, context: RenderContext) throws {
-        fallbackReason = reason
-        releaseLit()
-        let unlit: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
-        unlit.setClueLightness(cluesOn, level: clueLevel)
-        try unlit.setup(context)
-        fallback = unlit
-    }
-
-    /// Releases (current generation) or forgets (ended generation) every lit renderer and the depth target.
-    private func releaseLit() {
-        if let registry, let builtGeneration, registry.generation == builtGeneration {
-            for renderer in renderers.values { renderer.release() }
-            for renderer in retired { renderer.release() }
-        }
-        if let registry, let target, target.handle.generation == registry.generation {
-            registry.release(target)
-        }
-        renderers = [:]
-        retired = []
-        target = nil
-        builtGeneration = nil
-        needsSync = true
-    }
-
-    /// Brings the renderers in line with the snapshot for `registry`'s generation: objects of an ended generation are
-    /// forgotten; too many retired renderers release everything; then every part without a renderer, or whose
-    /// renderer holds a different mesh, gets a new one with its class's program (the old one is retired), and
-    /// renderers of vanished parts are retired. A build that throws leaves the built renderers held, so the fallback
-    /// releases them.
-    private func syncRenderers(_ registry: ResourceRegistry) throws {
-        if let builtGeneration, builtGeneration != registry.generation {
-            renderers = [:]
-            retired = []
-            target = nil
-            self.builtGeneration = nil
-            needsSync = true
-        }
-        if retired.count > HarmonicHelixGeometryDrawing.retiredLimit {
-            releaseLit()
-        }
-        guard needsSync else { return }
-        builtGeneration = registry.generation
-        var present: Set<PartKey> = []
-        for part in snapshot.parts {
-            let key: PartKey = PartKey(kind: part.kind, index: part.index)
-            present.insert(key)
-            if let built = renderers[key], built.mesh == part.mesh { continue }
-            if failProgramForTesting {
-                throw InjectedFailure(description: "program build refused by the test seam")
-            }
-            let partClass: HelixPartClass = HarmonicHelixShaders.partClass(part.kind)
-            let made: ShaderMeshRenderer = try ShaderMeshRenderer(
-                mesh: part.mesh, vertex: HarmonicHelixShaders.vertex,
-                fragment: HarmonicHelixShaders.expandedFragment(partClass: partClass), registry: registry,
-                vertexName: HarmonicHelixShaders.vertexName,
-                fragmentName: HarmonicHelixShaders.fragmentName(partClass: partClass))
-            partBuilds += 1
-            if let old = renderers[key] { retired.append(old) }
-            renderers[key] = made
-        }
-        for key in Array(renderers.keys) where !present.contains(key) {
-            if let old = renderers.removeValue(forKey: key) { retired.append(old) }
-        }
-        needsSync = false
-    }
-
-    /// The depth target at `width` × `height`, rebuilt when missing, resized or from another generation.
-    private func ensureTarget(_ registry: ResourceRegistry, width: Int, height: Int) throws -> RenderTarget {
-        if let target, target.width == width, target.height == height,
-           target.handle.generation == registry.generation {
-            return target
-        }
-        if let target, target.handle.generation == registry.generation { registry.release(target) }
-        target = nil
-        let made: RenderTarget = try registry.makeRenderTarget(width: width, height: height, depth: true,
-                                                               label: "harmonic-helix-lit")
-        target = made
-        return made
-    }
-
-    /// Clears the owned depth target black with depth 1, draws every part opaque with depth test LESS in the class
-    /// order, and blits the colour to `context.framebuffer`; depth state, framebuffer binding and viewport are
-    /// restored even when a draw throws.
-    private func drawLit(_ context: RenderContext) throws {
+    /// Draws every part through the shared drawing into its owned depth target cleared black with depth 1, opaque
+    /// with depth test LESS in the class order, and blits the colour to `context.framebuffer`; depth state,
+    /// framebuffer binding and viewport are restored even when a draw throws. The shared drawing's own sync is
+    /// skipped (`syncFirst: false`): the lifecycle synced the parts for this frame. Called by the shared lifecycle
+    /// (`LitPartRenderScene`).
+    /// - Throws: what the target allocation or a part draw throws; the lifecycle then falls back.
+    public func drawLit(_ context: RenderContext, content snapshot: HelixSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
-        let registry: ResourceRegistry = context.resources
-        let target: RenderTarget = try ensureTarget(registry, width: width, height: height)
-        defer {
-            vcglDisable(GLenum(GL_DEPTH_TEST))
-            vcglDepthMask(GLboolean(GL_TRUE))
-            vcglBindFramebuffer(GLenum(GL_FRAMEBUFFER), context.framebuffer)
-            vcglViewport(0, 0, GLsizei(width), GLsizei(height))
-        }
-        target.bind()
-        vcglViewport(0, 0, GLsizei(width), GLsizei(height))
-        vcglDisable(GLenum(GL_BLEND))
-        vcglDisable(GLenum(GL_SCISSOR_TEST))
-        vcglDepthMask(GLboolean(GL_TRUE))
-        vcglClearColor(0, 0, 0, 1)
-        vcglClearDepthf(1)
-        vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT))
-        vcglDepthFunc(GLenum(GL_LESS))
-
         let camera: OrbitCamera = self.camera ?? HelixSceneFraming.camera(snapshot)
         let aspect: Double = Double(width) / Double(height)
         let model: [Float] = Mat4.identity.floats
@@ -400,29 +313,21 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         let eye: Vec3 = camera.eye
         let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
         let look: HelixLook = self.look
-        for partClass in Self.classOrder {
-            for part in snapshot.parts where HarmonicHelixShaders.partClass(part.kind) == partClass {
-                guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
-                let role: SIMD3<Double> = part.role.linear
-                let highlight: Double = self.highlight(kind: part.kind, index: part.index)
-                let partClue: (clue: HelixClue?, cell: Double) = self.clue(kind: part.kind, index: part.index)
-                try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
-                    p.set(HarmonicHelixShaders.modelUniform, matrix4: model)
-                    p.set(HarmonicHelixShaders.viewUniform, matrix4: view)
-                    p.set(HarmonicHelixShaders.projectionUniform, matrix4: projection)
-                    p.set(HarmonicHelixShaders.eyeUniform, eyeFloats)
-                    HarmonicHelixShaders.setRole(p, role: role)
-                    HarmonicHelixShaders.setLookUniforms(p, look: look)
-                    HarmonicHelixShaders.setHighlight(p, factor: highlight)
-                    HarmonicHelixShaders.setClue(p, clue: partClue.clue, cell: partClue.cell)
-                }
-            }
+        let byKey: [PartKey: HelixScenePart] = partsByKey
+        try parts.draw(context: context, order: Self.programOrder, syncFirst: false) { key, _, p in
+            guard let part = byKey[key] else { return }
+            let role: SIMD3<Double> = part.role.linear
+            let highlight: Double = self.highlight(kind: part.kind, index: part.index)
+            let partClue: (clue: HelixClue?, cell: Double) = self.clue(kind: part.kind, index: part.index)
+            p.set(HarmonicHelixShaders.modelUniform, matrix4: model)
+            p.set(HarmonicHelixShaders.viewUniform, matrix4: view)
+            p.set(HarmonicHelixShaders.projectionUniform, matrix4: projection)
+            p.set(HarmonicHelixShaders.eyeUniform, eyeFloats)
+            HarmonicHelixShaders.setRole(p, role: role)
+            HarmonicHelixShaders.setLookUniforms(p, look: look)
+            HarmonicHelixShaders.setHighlight(p, factor: highlight)
+            HarmonicHelixShaders.setClue(p, clue: partClue.clue, cell: partClue.cell)
         }
-        vcglDisable(GLenum(GL_DEPTH_TEST))
-        vcglBindFramebuffer(GLenum(GL_READ_FRAMEBUFFER), target.handle.name)
-        vcglBindFramebuffer(GLenum(GL_DRAW_FRAMEBUFFER), context.framebuffer)
-        vcglBlitFramebuffer(0, 0, GLint(width), GLint(height), 0, 0, GLint(width), GLint(height),
-                            GLbitfield(GL_COLOR_BUFFER_BIT), GLenum(GL_NEAREST))
     }
 }
 

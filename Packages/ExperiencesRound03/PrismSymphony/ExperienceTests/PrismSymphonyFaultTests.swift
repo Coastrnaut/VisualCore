@@ -65,6 +65,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreUI
 @testable import PrismSymphonyExperience
 
 /// Forwards the play actions of an input view's outputs to a port and keeps what was sent (test only; the shared
@@ -141,8 +142,8 @@ typealias PrismPortForwarder = ExperiencePortForwarder<PrismSymphonyAction>
         }
         let touch: (touch: Vec2, twist: RingTwist?) = try #require(found, "a view point picks an adjustable prism")
         let arc: Double = PrismSymphonyInputSettings.standard.stepTravel * Self.twistArc
-        let events: [PointerEvent] = PrismSymphonyInputTests.twistDrag(from: touch.touch, twist: touch.twist,
-                                                                       arc: arc, moves: Self.twistMoves)
+        let events: [PointerEvent] = ScenePointerScript.twist(from: touch.touch, twist: touch.twist,
+                                                                       arc: arc, moves: Self.twistMoves).events
         return (touch.touch, events)
     }
 
@@ -203,7 +204,7 @@ typealias PrismPortForwarder = ExperiencePortForwarder<PrismSymphonyAction>
         let turn: PrismShellTest.Control = try Self.turn(shell)
         let prism: Int = try PrismShellTest.firstAdjustable(shell)
         let made: (view: PrismSymphonyInputView, forwarder: PrismPortForwarder) = try Self.inputView(for: shell)
-        let found: UIAccessibilityElement? = PrismSymphonyInputTests.elements(made.view)[prism]
+        let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[prism]
         let element: UIAccessibilityElement = try #require(found, "prism \(prism) has an accessibility element")
         element.accessibilityIncrement()
         _ = element.accessibilityActivate()

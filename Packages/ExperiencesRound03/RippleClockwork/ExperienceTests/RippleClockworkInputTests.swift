@@ -39,6 +39,10 @@
 // same order, so the fragment source, the bounds and every `PROBE input-highlight-parity` value are unchanged.
 // R03-G05-09 T-R03G0509-009 (agent L): the stills folder is the shared `RegressionFixtures.stillsFolder`
 // (VisualCoreTestSupport, lift M8) in place of a hand read of `VC_WRITE_STILLS`; an empty value still writes nothing.
+// R03-G06-06 T-R03G0606-039 (agent S): the pointer scripts, pickable sampling, key names, output log, view placement
+// and still publishing delegate to the shared kits (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog` in
+// VisualCoreScenes; `SceneAccessibilityProbe`, `placeForTesting` in VisualCoreUI; `StillProbe.publish`, which writes
+// the same PNG bytes); every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -54,14 +58,8 @@ import VisualCoreTestSupport
 import VisualCoreUI
 @testable import RippleClockworkExperience
 
-/// Collects every output the input view hands to its handler (test only).
-@MainActor final class ClockOutputLog {
-    var outputs: [ClockInteractionOutput] = []
-
-    func record(_ output: ClockInteractionOutput) {
-        outputs.append(output)
-    }
-}
+/// Collects every output the input view hands to its handler (test only; the shared `SceneOutputLog`).
+typealias ClockOutputLog = SceneOutputLog<ClockInteractionOutput>
 
 /// Whether the highlight parity program kept `u_highlight`, recorded by the uniform closure of its shared
 /// `ParityScene` on every drawn frame (test only; a reference, so the escaping closure can write it).
@@ -128,8 +126,7 @@ import VisualCoreUI
             log.record(output)
         }
         let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction, handler: handler)
-        view.frame = CGRect(x: 0, y: 0, width: viewport.x, height: viewport.y)
-        view.layoutIfNeeded()
+        view.placeForTesting(viewport: viewport)
         view.update(snapshot: fixture.snapshot, state: fixture.state, tick: tick)
         return (view, log)
     }
@@ -172,29 +169,6 @@ import VisualCoreUI
         return Vec2((ndc.x + 1) / 2 * viewport.x, (1 - ndc.y) / 2 * viewport.y)
     }
 
-    /// The world points of pickable `id` (tube samples or mesh vertices), at most `limit`, evenly strided.
-    static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3] {
-        var all: [Vec3] = []
-        for pickable in pickables where pickable.id == id {
-            switch pickable.shape {
-            case .tube(let samples, _): all = samples.positions
-            case .ribbon(let samples, _): all = samples.positions
-            case .mesh(let mesh): all = mesh.positions
-            default: all = []
-            }
-            break
-        }
-        guard all.count > limit else { return all }
-        var out: [Vec3] = []
-        let stride: Int = all.count / limit
-        var i: Int = all.count / (2 * limit)
-        while i < all.count && out.count < limit {
-            out.append(all[i])
-            i += stride
-        }
-        return out
-    }
-
     /// A view point that picks ring `gear` at `camera`, at least 20 pt inside the view and 30 pt from the ring's
     /// projected centre, with the ring's twist.
     static func ringTouch(_ fixture: Fixture, gear: Int, camera: OrbitCamera) -> (touch: Vec2, twist: RingTwist)? {
@@ -203,7 +177,7 @@ import VisualCoreUI
                                                        viewport: viewport, camera: camera, minimumExtent: 1) else {
             return nil
         }
-        for world in points(of: gear, in: fixture.pickables, limit: 64) {
+        for world in PickableSampling.points(of: gear, in: fixture.pickables, limit: 64) {
             let touch: Vec2 = screen(world, camera: camera)
             guard touch.x > 20, touch.x < viewport.x - 20, touch.y > 20, touch.y < viewport.y - 20 else { continue }
             let dx: Double = touch.x - twist.centre.x
@@ -228,39 +202,6 @@ import VisualCoreUI
             if pick.target == .empty { return touch }
         }
         return nil
-    }
-
-    /// A one-pointer drag: down at `start`, `moves` moves of `step` each 1/60 s apart, then up.
-    static func drag(from start: Vec2, step: Vec2, moves: Int) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: 1)]
-        var p: Vec2 = start
-        for i in 1...moves {
-            p = Vec2(p.x + step.x, p.y + step.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + Double(moves + 1) / 60))
-        return events
-    }
-
-    /// A one-pointer twist around `twist.centre` from `start`: `moves` tangential moves of `arc` points each, every
-    /// one in the direction of positive `twist.travel`, 1/60 s apart, then up; and the summed travel.
-    static func twistDrag(from start: Vec2, twist: RingTwist, arc: Double,
-                          moves: Int) -> (events: [PointerEvent], travel: Double) {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: 1)]
-        var p: Vec2 = start
-        var travel: Double = 0
-        for i in 1...moves {
-            let rx: Double = p.x - twist.centre.x
-            let ry: Double = p.y - twist.centre.y
-            let length: Double = max((rx * rx + ry * ry).squareRoot(), 1e-9)
-            var delta: Vec2 = Vec2(-ry / length * arc, rx / length * arc)
-            if twist.travel(at: p, delta: delta) < 0 { delta = Vec2(-delta.x, -delta.y) }
-            travel += twist.travel(at: p, delta: delta)
-            p = Vec2(p.x + delta.x, p.y + delta.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + Double(moves + 1) / 60))
-        return (events, travel)
     }
 
     /// Every action of `outputs`, in order.
@@ -302,11 +243,6 @@ import VisualCoreUI
         return nil
     }
 
-    /// `"<input>#<modifier raw value>"` of a key command.
-    static func keyName(_ input: String, _ flags: UIKeyModifierFlags) -> String {
-        "\(input.debugDescription)#\(flags.rawValue)"
-    }
-
     /// The data-model key table: 13 inputs with their modifier flags.
     static func expectedKeys() -> Set<String> {
         let shiftCommand: UIKeyModifierFlags = [.command, .shift]
@@ -316,19 +252,7 @@ import VisualCoreUI
             (UIKeyCommand.inputEscape, []), ("z", .command), ("z", shiftCommand), ("r", .command), (" ", []),
             ("0", []),
         ]
-        var out: Set<String> = []
-        for (input, flags) in table { out.insert(keyName(input, flags)) }
-        return out
-    }
-
-    /// The PNG of `image`, its probe line and, when `folder` is set, the file <name>.png there.
-    static func publish(_ image: StillImage, name: String, folder: String?) throws {
-        let png: Data = try StillImageEncoder.pngData(image)
-        print("PROBE input-still \(name) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-        guard let folder, !folder.isEmpty else { return }
-        let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try png.write(to: directory.appendingPathComponent("\(name).png"))
+        return SceneAccessibilityProbe.keyNames(table)
     }
 
     /// The pixel indices of ring `gear` in a `size` × `size` still of `snapshot`: classed as gear ring by `mask`,
@@ -389,7 +313,9 @@ import VisualCoreUI
         let keyed: (view: RippleClockworkInputView, log: ClockOutputLog) = Self.makeView(fixture)
         let commands: [UIKeyCommand] = keyed.view.keyCommands ?? []
         var keys: Set<String> = []
-        for command in commands { keys.insert(Self.keyName(command.input ?? "", command.modifierFlags)) }
+        for command in commands {
+            keys.insert(SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags))
+        }
         #expect(commands.count == ClockKeyCommand.allCases.count, "key commands: \(commands.count)")
         #expect(commands.count == 13, "the key table has 13 entries")
         #expect(keys == Self.expectedKeys(), "key table: \(keys.sorted())")
@@ -510,8 +436,9 @@ import VisualCoreUI
         var twistTravel: Double = 0
         if let touch {
             let arc: Double = RippleClockworkInputSettings.standard.stepTravel * 0.375
-            let twist: (events: [PointerEvent], travel: Double) = Self.twistDrag(from: touch.touch, twist: touch.twist,
-                                                                                 arc: arc, moves: 6)
+            let twist: (events: [PointerEvent], travel: Double) = ScenePointerScript.twist(from: touch.touch,
+                                                                                           twist: touch.twist,
+                                                                                           arc: arc, moves: 6)
             twistTravel = twist.travel
             var pure: RippleClockworkInteraction = Self.makePure(fixture)
             var pureOutputs: [ClockInteractionOutput] = []
@@ -540,7 +467,7 @@ import VisualCoreUI
             let dx: Double = empty.x < Self.viewport.x / 2 ? 20 : -20
             var pure: RippleClockworkInteraction = Self.makePure(fixture)
             var pureOutputs: [ClockInteractionOutput] = []
-            for event in Self.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
+            for event in ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
                 fresh.view.send(event)
                 pureOutputs.append(pure.handle(event, viewport: Self.viewport, snapshot: fixture.snapshot,
                                                state: fixture.state, tick: Self.tick))
@@ -738,8 +665,8 @@ import VisualCoreUI
             #expect(selected != unselected, "\(id): the highlight changes the frame")
             #expect(previewed != selected, "\(id): the preview at dial step + 2 changes the frame")
 
-            try Self.publish(selected, name: "\(id)-select", folder: folder)
-            try Self.publish(previewed, name: "\(id)-preview", folder: folder)
+            try StillProbe.publish(selected, probe: "input-still", id: "\(id)-select", folder: folder)
+            try StillProbe.publish(previewed, probe: "input-still", id: "\(id)-preview", folder: folder)
         }
     }
 }

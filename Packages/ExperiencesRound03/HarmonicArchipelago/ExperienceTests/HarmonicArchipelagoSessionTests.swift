@@ -490,8 +490,8 @@ import VisualCoreTestSupport
         let touch: (touch: Vec2, twist: RingTwist?) = try #require(HarmonicArchipelagoInputTests.controlTouch(
             fixture, island: island, kind: .phase, camera: interaction.camera))
         let arc: Double = ArchipelagoInputSettings.standard.stepTravel * Self.twistArc
-        let events: [PointerEvent] = HarmonicArchipelagoInputTests.twistDrag(from: touch.touch, twist: touch.twist,
-                                                                             arc: arc, moves: Self.twistMoves)
+        let events: [PointerEvent] = ScenePointerScript.twist(from: touch.touch, twist: touch.twist,
+                                                                             arc: arc, moves: Self.twistMoves).events
         let stepsBeforeTwist: Int = host.core.playState.settings.steps[island]
         let outputsBeforeTwist: Int = host.outputs.outputs.count
         for event in events {

@@ -69,6 +69,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreUI
 @testable import ColorAlchemySpiresExperience
 @testable import ColorAlchemySpiresScene
 
@@ -193,7 +194,7 @@ import VisualCoreScenes
                                                                    view: Self.viewSize)
         let from: Vec2 = try #require(slot, "a view point picks tray slot \(kind)")
         let to: Vec2 = try #require(plinth, "a view point picks plinth \(first.cell)")
-        let events: [PointerEvent] = ColorAlchemySpiresInputTests.drag(from: from, to: to, moves: Self.dragMoves,
+        let events: [PointerEvent] = ScenePointerScript.drag(from: from, to: to, moves: Self.dragMoves,
                                                                        t0: Self.dragStart)
         return (from, to, events)
     }
@@ -254,7 +255,7 @@ import VisualCoreScenes
         let first: Move = try Self.move(shell)
         let nudge: SpiresShellTest.Control = Self.control(first)
         let made: (view: ColorAlchemySpiresInputView, forwarder: Forwarder) = try Self.inputView(for: shell)
-        let found: UIAccessibilityElement? = ColorAlchemySpiresInputTests.elements(made.view)[first.cell]
+        let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[first.cell]
         let element: UIAccessibilityElement = try #require(found, "plinth \(first.cell) has an accessibility element")
         if first.kind != nil {
             // Increment arms the first kind with discs left (k); activate places it on the plinth.
@@ -262,7 +263,7 @@ import VisualCoreScenes
             #expect(made.view.interaction?.armed == first.kind, "increment armed \(String(describing: first.kind))")
             _ = element.accessibilityActivate()
         } else {
-            let ran: Bool = ColorAlchemySpiresInputTests.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
+            let ran: Bool = SceneAccessibilityProbe.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
             #expect(ran, "plinth \(first.cell) has the action \(ColorAlchemySpiresInputMap.liftAction)")
         }
         #expect(made.forwarder.sent == [Forwarder.text(nudge)], "sent \(made.forwarder.sent)")
@@ -388,7 +389,7 @@ import VisualCoreScenes
         let first: Move = try Self.move(shell)
         let nudge: SpiresShellTest.Control = Self.control(first)
         let made: (view: ColorAlchemySpiresInputView, forwarder: Forwarder) = try Self.inputView(for: shell)
-        let found: UIAccessibilityElement? = ColorAlchemySpiresInputTests.elements(made.view)[first.cell]
+        let found: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: made.view)[first.cell]
         let element: UIAccessibilityElement = try #require(found, "plinth \(first.cell) has an accessibility element")
         // The handoff: activating the focused plinth with nothing armed selects it and sends nothing.
         _ = element.accessibilityActivate()

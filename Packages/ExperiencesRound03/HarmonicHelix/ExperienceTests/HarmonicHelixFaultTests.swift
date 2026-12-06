@@ -234,7 +234,7 @@ typealias HelixPortForwarder = ExperiencePortForwarder<HarmonicHelixAction>
     @Test func doubleTapDuringDragF015F040() async throws {
         let fixture: HarmonicHelixInputTests.Fixture = try HarmonicHelixInputTests.fixture()
         let drag: (touch: Vec2, step: Vec2) = try Self.spiralDrag(fixture)
-        let events: [PointerEvent] = HarmonicHelixInputTests.drag(from: drag.touch, step: drag.step, moves: 4)
+        let events: [PointerEvent] = ScenePointerScript.drag(from: drag.touch, step: drag.step, moves: 4)
         let shell: HelixShellTest.Shell = try await kit.open()
         let host: RenderHost = try kit.offscreenHost(shell)
         _ = try kit.still(host)

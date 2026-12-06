@@ -126,6 +126,14 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
     /// Cost: O(1).
     public var failAfterBuildsForTesting: Int?
 
+    #if DEBUG || VISUALCORE_AUTOMATION
+    /// Test seam (R03-G06-06 T-R03G0606-040): when set, every renderer build throws `PartMeshInjectedFailure` with this
+    /// text as its description, before the `failAfterBuildsForTesting` check (nil, the default, never refuses). Lets a
+    /// drawing keep its own refusal text, e.g. Harmonic Helix's "program build refused by the test seam". Debug and
+    /// automation builds only. Cost: O(1).
+    public var refuseBuildsForTesting: String?
+    #endif
+
     private let label: String
     private let programs: (Int) -> LitProgramSource
     private var parts: [LitPart<Key>] = []
@@ -183,6 +191,11 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
             present.insert(part.key)
             if let built = renderers[part.key], built.programClass == part.programClass,
                built.renderer.mesh == part.mesh { continue }
+            #if DEBUG || VISUALCORE_AUTOMATION
+            if let refusal = refuseBuildsForTesting {
+                throw PartMeshInjectedFailure(description: refusal)
+            }
+            #endif
             if let limit = failAfterBuildsForTesting, partBuilds >= limit {
                 throw PartMeshInjectedFailure(description: "renderer build \(partBuilds + 1) refused by the test seam")
             }
@@ -215,10 +228,15 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
     /// Depth test (off), depth mask (on), the framebuffer binding and the viewport are restored also on a throw. A
     /// zero-sized context syncs and draws nothing. With its context current.
     ///
+    /// With `syncFirst` false (R03-G06-06 T-R03G0606-040) the leading sync is skipped: for a caller that has just
+    /// synced in the same frame (`LitDrawingLifecycle.render` does) and must check the retired limit once per frame,
+    /// as Harmonic Helix's own part table did; the parts are then drawn as that sync left them. Default true.
+    ///
     /// - Throws: what `sync`, the target allocation (`ResourceError`) or a renderer draw throws; nothing is blitted
     ///   then and the caller releases (fail closed is the caller's). Cost: see the type.
-    public func draw(context: RenderContext, order: [Int], uniforms: (Key, Int, ShaderProgram) -> Void) throws {
-        try sync(context.resources)
+    public func draw(context: RenderContext, order: [Int], syncFirst: Bool = true,
+                     uniforms: (Key, Int, ShaderProgram) -> Void) throws {
+        if syncFirst { try sync(context.resources) }
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         guard width > 0, height > 0 else { return }
         let target: RenderTarget = try ensureTarget(context.resources, width: width, height: height)

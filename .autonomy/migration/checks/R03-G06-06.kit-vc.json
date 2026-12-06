@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneInputTestKitTests|PixelStatisticsTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SceneInputTestKitTests|PixelStatisticsTests'",
+  "elapsed_seconds": 10.708,
+  "exit_code": 0,
+  "finished": "2026-12-06T03:14:43+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.kit-vc.log",
+  "log_sha256": "e8a8ad248d4c5dcd4e10c4e75f84809759e04bcd97b0b0fc871f797109470870",
+  "name": "kit-vc",
+  "started": "2026-12-06T03:14:32+00:00",
+  "timed_out": false
+}

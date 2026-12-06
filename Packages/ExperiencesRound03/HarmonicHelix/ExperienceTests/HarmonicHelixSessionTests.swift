@@ -388,7 +388,7 @@ typealias HelixSessionTranscript = SessionTranscript
         let travel: Double = HelixInputSettings.standard.stepTravel * 2 / 4
         let step: Vec2 = Vec2(touch.direction.x * travel, touch.direction.y * travel)
         let outputsBeforeDrag: Int = host.outputs.outputs.count
-        for event in HarmonicHelixInputTests.drag(from: touch.touch, step: step, moves: 4) {
+        for event in ScenePointerScript.drag(from: touch.touch, step: step, moves: 4) {
             host.view.send(event)
         }
         var dragActions: Int = 0

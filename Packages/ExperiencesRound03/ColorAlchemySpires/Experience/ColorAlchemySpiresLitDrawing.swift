@@ -66,6 +66,11 @@
 // - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration.glowFactor(t:reduced:)`,
 //   clamped 1 … 2, non-finite 1); every beam-class draw (2, 6, 7, 8) rewrites `u_core` as `look.beamCore` · factor
 //   after the look uniforms (`ColorAlchemySpiresShaders.setCelebration`). A uniform only: nothing is rebuilt.
+//
+// Shared glue — feature R03-G06-06 T-R03G0606-040 (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a
+// `GlowLitScene`, so the forwarded switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`,
+// `programBuilds`, `retiredCount`, `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods,
+// `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those protocols' extensions with the same calls.
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresCore
@@ -111,7 +116,7 @@ struct SpireHighlightKey: Equatable, Sendable {
 /// changed parts; a look within the same tier, a beat or a beam state change sets uniforms only. Deterministic: the
 /// same level, stacks, look, beat, camera, size and context give the same pixels; nothing reads time or randomness.
 @MainActor
-public final class ColorAlchemySpiresLitDrawing: RenderScene {
+public final class ColorAlchemySpiresLitDrawing: LitPartRenderScene {
     /// One part's coded copy and the mesh it was made from.
     struct CodedPart {
         /// The snapshot mesh the copy was made from (the copy is reused while the part's mesh equals it).
@@ -121,11 +126,6 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         /// Why the coding refused the part (the copy then has uv.x 0 on every vertex); nil when coded.
         let failure: String?
     }
-
-    /// Why the Lambert drawing draws instead of the lit one; nil while the lit path draws. Set when a part program (or
-    /// another lit GPU object) cannot be built, a lit draw throws or the setup seam is on; cleared by the next `setup`
-    /// (a new context).
-    public var fallbackReason: String? { life.fallbackReason }
 
     /// Why at least one part is drawn with code 0 (uv.x 0 on every vertex) instead of its codes, as "codes: <kind>
     /// <index>: <error>; …" in part order; nil while every part is coded. Set by every hand-over of a snapshot.
@@ -155,32 +155,10 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// drawing's own pixels do not depend on it).
     public private(set) var reduceFlashing: Bool
 
-    /// The number of lit renderers currently built (0 … the snapshot's part count + 1, the backdrop quad included);
-    /// 0 after `releaseGPU()`, `teardown` or a fallback and before the first frame. Cost: O(1).
-    public var gpuParts: Int { parts.gpuParts }
-
-    /// Test seam (internal): when true, `setup` starts the Lambert fallback as if a program had failed (forwarded to
-    /// the shared lifecycle).
-    var failSetupForTesting: Bool {
-        get { life.failSetupForTesting }
-        set { life.failSetupForTesting = newValue }
-    }
-    /// Test seam (internal): when set, building the renderer after this many builds in total throws, so the drawing
-    /// takes the fallback path (forwarded to the shared drawing; the parts are built in snapshot order, the backdrop
-    /// quad last).
-    var failAfterBuildsForTesting: Int? {
-        get { parts.failAfterBuildsForTesting }
-        set { parts.failAfterBuildsForTesting = newValue }
-    }
-    /// Lit renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
-    var partBuilds: Int { parts.partBuilds }
-    /// Program requests that found no live program of their class since the last release (internal): at most one per
-    /// program: the nine part classes 0 … 8 (since R03-G05-07: base, highlight and clue variants) and the backdrop.
-    var programBuilds: Int { parts.programBuilds }
-    /// The superseded renderers held until the next release (internal; tests check the limit).
-    var retiredCount: Int { parts.retiredCount }
-    /// The owned Lambert drawing while falling back (internal; tests).
-    var fallback: ColorAlchemySpiresGeometryDrawing? { life.fallback }
+    /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the unlit `fallback`, `gpuParts`, the build
+    /// counters (`partBuilds`, `programBuilds`, `retiredCount`) and the seams `failSetupForTesting` and
+    /// `failAfterBuildsForTesting` (T-R03G0606-040). Cost: O(1).
+    public var litLifecycle: any LitLifecycleControl<ColorAlchemySpiresGeometryDrawing> { life }
     /// The snapshot handed to the shared drawing, or nil before the first accepted snapshot (internal; tests: masks
     /// through `ProjectedCoverage`).
     private(set) var snapshot: SpireSceneSnapshot?
@@ -420,53 +398,12 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         return EffectScene.glowWrapped(content: lit, glow: look.glow, reduceFlashing: reduceFlashing)
     }
 
-    /// The lit drawing inside a scene made by `effectScene(...)`; nil for any other scene. Cost: O(1).
-    public static func litDrawing(of scene: EffectScene) -> ColorAlchemySpiresLitDrawing? {
-        scene.content as? ColorAlchemySpiresLitDrawing
-    }
-
-    /// Switches a scene made by `effectScene(...)` to `look` (a governor step): the drawing's look (see `setLook(_:)`),
-    /// its Reduce Flashing record, the glow graph (assigned only when it changes, since an assignment rebuilds the
-    /// effect renderer), `bypassEffects` and the scene's own limiter (off). Cost: O(1), or one cached snapshot on a
-    /// tier change.
-    public static func apply(_ look: SpireLook, reduceFlashing: Bool, to scene: EffectScene) {
-        if let lit = litDrawing(of: scene) {
-            lit.setLook(look)
-            lit.setReduceFlashing(reduceFlashing)
-        }
-        scene.applyGlow(look.glow, reduceFlashing: reduceFlashing)
-    }
-
     // MARK: RenderScene
 
-    /// Drops an earlier fallback (a new context is a new attempt), asks the shared drawing to sync on the next frame
-    /// and observes the memory warning; with the setup seam on it starts the fallback. The renderers are built on the
-    /// first frame. Never throws in practice.
-    public func setup(_ context: RenderContext) throws {
-        life.setup(context, unlit: { self.unlitDrawing() }, onMemoryWarning: { [weak self] in self?.releaseGPU() })
-    }
-
-    /// Nothing depends on the size: the aspect, the backdrop centre and the half diagonal are read every frame and the
-    /// owned target follows the context's size.
-    public func resize(_ context: RenderContext) {
-        fallback?.resize(context)
-    }
-
-    /// Draws the snapshot lit into `context.framebuffer`: the black clear, the backdrop, then spire, rock and beam
-    /// parts with depth testing, then the colour blit. While falling back, or when a build or draw fails now, the
-    /// Lambert drawing draws instead; with no snapshot only the black clear. Never throws in practice.
-    public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        try life.render(context, frame: frame, content: snapshot, unlit: { self.unlitDrawing() },
-                        drawLit: { (context: RenderContext, snapshot: SpireSceneSnapshot) throws in
-                            try self.drawLit(context, snapshot: snapshot)
-                        })
-    }
-
-    /// Releases every GPU object with the context current, tears the fallback down and stops observing the memory
-    /// warning.
-    public func teardown(_ context: RenderContext) {
-        life.teardown(context)
-    }
+    /// What a lit frame draws (`LitPartRenderScene`, T-R03G0606-040); nil draws the black clear. The `RenderScene`
+    /// methods come from `LitPartRenderScene`: the lit parts with depth testing and the colour blit, the unlit
+    /// drawing while falling back. Cost: O(1).
+    public var litContent: SpireSceneSnapshot? { snapshot }
 
     // MARK: Codes
 
@@ -568,7 +505,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
 
     /// The Lambert drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails; nil
     /// before the first accepted snapshot (then no fallback is kept and `render` draws the black clear).
-    private func unlitDrawing() -> ColorAlchemySpiresGeometryDrawing? {
+    public func unlitDrawing() -> ColorAlchemySpiresGeometryDrawing? {
         snapshot.map { ColorAlchemySpiresGeometryDrawing(snapshot: $0) }
     }
 
@@ -577,7 +514,9 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// on, camera and beat; spire parts the turns; beam parts their beam's hues, target, cells and held state; every
     /// part the highlight (R03-G05-06); beam classes the celebrated core and clue classes the clue uniforms
     /// (R03-G05-07).
-    private func drawLit(_ context: RenderContext, snapshot: SpireSceneSnapshot) throws {
+    /// Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`).
+    /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
+    public func drawLit(_ context: RenderContext, content snapshot: SpireSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         let camera: OrbitCamera = self.camera ?? ColorAlchemySpiresSceneCompiler.camera(snapshot)
         let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
@@ -624,6 +563,15 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
                 }
             }
         }
+    }
+}
+
+extension ColorAlchemySpiresLitDrawing: GlowLitScene {
+    /// The shared glow setting of `look` (`GlowLitScene`: `litDrawing(of:)` and `apply(_:reduceFlashing:to:)`, a
+    /// governor step: the drawing's look, its Reduce Flashing record, the glow graph assigned only when it changes,
+    /// `bypassEffects` and the scene's own limiter off). Cost: O(1).
+    public static func glow(of look: SpireLook) -> GlowSetting? {
+        look.glow
     }
 }
 #endif

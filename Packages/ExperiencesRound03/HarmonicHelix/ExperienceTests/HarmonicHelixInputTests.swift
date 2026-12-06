@@ -31,6 +31,10 @@
 // R03-G05-09 T-R03G0509-010 (agent M): the stills folder is the shared `RegressionFixtures.stillsFolder` (lift M8,
 // VisualCoreTestSupport; an empty `VC_WRITE_STILLS` is no folder, as the publish guard already read it); every
 // probe value and still hash is unchanged.
+// R03-G06-06 T-R03G0606-039 (agent S): the pointer scripts, pickable sampling, key names, output log, view placement
+// and still publishing delegate to the shared kits (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog` in
+// VisualCoreScenes; `SceneAccessibilityProbe`, `placeForTesting` in VisualCoreUI; `StillProbe.publish`, which writes
+// the same PNG bytes); every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -41,17 +45,12 @@ import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
 import VisualCoreTestSupport
+import VisualCoreUI
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
-/// Collects every output the input view hands to its handler (test only).
-@MainActor final class HelixOutputLog {
-    var outputs: [HelixInteractionOutput] = []
-
-    func record(_ output: HelixInteractionOutput) {
-        outputs.append(output)
-    }
-}
+/// Collects every output the input view hands to its handler (test only; the shared `SceneOutputLog`).
+typealias HelixOutputLog = SceneOutputLog<HelixInteractionOutput>
 
 @Suite(.serialized) @MainActor struct HarmonicHelixInputTests {
     /// The highlight uniform of research D7.
@@ -103,8 +102,7 @@ import VisualCoreTestSupport
             log.record(output)
         }
         let view: HarmonicHelixInputView = HarmonicHelixInputView(interaction: interaction, handler: handler)
-        view.frame = CGRect(x: 0, y: 0, width: viewport.x, height: viewport.y)
-        view.layoutIfNeeded()
+        view.placeForTesting(viewport: viewport)
         view.update(snapshot: fixture.snapshot, state: fixture.state, tick: tick)
         return (view, log)
     }
@@ -120,33 +118,10 @@ import VisualCoreTestSupport
         return Vec2((ndc.x + 1) / 2 * viewport.x, (1 - ndc.y) / 2 * viewport.y)
     }
 
-    /// The world points of pickable `id` (tube samples or mesh vertices), at most `limit`, evenly strided.
-    static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3] {
-        var all: [Vec3] = []
-        for pickable in pickables where pickable.id == id {
-            switch pickable.shape {
-            case .tube(let samples, _): all = samples.positions
-            case .ribbon(let samples, _): all = samples.positions
-            case .mesh(let mesh): all = mesh.positions
-            default: all = []
-            }
-            break
-        }
-        guard all.count > limit else { return all }
-        var out: [Vec3] = []
-        let stride: Int = all.count / limit
-        var i: Int = all.count / (2 * limit)
-        while i < all.count && out.count < limit {
-            out.append(all[i])
-            i += stride
-        }
-        return out
-    }
-
     /// A view point that picks spiral 0 at the authored camera, its picked world point and its drag direction.
     static func spiralTouch(_ fixture: Fixture, camera: OrbitCamera) -> (touch: Vec2, direction: Vec2)? {
         let radius: Double = HelixInputSettings.standard.touchRadius
-        for world in points(of: 0, in: fixture.pickables, limit: 64) {
+        for world in PickableSampling.points(of: 0, in: fixture.pickables, limit: 64) {
             let touch: Vec2 = screen(world, camera: camera)
             guard touch.x > 30, touch.x < viewport.x - 30, touch.y > 30, touch.y < viewport.y - 30 else { continue }
             let pick: (target: HelixPickTarget, point: Vec3?) = HarmonicHelixPicking.target(
@@ -169,18 +144,6 @@ import VisualCoreTestSupport
             if pick.target == .empty { return touch }
         }
         return nil
-    }
-
-    /// A one-pointer drag: down at `start`, `moves` moves of `step` each 1/60 s apart, then up.
-    static func drag(from start: Vec2, step: Vec2, moves: Int) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: 1)]
-        var p: Vec2 = start
-        for i in 1...moves {
-            p = Vec2(p.x + step.x, p.y + step.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + Double(moves + 1) / 60))
-        return events
     }
 
     /// Every action of `outputs`, in order.
@@ -216,11 +179,6 @@ import VisualCoreTestSupport
         return (elements, names)
     }
 
-    /// `"<input>#<modifier raw value>"` of a key command.
-    static func keyName(_ input: String, _ flags: UIKeyModifierFlags) -> String {
-        "\(input.debugDescription)#\(flags.rawValue)"
-    }
-
     /// The data-model key table: 11 inputs with their modifier flags.
     static func expectedKeys() -> Set<String> {
         let shiftCommand: UIKeyModifierFlags = [.command, .shift]
@@ -229,19 +187,7 @@ import VisualCoreTestSupport
             ("\r", []), (UIKeyCommand.inputEscape, []), ("z", .command), ("z", shiftCommand), ("r", .command),
             (" ", []), ("0", []),
         ]
-        var out: Set<String> = []
-        for (input, flags) in table { out.insert(keyName(input, flags)) }
-        return out
-    }
-
-    /// The PNG of `image`, its probe line and, when `folder` is set, the file <name>.png there.
-    static func publish(_ image: StillImage, name: String, folder: String?) throws {
-        let png: Data = try StillImageEncoder.pngData(image)
-        print("PROBE input-still \(name) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-        guard let folder, !folder.isEmpty else { return }
-        let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try png.write(to: directory.appendingPathComponent("\(name).png"))
+        return SceneAccessibilityProbe.keyNames(table)
     }
 
     /// The mean linear luminance and mean sRGB-encoded colour of the pixels of `image` where `mask` is `code`.
@@ -270,7 +216,9 @@ import VisualCoreTestSupport
         let keyed: (view: HarmonicHelixInputView, log: HelixOutputLog) = Self.makeView(fixture)
         let commands: [UIKeyCommand] = keyed.view.keyCommands ?? []
         var keys: Set<String> = []
-        for command in commands { keys.insert(Self.keyName(command.input ?? "", command.modifierFlags)) }
+        for command in commands {
+            keys.insert(SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags))
+        }
         #expect(commands.count == HelixKeyCommand.allCases.count, "key commands: \(commands.count)")
         #expect(commands.count == 11, "the key table has 11 entries")
         #expect(keys == Self.expectedKeys(), "key table: \(keys.sorted())")
@@ -352,7 +300,7 @@ import VisualCoreTestSupport
             let step: Vec2 = Vec2(touch.direction.x * travel, touch.direction.y * travel)
             var pure: HarmonicHelixInteraction = Self.makePure(fixture)
             var pureOutputs: [HelixInteractionOutput] = []
-            for event in Self.drag(from: touch.touch, step: step, moves: 4) {
+            for event in ScenePointerScript.drag(from: touch.touch, step: step, moves: 4) {
                 dragged.view.send(event)
                 pureOutputs.append(pure.handle(event, viewport: Self.viewport, snapshot: fixture.snapshot,
                                                state: fixture.state, tick: Self.tick))
@@ -369,7 +317,7 @@ import VisualCoreTestSupport
             let dx: Double = empty.x < Self.viewport.x / 2 ? 20 : -20
             var pure: HarmonicHelixInteraction = Self.makePure(fixture)
             var pureOutputs: [HelixInteractionOutput] = []
-            for event in Self.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
+            for event in ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
                 fresh.view.send(event)
                 pureOutputs.append(pure.handle(event, viewport: Self.viewport, snapshot: fixture.snapshot,
                                                state: fixture.state, tick: Self.tick))
@@ -608,8 +556,8 @@ import VisualCoreTestSupport
             #expect(distance <= Self.hueTolerance, "\(id): highlighted hue \(distance)° from the role hue")
             #expect(previewed != selected, "\(id): the preview at step + 2 changes the frame")
 
-            try Self.publish(selected, name: "\(id)-select", folder: folder)
-            try Self.publish(previewed, name: "\(id)-preview", folder: folder)
+            try StillProbe.publish(selected, probe: "input-still", id: "\(id)-select", folder: folder)
+            try StillProbe.publish(previewed, probe: "input-still", id: "\(id)-preview", folder: folder)
         }
     }
 }

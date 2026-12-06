@@ -444,7 +444,7 @@ import VisualCoreTestSupport
         let touch: (touch: Vec2, twist: RingTwist) = try #require(RippleClockworkInputTests.ringTouch(fixture, gear: 0,
                                                                                                     camera: camera))
         let arc: Double = RippleClockworkInputSettings.standard.stepTravel * Self.twistArc
-        let twist: (events: [PointerEvent], travel: Double) = RippleClockworkInputTests.twistDrag(
+        let twist: (events: [PointerEvent], travel: Double) = ScenePointerScript.twist(
             from: touch.touch, twist: touch.twist, arc: arc, moves: Self.twistMoves)
         let outputsBeforeDrag: Int = host.outputs.outputs.count
         for event in twist.events {

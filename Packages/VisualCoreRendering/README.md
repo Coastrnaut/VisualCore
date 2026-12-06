@@ -592,3 +592,13 @@ Archipelago, Color Alchemy Spires and Gradient Locksmith use it; each keeps its 
 `HighlightUniforms.swift` writes `u_highlight` and `u_highlightCode` (`set(_:strength:code:)`, `wholePart` −1), and
 `GLSL/vc/highlight.glsl` holds `vc_highlightCovered(strength, wantCode, code)`, the twin of
 `SelectionHighlight.covered`.
+
+In the R03-G06-06 convergence `SceneInteractionView` gained `trailingElements()` (read-only elements after the
+controls) and an optional select-on-focus rule (`selectsOnFocus`, with three defaulted driver hooks), and Harmonic
+Helix and Ripple Clockwork moved onto it, so all six round-three input views share one body. `LitPartRenderScene`
+(VisualCoreRendering, with `LitLifecycleControl`) supplies a lit drawing's test switches, build counters and setup,
+resize, render and teardown forwarding over a `LitDrawingLifecycle`, and `GlowLitScene` (VisualCoreEffects) its
+`litDrawing(of:)` and `apply(_:reduceFlashing:to:)`; five games adopt them (Harmonic Helix also takes
+`LitPartDrawing`), and Ripple Clockwork keeps its own lifecycle because a sheet build failure must not drop its other
+parts to the unlit fallback. For tests only: `SceneAccessibilityProbe`, `mountForTesting(viewport:)`,
+`deliveredTime(now:)` (VisualCoreUI) and `StillProbe.publish(_:probe:id:folder:)`.

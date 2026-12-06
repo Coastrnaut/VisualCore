@@ -511,7 +511,7 @@ import VisualCoreUI
         let carried: (cell: Int, point: Vec2) = try #require(target, "carry: a view point picks another plinth")
         let expectedPreview: SpireStacks? = ColorAlchemySpiresField.apply(
             .place(cell: carried.cell, kind: Self.carryKind), to: shown.state.stacks, in: level)
-        let events: [PointerEvent] = ColorAlchemySpiresInputTests.drag(from: slotPoint, to: carried.point,
+        let events: [PointerEvent] = ScenePointerScript.drag(from: slotPoint, to: carried.point,
                                                                        moves: Self.carryMoves, t0: Self.carryStart)
         let outputsBeforeCarry: Int = host.outputs.outputs.count
         var index: Int = 0
@@ -540,10 +540,10 @@ import VisualCoreUI
         // 5. voiceover: the "Lift top disc" custom action of the carried plinth's element: one accepted lift, the
         // board back at its start stacks.
         #expect(ColorAlchemySpiresInputMap.liftAction == "Lift top disc", "voiceover: the action's name")
-        let element: UIAccessibilityElement? = ColorAlchemySpiresInputTests.elements(host.view)[carried.cell]
+        let element: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: host.view)[carried.cell]
         #expect(element != nil, "voiceover: element \(carried.cell)")
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
-        let ran: Bool = ColorAlchemySpiresInputTests.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
+        let ran: Bool = SceneAccessibilityProbe.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
         #expect(ran, "voiceover: plinth \(carried.cell) offers \(ColorAlchemySpiresInputMap.liftAction)")
         let voiceOverActions: [ColorAlchemySpiresAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
         try host.drain()

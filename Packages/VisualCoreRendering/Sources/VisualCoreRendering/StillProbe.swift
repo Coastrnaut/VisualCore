@@ -5,6 +5,8 @@
 //     (`StableHash.sha256Hex` of the PNG bytes) and, when a folder is given, the same bytes written as `<id>.png`
 //     (the folder and its parents created); `StillProbe.line(id:sha256:)` is the exact probe text the games print,
 //     "PROBE lit-still <id> sha256=<hex>" (the writer prints nothing itself);
+//   - `StillProbe.publish(_:probe:id:folder:)` (R03-G06-06 T-R03G0606-039, test builds only): `record`, then the
+//     line "PROBE <probe> <id> sha256=<hex>" printed, as the input tests' `publish` copies did ("input-still");
 //   - `StillProbe.isLit` and `StillProbe.litPixels`: a pixel is lit when one of its R, G, B bytes exceeds 8;
 //   - `RenderHost.destroyCountingLeaks()`: `destroy()`, then the GPU objects the registry counted as leaked;
 //   - `LitPartDrawing.expectedBuilds(...)`: the part and program builds one change of a lit drawing must show after
@@ -44,6 +46,27 @@ public enum StillProbe {
         }
         return hex
     }
+
+    #if DEBUG || VISUALCORE_AUTOMATION
+    /// The probe line "PROBE <probe> <id> sha256=<hex>"; `line(id:sha256:)` is this with probe "lit-still".
+    /// Cost: O(1).
+    public static func line(probe: String, id: String, sha256: String) -> String {
+        "PROBE \(probe) \(id) sha256=\(sha256)"
+    }
+
+    /// Records `image` as ``record(_:id:folder:)`` does (the PNG's SHA-256 hex; with a folder, `<folder>/<id>.png`),
+    /// prints ``line(probe:id:sha256:)`` and returns the hex. Test support: compiled only with `DEBUG` or
+    /// `VISUALCORE_AUTOMATION`.
+    ///
+    /// - Throws: the encoder's `OffscreenRenderError` or the file system's error (nothing is printed then).
+    /// - Complexity: as ``record(_:id:folder:)`` plus one print. Deterministic.
+    @discardableResult
+    public static func publish(_ image: StillImage, probe: String, id: String, folder: String?) throws -> String {
+        let hex: String = try record(image, id: id, folder: folder)
+        print(line(probe: probe, id: id, sha256: hex))
+        return hex
+    }
+    #endif
 
     /// Whether the pixel at byte offset `offset` of `rgba` has an R, G or B byte above `threshold`. Precondition:
     /// `offset + 2 < rgba.count`. Cost: O(1). Deterministic.

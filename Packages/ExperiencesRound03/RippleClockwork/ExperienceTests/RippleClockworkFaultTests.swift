@@ -130,7 +130,7 @@ typealias ClockPortForwarder = ExperiencePortForwarder<RippleClockworkAction>
                                                                                          camera: camera)
         let touch: (touch: Vec2, twist: RingTwist) = try #require(found, "a view point picks ring 0")
         let arc: Double = RippleClockworkInputSettings.standard.stepTravel * Self.twistArc
-        let twist: (events: [PointerEvent], travel: Double) = RippleClockworkInputTests.twistDrag(
+        let twist: (events: [PointerEvent], travel: Double) = ScenePointerScript.twist(
             from: touch.touch, twist: touch.twist, arc: arc, moves: Self.twistMoves)
         return (touch.touch, twist.events)
     }

@@ -896,6 +896,21 @@ Clockwork, Harmonic Archipelago, Harmonic Helix and Color Alchemy Spires delegat
 and probe unchanged, and Gradient Locksmith is built on them. Contract:
 [interaction.md](../../specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Twist session, sphere framer, history commands and input-test kit** (`VisualCoreScenes`, R03-G06-06 convergence,
+2026-12-05): `TwistControlSession<ID>` holds what a twist-control game's interaction kept beside its
+`TwistControlGesture`: the pointers down, the `suppressed` and `twisting` flags and the pending turn
+(`TwistPendingTurn`), with `handle(_:viewport:usable:ended:target:)`, `time(now:)`, `cancel()`, `pend`, `takeCommit()`,
+`discardPending()`, `choose(keeping:)` and `rebuild(orbit:)`. `SphereFramer` holds a scene's framing sphere, its
+initial orbit and the framed aspect; `reframe(_:viewport:pointersDown:)` re-frames for a new aspect once and never
+while a pointer is down. `SceneHistoryCommand` names Undo, Redo, Restart, Check and Reset view with their action names
+and five key bindings (⌘Z, ⇧⌘Z, ⌘R, Space, 0), and `SceneHistoryCommandMap` maps them onto a game's own command type.
+`SteppedDrag.nudge(_:by:limit:)` and `place(digit:current:places:)` are the keyboard's pending-turn nudge and digit
+place. Gradient Locksmith, Harmonic Archipelago, Prism Symphony and Color Alchemy Spires delegate to the session and
+framer, all six round-three games to the history commands, with every digest, key and control unchanged. For tests
+only (`#if DEBUG || VISUALCORE_AUTOMATION`): `ScenePointerScript` (drag, twist and tap scripts), `PickableSampling`,
+`SceneOutputLog` and `ProjectedCoverage.exclusivePixels(own:others:viewProjection:size:erosion:)`; VisualCoreTestSupport
+gains `PixelStatistics` (encoded luminance, linear mean, lift hue distance).
+
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
 a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return

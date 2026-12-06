@@ -57,6 +57,11 @@
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops. Every use
 // of an API drafted in parallel (agent K's input view and `setHighlight`, the interaction and the input map) goes
 // through one helper of the "Seams" section, so a renamed entry point changes one line.
+// R03-G06-06 T-R03G0606-039 (agent S): the pointer scripts, pickable sampling, accessibility probes, output log,
+// quiet-time filter, measured pixels, encoded luminance and still publishing delegate to the shared kits
+// (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog`, `ProjectedCoverage.exclusivePixels` in
+// VisualCoreScenes; `SceneAccessibilityProbe`, `mountForTesting`, `deliveredTime` in VisualCoreUI;
+// `PixelStatistics`; `StillProbe.publish`); every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -71,14 +76,8 @@ import VisualCoreUI
 @testable import GradientLocksmithExperience
 @testable import GradientLocksmithScene
 
-/// Collects every output the input view hands to `onOutput` (test only).
-@MainActor final class LockOutputLog {
-    var outputs: [LockInteractionOutput] = []
-
-    func record(_ output: LockInteractionOutput) {
-        outputs.append(output)
-    }
-}
+/// Collects every output the input view hands to `onOutput` (test only; the shared `SceneOutputLog`).
+typealias LockOutputLog = SceneOutputLog<LockInteractionOutput>
 
 @Suite(.serialized) @MainActor struct GradientLocksmithInputTests {
     /// The input view's viewport, points (portrait phone).
@@ -162,19 +161,6 @@ import VisualCoreUI
         view.elementModel()
     }
 
-    /// The pure `time(now:)` output as the view delivers it: nil when the driver calls it quiet
-    /// (`GradientLocksmithInteraction.isQuiet`) and the selection and pending turn are unchanged (the view sends
-    /// nothing then; the quiet time filter of lift L9).
-    static func pureTime(_ pure: inout GradientLocksmithInteraction, now: Double) -> LockInteractionOutput? {
-        let selection: LockSelection? = pure.selection
-        let pending: LockPendingTurn? = pure.pending
-        let output: LockInteractionOutput = pure.time(now: now)
-        if GradientLocksmithInteraction.isQuiet(output), output.selection == selection, output.pending == pending {
-            return nil
-        }
-        return output
-    }
-
     /// The lit drawing's highlight (contract: `setHighlight(_:gain:)`).
     static func highlight(_ drawing: GradientLocksmithLitDrawing, _ selection: LockSelection?,
                           gain: Double = LockInputSettings.standard.highlightGain) {
@@ -200,13 +186,8 @@ import VisualCoreUI
 
     /// A fresh input view over `fixture` at `viewport`, and the log of its outputs.
     static func makeView(_ fixture: Fixture) -> (view: GradientLocksmithInputView, log: LockOutputLog) {
-        let log: LockOutputLog = LockOutputLog()
         let view: GradientLocksmithInputView = newView()
-        view.frame = CGRect(x: 0, y: 0, width: viewport.x, height: viewport.y)
-        view.layoutIfNeeded()
-        view.onOutput = { (output: LockInteractionOutput) in
-            log.record(output)
-        }
+        let log: LockOutputLog = view.mountForTesting(viewport: viewport)
         update(view, fixture)
         return (view, log)
     }
@@ -255,29 +236,11 @@ import VisualCoreUI
                                       level: fixture.level, touchRadius: LockInputSettings.standard.touchRadius)
     }
 
-    /// The mesh vertices of pickable `id`, at most `vertexLimit`, evenly strided.
-    static func points(of id: Int, in pickables: [Pickable]) -> [Vec3] {
-        var all: [Vec3] = []
-        for pickable in pickables where pickable.id == id {
-            if case .mesh(let mesh) = pickable.shape { all = mesh.positions }
-            break
-        }
-        guard all.count > vertexLimit else { return all }
-        var out: [Vec3] = []
-        let stride: Int = all.count / vertexLimit
-        var i: Int = all.count / (2 * vertexLimit)
-        while i < all.count && out.count < vertexLimit {
-            out.append(all[i])
-            i += stride
-        }
-        return out
-    }
-
     /// A view point of pickable `id` that `GradientLocksmithPicking.pick` names as `wanted` at `camera` in `view`
     /// (with `twist`, at least `twistClearance` from its projected centre), or nil.
     static func partPoint(_ fixture: Fixture, id: Int, wanted: LockPick, camera: OrbitCamera,
                           view: Vec2 = GradientLocksmithInputTests.viewport, twist: RingTwist? = nil) -> Vec2? {
-        for world in points(of: id, in: fixture.pickables) {
+        for world in PickableSampling.points(of: id, in: fixture.pickables, limit: vertexLimit) {
             guard let point = screen(world, camera: camera, view: view), inside(point, view: view) else { continue }
             if let twist, (point - twist.centre).length <= twistClearance { continue }
             if pick(fixture, point, camera: camera, view: view) == wanted { return point }
@@ -288,7 +251,7 @@ import VisualCoreUI
     /// The first pin p and a view point that picks it at `camera` in `view`, or nil.
     static func pinPoint(_ fixture: Fixture, camera: OrbitCamera,
                          view: Vec2 = GradientLocksmithInputTests.viewport) -> (pin: Int, point: Vec2)? {
-        for world in points(of: pinsID, in: fixture.pickables) {
+        for world in PickableSampling.points(of: pinsID, in: fixture.pickables, limit: vertexLimit) {
             guard let point = screen(world, camera: camera, view: view), inside(point, view: view) else { continue }
             if case .pin(let pin) = pick(fixture, point, camera: camera, view: view) { return (pin, point) }
         }
@@ -316,80 +279,6 @@ import VisualCoreUI
                                        minimumExtent: LockInputSettings.standard.touchRadius)
     }
 
-    /// A one-pointer twist from `start`: `moves` moves of `arc` points each, tangential about `twist.centre` in the
-    /// direction of positive travel, 1/60 s apart from `t0`, then up (no up when `release` is false).
-    static func twistDrag(from start: Vec2, twist: RingTwist, arc: Double, moves: Int, t0: Double,
-                          release: Bool = true) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: t0)]
-        var p: Vec2 = start
-        for i in 1...moves {
-            let rx: Double = p.x - twist.centre.x
-            let ry: Double = p.y - twist.centre.y
-            let length: Double = max((rx * rx + ry * ry).squareRoot(), 1e-9)
-            var delta: Vec2 = Vec2(-ry / length * arc, rx / length * arc)
-            if twist.travel(at: p, delta: delta) < 0 { delta = Vec2(-delta.x, -delta.y) }
-            p = Vec2(p.x + delta.x, p.y + delta.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: t0 + Double(i) / 60))
-        }
-        if release {
-            events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: t0 + Double(moves + 1) / 60))
-        }
-        return events
-    }
-
-    /// A one-pointer straight drag from `start` to `end` in `moves` moves 1/60 s apart from `t0`, then up.
-    static func drag(from start: Vec2, to end: Vec2, moves: Int, t0: Double) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: t0)]
-        for i in 1...moves {
-            let f: Double = Double(i) / Double(moves)
-            let p: Vec2 = Vec2(start.x + (end.x - start.x) * f, start.y + (end.y - start.y) * f)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: t0 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: end, timestamp: t0 + Double(moves + 1) / 60))
-        return events
-    }
-
-    /// A tap at `point` at time `t0` (down, up 0.05 s later).
-    static func tap(_ point: Vec2, t0: Double) -> [PointerEvent] {
-        [PointerEvent(id: 1, phase: .began, location: point, timestamp: t0),
-         PointerEvent(id: 1, phase: .ended, location: point, timestamp: t0 + 0.05)]
-    }
-
-    /// The view's object elements (UIKit elements whose identifier is scene-object-<id>), by id.
-    static func elements(_ view: GradientLocksmithInputView) -> [Int: UIAccessibilityElement] {
-        var out: [Int: UIAccessibilityElement] = [:]
-        let prefix: String = "scene-object-"
-        for item in view.accessibilityElements ?? [] {
-            guard let element = item as? UIAccessibilityElement,
-                  let identifier = element.accessibilityIdentifier, identifier.hasPrefix(prefix),
-                  let id = Int(identifier.dropFirst(prefix.count)) else { continue }
-            out[id] = element
-        }
-        return out
-    }
-
-    /// The names of the view's container custom actions.
-    static func containerNames(_ view: GradientLocksmithInputView) -> [String] {
-        var names: [String] = []
-        for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
-        return names
-    }
-
-    /// Runs the custom action `name` of `element`; whether it was found.
-    @discardableResult
-    static func runAction(_ name: String, of element: UIAccessibilityElement?) -> Bool {
-        for action in element?.accessibilityCustomActions ?? [] where action.name == name {
-            if let handler = action.actionHandler { _ = handler(action) }
-            return true
-        }
-        return false
-    }
-
-    /// `"<input>#<modifier raw value>"` of a key.
-    static func keyName(_ input: String, _ flags: UIKeyModifierFlags) -> String {
-        "\(input.debugDescription)#\(flags.rawValue)"
-    }
-
     /// Research D7's key table spelled with the UIKit constants: 14 inputs with their modifier flags.
     static func expectedKeys() -> Set<String> {
         let shiftCommand: UIKeyModifierFlags = [.command, .shift]
@@ -399,9 +288,7 @@ import VisualCoreUI
             (UIKeyCommand.inputEscape, []), ("z", .command), ("z", shiftCommand), ("r", .command), (" ", []),
             ("0", []),
         ]
-        var out: Set<String> = []
-        for (input, flags) in table { out.insert(keyName(input, flags)) }
-        return out
+        return SceneAccessibilityProbe.keyNames(table)
     }
 
     /// The command of a UIKit key command made from the input map's table (the shared `SceneKeyCommands`).
@@ -411,8 +298,7 @@ import VisualCoreUI
 
     /// The view's key command of `command`, or nil.
     static func key(for command: LockKeyCommand, in keys: [UIKeyCommand]) -> UIKeyCommand? {
-        for key in keys where Self.command(of: key) == command { return key }
-        return nil
+        SceneAccessibilityProbe.key(for: command, in: keys, bindings: GradientLocksmithInputMap.bindings)
     }
 
     /// The name of a command's kind (13 kinds, research D7).
@@ -441,27 +327,6 @@ import VisualCoreUI
 
     // MARK: Still helpers
 
-    /// The PNG of `image`, its probe line and, when `folder` is set, the file <name>.png there.
-    static func publish(_ image: StillImage, name: String, folder: String?) throws {
-        let hex: String = try StillProbe.record(image, id: name, folder: folder)
-        print("PROBE input-still \(name) sha256=\(hex)")
-    }
-
-    /// The measured pixel indices of `own` at `size` under `matrix`: covered by `own` and by none of `others`,
-    /// eroded by 1 px.
-    static func exclusivePixels(_ own: [Mesh], others: [Mesh], matrix: Mat4, size: Int) -> [Int] {
-        guard !own.isEmpty else { return [] }
-        let mine: ProjectedCoverage = ProjectedCoverage.mask(own, viewProjection: matrix, size: size)
-        let rest: ProjectedCoverage = ProjectedCoverage.mask(others, viewProjection: matrix, size: size)
-        let count: Int = size * size
-        var cells: [Bool] = [Bool](repeating: false, count: count)
-        for p in 0..<count { cells[p] = mine.cells[p] && !rest.cells[p] }
-        let eroded: ProjectedCoverage = ProjectedCoverage(size: size, cells: cells).eroded(radius: 1)
-        var out: [Int] = []
-        for p in 0..<count where eroded.cells[p] { out.append(p) }
-        return out
-    }
-
     /// The measured pixels of the coded part (`kind`, `index`), every other part excluded.
     static func partPixels(_ snapshot: LockSceneSnapshot, coded: [LockScenePart], kind: LockPartKind, index: Int,
                            size: Int) -> [Int] {
@@ -470,8 +335,8 @@ import VisualCoreUI
         for part in coded {
             if part.kind == kind && part.index == index { own.append(part.mesh) } else { others.append(part.mesh) }
         }
-        return exclusivePixels(own, others: others, matrix: GradientLocksmithLitStillTests.viewProjection(snapshot),
-                               size: size)
+        let matrix: Mat4 = GradientLocksmithLitStillTests.viewProjection(snapshot)
+        return ProjectedCoverage.exclusivePixels(own: own, others: others, viewProjection: matrix, size: size)
     }
 
     /// The measured pixels of pin `pin`: the code-(pin + 1) triangles of the coded pins part, every other pin's
@@ -501,24 +366,8 @@ import VisualCoreUI
                 if code == pin + 1 { own.append(mesh) } else { others.append(mesh) }
             }
         }
-        return exclusivePixels(own, others: others, matrix: GradientLocksmithLitStillTests.viewProjection(snapshot),
-                               size: size)
-    }
-
-    /// The mean sRGB-encoded luminance (Rec. 709 weights on the encoded channels) of `pixels` in `image`.
-    static func encodedLuminance(_ image: StillImage, pixels: [Int]) -> Double {
-        var sum: Double = 0
-        var count: Int = 0
-        for p in pixels {
-            let o: Int = p * 4
-            guard o + 2 < image.rgba.count else { continue }
-            let r: Double = Double(image.rgba[o]) / 255
-            let g: Double = Double(image.rgba[o + 1]) / 255
-            let b: Double = Double(image.rgba[o + 2]) / 255
-            sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
-            count += 1
-        }
-        return count == 0 ? 0 : sum / Double(count)
+        let matrix: Mat4 = GradientLocksmithLitStillTests.viewProjection(snapshot)
+        return ProjectedCoverage.exclusivePixels(own: own, others: others, viewProjection: matrix, size: size)
     }
 
     /// The number of `pixels` whose RGBA bytes differ between `a` and `b`.
@@ -579,14 +428,16 @@ import VisualCoreUI
         var titles: Set<String> = []
         var kinds: Set<String> = []
         for (row, command) in commands.enumerated() {
-            keys.insert(keyName(command.input ?? "", command.modifierFlags))
+            keys.insert(SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags))
             titles.insert(command.title)
             #expect(!command.title.isEmpty, "row \(row): a discoverability title")
             guard row < bindings.count else { continue }
             let binding: SceneKeyBinding<LockKeyCommand> = bindings[row]
             kinds.insert(kindName(binding.command))
-            let want: String = keyName(binding.input, SceneKeyCommands.modifierFlags(binding.modifiers))
-            #expect(keyName(command.input ?? "", command.modifierFlags) == want, "row \(row): key \(want)")
+            let want: String = SceneAccessibilityProbe.keyName(binding.input,
+                                                               SceneKeyCommands.modifierFlags(binding.modifiers))
+            #expect(SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags) == want,
+                    "row \(row): key \(want)")
             #expect(Self.command(of: command) == binding.command, "row \(row): the key routes to its command")
             #expect(GradientLocksmithInputMap.command(input: binding.input, modifiers: binding.modifiers)
                     == binding.command, "row \(row): the input map routes its own row")
@@ -633,7 +484,7 @@ import VisualCoreUI
         for wheel in 0..<level.wheels.count { expectedIDs.insert(wheel) }
         for pin in 0..<level.pins.count { expectedIDs.insert(pinElementBase + pin) }
         #expect(ids == expectedIDs, "\(id): control ids \(ids.sorted())")
-        let before: [Int: UIAccessibilityElement] = elements(fresh.view)
+        let before: [Int: UIAccessibilityElement] = SceneAccessibilityProbe.elements(of: fresh.view)
         let model: [SceneElement] = viewModel(fresh.view)
         var visibleIDs: Set<Int> = []
         for entry in model where !entry.isHidden { visibleIDs.insert(entry.id) }
@@ -641,7 +492,8 @@ import VisualCoreUI
         for wheel in 0..<level.wheels.count {
             #expect(visibleIDs.contains(wheel), "\(id): wheel \(wheel + 1) is visible at the authored view")
         }
-        #expect(!containerNames(fresh.view).contains(SceneAccessibility.resetViewName), "\(id): no Reset view action")
+        #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
+                "\(id): no Reset view action")
         for control in controls {
             guard let element = before[control.id] else {
                 if visibleIDs.contains(control.id) {
@@ -689,13 +541,16 @@ import VisualCoreUI
             var pure: GradientLocksmithInteraction = makePure(fixture)
             var pureOutputs: [LockInteractionOutput] = []
             for step in access.steps {
-                let element: UIAccessibilityElement? = elements(byElement.view)[access.control]
+                let element: UIAccessibilityElement? =
+                    SceneAccessibilityProbe.elements(of: byElement.view)[access.control]
                 #expect(element != nil, "\(id) \(access.name): element \(access.control)")
                 switch step {
                 case .increment: element?.accessibilityIncrement()
                 case .decrement: element?.accessibilityDecrement()
                 case .activate: _ = element?.accessibilityActivate()
-                case .named(let name): #expect(runAction(name, of: element), "\(id) \(access.name): offers \(name)")
+                case .named(let name):
+                    #expect(SceneAccessibilityProbe.runAction(name, of: element),
+                            "\(id) \(access.name): offers \(name)")
                 case .resetView: break
                 }
                 byEntry.view.performAccessibility(id: access.control, action: step)
@@ -727,13 +582,13 @@ import VisualCoreUI
             let view: (view: GradientLocksmithInputView, log: LockOutputLog) = makeView(fixture)
             var pure: GradientLocksmithInteraction = makePure(fixture)
             var pureOutputs: [LockInteractionOutput] = []
-            for event in tap(wheelTap.point, t0: 1) {
+            for event in ScenePointerScript.tap(at: wheelTap.point, t0: 1) {
                 view.view.send(event)
                 pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: fixture.snapshot, state: state,
                                                tick: tick))
             }
             view.view.time(now: 3)
-            if let timed = pureTime(&pure, now: 3) { pureOutputs.append(timed) }
+            if let timed = pure.deliveredTime(now: 3) { pureOutputs.append(timed) }
             #expect(pure.selection == .wheel(wheelTap.wheel), "\(id): the tap selects wheel \(wheelTap.wheel + 1)")
             #expect(actions(pureOutputs).isEmpty, "\(id): a tap sends no action")
             expectParity("\(id) wheel tap", view: view.view, log: view.log, pure: pure, pureOutputs: pureOutputs)
@@ -748,13 +603,13 @@ import VisualCoreUI
             let view: (view: GradientLocksmithInputView, log: LockOutputLog) = makeView(fixture)
             var pure: GradientLocksmithInteraction = makePure(fixture)
             var pureOutputs: [LockInteractionOutput] = []
-            for event in tap(pinTap.point, t0: 1) {
+            for event in ScenePointerScript.tap(at: pinTap.point, t0: 1) {
                 view.view.send(event)
                 pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: fixture.snapshot, state: state,
                                                tick: tick))
             }
             view.view.time(now: 3)
-            if let timed = pureTime(&pure, now: 3) { pureOutputs.append(timed) }
+            if let timed = pure.deliveredTime(now: 3) { pureOutputs.append(timed) }
             #expect(pure.selection == .pin(pinTap.pin), "\(id): the tap selects pin \(pinTap.pin + 1)")
             #expect(actions(pureOutputs).isEmpty, "\(id): a pin tap sends no action")
             expectParity("\(id) pin tap", view: view.view, log: view.log, pure: pure, pureOutputs: pureOutputs)
@@ -778,8 +633,9 @@ import VisualCoreUI
                 let view: (view: GradientLocksmithInputView, log: LockOutputLog) = makeView(fixture)
                 var pure: GradientLocksmithInteraction = makePure(fixture)
                 var pureOutputs: [LockInteractionOutput] = []
-                let events: [PointerEvent] = twistDrag(from: start, twist: ring, arc: arc, moves: dragMoves, t0: 10,
-                                                       release: !cancelled)
+                let events: [PointerEvent] = ScenePointerScript.twist(from: start, twist: ring, arc: arc,
+                                                                      moves: dragMoves, t0: 10,
+                                                                      release: !cancelled).events
                 for (i, event) in events.enumerated() {
                     view.view.send(event)
                     pureOutputs.append(pure.handle(event, viewport: viewport, snapshot: fixture.snapshot,
@@ -818,7 +674,8 @@ import VisualCoreUI
             let dx: Double = empty.x < viewport.x / 2 ? 120 : -120
             var pure: GradientLocksmithInteraction = makePure(fixture)
             var pureOutputs: [LockInteractionOutput] = []
-            let events: [PointerEvent] = drag(from: empty, to: Vec2(empty.x + dx, empty.y), moves: dragMoves, t0: 20)
+            let events: [PointerEvent] = ScenePointerScript.drag(from: empty, to: Vec2(empty.x + dx, empty.y),
+                                                                 moves: dragMoves, t0: 20)
             let logged: Int = fresh.log.outputs.count
             for event in events {
                 fresh.view.send(event)
@@ -829,9 +686,10 @@ import VisualCoreUI
             #expect(Array(fresh.log.outputs.dropFirst(logged)) == pureOutputs, "\(id): camera drag outputs")
             #expect(controller(fresh.view)?.camera == pure.camera, "\(id): camera drag: camera")
             #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = containerNames(fresh.view).contains(SceneAccessibility.resetViewName)
+            reset = SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
             #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(!elements(fresh.view).isEmpty, "\(id): the elements stay after a camera drag")
+            #expect(!SceneAccessibilityProbe.elements(of: fresh.view).isEmpty,
+                    "\(id): the elements stay after a camera drag")
             var resetAction: UIAccessibilityCustomAction? = nil
             for action in fresh.view.accessibilityCustomActions ?? []
                 where action.name == SceneAccessibility.resetViewName {
@@ -841,7 +699,7 @@ import VisualCoreUI
             _ = pure.command(.resetView, state: state, tick: tick)
             #expect(controller(fresh.view)?.camera == pure.camera, "\(id): Reset view: camera")
             #expect(pure.camera == authored, "\(id): Reset view returns the authored view")
-            #expect(!containerNames(fresh.view).contains(SceneAccessibility.resetViewName),
+            #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
                     "\(id): no Reset view once the camera is back")
         }
         print("PROBE input-view \(id) keys=\(commands.count) elements=\(before.count) wheels=\(level.wheels.count) "
@@ -933,8 +791,8 @@ import VisualCoreUI
                let from = Self.partPoint(fixture, id: twistWheel, wanted: .wheel(twistWheel), camera: camera,
                                          view: still, twist: ring) {
                 let arc: Double = LockInputSettings.standard.stepTravel * Self.travelShare
-                for event in Self.twistDrag(from: from, twist: ring, arc: arc, moves: Self.dragMoves, t0: 1,
-                                            release: false) {
+                for event in ScenePointerScript.twist(from: from, twist: ring, arc: arc, moves: Self.dragMoves,
+                                                      t0: 1, release: false).events {
                     _ = pure.handle(event, viewport: still, snapshot: snapshot, state: state, tick: state.lastTick)
                 }
                 #expect(pure.previewOffsets(state) == preview, "\(id): the twist previews +1 on \(twistWheel + 1)")
@@ -984,10 +842,10 @@ import VisualCoreUI
             // The rises (SC-007) and the untouched neighbours on the lit drawing alone.
             let ownWheel: [Int] = wheelPixels[wheel] ?? []
             let ownPin: [Int] = allPinPixels[pin] ?? []
-            let wheelRise: Double = Self.encodedLuminance(litWheel, pixels: ownWheel)
-                - Self.encodedLuminance(plain, pixels: ownWheel)
-            let pinRise: Double = Self.encodedLuminance(litPin, pixels: ownPin)
-                - Self.encodedLuminance(plain, pixels: ownPin)
+            let wheelRise: Double = PixelStatistics.encodedLuminance(litWheel.rgba, pixels: ownWheel)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: ownWheel)
+            let pinRise: Double = PixelStatistics.encodedLuminance(litPin.rgba, pixels: ownPin)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: ownPin)
             var otherWheelsChanged: Int = 0
             for w in 0..<level.wheels.count where w != wheel {
                 otherWheelsChanged += Self.changedPixels(plain, litWheel, pixels: wheelPixels[w] ?? [])
@@ -998,8 +856,8 @@ import VisualCoreUI
             }
             var beltRise: Double? = nil
             if let litBelt {
-                beltRise = Self.encodedLuminance(litBelt, pixels: beltPixels)
-                    - Self.encodedLuminance(plain, pixels: beltPixels)
+                beltRise = PixelStatistics.encodedLuminance(litBelt.rgba, pixels: beltPixels)
+                    - PixelStatistics.encodedLuminance(plain.rgba, pixels: beltPixels)
             }
             let pinHeld: Bool = pin < held.count && held[pin]
             print("PROBE input-selection \(id) wheel=\(wheel) px=\(ownWheel.count) rise=\(Self.format(wheelRise)) "
@@ -1040,9 +898,9 @@ import VisualCoreUI
             #expect(wheelStill != noneStill, "\(id): the wheel highlight changes the presented frame")
             #expect(pinStill != noneStill, "\(id): the pin highlight changes the presented frame")
             #expect(previewStill != selectedStill, "\(id): the preview changes the presented frame")
-            try Self.publish(wheelStill, name: "\(id)-wheel", folder: folder)
-            try Self.publish(pinStill, name: "\(id)-pin", folder: folder)
-            try Self.publish(previewStill, name: "\(id)-preview", folder: folder)
+            try StillProbe.publish(wheelStill, probe: "input-still", id: "\(id)-wheel", folder: folder)
+            try StillProbe.publish(pinStill, probe: "input-still", id: "\(id)-pin", folder: folder)
+            try StillProbe.publish(previewStill, probe: "input-still", id: "\(id)-preview", folder: folder)
         }
     }
 

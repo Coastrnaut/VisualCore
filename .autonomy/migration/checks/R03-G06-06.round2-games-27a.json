@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "round2-games-27a",
+    "--only-testing",
+    "GradientLocksmithExperienceTests",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests",
+    "--only-testing",
+    "PrismSymphonyExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name round2-games-27a --only-testing GradientLocksmithExperienceTests --only-testing ColorAlchemySpiresExperienceTests --only-testing PrismSymphonyExperienceTests",
+  "elapsed_seconds": 13.102,
+  "exit_code": 65,
+  "finished": "2026-12-06T03:15:29+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.round2-games-27a.log",
+  "log_sha256": "5916955112df836ef61199914bbd6ee16deb536049aec3e1d95259cc3ce61c19",
+  "name": "round2-games-27a",
+  "started": "2026-12-06T03:15:16+00:00",
+  "timed_out": false
+}

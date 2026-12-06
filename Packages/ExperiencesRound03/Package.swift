@@ -597,6 +597,8 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),

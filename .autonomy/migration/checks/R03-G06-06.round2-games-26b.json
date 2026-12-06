@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "round2-games-26b",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests",
+    "--only-testing",
+    "RippleClockworkExperienceTests",
+    "--only-testing",
+    "HarmonicHelixExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name round2-games-26b --only-testing HarmonicArchipelagoExperienceTests --only-testing RippleClockworkExperienceTests --only-testing HarmonicHelixExperienceTests",
+  "elapsed_seconds": 7.223,
+  "exit_code": 65,
+  "finished": "2026-12-06T03:15:36+00:00",
+  "gate": "R03-G06-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-06.round2-games-26b.log",
+  "log_sha256": "03975657f81e6873defd9cb3b7e73c855b925d51bca890b9d358aa90656cd6db",
+  "name": "round2-games-26b",
+  "started": "2026-12-06T03:15:29+00:00",
+  "timed_out": false
+}

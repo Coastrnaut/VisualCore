@@ -136,7 +136,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift",
-      "sha256": "f649b362f92f9a0c1f89f1475892027ac6f3cfd763ea306826cf4acc81919957"
+      "sha256": "674a7e4c4975f555d35f044134401f677ffb5ec8a86a5ac85785d013da3e94bf"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
@@ -156,7 +156,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift",
-      "sha256": "88a5f7cb7f04cdcab31388245b01ec989776923d4acc5066707b061a8160a5b7"
+      "sha256": "934a958b7c06c6e7e5a277b37a662750a2d79182cb729a5cfec232c8f9e9febb"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGoldenFrameTests.swift",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyInputTests.swift",
-      "sha256": "121e18fdc23bdde5df9900b3b06530a1dd260e14de2df8af95d56a398c6e5abe"
+      "sha256": "5ba174d21d6aaf05ce1c9dcedadc868b3092328e701faa22f271815ab5be8e4b"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyLitStillTests.swift",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",
-      "sha256": "675af6e3065ef639374e97ae721b111527208cd3299099a9672fda2cfb3cdc90"
+      "sha256": "a6a9074dd887de9478ac7cf37c5581dffe5536d623d2f320ed747d129c575dc6"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyStillTests.swift",
@@ -224,11 +224,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInputMap.swift",
-      "sha256": "5ce6f84bed81b898b955fa280fd13945b01c02bbf264567fbe48a16dc58cb6fa"
+      "sha256": "99d54ced73ad69781855bdc2684f3bcb21778bfbe0a2218738f7d51ed65ece85"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInteraction.swift",
-      "sha256": "87177da05d06967d44324335dde8b6f99c8cfd220df8a34d41cc04c74aff85f7"
+      "sha256": "a8852d874155b4974d9b04e0750c29293bee1d45ff2e4576a85de1346bf22476"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyLook.swift",

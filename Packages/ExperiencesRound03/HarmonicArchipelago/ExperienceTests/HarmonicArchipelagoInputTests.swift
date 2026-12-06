@@ -45,6 +45,11 @@
 // R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M8: the `VC_WRITE_STILLS` folder is read through
 // `RegressionFixtures.stillsFolder` (an empty value now names no folder). Every probe line and still name is
 // unchanged.
+// R03-G06-06 T-R03G0606-039 (agent S): the pointer scripts, pickable sampling, accessibility probes, output log,
+// quiet-time filter, measured pixels, pixel readings and still publishing delegate to the shared kits
+// (`ScenePointerScript`, `PickableSampling`, `SceneOutputLog`, `ProjectedCoverage.exclusivePixels` in
+// VisualCoreScenes; `SceneAccessibilityProbe`, `mountForTesting`, `deliveredTime` in VisualCoreUI;
+// `PixelStatistics`; `StillProbe.publish`, which writes the same PNG bytes); every probe line is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -59,14 +64,8 @@ import VisualCoreUI
 @testable import HarmonicArchipelagoExperience
 @testable import HarmonicArchipelagoScene
 
-/// Collects every output the input view hands to `onOutput` (test only).
-@MainActor final class ArchipelagoOutputLog {
-    var outputs: [ArchipelagoInteractionOutput] = []
-
-    func record(_ output: ArchipelagoInteractionOutput) {
-        outputs.append(output)
-    }
-}
+/// Collects every output the input view hands to `onOutput` (test only; the shared `SceneOutputLog`).
+typealias ArchipelagoOutputLog = SceneOutputLog<ArchipelagoInteractionOutput>
 
 @Suite(.serialized) @MainActor struct HarmonicArchipelagoInputTests {
     /// The phone viewport of the input view, points.
@@ -168,25 +167,10 @@ import VisualCoreUI
 
     /// A fresh input view over `fixture` at the phone viewport, and the log of its outputs.
     static func makeView(_ fixture: Fixture) -> (view: HarmonicArchipelagoInputView, log: ArchipelagoOutputLog) {
-        let log: ArchipelagoOutputLog = ArchipelagoOutputLog()
         let view: HarmonicArchipelagoInputView = newView()
-        view.frame = CGRect(x: 0, y: 0, width: viewport.x, height: viewport.y)
-        view.layoutIfNeeded()
-        view.onOutput = { (output: ArchipelagoInteractionOutput) in
-            log.record(output)
-        }
+        let log: ArchipelagoOutputLog = view.mountForTesting(viewport: viewport)
         update(view, fixture)
         return (view, log)
-    }
-
-    /// The pure controller's `time(now:)` output as the view delivers it: nil when it carries no action, no camera
-    /// change and no feedback and leaves the selection and the pending step as they were (the view sends nothing).
-    static func pureTime(_ pure: inout HarmonicArchipelagoInteraction, now: Double) -> ArchipelagoInteractionOutput? {
-        let selection: String = text(pure.selection), pending: String = text(pure.pending)
-        let output: ArchipelagoInteractionOutput = pure.time(now: now)
-        let quiet: Bool = output.actions.isEmpty && !output.cameraChanged && output.feedback.isEmpty
-        if quiet, text(output.selection) == selection, text(output.pending) == pending { return nil }
-        return output
     }
 
     /// A fresh pure controller over `fixture`.
@@ -250,24 +234,6 @@ import VisualCoreUI
         return Vec2((ndc.x + 1) / 2 * viewport.x, (1 - ndc.y) / 2 * viewport.y)
     }
 
-    /// The mesh vertices of pickable `id`, at most `limit`, evenly strided.
-    static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3] {
-        var all: [Vec3] = []
-        for pickable in pickables where pickable.id == id {
-            if case .mesh(let mesh) = pickable.shape { all = mesh.positions }
-            break
-        }
-        guard all.count > limit else { return all }
-        var out: [Vec3] = []
-        let stride: Int = all.count / limit
-        var i: Int = all.count / (2 * limit)
-        while i < all.count && out.count < limit {
-            out.append(all[i])
-            i += stride
-        }
-        return out
-    }
-
     /// Whether `touch` lies at least 20 pt inside the view.
     static func inside(_ touch: Vec2) -> Bool {
         touch.x > 20 && touch.x < viewport.x - 20 && touch.y > 20 && touch.y < viewport.y - 20
@@ -295,7 +261,7 @@ import VisualCoreUI
             ? HarmonicArchipelagoPicking.twist(island: island, level: fixture.level, viewport: viewport,
                                                camera: camera, minimumExtent: radius)
             : nil
-        for world in points(of: island, in: fixture.pickables, limit: 160) {
+        for world in PickableSampling.points(of: island, in: fixture.pickables, limit: 160) {
             let touch: Vec2 = screen(world, camera: camera)
             guard inside(touch), isControl(pick(fixture, touch, camera: camera), island: island, kind: kind) else {
                 continue
@@ -310,7 +276,7 @@ import VisualCoreUI
 
     /// A view point that picks bridge `bridge` (its membrane) at `camera`.
     static func bridgeTouch(_ fixture: Fixture, bridge: Int, camera: OrbitCamera) -> Vec2? {
-        for world in points(of: membraneBase + bridge, in: fixture.pickables, limit: 160) {
+        for world in PickableSampling.points(of: membraneBase + bridge, in: fixture.pickables, limit: 160) {
             let touch: Vec2 = screen(world, camera: camera)
             guard inside(touch) else { continue }
             if case .bridge(let b) = pick(fixture, touch, camera: camera), b == bridge { return touch }
@@ -326,57 +292,6 @@ import VisualCoreUI
             if case .empty = pick(fixture, touch, camera: camera) { return touch }
         }
         return nil
-    }
-
-    /// A one-pointer drag: down at `start`, `moves` moves of `step` each 1/60 s apart, then up.
-    static func drag(from start: Vec2, step: Vec2, moves: Int) -> [PointerEvent] {
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: 1)]
-        var p: Vec2 = start
-        for i in 1...moves {
-            p = Vec2(p.x + step.x, p.y + step.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + Double(moves + 1) / 60))
-        return events
-    }
-
-    /// A one-pointer twist from `start`: `moves` moves of `arc` points each, tangential about `twist.centre` in the
-    /// direction of positive travel (screen +x when there is no twist), 1/60 s apart, then up.
-    static func twistDrag(from start: Vec2, twist: RingTwist?, arc: Double, moves: Int) -> [PointerEvent] {
-        guard let twist else { return drag(from: start, step: Vec2(arc, 0), moves: moves) }
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: start, timestamp: 1)]
-        var p: Vec2 = start
-        for i in 1...moves {
-            let rx: Double = p.x - twist.centre.x
-            let ry: Double = p.y - twist.centre.y
-            let length: Double = max((rx * rx + ry * ry).squareRoot(), 1e-9)
-            var delta: Vec2 = Vec2(-ry / length * arc, rx / length * arc)
-            if twist.travel(at: p, delta: delta) < 0 { delta = Vec2(-delta.x, -delta.y) }
-            p = Vec2(p.x + delta.x, p.y + delta.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
-        }
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + Double(moves + 1) / 60))
-        return events
-    }
-
-    /// The view's object elements (UIKit elements whose identifier is scene-object-<id>), by id.
-    static func elements(_ view: HarmonicArchipelagoInputView) -> [Int: UIAccessibilityElement] {
-        var out: [Int: UIAccessibilityElement] = [:]
-        let prefix: String = "scene-object-"
-        for item in view.accessibilityElements ?? [] {
-            guard let element = item as? UIAccessibilityElement,
-                  let identifier = element.accessibilityIdentifier, identifier.hasPrefix(prefix),
-                  let id = Int(identifier.dropFirst(prefix.count)) else { continue }
-            out[id] = element
-        }
-        return out
-    }
-
-    /// The names of the view's container custom actions.
-    static func containerNames(_ view: HarmonicArchipelagoInputView) -> [String] {
-        var names: [String] = []
-        for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
-        return names
     }
 
     /// The element id whose label is `label` in `controls`, or nil.
@@ -400,11 +315,6 @@ import VisualCoreUI
         return out
     }
 
-    /// `"<input>#<modifier raw value>"` of a key command.
-    static func keyName(_ input: String, _ flags: UIKeyModifierFlags) -> String {
-        "\(input.debugDescription)#\(flags.rawValue)"
-    }
-
     /// The data-model key table spelled with the UIKit constants: 23 inputs with their modifier flags.
     static func expectedKeys() -> Set<String> {
         let shiftCommand: UIKeyModifierFlags = [.command, .shift]
@@ -415,41 +325,15 @@ import VisualCoreUI
             (" ", []), ("0", []),
         ]
         for digit in 1...8 { table.append((String(digit), [])) }
-        var out: Set<String> = []
-        for (input, flags) in table { out.insert(keyName(input, flags)) }
-        return out
+        return SceneAccessibilityProbe.keyNames(table)
     }
 
     /// The view's key command of `command`, or nil.
     static func key(for command: ArchipelagoKeyCommand, in keys: [UIKeyCommand]) -> UIKeyCommand? {
-        let bindings: [SceneKeyBinding<ArchipelagoKeyCommand>] = HarmonicArchipelagoInputMap.bindings
-        for key in keys where SceneKeyCommands.command(of: key, in: bindings) == command { return key }
-        return nil
-    }
-
-    /// The named custom action `name` of `element`, run; whether it was found.
-    @discardableResult
-    static func runAction(_ name: String, of element: UIAccessibilityElement?) -> Bool {
-        for action in element?.accessibilityCustomActions ?? [] where action.name == name {
-            if let handler = action.actionHandler { _ = handler(action) }
-            return true
-        }
-        return false
+        SceneAccessibilityProbe.key(for: command, in: keys, bindings: HarmonicArchipelagoInputMap.bindings)
     }
 
     // MARK: Still helpers
-
-    /// The PNG of `image`, its probe line and, when `folder` is set, the file <name>.png there; returns the PNG.
-    @discardableResult
-    static func publish(_ image: StillImage, name: String, folder: String?) throws -> Data {
-        let png: Data = try StillImageEncoder.pngData(image)
-        print("PROBE input-still \(name) sha256=\(StableHash.sha256Hex([UInt8](png)))")
-        guard let folder, !folder.isEmpty else { return png }
-        let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try png.write(to: directory.appendingPathComponent("\(name).png"))
-        return png
-    }
 
     /// The measured pixel indices of part (`kind`, `index`) of `snapshot` at `size`: covered by its own mesh and by
     /// no other part's mesh under the framing camera, eroded by 1 px.
@@ -461,56 +345,7 @@ import VisualCoreUI
         for part in snapshot.parts {
             if part.kind == kind && part.index == index { own.append(part.mesh) } else { others.append(part.mesh) }
         }
-        let mine: ProjectedCoverage = ProjectedCoverage.mask(own, viewProjection: matrix, size: size)
-        let rest: ProjectedCoverage = ProjectedCoverage.mask(others, viewProjection: matrix, size: size)
-        let count: Int = size * size
-        var cells: [Bool] = [Bool](repeating: false, count: count)
-        for p in 0..<count { cells[p] = mine.cells[p] && !rest.cells[p] }
-        let eroded: ProjectedCoverage = ProjectedCoverage(size: size, cells: cells).eroded(radius: 1)
-        var out: [Int] = []
-        for p in 0..<count where eroded.cells[p] { out.append(p) }
-        return out
-    }
-
-    /// The mean sRGB-encoded luminance (Rec. 709 weights on the encoded channels) of `pixels` in `image`.
-    static func encodedLuminance(_ image: StillImage, pixels: [Int]) -> Double {
-        var sum: Double = 0
-        var count: Int = 0
-        for p in pixels {
-            let o: Int = p * 4
-            guard o + 2 < image.rgba.count else { continue }
-            let r: Double = Double(image.rgba[o]) / 255
-            let g: Double = Double(image.rgba[o + 1]) / 255
-            let b: Double = Double(image.rgba[o + 2]) / 255
-            sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
-            count += 1
-        }
-        return count == 0 ? 0 : sum / Double(count)
-    }
-
-    /// The mean linear colour of `pixels` in `image` (each sRGB-encoded channel decoded first).
-    static func linearMean(_ image: StillImage, pixels: [Int]) -> SIMD3<Double> {
-        let table: [Double] = FlashCounter.decodeTable
-        var sum: SIMD3<Double> = .zero
-        var count: Int = 0
-        for p in pixels {
-            let o: Int = p * 4
-            guard o + 2 < image.rgba.count else { continue }
-            sum += SIMD3<Double>(table[Int(image.rgba[o])], table[Int(image.rgba[o + 1])],
-                                 table[Int(image.rgba[o + 2])])
-            count += 1
-        }
-        return count == 0 ? .zero : sum / Double(count)
-    }
-
-    /// The hue distance of the selection's lift (mean linear colour of `pixels` with the selection minus without
-    /// it) from the hue of `reference` (linear), or nil when either hue is undefined.
-    static func liftHueDistance(plain: StillImage, selected: StillImage, pixels: [Int],
-                                reference: SIMD3<Double>) -> Double? {
-        let lift: SIMD3<Double> = linearMean(selected, pixels: pixels) - linearMean(plain, pixels: pixels)
-        guard let measured = HarmonicArchipelagoLookParityTests.hue(lift),
-              let wanted = HarmonicArchipelagoLookParityTests.hue(reference) else { return nil }
-        return HarmonicArchipelagoLookParityTests.hueDistance(measured, wanted)
+        return ProjectedCoverage.exclusivePixels(own: own, others: others, viewProjection: matrix, size: size)
     }
 
     /// The pure controller's preview setting with island `island` selected through the keyboard (Tab until it is
@@ -563,11 +398,12 @@ import VisualCoreUI
         #expect(commands.count == bindings.count, "\(id): key commands \(commands.count)")
         var keys: Set<String> = []
         for (row, command) in commands.enumerated() {
-            let name: String = keyName(command.input ?? "", command.modifierFlags)
+            let name: String = SceneAccessibilityProbe.keyName(command.input ?? "", command.modifierFlags)
             keys.insert(name)
             guard row < bindings.count else { continue }
             let binding: SceneKeyBinding<ArchipelagoKeyCommand> = bindings[row]
-            let want: String = keyName(binding.input, SceneKeyCommands.modifierFlags(binding.modifiers))
+            let want: String = SceneAccessibilityProbe.keyName(binding.input,
+                                                               SceneKeyCommands.modifierFlags(binding.modifiers))
             #expect(name == want, "row \(row): \(name) vs \(want)")
             #expect(SceneKeyCommands.command(of: command, in: bindings) == binding.command, "row \(row): command")
         }
@@ -607,10 +443,10 @@ import VisualCoreUI
         for control in controls { controlLabels.insert(control.label) }
         #expect(controls.count == labels.count, "\(id): \(controls.count) controls, \(labels.count) expected")
         #expect(controlLabels == Set(labels.keys), "\(id): control labels \(controlLabels.sorted())")
-        let before: [Int: UIAccessibilityElement] = elements(fresh.view)
+        let before: [Int: UIAccessibilityElement] = SceneAccessibilityProbe.elements(of: fresh.view)
         let model: [SceneElement] = viewModel(fresh.view)
         #expect(before.count == labels.count, "\(id): \(before.count) elements, \(labels.count) expected")
-        #expect(!containerNames(fresh.view).contains(SceneAccessibility.resetViewName),
+        #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
                 "\(id): no Reset view before the camera moves")
         var visible: Int = 0
         for control in controls {
@@ -684,7 +520,8 @@ import VisualCoreUI
 
         // The "Check" custom action commits, as the pure named action.
         let named: (view: HarmonicArchipelagoInputView, log: ArchipelagoOutputLog) = makeView(fixture)
-        let found: Bool = runAction(checkName, of: elements(named.view)[modeID])
+        let modeElement: UIAccessibilityElement? = SceneAccessibilityProbe.elements(of: named.view)[modeID]
+        let found: Bool = SceneAccessibilityProbe.runAction(checkName, of: modeElement)
         #expect(found, "\(id): \(modeLabel) offers \(checkName)")
         var pureNamed: HarmonicArchipelagoInteraction = makePure(fixture)
         let pureNamedOutputs: [ArchipelagoInteractionOutput] = [
@@ -698,7 +535,7 @@ import VisualCoreUI
         let bridgeLabel: String = "Bridge 1, island \(level.bridges[0].from + 1) to island \(level.bridges[0].to + 1)"
         if let bridgeID = controlID(bridgeLabel, in: controls) {
             let bridged: (view: HarmonicArchipelagoInputView, log: ArchipelagoOutputLog) = makeView(fixture)
-            _ = elements(bridged.view)[bridgeID]?.accessibilityActivate()
+            _ = SceneAccessibilityProbe.elements(of: bridged.view)[bridgeID]?.accessibilityActivate()
             var pureBridge: HarmonicArchipelagoInteraction = makePure(fixture)
             let pureBridgeOutputs: [ArchipelagoInteractionOutput] = [
                 pureAccessibility(&pureBridge, .activate, control: bridgeID, fixture: fixture),
@@ -715,7 +552,7 @@ import VisualCoreUI
         // Activating a fixed island reads its fixed text and sends nothing.
         if let fixed = fixedIslands.first, let fixedID = controlID("Island \(fixed + 1), fixed", in: controls) {
             let locked: (view: HarmonicArchipelagoInputView, log: ArchipelagoOutputLog) = makeView(fixture)
-            _ = elements(locked.view)[fixedID]?.accessibilityActivate()
+            _ = SceneAccessibilityProbe.elements(of: locked.view)[fixedID]?.accessibilityActivate()
             var pureFixed: HarmonicArchipelagoInteraction = makePure(fixture)
             let pureFixedOutputs: [ArchipelagoInteractionOutput] = [
                 pureAccessibility(&pureFixed, .activate, control: fixedID, fixture: fixture),
@@ -744,8 +581,8 @@ import VisualCoreUI
             let touch: (touch: Vec2, twist: RingTwist?) = (found.touch, found.twist)
             let dragged: (view: HarmonicArchipelagoInputView, log: ArchipelagoOutputLog) = makeView(fixture)
             let events: [PointerEvent] = kind == .phase
-                ? twistDrag(from: touch.touch, twist: touch.twist, arc: arc, moves: dragMoves)
-                : drag(from: touch.touch, step: Vec2(arc, 0), moves: dragMoves)
+                ? ScenePointerScript.twist(from: touch.touch, twist: touch.twist, arc: arc, moves: dragMoves).events
+                : ScenePointerScript.drag(from: touch.touch, step: Vec2(arc, 0), moves: dragMoves)
             var pure: HarmonicArchipelagoInteraction = makePure(fixture)
             var pureOutputs: [ArchipelagoInteractionOutput] = []
             for event in events {
@@ -787,7 +624,7 @@ import VisualCoreUI
                                                tick: tick))
             }
             tapped.view.time(now: 2)
-            if let timed = pureTime(&pure, now: 2) { pureOutputs.append(timed) }
+            if let timed = pure.deliveredTime(now: 2) { pureOutputs.append(timed) }
             #expect(isSelection(pure.selection, .bridge(0)), "\(id): a tap selects bridge 0")
             #expect(flat(pureOutputs).actions.isEmpty, "\(id): a membrane tap sends no action")
             expectParity("\(id) pointer tap", view: tapped.view, log: tapped.log, pure: pure,
@@ -801,7 +638,7 @@ import VisualCoreUI
         if let empty {
             let dx: Double = empty.x < viewport.x / 2 ? 20 : -20
             var pure: HarmonicArchipelagoInteraction = makePure(fixture)
-            for event in drag(from: empty, step: Vec2(dx, 0), moves: 4) {
+            for event in ScenePointerScript.drag(from: empty, step: Vec2(dx, 0), moves: 4) {
                 fresh.view.send(event)
                 let output: ArchipelagoInteractionOutput = pure.handle(event, viewport: viewport,
                                                                        snapshot: fixture.snapshot, state: state,
@@ -810,9 +647,10 @@ import VisualCoreUI
             }
             #expect(controller(fresh.view)?.camera == pure.camera, "\(id): camera drag: camera")
             #expect(pure.camera != authored, "\(id): the camera drag moved the camera")
-            reset = containerNames(fresh.view).contains(SceneAccessibility.resetViewName)
+            reset = SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName)
             #expect(reset, "\(id): Reset view after a camera drag")
-            #expect(elements(fresh.view).count == labels.count, "\(id): the elements stay after a camera drag")
+            #expect(SceneAccessibilityProbe.elements(of: fresh.view).count == labels.count,
+                    "\(id): the elements stay after a camera drag")
             var resetAction: UIAccessibilityCustomAction? = nil
             for action in fresh.view.accessibilityCustomActions ?? []
                 where action.name == SceneAccessibility.resetViewName {
@@ -822,7 +660,7 @@ import VisualCoreUI
             _ = pure.command(.resetView, state: state, tick: tick)
             #expect(controller(fresh.view)?.camera == pure.camera, "\(id): Reset view: camera")
             #expect(pure.camera == authored, "\(id): Reset view returns the authored view")
-            #expect(!containerNames(fresh.view).contains(SceneAccessibility.resetViewName),
+            #expect(!SceneAccessibilityProbe.containerNames(of: fresh.view).contains(SceneAccessibility.resetViewName),
                     "\(id): no Reset view once the camera is back")
         }
         print("PROBE input-view \(id) keys=\(commands.count) elements=\(before.count) "
@@ -959,22 +797,23 @@ import VisualCoreUI
             #expect(noneStill == lookStill, "\(id): nothing selected equals the R03-G04-05 lit still")
             #expect(back == lookStill, "\(id): clearing the selection and the preview restores the lit still")
             let lookPNG: Data = try StillImageEncoder.pngData(lookStill)
-            let nonePNG: Data = try Self.publish(noneStill, name: "\(id)-none", folder: folder)
+            let nonePNG: Data = try StillImageEncoder.pngData(noneStill)
+            try StillProbe.publish(noneStill, probe: "input-still", id: "\(id)-none", folder: folder)
             #expect(nonePNG == lookPNG, "\(id): the unselected PNG is byte-identical to the lit still's")
 
             // The selection rises and hues (SC-007) on the lit drawing alone.
-            let islandRise: Double = Self.encodedLuminance(litIsland, pixels: islandPixels)
-                - Self.encodedLuminance(plain, pixels: islandPixels)
-            let bridgeRise: Double = Self.encodedLuminance(litBridge, pixels: membranePixels)
-                - Self.encodedLuminance(plain, pixels: membranePixels)
-            let islandHue: Double? = Self.liftHueDistance(plain: plain, selected: litIsland, pixels: islandPixels,
-                                                          reference: islandRole)
-            let bridgeHue: Double? = Self.liftHueDistance(plain: plain, selected: litBridge,
-                                                          pixels: membranePixels, reference: membraneRole)
-            let glowIsland: Double = Self.encodedLuminance(islandStill, pixels: islandPixels)
-                - Self.encodedLuminance(noneStill, pixels: islandPixels)
-            let glowBridge: Double = Self.encodedLuminance(bridgeStill, pixels: membranePixels)
-                - Self.encodedLuminance(noneStill, pixels: membranePixels)
+            let islandRise: Double = PixelStatistics.encodedLuminance(litIsland.rgba, pixels: islandPixels)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: islandPixels)
+            let bridgeRise: Double = PixelStatistics.encodedLuminance(litBridge.rgba, pixels: membranePixels)
+                - PixelStatistics.encodedLuminance(plain.rgba, pixels: membranePixels)
+            let islandHue: Double? = PixelStatistics.liftHueDistance(plain: plain.rgba, lit: litIsland.rgba,
+                                                                     pixels: islandPixels, reference: islandRole)
+            let bridgeHue: Double? = PixelStatistics.liftHueDistance(plain: plain.rgba, lit: litBridge.rgba,
+                                                                     pixels: membranePixels, reference: membraneRole)
+            let glowIsland: Double = PixelStatistics.encodedLuminance(islandStill.rgba, pixels: islandPixels)
+                - PixelStatistics.encodedLuminance(noneStill.rgba, pixels: islandPixels)
+            let glowBridge: Double = PixelStatistics.encodedLuminance(bridgeStill.rgba, pixels: membranePixels)
+                - PixelStatistics.encodedLuminance(noneStill.rgba, pixels: membranePixels)
             print("PROBE input-selection \(id) island=\(island) px=\(islandPixels.count) "
                   + "rise=\(String(format: "%.4f", islandRise)) lift-hue=\(format(islandHue)) "
                   + "glow-rise=\(String(format: "%.4f", glowIsland)) bridge=\(bridge) px=\(membranePixels.count) "
@@ -998,9 +837,9 @@ import VisualCoreUI
                 #expect(previewStill != previewSelected, "\(id): the preview at +\(pendingSteps) changes the frame")
             }
 
-            try Self.publish(islandStill, name: "\(id)-island", folder: folder)
-            try Self.publish(bridgeStill, name: "\(id)-bridge", folder: folder)
-            try Self.publish(previewStill, name: "\(id)-preview", folder: folder)
+            try StillProbe.publish(islandStill, probe: "input-still", id: "\(id)-island", folder: folder)
+            try StillProbe.publish(bridgeStill, probe: "input-still", id: "\(id)-bridge", folder: folder)
+            try StillProbe.publish(previewStill, probe: "input-still", id: "\(id)-preview", folder: folder)
         }
     }
 }

@@ -287,32 +287,51 @@ Ownership: one writer per file; the lifts go first, then the adopters; agents dr
   `interaction-sim-26`) per SC-R03G0606-001, SC-R03G0606-006 (partial: host only so far). — Verified 2026-12-05:
   interaction-sim-27 and interaction-sim-26 exit 0 (GradientLocksmithInteractionTests, pinned interaction digest
   asserted); all 47 PROBE lines of each equal to interaction-host-2
-- [ ] T-R03G0606-035 Lift the twist-control session (the pointer set, `suppressed`, `twisting`, the pending turn and
+- [X] T-R03G0606-035 Lift the twist-control session (the pointer set, `suppressed`, `twisting`, the pending turn and
   commit, `handle`, `time(now:)`, `cancel()`, `choose`) into VisualCoreScenes as `TwistControlSession<ID>` with host
   tests; Gradient Locksmith, Harmonic Archipelago and Prism Symphony delegate with every interaction digest unchanged
-  per FR-R03G0606-012 (partial: three renamed copies remain).
-- [ ] T-R03G0606-036 Lift the sphere-framing state (initial orbit, `reframe(viewport:)` with its pointer guard) into
+  per FR-R03G0606-012 (partial: three renamed copies remain). — Verified 2026-12-05: session-vc-3 (16 tests with
+  SphereFramer) and session-host-a/b exit 0, digests unchanged; round2-host-a/b; round2-core-27/26, round2-still-27/26
+  and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with every one of 638 core and 60 still PROBE lines found
+  verbatim in earlier logs)
+- [X] T-R03G0606-036 Lift the sphere-framing state (initial orbit, `reframe(viewport:)` with its pointer guard) into
   VisualCoreScenes as `SphereFramer` with host tests; Gradient Locksmith, Harmonic Archipelago and Color Alchemy Spires
   delegate, which also gives Archipelago the `pointers.isEmpty` guard it lacks per FR-R03G0606-012, FR-R03G0606-005
-  (contradicts: Archipelago rebuilds its gesture on a reframe during a touch).
-- [ ] T-R03G0606-037 Lift the history commands (Undo, Redo, Restart, Check and Reset view: action names, `named(_:)`,
+  (contradicts: Archipelago rebuilds its gesture on a reframe during a touch). — Verified 2026-12-05: SphereFramerTests
+  (in session-vc-3) include the pointer-down case; Archipelago delegates and gains the guard; round2-host-b;
+  round2-core-27/26, round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with every one of
+  638 core and 60 still PROBE lines found verbatim in earlier logs)
+- [X] T-R03G0606-037 Lift the history commands (Undo, Redo, Restart, Check and Reset view: action names, `named(_:)`,
   their five key bindings and the command arms) into VisualCoreScenes as `SceneHistoryCommand`, plus
   `SteppedDrag.nudge(_:by:limit:)` and `SteppedDrag.place(digit:current:places:)`, with host tests; all six games
-  delegate with keys, controls and digests unchanged per FR-R03G0606-012, FR-R03G0606-007 (partial: six copies).
-- [ ] T-R03G0606-038 Give `SceneInteractionView` a `trailingElements()` hook and an optional selected-by-focus rule,
-  and move Harmonic Helix's and Ripple Clockwork's input views onto it (their own key titles, dispatch and element
-  models stay); their `*InputTests` unchanged on both runtimes per FR-R03G0606-012 (partial: two ~150-line copies of
-  the view body).
-- [ ] T-R03G0606-039 Lift the input-test support the games repeat into a test kit (pointer drag and twist scripts,
+  delegate with keys, controls and digests unchanged per FR-R03G0606-012, FR-R03G0606-007 (partial: six copies). —
+  Verified 2026-12-05: history-vc (16 tests) and history-host-a/b exit 0; six input maps delegate, keys and controls
+  unchanged; round2-core-27/26, round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with
+  every one of 638 core and 60 still PROBE lines found verbatim in earlier logs)
+- [X] T-R03G0606-038 Give `SceneInteractionView` a `trailingElements()` hook and an optional selected-by-focus rule, and
+  move Harmonic Helix's and Ripple Clockwork's input views onto it (their own key titles, dispatch and element models
+  stay); their `*InputTests` unchanged on both runtimes per FR-R03G0606-012 (partial: two ~150-line copies of the view
+  body). — Verified 2026-12-05: round2-vcr-27b and round2-vcr-26 exit 0 (SceneInteractionViewTests with the trailing and
+  focus cases); Helix and Ripple input views on SceneInteractionView, their InputTests in round2-core-27/26,
+  round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with every one of 638 core and 60
+  still PROBE lines found verbatim in earlier logs)
+- [X] T-R03G0606-039 Lift the input-test support the games repeat into a test kit (pointer drag and twist scripts,
   pickable sampling, the accessibility element probes, `encodedLuminance`, `linearMean`, `liftHueDistance`,
-  `ProjectedCoverage.exclusive`, `isQuiet` timing, the output log) guarded `#if DEBUG || VISUALCORE_AUTOMATION`; the
-  six `*InputTests` delegate, and Prism, Archipelago, Ripple and Helix use `StillProbe.record`, with every PROBE line
-  unchanged per FR-R03G0606-012 (partial).
-- [ ] T-R03G0606-040 Adopt `LitDrawingLifecycle` and `LitPartDrawing` in Harmonic Helix and Ripple Clockwork, and lift
+  `ProjectedCoverage.exclusive`, `isQuiet` timing, the output log) guarded `#if DEBUG || VISUALCORE_AUTOMATION`; the six
+  `*InputTests` delegate, and Prism, Archipelago, Ripple and Helix use `StillProbe.record`, with every PROBE line
+  unchanged per FR-R03G0606-012 (partial). — Verified 2026-12-05: kit-vc (SceneInputTestKitTests, PixelStatisticsTests),
+  round2-vcr-27b/26 (VisualCoreUI kit, StillProbePublishTests) exit 0; six InputTests and the Fault and Session call
+  sites delegate; round2-core-27/26, round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests,
+  with every one of 638 core and 60 still PROBE lines found verbatim in earlier logs)
+- [X] T-R03G0606-040 Adopt `LitDrawingLifecycle` and `LitPartDrawing` in Harmonic Helix and Ripple Clockwork, and lift
   the lit-drawing glue the four newer games repeat (test switches, build counters, setup, resize, render and teardown
   forwarding, `litDrawing(of:)`, `apply(_:reduceFlashing:to:)`) into VisualCoreRendering as `LitPartRenderScene`; all
   six games' lit stills, golden frames and parity probes byte-unchanged on both runtimes per FR-R03G0606-012 and the
-  owner's reuse rule (partial).
+  owner's reuse rule (partial). — Verified 2026-12-05: round2-vcr-27b/26 (LitPartRenderSceneTests, LitPartDrawingTests,
+  LitDrawingLifecycleTests, GlowLitSceneTests) exit 0; five games adopt LitPartRenderScene and GlowLitScene, Ripple
+  keeps its lifecycle (sheet failure stays lit); lit stills, golden frames and parity in round2-core-27/26,
+  round2-still-27/26 and round2-mem-27/26 exit 0 (the six games' ExperienceTests, with every one of 638 core and 60
+  still PROBE lines found verbatim in earlier logs)
 - [ ] T-R03G0606-041 Closing checks again after T-034 … T-040: API baseline, documented API, package manifests, docs,
   VisualCore tests, ci-local a and b, the reference regression in two chunks, script tests alone,
   `validate_autocreator.py` and `build_catalog.py --check` last per T-R03G0606-032 (partial: the convergence work

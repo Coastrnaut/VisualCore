@@ -467,8 +467,8 @@ import VisualCoreTestSupport
         let touch: (touch: Vec2, twist: RingTwist?) = try #require(PrismSymphonyInputTests.prismTouch(
             fixture, prism: prism, camera: camera))
         let arc: Double = PrismSymphonyInputSettings.standard.stepTravel * Self.twistArc
-        let events: [PointerEvent] = PrismSymphonyInputTests.twistDrag(from: touch.touch, twist: touch.twist,
-                                                                       arc: arc, moves: Self.twistMoves)
+        let events: [PointerEvent] = ScenePointerScript.twist(from: touch.touch, twist: touch.twist,
+                                                                       arc: arc, moves: Self.twistMoves).events
         let outputsBeforeDrag: Int = host.outputs.outputs.count
         for event in events {
             host.view.send(event)
