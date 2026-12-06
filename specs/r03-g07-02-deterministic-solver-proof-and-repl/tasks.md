@@ -146,9 +146,9 @@
 - [X] T-R03G0702-016 Docs: add the shared keeper and contrast and the solver commands to `docs/automatedtesting.md`
   and update the R03-G07 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: Verified 2026-12-06: docs/automatedtesting.md (shared keeper and contrast, no mutating calls inside #expect, pump-safe witness order, Last updated) and README R03-G07 row; docs exit 0
 - [X] T-R03G0702-017 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-06: Verified 2026-12-06: script-tests-r1 exit 0 (python3 scripts/test_scripts.py, run alone; an earlier script-tests run used unittest discovery and is superseded)
-- [ ] T-R03G0702-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended (earlier solvers adopt
+- [X] T-R03G0702-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended (earlier solvers adopt
   the shared pieces there only per research D12); then `build_catalog.py --check` last (`--name catalog`), seal and
-  record.
+  record. — Verified 2026-12-06: 2026-12-06: converge round 1 appended T-019/T-020 (done), round 2 appended nothing; catalog exit 0
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G07 is scheduled in the D1 → D3 campaign after the round lock.
