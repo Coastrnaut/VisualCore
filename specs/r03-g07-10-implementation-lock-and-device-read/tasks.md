@@ -160,10 +160,10 @@ content shortfall.
   witness order; the rejection set with `fixedSlot`, `modeLocked`, `badDirection`, `levelLimit`, `pumpOverrun`, nothing
   to undo or redo, a locked `level.open`, `no-solution`; the injections `[4, 1, 1]`, `[s, 1, 0.5]`, `[−1, 1, 1]`, `[s,
   1, 2]`, `[n, 1, 1]`), the rest from the shared defaults and `refuseShared` (FR-R03G0710-005). Acceptance: T-018. — Verified 2026-12-06: Verified 2026-12-06: host-scenarios exit 0; manifest generated (I4)
-- [ ] T-R03G0710-018 [US2] Lead installs T-007, T-016 and T-017 after T-006, generates
+- [X] T-R03G0710-018 [US2] Lead installs T-007, T-016 and T-017 after T-006, generates
   `BesselFountain/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
   (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
-  SC-R03G0710-002).
+  SC-R03G0710-002). — Verified 2026-12-06: Verified 2026-12-06: host-scenarios, runner-plan (app path, nine scenarios planned), content-audit exit 0
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 
