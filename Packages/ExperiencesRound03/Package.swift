@@ -60,7 +60,9 @@ let package = Package(
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore),
                                // R03-G07-07: the shared spoken decimals of the status sentences.
-                               .product(name: "VisualCoreScenes", package: visualCore)],
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               // R03-G07-09: the shared catalog regression check (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "BesselFountain/Core",
                 resources: [.copy("Resources/BesselFountainCurriculum.json")]),
         .testTarget(name: "BesselFountainCoreTests",
@@ -149,7 +151,9 @@ let package = Package(
                                    // R03-G07-07: the shared guide views, comfort and progression.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "BesselFountain/ExperienceTests"),
+                    path: "BesselFountain/ExperienceTests",
+                    // R03-G07-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
