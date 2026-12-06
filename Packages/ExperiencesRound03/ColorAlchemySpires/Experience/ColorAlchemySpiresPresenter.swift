@@ -69,6 +69,8 @@
 //
 // No purchase, store, network or clock-driven rule: only presentation reads the event clock (the gesture timeouts).
 // R03-G06-10 lifts adopted (research R2): Q1, Q2, Q3, Q4, Q5, Q6, Q7 and Q8, each named where it is used below.
+// R03-G07-10 lift adopted (research R2): B1, the shared per-frame steps of `LitEffectSlot` (`dropIfLevelChanged`,
+// `syncMesh`, `syncTier`, `syncOrbit`, `renderNoting`) in `draw`, in the order of the lines they replace.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import ColorAlchemySpiresScene
@@ -507,7 +509,9 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
     /// Whether a frame of the lit drawing (not its fallback) has been drawn since the effect scene was made.
     var litFrameDrawn: Bool { slot.litFrameDrawn }
 
-    /// Draws the shown play of `core` at the core's tier (see the file header).
+    /// Draws the shown play of `core` at the core's tier (see the file header), through the shared per-frame steps of
+    /// `LitEffectSlot` (B1, feature R03-G07-10): level drop, mesh, tier look, camera, then the uniforms and the
+    /// gesture clocks, then the render that notes the frame and shows the guide when the fallback state flips.
     ///
     /// Cost: one lit frame; a snapshot compile only when the shown level, stacks or tier changed.
     public func draw(_ core: ColorAlchemySpiresExperienceCore, tier: Int, context: RenderContext,
@@ -517,26 +521,20 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
         let drawTier: Int = Self.drawTier(core)
         let shown = core.shown
         let stacks: SpireStacks = currentStacks ?? shown.state.stacks
-        if slot.effect != nil, drawnLevelID != shown.level.id {
-            // The lit drawing is bound to one level: another level gets a new effect scene.
-            slot.teardown(context)
-            drawnLevelID = nil
-        }
+        // The lit drawing is bound to one level: another level gets a new effect scene.
+        slot.dropIfLevelChanged(shown.level.id, drawn: &drawnLevelID, context: context)
         let scene: EffectScene = try slot.effect ?? makeEffect(level: shown.level, stacks: stacks, tier: drawTier,
                                                                context: context)
         guard let lit = slot.drawing else { return }
-        if slot.drawnKey?.meshKey != currentKey?.meshKey {
-            lit.update(stacks: stacks)
+        slot.syncMesh(currentKey, meshChanged: { $0?.meshKey != $1?.meshKey }) {
+            (drawing: ColorAlchemySpiresLitDrawing) in drawing.update(stacks: stacks)
         }
-        slot.drawnKey = currentKey
-        if slot.drawnTier != drawTier {
+        slot.syncTier(drawTier) { (effect: EffectScene) in
             ColorAlchemySpiresLitDrawing.apply(SpireLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
-                                               to: scene)
-            slot.drawnTier = drawTier
+                                               to: effect)
         }
-        if let canvas, slot.drawnOrbit != canvas.orbit {
-            lit.camera = canvas.camera
-            slot.drawnOrbit = canvas.orbit
+        slot.syncOrbit(canvas?.orbit) { (drawing: ColorAlchemySpiresLitDrawing) in
+            if let canvas { drawing.camera = canvas.camera }
         }
         let guide: GuideComfort = comfort(core.settings)
         lit.setReduceMotion(guide.reduceMotion)
@@ -547,10 +545,7 @@ public final class ColorAlchemySpiresPresenter: ExperiencePresenter {
         lastCelebration = celebrationFactor(shown.state, time: frame.time)
         lit.setCelebration(factor: lastCelebration)
         advanceGestureClocks()
-        let fellBack: Bool = lit.fallbackReason != nil
-        try scene.render(context, frame: frame)
-        slot.noteRendered(lit)
-        if fellBack != (lit.fallbackReason != nil) { showGuide(core) }
+        try slot.renderNoting(scene, lit: lit, context: context, frame: frame) { showGuide(core) }
     }
 
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,

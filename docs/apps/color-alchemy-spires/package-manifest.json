@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresPresenter.swift",
-      "sha256": "544fc435a4b39e34901af9a86a615c0c1b878d33ad54a397b4752e65a2d87d8d"
+      "sha256": "40f8db96d209aebd661719588b72986ab87fa1e8c218d4ff2adb07fd4eadf8cf"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresShaders.swift",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresScenarios.swift",
-      "sha256": "e2b2202ccec3d5e3ece90a00f526e4a295841c0a202258fb1a5082b50dd0c69d"
+      "sha256": "c099975cedbb8041d32cd450b17c05b910e31030decb519af61eefa5e5bc8c25"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresScene.swift",

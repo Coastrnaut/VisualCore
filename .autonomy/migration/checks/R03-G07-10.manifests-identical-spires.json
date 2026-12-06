@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json",
+  "elapsed_seconds": 0.037,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:35:06+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.manifests-identical-spires.log",
+  "log_sha256": "e6bfc830cc55d107a00d4f31af91af601e3d43c64b5b820d6115d8eb38fcf0a6",
+  "name": "manifests-identical-spires",
+  "started": "2026-12-06T21:35:06+00:00",
+  "timed_out": false
+}

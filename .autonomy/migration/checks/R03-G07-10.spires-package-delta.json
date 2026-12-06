@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g05.color-alchemy-spires",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresPresenter.swift",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresScenarios.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires --since HEAD --allow Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresPresenter.swift Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresScenarios.swift",
+  "elapsed_seconds": 0.06,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:40:49+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.spires-package-delta.log",
+  "log_sha256": "7f43bc50e8e5d32683e2261bb5f408c0bc7112bc114924ea029ea81234db001b",
+  "name": "spires-package-delta",
+  "started": "2026-12-06T21:40:49+00:00",
+  "timed_out": false
+}

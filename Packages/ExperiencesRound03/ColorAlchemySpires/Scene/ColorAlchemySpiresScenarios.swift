@@ -95,7 +95,9 @@
 // (R03-G05-10 P5, the same values); the six moves are forwarded through `moves` (`ArchivedScenarioMoving`); the
 // tail's rejection rows are `refuseShared` blocks in their old positions. Every entry, step count and expectation is
 // unchanged, so `scenario-manifest.json` regenerates byte-identical.
-// R03-G06-10 lifts adopted: S1 (`playWitness`: win, setToTarget), S2 (`sendAlternating`: sweep; `spendAndFail`: fail).
+// R03-G06-10 lifts adopted: S1 (`playWitness`: win, setToTarget).
+// R03-G07-10 lifts adopted: B2 (`failOnFirstUnsolvedPair`: fail; `sweepFirstPair`: sweep; both on R03-G06-10's S2
+// `spendAndFail` and `sendAlternating`), B3 (`orderedIfLegal`: targetBuild).
 import ColorAlchemySpiresCore
 import Foundation
 import VisualCoreExperience
@@ -343,20 +345,17 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
 
     /// The iOS-compatibility build of `entry` with `movesLeft` moves left: ``cellOrderMoves(_:)`` when every move
     /// applies from the start stacks (`ColorAlchemySpiresField.apply`: a buildable plinth, a kind the tray still
-    /// holds, room or a disc), they reach the target and fit `movesLeft`; else the witness's own moves.
+    /// holds, room or a disc), they reach the target and fit `movesLeft`; else the witness's own moves (the shared
+    /// `orderedIfLegal`, B3, feature R03-G07-10).
     /// Cost: O(moves · cells · heights).
     static func targetBuild(_ entry: SpireCurriculumEntry, movesLeft: Int) -> [SpireMove] {
         let ordered: [SpireMove] = cellOrderMoves(entry)
-        var stacks: SpireStacks = entry.level.startStacks
-        var legal: Bool = !ordered.isEmpty && ordered.count <= movesLeft
-        for move in ordered where legal {
-            if let next = ColorAlchemySpiresField.apply(move, to: stacks, in: entry.level) {
-                stacks = next
-            } else {
-                legal = false
-            }
-        }
-        return legal && stacks == entry.target ? ordered : entry.moves
+        return orderedIfLegal(ordered, fallback: entry.moves, start: entry.level.startStacks, movesLeft: movesLeft,
+                              precheck: !ordered.isEmpty,
+                              apply: { (move: SpireMove, stacks: SpireStacks) -> SpireStacks? in
+                                  ColorAlchemySpiresField.apply(move, to: stacks, in: entry.level)
+                              },
+                              reached: { (stacks: SpireStacks) -> Bool in stacks == entry.target })
     }
 
     /// The catalog entry of level `number` (id "cas-" and three digits), or nil. Cost: O(levels).
@@ -492,7 +491,7 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
     }
 
     /// Spends the open level's whole budget alternating a move pair on one plinth, then commits, which must fail the
-    /// level (`failed noMovesLeft`; the shared `spendAndFail`, S2).
+    /// level (`failed noMovesLeft`; the shared `failOnFirstUnsolvedPair`, B2, feature R03-G07-10).
     ///
     /// The pair is the first of ``ColorAlchemySpiresScenarios/movePairs(_:)`` whose moved board
     /// (`ColorAlchemySpiresField.apply`) is judged unsolved (`ColorAlchemySpiresField.judge`); the start board is
@@ -501,34 +500,27 @@ extension ScenarioScript where Core == ColorAlchemySpiresExperienceCore {
     mutating func fail() {
         let level: ColorAlchemySpiresLevel = core.play.level
         let base: SpireStacks = core.playState.stacks
-        require(base == level.startStacks)
-        require(!ColorAlchemySpiresField.judge(level, stacks: base).isSolved)
-        let unsolved: ColorAlchemySpiresScenarios.MovePair? = Game.movePairs(level).first(where: {
-            (pair: ColorAlchemySpiresScenarios.MovePair) -> Bool in
-            guard let moved = ColorAlchemySpiresField.apply(pair.move, to: base, in: level) else { return false }
-            return !ColorAlchemySpiresField.judge(level, stacks: moved).isSolved
-        })
-        guard let pair = unsolved else {
-            require(false)
-            return
-        }
-        let remaining: Int = level.budget - core.playState.movesSpent
-        spendAndFail(Game.command(pair.move), Game.command(pair.back), count: remaining,
-                     failedCode: PuzzleCoreParts.failedCode)
+        failOnFirstUnsolvedPair(Game.movePairs(level), atStart: base == level.startStacks,
+                                startSolved: ColorAlchemySpiresField.judge(level, stacks: base).isSolved,
+                                solvesAfter: { (move: SpireMove) -> Bool? in
+                                    // A pair whose move does not apply is skipped (nil), as before.
+                                    guard let moved = ColorAlchemySpiresField.apply(move, to: base, in: level) else {
+                                        return nil
+                                    }
+                                    return ColorAlchemySpiresField.judge(level, stacks: moved).isSolved
+                                },
+                                command: Game.command, remaining: level.budget - core.playState.movesSpent,
+                                failedCode: PuzzleCoreParts.failedCode)
     }
 
     /// The longest legal sweep of the open level: the nudge and its inverse alternated while the budget allows (the
-    /// first move after `firstSteps` steps, the others 1 step apart; the shared `sendAlternating`, S2, which requires
-    /// a budget left); no commit, so nothing is judged. The level must be at its start.
+    /// first move after `firstSteps` steps, the others 1 step apart; the shared `sweepFirstPair`, B2, feature
+    /// R03-G07-10, which requires a budget left); no commit, so nothing is judged. The level must be at its start.
     mutating func sweep(firstSteps: Int = 1) {
         let level: ColorAlchemySpiresLevel = core.play.level
-        require(core.playState.stacks == level.startStacks)
-        guard let pair = Game.movePairs(level).first else {
-            require(false)
-            return
-        }
-        let remaining: Int = level.budget - core.playState.movesSpent
-        sendAlternating(Game.command(pair.move), Game.command(pair.back), count: remaining, firstSteps: firstSteps)
+        sweepFirstPair(Game.movePairs(level), atStart: core.playState.stacks == level.startStacks,
+                       command: Game.command, remaining: level.budget - core.playState.movesSpent,
+                       firstSteps: firstSteps)
     }
 
     /// Builds the open level `number`'s certified target with ``targetBuild(_:movesLeft:)`` (cell order, bottom disc

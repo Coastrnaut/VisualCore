@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/color_alchemy_spires_regression.py",
+    "--only",
+    "sim26"
+  ],
+  "command": "python3 scripts/color_alchemy_spires_regression.py --only sim26",
+  "elapsed_seconds": 162.719,
+  "exit_code": 0,
+  "finished": "2026-12-06T21:40:34+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.adoption-spires-sim26.log",
+  "log_sha256": "50e9819a05542c4416bbbba7daa0464fb6c48ad9a3cfba5b9bdc102c676f2c97",
+  "name": "adoption-spires-sim26",
+  "started": "2026-12-06T21:37:52+00:00",
+  "timed_out": false
+}
