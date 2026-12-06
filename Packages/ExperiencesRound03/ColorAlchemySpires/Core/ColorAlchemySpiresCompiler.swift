@@ -4,7 +4,7 @@
 // Spires curriculum: the exact level of a recipe, the arrival of a beam on the recipe's hidden target, the
 // constructive seeded generator of a band shape, the uniqueness repair, the acceptance checks, the geometry key, the
 // ideas a level uses and the deterministic compilation of a manifest (or one band of it) into levels through the
-// shared `CurriculumBandFiller`. Modelled on Harmonic Archipelago's compiler (R03-G04-03).
+// shared `CurriculumBandAssembly`. Modelled on Harmonic Archipelago's compiler (R03-G04-03).
 //
 // Generation (research D2), every draw from the given `SeededRandom` in this fixed order; a partial Fisher–Yates over
 // n values draws `random.int(i ... n − 1)` for position i and swaps. (1) Cells: a full Fisher–Yates over the cells
@@ -60,12 +60,12 @@
 //
 // Compilation (clarifications 3, 4; research D4, D8): per band the 2 authored recipes first in written order (checked
 // at budget 50 with moves 1 … 50 and their own slack; refused with `recipe(index:reason:)`), then the 18 generated
-// levels of `CurriculumBandFiller.fill` (level seed derive(seed, i) for global index i, attempt k seeded with
-// derive(levelSeed, k); sorted by (moves, fingerprint of the "cas-key" level at budget 50)); ids cas-001 … cas-100
-// from the global index (`CurriculumText.levelID`); final budget min(50, moves + slack); variety from
-// `LevelVarietyPlanner.planCurriculum` over all levels of the manifest, so `compileBand` depends only on the manifest
-// and the band index and `compile` equals the concatenation of its bands. Integers only in the rules; no clock, no
-// system random source, no file input.
+// levels of `CurriculumBandFiller.fill` inside `CurriculumBandAssembly.assemble`, which also guards the band and the
+// authored count (level seed derive(seed, i) for global index i, attempt k seeded with derive(levelSeed, k); sorted by
+// (moves, fingerprint of the "cas-key" level at budget 50)); ids cas-001 … cas-100 from the global index
+// (`CurriculumText.levelID`); final budget min(50, moves + slack); variety from `LevelVarietyPlanner.planCurriculum`
+// over all levels of the manifest, so `compileBand` depends only on the manifest and the band index and `compile`
+// equals the concatenation of its bands. Integers only in the rules; no clock, no system random source, no file input.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -572,29 +572,23 @@ public enum ColorAlchemySpiresCompiler {
     static func compileDetailed(
         _ manifest: SpireCurriculumManifest, band: Int
     ) throws(SpireCurriculumError) -> (entries: [SpireCurriculumEntry], rejections: [String: Int]) {
-        guard band >= 0 && band < manifest.shapes.count else { throw .shape(band: band, reason: "band") }
-        let perBand: Int = SpireCurriculumManifest.perBand
-        let authoredPerBand: Int = SpireCurriculumManifest.authoredPerBand
-        guard manifest.authored.count >= (band + 1) * authoredPerBand else { throw .manifest("authored") }
-        let shape: SpireBandShape = manifest.shapes[band]
-        var seen: Set<String> = []
-        var ordered: [Accepted] = []
-        for position in 0..<authoredPerBand {
-            let authoredIndex: Int = band * authoredPerBand + position
-            let recipe: SpireRecipe = manifest.authored[authoredIndex]
-            let witness: SpireWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
-            ordered.append(Accepted(recipe: recipe, witness: witness))
+        let shapes: [SpireBandShape] = manifest.shapes
+        // The band guard is CurriculumBandAssembly's; read attempts only for a band inside the manifest.
+        let attempts: Int = band >= 0 && band < shapes.count ? shapes[band].attempts : 1
+        let assembled: CurriculumBandAssembled<Accepted> = try CurriculumBandAssembly.assemble(
+            band: band, shapeCount: shapes.count, perBand: SpireCurriculumManifest.perBand,
+            authored: SpireCurriculumManifest.authoredPerBand, authoredCount: manifest.authored.count,
+            attempts: attempts, seed: manifest.seed, as: SpireCurriculumError.self
+        ) { (index: Int, seen: inout Set<String>) throws(SpireCurriculumError) -> Accepted in
+            let recipe: SpireRecipe = manifest.authored[index]
+            let witness: SpireWitness = try Self.checkAuthored(recipe, index: index, seen: &seen)
+            return Accepted(recipe: recipe, witness: witness)
+        } candidate: { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
+                                                                                  CurriculumRejection> in
+            Self.candidate(shapes[band], band: band, random: &random, seen: known)
         }
-        let filled: CurriculumBandFill<Accepted> = try CurriculumBandFiller.fill(
-            band: band, perBand: perBand, authored: authoredPerBand, attempts: shape.attempts,
-            seed: manifest.seed, seen: seen, as: SpireCurriculumError.self
-        ) { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
-                                                                      CurriculumRejection> in
-            Self.candidate(shape, band: band, random: &random, seen: known)
-        }
-        for accepted in filled.generated { ordered.append(accepted.value) }
-        let entries: [SpireCurriculumEntry] = try finalEntries(manifest, band: band, ordered: ordered)
-        return (entries: entries, rejections: filled.rejections)
+        let entries: [SpireCurriculumEntry] = try finalEntries(manifest, band: band, ordered: assembled.values)
+        return (entries: entries, rejections: assembled.rejections)
     }
 
     /// Checks one authored recipe at budget 50 with moves 1 … 50 and its own slack, and records its key and

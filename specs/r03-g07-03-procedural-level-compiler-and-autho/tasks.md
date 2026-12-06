@@ -54,21 +54,21 @@
 - [X] T-R03G0703-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumBandAssembly` and `CurriculumBandAssembled` are new); the VisualCore README table row and paragraph;
   `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`). — Verified 2026-12-06: 2026-12-06, run-checks api and documented-api-sim exit 0; VisualCore README row and paragraph
-- [ ] T-R03G0703-006 [P] [US5] (agent D) Adoptions in `R3/GradientLocksmith/Core/GradientLocksmithCompiler.swift`,
+- [X] T-R03G0703-006 [P] [US5] (agent D) Adoptions in `R3/GradientLocksmith/Core/GradientLocksmithCompiler.swift`,
   `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift` and
   `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift`: `compileDetailed`'s band check, authored check,
   authored loop and filler call become one `CurriculumBandAssembly.assemble(…, as: <Error>.self, check:,
   candidate:)` call; `checkAuthored`, the candidate closure and `finalEntries` unchanged. Public API, resources,
-  rejection totals and pins unchanged.
-- [ ] T-R03G0703-007 [P] [US5] (agent E) The same adoption in `R3/PrismSymphony/Core/PrismSymphonyCompiler.swift` and
+  rejection totals and pins unchanged. — Verified 2026-12-06: 2026-12-06, agent D drafts installed; run-check host-adopt exit 0
+- [X] T-R03G0703-007 [P] [US5] (agent E) The same adoption in `R3/PrismSymphony/Core/PrismSymphonyCompiler.swift` and
   `R3/RippleClockwork/Core/RippleClockworkCompiler.swift` (Ripple's hand-written error mapping goes away), and
   `extension ClockCurriculumError: CurriculumFillFailure {}` replacing its `CurriculumManifestFailure` conformance in
-  `R3/RippleClockwork/Core/RippleClockworkCurriculum.swift`.
-- [ ] T-R03G0703-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
+  `R3/RippleClockwork/Core/RippleClockworkCurriculum.swift`. — Verified 2026-12-06: 2026-12-06, agent E drafts installed; run-check host-adopt exit 0
+- [X] T-R03G0703-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
   r03-g06.gradient-locksmith, r03-g05.color-alchemy-spires, r03-g04.harmonic-archipelago, r03-g03.prism-symphony and
   r03-g02.ripple-clockwork. Evidence: `--name host-adopt` (`--filter "GradientLocksmithCoreTests|
   ColorAlchemySpiresCoreTests|HarmonicArchipelagoCoreTests|PrismSymphonyCoreTests|RippleClockworkCoreTests"`; the
-  per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games.
+  per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games. — Verified 2026-12-06: 2026-12-06, run-checks host-adopt (5 games' core suites, byte equality and pins unchanged) and manifest-<game> x5 exit 0
 - [ ] T-R03G0703-009 (lead) `R3/Package.swift`: `BesselFountainCore` gains `resources:
   [.copy("Resources/BesselFountainCurriculum.json")]`. Until the first compile the file holds `{}` in the working tree
   only; this task is committed and ticked together with T-R03G0703-015, which replaces the file.

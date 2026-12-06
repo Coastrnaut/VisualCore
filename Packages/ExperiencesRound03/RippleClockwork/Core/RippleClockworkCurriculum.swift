@@ -765,6 +765,7 @@ public struct ClockCurriculum: Sendable, Equatable {
     }
 }
 
-/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
-/// cases (R03-G06-03 T-R03G0603-023).
-extension ClockCurriculumError: CurriculumManifestFailure {}
+/// The manifest problems of ``CurriculumManifestCheck`` and the failures of the shared band assembly and filler,
+/// carried by the existing `manifest`, `shape`, `recipe` and `exhausted` cases (R03-G06-03 T-R03G0603-023;
+/// R03-G07-03 `CurriculumBandAssembly`).
+extension ClockCurriculumError: CurriculumFillFailure {}

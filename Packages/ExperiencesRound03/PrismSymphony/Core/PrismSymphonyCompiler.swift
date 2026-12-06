@@ -3,7 +3,8 @@
 // specs/r03-g03-03-procedural-level-compiler-and-autho/contracts/curriculum.md). The compiler of the Prism Symphony
 // curriculum: the exact level of a recipe, the constructive seeded generator of a band shape, the uniqueness repair,
 // the acceptance checks, the geometry key, the ideas a level uses and the deterministic compilation of a manifest (or
-// one band of it) into levels through the shared `CurriculumBandFiller`.
+// one band of it) into levels through the shared `CurriculumBandAssembly` (band guards, authored checks and
+// `CurriculumBandFiller`, R03-G07-03).
 //
 // Generation (research D2), every draw from the given `SeededRandom` in this fixed order: one list length per
 // adjustable prism (an entry of the shape's lengths); the shared count (shape range; more than the adjustable prisms
@@ -398,29 +399,27 @@ public enum PrismSymphonyCompiler {
     static func compileDetailed(
         _ manifest: PrismCurriculumManifest, band: Int
     ) throws(PrismCurriculumError) -> (entries: [PrismCurriculumEntry], rejections: [String: Int]) {
-        guard band >= 0 && band < manifest.shapes.count else { throw .shape(band: band, reason: "band") }
-        let perBand: Int = PrismCurriculumManifest.perBand
-        let authoredPerBand: Int = PrismCurriculumManifest.authoredPerBand
-        guard manifest.authored.count >= (band + 1) * authoredPerBand else { throw .manifest("authored") }
-        let shape: PrismBandShape = manifest.shapes[band]
-        var seen: Set<String> = []
-        var ordered: [Accepted] = []
-        for position in 0..<authoredPerBand {
-            let authoredIndex: Int = band * authoredPerBand + position
-            let recipe: PrismRecipe = manifest.authored[authoredIndex]
-            let witness: PrismWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
-            ordered.append(Accepted(recipe: recipe, witness: witness))
-        }
-        let filled: CurriculumBandFill<Accepted> = try CurriculumBandFiller.fill(
-            band: band, perBand: perBand, authored: authoredPerBand, attempts: shape.attempts,
-            seed: manifest.seed, seen: seen, as: PrismCurriculumError.self
-        ) { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
-                                                                      CurriculumRejection> in
-            Self.candidate(shape, random: &random, seen: known)
-        }
-        for accepted in filled.generated { ordered.append(accepted.value) }
+        // The shape is looked up only inside the manifest; the assembly refuses any other band before it calls
+        // `candidate`, so the nil branch below is never taken.
+        let shape: PrismBandShape? = band >= 0 && band < manifest.shapes.count ? manifest.shapes[band] : nil
+        let assembled: CurriculumBandAssembled<Accepted> = try CurriculumBandAssembly.assemble(
+            band: band, shapeCount: manifest.shapes.count, perBand: PrismCurriculumManifest.perBand,
+            authored: PrismCurriculumManifest.authoredPerBand, authoredCount: manifest.authored.count,
+            attempts: shape?.attempts ?? 1, seed: manifest.seed, as: PrismCurriculumError.self,
+            check: { (authoredIndex: Int, seen: inout Set<String>) throws(PrismCurriculumError) -> Accepted in
+                let recipe: PrismRecipe = manifest.authored[authoredIndex]
+                let witness: PrismWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
+                return Accepted(recipe: recipe, witness: witness)
+            },
+            candidate: { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
+                                                                                   CurriculumRejection> in
+                guard let shape else { return .failure(CurriculumRejection(reason: "noCandidate")) }
+                return Self.candidate(shape, random: &random, seen: known)
+            }
+        )
+        let ordered: [Accepted] = assembled.values
         let entries: [PrismCurriculumEntry] = try finalEntries(manifest, band: band, ordered: ordered)
-        return (entries: entries, rejections: filled.rejections)
+        return (entries: entries, rejections: assembled.rejections)
     }
 
     /// Checks one authored recipe at budget 50 with turns 1 … 50 and its own slack, and records its key and

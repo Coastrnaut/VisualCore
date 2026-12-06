@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift",
-      "sha256": "f4b30904ad65d0e190e19893b5bae2992a06fab8d7aba7af02ebc9093d4240cc"
+      "sha256": "f9deca5ca82102ffe0cd9a30bed4af44a103d6f8a91247125e768cc049960231"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift",

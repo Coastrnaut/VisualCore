@@ -8,11 +8,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkCompiler.swift",
-      "sha256": "1b2c57c4c21102aea3036b38315ec31e6d6e14cf8cad4987a7abc2194f44217e"
+      "sha256": "26765b09118e460fd6035133d75941d84f01e06cec5a83609409f2af27e79605"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkCurriculum.swift",
-      "sha256": "7cfde90d61c50b654a1b0a74dbee7bfe444382cf3373cf6cc87945836fd10c5b"
+      "sha256": "091e06ce1f0e044dbbbbbb8f7d16c289c1f3dcbf8f77e8a1b2dd38816679cec3"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkFeedback.swift",

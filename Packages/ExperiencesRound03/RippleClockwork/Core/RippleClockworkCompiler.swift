@@ -37,7 +37,8 @@
 //
 // Compilation (clarifications 3, 4, 5; research D5): per band the authored recipes first (2 per band, in written order;
 // checked at budget 50 with moves 1 … 50, refused with `recipe(index:reason:)`), then 18 generated levels, filled by
-// the shared `CurriculumBandFiller` (R03-G03-03): attempt k of global level i seeded with derive(levelSeed(i), k) where
+// the shared `CurriculumBandFiller` (R03-G03-03), both through `CurriculumBandAssembly` (R03-G07-03): attempt k of
+// global level i seeded with derive(levelSeed(i), k) where
 // levelSeed(i) = derive(seed, i) (exactly `LevelManifest.levelSeed`); rejection keys noCandidate, invalidLevel,
 // targetFails, trivial, unsolvable, undecided, ambiguous, outOfBand, overBudget, noContrast, unverified, duplicate
 // (fingerprint or geometry key already seen in the band). Generated levels are sorted by (moves, fingerprint of the
@@ -266,7 +267,9 @@ public enum RippleClockworkCompiler {
 
     // MARK: Compilation
 
-    /// One accepted level before ordering.
+    /// One accepted level before ordering (an authored level of `CurriculumBandAssembly`'s check carries an empty
+    /// fingerprint and key: they are recorded in the band's seen set by ``checkAuthored(_:index:seen:)`` and not read
+    /// again).
     private struct Accepted: Sendable {
         let recipe: ClockRecipe
         let witness: ClockWitness
@@ -321,38 +324,29 @@ public enum RippleClockworkCompiler {
     static func compileDetailed(
         _ manifest: ClockCurriculumManifest, band: Int
     ) throws(ClockCurriculumError) -> (entries: [ClockCurriculumEntry], rejections: [String: Int]) {
-        guard band >= 0 && band < manifest.shapes.count else { throw .shape(band: band, reason: "band") }
-        let perBand: Int = ClockCurriculumManifest.perBand
-        guard manifest.authored.count >= (band + 1) * authoredPerBand else { throw .manifest("authored") }
-        let shape: ClockBandShape = manifest.shapes[band]
-        var seen: Set<String> = []
-        var ordered: [(recipe: ClockRecipe, witness: ClockWitness)] = []
-        for position in 0..<authoredPerBand {
-            let authoredIndex: Int = band * authoredPerBand + position
-            let recipe: ClockRecipe = manifest.authored[authoredIndex]
-            let witness: ClockWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
-            ordered.append((recipe: recipe, witness: witness))
-        }
-        let fill: CurriculumBandFill<Accepted>
-        do throws(CurriculumFillError) {
-            fill = try CurriculumBandFiller.fill(band: band, perBand: perBand, authored: authoredPerBand,
-                                                 attempts: shape.attempts, seed: manifest.seed,
-                                                 seen: seen) { (random: inout SeededRandom, seen: Set<String>) in
-                filled(shape, random: &random, seen: seen)
+        // The shape is looked up only inside the manifest; the assembly refuses any other band before it calls
+        // `candidate`, so the nil branch below is never taken.
+        let shape: ClockBandShape? = band >= 0 && band < manifest.shapes.count ? manifest.shapes[band] : nil
+        let assembled: CurriculumBandAssembled<Accepted> = try CurriculumBandAssembly.assemble(
+            band: band, shapeCount: manifest.shapes.count, perBand: ClockCurriculumManifest.perBand,
+            authored: authoredPerBand, authoredCount: manifest.authored.count, attempts: shape?.attempts ?? 1,
+            seed: manifest.seed, as: ClockCurriculumError.self,
+            check: { (authoredIndex: Int, seen: inout Set<String>) throws(ClockCurriculumError) -> Accepted in
+                let recipe: ClockRecipe = manifest.authored[authoredIndex]
+                let witness: ClockWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
+                return Accepted(recipe: recipe, witness: witness, fingerprint: "", key: "")
+            },
+            candidate: { (random: inout SeededRandom, seen: Set<String>) -> Result<CurriculumCandidate<Accepted>,
+                                                                                  CurriculumRejection> in
+                guard let shape else { return .failure(CurriculumRejection(reason: "noCandidate")) }
+                return filled(shape, random: &random, seen: seen)
             }
-        } catch {
-            switch error {
-            case .exhausted(let band, let level, let rejections):
-                throw .exhausted(band: band, level: level, rejections: rejections)
-            case .shape(let reason):
-                throw .shape(band: band, reason: reason)
-            }
+        )
+        let totals: [String: Int] = assembled.rejections
+        let ordered: [(recipe: ClockRecipe, witness: ClockWitness)] = assembled.values.map {
+            (accepted: Accepted) -> (recipe: ClockRecipe, witness: ClockWitness) in
+            (recipe: accepted.recipe, witness: accepted.witness)
         }
-        let totals: [String: Int] = fill.rejections
-        let generated: [Accepted] = fill.generated.map { (candidate: CurriculumCandidate<Accepted>) -> Accepted in
-            candidate.value
-        }
-        for accepted in generated { ordered.append((recipe: accepted.recipe, witness: accepted.witness)) }
         let entries: [ClockCurriculumEntry] = try finalEntries(manifest, band: band, ordered: ordered)
         return (entries: entries, rejections: totals)
     }
