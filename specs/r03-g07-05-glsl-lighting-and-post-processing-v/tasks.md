@@ -266,3 +266,11 @@
   adopted by Ripple Clockwork with its digests and stills unchanged.
 - **MVP:** US1 + US2 + US3, the lit liquid sheet with its height glow, gold crowns, amber lids and the rising blaze.
 - **Then:** US4 ripple and safe glow, US5 tiers, determinism and stills.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0705-029 Bring the header of `ExperienceTests/BesselFountainLitStillTests.swift` in line with the recorded
+  still measures: Reduce Flashing at 256 × 256 (`glowSize`), the ring order read on the ripple-held frame
+  (`steadyLook`, rings with ≥ 4 pixels) in the tiersKeepTheClassOrder and litStillsShowTheLook entries, and the
+  touched-lid entry's selection (the first start whose touched slabs keep the sheet below the slab top); comments only,
+  rerun `--name lit-27-docs` (the still suite on iOS 27.2) per plan §Implementation decisions (partial)
