@@ -62,6 +62,19 @@
 // (the base classes lack them and are not written). The codes follow the drawn setting, so a step of the selected
 // level dial moves the highlight to the new beads on the next hand-over. The flat fallback draws no highlight; the
 // selection is kept and shows again when a new context brings the lit path back.
+//
+// Clues and celebration — feature R03-G07-07 T-R03G0707-017 (agent F) (US4; research D4, D9; plan §Per-fragment state
+// clue, §Celebration; contracts/guide.md §BesselFountainExperience (iOS)):
+// - `setClues(_:)` stores the clue switch; while on, the crowns part and the lids part are published in their clue
+//   classes 10 and 11 (`BesselFountainShaders.clueVariant(of:)`), or 12 and 13 while highlighted, and every clue draw
+//   writes the four `SurfaceClueUniforms` (`BesselFountainShaders.setClue`: circle solid only to switch the clue on,
+//   cell `FountainClueSet.crownCell` 0.10 for the crowns and `FountainClueSet.slabCell` 0.15 for the lids); a crowns
+//   clue draw also writes `u_crownSide` from `FountainClueUniforms(level:setting:)`, derived with the state uniforms on
+//   every setting update. Off (the default) every part keeps its R03-G07-06 class and every frame is byte-identical.
+//   The rim, the emitters, the pump, the sheet and the backdrop carry no clue. The flat fallback draws no clue.
+// - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration`, clamped to 1 … 2, non-finite
+//   1); every part draw writes `u_core` with the crown core × factor after the look's (`setCelebration`), and a rising
+//   sheet's blaze `u_glow.z` = risingGain × factor; factor 1 writes the look's unchanged values.
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -132,7 +145,8 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
-    /// `programBuilds` counts the six part classes, the backdrop and each highlight variant in use) and the seams.
+    /// `programBuilds` counts the six part classes, the backdrop and each highlight and clue variant in use) and the
+    /// seams.
     /// Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<BesselFountainGeometryDrawing> { life }
 
@@ -153,6 +167,15 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
     var highlighted: FountainSelection? { selectionHighlight.key }
     /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
     var highlightStrength: Double { selectionHighlight.strength }
+
+    /// Whether the crowns and the lid slabs draw their colour-independent state clues (internal; tests); set by
+    /// `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The solve celebration factor of every part draw (internal; tests), 1 … 2 (1 while nothing is celebrated); set
+    /// by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
+    /// The crown sides of the drawn setting (internal; tests; R03-G07-07): `u_crownSide` of a crowns clue draw.
+    private(set) var clueUniforms: FountainClueUniforms
 
     /// The highlighted selection and its strength (R03-G07-06: the shared `SelectionHighlight` rule).
     private var selectionHighlight: SelectionHighlight<FountainSelection> = .init()
@@ -179,6 +202,7 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
         self.reduceFlashing = reduceFlashing
         self.cache = FountainSceneCache(level: level)
         self.stateUniforms = FountainStateUniforms(level: level, setting: setting)
+        self.clueUniforms = FountainClueUniforms(level: level, setting: setting)
         self.stateSetting = setting
         self.reach = BesselFountainShaders.rippleReach(level: level)
         self.parts = LitPartDrawing<FountainLitKey>(label: "bessel-fountain-lit") { classIndex in
@@ -220,6 +244,32 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
         let before: SelectionHighlight<FountainSelection> = selectionHighlight
         selectionHighlight.set(selection, gain: gain)
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// Turns the colour-independent state clues on or off from the next frame on (R03-G07-07 research D4, D9): while
+    /// on, every crown draws the mark of its side at the drawn setting (reached circle solid, below triangle stripes,
+    /// above square stripes) and every lid slab that of its flag (clear ring dots, touched plus crosshatch), the crowns
+    /// in clue class 10 and the lids in 11 (12 and 13 while highlighted); the rim, emitters, pump and sheet draw none.
+    /// Only the crowns and lids parts change class (the shared drawing rebuilds just their renderers; the meshes stay
+    /// coded); no GL call is made here, and while the drawing falls back to the flat picture no clue is drawn.
+    ///
+    /// Range: `on` false gives the R03-G07-06 classes and picture bit for bit. Cost: O(parts) when it changes, O(1)
+    /// otherwise. Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        if !handed.isEmpty { publishParts() }
+    }
+
+    /// Sets the solve celebration glow from the next frame on: every part draw writes its cores `u_core` =
+    /// (`look.crownCore` · factor, `look.beadCore`, `look.pumpCore`) and a rising sheet its blaze `look.risingGain` ·
+    /// factor (plan §Celebration), so the reached crowns and the rising water brighten; `GuideCelebration` supplies
+    /// the factor frame by frame. A uniform only: nothing is rebuilt and no GL call is made here.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2; 1 writes the look's unchanged values.
+    /// Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = BesselFountainShaders.celebrationFactor(factor)
     }
 
     /// The (strength, codes) of a draw of part (`kind`, `index`) at the drawn setting (internal; tests): see
@@ -423,6 +473,7 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
     private func hand(_ snapshot: FountainSceneSnapshot) {
         if snapshot.setting != stateSetting {
             stateUniforms = FountainStateUniforms(level: level, setting: snapshot.setting)
+            clueUniforms = FountainClueUniforms(level: level, setting: snapshot.setting)
             stateSetting = snapshot.setting
         }
         let rows: [FountainSceneDetail] = FountainSceneDetail.table
@@ -454,16 +505,22 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
 
     /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 at the drawn setting) in its
     /// program's highlight variant class (`BesselFountainShaders.highlightVariant(of:)`) and every other in its base
-    /// class (R03-G07-06); with nothing highlighted the list is the handed one unchanged. No GL call. Cost: O(parts).
+    /// class (R03-G07-06); while the clues are on, the crowns or lids part then moves to its clue variant (3 → 10,
+    /// 4 → 11, 8 → 12, 9 → 13; R03-G07-07). With nothing highlighted and the clues off the list is the handed one
+    /// unchanged. No GL call. Cost: O(parts).
     private func publishParts() {
         guard let setting = snapshot?.setting else { return }
         let selection: FountainSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
         let level: BesselFountainLevel = self.level
+        let cluesOn: Bool = self.cluesOn
         parts.update(handed.map { (part: LitPart<FountainLitKey>) -> LitPart<FountainLitKey> in
-            guard Self.highlight(selection, strength: strength, key: part.key, level: level,
-                                 setting: setting).strength > 0 else { return part }
-            let programClass: Int = BesselFountainShaders.highlightVariant(of: part.programClass)
+            var programClass: Int = part.programClass
+            if Self.highlight(selection, strength: strength, key: part.key, level: level,
+                              setting: setting).strength > 0 {
+                programClass = BesselFountainShaders.highlightVariant(of: programClass)
+            }
+            if cluesOn { programClass = BesselFountainShaders.clueVariant(of: programClass) }
             guard programClass != part.programClass else { return part }
             return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
         })
@@ -482,8 +539,10 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
     /// the look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth
     /// writes on, camera, beat and reach; the crowns their flags, the lids their flags, the pump its use, each emitter
     /// its (mode count, level sign) by slot, the sheet its applied rising gain; a highlight variant (R03-G07-06) its
-    /// base class's uniforms and its highlight strength and codes. Called by the shared lifecycle after it synced the
-    /// parts (`LitPartRenderScene`).
+    /// base class's uniforms and its highlight strength and codes; every part (R03-G07-07) the celebrated cores, the
+    /// sheet the celebrated blaze, and a clue variant its base class's uniforms, the clue uniforms with its part's
+    /// cell and, for the crowns, the crown sides. Called by the shared lifecycle after it synced the parts
+    /// (`LitPartRenderScene`).
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: FountainSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
@@ -500,6 +559,8 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
         let drawnLevel: BesselFountainLevel = level
         let selection: FountainSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let celebration: Double = celebrationFactor
+        let crownSides: [Float] = clueUniforms.crownSide
         try parts.draw(context: context, order: BesselFountainShaders.programOrder) { key, classIndex, program in
             BesselFountainShaders.setLookUniforms(program, look: look)
             if classIndex == BesselFountainShaders.backdropProgram {
@@ -512,6 +573,9 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
             BesselFountainShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             BesselFountainShaders.setBeat(program, beat: beat, look: look)
             BesselFountainShaders.setReach(program, reach: reach)
+            // R03-G07-07 (plan §Celebration): the celebrated cores after the look's; factor 1 writes the look's value.
+            BesselFountainShaders.setCelebration(program, look: look, factor: celebration)
+            let clue: Bool = BesselFountainShaders.isClueVariant(classIndex)
             if BesselFountainShaders.isHighlightVariant(classIndex) {
                 // R03-G07-06: a variant draw writes its highlight (strength 0 over −1 … −1 when it no longer covers).
                 let lit: (strength: Double, codes: ClosedRange<Int>) = Self.highlight(
@@ -528,10 +592,17 @@ public final class BesselFountainLitDrawing: LitPartRenderScene {
                 BesselFountainShaders.setPump(program, used: state.pumpUsed)
             case BesselFountainShaders.crownsProgram:
                 BesselFountainShaders.setCrowns(program, flags: state.crowns)
+                // R03-G07-07: a clue draw writes the clue uniforms with the crown cell and the crown sides.
+                if clue {
+                    BesselFountainShaders.setClue(program, cell: FountainClueSet.crownCell)
+                    BesselFountainShaders.setCrownSides(program, sides: crownSides)
+                }
             case BesselFountainShaders.lidsProgram:
                 BesselFountainShaders.setLids(program, flags: state.lids)
+                // R03-G07-07: a clue draw writes the clue uniforms with the slab cell.
+                if clue { BesselFountainShaders.setClue(program, cell: FountainClueSet.slabCell) }
             case BesselFountainShaders.sheetProgram:
-                BesselFountainShaders.setGlow(program, look: look, rises: state.rises)
+                BesselFountainShaders.setGlow(program, look: look, rises: state.rises, celebration: celebration)
             default:
                 break
             }

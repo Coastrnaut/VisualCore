@@ -14,7 +14,8 @@
   - The lead owns:
     - `Packages/ExperiencesRound03/Package.swift`;
     - `Scene/FountainShading.swift` and `Scene/BesselFountainInputMap.swift`. `BesselFountainInteractionTests.swift`
-      is not edited (plan amendment 2);
+      is not edited; the crown value reference of `ExperienceTests/BesselFountainInputTests.swift` and the program
+      count of `ExperienceTests/BesselFountainLookParityTests.swift` are (plan amendment 2);
     - the API baseline under `docs/api/`, the adopters' and Bessel Fountain's package manifests, the stills under
       `docs/apps/bessel-fountain/stills-guide/`, and the pinned digests (set after two agreeing host runs);
     - the documents, every run and every commit.
@@ -162,7 +163,7 @@ CPU twin and the greyscale stills.
   pump readings, actions and key table unchanged. The R03-G07-06 interaction suite runs unedited: its
   control check needs the element value to contain `crownValue`, and the pinned interaction digest `f7e94ab2…` stays
   (`--name scene-host`). T-019 asserts the exact element values. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); R03-G07-06 interaction suite unedited, PROBE interaction-digest f7e94ab2…
-- [ ] T-R03G0707-017 [P] [US4] (agent F) `Experience/BesselFountainShaders.swift` and
+- [X] T-R03G0707-017 [P] [US4] (agent F) `Experience/BesselFountainShaders.swift` and
   `Experience/BesselFountainLitDrawing.swift` per research D9:
   - program classes `crownsClueProgram` 10, `lidsClueProgram` 11 (`#define FOUNTAIN_CLUE`),
     `crownsClueHighlightProgram` 12 and `lidsClueHighlightProgram` 13 (with `FOUNTAIN_HIGHLIGHT`), added to
@@ -174,7 +175,7 @@ CPU twin and the greyscale stills.
   - `setClues(_ on:)` moves the crowns and lids parts into their clue class (or highlight clue class), writes
     `SurfaceClueUniforms.write(program, shape: .circle, pattern: .solid, cell:)` on every clue draw (0.10 crowns,
     0.15 lids) and `u_crownSide` from `FountainClueUniforms` with every setting update; `setCelebration(factor:)`
-    clamped to 1 … 2 (non-finite 1) scales the crown and blaze cores of `u_core`; factor 1 writes the unchanged value.
+    clamped to 1 … 2 (non-finite 1) scales the crown and blaze cores of `u_core`; factor 1 writes the unchanged value. — Verified 2026-12-06: 2026-12-06 run-checks guide-27c and guide-26 exit 0 (32 tests each); clues-off lit and input stills byte-identical (14/14 cmp on both runtimes)
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -195,23 +196,23 @@ CPU twin and the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0707-020 [P] (agent F) `Experience/BesselFountainGuideViews.swift`: `BesselFountainLevelListView` =
+- [X] T-R03G0707-020 [P] (agent F) `Experience/BesselFountainGuideViews.swift`: `BesselFountainLevelListView` =
   `LevelListView<FountainLevelRules>`, and `BesselFountainGuideView` = `GuidePanelView` with an internal `init()`
-  using the prefix "bf" (the Locksmith file's shape).
-- [ ] T-R03G0707-021 (agent G) `ExperienceTests/BesselFountainGuideTests.swift`:
+  using the prefix "bf" (the Locksmith file's shape). — Verified 2026-12-06: 2026-12-06 guide-27c, guide-26 exit 0; PROBE guide-view cells=100 locked=99
+- [X] T-R03G0707-021 (agent G) `ExperienceTests/BesselFountainGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the Lambert fallback with clues on;
   - clues: lit clue parity against `FountainShading` within 2/255 on bf-022 (crowns and slabs); clues off
     byte-identical; Reduce Motion frames 0.5 s apart identical (SC-006); the reduced glow graph equals the shared one;
     `PROBE progress-digest` equals the host's;
   - stills (with `VC_WRITE_STILLS`): the clue frames of bf-022, bf-042 and bf-081, the reduced celebration end frame
-    of bf-001 and the first view of bf-082 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0707-022 (lead) Simulator runs of `BesselFountainGuideTests`, `BesselFountainLookParityTests`,
+    of bf-001 and the first view of bf-082 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-06: 2026-12-06 guide-27c, guide-26 exit 0; progress digest e5878a73… equals the host's; 5 guide stills
+- [X] T-R03G0707-022 (lead) Simulator runs of `BesselFountainGuideTests`, `BesselFountainLookParityTests`,
   `BesselFountainLitStillTests` and `BesselFountainInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name
-  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0707-023 (lead) Stills into `docs/apps/bessel-fountain/stills-guide/<runtime>/` with a SHA256SUMS file.
+  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified 2026-12-06: 2026-12-06 guide-27 (build error in a comment) and guide-27b (5 crown value mismatches, plan amendment 2) failed; fixed; guide-27c and guide-26 exit 0
+- [X] T-R03G0707-023 (lead) Stills into `docs/apps/bessel-fountain/stills-guide/<runtime>/` with a SHA256SUMS file.
   Compare them with `scripts/compare_stills.py --dir docs/apps/bessel-fountain/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-06: 2026-12-06 run-check stills-compare exit 0, worst 0/255 over 5 stills; SHA256SUMS ok on both runtimes
 - [ ] T-R03G0707-024 [device] After ImplementationLock-100, on D1–D3, check Bessel Fountain:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;

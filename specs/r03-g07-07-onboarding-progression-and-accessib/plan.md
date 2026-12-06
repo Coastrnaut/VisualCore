@@ -288,10 +288,12 @@ in the artifact named.
    transcript's name, final fingerprint and replay digest, not its announcements. The tap reading is held by the
    R03-G07-06 reading and tap tests instead: they require `crownValue` to end in ", reached" or ", not reached".
    The decision stands; only its reason was corrected.
-2. **No edit of R03-G07-06 tests (tasks ownership, T-016; plan file list).** The R03-G07-06 control check asserts
-   that a crown element's value *contains* `crownValue`, so the appended clause keeps it green.
-   `BesselFountainInteractionTests.swift` is not touched. The exact element values are asserted in the new
-   `BesselFountainFirstViewTests.swift` (T-019).
+2. **R03-G07-06 tests (tasks ownership, T-016; plan file list).** The host control check asserts that a crown
+   element's value *contains* `crownValue`, so `BesselFountainInteractionTests.swift` is not touched. The exact
+   element values are asserted in the new `BesselFountainFirstViewTests.swift` (T-019). Corrected at implement: the
+   simulator `BesselFountainInputTests` compares each element value for equality, so its crown reference now names
+   `crownAccessibilityValue` (the lead's edit, the intended FR-009 change; the guide-27b run showed the 5
+   mismatches).
 3. **`patternName` (plan Summary, research D2, contract, T-005).** It is an internal static
    `ArchipelagoClueSet.patternName(_:)`, not a private member of the clue type. H replaces its body with
    `pattern.spokenName`.

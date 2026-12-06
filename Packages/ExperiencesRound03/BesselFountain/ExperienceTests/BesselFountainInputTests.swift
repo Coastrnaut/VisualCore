@@ -17,7 +17,7 @@
 //         fixed, the level dial 1001 + 2s (adjustable; a fixed slot's one element is static text), labelled
 //         "Slot s + 1 mode" and "Slot s + 1 level"; per crown c the id 2000 + c ("Crown at ring …"), per slab l the
 //         id 3000 + l ("Lid over rings …") and the pump 400 ("Pump"), all static text; values `slotValue`,
-//         `crownValue`, `slabValue` and `pumpValue` of the start setting; frames at least the 44-pt touch target
+//         `crownAccessibilityValue` (R03-G07-07), `slabValue` and `pumpValue` of the start setting; frames at least the 44-pt touch target
 //         holding the view's own model frame; no "Reset view" until a camera drag on empty space, then
 //         "Reset view", which returns the authored camera;
 //       - by the UIKit element and by `performAccessibility(id:action:)`: increment, decrement, increment of a dial
@@ -416,8 +416,10 @@ typealias FountainOutputLog = SceneOutputLog<FountainInteractionOutput>
                     BesselFountainInputMap.slotValue(slot, level: level, setting: setting))
         }
         if id >= crownElementBase && id < crownElementBase + level.crowns.count {
+            // R03-G07-07 (FR-R03G0707-009): the VoiceOver value adds the direction clause to the tap reading.
             return (nil, "Crown at ring ",
-                    BesselFountainInputMap.crownValue(id - crownElementBase, level: level, setting: setting))
+                    BesselFountainInputMap.crownAccessibilityValue(id - crownElementBase, level: level,
+                                                                   setting: setting))
         }
         let slabs: Int = BesselFountainSceneCompiler.lidSlabs(level.lids).count
         if id >= slabElementBase && id < slabElementBase + slabs {

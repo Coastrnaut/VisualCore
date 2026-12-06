@@ -468,8 +468,9 @@ import VisualCoreTestSupport
                     "program \(pair.variant) is drawn (programOrder)")
         }
         let order: [Int] = BesselFountainShaders.programOrder
-        #expect(Set(order) == Set(0...9) && order.count == 10,
-                "programOrder holds the classes 0 … 6 and the highlight variants 7, 8, 9 once each: \(order)")
+        // R03-G07-07 appends the clue variants 10 … 13 (research D9).
+        #expect(Set(order) == Set(0...13) && order.count == 14,
+                "programOrder holds the classes 0 … 6, highlight variants 7 … 9, clue variants 10 … 13: \(order)")
         #expect(Array(order.prefix(7)) == [6, 0, 1, 2, 3, 4, 5],
                 "the R03-G07-05 draw order is unchanged and the variants are appended: \(order)")
 

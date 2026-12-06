@@ -73,6 +73,27 @@
 // vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code), with code the fragment's emitter,
 // crown or slab code. Classes 0 … 6 are built from exactly the R03-G07-05 text (the source of each is byte-equal), so
 // the five lit stills with nothing selected are unchanged; 7, 8 and 9 are appended to `programOrder`.
+//
+// Clues — feature R03-G07-07 T-R03G0707-017 (agent F) (US4; research D4, D9; plan §Per-fragment state clue;
+// contracts/guide.md §BesselFountainExperience (iOS)): four more variant classes draw the crowns and the lids part
+// while the clues are on: `crownsClueProgram` 10 and `lidsClueProgram` 11 (`BF_PROGRAM` 3 and 4 with `#define
+// FOUNTAIN_CLUE`), and `crownsClueHighlightProgram` 12 and `lidsClueHighlightProgram` 13 (with `FOUNTAIN_HIGHLIGHT`
+// and `FOUNTAIN_CLUE`). Only these four sources carry the clue text (`clueDeclarations` and `clueEnding`, each inside
+// `#ifdef FOUNTAIN_CLUE`): the include of `vc/clue3d.glsl`, the four `SurfaceClueUniforms` uniforms (`u_clueOn`,
+// `u_clueShape`, `u_cluePattern`, `u_clueCell`; shape and pattern are unused, since the mark is chosen per fragment,
+// and the compiler removes them), `u_crownSide[17]` (`FountainClueUniforms.crownSideUniform`) and the end of `main`:
+// the linear colour `bf_shadeLinear(…)` (with the highlight strength in 12 and 13 under the same gate as 8 and 9) is
+// multiplied, only while `u_clueOn > 0.5` and the fragment carries a mark, by 1 − darkening · vc_clueSurface(v_world,
+// n̂, u_clueCell, shape, pattern, antialias) with n̂ = vc_litNormalize(v_normal), darkening and antialias
+// `FountainClueSet.darkening` (0.45) and `.antialias` (0.08), after the class cap and before `bf_fitEncode`. A crown
+// fragment of code c + 1 takes the mark of side floor(u_crownSide[c] + 0.5): 0 reached, 1 below, 2 above
+// (`FountainClueSet.mark`: circle solid, triangle stripes, square stripes); any other side and code 0 carry none. A
+// slab fragment of code s + 1 (s < 8) takes the mark of `u_lids[s]`: clear ring dots, touched plus crosshatch; code 0
+// carries none. The shape and pattern codes are `ClueShape` and `CluePattern` raw values interpolated from
+// `FountainClueSet.mark`. Classes 0 … 9 are built from exactly the R03-G07-06 text (no clue text at all), so their
+// sources are byte-equal and the stills unchanged; 10 … 13 are appended to `programOrder`. The solve celebration
+// rewrites `u_core` and, on a rising sheet, `u_glow` after the look (`setCelebration(_:look:factor:)`,
+// `setGlow(_:look:rises:celebration:)`).
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -116,12 +137,30 @@ enum BesselFountainShaders {
     /// The highlight variant classes 7, 8, 9 (R03-G07-06).
     static let highlightPrograms: [Int] = [emitterHighlightProgram, crownsHighlightProgram, lidsHighlightProgram]
 
+    /// Program class of the crowns part while the clues are on (R03-G07-07: `BF_PROGRAM` 3 with `FOUNTAIN_CLUE`).
+    static let crownsClueProgram: Int = 10
+    /// Program class of the lids part while the clues are on (`BF_PROGRAM` 4 with `FOUNTAIN_CLUE`).
+    static let lidsClueProgram: Int = 11
+    /// Program class of the highlighted crowns part while the clues are on (`BF_PROGRAM` 3 with `FOUNTAIN_HIGHLIGHT`
+    /// and `FOUNTAIN_CLUE`).
+    static let crownsClueHighlightProgram: Int = 12
+    /// Program class of the highlighted lids part while the clues are on (`BF_PROGRAM` 4 with `FOUNTAIN_HIGHLIGHT` and
+    /// `FOUNTAIN_CLUE`).
+    static let lidsClueHighlightProgram: Int = 13
+
+    /// The clue variant classes 10, 11, 12, 13 (R03-G07-07).
+    static let cluePrograms: [Int] = [crownsClueProgram, lidsClueProgram, crownsClueHighlightProgram,
+                                      lidsClueHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
     /// rim, emitters, pump, crowns, lids and sheet; then (R03-G07-06) the highlight variants of the emitter, crowns
-    /// and lids (every part is opaque and depth tested, so a highlighted part drawn last gives the same coverage).
+    /// and lids (every part is opaque and depth tested, so a highlighted part drawn last gives the same coverage);
+    /// then (R03-G07-07) the clue variants 10 … 13 (empty while the clues are off, so the order of the drawn classes
+    /// is unchanged).
     static let programOrder: [Int] = [backdropProgram, rimProgram, emitterProgram, pumpProgram, crownsProgram,
                                       lidsProgram, sheetProgram, emitterHighlightProgram, crownsHighlightProgram,
-                                      lidsHighlightProgram]
+                                      lidsHighlightProgram, crownsClueProgram, lidsClueProgram,
+                                      crownsClueHighlightProgram, lidsClueHighlightProgram]
 
     /// The program class of a part kind: basin → rim, emitter → emitter, pump → pump, crowns → crowns, lids → lids,
     /// fountain → sheet. Cost: O(1). Deterministic.
@@ -137,30 +176,55 @@ enum BesselFountainShaders {
     }
 
     /// The highlight variant of program class `program` (R03-G07-06): emitter 1 → 7, crowns 3 → 8, lids 4 → 9;
-    /// every other class (rim, pump, sheet, backdrop, a variant) unchanged. Cost: O(1). Deterministic.
+    /// (R03-G07-07) crowns clue 10 → 12, lids clue 11 → 13; every other class (rim, pump, sheet, backdrop, a
+    /// highlight variant) unchanged. Cost: O(1). Deterministic.
     static func highlightVariant(of program: Int) -> Int {
         switch program {
         case emitterProgram: return emitterHighlightProgram
         case crownsProgram: return crownsHighlightProgram
         case lidsProgram: return lidsHighlightProgram
+        case crownsClueProgram: return crownsClueHighlightProgram
+        case lidsClueProgram: return lidsClueHighlightProgram
         default: return program
         }
     }
 
-    /// The `BF_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 1, 8 → 3, 9 → 4);
-    /// every other class is its own. Cost: O(1). Deterministic.
+    /// The clue variant of program class `program` (R03-G07-07 research D9): crowns 3 → 10, lids 4 → 11,
+    /// highlighted crowns 8 → 12, highlighted lids 9 → 13; every other class (rim, emitter, pump, sheet, backdrop,
+    /// the emitter highlight, a clue variant) unchanged, since only crowns and lid slabs carry a clue.
+    /// Cost: O(1). Deterministic.
+    static func clueVariant(of program: Int) -> Int {
+        switch program {
+        case crownsProgram: return crownsClueProgram
+        case lidsProgram: return lidsClueProgram
+        case crownsHighlightProgram: return crownsClueHighlightProgram
+        case lidsHighlightProgram: return lidsClueHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `BF_PROGRAM` of class `program`: a highlight or clue variant shades as its base class (7 → 1;
+    /// 8, 10, 12 → 3; 9, 11, 13 → 4); every other class is its own. Cost: O(1). Deterministic.
     static func baseProgram(of program: Int) -> Int {
         switch program {
         case emitterHighlightProgram: return emitterProgram
-        case crownsHighlightProgram: return crownsProgram
-        case lidsHighlightProgram: return lidsProgram
+        case crownsHighlightProgram, crownsClueProgram, crownsClueHighlightProgram: return crownsProgram
+        case lidsHighlightProgram, lidsClueProgram, lidsClueHighlightProgram: return lidsProgram
         default: return program
         }
     }
 
-    /// Whether class `program` defines `FOUNTAIN_HIGHLIGHT` (7, 8 and 9). Cost: O(1). Deterministic.
+    /// Whether class `program` defines `FOUNTAIN_HIGHLIGHT` (7, 8, 9 and, since R03-G07-07, 12 and 13).
+    /// Cost: O(1). Deterministic.
     static func isHighlightVariant(_ program: Int) -> Bool {
         program == emitterHighlightProgram || program == crownsHighlightProgram || program == lidsHighlightProgram
+            || program == crownsClueHighlightProgram || program == lidsClueHighlightProgram
+    }
+
+    /// Whether class `program` defines `FOUNTAIN_CLUE` (10, 11, 12 and 13; R03-G07-07). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        program == crownsClueProgram || program == lidsClueProgram || program == crownsClueHighlightProgram
+            || program == lidsClueHighlightProgram
     }
 
     // MARK: Uniform names
@@ -214,6 +278,17 @@ enum BesselFountainShaders {
     /// `float` the last code the highlight covers (`HighlightUniforms.codeHigh`); declared only by the highlight
     /// variants 7, 8, 9.
     static let highlightCodeHighUniform: String = HighlightUniforms.codeHigh
+    /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G07-07; `SurfaceClueUniforms.on`); declared only by
+    /// the clue variants 10 … 13.
+    static let clueOnUniform: String = SurfaceClueUniforms.on
+    /// `float` the clue cell size in world units (`SurfaceClueUniforms.cell`): `FountainClueSet.crownCell` (0.10) for
+    /// the crowns, `FountainClueSet.slabCell` (0.15) for the lids; declared only by the clue variants 10 … 13.
+    static let clueCellUniform: String = SurfaceClueUniforms.cell
+    /// `float[17]` the crown sides of the drawn setting (R03-G07-07; `FountainClueUniforms.crownSideUniform`: 0
+    /// reached, 1 below, 2 above); declared only by the crowns clue variants 10 and 12.
+    static let crownSideUniform: String = FountainClueUniforms.crownSideUniform
+    /// The size of `u_crownSide`, `FountainClueUniforms.crownCount` (17).
+    static let crownSideSlots: Int = FountainClueUniforms.crownCount
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -567,12 +642,122 @@ enum BesselFountainShaders {
         """
     }
 
+    /// A mark's (`ClueShape`, `CluePattern`) raw values as GLSL int literals.
+    private typealias ClueCodes = (shape: String, pattern: String)
+
+    /// The (`ClueShape`, `CluePattern`) raw values of `state`'s mark (`FountainClueSet.mark`) as GLSL int literals
+    /// (R03-G07-07 research D4). Cost: O(1). Deterministic.
+    private static func clueCodes(_ state: FountainClueState) -> ClueCodes {
+        let mark: SurfaceClueMark = FountainClueSet.mark(state)
+        return ("\(mark.shape.rawValue)", "\(mark.pattern.rawValue)")
+    }
+
+    /// The clue declarations of the variants 10 … 13 (R03-G07-07; inside `#ifdef FOUNTAIN_CLUE`): the include of
+    /// `vc/clue3d.glsl`, the four `SurfaceClueUniforms` uniforms (shape and pattern unused: the mark is chosen per
+    /// fragment) and, for the crowns, `u_crownSide[17]`.
+    private static var clueDeclarations: String {
+        """
+        #ifdef FOUNTAIN_CLUE
+        #include "vc/clue3d.glsl"
+        uniform float \(SurfaceClueUniforms.on);
+        uniform int \(SurfaceClueUniforms.shape);
+        uniform int \(SurfaceClueUniforms.pattern);
+        uniform float \(SurfaceClueUniforms.cell);
+        #if BF_PROGRAM == 3
+        uniform float \(crownSideUniform)[\(crownSideSlots)];
+        #endif
+        #endif
+
+        """
+    }
+
+    /// The clue ending of `main` in the variants 10 … 13 (R03-G07-07; see the file header): under `FOUNTAIN_CLUE` the
+    /// linear colour (with the highlight strength of the fragment's code under `FOUNTAIN_HIGHLIGHT`, the R03-G07-06
+    /// gate), darkened by 1 − darkening · coverage while `u_clueOn > 0.5` and the fragment carries a mark, then
+    /// `bf_fitEncode`; otherwise the R03-G07-06 ending (`highlightGate` when `highlight`, then the plain write).
+    private static func clueEnding(highlight: Bool) -> String {
+        let reached: ClueCodes = clueCodes(.crownReached)
+        let below: ClueCodes = clueCodes(.crownBelow)
+        let above: ClueCodes = clueCodes(.crownAbove)
+        let clear: ClueCodes = clueCodes(.lidClear)
+        let touched: ClueCodes = clueCodes(.lidTouched)
+        let darkening: String = lit(FountainClueSet.darkening)
+        let antialias: String = lit(FountainClueSet.antialias)
+        return """
+        #ifdef FOUNTAIN_CLUE
+        #ifdef FOUNTAIN_HIGHLIGHT
+            float hs = vc_highlightCoveredRange(\(highlightUniform), \(highlightCodeUniform), \
+        \(highlightCodeHighUniform), code);
+            vec3 lin = bf_shadeLinear(cls, v_normal, v_toViewer, ramp, ripple, hs);
+        #else
+            vec3 lin = bf_shadeLinear(cls, v_normal, v_toViewer, ramp, ripple);
+        #endif
+            if (\(clueOnUniform) > 0.5) {
+                int clueShape = -1;
+                int cluePattern = 0;
+        #if BF_PROGRAM == 3
+                if (code > 0 && code <= \(crownSideSlots)) {
+                    float side = floor(\(crownSideUniform)[clamp(code - 1, 0, \(crownSideSlots - 1))] + 0.5);
+                    if (side == 0.0) {
+                        clueShape = \(reached.shape);
+                        cluePattern = \(reached.pattern);
+                    } else if (side == 1.0) {
+                        clueShape = \(below.shape);
+                        cluePattern = \(below.pattern);
+                    } else if (side == 2.0) {
+                        clueShape = \(above.shape);
+                        cluePattern = \(above.pattern);
+                    }
+                }
+        #elif BF_PROGRAM == 4
+                if (code > 0 && code <= \(lidSlots)) {
+                    if (u_lids[clamp(code - 1, 0, \(lidSlots - 1))] > 0.5) {
+                        clueShape = \(touched.shape);
+                        cluePattern = \(touched.pattern);
+                    } else {
+                        clueShape = \(clear.shape);
+                        cluePattern = \(clear.pattern);
+                    }
+                }
+        #endif
+                if (clueShape >= 0) {
+                    lin *= 1.0 - \(darkening) * vc_clueSurface(v_world, vc_litNormalize(v_normal), \
+        \(clueCellUniform), clueShape, cluePattern, \(antialias));
+                }
+            }
+            color = vec4(bf_fitEncode(lin), 1.0);
+        #else
+
+        """ + (highlight ? highlightGate : "") + """
+            color = vec4(bf_shade(cls, v_normal, v_toViewer, ramp, ripple), 1.0);
+        #endif
+        }
+
+        """
+    }
+
+    /// The `main` of a clue variant (10 … 13; R03-G07-07): `clueDeclarations`, the R03-G07-05 uniforms, the highlight
+    /// uniforms when `highlight`, the R03-G07-05 decoding and `clueEnding(highlight:)`. Cost: O(source length).
+    /// Deterministic.
+    private static func clueMain(highlight: Bool) -> String {
+        clueDeclarations + partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + clueEnding(highlight: highlight)
+    }
+
     /// The fragment program of part program class `program` (0 rim, 1 emitter, 2 pump, 3 crowns, 4 lids, 5 sheet):
     /// `header`, `#define BF_PROGRAM <program>`, `shadingFunction` and the decoding `main`, the R03-G07-05 text byte
     /// for byte. For a highlight variant (7, 8, 9; R03-G07-06): `header`, `#define BF_PROGRAM <base>`,
-    /// `#define FOUNTAIN_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`.
-    /// Cost: O(source length). Deterministic.
+    /// `#define FOUNTAIN_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`. For a clue
+    /// variant (10 … 13; R03-G07-07): `header`, `#define BF_PROGRAM <base>`, `#define FOUNTAIN_HIGHLIGHT` for 12 and
+    /// 13, `#define FOUNTAIN_CLUE`, `shadingFunction`, `highlightFunction` for 12 and 13 and `clueMain(highlight:)`;
+    /// classes 0 … 9 keep their R03-G07-06 text. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
+        if isClueVariant(program) {
+            let highlight: Bool = isHighlightVariant(program)
+            return header + "#define BF_PROGRAM \(baseProgram(of: program))\n"
+                + (highlight ? "#define FOUNTAIN_HIGHLIGHT\n" : "") + "#define FOUNTAIN_CLUE\n" + shadingFunction
+                + (highlight ? highlightFunction : "") + clueMain(highlight: highlight)
+        }
         guard isHighlightVariant(program) else {
             return header + "#define BF_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
         }
@@ -625,15 +810,19 @@ enum BesselFountainShaders {
         case emitterHighlightProgram: return "bessel-fountain-emitter-highlight.frag"
         case crownsHighlightProgram: return "bessel-fountain-crowns-highlight.frag"
         case lidsHighlightProgram: return "bessel-fountain-lids-highlight.frag"
+        case crownsClueProgram: return "bessel-fountain-crowns-clue.frag"
+        case lidsClueProgram: return "bessel-fountain-lids-clue.frag"
+        case crownsClueHighlightProgram: return "bessel-fountain-crowns-highlight-clue.frag"
+        case lidsClueHighlightProgram: return "bessel-fountain-lids-highlight-clue.frag"
         default: return "bessel-fountain-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5 and the highlight variants 7 … 9, the backdrop stages for 6. When the expansion fails the unexpanded
-    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
-    /// 0 … 9 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
-    /// Deterministic.
+    /// 0 … 5, the highlight variants 7 … 9 and (R03-G07-07) the clue variants 10 … 13, the backdrop stages for 6.
+    /// When the expansion fails the unexpanded fragment is returned, so the renderer build throws and the drawing falls
+    /// back (fail closed); an index outside 0 … 13 gives a fragment with an `#error` line (fail closed).
+    /// Cost: O(1) after the first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -641,11 +830,11 @@ enum BesselFountainShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The ten programs (six part classes, the backdrop and, since R03-G07-06, the three highlight variants),
-    /// expanded once.
+    /// The fourteen programs (six part classes, the backdrop, since R03-G07-06 the three highlight variants and, since
+    /// R03-G07-07, the four clue variants), expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms + highlightPrograms {
+        for program in partPrograms + highlightPrograms + cluePrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -687,10 +876,47 @@ enum BesselFountainShaders {
     }
 
     /// Writes the sheet's applied height glow `u_glow` (after `setLookUniforms`): (glowBase, glowSpan, risingGain while
-    /// the fountain `rises`, else 1), so the sheet program shades waterRising or water (research D4). Cost: O(1).
+    /// the fountain `rises`, else 1), so the sheet program shades waterRising or water (research D4). R03-G07-07 (plan
+    /// §Celebration): while it rises the blaze is risingGain · f with f = `celebrationFactor(celebration)`, so the
+    /// default factor 1 writes the R03-G07-05 value (the same Double product, hence the same Float bits); a still
+    /// sheet stays at 1. Cost: O(1).
     @MainActor
-    static func setGlow(_ program: ShaderProgram, look: FountainLook, rises: Bool) {
-        program.setIfPresent(glowUniform, SIMD3<Double>(look.glowBase, look.glowSpan, rises ? look.risingGain : 1))
+    static func setGlow(_ program: ShaderProgram, look: FountainLook, rises: Bool, celebration: Double = 1) {
+        let blaze: Double = look.risingGain * celebrationFactor(celebration)
+        program.setIfPresent(glowUniform, SIMD3<Double>(look.glowBase, look.glowSpan, rises ? blaze : 1))
+    }
+
+    /// The solve celebration factor as written (R03-G07-07 plan §Celebration): a non-finite `factor` gives 1, others
+    /// are clamped to 1 … 2. Cost: O(1). Deterministic.
+    static func celebrationFactor(_ factor: Double) -> Double {
+        factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// Writes the emissive cores `u_core` of a part draw scaled by the solve celebration `factor` (R03-G07-07 plan
+    /// §Celebration; `GuideCelebration.glowFactor`), after `setLookUniforms`: (`look.crownCore` · f, `look.beadCore`,
+    /// `look.pumpCore`) with f = `celebrationFactor(factor)`, so factor 1 writes the look's unchanged value (the same
+    /// Double product, hence the same Float bits). A program without `u_core` is skipped. Cost: O(1). Deterministic.
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: FountainLook, factor: Double) {
+        let scale: Double = celebrationFactor(factor)
+        program.setIfPresent(coreUniform, SIMD3<Double>(look.crownCore * scale, look.beadCore, look.pumpCore))
+    }
+
+    /// Writes the clue uniforms of a clue-class draw (R03-G07-07 research D9): `SurfaceClueUniforms.write` with shape
+    /// circle and pattern solid (only to switch `u_clueOn` on and set `u_clueCell`; the variants choose the mark per
+    /// fragment) and `cell` (`FountainClueSet.crownCell` for the crowns, `FountainClueSet.slabCell` for the lids).
+    /// Every clue draw writes all four, so none inherits another's. Cost: O(1). Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, cell: Double) {
+        SurfaceClueUniforms.write(program, shape: .circle, pattern: .solid, cell: cell)
+    }
+
+    /// Writes the crown sides `u_crownSide` of the drawn setting (R03-G07-07; `FountainClueUniforms.crownSide`, 17
+    /// entries; missing or non-finite entries 0; skipped where the program lacks it, as in every class but 10 and 12).
+    /// Cost: O(1).
+    @MainActor
+    static func setCrownSides(_ program: ShaderProgram, sides: [Float]) {
+        setFloatArray(program, crownSideUniform, padded(sides, count: crownSideSlots))
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D6). Cost: O(1).

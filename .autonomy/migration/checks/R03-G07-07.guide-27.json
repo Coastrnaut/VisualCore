@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0707-guide-27",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainGuideTests",
+    "BesselFountainExperienceTests/BesselFountainLookParityTests",
+    "BesselFountainExperienceTests/BesselFountainLitStillTests",
+    "BesselFountainExperienceTests/BesselFountainInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0707-guide-27 --only-testing BesselFountainExperienceTests/BesselFountainGuideTests BesselFountainExperienceTests/BesselFountainLookParityTests BesselFountainExperienceTests/BesselFountainLitStillTests BesselFountainExperienceTests/BesselFountainInputTests",
+  "elapsed_seconds": 18.016,
+  "exit_code": 65,
+  "finished": "2026-12-06T18:36:25+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.guide-27.log",
+  "log_sha256": "faa0bd6ad9c3df4b948214ff37b9b2ac717fd3b902b7826ec729f15794fc51e8",
+  "name": "guide-27",
+  "started": "2026-12-06T18:36:07+00:00",
+  "timed_out": false
+}
