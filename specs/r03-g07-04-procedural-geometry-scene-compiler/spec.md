@@ -35,13 +35,92 @@ Canonical overrides:
     level; 1 … R + 1 crowns, each a window low … high at one ring; 0 … 8 lids, each a ceiling over rings first … last),
     `BesselFountainBasin` (`heights`, `judge`), `BesselFountainPuzzle` (`isBoard`) and `BesselFountainPlay`.
 - **Shared features reused (never forked):** R03-F04 geometry in VisualCoreScenes (`Mesh.revolution`, `Mesh.tube`,
-  `Mesh.merged`, `MeshPlacement.sphere`, `MeshPlacement.flatPrism`, `MeshShapes.bevelledBox`, `MeshValidation`,
+  `Mesh.merged`, `MeshPlacement.sphere`, `MeshPlacement.flatPrism`, `Mesh.bevelledBox`, `MeshValidation`,
   `Mesh.digest`, `MeshBounds.sphere(enclosing:)`, `SphereFraming`); the scene helpers lifted in R03-G05-04 and
   R03-G06-04 (`SceneMeshBuild`, `SceneRowPlan`, `MeshOutline`); R03-F06 `BatchPlanner` and the Round 3 `FamilyBudget`
   table (family "Wave mathematics", tiers 0 … 3); the shared `ProjectedCoverage` (VisualCoreScenes) and
   `PartMeshDrawing` (VisualCoreRendering); the scene and still patterns of Gradient Locksmith (R03-G06-04).
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
   to VisualCore with tests and an API baseline update; a helper that only this game needs stays in the game.
+
+## Clarifications
+
+### Session 2026-12-06
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `Mesh.revolution(profile:segments:budget:)` turns a (radius, height) profile about +y, reverses a clockwise profile
+  (shoelace over the profile closed along the axis), makes a point with radius ≤ 1e-9 one pole vertex, joins
+  consecutive points only (no wrap from the last point to the first) and duplicates the seam vertex of each ring.
+- `MeshPlacement.sphere(centre:radius:segments:budget:)` is closed with (2s + 1)² vertices;
+  `Mesh.bevelledBox(size:radius:segments:budget:)` is closed after welding by position; `Mesh.merged`
+  concatenates.
+- `SceneMeshBuild.closed(_:as:_:)` builds and validates a part with closure required; `SceneRowPlan.firstFitting(from:
+  rowCount:budget:as:mesh:parts:)` steps down detail rows until the batch plan fits.
+- The "Wave mathematics" budgets are (instances, draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457,
+  48, 157,286; tier 2: 1,433, 48, 91,750; tier 3: 819, 48, 52,428.
+- `DrumModes`: every row starts at 1,024 (ring 0, the centre) and ends at 0 (ring R, the fixed rim), so h(R) = 0 for
+  every setting; |h| ≤ 12 · 1,024 = 12,288 (R03-G07-01). The curriculum's heights and windows lie in −7,264 … 7,296;
+  its largest level has 16 rings, 4 slots, 6 crowns, 4 lids and pump 10.
+- `BesselFountainBasin.judge(level, setting:)` gives `heights` (rings 0 … R), `crowns` (crown, height, passed),
+  `lidContacts` (`lidContact(lid:ring:)` in lid, then ring order) and `pumpUsed`; `BesselFountainPuzzle(level:)
+  .isBoard(_:)` is the board test.
+
+- Q: Where does the basin sit in world space? → A: y up, the rest plane y = 0 centred on the origin. Ring k lies at
+  radius 0.25 k (ring 16 at 4.00); a height of h units lies at y = h · 0.25 ÷ 1,024 (the largest |h|, 12,288, at
+  ±3.00). Directions around the basin are angles θ clockwise from north (−z): world x = r sin θ, z = −r cos θ.
+  Rejected: radii scaled to the ring count (equal rings would differ between levels); heights scaled per level (equal
+  crests would differ).
+- Q: Which meshes make the basin, the fountain, the crowns and the lids? → A: all are solids of revolution about the
+  axis; a profile that does not touch the axis repeats its first point at its end, so its last ring meets its first
+  (a closed band):
+  - **Basin:** the rim hoop, the band of the rectangle r_R + 0.05 … r_R + 0.25 × y −0.20 … 0.20 (no floor: the
+    membrane spans the hoop).
+  - **Fountain:** a sheet 0.04 thick: from the pole (0, y₀ − 0.04) out along (r_k, y_k − 0.04) for k = 0 … R, up to
+    (r_R, y_R) and back along (r_k, y_k) for k = R … 0 to the pole (0, y₀), with y_k the scaled h(k); straight between
+    rings. The top row at ring k is exactly (r_k, y_k).
+  - **Crown:** the band r_k − 0.05 … r_k + 0.05 × low − 0.01 … high + 0.01 (world heights), so an exact crown is 0.02
+    high; on ring 0 the solid column 0 … 0.05 × the same heights.
+  - **Lid:** the slab r_first − 0.10 … r_last + 0.10 × c … c + 0.05 for c the scaled ceiling; from the axis when
+    first = 0.
+  Rejected: a smooth sheet between rings (counterexample 1); a basin floor below −3.00 (it would double the scene's
+  height for nothing the player judges); crowns as rings of spheres (no window height to see).
+- Q: What does an emitter look like, and where does it stand? → A: slot i stands at radius 4.80 and θ = π ÷ 4 + i π ÷ 2
+  (north-east, south-east, south-west, north-west), outside the largest hoop (4.25). One merged part:
+  - **Plinth:** the solid cylinder of radius 0.36 and height b: fixed 0.10, amplitude 0.16, full 0.28.
+  - **Lock (fixed):** a bevelled box 0.24 on each side (bevel 0.04) on the plinth; no column.
+  - **Column (amplitude, full):** a solid cylinder of radius 0.03 from b to b + 0.14 L + 0.08, so its length shows L.
+  - **Mode beads:** m spheres of radius 0.06 on the circle of radius 0.24 at height b + 0.06, the first towards
+    north, evenly spaced.
+  - **Level beads:** |ℓ| beads on the column (on the lock for fixed slots) at heights top + 0.14 j for j = 1 … |ℓ|:
+    spheres of radius 0.06 for ℓ > 0, discs of radius 0.09 and height 0.03 for ℓ < 0.
+  Rejected: colour for the sign or the kind (counterexample 2); emitters inside the basin (they would cross the
+  sheet).
+- Q: What does the pump gauge look like, and what detail does each tier use, and does it fit? → A:
+  - **Pump:** P bevelled boxes 0.30 × h × 0.30 (bevel 0.04) at radius 5.60, tile j at θ = (j − (P − 1) ÷ 2) · 0.09
+    around north, standing on y = 0; the first Σ |level| tiles are used (h 0.40), the others unused (h 0.12).
+  - **Detail rows** (revolution segments, sphere segments, bevel segments): tier 0: 64, 6, 3; tier 1: 48, 5, 2; tier 2:
+    32, 4, 2; tier 3: 24, 3, 1.
+  - **Estimate** for the largest level the rules allow (16 rings, 17 crowns, 8 lids, 4 full slots with 5 mode beads
+    and 3 level beads each, pump 12) at tier 0: about 2,200 (fountain) + 5,600 (crowns) + 2,700 (lids) + 300 (rim) +
+    7,200 (emitters) + 1,800 (pump) ≈ 20,000 vertices, below tier 3's 52,428; the step-down exists for safety and is
+    tested with a reduced budget. Rejected: a fixed share of vertices per tier.
+- Q: Where do the pieces live, how are stills captured, and which helpers move to VisualCore? → A:
+  - A new pure target `BesselFountainScene` (host-testable; it depends on BesselFountainCore, VisualCoreScenes and
+    VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `BesselFountainExperience` holds the drawing on the shared `PartMeshDrawing`, with test targets
+    `BesselFountainSceneTests` (host and simulators) and `BesselFountainExperienceTests` (simulators).
+  - Stills: bf-001, bf-021, bf-041, bf-061 and bf-081 at their target settings, tier 0, drawn off screen at 256 × 256
+    with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/bessel-fountain/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles (linear
+    RGBA, shared Lambert `MeshRenderer`, clear black): rim (0.75, 0.80, 0.90, 1), fountain (0.55, 0.80, 1.00, 1),
+    crowns (1.00, 0.85, 0.45, 1), lids (0.85, 0.85, 0.95, 1), emitters (0.80, 0.86, 1.00, 1), pump (1.00, 1.00, 1.00,
+    1).
+  - The digest header is "bf-scene 1\n<tier> <detail row>\n".
+  - The closed band of revolution (a rectangle between two radii and two heights, or a column on the axis) is used by
+    the rim, crowns and lids here and is generic for any round scene; the plan decides with the round-three copy
+    check, and any helper a second game would copy moves with tests and an API baseline update.
 
 ## Product meaning
 
@@ -156,8 +235,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - An exact crown (low = high, allowed after a repair): the sleeve gets a fixed minimum visible height around the
   window while its record keeps the exact window.
 - A crown or lid at ring 0 (the axis): a solid column or a disc slab instead of a ring, closed at the axis.
-- A trough (a negative crown, bands 4–5) or a fountain below the rest level: the sheet goes below the rest plane and
-  stays above the basin floor, which lies below the lowest possible height (−12,288 units).
+- A trough (a negative crown, bands 4–5) or a fountain below the rest level: the sheet goes below the rest plane (at
+  most to y = −3.00); the basin is a rim hoop with no floor, so nothing stands in its way.
 - Two lids over overlapping rings at different ceilings: two slabs in one lid part that do not touch.
 - Level 0 on a slot: its emitter carries no level bead; a negative level shows flat discs, a positive one spheres.
 - A setting that is not a board of the level (`BesselFountainPuzzle.isBoard` false: wrong slot count, a moved fixed
@@ -176,8 +255,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   tier, the detail row used, the bounding sphere and a digest. It MUST NOT read time, randomness, GPU state or UIKit.
 - **FR-R03G0704-002**: World positions MUST put the basin's rest plane at y = 0 centred on the origin, y up, ring k at
   a fixed radius by ring index independent of the level, and heights at one fixed scale, so equal rings and equal
-  heights look equal in every level (proposal: ring k at radius 0.25 k; a height of h units at y = h · 0.25 ÷ 1024, so
-  the largest allowed |h| of 12,288 is 3.0).
+  heights look equal in every level: ring k at radius 0.25 k, a height of h units at y = h · 0.25 ÷ 1,024
+  (Clarifications).
 - **FR-R03G0704-003**: The fountain MUST be one closed part whose upper surface passes through the exact point
   (radius of ring k, scaled h(k)) for every ring 0 … R and is straight between neighbouring rings (no invented
   heights between rings), a thin closed sheet of revolution about the axis.
@@ -312,7 +391,7 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 
 ## Assumptions
 
-- The basin with its emitters and pump gauge fits a sphere of radius below 7 world units, so the shared framing of the
-  earlier games fits it.
+- The basin with its emitters and pump gauge fits a sphere of radius below 7 world units (pump at radius 5.60,
+  heights within ±3.05), so the shared framing of the earlier games fits it.
 - The shared Lambert part drawing is enough to prove geometry; liquid shading, glow and ripples are R03-G07-05.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
