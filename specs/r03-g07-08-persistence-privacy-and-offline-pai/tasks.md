@@ -213,7 +213,7 @@ Every story is proven by its host suite before the simulator runs; stills come l
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0708-028 Correct the `///` doc of `BesselFountainGame.maxSaveBytes` in
+- [X] T-R03G0708-028 Correct the `///` doc of `BesselFountainGame.maxSaveBytes` in
   `Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSave.swift`: the largest honest save is measured at
   68,831 bytes (`PROBE worst-case-save bytes=68831`, 801 kept actions), not "near 73 KB" (research D8's estimate);
-  then `--name fountain-host-3` exit 0 per SC-R03G0708-006 (partial)
+  then `--name fountain-host-3` exit 0 per SC-R03G0708-006 (partial) — Verified 2026-12-06: 2026-12-06 doc corrected to the measured 68,831 bytes; run-check fountain-host-3 exit=0 (PROBE worst-case-save bytes=68831)

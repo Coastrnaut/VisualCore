@@ -105,8 +105,9 @@ public enum BesselFountainGame: PuzzleSessionGame {
     public typealias State = BesselFountainState
 
     /// The largest save Bessel Fountain accepts: 131,072 raw bytes (research D8). The largest honest save (100 levels
-    /// solved, every kept solution at its full step budget, every step in its longest form) is near 73 KB, above the
-    /// shared 65,536, so the game doubles the limit; a larger input is refused as `tooLarge` before any parsing.
+    /// solved, every kept solution at its full step budget, every step in its longest form) measures 68,831 bytes
+    /// (801 kept actions), above the shared 65,536, so the game doubles the limit; a larger input is refused as
+    /// `tooLarge` before any parsing.
     ///
     /// Cost: O(1). Deterministic.
     public static var maxSaveBytes: Int { 131_072 }

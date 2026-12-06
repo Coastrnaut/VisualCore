@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 7.759,
+  "exit_code": 0,
+  "finished": "2026-12-06T19:42:57+00:00",
+  "gate": "R03-G07-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-08.fountain-host-3.log",
+  "log_sha256": "32bd4bc319785f90a7d60d493dcb123ab716462a904f357115f8def170982df4",
+  "name": "fountain-host-3",
+  "started": "2026-12-06T19:42:50+00:00",
+  "timed_out": false
+}
