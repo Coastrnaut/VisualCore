@@ -249,8 +249,10 @@
   L1-L9); docs/automatedtesting.md Last updated and an R03-G06-06 entry; public-api exit 0 (baseline matches, 0
   undocumented); documented-api for the Scene and Experience folders of six games exit 0; five package manifests
   rewritten and passing (Gradient Locksmith has none before R03-G06-10)
-- [ ] T-R03G0606-032 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
-  chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last.
+- [X] T-R03G0606-032 (lead) Closing checks: VisualCore tests (host), ci-local a and b, the reference regression in two
+  chunks, docs, script tests alone, `validate_autocreator.py`, and `build_catalog.py --check` last. — Verified
+  2026-12-05: visualcore-tests, ci-local-a, ci-local-b, reference-1, reference-2, script-tests (alone), autocreator and
+  catalog (last) all exit 0
 - [ ] T-R03G0606-033 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids `D1-R03G0606-*`, `D2-…`, `D3-…`; signed device samples).
 
