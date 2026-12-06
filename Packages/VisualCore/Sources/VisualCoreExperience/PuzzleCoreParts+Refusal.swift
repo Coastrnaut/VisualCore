@@ -17,9 +17,9 @@
 //                       the play prefixes; nil when the play refusal is not to be explained (an interaction's action);
 //                       else the game's play words, nil without a core.
 //
-// Ripple Clockwork and Prism Symphony keep their own `refusalText` (their `Int(value)` on any finite value differs
-// from the truncating index past 1,000,000; research R2 deferral). Strings, integers and booleans only; no clock, no
-// random source, no UIKit.
+// Since R03-G07-10 (T-R03G0710-029) Ripple Clockwork and Prism Symphony use `presenterRefusal` too; their former
+// `Int(value)` on any finite value differed only past the index limit of 1,000,000, where it could trap.
+// Strings, integers and booleans only; no clock, no random source, no UIKit.
 import VisualCoreSimulation
 
 extension PuzzleCoreParts {

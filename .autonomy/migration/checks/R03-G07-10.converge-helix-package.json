@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g01.harmonic-helix"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+  "elapsed_seconds": 0.04,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:52:33+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.converge-helix-package.log",
+  "log_sha256": "9d010216a6d5a8abebcc6117004e45ac08ba072f2572ac0b8d3e417c7c3eb9c0",
+  "name": "converge-helix-package",
+  "started": "2026-12-06T23:52:33+00:00",
+  "timed_out": false
+}

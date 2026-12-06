@@ -32,6 +32,8 @@
 // 0 everywhere; frames are small (96 × 96 pixels off screen, 128 × 128 points live). No sleep, no clock, no
 // wall-clock assertion. Explicit types, plain loops.
 // R03-G06-10 (T-R03G0610-007): adopts the lift S5 (`Kit.curriculumEntry`, `kit.win`) for `entry` and `win`.
+// R03-G07-10 (T-R03G0710-031): the prism turn and its turn back through the port are the shared
+// `PresenterChecks.moveAndBack` on the open shell (with the spent check, the same texts); the set stays here.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -156,29 +158,14 @@ import VisualCoreTestSupport
     @Test func aPrismTurnAndAPrismSetChangeTheDigestAsTheBareCore() async throws {
         let shell: PrismShellTest.Shell = try await kit.open()
         let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let bareOpening: String = try await kit.bareDigest([])
-        #expect(opening == bareOpening, "the opening equals the bare core's")
 
-        // A prism turn on ps-001, through the shell and through the port.
+        // A prism turn on ps-001, through the shell and through the port (the shared move-and-back check).
         let prism: Int = try PrismShellTest.firstAdjustable(shell)
         let turn: PrismShellTest.Control = PrismShellTest.turn(prism, by: 1)
         let back: PrismShellTest.Control = PrismShellTest.turn(prism, by: -1)
-        let revision: Int = shell.port.revision
-        kit.send(shell, [turn], label: "handle")
-        let turned: String = try kit.digest(shell)
-        #expect(turned != opening, "an accepted turn changes the digest")
-        let bareTurned: String = try await kit.bareDigest([turn])
-        #expect(turned == bareTurned, "the turn equals the bare core's")
-        #expect(shell.port.revision == revision + 1, "one revision per accepted action")
-        let viaPort: ActionResult = shell.port.send(back.control, back.values)
-        #expect(viaPort == .accepted, "the port's turn: \(viaPort.code)")
+        try await PresenterChecks.moveAndBack(kit, shell: shell, host: host, move: turn, back: back, spent: true,
+                                              noun: "turn")
         let returned: String = try kit.digest(shell)
-        #expect(returned != turned, "the turn back changes the digest (a move is spent)")
-        let bareReturned: String = try await kit.bareDigest([turn, back])
-        #expect(returned == bareReturned, "the port's turn equals the bare core's")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turns is blank")
 
         // A prism set two places round the allowed list, through the port.
         let core: PrismSymphonyExperienceCore = try kit.core(shell)

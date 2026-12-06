@@ -65,6 +65,7 @@
 // `GuideTutorialSteps`, the hint request from `PuzzleHintSearch.requestNext` and the cue log from `CueLog`; the
 // mirror's twelve forwarders of `status` are gone (nothing read them). Every word, identifier and probe is unchanged.
 // R03-G06-10 (T-R03G0610-007): adopts the lifts Q1, Q2, Q3, Q4, Q5, Q7 and Q8 (research R2); words, ids unchanged.
+// R03-G07-10: the refusal words are the shared `PuzzleCoreParts.presenterRefusal` (Q6); words unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -717,32 +718,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
-    /// interaction's action.
+    /// interaction's action (the shared `PuzzleCoreParts.presenterRefusal`, R03-G06-10 Q6: play prefixes "prism."
+    /// and "play."; a "prism." refusal names the prism of its first finite value).
     private func refusalText(_ result: ActionResult, control: String, values: [Double],
                              explainPlayRefusal: Bool) -> String? {
-        guard case .rejected(let rejection) = result else { return nil }
-        guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        // The non-play rule codes (locked, no-solution, watch-end, watching, not-whole): the shared words.
-        if let text = PuzzleCoreParts.refusalText(code: code, codes: PrismCodes.self,
-                                                  notPossible: SceneAnnouncements.notPossible,
-                                                  lockedText: { () -> String? in
-            guard let core = latestCore, let value = values.first, value.isFinite,
-                  case .failure(let refusal) = core.progress.open(Core.levelID(of: Int(value))) else { return nil }
-            return refusal.text
-        }) {
-            return text
-        }
-        // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button
-        // gets the same words here.
-        if control.hasPrefix("prism.") || control.hasPrefix("play.") {
-            guard explainPlayRefusal else { return nil }
-            var prism: Int?
-            if control.hasPrefix("prism."), let value = values.first, value.isFinite { prism = Int(value) }
-            return latestCore.map { (core: PrismSymphonyExperienceCore) -> String in
-                Self.playRefusalText(code, prism: prism, level: core.play.level, status: core.playState.status)
-            }
-        }
-        return SceneAnnouncements.notPossible
+        PuzzleCoreParts.presenterRefusal(
+            result, control: control, values: values, core: latestCore,
+            playPrefixes: ["prism.", "play."], explainPlayRefusal: explainPlayRefusal,
+            notPossible: SceneAnnouncements.notPossible,
+            playText: { (code: String, core: PrismSymphonyExperienceCore) -> String in
+                var prism: Int?
+                if control.hasPrefix("prism."), let value = values.first, value.isFinite { prism = Int(value) }
+                return Self.playRefusalText(code, prism: prism, level: core.play.level, status: core.playState.status)
+            })
     }
 
     /// The words of a play rule refusal code `r03-g03.<reason>` (`PrismSymphonyInputMap.refusalText`, the shared "not

@@ -40,6 +40,9 @@
 // frames are small (96 × 96 pixels off screen, 128 × 128 points live). No sleep, no clock, no wall-clock assertion.
 // Explicit types, plain loops.
 // R03-G06-10 (T-R03G0610-007, research R2): adopts S5 curriculumEntry and win, S6 forcedLitFallback.
+// R03-G07-10 (T-R03G0710-031): the tune and its tune back through the port are the shared
+// `PresenterChecks.moveAndBack` on the open shell (with the spent check); one failure-only text is the shared one:
+// "the frame after the tunes is blank" (was "the frame after the tunes"). The set stays here.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -178,30 +181,16 @@ import VisualCoreTestSupport
     @Test func aTuneAndASetChangeTheDigestAsTheBareCore() async throws {
         let shell: ArchipelagoShellTest.Shell = try await kit.open()
         let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let bareOpening: String = try await kit.bareDigest([])
-        #expect(opening == bareOpening, "the opening equals the bare core's")
 
-        // A tune of ha-001's first adjustable island, through the shell and through the port.
+        // A tune of ha-001's first adjustable island, through the shell and through the port (the shared
+        // move-and-back check).
         let island: Int = try ArchipelagoShellTest.firstAdjustable(shell)
         let modes: Bool = try ArchipelagoShellTest.hasModes(shell, island)
         let tune: ArchipelagoShellTest.Control = ArchipelagoShellTest.tune(island, by: 1, mode: modes)
         let back: ArchipelagoShellTest.Control = ArchipelagoShellTest.tune(island, by: -1, mode: modes)
-        let revision: Int = shell.port.revision
-        kit.send(shell, [tune], label: "handle")
-        let tuned: String = try kit.digest(shell)
-        #expect(tuned != opening, "an accepted tune changes the digest")
-        let bareTuned: String = try await kit.bareDigest([tune])
-        #expect(tuned == bareTuned, "the tune equals the bare core's")
-        #expect(shell.port.revision == revision + 1, "one revision per accepted action")
-        let viaPort: ActionResult = shell.port.send(back.control, back.values)
-        #expect(viaPort == .accepted, "the port's tune: \(viaPort.code)")
+        try await PresenterChecks.moveAndBack(kit, shell: shell, host: host, move: tune, back: back, spent: true,
+                                              noun: "tune")
         let returned: String = try kit.digest(shell)
-        #expect(returned != tuned, "the tune back changes the digest (a move is spent)")
-        let bareReturned: String = try await kit.bareDigest([tune, back])
-        #expect(returned == bareReturned, "the port's tune equals the bare core's")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the tunes")
 
         // A set two places round the island's mode list (or phase ring), through the port.
         let core: HarmonicArchipelagoExperienceCore = try kit.core(shell)

@@ -144,7 +144,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
-      "sha256": "a8b08ac2944d034de4e8fdc2a7c1c13962d0d54fe9e5f35b1125c68ed0b46996"
+      "sha256": "e785c8c02a484ad069889aa9641dce55f047255f16869d542732b4f3f4eec55d"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyShaders.swift",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift",
-      "sha256": "132f085073f48e68043a26ac3f6293fcf18cc8fa51475a1a027671831f6f1bbe"
+      "sha256": "b62fc7943d012e23c21be2bdcc7cd421dbc14aa94d765137f2156d15207994da"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",

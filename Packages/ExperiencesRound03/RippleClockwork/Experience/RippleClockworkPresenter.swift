@@ -62,6 +62,7 @@
 // guide update from `PuzzleGuideText.show` (no note), the tutorial step from `GuideTutorialSteps`, the hint request
 // from `PuzzleHintSearch.requestNext` and the cue log from `CueLog`; every word, identifier and probe is unchanged.
 // R03-G06-10 (T-R03G0610-007): adopts lifts Q1, Q2, Q4, Q5, Q7 and Q8 (see the members below); words unchanged.
+// R03-G07-10: the refusal words are the shared `PuzzleCoreParts.presenterRefusal` (Q6); words unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -727,28 +728,18 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     }
 
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
-    /// interaction's action.
+    /// interaction's action (the shared `PuzzleCoreParts.presenterRefusal`, R03-G06-10 Q6: play prefixes "dial.",
+    /// "selector." and "play."; a play refusal's `shiftBy` is the second value, 0 without one).
     private func refusalText(_ result: ActionResult, control: String, values: [Double],
                              explainPlayRefusal: Bool) -> String? {
-        guard case .rejected(let rejection) = result else { return nil }
-        guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        let adapter: String? = PuzzleCoreParts.refusalText(code: code, codes: ClockCodes.self,
-                                                           notPossible: SceneAnnouncements.notPossible) {
-            guard let core = latestCore, let value = values.first, value.isFinite,
-                  case .failure(let refusal) = core.progress.open(Core.levelID(of: Int(value))) else { return nil }
-            return refusal.text
-        }
-        if let adapter { return adapter }
-        // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button gets
-        // the same words here.
-        if control.hasPrefix("dial.") || control.hasPrefix("selector.") || control.hasPrefix("play.") {
-            guard explainPlayRefusal else { return nil }
-            let amount: Double = values.count > 1 ? values[1] : 0
-            return latestCore.map { (core: RippleClockworkExperienceCore) -> String in
-                Self.playRefusalText(code, status: core.playState.status, shiftBy: amount)
-            }
-        }
-        return SceneAnnouncements.notPossible
+        PuzzleCoreParts.presenterRefusal(
+            result, control: control, values: values, core: latestCore,
+            playPrefixes: ["dial.", "selector.", "play."], explainPlayRefusal: explainPlayRefusal,
+            notPossible: SceneAnnouncements.notPossible,
+            playText: { (code: String, core: RippleClockworkExperienceCore) -> String in
+                let amount: Double = values.count > 1 ? values[1] : 0
+                return Self.playRefusalText(code, status: core.playState.status, shiftBy: amount)
+            })
     }
 
     /// The words of a play rule refusal code `r03-g02.<reason>`; `shiftBy` picks the faster or slower text of a

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_archipelago_regression.py",
+    "--only",
+    "sim26"
+  ],
+  "command": "python3 scripts/harmonic_archipelago_regression.py --only sim26",
+  "elapsed_seconds": 182.259,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:52:00+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.converge-archipelago-sim26.log",
+  "log_sha256": "4b6da7a34302a390819409a50fa9ef81d390cbfd6ebf058524b3dbc5c841333c",
+  "name": "converge-archipelago-sim26",
+  "started": "2026-12-06T23:48:57+00:00",
+  "timed_out": false
+}

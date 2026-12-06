@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prism_symphony_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/prism_symphony_regression.py --only sim27",
+  "elapsed_seconds": 155.207,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:43:14+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.converge-prism-sim27.log",
+  "log_sha256": "ad247e39ec0544ef5d12f9c6a6d8d1c6fe4879885f03e69f7a4094d38b6de038",
+  "name": "converge-prism-sim27",
+  "started": "2026-12-06T23:40:39+00:00",
+  "timed_out": false
+}

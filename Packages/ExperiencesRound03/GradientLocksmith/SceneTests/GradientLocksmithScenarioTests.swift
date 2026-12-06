@@ -25,8 +25,10 @@
 // - `schemaOneMigrationExample()` (T-R03G0610-009, `SchemaOneExampling`): a schema-1 snapshot of gl-001 that
 //   restores through the migration chain to the digest of a fresh `prepare(seed: 0)`, and passes the registry's
 //   `SnapshotMigrationCheck`.
-// The frame probes and the solved code are read through the `ArchivedScenarioGame` requirements (a generic accessor),
-// so the test holds whatever `BackdropFrameProbes` value the scenario file keeps next to them.
+// The frame probes and the solved code are read through the `ArchivedScenarioGame` requirements
+// (`ArchivedScenarioChecks.declaredProbes(_:)` and `declaredSolvedCode(_:)`, with the pair test
+// `isDarkBackdropPair(_:)`, lifted by T-R03G0710-030), so the test holds whatever `BackdropFrameProbes` value the
+// scenario file keeps next to them.
 // Host-run (`swift test`); explicit types, plain loops; no clock.
 #if DEBUG || VISUALCORE_AUTOMATION
 import Foundation
@@ -45,28 +47,6 @@ private let builtManifest: ScenarioManifest? = GradientLocksmithScenarios.manife
 /// The shared scenario checks of this game.
 private typealias Checks = ArchivedScenarioChecks<GradientLocksmithScenarios>
 
-/// The frame probes of `game` as its `ArchivedScenarioGame` requirement declares them: probe name → colour class.
-private func declaredProbes<Game: ArchivedScenarioGame>(_ game: Game.Type) -> [String: String] {
-    Game.frameProbes
-}
-
-/// The solved outcome code of `game` as its `ArchivedScenarioGame` requirement declares it.
-private func declaredSolvedCode<Game: ArchivedScenarioGame>(_ game: Game.Type) -> String {
-    Game.solvedCode
-}
-
-/// Whether `probes` is the probe set of a pair of distinct backdrop corners, both `dark` (`BackdropFrameProbes`).
-private func isDarkBackdropPair(_ probes: [String: String]) -> Bool {
-    let corners: [BackdropFrameProbes.Corner] = BackdropFrameProbes.Corner.allCases
-    for first in corners {
-        for second in corners where second != first {
-            let pair: BackdropFrameProbes = BackdropFrameProbes(first, second, colorClass: .dark)
-            if pair.probes == probes { return true }
-        }
-    }
-    return false
-}
-
 @Suite struct GradientLocksmithScenarioTests {
     typealias Core = GradientLocksmithExperienceCore
 
@@ -83,10 +63,10 @@ private func isDarkBackdropPair(_ probes: [String: String]) -> Bool {
 
     @Test func theConstantsAndThePlanAreTheContracts() throws {
         Self.expectNone(Checks.constants(id: scenarioID, controls: 12, prefix: "gl", firstSeed: "bf4e66fd5dbc"))
-        let probes: [String: String] = declaredProbes(GradientLocksmithScenarios.self)
+        let probes: [String: String] = Checks.declaredProbes(GradientLocksmithScenarios.self)
         #expect(probes.count == 2, "two backdrop probes")
-        #expect(isDarkBackdropPair(probes), "two backdrop corners, dark: \(probes)")
-        #expect(declaredSolvedCode(GradientLocksmithScenarios.self) == PuzzleCoreParts.solvedCode)
+        #expect(Checks.isDarkBackdropPair(probes), "two backdrop corners, dark: \(probes)")
+        #expect(Checks.declaredSolvedCode(GradientLocksmithScenarios.self) == PuzzleCoreParts.solvedCode)
         #expect(Core.controls.map(\.id) == Core.actionIDs)
         #expect(Core.actionIDs.first == "lock.turn")
         #expect(ArchivedScenarioPlan.acceptanceRows == 80 && ArchivedScenarioPlan.faultCases == 50)

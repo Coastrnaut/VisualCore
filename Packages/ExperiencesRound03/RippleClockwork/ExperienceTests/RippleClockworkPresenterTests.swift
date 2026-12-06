@@ -32,6 +32,8 @@
 // nudge and the certified witnesses. Seed 0 everywhere; frames are small (96 × 96 pixels off screen, 128 × 128
 // points live). No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
 // R03-G06-10 (T-R03G0610-007): `entry` and `win` are the shared `ExperienceShellKit.curriculumEntry` and `win` (S5).
+// R03-G07-10 (T-R03G0710-031): the dial turn and its turn back through the port are the shared
+// `PresenterChecks.moveAndBack` on the open shell (no spent check, the same texts); the selector shift stays here.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -165,27 +167,11 @@ import VisualCoreTestSupport
     @Test func aDialTurnAndASelectorShiftChangeTheDigestAsTheBareCore() async throws {
         let shell: RippleShellTest.Shell = try await kit.open()
         let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let bareOpening: String = try await kit.bareDigest([])
-        #expect(opening == bareOpening, "the opening equals the bare core's")
 
-        // A dial turn on rc-001, through the shell and through the port.
-        let turn: RippleShellTest.Control = RippleShellTest.turn
+        // A dial turn on rc-001, through the shell and through the port (the shared move-and-back check).
         let back: RippleShellTest.Control = (control: "dial.turn", values: [0, -1])
-        let revision: Int = shell.port.revision
-        kit.send(shell, [turn], label: "handle")
-        let turned: String = try kit.digest(shell)
-        #expect(turned != opening, "an accepted turn changes the digest")
-        let bareTurned: String = try await kit.bareDigest([turn])
-        #expect(turned == bareTurned, "the turn equals the bare core's")
-        #expect(shell.port.revision == revision + 1, "one revision per accepted action")
-        let viaPort: ActionResult = shell.port.send(back.control, back.values)
-        #expect(viaPort == .accepted, "the port's turn: \(viaPort.code)")
-        let returned: String = try kit.digest(shell)
-        let bareReturned: String = try await kit.bareDigest([turn, back])
-        #expect(returned == bareReturned, "the port's turn equals the bare core's")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turns is blank")
+        try await PresenterChecks.moveAndBack(kit, shell: shell, host: host, move: RippleShellTest.turn, back: back,
+                                              spent: false, noun: "turn")
 
         // A selector shift on rc-041, reached by the certified wins of rc-001 … rc-040.
         try shell.reset()

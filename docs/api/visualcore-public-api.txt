@@ -1800,6 +1800,8 @@ VisualCoreExperienceHost | func | public static func lostSurface<P>(_ kit: Exper
 VisualCoreExperienceHost | func | public static func memoryCycles<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
 VisualCoreExperienceHost | func | public static func memoryWarning<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func motionReduction<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func moveAndBack<P>(
+VisualCoreExperienceHost | func | public static func moveAndBack<P>(_ kit: ExperienceShellKit<P>, shell: ExperienceShell<P>, host: RenderHost,
 VisualCoreExperienceHost | func | public static func nanPayload<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func opening<P>(_ kit: ExperienceShellKit<P>, openingID: String, solvedCode: String,
 VisualCoreExperienceHost | func | public static func pointerActions<P>(_ shell: ExperienceShell<P>, _ events: [PointerEvent],
@@ -5705,6 +5707,8 @@ VisualCoreTestSupport | func | public static func covers(pixels: [UInt8], width:
 VisualCoreTestSupport | func | public static func cross(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func declarations(_ manifest: ScenarioManifest) -> [String]
 VisualCoreTestSupport | func | public static func declaredControls(_ manifest: ScenarioManifest) -> [String]
+VisualCoreTestSupport | func | public static func declaredProbes(_ game: Game.Type) -> [String: String]
+VisualCoreTestSupport | func | public static func declaredSolvedCode(_ game: Game.Type) -> String
 VisualCoreTestSupport | func | public static func decode(_ data: Data) throws -> SessionTranscript
 VisualCoreTestSupport | func | public static func describe(_ readings: [Int]) -> String
 VisualCoreTestSupport | func | public static func differences(_ session: [SessionCheckpoint], pinned: SessionTranscript,
@@ -5742,6 +5746,7 @@ VisualCoreTestSupport | func | public static func hue(_ c: SIMD3<Double>) -> Dou
 VisualCoreTestSupport | func | public static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func inUnitRange(_ c: SIMD3<Double>) -> Bool
 VisualCoreTestSupport | func | public static func inspect(pixels: [UInt8], width: Int, height: Int, grid: Int,
+VisualCoreTestSupport | func | public static func isDarkBackdropPair(_ probes: [String: String]) -> Bool
 VisualCoreTestSupport | func | public static func isDigest(_ text: String) -> Bool
 VisualCoreTestSupport | func | public static func isFinite(_ c: SIMD3<Double>) -> Bool
 VisualCoreTestSupport | func | public static func isWritingGoldens(in environment: [String: String]) -> Bool

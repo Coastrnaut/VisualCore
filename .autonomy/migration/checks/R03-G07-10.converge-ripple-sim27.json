@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/ripple_clockwork_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/ripple_clockwork_regression.py --only sim27",
+  "elapsed_seconds": 394.867,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:34:21+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.converge-ripple-sim27.log",
+  "log_sha256": "0918e438c2d8e1059bd64a3e2bf8396e21c1be9cbb04d41e377e7434d22b20a5",
+  "name": "converge-ripple-sim27",
+  "started": "2026-12-06T23:27:46+00:00",
+  "timed_out": false
+}

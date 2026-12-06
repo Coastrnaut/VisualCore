@@ -311,26 +311,34 @@ concrete core), the fault tests' `inputView(for:)` (two shapes, per-game update 
 entry points share no protocol for `make`), and the `*FrameProbes` enums (one-line forwards to
 `BackdropFrameProbes`).
 
-- [ ] T-R03G0710-029 Ripple Clockwork and Prism Symphony adopt `PuzzleCoreParts.presenterRefusal` in place of their
+- [X] T-R03G0710-029 Ripple Clockwork and Prism Symphony adopt `PuzzleCoreParts.presenterRefusal` in place of their
   private `refusalText(_:control:values:explainPlayRefusal:)` (`RippleClockworkPresenter.swift`,
   `PrismSymphonyPresenter.swift`; play prefixes and the shift or prism text as the `playText` closure) per
   FR-R03G0710-012 and the owner's reuse rule (partial). Evidence: `adoption-ripple-sim27`, `adoption-ripple-sim26`,
   `adoption-prism-sim27`, `adoption-prism-sim26` (each game's regression `--only sim27|sim26`), scenario manifests
-  unchanged, package manifests rewritten (`ripple-package-delta`, `prism-package-delta`).
-- [ ] T-R03G0710-030 Lift `ArchivedScenarioChecks.declaredProbes(_:)`, `declaredSolvedCode(_:)` and
+  unchanged, package manifests rewritten (`ripple-package-delta`, `prism-package-delta`). — Verified 2026-12-06: 2026-12-06, converge-ripple-sim27/sim26, converge-prism-sim27/sim26, converge-ripple-package, converge-prism-package exit 0
+- [X] T-R03G0710-030 Lift `ArchivedScenarioChecks.declaredProbes(_:)`, `declaredSolvedCode(_:)` and
   `isDarkBackdropPair(_:)` into `Packages/VisualCore/Sources/VisualCoreTestSupport/ArchivedScenarioChecks.swift` with
   tests in `ArchivedScenarioChecksTests.swift`; Gradient Locksmith's and Bessel Fountain's scenario tests drop their
   private copies per FR-R03G0710-012 (partial). Evidence: `testsupport-host` (`swift test --package-path
   Packages/VisualCore --filter ArchivedScenarioChecksTests`), `scenarios-host-2` (both games' scenario suites),
-  package manifests rewritten (`locksmith-package-delta-3`, `fountain-package-delta`).
-- [ ] T-R03G0710-031 Lift `PresenterChecks.moveAndBack(_:move:back:spent:label:)` (opening equals the bare core,
+  package manifests rewritten (`locksmith-package-delta-3`, `fountain-package-delta`). — Verified 2026-12-06: 2026-12-06, testsupport-host-2 (12 tests), scenarios-host-2, converge-locksmith-package, converge-fountain-package, api-baseline-2 exit 0
+- [X] T-R03G0710-031 Lift `PresenterChecks.moveAndBack(_:move:back:spent:label:)` (opening equals the bare core,
   the move through the shell changes the digest and the revision by one, the move back through the port is accepted
   and equals the bare core, optional "a move is spent" check, a non-blank frame, close) into
   `Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost/PresenterChecks+Move.swift` with tests; Harmonic
   Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago presenter tests adopt it per FR-R03G0710-012
   (partial). Evidence: `shared-host-2` (`ExperienceShellKitTests` and the new suite on sim-27.2), the four games'
-  `--only sim27` and `--only sim26` runs, API baseline updated if public (`api-baseline-2`).
+  `--only sim27` and `--only sim26` runs, API baseline updated if public (`api-baseline-2`). — Verified 2026-12-06: 2026-12-06, shared-host-2 (PresenterChecksMoveTests 5 tests on sim-27.2), converge-helix/ripple/prism/archipelago-sim27 and -sim26, four package checks, api-baseline-2 exit 0
 
 Implement round 2 note (2026-12-06): the first `vc-host` run failed in `RealCatalogTests` (the registrations list
 lacked the Fountain candidate added by T-014); the list gains `r03-g07.bessel-fountain` and `vc-host-2` passes. The
 failed attempt stays on record.
+
+Convergence round 1 implement log (2026-12-06): the run-check names are `converge-<game>-sim27|sim26` (each game's
+regression `--only sim27|sim26`) and `converge-<game>-package` in place of the planned `adoption-…` and
+`…-package-delta` names. The first `testsupport-host` run trapped: the draft built `BackdropFrameProbes(.topLeft,
+.topLeft)`, whose probe literal repeats a key; that case is covered by the single-entry refusal and the construction
+is gone (`testsupport-host-2` passes, 12 tests). R03-G06-10's research R2 had deferred T-029 because the shared index
+refuses level numbers past 1,000,000; the old `Int(value)` could trap there, so the shared path is taken and the
+words are unchanged for every level number in range. Scenario manifests unchanged.

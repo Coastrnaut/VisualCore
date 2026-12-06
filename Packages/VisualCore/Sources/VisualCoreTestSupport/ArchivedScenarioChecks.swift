@@ -11,6 +11,8 @@
 // `XCTest` nor `Testing`; every check returns its problem texts (empty when it holds), worded as the games' tests
 // word their expectations, and the game's test records them. Compiles only under DEBUG or VISUALCORE_AUTOMATION, as
 // the manifest types do. No clock, no random source; file access only in ``ArchivedScenarioChecks/committedFile``.
+// Feature R03-G07-10 T-R03G0710-030 (FR-R03G0710-012) adds the frame-probe and solved-code accessors and the dark
+// backdrop pair test, lifted from Gradient Locksmith and Bessel Fountain, whose scenario tests repeated them verbatim.
 #if DEBUG || VISUALCORE_AUTOMATION
 import Foundation
 import VisualCoreExperience
@@ -474,6 +476,40 @@ public enum ArchivedScenarioChecks<Game: ArchivedScenarioGame> {
         if restoredDigests != [fresh, fresh] { problems.append("restored: \(restoredDigests)") }
         problems += await SnapshotMigrationCheck.problems(for: Game.Core.self, id: id, examples: [example])
         return problems
+    }
+
+    // MARK: Frame probes and solved code
+
+    /// The frame probes `game` declares through its ``ArchivedScenarioGame`` requirement: probe name → colour class.
+    /// `game` is the checked game itself; it lets `ArchivedScenarioChecks.declaredProbes(MyGame.self)` infer `Game`.
+    ///
+    /// Cost: whatever `Game.frameProbes` costs (O(1) for a ``BackdropFrameProbes`` value). Deterministic.
+    public static func declaredProbes(_ game: Game.Type) -> [String: String] {
+        Game.frameProbes
+    }
+
+    /// The solved outcome code `game` declares through its ``ArchivedScenarioGame`` requirement. `game` is the
+    /// checked game itself; it lets `ArchivedScenarioChecks.declaredSolvedCode(MyGame.self)` infer `Game`.
+    ///
+    /// Cost: whatever `Game.solvedCode` costs (O(1) for a constant). Deterministic.
+    public static func declaredSolvedCode(_ game: Game.Type) -> String {
+        Game.solvedCode
+    }
+
+    /// Whether `probes` is exactly the probe set of a ``BackdropFrameProbes`` pair of two distinct corners, both
+    /// `dark`: two `backdrop-<corner>` names of different corners, each mapped to "dark", and nothing else. One
+    /// corner twice, another colour class or an extra or missing entry is refused. Independent of `Game`.
+    ///
+    /// Cost: O(12) pair comparisons (four corners, ordered pairs of distinct ones). Deterministic.
+    public static func isDarkBackdropPair(_ probes: [String: String]) -> Bool {
+        let corners: [BackdropFrameProbes.Corner] = BackdropFrameProbes.Corner.allCases
+        for first in corners {
+            for second in corners where second != first {
+                let pair: BackdropFrameProbes = BackdropFrameProbes(first, second, colorClass: .dark)
+                if pair.probes == probes { return true }
+            }
+        }
+        return false
     }
 
     // MARK: Everything

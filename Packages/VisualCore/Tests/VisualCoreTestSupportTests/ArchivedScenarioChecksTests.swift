@@ -9,6 +9,8 @@
 // only under UPDATE_SCENARIO_MANIFEST=1) and a wrong, misplaced or missing schema-1 example. The counter core is the
 // kept-solution core of VisualCoreExperienceTests' ArchivedScenarioGameDefaultsTests, declared again here because
 // test targets cannot share sources. Files go to the temporary directory only. No clock, no random source.
+// T-R03G0710-030: the frame-probe and solved-code accessors return the game's statics; a dark backdrop pair of two
+// distinct corners is recognised, one corner twice, another colour class and an extra or missing probe are refused.
 #if DEBUG || VISUALCORE_AUTOMATION
 import Foundation
 import Testing
@@ -466,6 +468,39 @@ private func temporaryFile(_ name: String) -> URL {
         let elsewhere: MigrationExample? = counterExample(pos: 0, experience: "r03-g96.other-checks")
         let foreign: [String] = await Checks.schemaExample(elsewhere, id: id)
         #expect(foreign.first == "a snapshot of r03-g96.other-checks, expected r03-g97.counter-checks")
+    }
+
+    @Test func theDeclaredProbesAndSolvedCodeAreTheGamesStatics() {
+        let probes: [String: String] = Checks.declaredProbes(CounterGame.self)
+        #expect(probes == CounterGame.frameProbes)
+        #expect(probes == ["backdrop-top-left": "dark", "backdrop-bottom-left": "dark"])
+        #expect(ArchivedScenarioChecks.declaredProbes(OffGame.self) == OffGame.frameProbes)
+        #expect(Checks.declaredSolvedCode(CounterGame.self) == CounterGame.solvedCode)
+        #expect(ArchivedScenarioChecks.declaredSolvedCode(NoPlanGame.self) == "level-solved")
+    }
+
+    @Test func aDarkBackdropPairOfTwoDistinctCornersIsRecognised() {
+        let leftEdge: [String: String] = BackdropFrameProbes(.topLeft, .bottomLeft).probes
+        let diagonal: [String: String] = BackdropFrameProbes(.topRight, .bottomLeft, colorClass: .dark).probes
+        #expect(Checks.isDarkBackdropPair(leftEdge))
+        #expect(Checks.isDarkBackdropPair(diagonal))
+        #expect(Checks.isDarkBackdropPair(["backdrop-bottom-right": "dark", "backdrop-top-left": "dark"]))
+    }
+
+    @Test func aSameCornerAnotherClassOrAnExtraOrMissingProbeIsRefused() {
+        // One corner twice cannot be built (`BackdropFrameProbes.probes` is a literal that traps on a repeated key);
+        // its probe set would be the single entry refused below.
+        #expect(!Checks.isDarkBackdropPair(BackdropFrameProbes(.topLeft, .bottomRight, colorClass: .light).probes))
+        #expect(!Checks.isDarkBackdropPair(["backdrop-top-left": "dark", "backdrop-top-right": "light"]))
+        var extra: [String: String] = BackdropFrameProbes(.topLeft, .bottomLeft).probes
+        extra["backdrop-top-right"] = "dark"
+        #expect(!Checks.isDarkBackdropPair(extra))
+        var renamed: [String: String] = BackdropFrameProbes(.topLeft, .bottomLeft).probes
+        renamed["scene-centre"] = "dark"
+        #expect(!Checks.isDarkBackdropPair(renamed))
+        #expect(!Checks.isDarkBackdropPair(["backdrop-top-left": "dark"]))
+        #expect(!Checks.isDarkBackdropPair(["top-left": "dark", "bottom-left": "dark"]))
+        #expect(!Checks.isDarkBackdropPair([:]))
     }
 }
 #endif

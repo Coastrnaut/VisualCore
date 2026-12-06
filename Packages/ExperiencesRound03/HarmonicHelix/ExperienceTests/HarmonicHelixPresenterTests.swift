@@ -31,6 +31,8 @@
 // R03-G06-10 T-R03G0610-007 (agent L): adopts the shared lift S5 (`ExperienceShellKit.curriculumEntry` in
 // `HelixShellTest.entry`, `ExperienceShellKit.win` in `HelixShellTest.win`, with the same label, controls and
 // "win n: outcome <code>" text); the witness stays Helix's own.
+// R03-G07-10 T-R03G0710-031: `aDialTurnChangesTheDigestAsTheBareCore` is the shared `PresenterChecks.moveAndBack`
+// (the turn and `dial.turn [0, -1]` from `HelixShellTest.turnAndBack`, no spent check, the same texts and label).
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -71,6 +73,10 @@ import VisualCoreTestSupport
     static let turn: Control = (control: "dial.turn", values: [0, 1])
     /// The nudge of the shared checks: ``turn``.
     static let nudge: Kit.Nudge = { (_: Shell) -> Control in turn }
+    /// The move and the move back of `aDialTurnChangesTheDigestAsTheBareCore`: ``turn`` and `dial.turn [0, -1]`.
+    static func turnAndBack(_ shell: Shell) -> (move: Control, back: Control) {
+        (move: turn, back: (control: "dial.turn", values: [0, -1]))
+    }
     /// The memory-isolation switch of the presenter memory suite: `HARMONIC_HELIX_MEMORY_ISOLATED`.
     static let isolatedKey: String = FootprintCycles.isolatedKey(game: "harmonic-helix")
 
@@ -141,29 +147,8 @@ import VisualCoreTestSupport
     // MARK: - Controls
 
     @Test func aDialTurnChangesTheDigestAsTheBareCore() async throws {
-        let shell: HelixShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-        let opening: String = try kit.digest(shell)
-        let bareOpening: String = try await kit.bareDigest([])
-        #expect(opening == bareOpening, "the opening equals the bare core's")
-
-        let turn: HelixShellTest.Control = HelixShellTest.turn
-        let revision: Int = shell.port.revision
-        kit.send(shell, [turn], label: "handle")
-        let turned: String = try kit.digest(shell)
-        let bareTurned: String = try await kit.bareDigest([turn])
-        #expect(turned != opening, "an accepted turn changes the digest")
-        #expect(turned == bareTurned, "the turn equals the bare core's")
-        #expect(shell.port.revision == revision + 1, "one revision per accepted action")
-
-        let viaPort: ActionResult = shell.port.send("dial.turn", [0, -1])
-        #expect(viaPort == .accepted, "the port's turn: \(viaPort.code)")
-        let back: String = try kit.digest(shell)
-        let bareBack: String = try await kit.bareDigest([turn, (control: "dial.turn", values: [0, -1])])
-        #expect(back == bareBack, "the port's turn equals the bare core's")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turns is blank")
-        try kit.close(shell, host, label: "dial turn")
+        try await PresenterChecks.moveAndBack(kit, spent: false, noun: "turn", label: "dial turn",
+                                              moves: HelixShellTest.turnAndBack)
     }
 
     @Test func theSummaryNamesLevelOneAndTheDials() async throws {

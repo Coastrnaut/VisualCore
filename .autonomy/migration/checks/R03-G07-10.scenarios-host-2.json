@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainScenario|GradientLocksmithScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainScenario|GradientLocksmithScenario'",
+  "elapsed_seconds": 11.805,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:19:29+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.scenarios-host-2.log",
+  "log_sha256": "6177afd6cdae3fd3411482a288dc26a6d1b9ffd3a8a85e1036b409c85a7945f7",
+  "name": "scenarios-host-2",
+  "started": "2026-12-06T23:19:17+00:00",
+  "timed_out": false
+}

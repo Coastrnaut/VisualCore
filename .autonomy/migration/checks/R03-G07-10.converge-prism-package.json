@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g03.prism-symphony"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony",
+  "elapsed_seconds": 0.04,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:52:33+00:00",
+  "gate": "R03-G07-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-10.converge-prism-package.log",
+  "log_sha256": "4b722330ed7c2be1291cdf22bcf52f7afd8fb14aaddf4e8d3af4ebec65259c43",
+  "name": "converge-prism-package",
+  "started": "2026-12-06T23:52:33+00:00",
+  "timed_out": false
+}
