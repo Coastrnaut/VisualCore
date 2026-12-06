@@ -208,13 +208,13 @@
 
 - [ ] T-R03G0705-023 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0705-024 Run ci-local by the CI halves: `--name ci-local-a -- swift test --package-path
+- [X] T-R03G0705-024 Run ci-local by the CI halves: `--name ci-local-a -- swift test --package-path
   Packages/ExperiencesRound03 --filter "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"` and
   `--name ci-local-b` with `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"`; the other games' look digest
-  tests pass unchanged; record round03-host-tests half a's duration against its 45-minute limit.
-- [ ] T-R03G0705-025 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
-- [ ] T-R03G0705-026 Docs: README R03-G07 row, `docs/automatedtesting.md` (shared height ramp, its adoption check,
-  the Bessel Fountain look, masks, stills path), then `--name docs`.
+  tests pass unchanged; record round03-host-tests half a's duration against its 45-minute limit. — Verified 2026-12-06: run-checks ci-local-a exit 0 (8 test runs, 1,184 tests, 0 failures; about 3.2 min locally, about 10 min at CI's 3× against the 45-minute limit of round03-host-tests half a) and ci-local-b exit 0 (6 runs, 761 tests, 0 failures); the other games' look digest tests pass unchanged
+- [X] T-R03G0705-025 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-06: run-checks reference-1 exit 0 (engine xcframework, projectM iOS sim build, clean) and reference-2 exit 0 (ANGLE rendering and projectM reference on iOS 27 and 26)
+- [X] T-R03G0705-026 Docs: README R03-G07 row, `docs/automatedtesting.md` (shared height ramp, its adoption check,
+  the Bessel Fountain look, masks, stills path), then `--name docs`. — Verified 2026-12-06: README R03-G07 row (R03-G07-05 entry), docs/automatedtesting.md (height ramp, adoption check, look, masks, stills path, still measures); run-check docs exit 0 (545 dossiers, 0 problems)
 - [ ] T-R03G0705-027 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0705-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
   --check` (last), seal, record.
