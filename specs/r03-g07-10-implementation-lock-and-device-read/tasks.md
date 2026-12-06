@@ -209,8 +209,8 @@ content shortfall.
 - [X] T-R03G0710-027 Lead updates `README.md` (R03-G07 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for B1 … B3, `docs/automatedtesting.md` (the lessons of this gate);
   runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0710-012). — Verified 2026-12-06: 2026-12-06, run-checks docs and autocreator exit 0
-- [ ] T-R03G0710-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`catalog`) as the last step before seal and record.
+- [X] T-R03G0710-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record. — Verified 2026-12-06: 2026-12-06, catalog (build_catalog.py --check) exit 0, last; Fountain package manifest current (83 files, 16 pins)
 
 ## Dependencies
 
@@ -342,3 +342,5 @@ regression `--only sim27|sim26`) and `converge-<game>-package` in place of the p
 is gone (`testsupport-host-2` passes, 12 tests). R03-G06-10's research R2 had deferred T-029 because the shared index
 refuses level numbers past 1,000,000; the old `Int(value)` could trap there, so the shared path is taken and the
 words are unchanged for every level number in range. Scenario manifests unchanged.
+
+Convergence round 2 (2026-12-06): no new gap; nothing appended. Converged.
