@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_helix_regression.py",
+    "--only",
+    "host"
+  ],
+  "command": "python3 scripts/harmonic_helix_regression.py --only host",
+  "elapsed_seconds": 149.383,
+  "exit_code": 0,
+  "finished": "2026-12-06T07:50:42+00:00",
+  "gate": "R03-G06-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-09.helix-regression.log",
+  "log_sha256": "201bb618f21c1d1bbabc284ad796de4c73246d3b2b2d2de9a04671bad152183b",
+  "name": "helix-regression",
+  "started": "2026-12-06T07:48:12+00:00",
+  "timed_out": false
+}

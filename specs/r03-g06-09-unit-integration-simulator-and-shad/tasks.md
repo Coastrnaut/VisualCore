@@ -135,15 +135,15 @@
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
-- [ ] T-R03G0609-020 [P] [US5] (agent F) `scripts/gradient_locksmith_regression.py`: `Settings.for_game` settings
+- [X] T-R03G0609-020 [P] [US5] (agent F) `scripts/gradient_locksmith_regression.py`: `Settings.for_game` settings
   (parts host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory;
-  the memory suite alone) and a snippet of its script test class on `GameRegressionScriptCase`.
-- [ ] T-R03G0609-021 [US5] (lead) `scripts/test_scripts.py`: the Locksmith class on `GameRegressionScriptCase`
+  the memory suite alone) and a snippet of its script test class on `GameRegressionScriptCase`. — Verified 2026-12-06: 2026-12-06: Settings.for_game with parts host, sim27, sim26, memory, stills; .autonomy/migration/checks/R03-G06-09.locksmith-regression.json exit 0
+- [X] T-R03G0609-021 [US5] (lead) `scripts/test_scripts.py`: the Locksmith class on `GameRegressionScriptCase`
   (dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the earlier
-  classes unchanged; script tests alone (`--name script-tests`).
-- [ ] T-R03G0609-022 [US5] (lead) Run the six commands (`--name locksmith-regression`; `--name spires-regression`,
+  classes unchanged; script tests alone (`--name script-tests`). — Verified 2026-12-06: 2026-12-06: GradientLocksmithRegressionTests (8 tests) on GameRegressionScriptCase, earlier classes unchanged; script tests alone, .autonomy/migration/checks/R03-G06-09.script-tests.json exit 0
+- [X] T-R03G0609-022 [US5] (lead) Run the six commands (`--name locksmith-regression`; `--name spires-regression`,
   `--name archipelago-regression`, `--name prism-regression`, `--name ripple-regression`, `--name helix-regression`
-  with `--only host`); CI's round-three host job runs the new host suites.
+  with `--only host`); CI's round-three host job runs the new host suites. — Verified 2026-12-06: 2026-12-06: six commands pass, .autonomy/migration/checks/R03-G06-09.{locksmith,spires,archipelago,prism,ripple,helix}-regression.json exit 0
 
 ## Phase 8: Polish and cross-cutting
 
