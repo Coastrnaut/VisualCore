@@ -299,3 +299,34 @@ final.
   no shader). The twelve pins are re-pinned from the run's printed digests (identical on both runtimes); the
   Fountain, the only other includer, was pinned after that change. Commit 7beac29b3's message wrongly says the runs
   passed; the reruns `-sim27-2` and `-sim26-2` are the evidence, and T-006 is ticked only on them.
+
+## Phase 9: Convergence
+
+Round 1 (2026-12-06): a read-only copy check of the seven round-three games' presenters, entry points, scenario
+files and presenter, fault, shell and scenario tests. Three repeats are lifted or adopted below. Not taken, with the
+reason: the `deliver(_:from:)` tail and the `draw` tail after `syncOrbit` (the shared part would be closures only;
+canvas method names and lit-drawing setters differ per game), `refreshScene(_:)` (each game's state type, preview
+and key fields need a generic protocol), the `ArchivedScenarioMoves` block (forwards to script extensions on each
+concrete core), the fault tests' `inputView(for:)` (two shapes, per-game update signatures), the shell-kit setup (the
+entry points share no protocol for `make`), and the `*FrameProbes` enums (one-line forwards to
+`BackdropFrameProbes`).
+
+- [ ] T-R03G0710-029 Ripple Clockwork and Prism Symphony adopt `PuzzleCoreParts.presenterRefusal` in place of their
+  private `refusalText(_:control:values:explainPlayRefusal:)` (`RippleClockworkPresenter.swift`,
+  `PrismSymphonyPresenter.swift`; play prefixes and the shift or prism text as the `playText` closure) per
+  FR-R03G0710-012 and the owner's reuse rule (partial). Evidence: `adoption-ripple-sim27`, `adoption-ripple-sim26`,
+  `adoption-prism-sim27`, `adoption-prism-sim26` (each game's regression `--only sim27|sim26`), scenario manifests
+  unchanged, package manifests rewritten (`ripple-package-delta`, `prism-package-delta`).
+- [ ] T-R03G0710-030 Lift `ArchivedScenarioChecks.declaredProbes(_:)`, `declaredSolvedCode(_:)` and
+  `isDarkBackdropPair(_:)` into `Packages/VisualCore/Sources/VisualCoreTestSupport/ArchivedScenarioChecks.swift` with
+  tests in `ArchivedScenarioChecksTests.swift`; Gradient Locksmith's and Bessel Fountain's scenario tests drop their
+  private copies per FR-R03G0710-012 (partial). Evidence: `testsupport-host` (`swift test --package-path
+  Packages/VisualCore --filter ArchivedScenarioChecksTests`), `scenarios-host-2` (both games' scenario suites),
+  package manifests rewritten (`locksmith-package-delta-3`, `fountain-package-delta`).
+- [ ] T-R03G0710-031 Lift `PresenterChecks.moveAndBack(_:move:back:spent:label:)` (opening equals the bare core,
+  the move through the shell changes the digest and the revision by one, the move back through the port is accepted
+  and equals the bare core, optional "a move is spent" check, a non-blank frame, close) into
+  `Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost/PresenterChecks+Move.swift` with tests; Harmonic
+  Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago presenter tests adopt it per FR-R03G0710-012
+  (partial). Evidence: `shared-host-2` (`ExperienceShellKitTests` and the new suite on sim-27.2), the four games'
+  `--only sim27` and `--only sim26` runs, API baseline updated if public (`api-baseline-2`).
