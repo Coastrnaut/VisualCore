@@ -333,7 +333,9 @@ why, and the play state does not change.
   - ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart;
   - Space: check (commit);
   - 0: reset view.
-  The keyboard path MUST produce the same actions as touch for the same intent.
+  With nothing selected, ↑ selects wheel 1 (the core) and ↓ the outermost wheel, Tab and Shift-Tab the first or
+  last free wheel, P and Shift-P pin 1 or the last pin; → and ← with no wheel selected send nothing and announce
+  "Select a wheel first". The keyboard path MUST produce the same actions as touch for the same intent.
 - **FR-R03G0606-008**: Accessibility MUST expose one element per wheel and one per pin, plus the shared "Reset view"
   when the camera has moved:
   - **Wheel label:** "Wheel w + 1". **Value:** the reading of FR-R03G0606-004 without the label. **Adjust**
@@ -351,12 +353,15 @@ why, and the play state does not change.
 - **FR-R03G0606-011**: Pointer, keyboard and accessibility transcripts MUST replay deterministically: the same
   transcript on the same level gives the same action list, the same final fingerprint and the same replay digest of
   R03-G06-02, on the host and on both simulator runtimes.
-- **FR-R03G0606-012**: Every piece Gradient Locksmith's interaction would copy from an earlier game (at least the
-  camera form of the ring twist) MUST live in VisualCore (`Packages/VisualCore`, pure), with `///` docs, an API
-  baseline update and host tests, adopted by the earlier games with their pinned transcript digests unchanged, and the
-  reference regression MUST pass. Real GL stills of the wheel highlight, the pin highlight and a pending-turn preview
-  MUST be captured offscreen on both simulator runtimes for three levels and stored as PNG evidence with their SHA-256;
-  these are renderer output, not mockups.
+- **FR-R03G0606-012**: Every piece Gradient Locksmith's interaction would copy from an earlier game (the lifts L1–L9
+  of the plan's copy check: the ring twist from a camera with its near-centre rule, the wrapped place, selection
+  cycling, the level-ended text, the settings check, the touch pick, the aspect reframe, the highlight cap, coverage,
+  uniforms and GLSL, and the input-view body) MUST live in VisualCore (`Packages/VisualCore` pure;
+  `Packages/VisualCoreRendering` for GPU and UIKit), with `///` docs, an API baseline update and host tests,
+  adopted by the earlier games with their pinned transcript digests unchanged, and the reference regression MUST
+  pass. Real GL stills of the wheel highlight, the pin highlight and a pending-turn preview MUST be captured offscreen
+  on both simulator runtimes for three levels and stored as PNG evidence with their SHA-256; these are renderer
+  output, not mockups.
 
 ### Input schema (proposal)
 
@@ -437,8 +442,9 @@ map's π/600 rad per point), the step clamp ±1, the highlighted cap 0.40, and t
   pointer events. Pointer transcripts are test fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue (`shakeWheel` shakes the wheel for 0.25 s,
   `lockWheel` shows a short lock mark, both not at all with Reduce Motion; `showDriver` highlights the driving wheel
-  and its belt for 0.6 s; `flashBudget` pulses the move counter) and announces the reason. It never changes state
-  locally. The texts are the fixed table of the Clarifications (shared `SceneAnnouncements` wherever one fits).
+  and its belt for 0.6 s, also with Reduce Motion (it does not move); `flashBudget` pulses the move counter) and
+  announces the reason. It never changes state locally. The texts are the fixed table of the Clarifications (shared
+  `SceneAnnouncements` wherever one fits).
 - **UI.**
   - The pending-turn preview is drawn as the lock at the previewed offsets, pins included.
   - The move counter shows "moves left n".
@@ -489,9 +495,8 @@ instead). It only maps inputs onto them.
 ## Proposed files (not yet built)
 
 - Shared (proposal, final cut at plan):
-  - `Packages/VisualCore/Sources/VisualCoreScenes/` — the camera form of the ring twist (in `SteppedControls.swift` or
-    a sibling file) and any other piece the copy check finds;
-  - `Packages/VisualCore/Tests/VisualCoreScenesTests/` — its host tests.
+  - the lifts L1–L9 and their tests in `Packages/VisualCore` (VisualCoreScenes) and `Packages/VisualCoreRendering`
+    (VisualCoreRendering, `vc/highlight.glsl`, VisualCoreUI), file by file in plan.md §Project Structure;
 - `GradientLocksmith/Scene/GradientLocksmithInteraction.swift`: the controller on the shared flow, selection and
   pending turn.
 - `GradientLocksmith/Scene/GradientLocksmithInputMap.swift`: the keyboard map, accessibility commands, refusal and
@@ -505,7 +510,8 @@ instead). It only maps inputs onto them.
 - Edits:
   - `LockShading.swift`, `GradientLocksmithShaders.swift` and `GradientLocksmithLitDrawing.swift`: the highlight and
     the preview offsets;
-  - the earlier twist-control consumers' picking files: adopt the lifted ring-twist form;
+  - Prism Symphony, Ripple Clockwork, Harmonic Archipelago, Harmonic Helix and Color Alchemy Spires: adopt the
+    lifts that replace their copies (plan §Project Structure);
   - `Package.swift`: dependencies; `docs/api` baseline.
 
 ## Assumptions
