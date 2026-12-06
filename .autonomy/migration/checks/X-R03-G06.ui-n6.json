@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-ui-ios27-n6"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n6",
+  "elapsed_seconds": 99.048,
+  "exit_code": 0,
+  "finished": "2026-12-06T11:05:09+00:00",
+  "gate": "X-R03-G06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G06.ui-n6.log",
+  "log_sha256": "5213ce82961a32d429a5c158e5fe876f4de61585e2b09171684e69a9ffd63d65",
+  "name": "ui-n6",
+  "started": "2026-12-06T11:03:30+00:00",
+  "timed_out": false
+}
