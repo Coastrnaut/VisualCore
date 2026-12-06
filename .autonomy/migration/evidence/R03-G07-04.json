@@ -1,0 +1,200 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainScene",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G07-04.host-scene.log",
+      "log_sha256": "dee214e1123ecf6800c4768249775e4c94714e9c80de60c73f3d550e9ee07367",
+      "name": "host-scene",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G07-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:52:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.api.log",
+      "log_sha256": "7b20135589ba0796ad2e6b0186e1fa63e12554487cb0068c2cc3daa55b9633aa",
+      "name": "api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-06T15:05:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.baseline-host.log",
+      "log_sha256": "137606718445ac8939a17620480c67045fafbb87194f0fa2c6dbb49788a71805",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-06T15:49:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.catalog.log",
+      "log_sha256": "372519c0ae06cabe604de639757581dcb0fbad3a8d51023d5f6156d261b11a2e",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:55:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.ci-local-a.log",
+      "log_sha256": "86cebfd9d13e675a48caf734417289696ab020e581c8f08b2e8ea5a600d8025d",
+      "name": "ci-local-a"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+      "exit_code": 0,
+      "finished": "2026-12-06T15:03:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.ci-local-b.log",
+      "log_sha256": "e822d4d2c61c43348963a0fc2731751d46e03c37d34b3a27cefa38bc57868ac3",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter BesselFountainSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-06T15:04:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.compile-time.log",
+      "log_sha256": "39cd524ba8956be108cec589940edddc6a019eef02b118c195538587591e5260",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:54:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.docs.log",
+      "log_sha256": "b9ed9f4495592bd1804ac17000ef54d8b4e5dd000003d579bceeb1a2d07bd89d",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/BesselFountain/Experience",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:52:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.documented-api-bf.log",
+      "log_sha256": "50a88b9e2a49303d2e14eb379c1ebe0a1a892a25a7c23878102480204caff8d1",
+      "name": "documented-api-bf"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/BesselFountain/Scene",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:52:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.documented-api-scenes.log",
+      "log_sha256": "28e65c1dc72ea3821bc3c89904863fc49905c33809a99d86e964eaf50dba604b",
+      "name": "documented-api-scenes"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter MeshBandTests",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:37:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.host-band.log",
+      "log_sha256": "b051e60971e0acc75742881c3c85df344ca4633cdc077497d58cd59208e0b17c",
+      "name": "host-band"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainScene",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:49:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.host-scene-a2.log",
+      "log_sha256": "46b789aa759ace5bd155fca91c85b9ea578380d07d1cbbca0c699b1b23a164a7",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainScene",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:50:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.host-scene-r2.log",
+      "log_sha256": "d307036870e33bed6c0eb6375b45b9e29a376a9f4f7a4c5a0b46bbef1218237b",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountainSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:34:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.probe.log",
+      "log_sha256": "8ba27ddc5759e3eb5eaccf440950c87b49774f130b3e8204436bb71839205281",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:54:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.reference-1.log",
+      "log_sha256": "6b81e286f98fc53c4fb0497b6cc7a167f0bec93ceebf6892b31940db884b4c5c",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:56:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.reference-2.log",
+      "log_sha256": "b1a6923f5103a849ff13a53d4f336808ed9d2f0187bfececd560879253aae989",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreScenesTests --result-name r03g0704-scenes-26",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:53:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.scenes-26.log",
+      "log_sha256": "8e62b6048bc3edbe7bd7bce6201fa7e9c22c6247a4ceeb4163c5fd17455b4efe",
+      "name": "scenes-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreScenesTests --result-name r03g0704-scenes-27",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:51:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.scenes-27.log",
+      "log_sha256": "7c1e26acf8c68d7343010a782fa804f74c29ea921f6d35a5bb488d44dc161804",
+      "name": "scenes-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-06T15:11:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.script-tests.log",
+      "log_sha256": "87442abaef767da971e1acfe1e0fca8b5c36f6951f57c051b620390c1cac0478",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing BesselFountainSceneTests BesselFountainExperienceTests --result-name r03g0704-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:52:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.sim-26.log",
+      "log_sha256": "32a4ae697bc459d17732c12c23c3b5f62a0bab484f13f5de787a520f2fe0cee4",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing BesselFountainSceneTests BesselFountainExperienceTests --result-name r03g0704-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:51:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.sim-27.log",
+      "log_sha256": "5bb48f037d9bc77aa6eba6bf41e6d139580de9382208bfe95e05b53fd55d8113",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing BesselFountainExperienceTests/BesselFountainStillTests --result-name r03g0704-stills-26",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:53:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.stills-26.log",
+      "log_sha256": "29c91e7405476f4ba4c0e649db69438d7fa6503296e25ac935c1d8ed940d1fe6",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing BesselFountainExperienceTests/BesselFountainStillTests --result-name r03g0704-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-06T14:53:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G07-04.stills-27.log",
+      "log_sha256": "d925839241027f58c2976e0c1649439f945c697684112fa0e6f4951ef89393cb",
+      "name": "stills-27"
+    }
+  ],
+  "revision": "8c44b7f2056f576b595b0b05d8b1ec901796b1e2",
+  "revision_number": 1,
+  "sealed": "2026-12-06T15:49:27+00:00"
+}
