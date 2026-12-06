@@ -182,11 +182,11 @@
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` (CI half a) and `--name ci-local-b`
   (`'HarmonicHelix|PrismSymphony|RippleClockwork'`), and `--name vc-host -- swift test --package-path
   Packages/VisualCore`; the earlier games' privacy audits stay at 0 (SC-R03G0708-005). — Verified 2026-12-06: 2026-12-06 run-checks ci-local-a, ci-local-b and vc-host exit=0 (no failure; privacy audits findings=0)
-- [ ] T-R03G0708-024 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`).
-- [ ] T-R03G0708-025 Docs: README R03-G07 row (with the record), VisualCore README (`PuzzleGame.maxSaveBytes`),
+- [X] T-R03G0708-024 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`). — Verified 2026-12-06: 2026-12-06 run-checks reference-1 and reference-2 exit=0 (seven-step ProjectM reference regression)
+- [X] T-R03G0708-025 Docs: README R03-G07 row (with the record), VisualCore README (`PuzzleGame.maxSaveBytes`),
   `docs/automatedtesting.md` (Fountain persistence suites, the per-game limit and its unchanged-boundary proof); then
-  `--name docs` (`validate_docs.py`).
+  `--name docs` (`validate_docs.py`). — Verified 2026-12-06: 2026-12-06 VisualCore README (PuzzleGame.maxSaveBytes) and docs/automatedtesting.md updated; run-check docs exit=0; README R03-G07 row with the record
 - [ ] T-R03G0708-026 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0708-027 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last (`--name catalog`), seal, record, update the README and push.
