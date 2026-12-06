@@ -297,6 +297,13 @@ in the artifact named.
    `pattern.spokenName`.
 4. **Fallback notice (contract, T-014).** It is built as `GuideSentences.marksNeedRenderer("Crown")`, as Harmonic
    Archipelago builds its notice, so the sentence is not copied.
+5. **Core dependency (T-002).** `SceneAnnouncements.decimal(_:places:)` lives in VisualCoreScenes, which
+   BesselFountainCore did not link. Core and CoreTests now link VisualCoreScenes, as AudioOdyssey's Core does, so the
+   status sentences reuse the shared formatter instead of copying it (found at implement, 2026-12-06).
+6. **Spec examples (US3 scenarios 1, 2).** The lid example said 640 units speak as "0.63". The shared formatter
+   rounds the tie 0.625 to even, giving "0.62", so the example now uses 650 units (0.63). The crown ending is
+   ": lower it.", as research D5 and the tasks state; the scenario's ", lower it." was a typo (found at implement,
+   2026-12-06).
 
 Checked and found as the artifacts state:
 

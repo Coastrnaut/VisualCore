@@ -20,24 +20,11 @@ import HarmonicHelixCore
 import VisualCoreExperience
 import VisualCoreParameters
 
-/// The colour-independent clue of one spiral: a shared clue shape and pattern and the spoken shape name.
+/// The colour-independent clue of one spiral: a shared clue shape and pattern and the spoken plural shape name
+/// ("circles", "triangles", "diamonds"); the game's values come from ``HelixClueSet/clue(spiral:)``.
 ///
-/// Cost: O(1). Deterministic.
-public struct HelixClue: Sendable, Equatable {
-    /// The shape drawn in each cell.
-    public let shape: ClueShape
-    /// The fill pattern of the shape.
-    public let pattern: CluePattern
-    /// The spoken plural shape name used in accessibility labels ("circles", "triangles", "diamonds").
-    public let name: String
-
-    /// A clue of the given values (unchecked; ``HelixClueSet/clue(spiral:)`` gives the game's). Cost: O(1).
-    public init(shape: ClueShape, pattern: CluePattern, name: String) {
-        self.shape = shape
-        self.pattern = pattern
-        self.name = name
-    }
-}
+/// The shared ``SurfaceClueMark`` (VisualCoreParameters), lifted in R03-G07-07 (lift L1). Cost: O(1). Deterministic.
+public typealias HelixClue = SurfaceClueMark
 
 /// The fixed clue of each spiral index and the constants of their drawing (clarification 1, research D2, D3).
 ///

@@ -219,9 +219,9 @@ R03-G07-06 readings; heights are spoken in height units ÷ 1,024 with two decima
 
 1. **Given** a check that ends `blocked(crownUnmet(ring: 3))` where that crown needs 570 … 1,082 and the water stands
    at 0 there, **Then** the text is "The crown at ring 3 needs 0.56 to 1.06 but the water stands at 0.00: raise it."
-   (", lower it." when the water stands above the window).
+   (": lower it." when the water stands above the window).
 2. **Given** `blocked(lidContact(lid: 0, ring: 1))` where the lid over rings 1 to 2 has its ceiling at 619 and the
-   water stands at 640 at ring 1, **Then** the text is "The lid over rings 1 to 2 is touched at ring 1: the water
+   water stands at 650 at ring 1, **Then** the text is "The lid over rings 1 to 2 is touched at ring 1: the water
    stands at 0.63, above its ceiling 0.60."
 3. **Given** `solved`, **Then** "Every crown is reached and no lid is touched: the fountain rises."; **given**
    `failed(noMovesLeft)`, **then** "Out of moves — undo or restart to keep playing" (the shared text); **given**

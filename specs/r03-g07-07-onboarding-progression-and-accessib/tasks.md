@@ -44,11 +44,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0707-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G07-06's record
+- [X] T-R03G0707-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G07-06's record
   (da967d0d2; the packages last changed at 3bdbe6dc6, whose closing checks exit 0 at 3fa034e8e). There is no rerun
   on an unchanged commit. Re-read the R03-G06-07 lessons (variants keep base programs byte-identical; the darkening
   sits after the class cap; a lifted type adopted by typealias keeps call sites unchanged). Expected: `git diff
-  da967d0d2..HEAD -- Packages` is empty.
+  da967d0d2..HEAD -- Packages` is empty. — Verified 2026-12-06: 2026-12-06 run-check baseline exit 0 (git diff --quiet da967d0d2..HEAD -- Packages)
 - [ ] T-R03G0707-002 (lead) `Packages/ExperiencesRound03/Package.swift`: BesselFountainScene and its tests gain
   `.product(name: "VisualCoreExperience", package: visualCore)` and `.product(name: "VisualCoreSimulation", package:
   visualCore)`; BesselFountainExperience and its tests gain the same two; BesselFountainCoreTests gains `resources:
@@ -57,21 +57,21 @@
 
 ## Phase 2: Foundational (shared VisualCore lift)
 
-- [ ] T-R03G0707-003 [P] (agent A) `SurfaceClueMark.swift` and `SurfaceClueMarkTests.swift` per contract §L1 and
+- [X] T-R03G0707-003 [P] (agent A) `SurfaceClueMark.swift` and `SurfaceClueMarkTests.swift` per contract §L1 and
   research D2, with `///` docs (range, cost, determinism): `SurfaceClueMark(shape:pattern:name:)` stores its three
   fields unchanged; equality is field equality (a different name alone makes two marks unequal);
-  `CluePattern.spokenName` is "solid", "stripes", "dots", "crosshatch" for the four raw values 0 … 3.
-- [ ] T-R03G0707-004 (lead) Install A; run `--name lift-host` (`swift test --package-path Packages/VisualCore
+  `CluePattern.spokenName` is "solid", "stripes", "dots", "crosshatch" for the four raw values 0 … 3. — Verified 2026-12-06: 2026-12-06 agent A draft installed; lead retested in lift-host
+- [X] T-R03G0707-004 (lead) Install A; run `--name lift-host` (`swift test --package-path Packages/VisualCore
   --filter "SurfaceClueMark"`); update the API baseline (`scripts/check_public_api.py --update`) and run
-  `scripts/check_documented_api.py` on the file (`--name api-baseline`).
-- [ ] T-R03G0707-005 [P] (agent H) Harmonic Helix, Ripple Clockwork and Harmonic Archipelago: replace each
+  `scripts/check_documented_api.py` on the file (`--name api-baseline`). — Verified 2026-12-06: 2026-12-06 run-check lift-host exit 0 (3 tests); api-baseline exit 0 after --update (3 added); VisualCore README row
+- [X] T-R03G0707-005 [P] (agent H) Harmonic Helix, Ripple Clockwork and Harmonic Archipelago: replace each
   `public struct HelixClue` / `ClockClue` / `ArchipelagoClue` declaration with `public typealias … = SurfaceClueMark`
   (keeping its `///` docs on the alias, naming the lift), and Archipelago's internal
-  `ArchipelagoClueSet.patternName` returns `pattern.spokenName`. No call site, name text, case or sentence changes.
-- [ ] T-R03G0707-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
+  `ArchipelagoClueSet.patternName` returns `pattern.spokenName`. No call site, name text, case or sentence changes. — Verified 2026-12-06: 2026-12-06 agent H drafts installed; lead retested in adopters
+- [X] T-R03G0707-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
   --filter "HarmonicHelix|RippleClockwork|HarmonicArchipelago"`): every clue, look and guide suite unchanged, every
   PROBE unchanged; rewrite the three package manifests (`scripts/check_package_manifest.py --experience <id>
-  --write`) and run the copy detector over the clue files (no clue value type left in a game module).
+  --write`) and run the copy detector over the clue files (no clue value type left in a game module). — Verified 2026-12-06: 2026-12-06 run-check adopters exit 0 (779 tests in 6 bundles, no failure); three package manifests rewritten (only the Clues file hash changed)
 
 ## Phase 3: US1 — Learn by playing (P1)
 

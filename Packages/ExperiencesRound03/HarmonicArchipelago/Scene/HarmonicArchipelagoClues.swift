@@ -31,26 +31,12 @@ import VisualCoreExperience
 import VisualCoreParameters
 import VisualCoreSimulation
 
-/// The colour-independent clue of one part: a shared clue shape and pattern and the spoken name.
+/// The colour-independent clue of one part: a shared clue shape and pattern and the spoken name "<shape>, <pattern>",
+/// for example "circle, solid", "triangle, stripes", "square, dots" or "plus, crosshatch".
 ///
-/// Range: any shape, pattern and name (the game's values come from ``ArchipelagoClueSet``). Cost: O(1).
-/// Deterministic.
-public struct ArchipelagoClue: Sendable, Equatable {
-    /// The shape drawn in each clue cell.
-    public let shape: ClueShape
-    /// The fill pattern of the shape.
-    public let pattern: CluePattern
-    /// The spoken name "<shape>, <pattern>", for example "circle, solid", "triangle, stripes", "square, dots" or
-    /// "plus, crosshatch".
-    public let name: String
-
-    /// A clue of the given values, unchecked (``ArchipelagoClueSet`` gives the game's). Cost: O(1). Deterministic.
-    public init(shape: ClueShape, pattern: CluePattern, name: String) {
-        self.shape = shape
-        self.pattern = pattern
-        self.name = name
-    }
-}
+/// The shared ``SurfaceClueMark`` (VisualCoreParameters), lifted in R03-G07-07 (lift L1). Range: any shape, pattern
+/// and name (the game's values come from ``ArchipelagoClueSet``). Cost: O(1). Deterministic.
+public typealias ArchipelagoClue = SurfaceClueMark
 
 /// The fixed clues of Harmonic Archipelago's parts and the constants of their drawing (clarifications 1 and 3,
 /// research D4).
@@ -99,12 +85,7 @@ public enum ArchipelagoClueSet {
 
     /// The spoken name of `pattern`: "solid", "stripes", "dots" or "crosshatch". Cost: O(1). Deterministic.
     static func patternName(_ pattern: CluePattern) -> String {
-        switch pattern {
-        case .solid: "solid"
-        case .stripes: "stripes"
-        case .dots: "dots"
-        case .crosshatch: "crosshatch"
-        }
+        pattern.spokenName
     }
 
     /// The clue of bridge `bridge` (0 … 4) with `pattern`: ``bridgeShapes``[bridge] and the name

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelix|RippleClockwork|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|RippleClockwork|HarmonicArchipelago'",
+  "elapsed_seconds": 478.202,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:33:15+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.adopters.log",
+  "log_sha256": "72479b53d32138777be160b10a07bed650f52ffa203d6101a1a4df696b14957f",
+  "name": "adopters",
+  "started": "2026-12-06T18:25:16+00:00",
+  "timed_out": false
+}

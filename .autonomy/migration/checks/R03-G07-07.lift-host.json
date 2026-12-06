@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SurfaceClueMark"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SurfaceClueMark",
+  "elapsed_seconds": 7.773,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:25:07+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.lift-host.log",
+  "log_sha256": "f596711f3e1bf3a0b3fef39108ee85eaa199eb2b82edb6ede719310ce5ffd78d",
+  "name": "lift-host",
+  "started": "2026-12-06T18:24:59+00:00",
+  "timed_out": false
+}

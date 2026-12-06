@@ -27,25 +27,12 @@ import RippleClockworkCore
 import VisualCoreExperience
 import VisualCoreParameters
 
-/// The colour-independent clue of one part: a shared clue shape and pattern and the spoken shape name.
+/// The colour-independent clue of one part: a shared clue shape and pattern and the spoken shape name: "circle",
+/// "triangle", "square", "hexagon" (nodes), "crosses" (capsules), "diamonds", "stars", "rings" (dial gears).
 ///
-/// Range: any shape, pattern and name (the game's values come from ``ClockClueSet``). Cost: O(1). Deterministic.
-public struct ClockClue: Sendable, Equatable {
-    /// The shape drawn in each clue cell.
-    public let shape: ClueShape
-    /// The fill pattern of the shape.
-    public let pattern: CluePattern
-    /// The spoken shape name used in accessibility labels: "circle", "triangle", "square", "hexagon" (nodes),
-    /// "crosses" (capsules), "diamonds", "stars", "rings" (dial gears).
-    public let name: String
-
-    /// A clue of the given values, unchecked (``ClockClueSet`` gives the game's). Cost: O(1).
-    public init(shape: ClueShape, pattern: CluePattern, name: String) {
-        self.shape = shape
-        self.pattern = pattern
-        self.name = name
-    }
-}
+/// The shared ``SurfaceClueMark`` (VisualCoreParameters), lifted in R03-G07-07 (lift L1). Range: any shape, pattern
+/// and name (the game's values come from ``ClockClueSet``). Cost: O(1). Deterministic.
+public typealias ClockClue = SurfaceClueMark
 
 /// The fixed clues of Ripple Clockwork's parts and the constants of their drawing (clarifications 1 and 8, research
 /// D5).
