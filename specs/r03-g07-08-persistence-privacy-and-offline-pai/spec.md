@@ -493,8 +493,8 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore): the per-game save size limit of `PuzzleSave` (default 65,536) with its tests; any further lift
-  the plan's copy check finds.
+- Shared (VisualCore): the per-game save size limit (`PuzzleGame.maxSaveBytes`, default 65,536) in
+  `PuzzleSave.swift` with its tests `PuzzleSaveLimitTests.swift`; the plan's copy check found no further lift.
 - `BesselFountain/Core/BesselFountainSolutions.swift`: Fountain's kept solution and trace over the shared rules.
 - `BesselFountain/Core/BesselFountainPlay.swift` (edit): a play restored at a checked state.
 - `BesselFountain/Scene/BesselFountainSave.swift`: the codes, the catalog cache over `BundledCatalogCache`, the game
