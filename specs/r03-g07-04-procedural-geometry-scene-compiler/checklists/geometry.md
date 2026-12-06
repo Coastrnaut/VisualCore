@@ -45,8 +45,8 @@ quickstart.md and its run-check record.
 ## Acceptance criteria and evidence
 - [x] CHK014 Does every success criterion carry a count, bound or pinned value? [SC-R03G0704-001 … 008]
 - [x] CHK015 Is the 1e-9 sheet check tied to an exact scale (h · 2⁻¹²)? [SC-R03G0704-004; research D1]
-- [x] CHK016 Are evidence types named: run-check exit codes, independent replay proof (witness digests per step, SC-005),
-  final render screenshots (stills PNG with SHA-256, SC-006), source hashes (pinned scene digests), simulator
+- [x] CHK016 Are evidence types named: run-check exit codes, independent replay proof (witness digests per step,
+  SC-005), final render screenshots (stills PNG with SHA-256, SC-006), source hashes (pinned scene digests), simulator
   xcresult bundles on iOS 27.2 and 26.5, and signed device samples deferred to the device campaign? [Spec §Exit gates;
   plan §Test plan]
 - [x] CHK017 Is the still coverage bound numeric (≥ 95 % within 1 px, ≤ 2 % stray) with the shared mask named?
