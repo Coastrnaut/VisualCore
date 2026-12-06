@@ -58,14 +58,19 @@ let package = Package(
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G07-07: the shared spoken decimals of the status sentences.
+                               .product(name: "VisualCoreScenes", package: visualCore)],
                 path: "BesselFountain/Core",
                 resources: [.copy("Resources/BesselFountainCurriculum.json")]),
         .testTarget(name: "BesselFountainCoreTests",
                     dependencies: ["BesselFountainCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "BesselFountain/CoreTests"),
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreScenes", package: visualCore)],
+                    path: "BesselFountain/CoreTests",
+                    // R03-G07-07: the progress fixtures.
+                    resources: [.copy("Fixtures")]),
         // R03-G07-04: compiles a level and a setting into bounded, closed, code-generated meshes (pure).
         .target(name: "BesselFountainScene",
                 dependencies: ["BesselFountainCore",
@@ -75,7 +80,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G07-07: the shared guide comfort, sentences and hint route.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "BesselFountain/Scene"),
         .testTarget(name: "BesselFountainSceneTests",
                     dependencies: ["BesselFountainScene", "BesselFountainCore",
@@ -86,7 +94,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G07-07: the shared guide comfort, sentences and hint route.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "BesselFountain/SceneTests",
                     // R03-G07-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
@@ -106,7 +117,10 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G07-06: the shared input view body.
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G07-07: the shared guide views, comfort and progression.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "BesselFountain/Experience"),
         .testTarget(name: "BesselFountainExperienceTests",
                     dependencies: ["BesselFountainExperience", "BesselFountainScene", "BesselFountainCore",
@@ -124,7 +138,10 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G07-06: the shared input view body.
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                            condition: .when(platforms: [.iOS]))],
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G07-07: the shared guide views, comfort and progression.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "BesselFountain/ExperienceTests"),
         // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
         .target(name: "GradientLocksmithCore",

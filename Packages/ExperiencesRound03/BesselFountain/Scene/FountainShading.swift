@@ -176,6 +176,56 @@ public enum FountainShading {
         }
     }
 
+    /// The clue overload of ``color(class:normal:toViewer:ramp:ripple:look:highlight:)`` (R03-G07-07, research D4):
+    /// the linear colour times 1 − `FountainClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite counts
+    /// as 0) before the fit and encode. Coverage 0 gives output bit-equal to the plain overload.
+    ///
+    /// Range: as the plain overload. Cost: O(1) plus the plain shading. Deterministic.
+    public static func color(class partClass: FountainPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                             ramp: Double = 0, ripple: Double = 1, look: FountainLook,
+                             highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                      ripple: ripple, look: look, highlight: highlight, clueCoverage: clueCoverage)
+        return LitShading.encode(LitShading.fitted(c))
+    }
+
+    /// The clue overload of ``linear(class:normal:toViewer:ramp:ripple:look:highlight:)`` (R03-G07-07): the plain
+    /// linear colour (its cap already applied) times 1 − `FountainClueSet.darkening` · `clueCoverage` (clamped to
+    /// 0 … 1; non-finite counts as 0). Coverage 0 returns the plain linear colour bit for bit.
+    ///
+    /// Range: as the plain overload, each channel scaled by 0.55 … 1. Cost: O(1). Deterministic.
+    public static func linear(class partClass: FountainPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              ramp: Double = 0, ripple: Double = 1, look: FountainLook,
+                              highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, ramp: ramp,
+                                      ripple: ripple, look: look, highlight: highlight)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        guard coverage > 0 else { return c }
+        return c * (1 - FountainClueSet.darkening * coverage)
+    }
+
+    /// The surface-clue coverage 0 … 1 of a part class at world point `position` with normal `normal` (R03-G07-07,
+    /// clarification 1): for a crown class (`crownPassed`, `crownDim`) or a lid class (`lidClear`, `lidTouched`) with
+    /// a clue state, the shared `SurfaceClue.coverage` of `FountainClueSet.mark(state)` on the role's cell
+    /// (`FountainClueSet.crownCell` for crowns, `slabCell` for lids) with `FountainClueSet.antialias`; 0 for every
+    /// other class or a nil state.
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(_ partClass: FountainPartClass, position: SIMD3<Double>, normal: SIMD3<Double>,
+                                    state: FountainClueState?) -> Double {
+        guard let state else { return 0 }
+        let cell: Double
+        switch partClass {
+        case .crownPassed, .crownDim: cell = FountainClueSet.crownCell
+        case .lidClear, .lidTouched: cell = FountainClueSet.slabCell
+        default: return 0
+        }
+        let mark: SurfaceClueMark = FountainClueSet.mark(state)
+        let coverage: Double = SurfaceClue.coverage(position: position, normal: normal, cell: cell, shape: mark.shape,
+                                                    pattern: mark.pattern, antialias: FountainClueSet.antialias)
+        return coverage.isFinite ? min(max(coverage, 0), 1) : 0
+    }
+
     /// A highlighted uncapped colour `c` that the fit would turn white (linear luminance ≥ 1; a passed crown's
     /// emission already reaches it, so nothing added could show): `role` at full saturation (divided by its largest
     /// channel, which the fit keeps), else `c` unchanged (R03-G07-06 implement amendment; GLSL twin

@@ -49,11 +49,11 @@
   on an unchanged commit. Re-read the R03-G06-07 lessons (variants keep base programs byte-identical; the darkening
   sits after the class cap; a lifted type adopted by typealias keeps call sites unchanged). Expected: `git diff
   da967d0d2..HEAD -- Packages` is empty. — Verified 2026-12-06: 2026-12-06 run-check baseline exit 0 (git diff --quiet da967d0d2..HEAD -- Packages)
-- [ ] T-R03G0707-002 (lead) `Packages/ExperiencesRound03/Package.swift`: BesselFountainScene and its tests gain
+- [X] T-R03G0707-002 (lead) `Packages/ExperiencesRound03/Package.swift`: BesselFountainScene and its tests gain
   `.product(name: "VisualCoreExperience", package: visualCore)` and `.product(name: "VisualCoreSimulation", package:
   visualCore)`; BesselFountainExperience and its tests gain the same two; BesselFountainCoreTests gains `resources:
   [.copy("Fixtures")]`. Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host
-  (`--name host-build`).
+  (`--name host-build`). — Verified 2026-12-06: 2026-12-06 run-check host-build exit 0; Core also links VisualCoreScenes (plan amendment 5), rebuilt in fountain-host-1 exit 0
 
 ## Phase 2: Foundational (shared VisualCore lift)
 
@@ -78,7 +78,7 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for bf-001 and
 bf-002 drives the instruction sequence.
 
-- [ ] T-R03G0707-007 [P] [US1] (agent C) `CoreTests/BesselFountainTutorialTests.swift` (write first):
+- [X] T-R03G0707-007 [P] [US1] (agent C) `CoreTests/BesselFountainTutorialTests.swift` (write first):
   - the contract id is `bessel-fountain-basics`, with steps `step`, `check`, `lower` and `free` and the US1 texts;
   - a transcript on bf-001 (an accepted level step, a refused mode step of the amplitude slot (`modeLocked`), undo, a
     commit solving bf-001), then bf-002 (its solve) and acknowledge shows each instruction once and ends finished;
@@ -86,34 +86,34 @@ bf-002 drives the instruction sequence.
   - `restore(step:)` works for 0 … 4, below 0 gives step 0 and above 4 finished;
   - instructions appear only on bf-001 and bf-002, and only when enabled;
   - the 8 card levels give their catalog note once (bf-021's is "Two emitters add their waves: set both so the crest
-    meets each crown at once."), and the `oneCrown` and `lower` levels have no card.
-- [ ] T-R03G0707-008 [P] [US1] (agent B) `Core/BesselFountainTutorial.swift` per contract and research D7 (card notes
-  through `FountainProgress.cardNotes(catalogNotes:)` over `FountainCurriculum.load()`).
+    meets each crown at once."), and the `oneCrown` and `lower` levels have no card. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); core-host-pinned exit 0 (26 tests)
+- [X] T-R03G0707-008 [P] [US1] (agent B) `Core/BesselFountainTutorial.swift` per contract and research D7 (card notes
+  through `FountainProgress.cardNotes(catalogNotes:)` over `FountainCurriculum.load()`). — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); core-host-pinned exit 0 (26 tests)
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Fountain's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0707-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Locksmith form):
+- [X] T-R03G0707-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Locksmith form):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping bf-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
-  - 5 malformed inputs: `schema(2)`, `unknownLevel("bf-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`.
-- [ ] T-R03G0707-010 [P] [US2] (agent C) `CoreTests/BesselFountainProgressTests.swift` (write first):
+  - 5 malformed inputs: `schema(2)`, `unknownLevel("bf-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); 6 digests pinned after two agreeing runs; core-host-pinned exit 0
+- [X] T-R03G0707-010 [P] [US2] (agent C) `CoreTests/BesselFountainProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `FountainLevelRules` values ("bf-", 100, 20, 10, 4, the cards bf-021 bf-022 bf-041 bf-042 bf-061 bf-062
     bf-081 bf-082, "r3-g07.progress", "Every fountain rises"), with the cards checked against the curriculum ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels ("Level 23, band 2, solved, unaided").
-- [ ] T-R03G0707-011 [P] [US2] (agent B) `Core/BesselFountainProgress.swift`: `FountainLevelRules`,
-  `FountainProgress` and `FountainLevelList` per research D3.
+  - the list labels ("Level 23, band 2, solved, unaided"). — Verified 2026-12-06: core-host-pinned exit 0; PROBE progress-digest e5878a73…
+- [X] T-R03G0707-011 [P] [US2] (agent B) `Core/BesselFountainProgress.swift`: `FountainLevelRules`,
+  `FountainProgress` and `FountainLevelList` per research D3. — Verified 2026-12-06: core-host-pinned exit 0
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: crown sides, status sentences and hints. **Independent test**: one state per outcome, and hints on all 100
 levels.
 
-- [ ] T-R03G0707-012 [P] [US3] (agent C) `CoreTests/BesselFountainFeedbackTests.swift` (write first):
+- [X] T-R03G0707-012 [P] [US3] (agent C) `CoreTests/BesselFountainFeedbackTests.swift` (write first):
   - `FountainCrownSide`: on every curriculum level at its start and target, `reached` exactly when the judgement
     passes the crown, `below(by: low − h)` when h < low and `above(by: h − high)` when h > high, every distance > 0;
   - 6 of 6 sentences from constructed states (SC-003) with the exact US3 texts: bf-001 at its start gives "The crown at
@@ -127,16 +127,16 @@ levels.
     hint-solves 100/100`, `PROBE hint-targets 100/100`);
   - the ready, not-enough-moves, solved, failed and undecided sentences;
   - a hint never names a fixed slot or the mode dial of an amplitude slot and never changes the fingerprint or the
-    move count.
-- [ ] T-R03G0707-013 [P] [US3] (agent B) `Core/BesselFountainFeedback.swift` per contract and research D5, D6:
-  `FountainCrownSide`, `FountainHint`, `FountainGuideFeedback` (the dispatch through `GuideHintRoute`).
+    move count. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); PROBE hint-solves 100/100, hint-targets 100/100
+- [X] T-R03G0707-013 [P] [US3] (agent B) `Core/BesselFountainFeedback.swift` per contract and research D5, D6:
+  `FountainCrownSide`, `FountainHint`, `FountainGuideFeedback` (the dispatch through `GuideHintRoute`). — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); core-host-pinned exit 0
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: state clues in the lit path, the fallback notice and the spoken crown directions. **Independent test**: the
 CPU twin and the greyscale stills.
 
-- [ ] T-R03G0707-014 [P] [US4] (agent D) `SceneTests/BesselFountainCluesTests.swift` (write first) and
+- [X] T-R03G0707-014 [P] [US4] (agent D) `SceneTests/BesselFountainCluesTests.swift` (write first) and
   `Scene/BesselFountainClues.swift` per contract §Scene and research D4, D8:
   - `FountainClueSet.mark` gives circle solid, triangle stripes, square stripes, ring dots and plus crosshatch for the
     five states, as `SurfaceClueMark`s named "<shape>, <pattern>"; the five are pairwise distinct; `crownCell` 0.10,
@@ -150,18 +150,18 @@ CPU twin and the greyscale stills.
   - the fallback notice is `GuideSentences.marksNeedRenderer("Crown")` ("Crown marks need the full renderer.") only
     with clues on and the fallback active;
   - `settingsLeavePlayAndProgressUnchanged`: on bf-001, bf-041 and bf-081 every `GuideSettings` resolution with
-    every system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
-- [ ] T-R03G0707-015 (lead) `Scene/FountainShading.swift`: `clueCoverage(_:position:normal:state:)` (0 for a role
+    every system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011). — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); PROBE bf-clue-states, bf-settings-sweep reads=216
+- [X] T-R03G0707-015 (lead) `Scene/FountainShading.swift`: `clueCoverage(_:position:normal:state:)` (0 for a role
   without a clue or a nil state; `SurfaceClue.coverage` with the state's mark, `FountainClueSet`'s cell for the role
   and `antialias` otherwise) and a `clueCoverage:` parameter of `linear` and `color` (default 0) darkening the linear
   colour by 1 − 0.45 · coverage after the class cap, before the fit and encode. Coverage 0 equals the existing result
-  bit for bit, and the look digest is unchanged (`--name scene-host`, the Fountain look and look probe tests).
-- [ ] T-R03G0707-016 [US4] (lead) `Scene/BesselFountainInputMap.swift`: `crownDirection(_:level:setting:)` ("raise
+  bit for bit, and the look digest is unchanged (`--name scene-host`, the Fountain look and look probe tests). — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); Look and LookProbe suites pass, look digest 8c14a2ef… unchanged
+- [X] T-R03G0707-016 [US4] (lead) `Scene/BesselFountainInputMap.swift`: `crownDirection(_:level:setting:)` ("raise
   by d" / "lower by d" / "") and `crownAccessibilityValue(_:level:setting:)` (the R03-G07-06 `crownValue`, then ", "
   and the direction when not empty) used for the crown elements' values; `crownValue`, labels, dial values, lid and
   pump readings, actions and key table unchanged. The R03-G07-06 interaction suite runs unedited: its
   control check needs the element value to contain `crownValue`, and the pinned interaction digest `f7e94ab2…` stays
-  (`--name scene-host`). T-019 asserts the exact element values.
+  (`--name scene-host`). T-019 asserts the exact element values. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); R03-G07-06 interaction suite unedited, PROBE interaction-digest f7e94ab2…
 - [ ] T-R03G0707-017 [P] [US4] (agent F) `Experience/BesselFountainShaders.swift` and
   `Experience/BesselFountainLitDrawing.swift` per research D9:
   - program classes `crownsClueProgram` 10, `lidsClueProgram` 11 (`#define FOUNTAIN_CLUE`),
@@ -178,20 +178,20 @@ CPU twin and the greyscale stills.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
-- [ ] T-R03G0707-018 [US5] (agent D, in `SceneTests/BesselFountainCluesTests.swift`):
+- [X] T-R03G0707-018 [US5] (agent D, in `SceneTests/BesselFountainCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat is held at 0;
   - Reduce Flashing: `flashBudget` and `flashPump` give `.outlinedCounter(1.0)`, and
     `GlowSetting.graph(reduceFlashing: true)` holds the flash-limit pass;
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006, `PROBE bf-flash-trace`).
-- [ ] T-R03G0707-019 [P] [US5] (agent E) `SceneTests/BesselFountainFirstViewTests.swift` (write first):
+    (≤ 1e-9, SC-006, `PROBE bf-flash-trace`). — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); PROBE bf-flash-trace reduced maxDifference=0.0
+- [X] T-R03G0707-019 [P] [US5] (agent E) `SceneTests/BesselFountainFirstViewTests.swift` (write first):
   - on all 100 levels at 390 × 844 and 844 × 390, every crown's four mid-height points (the axis point on ring 0), the
     top centre of every emitter's plinth and the top centre of every pump tile project at least 22 points inside every
     edge of the interaction's first view (`PROBE first-view 200/200`, SC-008, clarification 4);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:)` bit for bit;
   - reset view returns to the first view;
   - the crown element values of bf-002 at its start carry ", raise by …" with the exact words of clarification 2, a
-    reached crown carries none, and `crownValue` (the tap reading) equals the R03-G07-06 text.
+    reached crown carries none, and `crownValue` (the tap reading) equals the R03-G07-06 text. — Verified 2026-12-06: 2026-12-06 run-check fountain-host-1 exit 0 (100 tests); PROBE first-view 200/200
 
 ## Phase 8: Views and simulator evidence
 

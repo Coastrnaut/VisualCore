@@ -147,7 +147,8 @@ public enum BesselFountainInputMap {
     ///     (1001 + 2s), labels ``dialLabel(_:dial:)``, kind `.adjustable` (an amplitude slot's mode dial too: an
     ///     adjustment answers with its cue and text); every dial control has the value ``slotValue(_:level:setting:)``
     ///     and the actions "Undo", "Redo", "Restart", "Check";
-    ///   - per crown c: id 2000 + c, label ``crownLabel(_:level:)``, value ``crownValue(_:level:setting:)``, static;
+    ///   - per crown c: id 2000 + c, label ``crownLabel(_:level:)``, value
+    ///     ``crownAccessibilityValue(_:level:setting:)`` (R03-G07-07), static;
     ///   - per slab l: id 3000 + l, label ``slabLabel(_:level:)``, value ``slabValue(_:level:setting:)``, static;
     ///   - the pump: id 400, label "Pump", value ``pumpValue(level:setting:)``, static.
     /// The values are those of the state's setting; a state of another level gives the level's start setting. The
@@ -176,7 +177,8 @@ public enum BesselFountainInputMap {
         for crown in level.crowns.indices {
             if let control = try? ObjectControl(id: BesselFountainPicking.crownElementBase + crown,
                                                 label: crownLabel(crown, level: level),
-                                                value: crownValue(crown, level: level, judgement: judged),
+                                                value: crownAccessibilityValue(crown, level: level,
+                                                                               judgement: judged),
                                                 kind: .staticElement) {
                 list.append(control)
             }
@@ -266,6 +268,33 @@ public enum BesselFountainInputMap {
     public static func crownValue(_ crown: Int, level: BesselFountainLevel, setting: FountainSetting) -> String {
         guard crown >= 0, crown < level.crowns.count else { return "" }
         return crownValue(crown, level: level, judgement: BesselFountainBasin.judge(level, setting: setting))
+    }
+
+    /// The direction an unmet crown `crown` asks for at `setting` (FR-R03G0707-009, clarification 2), from
+    /// `BesselFountainBasin.judge(level, setting:)`: "raise by <d>" when the water stands below the crown's window
+    /// (d = low − height), "lower by <d>" when above it (d = height − high), heights in units ÷ 1,024 with two
+    /// decimals; "" for a reached crown or an index outside the level.
+    ///
+    /// Example: "raise by 0.56".
+    ///
+    /// Range: any index and setting. Cost: one judgement. Deterministic.
+    public static func crownDirection(_ crown: Int, level: BesselFountainLevel, setting: FountainSetting) -> String {
+        guard crown >= 0, crown < level.crowns.count else { return "" }
+        return crownDirection(crown, level: level, judgement: BesselFountainBasin.judge(level, setting: setting))
+    }
+
+    /// The VoiceOver value of crown `crown`'s element at `setting` (FR-R03G0707-009, research D11):
+    /// ``crownValue(_:level:setting:)`` followed by ", " and ``crownDirection(_:level:setting:)`` when that is not
+    /// empty. The tap reading stays ``crownValue(_:level:setting:)``. An index outside the level gives "".
+    ///
+    /// Example: "Crown at ring 3: needs 0.56 to 1.06, height 0.00, not reached, raise by 0.56".
+    ///
+    /// Range: any index and setting. Cost: one judgement. Deterministic.
+    public static func crownAccessibilityValue(_ crown: Int, level: BesselFountainLevel,
+                                               setting: FountainSetting) -> String {
+        guard crown >= 0, crown < level.crowns.count else { return "" }
+        return crownAccessibilityValue(crown, level: level,
+                                       judgement: BesselFountainBasin.judge(level, setting: setting))
     }
 
     /// The label of slab `slab`: "Lid over rings <a> to <b>" (its first and last ring); "Lid" for an index outside
@@ -425,6 +454,27 @@ public enum BesselFountainInputMap {
         return crownLabel(crown, level: level) + ": needs " + height(fountainCrown.low) + " to "
             + height(fountainCrown.high) + ", height " + height(state.height) + ", "
             + (state.passed ? "reached" : "not reached")
+    }
+
+    /// ``crownDirection(_:level:setting:)`` from an existing judgement. An index outside the level or the judgement
+    /// gives "". Cost: O(1). Deterministic.
+    static func crownDirection(_ crown: Int, level: BesselFountainLevel, judgement: FountainJudgement) -> String {
+        guard crown >= 0, crown < level.crowns.count, crown < judgement.crowns.count else { return "" }
+        let fountainCrown: FountainCrown = level.crowns[crown]
+        let state: FountainCrownState = judgement.crowns[crown]
+        guard !state.passed else { return "" }
+        if state.height < fountainCrown.low { return "raise by " + height(fountainCrown.low - state.height) }
+        if state.height > fountainCrown.high { return "lower by " + height(state.height - fountainCrown.high) }
+        return ""
+    }
+
+    /// ``crownAccessibilityValue(_:level:setting:)`` from an existing judgement (the controls judge once). An index
+    /// outside the level or the judgement gives "". Cost: O(1). Deterministic.
+    static func crownAccessibilityValue(_ crown: Int, level: BesselFountainLevel,
+                                        judgement: FountainJudgement) -> String {
+        let value: String = crownValue(crown, level: level, judgement: judgement)
+        let direction: String = crownDirection(crown, level: level, judgement: judgement)
+        return value.isEmpty || direction.isEmpty ? value : value + ", " + direction
     }
 
     /// ``slabValue(_:level:setting:)`` from precomputed `slabs` and an existing judgement. An index outside the slabs

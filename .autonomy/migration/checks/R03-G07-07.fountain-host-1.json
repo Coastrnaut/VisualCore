@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain(Tutorial|Progress|Feedback|Clues|FirstView|Interaction|Look|LookProbe)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Tutorial|Progress|Feedback|Clues|FirstView|Interaction|Look|LookProbe)Tests'",
+  "elapsed_seconds": 24.783,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:34:47+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.fountain-host-1.log",
+  "log_sha256": "34052ded72a901fd4cf1f205aea357ffd1d02ba1c7eebe0cd46adc02fc2ba8f5",
+  "name": "fountain-host-1",
+  "started": "2026-12-06T18:34:23+00:00",
+  "timed_out": false
+}

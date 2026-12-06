@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain(Tutorial|Progress|Feedback)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain(Tutorial|Progress|Feedback)Tests'",
+  "elapsed_seconds": 4.834,
+  "exit_code": 0,
+  "finished": "2026-12-06T18:35:15+00:00",
+  "gate": "R03-G07-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G07-07.core-host-pinned.log",
+  "log_sha256": "869520605db25a4b52d232c72bb5d892cba6584c1c6be8d6a93d9a84f2156af2",
+  "name": "core-host-pinned",
+  "started": "2026-12-06T18:35:11+00:00",
+  "timed_out": false
+}
