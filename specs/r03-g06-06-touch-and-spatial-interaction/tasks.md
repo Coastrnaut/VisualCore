@@ -282,9 +282,11 @@ Converge round 1 (2026-12-05). Found by assessing the code against the spec, plu
 twist-control consumers, Color Alchemy Spires and Gradient Locksmith (two read-only audits, spot-checked by the lead).
 Ownership: one writer per file; the lifts go first, then the adopters; agents draft in scratchpad copies.
 
-- [ ] T-R03G0606-034 Replay the 39 interaction transcripts on both simulator runtimes and compare every PROBE line
-  with the host (`--only-testing GradientLocksmithSceneTests/GradientLocksmithInteractionTests`, `--name
-  interaction-sim-27`, `interaction-sim-26`) per SC-R03G0606-001, SC-R03G0606-006 (partial: host only so far).
+- [X] T-R03G0606-034 Replay the 39 interaction transcripts on both simulator runtimes and compare every PROBE line with
+  the host (`--only-testing GradientLocksmithSceneTests/GradientLocksmithInteractionTests`, `--name interaction-sim-27`,
+  `interaction-sim-26`) per SC-R03G0606-001, SC-R03G0606-006 (partial: host only so far). — Verified 2026-12-05:
+  interaction-sim-27 and interaction-sim-26 exit 0 (GradientLocksmithInteractionTests, pinned interaction digest
+  asserted); all 47 PROBE lines of each equal to interaction-host-2
 - [ ] T-R03G0606-035 Lift the twist-control session (the pointer set, `suppressed`, `twisting`, the pending turn and
   commit, `handle`, `time(now:)`, `cancel()`, `choose`) into VisualCoreScenes as `TwistControlSession<ID>` with host
   tests; Gradient Locksmith, Harmonic Archipelago and Prism Symphony delegate with every interaction digest unchanged
@@ -313,4 +315,5 @@ Ownership: one writer per file; the lifts go first, then the adopters; agents dr
   owner's reuse rule (partial).
 - [ ] T-R03G0606-041 Closing checks again after T-034 … T-040: API baseline, documented API, package manifests, docs,
   VisualCore tests, ci-local a and b, the reference regression in two chunks, script tests alone,
-  `validate_autocreator.py` and `build_catalog.py --check` last per T-R03G0606-032 (partial: the convergence work reopens them).
+  `validate_autocreator.py` and `build_catalog.py --check` last per T-R03G0606-032 (partial: the convergence work
+  reopens them).
