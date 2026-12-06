@@ -18,6 +18,8 @@
 // R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from the
 // shared `SceneHistoryCommand` through ``PrismSymphonyInputMap/history`` (same names, keys and order); →, ← and the
 // digits use `SteppedDrag.nudge` and `SteppedDrag.place`.
+// R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign and the signed pending count are the shared
+// `SceneAnnouncements.minusSign` and `SceneAnnouncements.signed(_:)` (byte-equal); the local copies are gone.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import PrismSymphonyCore
 import VisualCoreMath
@@ -70,8 +72,6 @@ public enum PrismSymphonyInputMap {
     public static let restartAction: String = SceneHistoryCommand.restartAction
     /// The named action of an adjustable prism's control that sends commit: "Check".
     public static let checkAction: String = SceneHistoryCommand.checkAction
-    /// The minus sign of a negative pending count in a spoken value: U+2212.
-    static let minusSign: String = "\u{2212}"
 
     /// The key table (data-model.md §PrismKeyCommand), 22 rows: Tab, ⇧Tab, R, ⇧R, →, ←, 1 … 9, Return, Escape, ⌘Z,
     /// ⇧⌘Z, ⌘R, Space, 0. Inputs are "\t", "r", `SceneKeyInput.rightArrow`, `SceneKeyInput.leftArrow`, "1" … "9",
@@ -158,7 +158,7 @@ public enum PrismSymphonyInputMap {
                 var value: String = "transfer +\(transfers[prism]), place \(shown.indices[prism] + 1) of "
                     + "\(spec.allowed.count)" + hueClause(prism: prism, level: level, judgement: judged)
                 if let pending, pending.prism == prism, let preview {
-                    value += ", pending " + signed(pending.steps)
+                    value += ", pending " + SceneAnnouncements.signed(pending.steps)
                         + ", transfer +\(spec.allowed[preview.indices[prism]])"
                 }
                 control = try? ObjectControl(id: prism, label: prismLabel(prism, level: level), value: value,
@@ -331,11 +331,6 @@ public enum PrismSymphonyInputMap {
         case 2: "C"
         default: "\(voice + 1)"
         }
-    }
-
-    /// "+k" or "−k" (U+2212). Cost: O(1).
-    static func signed(_ steps: Int) -> String {
-        steps >= 0 ? "+\(steps)" : minusSign + "\(-steps)"
     }
 
     /// The state's settings when they belong to `level` (fingerprint and one in-range index per prism), else the

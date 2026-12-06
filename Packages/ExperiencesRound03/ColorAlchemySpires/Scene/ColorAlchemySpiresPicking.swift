@@ -22,6 +22,8 @@
 //     full stacks themselves), from a plinth the tray (`.tray`); nil otherwise (no action on release).
 // Accessibility frames (research D7) add per tray kind k a box under id 300 + k: the slot centre ± 0.36 in x and z,
 // y 0 … 0.11 + 0.07 · (n − 1) for n discs left (the pad's top 0.04 when none is left).
+// R03-G07-06 T-R03G0706-009 (research D8, lift L2): the tray slot split scans its centres through the shared
+// `SceneNearest.index(of:among:)` (ties to the lower k, strict improvement), 0 where it answers nil.
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import ColorAlchemySpiresCore
 import VisualCoreMath
@@ -164,19 +166,14 @@ public enum ColorAlchemySpiresPicking {
     /// |x − (k − (kinds − 1) ÷ 2) · 0.90|, ties to the lower k (plan §Numeric stability). 0 for `kinds` ≤ 1 or a
     /// non-finite x.
     ///
+    /// The scan is the shared `SceneNearest.index(of:among:)` over the slot centres (R03-G07-06 lift L2), whose nil
+    /// (a non-finite x) answers 0; `kinds` ≤ 1 answers 0 before any centre is built.
+    ///
     /// Range: any input; the result lies in 0 … max(kinds − 1, 0). Cost: O(kinds). Deterministic.
     public static func slot(atWorldX x: Double, kinds: Int) -> Int {
-        guard kinds > 1, x.isFinite else { return 0 }
-        var best: Int = 0
-        var bestDistance: Double = abs(x - slotX(0, kinds: kinds))
-        for kind in 1..<kinds {
-            let distance: Double = abs(x - slotX(kind, kinds: kinds))
-            if distance < bestDistance {
-                best = kind
-                bestDistance = distance
-            }
-        }
-        return best
+        guard kinds > 1 else { return 0 }
+        let centres: [Double] = (0..<kinds).map { (kind: Int) -> Double in slotX(kind, kinds: kinds) }
+        return SceneNearest.index(of: x, among: centres) ?? 0 // R03-G07-06 T-R03G0706-009: nil only for a non-finite x
     }
 
     /// The touch-down target of `pick` at `state` (research D2; the file header): a tray slot with discs left is a

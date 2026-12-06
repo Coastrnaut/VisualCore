@@ -98,11 +98,11 @@
   `TwistSelectionOutput` gets the default `isQuiet` (quiet only with no actions, no camera change, no feedback and
   unchanged selection and pending); a driver that declares its own `isQuiet` keeps it. — Verified 2026-12-06: quiet-27 and quiet-26 exit 0 (TwistSelectionQuietTests, 4 tests: nothing new is quiet, each of 7 field toggles not quiet, isEventless ignores selection and pending, a driver's own isQuiet kept)
 - [X] T-R03G0706-008 (agent B2) L5 source. Expected: T-007 passes on both runtimes (in `vcr-27`, `vcr-26`). — Verified 2026-12-06: TwistSelectionOutput.swift (new file in VisualCoreUI; SceneInteractionView.swift unchanged); vcr-27, vcr-26 exit 0 (SceneInteractionViewTests 13 unchanged) and quiet-27, quiet-26 exit 0; contract amended to feedback: [Feedback]
-- [ ] T-R03G0706-009 (agents C1, C2, C3, after T-004 and T-008) Adopt L1–L3, L5–L7 in the six games, removing each
+- [X] T-R03G0706-009 (agents C1, C2, C3, after T-004 and T-008) Adopt L1–L3, L5–L7 in the six games, removing each
   copy named in research D8 (Prism's `occurrence` only if its pinned digests stay equal; else it keeps its body and the
   reason is recorded in plan.md). Expected: every adopter's host tests pass unchanged (`--name adopt-host-a`,
   `adopt-host-b`, the ci-local filters); the adopters' `*InputTests` and `*InteractionTests` on both runtimes
-  (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged.
+  (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest and still hash unchanged. — Verified 2026-12-06: adopt-host-a exit 0 (Archipelago, Locksmith, Spires: 537 tests unchanged, pinned digests included) and adopt-host-b exit 0 (Prism, Ripple, Helix: 385 tests); adopt-sim-27 and adopt-sim-26 exit 0 (the six *InputTests suites); L1 Archipelago, L2 Spires and Locksmith (Prism keeps occurrence, plan implement amendments), L3 four input maps (Ripple and Helix keep their pending-turn text, whose zero reads −0), L5 five input views, L6 and L7 Locksmith
 - [X] T-R03G0706-010 (lead) `Scene/FountainShading.swift`, `Scene/BesselFountainLook.swift`: `highlight:` (default 0)
   on `linear` and `color` per data-model.md; `BesselFountainLookTests` cases: highlight 0 is bit-equal to the R03-G07-05
   output on every class; highlight > 0 raises luminance ≥ 0.05, keeps the hue within 15°, respects `raisedCap`; scene

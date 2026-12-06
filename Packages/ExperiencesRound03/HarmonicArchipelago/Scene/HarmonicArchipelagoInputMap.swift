@@ -30,6 +30,8 @@
 // R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
 // the shared `SceneHistoryCommand` through ``HarmonicArchipelagoInputMap/history`` (same names, keys and order); the
 // pending counts use `SteppedDrag.nudge` and `SteppedDrag.place`.
+// R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign and the signed pending count are the shared
+// `SceneAnnouncements.minusSign` and `SceneAnnouncements.signed(_:)` (byte-equal); the local copies are gone.
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -88,8 +90,6 @@ public enum HarmonicArchipelagoInputMap {
     public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The highest mode-place digit: 8 (an island allows at most 8 modes).
     static let maxDigit: Int = 8
-    /// The minus sign of a negative pending count in a spoken value: U+2212.
-    static let minusSign: String = "\u{2212}"
 
     /// The key table (data-model.md §ArchipelagoKeyCommand), 23 rows: Tab, ⇧Tab, B, ⇧B, →, ←, ↑, ↓, 1 … 8, Return,
     /// Escape, ⌘Z, ⇧⌘Z, ⌘R, Space, 0. Inputs are "\t", "b", the four `SceneKeyInput` arrows, "1" … "8", "\r",
@@ -189,7 +189,8 @@ public enum HarmonicArchipelagoInputMap {
             if spec.hasModeControl {
                 var value: String = "mode \(spec.modes[modeIndex]), place \(modeIndex + 1) of \(spec.modes.count)"
                 if let pending, pending.control == ArchipelagoControl(island: island, kind: .mode), let preview {
-                    value += ", pending " + signed(pending.steps) + ", mode \(spec.modes[preview.modes[island]])"
+                    value += ", pending " + SceneAnnouncements.signed(pending.steps)
+                        + ", mode \(spec.modes[preview.modes[island]])"
                 }
                 value += clause
                 if let control = try? ObjectControl(id: island, label: "Island \(island + 1) mode", value: value,
@@ -200,7 +201,8 @@ public enum HarmonicArchipelagoInputMap {
             if spec.hasPhaseControl {
                 var value: String = "step \(step + 1) of \(spec.steps)"
                 if let pending, pending.control == ArchipelagoControl(island: island, kind: .phase), let preview {
-                    value += ", pending " + signed(pending.steps) + ", step \(preview.steps[island] + 1)"
+                    value += ", pending " + SceneAnnouncements.signed(pending.steps)
+                        + ", step \(preview.steps[island] + 1)"
                 }
                 value += clause
                 if let control = try? ObjectControl(id: HarmonicArchipelagoPicking.phaseElementBase + island,
@@ -340,11 +342,6 @@ public enum HarmonicArchipelagoInputMap {
         default:
             return nil
         }
-    }
-
-    /// "+k" or "−k" (U+2212). Cost: O(1).
-    static func signed(_ steps: Int) -> String {
-        steps >= 0 ? "+\(steps)" : minusSign + "\(-steps)"
     }
 
     /// True when `settings` holds one mode index and one step per island, each within the island's lists.

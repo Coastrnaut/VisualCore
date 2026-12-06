@@ -19,6 +19,8 @@
 // R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
 // the shared `SceneHistoryCommand` through ``HelixKeyCommand/history`` (same names, keys and order); → and ← use
 // `SteppedDrag.nudge`.
+// R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign of a negative pending turn is the shared
+// `SceneAnnouncements.minusSign` (the local copy is removed; same U+2212, same texts).
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -149,8 +151,6 @@ extension HarmonicHelixInteraction {
     public static let checkAction: String = SceneHistoryCommand.checkAction
     /// The colour names of the spiral roles of R03-G01-04, by spiral index: cyan, magenta, gold.
     static let colourNames: [String] = ["Cyan", "Magenta", "Gold"]
-    /// The minus sign of a negative pending turn in a spoken value: U+2212.
-    static let minusSign: String = "\u{2212}"
 
     // MARK: - Commands
 
@@ -235,7 +235,8 @@ extension HarmonicHelixInteraction {
             let step: Int = usable ? state.steps[index] : dial.start
             var value: String = "step \(step + 1) of \(dial.steps)"
             if let turn = pending, turn.dial == index {
-                value += turn.steps > 0 ? ", pending +\(turn.steps)" : ", pending \(Self.minusSign)\(-turn.steps)"
+                value += turn.steps > 0 ? ", pending +\(turn.steps)"
+                                        : ", pending \(SceneAnnouncements.minusSign)\(-turn.steps)"
             }
             if let control = try? ObjectControl(id: index, label: label, value: value, kind: .adjustable,
                                                 actions: actions) {

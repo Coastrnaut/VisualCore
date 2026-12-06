@@ -41,6 +41,10 @@
 // `TwistTouchHandling` extension; this file supplies its requirements (``session``, ``lastState``, ``lastTick``,
 // ``camera``, ``pending``, ``reframe(viewport:)``, ``apply(_:state:tick:)``, `clearTouchSelection()`,
 // `twistIdleOutput()`), so they are public now, and builds the touch-down target.
+//
+// R03-G07-06 T-R03G0706-009 (research D8, lifts L6, L7): the twist-start test of `apply` is the shared
+// `TwistGestureOutput.startsTwist(at:)` and the commit mapping of `commitAction` the shared
+// `SteppedCommit.unitStep(current:count:places:)`; the pending guard `abs(count) <= 1` (0 accepted) stays here.
 import GradientLocksmithCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -370,8 +374,9 @@ public struct GradientLocksmithInteraction: Sendable {
 
     /// Applies the shared flow's events in order to the selection, the pending turn, the actions and the feedback.
     /// `state` (nil: the level's start) supplies the offsets of a commit and of a reading and the status of an
-    /// explanation. A `.select` directly followed by `.pending` of the same control (the start of a twist) selects
-    /// without reading; a tap's `.select` reads the part.
+    /// explanation. A `.select` directly followed by `.pending` of the same control (the start of a twist, the shared
+    /// `TwistGestureOutput.startsTwist(at:)`, R03-G07-06 lift L6) selects without reading; a tap's `.select` reads the
+    /// part.
     ///
     /// Range: any flow output (a forged one included: a `.pending` or `.commit` beyond ±1 or on a wheel that is not
     /// free changes nothing and sends nothing). Cost: O(events) plus a reading. Deterministic. Public for the shared
@@ -386,10 +391,7 @@ public struct GradientLocksmithInteraction: Sendable {
             switch event {
             case .select(let control):
                 guard !session.suppressed else { continue }
-                var twistStart: Bool = false
-                if index + 1 < events.count, case .pending(let next, _) = events[index + 1], next == control {
-                    twistStart = true
-                }
+                let twistStart: Bool = result.startsTwist(at: index)
                 switch control {
                 case .wheel(let wheel):
                     guard wheel >= 0, wheel < level.wheels.count else { continue }
@@ -435,18 +437,16 @@ public struct GradientLocksmithInteraction: Sendable {
     // MARK: - Wheels and selection
 
     /// The one action of a pending count `count` on wheel `wheel` at `offsets` (research D4) through the shared
-    /// `SteppedCommit.resolve(current: r_w, count:, places: S)`: `.step(k)` → `.turn(wheel:, direction: k, control:
-    /// "wheel.<w>", tick:)`; a `.set` (a count beyond ±1, which limit 1 never gives) or nil (0, an offset outside
-    /// 0 … S − 1) sends nothing, as does a wheel that is not free. Cost: O(1). Deterministic.
+    /// `SteppedCommit.unitStep(current: r_w, count:, places: S)` (R03-G07-06 lift L7, the `.step(k)` case of
+    /// `resolve`): k → `.turn(wheel:, direction: k, control: "wheel.<w>", tick:)`; nil (a `.set`: a count beyond ±1,
+    /// which limit 1 never gives; or 0, an offset outside 0 … S − 1) sends nothing, as does a wheel that is not free.
+    /// Cost: O(1). Deterministic.
     func commitAction(wheel: Int, count: Int, offsets: LockOffsets, tick: Int) -> GradientLocksmithAction? {
-        guard isFree(wheel), wheel < offsets.wheels.count else { return nil }
-        switch SteppedCommit.resolve(current: offsets.wheels[wheel], count: count, places: level.sectors) {
-        case .step(let direction)?:
-            return .turn(wheel: wheel, direction: direction, control: GradientLocksmithAction.controlID(wheel: wheel),
-                         tick: tick)
-        case .some(.set), .none:
-            return nil
-        }
+        guard isFree(wheel), wheel < offsets.wheels.count,
+              let direction = SteppedCommit.unitStep(current: offsets.wheels[wheel], count: count,
+                                                     places: level.sectors) else { return nil }
+        return .turn(wheel: wheel, direction: direction, control: GradientLocksmithAction.controlID(wheel: wheel),
+                     tick: tick)
     }
 
     /// The feedback of a blocked drag or adjustment on wheel `wheel` (FR-R03G0606-009): the cue the rules give for a

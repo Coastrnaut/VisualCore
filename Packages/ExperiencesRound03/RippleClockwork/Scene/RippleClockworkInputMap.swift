@@ -18,6 +18,8 @@
 // R03-G06-06 T-R03G0606-037 (agent P2): the four history action names, their lookup and the five history key rows
 // come from the shared `SceneHistoryCommand` through ``ClockKeyCommand/history`` (same names, keys and order); → and
 // ← use `SteppedDrag.nudge`.
+// R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign of a negative pending turn is the shared
+// `SceneAnnouncements.minusSign` (the local copy is removed; same U+2212, same texts).
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import RippleClockworkCore
 import VisualCoreMath
@@ -117,8 +119,6 @@ extension RippleClockworkInteraction {
     public static let noFasterRatio: String = "No faster ratio"
     /// The refusal text of a Slower press at the first allowed ratio: "No slower ratio".
     public static let noSlowerRatio: String = "No slower ratio"
-    /// The minus sign of a negative pending turn in a spoken value: U+2212.
-    static let minusSign: String = "\u{2212}"
 
     // MARK: - Commands
 
@@ -242,7 +242,8 @@ extension RippleClockworkInteraction {
                 actions = [Self.fasterAction, Self.slowerAction] + shared
             }
             if let dialIndex, let turn = pending, turn.dial == dialIndex {
-                parts.append(turn.steps > 0 ? "pending +\(turn.steps)" : "pending \(Self.minusSign)\(-turn.steps)")
+                parts.append(turn.steps > 0 ? "pending +\(turn.steps)"
+                                            : "pending \(SceneAnnouncements.minusSign)\(-turn.steps)")
             }
             if let control = try? ObjectControl(id: gear, label: Self.gearLabel(level: level, gear: gear),
                                                 value: parts.joined(separator: ", "), kind: .adjustable,

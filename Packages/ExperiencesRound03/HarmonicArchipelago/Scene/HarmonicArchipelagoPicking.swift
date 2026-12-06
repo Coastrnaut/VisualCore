@@ -22,6 +22,9 @@
 // as seen from the eye, so the crown follows the finger from above and from below.
 // R03-G06-06 T-R03G0606-011 (research D8): the touch query is the shared `ScenePicker.touchHit` (lift L6; its
 // `meshFallback` flag feeds the fallback crown rule) and the twist the shared camera `RingTwist` (lift L1).
+// R03-G07-06 T-R03G0706-009 (research D8, lift L1): the crown-or-rock split and its fallback rule are the shared
+// `SceneHitSplit.upper(point:meshFallback:at:fallbackUpper:)` at the island's `crownHeight(island:level:)` (same
+// comparison `point.y >= height`, same fallback crown rule); the local `isCrown` is gone.
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import HarmonicArchipelagoCore
 import VisualCoreMath
@@ -184,10 +187,11 @@ public enum HarmonicArchipelagoPicking {
             return (.empty, nil)
         }
         let crown: Bool
-        if hit.meshFallback {
-            crown = hit.id >= 0 && hit.id < level.islands.count && level.islands[hit.id].hasPhaseControl
+        if let height = crownHeight(island: hit.id, level: level) {
+            crown = SceneHitSplit.upper(point: hit.point, meshFallback: hit.meshFallback, at: height,
+                                        fallbackUpper: level.islands[hit.id].hasPhaseControl)
         } else {
-            crown = isCrown(hit.point, island: hit.id, level: level)
+            crown = false
         }
         let target: ArchipelagoPickTarget = classify(hit.id, crown: crown, level: level)
         if case .empty = target { return (.empty, nil) }
@@ -224,12 +228,13 @@ public enum HarmonicArchipelagoPicking {
 
     // MARK: - Helpers
 
-    /// True when world `point` on island `island` lies at or above world(anchor).y + ``crownSplit`` (the crown);
-    /// false for the rock and for an island outside the level. Cost: O(1). Deterministic.
-    static func isCrown(_ point: Vec3, island: Int, level: HarmonicArchipelagoLevel) -> Bool {
-        guard island >= 0, island < level.islands.count else { return false }
+    /// The world height that splits island `island` into crown and rock: world(anchor).y + ``crownSplit`` (a hit at
+    /// or above it is the crown, through `SceneHitSplit`); nil for an island outside the level (no crown).
+    /// Cost: O(1). Deterministic.
+    static func crownHeight(island: Int, level: HarmonicArchipelagoLevel) -> Double? {
+        guard island >= 0, island < level.islands.count else { return nil }
         let anchor: Vec3 = HarmonicArchipelagoSceneCompiler.world(level.islands[island].anchor)
-        return point.y >= anchor.y + crownSplit
+        return anchor.y + crownSplit
     }
 
     /// The target named by a pickable id within `level` (`crown` only matters for an island): 0 … 99 an island

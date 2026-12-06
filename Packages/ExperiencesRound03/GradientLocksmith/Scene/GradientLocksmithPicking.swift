@@ -21,6 +21,9 @@
 // j + r + 1 (spoke angles run clockwise from north). The caller drops it near the projected centre with
 // `RingTwist.usable(at:touchRadius:)`.
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit, no GPU state.
+//
+// R03-G07-06 T-R03G0706-009 (research D8, lift L2): the pin split scans through the shared
+// `SceneNearest.index(of:among:)` (squared 3-D distance, ties to the lower index); results unchanged.
 import GradientLocksmithCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -136,22 +139,21 @@ public enum GradientLocksmithPicking {
     }
 
     /// The pin whose peg centre (``pegCentre(_:level:)``) is nearest `point` in world distance; equal squared
-    /// distances give the lower pin index (research D2).
+    /// distances give the lower pin index (research D2), through the shared `SceneNearest.index(of:among:)` (R03-G07-06
+    /// lift L2). A pin without a peg centre (never, for a pin of the level) stands as a non-finite point, which the
+    /// shared scan skips, so the other pins keep their indices.
     ///
     /// Range: nil for a level without pins or a point that is not finite; otherwise 0 ..< pins. Cost: O(pins).
     /// Deterministic.
     public static func pin(nearest point: Vec3, level: GradientLocksmithLevel) -> Int? {
-        guard point.isFinite else { return nil }
-        var best: (pin: Int, distance: Double)? = nil
-        for pin in level.pins.indices {
-            guard let centre = pegCentre(pin, level: level) else { continue }
-            let offset: Vec3 = centre - point
-            let distance: Double = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z
-            if let current = best, distance >= current.distance { continue }
-            best = (pin, distance)
+        let centres: [Vec3] = level.pins.indices.map { (pin: Int) -> Vec3 in
+            pegCentre(pin, level: level) ?? missingCentre
         }
-        return best?.pin
+        return SceneNearest.index(of: point, among: centres)
     }
+
+    /// The stand-in of a missing peg centre in ``pin(nearest:level:)``: not finite, so `SceneNearest` skips it.
+    static let missingCentre: Vec3 = Vec3(.nan, .nan, .nan)
 
     /// Research D3: the twist of wheel `wheel` as seen through `camera` in a `viewport` (w × h points), or nil.
     ///
