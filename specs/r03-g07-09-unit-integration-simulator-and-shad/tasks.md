@@ -87,8 +87,8 @@
   `ShaderSourcePins.check` (`RECORD` prints a probe); `GoldenManifest.alterationProblems` names missing, extra and
   malformed entries, `hero` and a shader pin (counterexample 1: the crowns program).
 - [ ] T-R03G0709-010 [P] [US2] (agent D) `ExperienceTests/BesselFountainLookParityTests.swift`: the 48 class × tier
-  grids (the 12 `FountainPartClass` classes × tiers 0 … 3, 64 × 64 cells, every cell compared) within 2/255 through
-  `ParityScene` and `ParityGrid.inspect`; an existing R03-G07-05 … 07 case that already covers a class and tier counts
+  grids (the 12 `FountainPartClass` classes × tiers 0 … 3, 64 × 64 cells, every cell compared; 30 new, A1) within
+  2/255 through `ParityScene` and `ParityGrid.inspect`; an existing R03-G07-05 … 07 case that already covers a class and tier counts
   as that grid; new cases are named `<class>-tier<t>`; the existing cases keep their names, tolerance and results.
 - [ ] T-R03G0709-011 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
   16 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name
@@ -142,6 +142,36 @@
 - [ ] T-R03G0709-023 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0709-024 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
+
+## Analysis amendment log (2026-12-06, speckit-analyze)
+
+- A1 (T-010, FR-005; MEDIUM, underspecified): the parity file already holds every class at tier 0 (`water-t…-b…`,
+  `waterRising`, the neutral-ramp loop over the other ten classes) and six tier grids (`water-t1-b120-tier<t>` and
+  `lidClear-tier<t>`, tiers 1 … 3); `ParityCase` already carries a per-case `tier`. The 48 pairs of FR-005 are those
+  18 plus 30 new grids `<class>-tier<t>` (the ten other classes at tiers 1 … 3, neutral ramp, beat 0); every
+  existing case keeps its name, tier and result.
+- A2 (T-009, T-013; LOW): "no celebration" is the drawing's default (`setCelebration` untouched); the golden and
+  session frames never call it.
+- A3 (T-004, FR-003; LOW): counterexample 2 lowers bf-037's budget 8 → 4, below its 5 steps, so the replay is refused
+  at the fifth step (`budgetExhausted`, part `witness`) and the budget part fails (`budget`).
+- A4 (T-006, T-013; LOW): `BesselFountainGame` conforms to `PuzzleSessionGame` (R03-G07-08,
+  `Scene/BesselFountainSave.swift`), so the shared `PuzzleSaveAlteration`, `CoreDriver.witnessRun` and
+  `PuzzleSessionScript` apply unchanged; `SessionTranscript` is a shared struct (`checkOrWrite(_:names:fixture:…)`).
+- A5 (T-013; LOW): checkpoint `drag` steps slot 0's level from 0 to −1 (allowed: level limit 1); `voiceover`
+  increments it back to 0; `check` commits at level 0 and is blocked (a crown unmet), so the status names it.
+
+Source checks (2026-12-06): every shared piece of contracts/regression.md is declared in
+`Packages/VisualCore/Sources/VisualCoreExperience`, `VisualCoreTestSupport` or
+`Packages/VisualCoreRendering/Sources/VisualCoreRendering`; `FountainPartClass` has the 12 classes of data-model.md.
+
+Stale assumptions to verify before execution: the framing helpers of `BesselFountainLitStillTests` are reachable from
+the new suite (`@testable import` in the same test target); `RegressionExpect.band`'s probe line format is the
+earlier games'.
+
+No CRITICAL or HIGH finding; coverage of FR-001 … 012 and SC-001 … 008 is 100 % (SC-008 by the [device] T-023).
+Unique mechanic and shader signature unchanged by this feature: radial drum-mode slots whose summed wave raises the
+fountain through crown windows past lids, and the glass basin with an emissive ring-wave water sheet (pinned by the
+16 shader pins).
 
 ## Dependencies
 
