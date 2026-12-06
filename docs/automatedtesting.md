@@ -2875,7 +2875,6 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   past xcodebuild's 180 s allowance. Swift Testing applies the time limit to each case of a parameterized test, so
   `@Test(arguments: names)` with one case per state meets the bound. Raising the shared build's priority or moving
   it to its own thread did not help: the cost is the checks, not the build.
-
 - **A highlight cannot brighten a part that already fits to white.** R03-G07-06's first input still run showed no
   passed-crown highlight: a passed crown's emission (crownCore 1.4) already reaches linear luminance 1, so the
   luminance-preserving fit draws it white with or without the added gold, and a host test that checks the linear sum
