@@ -91,7 +91,9 @@
   `codeHigh` name, the written values of `set(_:strength:codes:)`, GPU parity of `vc_highlightCoveredRange` with the
   twin on a 4 × 4 × 4 grid (exact), and `vc_highlightCovered` parity unchanged.
 - [ ] T-R03G0706-006 (agent B) L8 sources. Expected: T-005 passes on the host (`--name highlight-range-host`) and on
-  sim-27.2 and sim-26.5 (`--name vcr-27`, `vcr-26`, with `ShaderBundleTests`).
+  sim-27.2 and sim-26.5 (`--name vcr-27`, `vcr-26`, with `ShaderBundleTests`); Gradient Locksmith's
+  `GradientLocksmithLookParityTests` and lit still classes, whose variants include `vc/highlight.glsl`, pass unchanged on
+  both runtimes (`--name gl-include-27`, `gl-include-26`; analysis A4).
 - [ ] T-R03G0706-007 [P] (agent B2) L5 tests in `SceneInteractionViewTests`: a fake driver whose output conforms to
   `TwistSelectionOutput` gets the default `isQuiet` (quiet only with no actions, no camera change, no feedback and
   unchanged selection and pending); a driver that declares its own `isQuiet` keeps it.
@@ -107,7 +109,8 @@
   and look digests unchanged (`--name look-host`).
 - [ ] T-R03G0706-011 [P] (agent D) `Scene/BesselFountainPicking.swift` per research D2, D3: pickables (emitters s,
   crowns 100, lids 200, water 300, pump 400, rim 500), `elementPickables` (dials 1000 + 2s and 1001 + 2s from the coded
-  triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l), `pick` over `ScenePicker.touchHit`, the dial
+  triangles of L9 split at b + 0.12, crowns 2000 + c, slabs 3000 + l; the snapshot's meshes are uncoded, so the codes
+  come from `FountainPartCodes.coded(_:level:setting:)` at scale 32 for crowns and 16 otherwise — analysis A1), `pick` over `ScenePicker.touchHit`, the dial
   split through `SceneHitSplit` (fallback: mode), the crown, slab and ring split through `SceneNearest`, `twist(slot:…)`
   over the camera form (axis −y, centre the emitter axis at b + 0.06, radius 0.24), `target(_:level:)`.
 

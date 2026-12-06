@@ -252,3 +252,33 @@ run at once. Adopters start only after their shared piece is installed and its t
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
 | Nine lifts and their adoption in six earlier games in one game gate | Owner reuse ruling (2026-12-03): lift any helper a second game would copy | Copying them into Bessel Fountain adds another copy of several, against rule 13 |
+
+## Analysis amendments (2026-12-06, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (ScenePicker+TouchPick, SteppedCommit, SelectionHighlight, VertexCode,
+MeshSelection, TwistControlGesture, TwistTouchHandling), `VisualCoreRendering` (HighlightUniforms, `GLSL/vc`,
+ShaderBundleTests), `VisualCoreUI.SceneInteractionView`, the ExperiencesRound03 manifest, Bessel Fountain's Core, Scene
+and Experience sources, and Gradient Locksmith's highlight path.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | the snapshot's part meshes are uncoded (codes live only in `FountainPartCodes.coded(_:level:setting:)`: crowns scale 32, lids, emitters and pump 16); T-011 built element frames "from the coded triangles" without naming the source | T-011 names `FountainPartCodes.coded` and the scales |
+| A2 | LOW | verified as the contract uses them: `ScenePicker.touchHit(touch:viewport:camera:among:touchRadius:fallbackEligible:) -> (id, point, meshFallback)?`, `VertexCode.code(uvx:scale:)`, `Mesh.subMesh(triangles:)`, `BesselFountainReplay.digest(_:actions:)`, `BesselFountainPlay.stepped(_:setting:slot:dial:direction:) -> Result<FountainSetting, FountainRejectReason>`, `BesselFountainState`, `FountainStateUniforms(level:setting:)`, `FountainSceneCache.snapshot(setting:tier:)`, `FountainProgramClass` 0 … 6 (backdrop 6) | as assumed; no change |
+| A3 | LOW | `BesselFountainLitDrawing.update(setting:)` already requests the snapshot at the look's tier and recodes only changed parts | the preview-tier clarification holds with no drawing change |
+| A4 | LOW | `vc/highlight.glsl` is included only by Gradient Locksmith's highlight variants (and its parity test); adding `vc_highlightCoveredRange` adds unused text there; no raw-source digest of those variants is pinned | T-006 reruns Locksmith's parity and lit still classes on both runtimes |
+| A5 | LOW | Color Alchemy Spires' `slot(atWorldX:kinds:)` returns a non-optional `Int`; the shared `SceneNearest.index` returns nil for an empty or non-finite input | the adopter keeps its signature and its prior answer for those inputs (stale assumption below) |
+| A6 | LOW | identity check: one unique mechanic (a stepped mode or level dial of an emitter re-shaping the whole fountain, judged at crowns and lids) and one shader signature (a dial highlight selected by a code range inside one emitter part) | recorded (research D11); no change |
+| A7 | LOW | thread affinity and memory: the controller, picking and input map are value types without GL; `update(setting:)` and `setHighlight(_:gain:)` make no GL call; GLSL ES 3.00 (no `#version` in sources); iOS 27.2/26.5; no device identity: consistent across the artifacts | recorded; no change |
+
+Stale assumptions to verify before execution (each proven by a named test, not by this text):
+
+- the sign of `RingTwist` with axis (0, −1, 0) makes a clockwise sweep +1 and the level dial's screen +x travel makes a
+  right sweep +1 (research D3) — T-012;
+- the adopters' bodies are bit-equal to the lifts (Prism's `occurrence`, Spires' `slot(atWorldX:)` on empty or
+  non-finite input, Archipelago's `isCrown` boundary) — their pinned digests and tests (T-009);
+- program classes 7 … 9 are free in the fountain's drawing and the base programs' preprocessed sources are unchanged
+  (T-025, the R03-G07-05 still digests);
+- baseline `git diff --stat c92a857d7 -- Packages` is empty at the start of implement (T-001).
+
+Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
+least one task (31 tasks, one [device]).
