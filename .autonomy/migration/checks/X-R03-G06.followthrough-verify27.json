@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g06.gradient-locksmith",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g06.gradient-locksmith --runtime 27",
+  "elapsed_seconds": 51.73,
+  "exit_code": 0,
+  "finished": "2026-12-06T11:17:28+00:00",
+  "gate": "X-R03-G06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G06.followthrough-verify27.log",
+  "log_sha256": "98d29ae57a7afab6962dd11ea2f9b6882819b7aad8d27eb144f59eba947ffb06",
+  "name": "followthrough-verify27",
+  "started": "2026-12-06T11:16:37+00:00",
+  "timed_out": false
+}

@@ -2095,7 +2095,7 @@
         "catalog_sha256": "86a647185391f4b99ed1193fc8267f733a5542d9b90bf9c411e54df80a36cc80",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g07.bessel-fountain",

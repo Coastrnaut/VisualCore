@@ -453,9 +453,17 @@
       "name": "Color Alchemy Spires",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G06",
+      "id": "r03-g06.gradient-locksmith",
+      "name": "Gradient Locksmith",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "67f7561b957859efb306ce7ef40b3af3df2a8400860b77d3b97c082dd5417dfc",
+  "ledger_sha256": "4a1a64a255de70878626353d180d84b5cc40dca7528478197076578582ef2c4e",
   "privacy_answers": "unproven",
   "schema": 1
 }
