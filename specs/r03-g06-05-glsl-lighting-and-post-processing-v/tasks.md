@@ -398,13 +398,17 @@ Color Alchemy Spires is look field declarations, imports and three pieces of log
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G0605-046 Lift the program-source construction both shader files hold — the fragment expanded against
+- [X] T-R03G0605-046 Lift the program-source construction both shader files hold — the fragment expanded against
   `ShaderBundle.visualCoreIncludes`, the unexpanded text kept when expansion throws — into
   `LitProgramSource.expanded(vertex:fragment:vertexName:fragmentName:)` (VisualCoreRendering); both games' program
-  tables use it with every shader pin and still unchanged per Constitution reuse (contradicts)
-- [ ] T-R03G0605-047 Lift the backdrop's digest fields (inner and outer as vectors, radius and falloff as numbers)
-  into `RadialGradient.encodingFields` beside `LitLight.encodingFields`; both look tables use it with their digests
-  unchanged per Constitution reuse (contradicts)
-- [ ] T-R03G0605-048 After T-046 … T-047: API baseline, READMEs, documented-API checks, VisualCore suite, both
-  games' host and GPU tests on both runtimes (stills unchanged), package manifests, ci-local-a/b, reference-1/2,
-  script tests; then `/speckit-converge` again per plan: verification (partial)
+  tables use it with every shader pin and still unchanged per Constitution reuse (contradicts) — Verified 2026-12-05:
+  2026-12-05: LitProgramSource.expanded/expandIncludes; program-source-27/26 exit 0; lifts4-27/26 exit 0, pins
+  unchanged, 31 stills byte-equal per runtime
+- [X] T-R03G0605-047 Lift the backdrop's digest fields (inner and outer as vectors, radius and falloff as numbers) into
+  `RadialGradient.encodingFields` beside `LitLight.encodingFields`; both look tables use it with their digests unchanged
+  per Constitution reuse (contradicts) — Verified 2026-12-05: 2026-12-05: RadialGradient.encodingFields;
+  visualcore-tests-6, lifts4-host exit 0, look digests unchanged
+- [X] T-R03G0605-048 After T-046 … T-047: API baseline, READMEs, documented-API checks, VisualCore suite, both games'
+  host and GPU tests on both runtimes (stills unchanged), package manifests, ci-local-a/b, reference-1/2, script tests;
+  then `/speckit-converge` again per plan: verification (partial) — Verified 2026-12-05: 2026-12-05: public-api-5,
+  documented-api-5-*, ci-local-a-5/b-5, reference-1-5/2-5, script-tests-5 exit 0; Spires manifest written

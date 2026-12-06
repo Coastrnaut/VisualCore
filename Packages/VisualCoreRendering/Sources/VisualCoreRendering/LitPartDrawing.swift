@@ -48,6 +48,21 @@ public struct LitProgramSource: Sendable, Equatable {
         self.vertexName = vertexName
         self.fragmentName = fragmentName
     }
+
+    /// `source` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`
+    /// (R03-G06-05 T-R03G0605-046). Throws what the expansion throws (an unknown include, a cycle). Cost: O(text).
+    public static func expandIncludes(_ source: String, named name: String) throws -> String {
+        try ShaderBundle.visualCoreIncludes.expand(source: source, named: name).text
+    }
+
+    /// A program source whose fragment has its VisualCore includes expanded (`expandIncludes(_:named:)`); the
+    /// unexpanded fragment is kept when the expansion throws, so the compiler reports the problem by name
+    /// (R03-G06-05 T-R03G0605-046). The vertex stage is used as given. Cost: O(text). Deterministic.
+    public static func expanded(vertex: String, fragment: String, vertexName: String,
+                                fragmentName: String) -> LitProgramSource {
+        let text: String = (try? expandIncludes(fragment, named: fragmentName)) ?? fragment
+        return LitProgramSource(vertex: vertex, fragment: text, vertexName: vertexName, fragmentName: fragmentName)
+    }
 }
 
 /// One keyed part of a `LitPartDrawing`: its mesh and the program class that shades it.

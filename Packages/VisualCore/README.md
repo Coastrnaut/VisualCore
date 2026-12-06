@@ -677,7 +677,8 @@ A second round lifted the glass terms into `GlassShading` (VisualCoreShaderSourc
 step count); again both games' digests and stills stayed the same. A third round added
 `GlassShading.colour(...)` (the uncapped glass composition, GPU twin `vc_glassColour` in `vc/glass.glsl`),
 `VertexCode.uncoded(_:)` (a part drawn with code 0 when its coding is refused) and
-`RadialGradientError.prefixed(_:)` (the "backdrop.<field>" refusal of a look).
+`RadialGradientError.prefixed(_:)` (the "backdrop.<field>" refusal of a look). A fourth added
+`RadialGradient.encodingFields` (the backdrop's part of a look tier line, beside `LitLight.encodingFields`).
 
 ## Numerical foundations (feature 203, R02-F03)
 

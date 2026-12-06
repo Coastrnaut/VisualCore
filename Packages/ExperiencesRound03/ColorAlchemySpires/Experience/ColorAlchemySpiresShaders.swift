@@ -574,7 +574,7 @@ enum ColorAlchemySpiresShaders {
     /// the parity test for its own `main`). The expanded text has no includes left, so a second expansion is a no-op.
     /// - Throws: `ShaderSourceError` when an include is unknown.
     static func expanded(_ source: String, named name: String) throws -> String {
-        try ShaderBundle.visualCoreIncludes.expand(source: source, named: name).text
+        try LitProgramSource.expandIncludes(source, named: name)
     }
 
     /// The shader-library name of the shared part vertex stage (diagnostics only; the registry caches by source).
@@ -618,14 +618,13 @@ enum ColorAlchemySpiresShaders {
         var table: [Int: LitProgramSource] = [:]
         for program in [spireProgram, rockProgram, beamProgram, spireHighlightProgram, rockHighlightProgram,
                         beamHighlightProgram, beamClueProgram, beamHighlightClueProgram] {
-            let name: String = fragmentName(program: program)
-            let text: String = (try? expanded(fragment(program: program), named: name)) ?? fragment(program: program)
-            table[program] = LitProgramSource(vertex: vertex, fragment: text, vertexName: vertexName,
-                                              fragmentName: name)
+            table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
+                                                       vertexName: vertexName,
+                                                       fragmentName: fragmentName(program: program))
         }
-        let backdrop: String = (try? expanded(backdropFragment, named: backdropFragmentName)) ?? backdropFragment
-        table[backdropProgram] = LitProgramSource(vertex: backdropVertex, fragment: backdrop,
-                                                  vertexName: backdropVertexName, fragmentName: backdropFragmentName)
+        table[backdropProgram] = LitProgramSource.expanded(vertex: backdropVertex, fragment: backdropFragment,
+                                                           vertexName: backdropVertexName,
+                                                           fragmentName: backdropFragmentName)
         return table
     }()
 

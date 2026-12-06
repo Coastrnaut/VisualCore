@@ -2597,6 +2597,7 @@ VisualCoreParameters | var | public private(set) var baseline: [String: Double]
 VisualCoreParameters | var | public private(set) var values: [String: Double]
 VisualCoreParameters | var | public var color: SIMD3<Double>
 VisualCoreParameters | var | public var defaults: [String: Double]
+VisualCoreParameters | var | public var encodingFields: [String]
 VisualCoreParameters | var | public var id: String
 VisualCoreParameters | var | public var linearStops: [SIMD3<Double>]
 VisualCoreParameters | var | public var matrix: [SIMD3<Double>]
@@ -2863,6 +2864,8 @@ VisualCoreRendering | func | public static func centre(_ centre: Vec3, viewProje
 VisualCoreRendering | func | public static func data(_ image: StillImage, format: StillImageFormat,
 VisualCoreRendering | func | public static func detect(in registry: ResourceRegistry) -> FloatRenderSupport
 VisualCoreRendering | func | public static func draw<Item>(_ items: [Item], side: Int, scene: (Item) -> ParityScene,
+VisualCoreRendering | func | public static func expandIncludes(_ source: String, named name: String) throws -> String
+VisualCoreRendering | func | public static func expanded(vertex: String, fragment: String, vertexName: String,
 VisualCoreRendering | func | public static func expectedBuilds(builds: Int, programs: Int, retired: Int, changed: Int, parts: Int,
 VisualCoreRendering | func | public static func fit(world: WorldRect, viewSize: Vec2) -> (camera: Camera2D, metrics: ViewMetrics)?
 VisualCoreRendering | func | public static func fittedSize(width: Int, height: Int) -> (width: Int, height: Int)?

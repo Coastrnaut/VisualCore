@@ -522,6 +522,8 @@ backdrop's shared vertex stage (`a_position` of `Mesh.screenQuad` passed through
 `setFrame(_:centre:halfDiagonal:)` and `setGradient(_:_:inner:outer:shape:)` write the backdrop's uniforms, and
 `vc/radial.glsl`'s `vc_radialBackdropQ` gives its q. The bundled `vc/glass.glsl` (`vc_glassTint`, `vc_glassColour`)
 is the lit glass of both games, equal to `GlassShading` within 2/255 (`GlassParityGPUTests`).
+`LitProgramSource.expanded(vertex:fragment:vertexName:fragmentName:)` builds a lit program source with the
+fragment's VisualCore includes expanded (`expandIncludes(_:named:)`), keeping the raw text when expansion fails.
 
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and

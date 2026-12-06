@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/LitProgramSourceExpandedTests",
+    "VisualCoreRenderingTests/GlassParityGPUTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/LitProgramSourceExpandedTests VisualCoreRenderingTests/GlassParityGPUTests",
+  "elapsed_seconds": 8.147,
+  "exit_code": 0,
+  "finished": "2026-12-06T01:20:08+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.program-source-26.log",
+  "log_sha256": "7cb5168719a73f362fbc211b9a678b1996d8f991c390f1805cd936af133a682d",
+  "name": "program-source-26",
+  "started": "2026-12-06T01:20:00+00:00",
+  "timed_out": false
+}

@@ -326,8 +326,7 @@ public struct SpireLookTable: Sendable, Equatable {
         fields += [look.beamCore, look.pulseLength, look.pulseAmplitude, look.rhythmAmplitude]
             .map(LookEncoding.number)
         fields.append(String(look.beatPeriod))
-        fields += [LookEncoding.vector(look.backdrop.inner), LookEncoding.vector(look.backdrop.outer)]
-        fields += [look.backdrop.radius, look.backdrop.falloff].map(LookEncoding.number)
+        fields += look.backdrop.encodingFields
         fields += GlowSetting.encodingFields(look.glow)
         return LookEncoding.line(fields)
     }

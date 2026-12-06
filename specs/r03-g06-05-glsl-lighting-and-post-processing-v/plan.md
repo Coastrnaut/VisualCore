@@ -277,6 +277,9 @@ Implementation log (2026-12-05):
   `VertexCode.uncoded` and the backdrop refusal into `RadialGradientError.prefixed`. The GLSL text changed, so the
   nine Spires fragment pins were re-pinned; the ten lit stills and every golden frame stayed byte-equal on both
   runtimes (`lifts3-27`, `lifts3-26`).
+- Round 4 (T-046, T-047) moved the program-source expansion into `LitProgramSource.expanded` and the backdrop's
+  digest fields into `RadialGradient.encodingFields`. The look-table accessors shared by all six round-three games
+  and the Lambert fallback drawing (R03-G06-04) were left: one-line forwarders or a recorded gate's code.
 
 ## Complexity Tracking
 
