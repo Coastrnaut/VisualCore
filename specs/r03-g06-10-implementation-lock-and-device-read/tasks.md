@@ -55,9 +55,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0610-001 Check the duplicate rule (no Gradient Locksmith registration, presenter, scenario manifest,
+- [X] T-R03G0610-001 Check the duplicate rule (no Gradient Locksmith registration, presenter, scenario manifest,
   package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03` passes;
-  run-check `baseline` (spec "Rejecting this feature as a duplicate").
+  run-check `baseline` (spec "Rejecting this feature as a duplicate"). — Verified 2026-12-06: Verified 2026-12-06: baseline exit=0 (.autonomy/migration/checks/R03-G06-10.baseline.json); no Locksmith registration, presenter, scenario manifest, package manifest or device rows
 
 ## Phase 2: Foundational — lifts Q1 … Q8, S1 … S7 and the five adoptions (blocks US1 and US2)
 
