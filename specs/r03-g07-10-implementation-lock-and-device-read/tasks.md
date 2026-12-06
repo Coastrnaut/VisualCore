@@ -1,0 +1,230 @@
+# Tasks: R03-G07-10 — Bessel Fountain: Implementation lock and device-ready production packaging
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G07-10 --name <check> -- <command>`
+  (relative paths, an argument list, no shell wrapper).
+- **Commits:** commit after each task with explicit paths and no trailers; push once per gate or every 30 minutes,
+  each push after `python3 scripts/prepush_scan.py`.
+- **Order:** tests before the code they prove; agents draft both against contracts/api.md in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `Packages/VisualCore*/Package.swift`, `project.yml`,
+    `Apps/VisualCore/App/ExperienceRegistry.swift`, `Apps/VisualCore/Tests/Unit/AppModelTests.swift`,
+    `Catalog/registrations.json`, `Catalog/experiences.json`, the generated `scenario-manifest.json` and
+    `package-manifest.json` files, `scripts/check_package_manifest.py`, `scripts/release_check.py`,
+    `scripts/bessel_fountain_regression.py`, `scripts/test_scripts.py`, `docs/api/*`, the two one-line conformances
+    in `BesselFountain/Experience/BesselFountainLitDrawing.swift` and `BesselFountainInputView.swift`, the documents,
+    every run and every commit.
+  - Agent A (B1): `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitEffectSlot+Frame.swift` and
+    `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitEffectSlotFrameTests.swift`.
+  - Agent B (B2, B3): `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioScript+Pairs.swift` and
+    `Packages/VisualCore/Tests/VisualCoreExperienceTests/ScenarioScriptPairsTests.swift`.
+  - Agent E: `BesselFountain/Scene/BesselFountainScenarios.swift`,
+    `BesselFountain/Scene/BesselFountainSchemaExample.swift`.
+  - Agent F: `BesselFountain/SceneTests/BesselFountainScenarioTests.swift`.
+  - Agent G: `BesselFountain/Experience/BesselFountainPresenter.swift`,
+    `BesselFountain/Experience/BesselFountainExperience.swift`.
+  - Agent H: `BesselFountain/ExperienceTests/BesselFountainPresenterTests.swift`.
+  - Agent I: `BesselFountain/ExperienceTests/BesselFountainFaultTests.swift`.
+  - Agent J: `docs/apps/bessel-fountain/device-rows.json`, `docs/apps/bessel-fountain/device-campaign.md`.
+  - Agent K: `Apps/VisualCore/Tests/Unit/BesselFountainCandidateTests.swift`,
+    `Apps/VisualCore/Tests/UI/BesselFountain/BesselFountainUITests.swift`.
+  - Agents L, M, N, O: the Gradient Locksmith (B1, B2, B3), Color Alchemy Spires (B1, B2, B3), Harmonic Archipelago
+    (B1) and Prism Symphony (B1's mesh, tier, orbit and render steps) adoptions (each game's Presenter and Scenarios
+    files only).
+  - Agents draft in `scratchpad/g0710/<letter>/` only: no build, no commit, no edit of the repository tree.
+- **Seeds and fixtures:** seed 0 for every scenario and test (bf-001 opening, R03-G07-08); the certified witnesses of
+  bf-001 … bf-005 (`BesselFountainReplay.actions(for:)`; bf-001's is `fountain.step [0, 1, 1]`); the 80 archived
+  seeds of rows R03-G07-S001 … S080 (round3.md lines 8417 … 8496) and the fault cases F001 … F050 (lines 8501 …
+  8550) verbatim; no clock, no random source. No placeholder level, no open-ended generation run.
+- **Tags:** [device] tasks wait for ImplementationLock-100; [owner] items are recorded as BLOCKED_OWNER_ACTION by the
+  device campaign, never done here.
+- **Paths:** `BesselFountain/…`, `GradientLocksmith/…`, `ColorAlchemySpires/…`, `HarmonicArchipelago/…` and
+  `PrismSymphony/…` are under `Packages/ExperiencesRound03/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0710-001 Check the duplicate rule (no Bessel Fountain registration, presenter, scenario manifest,
+  package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03` passes;
+  run-check `baseline` (spec "Rejecting this feature as a duplicate").
+
+## Phase 2: Foundational — lifts B1 … B3 and the four adoptions (blocks US1 and US2)
+
+- [ ] T-R03G0710-002 [P] Agent A drafts `LitEffectSlotFrameTests.swift` first (a fake scene and a fake lit drawing:
+  `dropIfLevelChanged` tears down and clears `drawn` only for another level and returns true then;
+  `syncMesh` calls `update` only when `meshChanged` and always stores the key; `syncTier` applies and stores only a
+  new tier; `syncOrbit` ignores nil and an unchanged orbit; `renderNoting` notes the frame and calls
+  `fallbackFlipped` exactly when the fallback state changed during the render, including when render throws after
+  the flip), then B1 in `LitEffectSlot+Frame.swift` with `///` docs (FR-R03G0710-012). Acceptance: T-004
+  `shared-rendering`.
+- [ ] T-R03G0710-003 [P] Agent B drafts `ScenarioScriptPairsTests.swift` first on a test-only counter game, seed 0:
+  `failOnFirstUnsolvedPair` skips a pair whose move does not apply (`solvesAfter` nil) or solves, spends `remaining`
+  moves and commits to `level-failed` with the same entries as GL's and CAS's own `fail`; a failed `require` when no
+  pair qualifies, when not at the start or when the start is solved; `sweepFirstPair` alternates the first pair with
+  the same entries as their `sweep`; `orderedIfLegal` returns `ordered` only when `precheck`, the count fits
+  `movesLeft`, every move applies and the end is `reached`, else `fallback` (one test per failing condition); then B2
+  and B3 in `ScenarioScript+Pairs.swift` with `///` docs (FR-R03G0710-012). Acceptance: T-004 `shared-host`.
+- [ ] T-R03G0710-004 Lead installs T-002 and T-003; `swift test --package-path Packages/VisualCore --filter
+  ScenarioScriptPairs` (`shared-host`); the `LitEffectSlotFrameTests` on sim-27.2 (`shared-rendering`);
+  `check_public_api.py --update` then check (`api-baseline`); `check_documented_api.py` on each touched module
+  (`api-documented`, `api-documented-rendering`).
+- [ ] T-R03G0710-005 [P] Agents L, M, N, O draft the adoptions: GL and CAS presenters call B1's five steps where their
+  copied lines stood (uniform calls and `advanceGestureClocks()` unchanged between `syncOrbit` and `renderNoting`),
+  their `fail` and `sweep` call B2 and their `compatibilityTurns` / `targetBuild` call B3 with their own precheck and
+  reached test; HA calls B1's five steps and keeps `drawnCluesOn = nil` after a true `dropIfLevelChanged`; PS calls
+  `syncMesh`, `syncTier`, `syncOrbit` and `renderNoting`; every public name, word, identifier, probe and test method
+  name kept (FR-R03G0710-012; SC-R03G0710-006). Acceptance: T-006.
+- [ ] T-R03G0710-006 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
+  (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its regression
+  script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base> --allow <adopted
+  files>` (`<game>-package-delta`).
+
+## Phase 3: User Story 1 — Bessel Fountain opens inside the one app (P1) 🎯 MVP
+
+**Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Bessel Fountain to a
+rendered first frame and solves bf-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
+
+- [ ] T-R03G0710-007 [P] [US1] Agent E drafts `BesselFountainSchemaExample.swift`:
+  `BesselFountainExperienceCore: SchemaOneExampling` with `exampleExperienceID` "r03-g07.bessel-fountain",
+  `schemaOneExampleSeed` 0 and `schemaOnePayload` the fresh opening's R03-G07-07 progress in the shape
+  `BesselFountainSave.migrateOneToTwo` accepts; it restores to a core whose digest equals a fresh preparation's
+  (FR-R03G0710-003; research R4). Acceptance: T-018.
+- [ ] T-R03G0710-008 [P] [US1] Agent H drafts `BesselFountainPresenterTests.swift` on the kits (simulator, written
+  first): prepare seed 0, activate, draw one frame non-blank with the two backdrop probes "dark"; panel controls
+  select slot 1 and step its level up (digest changes as the core's); the summary names level 1, its slots, crowns,
+  lids and pump; tiers 0 … 3 keep the digest; the forced fallback (`PresenterChecks.forcedLitFallback`) keeps the
+  digest and declares no probe; teardown and a memory warning leave zero live GL objects; 12 open/close cycles grow
+  memory under 2 MiB; bf-001 won through `ExperienceShellKit.win` (SC-R03G0710-003; research R9). Acceptance: T-011.
+- [ ] T-R03G0710-009 [P] [US1] Agent I drafts `BesselFountainFaultTests.swift` on `FaultChecks`: the shared bodies,
+  `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff`, plus one test per remaining GL-side fault kind of
+  research R3a, named by case ids F001 … F050, seed 0, digest unchanged and the drawing recovered or a typed failure
+  (FR-R03G0710-005). Acceptance: T-011.
+- [ ] T-R03G0710-010 [P] [US1] Agent G drafts `BesselFountainPresenter.swift` per research R7 on the shared pieces
+  and B1 (`LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the fourteen programs of
+  `BesselFountainShaders.programOrder`, `TierSnapshotCache` of the fountain scene, `LevelSceneCacheSlot`, prefix
+  "bf.", summary prefix "Bessel Fountain.") and `BesselFountainExperience.swift` (`id` `r03-g07.bessel-fountain`,
+  public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
+  `ExperienceShell<BesselFountainPresenter>`) (FR-R03G0710-002, 004). Acceptance: T-011.
+- [ ] T-R03G0710-011 [US1] Lead adds `VisualCoreExperienceHost` to the `BesselFountainExperience` and
+  `BesselFountainExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), adds
+  `extension BesselFountainLitDrawing: LitFallbackReporting {}` and the `PuzzleInputHosting` conformance of
+  `BesselFountainInputView`, installs T-008 … T-010 and runs the presenter and fault tests on sim-27.2 and sim-26.5;
+  run-checks `sim27-presenter`, `sim26-presenter`.
+- [ ] T-R03G0710-012 [US1] Lead links and registers the candidate: `project.yml` (products BesselFountainCore,
+  BesselFountainScene, BesselFountainExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
+  `fileprivate static var besselFountain`, `candidates = [besselFountain]` with the schema-1 example, opening seed 0
+  and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic candidate id
+  moves from `r03-g07.bessel-fountain` to the next catalog id) (FR-R03G0710-001, 003); run-check
+  `app-build-for-testing`.
+- [ ] T-R03G0710-013 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  palette from `FountainLookTable`, content {curriculum digest, 100}, manifest path, permissions [], summary "≤ 300
+  characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays false
+  (FR-R03G0710-006); run-check `real-catalog`.
+- [ ] T-R03G0710-014 [P] [US1] Agent K drafts `BesselFountainCandidateTests.swift` (not in `all`; in `candidates`
+  with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
+  without `-vcCandidates`) and `BesselFountainUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`, open
+  Bessel Fountain, first frame, solve bf-001 with panel buttons (slot 1, Level up, Check), read the solved text, attach
+  a screenshot) (FR-R03G0710-011; research R8).
+- [ ] T-R03G0710-015 [US1] Lead installs T-014, adds the UI chunk `"n7": ["BesselFountainUITests"]` (key checked
+  unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
+  `BesselFountainCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `BesselFountainUITests`; run-checks
+  `app-unit`, `app-ui` (SC-R03G0710-001).
+
+## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
+
+**Independent test**: `verify_experiences.py --only r03-g07.bessel-fountain --dry-run` plans the scenarios with no
+content shortfall.
+
+- [ ] T-R03G0710-016 [P] [US2] Agent F drafts `BesselFountainScenarioTests.swift` on `ArchivedScenarioChecks`
+  (first): 141 scenarios with unique names in order, counts 80 and 50, titles from `BesselFountainScenarios.plan`,
+  every entry's control among the 12 declared, every scenario replayed twice to its expected digests and outcome,
+  `completion`, `full-playthrough` and `ios-compatibility` `level-solved`, `rejection` all refused, manifest < 4 MiB,
+  the committed file equal to a regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1
+  example of T-007; any rejection case left out for want of a reachable level recorded with its reason
+  (SC-R03G0710-002). Acceptance: T-018.
+- [ ] T-R03G0710-017 [P] [US2] Agent E drafts `BesselFountainScenarios.swift` per contracts/api.md and research
+  R3/R3a: `BesselFountainFrameProbes` (backdrop pair), `plan` (R03-G07, "bf-", the 80 archived seeds), the moves on
+  S1 … S3, B2, B3 and `ArchivedScenarioMoving` (witness through `BesselFountainReplay.actions(for:)` mapped to
+  `fountain.step [slot, dial, direction]`; the nudge the first witness step and its inverse; fail and sweep on B2 over
+  (step, inverse) pairs; the iOS analog the witness steps stably sorted by (slot, dial) through B3, else the witness
+  order; the rejection set with `fixedSlot`, `modeLocked`, `badDirection`, `levelLimit`, `pumpOverrun`, nothing to undo
+  or redo, a locked `level.open`, `no-solution`; the injections `[4, 1, 1]`, `[s, 1, 0.5]`, `[−1, 1, 1]`, `[s, 1, 2]`,
+  `[n, 1, 1]`), the rest from the shared defaults and `refuseShared` (FR-R03G0710-005). Acceptance: T-018.
+- [ ] T-R03G0710-018 [US2] Lead installs T-007, T-016 and T-017 after T-006, generates
+  `BesselFountain/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
+  (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
+  SC-R03G0710-002).
+
+## Phase 5: User Story 3 — The package is accounted for by hash (P2)
+
+**Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
+
+- [ ] T-R03G0710-019 [US3] Lead widens `PIN_ENTRY`'s name class to `[A-Za-z0-9.-]+` and adds the Fountain row of
+  research R5 to `scripts/check_package_manifest.py` (the 16 names keyed in `BesselFountainGoldenFrameTests`; pins
+  `pinnedShaderDigests`; curriculum `Core/Resources/BesselFountainCurriculum.json`) and its docstring; the six other
+  rows' outputs unchanged (`check_package_manifest.py` for each exits 0) (FR-R03G0710-007, 008); run-check
+  `package-manifest-row`.
+- [ ] T-R03G0710-020 [US3] Lead writes `docs/apps/bessel-fountain/package-manifest.json` with `--write` after the last
+  source change, adds release-check step `package-manifest-r03-g07` and the regression part `package`, adds the
+  `BesselFountainPackageManifestCheckTests` class (a dotted pin name and a wrapped entry accepted, a changed, a missing
+  and an unlisted file named); run-check `package-manifest` (SC-R03G0710-004).
+
+## Phase 6: User Story 4 — The device campaign knows what to run (P2)
+
+**Independent test**: `check_device_rows.py --experience r03-g07.bessel-fountain` passes with 8 rows.
+
+- [ ] T-R03G0710-021 [P] [US4] Agent J drafts `docs/apps/bessel-fountain/device-rows.json` (BF-D1 … BF-D8 of the
+  Clarifications, devices DEV1/2/3-R03-G07, the device scenarios, status "pending device campaign", the 30-minute
+  stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0704-017, T-R03G0705-023, T-R03G0706-031,
+  T-R03G0707-024, T-R03G0708-022, T-R03G0709-023) and `device-campaign.md` (FR-R03G0710-009, 010).
+- [ ] T-R03G0710-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g07`, adds the
+  `BesselFountainDeviceRowsCheckTests` class; run-check `device-rows` (SC-R03G0710-005).
+
+## Phase 7: User Story 5 — No device success is claimed (P3)
+
+- [ ] T-R03G0710-023 [US5] Lead confirms DEV1/2/3-R03-G07 pending and no file under `docs/apps/bessel-fountain/` or
+  the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
+  `no-device-claims` (SC-R03G0710-008).
+- [ ] T-R03G0710-024 [device] After ImplementationLock-100: run BF-D1 … BF-D8 on D1, D2, D3 in order (the stress
+  session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
+  evidence ids DEV1-R03-G07, DEV2-R03-G07, DEV3-R03-G07.
+
+## Phase 8: Polish and cross-cutting
+
+- [ ] T-R03G0710-025 Lead runs `scripts/test_scripts.py` alone and the seven regression commands (memory parts
+  alone); run-checks `script-tests`, `fountain-regression`, `locksmith-regression`, `spires-regression`,
+  `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression`.
+- [ ] T-R03G0710-026 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0710-007), the
+  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
+- [ ] T-R03G0710-027 Lead updates `README.md` (R03-G07 row, date), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` rows for B1 … B3, `docs/automatedtesting.md` (the lessons of this gate);
+  runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0710-012).
+- [ ] T-R03G0710-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record.
+
+## Dependencies
+
+Phase 1 → Phase 2 (T-004 needs T-002 and T-003; T-006 needs T-004 and T-005) → US1 (T-011 needs T-008 … T-010 and
+T-004; T-012 needs T-010 and T-018's manifest; T-015 needs T-012 … T-014) and US2 (T-018 needs T-006, T-007, T-016,
+T-017) → US3 (T-020 after the last source change) and US4 (independent of US1) → US5 → Polish → T-028. T-024 waits
+for ImplementationLock-100.
+
+## Parallel execution
+
+- Wave 1: agents A, B (lifts), E, F (Fountain scenarios and their tests against contracts/api.md), J (device rows):
+  five file sets, no overlap.
+- Wave 2 after T-004: agents L, M, N, O (adoptions) and G (presenter); the lead installs each adoption alone.
+- Wave 3 after T-011's install of G: agents H, I, K.
+- On the lead: T-004 first (shared pieces), then T-006 per game, T-018 while presenter tests run, T-019 and T-022
+  while app tests run.
+
+## Implementation strategy
+
+The shared pieces and the six earlier games' unchanged output come first, so the Fountain builds on proven shared
+code. MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the
+packaging; US5 and polish seal the gate. The package manifests are written last, after every source of the gate is
+final.
