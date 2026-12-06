@@ -292,6 +292,9 @@ packed pins), `GradientLocksmithShaders` (programs 0 … 7, `programSources`), `
   per call, so the wheel and pins clue programs each write their own; `vc_hueClueSurface` rounds a raw step,
   which `u_hues` and the pins carry; the Spires clue programs include `vc/hueclue.glsl` only under their
   `#ifdef`, the pattern D9 follows.
+- **A5 (clue order, found in implement):** the class caps sit inside `LockShading.linear` and `lock_shadeLinear`, so
+  "before the cap" in §Per-fragment hue clue and T-017 reads "after the class cap, before the fit and encode" (the
+  Spires order). Darkening only lowers luminance, so every cap still holds; GPU and twin apply it at the same point.
 - **Stale assumptions to verify before execution:** T-001's baseline (`git diff 9c98c6ed7..HEAD -- Packages` empty);
   the R03-G06-06 lit and input digests as pinned at its record; no newer adopter change since R03-G06-06.
 

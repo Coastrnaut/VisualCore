@@ -165,6 +165,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A sentence several games show lives once in `GuideSentences` (VisualCoreSimulation, which every Core and Scene
     target can import); `GuideSentencesTests` pin the bytes, and each game's own feedback and clue suites, unchanged,
     prove the delegation kept its wording.
+- **A shared hint route, a shared card-notes loader, and a hint proof on geared locks** (R03-G06-07, 2026-12-06).
+  - `GuideHintRouteTests` and `LevelProgressCardNotesTests` (VisualCoreSimulation, host) pin the route's order (ladder
+    level, ended play, one solve, cost against the moves left) and the notes by catalog index. The five adopters'
+    unchanged feedback, tutorial and progress suites (`--filter "HarmonicHelix|RippleClockwork|PrismSymphony"` and
+    `"HarmonicArchipelago|ColorAlchemySpires"`) are the proof that each maps the route back onto its own hint enum.
+  - Shell variables are not word-split in zsh: `R="python3 … run-check …"; $R --name x` runs nothing and exits 0.
+    Write each run-check command out, or loop over names with the command written in the loop body.
+  - `run-check` refuses a repeated attempt name and a shell wrapper (`sh -c`): run a loop of checks as separate
+    run-checks with their own names (`manifest-<game>`), and rerun a check under a new name (`core-host-2`).
+  - Progress digests: the fixture carries "TBD-LEAD" until a host run prints the six digests; they are pinned only
+    when they equal an independent SHA-256 of the canonical strings, and a second host run passes with them.
+  - `GradientLocksmithFeedbackTests` print `PROBE hint-solves 100/100`: from each start, follow the level-2 hint's
+    turn and ask again until ready, then check. The witness turns free wheels in wheel order the shorter way, so its
+    first turn is always applicable; geared wheels are never named.
+  - The clue darkening multiplies the linear colour after the class cap and before the fit, on the GPU (programs
+    8 … 11, `#define LOCK_CLUE`) and in the CPU twin `LockShading.linear(…, clueCoverage:)` alike.
 - **Shared twist-control lifts and a generic scene interaction view** (R03-G06-06, 2026-12-05).
   - The eight VisualCoreScenes lifts (`RingTwistCameraTests`, `SteppedCommitWrapTests`, `SceneSelectionCycleTests`,
     `SceneAnnouncementsLevelEndedTests`, `SceneInputRangesRefusalTests`, `ScenePickerTouchPickTests`,

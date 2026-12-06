@@ -341,8 +341,9 @@ import VisualCoreTestSupport
         var ordered: Set<Int> = []
         for program in GradientLocksmithShaders.programOrder { ordered.insert(program) }
         let order: [Int] = GradientLocksmithShaders.programOrder
-        #expect(ordered == Set(0...7) && order.count == 8,
-                "programOrder holds the R03-G06-05 classes and the three variants once each: \(order)")
+        // R03-G06-07 appends the four clue variants (8 … 11) after the highlight variants.
+        #expect(ordered == Set(0...11) && order.count == 12,
+                "programOrder holds the R03-G06-05 classes and the 3 highlight and 4 clue variants once each: \(order)")
 
         // The pin grid has highlighted and plain cells; every highlight case has its own name.
         var codes: Set<Int> = []

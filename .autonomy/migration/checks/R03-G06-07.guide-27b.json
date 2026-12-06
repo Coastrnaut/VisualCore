@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithGuideTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithLitStillTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithExperienceTests/GradientLocksmithGuideTests GradientLocksmithExperienceTests/GradientLocksmithLookParityTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests GradientLocksmithExperienceTests/GradientLocksmithInputTests",
+  "elapsed_seconds": 44.6,
+  "exit_code": 0,
+  "finished": "2026-12-06T06:05:41+00:00",
+  "gate": "R03-G06-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-07.guide-27b.log",
+  "log_sha256": "110c524998ee83c0761a480af60f1485ee7a979e724649fb3c3e8c30388c9622",
+  "name": "guide-27b",
+  "started": "2026-12-06T06:04:56+00:00",
+  "timed_out": false
+}
