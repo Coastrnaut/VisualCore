@@ -56,24 +56,24 @@
 
 ## Phase 2: Foundational — lifts B1 … B3 and the four adoptions (blocks US1 and US2)
 
-- [ ] T-R03G0710-002 [P] Agent A drafts `LitEffectSlotFrameTests.swift` first (a fake scene and a fake lit drawing:
+- [X] T-R03G0710-002 [P] Agent A drafts `LitEffectSlotFrameTests.swift` first (a fake scene and a fake lit drawing:
   `dropIfLevelChanged` tears down and clears `drawn` only for another level and returns true then;
   `syncMesh` calls `update` only when `meshChanged` and always stores the key; `syncTier` applies and stores only a
   new tier; `syncOrbit` ignores nil and an unchanged orbit; `renderNoting` notes the frame and calls
   `fallbackFlipped` exactly when the fallback state changed during the render, including when render throws after
   the flip), then B1 in `LitEffectSlot+Frame.swift` with `///` docs (FR-R03G0710-012). Acceptance: T-004
-  `shared-rendering`.
-- [ ] T-R03G0710-003 [P] Agent B drafts `ScenarioScriptPairsTests.swift` first on a test-only counter game, seed 0:
+  `shared-rendering`. — Verified 2026-12-06: Verified 2026-12-06: shared-rendering exit 0 (LitEffectSlotFrameTests, 6 tests, on sim-27.2)
+- [X] T-R03G0710-003 [P] Agent B drafts `ScenarioScriptPairsTests.swift` first on a test-only counter game, seed 0:
   `failOnFirstUnsolvedPair` skips a pair whose move does not apply (`solvesAfter` nil) or solves, spends `remaining`
   moves and commits to `level-failed` with the same entries as GL's and CAS's own `fail`; a failed `require` when no
   pair qualifies, when not at the start or when the start is solved; `sweepFirstPair` alternates the first pair with
   the same entries as their `sweep`; `orderedIfLegal` returns `ordered` only when `precheck`, the count fits
   `movesLeft`, every move applies and the end is `reached`, else `fallback` (one test per failing condition); then B2
-  and B3 in `ScenarioScript+Pairs.swift` with `///` docs (FR-R03G0710-012). Acceptance: T-004 `shared-host`.
-- [ ] T-R03G0710-004 Lead installs T-002 and T-003; `swift test --package-path Packages/VisualCore --filter
+  and B3 in `ScenarioScript+Pairs.swift` with `///` docs (FR-R03G0710-012). Acceptance: T-004 `shared-host`. — Verified 2026-12-06: Verified 2026-12-06: shared-host exit 0 (ScenarioScriptPairsTests, 16 tests)
+- [X] T-R03G0710-004 Lead installs T-002 and T-003; `swift test --package-path Packages/VisualCore --filter
   ScenarioScriptPairs` (`shared-host`); the `LitEffectSlotFrameTests` on sim-27.2 (`shared-rendering`);
   `check_public_api.py --update` then check (`api-baseline`); `check_documented_api.py` on each touched module
-  (`api-documented`, `api-documented-rendering`).
+  (`api-documented`, `api-documented-rendering`). — Verified 2026-12-06: Verified 2026-12-06: shared-host, shared-rendering, api-baseline (8 lines added), api-documented, api-documented-rendering exit 0
 - [ ] T-R03G0710-005 [P] Agents L, M, N, O draft the adoptions: GL and CAS presenters call B1's five steps where their
   copied lines stood (uniform calls and `advanceGestureClocks()` unchanged between `syncOrbit` and `renderNoting`),
   their `fail` and `sweep` call B2 and their `compatibilityTurns` / `targetBuild` call B3 with their own precheck and
@@ -272,3 +272,13 @@ final.
   FR-006 T-013; FR-007, 008 T-019, T-020; FR-009, 010 T-021, T-022; FR-011 T-014, T-015; FR-012 T-002 … T-006, T-027;
   SC-001 … 008 by T-015, T-018, T-008/T-011, T-020, T-022, T-006, T-026, T-023. 12/12 FR, 8/8 SC; device work only
   in T-024 [device]; no constitution conflict; no critical finding. Re-run after the amendments: no blocker.
+
+## Implement amendment log (2026-12-06)
+
+- I1 (B1, T-002): a render that throws rethrows before the frame is noted and before `fallbackFlipped` runs, as all
+  four games' copied lines do (`try scene.render` first); T-002's "including when render throws after the flip" is
+  read this way, so adopters stay byte-identical (`renderNotingRethrowsWithoutNotingOrReporting`). Each game keeps
+  its `guard let lit` before the mesh step, HA its `drawnCluesOn = nil` after a true `dropIfLevelChanged`, and PS
+  takes its lit drawing from `PrismSymphonyPresentation.litDrawing(of:)` (the same object as `slot.drawing`).
+- I2 (B2, B3, T-003): the contract signatures held unchanged; `remaining` is computed before the `require`s (pure,
+  no output change); GL's and CAS's pair typealiases are labelled `(move:, back:)` tuples and pass in directly.

@@ -795,6 +795,7 @@ VisualCoreExperience | func | public mutating func factor(solved: Bool, fingerpr
 VisualCoreExperience | func | public mutating func fail(_ failure: ExperienceFailure)
 VisualCoreExperience | func | public mutating func fail(_ failure: ExperienceFailure) -> Bool
 VisualCoreExperience | func | public mutating func failByPatterns(control: String, prefix: [Double], patterns: [[Double]], budget: Int,
+VisualCoreExperience | func | public mutating func failOnFirstUnsolvedPair<Move>(_ pairs: [(move: Move, back: Move)], atStart: Bool,
 VisualCoreExperience | func | public mutating func finishDeactivation(gpu: GPUResourceCounts? = nil) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func follow(_ progress: LevelProgress<Text.Rules>)
 VisualCoreExperience | func | public mutating func handle(_ action: ExperienceAction) -> ActionResult
@@ -824,6 +825,7 @@ VisualCoreExperience | func | public mutating func shedCaches() throws(Experienc
 VisualCoreExperience | func | public mutating func snapshot() throws(ExperienceError) -> ExperienceSnapshot
 VisualCoreExperience | func | public mutating func spendAndFail(_ first: (control: String, values: [Double]),
 VisualCoreExperience | func | public mutating func suspend() throws(ExperienceError)
+VisualCoreExperience | func | public mutating func sweepFirstPair<Move>(_ pairs: [(move: Move, back: Move)], atStart: Bool,
 VisualCoreExperience | func | public mutating func transition(to next: ExperienceLifecycleState) -> Bool
 VisualCoreExperience | func | public mutating func transition(to next: SessionState) -> Bool
 VisualCoreExperience | func | public mutating func update(step: Int)
@@ -901,6 +903,7 @@ VisualCoreExperience | func | public static func object<G: PuzzleCodePrefix>(_ d
 VisualCoreExperience | func | public static func observed(_ observation: ScenarioObservation, experience: ExperienceID, code: String,
 VisualCoreExperience | func | public static func open(_ script: inout ScenarioScript<Core>, _ number: Int)
 VisualCoreExperience | func | public static func opening(catalog: Game.Catalog) -> PuzzleSession<Game>?
+VisualCoreExperience | func | public static func orderedIfLegal<Move, State>(_ ordered: [Move], fallback: [Move], start: State, movesLeft: Int,
 VisualCoreExperience | func | public static func outcomeText(_ outcome: ExperienceOutcome?) -> String
 VisualCoreExperience | func | public static func padded(_ number: Int, _ width: Int) -> String
 VisualCoreExperience | func | public static func parse(_ environment: [String: String]) -> Result<ScenarioRequest, ScenarioRequestError>?
@@ -2843,6 +2846,7 @@ VisualCoreRendering | func | public func draw(model: Mat4 = .identity, camera: O
 VisualCoreRendering | func | public func draw(model: Mat4, light: ShadowLight, plane: ProjectionPlane, view: Mat4, projection: Mat4,
 VisualCoreRendering | func | public func draw(model: Mat4, view: Mat4, projection: Mat4, color: Vec4, fog: MeshFog?) throws
 VisualCoreRendering | func | public func drop()
+VisualCoreRendering | func | public func dropIfLevelChanged(_ levelID: String, drawn: inout String?, context: RenderContext) -> Bool
 VisualCoreRendering | func | public func end()
 VisualCoreRendering | func | public func floorFindings() -> [FloorFinding]
 VisualCoreRendering | func | public func fragmentMantissaBits(fallback: Int = 10) -> Int
@@ -2873,6 +2877,7 @@ VisualCoreRendering | func | public func release(_ resource: some GPUResource)
 VisualCoreRendering | func | public func removeFile()
 VisualCoreRendering | func | public func render(_ context: RenderContext, frame: FrameInfo) throws
 VisualCoreRendering | func | public func render<Content>(_ context: RenderContext, frame: FrameInfo, content: Content?,
+VisualCoreRendering | func | public func renderNoting(_ scene: Scene, lit: Lit, context: RenderContext, frame: FrameInfo,
 VisualCoreRendering | func | public func renderOffscreen(width: Int, height: Int, time: Double) throws(OffscreenRenderError) -> StillImage
 VisualCoreRendering | func | public func renderOneFrame(present: Bool = true) -> Bool
 VisualCoreRendering | func | public func renderer(for key: Key) -> MeshRenderer?
@@ -2910,6 +2915,9 @@ VisualCoreRendering | func | public func stop()
 VisualCoreRendering | func | public func storageFormat(forceFallback: Bool = false) -> TextureFormat
 VisualCoreRendering | func | public func swap()
 VisualCoreRendering | func | public func sync(_ registry: ResourceRegistry) throws
+VisualCoreRendering | func | public func syncMesh(_ key: Key?, meshChanged: (Key?, Key?) -> Bool, update: (Lit) -> Void)
+VisualCoreRendering | func | public func syncOrbit(_ orbit: BoundedOrbit?, camera: (Lit) -> Void)
+VisualCoreRendering | func | public func syncTier(_ tier: Int, apply: (Scene) -> Void)
 VisualCoreRendering | func | public func teardown(_ context: RenderContext)
 VisualCoreRendering | func | public func trimPools()
 VisualCoreRendering | func | public func update(_ parts: [(key: Key, mesh: Mesh)])
