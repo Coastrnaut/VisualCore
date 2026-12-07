@@ -27,12 +27,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0802-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
+- [X] T-R03G0802-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
   `Packages/ExperiencesRound03/PhasePrism` tree last changed at e69cde36b (R03-G08-01 T-022/T-023, recorded
   f44f3943e), and which R03-G08-01 attestations (`converge-math-host`, `converge-core-27/26`, `ci-mirror`,
   `reference-1/2`) ran on that tree. No new run on an unchanged commit (faster gates). The R03-G08-01 `baseline-host`
   started at 00:34:56 UTC, before e69cde36b (00:41:08 UTC) changed `RingTurns`, so the full VisualCore host baseline is
-  rerun here (`baseline-host`, T-013; analysis A1).
+  rerun here (`baseline-host`, T-013; analysis A1). — Verified 2026-12-06: Verified 2026-12-06: git log shows Packages/VisualCore and PhasePrism last changed at e69cde36b (recorded f44f3943e); converge-math-host, converge-core-27/26, ci-mirror and reference-1/2 attestations ran on that tree; baseline-host started 00:34:56 UTC before the 00:41:08 UTC commit, so T-013 reruns it
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
