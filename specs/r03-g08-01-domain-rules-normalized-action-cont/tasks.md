@@ -22,10 +22,10 @@
 
 - [X] T-R03G0801-001 Baseline: record the last VisualCore host-full run (`X-R03-G07.visualcore-host`) against the
   last change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit. — Verified 2026-12-06: Verified 2026-12-06: Packages/VisualCore sources last changed at ef8a5d899, before X-R03-G07.visualcore-host exit 0; the follow-through's VisualCore test edits are covered by X-R03-G07.followthrough-catalog exit 0; no baseline rerun
-- [ ] T-R03G0801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PhasePrismCore`, the target `PhasePrismCore` (path `PhasePrism/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PhasePrismCoreTests` (path `PhasePrism/CoreTests`), with an "R03-G08-01"
-  comment. Proven by `host-core`.
+  comment. Proven by `host-core`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed) builds the new targets
 
 ## Phase 2: Foundational — the shared quarter-turn optics (blocks every story)
 
@@ -53,7 +53,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned crystal (P1) 🎯
 
-- [ ] T-R03G0801-006 [P] [US1] Write tests first in
+- [X] T-R03G0801-006 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismLevelTests.swift` (agent B):
   - 10 fixed levels (2 … 6 lanes, 1 … 8 layers, 1 … 3 packets, fixed and adjustable chambers, 0 … 12 traps, among
     them `r03-g08-fx-small` and the three counterexamples) round-trip byte for byte (`CanonicalJSON`) and decode only
@@ -64,17 +64,17 @@
     arm 4; phase −1; two chambers of one layer sharing a lane; 9 adjustable; 0 and 4 packets; source = lanes;
     harmonic not in allowed; allowed unsorted, repeated, 0 or 5; beads 0, 9, not strictly increasing in layer or
     in layer 0; 13 traps; a repeated trap or a trap on a bead; budget 0 and 61; `certifiedImpossible` without an
-    adjustable variable; more than 1,000,000 settings.
-- [ ] T-R03G0801-007 [US1] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismLevel.swift` (agent B)
+    adjustable variable; more than 1,000,000 settings. — Verified 2026-12-06: Verified 2026-12-06: PhasePrismLevelTests (10 fixtures pinned after the host run matched agent B's Python predictions and the iso run, 50 refusals over all 20 codes) in R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
+- [X] T-R03G0801-007 [US1] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismLevel.swift` (agent B)
   following the contract and the data model ("lanes 2 … 6; layers 1 … 8; chambers 1 … 24, ≤ 8 adjustable; packets
   1 … 3; allowed sorted, distinct, ⊆ 1 … 4; beads 1 … 8, strictly increasing layer; traps 0 … 12; budget 1 … 60;
   settings ≤ 1,000,000"), validating in the order of plan §Fail-closed paths, encoding with `CanonicalJSON`, the id
   with `CurriculumText.isSlug`, `PhasePrismError` conforming to `ReasonCodedError`. Evidence: `--name host-core --
-  swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismCoreTests`.
+  swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismCoreTests`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0801-008 [P] [US3] Write tests first in
+- [X] T-R03G0801-008 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCrystalTests.swift` (agent B):
   - **Seen phase:** `seenPhase` equals (harmonic · arm + phase) mod 4 for every arm, harmonic and phase.
   - **Readout:** `readout` equals `QuarterTurnOptics.propagate` with the seen phases on every setting of 3 fixed
@@ -87,13 +87,13 @@
     first failing packet when nothing is unknown, `violates(prefix:constraint:)` agrees with it per packet, and
     `variables` lists harmonics, then chambers by layer, then lane.
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of `r03-g08-fx-small` are pinned by the
-    "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G0801-009 [US3] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift` (agent B)
-  using `QuarterTurnOptics`, `RingTurns`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+    "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-06: Verified 2026-12-06: PhasePrismCrystalTests (14 named boards against an independent evaluator, prefix soundness on 4 levels, readout hash and 192-board digest pinned) in R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
+- [X] T-R03G0801-009 [US3] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift` (agent B)
+  using `QuarterTurnOptics`, `RingTurns`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0801-010 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0801-010 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action. Rejections covered: `unknownControl`
@@ -108,25 +108,25 @@
     wraps over its allowed list (clarification 4).
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo of a wrapping step, an
     undone restart, a restart at the start, and redo cleared by a new step and by a restart (clarification 3,
-    FR-R03G0801-009).
-- [ ] T-R03G0801-011 [US2] [US4] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPlay.swift` (agent C)
+    FR-R03G0801-009). — Verified 2026-12-06: Verified 2026-12-06: PhasePrismPlayTests (61-action script with 36 rejections over all 9 reasons, chain pinned; 15 undo, redo and restart cases) in R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
+- [X] T-R03G0801-011 [US2] [US4] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPlay.swift` (agent C)
   following the contract's action rules and the validation order of FR-R03G0801-008; undo and redo through
   `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0801-012 [P] [US5] Write tests first in
+- [X] T-R03G0801-012 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPuzzleTests.swift` (agent C):
   - moves in fixed order: adjustable harmonics in packet order, then adjustable chambers by layer then lane; +1
     before −1;
   - `apply` returns nil exactly where play refuses the step (fixed chamber, locked harmonic);
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 3 and one solved
-    setting on `r03-g08-fx-small` (SC-R03G0801-006).
-- [ ] T-R03G0801-013 [US5] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift` (agent C) with
-  rulesID `r03-g08-phase-prism` and State `PrismSetting`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G0801-014 [P] [US3] [US5] Write
+    setting on `r03-g08-fx-small` (SC-R03G0801-006). — Verified 2026-12-06: Verified 2026-12-06: PhasePrismPuzzleTests (7 tests; certify .goal valid, shortest 3, one solved state of 192) in R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
+- [X] T-R03G0801-013 [US5] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift` (agent C) with
+  rulesID `r03-g08-phase-prism` and State `PrismSetting`. Evidence: `--name host-core-r4`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
+- [X] T-R03G0801-014 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCounterexampleTests.swift` (agent D):
   - `r03-g08-fx-small`: exactly one of 192 settings solves (phases 0, 1, 3; B at harmonic 1); the start fails on A's
     bead at 16/64; fewest moves 3 by BFS, witness phase(c0, +1), phase(c1, −1), harmonic(B, −1);
@@ -135,7 +135,7 @@
     reports `impossible`; with B adjustable over 1 … 4 the unique solution is phase 3, B = 3, 3 moves away;
   - counterexample 2: the fixture after phase(c0, +1) reports `beadDim` for A at (3, 2) with 32/64;
   - counterexample 3: phases (1, 1) report `trapLit(trap: 0, packet: 0)` with 2/4 (layer 1); the unique solution is
-    (2, 0), 2 moves away.
+    (2, 0), 2 moves away. — Verified 2026-12-06: Verified 2026-12-06: PhasePrismCounterexampleTests (11 tests: fx-small unique of 192 and BFS 3; CX1 refuted by ProductSearch and RefutationChecker, tuned variant unique; CX2 beadDim 32/64; CX3 trapLit 2/4, unique (2,0)) in R03-G08-01.host-core exit 0 (56 PhasePrismCoreTests in 5 suites passed)
 
 ## Phase 7: Platforms, CI, regression and close
 

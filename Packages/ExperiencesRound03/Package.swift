@@ -49,12 +49,23 @@ let package = Package(
         .library(name: "BesselFountainCore", targets: ["BesselFountainCore"]),
         .library(name: "BesselFountainScene", targets: ["BesselFountainScene"]),
         .library(name: "BesselFountainExperience", targets: ["BesselFountainExperience"]),
+        .library(name: "PhasePrismCore", targets: ["PhasePrismCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
+        .target(name: "PhasePrismCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PhasePrism/Core"),
+        .testTarget(name: "PhasePrismCoreTests",
+                    dependencies: ["PhasePrismCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PhasePrism/CoreTests"),
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
