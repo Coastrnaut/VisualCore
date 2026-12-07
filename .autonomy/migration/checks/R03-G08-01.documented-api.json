@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PhasePrism"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhasePrism",
+  "elapsed_seconds": 1.607,
+  "exit_code": 0,
+  "finished": "2026-12-07T00:32:23+00:00",
+  "gate": "R03-G08-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-01.documented-api.log",
+  "log_sha256": "773687361db47650935df90e99f627c81807a32e3ee3dc5de4244e2102ffb6f6",
+  "name": "documented-api",
+  "started": "2026-12-07T00:32:21+00:00",
+  "timed_out": false
+}

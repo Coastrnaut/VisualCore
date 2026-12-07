@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/QuarterTurnOpticsTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/QuarterTurnOpticsTests",
+  "elapsed_seconds": 25.203,
+  "exit_code": 0,
+  "finished": "2026-12-07T00:34:21+00:00",
+  "gate": "R03-G08-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-01.math-26.log",
+  "log_sha256": "4fd84614f61947e3f20a413ff4c6ac2b358376556ee21e5a18aa15129e4230b7",
+  "name": "math-26",
+  "started": "2026-12-07T00:33:56+00:00",
+  "timed_out": false
+}

@@ -139,23 +139,23 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G0801-015 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
+- [X] T-R03G0801-015 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
   agreeing host runs. Then run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
     PhasePrismCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreMathTests/QuarterTurnOpticsTests`.
+    VisualCoreMathTests/QuarterTurnOpticsTests`. — Verified 2026-12-06: 2026-12-06: pins (fx-small fingerprint 3a36b5ca…, readout 0adf4b83…, digest 884f981c…, chain 3343ae03…) equal on host and both simulators; checks core-27, core-26, math-27, math-26 exit 0
 - [ ] T-R03G0801-016 (lead) Add `PhasePrism` to half b of the "ExperiencesRound03 host tests" filter in
   `.github/workflows/ci.yml` (research P6) and run the covering command locally: `--name ci-mirror -- swift test
   --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`.
-- [ ] T-R03G0801-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/PhasePrism`. The shared optics' own `///` docs are proven by `api`.
+- [X] T-R03G0801-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/PhasePrism`. The shared optics' own `///` docs are proven by `api`. — Verified 2026-12-06: 2026-12-06: check documented-api exit 0
 - [ ] T-R03G0801-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).
-- [ ] T-R03G0801-019 Docs: update `docs/automatedtesting.md` (the new target, the shared optics and their commands)
-  and the README (the R03-G08 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0801-019 Docs: update `docs/automatedtesting.md` (the new target, the shared optics and their commands)
+  and the README (the R03-G08 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: 2026-12-06: lesson and Last updated in docs/automatedtesting.md, README R03-G08 row and package row; check docs exit 0
 - [ ] T-R03G0801-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R03G0801-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
