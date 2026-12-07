@@ -133,7 +133,7 @@
     solutions and `RefutationChecker` accepts the refutation (SC-R03G0801-007); commit with `certifiedImpossible`
     reports `impossible`; with B adjustable over 1 … 4 the unique solution is phase 3, B = 3, 3 moves away;
   - counterexample 2: the fixture after phase(c0, +1) reports `beadDim` for A at (3, 2) with 32/64;
-  - counterexample 3: phases (1, 1) report `trapLit(trap: 0, packet: 0)` with 8/16; the unique solution is (2, 0),
+  - counterexample 3: phases (1, 1) report `trapLit(trap: 0, packet: 0)` with 2/4 (layer 1); the unique solution is (2, 0),
     2 moves away.
 
 ## Phase 7: Platforms, CI, regression and close
