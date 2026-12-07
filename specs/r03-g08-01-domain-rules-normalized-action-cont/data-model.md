@@ -44,5 +44,6 @@ denominator.
 - dial step (open or after a failed commit): budget check, then the stepped setting, moves + 1, the outcome back to
   `open`;
 - undo / redo: the snapshot, outcome `open`;
-- restart: the start setting, moves 0, undoable;
+- restart: the start setting, moves 0, undoable (accepted even at the start);
+- every accepted dial step and every restart clears the redo stack;
 - commit: the judgement; solved and impossible end play (`levelEnded` afterwards).

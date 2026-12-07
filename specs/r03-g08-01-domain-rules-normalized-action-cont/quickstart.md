@@ -3,7 +3,7 @@
 1. Shared optics: `swift test --package-path Packages/VisualCore --filter QuarterTurnOpticsTests` — unitarity,
    identity, swap and the composition law pass.
 2. Game kernel: `swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismCoreTests` — 10 fixed levels
-   round-trip, at least 14 refusals by code, the 40-action script, 8 judged boards against the independent
+   round-trip, at least 20 refusals, one or more per reason code, the 40-action script, 8 judged boards against the independent
    evaluation, undo and restart, certification of `r03-g08-fx-small` (shortest 3), the refutation of counterexample 1,
    and counterexamples 2 and 3 reported exactly as the spec writes them.
 3. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme

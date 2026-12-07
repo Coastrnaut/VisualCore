@@ -257,6 +257,9 @@ the start and solution fingerprints and repeat the enumeration.
 - An adjustable chamber that no packet reaches in any setting makes every solution non-unique; the kernel counts it,
   and R03-G08-03 refuses such levels.
 - With the budget spent, commit, undo, redo and restart still work; only dial steps are refused.
+- Restart at the start setting with no moves spent is still accepted as one undoable step (it changes nothing but the
+  history and clears redo); a commit repeated without a change returns the same judgement.
+- An intensity is reported as an exact numerator over 4^layer (so 1/2 in layer 3 is 32/64), never as a decimal.
 - A NaN or infinite value cannot occur: there is no floating-point value in the kernel; integer overflow is excluded by
   the limits (amplitudes are bounded by 2^layers in each component).
 
@@ -271,8 +274,9 @@ the start and solution fingerprints and repeat the enumeration.
 - **FR-R03G0801-002**: A level's canonical encoding MUST be deterministic (sorted keys, LF, integers only) through
   `CanonicalJSON`, and its fingerprint MUST be the `StableHash` SHA-256 of that encoding.
 - **FR-R03G0801-003**: Loading MUST refuse invalid data with a typed error conforming to `ReasonCodedError` and a
-  stable reason code per case (version, id, lanes, layers, chamber place, overlap, arm, phase, harmonic, packet,
-  bead, trap, budget, settings bound).
+  stable reason code `r3-g08.<code>` per case: `version`, `id`, `lanes`, `layers`, `chamberCount`, `chamberPlace`,
+  `arm`, `phase`, `overlap`, `adjustableCount`, `packetCount`, `source`, `harmonic`, `allowed`, `beads`, `trapCount`,
+  `trap`, `budget`, `impossibleFlag` and `settings` (20 codes; data-model.md gives the rule of each).
 - **FR-R03G0801-004**: Amplitudes MUST be exact Gaussian integers over 2^layer, and a chamber MUST apply the
   quarter-turn coupler of decision 2; intensities MUST be exact fractions. This arithmetic is a shared VisualCoreMath
   piece (proposal), tested against an independent evaluation.
@@ -288,7 +292,8 @@ the start and solution fingerprints and repeat the enumeration.
   leave the state unchanged.
 - **FR-R03G0801-009**: Play MUST provide undo and redo by snapshot (every chamber's phase, every packet's harmonic and
   the moves spent), an undoable restart to the level's start that resets the moves to 0, and a budget check before any
-  dial step only; a failed commit MUST leave play open, and a solved commit MUST end it.
+  dial step only; every accepted dial step and every restart clears the redo stack; a failed commit MUST leave play
+  open, and a solved commit MUST end it.
 - **FR-R03G0801-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g08-phase-prism`, moves as the
   ±1 dial steps, and the outcome of decision 8.
 - **FR-R03G0801-011**: A replay of an action list MUST reproduce the same state fingerprints on every platform; a
@@ -309,7 +314,7 @@ the start and solution fingerprints and repeat the enumeration.
 | `packets` | array | 1 … 3 of `{source, harmonic, allowed, beads}`; `allowed` sorted, distinct, within 1 … 4 and containing `harmonic`; `beads` 1 … 8 of `{layer, lane}` in strictly increasing layer |
 | `traps` | array | 0 … 12 of `{layer, lane}`, distinct, not a bead of any packet |
 | `budget` | integer | 1 … 60 |
-| `certifiedImpossible` | boolean | true only for a level every setting of which is refuted |
+| `certifiedImpossible` | boolean | true only for a level every setting of which is refuted; refused at load (`impossibleFlag`) when the level has no adjustable variable; the refutation itself is proven by the solver and compiler (R03-G08-02, 03) |
 
 ### Key Entities
 
@@ -324,7 +329,7 @@ the start and solution fingerprints and repeat the enumeration.
 
 - **SC-R03G0801-001**: 10 fixed levels round-trip byte for byte. Their fingerprints match pinned values on 3 of 3
   platforms (host, iOS 27.2 and 26.5 simulators).
-- **SC-R03G0801-002**: At least 14 invalid-level cases are each refused with their reason code, at least one per code.
+- **SC-R03G0801-002**: At least 20 invalid-level cases are each refused with their reason code, one or more per code.
 - **SC-R03G0801-003**: A fixed script of at least 40 actions gives exactly the expected states and rejections, with
   every rejection leaving the fingerprint unchanged.
 - **SC-R03G0801-004**: The readouts and judgements of at least 8 fixed boards equal an independent evaluation in the
