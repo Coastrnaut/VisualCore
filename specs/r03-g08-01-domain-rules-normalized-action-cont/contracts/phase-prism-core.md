@@ -32,10 +32,10 @@ public enum QuarterTurnOptics {
 public struct PhasePrismLevel: Codable, Hashable, Sendable {      // fields of data-model.md
     public static func decode(_ data: Data) throws(PhasePrismError) -> PhasePrismLevel
     public func canonicalData() -> Data
-    public var fingerprint: String { get }                         // StableHash.sha256Hex(canonicalData)
+    public var fingerprint: String { get }               // StableHash.sha256Hex(Array(canonicalData()))
     public var startSetting: PrismSetting { get }
 }
-public struct PhasePrismError: Error, ReasonCodedError, Equatable { public let code: String; public let detail: String }
+public struct PhasePrismError: ReasonCodedError, Equatable { public let reasonCode: String; public let detail: String }
 public struct PrismSetting: Hashable, Sendable { public var phases: [Int]; public var harmonics: [Int] }
 public enum PrismJudgement: Hashable, Sendable { case solved, beadDim(...), trapLit(...), impossible }
 public enum PhasePrismCrystal {
@@ -44,7 +44,10 @@ public enum PhasePrismCrystal {
     public static func judge(_ level: PhasePrismLevel, _ setting: PrismSetting) -> PrismJudgement
     public static func variables(_ level: PhasePrismLevel) -> [PrismVariable]   // harmonics, then chambers
     public static func domain(_ level: PhasePrismLevel, _ variable: PrismVariable) -> [Int]
-    public static func firstViolation(_ level: PhasePrismLevel, assigned: [Int?]) -> Int?   // violated packet
+    // Search form: `prefix` holds domain indices of the first variables (ProductSearch.run's `violated`); the
+    // constraint index is the packet index (RefutationChecker.verify's `violates`).
+    public static func firstViolation(_ level: PhasePrismLevel, prefix: [Int]) -> Int?
+    public static func violates(_ level: PhasePrismLevel, prefix: [Int], constraint: Int) -> Bool
     public static func readoutHash(_ level: PhasePrismLevel, _ setting: PrismSetting) -> String
     public static func judgementDigest(_ level: PhasePrismLevel) -> String?
 }

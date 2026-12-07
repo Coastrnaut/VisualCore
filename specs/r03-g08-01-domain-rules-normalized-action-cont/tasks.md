@@ -84,7 +84,8 @@
     second fails; the first-failure order (packet order, beads before traps); `impossible` on a certified level.
   - **Prefix form:** on every partial assignment of 3 small levels, `firstViolation(assigned:)` reports a packet only
     when brute force over every completion finds none that clears it (soundness) and equals the exact judgement's
-    first failing packet when nothing is unknown; `variables` lists harmonics, then chambers by layer, then lane.
+    first failing packet when nothing is unknown, `violates(prefix:constraint:)` agrees with it per packet, and
+    `variables` lists harmonics, then chambers by layer, then lane.
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of `r03-g08-fx-small` are pinned by the
     "RECORD" rule; the digest is nil above 4,096 boards.
 - [ ] T-R03G0801-009 [US3] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift` (agent B)
@@ -121,8 +122,8 @@
     before −1;
   - `apply` returns nil exactly where play refuses the step (fixed chamber, locked harmonic);
   - `isSolved` equals the judgement on every reachable state of the fixture;
-  - `PuzzleValidator.certify` gives `valid`, shortest 3 and one solved setting on `r03-g08-fx-small`
-    (SC-R03G0801-006).
+  - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 3 and one solved
+    setting on `r03-g08-fx-small` (SC-R03G0801-006).
 - [ ] T-R03G0801-013 [US5] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift` (agent C) with
   rulesID `r03-g08-phase-prism` and State `PrismSetting`. Evidence: `--name host-core-r4`.
 - [ ] T-R03G0801-014 [P] [US3] [US5] Write
@@ -133,8 +134,8 @@
     solutions and `RefutationChecker` accepts the refutation (SC-R03G0801-007); commit with `certifiedImpossible`
     reports `impossible`; with B adjustable over 1 … 4 the unique solution is phase 3, B = 3, 3 moves away;
   - counterexample 2: the fixture after phase(c0, +1) reports `beadDim` for A at (3, 2) with 32/64;
-  - counterexample 3: phases (1, 1) report `trapLit(trap: 0, packet: 0)` with 2/4 (layer 1); the unique solution is (2, 0),
-    2 moves away.
+  - counterexample 3: phases (1, 1) report `trapLit(trap: 0, packet: 0)` with 2/4 (layer 1); the unique solution is
+    (2, 0), 2 moves away.
 
 ## Phase 7: Platforms, CI, regression and close
 
@@ -184,3 +185,23 @@ Coverage:
 | FR-R03G0801-011 | 008, 010, 015 |
 | FR-R03G0801-012 | 002, 005, 016 |
 | SC-R03G0801-001 … 008 | 006, 008, 010, 012, 014, 015 |
+
+## Analyze amendments (2026-12-06)
+
+Cross-checked against the committed signatures of `ProductSearch.run`, `RefutationChecker.verify`,
+`ReasonCodedError`, `StableHash.sha256Hex`, `CanonicalJSON.fingerprint`, `SnapshotHistory`, `ReachableDigest.sha256`,
+`RingTurns`, `CurriculumText.isSlug(_:maxLength:)`, `PuzzleRules`, `PuzzleLevel` and `PuzzleValidator.certify`.
+
+- I1 (medium): the contract's prefix judgement became `firstViolation(_:prefix:)` and `violates(_:prefix:constraint:)`
+  over domain indices, matching `ProductSearch.run`'s `violated` and `RefutationChecker.verify`'s `violates`; T-008
+  tests both.
+- I2: `PhasePrismError` exposes `reasonCode`, the protocol's requirement.
+- I3: the fingerprint hashes `Array(canonicalData())`, since `sha256Hex` takes bytes.
+- I4: T-012 certifies a `PuzzleLevel` with uniqueness `.goal`.
+- I5: one task line rewrapped to 120 characters.
+- `SnapshotHistory.record` already clears redo, so FR-R03G0801-009's redo rule needs no new code.
+- GLES version, texture and mesh memory, thread affinity, bundle and device identity do not apply to this kernel. The
+  renderer features R03-G08-04 … 07 decide them.
+- Stale assumptions to verify before implementing: the round-three CI half-b filter text in ci.yml, and that
+  `QuarterTurnOptics`, `GaussianInt`, `Coupling` and `OpticsReadout` are unused names in VisualCore. Agent A
+  checks the names, the lead checks ci.yml at T-016.
