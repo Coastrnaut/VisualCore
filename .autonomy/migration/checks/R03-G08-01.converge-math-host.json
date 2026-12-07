@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreMathTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+  "elapsed_seconds": 11.932,
+  "exit_code": 0,
+  "finished": "2026-12-07T00:41:27+00:00",
+  "gate": "R03-G08-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-01.converge-math-host.log",
+  "log_sha256": "a1a402fc98a9628b4a9d78dd1930018cde7fdabccf65bf65863a9e5105999ab5",
+  "name": "converge-math-host",
+  "started": "2026-12-07T00:41:16+00:00",
+  "timed_out": false
+}

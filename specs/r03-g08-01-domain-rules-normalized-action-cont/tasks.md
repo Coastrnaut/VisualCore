@@ -208,19 +208,19 @@ Cross-checked against the committed signatures of `ProductSearch.run`, `Refutati
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0801-022 Add `PhasePrismCrystal.dialSteps(_:from:to:) -> Int?` in
+- [X] T-R03G0801-022 Add `PhasePrismCrystal.dialSteps(_:from:to:) -> Int?` in
   `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift`: the sum over adjustable chambers of
   `RingTurns.distance` on the ring of 4 and over adjustable packets of `RingTurns.distance` between the allowed-list
   indices (ring of |allowed|); nil for a setting of another shape, a changed fixed variable or a harmonic outside its
   list. Test in `PhasePrismCrystalTests.swift`: it equals the breadth-first move count of `PhasePrismPuzzle` from the
   start to every board reachable on fx-small, and nil cases. Evidence `--name host-converge-1`. per FR-R03G0801-005,
-  plan: dial distances through RingTurns (partial)
-- [ ] T-R03G0801-023 Move the ring wrap into VisualCoreMath: add `RingTurns.wrapped(_:count:)` (non-negative remainder)
+  plan: dial distances through RingTurns (partial) — Verified 2026-12-06: 2026-12-06: dialSteps equals the breadth-first move count over all 192 fx-small boards both ways, nil cases; check host-converge-1 exit 0 (57 tests)
+- [X] T-R03G0801-023 Move the ring wrap into VisualCoreMath: add `RingTurns.wrapped(_:count:)` (non-negative remainder)
   and `RingTurns.stepped(_:direction:count:)` to `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift`, with
   tests in `RingTurnsTests.swift` (negative values, a ring of 1, ±1 wrap, agreement with `plan`), `///` docs, the
   API baseline and the VisualCore README. Use them in `PhasePrismCrystal` (`quarter` and the allowed-list step); every
   pin stays unchanged on the host and both simulators (`--name converge-core-27`, `--name converge-core-26`,
-  `--name converge-math-host`). per owner reuse rule 13 (partial)
+  `--name converge-math-host`). per owner reuse rule 13 (partial) — Verified 2026-12-06: 2026-12-06: RingTurns.wrapped and stepped with 2 tests, API baseline, README; Phase Prism adopts them with every pin unchanged; checks converge-math-host, converge-core-27, converge-core-26 exit 0
 - [X] T-R03G0801-024 Update `contracts/phase-prism-core.md` to the shipped names: `PrismRejection` (reason
   `PrismRejectReason`, cue `PrismCue`), `struct PhasePrismPuzzle` with `PrismMove`, and the extra public members
   `physicalJudge`, `setting(_:values:)`, `stepped`, `dialSteps`, `PrismJudgement.canonicalText`,
