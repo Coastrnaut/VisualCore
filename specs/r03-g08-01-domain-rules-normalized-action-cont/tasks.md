@@ -205,3 +205,24 @@ Cross-checked against the committed signatures of `ProductSearch.run`, `Refutati
 - Stale assumptions to verify before implementing: the round-three CI half-b filter text in ci.yml, and that
   `QuarterTurnOptics`, `GaussianInt`, `Coupling` and `OpticsReadout` are unused names in VisualCore. Agent A
   checks the names, the lead checks ci.yml at T-016.
+
+## Phase 8: Convergence
+
+- [ ] T-R03G0801-022 Add `PhasePrismCrystal.dialSteps(_:from:to:) -> Int?` in
+  `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift`: the sum over adjustable chambers of
+  `RingTurns.distance` on the ring of 4 and over adjustable packets of `RingTurns.distance` between the allowed-list
+  indices (ring of |allowed|); nil for a setting of another shape, a changed fixed variable or a harmonic outside its
+  list. Test in `PhasePrismCrystalTests.swift`: it equals the breadth-first move count of `PhasePrismPuzzle` from the
+  start to every board reachable on fx-small, and nil cases. Evidence `--name host-converge-1`. per FR-R03G0801-005,
+  plan: dial distances through RingTurns (partial)
+- [ ] T-R03G0801-023 Move the ring wrap into VisualCoreMath: add `RingTurns.wrapped(_:count:)` (non-negative remainder)
+  and `RingTurns.stepped(_:direction:count:)` to `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift`, with
+  tests in `RingTurnsTests.swift` (negative values, a ring of 1, ±1 wrap, agreement with `plan`), `///` docs, the
+  API baseline and the VisualCore README. Use them in `PhasePrismCrystal` (`quarter` and the allowed-list step); every
+  pin stays unchanged on the host and both simulators (`--name converge-core-27`, `--name converge-core-26`,
+  `--name converge-math-host`). per owner reuse rule 13 (partial)
+- [ ] T-R03G0801-024 Update `contracts/phase-prism-core.md` to the shipped names: `PrismRejection` (reason
+  `PrismRejectReason`, cue `PrismCue`), `struct PhasePrismPuzzle` with `PrismMove`, and the extra public members
+  `physicalJudge`, `setting(_:values:)`, `stepped`, `dialSteps`, `PrismJudgement.canonicalText`,
+  `PrismOutcome.canonicalText`/`hasEnded`, `PrismSetting.canonicalLine`, `PhasePrismLevel.settingCount`. Each change
+  goes in the analyze amendment log. per contracts/phase-prism-core.md (partial)
