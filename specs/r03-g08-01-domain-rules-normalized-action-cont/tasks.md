@@ -156,9 +156,9 @@
   reference-2`). — Verified 2026-12-06: 2026-12-06: baseline-host, reference-1 and reference-2 exit 0
 - [X] T-R03G0801-019 Docs: update `docs/automatedtesting.md` (the new target, the shared optics and their commands)
   and the README (the R03-G08 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: 2026-12-06: lesson and Last updated in docs/automatedtesting.md, README R03-G08 row and package row; check docs exit 0
-- [ ] T-R03G0801-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03G0801-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+- [X] T-R03G0801-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-06: 2026-12-06: check script-tests exit 0, run alone
+- [X] T-R03G0801-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record the gate. — Verified 2026-12-06: 2026-12-06: converge round 1 appended 022…024 (implemented and checked), round 2 appended nothing; check catalog exit 0 last
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
 
