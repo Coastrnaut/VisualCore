@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "QuarterTurnOpticsTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter QuarterTurnOpticsTests",
+  "elapsed_seconds": 16.657,
+  "exit_code": 0,
+  "finished": "2026-12-07T00:30:23+00:00",
+  "gate": "R03-G08-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-01.host-math.log",
+  "log_sha256": "5fdb88b540ebe4e4170a085f2ee00860eb76217a237e2a55b56ab9bc4d6f36ce",
+  "name": "host-math",
+  "started": "2026-12-07T00:30:07+00:00",
+  "timed_out": false
+}

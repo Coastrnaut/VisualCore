@@ -29,7 +29,7 @@
 
 ## Phase 2: Foundational — the shared quarter-turn optics (blocks every story)
 
-- [ ] T-R03G0801-003 [P] Write tests first in
+- [X] T-R03G0801-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/QuarterTurnOpticsTests.swift` (agent A, Swift Testing):
   - `GaussianInt` arithmetic (+, −, ×, `timesI(power:)` for powers −5 … 8, `normSquared`) equals plain integer
     formulas on a fixed grid of values −8 … 8;
@@ -41,15 +41,15 @@
     coupler keeps the light in the source lane; two quarter turns recombine (numerators of the middle layer 2/4 and
     2/4 of 4, then whole); returns nil for a source outside the lanes, a coupler lane ≥ lanes − 1 and two couplers
     of one layer sharing a lane; the readout equals an independent rational evaluation (fractions over 2^layer
-    written in the test) on 8 fixed crystals of 2 … 6 lanes and 1 … 8 layers.
-- [ ] T-R03G0801-004 Write `Packages/VisualCore/Sources/VisualCoreMath/QuarterTurnOptics.swift` (agent A) following
+    written in the test) on 8 fixed crystals of 2 … 6 lanes and 1 … 8 layers. — Verified 2026-12-06: Verified 2026-12-06: QuarterTurnOpticsTests (15 tests: grid arithmetic, unitarity, composition, 8 fixed crystals against an independent evaluator and pinned tables) passed in R03-G08-01.host-math exit 0
+- [X] T-R03G0801-004 Write `Packages/VisualCore/Sources/VisualCoreMath/QuarterTurnOptics.swift` (agent A) following
   the contract (`GaussianInt`, `Coupling`, `OpticsReadout`, `QuarterTurnOptics.couple`, `QuarterTurnOptics.propagate`),
   every declaration with `///` docs giving range, cost and determinism; phases reduced mod 4; no floating point; no
   import beyond Foundation. Evidence: `--name host-math -- swift test --package-path Packages/VisualCore --filter
-  QuarterTurnOpticsTests`.
-- [ ] T-R03G0801-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  QuarterTurnOpticsTests`. — Verified 2026-12-06: Verified 2026-12-06: R03-G08-01.host-math exit 0 (15 tests in 1 suite); integers only, no import
+- [X] T-R03G0801-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only the optics declarations) and add their row to
-  `Packages/VisualCore/README.md`.
+  `Packages/VisualCore/README.md`. — Verified 2026-12-06: Verified 2026-12-06: baseline +27 lines, GaussianInt, Coupling, OpticsReadout and QuarterTurnOptics only; R03-G08-01.api exit 0; VisualCore README row and Quarter-turn optics paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned crystal (P1) 🎯
 

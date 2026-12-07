@@ -1977,6 +1977,7 @@ VisualCoreMath | enum | public enum PointGroup: Sendable, Equatable, Hashable, C
 VisualCoreMath | enum | public enum PolylineCourse
 VisualCoreMath | enum | public enum PolytopeError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PrecisionAdvisor
+VisualCoreMath | enum | public enum QuarterTurnOptics
 VisualCoreMath | enum | public enum ReachableDigest
 VisualCoreMath | enum | public enum RingTurns
 VisualCoreMath | enum | public enum ScreenProjection
@@ -2000,6 +2001,7 @@ VisualCoreMath | func | public func columnCells(_ column: Int) -> [Int]
 VisualCoreMath | func | public func contains(_ cell: Int) -> Bool
 VisualCoreMath | func | public func cross(_ b: Vec2) -> Double
 VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
+VisualCoreMath | func | public func denominator(layer: Int) -> Int
 VisualCoreMath | func | public func depth(of node: Int) -> Int
 VisualCoreMath | func | public func difference(to other: HueStep) -> Int
 VisualCoreMath | func | public func distance(to b: Vec2) -> Double
@@ -2022,12 +2024,15 @@ VisualCoreMath | func | public func intersect(boxMin: Vec3, boxMax: Vec3) -> Ray
 VisualCoreMath | func | public func intersect(plane: Plane3) -> RayHit3?
 VisualCoreMath | func | public func intersect(sphereCenter: Vec3, radius: Double) -> RayHit3?
 VisualCoreMath | func | public func intersect(triangle a: Vec3, _ b: Vec3, _ c: Vec3) -> RayHit3?
+VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
+VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
 VisualCoreMath | func | public func meanAnomaly(at time: Double) -> Double
 VisualCoreMath | func | public func minimumDistance(for camera: OrbitCamera) -> Double
 VisualCoreMath | func | public func minimumTurnRadius() -> Double
 VisualCoreMath | func | public func mix(_ b: Vec4, _ t: Double) -> Vec4
 VisualCoreMath | func | public func neighbours(of cell: Int) -> [Int]
+VisualCoreMath | func | public func numerator(layer: Int, lane: Int) -> Int
 VisualCoreMath | func | public func orbitCamera(at distance: Double, fovY: Double, near: Double, far: Double) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitBounds) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitViewBounds) -> OrbitCamera
@@ -2063,6 +2068,7 @@ VisualCoreMath | func | public func steps(root: HueStep) -> [HueStep]
 VisualCoreMath | func | public func sway(limits: ComfortLimits) -> Double
 VisualCoreMath | func | public func terms(tick: Int, drift: Int) -> [Harmonic]
 VisualCoreMath | func | public func time(atTick k: Int) -> Double
+VisualCoreMath | func | public func timesI(power: Int) -> GaussianInt
 VisualCoreMath | func | public func turned(_ offsets: [Int], node: Int, by turns: Int, moduli: [Int]) -> [Int]
 VisualCoreMath | func | public func view() -> Mat4
 VisualCoreMath | func | public func viewProjection(aspect: Double) -> Mat4
@@ -2087,16 +2093,19 @@ VisualCoreMath | func | public static func * (a: Quat, b: Quat) -> Quat
 VisualCoreMath | func | public static func * (a: Vec2, s: Double) -> Vec2
 VisualCoreMath | func | public static func * (a: Vec3, s: Double) -> Vec3
 VisualCoreMath | func | public static func * (a: Vec4, s: Double) -> Vec4
+VisualCoreMath | func | public static func * (lhs: GaussianInt, rhs: GaussianInt) -> GaussianInt
 VisualCoreMath | func | public static func * (s: Double, a: Vec2) -> Vec2
 VisualCoreMath | func | public static func * (s: Double, a: Vec3) -> Vec3
 VisualCoreMath | func | public static func + (a: Vec2, b: Vec2) -> Vec2
 VisualCoreMath | func | public static func + (a: Vec3, b: Vec3) -> Vec3
 VisualCoreMath | func | public static func + (a: Vec4, b: Vec4) -> Vec4
+VisualCoreMath | func | public static func + (lhs: GaussianInt, rhs: GaussianInt) -> GaussianInt
 VisualCoreMath | func | public static func += (a: inout Vec2, b: Vec2)
 VisualCoreMath | func | public static func += (a: inout Vec3, b: Vec3)
 VisualCoreMath | func | public static func - (a: Vec2, b: Vec2) -> Vec2
 VisualCoreMath | func | public static func - (a: Vec3, b: Vec3) -> Vec3
 VisualCoreMath | func | public static func - (a: Vec4, b: Vec4) -> Vec4
+VisualCoreMath | func | public static func - (lhs: GaussianInt, rhs: GaussianInt) -> GaussianInt
 VisualCoreMath | func | public static func -= (a: inout Vec2, b: Vec2)
 VisualCoreMath | func | public static func / (a: Vec2, s: Double) -> Vec2
 VisualCoreMath | func | public static func / (a: Vec3, s: Double) -> Vec3
@@ -2109,6 +2118,7 @@ VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func constantsLine(_ constants: [LookConstant]) -> String
 VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
+VisualCoreMath | func | public static func couple(_ a: GaussianInt, _ b: GaussianInt, phase: Int) -> (GaussianInt, GaussianInt)
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
 VisualCoreMath | func | public static func digest(_ lines: [String]) -> String
@@ -2149,6 +2159,7 @@ VisualCoreMath | func | public static func place(_ candidates: [Candidate], came
 VisualCoreMath | func | public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int)
 VisualCoreMath | func | public static func profile(rings: Int, terms: [DrumTerm]) -> [Int]?
 VisualCoreMath | func | public static func project(_ world: Vec3, viewProjection: Mat4, viewport: Vec2) -> (point: Vec2, depth: Double)?
+VisualCoreMath | func | public static func propagate(lanes: Int, source: Int, layers: [[Coupling]]) -> OpticsReadout?
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
 VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?
@@ -2181,6 +2192,7 @@ VisualCoreMath | init | public init(_ a: Vec3, _ b: Vec3) throws(SegmentError)
 VisualCoreMath | init | public init(_ c0: Vec3, _ c1: Vec3, _ c2: Vec3)
 VisualCoreMath | init | public init(_ c0: Vec4, _ c1: Vec4, _ c2: Vec4, _ c3: Vec4)
 VisualCoreMath | init | public init(_ orbit: KeplerOrbit, gravitationalParameter mu: Double) throws(OrbitError)
+VisualCoreMath | init | public init(_ re: Int, _ im: Int)
 VisualCoreMath | init | public init(_ v: Vec3, _ w: Double)
 VisualCoreMath | init | public init(_ viewport: PlaneViewport)
 VisualCoreMath | init | public init(_ x: Double, _ y: Double)
@@ -2203,6 +2215,7 @@ VisualCoreMath | init | public init(from decoder: any Decoder) throws
 VisualCoreMath | init | public init(from: PlaneFraming, to: PlaneFraming)
 VisualCoreMath | init | public init(id: Int, anchor: Vec3, size: Vec2, priority: Int)
 VisualCoreMath | init | public init(id: Int, point: Vec2, minX: Double, minY: Double, maxX: Double, maxY: Double)
+VisualCoreMath | init | public init(lane: Int, phase: Int)
 VisualCoreMath | init | public init(maxSpeed: Double, maxAcceleration: Double, maxTurnRate: Double, swayAmplitude: Double,
 VisualCoreMath | init | public init(mode: Int, level: Int)
 VisualCoreMath | init | public init(orbit: OrbitBounds, targetRadius: Double, fovRange: ClosedRange<Double>, clearance: Double = 0)
@@ -2266,6 +2279,9 @@ VisualCoreMath | let | public let id: Int
 VisualCoreMath | let | public let inclination: Double
 VisualCoreMath | let | public let index: Int
 VisualCoreMath | let | public let kind: Kind
+VisualCoreMath | let | public let lane: Int
+VisualCoreMath | let | public let lanes: Int
+VisualCoreMath | let | public let layers: Int
 VisualCoreMath | let | public let level: Int
 VisualCoreMath | let | public let level: Level
 VisualCoreMath | let | public let margin: Double
@@ -2280,6 +2296,7 @@ VisualCoreMath | let | public let minimumPixelStep: Double
 VisualCoreMath | let | public let mode: Int
 VisualCoreMath | let | public let normal: Vec2
 VisualCoreMath | let | public let normal: Vec3
+VisualCoreMath | let | public let numerators: [[Int]]
 VisualCoreMath | let | public let occluderAngularRadius: Double
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
@@ -2347,6 +2364,8 @@ VisualCoreMath | let | public static let maxCells: Int
 VisualCoreMath | let | public static let maxCoordinate: Double
 VisualCoreMath | let | public static let maxCount: Int
 VisualCoreMath | let | public static let maxIterations
+VisualCoreMath | let | public static let maxLanes: Int
+VisualCoreMath | let | public static let maxLayers: Int
 VisualCoreMath | let | public static let maxNodes: Int
 VisualCoreMath | let | public static let maxPassages
 VisualCoreMath | let | public static let maxStep
@@ -2358,6 +2377,7 @@ VisualCoreMath | let | public static let modeRange: ClosedRange<Int>
 VisualCoreMath | let | public static let nearLimitMargin
 VisualCoreMath | let | public static let offset
 VisualCoreMath | let | public static let offsetLimit: Int64
+VisualCoreMath | let | public static let one: GaussianInt
 VisualCoreMath | let | public static let one: Int64
 VisualCoreMath | let | public static let orderRange: ClosedRange<Int>
 VisualCoreMath | let | public static let parabolicBand
@@ -2377,6 +2397,7 @@ VisualCoreMath | let | public static let tickRange: ClosedRange<Int64>
 VisualCoreMath | let | public static let tolerance
 VisualCoreMath | let | public static let version
 VisualCoreMath | let | public static let zero
+VisualCoreMath | let | public static let zero: GaussianInt
 VisualCoreMath | let | public static let zeros: [Double]
 VisualCoreMath | let | public static let zoomRange: ClosedRange<Double>
 VisualCoreMath | struct | public struct Camera2D: Sendable, Equatable
@@ -2386,6 +2407,7 @@ VisualCoreMath | struct | public struct CellGrid: Sendable, Hashable
 VisualCoreMath | struct | public struct CellPair: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct ComfortLimits: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct ConicOrbit: Sendable, Equatable, Codable
+VisualCoreMath | struct | public struct Coupling: Hashable, Sendable
 VisualCoreMath | struct | public struct CourseCapsule: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
@@ -2397,6 +2419,7 @@ VisualCoreMath | struct | public struct EclipseVerdict: Sendable, Equatable
 VisualCoreMath | struct | public struct ExactPolytope: Sendable, Equatable
 VisualCoreMath | struct | public struct Face: Sendable, Equatable
 VisualCoreMath | struct | public struct FramingFlight: Sendable, Equatable
+VisualCoreMath | struct | public struct GaussianInt: Hashable, Sendable, Codable
 VisualCoreMath | struct | public struct GridPoint: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HalfSpace: Sendable, Equatable, Hashable
 VisualCoreMath | struct | public struct Harmonic: Sendable, Equatable
@@ -2407,6 +2430,7 @@ VisualCoreMath | struct | public struct HueStep: Sendable, Hashable, Codable, Co
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat3: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat4: Sendable, Equatable
+VisualCoreMath | struct | public struct OpticsReadout: Hashable, Sendable
 VisualCoreMath | struct | public struct OrbitBounds: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct OrbitCamera: Sendable, Equatable
 VisualCoreMath | struct | public struct OrbitState: Sendable, Equatable
@@ -2464,6 +2488,7 @@ VisualCoreMath | var | public var forward: Vec3
 VisualCoreMath | var | public var fovRange: ClosedRange<Double>
 VisualCoreMath | var | public var fovY: Double
 VisualCoreMath | var | public var glyph: HueGlyph
+VisualCoreMath | var | public var im: Int
 VisualCoreMath | var | public var imageCount: Int
 VisualCoreMath | var | public var intervals: [Int]
 VisualCoreMath | var | public var inverse: Mat3
@@ -2484,6 +2509,7 @@ VisualCoreMath | var | public var maxTurnRate: Double
 VisualCoreMath | var | public var meanMotion: Double
 VisualCoreMath | var | public var name: String
 VisualCoreMath | var | public var near: Double
+VisualCoreMath | var | public var normSquared: Int
 VisualCoreMath | var | public var normalized: Quat
 VisualCoreMath | var | public var normalized: Vec2
 VisualCoreMath | var | public var normalized: Vec3
@@ -2499,6 +2525,7 @@ VisualCoreMath | var | public var pitchLimit: Double
 VisualCoreMath | var | public var pointGroup: PointGroup
 VisualCoreMath | var | public var pointGroupImages: Int
 VisualCoreMath | var | public var radius: Double
+VisualCoreMath | var | public var re: Int
 VisualCoreMath | var | public var reasonCode: String
 VisualCoreMath | var | public var right: Vec3
 VisualCoreMath | var | public var rotation: Double
