@@ -104,6 +104,59 @@ every platform.
   rule (proposal). Verification always starts from the level's start setting; a solve from another start serves
   queries only, such as hints.
 
+### Session 2026-12-06 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` (`work`, `finished`, a saturating `solutionCount`,
+`refutation`; `violated` is called once per visited node, the root included; `onSolution` sees each full setting in
+odometer order), `RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`,
+`CheapestSolution(start:costs:)` with `record(_:) -> Bool`, `best`, `bestCost` and `bestChanged`,
+`PuzzleContrast.first(_:from:reason:)`, `PuzzleReplay.digest(from:actions:apply:fingerprint:)` and
+`replayed(_:moves:from:)`, `RingTurns.distance`, `plan` and `stepped`; the model `BesselFountainSolver` and
+`BesselFountainReplay`; and in `PhasePrismCore`: `PhasePrismCrystal.variables`, `domain` ([0, 1, 2, 3] for a chamber,
+the allowed list for a packet), `setting(_:values:) -> PrismSetting?`, `firstViolation(_:prefix:) -> Int?`,
+`violates(_:prefix:constraint:) -> Bool`, `physicalJudge`, `dialSteps(_:from:to:) -> Int?`, `PhasePrismPuzzle`
+(`moves(in:)`, `apply(_:to:)`, `isSolved(_:)`), `PhasePrismAction.phase(chamber:direction:tick:)`,
+`.harmonic(packet:direction:tick:)`, `.commit(tick:)`, `PhasePrismPlay.apply(_:) -> Result<PrismPlayState,
+PrismRejection>` and `PrismOutcome` (`open`, `failedCommit(PrismJudgement)`, `solved`, `impossible`).
+
+- Q: How does the search call the crystal, and what does the certificate checker judge? → A: The search's
+  `violated(prefix)` is `PhasePrismCrystal.firstViolation(level, prefix: prefix)` directly: its prefix is already a
+  list of domain indices in `variables` order, so no adapter is needed. The domain sizes are `domain(level, v).count`
+  per variable. The checker's `violates(prefix, c)` is `violates(level, prefix:, constraint: c)`, and `solves(values)`
+  holds exactly when `values.count` equals the variable count and `firstViolation(level, prefix: values)` is nil.
+  Unassigned variables read the start value only for packets not yet judged, so the search does not depend on the
+  start; only the costs do.
+  - Rejected: a second, solver-private judgement.
+- Q: How are the costs given to the shared keeper, and how is the solution count reported? → A: `CheapestSolution(
+  start: startIndices, costs:)` with `costs[p][v] = RingTurns.distance(from: startIndex[p], to: v, count:
+  domainSize[p])`, so Σ costs equals `dialSteps` (the tests check this). `onSolution` records every solution; because
+  the search reports them in odometer order, the keeper keeps the lexicographically least among ties. The solution
+  count is the outcome's `solutionCount`.
+- Q: What are the public names and errors? → A: Mirroring R03-G07-02 (proposal):
+  - `PhasePrismSolver.solve(_:start:budget:) throws(PrismSolverError) -> PrismSolverResult`, with `defaultBudget`
+    4,000,000, `maxBudget` 100,000,000 and `certificateLimit` 65,536;
+  - `PrismSolverError.budget(Int)` and `.start(String)`, reason code `r3-g08.solver`, budget checked first;
+  - `PrismSolverResult`: `solved(PrismWitness)`, `trivial(PrismWitness)`, `unsolvable(work:certificate:)`,
+    `undecided(work:)`;
+  - `PrismWitness` (`target`, `moves`, `changedVariables`, `solutionCount`, `work`, `contrast`, `certificate`,
+    `contradictsFlag`, plus the computed `moveCount` and `isUnique`) and `PrismContrast(move: PrismMove, reason:
+    PrismJudgement)`;
+  - `PhasePrismReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`, `verifyCertificate(_:_:)` and
+    `pipelineParts(_:)`.
+- Q: How are witness turns played, given the move budget and the impossibility flag? → A:
+  `PhasePrismReplay.actions(for:)` turns move i (0-based) into `.phase(chamber:direction:tick: i + 1)` or
+  `.harmonic(packet:direction:tick: i + 1)`, then `.commit(tick: n + 1)`. The play ends `solved` exactly when n ≤ the
+  level budget and the level is not `certifiedImpossible`; past the budget the play refuses turn n + 1 with
+  `budgetExhausted`, and a `certifiedImpossible` level ends its commit `impossible`. `verify` returns false in both
+  cases, while the puzzle check of the moves (`PuzzleReplay.replayed` reaching the target, `physicalJudge` solved)
+  still runs. `contradictsFlag` is true exactly for a solved or trivial result on a `certifiedImpossible` level.
+- Q: Which categories of the prompt do not apply? → A: Camera and gesture timing, geometry, normals, shading,
+  persistence, the level catalog, renderer fallback paths and D3 resource caps belong to R03-G08-03 … 07 and the
+  device campaign; this feature is pure CPU logic with no stored state. Its only resource bound is the work budget and
+  the certificate limit, both fixed above. The input model is the level, start, budget and action list of the input
+  schema.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -211,8 +264,8 @@ and both simulators, and one changed action gives a different digest.
 - **FR-R03G0802-005**: The solver MUST be bounded by a work budget counted in visited search nodes (the root and every
   prefix extended), and MUST return `undecided(work:)` when the budget runs out before the search ends.
 - **FR-R03G0802-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:, certificate:)` or
-  `undecided(work:)`; the witness carries the target, turns, changed variables, solution count, work, contrast,
-  certificate and whether it contradicts the `certifiedImpossible` flag.
+  `undecided(work:)`; the witness (`PrismWitness`) carries the target, moves, changed variables, solution count, work,
+  contrast, certificate and `contradictsFlag` (clarification session 2).
 - **FR-R03G0802-007**: The puzzle MUST expose the board rule of clarification 8 (`PhasePrismPuzzle.isBoard`), and the
   solver MUST refuse a start that is not a board before any work.
 - **FR-R03G0802-008**: For a solved or trivial witness the solver MUST report the contrast of clarification 6 through
