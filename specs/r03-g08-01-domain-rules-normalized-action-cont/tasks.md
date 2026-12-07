@@ -151,9 +151,9 @@
   --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`. — Verified 2026-12-06: 2026-12-06: PhasePrism in half b of ci.yml; check ci-mirror exit 0
 - [X] T-R03G0801-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/PhasePrism`. The shared optics' own `///` docs are proven by `api`. — Verified 2026-12-06: 2026-12-06: check documented-api exit 0
-- [ ] T-R03G0801-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G0801-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`).
+  reference-2`). — Verified 2026-12-06: 2026-12-06: baseline-host, reference-1 and reference-2 exit 0
 - [X] T-R03G0801-019 Docs: update `docs/automatedtesting.md` (the new target, the shared optics and their commands)
   and the README (the R03-G08 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-06: 2026-12-06: lesson and Last updated in docs/automatedtesting.md, README R03-G08 row and package row; check docs exit 0
 - [ ] T-R03G0801-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
