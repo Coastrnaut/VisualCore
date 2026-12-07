@@ -1,0 +1,93 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "X-R03-G07",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-06T23:57:57+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.audits.log",
+      "log_sha256": "517f71fa082137c5227a8374ed1a92dad6a83732b285712376390d7594360203",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter BesselFountain",
+      "exit_code": 0,
+      "finished": "2026-12-06T23:59:08+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.host.log",
+      "log_sha256": "53dd5ef20b43a99dab0d1234c87e59bfa680d20faa39b7eb17543ad175ae6cd2",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-07T00:09:22+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.reference-1.log",
+      "log_sha256": "ac4b10fb6132e8454da209d2f36c0305d11f692494382ff8bf4949a8049a2307",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-07T00:09:49+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.reference-2.log",
+      "log_sha256": "a2087ea6cf3c125c2e463e5cb89efa2166c550011033294648a824a46425f50d",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/bessel_fountain_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-07T00:06:59+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.regression.log",
+      "log_sha256": "4fce9d35fab6d2818b1b60cf591cc1d7a6ae09300bcf5a5f565c69b78247f1e1",
+      "name": "regression"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g07.bessel-fountain --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-06T23:57:49+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.sim26.log",
+      "log_sha256": "af5c8fbcbe8b43e1d20c69b4c05c6d95094dc712020079772f50223a1cde121f",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g07.bessel-fountain --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-06T23:56:59+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.sim27.log",
+      "log_sha256": "9f4288d927f42c5c9152708dac9708c3036aeb55571e2965ec61ad8c8ca74fef",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n7",
+      "exit_code": 0,
+      "finished": "2026-12-07T00:08:59+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.ui-n7.log",
+      "log_sha256": "ab6e4dff055412d1faa424a43bd61a807c6e6acb14535a524aad1e5a65b3b64f",
+      "name": "ui-n7"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-06T23:59:50+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.visualcore-host.log",
+      "log_sha256": "5ffbfa8c3a26381090080c8bc63bf195f1618cf4d3a58518067f0b990ff8f46a",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g07-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-07T00:00:43+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G07.visualcore-rendering.log",
+      "log_sha256": "d9897ba393b4cda733623d1e15efad7d166eed993405cc61ae7189cef0d27773",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "d7662977663f5aface868dcb04aea21e5f35830d",
+  "revision_number": 1,
+  "sealed": "2026-12-07T00:13:07+00:00"
+}

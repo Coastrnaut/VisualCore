@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g07.bessel-fountain",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g07.bessel-fountain --runtime 27",
+  "elapsed_seconds": 58.12,
+  "exit_code": 0,
+  "finished": "2026-12-07T00:19:59+00:00",
+  "gate": "X-R03-G07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G07.followthrough-verify27.log",
+  "log_sha256": "a1942227ac65dec8401e9d31a21689e4d98344ec1733d58878cdfed4c1ef3b63",
+  "name": "followthrough-verify27",
+  "started": "2026-12-07T00:19:01+00:00",
+  "timed_out": false
+}

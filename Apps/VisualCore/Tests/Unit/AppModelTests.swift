@@ -106,7 +106,8 @@ final class AppModelTests: XCTestCase {
                                                      "r03-g03.prism-symphony",
                                                      "r03-g04.harmonic-archipelago",
                                                      "r03-g05.color-alchemy-spires",
-                                                     "r03-g06.gradient-locksmith"])
+                                                     "r03-g06.gradient-locksmith",
+                                                     "r03-g07.bessel-fountain"])
         XCTAssertEqual(manifest.available.map(\.id), registered)
     }
 
@@ -132,7 +133,7 @@ final class AppModelTests: XCTestCase {
         let storage = try TestStorage(self)
         let integrated = ExperienceRegistry.all.map(\.id)
         // Any catalog experience before its X gate works as a candidate; R03-G08 is one (unavailable, not in `all`, not
-        // yet registered; R02-G01 … R02-G25 and R03-G01 … R03-G07 were or are real candidates until their X gates).
+        // yet registered; R02-G01 … R02-G25 and R03-G01 … R03-G07 were real candidates until their X gates).
         // The synthetic debug registration stands in for one.
         let id = try XCTUnwrap(ExperienceID(rawValue: "r03-g08.phase-prism"))
         XCTAssertFalse(integrated.contains(id), "the synthetic candidate is not integrated")
@@ -533,7 +534,7 @@ final class AppModelTests: XCTestCase {
             XCTAssertEqual(QualityDeclaration.problems(profile: profile, tierCount: profile.count,
                                                        catalogNames: names), [], "\(registration.id)")
         }
-        XCTAssertEqual(ExperienceRegistry.all.count, 56, "A01–A25, R02-G01 … G25 and R03-G01 … G06 are integrated")
+        XCTAssertEqual(ExperienceRegistry.all.count, 57, "A01–A25, R02-G01 … G25 and R03-G01 … G07 are integrated")
     }
 
     /// FR-U06-013: a pinned level is in force when the first frame is drawn, and the record says so.
@@ -1305,7 +1306,8 @@ final class AppModelTests: XCTestCase {
                                     "r03-g03.prism-symphony",
                                     "r03-g04.harmonic-archipelago",
                                     "r03-g05.color-alchemy-spires",
-                                    "r03-g06.gradient-locksmith"]
+                                    "r03-g06.gradient-locksmith",
+                                    "r03-g07.bessel-fountain"]
         for other in ExperienceRegistry.all where !puzzles.contains(other.id.rawValue) {
             XCTAssertNil(other.openingSeed, "\(other.id.rawValue) keeps its stable seed")
         }

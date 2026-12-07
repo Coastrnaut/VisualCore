@@ -461,9 +461,17 @@
       "name": "Gradient Locksmith",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G07",
+      "id": "r03-g07.bessel-fountain",
+      "name": "Bessel Fountain",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "4a1a64a255de70878626353d180d84b5cc40dca7528478197076578582ef2c4e",
+  "ledger_sha256": "4077bc8e1a177ecfea992f719c0bc624257a6b48b1f46026025d219a689b864f",
   "privacy_answers": "unproven",
   "schema": 1
 }

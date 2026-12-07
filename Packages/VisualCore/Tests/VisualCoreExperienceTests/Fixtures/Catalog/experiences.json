@@ -2135,7 +2135,7 @@
         "catalog_sha256": "0fad941534227e9b86996385b464ca28843120f8a57cd9da363c6081f244fbcf",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g08.phase-prism",
