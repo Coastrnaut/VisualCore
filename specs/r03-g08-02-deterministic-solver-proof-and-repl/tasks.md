@@ -1,0 +1,151 @@
+# Tasks: R03-G08-02 — Phase Prism: deterministic solver, proof and replay
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/phase-prism-solver.md](contracts/phase-prism-solver.md), [quickstart.md](quickstart.md)
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G08-02 --name <check> -- <command>`, with
+  relative paths only and a new name for every run.
+- **Commits:** commit after each task, with explicit paths and no trailers. Push in batches after
+  `python3 scripts/prepush_scan.py` passes.
+- **Order:** write the tests before the code they prove.
+- **Ownership** (plan §Parallel work and ownership; one writer per file, drafts in scratchpad copies, no builds, no
+  commits):
+  - Agent A: the additive `PhasePrismPuzzle.swift` edit and `PhasePrismSolver.swift`.
+  - Agent B: `PhasePrismReplay.swift` and `PhasePrismReplayTests.swift`.
+  - Agent C: `PhasePrismSolverTests.swift`.
+  - The lead owns the READMEs and the documents, plus installation, every run, every pin, every tick and every
+    commit. No shared VisualCore file changes, so the API baseline must stay unchanged.
+- **Fixtures:** the R03-G08-01 fixtures (`PhasePrismLevelTests.fxSmall()`, `PhasePrismCrystalTests.big()`, its
+  `vectors`, `sizes` and `plain*` levels, and `PrismCounterexampleFixture.small(phases:harmonic:)`,
+  `oneHarmonic(certifiedImpossible:allowedB:)`, `recombine()` with `allSettings`, `fewestMoves`, `reached`,
+  `commitAtStart`, `physicallySolves`; all internal and read-only) and small levels written in Swift in the new test
+  files, at most 4,096 settings each.
+  - There is no random source: every "seed" is a fixed literal level.
+  - Values are pinned by the RECORD rule: the test prints the value and records an issue until the lead pins it after
+    two agreeing host runs.
+  - No placeholder levels, and no generation runs.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0802-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
+  `Packages/ExperiencesRound03/PhasePrism` tree last changed at e69cde36b (R03-G08-01 T-022/T-023, recorded
+  f44f3943e), and which R03-G08-01 attestations (`converge-math-host`, `converge-core-27/26`, `ci-mirror`,
+  `reference-1/2`) ran on that tree. No new run on an unchanged commit (faster gates); the VisualCore host baseline is
+  rerun here (`baseline-host`, T-013) only if no R03-G08-01 full baseline ran on e69cde36b or later.
+
+## Phase 2: Foundational — the board rule (blocks every story)
+
+- [ ] T-R03G0802-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift`
+  (agent A), additively in an extension, per research P10 and clarification 8: |phases| = chamber count,
+  |harmonics| = packet count, fixed chambers at their phase, adjustable phases in 0 … 3, every harmonic in its packet's
+  allowed list. The puzzle body, the judgement and every R03-G08-01 pin stay unchanged (FR-R03G0802-007).
+
+## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
+
+- [ ] T-R03G0802-003 [P] [US1] [US2] Write the tests first (agent C) in
+  `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismSolverTests.swift`:
+  - `isBoard` accepts every start and every setting of the brute force, and refuses a moved fixed chamber, a phase of
+    4 or −1, a harmonic outside its list, a wrong chamber count and a wrong packet count;
+  - on every R03-G08-01 fixture and counterexample level with at most 4,096 settings and at least 20 small fixed
+    levels, the result kind, target, move count, changed variables and solution count equal a brute force over every
+    domain index vector (through `setting(_:values:)`, judged with `physicalJudge == .solved` only), costed by
+    `dialSteps` with ties broken by changed variables and then the vector (FR-001 … 003, SC-001);
+  - Σ of the solver's costs equals `PhasePrismCrystal.dialSteps(level, from: start, to: target)` for every witness;
+  - every witness's moves are accepted one by one by `PhasePrismPuzzle.apply` from the start and end at the target,
+    in the order of clarification 4 (variables order, each `RingTurns.plan`, +1 on a tie) (FR-004);
+  - acceptance scenario 1: `r03-g08-fx-small` gives harmonic(B, −1), phase(c0, +1), phase(c1, −1);
+  - counterexamples (SC-008): `r03-g08-cx-one-harmonic` gives `unsolvable` (count 0) with a certificate; its `-b`
+    variant (B allowed 1 … 4) is unique with harmonic(B, +1) ×2 then phase(c0, −1); `r03-g08-cx-recombine` is unique
+    at (2, 0) with phase(c0, +1), phase(c1, −1) and is not `trivial`; the half-bead start (0, 2, 3; B = 2) gives
+    harmonic(B, −1), phase(c1, −1);
+  - pruning equals plain enumeration (`checkAtFullDepth: true`) on every small level (SC-002);
+  - budget cases (SC-003): an over-budget level gives `undecided(work: budget)` for budgets 1 … 16, and with an ample
+    budget its result; a physically solved start gives `trivial` with 0 moves;
+  - at least 4 refusals carry `r3-g08.solver` (FR-011): budget 0, budget 100,000,001, a start of the wrong shape and a
+    start that is not a board (budget checked first when both are wrong);
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
+- [ ] T-R03G0802-004 [US1] [US2] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismSolver.swift` (agent A)
+  per the contract and research P1 … P5, P11, P12 over `ProductSearch`, `CheapestSolution`, `PuzzleContrast` and
+  `RingTurns`:
+  - the variables of `PhasePrismCrystal.variables(level)`, each with domain size `domain(level, v).count`;
+  - `violated(prefix)` = `firstViolation(level, prefix:)` at every depth;
+  - the cost table `RingTurns.distance(from: startIndex, to: v, count: size)`; the certificate kept up to 65,536
+    entries, else nil; counts never saturate (≤ 1,000,000); default budget 4,000,000, maximum 100,000,000;
+  - the target re-judged by the full `firstViolation` and `physicalJudge`; a disagreement reports `undecided`;
+  - the contrast per P8. Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
+    PhasePrismCoreTests`; the R03-G08-01 pins hold in the same run.
+
+## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
+
+- [ ] T-R03G0802-005 [P] [US3] [US4] Write the tests first (agent B) in
+  `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismReplayTests.swift`:
+  - every certificate of the small levels (and of `r03-g08-cx-one-harmonic`) is accepted by `verifyCertificate`,
+    which returns the brute-force count; a unique level (count 1) and a multi-solution level are proven (SC-004);
+  - tampered certificates are refused (at least 3): a dead end whose packet some completion delivers, a gap, an
+    overlap, a listed solution that is not solved, and wrong domain sizes;
+  - every contrast is listed by `moves(in:)`, accepted by `apply`, is not solved, and its reason equals
+    `physicalJudge` of its setting; where witness moves + 1 < budget and the level is not `certifiedImpossible`, the
+    witness actions, the contrast as one action and a commit give exactly a failed commit with that reason (SC-005);
+  - one level reports `noContrast`;
+  - `verify` is true for every witness within budget, and false for a dropped move, a target off by one phase, a
+    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
+- [ ] T-R03G0802-006 [US3] [US4] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismReplay.swift` (agent B)
+  per the contract and research P6, P7: `actions(for:)` (ticks 1 … n, commit n + 1), `verify` (puzzle replay and play
+  replay), and `verifyCertificate` through `RefutationChecker.verify` with `PhasePrismCrystal.violates` per named
+  packet and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+
+## Phase 5: User Story 5 — replay digest and pipeline (P2)
+
+- [ ] T-R03G0802-007 [US5] Add the replay-digest and pipeline tests to `PhasePrismReplayTests.swift` (agent B), and
+  `digest` and `pipelineParts` to `PhasePrismReplay.swift`:
+  - the digest of a fixed 20-action list on `r03-g08-fx-small` is pinned by the RECORD rule. The list mixes turns, a
+    rejected action, undo, redo, restart and commit (FR-010);
+  - one changed action changes the digest;
+  - the digest equals `FingerprintChain.digest` of the fingerprints collected by hand;
+  - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
+    count on at least 5 small levels (SC-007);
+  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
+
+## Phase 6: Platforms, CI, regression and close
+
+- [ ] T-R03G0802-008 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+  scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
+  --destination sim-27.2|sim-26.5 --action test --only-testing PhasePrismCoreTests`; the digest pin holds on both.
+- [ ] T-R03G0802-009 (lead) Confirm the API baseline is unchanged (`--name api -- python3
+  scripts/check_public_api.py`), that Phase Prism has no package manifest yet, and that CI half b's filter already
+  names `PhasePrism`; run that half locally (`--name ci-mirror`).
+- [ ] T-R03G0802-010 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Packages/ExperiencesRound03/PhasePrism`.
+- [ ] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [ ] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
+  R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+- [ ] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and,
+  only if T-001 found no full VisualCore baseline on e69cde36b or later, `--name baseline-host -- swift test
+  --package-path Packages/VisualCore`.
+- [ ] T-R03G0802-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record.
+
+No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
+ImplementationLock-100; device evidence for R03-G08 is scheduled in the D1 → D3 campaign after the round lock.
+
+## Dependencies and parallel work
+
+001 → 002 (A) → {003 → 004 (C, A); 005 → 006 → 007 (B)} → 008 … 014.
+
+Agents A, B and C draft in parallel against the contract, because B and C depend only on the contract's signatures.
+The lead installs in order: A, C, B. No agent builds or commits, and no two agents share a file. The MVP is the board
+rule with User Stories 1 and 2.
+
+Coverage:
+
+| Requirements | Tasks |
+|---|---|
+| FR-R03G0802-001, 002, 003, 004, 005, 006 | 003, 004 |
+| FR-R03G0802-007 | 002, 003 |
+| FR-R03G0802-008 | 004, 005 |
+| FR-R03G0802-009 | 005, 006 |
+| FR-R03G0802-010, 012 | 007 |
+| FR-R03G0802-011 | 003, 004 |
+| SC-R03G0802-001 … 003, 008 | 003, 004 |
+| SC-R03G0802-004, 005 | 005, 006 |
+| SC-R03G0802-006, 007 | 007, 008 |
