@@ -221,8 +221,8 @@ Cross-checked against the committed signatures of `ProductSearch.run`, `Refutati
   API baseline and the VisualCore README. Use them in `PhasePrismCrystal` (`quarter` and the allowed-list step); every
   pin stays unchanged on the host and both simulators (`--name converge-core-27`, `--name converge-core-26`,
   `--name converge-math-host`). per owner reuse rule 13 (partial)
-- [ ] T-R03G0801-024 Update `contracts/phase-prism-core.md` to the shipped names: `PrismRejection` (reason
+- [X] T-R03G0801-024 Update `contracts/phase-prism-core.md` to the shipped names: `PrismRejection` (reason
   `PrismRejectReason`, cue `PrismCue`), `struct PhasePrismPuzzle` with `PrismMove`, and the extra public members
   `physicalJudge`, `setting(_:values:)`, `stepped`, `dialSteps`, `PrismJudgement.canonicalText`,
   `PrismOutcome.canonicalText`/`hasEnded`, `PrismSetting.canonicalLine`, `PhasePrismLevel.settingCount`. Each change
-  goes in the analyze amendment log. per contracts/phase-prism-core.md (partial)
+  goes in the analyze amendment log. per contracts/phase-prism-core.md (partial) — Verified 2026-12-06: 2026-12-06: contract shows PrismRejection, PrismRejectReason, PrismCue, struct PhasePrismPuzzle, PrismMove and the added members; convergence amendment recorded
