@@ -40,4 +40,25 @@ public enum RingTurns {
         if forward <= backward { return (delta: 1, count: forward) }
         return (delta: -1, count: backward)
     }
+
+    /// The position `value` taken onto the ring of `count` positions: ((value mod count) + count) mod count, the
+    /// non-negative remainder that the ring games each wrote by hand (lifted for R03-G08-01, owner reuse ruling).
+    ///
+    /// Range: `count` ≥ 1 (a precondition); any `value`. The result lies in 0 … count − 1 and agrees with `value`
+    /// modulo `count`; it is always 0 when `count` is 1. Exact and deterministic; cost O(1).
+    public static func wrapped(_ value: Int, count: Int) -> Int {
+        precondition(count >= 1, "a ring has at least one position")
+        return (value % count + count) % count
+    }
+
+    /// The position one turn of `direction` from `position` on a ring of `count` positions:
+    /// ``wrapped(_:count:)`` of position + direction, so the last position steps +1 onto 0 and 0 steps −1 onto
+    /// count − 1.
+    ///
+    /// Range: `count` ≥ 1 (a precondition); `direction` is normally +1 or −1, though any value whose sum with
+    /// `position` fits an `Int` is wrapped the same way. The result lies in 0 … count − 1. Exact and deterministic;
+    /// cost O(1).
+    public static func stepped(_ position: Int, direction: Int, count: Int) -> Int {
+        wrapped(position + direction, count: count)
+    }
 }

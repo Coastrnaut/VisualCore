@@ -201,7 +201,9 @@ layouts; used by Interactive Anatomy (A17).
 distance min(d, n − d) for d = (to − from) mod n, and `plan(from:to:count:)` gives the single turns the shorter way
 round, (+1, d) when d ≤ n − d (an exact half and d = 0 turn +1) and (−1, n − d) otherwise. Both require n ≥ 1 and
 cost O(1). Harmonic Helix, Ripple Clockwork (its dials) and Prism Symphony forward their ring arithmetic to it with
-every pin unchanged, and Harmonic Archipelago's solver uses it.
+every pin unchanged, and Harmonic Archipelago's solver uses it. `wrapped(_:count:)` (the non-negative remainder) and
+`stepped(_:direction:count:)` (one ±1 turn that wraps) were added for R03-G08-01, 2026-12-06; Phase Prism's phase
+dials and harmonic lists step through them, and its `dialSteps` sums `distance` over the dials.
 
 **Quarter-turn optics** (`VisualCoreMath`, R03-G08-01, 2026-12-06): `QuarterTurnOptics.propagate(lanes:source:layers:)`
 sends unit light from a source lane through layers of couplers, each joining lanes l and l + 1 at a phase p (mod 4).

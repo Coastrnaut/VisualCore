@@ -2178,6 +2178,7 @@ VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, 
 VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
 VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?
+VisualCoreMath | func | public static func stepped(_ position: Int, direction: Int, count: Int) -> Int
 VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
@@ -2186,6 +2187,7 @@ VisualCoreMath | func | public static func trueAnomaly(eccentricAnomaly bigE: Do
 VisualCoreMath | func | public static func trueAnomaly(hyperbolicAnomaly h: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func vector(_ value: SIMD3<Double>) -> String
 VisualCoreMath | func | public static func verdict(distanceSquared: Double, radius: Double,
+VisualCoreMath | func | public static func wrapped(_ value: Int, count: Int) -> Int
 VisualCoreMath | func | public static func wrapped(_ x: Double, modulus: Double) throws(NumericError) -> Double
 VisualCoreMath | init | public init(_ a: Vec2, _ b: Vec2)
 VisualCoreMath | init | public init(_ a: Vec3, _ b: Vec3) throws(SegmentError)

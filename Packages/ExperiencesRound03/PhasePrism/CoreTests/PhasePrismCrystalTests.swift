@@ -697,4 +697,43 @@ import VisualCoreSimulation
         #expect(walk?.boards == 768, "768 boards stay under the limit")
         #expect(Crystal.judgementDigest(four) == StableHash.sha256Hex(Array((walk?.text ?? "").utf8)))
     }
+
+    /// T-R03G0801-022: `dialSteps` from the start equals the breadth-first move count of the puzzle to every board
+    /// reachable on fx-small (192 boards), and refuses settings of another shape, a changed fixed chamber and a
+    /// harmonic outside its list.
+    @Test func dialStepsEqualTheBreadthFirstMoveCount() throws {
+        let small: Level = try Fixtures.fxSmall()
+        let puzzle: PhasePrismPuzzle = PhasePrismPuzzle(level: small)
+        let start: PrismSetting = small.startSetting
+        var depth: [PrismSetting: Int] = [start: 0]
+        var frontier: [PrismSetting] = [start]
+        while !frontier.isEmpty {
+            var next: [PrismSetting] = []
+            for board in frontier {
+                for move in puzzle.moves(in: board) {
+                    guard let after = puzzle.apply(move, to: board), depth[after] == nil else { continue }
+                    depth[after] = depth[board]! + 1
+                    next.append(after)
+                }
+            }
+            frontier = next
+        }
+        #expect(depth.count == 192)
+        for (board, moves) in depth {
+            let steps: Int? = PhasePrismCrystal.dialSteps(small, from: start, to: board)
+            #expect(steps == moves, "board \(board.canonicalLine)")
+            let back: Int? = PhasePrismCrystal.dialSteps(small, from: board, to: start)
+            #expect(back == moves, "board \(board.canonicalLine)")
+        }
+        let short: PrismSetting = PrismSetting(phases: Array(start.phases.dropLast()), harmonics: start.harmonics)
+        #expect(PhasePrismCrystal.dialSteps(small, from: start, to: short) == nil)
+        var foreign: PrismSetting = start
+        foreign.harmonics[0] = 99
+        #expect(PhasePrismCrystal.dialSteps(small, from: start, to: foreign) == nil)
+        if let fixed = small.chambers.firstIndex(where: { !$0.adjustable }) {
+            var turned: PrismSetting = start
+            turned.phases[fixed] = (turned.phases[fixed] + 1) % 4
+            #expect(PhasePrismCrystal.dialSteps(small, from: start, to: turned) == nil)
+        }
+    }
 }

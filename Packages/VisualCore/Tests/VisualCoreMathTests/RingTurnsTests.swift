@@ -112,4 +112,38 @@ import Testing
             }
         }
     }
+
+    @Test func wrappedIsTheNonNegativeRemainder() {
+        for n in 1...16 {
+            for value in (-3 * n)...(3 * n) {
+                let w: Int = RingTurns.wrapped(value, count: n)
+                #expect(w >= 0 && w < n, "n \(n) value \(value)")
+                #expect((value - w) % n == 0, "n \(n) value \(value)")
+                #expect(w == Self.wrapped(value, n), "n \(n) value \(value)")
+            }
+        }
+        #expect(RingTurns.wrapped(-1, count: 4) == 3)
+        #expect(RingTurns.wrapped(-9, count: 1) == 0)
+    }
+
+    @Test func steppedWrapsAndAgreesWithPlan() {
+        for n in 1...16 {
+            for position in 0..<n {
+                let forward: Int = RingTurns.stepped(position, direction: 1, count: n)
+                let backward: Int = RingTurns.stepped(position, direction: -1, count: n)
+                #expect(forward == (position + 1) % n, "n \(n) position \(position)")
+                #expect(backward == (position + n - 1) % n, "n \(n) position \(position)")
+                #expect(RingTurns.stepped(forward, direction: -1, count: n) == position, "n \(n) position \(position)")
+                // Walking the plan's turns lands on the target.
+                for target in 0..<n {
+                    let plan: (delta: Int, count: Int) = RingTurns.plan(from: position, to: target, count: n)
+                    var at: Int = position
+                    for _ in 0..<plan.count { at = RingTurns.stepped(at, direction: plan.delta, count: n) }
+                    #expect(at == target, "n \(n) from \(position) to \(target)")
+                }
+            }
+        }
+        #expect(RingTurns.stepped(3, direction: 1, count: 4) == 0)
+        #expect(RingTurns.stepped(0, direction: -1, count: 4) == 3)
+    }
 }

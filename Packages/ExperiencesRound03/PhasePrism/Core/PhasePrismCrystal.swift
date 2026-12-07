@@ -201,10 +201,45 @@ public enum PhasePrismCrystal {
             guard packet >= 0, packet < level.packets.count, level.packets[packet].isAdjustable else { return nil }
             let allowed: [Int] = level.packets[packet].allowed
             guard let position = allowed.firstIndex(of: setting.harmonics[packet]) else { return nil }
-            let next: Int = ((position + direction) % allowed.count + allowed.count) % allowed.count
-            result.harmonics[packet] = allowed[next]
+            result.harmonics[packet] = allowed[RingTurns.stepped(position, direction: direction, count: allowed.count)]
         }
         return result
+    }
+
+    /// The fewest ±1 dial steps that turn setting `from` into setting `to`: the sum over the adjustable chambers of
+    /// `RingTurns.distance` on the ring of 4 phases, plus the sum over the adjustable packets of `RingTurns.distance`
+    /// between the two harmonics' indices in the sorted allowed list (a ring of |allowed| entries). Every variable
+    /// turns on its own, so this equals the shortest move count of ``PhasePrismPuzzle`` between the two settings.
+    ///
+    /// Nil when either setting has another length than the level's, a fixed chamber or a one-harmonic packet differs
+    /// between them, or a harmonic is not in its allowed list. Phases are taken modulo 4.
+    ///
+    /// Cost: O(chambers + packets · |allowed|). Deterministic; never traps.
+    public static func dialSteps(_ level: PhasePrismLevel, from: PrismSetting, to: PrismSetting) -> Int? {
+        let chambers: Int = level.chambers.count
+        let packets: Int = level.packets.count
+        guard from.phases.count == chambers, to.phases.count == chambers,
+              from.harmonics.count == packets, to.harmonics.count == packets else { return nil }
+        var steps: Int = 0
+        for (index, chamber) in level.chambers.enumerated() {
+            let start: Int = quarter(from.phases[index])
+            let end: Int = quarter(to.phases[index])
+            if chamber.adjustable {
+                steps += RingTurns.distance(from: start, to: end, count: 4)
+            } else if start != end {
+                return nil
+            }
+        }
+        for (index, packet) in level.packets.enumerated() {
+            guard let start = packet.allowed.firstIndex(of: from.harmonics[index]),
+                  let end = packet.allowed.firstIndex(of: to.harmonics[index]) else { return nil }
+            if packet.isAdjustable {
+                steps += RingTurns.distance(from: start, to: end, count: packet.allowed.count)
+            } else if start != end {
+                return nil
+            }
+        }
+        return steps
     }
 
     /// Whether packet `constraint` is judged by the search prefix `prefix` (see the file header) and fails there.
@@ -270,7 +305,7 @@ public enum PhasePrismCrystal {
 
     /// `value` mod 4 with a non-negative remainder.
     private static func quarter(_ value: Int) -> Int {
-        ((value % 4) + 4) % 4
+        RingTurns.wrapped(value, count: 4)
     }
 
     /// The first failure of packet `packet` alone (its beads in order, then the traps in index order), or nil.
