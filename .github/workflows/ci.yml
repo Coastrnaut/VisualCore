@@ -287,8 +287,9 @@ jobs:
         include:
           - group: a
             filter: 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'
+          # R03-G08-01: PhasePrism (core only) joins the lighter half b.
           - group: b
-            filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
+            filter: 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain

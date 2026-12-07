@@ -146,9 +146,9 @@
     PhasePrismCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/QuarterTurnOpticsTests`. — Verified 2026-12-06: 2026-12-06: pins (fx-small fingerprint 3a36b5ca…, readout 0adf4b83…, digest 884f981c…, chain 3343ae03…) equal on host and both simulators; checks core-27, core-26, math-27, math-26 exit 0
-- [ ] T-R03G0801-016 (lead) Add `PhasePrism` to half b of the "ExperiencesRound03 host tests" filter in
+- [X] T-R03G0801-016 (lead) Add `PhasePrism` to half b of the "ExperiencesRound03 host tests" filter in
   `.github/workflows/ci.yml` (research P6) and run the covering command locally: `--name ci-mirror -- swift test
-  --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`.
+  --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`. — Verified 2026-12-06: 2026-12-06: PhasePrism in half b of ci.yml; check ci-mirror exit 0
 - [X] T-R03G0801-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/PhasePrism`. The shared optics' own `///` docs are proven by `api`. — Verified 2026-12-06: 2026-12-06: check documented-api exit 0
 - [ ] T-R03G0801-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
