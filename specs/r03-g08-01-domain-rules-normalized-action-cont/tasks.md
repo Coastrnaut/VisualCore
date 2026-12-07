@@ -20,8 +20,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0801-001 Baseline: record the last VisualCore host-full run (`X-R03-G07.visualcore-host`) against the
-  last change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit.
+- [X] T-R03G0801-001 Baseline: record the last VisualCore host-full run (`X-R03-G07.visualcore-host`) against the
+  last change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit. — Verified 2026-12-06: Verified 2026-12-06: Packages/VisualCore sources last changed at ef8a5d899, before X-R03-G07.visualcore-host exit 0; the follow-through's VisualCore test edits are covered by X-R03-G07.followthrough-catalog exit 0; no baseline rerun
 - [ ] T-R03G0801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PhasePrismCore`, the target `PhasePrismCore` (path `PhasePrism/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PhasePrismCoreTests` (path `PhasePrism/CoreTests`), with an "R03-G08-01"
