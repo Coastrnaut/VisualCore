@@ -30,8 +30,9 @@
 - [ ] T-R03G0802-001 Baseline (lead): record from `git log` that `Packages/VisualCore` and the
   `Packages/ExperiencesRound03/PhasePrism` tree last changed at e69cde36b (R03-G08-01 T-022/T-023, recorded
   f44f3943e), and which R03-G08-01 attestations (`converge-math-host`, `converge-core-27/26`, `ci-mirror`,
-  `reference-1/2`) ran on that tree. No new run on an unchanged commit (faster gates); the VisualCore host baseline is
-  rerun here (`baseline-host`, T-013) only if no R03-G08-01 full baseline ran on e69cde36b or later.
+  `reference-1/2`) ran on that tree. No new run on an unchanged commit (faster gates). The R03-G08-01 `baseline-host`
+  started at 00:34:56 UTC, before e69cde36b (00:41:08 UTC) changed `RingTurns`, so the full VisualCore host baseline is
+  rerun here (`baseline-host`, T-013; analysis A1).
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
@@ -119,9 +120,9 @@
 - [ ] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
   R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
-- [ ] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and,
-  only if T-001 found no full VisualCore baseline on e69cde36b or later, `--name baseline-host -- swift test
-  --package-path Packages/VisualCore`.
+- [ ] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
+  the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`, analysis
+  A1), never while a host chunk of another check runs.
 - [ ] T-R03G0802-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
