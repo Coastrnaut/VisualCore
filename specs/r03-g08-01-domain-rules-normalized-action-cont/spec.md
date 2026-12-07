@@ -116,7 +116,27 @@ beads on crystal facets.
 
 ### Session 2026-12-06
 
-(Filled by `/speckit-clarify`.)
+All five questions were answered autonomously with the recommended option (owner delegation); rendering, persistence,
+catalog, camera and gesture questions belong to R03-G08-03 … 08 and are not decided here.
+
+- Q: Does a commit that does not solve end the level? → A: No. A commit always returns the judgement; only a solved
+  commit (or one on a `certifiedImpossible` level, which reports `impossible`) ends play, and a failed commit leaves the
+  setting, moves and undo history as they were so the player can keep tuning. Rejected: every commit ends the level
+  (punishing, against "retry always supported"); commit only when the budget is spent (hides the reason).
+- Q: May the player still commit when the move budget is spent? → A: Yes. The budget refuses only dial steps
+  (`budgetExhausted`); commit, undo, redo and restart are never refused for the budget, and undo gives the move back.
+  Rejected: an automatic failed outcome at the last move (the player could not see the reason first).
+- Q: Is restart undoable, and does it cost a move? → A: Restart returns the setting to the level's start and the moves
+  to 0, costs nothing and is one undoable step (undo after restart restores the setting and moves before it). Rejected:
+  restart clears history (an accidental restart would lose the work).
+- Q: Does a harmonic dial wrap around its allowed list? → A: Yes. A harmonic step moves to the next or previous entry
+  of the sorted allowed list cyclically, as a ring of that many entries (`RingTurns`); a phase step wraps on the ring of
+  4. Rejected: clamping at the ends (two different dial behaviours in one crystal).
+- Q: How are adjustable chambers that no light reaches counted? → A: Every adjustable variable counts in the setting
+  space and the move distance, so a chamber no packet ever reaches makes every solution non-unique (4 equal settings).
+  The kernel reports this honestly through the certificate's solution count; the compiler of R03-G08-03 refuses such
+  levels. Rejected: hiding silent chambers from the setting (the player would see a dial that seems to matter).
+
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -234,6 +254,9 @@ the start and solution fingerprints and repeat the enumeration.
 - An action with a non-increasing tick, on an ended level, with nothing to undo or nothing to redo is refused with cue
   `none`.
 - A level whose every setting is refuted must carry `certifiedImpossible: true`; committing then reports `impossible`.
+- An adjustable chamber that no packet reaches in any setting makes every solution non-unique; the kernel counts it,
+  and R03-G08-03 refuses such levels.
+- With the budget spent, commit, undo, redo and restart still work; only dial steps are refused.
 - A NaN or infinite value cannot occur: there is no floating-point value in the kernel; integer overflow is excluded by
   the limits (amplitudes are bounded by 2^layers in each component).
 
@@ -264,7 +287,8 @@ the start and solution fingerprints and repeat the enumeration.
   restart, commit) with a stable control id, a tick and a direction ±1; rejections MUST carry a reason and a cue and
   leave the state unchanged.
 - **FR-R03G0801-009**: Play MUST provide undo and redo by snapshot (every chamber's phase, every packet's harmonic and
-  the moves spent), restart to the level's start, and a budget check before any dial step.
+  the moves spent), an undoable restart to the level's start that resets the moves to 0, and a budget check before any
+  dial step only; a failed commit MUST leave play open, and a solved commit MUST end it.
 - **FR-R03G0801-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g08-phase-prism`, moves as the
   ±1 dial steps, and the outcome of decision 8.
 - **FR-R03G0801-011**: A replay of an action list MUST reproduce the same state fingerprints on every platform; a
