@@ -303,15 +303,17 @@ and both simulators, and one changed action gives a different digest.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-R03G0802-001**: For every R03-G08-01 fixture and counterexample level and at least 20 small fixed levels, the
-  verdict, turn count and solution count equal an independent brute force, and every witness passes the checker.
+- **SC-R03G0802-001**: For every R03-G08-01 fixture and counterexample level and at least 20 small fixed levels (each
+  at most 4,096 settings), the verdict, turn count and solution count equal an independent brute force, and every
+  witness passes the checker.
 - **SC-R03G0802-002**: The pruning search equals a plain enumeration on 100% of the small levels.
 - **SC-R03G0802-003**: The budget is honoured: a fixed level returns `undecided` at a budget below its need and its
   result at the default, with the reported work equal to the counted nodes; budgets 0 and 100,000,001 are refused.
 - **SC-R03G0802-004**: Every certificate of the small levels is accepted and proves the brute-force count; 3 tampered
   certificates are refused.
 - **SC-R03G0802-005**: Every reported contrast's reason equals the physical judgement of the contrast setting; on every
-  eligible fixture the play commit after the contrast reports exactly that reason.
+  eligible fixture the play commit after the contrast reports exactly that reason; one level (an adjustable chamber
+  outside every packet's cone) reports `noContrast`.
 - **SC-R03G0802-006**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms (host,
   iOS 27.2 and 26.5 simulators), and one changed action changes it.
 - **SC-R03G0802-007**: `PuzzleValidator.certify` agrees with the solver (valid, shortest equal to the turn count) on
