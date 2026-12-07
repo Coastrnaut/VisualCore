@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g07.bessel-fountain",
+    "--runtime",
+    "26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g07.bessel-fountain --runtime 26",
+  "elapsed_seconds": 50.201,
+  "exit_code": 0,
+  "finished": "2026-12-06T23:57:49+00:00",
+  "gate": "X-R03-G07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G07.sim26.log",
+  "log_sha256": "af5c8fbcbe8b43e1d20c69b4c05c6d95094dc712020079772f50223a1cde121f",
+  "name": "sim26",
+  "started": "2026-12-06T23:56:59+00:00",
+  "timed_out": false
+}
