@@ -50,7 +50,7 @@
   "schema": 1,
   "sequences": [{"name": "…", "solves": ["pp-001", "…"], "open": ["pp-001", "…"]}],
   "valid": [{"name": "…", "progress": {…}, "sha256": "<64 hex>"}],
-  "malformed": [{"name": "…", "progress": {…}, "error": "unknownLevel|duplicate|unaidedUnsolved|notACard|step"}]
+  "malformed": [{"name": "…", "progress": {…}, "error": "schema|unknownLevel|duplicate|unaidedNotSolved|tutorialStep"}]
 }
 ```
 
