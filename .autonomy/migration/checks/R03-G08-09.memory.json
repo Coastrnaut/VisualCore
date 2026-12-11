@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/phase_prism_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/phase_prism_regression.py --only memory",
+  "elapsed_seconds": 9.324,
+  "exit_code": 0,
+  "finished": "2026-12-11T07:51:31+00:00",
+  "gate": "R03-G08-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-09.memory.log",
+  "log_sha256": "6cfd249a3ee7e382505813db0e640d19330a64337c087cdf96be2b673a2bdc31",
+  "name": "memory",
+  "started": "2026-12-11T07:51:21+00:00",
+  "timed_out": false
+}
