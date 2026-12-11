@@ -81,6 +81,25 @@
 // beyond the shared ones; with the six light uniforms, `u_reach`, `u_rimColour`, `u_rim`, `u_wave`, `u_film`, `u_core`,
 // `u_warn`, `u_beat`, `u_counts`, `u_lens` and the three backdrop uniforms a part program declares at most 91 fragment
 // vectors, inside the ES 3.0 minimum of 224 (the vertex stage adds `u_mvp` and `u_eye`, 5 vectors).
+//
+// Highlight — feature R03-G09-06 T-R03G0906-023 (agent F) (US3; data-model.md §WaveglassShading highlight,
+// §Highlight coverage; contracts/interaction.md §PolarWaveglassExperience (iOS)): four more program classes draw a
+// highlighted part: `lensesHighlightProgram` 7, `gatesHighlightProgram` 8, `shardsHighlightProgram` 9 and
+// `rimHighlightProgram` 10, the lenses, gates, shards and rim sources with `#define PW_HIGHLIGHT` after their
+// `PW_PROGRAM` 3, 4, 1, 5. Only those four sources carry the highlight text (`highlightFunction` and the extra lines
+// of `partMain(highlight:)`, each inside `#ifdef PW_HIGHLIGHT`): they include `vc/highlight.glsl` and
+// `vc/saturate.glsl`, declare `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms`, the
+// code-range form) and add the six-argument overloads `pw_shadeLinear(…, hl)` and `pw_shade(…, hl)`, the twin of
+// `WaveglassShading.linear(…, highlight:)` term by term: s = min(hl, 1); every capped class (metal, disk, lensGlass,
+// pointer, beadMisplaced, beadStray, shardCrossed, shardFrost) adds s · role before its cap, which rises to
+// `SelectionHighlight.raisedCap` (max(cap, 0.40)); rim, beadHeld and gateHeld add s · role to the unhighlighted colour
+// and pass it through `vc_saturatedIfWhite` (twin `LitShading.saturatedIfWhite`); the roles are
+// `WaveglassShading.highlightRole`'s (steel, frosted, `u_rimColour`, gold, amber, the warning tint, cyan, frost);
+// hl ≤ 0 is the five-argument function. A fragment's strength is `vc_highlightCoveredRange(u_highlight,
+// u_highlightCode, u_highlightCodeHigh, code)` with code the fragment's decoded part code (lenses ÷ 8, gates and rim
+// ÷ 16, shards ÷ 32). The base sources 0 … 6 are byte for byte the R03-G09-05 text (no define, no highlight line), so
+// their programs, the five lit stills with nothing selected and the look digest are unchanged; 7 … 10 are appended to
+// `programOrder` and to the program table.
 #if os(iOS)
 import PolarWaveglassCore
 import PolarWaveglassScene
@@ -116,10 +135,27 @@ enum PolarWaveglassShaders {
     static let partPrograms: [Int] = [frameProgram, shardsProgram, diskProgram, lensesProgram, gatesProgram,
                                       rimProgram]
 
+    /// Program class of a highlighted lens part (R03-G09-06: `PW_PROGRAM` 3 with `PW_HIGHLIGHT`; the twist's codes
+    /// 0 … 1, the petal marks' code 2 or the amplitude marks' code 3).
+    static let lensesHighlightProgram: Int = 7
+    /// Program class of the highlighted gates part (`PW_PROGRAM` 4 with `PW_HIGHLIGHT`; one gate by its code g + 1).
+    static let gatesHighlightProgram: Int = 8
+    /// Program class of the highlighted shards part (`PW_PROGRAM` 1 with `PW_HIGHLIGHT`; one shard by its code s + 1).
+    static let shardsHighlightProgram: Int = 9
+    /// Program class of the highlighted rim part (`PW_PROGRAM` 5 with `PW_HIGHLIGHT`; one crest bead by its code
+    /// c + 1).
+    static let rimHighlightProgram: Int = 10
+
+    /// The highlight variant classes 7, 8, 9, 10 (R03-G09-06).
+    static let highlightPrograms: [Int] = [lensesHighlightProgram, gatesHighlightProgram, shardsHighlightProgram,
+                                           rimHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
-    /// frame, shards, disk, lenses, gates and rim (every part is opaque and depth tested).
+    /// frame, shards, disk, lenses, gates and rim (every part is opaque and depth tested); then (R03-G09-06) the
+    /// highlight variants of the lenses, gates, shards and rim (a variant draws only the one highlighted part).
     static let programOrder: [Int] = [backdropProgram, frameProgram, shardsProgram, diskProgram, lensesProgram,
-                                      gatesProgram, rimProgram]
+                                      gatesProgram, rimProgram, lensesHighlightProgram, gatesHighlightProgram,
+                                      shardsHighlightProgram, rimHighlightProgram]
 
     /// The program class of a part kind: frame → frame, shards → shards, disk → disk, lens → lenses, gates → gates,
     /// rim → rim. Cost: O(1). Deterministic.
@@ -132,6 +168,36 @@ enum PolarWaveglassShaders {
         case .gates: return gatesProgram
         case .rim: return rimProgram
         }
+    }
+
+    /// The highlight variant of program class `program` (R03-G09-06): lenses 3 → 7, gates 4 → 8, shards 1 → 9,
+    /// rim 5 → 10; every other class (frame, disk, backdrop, a highlight variant) unchanged. Cost: O(1).
+    /// Deterministic.
+    static func highlightVariant(of program: Int) -> Int {
+        switch program {
+        case lensesProgram: return lensesHighlightProgram
+        case gatesProgram: return gatesHighlightProgram
+        case shardsProgram: return shardsHighlightProgram
+        case rimProgram: return rimHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `PW_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 3, 8 → 4, 9 → 1,
+    /// 10 → 5); every other class is its own. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case lensesHighlightProgram: return lensesProgram
+        case gatesHighlightProgram: return gatesProgram
+        case shardsHighlightProgram: return shardsProgram
+        case rimHighlightProgram: return rimProgram
+        default: return program
+        }
+    }
+
+    /// Whether class `program` defines `PW_HIGHLIGHT` (7, 8, 9, 10; R03-G09-06). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        highlightPrograms.contains(program)
     }
 
     // MARK: Uniform names
@@ -180,6 +246,15 @@ enum PolarWaveglassShaders {
     static let backdropOuterUniform: String = "u_outer"
     /// `vec2` the backdrop's (radius, falloff), `RadialGradient.uniforms.shape`.
     static let backdropShapeUniform: String = "u_radial"
+    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G09-06; `HighlightUniforms.strength`); declared
+    /// only by the highlight variants 7 … 10.
+    static let highlightUniform: String = HighlightUniforms.strength
+    /// `float` the first part code the highlight covers (R03-G09-06; `HighlightUniforms.code`); declared only by the
+    /// highlight variants 7 … 10.
+    static let highlightCodeUniform: String = HighlightUniforms.code
+    /// `float` the last part code the highlight covers (R03-G09-06; `HighlightUniforms.codeHigh`); declared only by
+    /// the highlight variants 7 … 10.
+    static let highlightCodeHighUniform: String = HighlightUniforms.codeHigh
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -421,16 +496,155 @@ enum PolarWaveglassShaders {
         """
     }
 
-    /// The `main` of each part program (after `header`, the define, `rhoFunction` and `shadingFunction`): decodes the
-    /// class, ρ and the shimmer position for `PW_PROGRAM` (see the file header) and writes `vec4(pw_shade(…), 1)`
-    /// (opaque). Cost: O(source length) to build. Deterministic.
-    static var partMain: String {
+    /// The highlighted cap of a class whose unhighlighted cap is `cap`: `SelectionHighlight.raisedCap(cap)`
+    /// (max(cap, 0.40); R03-G09-06), as `WaveglassShading.linear(…, highlight:)` uses it. Cost: O(1).
+    /// Deterministic.
+    static func raisedCap(_ cap: Double) -> Double {
+        SelectionHighlight<Int>.raisedCap(cap)
+    }
+
+    /// The highlight shading of the variants 7 … 10 (R03-G09-06; after `shadingFunction`, all of it inside
+    /// `#ifdef PW_HIGHLIGHT`): the `vc/highlight.glsl` and `vc/saturate.glsl` includes, `vec3 pw_diskGlass(…)` (the
+    /// disk glass of `pw_disk` before its cap, `WaveglassShading.diskGlass`), `vec3 pw_shadeLinear(int cls, vec3 n,
+    /// vec3 v, float rho, float position, float hl)` (`WaveglassShading.linear(…, highlight:)`, term by term; hl ≤ 0
+    /// is the five-argument function) and `vec3 pw_shade(…, float hl)` (`WaveglassShading.color(…, highlight:)`).
+    /// A parity test may append it after `shadingFunction` with its own `#define PW_HIGHLIGHT`. Cost: O(source
+    /// length) to build. Deterministic.
+    static var highlightFunction: String {
+        let steel: String = lit(WaveglassShading.steel)
+        let frosted: String = lit(WaveglassShading.frosted)
+        return """
+        #ifdef PW_HIGHLIGHT
+        #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
+        // R03-G09-06: the disk glass with the film of ρ before its cap (`WaveglassShading.diskGlass`).
+        vec3 pw_diskGlass(vec3 base, vec3 spec, vec3 n, vec3 v, float rho) {
+            float thickness = u_film.x + (u_film.y - u_film.x) * rho;
+            vec3 glass = vc_glassColour(\(frosted), \(lit(albedo)), base, spec, n, v, \(lit(rimPower)),
+                \(lit(rimIntensity)), vec3(thickness, u_film.z, \(filmStrengthInGlass)), \(filmEdgeInGlass));
+        \(filmTerm)\
+            return glass;
+        }
+        // R03-G09-06: the linear colour of class cls with highlight strength hl (`WaveglassShading.linear(…,
+        // highlight:)`, term by term): s = min(hl, 1) times the class's role is added before the cap, a capped class's
+        // cap rises to max(cap, 0.40), and rim, beadHeld and gateHeld show their role at full saturation when the sum
+        // would draw white (`vc_saturatedIfWhite`); hl <= 0 is exactly the five-argument function.
+        vec3 pw_shadeLinear(int cls, vec3 n, vec3 v, float rho, float position, float hl) {
+            if (!(hl > 0.0)) {
+                return pw_shadeLinear(cls, n, v, rho, position);
+            }
+            float s = min(hl, 1.0);
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            vec3 lit = \(lit(albedo)) * base;
+            if (cls == \(cls(.disk))) {
+                return vc_capLuminance(pw_diskGlass(base, spec, n, v, rho) + \(frosted) * s,
+                    \(lit(raisedCap(glassCap))));
+            }
+            if (cls == \(cls(.lensGlass))) {
+                vec3 glass = vc_glassColour(\(frosted), \(lit(albedo)), base, spec, n, v, \(lit(rimPower)),
+                    \(lit(rimIntensity)), vec3(0.0, u_film.z, 0.0), 1.0);
+                return vc_capLuminance(glass + \(frosted) * s, \(lit(raisedCap(lensCap))));
+            }
+            if (cls == \(cls(.pointer))) {
+                vec3 role = \(frosted);
+                return vc_capLuminance(role * (lit + vec3(u_core.z)) + spec + role * s, \(lit(raisedCap(lensCap))));
+            }
+            if (cls == \(cls(.rim))) {
+                return vc_saturatedIfWhite(pw_shadeLinear(cls, n, v, rho, position) + u_rimColour * s, u_rimColour);
+            }
+            if (cls == \(cls(.beadHeld))) {
+                vec3 role = \(lit(WaveglassShading.gold));
+                return vc_saturatedIfWhite(pw_shadeLinear(cls, n, v, rho, position) + role * s, role);
+            }
+            if (cls == \(cls(.beadMisplaced))) {
+                vec3 role = \(lit(WaveglassShading.amber));
+                return vc_capLuminance(role * (lit + vec3(u_core.x)) + spec + role * s, \(lit(raisedCap(warnCap))));
+            }
+            if (cls == \(cls(.beadStray)) || cls == \(cls(.shardCrossed))) {
+                vec3 role = vc_glassTint(\(steel), \(lit(WaveglassShading.red)), u_warn);
+                return vc_capLuminance(role * lit + spec + role * s, \(lit(raisedCap(warnCap))));
+            }
+            if (cls == \(cls(.gateHeld))) {
+                vec3 role = \(lit(WaveglassShading.cyan));
+                return vc_saturatedIfWhite(pw_shadeLinear(cls, n, v, rho, position) + role * s, role);
+            }
+            if (cls == \(cls(.shardFrost))) {
+                vec3 role = \(lit(WaveglassShading.frost));
+                return vc_capLuminance(role * lit + spec + role * s, \(lit(raisedCap(metalCap))));
+            }
+            vec3 role = \(steel);
+            return vc_capLuminance(role * lit + spec + role * s, \(lit(raisedCap(metalCap))));
+        }
+        // R03-G09-06: the sRGB-encoded colour with highlight strength hl (`WaveglassShading.color(…, highlight:)`).
+        vec3 pw_shade(int cls, vec3 n, vec3 v, float rho, float position, float hl) {
+            return pw_fitEncode(pw_shadeLinear(cls, n, v, rho, position, hl));
+        }
+        #endif
+
+        """
+    }
+
+    /// The `main` of each part program (after `header`, the define(s), `rhoFunction`, `shadingFunction` and, in the
+    /// variants, `highlightFunction`): decodes the class, ρ and the shimmer position for `PW_PROGRAM` (see the file
+    /// header) and writes `vec4(pw_shade(…), 1)` (opaque). With `highlight` (the variants 7 … 10; R03-G09-06) it also
+    /// declares the three highlight uniforms and, before that write, shades a covered fragment
+    /// (`vc_highlightCoveredRange` of its part code) with `pw_shade(…, hs)`; both insertions sit inside
+    /// `#ifdef PW_HIGHLIGHT`. Without `highlight` the text is the R03-G09-05 `main` byte for byte.
+    /// Cost: O(source length) to build. Deterministic.
+    static func partMain(highlight: Bool) -> String {
+        partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + (highlight ? highlightGate : "") + partMainWrite
+    }
+
+    /// The highlight uniforms of the variants (inside `#ifdef PW_HIGHLIGHT`): strength, first and last covered code.
+    private static var highlightDeclarations: String {
+        """
+        #ifdef PW_HIGHLIGHT
+        uniform float \(highlightUniform);
+        uniform float \(highlightCodeUniform);
+        uniform float \(highlightCodeHighUniform);
+        #endif
+
+        """
+    }
+
+    /// The highlight gate of the variants (inside `#ifdef PW_HIGHLIGHT`, before the final write): the covered strength
+    /// hs of the fragment's part code (0 for a program without a code) and, when hs > 0, the highlighted colour and an
+    /// early return.
+    private static var highlightGate: String {
+        """
+        #ifdef PW_HIGHLIGHT
+        #if PW_PROGRAM == 1 || PW_PROGRAM == 3 || PW_PROGRAM == 4 || PW_PROGRAM == 5
+            float hs = vc_highlightCoveredRange(\(highlightUniform), \(highlightCodeUniform),
+                \(highlightCodeHighUniform), code);
+        #else
+            float hs = 0.0;
+        #endif
+            if (hs > 0.0) {
+                color = vec4(pw_shade(cls, v_normal, v_toViewer, rho, position, hs), 1.0);
+                return;
+            }
+        #endif
+
+        """
+    }
+
+    /// The first piece of `partMain(highlight:)`: the per-draw state uniforms of the R03-G09-05 `main`.
+    private static var partMainUniforms: String {
         """
         uniform float u_beads[\(beadSlots)];
         uniform float u_gates[\(gateSlots)];
         uniform float u_shards[\(shardSlots)];
         uniform vec3 u_counts;
         uniform vec3 u_lens;
+
+        """
+    }
+
+    /// The second piece of `partMain(highlight:)`: the inputs, the output and the decoding of the R03-G09-05 `main`.
+    private static var partMainDecode: String {
+        """
         in vec3 v_normal;
         in vec3 v_toViewer;
         in vec2 v_uv;
@@ -479,17 +693,31 @@ enum PolarWaveglassShaders {
                 cls = state == 0 ? \(cls(.beadHeld)) : (state == 1 ? \(cls(.beadMisplaced)) : \(cls(.beadStray)));
             }
         #endif
+
+        """
+    }
+
+    /// The last piece of `partMain(highlight:)`: the opaque write of the R03-G09-05 `main` and its closing brace.
+    private static var partMainWrite: String {
+        """
             color = vec4(pw_shade(cls, v_normal, v_toViewer, rho, position), 1.0);
         }
 
         """
     }
 
-    /// The fragment program of part program class `program` (0 frame, 1 shards, 2 disk, 3 lenses, 4 gates, 5 rim):
-    /// `header`, `#define PW_PROGRAM <program>`, `rhoFunction`, `shadingFunction` and the decoding `partMain`.
-    /// Cost: O(source length). Deterministic.
+    /// The fragment program of program class `program` (0 frame, 1 shards, 2 disk, 3 lenses, 4 gates, 5 rim):
+    /// `header`, `#define PW_PROGRAM <program>`, `rhoFunction`, `shadingFunction` and the decoding
+    /// `partMain(highlight: false)`, the R03-G09-05 text byte for byte; for a highlight variant 7 … 10 (R03-G09-06)
+    /// `header`, `#define PW_PROGRAM <base>`, `#define PW_HIGHLIGHT`, `rhoFunction`, `shadingFunction`,
+    /// `highlightFunction` and `partMain(highlight: true)`. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
-        header + "#define PW_PROGRAM \(program)\n" + rhoFunction + shadingFunction + partMain
+        guard isHighlightVariant(program) else {
+            return header + "#define PW_PROGRAM \(program)\n" + rhoFunction + shadingFunction
+                + partMain(highlight: false)
+        }
+        return header + "#define PW_PROGRAM \(baseProgram(of: program))\n#define PW_HIGHLIGHT\n" + rhoFunction
+            + shadingFunction + highlightFunction + partMain(highlight: true)
     }
 
     /// The backdrop fragment program: `header`, `rhoFunction`, `shadingFunction` and a `main` that writes
@@ -534,14 +762,19 @@ enum PolarWaveglassShaders {
         case gatesProgram: return "polar-waveglass-gates.frag"
         case rimProgram: return "polar-waveglass-rim.frag"
         case backdropProgram: return backdropFragmentName
+        case lensesHighlightProgram: return "polar-waveglass-lenses-highlight.frag"
+        case gatesHighlightProgram: return "polar-waveglass-gates-highlight.frag"
+        case shardsHighlightProgram: return "polar-waveglass-shards-highlight.frag"
+        case rimHighlightProgram: return "polar-waveglass-rim-highlight.frag"
         default: return "polar-waveglass-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5, the backdrop stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer
-    /// build throws and the drawing falls back (fail closed); an index outside 0 … 6 gives a fragment with an `#error`
-    /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
+    /// 0 … 5 and the highlight variants 7 … 10 (R03-G09-06), the backdrop stages for 6. When the expansion fails the
+    /// unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an
+    /// index outside 0 … 10 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use
+    /// (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -549,10 +782,11 @@ enum PolarWaveglassShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The seven programs (six part classes and the backdrop), expanded once.
+    /// The eleven programs (six part classes, the backdrop and, since R03-G09-06, the four highlight variants),
+    /// expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms {
+        for program in partPrograms + highlightPrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -627,6 +861,15 @@ enum PolarWaveglassShaders {
                                                record?.petalsAdjustable == true ? 1 : 0,
                                                record?.amplitudeAdjustable == true ? 1 : 0)
         program.setIfPresent(lensUniform, flags)
+    }
+
+    /// Writes the highlight uniforms of one highlight-variant draw (R03-G09-06): `u_highlight`, `u_highlightCode` and
+    /// `u_highlightCodeHigh` through `HighlightUniforms.set(_:strength:codes:)` (strength reduced to 0 … 1; all three
+    /// written on every call, so no draw inherits a previous draw's highlight; skipped where the program lacks them,
+    /// as in classes 0 … 6). Range: any strength and code range. Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, strength: Double, codes: ClosedRange<Int>) {
+        HighlightUniforms.set(program, strength: strength, codes: codes)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D5). Cost: O(1).

@@ -188,20 +188,20 @@
   - `PolarWaveglassReplay.digest` of each fixture's action list equals the pinned value, pinned after two agreeing host
     runs (SC-006);
   - `--name interaction-host-2`.
-- [ ] T-R03G0906-022 [P] [US4] (agent E) `Experience/PolarWaveglassInputView.swift` on `SceneInteractionView`: element
-  frames from the element pickables, the shared key titles and the focus rule.
-- [ ] T-R03G0906-023 [P] [US3] (agent F) Highlight in `PolarWaveglassShaders` and `PolarWaveglassLitDrawing`:
+- [X] T-R03G0906-022 [P] [US4] (agent E) `Experience/PolarWaveglassInputView.swift` on `SceneInteractionView`: element
+  frames from the element pickables, the shared key titles and the focus rule. — Verified 2026-12-11: PolarWaveglassInputView (agent E; driver state PolarWaveglassViewState) compiles and PolarWaveglassInputTests pass on iOS 27.2 (pw-input-27b) and iOS 26.5 (pw-input-26 exit 0); PROBE input-view keys=16, pw-081 elements=19.
+- [X] T-R03G0906-023 [P] [US3] (agent F) Highlight in `PolarWaveglassShaders` and `PolarWaveglassLitDrawing`:
   - variant classes 7 … 10 (`#define PW_HIGHLIGHT`) of the lens, gates, shards and rim programs, appended to the
     program order; base classes 0 … 6 are unchanged;
   - `HighlightUniforms.set(_:strength:codes:)` and `vc_highlightCoveredRange`;
   - `PolarWaveglassLitDrawing.setHighlight(_:gain:)`, moving only the highlighted part to its variant class with the
-    codes of data-model.md.
-- [ ] T-R03G0906-024 [US4] (agent G) `ExperienceTests/PolarWaveglassInputTests.swift` and the parity cases:
+    codes of data-model.md. — Verified 2026-12-11: variant classes 7-10 (PW_HIGHLIGHT) and setHighlight(_:gain:) (agent F); highlight parity grids (13 cases) in PolarWaveglassLookParityTests pass on both runtimes; base sources byte-identical (the five lit-still hashes unchanged); PROBE highlight-rebuild codings=0.
+- [X] T-R03G0906-024 [US4] (agent G) `ExperienceTests/PolarWaveglassInputTests.swift` and the parity cases:
   - touch bridging, key commands and accessibility elements;
   - a highlighted twist, petal and amplitude dial, crest, gate and shard within 2/255 of `WaveglassShading`;
   - the five R03-G09-05 lit stills unchanged with nothing selected, against their `SHA256SUMS` (SC-007);
   - in `selectionStills`, the rise of each selection over the plain frame on its changed pixels (luminance ≥ 0.05, or
-    mean saturation ≥ 0.05 for a white-fitted class), printed as `PROBE input-highlight <level> …`.
+    mean saturation ≥ 0.05 for a white-fitted class), printed as `PROBE input-highlight <level> …`. — Verified 2026-12-11: pw-input-27 failed to compile (switch without .spoke, crestValue level:), fixed; pw-input-27b and pw-input-26 exit 0 (22 tests, 3 suites); PROBE lines equal on both runtimes; rises: twist 0.34, petals 0.41-0.43, amplitude 0.41-0.43, crest 0.13-0.28, gate 0.40-0.41, shard 0.13-0.15; lit stills pw-001..081 unchanged.
 
   Expected on both runtimes (`--name pw-input-27`, `pw-input-26`).
 - [ ] T-R03G0906-025 (lead) Interaction transcripts on both simulator runtimes, with every PROBE line equal to the

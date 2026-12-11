@@ -49,6 +49,19 @@
 // `apply(_:reduceFlashing:to:)` come from those protocols' extensions. The glow of a governor step that keeps the
 // level's bloom is `applyVaried(_:reduceFlashing:to:)` (the shared `apply` takes the look's glow unscaled, because
 // `GlowLitScene.glow(of:)` is static and knows no variety).
+//
+// Highlight — feature R03-G09-06 T-R03G0906-023 (agent F) (US3; data-model.md §Highlight coverage;
+// contracts/interaction.md §PolarWaveglassExperience (iOS)): `setHighlight(_:gain:)` stores the selection in a shared
+// `SelectionHighlight<PolarSelection>` (strength `SelectionHighlight.strength(gain)`). A selected dial of lens i draws
+// lens part i in the lenses highlight variant 7 over the codes of that dial (twist 0 … 1: the centre and the pointer;
+// petals 2: the petal marks; amplitude 3: the amplitude marks); a selected crest c the rim part in the rim variant 10
+// with code c + 1 (its bead); a selected gate g the gates part in the gates variant 8 with code g + 1; a selected shard
+// s the shards part in the shards variant 9 with code s + 1. Only the highlighted part changes class (the shared
+// drawing rebuilds just its renderer; its coded mesh is kept); with nothing selected every part keeps its R03-G09-05
+// class and the picture is unchanged. `setHighlight` makes no GL call; every draw of a variant class writes
+// `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` through `HighlightUniforms.set(_:strength:codes:)`
+// (`PolarWaveglassShaders.setHighlight`). A lens, crest, gate or shard the drawn snapshot does not carry highlights
+// nothing. The flat fallback draws no highlight.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -135,7 +148,8 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
-    /// `programBuilds` counts the six part classes and the backdrop in use) and the seams. Cost: O(1).
+    /// `programBuilds` counts the six part classes, the backdrop and each highlight variant in use) and the seams.
+    /// Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<PolarWaveglassGeometryDrawing> { life }
 
     /// The shared per-key cache of coded part copies: a part is coded again only when its mesh changed.
@@ -144,6 +158,18 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
     var coded: [WaveglassLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
     var codings: Int { codedParts.codings }
+
+    /// The selected dial, crest, gate or shard whose part draws the highlight (internal; tests); nil for none. Set by
+    /// `setHighlight(_:gain:)`.
+    var highlighted: PolarSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    var highlightStrength: Double { selectionHighlight.strength }
+
+    /// The highlighted selection and its strength (R03-G09-06: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<PolarSelection> = .init()
+    /// The parts last handed to the shared drawing in their base program classes (`publishParts` moves the
+    /// highlighted one to its variant).
+    private var handed: [LitPart<WaveglassLitKey>] = []
 
     private let level: PolarWaveglassLevel
     private var cache: PolarSceneCache
@@ -223,6 +249,77 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
     /// Range: either value. Cost: O(1). Deterministic.
     public func setReduceFlashing(_ reduceFlashing: Bool) {
         self.reduceFlashing = reduceFlashing
+    }
+
+    /// Highlights `selection` with strength `SelectionHighlight.strength(gain)` from the next frame on (R03-G09-06
+    /// US3; `PolarInputSettings.highlightGain`), with the codes of data-model.md §Highlight coverage: a dial of lens i
+    /// its lens part in the variant class 7 (twist codes 0 … 1, petals 2, amplitude 3); a crest c the rim part in the
+    /// variant class 10 with code c + 1; a gate g the gates part in the variant class 8 with code g + 1; a shard s the
+    /// shards part in the variant class 9 with code s + 1. nil, a non-finite or non-positive gain highlights nothing
+    /// (the R03-G09-05 parts, classes and picture bit for bit); a lens, crest, gate or shard the drawn snapshot does
+    /// not carry highlights nothing. Only the part whose highlight changed is handed again (no mesh is coded again,
+    /// only its renderer is rebuilt on the next frame); no GL call is made here. While the drawing falls back to the
+    /// flat picture no highlight is drawn.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the highlight changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: PolarSelection?, gain: Double) {
+        let before: SelectionHighlight<PolarSelection> = selectionHighlight
+        selectionHighlight.set(selection, gain: gain)
+        if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// The highlight a draw of part (`kind`, `index`) writes (internal; tests): `highlight(_:strength:key:snapshot:)`
+    /// of the current selection over the handed snapshot. Cost: O(lenses). Deterministic.
+    func highlight(kind: PolarPartKind, index: Int) -> (strength: Double, codes: ClosedRange<Int>) {
+        Self.highlight(selectionHighlight.key, strength: selectionHighlight.strength,
+                       key: WaveglassLitKey(kind: kind, index: index), snapshot: snapshot)
+    }
+
+    /// The highlight of a part that draws none: strength 0 over the whole part (−1 … −1).
+    nonisolated static let noHighlight: (strength: Double, codes: ClosedRange<Int>) =
+        (0, HighlightUniforms.wholePart...HighlightUniforms.wholePart)
+
+    /// The lens codes a dial's highlight covers (data-model.md §Highlight coverage): twist 0 … 1 (the centre and the
+    /// pointer), petals 2 … 2 (the petal marks), amplitude 3 … 3 (the amplitude marks). Cost: O(1). Deterministic.
+    nonisolated static func lensCodes(_ dial: PolarDial) -> ClosedRange<Int> {
+        switch dial {
+        case .twist: return 0...1
+        case .petals: return 2...2
+        case .amplitude: return 3...3
+        }
+    }
+
+    /// The highlight of part `key` under `selection` at `strength` over `snapshot` (data-model.md §Highlight
+    /// coverage): lens part i for `.dial` of lens i with ``lensCodes(_:)`` when the snapshot has a record of lens i;
+    /// rim part 0 for `.crest(c)` with code c + 1 when c is one of the snapshot's crests and c + 1 <
+    /// `WaveglassPartCodes.rimScale`; gates part 0 for `.gate(g)` with code g + 1 when g is one of the snapshot's gates
+    /// and g + 1 < `WaveglassPartCodes.gateScale`; shards part 0 for `.shard(s)` with code s + 1 when s is one of the
+    /// snapshot's shards and s + 1 < `WaveglassPartCodes.shardScale`; ``noHighlight`` for every other part, the
+    /// backdrop, a strength of 0 and nothing selected.
+    ///
+    /// Range: strength 0 … 1 as given; codes −1 … −1, 0 … 1, or a single code 1 … scale − 1. Cost: O(lenses).
+    /// Deterministic.
+    nonisolated static func highlight(_ selection: PolarSelection?, strength: Double, key: WaveglassLitKey,
+                                      snapshot: PolarSceneSnapshot) -> (strength: Double, codes: ClosedRange<Int>) {
+        guard let selection, strength > 0, let kind = key.kind else { return noHighlight }
+        switch selection {
+        case .dial(let variable):
+            guard kind == .lens, key.index == variable.lens,
+                  lensRecord(variable.lens, in: snapshot) != nil else { return noHighlight }
+            return (strength, lensCodes(variable.dial))
+        case .crest(let crest):
+            guard kind == .rim, key.index == 0, crest >= 0, crest < snapshot.rim.crests.count,
+                  crest + 1 < WaveglassPartCodes.rimScale else { return noHighlight }
+            return (strength, (crest + 1)...(crest + 1))
+        case .gate(let gate):
+            guard kind == .gates, key.index == 0, gate >= 0, gate < snapshot.gates.count,
+                  gate + 1 < WaveglassPartCodes.gateScale else { return noHighlight }
+            return (strength, (gate + 1)...(gate + 1))
+        case .shard(let shard):
+            guard kind == .shards, key.index == 0, shard >= 0, shard < snapshot.shards.count,
+                  shard + 1 < WaveglassPartCodes.shardScale else { return noHighlight }
+            return (strength, (shard + 1)...(shard + 1))
+        }
     }
 
     /// The beat a frame writes as `u_beat` (internal; tests): 0 under Reduce Motion, else `beat` reduced into
@@ -420,8 +517,27 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
                             programClass: PolarWaveglassShaders.backdropProgram))
         codeReason = pass.failureReason
         self.snapshot = snapshot
-        parts.update(list)
+        handed = list
+        publishParts()
         fallback?.update(snapshot)
+    }
+
+    /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 over the handed snapshot) in
+    /// its program's highlight variant class (`PolarWaveglassShaders.highlightVariant(of:)`: lenses 3 → 7, gates
+    /// 4 → 8, shards 1 → 9, rim 5 → 10) and every other in its base class (R03-G09-06). With nothing highlighted the
+    /// list is the handed one unchanged. No GL call. Cost: O(parts + lenses).
+    private func publishParts() {
+        let selection: PolarSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
+        let snapshot: PolarSceneSnapshot = self.snapshot
+        parts.update(handed.map { (part: LitPart<WaveglassLitKey>) -> LitPart<WaveglassLitKey> in
+            guard Self.highlight(selection, strength: strength, key: part.key, snapshot: snapshot).strength > 0 else {
+                return part
+            }
+            let programClass: Int = PolarWaveglassShaders.highlightVariant(of: part.programClass)
+            guard programClass != part.programClass else { return part }
+            return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
+        })
     }
 
     // MARK: Lit frame
@@ -435,7 +551,8 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// the look (with the solved factor and the variety) on every draw; the backdrop with depth writes off, its centre
     /// and half diagonal; parts with depth writes on, camera, beat, the radii and reach, the bead, gate and shard
-    /// states and the counts; each lens its dial flags. Called by the shared lifecycle after it synced the parts
+    /// states and the counts; each lens its dial flags; a highlight variant (R03-G09-06) its base class's uniforms and
+    /// its highlight strength and codes. Called by the shared lifecycle after it synced the parts
     /// (`LitPartRenderScene`).
     ///
     /// Cost: one draw per part plus the backdrop; O(72) uniform floats per part draw. Deterministic.
@@ -451,6 +568,8 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
         let beat: Int = drawnBeat()
         let state: WaveglassStateUniforms = states
         let counts: (crests: Int, gates: Int, shards: Int) = Self.counts(snapshot)
+        let selection: PolarSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
         try parts.draw(context: context, order: PolarWaveglassShaders.programOrder) { key, classIndex, program in
             PolarWaveglassShaders.setLookUniforms(program, look: look, states: state)
             if classIndex == PolarWaveglassShaders.backdropProgram {
@@ -463,7 +582,13 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
             PolarWaveglassShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             PolarWaveglassShaders.setBeat(program, beat: beat, look: look)
             PolarWaveglassShaders.setStates(program, states: state, counts: counts)
-            if classIndex == PolarWaveglassShaders.lensesProgram {
+            if PolarWaveglassShaders.isHighlightVariant(classIndex) {
+                // R03-G09-06: a variant draw writes its highlight (strength 0 over −1 when it no longer covers).
+                let lit: (strength: Double, codes: ClosedRange<Int>) = Self.highlight(selection, strength: strength,
+                                                                                      key: key, snapshot: snapshot)
+                PolarWaveglassShaders.setHighlight(program, strength: lit.strength, codes: lit.codes)
+            }
+            if PolarWaveglassShaders.baseProgram(of: classIndex) == PolarWaveglassShaders.lensesProgram {
                 PolarWaveglassShaders.setLens(program, record: Self.lensRecord(key.index, in: snapshot))
             }
         }

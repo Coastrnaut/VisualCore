@@ -26,6 +26,35 @@
 // shared cell preamble, the case's call and the clamped colour. The six part programs and the backdrop fragment are
 // checked to call those same functions, so the grids test what the drawing draws. `statements`, `twin` and `bind` are
 // the only places that name the drafted shading API. Explicit types, plain loops.
+// R03-G09-06 T-R03G0906-024 (agent G) (FR-R03G0906-006; SC-R03G0906-007; research D6; data-model.md
+// §WaveglassShading highlight, §Highlight coverage (drawing); contracts/interaction.md
+// §PolarWaveglassExperience (iOS)):
+//   - highlightGridsMatchTheTwin adds 13 grids at the same 64 × 64 cells and the tier-0 look, each at the strength
+//     s = `SelectionHighlight<Int>.strength(0.5)` of the standard `PolarInputSettings.highlightGain`, through the gate
+//     of the highlight variants (classes 7 … 10, the shards, lenses, gates and rim programs under
+//     `#define PW_HIGHLIGHT`): code = vc_vertexCode(u, scale) over the code grid u = ⌊x ÷ 8⌋ ÷ scale (codes 0 … 7,
+//     exact in float, so `VertexCode.code(uvx:scale:)` and the GLSL decode agree), hs = vc_highlightCoveredRange(s,
+//     low, high, code), the R03-G09-05 `pw_shade(…)` where hs is 0 and the six-argument `pw_shade(…, hs)` elsewhere;
+//     the twin is `WaveglassShading.color(…, highlight:)` with `SelectionHighlight<Int>.covered(strength: s, low:,
+//     high:, code:)`:
+//       - a selected twist dial (lens scale 8, codes 0 … 1): its centre `twist-centre-hl`, pointer `twist-pointer-hl`
+//         and the lock of a fixed twist `twist-lock-hl`;
+//       - selected petals (code 2): `petals-hl` and fixed petal marks `petals-fixed-hl`;
+//       - a selected amplitude (code 3): `amplitude-hl`;
+//       - a selected crest (rim scale 16, crest 2, code 3): `crest-held-hl`, `crest-misplaced-hl`, `crest-stray-hl`
+//         (beads move along the grid as in the R03-G09-05 bead grids);
+//       - a selected gate (gate scale 16, gate 2, code 3): `gate-holds-hl`, `gate-idle-hl`;
+//       - a selected shard (shard scale 32, shard 2, code 3): `shard-crossed-hl`, `shard-frost-hl`.
+//     Every grid holds covered and uncovered cells (the other dials, crests, gates and shards keep the R03-G09-05
+//     shading). The overload and the uniforms sit inside `#ifdef PW_HIGHLIGHT` in
+//     `PolarWaveglassShaders.highlightFunction` (the six R03-G09-05 part programs keep their sources), so these grids'
+//     fragments put `#define PW_HIGHLIGHT` before the shading and the highlight function after it, as the variant
+//     programs do; the 56 R03-G09-05 grids' fragments are unchanged. The test also checks the variant sources: classes
+//     7 … 10 define `PW_HIGHLIGHT` over `PW_PROGRAM` 1, 3, 4 and 5 (one each, in any order), read `u_highlight`,
+//     `u_highlightCode` and `u_highlightCodeHigh` through `vc_highlightCoveredRange`, and join `programOrder` after
+//     the R03-G09-05 order; classes 0 … 5 define no highlight. Every grid prints
+//     `PROBE look-parity <case> <maxError>` and must be within 2/255. `highlightShading` and `highlightCall` are the
+//     only places that name the drafted highlight API.
 #if os(iOS)
 import Foundation
 import PolarWaveglassCore
@@ -95,7 +124,32 @@ import VisualCoreTestSupport
         var solved: Bool = false
         var beat: Int = 0
         var palette: WaveglassPalette = .moonglass
+        /// R03-G09-06: the highlight strength (0: the R03-G09-05 call and fragment), the covered code range
+        /// (`HighlightUniforms.wholePart` −1: the whole part) and the code scale of the cells' code grid.
+        var highlight: Double = 0
+        var low: Int = HighlightUniforms.wholePart
+        var high: Int = HighlightUniforms.wholePart
+        var codeScale: Int = WaveglassPartCodes.lensScale
     }
+
+    /// R03-G09-06: the highlight gain of the highlight grids, the standard `PolarInputSettings.highlightGain`.
+    static let highlightGain: Double = 0.5
+    /// R03-G09-06: the columns of one code band of a highlight grid (8 bands, codes 0 … 7).
+    static let codeBand: Int = 8
+    /// R03-G09-06: the crest, gate and shard whose codes the crest, gate and shard grids highlight (codes 3).
+    static let highlightElement: Int = 2
+    /// R03-G09-06: the GLSL library files of `vc_highlightCoveredRange` and `vc_saturatedIfWhite`.
+    static let highlightInclude: String = "vc/highlight.glsl"
+    static let saturateInclude: String = "vc/saturate.glsl"
+    /// R03-G09-06: the define of the highlight variant programs (contract §PolarWaveglassExperience (iOS)).
+    static let highlightDefine: String = "#define PW_HIGHLIGHT"
+    /// R03-G09-06: the GLSL gate of the variants (lift L8, code-range form).
+    static let coveredRangeFunction: String = "vc_highlightCoveredRange"
+    /// R03-G09-06: the highlight variant classes and the base programs they shade as (shards, lenses, gates, rim).
+    static let variantClasses: ClosedRange<Int> = 7...10
+    static let variantBases: Set<Int> = [1, 3, 4, 5]
+    /// R03-G09-06: the R03-G09-05 draw order, which the variants follow (backdrop, then the six part programs).
+    static let baseOrder: [Int] = [6, 0, 1, 2, 3, 4, 5]
 
     /// A stable text of ρ for case names ("0", "0.5", "1").
     static func rhoName(_ rho: Double) -> String {
@@ -139,6 +193,122 @@ import VisualCoreTestSupport
         return out
     }()
 
+    /// R03-G09-06: the 13 highlight grids (see the file header), at strength
+    /// `SelectionHighlight<Int>.strength(highlightGain)`.
+    static let highlightCases: [ParityCase] = {
+        let s: Double = SelectionHighlight<Int>.strength(highlightGain)
+        let lens: Int = WaveglassPartCodes.lensScale
+        let rim: Int = WaveglassPartCodes.rimScale
+        let gate: Int = WaveglassPartCodes.gateScale
+        let shard: Int = WaveglassPartCodes.shardScale
+        let element: Int = highlightElement + 1
+        let rows: [(String, WaveglassPartClass, Int, Int, Int)] = [
+            ("twist-centre-hl", .lensGlass, 0, 1, lens),
+            ("twist-pointer-hl", .pointer, 0, 1, lens),
+            ("twist-lock-hl", .metal, 0, 1, lens),
+            ("petals-hl", .lensGlass, 2, 2, lens),
+            ("petals-fixed-hl", .metal, 2, 2, lens),
+            ("amplitude-hl", .lensGlass, 3, 3, lens),
+            ("crest-held-hl", .beadHeld, element, element, rim),
+            ("crest-misplaced-hl", .beadMisplaced, element, element, rim),
+            ("crest-stray-hl", .beadStray, element, element, rim),
+            ("gate-holds-hl", .gateHeld, element, element, gate),
+            ("gate-idle-hl", .metal, element, element, gate),
+            ("shard-crossed-hl", .shardCrossed, element, element, shard),
+            ("shard-frost-hl", .shardFrost, element, element, shard),
+        ]
+        var out: [ParityCase] = []
+        for (name, partClass, low, high, scale) in rows {
+            let beat: Int = movesAlongGrid(partClass) ? movingBeat : 0
+            out.append(ParityCase(name: name, kind: .shade(partClass), beat: beat, highlight: s, low: low,
+                                  high: high, codeScale: scale))
+        }
+        return out
+    }()
+
+    /// R03-G09-06: the code-grid uv.x of cell column `cx`: ⌊cx ÷ `codeBand`⌋ ÷ `scale` (exact in float).
+    static func codeUV(_ cx: Int, scale: Int) -> Double {
+        Double(cx / codeBand) / Double(scale)
+    }
+
+    /// R03-G09-06: the decoded code of cell column `cx` of `parityCase` (`VertexCode.code(uvx:scale:)`).
+    static func cellCode(_ parityCase: ParityCase, cx: Int) -> Int {
+        VertexCode.code(uvx: codeUV(cx, scale: parityCase.codeScale), scale: parityCase.codeScale)
+    }
+
+    /// R03-G09-06: the covered strength of cell column `cx` of `parityCase` (the twin of the variants' gate).
+    static func covered(_ parityCase: ParityCase, cx: Int) -> Double {
+        SelectionHighlight<Int>.covered(strength: parityCase.highlight, low: Double(parityCase.low),
+                                        high: Double(parityCase.high), code: cellCode(parityCase, cx: cx))
+    }
+
+    /// R03-G09-06: the GLSL call of the highlighted shading (the variants' six-argument `pw_shade` overload) with the
+    /// five R03-G09-05 arguments `arguments` and the covered strength `strength` (the only place that names the
+    /// overload).
+    static func highlightCall(_ arguments: String, strength: String) -> String {
+        "\(shadeFunction)(\(arguments), \(strength))"
+    }
+
+    /// R03-G09-06: the variants' highlight shading that follows the shading function (the overload, the uniforms and
+    /// the includes, all inside `#ifdef PW_HIGHLIGHT`; the only place that names it).
+    static var highlightShading: String {
+        PolarWaveglassShaders.highlightFunction
+    }
+
+    /// R03-G09-06: what a highlight grid puts before the shading: `highlightDefine` and, when the shaders' own
+    /// header, functions and highlight shading do not already include them, `#include "vc/highlight.glsl"` and
+    /// `#include "vc/saturate.glsl"`; "" for every R03-G09-05 grid (their fragments are unchanged).
+    static func highlightPrefix(_ parityCase: ParityCase) -> String {
+        guard parityCase.highlight > 0 else { return "" }
+        let shaders: String = PolarWaveglassShaders.header + PolarWaveglassShaders.rhoFunction
+            + PolarWaveglassShaders.shadingFunction + highlightShading
+        var out: String = highlightDefine + "\n"
+        for include in [highlightInclude, saturateInclude] where !shaders.contains(include) {
+            out += "#include \"\(include)\"\n"
+        }
+        return out
+    }
+
+    /// R03-G09-06: what a highlight grid puts after the shading function: the variants' highlight shading; "" for
+    /// every R03-G09-05 grid.
+    static func highlightSuffix(_ parityCase: ParityCase) -> String {
+        parityCase.highlight > 0 ? highlightShading : ""
+    }
+
+    /// R03-G09-06: the statements of a highlight grid's `main` after the shared cell preamble (the variants' gate, see
+    /// the file header): the cell's code, the covered strength hs and `vec3 o`.
+    static func highlightStatements(_ parityCase: ParityCase, partClass: WaveglassPartClass) -> String {
+        let position: String = "(cell.x + cell.y) / \(GLSLLiteral.float(Double(gridSteps)))"
+        let place: String = movesAlongGrid(partClass) ? position : "0.0"
+        let arguments: String = "\(partClass.rawValue), n, v, \(GLSLLiteral.float(parityCase.rho)), \(place)"
+        let scale: Int = parityCase.codeScale
+        let u: String = "floor(cell.x / \(GLSLLiteral.float(Double(codeBand)))) / \(GLSLLiteral.float(Double(scale)))"
+        let gate: String = "\(GLSLLiteral.float(parityCase.highlight)), \(GLSLLiteral.float(Double(parityCase.low))), "
+            + "\(GLSLLiteral.float(Double(parityCase.high))), code"
+        return """
+            int code = vc_vertexCode(\(u), \(scale));
+            float hs = \(coveredRangeFunction)(\(gate));
+            vec3 o = \(shadeFunction)(\(arguments));
+            if (hs > 0.0) {
+                o = \(highlightCall(arguments, strength: "hs"));
+            }
+
+        """
+    }
+
+    /// The source text of `program`'s `#define PW_PROGRAM <n>` value, nil when it has none (R03-G09-06: the base a
+    /// variant shades as).
+    static func definedProgram(_ source: String) -> Int? {
+        let marker: String = "#define PW_PROGRAM "
+        guard let range = source.range(of: marker) else { return nil }
+        var digits: String = ""
+        for character in source[range.upperBound...] {
+            guard character.isNumber else { break }
+            digits.append(character)
+        }
+        return Int(digits)
+    }
+
     /// The class slot of a case (`WaveglassPartClass.rawValue`; the backdrop's own class), nil for the ρ grid.
     static func slot(_ parityCase: ParityCase) -> Int? {
         switch parityCase.kind {
@@ -179,6 +349,7 @@ import VisualCoreTestSupport
 
             """
         case .shade(let partClass):
+            if parityCase.highlight > 0 { return highlightStatements(parityCase, partClass: partClass) }
             let place: String = movesAlongGrid(partClass) ? position : "0.0"
             let call: String = "\(shadeFunction)(\(partClass.rawValue), n, v, \(GLSLLiteral.float(parityCase.rho)), "
                 + "\(place))"
@@ -196,8 +367,8 @@ import VisualCoreTestSupport
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """
-        return PolarWaveglassShaders.header + "\n" + PolarWaveglassShaders.rhoFunction
-            + PolarWaveglassShaders.shadingFunction + "\n" + main
+        return PolarWaveglassShaders.header + "\n" + highlightPrefix(parityCase) + PolarWaveglassShaders.rhoFunction
+            + PolarWaveglassShaders.shadingFunction + highlightSuffix(parityCase) + "\n" + main
     }
 
     /// The states the grids bind: pw-081 at its target setting (solved) and at its start setting (open), with its
@@ -221,12 +392,21 @@ import VisualCoreTestSupport
             return SIMD3<Double>(repeating: rho)
         case .shade(let partClass):
             let bound: WaveglassStateUniforms = parityCase.solved ? states.solved : states.open
+            guard parityCase.highlight > 0 else {
+                return WaveglassShading.color(class: partClass, normal: ParityGrid.normal(cx),
+                                              toViewer: ParityGrid.toViewer(cy), look: look,
+                                              palette: parityCase.palette, rho: parityCase.rho,
+                                              solved: parityCase.solved,
+                                              position: movesAlongGrid(partClass) ? place : 0,
+                                              variety: bound.variety, beat: parityCase.beat)
+            }
+            // R03-G09-06: a highlight grid's twin at the covered strength of the cell's code.
             return WaveglassShading.color(class: partClass, normal: ParityGrid.normal(cx),
                                           toViewer: ParityGrid.toViewer(cy), look: look,
                                           palette: parityCase.palette, rho: parityCase.rho,
                                           solved: parityCase.solved,
                                           position: movesAlongGrid(partClass) ? place : 0, variety: bound.variety,
-                                          beat: parityCase.beat)
+                                          beat: parityCase.beat, highlight: covered(parityCase, cx: cx))
         }
     }
 
@@ -350,6 +530,77 @@ import VisualCoreTestSupport
         for character in digest where !hex.contains(character) { allHex = false }
         #expect(digest.count == 64 && allHex, "the digest is 64 lowercase hex digits: \(digest)")
         #expect(WaveglassLookTable.standard.digest == digest, "the digest is stable across reads")
+    }
+
+    // MARK: - R03-G09-06 T-R03G0906-024 the highlight grids (FR-R03G0906-006; SC-R03G0906-007; research D6)
+
+    @Test func highlightGridsMatchTheTwin() throws {
+        let strength: Double = SelectionHighlight<Int>.strength(Self.highlightGain)
+        #expect(strength == 0.5, "the standard gain gives strength 0.5: \(strength)")
+        #expect(PolarInputSettings.standard.highlightGain == Self.highlightGain, "the grids use the standard gain")
+        #expect(HighlightUniforms.wholePart == -1, "a whole-part highlight covers code -1")
+        for parityCase in Self.cases {
+            #expect(parityCase.highlight == 0, "\(parityCase.name): the R03-G09-05 grids carry no highlight")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the R03-G09-05 grids compile without the highlight define")
+        }
+
+        // The variant sources: the six part programs define no highlight; 7 … 10 are their highlight variants.
+        for base in Self.partPrograms {
+            let source: String = PolarWaveglassShaders.fragment(program: base)
+            #expect(!source.contains(Self.highlightDefine), "program \(base) defines no highlight")
+        }
+        var bases: [Int] = []
+        let uniforms: [String] = [HighlightUniforms.strength, HighlightUniforms.code, HighlightUniforms.codeHigh]
+        for variant in Self.variantClasses {
+            let source: String = PolarWaveglassShaders.fragment(program: variant)
+            #expect(source.contains(Self.highlightDefine), "program \(variant) defines PW_HIGHLIGHT")
+            if let base = Self.definedProgram(source) { bases.append(base) }
+            #expect(source.contains("\(Self.coveredRangeFunction)("),
+                    "program \(variant) gates by \(Self.coveredRangeFunction)")
+            for uniform in uniforms {
+                #expect(source.contains(uniform), "program \(variant) reads \(uniform)")
+            }
+            #expect(source.contains("\(Self.shadeFunction)("), "program \(variant) shades with \(Self.shadeFunction)")
+            #expect(PolarWaveglassShaders.programOrder.contains(variant), "program \(variant) is drawn (programOrder)")
+        }
+        #expect(bases.count == Self.variantClasses.count && Set(bases) == Self.variantBases,
+                "the variants shade as the shards, lenses, gates and rim programs once each: \(bases)")
+        let order: [Int] = PolarWaveglassShaders.programOrder
+        #expect(Set(order) == Set(0...10) && order.count == 11,
+                "programOrder holds the base classes and the highlight variants once each: \(order)")
+        #expect(Array(order.prefix(Self.baseOrder.count)) == Self.baseOrder,
+                "the R03-G09-05 draw order is unchanged and the variants are appended: \(order)")
+
+        // Every code grid has covered and uncovered cells; every highlight case has its own name.
+        for parityCase in Self.highlightCases {
+            var coveredCells: Int = 0
+            var plain: Int = 0
+            var codes: Set<Int> = []
+            for cx in 0..<Self.grid {
+                codes.insert(Self.cellCode(parityCase, cx: cx))
+                if Self.covered(parityCase, cx: cx) > 0 { coveredCells += 1 } else { plain += 1 }
+            }
+            #expect(codes == Set(0..<(Self.grid / Self.codeBand)), "\(parityCase.name): codes \(codes.sorted())")
+            #expect(coveredCells > 0, "\(parityCase.name): the grid has highlighted cells")
+            #expect(plain > 0, "\(parityCase.name): the grid has cells of other elements")
+        }
+        var names: Set<String> = []
+        for parityCase in Self.cases + Self.highlightCases { names.insert(parityCase.name) }
+        #expect(names.count == Self.cases.count + Self.highlightCases.count, "every grid has its own name")
+        #expect(Self.highlightCases.count == 13, "\(Self.highlightCases.count) highlight grids, not 13")
+
+        let result: (grids: Int, slots: Set<Int>) = try Self.compareGrids(Self.highlightCases,
+                                                                          label: "highlight grids")
+        #expect(result.grids == Self.highlightCases.count,
+                "\(result.grids) highlight grids compared, not \(Self.highlightCases.count)")
+        var wanted: Set<Int> = []
+        let shown: [WaveglassPartClass] = [
+            .lensGlass, .pointer, .metal, .beadHeld, .beadMisplaced, .beadStray, .gateHeld, .shardCrossed, .shardFrost,
+        ]
+        for partClass in shown { wanted.insert(partClass.rawValue) }
+        #expect(result.slots == wanted,
+                "dials, crests, gates and shards have highlight grids: \(result.slots.sorted())")
     }
 }
 #endif

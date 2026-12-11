@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassInputTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassLookParityTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassLitStillTests",
+    "--result-name",
+    "g0906-pw-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassInputTests PolarWaveglassExperienceTests/PolarWaveglassLookParityTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests --result-name g0906-pw-26",
+  "elapsed_seconds": 56.966,
+  "exit_code": 0,
+  "finished": "2026-12-11T18:37:13+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.pw-input-26.log",
+  "log_sha256": "048f36587125b9f9d69ee1379f64190108de5399a46f6a87835b8d25b3c8e5af",
+  "name": "pw-input-26",
+  "started": "2026-12-11T18:36:16+00:00",
+  "timed_out": false
+}
