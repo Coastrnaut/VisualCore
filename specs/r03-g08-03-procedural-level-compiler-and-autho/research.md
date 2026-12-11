@@ -145,3 +145,8 @@ and is pinned.
 **Test time (T-R03G0803-023).** The 31 s of the curriculum suite came from compiling band 5 twice (`compileBand`
 after the shared compile in `bandEqualsFreshCompile`). With the plain call compared on bands 1–4 only (it is
 `compileDetailed(…).entries` by construction), the suite takes 13.5 s alone and 17.5 s inside the whole core run.
+
+**CI (T-R03G0803-021).** The commits holding the resource were pushed with 0e1db6c9e; its `ci` run 48695308445 was
+queued at the record and is read again before the next gate. The run before it (48682392823, R03-G08-02's record) had
+every test job green (round-three half a 18 min, half b 26 min) and `app-build` cancelled at its 45-minute limit on a
+slow runner (the run before that built the app in 30.5 min); no source of that run had changed the app.
