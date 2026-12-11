@@ -148,7 +148,8 @@ Interfaces: [contracts/curriculum.md](contracts/curriculum.md). Data: [data-mode
 ## Tests and commands
 
 - **Run-checks:** `probe`, `host-sim` (the shared verdict), `api`, `host-adopt` (the five earlier core suites),
-  `host-core` (repeated `-r2` …), `core-27`, `core-26`, `sim-27`, `sim-26`, `ci-mirror-a`, `ci-mirror-b`, `baseline-host`,
+  `host-core` (repeated `-r2` …), `core-27`, `core-26`, `sim-27`, `sim-26`, `ci-mirror-a`, `ci-mirror-b`,
+  `baseline-host`,
   `documented-api`, `manifest-<game>` for the adopting games, `reference-1`, `reference-2`,
   `script-tests`, `docs`, `catalog` (last).
 - **Fixtures:** recipes in code; the seed fixed (`PrismCurriculumManifest.standard.seed`); a test-only small manifest
