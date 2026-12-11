@@ -120,8 +120,8 @@ facts were checked read-only:
     RGBA, shared Lambert `MeshRenderer`, clear black): frame (0.70, 0.78, 0.92, 1), chambers (0.80, 0.84, 0.96, 1),
     sources (1.00, 1.00, 1.00, 1), light (1.00, 0.90, 0.55, 1), rings (0.55, 0.85, 1.00, 1), cages (0.95, 0.55,
     0.55, 1).
-  - The four-bar cage and the row of marks are candidates for VisualCore; the plan decides with the round-three copy
-    check, and any helper a second game would copy moves with tests and an API baseline update.
+  - The four-bar cage and the row of marks were candidates for VisualCore; the plan's copy check (research D0) found
+    only two-line loops over shared primitives in the other games, so nothing is lifted.
 
 ## Product meaning
 
@@ -398,8 +398,8 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneProbeTests.swift` — the planning probe.
 - `Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismStillTests.swift` — stills.
-- Any helper a second game would copy, in VisualCoreScenes with its tests and the API baseline (decided in the plan).
-- Edits: `Package.swift` (the new targets), `.github/workflows/ci.yml` (the new test targets in round-three half b).
+- No VisualCore helper: the copy check found no logic a second game would copy (plan research D0).
+- Edits: `Package.swift` (the new targets). The CI filter of round-three half b already matches `PhasePrism`.
 
 ## Assumptions
 
