@@ -113,13 +113,13 @@ gives the same play state whatever the input method.
   rule (the shared one exists).
 - Q: At which quality tier is the preview compiled and what is rebuilt? (source read 2026-12-10:
   `PhasePrismSceneCompiler.swift` `PrismSceneCache.snapshot(setting:tier:)`, `PhasePrismLitDrawing.swift`
-  `update(setting:)`) → A: the preview setting is `PhasePrismCrystal.stepped` of the shown setting, compiled through
-  the drawing's `PrismSceneCache` at the tier the drawing is showing (the governor's current tier) and handed to the
+  `update(setting:)`) → A: the preview setting is `PhasePrismCrystal.stepped` of the shown setting, compiled through the
+  drawing's `PrismSceneCache` at the tier the drawing is showing (the governor's current tier) and handed to the
   drawing's existing `update(setting:)`; the cache keeps chamber parts per (row, chamber, dial) and source parts per
-  (row, packet, harmonic), so a preview change builds at most the stepped chamber or source part and the light parts,
-  coalesced to one rebuild per frame. A tier change during a gesture recompiles the preview at the new tier. Rejected:
-  always tier 0 (a denser mesh than the frame on a lowered tier); turning the pointer by a model matrix (the compiler
-  draws identity-model world meshes).
+  (row, packet, harmonic), so a preview change builds at most the stepped chamber or source part and the light, rings
+  and cages parts, coalesced to one rebuild per frame. A tier change during a gesture recompiles the preview at the new
+  tier. Rejected: always tier 0 (a denser mesh than the frame on a lowered tier); turning the pointer by a model matrix
+  (the compiler draws identity-model world meshes).
 - Q: How is a selection highlighted, given rings and cages are merged parts? (source read 2026-12-10:
   `SelectionHighlight.swift` `strength(for:)`, `covered(strength:want:code:)`; `PrismPartCodes.swift`) → A: a selected
   chamber or source highlights its whole part (`strength(for:)`, one part per dial); a selected ring highlights its
@@ -416,8 +416,9 @@ the highlighted cap (the shared one), and the shared recognizers' drag start (10
   timestamps and caller ticks.
 - **Portability.** The highlight is the shared uniform in the existing GLSL ES 3.00 lit fragments, with no extension;
   highlighted parts match their CPU twin within 2/255 on both runtimes (as R03-G08-05).
-- **Memory.** The interaction keeps one snapshot reference, one twist flow and one orbit (under 1 MB). A preview
-  change rebuilds at most the stepped chamber or source part and the light parts, coalesced to one rebuild per frame.
+- **Memory.** The interaction keeps one snapshot reference, one twist flow and one orbit (under 1 MB). A preview change
+  rebuilds at most the stepped chamber or source part and the light, rings and cages parts, coalesced to one rebuild per
+  frame.
 - **Performance.** At most one pick per touch-down (at most 1 frame, 24 chambers, 3 sources, 3 lights, 1 rings and 1
   cages part: 33 pickables, within the shared picker's 4,096) and O(1) other work per moved event, plus one `stepped`
   and one `judge` per change of the pending count. Latency and feel are measured only on devices after
@@ -496,8 +497,11 @@ already holds (it lifts that piece instead). It only maps inputs onto them.
 
 ## Proposed files (not yet built)
 
-- Shared (proposal): the lifts named by the plan's copy check, with tests, in `Packages/VisualCore` and
-  `Packages/VisualCoreRendering`.
+- Shared (proposal; research D8): M1 `TwistControlSession.reframe(framer:viewport:)`, M2 `resetView()` returning
+  whether the view had moved, M3 `SceneHistoryCommandMap.command(for:)`, M4 the history key titles, M5
+  `VertexCode.bounds(of:codes:scale:)` and M6 `SceneTestGeometry` in the shared input-test kit, with tests, in
+  `Packages/VisualCore`; adopted by Bessel Fountain, Gradient Locksmith, Harmonic Archipelago, Prism Symphony, Ripple
+  Clockwork, Harmonic Helix and Color Alchemy Spires where their bodies are equal.
 - `PhasePrism/Scene/PhasePrismInteraction.swift`: the controller on the shared flow, selection and pending step.
 - `PhasePrism/Scene/PhasePrismInputMap.swift`: the keyboard map, accessibility commands, refusal and reading texts and
   input settings.
