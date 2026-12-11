@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhasePrismCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhasePrismCoreTests",
+  "elapsed_seconds": 13.714,
+  "exit_code": 0,
+  "finished": "2026-12-11T00:30:54+00:00",
+  "gate": "R03-G08-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-02.converge-core-27.log",
+  "log_sha256": "d5949390777fee48aa5c1d55fd2eb2baff8c72d9d8097066b39c9c469fc898d1",
+  "name": "converge-core-27",
+  "started": "2026-12-11T00:30:41+00:00",
+  "timed_out": false
+}
