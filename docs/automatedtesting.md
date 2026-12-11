@@ -567,7 +567,7 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
 - **An eighth scene compiler with no shared change** (R03-G08-04, 2026-12-10).
   - The probe (`PhasePrismSceneProbeTests`) counted the rules-maximum scene from the shared shapes before any compiler
     code: 60,318 vertices at row 0 and 16,074 at row 3; it also named the largest curriculum scene (pp-093, 20,458).
-  - `PhasePrismSceneTests` (19 tests, about 60 s on the host) sweeps 800 scenes once; light beads are found by cutting
+  - `PhasePrismSceneTests` (21 tests, about 60 s on the host) sweeps 800 scenes once; light beads are found by cutting
     a merged part into runs of one sphere's vertex count and matching each run's bounding-box midpoint to an expected
     facet. Five scene digests are pinned after two agreeing host runs.
   - A shared sphere has 4s² + 1 vertices (its poles are single points), not (2s + 1)²; count with the builder.
