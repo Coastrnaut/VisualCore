@@ -13,8 +13,9 @@
 - **Ownership (no overlaps):**
   - The lead owns `Packages/ExperiencesRound03/Package.swift`, `PhasePrism/Scene/PrismShading.swift`,
     `PhasePrism/Scene/PhasePrismLook.swift`, `PhasePrism/SceneTests/PhasePrismLookTests.swift`,
-    `docs/api/visualcore-public-api.txt`, every package manifest, the stills under `docs/apps/phase-prism/stills-input/`,
-    the pinned interaction digest (set after two agreeing host runs), the documents, every run and every commit.
+    `docs/api/visualcore-public-api.txt`, every package manifest, the stills under
+    `docs/apps/phase-prism/stills-input/`, the pinned interaction digest (set after two agreeing host runs), the
+    documents, every run and every commit.
   - Agent A drafts M1–M5 in `Packages/VisualCore/Sources/VisualCoreScenes/`: the new
     `TwistControlSession+Reframe.swift`, the `resetView() -> Bool` changes in `TwistControlGesture.swift` and
     `CarryGesture.swift`, the additions to `SceneHistoryCommand.swift` and `VertexCode+Triangles.swift`, and the tests
