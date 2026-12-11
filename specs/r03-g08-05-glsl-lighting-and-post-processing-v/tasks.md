@@ -61,7 +61,7 @@
 
 ## Phase 2: Foundational (the look)
 
-- [ ] T-R03G0805-003 [P] (agent A) `Scene/PhasePrismLook.swift`: `PrismLookError` (reason code "r3-g08.look":
+- [X] T-R03G0805-003 [P] (agent A) `Scene/PhasePrismLook.swift`: `PrismLookError` (reason code "r3-g08.look":
   `.tier`, `.range(field:value:)` with shared refusals mapped through `LitLight.refusal`, `GlowSettingError.prefixed`,
   `RadialGradientError.prefixed` to "light.", "glow.", "backdrop.", `.codes(part:)`), `PrismLook` (fields and ranges of
   data-model.md §PrismLook: packetColours "each channel 0 … 1", beadBase 0 … 1, beadSpan 0 … 2, solvedGain 1 … 4,
@@ -73,70 +73,70 @@
   input schema; tier 3: filmShare 0, shimmerAmplitude 0, glow nil), `lines()`/`encoded()` ("pp-look 1", the constants
   line of `PrismShading` through `LookEncoding.constantsLine`, one line per tier, research D9), `digest`,
   `look(tier:)`, `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`, `PrismPartClass`.
-  Expected: T-019 green.
+  Expected: T-019 green. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a); constants tuned (plan §Implementation decisions).
 
 ## Phase 3: US1 — A lit crystal of interference light in a luminous night (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0805-004 [P] [US1] (agent B) `SceneTests/PhasePrismLookTests.swift`, twin tests: no NaN for zero
+- [X] T-R03G0805-004 [P] [US1] (agent B) `SceneTests/PhasePrismLookTests.swift`, twin tests: no NaN for zero
   vectors; ringDim, cageLit, cageDark, chamber glass, hub, lock, pointer, source, marks and unsolved beads linear
   luminance ≤ their caps or below the soft start over a 64 × 64 grid of normals, views, intensities and beats;
   ringFull and solved beads at t = 1 exceed 0.55 at a face-on normal, unsolved beads at t = 1 with the largest shimmer
   gain stay below it; a part facing away from the key light is > 0 (ambient); the bead is monotone in t at a fixed
   normal, view and shimmer gain (US1 AC3); at filmShare 0 the chamber equals the same formula without the film; the
   four dial films differ pairwise ≥ 0.05 (SC-007); the backdrop is brightest at the centre and < 0.05 everywhere for
-  every palette.
-- [ ] T-R03G0805-005 [US1] (agent A) `Scene/PrismShading.swift` per research D3 on `LitShading`, `GlassShading`,
+  every palette. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a).
+- [X] T-R03G0805-005 [US1] (agent A) `Scene/PrismShading.swift` per research D3 on `LitShading`, `GlassShading`,
   `TravellingWave` and `RadialGradient`, with the probe's constants (T-002) as `LookConstant`s, `linear`, `color`,
-  `backdrop(q:look:palette:)`, `shimmer(layer:layers:look:beat:)`. Expected: T-004 green.
-- [ ] T-R03G0805-006 [US1] (agent C) `Experience/PhasePrismShaders.swift`: the shared vertex stage
+  `backdrop(q:look:palette:)`, `shimmer(layer:layers:look:beat:)`. Expected: T-004 green. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a).
+- [X] T-R03G0805-006 [US1] (agent C) `Experience/PhasePrismShaders.swift`: the shared vertex stage
   (`LitProgramUniforms.vertex`), `pp_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/glass.glsl`,
   `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with `PP_PROGRAM` 0 frame, 1 cages,
   2 chambers, 3 sources, 4 rings, 5 lights, the backdrop through `RadialBackdropFrame.vertexSource` and
-  `vc/radial.glsl`; uniforms of plan §Boundary APIs; caps and constants read from `PrismShading`.
-- [ ] T-R03G0805-007 [US1] (agent D) `ExperienceTests/PhasePrismLookParityTests.swift`: per class a 64 × 64 grid
+  `vc/radial.glsl`; uniforms of plan §Boundary APIs; caps and constants read from `PrismShading`. — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both); parity grids within 2/255.
+- [X] T-R03G0805-007 [US1] (agent D) `ExperienceTests/PhasePrismLookParityTests.swift`: per class a 64 × 64 grid
   through the shared `ParityRun` (beads per packet at t = 1/64, 1/4, 1 and beats 0 and 120, solved beads, ringFull,
   ringDim, cageLit, cageDark, chamber per dial, hub, lock, pointer, source per packet, marks, frame, backdrop per
   palette) equals `PrismShading.color` within 2/255, 0 leaks, `PROBE look-parity <class> <maxError>`; prints
-  `PROBE look-digest`. Runs `--name sim-27` and `--name sim-26` (with T-012 … T-016).
+  `PROBE look-digest`. Runs `--name sim-27` and `--name sim-26` (with T-012 … T-016). — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both); 0 leaks.
 
 ## Phase 4: US2 — The beads show the exact interference pattern (P1)
 
 **Independent test:** intensities and codes against the core on the host; full versus dimmest bead in the stills.
 
-- [ ] T-R03G0805-008 [P] [US2] (agent B) Intensity and code tests over the 200 curriculum scenes (100 levels × start
+- [X] T-R03G0805-008 [P] [US2] (agent B) Intensity and code tests over the 200 curriculum scenes (100 levels × start
   and target settings) at row 0 and at rows 0 … 3 for the five still levels: `PrismStateUniforms.intensities[p][f]`
   equals `PhasePrismCrystal.readout(level, setting, packet: p).numerator(layer:lane:) ÷ 4^layer` for every facet
   (0 for dark facets and padding); every coded light vertex decodes to f + 1 of a lit facet in R03-G08-04 order and
   lies within the bead's radius of that facet's centre (cross-check); rings decode to r + 1, cages to t + 1 (four
   bars each), chambers to 0 … 3 and sources to 0 … 2 in merge order with exact counts; a light mesh with one vertex
   removed throws `.codes(part:)`; the twin's shimmer crest moves from row 1 towards row L between beats b and b + 1
-  (US2 AC2); prints `PROBE codes scenes=200 vertices=<n>`.
-- [ ] T-R03G0805-009 [US2] (agent A) `Scene/PrismPartCodes.swift`: `facetIndex(layer:lane:lanes:)`, run builders per
+  (US2 AC2); prints `PROBE codes scenes=200 vertices=<n>`. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a); PROBE codes scenes=200 vertices=1606258.
+- [X] T-R03G0805-009 [US2] (agent A) `Scene/PrismPartCodes.swift`: `facetIndex(layer:lane:lanes:)`, run builders per
   research D1 from the compiler's own calls and detail row (`lightRuns`, `ringRuns`, `cageRuns`, `chamberRuns`,
   `sourceRuns`), `coded(_:level:setting:detail:)`, `codedParts(_:level:)`, scales 64 (light), 32 (rings), 16 (cages) and
-  8 (chambers, sources) through `VertexCode.coded`. Expected: T-008 green.
+  8 (chambers, sources) through `VertexCode.coded`. Expected: T-008 green. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a).
 
 ## Phase 5: US3 — Rings fill, cages warn, the crystal blazes when solved (P1)
 
-- [ ] T-R03G0805-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `rings[r]` equals the snapshot's
+- [X] T-R03G0805-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `rings[r]` equals the snapshot's
   `rings[r].full`, `cages[t]` equals `cages[t].lit`, `solved` equals judgement "solved", `dials` equal `setting.phases`,
   `palette` equals `PrismPalette(name: entry.palette)`; padding 0 beyond the counts; every ring full, no cage lit and
   solved at every target setting; the number of start settings with a dim ring and with a lit cage (counted; the cage
-  count may be 0); prints `PROBE states scenes=200 dim=<n> lit=<n>`.
-- [ ] T-R03G0805-011 [US3] (agent A) `PrismStateUniforms(snapshot:level:)` in `Scene/PrismPartCodes.swift` per research
+  count may be 0); prints `PROBE states scenes=200 dim=<n> lit=<n>`. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a); PROBE states scenes=200 dim=100 lit=66.
+- [X] T-R03G0805-011 [US3] (agent A) `PrismStateUniforms(snapshot:level:)` in `Scene/PrismPartCodes.swift` per research
   D2 (arrays sized 48 per packet, 24, 12, 24 at the rules maxima; `PrismPalette(name:)` from the curriculum entry's
-  palette, quartz when absent). Expected: T-010 green.
+  palette, quartz when absent). Expected: T-010 green. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a).
 
 ## Phase 6: US4 — Shimmering light and a breathing glow, safely (P1)
 
-- [ ] T-R03G0805-012 [P] [US4] (agent B) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G0805-012 [P] [US4] (agent B) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; the twin's bead gain over one beat period (480) changes by at most
   `TravellingWave.maxStep` per frame at a fixed layer; the intensity order of a packet's beads survives every beat in
-  the twin.
-- [ ] T-R03G0805-013 [US4] (agent C) `Experience/PhasePrismLitDrawing.swift`: a `LitPartRenderScene` on the shared
+  the twin. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a); PROBE bead-order scenes=200 pairs=12600 reversed=0.
+- [X] T-R03G0805-013 [US4] (agent C) `Experience/PhasePrismLitDrawing.swift`: a `LitPartRenderScene` on the shared
   `LitPartDrawing` keyed by `PrismLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth writes
   off, centre the projected `boundsCentre` through `RadialBackdropFrame`, the palette's inner colour); program order
   frame, cages, chambers, sources, rings, lights; snapshots from the R03-G08-04 cache at the look's quality tier;
@@ -144,18 +144,18 @@
   packet's 48 intensities and colour, per chamber draw its dial); beat as a uniform (`setBeat(_:)`,
   `setReduceMotion(_:)` holds beat 0); `effectScene(...)` through `EffectScene.glowWrapped`; `update(setting:)`;
   `fallbackReason` with the flat `PhasePrismGeometryDrawing`; `codeReason` when a part cannot be coded (drawn lit
-  untinted); `releaseGPU()`; seams `failSetupForTesting`, `failAfterBuildsForTesting`.
-- [ ] T-R03G0805-014 [US4] (agent D) `ExperienceTests/PhasePrismLitStillTests.swift`, glow and flash: at 512 × 512 px
+  untinted); `releaseGPU()`; seams `failSetupForTesting`, `failAfterBuildsForTesting`. — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both).
+- [X] T-R03G0805-014 [US4] (agent D) `ExperienceTests/PhasePrismLitStillTests.swift`, glow and flash: at 512 × 512 px
   the 4-px band outside the full rings' and full beads' silhouettes (`ProjectedCoverage.glowBand`) gains ≥ 0.02 from
   the glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128
   px for pp-081 at its target setting every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by
   `FlashCounter.mostInWindow`; with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of
   the normal band; with Reduce Motion frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`,
-  `reduce-flashing`, `reduce-motion`.
+  `reduce-flashing`, `reduce-motion`. — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both); glow band gain 0.030 … 0.090 on the 5 levels, flashes max 0 per window.
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real hero stills (P2)
 
-- [ ] T-R03G0805-015 [US5] (agent D) In the lit still tests: pp-081 at tiers 0 … 3 keeps SC-002's class order and its
+- [X] T-R03G0805-015 [US5] (agent D) In the lit still tests: pp-081 at tiers 0 … 3 keeps SC-002's class order and its
   full beads brighter than its dimmest lit bead of the same packet; tier 3 band change < 0.005; tier steps
   0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep `fallbackReason` nil; play fingerprint unchanged
   after 10 lit frames; a forced program failure gives `fallbackReason` and a non-empty flat frame; a snapshot whose
@@ -163,19 +163,19 @@
   `releaseGPU`, a context recreation, a resize to 128 px and back, and the memory warning each redraw the first frame;
   0 leaked GPU objects; a ring or cage state change alone rebuilds no rings or cages mesh; the first of the five levels
   whose start setting leaves a ring dim draws it ≤ 0.25 luminance, and the first curriculum entry whose start lights a
-  trap draws its cage red below the soft start (else the reason is printed and the CPU twin check stands).
-- [ ] T-R03G0805-016 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `pp-0X1.png` for
+  trap draws its cage red below the soft start (else the reason is printed and the CPU twin check stands). — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both); dim ring and lit cage measured (pp-001, pp-021).
+- [X] T-R03G0805-016 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `pp-0X1.png` for
   the 5 levels (tier 0, target settings, beat 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` through
   `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes through `Mesh.subMesh(triangles:)`);
   the lead stores them in `docs/apps/phase-prism/stills-lit/ios27/` and `.../ios26/` and runs
-  `--name stills-compare -- python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-lit` (≤ 2/255).
-- [ ] T-R03G0805-017 [P] [US5] (agent B) Host tests: look digest equals a pinned constant (while "RECORD", print
+  `--name stills-compare -- python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-lit` (≤ 2/255). — Verified 2026-12-10: run-checks sim-27 and sim-26 exit 0 (PhasePrismLookParityTests + PhasePrismLitStillTests, 18 tests each on iOS 27.2 and 26.5; look digest 3c5f3918…c24a on both); stills in docs/apps/phase-prism/stills-lit/ios27 and ios26; run-check stills-compare exit 0 (≤ 2/255).
+- [X] T-R03G0805-017 [P] [US5] (agent B) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, solvedGain 4.5, sourceCore 1.1,
   shimmerAmplitude 0.5 with rhythmAmplitude 0.31, backdrop channel 0.06, packet colour channel 1.2, film thickness
-  90); `governor(level:budget:)` gives levels 0 … 3.
-- [ ] T-R03G0805-018 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look`, `--name
-  host-look-pin`); it must equal `PROBE look-digest` on both simulators (T-007).
+  90); `governor(level:budget:)` gives levels 0 … 3. — Verified 2026-12-10: run-checks host-look and host-look-pin exit 0 (PhasePrismLook filter: 28 tests in 2 suites, digest 3c5f3918…c24a).
+- [X] T-R03G0805-018 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look`, `--name
+  host-look-pin`); it must equal `PROBE look-digest` on both simulators (T-007). — Verified 2026-12-10: digest pinned after host-look and host-look-pin agreed; equal on iOS 27.2 and 26.5 (sim-27, sim-26).
 
 ## Phase 8: Polish and evidence
 

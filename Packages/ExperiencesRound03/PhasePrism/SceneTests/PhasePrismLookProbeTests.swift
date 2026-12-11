@@ -53,10 +53,10 @@ struct PhasePrismLookProbeTests {
                                                                    ("amber", SIMD3<Double>(1.0, 0.70, 0.25))]
     static let albedo: Double = 0.30
     static let beadBase: Double = 0.15
-    static let beadSpan: Double = 0.35
-    static let solvedGain: Double = 3.0
+    static let beadSpan: Double = 0.28
+    static let solvedGain: Double = 2.5
     static let gold: SIMD3<Double> = SIMD3<Double>(1.0, 0.80, 0.35)
-    static let ringCore: Double = 1.4
+    static let ringCore: Double = 1.05
     static let dimLevel: Double = 0.10
     static let cap: Double = 0.25
     static let steel: SIMD3<Double> = SIMD3<Double>(0.78, 0.80, 0.85)
@@ -151,8 +151,10 @@ struct PhasePrismLookProbeTests {
                     if t == 1, solved { solvedTop.append(value.mean) }
                 }
             }
-            unsolvedPeak = max(unsolvedPeak, LitShading.luminance(packet.colour * beadGain(1, solved: false)
-                                                                      * Self.shimmerTop))
+            // The whole face-on colour (lit, specular and emission), as the glow's threshold sees it.
+            let face: SIMD3<Double> = packet.colour * (Self.albedo * base(v) + beadGain(1, solved: false)
+                                                       * Self.shimmerTop) + spec(v)
+            unsolvedPeak = max(unsolvedPeak, LitShading.luminance(face))
         }
         let solvedPeak: Double = Self.packets.map { packet in
             LitShading.luminance(packet.colour * beadGain(1, solved: true))

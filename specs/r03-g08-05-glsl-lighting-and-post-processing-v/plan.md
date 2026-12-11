@@ -213,6 +213,16 @@ Recorded at implement (probe results, tuned tier values, palette inner colours).
   least solved emission 0.786 > 0.55; least pairwise film distance 0.47 ≥ 0.05. The glass uses edge power 0 so the
   dial's film shows face-on.
 - **Palette inner colours.** Research D6 unchanged.
+- **Tuned at implement (2026-12-10; spec ranges unchanged).** ringCore 1.4 → 1.05 and solvedGain 3.0 → 2.5, beadSpan
+  0.35 → 0.28. Reasons, measured: at 1.4 and 3.0 a full ring and a solved bead both pass linear luminance 1, which the
+  shared fit turns white, so the stills' order full ring > beads failed (iOS 27.2 try 2: ring = beads = 1.000); and the
+  whole face-on colour of an unsolved bead at full intensity with the largest shimmer (lit + specular + emission, as the
+  glow's threshold sees it) was 0.594 > 0.55 (host test). Now: full ring mean 0.957 (face-on 0.960), unsolved face-on
+  peak 0.525 < 0.55, least solved emission 0.564 > 0.55, solved face-on floor 0.634; stills order ring 0.907 … 0.918 >
+  beads 0.705 … 0.906. The probe's unsolved peak now measures the whole face-on colour.
+- **Uncoded light vertex.** Code 0 on a light part is metal on the GPU and in `PrismShading.partClass` (a failed coding
+  never glows).
+- **Look digest** pinned: 3c5f3918…c24a (host runs host-look and host-look-pin; iOS 27.2 equal).
 
 ## Complexity Tracking
 

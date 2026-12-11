@@ -382,7 +382,7 @@ public struct PrismLookTable: Sendable, Equatable {
     /// The look of every tier (the spec's input schema, research D3, D6, plan §Implementation decisions): the same
     /// light (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04),
     /// specular 48 / 0.35), packet colours cyan (0.25, 0.85, 1.0), magenta (1.0, 0.35, 0.85) and amber
-    /// (1.0, 0.70, 0.25), bead base 0.15 and span 0.35, solved gain 3.0, ring core 1.4, cage tint 0.8, films 250, 330,
+    /// (1.0, 0.70, 0.25), bead base 0.15 and span 0.28, solved gain 2.5, ring core 1.05, cage tint 0.8, films 250, 330,
     /// 410, 490 nm at index 1.45, source core 0.15, pointer core 0.20, shimmer length 0.35, beat period 480 and the
     /// palette backdrops (inners of research D6, outer (0.002, 0.002, 0.006), radius 1, falloff 1.5) everywhere;
     /// film share 0.60 / 0.60 / 0.40 / 0; shimmer amplitude 0.25 / 0.25 / 0.15 / 0; rhythm amplitude
@@ -522,8 +522,8 @@ public struct PrismLookTable: Sendable, Equatable {
             }
             let colours: [SIMD3<Double>] = [SIMD3<Double>(0.25, 0.85, 1.0), SIMD3<Double>(1.0, 0.35, 0.85),
                                              SIMD3<Double>(1.0, 0.70, 0.25)]
-            return try PrismLook(tier: tier, light: light, packetColours: colours, beadBase: 0.15, beadSpan: 0.35,
-                                 solvedGain: 3.0, ringCore: 1.4, cageTint: 0.8,
+            return try PrismLook(tier: tier, light: light, packetColours: colours, beadBase: 0.15, beadSpan: 0.28,
+                                 solvedGain: 2.5, ringCore: 1.05, cageTint: 0.8,
                                  filmThickness: [250, 330, 410, 490], filmIndex: 1.45, filmShare: films[tier],
                                  sourceCore: 0.15, pointerCore: 0.20, shimmerLength: 0.35,
                                  shimmerAmplitude: shimmers[tier], rhythmAmplitude: rhythms[tier], beatPeriod: 480,
