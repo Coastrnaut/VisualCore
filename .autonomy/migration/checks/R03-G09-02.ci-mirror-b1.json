@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelix|PrismSymphony"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony'",
+  "elapsed_seconds": 219.239,
+  "exit_code": 0,
+  "finished": "2026-12-11T13:16:41+00:00",
+  "gate": "R03-G09-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-02.ci-mirror-b1.log",
+  "log_sha256": "a7f3c10bfe8cf25dba8b54a304f4c93ad485ea6431e7a9b072c87a307b596804",
+  "name": "ci-mirror-b1",
+  "started": "2026-12-11T13:13:02+00:00",
+  "timed_out": false
+}

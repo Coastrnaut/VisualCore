@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockwork|PhasePrism|PolarWaveglass"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockwork|PhasePrism|PolarWaveglass'",
+  "elapsed_seconds": 354.846,
+  "exit_code": 0,
+  "finished": "2026-12-11T13:22:39+00:00",
+  "gate": "R03-G09-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-02.ci-mirror-b2.log",
+  "log_sha256": "7a5eb552cdfcf2c7392784b97746be9b51074ba94cb771bafc895ebc3331a108",
+  "name": "ci-mirror-b2",
+  "started": "2026-12-11T13:16:44+00:00",
+  "timed_out": false
+}
