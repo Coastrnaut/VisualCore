@@ -431,6 +431,13 @@ None: no constitution deviation.
   `FaultChecks.pointerActions(…, beforeEach:)` call a hook per action and per event; `PresenterChecks.moveAndBack`
   steps before its port send. Every earlier game keeps the gap 0 and sends exactly as before; Phase Prism's kit
   passes 1. Tests: `ExperienceShellKitGapTests` (6). The rule and the scenarios are unchanged.
+- A21 (implement round 1, 2026-12-11; checked output): `verify_experiences.py --dry-run` plans the runner's nine
+  standard scenarios per experience (launch-first-frame … cancel-prepare), as it did for Bessel Fountain at
+  R03-G07-10; the 141 scenarios are the manifest's, asserted by `host-scenarios` (15 tests) and the manifest itself
+  (141 entries, keys sorted, LF, 363,819 bytes), so T-031's "listing 141 scenarios" reads "exit 0 with Phase Prism
+  planned". The catalog row also takes the registration's summary in place of the round's one-line concept, as
+  Bessel Fountain's did; `available` stays false. The registration's capabilities are at most 40 characters each
+  (`build_catalog.py` refused the longer first draft).
 - Coverage: FR-001 T-025; FR-002 T-018, T-021, T-022; FR-003 T-018, T-025, T-027; FR-004 T-019, T-021, T-024;
   FR-005 T-020, T-029 … T-031; FR-006 T-026; FR-007 T-032, T-033; FR-008 T-023, T-032, T-033; FR-009 T-034; FR-010
   T-035; FR-011 T-027, T-028; FR-012 T-003 … T-017, T-040, T-042, T-044. SC-001 T-028; SC-002 T-029, T-031; SC-003

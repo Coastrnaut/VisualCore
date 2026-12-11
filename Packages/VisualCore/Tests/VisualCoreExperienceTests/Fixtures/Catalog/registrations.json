@@ -1509,6 +1509,34 @@
       "manifest": "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
       "permissions": [],
       "summary": "Step the radial wave modes and levels of a fountain's emitters until its rings rise to reach every glowing crown and touch no lid, within the step budget and the pump's limit; then check the fountain and watch kept solutions step by step."
+    },
+    "r03-g08.phase-prism": {
+      "capabilities": [
+        "Route light packets through chambers",
+        "Turn each phase and harmonic dial",
+        "Light every target bead, touch no trap",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#40D9FF",
+        "#FF59D9",
+        "#FFB340"
+      ],
+      "content": {
+        "catalog_sha256": "eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Turn the phase dials of the crystal's chambers and the harmonic dials of its light packets until every packet lights its target beads in order and no packet lights a trap facet, within the move budget; then check the prism and watch kept solutions step by step."
     }
   }
 }

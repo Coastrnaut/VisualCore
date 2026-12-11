@@ -2141,7 +2141,7 @@
       "id": "r03-g08.phase-prism",
       "code": "R03-G08",
       "title": "Phase Prism",
-      "summary": "Route coherent light packets through wave-splitting chambers",
+      "summary": "Turn the phase dials of the crystal's chambers and the harmonic dials of its light packets until every packet lights its target beads in order and no packet lights a trap facet, within the move budget; then check the prism and watch kept solutions step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -2150,11 +2150,30 @@
         "wave-mathematics"
       ],
       "order": 58,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#40D9FF",
+        "#FF59D9",
+        "#FFB340"
+      ],
       "tile_seed": 1647908486,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Route light packets through chambers",
+        "Turn each phase and harmonic dial",
+        "Light every target bead, touch no trap",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279",
+        "levels": 100
+      },
       "available": false
     },
     {

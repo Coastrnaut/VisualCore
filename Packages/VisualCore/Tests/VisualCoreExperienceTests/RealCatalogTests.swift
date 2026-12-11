@@ -226,7 +226,9 @@ enum CatalogFixture {
                                // R03-G06-10: integrated at X-R03-G06.
                                "r03-g06.gradient-locksmith",
                                // R03-G07-10: integrated at X-R03-G07.
-                               "r03-g07.bessel-fountain"],
+                               "r03-g07.bessel-fountain",
+                               // R03-G08-10: a registered candidate until X-R03-G08.
+                               "r03-g08.phase-prism"],
                 "the registrations of Catalog/registrations.json")
     }
 

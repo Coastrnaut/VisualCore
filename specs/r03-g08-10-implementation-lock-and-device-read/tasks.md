@@ -304,7 +304,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   between here and T-038 fails CI's script tests (analysis A14) (FR-R03G0810-001, 003). Assert: `git grep -n
   'r03-g08.phase-prism' Apps/VisualCore/Tests/Unit/AppModelTests.swift` finds nothing. Check: T-028. Needs: T-022, T-031
   (manifest).
-- [ ] T-R03G0810-026 [US1] (lead) `Catalog/registrations.json` entry (capabilities, `quality_tiers` `level-0` …
+- [X] T-R03G0810-026 [US1] (lead) `Catalog/registrations.json` entry (capabilities, `quality_tiers` `level-0` …
   `level-3`, palette hex colours from `PrismLookTable.standard`, content {`catalog_sha256` the curriculum digest,
   `levels` 100}, manifest path, `permissions` [], summary ≤ 300 characters); `python3 scripts/build_catalog.py`;
   the two fixture copies under `Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/` updated to
@@ -313,7 +313,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   wording, `605df945c`; analysis A15); `available` stays false (FR-R03G0810-006). `--name real-catalog` (`swift test
   --package-path Packages/VisualCore --filter Catalog`: RealCatalogTests, CatalogSearchTests and the fixture-catalog
   suites, as R03-G04-10 … R03-G06-10; analysis A7) exit 0. Assert: `Catalog/experiences.json` changes only the
-  Phase Prism row's empty fields; `available` false. Needs: T-025.
+  Phase Prism row's empty fields; `available` false. Needs: T-025. — Verified 2026-12-11: registration entry (5 capabilities <= 40 chars, level-0 ... level-3, palette of PrismLookTable.standard, catalog_sha256 eff12637..., 100 levels, manifest, permissions [], 261-char summary); build_catalog.py 100/50/50/57 available; fixtures byte-equal; RealCatalogTests list gains the id; real-catalog exit 0 (1 + 27 + 36 tests); available false (plan A21)
 - [ ] T-R03G0810-027 [P] [US1] (agent K) `PhasePrismCandidateTests.swift` (not in `all`; in `candidates` with a
   manifest and the schema-1 example, which restores to the fresh digest; `.refused(.notEntitled)` without the
   entitlement; available count unchanged without `-vcCandidates`) and `PhasePrism/PhasePrismUITests.swift` (launch
@@ -336,7 +336,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
 **Independent test**: `verify_experiences.py --only r03-g08.phase-prism --dry-run` plans 141 scenarios with no
 content shortfall; the host suite replays them twice.
 
-- [ ] T-R03G0810-029 [P] [US2] (agent F) `PhasePrismScenarioTests.swift` on `ArchivedScenarioChecks` (write first):
+- [X] T-R03G0810-029 [P] [US2] (agent F) `PhasePrismScenarioTests.swift` on `ArchivedScenarioChecks` (write first):
   141 scenarios with unique names in order (9 standard, `full-playthrough`, `hero`, `acceptance-01` … `-80`,
   `fault-01` … `-50`); titles from `PhasePrismScenarios.plan`; every entry's control among the 13 declared; every
   scenario replayed twice from seed 0 to its expected digests and outcome; `completion`, `full-playthrough` and the
@@ -347,8 +347,8 @@ content shortfall; the host suite replays them twice.
   `r03-g08.`-prefixed) and left out `fixedChamber`, `budgetExhausted`, `levelEnded`, `staleTick` with research R3a's
   reasons; manifest < 4 MiB; the committed file equals a regeneration, rewritten only with
   `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example restores to the fresh digest (SC-R03G0810-002). Check:
-  `host-scenarios` (T-031). Needs: T-009 (C1, C2).
-- [ ] T-R03G0810-030 [P] [US2] (agent E) `PhasePrismScenarios.swift` per contracts/api.md and research R3/R3a:
+  `host-scenarios` (T-031). Needs: T-009 (C1, C2). — Verified 2026-12-11: PhasePrismScenarioTests installed from the draft unchanged; host-scenarios exit 0 (15 tests: 141 scenarios replayed twice, C1 six iOS rows, C2 rejection codes, Failure rows open on budgetExhausted, manifest < 4 MiB, schema-1 example restores)
+- [X] T-R03G0810-030 [P] [US2] (agent E) `PhasePrismScenarios.swift` per contracts/api.md and research R3/R3a:
   `PhasePrismFrameProbes` (top-left and bottom-left backdrop, class "dark"); `plan` (R03-G08, "pp", the 80 seeds
   verbatim); `command` (`.chamber(c)` → `prism.phase [c, d]`, `.harmonic(packet: p)` → `prism.harmonic [p, d]`),
   `inverse`; nudge f (the first witness move) and nudge back f⁻¹; win via S1 `playWitness`; the iOS analog through
@@ -357,8 +357,8 @@ content shortfall; the host suite replays them twice.
   `sendAlternating` over the remaining budget, `play.commit` accepted and open, the pair's move once more); the
   rejection list of R3a; the injections `prism.phase [c, 2]`, `[c, 0.5]`, `[-1, 1]`, `[24, 1]`, `[n, 1]` and
   `prism.harmonic [m, 1]`; never `failOnFirstUnsolvedPair` or `spendAndFail` (FR-R03G0810-005). Installed by T-022
-  (the presenter reads its `PhasePrismFrameProbes`; analysis A12). Check: T-022, T-031. Needs: T-009 (C4, C5, B2).
-- [ ] T-R03G0810-031 [US2] (lead) Install T-029 after T-017 (T-030 is installed by T-022); generate
+  (the presenter reads its `PhasePrismFrameProbes`; analysis A12). Check: T-022, T-031. Needs: T-009 (C4, C5, B2). — Verified 2026-12-11: PhasePrismScenarios.swift installed with T-022; host-scenarios exit 0; presenter probes read PhasePrismFrameProbes (sim27-presenter-2, sim26-presenter-2 exit 0)
+- [X] T-R03G0810-031 [US2] (lead) Install T-029 after T-017 (T-030 is installed by T-022); generate
   `PhasePrism/scenario-manifest.json` with `env UPDATE_SCENARIO_MANIFEST=1 R3 --filter PhasePrismScenario`
   (`host-scenarios-write`); assert 141 scenarios, keys sorted, LF, < 4 MiB, no path or UUID; `git add` the new
   manifest (staged, so a diff can see it; analysis A13); `--name host-scenarios` (`R3 --filter PhasePrismScenario`)
@@ -367,7 +367,7 @@ content shortfall; the host suite replays them twice.
   copy) exit 0. Then (after
   T-025) `--name runner-plan` (`python3 scripts/verify_experiences.py --only r03-g08.phase-prism --runtime 27
   --dry-run`) exit 0 listing 141 scenarios, and `--name content-audit` (`python3 scripts/verify_experiences.py
-  --audits`) exit 0 (SC-R03G0810-002). Needs: T-017, T-018, T-029, T-030.
+  --audits`) exit 0 (SC-R03G0810-002). Needs: T-017, T-018, T-029, T-030. — Verified 2026-12-11: host-scenarios-write exit 0 (141 scenarios, keys sorted, LF, 363819 bytes, no path or UUID), staged; host-scenarios, host-scenarios-rewrite, host-scenarios-identical exit 0; runner-plan exit 0 (Phase Prism planned with the runner's 9 scenarios; plan A21); content-audit exit 0
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 
