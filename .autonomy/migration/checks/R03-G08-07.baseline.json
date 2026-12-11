@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--quiet",
+    "75214de73..HEAD",
+    "--",
+    "Packages"
+  ],
+  "command": "git diff --quiet 75214de73..HEAD -- Packages",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-11T05:20:32+00:00",
+  "gate": "R03-G08-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-07.baseline.log",
+  "log_sha256": "888845bcb3c5130168d7f72e41de8f7927269556a4895c0ebc5cec76bc620656",
+  "name": "baseline",
+  "started": "2026-12-11T05:20:32+00:00",
+  "timed_out": false
+}
