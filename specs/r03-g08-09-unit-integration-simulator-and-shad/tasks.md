@@ -67,16 +67,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0809-001 (lead) Baseline: ExperiencesRound03 and VisualCore at R03-G08-08's recorded tests (record commit
+- [X] T-R03G0809-001 (lead) Baseline: ExperiencesRound03 and VisualCore at R03-G08-08's recorded tests (record commit
   a3dbc1599, source revision 6f98e13d8); do not rerun on an unchanged commit. Re-read research §0 and D11. Assert:
-  `git diff a3dbc1599..HEAD -- Packages` is empty before the first edit. Check: none (read only). Needs: nothing.
-- [ ] T-R03G0809-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismCore` gains
+  `git diff a3dbc1599..HEAD -- Packages` is empty before the first edit. Check: none (read only). Needs: nothing. — Verified 2026-12-11: git diff a3dbc1599..HEAD -- Packages empty before the first edit.
+- [X] T-R03G0809-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismCore` gains
   `VisualCoreExperience`; `PhasePrismExperienceTests` gains `resources: [.copy("Fixtures")]`; seed
   `ExperienceTests/Fixtures/` with `golden-frames.json` and `session-transcript.json` at schema 1 and empty content
   (`{"frames": {}, "schema": 1}`, `{"checkpoints": [], "schema": 1}`) until generated. No earlier game's target
   changes. Expected: the package resolves and builds with tests. Assert: `git diff` of `Package.swift` touches only
   the two Phase Prism targets. Check: `--name host-build` (`swift build --build-tests --package-path
-  Packages/ExperiencesRound03`) exit 0. Needs: T-001.
+  Packages/ExperiencesRound03`) exit 0. Needs: T-001. — Verified 2026-12-11: host-build exit 0 (R03-G08-09.host-build); Package.swift diff touches only PhasePrismCore and PhasePrismExperienceTests.
 - [ ] T-R03G0809-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
   R03-G02-09 … R03-G07-09 signature (`grep` of the declarations in `Packages/VisualCore/Sources/VisualCoreExperience`,
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`); the existing

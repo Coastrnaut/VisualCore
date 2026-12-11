@@ -62,7 +62,9 @@ let package = Package(
         // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
         .target(name: "PhasePrismCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G08-09: the shared catalog regression check (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "PhasePrism/Core",
                 // R03-G08-03: the stored 100-level curriculum.
                 resources: [.copy("Resources/PhasePrismCurriculum.json")]),
@@ -154,7 +156,9 @@ let package = Package(
                                    // R03-G08-07: the shared guide settings, progression and views.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PhasePrism/ExperienceTests"),
+                    path: "PhasePrism/ExperienceTests",
+                    // R03-G08-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
