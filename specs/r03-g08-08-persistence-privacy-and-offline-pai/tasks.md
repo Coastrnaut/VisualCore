@@ -205,8 +205,8 @@
   `--name docs` (`validate_docs.py`). — Verified 2026-12-11: VisualCore README names L1 and L2; docs/automatedtesting.md R03-G08-08 lesson (enumeration proof, L1 adopters, L2, largest save, result names); run-check docs exit_code 0
 - [X] T-R03G0808-027 Run the script tests on their own: `--name script-tests`; then `--name autocreator`
   (`validate_autocreator.py`). — Verified 2026-12-11: script-tests exit_code 0 (376 s, run alone), autocreator exit_code 0
-- [ ] T-R03G0808-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the README
-  R03-G08 row, `build_catalog.py --check` last (`--name catalog`), seal, record and push.
+- [X] T-R03G0808-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the README
+  R03-G08 row, `build_catalog.py --check` last (`--name catalog`), seal, record and push. — Verified 2026-12-11: converge round 1 appended T-029 (done, docs-2 exit 0); converge round 2 appended nothing; README R03-G08 row; catalog run-check last, then seal and record
 
 ## Dependencies
 
