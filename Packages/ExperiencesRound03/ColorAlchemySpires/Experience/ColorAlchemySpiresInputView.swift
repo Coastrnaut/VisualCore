@@ -36,6 +36,8 @@
 //
 // The entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)` and `time(now:)` let simulator
 // tests drive the view without real `UITouch` objects.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M4): the five history key titles ("Undo", "Redo", "Restart level",
+// "Check", "Reset view") are the shared `SceneHistoryCommand.title` and `SceneHistoryCommand.resetViewTitle`.
 #if os(iOS)
 import ColorAlchemySpiresCore
 import ColorAlchemySpiresScene
@@ -125,7 +127,9 @@ public final class ColorAlchemySpiresInputView: SceneInteractionView<ColorAlchem
 
     // MARK: Keys
 
-    /// The discoverability title of `command` (shown in the hardware-keyboard overlay). Cost: O(1). Deterministic.
+    /// The discoverability title of `command` (shown in the hardware-keyboard overlay); the five history commands use
+    /// the shared `SceneHistoryCommand` titles "Undo", "Redo", "Restart level", "Check", "Reset view" (R03-G08-06
+    /// lift M4). Cost: O(1). Deterministic.
     nonisolated static func title(_ command: SpireKeyCommand) -> String {
         switch command {
         case .move(let dx, let dy):
@@ -140,11 +144,11 @@ public final class ColorAlchemySpiresInputView: SceneInteractionView<ColorAlchem
         case .place: return "Place disc"
         case .lift: return "Lift top disc"
         case .clear: return "Clear selection"
-        case .undo: return "Undo"
-        case .redo: return "Redo"
-        case .restart: return "Restart level"
-        case .check: return "Check"
-        case .resetView: return "Reset view"
+        case .undo: return SceneHistoryCommand.undo.title
+        case .redo: return SceneHistoryCommand.redo.title
+        case .restart: return SceneHistoryCommand.restart.title
+        case .check: return SceneHistoryCommand.check.title
+        case .resetView: return SceneHistoryCommand.resetViewTitle
         }
     }
 }

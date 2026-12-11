@@ -23,6 +23,8 @@
 // shared `SceneHistoryCommand` through ``ColorAlchemySpiresInputMap/history`` (same names, keys and order); the digits
 // arm a kind, not a place, so `SteppedDrag.place` does not apply.
 // Pure and deterministic: no clock, no randomness, no UIKit.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M2): reset view takes "had the orbit moved" from the shared
+// `CarryGesture.resetView()` (same value as reading `orbit.isMoved` first).
 import ColorAlchemySpiresCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -485,8 +487,7 @@ extension ColorAlchemySpiresInteraction {
         case .check:
             return output(actions: [.commit(tick: tick)])
         case .resetView:
-            let moved: Bool = gesture.orbit.isMoved
-            gesture.resetView()
+            let moved: Bool = gesture.resetView() // R03-G08-06 lift M2: whether the orbit had moved
             return output(cameraChanged: moved)
         }
     }

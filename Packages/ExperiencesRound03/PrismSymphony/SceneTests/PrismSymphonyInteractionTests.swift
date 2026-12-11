@@ -30,6 +30,8 @@
 // 9 refusals (one per `RejectReason`); every transcript replayed twice, fed to the replay digest and hashed into
 // `PROBE interaction-digest <hex>` (fails while the pin is "RECORD").
 // Explicit types, plain loops, synthetic timestamps, no wall clock, no long runs.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M6): projection, the on-screen test, the slab test and the
+// Möller–Trumbore entry are the shared `SceneTestGeometry` oracles (byte-equal bodies); the local copies are gone.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -328,21 +330,6 @@ import PrismSymphonyCore
         values.count >= 2 ? Vec2(values[0], values[1]) : Vec2(0, 0)
     }
 
-    /// The view-projection of `camera` for `viewport`.
-    static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
-        camera.viewProjection(aspect: viewport.x / viewport.y)
-    }
-
-    /// The screen point of `world`, or nil behind the camera.
-    static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
-        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
-    }
-
-    /// Whether `point` lies at least `margin` inside the viewport.
-    static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
-        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
-    }
-
     /// "(x, y)" with one decimal.
     static func text(_ point: Vec2) -> String {
         String(format: "(%.1f, %.1f)", point.x, point.y)
@@ -472,59 +459,17 @@ import PrismSymphonyCore
         let screen: Double
     }
 
-    /// Whether the ray o + t d (t ≥ 0) meets the box [low, high] (slab test).
-    static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool {
-        var enter: Double = 0
-        var exit: Double = Double.infinity
-        let origin: [Double] = [o.x, o.y, o.z]
-        let direction: [Double] = [d.x, d.y, d.z]
-        let lows: [Double] = [low.x, low.y, low.z]
-        let highs: [Double] = [high.x, high.y, high.z]
-        for axis in 0..<3 {
-            if abs(direction[axis]) < 1e-300 {
-                if origin[axis] < lows[axis] || origin[axis] > highs[axis] { return false }
-                continue
-            }
-            var t0: Double = (lows[axis] - origin[axis]) / direction[axis]
-            var t1: Double = (highs[axis] - origin[axis]) / direction[axis]
-            if t0 > t1 { swap(&t0, &t1) }
-            enter = max(enter, t0)
-            exit = min(exit, t1)
-            if enter > exit { return false }
-        }
-        return true
-    }
-
-    /// The two-sided Möller–Trumbore distance of the ray (unit `d`) to triangle a, b, c, or nil.
-    static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double? {
-        let e1: Vec3 = b - a
-        let e2: Vec3 = c - a
-        let p: Vec3 = d.cross(e2)
-        let det: Double = e1.dot(p)
-        let scale: Double = e1.length * e2.length
-        guard scale > 0, abs(det) > 1e-12 * scale else { return nil }
-        let inv: Double = 1 / det
-        let s: Vec3 = o - a
-        let u: Double = s.dot(p) * inv
-        guard u >= -1e-12, u <= 1 + 1e-12 else { return nil }
-        let q: Vec3 = s.cross(e1)
-        let v: Double = d.dot(q) * inv
-        guard v >= -1e-12, u + v <= 1 + 1e-12 else { return nil }
-        let t: Double = e2.dot(q) * inv
-        return t >= 0 ? t : nil
-    }
-
     /// The nearest entry of the ray (unit `d`) into `part`, or nil.
     static func partEntry(_ o: Vec3, _ d: Vec3, _ part: Part) -> Double? {
         var best: Double? = nil
-        for chunk in part.chunks where rayHitsBox(o, d, chunk.low, chunk.high) {
+        for chunk in part.chunks where SceneTestGeometry.rayHitsBox(o, d, chunk.low, chunk.high) {
             var k: Int = chunk.begin
             while k + 2 < chunk.end {
                 let a: Vec3 = part.positions[Int(part.indices[k])]
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 k += 3
-                if let t = triangleEntry(o, d, a, b, c), best == nil || t < best! { best = t }
+                if let t = SceneTestGeometry.triangleEntry(o, d, a, b, c), best == nil || t < best! { best = t }
             }
         }
         return best
@@ -572,7 +517,7 @@ import PrismSymphonyCore
     /// nearest within 22 points (ties: the lower id); else empty.
     static func bruteForce(_ touch: Vec2, viewport: Vec2, camera: OrbitCamera, geometry: Geometry,
                            level: Level) -> BruteHit {
-        let vp: Mat4 = viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         guard let inverse = vp.inverse,
               let ray = ScreenProjection.ray(through: touch, viewport: viewport, inverseViewProjection: inverse) else {
             return BruteHit(target: .empty, geometric: false, screen: 0)
@@ -624,7 +569,7 @@ import PrismSymphonyCore
         for corner in 0..<8 {
             let c: Vec3 = Vec3(corner & 1 == 0 ? low.x : high.x, corner & 2 == 0 ? low.y : high.y,
                                corner & 4 == 0 ? low.z : high.z)
-            guard let s = screen(c, camera, viewport) else { continue }
+            guard let s = SceneTestGeometry.screen(c, camera, viewport) else { continue }
             minX = min(minX, s.x)
             minY = min(minY, s.y)
             maxX = max(maxX, s.x)
@@ -876,7 +821,8 @@ import PrismSymphonyCore
     static func ringStart(_ rig: Rig, prism: Int, occurrence: Int, camera: OrbitCamera,
                           viewport: Vec2) -> TwistGeometry? {
         let centres: [Vec3] = occurrenceCentres(rig.level, prism: prism)
-        guard occurrence < centres.count, let c = screen(centres[occurrence], camera, viewport) else { return nil }
+        guard occurrence < centres.count, let c = SceneTestGeometry.screen(centres[occurrence], camera, viewport)
+              else { return nil }
         let s: Double = sense(centre: centres[occurrence], camera: camera)
         guard s != 0 else { return nil }
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
@@ -889,7 +835,7 @@ import PrismSymphonyCore
             for j in 0..<twistAngles {
                 let angle: Double = 2 * Double.pi * Double(j) / Double(twistAngles)
                 let start: Vec2 = c + Vec2(rho * cos(angle), rho * sin(angle))
-                guard inside(start, viewport, margin: edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(start, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(start, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 guard hit.target == wanted else { continue }
@@ -913,14 +859,15 @@ import PrismSymphonyCore
     static func lineStart(_ rig: Rig, prism: Int, occurrence: Int, camera: OrbitCamera,
                           viewport: Vec2) -> TwistGeometry? {
         let centres: [Vec3] = occurrenceCentres(rig.level, prism: prism)
-        guard occurrence < centres.count, let c = screen(centres[occurrence], camera, viewport) else { return nil }
+        guard occurrence < centres.count, let c = SceneTestGeometry.screen(centres[occurrence], camera, viewport)
+              else { return nil }
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
         let wanted: PrismPickTarget = target(of: prism, level: rig.level)
         let directions: [Vec2] = [Vec2(0, -1), Vec2(0, 1), Vec2(-1, 0), Vec2(1, 0)]
         for step in 0..<8 {
             for direction in directions {
                 let start: Vec2 = c + direction * (3 * Double(step))
-                guard inside(start, viewport, margin: edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(start, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(start, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 guard hit.target == wanted, hit.geometric else { continue }
@@ -937,7 +884,7 @@ import PrismSymphonyCore
         for row in 0..<20 {
             for column in 0..<14 {
                 let p: Vec2 = Vec2(30 + 25 * Double(column), 40 + 38 * Double(row))
-                guard inside(p, viewport, margin: 20) else { continue }
+                guard SceneTestGeometry.inside(p, viewport, margin: 20) else { continue }
                 let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 if hit.target == .empty { return p }
@@ -965,8 +912,8 @@ import PrismSymphonyCore
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 let centroid: Vec3 = (a + b + c) / 3
-                guard let p = screen(centroid, camera, viewport),
-                      inside(p, viewport, margin: edgeMargin) else { continue }
+                guard let p = SceneTestGeometry.screen(centroid, camera, viewport),
+                      SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 if hit.geometric && hit.target == wanted { return p }
@@ -1375,7 +1322,8 @@ import PrismSymphonyCore
         let before: Vec3 = keyVertex(run.level, prism: prism, centre: twist.world,
                                      index: run.initialSettings.indices[prism])
         let moved: Vec3 = keyVertex(run.level, prism: prism, centre: twist.world, index: after.indices[prism])
-        guard let r0 = screen(before, twist.camera, viewport), let r1 = screen(moved, twist.camera, viewport) else {
+        guard let r0 = SceneTestGeometry.screen(before, twist.camera, viewport),
+              let r1 = SceneTestGeometry.screen(moved, twist.camera, viewport) else {
             Issue.record("\(spec.name): the key vertex is behind the camera")
             return
         }
@@ -1507,7 +1455,7 @@ import PrismSymphonyCore
             if spec.occurrence == 1, let twist = run.plan.twist {
                 let centres: [Vec3] = Self.occurrenceCentres(run.level, prism: prism)
                 #expect(centres.count >= 2, "\(spec.name): prism \(prism) is shared")
-                if centres.count >= 2, let first = Self.screen(centres[0], twist.camera, viewport) {
+                if centres.count >= 2, let first = SceneTestGeometry.screen(centres[0], twist.camera, viewport) {
                     #expect((twist.start - twist.centre).length < (twist.start - first).length,
                             "\(spec.name): the twist starts at the second occurrence")
                 }
@@ -1664,14 +1612,15 @@ import PrismSymphonyCore
         var rig: Rig = try Rig(level: try Self.entry("ps-041").level)
         let camera: OrbitCamera = rig.interaction.camera
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
-        let vp: Mat4 = Self.viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         let layout: PrismSceneLayout = PrismSceneLayout(level: rig.level)
         var found: (point: Vec2, ring: Int, prism: Int)? = nil
         for ring in 0..<rig.level.junctions.count where found == nil {
             for k in 0..<256 where found == nil {
                 let angle: Double = 2 * Double.pi * Double(k) / 256
                 let world: Vec3 = Vec3(layout.columns[ring], 1.4 * cos(angle), 1.4 * sin(angle))
-                guard let p = Self.screen(world, camera, viewport), Self.inside(p, viewport, margin: Self.edgeMargin),
+                guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                      SceneTestGeometry.inside(p, viewport, margin: Self.edgeMargin),
                       let inverse = vp.inverse,
                       let ray = ScreenProjection.ray(through: p, viewport: viewport, inverseViewProjection: inverse)
                 else { continue }
@@ -1705,10 +1654,10 @@ import PrismSymphonyCore
         var rig: Rig = try Rig(level: try Self.entry("ps-001").level)
         let camera: OrbitCamera = rig.interaction.camera
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
-        let vp: Mat4 = Self.viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         let prism: Int = 0
         guard let part = geometry.part(prism), let centre = Self.occurrenceCentres(rig.level, prism: prism).first,
-              let c = Self.screen(centre, camera, viewport) else {
+              let c = SceneTestGeometry.screen(centre, camera, viewport) else {
             Issue.record("ps-001: prism 1 not visible")
             return
         }
@@ -1722,7 +1671,7 @@ import PrismSymphonyCore
                 rho += 0.5
                 guard let distance = Self.screenDistance(q, part: part, viewProjection: vp, viewport: viewport),
                       distance >= 15 else { continue }
-                guard distance <= 15.5, Self.inside(q, viewport, margin: Self.edgeMargin) else { break }
+                guard distance <= 15.5, SceneTestGeometry.inside(q, viewport, margin: Self.edgeMargin) else { break }
                 let hit: BruteHit = Self.bruteForce(q, viewport: viewport, camera: camera, geometry: geometry,
                                                     level: rig.level)
                 if hit.target == .prism(prism) && !hit.geometric { found = q }

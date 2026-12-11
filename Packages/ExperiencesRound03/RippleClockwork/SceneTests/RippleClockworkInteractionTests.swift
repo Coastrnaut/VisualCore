@@ -30,6 +30,8 @@
 // unchanged fingerprint; every transcript replayed twice, fed to the replay digest and hashed into
 // `PROBE interaction-digest <hex>` (fails while the pin is "RECORD").
 // Explicit types, plain loops, synthetic timestamps, no wall clock, no long runs.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M6): projection and the on-screen test are the shared
+// `SceneTestGeometry` oracles (byte-equal bodies); the local copies are gone.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -277,21 +279,6 @@ import RippleClockworkCore
         values.count >= 2 ? Vec2(values[0], values[1]) : Vec2(0, 0)
     }
 
-    /// The view-projection of `camera` for `viewport`.
-    static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
-        camera.viewProjection(aspect: viewport.x / viewport.y)
-    }
-
-    /// The screen point of `world`, or nil behind the camera.
-    static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
-        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
-    }
-
-    /// Whether `point` lies at least `margin` inside the viewport.
-    static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
-        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
-    }
-
     /// "(x, y)" with one decimal.
     static func text(_ point: Vec2) -> String {
         String(format: "(%.1f, %.1f)", point.x, point.y)
@@ -520,7 +507,7 @@ import RippleClockworkCore
     /// surface hit, the thin shape whose projected centre line passes nearest the touch within 22 points (segments
     /// with an endpoint behind the camera skipped; ties: the lower id); else empty.
     static func bruteForce(_ touch: Vec2, viewport: Vec2, camera: OrbitCamera, geometry: Geometry) -> BruteHit {
-        let vp: Mat4 = viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         guard let inverse = vp.inverse,
               let ray = ScreenProjection.ray(through: touch, viewport: viewport, inverseViewProjection: inverse) else {
             return BruteHit(target: .empty, geometric: false)
@@ -584,7 +571,7 @@ import RippleClockworkCore
         for corner in 0..<8 {
             let c: Vec3 = Vec3(corner & 1 == 0 ? low.x : high.x, corner & 2 == 0 ? low.y : high.y,
                                corner & 4 == 0 ? low.z : high.z)
-            guard let s = screen(c, camera, viewport) else { continue }
+            guard let s = SceneTestGeometry.screen(c, camera, viewport) else { continue }
             minX = min(minX, s.x)
             minY = min(minY, s.y)
             maxX = max(maxX, s.x)
@@ -811,7 +798,7 @@ import RippleClockworkCore
     static func twistStart(_ rig: Rig, gear: Int, camera: OrbitCamera, viewport: Vec2, arcs: [Double],
                            substeps: Int, offscreen: Bool) -> TwistGeometry? {
         let frame: (centre: Vec3, normal: Vec3) = ringFrame(rig.level, snapshot: rig.snapshot, gear: gear)
-        guard let c = screen(frame.centre, camera, viewport) else { return nil }
+        guard let c = SceneTestGeometry.screen(frame.centre, camera, viewport) else { return nil }
         let s: Double = sense(normal: frame.normal, centre: frame.centre, camera: camera)
         guard s != 0 else { return nil }
         let geometry: Geometry = Geometry(level: rig.level, snapshot: rig.snapshot)
@@ -819,7 +806,8 @@ import RippleClockworkCore
         for j in 0..<ringCandidates {
             let angle: Double = 2 * Double.pi * Double(j) / Double(ringCandidates)
             let world: Vec3 = ringPoint(rig.level, gear: gear, centre: frame.centre, angle: angle)
-            guard let p = screen(world, camera, viewport), inside(p, viewport, margin: edgeMargin) else { continue }
+            guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                  SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
             let distance: Double = (p - c).length
             guard distance >= twistClearance else { continue }
             candidates.append((p, distance))
@@ -831,7 +819,7 @@ import RippleClockworkCore
             let path: [Vec2] = twistPath(start: candidate.point, centre: c, sense: s, arcs: arcs, substeps: substeps)
             if !offscreen {
                 var fits: Bool = true
-                for p in path where !inside(p, viewport, margin: 2) { fits = false }
+                for p in path where !SceneTestGeometry.inside(p, viewport, margin: 2) { fits = false }
                 guard fits else { continue }
             }
             let hit: BruteHit = bruteForce(candidate.point, viewport: viewport, camera: camera, geometry: geometry)
@@ -847,7 +835,7 @@ import RippleClockworkCore
         for row in 0..<20 {
             for column in 0..<14 {
                 let p: Vec2 = Vec2(30 + 25 * Double(column), 40 + 38 * Double(row))
-                guard inside(p, viewport, margin: 20) else { continue }
+                guard SceneTestGeometry.inside(p, viewport, margin: 20) else { continue }
                 if bruteForce(p, viewport: viewport, camera: camera, geometry: geometry).target == .empty { return p }
             }
         }
@@ -886,7 +874,8 @@ import RippleClockworkCore
                 for offset in offsets {
                     for k in 0...16 {
                         let world: Vec3 = a + (b - a) * (Double(k) / 16) + offset
-                        guard let p = screen(world, camera, viewport), inside(p, viewport, margin: edgeMargin)
+                        guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                              SceneTestGeometry.inside(p, viewport, margin: edgeMargin)
                         else { continue }
                         if bruteForce(p, viewport: viewport, camera: camera, geometry: geometry).target == target {
                             return (p, target)
@@ -920,7 +909,8 @@ import RippleClockworkCore
             return (p, .empty)
         }
         for world in candidates {
-            guard let p = screen(world, camera, viewport), inside(p, viewport, margin: edgeMargin) else { continue }
+            guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                  SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
             if bruteForce(p, viewport: viewport, camera: camera, geometry: geometry).target == wanted {
                 return (p, wanted)
             }
@@ -1315,7 +1305,8 @@ import RippleClockworkCore
         let viewport: Vec2 = vec(fixture.viewport)
         let before: Vec3 = rider(run.level, settings: run.initialSettings, tick: run.snapshotTick, gear: gear)
         let moved: Vec3 = rider(run.level, settings: after, tick: run.snapshotTick, gear: gear)
-        guard let r0 = screen(before, twist.camera, viewport), let r1 = screen(moved, twist.camera, viewport) else {
+        guard let r0 = SceneTestGeometry.screen(before, twist.camera, viewport),
+              let r1 = SceneTestGeometry.screen(moved, twist.camera, viewport) else {
             Issue.record("\(spec.name): the rider is behind the camera")
             return
         }
@@ -1573,16 +1564,16 @@ import RippleClockworkCore
         for j in 0..<Self.ringCandidates where found == nil {
             let a0: Double = 2 * Double.pi * Double(j) / Double(Self.ringCandidates)
             let a1: Double = 2 * Double.pi * (Double(j) + 0.5) / Double(Self.ringCandidates)
-            guard let pa = Self.screen(Self.ringPoint(rig.level, gear: 0, centre: frame.centre, angle: a0),
-                                       camera, viewport),
-                  let pb = Self.screen(Self.ringPoint(rig.level, gear: 0, centre: frame.centre, angle: a1),
-                                       camera, viewport) else { continue }
+            guard let pa = SceneTestGeometry.screen(Self.ringPoint(rig.level, gear: 0, centre: frame.centre, angle: a0),
+                                                    camera, viewport),
+                  let pb = SceneTestGeometry.screen(Self.ringPoint(rig.level, gear: 0, centre: frame.centre, angle: a1),
+                                                    camera, viewport) else { continue }
             let span: Vec2 = pb - pa
             guard span.length > 1 else { continue }
             let normal: Vec2 = Vec2(-span.y, span.x).normalized
             for side in [1.0, -1.0] where found == nil {
                 let q: Vec2 = pa + normal * (15 * side)
-                guard Self.inside(q, viewport, margin: Self.edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(q, viewport, margin: Self.edgeMargin) else { continue }
                 let hit: BruteHit = Self.bruteForce(q, viewport: viewport, camera: camera, geometry: geometry)
                 if hit.target == .gear(0) && !hit.geometric { found = q }
             }

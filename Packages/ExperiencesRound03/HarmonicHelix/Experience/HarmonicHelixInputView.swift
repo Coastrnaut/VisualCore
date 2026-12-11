@@ -31,6 +31,9 @@
 // `HarmonicHelixInteraction` to `SceneInteractionDriving` at the end of this file. The key titles, the accessibility
 // dispatch (`performAccessibility(id:action:)`, which selects the dial first as its own delivery) and the element
 // models (dials, rings) stay here.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M4): the five history key titles ("Undo", "Redo", "Restart level",
+// "Check", "Reset view") are the shared `SceneHistoryCommand.title` and `SceneHistoryCommand.resetViewTitle`, and
+// `namedCommand(_:)` forwards to the shared `HelixKeyCommand.command(action:)` (the same four names).
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -140,20 +143,17 @@ public final class HarmonicHelixInputView: SceneInteractionView<HarmonicHelixInt
         }
     }
 
-    /// The command of a named accessibility action of a dial: Undo, Redo, Restart, Check (research D8).
+    /// The command of a named accessibility action of a dial: Undo, Redo, Restart, Check (research D8); any other
+    /// name nil. The shared lookup `HelixKeyCommand.command(action:)` (`SceneHistoryCommand.named`, R03-G08-06).
     nonisolated static func namedCommand(_ name: String) -> HelixKeyCommand? {
-        switch name {
-        case "Undo": return .undo
-        case "Redo": return .redo
-        case "Restart": return .restart
-        case "Check": return .check
-        default: return nil
-        }
+        HelixKeyCommand.command(action: name)
     }
 
     // MARK: Keys
 
-    /// The discoverability title of `command` (shown in the hardware-keyboard overlay). Cost: O(1). Deterministic.
+    /// The discoverability title of `command` (shown in the hardware-keyboard overlay); the five history commands use
+    /// the shared `SceneHistoryCommand` titles "Undo", "Redo", "Restart level", "Check", "Reset view" (R03-G08-06
+    /// lift M4). Cost: O(1). Deterministic.
     nonisolated static func title(_ command: HelixKeyCommand) -> String {
         switch command {
         case .nextDial: return "Next spiral"
@@ -162,11 +162,11 @@ public final class HarmonicHelixInputView: SceneInteractionView<HarmonicHelixInt
         case .pendingDown: return "Turn back"
         case .apply: return "Apply turn"
         case .clearPending: return "Cancel turn"
-        case .undo: return "Undo"
-        case .redo: return "Redo"
-        case .restart: return "Restart level"
-        case .check: return "Check"
-        case .resetView: return "Reset view"
+        case .undo: return SceneHistoryCommand.undo.title
+        case .redo: return SceneHistoryCommand.redo.title
+        case .restart: return SceneHistoryCommand.restart.title
+        case .check: return SceneHistoryCommand.check.title
+        case .resetView: return SceneHistoryCommand.resetViewTitle
         }
     }
 

@@ -20,6 +20,9 @@
 // digits use `SteppedDrag.nudge` and `SteppedDrag.place`.
 // R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign and the signed pending count are the shared
 // `SceneAnnouncements.minusSign` and `SceneAnnouncements.signed(_:)` (byte-equal); the local copies are gone.
+// R03-G08-06 T-R03G0806-007 (research D8, lifts M2, M3): reset view takes "had the orbit moved" from the shared
+// `TwistControlGesture.resetView()`, and the accessibility reset-view and named arms are
+// `SceneHistoryCommandMap.command(for:)` over ``PrismSymphonyInputMap/history`` (same commands).
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import PrismSymphonyCore
 import VisualCoreMath
@@ -434,8 +437,7 @@ extension PrismSymphonyInteraction {
             pending = nil
             return output(actions: [.commit(tick: tick)])
         case .resetView:
-            let moved: Bool = gesture.orbit.isMoved
-            gesture.resetView()
+            let moved: Bool = gesture.resetView() // R03-G08-06 lift M2: whether the orbit had moved
             return output(cameraChanged: moved)
         }
     }
@@ -450,8 +452,7 @@ extension PrismSymphonyInteraction {
     /// Range: any action and id. Cost: O(1). Deterministic.
     public func accessibilityCommand(_ action: ControlAction, control id: Int) -> PrismKeyCommand? {
         switch action {
-        case .resetView: return .resetView
-        case .named(let name): return PrismSymphonyInputMap.command(action: name)
+        case .resetView, .named: return PrismSymphonyInputMap.history.command(for: action) // R03-G08-06 lift M3
         case .activate: return isAdjustable(id) ? .apply : nil
         case .increment: return isAdjustable(id) ? .pendingUp : nil
         case .decrement: return isAdjustable(id) ? .pendingDown : nil

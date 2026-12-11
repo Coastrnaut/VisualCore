@@ -148,7 +148,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresInputView.swift",
-      "sha256": "4ab78698c4e159b5b449ae410ff97a9fd7dba72cd7a9d863e944dc0b0afeea8b"
+      "sha256": "3787904266c5b7fd49201e1fe5f0ee2e4d0072d84e3143d2fedb369be0422f91"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresLitDrawing+Fallback.swift",
@@ -236,7 +236,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInputMap.swift",
-      "sha256": "d0398d31072b2f8ac04d6ef1193477df5fa2f2ad11bc7a97480cf89d15e2af8c"
+      "sha256": "532488d5392cdabca2831e131002b7adc23b827bceb0ca70183f8113af0d0a2d"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift",
@@ -296,7 +296,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresInteractionTests.swift",
-      "sha256": "1a0981a54a989465a8a780007c9e733a89dd50fd26d7ac4d21e84db18f4ac2b1"
+      "sha256": "59bffe9034e4c3ca95860a6c612c6dbae8aa0fe8b4d933b1d9cb2e071762f460"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresLookProbeTests.swift",

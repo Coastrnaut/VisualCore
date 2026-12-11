@@ -21,6 +21,8 @@
 // R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign of a negative pending turn is the shared
 // `SceneAnnouncements.minusSign` (the local copy is removed; same U+2212, same texts).
 // Pure and deterministic: no clock, no randomness, no UIKit.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M2): reset view takes "had the orbit moved" from the shared
+// `TwistControlGesture.resetView()` (same value as reading `orbit.isMoved` first).
 import RippleClockworkCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -179,8 +181,7 @@ extension RippleClockworkInteraction {
             pending = nil
             return output(actions: [.commit(tick: tick)])
         case .resetView:
-            let moved: Bool = orbit.isMoved
-            flow.resetView()
+            let moved: Bool = flow.resetView() // R03-G08-06 lift M2: whether the orbit had moved
             return output(cameraChanged: moved)
         }
     }

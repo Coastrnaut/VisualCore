@@ -20,6 +20,9 @@
 // cue and announcement and an unchanged fingerprint; every transcript replayed twice, fed to the R03-G01-02 replay
 // digest and hashed into `PROBE interaction-digest <hex>` (fails while the pin is "RECORD").
 // Explicit types, plain loops, synthetic timestamps, no wall clock.
+// R03-G08-06 T-R03G0806-007 (research D8, lift M6): projection and the on-screen test are the shared
+// `SceneTestGeometry` oracles (byte-equal bodies); the local copies are gone. `triangleHit` stays the game's own: its
+// barycentric bounds have no 1e-12 slack and it has no zero-scale guard, unlike `SceneTestGeometry.triangleEntry`.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -225,21 +228,6 @@ import HarmonicHelixCore
         values.count >= 2 ? Vec2(values[0], values[1]) : Vec2(0, 0)
     }
 
-    /// The view-projection of `camera` for `viewport`.
-    static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
-        camera.viewProjection(aspect: viewport.x / viewport.y)
-    }
-
-    /// The screen point of `world`, or nil behind the camera.
-    static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
-        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
-    }
-
-    /// Whether `point` lies at least `margin` inside the viewport.
-    static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
-        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
-    }
-
     /// "(x, y)" with one decimal.
     static func text(_ point: Vec2) -> String {
         String(format: "(%.1f, %.1f)", point.x, point.y)
@@ -396,7 +384,7 @@ import HarmonicHelixCore
     /// ring and volume triangles; without a surface hit, the spiral whose projected centre line passes nearest the
     /// touch within 22 points (segments with an endpoint behind the camera skipped; ties: the lower id); else empty.
     static func bruteForce(_ touch: Vec2, viewport: Vec2, camera: OrbitCamera, geometry: Geometry) -> BruteHit {
-        let vp: Mat4 = viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         guard let inverse = vp.inverse,
               let ray = ScreenProjection.ray(through: touch, viewport: viewport, inverseViewProjection: inverse) else {
             return BruteHit(target: .empty, geometric: false)
@@ -456,8 +444,9 @@ import HarmonicHelixCore
     /// Research D3, written independently: the unit screen direction of world +z at `point`, or (1, 0) when it is
     /// shorter than 0.25 of the projected world x unit (or a projection lies behind the camera).
     static func expectedDirection(at point: Vec3, camera: OrbitCamera, viewport: Vec2) -> Vec2 {
-        guard let p = screen(point, camera, viewport), let pz = screen(point + Vec3(0, 0, 1), camera, viewport),
-              let px = screen(point + Vec3(1, 0, 0), camera, viewport) else { return Vec2(1, 0) }
+        guard let p = SceneTestGeometry.screen(point, camera, viewport),
+              let pz = SceneTestGeometry.screen(point + Vec3(0, 0, 1), camera, viewport),
+              let px = SceneTestGeometry.screen(point + Vec3(1, 0, 0), camera, viewport) else { return Vec2(1, 0) }
         let dz: Vec2 = pz - p
         let dx: Vec2 = px - p
         if dz.length == 0 || dz.length < 0.25 * dx.length { return Vec2(1, 0) }
@@ -481,7 +470,7 @@ import HarmonicHelixCore
         for corner in 0..<8 {
             let c: Vec3 = Vec3(corner & 1 == 0 ? low.x : high.x, corner & 2 == 0 ? low.y : high.y,
                                corner & 4 == 0 ? low.z : high.z)
-            guard let s = screen(c, camera, viewport) else { continue }
+            guard let s = SceneTestGeometry.screen(c, camera, viewport) else { continue }
             minX = min(minX, s.x)
             minY = min(minY, s.y)
             maxX = max(maxX, s.x)
@@ -666,12 +655,13 @@ import HarmonicHelixCore
         }
         let reach: Double = max(-200, min(200, along))
         for index in order where index >= 1 && index < samples.count - 1 {
-            guard let p = screen(samples[index], camera, viewport), inside(p, viewport, margin: edgeMargin) else {
+            guard let p = SceneTestGeometry.screen(samples[index], camera, viewport),
+                  SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else {
                 continue
             }
             let u: Vec2 = expectedDirection(at: samples[index], camera: camera, viewport: viewport)
             let normal: Vec2 = Vec2(-u.y, u.x)
-            guard inside(p + u * reach + normal * across, viewport, margin: 2) else { continue }
+            guard SceneTestGeometry.inside(p + u * reach + normal * across, viewport, margin: 2) else { continue }
             let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry)
             if hit.target == .spiral(spiral) && hit.geometric { return (p, u) }
         }
@@ -683,7 +673,7 @@ import HarmonicHelixCore
         for row in 0..<12 {
             for column in 0..<14 {
                 let p: Vec2 = Vec2(30 + 25 * Double(column), 40 + 20 * Double(row))
-                guard inside(p, viewport, margin: 20) else { continue }
+                guard SceneTestGeometry.inside(p, viewport, margin: 20) else { continue }
                 if bruteForce(p, viewport: viewport, camera: camera, geometry: geometry).target == .empty { return p }
             }
         }
@@ -720,7 +710,8 @@ import HarmonicHelixCore
             return (p, .empty)
         }
         for world in candidates {
-            guard let p = screen(world, camera, viewport), inside(p, viewport, margin: edgeMargin) else { continue }
+            guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                  SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
             if bruteForce(p, viewport: viewport, camera: camera, geometry: geometry).target == wanted {
                 return (p, wanted)
             }
@@ -1115,14 +1106,14 @@ import HarmonicHelixCore
         let samples: [Vec3] = geometry.spirals[0]
         var found: Vec2? = nil
         for i in 4..<max(4, samples.count - 5) where found == nil {
-            guard let pa = Self.screen(samples[i], camera, viewport),
-                  let pb = Self.screen(samples[i + 1], camera, viewport) else { continue }
+            guard let pa = SceneTestGeometry.screen(samples[i], camera, viewport),
+                  let pb = SceneTestGeometry.screen(samples[i + 1], camera, viewport) else { continue }
             let span: Vec2 = pb - pa
             guard span.length > 1 else { continue }
             let normal: Vec2 = Vec2(-span.y, span.x).normalized
             for side in [1.0, -1.0] where found == nil {
                 let q: Vec2 = (pa + pb) * 0.5 + normal * (15 * side)
-                guard Self.inside(q, viewport, margin: Self.edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(q, viewport, margin: Self.edgeMargin) else { continue }
                 let hit: BruteHit = Self.bruteForce(q, viewport: viewport, camera: camera, geometry: geometry)
                 if hit.target == .spiral(0) && !hit.geometric { found = q }
             }
