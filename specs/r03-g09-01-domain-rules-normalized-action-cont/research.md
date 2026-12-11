@@ -8,7 +8,10 @@ All findings were read in committed code on 2026-12-11.
   `HarmonicKernel.sinCos(phase:)` at phase round(m · 65,536 / 24) and pinned by the tests.
 - **Rationale:** `HarmonicKernel` (R03-F03) is the committed source of bit-identical integer trigonometry on every
   runtime (Q30 CORDIC, error ≤ 16 Q30 units); the rounded values sit far from rounding ties except at 60° and 120°,
-  where 16 · cos is exactly ±8 and the CORDIC error (≤ 2⁻²⁶) cannot cross a half. Scale 16 keeps radii small and
+  where 16 · cos is exactly ±8 and the CORDIC error (≤ 2⁻²⁶) cannot cross a half. For other steps and scales exact
+  ties occur (scale 1 at 60°: 0.5); there the CORDIC error decides the side, so the shared table is specified as
+  round-half-even of the Q30 product and its tests bound general entries instead of matching `Double` at ties
+  (analyze A2). Scale 16 keeps radii small and
   readable.
 - **Alternatives:** the platform's `cos` (bits may differ between runtimes); a hand-typed table without a derivation
   (no provenance); 48 or 72 spokes (more flat tops, larger search space, no gameplay gain).
@@ -33,7 +36,9 @@ All findings were read in committed code on 2026-12-11.
 
 - **Decision:** variables are the adjustable dials in control order (lens by lens; petals, amplitude, twist). A lens
   counts as decided when all its adjustable dials are assigned; undecided lenses are bounded by ± 16 · their largest
-  allowed amplitude at every spoke; a gate is refuted when its radius interval misses its window.
+  allowed amplitude at every spoke; a gate is refuted when its radius interval misses its window. A full setting is
+  judged exactly, and every failure (missed gate, crest outside a window, stray crest, crossed shard) is reported as
+  a constraint, so `ProductSearch.run` counts only solving settings as solutions (analyze A1).
 - **Rationale:** sound for any partial assignment and exact for a complete one; it prunes most settings of levels
   whose windows are narrow.
 - **Alternatives:** judge only complete settings (no pruning; the solver of R03-G09-02 would enumerate up to

@@ -36,9 +36,10 @@
 - [ ] T-R03G0901-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileTests.swift` (agent A, Swift Testing):
   - `cosineTable(steps: 24, scale: 16)` equals 16, 15, 14, 11, 8, 4, 0, −4, −8, −11, −14, −15, −16, −15, −14, −11,
-    −8, −4, 0, 4, 8, 11, 14, 15; for steps 4, 8, 12, 36 and 72 and scales 1, 16 and 1,000 every entry equals
-    round-half-even(scale · cos) computed with `Double` in the test, and the symmetries C[m] = C[steps − m] and (for
-    even steps) C[m + steps/2] = −C[m] hold; nil for steps 0 and 65,537 and scale 0;
+    −8, −4, 0, 4, 8, 11, 14, 15; for steps 4, 8, 12, 36 and 72 and scales 1, 16 and 1,000 every entry lies within
+    1/2 + scale · 2⁻²⁶ of scale · cos(2π · phase / 65,536) at phase round(m · 65,536 / steps) (`Double` in the test),
+    and equals its `Double` round-half-even wherever that value is at least 10⁻³ from a tie; nil for steps 0 and
+    65,537 and scale 0 and 2²⁰ + 1;
   - `crests` equals a plain loop over every profile of a fixed set (all 3⁶ profiles of length 6 with values 0 … 2 and
     500 profiles of length 24 from a fixed linear congruential sequence written in the test, seed 1); a plateau gives
     no crest; index 0 and the last index compare across the wrap; fewer than 3 values give [];
@@ -92,10 +93,10 @@
     a flat top (no crest); a shard crossed between spokes; a shard touched at one end; the failure order of decision
     8; `impossible` on a certified level.
   - **Prefix form:** on every partial assignment of 3 small levels, `firstViolation(_:prefix:)` reports a gate only
-    when brute force over every completion finds none that clears it (soundness) and equals the exact judgement's
-    first failing gate when nothing is unknown and the failure is a window or missed gate; `violates(_:prefix:
-    constraint:)` agrees with it per gate; `variables` lists the adjustable dials in control order (lens by lens;
-    petals, amplitude, twist).
+    when brute force over every completion finds none that clears it (soundness); on every full setting it returns
+    the constraint of the judgement's first failure (gate g → g, stray crest → gates, shard s → gates + 1 + s) and
+    nil exactly on solving settings; `violates(_:prefix:constraint:)` is true for every reported constraint;
+    `variables` lists the adjustable dials in control order (lens by lens; petals, amplitude, twist).
   - **Dial distance:** `dialSteps(_:from:to:)` equals the breadth-first move count of the puzzle from the start to
     every board reachable on the fixture, and is nil for a setting of another shape or a changed fixed dial.
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of `r03-g09-fx-small` are pinned by the
@@ -202,3 +203,30 @@ Coverage:
 | FR-R03G0901-011 | 008, 010, 015 |
 | FR-R03G0901-012 | 002, 005, 016 |
 | SC-R03G0901-001 … 008 | 006, 008, 010, 012, 014, 015 |
+
+## Analyze amendments (2026-12-11)
+
+Cross-checked against the committed signatures of `ProductSearch.run`, `RefutationChecker.verify`,
+`ReasonCodedError`, `StableHash.sha256Hex`, `CanonicalJSON.fingerprint`, `SnapshotHistory`, `ReachableDigest.sha256`,
+`RingTurns` (`distance`, `plan`, `wrapped`, `stepped`), `HarmonicKernel.sinCos(phase:)`,
+`CurriculumText.isSlug(_:maxLength:)`, `PuzzleRules`, `PuzzleLevel`, `PuzzleValidator.certify` and Phase Prism's
+shipped Core shapes (`PhasePrismCrystal.firstViolation`, `violates`, `dialSteps`, `PhasePrismPlay`).
+
+- A1 (high): `ProductSearch.run` counts a full prefix with no violated constraint as a solution, so a prefix form that
+  only reports gates would count settings failing on a stray crest or a shard. The constraints are now numbered
+  (gates, then the stray-crest rule, then shards), a full setting reports the judgement's first failure, and T-008
+  tests nil exactly on solving settings (contract, plan, research W4).
+- A2 (medium): exact ties exist for other steps and scales (scale 1 at 60° is 0.5), where the CORDIC error decides
+  the rounding side; T-003 bounds general entries instead of matching `Double` at ties, and the contract states the
+  rounding of the Q30 product (research W1).
+- A3 (low): the scale bound 2²⁰ keeps scale · 2³⁰ below 2⁵¹, so the product fits `Int64`; T-003 refuses 2²⁰ + 1.
+- A4 (low): one contract line was rewrapped below 120 characters.
+- `SnapshotHistory.record` already clears redo, so the redo rule needs no new code. `RingTurns.wrapped` and
+  `stepped` exist (added at R03-G08-01 convergence), so no local modulo is needed outside the table index.
+- One unique mechanic: crests of a summed polar rim matched to an ordered gate list with swept-shard avoidance; no
+  shader signature applies to this kernel (renderer features R03-G09-04 … 07 decide GLES 3.0 shaders, texture and
+  mesh memory and thread affinity). Bundle, device identity and runtime targets are unchanged: one app, iOS 26.5 and
+  27.2 simulators by runtime.
+- Stale assumptions to verify before implementing: the round-three CI half-b filter text in ci.yml (lead at T-016),
+  that `CyclicProfile` is an unused name in VisualCore (agent A, checked by grep on 2026-12-11: unused), and the
+  fixture numbers of spec §Certified fixture (agent D re-derives them independently).

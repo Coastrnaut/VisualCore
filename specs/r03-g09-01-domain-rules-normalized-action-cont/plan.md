@@ -101,9 +101,10 @@ PolarWaveglassCore
       judge(level, setting) → PolarJudgement                solved | gateMissed(gate) | crestOutsideWindow(gate, r)
                                                             | strayCrest(spoke, r) | shardCrossed(shard, lo, hi)
                                                             | impossible
-      firstViolation(level, prefix:) → Int? (gate)         prefix: decided lenses exact, undecided lenses
+      firstViolation(level, prefix:) → Int? (constraint)   prefix: decided lenses exact, undecided lenses
                                                             ± 16 · largest allowed amplitude; a gate whose interval
                                                             misses its window refutes; exact when nothing is unknown
+                                                            (constraints: gates, stray crest, shards)
       variables(level) → [PolarVariable]                    the adjustable dials in control order
       domain(level, variable:) → [Int]                      allowed petals, allowed amplitudes, or 0 … 23
       readoutHash(level, setting), judgementDigest(level)   ReachableDigest, nil above 4,096 boards

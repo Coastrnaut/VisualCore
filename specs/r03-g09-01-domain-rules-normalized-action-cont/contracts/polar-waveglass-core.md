@@ -7,7 +7,8 @@ defaulted parameters only.
 
 ```swift
 public enum CyclicProfile {
-    /// round-half-even(scale · cos(2π m / steps)) for m in 0 ..< steps, from HarmonicKernel.sinCos.
+    /// round-half-even(scale · c / 2^30), c the Q30 cosine of HarmonicKernel.sinCos at phase round(m · 65,536 / steps),
+    /// for m in 0 ..< steps; within 1/2 + scale · 2^-26 of scale · cos(2π · phase / 65,536).
     /// steps 1 … 65,536, scale 1 … 2^20; nil outside.
     public static func cosineTable(steps: Int, scale: Int) -> [Int]?
     /// Indices i with values[i] > values[i − 1] and values[i] > values[i + 1] (mod count), ascending;
@@ -56,7 +57,7 @@ public enum PolarWaveglassRim {
     public static func judge(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarJudgement
     public static func variables(_ level: PolarWaveglassLevel) -> [PolarVariable]
     public static func domain(_ level: PolarWaveglassLevel, _ variable: PolarVariable) -> [Int]
-    public static func firstViolation(_ level: PolarWaveglassLevel, prefix: [Int]) -> Int?    // gate index or nil
+    public static func firstViolation(_ level: PolarWaveglassLevel, prefix: [Int]) -> Int?    // constraint or nil
     public static func violates(_ level: PolarWaveglassLevel, prefix: [Int], constraint: Int) -> Bool
     public static func dialSteps(_ level: PolarWaveglassLevel, from: PolarSetting, to: PolarSetting) -> Int?
     public static func readoutHash(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> String
@@ -83,6 +84,14 @@ public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-
 ```
 
 `prefix` holds domain indices of the variables in `variables(level)` order, the shape `ProductSearch.run` and
-`RefutationChecker.verify` take. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
+`RefutationChecker.verify` take. Constraints are numbered: gate g is g (0 ..< gates), the stray-crest rule is
+`gates`, shard s is `gates + 1 + s`. On a partial prefix only gate constraints can be reported (a gate whose radius
+interval misses its window). On a full prefix `firstViolation` returns the constraint of the judgement's first
+failure (a missed gate or a crest outside its window → that gate; a stray crest → `gates`; a crossed shard → its
+constraint) and nil exactly when the setting solves, because `ProductSearch.run` counts a full prefix with no
+violation as a solution. `violates(_:prefix:constraint:)` is true for every constraint `firstViolation` reports.
+`certifiedImpossible` is not a constraint.
+
+Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
 moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in the order of spec §Invalid
 action: level ended, stale tick, unknown control, bad direction, fixed dial, budget exhausted.
