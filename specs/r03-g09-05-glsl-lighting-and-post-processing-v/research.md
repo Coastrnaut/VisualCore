@@ -86,8 +86,9 @@ are in plan.md §Implementation decisions.
 ### D5 — Shimmer position and film
 
 - Shimmer: position = θ ÷ 2π for rim and beads (from the world position), so the crest of the shimmer runs
-  counter-clockwise around the rim; other parts take no shimmer. The ripple variety scales the length, the shimmer
-  variety the amplitude.
+  counter-clockwise around the rim; other parts take no shimmer. The ripple variety scales the length (rounded to a
+  whole number of waves per turn so the wave closes at spoke 0; plan §Implementation decisions), the shimmer variety the
+  amplitude.
 - Film: thickness = filmMin + (filmMax − filmMin) · ρ(θ) at the disk point through the shared film term; the probe
   checks that the film colours at ρ = 0, 0.5 and 1 differ pairwise by ≥ 0.05 (SC-007).
 - Alternatives: world y as the shimmer position (couples it to the lens row); film by a constant per palette (no

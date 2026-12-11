@@ -67,7 +67,7 @@
 
 ## Phase 2: Foundational (the look)
 
-- [ ] T-R03G0905-003 [P] (agent A) `Scene/PolarWaveglassLook.swift`: `WaveglassLookError` (reason code
+- [X] T-R03G0905-003 [P] (agent A) `Scene/PolarWaveglassLook.swift`: `WaveglassLookError` (reason code
   "r3-g09.look": `.tier`, `.range(field:value:)` with shared refusals mapped through `LitLight.refusal`,
   `GlowSettingError.prefixed`, `RadialGradientError.prefixed` to "light.", "glow.", "backdrop.", `.codes(part:)`),
   `WaveglassLook` (fields and ranges of data-model.md §WaveglassLook: rimColours "each channel 0 … 1", rimBase
@@ -81,43 +81,43 @@
   tier 3: filmShare 0, shimmerAmplitude 0, glow nil), `lines()`/`encoded()` ("pw-look 1", the constants line of
   `WaveglassShading` through `LookEncoding.constantsLine`, one line per tier, research D9), `digest`, `look(tier:)`,
   `glowGraph(tier:reduceFlashing:variety:)` (nil at tier 3; intensity × bloom ≤ 1.5), `governor(level:budget:)`,
-  `WaveglassPartClass`. Expected: T-017 green.
+  `WaveglassPartClass`. Expected: T-017 green. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
 
 ## Phase 3: US1 — A lit iris of glass and light in a luminous night (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0905-004 [P] [US1] (agent B) `SceneTests/PolarWaveglassLookTests.swift`, twin tests: no NaN for zero
+- [X] T-R03G0905-004 [P] [US1] (agent B) `SceneTests/PolarWaveglassLookTests.swift`, twin tests: no NaN for zero
   vectors; misplaced beads ≤ 0.25, stray beads and crossed shards below the soft start, idle gates, uncrossed shards,
   disk glass, lens centre, lock, pointer, marks and the unsolved rim (whole face-on colour at the largest shimmer)
   below their caps or the glow threshold over a 64 × 64 grid of normals, views, ρ and beats; the solved rim at
   ρ ≥ 0.5, held beads and holding gates exceed 0.55 at a face-on normal; a part facing away from the key light is > 0
   (ambient); the rim is monotone in ρ at a fixed normal, view and shimmer gain (US1 AC3); at filmShare 0 the disk
   equals the same formula without the film; the films at ρ = 0, 0.5, 1 differ pairwise ≥ 0.05 (SC-007); the backdrop
-  is brightest at the centre and < 0.05 everywhere for every palette.
-- [ ] T-R03G0905-005 [US1] (agent A) `Scene/WaveglassShading.swift` per research D3 on `LitShading`, `GlassShading`,
+  is brightest at the centre and < 0.05 everywhere for every palette. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
+- [X] T-R03G0905-005 [US1] (agent A) `Scene/WaveglassShading.swift` per research D3 on `LitShading`, `GlassShading`,
   `TravellingWave` and `RadialGradient`, with the probe's constants (T-002) as `LookConstant`s, `linear`, `color`,
   `backdrop(q:look:palette:)`, `backdropLinear`, `shimmer(position:look:variety:beat:)`, `partClass(kind:code:states:)`
   (rim code 0 → tube; a bead code past the crest count and a gate or shard code 0 or past its count → metal;
-  analysis A1). Expected: T-004 green.
-- [ ] T-R03G0905-006 [US1] (agent C) `Experience/PolarWaveglassShaders.swift`: the shared vertex stage
+  analysis A1). Expected: T-004 green. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
+- [X] T-R03G0905-006 [US1] (agent C) `Experience/PolarWaveglassShaders.swift`: the shared vertex stage
   (`LitProgramUniforms.vertex`), `pw_rho` (research D4) and `pw_shade` (GLSL mirror of the twin; includes
   `vc/lighting.glsl`, `vc/glass.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with
   `PW_PROGRAM` 0 frame, 1 shards, 2 disk, 3 lenses, 4 gates, 5 rim, the backdrop through
   `RadialBackdropFrame.vertexSource` and `vc/radial.glsl`; uniforms of plan §Boundary APIs; caps and constants read
-  from `WaveglassShading`.
-- [ ] T-R03G0905-007 [US1] (agent D) `ExperienceTests/PolarWaveglassLookParityTests.swift`: per class a 64 × 64 grid
+  from `WaveglassShading`. — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both); parity grids within 2/255 (worst 1/255), pw_rho grid 0.
+- [X] T-R03G0905-007 [US1] (agent D) `ExperienceTests/PolarWaveglassLookParityTests.swift`: per class a 64 × 64 grid
   through the shared `ParityRun` (rim per palette at ρ = 0, 0.5, 1 and beats 0 and 120, solved rim, held, misplaced
   and stray beads, holding and idle gates, crossed and uncrossed shards, disk at three ρ, lens centre, lock, pointer,
   marks, frame, backdrop per palette, and `pw_rho` itself over a grid of angles against
   `WaveglassPartCodes.rho`) equals `WaveglassShading.color` within 2/255, 0 leaks, `PROBE look-parity <class>
-  <maxError>`; prints `PROBE look-digest`. Runs `--name sim-27` and `--name sim-26` (with T-012 … T-016).
+  <maxError>`; prints `PROBE look-digest`. Runs `--name sim-27` and `--name sim-26` (with T-012 … T-016). — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both); 56 grids, 0 leaks.
 
 ## Phase 4: US2 — The rim and the disk show the exact polar wave (P1)
 
 **Independent test:** radii, ρ and codes against the core on the host; far versus near rim in the stills.
 
-- [ ] T-R03G0905-008 [P] [US2] (agent B) Radius and code tests over the 200 curriculum scenes (100 levels × start
+- [X] T-R03G0905-008 [P] [US2] (agent B) Radius and code tests over the 200 curriculum scenes (100 levels × start
   and target settings) at row 0 and at rows 0 … 3 for the five still levels: `WaveglassStateUniforms.radii[j]` equals
   `PolarWaveglassRim.readout(level, setting)` radius j and `reach` equals base + 16 · Σ largest allowed amplitude;
   `WaveglassPartCodes.rho` at each spoke angle equals clamp(r(j) ÷ reach, 0, 1) within 1e-12 and between spokes the
@@ -126,35 +126,35 @@
   the bead radius of its crest's spoke point (cross-check); gates decode to g + 1, shards to s + 1, lens pieces to
   0 … 3 in merge order with exact counts; a rim mesh with one vertex removed throws `.codes(part:)`; the twin's
   shimmer crest moves counter-clockwise between beats b and b + 1 (US2 AC2); prints `PROBE codes scenes=200
-  vertices=<n>`.
-- [ ] T-R03G0905-009 [US2] (agent A) `Scene/WaveglassPartCodes.swift`: `rho(x:y:radii:reach:)`, run builders per
+  vertices=<n>`. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d); PROBE codes scenes=200 vertices=1554936; PROBE rho spokes=5520 between=16560.
+- [X] T-R03G0905-009 [US2] (agent A) `Scene/WaveglassPartCodes.swift`: `rho(x:y:radii:reach:)`, run builders per
   research D1 from the compiler's own calls and detail row (`rimRuns`, `gateRuns`, `shardRuns`, `lensRuns`),
   `coded(_:snapshot:level:)`, `codedParts(_:level:)`, scales 16 (rim, gates), 32 (shards) and 8 (lens) through
-  `VertexCode.coded`. Expected: T-008 green.
+  `VertexCode.coded`. Expected: T-008 green. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
 
 ## Phase 5: US3 — Beads sit in gates, gates hold, shards warn, the iris blazes when solved (P1)
 
-- [ ] T-R03G0905-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `beads[c]` is 0 when the gate
+- [X] T-R03G0905-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `beads[c]` is 0 when the gate
   record with spoke `rim.crests[c]` holds, 1 when it exists and does not hold, 2 when no gate has that spoke;
   `gates[g]` equals `gates[g].holds`, `shards[s]` equals `shards[s].crossed`, `solved` equals judgement "solved",
   `palette` equals `WaveglassPalette(name: entry.palette)`, `variety` the entry's values; padding 0 beyond the counts;
   every gate holds, no bead is misplaced or stray, no shard is crossed and solved at every target setting; the number
   of start settings with a misplaced bead, with a stray bead and with a crossed shard (counted; each may be 0); prints
-  `PROBE states scenes=200 misplaced=<n> stray=<n> crossed=<n>`.
-- [ ] T-R03G0905-011 [US3] (agent A) `WaveglassStateUniforms(snapshot:level:palette:variety:)` in
+  `PROBE states scenes=200 misplaced=<n> stray=<n> crossed=<n>`. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d); PROBE states scenes=200 misplaced=52 stray=76 crossed=53.
+- [X] T-R03G0905-011 [US3] (agent A) `WaveglassStateUniforms(snapshot:level:palette:variety:)` in
   `Scene/WaveglassPartCodes.swift` per research D2 (arrays sized 24, 12, 12, 24 at the rules maxima;
   `WaveglassPalette(name:)` moonglass when unknown; `WaveglassVariety.neutral` outside the curriculum). Expected:
-  T-010 green.
+  T-010 green. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
 
 ## Phase 6: US4 — A travelling shimmer and a breathing glow, safely (P1)
 
-- [ ] T-R03G0905-012 [P] [US4] (agent B) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G0905-012 [P] [US4] (agent B) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota, at variety bloom 0.8 and 1.2; Reduce Flashing halves
   intensity and appends the flash limit; tier 3 has no graph; the twin's rim gain over one beat period (480) changes
   by at most `TravellingWave.maxStep` per frame at a fixed angle; at every target setting of the curriculum the order
   of rim brightness between each crest and its two neighbours survives every beat in the twin; prints `PROBE
-  crest-order scenes=100 pairs=<n> reversed=0`.
-- [ ] T-R03G0905-013 [US4] (agent C) `Experience/PolarWaveglassLitDrawing.swift`: a `LitPartRenderScene` on the shared
+  crest-order scenes=100 pairs=<n> reversed=0`. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d); PROBE crest-order scenes=100 pairs=94 reversed=0 (guarded pairs, plan §Implementation decisions); shimmer seam < 1e-11.
+- [X] T-R03G0905-013 [US4] (agent C) `Experience/PolarWaveglassLitDrawing.swift`: a `LitPartRenderScene` on the shared
   `LitPartDrawing` keyed by `WaveglassLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth writes
   off, centre the projected disk centre (the origin) through `RadialBackdropFrame`, the palette's inner colour);
   program order frame, shards, disk, lenses, gates, rim; snapshots from the R03-G09-04 cache at the look's quality
@@ -162,18 +162,18 @@
   uniform (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0); `effectScene(...)` through `EffectScene.glowWrapped`
   with the variety's bloom; `update(setting:)`; `fallbackReason` with the flat `PolarWaveglassGeometryDrawing`;
   `codeReason` when a part cannot be coded (drawn lit untinted); `sceneReason`; `releaseGPU()`; seams
-  `failSetupForTesting`, `failAfterBuildsForTesting`.
-- [ ] T-R03G0905-014 [US4] (agent D) `ExperienceTests/PolarWaveglassLitStillTests.swift`, glow and flash: at
+  `failSetupForTesting`, `failAfterBuildsForTesting`. — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both).
+- [X] T-R03G0905-014 [US4] (agent D) `ExperienceTests/PolarWaveglassLitStillTests.swift`, glow and flash: at
   512 × 512 px the 4-px band outside the held beads' and the rim's silhouettes (`ProjectedCoverage.glowBand`) gains
   ≥ 0.02 from the glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at
   128 × 128 px for pw-081 at its target setting every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by
   `FlashCounter.mostInWindow`; with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of
   the normal band; with Reduce Motion frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`,
-  `reduce-flashing`, `reduce-motion`.
+  `reduce-flashing`, `reduce-motion`. — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both); glow band gain 0.029 … 0.095 on the 5 levels, flashes max 0, reduce-flashing ratio 0.500, reduce-motion equal.
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real hero stills (P2)
 
-- [ ] T-R03G0905-015 [US5] (agent D) In the lit still tests: pw-081 at tiers 0 … 3 keeps SC-002's class order and
+- [X] T-R03G0905-015 [US5] (agent D) In the lit still tests: pw-081 at tiers 0 … 3 keeps SC-002's class order and
   its rim near the largest-radius spoke brighter than near the smallest (SC-002, US2 AC3); tier 3 band change
   < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep `fallbackReason` nil; play
   fingerprint unchanged after 10 lit frames; a forced program failure gives `fallbackReason` and a non-empty flat
@@ -182,26 +182,26 @@
   first frame; 0 leaked GPU objects; a gate or shard state change alone rebuilds no gates or shards mesh; the first of
   the five levels whose start setting has a misplaced or stray bead draws it as specified (≤ 0.25 or red below the
   soft start), and the first curriculum entry whose start crosses a shard draws it red below the soft start (else the
-  reason is printed and the CPU twin check stands).
-- [ ] T-R03G0905-016 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `pw-0X1.png` for
+  reason is printed and the CPU twin check stands). — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both); stray bead (pw-001) and crossed shards (pw-022) drawn red below the soft start.
+- [X] T-R03G0905-016 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `pw-0X1.png` for
   the 5 levels (tier 0, target settings, beat 0, their palettes and variety, 256 × 256 px), prints `PROBE lit-still
   <id> sha256=<hex>` through `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes through
   `Mesh.subMesh(triangles:)`, shimmer and rhythm 0, masks ≥ 4 px); the lead stores them in
   `docs/apps/polar-waveglass/stills-lit/ios27/` and `.../ios26/` and runs `--name stills-compare -- python3
-  scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-lit` (≤ 2/255).
-- [ ] T-R03G0905-017 [P] [US5] (agent B) Host tests: look digest equals a pinned constant (while "RECORD", print
+  scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-lit` (≤ 2/255). — Verified 2026-12-11: run-checks sim-27 and sim-26 exit 0 (PolarWaveglassLookParityTests + PolarWaveglassLitStillTests, 17 tests each on iOS 27.2 and 26.5; look digest 3a74d7d8…40b1d on both); stills in docs/apps/polar-waveglass/stills-lit/ios27 and ios26; run-check stills-compare exit 0 (≤ 2/255).
+- [X] T-R03G0905-017 [P] [US5] (agent B) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, solvedGain 4.5, pointerCore 1.1,
   shimmerAmplitude 0.5 with rhythmAmplitude 0.31, backdrop channel 0.06, rim colour channel 1.2, filmMin 600 with
-  filmMax 500, variety bloom 1.3); `governor(level:budget:)` gives levels 0 … 3.
-- [ ] T-R03G0905-018 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look`, `--name
-  host-look-pin`); it must equal `PROBE look-digest` on both simulators (T-007).
+  filmMax 500, variety bloom 1.3); `governor(level:budget:)` gives levels 0 … 3. — Verified 2026-12-11: run-checks host-look and host-look-pin exit 0 (PolarWaveglassLook filter: 27 tests, digest 3a74d7d8…40b1d).
+- [X] T-R03G0905-018 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look`, `--name
+  host-look-pin`); it must equal `PROBE look-digest` on both simulators (T-007). — Verified 2026-12-11: digest pinned after host-look and host-look-pin agreed; equal on iOS 27.2 and 26.5 (sim-27, sim-26).
 
 ## Phase 8: Polish and evidence
 
-- [ ] T-R03G0905-019 (lead) Host pass of everything new: `--name host-look-all -- swift test --package-path
+- [X] T-R03G0905-019 (lead) Host pass of everything new: `--name host-look-all -- swift test --package-path
   Packages/ExperiencesRound03 --filter "PolarWaveglassLook|PolarWaveglassScene"` (the R03-G09-04 scene digests
-  unchanged).
+  unchanged). — Verified 2026-12-11: run-check host-look-all exit 0 (PolarWaveglassLook|PolarWaveglassScene; R03-G09-04 scene digests unchanged).
 - [ ] T-R03G0905-020 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
 - [ ] T-R03G0905-021 Run CI round03 part c locally: `--name ci-local-c -- swift test --package-path

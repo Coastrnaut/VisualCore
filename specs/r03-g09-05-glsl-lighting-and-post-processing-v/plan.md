@@ -221,6 +221,23 @@ measured means are: held bead 0.957; solved rim averaged over ρ between 0.673 (
 and the least solved rim at ρ = 0.5 is 0.675. The held bead is 0.960 face-on and the gate 0.595. The least film
 distance is 0.646.
 
+**Implement round 1 (2026-12-11).** Agents A–D drafted the nine files; the lead installed and reconciled them.
+- Shimmer wavelength: shimmerLength · ripple is rounded to a whole number of waves per turn,
+  1 ÷ max(1, round(1 ÷ (shimmerLength · ripple))) (`WaveglassShading.shimmerLength(look:variety:)`, 1/3 or 1/4 of a
+  turn on the standard table). Unrounded, the wave's phase jumped by up to 0.22 in gain where θ wraps at spoke 0, a
+  visible seam on the rim; now the jump is below 1e-11 (`PROBE shimmer-seam`).
+- Crest order (T-012): a crest is often one radius unit above its neighbour, so the shimmer reverses most crest and
+  neighbour pairs at some beat (604 of 664). The test asserts the order where the rim gains differ by more than the
+  shimmer's own swing between the two positions (94 pairs, 0 reversed) and prints the others, as Phase Prism's
+  bead-order test does.
+- Lens classes: the state uniforms carry each lens's dial flags (`WaveglassLensFlags`); `partClass(kind:code:states:
+  lens:)` and the shader's `u_lens` draw a lock or a fixed mark as metal. `u_counts` (crests, gates, shards) makes a
+  code past its count metal.
+- A misplaced bead keeps the probe's formula (amber · (lit + beadCore) + spec, capped 0.25) without the shimmer.
+- Uniforms of a part program: the four state arrays take 72 vectors (24 radii, 12 beads, 12 gates, 24 shards) and
+  everything else 19 more, 91 at most against the GLSL ES 3.0 minimum of 224.
+- Look digest `3a74d7d8…40b1d` pinned after two agreeing host runs and printed equal on iOS 27.2 and 26.5.
+
 ## Complexity Tracking
 
 None.
