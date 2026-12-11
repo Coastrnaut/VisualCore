@@ -17,7 +17,8 @@ extension ArchivedScenarioChecks {
     /// `commitLast`, the last action an accepted `play.commit`). Issue texts: "<name> missing", "<name> outcome <o>",
     /// "<name> <noun> refused: <result>", "<name> has no <noun>", "<name> ends on <control>, not play.commit",
     /// "<name> commit refused: <result>" (GL's and BF's words). Returns the row count and the problems.
-    /// Cost: O(rows · entries). Deterministic.
+    /// Callers: GL `["lock.turn"]`, "turn", false; BF `["fountain.step"]`, "step", true; Phase Prism
+    /// `["prism.phase", "prism.harmonic"]`, "move", true. Cost: O(rows · entries). Deterministic.
     public static func compatibilityRows(_ manifest: ScenarioManifest, condition: String = "iOS compatibility",
                                          moveControls: Set<String>, noun: String,
                                          commitLast: Bool) -> (rows: Int, problems: [String])
@@ -31,17 +32,20 @@ extension ArchivedScenarioChecks {
 
 // VisualCoreExperienceHost (C3): file PresenterChecks+Win.swift.
 extension PresenterChecks {
-    /// `levelOneIsWonByItsCertifiedWitness`: opens a shell and an offscreen host; reads `witness(1)` and records
-    /// "the witness ends with the commit" unless its last control is `play.commit` and "the witness <moves>: <count>"
-    /// unless it has two or more controls; plays `win(shell, 1)`; records "level: <v>" unless the core's
-    /// `probeValues["level"]` is `openingID` and "solved: <v>" unless `probeValues["solved"]` is "true"; records
-    /// "the frame after the win" unless the next still is non-blank; closes with label "win". Returns the witness.
+    /// `levelOneIsWonByItsCertifiedWitness`: reads `witness(1)` first (a throw is rethrown before any shell or host
+    /// exists) and records "the witness ends with the commit" unless its last control is `play.commit` and "the
+    /// witness <moves>: <count>" unless it has two or more controls; opens a shell and an offscreen host; plays
+    /// `win(shell, 1)`; records "level: <v>" unless `probeValues(core)["level"]` is `openingID` and "solved: <v>"
+    /// unless `probeValues(core)["solved"]` is "true"; records "the frame after the win" unless the next still is
+    /// non-blank; closes with label "win". Returns the witness. The games pass `<Game>Presenter.probeValues` (the
+    /// core's `PuzzleExperienceCore.probeValues`); no core constraint, so the tests reuse the sample kit presenter.
     /// Cost: one witness and two stills. Deterministic.
     @discardableResult
     public static func witnessWin<P>(_ kit: ExperienceShellKit<P>, openingID: String, moves: String,
                                      witness: (Int) throws -> [ExperienceShellKit<P>.Control],
-                                     win: ExperienceShellKit<P>.Win) async throws -> [ExperienceShellKit<P>.Control]
-        where P.Core: PuzzleExperienceCore
+                                     win: ExperienceShellKit<P>.Win,
+                                     probeValues: (P.Core) -> [String: String])
+        async throws -> [ExperienceShellKit<P>.Control]
 }
 
 // VisualCoreExperience (C4, C5): file ScenarioScript+Order.swift; pure, static, no script state.
@@ -54,14 +58,18 @@ extension ScenarioScript {
     public static func firstUnsolvedPair<Move>(_ pairs: [(move: Move, back: Move)],
                                                solvesAfter: (Move) -> Bool?) -> (move: Move, back: Move)?
 }
-// B2 `failOnFirstUnsolvedPair` keeps its signature; its body calls `firstUnsolvedPair` (lead edit).
+// B2 `failOnFirstUnsolvedPair` keeps its signature; its body calls `firstUnsolvedPair` (lead edit); its callers
+// Gradient Locksmith, Color Alchemy Spires and Bessel Fountain (`BesselFountainScenarios.swift:561`) are unchanged.
 ```
 
-Fail-closed: C1 and C2 report a missing scenario as a problem, never as a pass; C3 rethrows a witness error and
-records every failed expectation through `kit.expect`; C4 never drops or duplicates a move (a unit test checks the
-output is a permutation); C5 returns nil and its callers `require(false)`, which marks the script broken exactly where
-B2 does today. Final argument labels are settled at implement (amendments recorded in research and tasks); the
-behaviour and the byte-identical guards are as research.md R2 states.
+Fail-closed: C1 and C2 report a missing scenario as a problem, never as a pass (their tests reach them through
+`ArchivedScenarioChecks<CounterGame>`, the existing test game of `ArchivedScenarioChecksTests.swift`, made internal);
+C3 rethrows a witness error before a shell exists and records every failed expectation through `kit.expect` (its
+tests reuse `KitPresenter` over the sample core and `ExperienceShellKitWinTests.witness`; no test puzzle core); C4
+never drops or duplicates a move (a unit test checks the output is a permutation); C5 returns nil and its callers
+`require(false)`, which marks the script broken exactly where B2 does today. Final argument labels are settled at
+implement (amendments recorded in research and tasks); the behaviour and the byte-identical guards are as research.md R2
+states.
 
 ## Phase Prism (new)
 

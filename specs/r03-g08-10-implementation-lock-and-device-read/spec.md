@@ -107,19 +107,21 @@ time, following R03-G07-10 and the owner's reuse ruling of 2026-12-03.
   Phase Prism), C2 (`ArchivedScenarioChecks.rejectionCarries`, VisualCoreTestSupport; Bessel Fountain, Phase Prism), C3
   (`PresenterChecks.witnessWin`, VisualCoreExperienceHost; Gradient Locksmith, Bessel Fountain, Phase Prism), C4
   (`ScenarioScript.stablySorted(_:by:)`, VisualCoreExperience; Gradient Locksmith, Bessel Fountain, Phase Prism) and C5
-  (`ScenarioScript.firstUnsolvedPair`, VisualCoreExperience; B2's `failOnFirstUnsolvedPair`, so Gradient Locksmith and
-  Color Alchemy Spires unchanged in text, and Phase Prism), and leaves the rest per game with reasons (research R2 "Not
-  lifted"). Phase Prism supplies only its drawings (`PhasePrismLitDrawing` with the `PhasePrismGeometryDrawing`
-  fallback), views, summary words and moves; the entry point stays per game, since the registry names each `make`. A
-  piece only Phase Prism needs (the open-ended Failure analog of Clarifications Q2) stays game code. Rejected: an eighth
-  copy (owner reuse ruling); a lift with one user (no second game would adopt it). Impact: FR-R03G0810-002, 012;
-  SC-R03G0810-006.
+  (`ScenarioScript.firstUnsolvedPair`, VisualCoreExperience; B2's `failOnFirstUnsolvedPair`, so Gradient Locksmith,
+  Color Alchemy Spires and Bessel Fountain unchanged in text, and Phase Prism), and leaves the rest per game with
+  reasons (research R2 "Not lifted"). Phase Prism supplies only its drawings (`PhasePrismLitDrawing` with the
+  `PhasePrismGeometryDrawing` fallback), views, summary words and moves; the entry point stays per game, since the
+  registry names each `make`. A piece only Phase Prism needs (the open-ended Failure analog of Clarifications Q2) stays
+  game code. Rejected: an eighth copy (owner reuse ruling); a lift with one user (no second game would adopt it).
+  Impact: FR-R03G0810-002, 012; SC-R03G0810-006.
 - Q: Which Phase Prism moves play each archived analog? → A: a move is `prism.phase [c, d]` for `.chamber(c)` and
   `prism.harmonic [p, d]` for `.harmonic(packet: p)`. The nudge is the level's first witness move f (legal from the
   start by construction) and the nudge back its inverse (same dial, opposite direction); a win is the certified
   witness's moves at steps 0, 1, 2, … then `play.commit`, `level-solved` (S1 `playWitness`); Gesture is the same moves 0
   steps apart; the iOS compatibility analog plays the witness's moves stably sorted (C4 `stablySorted`) by (dial kind in
-  the puzzle's order, harmonic before phase, then index) through B3 `orderedIfLegal`, then `play.commit`; the sweep
+  the puzzle's order, harmonic before phase, then index) through B3 `orderedIfLegal`, then `play.commit` (its six
+  rows checked by C1 with the move controls `prism.phase` and `prism.harmonic`, the noun "move" and `commitLast`
+  true); the sweep
   alternates f and its inverse while the budget allows (B2 `sweepFirstPair`); Undo/redo ends with `play.redo` refused
   `r03-g08.nothingToRedo`; Replay watches the kept solution and ends with `watch.step` refused `r03-g08.watch-end`.
   Failure: no curriculum level can end `level-failed`, so the analog takes the first pair whose move leaves the crystal

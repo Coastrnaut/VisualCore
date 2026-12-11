@@ -64,10 +64,11 @@ pieces are game-independent logic that Phase Prism would otherwise copy:
 | C4 | `ScenarioScript.stablySorted(_:by:)` | VisualCoreExperience | GL Scenarios 312–322 (11); | GL, BF, PP |
 | | | | BF Scenarios 379–393 (15) | |
 | C5 | `ScenarioScript.firstUnsolvedPair` | VisualCoreExperience | the pair pick of B2 (4 lines) | B2, PP |
+| | | | | (B2: GL, CAS, BF) |
 
 C4 replaces GL's `wheelOrderTurns` and BF's `slotDialOrderSteps`; C5 is the pick inside B2's
-`failOnFirstUnsolvedPair` (`ScenarioScript+Pairs.swift`), which Gradient Locksmith and Color Alchemy Spires reach
-through B2.
+`failOnFirstUnsolvedPair` (`ScenarioScript+Pairs.swift`), which Gradient Locksmith, Color Alchemy Spires and Bessel
+Fountain (`BesselFountainScenarios.swift:561`) reach through B2.
 
 - **C1** The iOS compatibility rows check: for the six rows whose archived condition is "iOS compatibility", the
   scenario exists, ends `level-solved`, has at least one move entry and every move entry is accepted; BF also
@@ -80,11 +81,13 @@ through B2.
   it with its own required and left-out lists (R3a), so a second copy is avoided. BF's `#require` on the scenario's
   presence becomes the problem "rejection missing" (only a failure message changes).
 - **C3** The level-one witness win: open a shell and an offscreen host, read the witness of level 1, require it ends
-  with `play.commit` and has at least two controls, win level 1 through the game's `win`, read the core's
-  `probeValues` (`level` is the opening id, `solved` is "true"), require a non-blank still, close. GL and BF differ
-  only in the issue noun ("turns at least one wheel", "steps at least one dial"); BF's extra check of its first witness
-  control stays in BF's test on the returned controls. Recorded through `kit.expect`, as the R03-G07-10 converge lift
-  `PresenterChecks.moveAndBack` did; test names stay.
+  with `play.commit` and has at least two controls, win level 1 through the game's `win`, read the core's `probeValues`
+  (`level` is the opening id, `solved` is "true"), require a non-blank still, close. GL and BF differ only in the issue
+  noun ("turns at least one wheel", "steps at least one dial"); BF's extra check of its first witness control stays in
+  BF's test on the returned controls. The probe values come in as a closure (the games pass
+  `<Game>Presenter.probeValues`), so C3 has no core constraint and its tests reuse `KitPresenter` and the sample core of
+  VisualCoreExperienceHostTests (analysis A2); the witness is read before the shell opens. Recorded through
+  `kit.expect`, as the R03-G07-10 converge lift `PresenterChecks.moveAndBack` did; test names stay.
 - **C4** A stable sort by an integer key list: moves tagged with their index, sorted by the key lexicographically,
   ties by index. GL keys by `[wheel]`, BF by `[slot, mode 0 / level 1]`; Phase Prism by
   `[kind (harmonic 0, phase 1), index]` (Clarifications Q2). The output is the same list for the same key by
@@ -92,7 +95,7 @@ through B2.
 - **C5** The pair pick of B2 (`pairs.first(where: { solvesAfter($0.move) == false })`): Phase Prism's open-ended
   Failure analog needs the same pick without `spendAndFail` (no `level-failed`, Clarifications Q2). Lifted as a pure
   static so the analog does not copy shared code; `failOnFirstUnsolvedPair` calls it (its entries, steps and
-  `require` calls unchanged, so GL's and CAS's manifests regenerate byte-identical). The open-ended analog itself
+  `require` calls unchanged, so GL's, CAS's and BF's manifests regenerate byte-identical). The open-ended analog itself
   stays Phase Prism game code (only one user; Clarifications Q1).
 
 ### Guards (byte-identical)

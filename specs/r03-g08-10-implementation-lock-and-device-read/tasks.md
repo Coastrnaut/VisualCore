@@ -37,7 +37,9 @@
     `Catalog/registrations.json`, `Catalog/experiences.json` (through `build_catalog.py`), the fixture copies
     `Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/experiences.json` and `registrations.json`,
     `Packages/VisualCore/Tests/VisualCoreExperienceTests/RealCatalogTests.swift`,
-    `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioScript+Pairs.swift` (B2 calls C5, four lines), every
+    `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioScript+Pairs.swift` (B2 calls C5, four lines),
+    `Packages/VisualCore/Tests/VisualCoreTestSupportTests/ArchivedScenarioChecksTests.swift` (`private` dropped from
+    `CounterCore`, `CounterBase`, `CounterGame`, so the C1/C2 tests reuse the test game; analysis A11), every
     generated `scenario-manifest.json` and `docs/apps/*/package-manifest.json`, `scripts/check_package_manifest.py`,
     `scripts/release_check.py`, `scripts/phase_prism_regression.py`, `scripts/test_scripts.py`,
     `docs/api/visualcore-public-api.txt`, `README.md`, `Packages/VisualCore/README.md`,
@@ -47,7 +49,8 @@
     `Packages/VisualCore/Tests/VisualCoreTestSupportTests/ArchivedScenarioChecksRowsTests.swift` (both new).
   - Agent B (C3): `Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost/PresenterChecks+Win.swift`,
     `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/PresenterChecksWinTests.swift` (both new; the
-    test-only puzzle core and presenter C3's tests need live in the test file: the target has no puzzle core).
+    tests reuse `KitPresenter` of `ExperienceShellKitTests.swift` over the sample core and
+    `ExperienceShellKitWinTests.witness`; no test puzzle core is declared: analysis A2).
   - Agent C (C4, C5): `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioScript+Order.swift`,
     `Packages/VisualCore/Tests/VisualCoreExperienceTests/ScenarioScriptOrderTests.swift` (both new).
   - Agent E: `PhasePrism/Scene/PhasePrismScenarios.swift`, `PhasePrism/Scene/PhasePrismSchemaExample.swift`,
@@ -100,7 +103,8 @@
   -a ! -e docs/apps/phase-prism/device-rows.json`) exit 0. Reuse check: no `compatibilityRows`, `rejectionCarries`,
   `witnessWin`, `stablySorted` or `firstUnsolvedPair` declaration exists (`git grep`); `--name api-before`
   (`python3 scripts/check_public_api.py`) exit 0. Assert: the grep output is empty; on any hit stop and write the
-  audit of the existing pieces instead. Needs: nothing.
+  audit of the existing pieces instead. Also assert `python3 scripts/migration_ledger.py status` shows R03-G08-09
+  recorded pass (spec "Prior completions"; it was ready, not recorded, on 2026-12-11; analysis A16). Needs: nothing.
 - [ ] T-R03G0810-002 (lead) Baseline on the unchanged tree, before any edit (the probe and manifest references of
   every later "unchanged" assertion): `--name baseline` (`swift build --build-tests --package-path
   Packages/ExperiencesRound03`) exit 0; `--name scenarios-before` (`R3 --filter SEVEN`) exit 0; while agents draft,
@@ -114,7 +118,8 @@
 **Purpose**: research R2. Phase Prism's scenario tests use C1 and C2, its presenter tests C3, its scenarios C4 and C5.
 
 - [ ] T-R03G0810-003 [P] (agent A) `ArchivedScenarioChecksRowsTests.swift` (new; write first), Swift Testing, a
-  literal `ScenarioManifest` built in the test (loops, not nested closure literals: CI type-check): for
+  literal `ScenarioManifest` built in the test (loops, not nested closure literals: CI type-check), the checks reached
+  as `ArchivedScenarioChecks<CounterGame>` (the existing test game, made internal by T-009; analysis A11): for
   `compatibilityRows(_:condition:moveControls:noun:commitLast:)` a manifest with six "iOS compatibility" rows passing
   gives `(6, [])`; one case per issue text, word for word: "<name> missing", "<name> outcome level-failed",
   "<name> turn refused: <result>", "<name> has no turn", "<name> ends on lock.turn, not play.commit" and "<name>
@@ -129,18 +134,21 @@
   R2 and the replaced ranges (GL ScenarioTests 109–135, BF 152–185 and 130–147); `///` on both with cost and
   determinism; the guard `DEBUG || VISUALCORE_AUTOMATION` as its neighbours. Expected: T-003 passes. Check:
   `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-005 [P] (agent B) `PresenterChecksWinTests.swift` (new; write first): a test-only puzzle core (a
-  `PuzzleExperienceCore` in the shape of `VisualCoreTestSupportTests/TallyPuzzle.swift`, declared again here since
-  test targets share no sources; code prefix "tt-c3") and a presenter over the sample drawing, then
-  `PresenterChecks.witnessWin(kit, openingID:moves:witness:win:)`: a two-control witness ending `play.commit` that
-  solves "tl-001" records nothing and returns the witness; a witness without the commit records "the witness ends
-  with the commit"; a one-control witness records "the witness <moves>: 1"; a win that leaves the level unsolved
-  records "solved: false"; a wrong opening id records "level: tl-001"; a throwing `witness` rethrows before a host
-  exists. Seed 0; small off-screen frames; no sleep, no clock. Check: `shared-rendering` (T-010). Needs: T-001.
+- [ ] T-R03G0810-005 [P] (agent B) `PresenterChecksWinTests.swift` (new; write first) on `KitPresenter` and the
+  sample core of `ExperienceShellKitTests.swift` (no test puzzle core; analysis A2): the witness is
+  `ExperienceShellKitWinTests.witness(1)` (twelve `move` controls) plus `play.commit`; the test's `win` sends the
+  moves without the commit through `kit.send` (the sample declares no `play.commit`); its `probeValues` closure gives
+  `level` "sample-1" and `solved` "true" exactly when the marker stands on the target. Then
+  `PresenterChecks.witnessWin(kit, openingID:moves:witness:win:probeValues:)`: the passing call records nothing and
+  returns the witness; a witness without the commit records "the witness ends with the commit"; a one-control witness
+  records "the witness <moves>: 1"; a win that misses the target records "solved: false"; opening id "sample-2"
+  records "level: sample-1"; a throwing `witness` rethrows before any shell or host exists. Seed 0; small off-screen
+  frames; no sleep, no clock. Check: `shared-rendering` (T-010). Needs: T-001.
 - [ ] T-R03G0810-006 [P] (agent B) `PresenterChecks+Win.swift` (new): `extension PresenterChecks` with
-  `@discardableResult witnessWin` exactly as contracts/api.md C3 (records through `kit.expect`; closes with label
-  "win"); header naming T-R03G0810-006 (agent B) and GL PresenterTests 203–216, BF 218–233; `///` with cost and
-  determinism. Expected: T-005 passes. Check: `shared-rendering` (T-010). Needs: T-001.
+  `@discardableResult witnessWin` exactly as contracts/api.md C3 (witness read first, probe values through the
+  `probeValues` closure, no core constraint; records through `kit.expect`; closes with label "win"); header naming
+  T-R03G0810-006 (agent B) and GL PresenterTests 203–216, BF 218–233; `///` with cost and determinism. Expected: T-005
+  passes. Check: `shared-rendering` (T-010). Needs: T-001.
 - [ ] T-R03G0810-007 [P] (agent C) `ScenarioScriptOrderTests.swift` (new; write first): `stablySorted(_:by:)` on a
   list with ties keeps equal keys in input order; a shorter prefix key sorts first; the output is a permutation (same
   multiset, same count); with GL's key `[wheel]` and BF's key `[slot, mode]` on literal lists with ties it equals the
@@ -152,19 +160,23 @@
   `stablySorted` and `firstUnsolvedPair` exactly as contracts/api.md C4/C5; pure, no script state; header naming
   T-R03G0810-008 (agent C), GL Scenarios 312–322, BF 379–393 and B2's pick; `///` on both. Expected: T-007 passes.
   Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-009 (lead) Install T-003, T-004, T-007, T-008; edit B2's `failOnFirstUnsolvedPair` in
-  `ScenarioScript+Pairs.swift` (lines 40–46) to call `firstUnsolvedPair(pairs, solvesAfter:)`; signature, `require`
-  calls, entries and steps unchanged. `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
-  'ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs'`) exit 0 with the new suites and the existing
-  `ScenarioScriptPairsTests` listed among the passed. Needs: T-003, T-004, T-007, T-008.
+- [ ] T-R03G0810-009 (lead) Install T-003, T-004, T-007, T-008; drop `private` from `CounterCore`, `CounterBase`
+  and `CounterGame` in `ArchivedScenarioChecksTests.swift` (nothing else; analysis A11); edit B2's
+  `failOnFirstUnsolvedPair` in `ScenarioScript+Pairs.swift` (lines 40–46) to call `firstUnsolvedPair(pairs,
+  solvesAfter:)`; signature, `require` calls, entries and steps unchanged. `--name shared-host` (`swift test
+  --package-path Packages/VisualCore --filter 'ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs'`) exit 0
+  with the new suites and the existing `ScenarioScriptPairsTests` listed among the passed. Needs: T-003, T-004, T-007,
+  T-008.
 - [ ] T-R03G0810-010 (lead) Install T-005, T-006; `--name shared-rendering` (`PKG-R --destination sim-27.2
   --result-name g0810-rendering-win --only-testing VisualCoreExperienceHostTests/PresenterChecksWinTests`) exit 0
   with every case of T-005 passing. Needs: T-005, T-006.
-- [ ] T-R03G0810-011 (lead) B2 adopters unchanged in output: `--name adopt-spires-manifest-write` (`env
-  UPDATE_SCENARIO_MANIFEST=1 R3 --filter 'ColorAlchemySpiresScenario|GradientLocksmithScenario'`) exit 0, then
-  `--name adopt-spires-manifest` (`git diff --exit-code --
-  Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json
-  Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json`) exit 0. Assert: 0 bytes differ. Needs: T-009.
+- [ ] T-R03G0810-011 (lead) B2 adopters unchanged in output (B2's callers are Spires, Locksmith and Fountain,
+  `BesselFountainScenarios.swift:561`; analysis A10): `--name adopt-spires-manifest-write` (`env
+  UPDATE_SCENARIO_MANIFEST=1 R3 --filter
+  'ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario'`) exit 0, then `--name
+  adopt-spires-manifest` (`git diff --exit-code -- Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json
+  Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json
+  Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json`) exit 0. Assert: 0 bytes differ. Needs: T-009.
 - [ ] T-R03G0810-012 (lead) API and docs of the lifts: `python3 scripts/check_public_api.py --update`, then `--name
   api-baseline` (`python3 scripts/check_public_api.py`) exit 0, with only the C1 … C5 lines added to
   `docs/api/visualcore-public-api.txt` (`git diff` adds lines only); `--name api-documented` (`python3
@@ -175,17 +187,19 @@
   lines 109–135 become a `compatibilityRows(manifest, moveControls: ["lock.turn"], noun: "turn", commitLast: false)`
   call (the `#expect(rows == 6, …)` stays); in `GradientLocksmithPresenterTests.swift`
   `levelOneIsWonByItsCertifiedWitness` (203–216) calls `witnessWin(kit, openingID:moves: "turns at least one
-  wheel", …)`; in `GradientLocksmithScenarios.swift` `wheelOrderTurns` (312–322) becomes `stablySorted(_:by:
-  { [wheel] })`. Assert (lead reads the diff): every `@Test` name, `#expect` text, issue text and `PROBE` format is
-  byte-equal (`grep -n '@Test\|#expect\|PROBE'` lists equal before and after); no Core, Save, shader or golden file
-  changes. Check: T-015. Needs: T-004, T-006, T-008 (signatures; drafted against the contract).
+  wheel", …, probeValues: GradientLocksmithPresenter.probeValues)`; in `GradientLocksmithScenarios.swift`
+  `wheelOrderTurns` (312–322) becomes `stablySorted(_:by: { [wheel] })`. Assert (lead reads the diff): every `@Test`
+  name, `#expect` text, issue text and `PROBE` format is byte-equal (`grep -n '@Test\|#expect\|PROBE'` lists equal
+  before and after); no Core, Save, shader or golden file changes. Check: T-015. Needs: T-004, T-006, T-008 (signatures;
+  drafted against the contract).
 - [ ] T-R03G0810-014 [P] (agent M) Bessel Fountain adopts C1 … C4: `BesselFountainScenarioTests.swift` 152–185
   becomes `compatibilityRows(…, moveControls: ["fountain.step"], noun: "step", commitLast: true)` and 130–147
   `rejectionCarries(manifest, required:leftOut:)` with BF's own lists (the `#require` on presence becomes the problem
   "rejection missing", the only message that changes); `BesselFountainPresenterTests.swift` 218–233 calls
-  `witnessWin(… moves: "steps at least one dial" …)` and keeps the first-control `#expect` on the returned controls;
-  `BesselFountainScenarios.swift` `slotDialOrderSteps` (379–393) becomes `stablySorted(_:by: { [slot, mode] })`.
-  Same assertions and limits as T-013. Check: T-016. Needs: T-004, T-006, T-008.
+  `witnessWin(… moves: "steps at least one dial", …, probeValues: BesselFountainPresenter.probeValues)` and keeps the
+  first-control `#expect` on the returned controls; `BesselFountainScenarios.swift` `slotDialOrderSteps` (379–393)
+  becomes `stablySorted(_:by: { [slot, mode] })`. Same assertions and limits as T-013. Check: T-016. Needs: T-004,
+  T-006, T-008.
 - [ ] T-R03G0810-015 (lead) Install T-013 alone. `--name adopt-locksmith-host` (`env UPDATE_SCENARIO_MANIFEST=1 R3
   --filter GradientLocksmith`) exit 0; `--name adopt-locksmith-manifest` (`git diff --exit-code --
   Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json`) exit 0; in parallel `--name
@@ -231,11 +245,11 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   `PresenterChecks.moveAndBack`; the summary names level 1, its chambers, packets, target rings and traps and moves
   left; tiers 0 … 3 keep the digest (`drawTier(lookCount:)`); `PresenterChecks.forcedLitFallback` keeps the digest,
   switches to `PhasePrismGeometryDrawing` and declares no probe; deactivation and a memory warning leave zero live GL
-  objects; `levelOneIsWonByItsCertifiedWitness` through C3 `witnessWin(… moves: "turns at least one dial" …)`
-  plus the first control `prism.phase [0, 1]`; suite `PhasePrismPresenterMemoryTests`: 12 open/close cycles through
-  `PresenterChecks.memoryCycles`, growth under 2 MiB, bound applied only with `PHASE_PRISM_MEMORY_ISOLATED`
-  (FR-R03G0810-004; SC-R03G0810-003). Fixture: seed 0, pp-001. Check: `sim27-presenter`, `sim26-presenter`,
-  `memory` (T-024). Needs: T-010 (C3).
+  objects; `levelOneIsWonByItsCertifiedWitness` through C3 `witnessWin(… moves: "turns at least one dial", …,
+  probeValues: PhasePrismPresenter.probeValues)` plus the first control `prism.phase [0, 1]`; suite
+  `PhasePrismPresenterMemoryTests`: 12 open/close cycles through `PresenterChecks.memoryCycles`, growth under 2 MiB,
+  bound applied only with `PHASE_PRISM_MEMORY_ISOLATED` (FR-R03G0810-004; SC-R03G0810-003). Fixture: seed 0, pp-001.
+  Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-024). Needs: T-010 (C3).
 - [ ] T-R03G0810-020 [P] [US1] (agent I) `PhasePrismFaultTests.swift` on `FaultChecks`: the shared bodies,
   `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff`, and one test per remaining GL-side fault kind of
   F001 … F050 (EGL context recreation, rapid pause/resume, memory warning mid-frame, rotation, tier change and the
@@ -257,15 +271,20 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
 - [ ] T-R03G0810-022 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismExperience` and
   `PhasePrismExperienceTests` gain `.product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
   condition: .when(platforms: [.iOS]))` (research R7; as `6fadcf2be`); no target or product added. Install T-018,
-  T-021. `--name package-deps` (`swift build --package-path Packages/ExperiencesRound03`) exit 0. Assert: the
-  `Package.swift` diff touches only those two targets. Needs: T-017, T-018, T-021.
+  T-030 (`PhasePrismScenarios.swift` holds `PhasePrismFrameProbes`, which the presenter's `probes` reads, as
+  `BesselFountainPresenter.swift:578` does; analysis A12) and T-021. `--name package-deps` (`swift build
+  --package-path Packages/ExperiencesRound03`) exit 0. Assert: the `Package.swift` diff touches only those two
+  targets. Needs: T-017, T-018, T-021, T-030.
 - [ ] T-R03G0810-023 [US1] (lead) `scripts/phase_prism_regression.py` settings in Bessel Fountain's shape:
   `extra_runs=(("Presenter", "Fault"),)`, `memory_suites=("Memory", "PresenterMemory")`,
   `experience="r03-g08.phase-prism"`, the explicit `parts=` dropped (parts host, sim27, sim26, memory, stills,
   package), docstring naming R03-G08-10; `scripts/test_scripts.py` `PhasePrismRegressionTests` gains `EXPERIENCE`,
   `PRESENTER` (`PhasePrismExperienceTests/PhasePrismPresenterTests PhasePrismExperienceTests/PhasePrismFaultTests`),
-  the package part and the two memory suites. Check: `--name regression-settings` (`python3 scripts/test_scripts.py
-  PhasePrismRegressionTests`) exit 0; the full script tests run in T-038. Needs: T-017.
+  the package part and the two memory suites; `test_the_settings_have_no_presenter_run_and_no_package_part` becomes
+  `test_the_settings_have_the_presenter_run_and_the_package_part` in Bessel Fountain's shape (parts with `package`,
+  three simulator runs, the experience id, both memory suites, `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`; analysis
+  A4). Run before any simulator run that uses the settings (T-024). Check: `--name regression-settings` (`python3
+  scripts/test_scripts.py PhasePrismRegressionTests`) exit 0; the full script tests run in T-038. Needs: T-017.
 - [ ] T-R03G0810-024 [US1] (lead) Install T-019, T-020; in parallel `--name sim27-presenter` (`python3
   scripts/phase_prism_regression.py --only sim27`) and `--name sim26-presenter` (`--only sim26`) exit 0 (the
   presenter run included); then alone `--name memory` (`--only memory`, isolated) exit 0. Assert: 0 failures; the
@@ -277,17 +296,23 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   generate`) exit 0; `ExperienceRegistry.swift`: the imports, `fileprivate static var phasePrism` (examples
   `[PhasePrismExperienceCore.schemaOneMigrationExample()]`, opening seed 0, the scenario manifest under `DEBUG ||
   VISUALCORE_AUTOMATION`) and `candidates = [phasePrism].compactMap { $0 }`, `all` unchanged; `AppModelTests.swift`
-  line 138: the synthetic candidate id and its comment move from `r03-g08.phase-prism` to `r03-g09.polar-waveglass`
-  (research R1); the opening-seed set (line ~1300) stays unchanged (X-R03-G08's follow-through adds Phase Prism)
-  (FR-R03G0810-001, 003). Assert: `git grep -n 'r03-g08.phase-prism' Apps/VisualCore/Tests/Unit/AppModelTests.swift`
-  finds nothing. Check: T-028. Needs: T-022, T-031 (manifest).
+  line 138: the synthetic candidate id moves from `r03-g08.phase-prism` to `r03-g09.polar-waveglass` and the comment
+  of lines 135–137 names R03-G09 and "R03-G01 … R03-G08 were or are real candidates" (research R1); the opening-seed
+  set (lines 1279–1310) stays unchanged (X-R03-G08's follow-through adds Phase Prism; analysis A9); in the same commit
+  `scripts/test_scripts.py`'s linked-products list (lines 1808–1816) gains `PhasePrismCore`, `PhasePrismScene`,
+  `PhasePrismExperience` with the comment "Feature R03-G08-10: Phase Prism, a candidate until X-R03-G08", so no push
+  between here and T-038 fails CI's script tests (analysis A14) (FR-R03G0810-001, 003). Assert: `git grep -n
+  'r03-g08.phase-prism' Apps/VisualCore/Tests/Unit/AppModelTests.swift` finds nothing. Check: T-028. Needs: T-022, T-031
+  (manifest).
 - [ ] T-R03G0810-026 [US1] (lead) `Catalog/registrations.json` entry (capabilities, `quality_tiers` `level-0` …
   `level-3`, palette hex colours from `PrismLookTable.standard`, content {`catalog_sha256` the curriculum digest,
   `levels` 100}, manifest path, `permissions` [], summary ≤ 300 characters); `python3 scripts/build_catalog.py`;
   the two fixture copies under `Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/` updated to
-  match; `RealCatalogTests.swift` registrations list gains `"r03-g08.phase-prism"` (comment "R03-G08-10: a candidate
-  until X-R03-G08"); `available` stays false (FR-R03G0810-006). `--name real-catalog` (`swift test --package-path
-  Packages/VisualCore --filter RealCatalogTests`) exit 0. Assert: `Catalog/experiences.json` changes only the
+  match; `RealCatalogTests.swift` registrations list (lines 215–229, not the integrated list of lines 60–79) gains
+  `"r03-g08.phase-prism"` with the comment "R03-G08-10: a registered candidate until X-R03-G08." (R03-G07-10's
+  wording, `605df945c`; analysis A15); `available` stays false (FR-R03G0810-006). `--name real-catalog` (`swift test
+  --package-path Packages/VisualCore --filter Catalog`: RealCatalogTests, CatalogSearchTests and the fixture-catalog
+  suites, as R03-G04-10 … R03-G06-10; analysis A7) exit 0. Assert: `Catalog/experiences.json` changes only the
   Phase Prism row's empty fields; `available` false. Needs: T-025.
 - [ ] T-R03G0810-027 [P] [US1] (agent K) `PhasePrismCandidateTests.swift` (not in `all`; in `candidates` with a
   manifest and the schema-1 example, which restores to the fresh digest; `.refused(.notEntitled)` without the
@@ -300,7 +325,8 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   unused by grep) in `UI_CHUNKS` and `SERIAL_CHUNKS`; `xcodegen generate` again (new UI folder). `--name
   app-build-for-testing` (`APP --action build-for-testing --log-name pp-app-build`) exit 0; `--name app-unit` (`APP
   --action test-without-building --only-testing VisualCoreTests/PhasePrismCandidateTests
-  VisualCoreTests/AppModelTests VisualCoreTests/CatalogSearchTests --log-name pp-app-unit`) and `--name app-ui`
+  VisualCoreTests/AppModelTests --log-name pp-app-unit`; the app has no CatalogSearchTests class, so naming one ran
+  nothing: CatalogSearchTests runs in T-026's `real-catalog`; analysis A8) and `--name app-ui`
   (`--only-testing VisualCoreUITests/PhasePrismUITests --log-name pp-app-ui`) exit 0. Assert: the UI test ran (≥ 1
   test, not 0); the build-for-testing step's status read before the test errors (SC-R03G0810-001). Needs: T-024,
   T-025, T-026, T-027.
@@ -330,12 +356,15 @@ content shortfall; the host suite replays them twice.
   sweep via B2 `sweepFirstPair`; the open-ended Failure (C5 `firstUnsolvedPair` over (f, f⁻¹), (f⁻¹, f), S2
   `sendAlternating` over the remaining budget, `play.commit` accepted and open, the pair's move once more); the
   rejection list of R3a; the injections `prism.phase [c, 2]`, `[c, 0.5]`, `[-1, 1]`, `[24, 1]`, `[n, 1]` and
-  `prism.harmonic [m, 1]`; never `failOnFirstUnsolvedPair` or `spendAndFail` (FR-R03G0810-005). Check: T-031.
-  Needs: T-009 (C4, C5, B2).
-- [ ] T-R03G0810-031 [US2] (lead) Install T-029, T-030 after T-017; generate `PhasePrism/scenario-manifest.json` with
-  `env UPDATE_SCENARIO_MANIFEST=1 R3 --filter PhasePrismScenario` (`host-scenarios-write`); assert 141 scenarios,
-  keys sorted, LF, < 4 MiB, no path or UUID; then `--name host-scenarios` (`R3 --filter PhasePrismScenario`) exit 0
-  and `git diff --exit-code` on the new manifest after a second write (`host-scenarios-identical`). Then (after
+  `prism.harmonic [m, 1]`; never `failOnFirstUnsolvedPair` or `spendAndFail` (FR-R03G0810-005). Installed by T-022
+  (the presenter reads its `PhasePrismFrameProbes`; analysis A12). Check: T-022, T-031. Needs: T-009 (C4, C5, B2).
+- [ ] T-R03G0810-031 [US2] (lead) Install T-029 after T-017 (T-030 is installed by T-022); generate
+  `PhasePrism/scenario-manifest.json` with `env UPDATE_SCENARIO_MANIFEST=1 R3 --filter PhasePrismScenario`
+  (`host-scenarios-write`); assert 141 scenarios, keys sorted, LF, < 4 MiB, no path or UUID; `git add` the new
+  manifest (staged, so a diff can see it; analysis A13); `--name host-scenarios` (`R3 --filter PhasePrismScenario`)
+  exit 0; `--name host-scenarios-rewrite` (the write again) exit 0; `--name host-scenarios-identical` (`git diff
+  --exit-code -- Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`, working tree against the staged
+  copy) exit 0. Then (after
   T-025) `--name runner-plan` (`python3 scripts/verify_experiences.py --only r03-g08.phase-prism --runtime 27
   --dry-run`) exit 0 listing 141 scenarios, and `--name content-audit` (`python3 scripts/verify_experiences.py
   --audits`) exit 0 (SC-R03G0810-002). Needs: T-017, T-018, T-029, T-030.
@@ -393,8 +422,8 @@ content shortfall; the host suite replays them twice.
 
 - [ ] T-R03G0810-038 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test`); the linked-products
-  list gains `PhasePrismCore`, `PhasePrismScene`, `PhasePrismExperience` with the comment "Feature R03-G08-10: Phase
-  Prism, a candidate until X-R03-G08" (edited before the run). Needs: T-023, T-032, T-035.
+  list already names the three products (edited with `project.yml` in T-025; analysis A14). Needs: T-023, T-025,
+  T-032, T-035.
 - [ ] T-R03G0810-039 (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit 0 with
   host, sim27, sim26, memory, stills and package PASS (each simulator run < 540 s; split by `--only` if near); the
   seven earlier commands `--only host`: `--name fountain-regression`, `locksmith-regression`, `spires-regression`,
@@ -436,10 +465,10 @@ content shortfall; the host suite replays them twice.
 
 - T-001 → T-002 → Phase 2. Agents A, B, C (T-003 … T-008) in parallel → T-009 (with B2's edit), T-010 → T-011,
   T-012. L, M (T-013, T-014) drafted against the contract → T-015 → T-016 → T-017 (checkpoint).
-- US1: T-018 … T-021 drafted any time after their `Needs`; T-022 needs T-017, T-018, T-021; T-023 needs T-017;
+- US1: T-018 … T-021 drafted any time after their `Needs`; T-022 needs T-017, T-018, T-021, T-030; T-023 needs T-017;
   T-024 needs T-019, T-020, T-022, T-023; T-025 needs T-031's manifest; T-026 → T-028; T-027 → T-028.
-- US2: T-029, T-030 drafted against the contract; T-031 needs T-017 (seven manifests identical first), T-018,
-  T-029, T-030; its runner steps need T-025.
+- US2: T-029, T-030 drafted against the contract (T-030 installed by T-022); T-031 needs T-017 (seven manifests
+  identical first), T-018, T-029, T-030; its runner steps need T-025.
 - US3: T-032 after T-017; T-033 after the last source change (T-024, T-028, T-031). US4: T-034 any time; T-035
   needs T-033 (both release steps). US5: T-036 after T-035; T-037 waits for ImplementationLock-100.
 - Polish: T-038 → T-039; T-040 … T-042 after Phase 2 and US2; T-043 after T-033; T-044 → T-045 → T-046 → T-047.
