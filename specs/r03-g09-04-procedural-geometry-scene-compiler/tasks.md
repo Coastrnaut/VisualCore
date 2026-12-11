@@ -206,8 +206,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`) and `--name reference-2`
   (`… --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`).
-- [ ] T-R03G0904-023 Docs: the README R03-G09 row, the ExperiencesRound03 package row and the VisualCore row; a
-  `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`).
+- [X] T-R03G0904-023 Docs: the README R03-G09 row, the ExperiencesRound03 package row and the VisualCore row; a
+  `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-11: README R03-G09 row, package row and VisualCore row; testing doc entry; run-check docs exit 0
 - [ ] T-R03G0904-024 `--name script-tests` (`test_scripts.py`), run alone.
 - [ ] T-R03G0904-025 After the push, read the next `ci` run with `gh run list` and record its outcome (or its state,
   if still running) in research.md.
