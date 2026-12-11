@@ -146,7 +146,8 @@ direction:tick:)`, `.commit(tick:)`, `PolarWaveglassPlay.apply(_:) -> Result<Out
   `HarmonicArchipelagoSolver` and `GradientLocksmithSolver`; does this solver copy them a fourth time? → A: No. Both
   loops are game-free, so by the owner's reuse rule they are lifted into `RingTurns` in VisualCoreMath (proposal:
   `RingTurns.costRows(from:sizes:) -> [[Int]]` and `RingTurns.steps(from:to:sizes:) -> [(index: Int, delta: Int)]`),
-  with `///` docs, API baseline lines and tests that equal the hand-written loops on every input of small rings. This
+  with `///` docs, API baseline lines and tests that equal the hand-written loops on every input of small rings. Both
+  return nil, never trap, when the lists differ in length, a size is below 1 or an index lies outside its ring. This
   solver uses them; the three earlier solvers stay as they are (completed work stays completed).
   - Rejected: a fourth private copy (the reuse rule); rewriting the earlier solvers (no failing test asks for it).
 - Q: How does the search call the rim, and what does the certificate checker judge? → A: The search's
@@ -342,6 +343,9 @@ and both simulators, and one changed action gives a different digest.
   every small solvable level with a unique solution, and the step count equals a breadth-first move count.
 - **SC-R03G0902-008**: The three counterexamples below are reported exactly as written, and every R03-G09-01 pin is
   unchanged.
+- **SC-R03G0902-009**: The two lifted ring helpers equal the hand-written loops on every start, target and size of
+  rings 1 … 6 and 24 (lists of up to 3 entries), and return nil on each of the 3 bad shapes; every existing
+  `RingTurns` test still passes.
 
 ## Replay, invalid actions, UI and limits
 
