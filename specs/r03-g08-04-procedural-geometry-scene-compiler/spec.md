@@ -74,14 +74,14 @@ facts were checked read-only:
 - Q: Where does the crystal sit in world space? → A: y up, centred on the origin. Lane l lies at
   x = l − (lanes − 1) ÷ 2 (spacing 1.00); facet row k (k = 0 the entry row above layer 1, k = 1 … layers the facets
   under layer k) lies at y = 0.90 (layers ÷ 2 − k); a chamber of layer k sits halfway between rows k − 1 and k.
-  Packet p lies at depth z = 0.36 (p − (P − 1) ÷ 2) for P packets. The frame and chambers stand on a back plane at
+  Packet p lies at depth z = 0.44 (p − (P − 1) ÷ 2) for P packets. The frame and chambers stand on a back plane at
   z = −0.80, behind every packet. Rejected: spacing scaled to the level's size (equal lanes would differ between
   levels); packets at one depth (counterexample 2).
 - Q: Which meshes make the frame, the chambers, the sources, the light, the rings and the cages? → A:
   - **Frame:** per lane a guide, a bevelled box 0.12 × (0.90 · layers + 0.60) × 0.12 (bevel 0.03) at (x_l, 0, −0.80).
   - **Chamber:** a body, a bevelled box 0.70 × 0.16 × 0.16 (bevel 0.04) at its place on the back plane; `arm` arm
     marks, spheres of radius 0.05 in a row above the body (spacing 0.15, centred, y + 0.14); a hub at the body's front
-    (z + 0.14), a sphere of radius 0.06 when adjustable and a bevelled cube of 0.12 (a lock) when fixed; a pointer, a
+    (z + 0.16), a sphere of radius 0.06 when adjustable and a bevelled cube of 0.12 (a lock) when fixed; a pointer, a
     capsule of radius 0.035 from the hub 0.16 towards up, right, down or left for dial 0, 1, 2, 3 (quarter turns
     clockwise from up as seen from the front).
   - **Source:** above its lane at row 0 and its packet's depth: an emitter sphere of radius 0.10; `harmonic` marks,
@@ -90,9 +90,9 @@ facts were checked read-only:
   - **Light:** for each facet (layer k ≥ 1, lane) with numerator n > 0, a sphere at (x_lane, y_k, z_p) of radius
     0.05 + 0.11 √(n ÷ 4^k) (area grows with intensity; 0.16 at full, at least 0.05 for the dimmest); no sphere at
     n = 0.
-  - **Ring:** around each target bead, the band 0.19 … 0.23 × y_k − 0.03 … y_k + 0.03 at its packet's depth.
+  - **Ring:** around each target bead, the band 0.17 … 0.20 × y_k − 0.03 … y_k + 0.03 at its packet's depth.
   - **Cage:** around each trap, four vertical capsule bars of radius 0.025 from y_k − 0.22 to y_k + 0.22 at
-    x_lane ± 0.22 and z = ± (0.36 (P − 1) ÷ 2 + 0.22), enclosing every packet's facet there.
+    x_lane ± 0.22 and z = ± (0.44 (P − 1) ÷ 2 + 0.22), enclosing every packet's facet there.
   Rejected: a flat dial disc (the shared builders have no rotation; a disc about +y is edge-on to the camera); colour
   for fixed or adjustable (counterexample 2); light radius proportional to n (the dimmest facets vanish).
 - Q: What detail does each tier use, and does the largest scene fit? → A:
@@ -269,7 +269,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - **FR-R03G0804-002**: World positions MUST place lanes at a fixed spacing by lane index and layers at a fixed spacing
   by layer index, centred on the origin, y up with light flowing downwards, independent of the level's size, so equal
   lanes and layers look equal in every level: lane l at x = l − (lanes − 1) ÷ 2, facet row k at
-  y = 0.90 (layers ÷ 2 − k), packet p at z = 0.36 (p − (P − 1) ÷ 2) (Clarifications).
+  y = 0.90 (layers ÷ 2 − k), packet p at z = 0.44 (p − (P − 1) ÷ 2) (Clarifications).
 - **FR-R03G0804-003**: The frame MUST be one closed part: one light guide per lane spanning the crystal's layers.
 - **FR-R03G0804-004**: Each chamber MUST become one closed part between its two lanes at its layer whose arm length
   is visible as a count of arm marks (none for arm 0), whose dial is visible as a pointer in one of four quarter-turn
