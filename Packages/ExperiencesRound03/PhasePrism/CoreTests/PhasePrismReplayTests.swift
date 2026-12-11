@@ -51,6 +51,8 @@ import VisualCoreSimulation
     typealias Solver = PhasePrismSolver
     typealias LT = PhasePrismLevelTests
     typealias Fixture = PrismCounterexampleFixture
+    typealias ST = PhasePrismSolverTests
+    typealias CT = PhasePrismCrystalTests
 
     /// The pinned digest of ``script()`` on r03-g08-fx-small. Nil until the lead pins the value printed by two agreeing
     /// host runs (T-R03G0802-007); the simulators must reproduce it.
@@ -117,52 +119,13 @@ import VisualCoreSimulation
         let fewest: Int?
     }
 
-    /// The domain size of every variable, recomputed from the level: |allowed| per adjustable packet in packet order,
-    /// then 4 per adjustable chamber.
-    static func sizes(_ level: Level) -> [Int] {
-        var result: [Int] = []
-        for packet in level.packets where packet.allowed.count > 1 { result.append(packet.allowed.count) }
-        for chamber in level.chambers where chamber.adjustable { result.append(4) }
-        return result
-    }
-
-    /// Every domain index vector of `sizes` in odometer order (last variable fastest); `[[]]` for no variables.
-    static func vectors(_ sizes: [Int]) -> [[Int]] {
-        var current: [Int] = Array(repeating: 0, count: sizes.count)
-        var result: [[Int]] = []
-        while true {
-            result.append(current)
-            var position: Int = sizes.count - 1
-            while position >= 0 {
-                current[position] += 1
-                if current[position] < sizes[position] { break }
-                current[position] = 0
-                position -= 1
-            }
-            if position < 0 { return result }
-        }
-    }
-
-    /// The brute force of `level`, or nil above 4,096 settings.
+    /// The brute force of `level` from its start, or nil above 4,096 settings: the solver suite's single brute force
+    /// (`PhasePrismSolverTests.brute(_:start:)`, `physicalJudge` only, never the solver), reduced to the solving
+    /// vectors and the fewest turns.
     static func brute(_ level: Level) -> Brute? {
-        let domain: [Int] = Self.sizes(level)
-        var total: Int = 1
-        for size in domain { total *= size }
-        if total > 4_096 { return nil }
-        var solutions: [[Int]] = []
-        var fewest: Int? = nil
-        for values in Self.vectors(domain) {
-            guard let setting = Crystal.setting(level, values: values) else {
-                Issue.record("\(level.id): no setting for \(values)")
-                continue
-            }
-            if Crystal.physicalJudge(level, setting) != .solved { continue }
-            solutions.append(values)
-            if let steps = Crystal.dialSteps(level, from: level.startSetting, to: setting) {
-                if fewest == nil || steps < fewest ?? 0 { fewest = steps }
-            }
-        }
-        return Brute(solutions: solutions, fewest: fewest)
+        guard ST.settingCount(level) != nil else { return nil }
+        let found: ST.Brute = ST.brute(level, start: level.startSetting)
+        return Brute(solutions: found.solutions, fewest: found.target == nil ? nil : found.turns)
     }
 
     // MARK: - Helpers
@@ -221,16 +184,6 @@ import VisualCoreSimulation
         ])
     }
 
-    /// A chamber move.
-    static func c(_ chamber: Int, _ direction: Int) -> PrismMove {
-        PrismMove(variable: .chamber(chamber), direction: direction)
-    }
-
-    /// A harmonic move.
-    static func h(_ packet: Int, _ direction: Int) -> PrismMove {
-        PrismMove(variable: .harmonic(packet: packet), direction: direction)
-    }
-
     /// The fx-small solution: phases (0, 1, 3), B at harmonic 1.
     static let smallSolution: PrismSetting = PrismSetting(phases: [0, 1, 3], harmonics: [1, 1])
 
@@ -253,8 +206,8 @@ import VisualCoreSimulation
             let proven: Int = try Replay.verifyCertificate(level, certificate)
             #expect(proven == expected.solutions.count, "\(level.id): proven count")
             #expect(certificate.solutions == expected.solutions, "\(level.id): listed solutions")
-            #expect(certificate.domainSizes == Self.sizes(level), "\(level.id): domain sizes")
-            #expect(Replay.domainSizes(level) == Self.sizes(level), "\(level.id): replay domain sizes")
+            #expect(certificate.domainSizes == CT.sizes(level), "\(level.id): domain sizes")
+            #expect(Replay.domainSizes(level) == CT.sizes(level), "\(level.id): replay domain sizes")
             if let witness = found.witness {
                 #expect(witness.solutionCount == expected.solutions.count, "\(level.id): solution count")
                 #expect(witness.isUnique == (expected.solutions.count == 1), "\(level.id): uniqueness")
@@ -438,7 +391,7 @@ import VisualCoreSimulation
         var solverEntries: [RefutationEntry] = certificate.entries
         solverEntries.remove(at: index)
         var insert: Int = index
-        for rest in Self.vectors(tail) {
+        for rest in CT.vectors(tail) {
             solverEntries.insert(.solution(prefix + rest), at: insert)
             insert += 1
         }
@@ -604,7 +557,7 @@ import VisualCoreSimulation
 
     @Test func actionListIsAsStated() throws {
         let level: Level = try LT.fxSmall()
-        let moves: [PrismMove] = [Self.h(1, -1), Self.c(0, 1), Self.c(1, -1)]
+        let moves: [PrismMove] = [ST.h(1, -1), ST.c(0, 1), ST.c(1, -1)]
         let short: PrismWitness = Self.handWitness(target: Self.smallSolution, moves: moves)
         let expected: [Action] = [
             .harmonic(packet: 1, direction: -1, tick: 1), .phase(chamber: 0, direction: 1, tick: 2),
@@ -613,7 +566,7 @@ import VisualCoreSimulation
         #expect(Replay.actions(for: short) == expected)
         #expect(Replay.verify(level, witness: short), "c0 wraps from 3 to 0 in one step")
         // Five moves (c0 down 3 → 0 the long way) where three suffice: refused by the count, though the play solves.
-        let around: [PrismMove] = [Self.h(1, -1), Self.c(0, -1), Self.c(0, -1), Self.c(0, -1), Self.c(1, -1)]
+        let around: [PrismMove] = [ST.h(1, -1), ST.c(0, -1), ST.c(0, -1), ST.c(0, -1), ST.c(1, -1)]
         let long: PrismWitness = Self.handWitness(target: Self.smallSolution, moves: around)
         #expect(long.moveCount == 5)
         #expect(!Replay.verify(level, witness: long))

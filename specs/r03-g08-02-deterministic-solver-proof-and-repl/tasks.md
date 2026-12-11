@@ -153,9 +153,9 @@ Coverage:
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0802-015 Merge the duplicated test helpers of `PhasePrismSolverTests.swift` and
+- [X] T-R03G0802-015 Merge the duplicated test helpers of `PhasePrismSolverTests.swift` and
   `PhasePrismReplayTests.swift` per the owner reuse ruling of 2026-12-03 and plan §Project Structure (unrequested):
   one brute force (`PrismSolverFixtures`/`PhasePrismSolverTests.brute(_:start:)`), one pair of move builders (`c`,
   `h`), and the domain sizes and index vectors of `PhasePrismCrystalTests.sizes`/`vectors`, used by both suites, with
   every assertion, count and the digest pin unchanged; evidence a host run of `PhasePrismCoreTests` (100 tests in 7
-  suites).
+  suites). — Verified 2026-12-10: PhasePrismReplayTests now uses the solver suite's single brute force (ST.brute, physicalJudge only), its c/h move builders and PhasePrismCrystalTests.sizes/vectors; its own copies removed; every assertion and the digest pin unchanged; host-converge-1 exit 0 (100 tests in 7 suites)
