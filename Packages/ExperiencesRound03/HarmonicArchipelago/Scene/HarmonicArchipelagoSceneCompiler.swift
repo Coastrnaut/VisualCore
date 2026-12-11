@@ -168,22 +168,22 @@ public enum HarmonicArchipelagoSceneCompiler {
     /// (a, c, −b) so the crown lies flat in the world xz plane.
     ///
     /// Range: `lobes` ≥ 3 (mode 1 … 8 gives 3 … 10); `steps` 1, 4, 8 or 16; `step` 0 ..< `steps`. Cost: O(lobes).
-    /// Deterministic. - Throws: `MeshError` from the extrusion.
+    /// Deterministic. The star is the shared `MeshOutline.polar` with one sample per vertex (R03-G09-04 lift; its
+    /// spoke points are this loop's former expression term for term, so the meshes are unchanged bit for bit).
+    /// - Throws: `MeshError` from the outline or the extrusion.
     static func crown(lobes: Int, step: Int, steps: Int) throws(MeshError) -> Mesh {
         let count: Int = 2 * lobes
         let turn: Double = 2 * Double.pi * Double(step) / Double(steps)
-        var outline: [Vec2] = []
-        outline.reserveCapacity(count)
+        var radii: [Double] = []
+        radii.reserveCapacity(count)
         for m in 0..<count {
-            let angle: Double = 2 * Double.pi * Double(m) / Double(count) + turn
-            let radius: Double
             if m == 0 && steps > 1 {
-                radius = crownKey
+                radii.append(crownKey)
             } else {
-                radius = m % 2 == 0 ? crownOuter : crownInner
+                radii.append(m % 2 == 0 ? crownOuter : crownInner)
             }
-            outline.append(Vec2(radius * cos(angle), radius * sin(angle)))
         }
+        let outline: [Vec2] = try MeshOutline.polar(radii: radii, samples: 1, from: turn)
         return try Mesh.extrusion(outline: outline, depth: crownDepth, caps: true).laidFlat()
     }
 

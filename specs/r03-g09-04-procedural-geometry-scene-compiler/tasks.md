@@ -41,7 +41,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0904-001 (lead) Baseline: VisualCore, VisualCoreRendering, ExperiencesRound03 and `docs/api` are unchanged
+- [X] T-R03G0904-001 (lead) Baseline: VisualCore, VisualCoreRendering, ExperiencesRound03 and `docs/api` are unchanged
   since the R03-G09-03 record apart from spec documents (`git diff --stat d88ba8a8d HEAD -- Packages docs/api` empty;
   run `--name baseline` with `git diff --exit-code --stat d88ba8a8d -- Packages docs/api`); no baseline rerun on an
   unchanged commit. Then `Packages/ExperiencesRound03/Package.swift`: add the products and targets
@@ -50,14 +50,14 @@
   VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus `PolarWaveglassSceneTests` (path
   `PolarWaveglass/SceneTests`) and `PolarWaveglassExperienceTests` (path `PolarWaveglass/ExperienceTests`), in the
   shape of the Phase Prism targets of R03-G08-04 without their later dependencies. The targets are added with their
-  first real sources. Proof: the empty diff, then a build exit 0.
-- [ ] T-R03G0904-002 (lead) Probe first (research D5): `SceneTests/PolarWaveglassSceneProbeTests.swift` builds, from
+  first real sources. Proof: the empty diff, then a build exit 0. — Verified 2026-12-11: run-check baseline exit 0 (empty diff since d88ba8a8d); 4 targets added, package builds (probe run-check exit 0)
+- [X] T-R03G0904-002 (lead) Probe first (research D5): `SceneTests/PolarWaveglassSceneProbeTests.swift` builds, from
   the shared shapes with the sizes of spec clarification 2 (the outline with an inline copy of research D1's formula,
   replaced by `MeshOutline.polar` once T-004 lands), the rules-maximum scene and every curriculum scene at its target
   with each detail row and prints `PROBE vertices <id> tier <t> <count>` for the rules maximum and the largest
   curriculum scene, and `PROBE largest <id>`; it validates the disk, the rim, one lens and the gates and shards of the
   rules maximum closed after merging. Expected: rules-maximum row 0 below 52,428 (tier 3's budget), counts strictly
-  falling; otherwise lower the rows and record it in research D5. Run `--name probe`.
+  falling; otherwise lower the rows and record it in research D5. Run `--name probe`. — Verified 2026-12-11: run-check probe exit 0: rules maximum 17,333/11,891/8,289/4,447 vertices by row; largest curriculum scene pw-095 18,838 at row 0; parts closed; rows of clarification 3 stand
 
 ## Phase 2: Foundational (shared outline, adoption, types)
 
@@ -73,12 +73,12 @@
   `MeshOutline.polar(radii:samples:from:)` exactly per research D1 and the contract, with `///` docs giving range, cost
   and determinism. Run `--name host-outline` with T-003, then `--name documented-api` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`). — Verified 2026-12-11: host-outline exit 0; documented-api exit 0
-- [ ] T-R03G0904-005 (lead) Adoption: `HarmonicArchipelagoSceneCompiler.crown(lobes:step:steps:)` builds its radii list
+- [X] T-R03G0904-005 (lead) Adoption: `HarmonicArchipelagoSceneCompiler.crown(lobes:step:steps:)` builds its radii list
   (vertex 0 `crownKey` when steps > 1, else even `crownOuter`, odd `crownInner`) and calls
   `MeshOutline.polar(radii:samples: 1, from: turn)`. Proof: `--name harmonic-unchanged` (`swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicArchipelago`, exit 0 with its pinned scene digests unchanged), then
   `check_package_manifest.py --experience r03-g04.harmonic-archipelago --write` and `--name manifest-harmonic`
-  (the check, exit 0; only the compiler's hash moved).
+  (the check, exit 0; only the compiler's hash moved). — Verified 2026-12-11: harmonic-unchanged exit 0 (306 tests incl. pinned scene digests); manifest-harmonic exit 0 (only the compiler hash moved)
 - [X] T-R03G0904-006 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MeshOutline.polar` line as
   the tool writes it; `--name api` (`python3 scripts/check_public_api.py`); the VisualCore README's VisualCoreScenes
   row names `MeshOutline.polar`. — Verified 2026-12-11: baseline +1 line (MeshOutline.polar); run-check api exit 0; VisualCore README note
