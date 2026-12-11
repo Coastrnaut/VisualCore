@@ -247,6 +247,6 @@ US5 proves the picture through the GL path.
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0904-027 Align FR-R03G0904-006's wording ("its amplitude as a count of rings") with spec clarification 2
+- [X] T-R03G0904-027 Align FR-R03G0904-006's wording ("its amplitude as a count of rings") with spec clarification 2
   and the built lens part (a column of `amplitude` marks under the hub, spheres when adjustable, cubes when fixed) in
-  specs/r03-g09-04-procedural-geometry-scene-compiler/spec.md per FR-R03G0904-006 (contradicts)
+  specs/r03-g09-04-procedural-geometry-scene-compiler/spec.md per FR-R03G0904-006 (contradicts) — Verified 2026-12-11: FR-006 names the amplitude marks of clarification 2; spec lines within 120

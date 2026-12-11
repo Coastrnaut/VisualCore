@@ -274,8 +274,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - **FR-R03G0904-005**: The rim MUST be one closed part: a closed tube along the same outline as the disk, plus one
   crest bead on each crest spoke of the readout and none elsewhere.
 - **FR-R03G0904-006**: Each lens MUST become one closed part at its hub showing its petal count as a count of petal
-  marks, its amplitude as a count of rings, its twist as a pointer in one of 24 directions (15° · twist), and which of
-  its dials may change by shape, never by colour alone.
+  marks, its amplitude as a count of amplitude marks in a column under the hub (clarification 2), its twist as a pointer
+  in one of 24 directions (15° · twist), and which of its dials may change by shape, never by colour alone.
 - **FR-R03G0904-007**: Gates MUST become one closed gates part (one post per gate on its spoke from radius lo to hi,
   with a fixed minimum visible length) recording per gate the rim radius there, whether the spoke is a crest and
   whether the gate holds; shards MUST become one closed shards part (absent when the level has no shard: one band per
