@@ -210,11 +210,11 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0906-026 (lead) Stills:
+- [X] T-R03G0906-026 (lead) Stills:
   1. Rerun T-024's still test on both runtimes with an absolute `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell.
   2. It writes a dial selection, a crest selection and a pending preview for pw-001, pw-041 and pw-081 under
      `docs/apps/polar-waveglass/stills-input/ios27|ios26/`, with `SHA256SUMS`.
-  3. `compare_stills.py` allows at most 2/255 (SC-008).
+  3. `compare_stills.py` allows at most 2/255 (SC-008). — Verified 2026-12-11: stills-27 and stills-26 exit 0 wrote 9 stills each (dial, crest, preview of pw-001, pw-041, pw-081) to docs/apps/polar-waveglass/stills-input/ios27|ios26 with SHA256SUMS (identical on both runtimes); stills-compare exit 0, worst 0/255.
 - [ ] T-R03G0906-027 (lead) Docs:
   - README: the R03-G09 row and the date;
   - the VisualCore package README: the lift;
