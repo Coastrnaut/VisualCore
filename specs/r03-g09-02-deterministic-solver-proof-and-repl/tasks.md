@@ -130,10 +130,10 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0902-010 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+- [X] T-R03G0902-010 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing PolarWaveglassCoreTests`; the digest pin holds on both.
-  Then `math-27` and `math-26` for `Packages/VisualCore` with `--only-testing VisualCoreMathTests/RingTurnsTests`.
+  Then `math-27` and `math-26` for `Packages/VisualCore` with `--only-testing VisualCoreMathTests/RingTurnsTests`. — Verified 2026-12-11: core-27 and core-26 exit 0 (106 tests in 7 suites each; the replay digest pin holds on both runtimes); math-27 and math-26 exit 0 (RingTurnsTests 12 tests)
 - [ ] T-R03G0902-011 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PolarWaveglass` (the consumer of the lifted helpers), confirm CI half b's filter
   already names `PolarWaveglass`, and run that half locally in two parts (`ci-mirror-b1` 'HarmonicHelix|PrismSymphony',
