@@ -24,8 +24,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0901-001 Baseline: record the last VisualCore host-full run (`R03-G08-10.vc-host-all`) against the last
-  change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit.
+- [X] T-R03G0901-001 Baseline: record the last VisualCore host-full run (`R03-G08-10.vc-host-all`) against the last
+  change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit. — Verified 2026-12-11: Packages/VisualCore sources last changed at 82b705d3b (10:48 UTC), before R03-G08-10.vc-host-all exit 0 (11:27 UTC); no baseline rerun
 - [ ] T-R03G0901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PolarWaveglassCore`, the target `PolarWaveglassCore` (path `PolarWaveglass/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PolarWaveglassCoreTests` (path `PolarWaveglass/CoreTests`), with an
@@ -33,7 +33,7 @@
 
 ## Phase 2: Foundational — the shared cyclic profile (blocks every story)
 
-- [ ] T-R03G0901-003 [P] Write tests first in
+- [X] T-R03G0901-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileTests.swift` (agent A, Swift Testing):
   - `cosineTable(steps: 24, scale: 16)` equals 16, 15, 14, 11, 8, 4, 0, −4, −8, −11, −14, −15, −16, −15, −14, −11,
     −8, −4, 0, 4, 8, 11, 14, 15; for steps 4, 8, 12, 36 and 72 and scales 1, 16 and 1,000 every entry lies within
@@ -46,16 +46,16 @@
   - `sweep` gives min … max of a segment's two ends, including segment count − 1 back to 0; nil for an empty list
     and segments −1 and count;
   - `meets` is true exactly when the ranges share a value (touching ends count), checked on all pairs of ranges
-    within 0 … 6.
-- [ ] T-R03G0901-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile.swift` (agent A) following the
+    within 0 … 6. — Verified 2026-12-11: CyclicProfileTests (8 tests: pinned 24-step table, bounded tables over 5 steps x 3 scales with ties skipped, crests vs plain loop on 729 + 500 profiles, sweep, meets on 784 pairs) in R03-G09-01.host-math exit 0
+- [X] T-R03G0901-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile.swift` (agent A) following the
   contract (`cosineTable(steps:scale:)`, `crests(_:)`, `sweep(_:segment:)`, `meets(_:_:)`), every declaration with
   `///` docs giving range, cost and determinism; the table from `HarmonicKernel.sinCos(phase:)` at phase
   round(m · 65,536 / steps), rounded half to even in integers; no floating point; no import beyond the module. Check
   first that the name `CyclicProfile` is unused in VisualCore. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter CyclicProfileTests`.
-- [ ] T-R03G0901-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --package-path Packages/VisualCore --filter CyclicProfileTests`. — Verified 2026-12-11: R03-G09-01.host-math exit 0 (8 tests in 1 suite); integers only, round-half-even on the Q30 product, name unused before
+- [X] T-R03G0901-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `CyclicProfile` declarations) and add its row to
-  `Packages/VisualCore/README.md`.
+  `Packages/VisualCore/README.md`. — Verified 2026-12-11: baseline +5 lines, CyclicProfile and its four functions only; R03-G09-01.api exit 0; VisualCore README row and Cyclic profile paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned disk (P1) 🎯
 

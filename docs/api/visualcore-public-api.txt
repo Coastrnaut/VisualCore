@@ -1961,6 +1961,7 @@ VisualCoreMath | enum | public enum BoundedStacks
 VisualCoreMath | enum | public enum ChordKind: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
+VisualCoreMath | enum | public enum CyclicProfile
 VisualCoreMath | enum | public enum DiskOverlap
 VisualCoreMath | enum | public enum DrumModes
 VisualCoreMath | enum | public enum EasingCurve: String, CaseIterable, Sendable, Codable
@@ -2125,9 +2126,11 @@ VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Dou
 VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera: OrbitCamera, aspect: Double, canvas: Vec2) -> Vec2?
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func constantsLine(_ constants: [LookConstant]) -> String
+VisualCoreMath | func | public static func cosineTable(steps: Int, scale: Int) -> [Int]?
 VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func couple(_ a: GaussianInt, _ b: GaussianInt, phase: Int) -> (GaussianInt, GaussianInt)
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
+VisualCoreMath | func | public static func crests(_ values: [Int]) -> [Int]
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
 VisualCoreMath | func | public static func digest(_ lines: [String]) -> String
 VisualCoreMath | func | public static func distance(from: Int, to: Int, count: Int) -> Int
@@ -2151,6 +2154,7 @@ VisualCoreMath | func | public static func hyperbolicAnomaly(meanAnomaly m: Doub
 VisualCoreMath | func | public static func kernelTick(sample k: Int, segments m: Int) -> Int64
 VisualCoreMath | func | public static func line(_ fields: [String]) -> String
 VisualCoreMath | func | public static func lookAt(eye: Vec3, target: Vec3, up: Vec3) -> Mat4
+VisualCoreMath | func | public static func meets(_ a: ClosedRange<Int>, _ b: ClosedRange<Int>) -> Bool
 VisualCoreMath | func | public static func minimal<Sample: Equatable>(_ samples: [Sample]) -> Int
 VisualCoreMath | func | public static func minimumPixelStep(mantissaBits: Int, magnitude: Double) -> Double
 VisualCoreMath | func | public static func nearest(_ hits: [RayHit3?]) -> RayHit3?
@@ -2188,6 +2192,7 @@ VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment
 VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?
 VisualCoreMath | func | public static func stepped(_ position: Int, direction: Int, count: Int) -> Int
 VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
+VisualCoreMath | func | public static func sweep(_ values: [Int], segment: Int) -> ClosedRange<Int>?
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
 VisualCoreMath | func | public static func trs(_ t: Vec2, _ r: Double, _ s: Vec2) -> Mat3
