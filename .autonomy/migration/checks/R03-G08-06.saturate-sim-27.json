@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/SaturateParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests",
+    "VisualCoreRenderingTests/FitParityTests",
+    "--result-name",
+    "g0806-sat-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/SaturateParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/FitParityTests --result-name g0806-sat-27",
+  "elapsed_seconds": 35.593,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:16:56+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.saturate-sim-27.log",
+  "log_sha256": "1d387c37157e06803e523deb07be97c9468624cd8c2cef76cf308b386939dd84",
+  "name": "saturate-sim-27",
+  "started": "2026-12-11T04:16:21+00:00",
+  "timed_out": false
+}
