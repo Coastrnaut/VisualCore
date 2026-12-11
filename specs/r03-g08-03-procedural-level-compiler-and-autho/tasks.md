@@ -36,16 +36,16 @@
 
 ## Phase 2: Foundational — the shared acceptance verdict and its adoptions (US5, blocks the compiler)
 
-- [ ] T-R03G0803-002 [P] [US5] Write tests first in `SimTests/CurriculumAcceptanceTests.swift` (agent A): a passing
+- [X] T-R03G0803-002 [P] [US5] Write tests first in `SimTests/CurriculumAcceptanceTests.swift` (agent A): a passing
   summary gives nil and calls `replays` once; each kind other than `solved` gives its reason and never calls
   `replays`; each later check (`certified` false, not unique, `targetMatches` false, moves below and above the range,
   moves + slack one above the largest budget, no contrast, a failing replay) gives its reason, and each takes
   precedence over every later one (two failures at once give the earlier); `certified: nil` and `targetMatches: nil`
   skip their checks; the boundaries (moves at both range ends, moves + slack equal to the largest budget) pass; the
-  same inputs give the same answer twice.
-- [ ] T-R03G0803-003 [US5] Write `Sim/CurriculumAcceptance.swift` (agent A) exactly per the contract and research D1,
+  same inputs give the same answer twice. — Verified 2026-12-10: 12 tests in CurriculumAcceptanceTests; run-check host-sim exit 0
+- [X] T-R03G0803-003 [US5] Write `Sim/CurriculumAcceptance.swift` (agent A) exactly per the contract and research D1,
   with `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim` (`--filter
-  CurriculumAcceptanceTests`).
+  CurriculumAcceptanceTests`). — Verified 2026-12-10: agent A draft installed; run-check host-sim exit 0
 - [ ] T-R03G0803-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumAcceptance`, `CurriculumSolveSummary` and `CurriculumSolveKind` are new); the VisualCore README table row
   and paragraph; `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`).
