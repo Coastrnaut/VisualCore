@@ -139,17 +139,17 @@ compile; refusals.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G0804-013 [P] [US5] (agent C) `ExperienceTests/PhasePrismStillTests.swift` (iOS only):
+- [X] T-R03G0804-013 [P] [US5] (agent C) `ExperienceTests/PhasePrismStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the five ids at target settings, 256 × 256 through `RenderHost.renderOffscreen`; the
   reference `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95, stray ≤ 0.02;
   `PROBE still <id> <runtime> sha256=<hex>`; PNGs only under `VC_WRITE_STILLS`) (SC-006); `releaseAndRebuild`
-  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`.
-- [ ] T-R03G0804-014 [US5] (agent C) `Experience/PhasePrismGeometryDrawing.swift`, a `RenderScene` per the contract over
+  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`. — Verified 2026-12-10: stillsMatchTheCPUCoverage (drawn 1.0, stray 0.0 for all five), releaseAndRebuild, failureDrawsNothingPartial; sim-27 and sim-26 exit 0 (.autonomy/migration/checks/R03-G08-04.sim-27.json, sim-26.json): 21 scene tests and 3 still tests each, digests equal to the host
+- [X] T-R03G0804-014 [US5] (agent C) `Experience/PhasePrismGeometryDrawing.swift`, a `RenderScene` per the contract over
   `PartMeshDrawing<PrismPartKey>` with the colour roles of spec clarification 5; clear black; memory warning observed
-  from `setup` to `teardown`; failure seams internal.
-- [ ] T-R03G0804-015 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing PhasePrismSceneTests
+  from `setup` to `teardown`; failure seams internal. — Verified 2026-12-10: PhasePrismGeometryDrawing over PartMeshDrawing<PrismPartKey> with the colour roles of clarification 5; sim-27 and sim-26 exit 0 (.autonomy/migration/checks/R03-G08-04.sim-27.json, sim-26.json): 21 scene tests and 3 still tests each, digests equal to the host
+- [X] T-R03G0804-015 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing PhasePrismSceneTests
   PhasePrismExperienceTests`). Expected: digests equal to the host, stills pass. Then `stills-27`, `stills-26` with
-  `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/phase-prism/stills/{ios27,ios26}/`.
+  `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/phase-prism/stills/{ios27,ios26}/`. — Verified 2026-12-10: sim-27 and sim-26 exit 0 (.autonomy/migration/checks/R03-G08-04.sim-27.json, sim-26.json): 21 scene tests and 3 still tests each, digests equal to the host; stills-27 and stills-26 exit 0 wrote the 10 PNGs under docs/apps/phase-prism/stills/{ios27,ios26}/, byte-identical across runtimes (pp-001 sha256 aa9662da...)
 - [ ] T-R03G0804-016 [device] After ImplementationLock-100: frame time and memory of the largest curriculum scene on
   D1–D3 (device campaign evidence id assigned then). Not done in this gate.
 

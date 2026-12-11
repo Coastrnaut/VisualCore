@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismStillTests",
+    "--result-name",
+    "r03g0804-stills-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhasePrismExperienceTests/PhasePrismStillTests --result-name r03g0804-stills-26",
+  "elapsed_seconds": 8.985,
+  "exit_code": 0,
+  "finished": "2026-12-11T02:33:24+00:00",
+  "gate": "R03-G08-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-04.stills-26.log",
+  "log_sha256": "714dfda79e3e1dd55dd7b79d2f81de6e7a995f419d67ddd85d3670c61b78ce39",
+  "name": "stills-26",
+  "started": "2026-12-11T02:33:15+00:00",
+  "timed_out": false
+}
