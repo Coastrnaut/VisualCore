@@ -3236,6 +3236,50 @@ struct PolarWaveglassInteractionTests {
 
     // MARK: T-R03G0906-021 — replay determinism and the interaction digest
 
+    /// T-R03G0906-030: after an accepted step a selected crest follows its spoke (re-indexed while that spoke is
+    /// still a crest, cleared otherwise), and a preview snapshot changes nothing. Walks the witness steps of the
+    /// curriculum until both a vanishing crest and a shifted index have been seen on at least 10 levels.
+    @Test func selectedCrestFollowsItsSpoke() throws {
+        let curriculum: PolarCurriculum = try Self.loaded.get()
+        var vanished: Int = 0
+        var shifted: Int = 0
+        var followed: Int = 0
+        var levels: Int = 0
+        for entry in curriculum.entries {
+            if levels >= 10 && vanished > 0 && shifted > 0 { break }
+            levels += 1
+            let level: Level = entry.level
+            var rig: Rig = try Rig(level: level, viewport: Vec2(390, 844))
+            for action in Self.witnessActions(entry) {
+                let before: Snapshot = try rig.cache.snapshot(setting: rig.play.setting, tier: 0)
+                var play: Play = rig.play
+                guard case .success = play.apply(action) else { continue }
+                let after: Snapshot = try rig.cache.snapshot(setting: play.setting, tier: 0)
+                for crest in 0..<before.rim.crests.count {
+                    var interaction: Interaction = rig.interaction
+                    interaction.selection = .crest(crest)
+                    interaction.lastSnapshot = before
+                    // A preview snapshot (setting other than the play's) changes nothing.
+                    interaction.refresh(snapshot: after, play: rig.play)
+                    #expect(interaction.selection == .crest(crest))
+                    interaction.refresh(snapshot: after, play: play)
+                    let spoke: Int = before.rim.crests[crest]
+                    if let index = after.rim.crests.firstIndex(of: spoke) {
+                        #expect(interaction.selection == .crest(index), "\(level.id) crest \(crest) spoke \(spoke)")
+                        if index != crest { shifted += 1 } else { followed += 1 }
+                    } else {
+                        #expect(interaction.selection == nil, "\(level.id) crest \(crest) spoke \(spoke)")
+                        vanished += 1
+                    }
+                }
+                rig.play = play
+            }
+        }
+        print("PROBE crest-follow levels \(levels) kept \(followed) shifted \(shifted) cleared \(vanished)")
+        #expect(vanished > 0)
+        #expect(shifted > 0)
+    }
+
     @Test func transcriptsReplayAndDigestIsPinned() throws {
         let fixture: Fixture = try Self.fixture.get()
         var lines: String = ""

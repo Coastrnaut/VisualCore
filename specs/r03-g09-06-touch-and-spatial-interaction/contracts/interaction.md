@@ -65,7 +65,8 @@ public struct PolarWaveglassInteraction: Sendable {
     public init(level: PolarWaveglassLevel, snapshot: PolarSceneSnapshot,
                 settings: PolarInputSettings = .standard, aspect: Double = 1)
     public func previewSetting(_ play: PolarWaveglassPlay) -> PolarSetting?
-    /// Stores the reading snapshot; clears a selected crest whose index no longer exists (implemented addition).
+    /// Stores the reading snapshot; a selected crest follows its spoke (re-indexed, or cleared when that spoke is no
+    /// longer a crest; T-R03G0906-030).
     public mutating func refresh(snapshot: PolarSceneSnapshot, play: PolarWaveglassPlay)
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: PolarSceneSnapshot,
                                 play: PolarWaveglassPlay, tick: Int) -> PolarInteractionOutput

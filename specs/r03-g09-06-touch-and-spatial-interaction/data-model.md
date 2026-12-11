@@ -54,7 +54,8 @@ It is cleared by:
 - a tap on empty space;
 - Escape;
 - a level change (a snapshot of another level fingerprint);
-- an accepted step after which the selected crest index no longer exists.
+- an accepted step after which the selected crest's spoke is no longer a crest (a crest still on that spoke keeps the
+  selection, re-indexed).
 
 It is never persisted.
 

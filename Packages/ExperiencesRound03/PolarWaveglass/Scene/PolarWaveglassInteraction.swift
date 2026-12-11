@@ -372,17 +372,24 @@ public struct PolarWaveglassInteraction: Sendable {
 
     /// Takes in the snapshot shown for `play` (spec §Edge Cases "A crest that appears or vanishes"): with a snapshot
     /// and play of this level whose settings agree (not a preview), it becomes the snapshot of later readings, and a
-    /// selected crest whose index is not below `snapshot.rim.crests.count` is cleared (with any pending step on it:
-    /// none, only dials pend). A snapshot or play of another level, or a preview snapshot, changes nothing. `handle`
-    /// calls it; a view may call it when the play's snapshot changes so the highlight follows at once.
+    /// selected crest follows its spoke (T-R03G0906-030): the spoke it named in the previous accepted snapshot is
+    /// looked up in `snapshot.rim.crests`; while that spoke is still a crest the selection is re-indexed to it,
+    /// otherwise it is cleared (with any pending step on it: none, only dials pend). A snapshot or play of another
+    /// level, or a preview snapshot, changes nothing. `handle` calls it; a view may call it when the play's snapshot
+    /// changes so the highlight follows at once.
     ///
     /// Range: any snapshot and play. Cost: O(lenses · |allowed|) for the board checks. Deterministic.
     public mutating func refresh(snapshot: PolarSceneSnapshot, play: PolarWaveglassPlay) {
         guard snapshot.setting == play.setting, belongs(snapshot), consistent(play) else { return }
+        let previous: [Int] = lastSnapshot.rim.crests
         lastSnapshot = snapshot
-        if case .crest(let crest) = selection, crest < 0 || crest >= snapshot.rim.crests.count {
+        guard case .crest(let crest) = selection else { return }
+        guard crest >= 0, crest < previous.count,
+              let index = snapshot.rim.crests.firstIndex(of: previous[crest]) else {
             choose(nil)
+            return
         }
+        if index != crest { choose(.crest(index)) }
     }
 
     /// D4: the action for a commit of `count` on `variable` at `setting`, nil unless `SteppedCommit.unitStep` and

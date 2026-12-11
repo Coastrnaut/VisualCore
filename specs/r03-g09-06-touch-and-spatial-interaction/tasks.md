@@ -250,13 +250,13 @@ run-check.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0906-030 (lead) In `Scene/PolarWaveglassInteraction.swift` `refresh(snapshot:play:)`, follow a selected
+- [X] T-R03G0906-030 (lead) In `Scene/PolarWaveglassInteraction.swift` `refresh(snapshot:play:)`, follow a selected
   crest by its spoke: when the accepted snapshot's rim still has a crest on the spoke the selection named in the
   previous accepted snapshot, re-index the selection to that crest, otherwise clear it; a preview snapshot (setting ≠
   the play's) never changes it. Add host tests to `SceneTests/PolarWaveglassInteractionTests.swift`: on a level and
   step where a crest vanishes, and one where an earlier crest vanishes so the selected crest's index shifts, the
   selection clears or follows the same spoke; the interaction digest is unchanged (`--name interaction-host-4`), per
-  spec Edge Cases (a crest that vanishes) and data-model §PolarSelection (contradicts)
+  spec Edge Cases (a crest that vanishes) and data-model §PolarSelection (contradicts) — Verified 2026-12-11: refresh(snapshot:play:) re-indexes a selected crest to its spoke or clears it; selectedCrestFollowsItsSpoke over the witness steps of 18 levels (PROBE crest-follow kept 56, shifted 4, cleared 8; preview snapshots change nothing); interaction-host-4 exit 0, 31 tests, digest 7205d0a3...ac53 unchanged; contract and data model updated.
 - [ ] T-R03G0906-031 (lead) In `ExperienceTests/PolarWaveglassInputTests.swift`, assert that `setHighlight(.crest(k),
   gain:)` with k at or beyond the drawn rim's crest count draws no highlight (strength 0, every part in its base class,
   frame equal to the plain frame), on both runtimes (`--name pw-crest-27`, `pw-crest-26`), per spec Edge Cases (the
