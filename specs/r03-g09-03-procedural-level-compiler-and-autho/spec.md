@@ -140,7 +140,7 @@ choices do not arise in a data-only feature; they belong to R03-G09-04 and later
     provenance only. Generation seeds come from the manifest seed through `SeedDerivation`.
   - **Rejected:** one generator seed per archived level (it would tie the catalog to 100 unrelated strings and defeat
     the band's attempt loop).
-- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal (`CurriculumDraw`, clarify session).
+- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal (`CurriculumDraw`, clarify).
   - A start draw on domain-index vectors: given the target's indices, the domain sizes, a half-offset per variable,
     the move range and a `SeededRandom`, one cyclic offset per variable in order, the target and solving draws
     skipped (a closure judges a draw), the first draw whose dial distance (the game's own, as a closure) lies in the
