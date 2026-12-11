@@ -56,7 +56,7 @@ facts were checked read-only:
 - `Mesh.band(inner:outer:bottom:top:segments:)` (MeshPlacement.swift) is the closed solid of revolution of a rectangle
   about +y: a solid cylinder when `inner` is 0 (2 (s + 1) + 2 vertices), else a band (5 (s + 1) vertices, closed after
   the weld by position).
-- `Mesh.sphere(centre:radius:segments:)` is closed with (2s + 1)² vertices; `Mesh.capsule(from:to:radius:segments:)`
+- `Mesh.sphere(centre:radius:segments:)` is closed with 4s² + 1 vertices; `Mesh.capsule(from:to:radius:segments:)`
   is a closed capsule about any axis; `Mesh.bevelledBox(size:radius:segments:)` is closed after welding by position;
   `Mesh.merged` concatenates. No shared builder rotates a mesh, so every oriented piece here is a capsule (any axis)
   or a piece of revolution about +y.

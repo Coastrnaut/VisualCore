@@ -30,7 +30,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0804-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+- [X] T-R03G0804-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G08-03 record apart from spec documents (`git diff --stat 22b9ffbbb HEAD -- Packages` empty); no baseline rerun
   on an unchanged commit. Then `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `PhasePrismScene` (path `PhasePrism/Scene`; deps PhasePrismCore, VisualCoreScenes, VisualCoreMath) and
@@ -38,7 +38,7 @@
   VisualCoreMath, VisualCoreRendering on iOS only), plus `PhasePrismSceneTests` (path `PhasePrism/SceneTests`) and
   `PhasePrismExperienceTests` (path `PhasePrism/ExperienceTests`), in the shape of the Bessel Fountain targets of
   R03-G07-04 without its later R03-G07-05 dependencies. The targets are added with their first real sources. Proof:
-  the empty diff, then a build exit 0.
+  the empty diff, then a build exit 0. — Verified 2026-12-10: git diff --stat 22b9ffbbb HEAD -- Packages empty before the edit; Package.swift has PhasePrismScene, PhasePrismExperience and both test targets with their first real sources; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
 - [X] T-R03G0804-002 (lead) Probe first (research D5): `SceneTests/PhasePrismSceneProbeTests.swift` builds, from the
   shared shapes (`Mesh.sphere`, `Mesh.band`, `Mesh.capsule`, `Mesh.bevelledBox` with the sizes of spec clarification
   2), the rules-maximum scene and every curriculum scene at its target with each detail row and prints
@@ -49,21 +49,21 @@
 
 ## Phase 2: Foundational (types)
 
-- [ ] T-R03G0804-003 [P] (agent A) `Scene/PhasePrismScene.swift`: `PrismPartKind` (frame, chamber, source, light,
+- [X] T-R03G0804-003 [P] (agent A) `Scene/PhasePrismScene.swift`: `PrismPartKind` (frame, chamber, source, light,
   rings, cages), `PrismColorRole`, `PrismChamberRecord` {chamber, dial, seen}, `PrismLightRecord` {packet, harmonic,
   numerators}, `PrismRingRecord` {packet, layer, lane, numerator, full}, `PrismCageRecord` {trap, layer, lane, lit,
   packet}, `PrismScenePart` {kind, index, role, mesh}, `PrismSceneDetail` (`table`: tier 0 (6, 48, 4, 3), tier 1 (5,
   36, 3, 2), tier 2 (4, 24, 3, 2), tier 3 (3, 16, 2, 1), or the probe's corrected rows), `PhasePrismSceneError`
   (`reasonCode` "r3-g08.scene"; cases `.tier`, `.setting(reason:)`, `.budget(tier:vertices:)`, `.mesh(part:reason:)`;
   conforms to `SceneBudgetFailure`) and `PrismSceneSnapshot` (digest computed on read, research D4), exactly per the
-  contract. Run with T-005.
+  contract. Run with T-005. — Verified 2026-12-10: PhasePrismScene.swift per the contract (internal record inits; digest ends with the judgement line, implement-log I2); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part,
 chamber-mark, light-bead, ring and cage counts.
 
-- [ ] T-R03G0804-004 [P] [US1] (agent B) Tests first in `SceneTests/PhasePrismSceneTests.swift`:
+- [X] T-R03G0804-004 [P] [US1] (agent B) Tests first in `SceneTests/PhasePrismSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes (`PrismCurriculum.load()`, entry `level.startSetting` and `target`);
     parts in the order frame, chambers 0 … C − 1, sources 0 … P − 1, lights 0 … P − 1, rings, cages (only when the
     level has traps) (SC-001);
@@ -82,42 +82,42 @@ chamber-mark, light-bead, ring and cage counts.
   - `recordsEqualTheCrystal`: chamber, light, ring and cage records and the judgement equal `seenPhase`, `readout` and
     `judge` at start and target of every level (US4 AC3);
   - `oneStepChangesOnlyItsParts`: a step of one chamber leaves the frame, rings, cages, the other chambers and every
-    source mesh equal; a harmonic step leaves every chamber mesh equal (US1 AC3).
-- [ ] T-R03G0804-005 [US1] (agent A) `Scene/PhasePrismSceneCompiler.swift` `compile` per research D1 … D4, D6 and the
+    source mesh equal; a harmonic step leaves every chamber mesh equal (US1 AC3). — Verified 2026-12-10: US1 tests in PhasePrismSceneTests (800 scenes, mapping, 8,836 light beads by box midpoint, 4,016 arm marks, sources, 2,904 rings and 7,456 cage bars, records, 401 one-step and 40 harmonic-step checks); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
+- [X] T-R03G0804-005 [US1] (agent A) `Scene/PhasePrismSceneCompiler.swift` `compile` per research D1 … D4, D6 and the
   contract: validation order of D6; frame guides; chamber body, arm marks, hub or lock, pointer; source emitter,
-  marks, collar; light spheres; rings; cages; records from the crystal. Run `--name host-scene` with T-004.
+  marks, collar; light spheres; rings; cages; records from the crystal. Run `--name host-scene` with T-004. — Verified 2026-12-10: compile per research D1-D4, D6; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0804-006 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
+- [X] T-R03G0804-006 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
   `try FamilyBudget.round3(.waveMathematics, tier:)`; tier 3 strictly fewer vertices than tier 0 with the same light
   beads, rings, cages and chamber marks; prints `PROBE tier3-ratio <max>`) (SC-002); `overBudgetStepsDown` (a budget
   just below the tier-0 count gives `detailTier` 1 with the same parts and records); `tooSmallBudgetIsRefused`
-  (100 vertices gives `.budget`, reason code "r3-g08.scene").
-- [ ] T-R03G0804-007 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  (100 vertices gives `.budget`, reason code "r3-g08.scene"). — Verified 2026-12-10: everySceneFitsItsTier (PROBE tier3-ratio 0.272), overBudgetStepsDown, tooSmallBudgetIsRefused; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
+- [X] T-R03G0804-007 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: PhasePrismSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`, `vertexCount` and
-  `drawCalls`.
+  `drawCalls`. — Verified 2026-12-10: SceneRowPlan.firstFitting over 4 rows, internal compile(_:setting:tier:budget:); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the hand-built edge levels validates closed.
 
-- [ ] T-R03G0804-008 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
+- [X] T-R03G0804-008 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
   with the fixtures of the header at start and every one-move setting on tiers 0 … 3 (smallest: 5 parts; rules
   maximum: 33 parts within tier 3's budget; the 1/64 facet's bead of radius 0.05 + 0.11/8; arm 0 with no mark; two
-  packets on one facet; the `certifiedImpossible` level with judgement "impossible").
-- [ ] T-R03G0804-009 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
-  `SceneMeshBuild.closed` for every part.
+  packets on one facet; the `certifiedImpossible` level with judgement "impossible"). — Verified 2026-12-10: everyPartIsClosed (7,992 distinct parts) and edgeLevelsAreClosed (6 fixtures incl. the 1/64 crystal; rules maximum 12,994 vertices at tier 3); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
+- [X] T-R03G0804-009 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
+  `SceneMeshBuild.closed` for every part. — Verified 2026-12-10: part names <kind> <index> through SceneMeshBuild.closed; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G0804-010 [P] [US4] (agent B) Tests:
+- [X] T-R03G0804-010 [P] [US4] (agent B) Tests:
   - `digestsArePinned`: pp-001, pp-021, pp-041, pp-061, pp-081 at their target settings, tier 0; prints
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerMove`: pp-061's stored `moves` applied with `PhasePrismPuzzle.apply` give an equal digest
@@ -130,10 +130,10 @@ compile; refusals.
   - `refusals`: tier −1, tier 4, a wrong phase count, a wrong harmonic count, a moved fixed chamber, a dial of 4 and a
     harmonic outside the allowed list each throw with "r3-g08.scene" in the order of research D6 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the probe's largest
-  curriculum scene, tier 0 (SC-008; printed only).
-- [ ] T-R03G0804-011 [US4] (agent A) `PrismSceneCache` (research D7), the digest (D4), bounds via
-  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0804-012 (lead) Run `--name host-scene` twice, pin the 5 digests, then `--name host-scene-r2` with them.
+  curriculum scene, tier 0 (SC-008; printed only). — Verified 2026-12-10: digests pinned after two agreeing runs, replay (6 moves of pp-061), play fingerprint unchanged, cache (pp-061 levelBuilds 4 chamberBuilds 27 sourceBuilds 8 lightBuilds 18), 16 refusals in D6 order, PROBE scene-compile-ms pp-093 294.2 debug under the parallel sweep (release in T-017); host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
+- [X] T-R03G0804-011 [US4] (agent A) `PrismSceneCache` (research D7), the digest (D4), bounds via
+  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-10: PrismSceneCache, digest, bounds and camera; host-scene-r2 exit 0 (.autonomy/migration/checks/R03-G08-04.host-scene-r2.json): 21 tests in 2 suites, 800-scene sweep, digests pinned
+- [X] T-R03G0804-012 (lead) Run `--name host-scene` twice, pin the 5 digests, then `--name host-scene-r2` with them. — Verified 2026-12-10: host-scene and host-scene-a2 gave equal digests for the five ids; pinned; host-scene-r2 exit 0 (21 tests, 62.2 s)
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 

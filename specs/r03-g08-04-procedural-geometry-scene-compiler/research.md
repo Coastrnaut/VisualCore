@@ -53,6 +53,12 @@ Records are integers read from `PhasePrismCrystal`; the digest is `StableHash.sh
 header "pp-scene 1", "<tier> <detail row>" and one line per part "<kind> <index> <mesh digest> <records>", records
 written as decimal integers separated by commas. The mesh digest is the shared `Mesh.digest` (exact bit patterns).
 
+**Implement-log I2 (2026-12-10):** the digest ends with a line "judgement <text>", so a `certifiedImpossible` level
+does not digest like its physical twin; the frame's line has no records (it ends after the mesh digest and a space);
+a source's records are "packet,harmonic". The lock cube's bevel is 0.03, as the guides'. The rules-maximum test
+fixture has 6 adjustable chambers of its 24 (8 or more with three packets over [1, 2, 3, 4] exceed the core's
+1,000,000-setting cap).
+
 ## D5 — Detail rows and estimate (spec clarification 3)
 
 | Tier | Sphere s | Band s | Capsule s | Bevel s |
@@ -62,7 +68,8 @@ written as decimal integers separated by commas. The mesh digest is the shared `
 | 2 | 4 | 24 | 3 | 2 |
 | 3 | 3 | 16 | 2 | 1 |
 
-A sphere has (2s + 1)² vertices (169 at s = 6, 49 at s = 3); a band 5 (s + 1) (245 at 48, 85 at 16). The rules
+A sphere has 4s² + 1 vertices (145 at s = 6, 37 at s = 3; the poles are single vertices, implement-log I1); a
+band 5 (s + 1) (245 at 48, 85 at 16). The rules
 maximum at tier 0 is estimated at about 61,000 vertices and about 19,000 at tier 3 (spec); the curriculum's largest
 (6 lanes, 8 layers, 9 chambers, 3 packets) well below. The probe (T-R03G0804-002) prints the exact counts of the
 largest curriculum level and of a rules-maximum level per tier before the rows are fixed.

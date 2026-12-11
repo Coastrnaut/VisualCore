@@ -2,8 +2,8 @@
 
 **Date**: 2026-12-10. **Inputs**: spec.md, plan.md, research.md, data-model.md, contracts/scene.md, quickstart.md,
 tasks.md, checklists/geometry.md, the constitution. Checked read-only against
-`Packages/ExperiencesRound03/Package.swift`, `PhasePrism/Core`, the stored curriculum, `VisualCoreScenes` (BatchPlanner, ProjectedCoverage, MeshDigest) and
-`VisualCoreRendering` (RenderHost, PartMeshDrawing) and the Bessel Fountain scene and drawing sources.
+`Packages/ExperiencesRound03/Package.swift`, `PhasePrism/Core`, the stored curriculum, `VisualCoreScenes`
+(BatchPlanner, ProjectedCoverage, MeshDigest) and `VisualCoreRendering` (RenderHost, PartMeshDrawing) and the Bessel Fountain scene and drawing sources.
 
 ## Findings (all fixed in the artifacts)
 
