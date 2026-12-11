@@ -87,6 +87,60 @@ Canonical overrides:
   reach it from the start it was given (a twist on the ring of 24, a petal or amplitude dial cyclic over its allowed
   list).
 
+## Clarifications
+
+### Session 2026-12-11
+
+Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with
+deterministic behaviour and existing project patterns, record the rejected alternatives). Public APIs checked in code on
+2026-12-11: `PolarWitness` (`target: PolarSetting`, `moves: [PolarWaveglassPuzzle.Move]`, `changedVariables`,
+`solutionCount`, `work`), `PolarWaveglassSolver`, `PolarJudgement` (`solved`, `gateMissed(gate:)`,
+`crestOutsideWindow(gate:radius:)`, `strayCrest(spoke:radius:)`, `shardCrossed(shard:low:high:)`, `impossible`),
+`PolarWaveglassPlay.Cue` (`shakeDial`, `lockDial`, `flashBudget`, `none`), `PolarVariable` (`lens`, `dial`:
+`petals`, `amplitude`, `twist`), the scene records (`PolarGateRecord`: spoke, lo, hi, radius, crest, holds;
+`PolarShardRecord`: sector, lo, hi, crossed, low, high), the bead states of `WaveglassStateUniforms` (held 0,
+misplaced 1, stray 2), the `PolarWaveglassSceneCompiler` constants (64 radius units per world unit, bead radius 0.08,
+gate post radius 0.035 with its axis at z 0.14 from the window's lower to upper radius, shard band half width at least
+0.03 and depth 0.04 at z 0.09, lens hub sphere radius 0.10 or a lock cube of 0.18), the R03-G09-06 degree words
+(15 · twist "°") and readings, `SurfaceClue`, `SurfaceClueMark`, `ClueShape` (circle, square, triangle, diamond,
+hexagon, plus), `CluePattern` (solid, stripes, dots, crosshatch), `GuideRefusalCue` (`shake`, `lock`, `flashBudget`,
+`none`) with `GuideCuePresentation` and `SphereFraming.authoredCamera(centre:radius:aspect:)`.
+
+- Q: Which clue does each part carry, and how large is a clue cell? → A: the shape names the kind and the pattern the
+  state. Crest beads are circles: held solid, misplaced stripes, stray crosshatch, cell 0.16 world units (one glyph
+  spans a bead's diameter, 2 × 0.08); gate posts are diamonds: holds solid, not holding stripes, cell 0.07 (a post's
+  diameter, 2 × 0.035); shard bands are hexagons: clear dots, crossed crosshatch, cell 0.06 (the smallest band width,
+  2 × 0.03); all use antialias 0.08 cell units and darken the linear colour by 0.45 × coverage, as Phase Prism does.
+  The 7 (shape, pattern) pairs are distinct. Rejected: one shape per state across kinds (a stray bead and a crossed
+  shard would share a clue); a clue on the rim tube (its brightness is its radius, not a state); a clue on the lens
+  parts (their dials are shown by pointer and marks).
+- Q: What does a gate's hint say, and when is a play out of moves? → A: a gate whose crest lies outside its window
+  says "Raise the crest by d." with d = lo − r when r < lo, or "Lower the crest by d." with d = r − hi when r > hi (r
+  the record's radius); a gate with no crest on its spoke says "Needs a crest on this spoke."; a holding gate adds
+  nothing. A play is out of moves when its outcome has not ended and its moves spent equal the budget; the shared
+  out-of-moves sentence then replaces any judgement sentence. Rejected: a hint on beads (a bead's value already names
+  its gate and window); keeping the judgement sentence when out of moves (it suggests a step the budget refuses).
+- Q: How do the hint sentences word a twist, petal and amplitude step and target? → A: level 1 is "Work on lens i + 1's
+  twist." (or "petals", "amplitude"); level 2 is "Turn lens i + 1's twist forward one step." for +1 (twist + 1 mod 24,
+  one 15° step; petals and amplitude the next entry of the allowed list, wrapping) and
+  "… back one step." for −1; level 3 is "Set lens i + 1's twist to <15 · t>° (k steps).", "Set lens i + 1's petals to
+  <p> (k steps)." or "Set lens i + 1's amplitude to <a> (k steps).", the target value of the witness and k the number
+  of the witness's steps of that variable ("(1 step)" for one). Rejected: "Raise/Lower" for petals and amplitude (the
+  dial wraps); naming the twist as a step number (the R03-G09-06 readings speak degrees).
+- Q: Which points must the first view keep 22 points inside the edges? → A: from the start snapshot, the centre of
+  every gate post (on its spoke at the window's middle radius, z 0.14), every shard band (its sector's middle angle at
+  the band's middle radius, z 0.09 + 0.0005 · index) and every lens hub, at the positions the R03-G09-04 compiler places
+  them, projected with the shared aspect-aware authored camera of the snapshot's bounding sphere at the view's aspect
+  (`SphereFraming.authoredCamera(centre:radius:aspect:)`, the camera the R03-G09-06 interaction resets to). Rejected:
+  every vertex (the frame may touch the margin without hiding a control); the crest beads (they move with the setting
+  and lie inside the rim the gate posts already bound).
+- Q: How are the `shakeDial` and `lockDial` cues presented, with and without Reduce Motion? → A: `shakeDial` maps to
+  the shared `shake` (0.25 s) and `lockDial` to the shared `lock` (a 0.25 s wobble of the lens); with Reduce Motion the
+  shared presentation drops the shake and the wobble, and the refusal is still shown and announced (the R03-G09-06
+  refusal texts); `flashBudget` pulses the counter, or takes the outlined counter for 1 s with Reduce Flashing.
+  Rejected: a new lock mark (R03-G09-06 shows a fixed dial by its lock cube already); mapping `lockDial` to `none` (the
+  lock would lose its motion cue for players who keep motion on).
+
 ## Product meaning
 
 A new player meets a glass disk with a glowing rim: a closed petal curve around a hub, gate posts standing on some
@@ -242,12 +296,12 @@ the curriculum at the first view of a portrait and a landscape phone viewport.
    over 1.0 s and holds it, a curve the shared flash limiter never has to clip, and the glow uses the reduced graph.
 2. **Given** Reduce Flashing on, **When** a step is refused with `flashBudget`, **Then** the move counter changes to a
    bold outlined style for 1 s instead of pulsing.
-3. **Given** Reduce Motion on, **When** a step is refused with `shakeDial` or `lockDial`, **Then** the dial does not
-   shake and the lock mark shows without fading; the refusal is still shown and announced.
+3. **Given** Reduce Motion on, **When** a step is refused with `shakeDial` or `lockDial`, **Then** the lens does not
+   shake or wobble; the refusal is still shown and announced (clarification 5).
 4. **Given** Reduce Motion on, **Then** the shimmer holds still at beat 0 (the drawing's existing `setReduceMotion`)
    and the camera cuts instead of gliding when the view resets or a level opens.
 5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the points
-   named in the clarifications (proposal: every gate post, shard centre and lens centre) project at least 22 points
+   of clarification 4 (every gate post, shard band and lens hub centre) project at least 22 points
    inside every edge of the view, and the reset view returns to that first view.
 
 ---
@@ -303,16 +357,16 @@ the curriculum at the first view of a portrait and a landscape phone viewport.
   US2.
 - **FR-R03G0907-005**: Every status after a check MUST have exactly one sentence, from a fixed table keyed by status
   kind (gate missed, crest outside its window, stray crest, shard crossed, solved, impossible) with gates, spokes,
-  windows, shards and exact radii filled in (US3 scenarios 1 … 3), and an open play with every move spent MUST have
-  the shared out-of-moves sentence in place of any judgement sentence. The sentence MUST be shown and announced and
-  never depend on colour. It is the status line that stays on screen; the R03-G09-06 commit announcements stay
-  unchanged.
+  windows, shards and exact radii filled in (US3 scenarios 1 … 3), and an open play with every move spent MUST have the
+  shared out-of-moves sentence in place of any judgement sentence (clarification 2). The sentence MUST be shown and
+  announced and never depend on colour. It is the status line that stays on screen; the R03-G09-06 commit announcements
+  stay unchanged.
 - **FR-R03G0907-006**: Hints MUST come in three levels (dial; first step; exact target of that dial) computed by
   `PolarWaveglassSolver.solve` from the current setting through the shared `GuideHintRoute`. The witness's first step
   gives the variable and direction; the witness target gives that variable's value (a twist in degrees, a petal count,
-  an amplitude), and the count of the witness's steps of that variable its step count. Hints MUST NOT change the play
-  state, the move count or the fingerprint; the shared hint ladder resets to level 1 after any accepted action, undo,
-  redo or restart.
+  an amplitude), and the count of the witness's steps of that variable its step count (clarification 3). Hints MUST NOT
+  change the play state, the move count or the fingerprint; the shared hint ladder resets to level 1 after any accepted
+  action, undo, redo or restart.
 - **FR-R03G0907-007**: The special hints of US3 scenarios 5 and 6 and the edge cases (`undecided`, `unsolvable`,
   solved, impossible) MUST each have one fixed sentence, the shared ones from `GuideSentences`. The cost of the fastest
   answer is the witness's step count from the current setting, compared with the moves left (budget minus moves
@@ -323,13 +377,15 @@ the curriculum at the first view of a portrait and a landscape phone viewport.
   `SurfaceClueUniforms`; two clued parts MUST carry the same clue exactly when they are of the same kind (beads, gates,
   shards) in the same state, so the 7 (shape, pattern) pairs are distinct. The frame, disk, rim tube, lens parts and
   backdrop carry no clue. The clue table, cell sizes, antialias and darkening are fixed in the clarifications.
-- **FR-R03G0907-009**: The VoiceOver element of a gate that does not hold MUST carry a hint (US4 scenario 4); its
-  value stays the R03-G09-06 reading, and the R03-G09-06 tap readings (the announcements its pinned transcripts
-  hash), labels, dial, crest and shard values, actions and key table MUST stay unchanged.
+- **FR-R03G0907-009**: The VoiceOver element of a gate that does not hold MUST carry a hint (US4 scenario 4,
+  clarification 2: "Raise the crest by d.", "Lower the crest by d." or "Needs a crest on this spoke."); its value stays
+  the R03-G09-06 reading, and the R03-G09-06 tap readings (the announcements its pinned transcripts hash), labels, dial,
+  crest and shard values, actions and key table MUST stay unchanged.
 - **FR-R03G0907-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. The cue
-  mapping is `shakeDial` → `shake`, `lockDial` → `lock`, `flashBudget` → `flashBudget`, `none` → `none`. When the
+  mapping is `shakeDial` → `shake`, `lockDial` → `lock`, `flashBudget` → `flashBudget`, `none` → `none`
+  (clarification 5). When the
   shell's Reduce Motion resolves to on, the shake, the lock fade, the shimmer and camera glides MUST be replaced as in
   US5.
 - **FR-R03G0907-011**: The progress MUST be the shared `LevelProgress` with Polar Waveglass's ids, cards, tutorial
@@ -392,7 +448,8 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **SC-R03G0907-007**: The canonical encoding of 6 Polar fixture progresses has the same SHA-256 on the host and both
   simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple, Prism Symphony,
   Archipelago, Spires, Locksmith, Fountain and Phase Prism progress digests are unchanged.
-- **SC-R03G0907-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every first-view point projects at
+- **SC-R03G0907-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every first-view point (clarification
+  4) projects at
   least 22 points inside every edge of the first view (200 of 200 views); at a square view the first view equals the
   R03-G09-04 camera bit for bit, and the R03-G09-05 look digest, lit stills and the R03-G09-06 interaction digest and
   input stills are unchanged. GL stills of the clue frames (3 levels), the Reduce Flashing celebration end frame and a
