@@ -80,7 +80,7 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for pp-001 and
 pp-002 drives the instruction sequence.
 
-- [ ] T-R03G0807-007 [P] [US1] (agent C) `CoreTests/PhasePrismTutorialTests.swift` (write first):
+- [X] T-R03G0807-007 [P] [US1] (agent C) `CoreTests/PhasePrismTutorialTests.swift` (write first):
   - the contract id is `phase-prism-basics`, with steps `turn`, `check`, `back` and `free` and the US1 texts;
   - a transcript on pp-001 (an accepted chamber turn, a refused harmonic turn (`harmonicLocked`: its packet allows one
     harmonic; pp-001 has no fixed chamber), undo, a commit solving pp-001), then pp-002 (its solve) and acknowledge
@@ -88,34 +88,34 @@ pp-002 drives the instruction sequence.
   - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4, below 0 gives step 0 and above 4 finished;
   - instructions appear only on pp-001 and pp-002, and only when enabled;
-  - the 8 card levels give their catalog note once, and the `beads` and `turnBack` levels have no card.
-- [ ] T-R03G0807-008 [P] [US1] (agent B) `Core/PhasePrismTutorial.swift` per contract and research D7 (card notes
-  through `PrismProgress.cardNotes(catalogNotes:)` over the curriculum).
+  - the 8 card levels give their catalog note once, and the `beads` and `turnBack` levels have no card. — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
+- [X] T-R03G0807-008 [P] [US1] (agent B) `Core/PhasePrismTutorial.swift` per contract and research D7 (card notes
+  through `PrismProgress.cardNotes(catalogNotes:)` over the curriculum). — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Prism's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0807-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Fountain form):
+- [X] T-R03G0807-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Fountain form):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping pp-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
-  - 5 malformed inputs: `schema(2)`, `unknownLevel("pp-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`.
-- [ ] T-R03G0807-010 [P] [US2] (agent C) `CoreTests/PhasePrismProgressTests.swift` (write first):
+  - 5 malformed inputs: `schema(2)`, `unknownLevel("pp-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`. — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
+- [X] T-R03G0807-010 [P] [US2] (agent C) `CoreTests/PhasePrismProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `PrismLevelRules` values ("pp-", 100, 20, 10, 4, the cards pp-021 pp-022 pp-041 pp-042 pp-061 pp-062 pp-081
     pp-082, "r3-g08.progress", "Every crystal shines"), with the cards checked against the curriculum ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels ("Level 23, band 2, solved, unaided").
-- [ ] T-R03G0807-011 [P] [US2] (agent B) `Core/PhasePrismProgress.swift`: `PrismLevelRules`, `PrismProgress` and
-  `PrismLevelList` per research D3.
+  - the list labels ("Level 23, band 2, solved, unaided"). — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
+- [X] T-R03G0807-011 [P] [US2] (agent B) `Core/PhasePrismProgress.swift`: `PrismLevelRules`, `PrismProgress` and
+  `PrismLevelList` per research D3. — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: ring shortfalls, status sentences and hints. **Independent test**: one state per outcome, and hints on all
 100 levels.
 
-- [ ] T-R03G0807-012 [P] [US3] (agent C) `CoreTests/PhasePrismFeedbackTests.swift` (write first):
+- [X] T-R03G0807-012 [P] [US3] (agent C) `CoreTests/PhasePrismFeedbackTests.swift` (write first):
   - `PrismRingShortfall`: on every curriculum level at its start and target, 0 exactly when the judgement passes the
     ring, else 4^k − n > 0; nil for a ring index outside the level;
   - one sentence per state from constructed states (SC-003) with the exact US3 texts: pp-001 at its catalog contrast
@@ -127,16 +127,16 @@ pp-002 drives the instruction sequence.
     solves the level within its budget, and each level-3 hint equals the witness target of its variable (SC-004,
     `PROBE hint-solves 100/100`, `PROBE hint-targets 100/100`);
   - the ready, not-enough-moves, solved, impossible, undecided and unsolvable sentences;
-  - a hint never names a fixed chamber or a one-harmonic packet and never changes the fingerprint or the move count.
-- [ ] T-R03G0807-013 [P] [US3] (agent B) `Core/PhasePrismFeedback.swift` per contract and research D5, D6:
-  `PrismRingShortfall`, `PrismHint`, `PrismGuideFeedback` (the dispatch through `GuideHintRoute`).
+  - a hint never names a fixed chamber or a one-harmonic packet and never changes the fingerprint or the move count. — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
+- [X] T-R03G0807-013 [P] [US3] (agent B) `Core/PhasePrismFeedback.swift` per contract and research D5, D6:
+  `PrismRingShortfall`, `PrismHint`, `PrismGuideFeedback` (the dispatch through `GuideHintRoute`). — Verified 2026-12-11: run-check prism-host-1 (all Prism host suites pass but the 6 then unpinned digests) and core-host-pinned exit 0 (25 tests)
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: packet and state clues in the lit path, the fallback notice and the spoken ring shortfalls. **Independent
 test**: the CPU twin and the greyscale stills.
 
-- [ ] T-R03G0807-014 [P] [US4] (agent D) `SceneTests/PhasePrismCluesTests.swift` (write first) and
+- [X] T-R03G0807-014 [P] [US4] (agent D) `SceneTests/PhasePrismCluesTests.swift` (write first) and
   `Scene/PhasePrismClues.swift` per contract §Scene and research D4, D8:
   - `PrismClueSet.mark` gives circle solid, triangle stripes and square dots for packets 1 … 3, diamond solid and
     diamond stripes for a full and a dim ring, plus dots and plus crosshatch for a dark and a lit cage, as
@@ -149,18 +149,18 @@ test**: the CPU twin and the greyscale stills.
   - the fallback notice is `GuideSentences.marksNeedRenderer("Crystal")` ("Crystal marks need the full renderer.")
     only with clues on and the fallback active;
   - `settingsLeavePlayAndProgressUnchanged`: on pp-001, pp-041 and pp-081 every `GuideSettings` resolution with every
-    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
-- [ ] T-R03G0807-015 (lead) `Scene/PrismShading.swift`: `clueCoverage(kind:position:normal:)` (0 for a nil kind;
+    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011). — Verified 2026-12-11: run-check prism-host-1, PhasePrismCluesTests pass; PROBE pp-clue-states pairs=900, pp-settings-sweep reads=216
+- [X] T-R03G0807-015 (lead) `Scene/PrismShading.swift`: `clueCoverage(kind:position:normal:)` (0 for a nil kind;
   `SurfaceClue.coverage` with the kind's mark, cell and `antialias` otherwise) and a `clueCoverage:` parameter of
   `linear` and `color` (default 0) darkening the linear colour by 1 − 0.45 · coverage after the class cap, before the
   fit and encode. Coverage 0 equals the existing result bit for bit, and the look digest is unchanged (`--name
-  scene-host`, the Prism look and look probe tests).
-- [ ] T-R03G0807-016 [US4] (lead) `Scene/PhasePrismInputMap.swift`: `ringShortfall(_:level:setting:)` ("short by m of
+  scene-host`, the Prism look and look probe tests). — Verified 2026-12-11: run-check prism-host-1, Look and LookProbe suites pass, look digest 3c5f3918… unchanged
+- [X] T-R03G0807-016 [US4] (lead) `Scene/PhasePrismInputMap.swift`: `ringShortfall(_:level:setting:)` ("short by m of
   4^k" / "") and `ringHint(_:level:setting:)` ("Short by m of 4^k." / nil), with an internal readouts overload, passed
   as the ring elements' `hint:`; `ringValue`, `ringReading`, element values, labels, dial values, cage readings,
   actions and key table unchanged (the R03-G08-06 interaction suite requires each element value to be contained in
   `ringValue`; analyze amendment A1). The R03-G08-06 interaction suite runs unedited and its pinned interaction digest
-  stays (`--name scene-host`). T-019 asserts the exact hints.
+  stays (`--name scene-host`). T-019 asserts the exact hints. — Verified 2026-12-11: run-check prism-host-1, R03-G08-06 interaction suite unedited and green, PROBE interaction-digest 84f45f7d…; hints asserted in PhasePrismFirstViewTests
 - [ ] T-R03G0807-017 [P] [US4] (agent F) `Experience/PhasePrismShaders.swift` and
   `Experience/PhasePrismLitDrawing.swift` per research D9:
   - program classes `cagesClueProgram` 11, `sourcesClueProgram` 12, `ringsClueProgram` 13, `lightsClueProgram` 14
@@ -175,19 +175,19 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
-- [ ] T-R03G0807-018 [US5] (agent D, in `SceneTests/PhasePrismCluesTests.swift`):
+- [X] T-R03G0807-018 [US5] (agent D, in `SceneTests/PhasePrismCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat is held at 0;
   - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)`, the lock cue keeps its 0.25 s wobble without a
     luminance change, and `GlowSetting.graph(reduceFlashing: true)` holds the flash-limit pass;
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006, `PROBE pp-flash-trace`).
-- [ ] T-R03G0807-019 [P] [US5] (agent E) `SceneTests/PhasePrismFirstViewTests.swift` (write first):
+    (≤ 1e-9, SC-006, `PROBE pp-flash-trace`). — Verified 2026-12-11: run-check prism-host-1; PROBE pp-flash-trace reduced maxDifference=0.0
+- [X] T-R03G0807-019 [P] [US5] (agent E) `SceneTests/PhasePrismFirstViewTests.swift` (write first):
   - on all 100 levels at 390 × 844 and 844 × 390, every chamber, source, ring and cage centre projects at least 22
     points inside every edge of the interaction's first view (`PROBE first-view 200/200`, SC-008, clarification 4);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:aspect:)` bit for bit;
   - reset view returns to the first view;
   - the ring element of pp-001 at its catalog contrast setting has the hint "Short by 8 of 16.", a full ring has none,
-    and the element value and `ringValue` (the tap reading) equal the R03-G08-06 text.
+    and the element value and `ringValue` (the tap reading) equal the R03-G08-06 text. — Verified 2026-12-11: run-check prism-host-1; PROBE first-view 200/200; ring hints asserted
 
 ## Phase 8: Views and simulator evidence
 

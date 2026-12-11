@@ -84,8 +84,9 @@ public enum PhasePrismInputMap {
     ///
     /// Range: fixed, three entries. Cost: O(1). Deterministic.
     public static let packetColours: [String] = ["cyan", "magenta", "amber"]
-    /// The words of pointer directions 0 … 3: up, right, down, left (`PhasePrismSceneCompiler.pointerDirection`).
-    static let pointerWords: [String] = ["up", "right", "down", "left"]
+    /// The words of pointer directions 0 … 3: up, right, down, left (`PhasePrismSceneCompiler.pointerDirection`); the
+    /// Core list `PrismGuideFeedback.pointerWords` the hints use too (R03-G08-07).
+    static let pointerWords: [String] = PrismGuideFeedback.pointerWords
     /// The quarter turns of a phase dial: 4.
     static let phasePlaces: Int = 4
     /// The em dash of the commit texts, U+2014.
@@ -136,7 +137,7 @@ public enum PhasePrismInputMap {
     ///   - per packet p: id 100 + p, label ``sourceLabel(_:)``, value ``sourceValue(_:level:setting:)``,
     ///     `.adjustable` (a one-harmonic packet too);
     ///   - per target ring r (packet, then bead order): id 1000 + r, label ``ringLabel(_:level:)``, value
-    ///     ``ringValue(_:level:setting:)``, `.staticElement`;
+    ///     ``ringValue(_:level:setting:)``, `.staticElement`, hint ``ringHint(_:level:setting:)`` (R03-G08-07);
     ///   - per trap t: id 2000 + t, label ``cageLabel(_:level:)``, value ``cageValue(_:level:setting:)``,
     ///     `.staticElement`.
     /// Every control has the actions "Undo", "Redo", "Restart", "Check". The values are those of the state's setting;
@@ -168,7 +169,8 @@ public enum PhasePrismInputMap {
             if let control = try? ObjectControl(id: PhasePrismPicking.ringElementBase + ring,
                                                 label: ringLabel(ring, level: level),
                                                 value: ringValue(ring, level: level, readouts: lights),
-                                                kind: .staticElement, actions: shared) {
+                                                kind: .staticElement, actions: shared,
+                                                hint: ringHint(ring, level: level, readouts: lights)) {
                 list.append(control)
             }
         }
@@ -305,6 +307,31 @@ public enum PhasePrismInputMap {
     public static func ringReading(_ ring: Int, level: PhasePrismLevel, setting: PrismSetting) -> String {
         let value: String = ringValue(ring, level: level, setting: setting)
         return value.isEmpty ? "" : ringLabel(ring, level: level) + ": " + value
+    }
+
+    /// The shortfall of target ring `ring` at `setting` (FR-R03G0807-009, clarification 2): "short by m of 4^k" for a
+    /// ring that is not full, m = 4^k − n with n the packet's readout numerator on the bead's facet and k its layer;
+    /// "" for a full ring, an index outside the level or a setting of another shape.
+    ///
+    /// Example: "short by 8 of 16".
+    ///
+    /// Range: any index and setting. Cost: one readout. Deterministic.
+    public static func ringShortfall(_ ring: Int, level: PhasePrismLevel, setting: PrismSetting) -> String {
+        guard let found = PhasePrismPicking.ringBead(ring, level: level), isBoardShape(level, setting) else {
+            return ""
+        }
+        return ringShortfall(found.bead, readout: PhasePrismCrystal.readout(level, setting, packet: found.packet))
+    }
+
+    /// The VoiceOver hint of target ring `ring` at `setting` (FR-R03G0807-009, analyze amendment A1): "Short by m of
+    /// 4^k." for a ring that is not full, nil otherwise. The ring element carries it as its `hint`; its value stays
+    /// ``ringValue(_:level:setting:)`` and the tap reading ``ringReading(_:level:setting:)`` is unchanged.
+    ///
+    /// Example: "Short by 8 of 16.".
+    ///
+    /// Range: any index and setting. Cost: one readout. Deterministic.
+    public static func ringHint(_ ring: Int, level: PhasePrismLevel, setting: PrismSetting) -> String? {
+        hintSentence(ringShortfall(ring, level: level, setting: setting))
     }
 
     /// The label of trap `trap`: "Trap at layer <k>, lane <l>"; "Trap" for an index outside the level.
@@ -478,6 +505,28 @@ public enum PhasePrismInputMap {
             return ""
         }
         return ringValue(found.bead, readout: readouts[found.packet])
+    }
+
+    /// ``ringShortfall(_:level:setting:)`` of `bead` from its packet's `readout`: "short by m of 4^k" or "" when
+    /// full. Cost: O(1).
+    static func ringShortfall(_ bead: PrismFacet, readout: OpticsReadout) -> String {
+        let numerator: Int = readout.numerator(layer: bead.layer, lane: bead.lane)
+        let denominator: Int = readout.denominator(layer: bead.layer)
+        return numerator >= denominator ? "" : "short by \(denominator - numerator) of \(denominator)"
+    }
+
+    /// The hint sentence of a `shortfall`: "Short by …." (capitalised, with a full stop), or nil for "". Cost: O(n).
+    static func hintSentence(_ shortfall: String) -> String? {
+        shortfall.isEmpty ? nil : "S" + shortfall.dropFirst() + "."
+    }
+
+    /// ``ringHint(_:level:setting:)`` from precomputed per-packet `readouts`; nil for an index outside the level or
+    /// the readouts. Cost: O(1).
+    static func ringHint(_ ring: Int, level: PhasePrismLevel, readouts: [OpticsReadout]) -> String? {
+        guard let found = PhasePrismPicking.ringBead(ring, level: level), found.packet < readouts.count else {
+            return nil
+        }
+        return hintSentence(ringShortfall(found.bead, readout: readouts[found.packet]))
     }
 
     /// ``cageValue(_:level:setting:)`` from precomputed per-packet `readouts`. An index outside the level gives "";

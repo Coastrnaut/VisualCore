@@ -246,6 +246,52 @@ public enum PrismShading {
         return LitShading.encode(LitShading.fitted(c))
     }
 
+    /// The clue overload of the plain `color(class:…:highlight:)` (R03-G08-07, T-R03G0807-015): `LitShading.encode(LitShading.fitted(linear(…, clueCoverage:)))`. Coverage 0
+    /// gives output bit-equal to the plain overload.
+    ///
+    /// Range: each channel in 0 … 1. Cost: O(1) plus the plain shading. Deterministic.
+    public static func color(class partClass: PrismPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                             look: PrismLook, packet: Int = 0, intensity: Double = 0, solved: Bool = false,
+                             dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0,
+                             highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                      packet: packet, intensity: intensity, solved: solved, dial: dial,
+                                      layer: layer, layers: layers, beat: beat, highlight: highlight,
+                                      clueCoverage: clueCoverage)
+        return LitShading.encode(LitShading.fitted(c))
+    }
+
+    /// The clue overload of the plain `linear(class:…:highlight:)` (R03-G08-07, T-R03G0807-015): the plain linear colour (its cap already applied) times
+    /// 1 − `PrismClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite counts as 0). Coverage 0 returns the
+    /// plain linear colour bit for bit.
+    ///
+    /// Range: as the plain overload, each channel scaled by 0.55 … 1. Cost: O(1). Deterministic.
+    public static func linear(class partClass: PrismPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: PrismLook, packet: Int = 0, intensity: Double = 0, solved: Bool = false,
+                              dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0,
+                              highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                      packet: packet, intensity: intensity, solved: solved, dial: dial,
+                                      layer: layer, layers: layers, beat: beat, highlight: highlight)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        guard coverage > 0 else { return c }
+        return c * (1 - PrismClueSet.darkening * coverage)
+    }
+
+    /// The surface-clue coverage 0 … 1 of a clue kind at world point `position` with normal `normal` (R03-G08-07,
+    /// clarification 1): the shared `SurfaceClue.coverage` of `PrismClueSet.mark(kind)` on `PrismClueSet.cell(kind)`
+    /// with `PrismClueSet.antialias`; 0 for a nil kind (a part without a clue).
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(kind: PrismClueKind?, position: SIMD3<Double>, normal: SIMD3<Double>) -> Double {
+        guard let kind else { return 0 }
+        let mark: SurfaceClueMark = PrismClueSet.mark(kind)
+        let coverage: Double = SurfaceClue.coverage(position: position, normal: normal, cell: PrismClueSet.cell(kind),
+                                                    shape: mark.shape, pattern: mark.pattern,
+                                                    antialias: PrismClueSet.antialias)
+        return coverage.isFinite ? min(max(coverage, 0), 1) : 0
+    }
+
     /// The sRGB-encoded backdrop colour 0 … 1 at normalised distance `q` from the crystal's projected centre:
     /// `LitShading.encode(backdropLinear(q:look:palette:))`.
     ///

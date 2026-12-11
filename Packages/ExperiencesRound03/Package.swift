@@ -70,7 +70,9 @@ let package = Package(
                     dependencies: ["PhasePrismCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PhasePrism/CoreTests"),
+                    path: "PhasePrism/CoreTests",
+                    // R03-G08-07: the progress fixtures.
+                    resources: [.copy("Fixtures")]),
         // R03-G08-04: compiles a level and a setting into bounded, closed, code-generated meshes (pure).
         .target(name: "PhasePrismScene",
                 dependencies: ["PhasePrismCore",
@@ -80,7 +82,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G08-07: the shared guide comfort and sentences.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "PhasePrism/Scene"),
         // R03-G08-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
         .testTarget(name: "PhasePrismSceneTests",
@@ -92,7 +97,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G08-07: the shared guide comfort and sentences.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhasePrism/SceneTests",
                     // R03-G08-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
@@ -113,7 +121,10 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G08-06: the shared input view (iOS only).
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G08-07: the shared guide settings, progression and views.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "PhasePrism/Experience"),
         .testTarget(name: "PhasePrismExperienceTests",
                     dependencies: ["PhasePrismExperience", "PhasePrismScene", "PhasePrismCore",
@@ -132,7 +143,10 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G08-06: the shared input view (iOS only).
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                            condition: .when(platforms: [.iOS]))],
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G08-07: the shared guide settings, progression and views.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhasePrism/ExperienceTests"),
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",

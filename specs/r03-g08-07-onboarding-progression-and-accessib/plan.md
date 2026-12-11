@@ -307,3 +307,15 @@ manifest, Phase Prism's sources and tests, and the two adopters' clue files.
 Stale assumptions to verify at implementation: the R03-G08-06 pinned interaction digest does not hash control hints
 (checked: no test reads `hint`); the Archipelago bridge names equal `spokenName` words for its five shapes (circle,
 triangle, square, diamond, star).
+
+## Amendments (implement, 2026-12-11)
+
+- **I1 (corrects A3).** `PhasePrismLookParityTests` asserts `programOrder` holds exactly the classes 0 … 10. The
+  seven clue variants are appended to it, so the lead edits that one assertion to 0 … 17 (18 classes), as R03-G07-07
+  did for Bessel Fountain; every other assertion of the suite is unchanged.
+- **I2.** `setCelebration(factor:)` scales the bead's solved gain (`u_bead.z`) and the ring core (`u_core.x`), the
+  two light-glow terms of R03-G08-05; at factor 1 both uniforms keep their R03-G08-05 bits.
+- **I3.** The pointer words live once, in Core (`PrismGuideFeedback.pointerWords`), which the hints use;
+  `PhasePrismInputMap.pointerWords` now forwards to it (readings unchanged).
+- **I4.** The progress fixture keeps Bessel Fountain's key `progresses` for the valid progresses (data-model.md said
+  `valid`); data-model.md corrected.

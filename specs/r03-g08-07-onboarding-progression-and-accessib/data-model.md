@@ -49,9 +49,9 @@
 {
   "schema": 1,
   "sequences": [{"name": "…", "solves": ["pp-001", "…"], "open": ["pp-001", "…"]}],
-  "valid": [{"name": "…", "progress": {…}, "sha256": "<64 hex>"}],
+  "progresses": [{"name": "…", "progress": {…}, "sha256": "<64 hex>"}],
   "malformed": [{"name": "…", "progress": {…}, "error": "schema|unknownLevel|duplicate|unaidedNotSolved|tutorialStep"}]
 }
 ```
 
-6 sequences, 6 valid progresses, 5 malformed. Every value deterministic; no clock fields.
+6 sequences, 6 valid progresses (`progresses`), 5 malformed. Every value deterministic; no clock fields.
