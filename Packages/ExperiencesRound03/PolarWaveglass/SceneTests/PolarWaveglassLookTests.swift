@@ -154,20 +154,34 @@ struct PolarWaveglassLookTests {
 
     // MARK: Helpers — colour
 
-    /// The twin's linear colour before the fit and encode (the only call of `WaveglassShading.linear`).
+    /// The twin's linear colour before the fit and encode (the only call of `WaveglassShading.linear`); a nil
+    /// `highlight` calls it without the argument (the R03-G09-05 signature).
     static func linear(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: WaveglassLook,
                        palette: Palette = .moonglass, rho: Double = 0, solved: Bool = false, position: Double = 0,
-                       variety: Variety = .neutral, beat: Int = 0) -> SIMD3<Double> {
-        WaveglassShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look, palette: palette,
-                                rho: rho, solved: solved, position: position, variety: variety, beat: beat)
+                       variety: Variety = .neutral, beat: Int = 0, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return WaveglassShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                           palette: palette, rho: rho, solved: solved, position: position,
+                                           variety: variety, beat: beat)
+        }
+        return WaveglassShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                       palette: palette, rho: rho, solved: solved, position: position,
+                                       variety: variety, beat: beat, highlight: highlight)
     }
 
-    /// The twin's sRGB colour (the only call of `WaveglassShading.color`).
+    /// The twin's sRGB colour (the only call of `WaveglassShading.color`); a nil `highlight` calls it without the
+    /// argument.
     static func color(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: WaveglassLook,
                       palette: Palette = .moonglass, rho: Double = 0, solved: Bool = false, position: Double = 0,
-                      variety: Variety = .neutral, beat: Int = 0) -> SIMD3<Double> {
-        WaveglassShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look, palette: palette,
-                               rho: rho, solved: solved, position: position, variety: variety, beat: beat)
+                      variety: Variety = .neutral, beat: Int = 0, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return WaveglassShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                          palette: palette, rho: rho, solved: solved, position: position,
+                                          variety: variety, beat: beat)
+        }
+        return WaveglassShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                      palette: palette, rho: rho, solved: solved, position: position,
+                                      variety: variety, beat: beat, highlight: highlight)
     }
 
     /// The twin's shimmer gain (the only call of `WaveglassShading.shimmer`).
@@ -1940,5 +1954,130 @@ struct PolarWaveglassLookTests {
             refusedLevel = true
         }
         #expect(refusedLevel, "governor level 4 is refused")
+    }
+
+    // MARK: R03-G09-06 T-R03G0906-008 — the selection highlight
+
+    /// Below this HSV saturation a role counts as grey (frosted, steel and frost lie below; gold, amber, cyan, the
+    /// warning tint and every rim colour far above).
+    static let greyRoleSaturation: Double = 0.10
+    /// The largest HSV saturation of the light a grey role adds.
+    static let greyAddedSaturation: Double = 0.25
+    /// The smallest visible change of a highlighted class: luminance, or saturation for a white-fitted class.
+    static let visibleRise: Double = 0.05
+    /// The classes the highlighted parts draw (data-model.md §Highlight coverage: lens, rim, gates, shards); the disk
+    /// is never highlighted (it is no control), so its raised cap would only uncover its film, never a role
+    /// (implement amendment I1).
+    static let highlightClasses: [PartClass] = [.metal, .lensGlass, .pointer, .rim, .beadHeld, .beadMisplaced,
+                                                .beadStray, .gateHeld, .shardFrost, .shardCrossed]
+
+    /// The HSV saturation (max − min) ÷ max of a colour, 0 for black.
+    static func saturation(_ c: SIMD3<Double>) -> Double {
+        let high: Double = max(c.x, c.y, c.z)
+        guard high > 0 else { return 0 }
+        return (high - min(c.x, c.y, c.z)) / high
+    }
+
+    /// The cap of a capped class, nil for the uncapped rim, held bead and holding gate (and the backdrop).
+    static func cap(of partClass: PartClass) -> Double? {
+        switch partClass {
+        case .metal, .shardFrost: return WaveglassShading.metalCap
+        case .disk: return WaveglassShading.glassCap
+        case .lensGlass, .pointer: return WaveglassShading.lensCap
+        case .beadMisplaced, .beadStray, .shardCrossed: return WaveglassShading.cap
+        case .rim, .beadHeld, .gateHeld, .backdrop: return nil
+        }
+    }
+
+    @Test func highlightZeroIsBitEqualToTheUnhighlightedPath() throws {
+        for tier in 0...3 {
+            let look: WaveglassLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in Self.litClasses {
+                for normal in [l, viewer, -l, Self.normalized(l + viewer)] {
+                    for (rho, solved) in [(0.0, false), (0.7, true)] {
+                        let plain: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                               look: look, rho: rho, solved: solved,
+                                                               position: 0.3, beat: 7)
+                        let encoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                look: look, rho: rho, solved: solved,
+                                                                position: 0.3, beat: 7)
+                        for gain in [0.0, -1.0, Double.nan, -Double.infinity] {
+                            let zero: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                                  look: look, rho: rho, solved: solved,
+                                                                  position: 0.3, beat: 7, highlight: gain)
+                            #expect(plain == zero, "tier \(tier) \(partClass) gain \(gain)")
+                            let zeroEncoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                        look: look, rho: rho, solved: solved,
+                                                                        position: 0.3, beat: 7, highlight: gain)
+                            #expect(encoded == zeroEncoded, "tier \(tier) \(partClass) gain \(gain)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheRaisedCap() throws {
+        var minimumAdded: Double = Double.infinity
+        var minimumSaturationRise: Double = Double.infinity
+        var saturated: [String] = []
+        for tier in 0...3 {
+            let look: WaveglassLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in Self.highlightClasses {
+                for solved in [false, true] {
+                    let plain: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
+                                                           rho: 1, solved: solved)
+                    let lit: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
+                                                         rho: 1, solved: solved, highlight: 0.5)
+                    let label: String = "tier \(tier) \(partClass) solved \(solved)"
+                    let role: SIMD3<Double> = WaveglassShading.highlightRole(partClass, look: look)
+                    if Self.cap(of: partClass) == nil && Self.luminance(plain + role * 0.5) >= 1 {
+                        // White-fitted: the role at full saturation, visibly more saturated once encoded.
+                        let peak: Double = max(role.x, role.y, role.z)
+                        #expect(lit == role / peak, "\(label): the saturated role")
+                        let plainEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer,
+                                                                     look: look, rho: 1, solved: solved)
+                        let litEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer,
+                                                                   look: look, rho: 1, solved: solved,
+                                                                   highlight: 0.5)
+                        let rise: Double = Self.saturation(litEncoded) - Self.saturation(plainEncoded)
+                        #expect(rise >= Self.visibleRise, "\(label): saturation rise \(rise)")
+                        minimumSaturationRise = min(minimumSaturationRise, rise)
+                        saturated.append("\(tier):\(partClass):\(solved)")
+                        continue
+                    }
+                    #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
+                    if Self.saturation(role) >= Self.greyRoleSaturation {
+                        let addedHue: Double = HueReading.hue(lit - plain) ?? 0
+                        let roleHue: Double = HueReading.hue(role) ?? 0
+                        #expect(HueReading.distance(addedHue, roleHue) <= 15,
+                                "\(label): the added light keeps the hue")
+                    } else {
+                        // A near-grey role (frosted, steel, frost) has no stable hue: the added light stays near grey.
+                        #expect(Self.saturation(lit - plain) <= Self.greyAddedSaturation,
+                                "\(label): the added light stays near grey (\(Self.saturation(lit - plain)))")
+                    }
+                    let addedLuminance: Double = Self.luminance(lit) - Self.luminance(plain)
+                    if Self.luminance(role) >= 0.10 {
+                        #expect(addedLuminance >= Self.visibleRise, "\(label): adds \(addedLuminance) ≥ 0.05")
+                        minimumAdded = min(minimumAdded, addedLuminance)
+                    }
+                    if let classCap = Self.cap(of: partClass) {
+                        let raised: Double = SelectionHighlight<Int>.raisedCap(classCap)
+                        #expect(raised == max(classCap, SelectionHighlight<Int>.cap))
+                        #expect(Self.luminance(lit) <= raised + 1e-12, "\(label): within the raised cap")
+                    }
+                    let encoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer, look: look,
+                                                            rho: 1, solved: solved, highlight: 0.5)
+                    #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
+                }
+            }
+        }
+        print("PROBE waveglass-highlight-min-added \(minimumAdded) min-saturation-rise \(minimumSaturationRise) "
+              + "saturated \(saturated)")
     }
 }

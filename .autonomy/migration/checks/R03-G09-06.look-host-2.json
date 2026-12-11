@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookTests",
+  "elapsed_seconds": 28.23,
+  "exit_code": 0,
+  "finished": "2026-12-11T18:30:04+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.look-host-2.log",
+  "log_sha256": "f500fda8b3502490561e1f5822c299bf916b94aec94847b2d1ecf95984182387",
+  "name": "look-host-2",
+  "started": "2026-12-11T18:29:36+00:00",
+  "timed_out": false
+}

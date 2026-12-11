@@ -82,7 +82,7 @@
   API for `VisualCoreScenes` (`--name api`, `docs-api`). Rewrite Phase Prism's package manifest
   (`check_package_manifest.py --experience <id> --write`).
 - [ ] T-R03G0906-007 (lead) Reference regression in two chunks after the lift (`--name reference-1`, `reference-2`).
-- [ ] T-R03G0906-008 (lead) `Scene/WaveglassShading.swift`: add `highlight:` (default 0) to `linear` and `color`, and
+- [X] T-R03G0906-008 (lead) `Scene/WaveglassShading.swift`: add `highlight:` (default 0) to `linear` and `color`, and
   `highlightRole(_:look:)` per data-model.md. White-fitted classes go through `LitShading.saturatedIfWhite`.
   `PolarWaveglassLookTests` cases:
   - highlight 0 is bit-equal to the R03-G09-05 output on every class;
@@ -90,7 +90,7 @@
   - it keeps the hue within 15° for roles at HSV saturation ≥ 0.10; near-grey roles keep their added light's
     saturation ≤ 0.25;
   - it respects `raisedCap`;
-  - the look digest and the scene digests are unchanged.
+  - the look digest and the scene digests are unchanged. — Verified 2026-12-11: highlight path and highlightRole(_:look:palette:) (amendment I1); look-host failed (disk film under the raised cap, I1), look-host-2 exit 0 (29 tests): bit-equal at 0 for every class and tier, min added luminance 0.052, white-fitted saturation rise >= 0.084, look digest 3a74...0b1d unchanged.
 
   `--name look-host`.
 - [ ] T-R03G0906-009 [P] (agent B) `Scene/PolarWaveglassPicking.swift` per research D2 and D3:

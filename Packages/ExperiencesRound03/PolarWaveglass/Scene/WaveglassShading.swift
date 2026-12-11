@@ -25,6 +25,13 @@
 // - gateHeld: cyan · (albedo · lit + gateCore) + spec; no cap (the glow takes it);
 // - shardFrost: capLuminance(frost · albedo · lit + spec, metalCap 0.07);
 // - backdrop: not a surface class (zero here); `backdrop(q:look:palette:)` shades the backdrop quad;
+// with a selection highlight (R03-G09-06, data-model.md §WaveglassShading highlight) of strength
+// s = `SelectionHighlight.strength(highlight)` > 0, every class adds s · `highlightRole(_:look:palette:)` before its
+// cap (metal: steel; disk, lensGlass and pointer: frosted; rim: c; beadHeld: gold; beadMisplaced: amber;
+// beadStray and shardCrossed: warn; gateHeld: cyan; shardFrost: frost), a capped class's cap rises to
+// `SelectionHighlight.raisedCap` (max(cap, 0.40)), and an uncapped class (rim, beadHeld, gateHeld) whose sum reaches
+// linear luminance 1, which the fit would draw white, shows its role at full saturation instead
+// (`LitShading.saturatedIfWhite`); s = 0 takes exactly the unhighlighted path, bit-equal to R03-G09-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is the palette's
 // `RadialGradient.color(at: q)`, sRGB-encoded. Only the rim and the held bead take the shimmer. The constants are the
 // probe's (T-R03G0905-002); a retune changes one named constant here and the look digest. Nothing here allocates on
@@ -32,6 +39,7 @@
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit Polar Waveglass shading and the backdrop (data-model.md §WaveglassShading; see the file
@@ -160,10 +168,97 @@ public enum WaveglassShading {
     ///   - beat: The integer beat (0 under Reduce Motion).
     /// - Returns: Channels ≥ 0; rim, beadHeld and gateHeld may exceed 1.
     /// - Complexity: O(1): a few square roots, at most two `pow` calls, two sines and three cosines. Deterministic.
+    ///   - highlight: The selection highlight gain (R03-G09-06), reduced by `SelectionHighlight.strength` to 0 … 1
+    ///     (0 by default: unhighlighted, bit-equal to R03-G09-05).
     public static func linear(class partClass: WaveglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: WaveglassLook, palette: WaveglassPalette = .moonglass, rho: Double = 0,
                               solved: Bool = false, position: Double = 0, variety: WaveglassVariety = .neutral,
-                              beat: Int = 0) -> SIMD3<Double> {
+                              beat: Int = 0, highlight: Double = 0) -> SIMD3<Double> {
+        let base: SIMD3<Double> = unhighlighted(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                                palette: palette, rho: rho, solved: solved, position: position,
+                                                variety: variety, beat: beat)
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else { return base }
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        let role: SIMD3<Double> = highlightRole(partClass, look: look, palette: palette)
+        let added: SIMD3<Double> = role * strength
+        switch partClass {
+        case .metal:
+            return LitShading.capLuminance(steel * albedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .disk:
+            return LitShading.capLuminance(diskGlass(normal: normal, toViewer: toViewer, look: look, rho: rho,
+                                                     lit: lit, spec: spec) + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(glassCap))
+        case .lensGlass:
+            return LitShading.capLuminance(lensGlass(normal: normal, toViewer: toViewer, look: look, lit: lit,
+                                                     spec: spec) + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(lensCap))
+        case .pointer:
+            let c: SIMD3<Double> = frosted * (albedo * lit + SIMD3<Double>(repeating: look.pointerCore)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(lensCap))
+        case .rim, .beadHeld, .gateHeld:
+            return LitShading.saturatedIfWhite(base + added, role: role)
+        case .beadMisplaced:
+            let c: SIMD3<Double> = amber * (albedo * lit + SIMD3<Double>(repeating: look.beadCore)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .beadStray, .shardCrossed:
+            return LitShading.capLuminance(warnColour(look) * albedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .shardFrost:
+            return LitShading.capLuminance(frost * albedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .backdrop:
+            return .zero
+        }
+    }
+
+    /// The role colour a highlight adds to a class (R03-G09-06, data-model.md §WaveglassShading highlight): steel for
+    /// metal, frosted for disk, lensGlass and pointer, the palette's rim colour for rim, gold for beadHeld, amber for
+    /// beadMisplaced, ``warnColour(_:)`` for beadStray and shardCrossed, cyan for gateHeld, frost for shardFrost and
+    /// zero for the backdrop.
+    ///
+    /// Range: a checked look; every channel 0 … 1. Cost: O(1). Deterministic.
+    public static func highlightRole(_ partClass: WaveglassPartClass, look: WaveglassLook,
+                                     palette: WaveglassPalette = .moonglass) -> SIMD3<Double> {
+        switch partClass {
+        case .metal: return steel
+        case .disk, .lensGlass, .pointer: return frosted
+        case .rim: return look.rimColour(palette)
+        case .beadHeld: return gold
+        case .beadMisplaced: return amber
+        case .beadStray, .shardCrossed: return warnColour(look)
+        case .gateHeld: return cyan
+        case .shardFrost: return frost
+        case .backdrop: return .zero
+        }
+    }
+
+    /// The disk's glass before its cap (shared by both paths). Cost: O(1). Deterministic.
+    static func diskGlass(normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: WaveglassLook, rho: Double,
+                          lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
+        GlassShading.colour(tint: frosted, albedo: albedo, lit: lit, specular: spec, normal: normal,
+                            toViewer: toViewer, rimPower: rimPower, rimIntensity: rimIntensity,
+                            thicknessNm: look.filmThickness(rho: rho), filmIndex: look.filmIndex,
+                            filmStrength: look.filmShare, edgePower: filmEdgePower)
+    }
+
+    /// A lens's glass before its cap (shared by both paths). Cost: O(1). Deterministic.
+    static func lensGlass(normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: WaveglassLook,
+                          lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
+        GlassShading.colour(tint: frosted, albedo: albedo, lit: lit, specular: spec, normal: normal,
+                            toViewer: toViewer, rimPower: rimPower, rimIntensity: rimIntensity,
+                            thicknessNm: look.filmMin, filmIndex: look.filmIndex, filmStrength: 0,
+                            edgePower: filmEdgePower)
+    }
+
+    /// The R03-G09-05 linear colour, unchanged (the highlight-free path of
+    /// ``linear(class:normal:toViewer:look:palette:rho:solved:position:variety:beat:highlight:)``).
+    static func unhighlighted(class partClass: WaveglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: WaveglassLook, palette: WaveglassPalette, rho: Double, solved: Bool,
+                              position: Double, variety: WaveglassVariety, beat: Int) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))
@@ -210,16 +305,16 @@ public enum WaveglassShading {
     }
 
     /// The sRGB-encoded colour 0 … 1 of a part class: `LitShading.encode(LitShading.fitted(linear(…)))` with the same
-    /// arguments as ``linear(class:normal:toViewer:look:palette:rho:solved:position:variety:beat:)``.
+    /// arguments as ``linear(class:normal:toViewer:look:palette:rho:solved:position:variety:beat:highlight:)``.
     ///
     /// Range: each channel in 0 … 1. Cost: O(1) plus three `pow` calls. Deterministic.
     public static func color(class partClass: WaveglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                              look: WaveglassLook, palette: WaveglassPalette = .moonglass, rho: Double = 0,
                              solved: Bool = false, position: Double = 0, variety: WaveglassVariety = .neutral,
-                             beat: Int = 0) -> SIMD3<Double> {
+                             beat: Int = 0, highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
                                       palette: palette, rho: rho, solved: solved, position: position,
-                                      variety: variety, beat: beat)
+                                      variety: variety, beat: beat, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 

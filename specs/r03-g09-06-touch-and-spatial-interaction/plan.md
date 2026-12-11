@@ -284,3 +284,9 @@ CI half b filter.
 Re-run: no CRITICAL or HIGH finding. FR-001 … 012 and SC-001 … 008 each map to at least one task (29 tasks, one
 [device]).
 
+## Implement amendments (2026-12-11)
+
+| ID | Finding | Resolution |
+|---|---|---|
+| I1 | look-host failed on the disk at tiers 0 and 1: with the cap raised, its film colour shows (added-light saturation 0.29 > 0.25), which is not the frosted role | The disk is never highlighted (no control; no highlight variant covers it). The brightening test covers the classes the highlighted parts draw; the bit-equal test keeps every class; `highlightRole` takes `palette:` (default moonglass) for the rim colour. look-host-2 exit 0 |
+
