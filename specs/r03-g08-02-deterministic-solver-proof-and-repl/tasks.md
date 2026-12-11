@@ -117,7 +117,7 @@
   names `PhasePrism`; run that half locally (`--name ci-mirror`). — Verified 2026-12-10: api exit 0 (baseline unchanged, no shared declaration added); no docs/apps/phase-prism manifest yet; ci.yml half b already filters PhasePrism; ci-mirror exit 0
 - [X] T-R03G0802-010 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PhasePrism`. — Verified 2026-12-10: documented-api exit 0
-- [ ] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-10: reference-1 exit 0 (3 steps), reference-2 exit 0 (4 steps)
 - [ ] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
   R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
 - [ ] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
