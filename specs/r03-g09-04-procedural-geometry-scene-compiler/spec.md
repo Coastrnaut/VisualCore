@@ -64,8 +64,8 @@ facts were checked read-only:
   level (511, the rules' largest radius, is 7.98). The disk lies in the plane z = 0 facing +z, centred on the origin;
   spoke j points at the angle 15° · j counter-clockwise from +x. With R = (base + 16 · Σ largest allowed
   amplitude) ÷ 64, the level's largest reachable radius in world units, lens i of L sits at
-  (0.9 (i − (L − 1) ÷ 2), −(R + 0.9), 0), so hubs never move when a dial turns. Rejected: a scale fitted to each level (equal radii would differ between
-  levels); hubs placed by the current rim (they would jump on every move).
+  (0.9 (i − (L − 1) ÷ 2), −(R + 0.9), 0), so hubs never move when a dial turns. Rejected: a scale fitted to each
+  level (equal radii would differ between levels); hubs placed by the current rim (they would jump on every move).
 - Q: Which meshes make the frame, the disk, the rim, the lenses, the gates and the shards? → A:
   - **Outline:** n samples per sector (the detail row); sample k of sector j at the angle 15° · (j + k ÷ n) with
     radius (1 − k ÷ n) r(j) + (k ÷ n) r(j + 1 mod 24), all scaled by 1/64, so the 24 spoke points are exact and the
