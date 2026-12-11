@@ -296,10 +296,10 @@
 
 ## Phase 12: Documents
 
-- [ ] T-R03G0903-034 (lead) `docs/automatedtesting.md` (the shared `CurriculumDraw`, the Polar Waveglass probe, the
+- [X] T-R03G0903-034 (lead) `docs/automatedtesting.md` (the shared `CurriculumDraw`, the Polar Waveglass probe, the
   curriculum resource and its `VC_WRITE_CURRICULUM` rewrite) and the README R03-G09 row (R03-G09-03 pass, the lift
   and Phase Prism's unchanged catalog), the `Packages/ExperiencesRound03` row ("rule kernel, solver and stored
-  curriculum in `PolarWaveglassCore`") and the README date.
+  curriculum in `PolarWaveglassCore`") and the README date. — Verified 2026-12-11: docs/automatedtesting.md R03-G09-03 section and date; README R03-G09 row (R03-G09-03 text and compiler spec link) and ExperiencesRound03 row
 - [ ] T-R03G0903-035 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py` (no
   run-check or tick meanwhile).
 - [X] T-R03G0903-036 (lead) Reconcile the text with the installed code: contracts/curriculum.md (every public
