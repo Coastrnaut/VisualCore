@@ -46,7 +46,7 @@
 - [X] T-R03G0905-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G09-04
   record (git diff of their sources since 29d607818 is empty); that gate's host, simulator and ci-local checks passed;
   no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-11: run-check baseline exit 0 (git diff 29d607818..HEAD of the three packages empty); R03-G09-04 record checks reused, no rerun.
-- [ ] T-R03G0905-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+- [X] T-R03G0905-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `PolarWaveglassScene` and its tests (plus
   VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) and the same pure products for
   `PolarWaveglassExperience` and its tests (plus VisualCoreTestSupport); then
@@ -63,7 +63,7 @@
   threshold 0.55 and the solved rim at ρ = 0.5 exceeds it; held beads and holding gates exceed 0.55 face-on; film
   colours differ pairwise ≥ 0.05; otherwise adjust only albedos, cores, caps, rimBase, rimSpan, solvedGain, palettes and
   film range and rerun. Record the run lengths and constants in plan §Implementation decisions and research D3. Run
-  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookProbeTests`).
+  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookProbeTests`). — Verified 2026-12-11: run-check probe exit 0 (2 tests; run 1 failed 3 checks, constants tuned); runs and constants in plan §Implementation decisions and research D3.
 
 ## Phase 2: Foundational (the look)
 

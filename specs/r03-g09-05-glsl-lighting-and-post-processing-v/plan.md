@@ -206,6 +206,21 @@ commits.
 
 Recorded at implement (probe results, tuned tier values, palette colours).
 
+**Probe T-002 (2026-12-11, run-checks `probe`).** Run lengths per detail row (`PROBE runs`): the rim tube has
+(24 · samples + 1) · (tube sides + 1) vertices (2,509, 1,595, 873, 343), a sphere 4s² + 1 (145, 101, 65, 37), a
+capsule 74, 44, 44, 22, a bevelled box or cube 380, 212, 212, 92, and a shard band 108, 84, 60, 36 per shard. The
+part-code runs follow from these counts in merge order (research D1).
+
+Class constants after run 2 (run 1 failed three checks: the unsolved rim's face-on colour reached 0.72 against the
+0.55 threshold, the solved ember rim fell below a holding gate, and the pointer lifted the lens mask above the disk):
+rimBase 0.12, rimSpan 0.20, solvedGain 3.5, beadCore 1.05, gateCore 0.55, pointerCore 0.05, a lens cap of 0.10 for
+the lens glass and pointer, glass cap 0.12, metal cap 0.07, warn cap 0.25, film 250 … 520 nm, and the ember rim
+(1.00, 0.70, 0.45) (from (1.00, 0.45, 0.35), whose luminance 0.56 could not carry the solved rim over a gate). The
+measured means are: held bead 0.957; solved rim averaged over ρ between 0.673 (ember) and 0.799 (nacre); holding gate
+0.592; disk 0.120; lens mask 0.088; metal 0.052; backdrop centre at most 0.022. Face-on, the open rim peaks at 0.503
+and the least solved rim at ρ = 0.5 is 0.675. The held bead is 0.960 face-on and the gate 0.595. The least film
+distance is 0.646.
+
 ## Complexity Tracking
 
 None.

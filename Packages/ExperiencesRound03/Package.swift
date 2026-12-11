@@ -79,6 +79,11 @@ let package = Package(
                 dependencies: ["PolarWaveglassCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G09-05: the shared lighting, glass, wave, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "PolarWaveglass/Scene"),
         // R03-G09-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
@@ -86,6 +91,12 @@ let package = Package(
                     dependencies: ["PolarWaveglassScene", "PolarWaveglassCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G09-05: the shared lighting, glass, wave, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PolarWaveglass/SceneTests"),
         // R03-G09-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
@@ -94,14 +105,31 @@ let package = Package(
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G09-05: the shared emissive glow (iOS only).
+                               .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G09-05: the shared lighting, glass, wave, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "PolarWaveglass/Experience"),
         .testTarget(name: "PolarWaveglassExperienceTests",
                     dependencies: ["PolarWaveglassExperience", "PolarWaveglassScene", "PolarWaveglassCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G09-05: the shared emissive glow (iOS only).
+                                   .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G09-05: the shared lighting, glass, wave, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PolarWaveglass/ExperienceTests"),
         // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
         .target(name: "PhasePrismCore",

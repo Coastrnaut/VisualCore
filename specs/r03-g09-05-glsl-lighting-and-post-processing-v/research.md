@@ -69,6 +69,10 @@ solvedGain, beadCore and gateCore together so that the SC-002 order holds at the
 above the solved rim's mean (ρ averaged over the rim) above a holding gate's mean, and the unsolved rim's whole face-on
 colour (lit + specular + emission at the largest shimmer) below the 0.55 threshold.
 
+**Tuned by the probe (T-002, 2026-12-11):** rimBase 0.12, rimSpan 0.20, solvedGain 3.5, gateCore 0.55, pointerCore
+0.05, and a lens cap of 0.10 for the lens glass and pointer. The other values are as above. The measured luminances
+are in plan.md §Implementation decisions.
+
 ### D4 — The polar radius rule ρ(θ)
 
 - Decision: θ = atan2(y, x) reduced to [0, 2π); u = 24 θ ÷ 2π; j = min(⌊u⌋, 23); t = u − j; r = (1 − t) r(j) +
@@ -97,7 +101,7 @@ colour (lit + specular + emission at the largest shimmer) below the 0.55 thresho
 | tidepool | (0.35, 0.95, 0.85) | (0.006, 0.024, 0.026) |
 | nacre | (1.00, 0.85, 0.92) | (0.026, 0.020, 0.024) |
 | aurora | (0.45, 1.00, 0.55) | (0.010, 0.026, 0.018) |
-| ember | (1.00, 0.45, 0.35) | (0.032, 0.014, 0.008) |
+| ember | (1.00, 0.70, 0.45) (tuned by the probe; was (1.00, 0.45, 0.35)) | (0.032, 0.014, 0.008) |
 
 Backdrop outer (0.002, 0.002, 0.006) for every palette. An unknown name gives moonglass.
 
