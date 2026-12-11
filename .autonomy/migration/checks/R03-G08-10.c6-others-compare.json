@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "diff",
+    ".autonomy/logs/g0810-c6-others-base.summary",
+    ".autonomy/logs/g0810-c6-others-now.summary"
+  ],
+  "command": "diff .autonomy/logs/g0810-c6-others-base.summary .autonomy/logs/g0810-c6-others-now.summary",
+  "elapsed_seconds": 0.002,
+  "exit_code": 0,
+  "finished": "2026-12-11T11:40:17+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.c6-others-compare.log",
+  "log_sha256": "096a306b31090e7b95812b47209e918433322b1dd43c027f502c8862baaa6015",
+  "name": "c6-others-compare",
+  "started": "2026-12-11T11:40:17+00:00",
+  "timed_out": false
+}
