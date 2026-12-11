@@ -194,5 +194,31 @@
 
 ## Tuning (implementation)
 
-To be filled by the probe (T-R03G0903-013, run by T-R03G0903-026), the full compile (rejection totals, medians,
-compile seconds per band), the pin and the CI run.
+Measured 2026-12-11 on the installed code (host, debug build).
+
+- **Probe** (T-R03G0903-026, `.autonomy/logs/migration/R03-G09-03.probe.log`; the candidate step per standard shape
+  until 30 acceptances, empty `seen`):
+
+  | Band | Attempts | Rejected | Work median / max | Largest certificate | Largest space | Moves (median) | Most shards |
+  |---|---|---|---|---|---|---|---|
+  | 1 first-twist | 39 | ambiguous 9 | 5 / 25 | 24 | 24 | 1–3 (1) | 0 |
+  | 2 petals-and-shards | 31 | ambiguous 1 | 51 / 76 | 72 | 72 | 2–5 (2) | 3 |
+  | 3 two-lenses | 45 | ambiguous 1, noCandidate 14 | 51.5 / 132 | 102 | 216 | 3–7 (5) | 4 |
+  | 4 twin-twists | 35 | noCandidate 5 | 84 / 1,225 | 1,152 | 1,728 | 4–9 (6) | 6 |
+  | 5 four-lenses | 41 | noCandidate 11 | 144.5 / 1,626 | 1,528 | 3,456 | 5–12 (6.5) | 7 |
+
+  Every band fills with a wide margin under its 2,000 attempts; no shape was narrowed and no attempt limit changed.
+- **Seed** (T-R03G0903-015, T-R03G0903-027). The first candidate, `0x5057_474C_4153_5331` ("PWGLASS1"), compiled all
+  100 levels but gave generated medians 2, 2, 5, 6.5, 7: bands 1 and 2 tie, failing SC-R03G0903-006. The rule
+  applied: try "PWGLASS2" … "PWGLASS9" in order and keep the first whose medians rise strictly. "PWGLASS2"
+  (`0x5057_474C_4153_5332`) gives 1, 3, 5, 6, 7 and is the standard seed, frozen with the digest pin. (Of the
+  others, "PWGLASS5" and "PWGLASS8" tie or fall at band 5 and the rest also rise.) No check, shape or recipe
+  was changed.
+- **Full compile** (T-R03G0903-027): 13 rejections in total (`ambiguous` 4, `noCandidate` 9); compile seconds per
+  band 0.24, 0.21, 0.33, 0.43, 1.03 (`PROBE curriculum-compile-seconds`, no assertion).
+- **Pin** (T-R03G0903-028): the writing run and two host runs agree on the digest
+  `c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b`; the resource is 100,051 bytes (under 1 MB).
+  `host-core` and `host-core-r2`: 159 tests in 10 suites, about 5.6 s each; the slowest class,
+  `PolarWaveglassCompilerTests`, 5.6 s (under 30 s).
+- **Type check** (T-R03G0903-029): the four new test files built with `-warn-long-expression-type-checking=100`
+  report no expression over the limit.

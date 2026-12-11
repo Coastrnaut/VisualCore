@@ -62,12 +62,12 @@
 - [X] T-R03G0903-001 (lead) Baseline: VisualCore sources, `docs/api`, `PW/Core` and `R3/PhasePrism/Core` are unchanged
   since 5cab74a38; record `--name baseline` (`git diff --exit-code --stat 5cab74a38 -- …`, plan table). Re-read
   research §0 and C1 … C4. — Verified 2026-12-11: baseline exit 0 (.autonomy/migration/checks/R03-G09-03.baseline.json)
-- [ ] T-R03G0903-002 (lead) Resource bootstrap: `PW/Core/Resources/PolarWaveglassCurriculum.json` holds `{}` in the
+- [X] T-R03G0903-002 (lead) Resource bootstrap: `PW/Core/Resources/PolarWaveglassCurriculum.json` holds `{}` in the
   working tree only, so the package resolves before the first compile; never committed with `{}`. It is replaced by
-  T-R03G0903-028 and committed only then. Evidence: `host-core-r2` (T-R03G0903-028).
-- [ ] T-R03G0903-003 (lead) `R3/Package.swift`: `PolarWaveglassCore` gains `resources:
+  T-R03G0903-028 and committed only then. Evidence: `host-core-r2` (T-R03G0903-028). — Verified 2026-12-11: {} bootstrap in the working tree only, replaced by the generated resource (T-028); host-core-r2 exit 0
+- [X] T-R03G0903-003 (lead) `R3/Package.swift`: `PolarWaveglassCore` gains `resources:
   [.copy("Resources/PolarWaveglassCurriculum.json")]` (no product, target or test target added). Committed and ticked
-  together with T-R03G0903-028. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  together with T-R03G0903-028. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-11: Package.swift resource line; load() from Bundle.module passes in host-core and host-core-r2 (core-27/26 at T-030)
 
 ## Phase 2: Foundational — the shared start draw and competitor pick (US5, blocks the compiler)
 
@@ -106,7 +106,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 disks (P1) 🎯 MVP
 
-- [ ] T-R03G0903-009 [P] [US1] Write tests first in `PW/CoreTests/PolarWaveglassCompilerTests.swift` (agent B):
+- [X] T-R03G0903-009 [P] [US1] Write tests first in `PW/CoreTests/PolarWaveglassCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a petal dial, an amplitude dial, two twist dials,
     shards above and below), `level(from:id:budget:)` gives the recipe's base, lenses with start values, gates and
     shards exactly and ignores the target.
@@ -123,8 +123,8 @@
     `PolarWaveglassReplay.verify` at budget moves + slack; a thrown `PolarSolverError` maps to `invalidLevel`.
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `pw-001` …; a level rebuilt with id and budget moveCount + slack.
-  - Fixture: fixed recipes and the small manifest; seeds from one constant. Check: `--name host-core`.
-- [ ] T-R03G0903-010 [US1] Write `PW/Core/PolarWaveglassCompiler.swift`, part 1 (agent B), per contracts/curriculum.md
+  - Fixture: fixed recipes and the small manifest; seeds from one constant. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-010 [US1] Write `PW/Core/PolarWaveglassCompiler.swift`, part 1 (agent B), per contracts/curriculum.md
   and research D2, D4, D10: `workBudget`, `level(from:id:budget:)`, `generate` (64 crystal draws in the D2 order, the
   twin and crest rules, then `CurriculumDraw.start` with half widths 6 and ⌊size / 2⌋, 64 tries; nil →
   `noCandidate`), `accept` through `CurriculumAcceptance.verdict` with every check (`largestBudget` 60), the candidate
@@ -134,8 +134,8 @@
   attempt); `finalEntries` with ids `CurriculumText.levelID(prefix: "pw", index:)`, world index / 10 + 1, tier =
   world, palette and variety from `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)`;
   `compileBand` depends only on the manifest and band. `///` docs on every public declaration. Check:
-  `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G0903-011 [P] [US1] Write tests first in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, catalog part
+  `--name host-core`; `--name documented-api-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-011 [P] [US1] Write tests first in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, catalog part
   (agent C), compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - 100 entries, 20 per band in band order, ids `pw-001` … `pw-100`, world index / 10 + 1, tier = world
@@ -143,23 +143,23 @@
   - Every witness verifies with `PolarWaveglassReplay.verify`, and its actions played through `PolarWaveglassPlay`
     followed by a commit give `solved` with moveCount = moves.count ≤ budget = moveCount + slack ≤ 60 (US1 sc. 2).
   - Every entry's palette and variety equal `planCurriculum` for the standard seed (FR-R03G0903-011).
-  - Check: `--name host-core`.
-- [ ] T-R03G0903-012 [US1] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 1 (agent C): `PolarIdea`,
+  - Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-012 [US1] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 1 (agent C): `PolarIdea`,
   `PolarRecipe` (with `start`), `PolarBandShape`, `PolarCurriculumManifest` (constants `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `polar-waveglass`,
   the fixed seed, the data-model shape table with attempts 2,000, `standardAuthored`), `PolarCurriculumEntry`,
   `PolarCurriculumError` (reason code `r3-g09.curriculum`, `CurriculumFillFailure`), `PolarCurriculum` init. `///`
-  docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G0903-013 (lead) Probe: `PW/CoreTests/PolarWaveglassProbeTests.swift` runs the compiler's candidate step
+  docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-013 (lead) Probe: `PW/CoreTests/PolarWaveglassProbeTests.swift` runs the compiler's candidate step
   (generate, repair, accept, idea check; no duplicate check) per standard shape until 30 acceptances or the shape's
   attempts, and prints one `PROBE <band>` line: attempts, acceptances, rejections by reason, median and largest work,
   largest certificate, largest space, move range and median, most shards. It expects at least one acceptance per
   band; no wall-clock assertion. Figures go to research §Tuning beside the model's (research D8); a band that does
-  not fill is narrowed by the fallback order of clarification 2 and recorded in the spec table. Check: `--name probe`.
+  not fill is narrowed by the fallback order of clarification 2 and recorded in the spec table. Check: `--name probe`. — Verified 2026-12-11: probe exit 0, every band accepts 30 (.autonomy/migration/checks/R03-G09-03.probe.json)
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G0903-014 [P] [US2] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, resource part
+- [X] T-R03G0903-014 [P] [US2] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, resource part
   (agent C):
   - **Digest.** `PolarCurriculum.load().digest` equals a pinned constant ("RECORD" until two host runs agree,
     printing `PROBE curriculum-digest <value>`); the digest line is `<fingerprint> <moveCount> <target.line>`.
@@ -170,19 +170,19 @@
     rejection totals equal the sum of the fresh per-band counts; the file ends with LF and has sorted keys.
   - **Seeds.** A changed seed changes a generated band-1 level and none of band 1's authored ones (band 1 only);
     seeds 0 and `UInt64.max` are accepted by the manifest.
-  - Check: `--name host-core`, `--name host-core-r2` (SC-R03G0903-004, US2 sc. 1 and 2).
-- [ ] T-R03G0903-015 [US2] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 2 (agent C): `digest` through
+  - Check: `--name host-core`, `--name host-core-r2` (SC-R03G0903-004, US2 sc. 1 and 2). — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-015 [US2] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 2 (agent C): `digest` through
   `CurriculumText.catalogDigest`; `encoded()` through `CurriculumDocument` with `CanonicalJSON.encoder` and a final
   LF; stored entry fields per the data model and research D6 (moves as `[controlID, direction]` rows, contrast
   `{move, reason}`, idea and note only when present); `decode` with `CurriculumDocument.decoded(_:schema:)`, every
   level through `PolarWaveglassLevel.decode`, rows through `PolarVariable(controlID:)`, the judgement text parsed,
   world, tier and moveCount checked, then the digest; `load()` through
   `CurriculumText.resourceData(bundle: .module, name:)`. The standard seed constant is written here. Check:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 5: User Story 3 — each disk unique, proven and fair (P1)
 
-- [ ] T-R03G0903-016 [P] [US3] Write tests in `PW/CoreTests/PolarWaveglassCompilerTests.swift`, proof part (agent B):
+- [X] T-R03G0903-016 [P] [US3] Write tests in `PW/CoreTests/PolarWaveglassCompilerTests.swift`, proof part (agent B):
   - **Counterexample 1 (swap).** `twinRule` returns "swap"; built anyway, the level has 2 solutions with identical
     radii and no separator (`ambiguous`), with twists fixed and with both twists free (2,304 settings).
   - **Counterexample 2 (window ladder).** Solution counts 1, 3, 5, 7 at w = 2, 3, 12, 16; `repaired` from w = 16
@@ -197,14 +197,14 @@
     admitted (the petal-dial admission case and the fixed-petal case are both pinned).
   - **Brute force.** On accepted levels of at most 4,096 settings, an in-test enumeration over
     `PolarWaveglassRim.setting(_:values:)` with `physicalJudge` (and `judge`) agrees with the solver's count.
-  - Check: `--name host-core`.
-- [ ] T-R03G0903-017 [US3] Write `PW/Core/PolarWaveglassCompiler.swift`, part 2 (agent B), per research D3 and D5:
+  - Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-017 [US3] Write `PW/Core/PolarWaveglassCompiler.swift`, part 2 (agent B), per research D3 and D5:
   `twinRule`, `repair` and `repaired` (at most 16 rounds; `CurriculumDraw.competitor` through the internal
   `competitor(_:goal:solutions:)`; lowest differing gate narrowed, else the first sector's excess shard within
   `maxShards`; authored recipes never repaired), `domainVector`, `geometryKey` (at most 48 images; lenses sorted by
   canonical encoding, gates by spoke, shards by (sector, lo, hi); smallest `CanonicalJSON.fingerprint`). No second
-  copy of the competitor pick. Check: `--name host-core`.
-- [ ] T-R03G0903-018 [P] [US3] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, uniqueness part
+  copy of the competitor pick. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-018 [P] [US3] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, uniqueness part
   (agent C), on the loaded catalog:
   - All 100 certificates re-check to 1 with `PolarWaveglassReplay.verifyCertificate`; every solve is `solved` with a
     contrast and moves in its band's range (generated) or 1 … 60 (authored) (SC-R03G0903-002, US3 sc. 1).
@@ -212,34 +212,34 @@
   - 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 (US3 sc. 2).
   - A reordered, a mirrored and an admitted-rotation twin of one catalog level each have the catalog level's geometry
     key and are refused `duplicate` by the candidate step's seen check (SC-R03G0903-003).
-  - Check: `--name host-core`.
+  - Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G0903-019 [P] [US4] Write `PW/Core/PolarWaveglassCurriculum+Authored.swift` (agent D): the internal static
+- [X] T-R03G0903-019 [P] [US4] Write `PW/Core/PolarWaveglassCurriculum+Authored.swift` (agent D): the internal static
   `PolarCurriculumManifest.standardAuthored`, 10 recipes in band order with ideas `twistDial`, `amplitudeDial`,
   `petalDial`, `shard`, `twoModes`, `fixedLens`, `twinTwists`, `threeModes`, `fourModes`, `practice` (research D9),
   each using only its band's ideas or earlier ones, a start that is not the target, a slack 0 … 10, an English note of
   1 … 80 characters with no e-mail- or identifier-shaped text, and no level copied from another game. Each is first
   checked on the lead's Python model (`.autonomy/private/lead-scripts/g0903/pw_model.py`): one solving setting, a
-  contrast, moves 1 … 60. The Swift compile is the evidence: `checkAuthored` accepts all 10. Check: `--name host-core`.
-- [ ] T-R03G0903-020 [P] [US4] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, teaching part
+  contrast, moves 1 … 60. The Swift compile is the evidence: `checkAuthored` accepts all 10. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-020 [P] [US4] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, teaching part
   (agent C):
   - The first 2 entries of each band are the authored recipes in written order with their idea and note
     (SC-R03G0903-005, US4 sc. 1).
   - No entry's `ideas` holds an idea introduced in a later band; `practice` is never returned by `ideas` (US4 sc. 2).
   - Generated move counts non-decreasing within each band; the medians of the 18 generated levels strictly rising
     from band 1 to band 5 (SC-R03G0903-006).
-  - Check: `--name host-core`.
-- [ ] T-R03G0903-021 [US4] Write `PW/Core/PolarWaveglassCompiler.swift`, part 3 (agent B): `ideas(_:)` per the
+  - Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-021 [US4] Write `PW/Core/PolarWaveglassCompiler.swift`, part 3 (agent B): `ideas(_:)` per the
   contract's idea-use rules, `introduction(of:)`, `isTaught(_:band:)` (`untaught`), and `checkAuthored` (moves
   1 … 60, the recipe's own slack, no repair, the idea check against its band, the seen check; a failure throws
   `.recipe(index:reason:)` with the rejection key). Unit test in the compiler file (agent B): `ideas` for one level
-  per idea, band 1's shape never produces `petalDial` or `shard`. Check: `--name host-core`.
+  per idea, band 1's shape never produces `petalDial` or `shard`. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 7: User Story 5 — refusals, reports and shared steps (P2)
 
-- [ ] T-R03G0903-022 [P] [US5] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, refusal part
+- [X] T-R03G0903-022 [P] [US5] Write tests in `PW/CoreTests/PolarWaveglassCurriculumTests.swift`, refusal part
   (agent C); every refusal carries `r3-g09.curriculum` (SC-R03G0903-007):
   - **Manifest (at least 6, in check order).** An id that is not a slug; 4 shapes (US5 sc. 1); 9 recipes; a shape
     field out of range (attempts 10,001; moves 0 … 3; slack 11); a recipe the level refuses (reason
@@ -249,30 +249,30 @@
     its counts; no partial catalog is returned (US5 sc. 2).
   - **Decode.** Schema 2 → `schema(2)`; a tampered digest → `digest`; a noncanonical level, a bad move row, a bad
     reason text, a wrong world, tier or moveCount → `resource`.
-  - Check: `--name host-core`.
-- [ ] T-R03G0903-023 [US5] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 3 (agent C): the manifest initializer's
+  - Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-023 [US5] Write `PW/Core/PolarWaveglassCurriculum.swift`, part 3 (agent C): the manifest initializer's
   checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate` and
-  `CurriculumText.isWithin`, the recipe checks with id "pw-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G0903-024 [P] [US5] Write tests in `PW/CoreTests/PolarWaveglassCompilerTests.swift`, report part
+  `CurriculumText.isWithin`, the recipe checks with id "pw-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G0903-024 [P] [US5] Write tests in `PW/CoreTests/PolarWaveglassCompilerTests.swift`, report part
   (agent B): a failing authored recipe throws `.recipe(index:reason:)` with its rejection key; a geometry key repeated
-  across bands of the small test manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  across bands of the small test manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-11: host-core and host-core-r2 exit 0, 159 tests in 10 suites (.autonomy/migration/checks/R03-G09-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 8: Integration — install, full compile, tuning, resource and pins
 
-- [ ] T-R03G0903-025 (lead) Install the drafts of agents B, C and D (A was installed in Phase 2); scan them for
+- [X] T-R03G0903-025 (lead) Install the drafts of agents B, C and D (A was installed in Phase 2); scan them for
   e-mail- or UUID-shaped literals and absolute paths; `swift test --package-path R3 --filter
-  PolarWaveglassCompilerTests` until green. Check: `--name documented-api-core`.
-- [ ] T-R03G0903-026 (lead) Run the probe on the installed code (`--name probe`); record its lines in research
-  §Tuning (T-R03G0903-013).
-- [ ] T-R03G0903-027 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
+  PolarWaveglassCompilerTests` until green. Check: `--name documented-api-core`. — Verified 2026-12-11: drafts B, C, D installed; scans found no e-mail-, UUID-shaped literal or absolute path; PolarWaveglassCompilerTests 27/27; documented-api-core exit 0
+- [X] T-R03G0903-026 (lead) Run the probe on the installed code (`--name probe`); record its lines in research
+  §Tuning (T-R03G0903-013). — Verified 2026-12-11: probe lines recorded in research Tuning
+- [X] T-R03G0903-027 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
   not rise, tune only the standard manifest's attempt limits (never above 10,000) or authored recipes, or narrow a
   band by the fallback order of clarification 2 (never the checks, never wider), recording each change in research
-  §Tuning and the spec table. Evidence: the rejection totals per band and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0903-028 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest
+  §Tuning and the spec table. Evidence: the rejection totals per band and `PROBE curriculum-compile-seconds`. — Verified 2026-12-11: full compile 13 rejections, medians 1,3,5,6,7 after the seed choice PWGLASS2 (research Tuning); no shape or attempt change
+- [X] T-R03G0903-028 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest
   (two runs agree), record the file's byte count in research §Tuning (under 1 MB), then `--name host-core` and
-  `--name host-core-r2` (all pass, byte equality holds). Commit the resource with T-R03G0903-002/003.
-- [ ] T-R03G0903-029 (lead) Type-check scan of the four new test files with `-warn-long-expression-type-checking=100`;
-  any expression over the limit rewritten as a loop; result recorded in research §Tuning.
+  `--name host-core-r2` (all pass, byte equality holds). Commit the resource with T-R03G0903-002/003. — Verified 2026-12-11: writing run and two host runs agree on digest c34251b0…; resource 100,051 bytes; host-core, host-core-r2 exit 0
+- [X] T-R03G0903-029 (lead) Type-check scan of the four new test files with `-warn-long-expression-type-checking=100`;
+  any expression over the limit rewritten as a loop; result recorded in research §Tuning. — Verified 2026-12-11: -warn-long-expression-type-checking=100 build reports no expression over the limit (research Tuning)
 
 ## Phase 9: Platforms
 
