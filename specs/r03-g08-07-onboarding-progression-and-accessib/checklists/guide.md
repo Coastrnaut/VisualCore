@@ -69,7 +69,8 @@ ImplementationLock-100.
 - [x] CHK016 Is the clue map injective over the seven kinds, and is it stated that equal clues mean the same kind in
   the same state? [FR-008; clarification 1; Impossible states]
 - [x] CHK017 Are the VoiceOver values specified with exact wording for the ring shortfall, and is it stated which
-  value carries it (the element value, not the tap reading)? [FR-009; US4 scenario 4; clarification 2; research D11]
+  element carries it (the hint; value and tap reading unchanged)? [FR-009; US4 scenario 4; clarification 2; research
+  D11]
 - [x] CHK018 Are the Reduce Flashing and Reduce Motion substitutions defined per cue and per animation, including
   `lockDial`, the lock mark, the shimmer and the camera? [FR-010; US5 scenarios 1 … 4; clarification 5; research D8]
 - [x] CHK019 Is colour independence defined for the degraded (unlit) path? [Edge cases]

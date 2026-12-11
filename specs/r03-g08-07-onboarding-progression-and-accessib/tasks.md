@@ -44,11 +44,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0807-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G08-06's last
-  package commit (75214de73, whose closing checks exit 0). There is no rerun on an unchanged commit. Re-read the
-  R03-G07-07 lessons (variants keep base programs byte-identical; the darkening sits after the class cap; a lifted
-  helper adopted at the call site keeps names unchanged; the tap reading stays, the element value carries the new
-  clause). Expected: `git diff --quiet 75214de73..HEAD -- Packages` exits 0 (`--name baseline`).
+- [ ] T-R03G0807-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G08-06's last package
+  commit (75214de73, whose closing checks exit 0). There is no rerun on an unchanged commit. Re-read the R03-G07-07
+  lessons (variants keep base programs byte-identical; the darkening sits after the class cap; a lifted helper adopted
+  at the call site keeps names unchanged; the tap reading and element value stay, the new clause goes where no sealed
+  test reads it). Expected: `git diff --quiet 75214de73..HEAD -- Packages` exits 0 (`--name baseline`).
 - [ ] T-R03G0807-002 (lead) `Packages/ExperiencesRound03/Package.swift`: PhasePrismCore gains
   `.product(name: "VisualCoreScenes", package: visualCore)` if the tutorial event type needs it (as BesselFountainCore
   did); PhasePrismScene and its tests gain `VisualCoreExperience` and `VisualCoreSimulation` where missing;
@@ -71,8 +71,9 @@
   sentence or pinned digest changes.
 - [ ] T-R03G0807-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
   --filter "BesselFountain|HarmonicArchipelago"`): every clue, look and guide suite unchanged, every PROBE unchanged;
-  rewrite the adopters' package manifests where they exist (`scripts/check_package_manifest.py --experience <id>
-  --write`) and run the copy detector over the clue files (no shape-word table left in a game module).
+  rewrite the two adopters' package manifests (`scripts/check_package_manifest.py --experience
+  r03-g04.harmonic-archipelago --write` and `r03-g07.bessel-fountain`; analyze amendment A2) and run the copy detector
+  over the clue files (no shape-word table left in a game module).
 
 ## Phase 3: US1 — Learn by playing (P1)
 
@@ -81,8 +82,9 @@ pp-002 drives the instruction sequence.
 
 - [ ] T-R03G0807-007 [P] [US1] (agent C) `CoreTests/PhasePrismTutorialTests.swift` (write first):
   - the contract id is `phase-prism-basics`, with steps `turn`, `check`, `back` and `free` and the US1 texts;
-  - a transcript on pp-001 (an accepted chamber turn, a refused turn of a fixed chamber, undo, a commit solving pp-001),
-    then pp-002 (its solve) and acknowledge shows each instruction once and ends finished;
+  - a transcript on pp-001 (an accepted chamber turn, a refused harmonic turn (`harmonicLocked`: its packet allows one
+    harmonic; pp-001 has no fixed chamber), undo, a commit solving pp-001), then pp-002 (its solve) and acknowledge
+    shows each instruction once and ends finished;
   - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4, below 0 gives step 0 and above 4 finished;
   - instructions appear only on pp-001 and pp-002, and only when enabled;
@@ -116,9 +118,9 @@ pp-002 drives the instruction sequence.
 - [ ] T-R03G0807-012 [P] [US3] (agent C) `CoreTests/PhasePrismFeedbackTests.swift` (write first):
   - `PrismRingShortfall`: on every curriculum level at its start and target, 0 exactly when the judgement passes the
     ring, else 4^k − n > 0; nil for a ring index outside the level;
-  - one sentence per state from constructed states (SC-003) with the exact US3 texts: pp-001 at its start gives the
-    dim-bead sentence of `beadDim:0,2,0,8/16`; the lit-trap sentence; out of moves (the shared text, taking precedence);
-    impossible; solved; an open play gives nil;
+  - one sentence per state from constructed states (SC-003) with the exact US3 texts: pp-001 at its catalog contrast
+    (`beadDim:0,2,0,8/16`, one turn past the target) gives the dim-bead sentence with 8 of 16; the lit-trap sentence;
+    out of moves (the shared text, taking precedence); impossible; solved; an open play gives nil;
   - hint levels 1 … 3 on pp-001, pp-041 and pp-081 name the witness's first-move variable, that move (forward or
     back), and that variable's target with its step count, in the exact words of clarification 3;
   - on all 100 levels from their start, making the level-2 hint's turn and asking again, repeatedly, then checking,
@@ -154,10 +156,11 @@ test**: the CPU twin and the greyscale stills.
   fit and encode. Coverage 0 equals the existing result bit for bit, and the look digest is unchanged (`--name
   scene-host`, the Prism look and look probe tests).
 - [ ] T-R03G0807-016 [US4] (lead) `Scene/PhasePrismInputMap.swift`: `ringShortfall(_:level:setting:)` ("short by m of
-  4^k" / "") and `ringAccessibilityValue(_:level:setting:)` (the R03-G08-06 `ringValue`, then ", " and the shortfall
-  when not empty) used for the ring elements' values; `ringValue`, `ringReading`, labels, dial values, cage readings,
-  actions and key table unchanged. The R03-G08-06 interaction suite runs unedited and its pinned interaction digest
-  stays (`--name scene-host`). T-019 asserts the exact element values.
+  4^k" / "") and `ringHint(_:level:setting:)` ("Short by m of 4^k." / nil), with an internal readouts overload, passed
+  as the ring elements' `hint:`; `ringValue`, `ringReading`, element values, labels, dial values, cage readings,
+  actions and key table unchanged (the R03-G08-06 interaction suite requires each element value to be contained in
+  `ringValue`; analyze amendment A1). The R03-G08-06 interaction suite runs unedited and its pinned interaction digest
+  stays (`--name scene-host`). T-019 asserts the exact hints.
 - [ ] T-R03G0807-017 [P] [US4] (agent F) `Experience/PhasePrismShaders.swift` and
   `Experience/PhasePrismLitDrawing.swift` per research D9:
   - program classes `cagesClueProgram` 11, `sourcesClueProgram` 12, `ringsClueProgram` 13, `lightsClueProgram` 14
@@ -183,8 +186,8 @@ test**: the CPU twin and the greyscale stills.
     points inside every edge of the interaction's first view (`PROBE first-view 200/200`, SC-008, clarification 4);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:aspect:)` bit for bit;
   - reset view returns to the first view;
-  - the ring element values of pp-001 at its start carry ", short by 8 of 16", a full ring carries none, and
-    `ringValue` (the tap reading) equals the R03-G08-06 text.
+  - the ring element of pp-001 at its catalog contrast setting has the hint "Short by 8 of 16.", a full ring has none,
+    and the element value and `ringValue` (the tap reading) equal the R03-G08-06 text.
 
 ## Phase 8: Views and simulator evidence
 
@@ -227,7 +230,7 @@ test**: the CPU twin and the greyscale stills.
 - [ ] T-R03G0807-028 Docs:
   - `Packages/VisualCore/README.md` (`ClueShape.spokenName`, `SurfaceClueMark(shape:pattern:)`);
   - `docs/automatedtesting.md`;
-  - the Phase Prism package manifest if it is a packaged experience (`--write`);
+  - no Phase Prism package manifest: r03-g08 is not yet a packaged experience (it joins at R03-G08-10; amendment A2);
   - `scripts/validate_docs.py` (`--name docs`).
 - [ ] T-R03G0807-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
   (`--name autocreator`).

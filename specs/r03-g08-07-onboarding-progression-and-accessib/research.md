@@ -122,7 +122,8 @@ with each decision.
 ## D11 — Ring shortfall values
 
 - **Decision:** clarification 2. `PhasePrismInputMap.ringShortfall(_:level:setting:)` → "short by m of 4^k" or "" when
-  full; `ringAccessibilityValue` = the R03-G08-06 `ringValue(_:level:setting:)` + ", " + shortfall when not full. The
-  ring elements use `ringAccessibilityValue`; the tap reading (`ringReading`) and `ringValue` are unchanged.
+  full; `ringHint(_:level:setting:)` → "Short by m of 4^k." or nil. The ring elements carry it as their
+  `ObjectControl.hint` (an internal readouts overload, as `ringValue` has); their value, the tap reading
+  (`ringReading`) and `ringValue` are unchanged (analyze amendment A1).
 - **Rationale:** the R03-G07-07 crown-direction pattern.
 - **Alternatives:** changing the tap reading (breaks the R03-G08-06 reading tests and transcripts).

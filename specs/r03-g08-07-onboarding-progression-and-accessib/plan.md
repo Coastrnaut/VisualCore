@@ -158,7 +158,7 @@ docs/apps/phase-prism/stills-guide/<runtime>/*.png + SHA256SUMS        (lead) ev
   PrismTutorial (TutorialContract) ─ instruction / idea card ────────────────┘      └─ note: fallback notice
   PrismLevelRules ─▶ PrismProgress / PrismLevelList ─▶ PhasePrismLevelListView ─▶ open(id)
   GuideSettings + GuideSystemFlags + shell ─▶ GuideComfort ─▶ GuideCelebration, PrismComfortMapping (cue, beat)
-  PhasePrismInputMap.ringAccessibilityValue = ringValue + ", short by m of 4^k" (VoiceOver only)
+  PhasePrismInputMap.ringHint = "Short by m of 4^k." (the ring element's hint)
 ```
 
 **Call order on a check** (the caller, later the presenter):
@@ -277,3 +277,33 @@ and commits.
 ## Complexity Tracking
 
 None. The shared addition is one property and one initialiser; no dependency edge is added to VisualCore.
+
+## Amendments (analyze, 2026-12-11)
+
+Checked read-only against VisualCoreParameters (`ClueShape` in CodedState.swift, `CluePattern.spokenName`,
+`SurfaceClueMark(shape:pattern:name:)`), VisualCoreSimulation (LevelProgression, GuideSentences, GuideHintRoute,
+TutorialContract with `TutorialEvent`), VisualCoreScenes (`ObjectControl` with `hint`), the ExperiencesRound03
+manifest, Phase Prism's sources and tests, and the two adopters' clue files.
+
+- **A1 (blocker, fixed).** The R03-G08-06 interaction suite (`PhasePrismInteractionTests`, near line 2596) requires
+  `ringValue(...)` to contain each ring element's value, and `PhasePrismInputTests` builds the expected element value
+  from `ringValue`. Appending the shortfall to the element value would break both sealed suites. The shortfall is now
+  the ring element's `ObjectControl.hint` (`ringHint`, "Short by m of 4^k."), shown by `SceneAccessibility` as the
+  accessibility hint; values and readings are unchanged. FR-009, US4 scenario 4, counterexample 3, research D11, the
+  contract, CHK017 and T-016/T-019 now say so.
+- **A2.** `check_package_manifest.py` knows r03-g01 … r03-g07, so both adopters (Harmonic Archipelago r03-g04 and
+  Bessel Fountain r03-g07) have manifests to rewrite; Phase Prism (r03-g08) has none yet. T-006 and T-028 corrected.
+- **A3.** `PhasePrismLookParityTests` pins 38 parity cases; the clue parity goes in `PhasePrismGuideTests`, so neither
+  it nor `PhasePrismInputTests` is edited. The tasks' ownership list corrected.
+- **A4.** `TutorialEvent`, `LevelProgress` and `GuideHintRoute` live in VisualCoreSimulation, which PhasePrismCore
+  already links; T-002 adds VisualCoreScenes to Core only if a model needs `SceneAnnouncements` (Prism's intensities
+  are fractions, so it is expected not to).
+- **A5.** The progress fixture's malformed error names follow `LevelProgressError` (`schema`, `unknownLevel`,
+  `duplicate`, `unaidedNotSolved`, `tutorialStep`); data-model.md corrected before the tasks commit.
+- **A6.** pp-001 has one adjustable chamber and a one-harmonic packet, so the tutorial transcript's refusal is a
+  harmonic turn (`harmonicLocked`), not a fixed chamber; the 8-of-16 examples are taken at pp-001's catalog contrast
+  setting (one turn past the target, `beadDim:0,2,0,8/16`), not at its start. T-007, T-012 and T-019 corrected.
+
+Stale assumptions to verify at implementation: the R03-G08-06 pinned interaction digest does not hash control hints
+(checked: no test reads `hint`); the Archipelago bridge names equal `spokenName` words for its five shapes (circle,
+triangle, square, diamond, star).

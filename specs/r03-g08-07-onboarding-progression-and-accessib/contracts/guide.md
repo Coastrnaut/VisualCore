@@ -79,8 +79,8 @@ extension PrismShading {
 }
 extension PhasePrismInputMap {
     public static func ringShortfall(_ ring: Int, level:, setting:) -> String        // "short by 8 of 16" or ""
-    public static func ringAccessibilityValue(_ ring: Int, level:, setting:) -> String // ringValue, shortfall
-    // the ring elements use ringAccessibilityValue; ringValue and ringReading are unchanged
+    public static func ringHint(_ ring: Int, level:, setting:) -> String?   // "Short by 8 of 16." or nil when full
+    // the ring elements carry ringHint as ObjectControl.hint; their value, ringValue and ringReading are unchanged
 }
 ```
 

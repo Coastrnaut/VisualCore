@@ -265,8 +265,8 @@ kinds and states, and that the accessibility values name the state of every ring
    trap cage a state clue, dark or lit, two distinct clues; no clue of one kind equals a clue of another kind.
 3. **Given** clues on, **Then** the frame, the chamber bodies, pointers, arm marks, hubs and locks, the harmonic marks,
    collars and the backdrop carry no clue.
-4. **Given** VoiceOver, **Then** a ring's value adds, after the R03-G08-06 reading, for a ring that is not full the
-   shortfall to full light ("short by 8 of 16"), so the puzzle can be followed by ear; a cage's value already names
+4. **Given** VoiceOver, **Then** a ring that is not full carries, after its R03-G08-06 value, the hint naming its
+   shortfall to full light ("Short by 8 of 16."), so the puzzle can be followed by ear; a cage's value already names
    the packet that lights it.
 5. **Given** a previewed (pending) turn, **Then** the clues show the drawn setting, the same one the ring glow and the
    cage tint show, and change on the same frame.
@@ -377,10 +377,11 @@ the first view of a portrait and a landscape phone viewport.
   triangle stripes, packet 3 square dots (cell 0.10 world units); ring full diamond solid, not full diamond stripes
   (cell 0.06); cage dark plus dots, lit plus crosshatch (cell 0.05) (clarification 1). The frame, chamber parts,
   harmonic marks, collars and backdrop carry no clue.
-- **FR-R03G0807-009**: The VoiceOver element value of a ring MUST add, after the R03-G08-06 reading, "short by m of
-  4^k" for a ring that is not full, m = 4^k − n from `PhasePrismCrystal`'s exact intensity of its packet at its facet;
-  the R03-G08-06 tap reading of a ring (the announcement its pinned transcripts hash), labels, dial values, cage,
-  source and light readings, actions and key table MUST stay unchanged.
+- **FR-R03G0807-009**: The VoiceOver element of a ring that is not full MUST carry the hint "Short by m of 4^k." (its
+  value stays the R03-G08-06 reading, which the R03-G08-06 interaction suite requires to contain the element value;
+  analyze amendment A1); a full ring has no hint, m = 4^k − n from `PhasePrismCrystal`'s exact intensity of its packet
+  at its facet; the R03-G08-06 tap reading of a ring (the announcement its pinned transcripts hash), labels, dial
+  values, cage, source and light readings, actions and key table MUST stay unchanged.
 - **FR-R03G0807-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. The cue
@@ -501,7 +502,7 @@ app shell and are passed in by the caller, as is the view's aspect for the first
    band 4 (US2 scenario 3).
 3. **Half lit looks lit.** On pp-001 one turn forward from the target leaves the bead at 8 of 16: the ring glows dimly,
    which on a bright screen or in greyscale is hard to tell from full. The not-full ring clue, the status sentence
-   ("gets 8 of 16: it needs full light") and the ring's value ("short by 8 of 16") say it is not done.
+   ("gets 8 of 16: it needs full light") and the ring's VoiceOver hint ("Short by 8 of 16.") say it is not done.
 
 ## Impossible states
 
