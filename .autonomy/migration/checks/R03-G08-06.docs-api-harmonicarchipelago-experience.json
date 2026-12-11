@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago/Experience",
+  "elapsed_seconds": 0.976,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:40:12+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.docs-api-harmonicarchipelago-experience.log",
+  "log_sha256": "15b8a32d05df273e1f6a26fe85dcdda524d9d20473b3088512a91b5625b60601",
+  "name": "docs-api-harmonicarchipelago-experience",
+  "started": "2026-12-11T04:40:11+00:00",
+  "timed_out": false
+}

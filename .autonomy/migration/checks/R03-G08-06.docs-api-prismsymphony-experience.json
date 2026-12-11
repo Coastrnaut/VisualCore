@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PrismSymphony/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony/Experience",
+  "elapsed_seconds": 0.94,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:40:19+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.docs-api-prismsymphony-experience.log",
+  "log_sha256": "2a9bf3fcf4736aea2160783f62bfdf82f470b95af810656e8b0ebcc0102d5f13",
+  "name": "docs-api-prismsymphony-experience",
+  "started": "2026-12-11T04:40:18+00:00",
+  "timed_out": false
+}

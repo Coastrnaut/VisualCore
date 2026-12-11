@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering",
+  "elapsed_seconds": 2.324,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:40:43+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.docs-api-rendering-glsl.log",
+  "log_sha256": "906a7428647f3fa38017ec63139dc20088d06667bfea73821ce4fdcd75be912b",
+  "name": "docs-api-rendering-glsl",
+  "started": "2026-12-11T04:40:41+00:00",
+  "timed_out": false
+}

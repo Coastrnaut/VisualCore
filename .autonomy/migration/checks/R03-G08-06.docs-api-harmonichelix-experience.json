@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicHelix/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicHelix/Experience",
+  "elapsed_seconds": 0.947,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:40:17+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.docs-api-harmonichelix-experience.log",
+  "log_sha256": "9cbd9ccdefbaf004e5d701315df37864cdeb5c2ab6d99140bd7557cba1a82ba2",
+  "name": "docs-api-harmonichelix-experience",
+  "started": "2026-12-11T04:40:16+00:00",
+  "timed_out": false
+}

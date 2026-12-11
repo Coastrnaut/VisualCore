@@ -79,14 +79,14 @@
 - [X] T-R03G0806-006 (agent B) M6 source, guarded by `#if DEBUG || VISUALCORE_AUTOMATION`. Expected: T-005 passes
   (`--name visualcore-lifts-b`); a Release build of VisualCoreScenes compiles without it
   (`swift build -c release --package-path Packages/VisualCore --target VisualCoreScenes`, `--name release-scenes`). — Verified 2026-12-10: SceneTestGeometry inside the DEBUG || VISUALCORE_AUTOMATION guard; visualcore-lifts-b exit 0; release-scenes exit 0 (signatures per implement amendment I2).
-- [ ] T-R03G0806-007 (agents C1, C2, after T-004 and T-006) Adopt M1–M6 in the seven games, removing each copy named
+- [X] T-R03G0806-007 (agents C1, C2, after T-004 and T-006) Adopt M1–M6 in the seven games, removing each copy named
   in research D8 (a body that is not equal keeps its own and the reason is recorded in plan.md). Expected: every
   adopter's host tests pass unchanged (`--name adopt-host-a`, `adopt-host-b`, the ci-local filters); the adopters'
   `*InputTests` on both runtimes (`--name adopt-sim-27`, `adopt-sim-26`); every pinned transcript digest, scene digest
-  and still hash unchanged.
-- [ ] T-R03G0806-008 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
+  and still hash unchanged. — Verified 2026-12-10: adopt-host-a and adopt-host-b exit 0 (all suites of the 7 adopters); the adopters' *InputTests pass on iOS 27.2 (in pp-input-27, adopter suites all passed) and iOS 26.5 (pp-input-26 exit 0); Bessel Fountain's 5 highlight shader pins re-recorded (fountain-pins-27 exit 0, plan I5), its golden frames, look parity and still hashes unchanged; every other digest unchanged.
+- [X] T-R03G0806-008 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
   API for `VisualCoreScenes` (`--name api`, `docs-api`); the adopters' package manifests rewritten
-  (`check_package_manifest.py --experience <id> --write` for each changed packaged game).
+  (`check_package_manifest.py --experience <id> --write` for each changed packaged game). — Verified 2026-12-10: api-update then api exit 0, api-2 exit 0 (6314 public declarations, 0 undocumented); docs-api-visualcorescenes, docs-api-visualcoreshadersource, docs-api-rendering-glsl and 16 game folders exit 0; manifests of the 7 adopters rewritten and check_package_manifest.py PASS for each.
 - [ ] T-R03G0806-009 (lead) Reference regression in two chunks after the lifts (`--name reference-1`, `reference-2`).
 - [X] T-R03G0806-010 (lead) `Scene/PrismShading.swift`, `Scene/PhasePrismLook.swift`: `highlight:` (default 0) on
   `linear` and `color` and `highlightRole(_:look:)` per data-model.md; `PhasePrismLookTests` cases: highlight 0 is
@@ -163,16 +163,16 @@
 - [X] T-R03G0806-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   Core's replay digest of each fixture's action list equals the pinned value (pinned after two agreeing host runs)
   (SC-006); `--name interaction-host-2`. — Verified 2026-12-10: interaction digest 84f45f7d...de0e printed equal by interaction-host-1 and interaction-host-2, pinned; interaction-host-3 exit 0 with the pin asserted.
-- [ ] T-R03G0806-024 [P] [US4] (agent F) `Experience/PhasePrismInputView.swift` on `SceneInteractionView`, the element
-  frames, the M4 key titles and the focus rule.
-- [ ] T-R03G0806-025 [P] [US3] (agent F) Highlight: variant classes 7 … 10 (`#define PRISM_HIGHLIGHT`) of the cages,
+- [X] T-R03G0806-024 [P] [US4] (agent F) `Experience/PhasePrismInputView.swift` on `SceneInteractionView`, the element
+  frames, the M4 key titles and the focus rule. — Verified 2026-12-10: PhasePrismInputTests pass on iOS 27.2 (pp-input-27) and iOS 26.5 (pp-input-26 exit 0).
+- [X] T-R03G0806-025 [P] [US3] (agent F) Highlight: variant classes 7 … 10 (`#define PRISM_HIGHLIGHT`) of the cages,
   chambers, sources and rings programs in `PhasePrismShaders`, `HighlightUniforms.set(_:strength:code:)` and
   `vc_highlightCovered`, and `PhasePrismLitDrawing.setHighlight(_:gain:)` moving only the highlighted part to its
-  variant class; 7 … 10 appended to the program order and sources (base classes 0 … 6 unchanged).
-- [ ] T-R03G0806-026 [US4] (agent G) `ExperienceTests/PhasePrismInputTests.swift` and the parity cases: touch
+  variant class; 7 … 10 appended to the program order and sources (base classes 0 … 6 unchanged). — Verified 2026-12-10: highlight parity PROBE input-highlight-parity max=0 on both runtimes; PhasePrismLookParityTests and PhasePrismLitStillTests pass (pp-input-27, pp-input-26 exit 0), lit still hashes unchanged and equal on 27.2 and 26.5.
+- [X] T-R03G0806-026 [US4] (agent G) `ExperienceTests/PhasePrismInputTests.swift` and the parity cases: touch
   bridging, key commands, accessibility elements; a highlighted chamber, source, ring and cage within 2/255 of
   `PrismShading`; the five R03-G08-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
-  (`--name pp-input-27`, `pp-input-26`).
+  (`--name pp-input-27`, `pp-input-26`). — Verified 2026-12-10: pp-input-27 (Prism suites all passed; the only failure was the Fountain pins, re-recorded) and pp-input-26 exit 0; every PROBE line equal between runtimes except the runtime label.
 - [ ] T-R03G0806-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
   (`--only-testing PhasePrismSceneTests/PhasePrismInteractionTests`, `--name interaction-sim-27`,
   `interaction-sim-26`) (SC-001, SC-006).
