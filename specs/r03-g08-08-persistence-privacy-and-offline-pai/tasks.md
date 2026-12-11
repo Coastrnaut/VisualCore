@@ -177,17 +177,17 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0808-021 (agent G) `ExperienceTests/PhasePrismPersistenceStillTests.swift` per research D10: pp-081 after
+- [X] T-R03G0808-021 (agent G) `ExperienceTests/PhasePrismPersistenceStillTests.swift` per research D10: pp-081 after
   its first 3 witness turns before save and after restore equal byte for byte (fingerprints equal first); pp-041
   watching last step equals the solved witness frame; the highest tier, the authored first view, 390 × 844, frame time
   0, no selection or preview, no celebration, clues off; stills written when `VC_WRITE_STILLS` is set
   (persist-pp081-before.png, persist-pp081-after.png, persist-pp041-witness.png, persist-pp041-watch-last.png),
-  SHA-256 printed; every host destroyed with no leaked GPU object.
-- [ ] T-R03G0808-022 (lead) Prism host run (`--name prism-host`, twice for the pins, filter
+  SHA-256 printed; every host destroyed with no leaked GPU object. — Verified 2026-12-11: PhasePrismPersistenceStillTests pass on sim-27.2 (persist-27-b exit_code 0) and sim-26.5 (persist-26 exit_code 0); pp-081 before = after (b0f6154b), pp-041 witness = watch-last (9830d36f), differing=0
+- [X] T-R03G0808-022 (lead) Prism host run (`--name prism-host`, twice for the pins, filter
   `'PhasePrism(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`); simulator runs of the Prism
   suites plus the still test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save digests equal
   the host's; stills into `docs/apps/phase-prism/stills-persistence/ios27` and `ios26` with SHA256SUMS; `--name
-  stills-compare` (SC-R03G0808-008).
+  stills-compare` (SC-R03G0808-008). — Verified 2026-12-11: prism-host and prism-host-2 agree, prism-host-pinned exit_code 0; persist-27-b and persist-26 exit_code 0 (six suites each, pins pass so digests equal the host's); stills with SHA256SUMS in docs/apps/phase-prism/stills-persistence/ios27 and ios26; stills-compare exit_code 0 (0/255 over 4 stills). persist-27 exit 64 was a result-bundle name already used by an earlier gate
 - [ ] T-R03G0808-023 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100 (evidence ids D1-R03G0808-relaunch, D2-R03G0808-relaunch, D3-R03G0808-relaunch,
   D1…D3-R03G0808-offline). Do not update D3 from iPadOS 26.5.
