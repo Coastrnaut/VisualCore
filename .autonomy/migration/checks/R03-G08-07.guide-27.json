@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0807-guide-27",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismGuideTests",
+    "PhasePrismExperienceTests/PhasePrismLookParityTests",
+    "PhasePrismExperienceTests/PhasePrismLitStillTests",
+    "PhasePrismExperienceTests/PhasePrismInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0807-guide-27 --only-testing PhasePrismExperienceTests/PhasePrismGuideTests PhasePrismExperienceTests/PhasePrismLookParityTests PhasePrismExperienceTests/PhasePrismLitStillTests PhasePrismExperienceTests/PhasePrismInputTests",
+  "elapsed_seconds": 15.167,
+  "exit_code": 65,
+  "finished": "2026-12-11T05:34:14+00:00",
+  "gate": "R03-G08-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-07.guide-27.log",
+  "log_sha256": "3864d9952ff43c65a55c57abc0c664ddb395cf6978504e39d0e142cbeb3d5d01",
+  "name": "guide-27",
+  "started": "2026-12-11T05:33:59+00:00",
+  "timed_out": false
+}

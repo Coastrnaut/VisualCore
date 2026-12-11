@@ -81,6 +81,29 @@
 // the fragment's trap, piece or ring code. The base sources 0 … 6 are byte for byte the R03-G08-05 text (no define,
 // no highlight line), so their programs, the five lit stills with nothing selected and the look digests are
 // unchanged; 7 … 10 are appended to `programOrder` and to the program table.
+//
+// Clues — feature R03-G08-07 T-R03G0807-017 (agent F) (FR-R03G0807-008; US4; research D4, D9; plan §Per-fragment clue,
+// §Celebration; contracts/guide.md §PhasePrismExperience (iOS)): seven more variant classes draw the cages, sources,
+// rings and lights parts while the clues are on: `cagesClueProgram` 11, `sourcesClueProgram` 12, `ringsClueProgram` 13
+// and `lightsClueProgram` 14 (`PP_PROGRAM` 1, 3, 4, 5 with `#define PRISM_CLUE`), and `cagesClueHighlightProgram` 15,
+// `sourcesClueHighlightProgram` 16 and `ringsClueHighlightProgram` 17 (with `PRISM_HIGHLIGHT` and `PRISM_CLUE`; the
+// lights have no highlight variant). Only these seven sources carry the clue text (`clueDeclarations` and
+// `clueEnding(highlight:)`, each inside `#ifdef PRISM_CLUE`): the include of `vc/clue3d.glsl`, the four
+// `SurfaceClueUniforms` uniforms (`u_clueOn`, `u_clueShape`, `u_cluePattern`, `u_clueCell`) and the end of `main`: the
+// linear colour `pp_shadeLinear(…)` (with the highlight strength of the fragment's code in 15 … 17, the gate of 7, 9,
+// 10) is multiplied, only while `u_clueOn > 0.5` and the fragment carries a mark, by 1 − darkening ·
+// vc_clueSurface(v_world, n̂, u_clueCell, shape, pattern, antialias) with n̂ = vc_litNormalize(v_normal), darkening and
+// antialias `PrismClueSet.darkening` (0.45) and `.antialias` (0.08), after the class cap and before `pp_fitEncode`. The
+// mark: a source fragment of code 0 (the emitter) and a light fragment of code > 0 (a bead) take the draw's
+// `u_clueShape` and `u_cluePattern` (the packet's mark, `PrismClueSet.mark(.packet(p))`); a cage fragment of code > 0
+// takes plus crosshatch while its trap is lit (the decoded `lit`, `u_cages`) and plus dots otherwise; a ring fragment
+// of code > 0 diamond solid while its bead is full (the decoded `full`, `u_rings`) and diamond stripes otherwise
+// (`PrismClueSet.mark(.cageLit)`, `.cageDark`, `.ringFull`, `.ringDim` as `ClueShape` and `CluePattern` raw values
+// interpolated into the source); the harmonic marks and collar of a source (codes 1, 2) and code 0 of a cage, ring or
+// light carry none. Classes 0 … 10 are built from exactly the R03-G08-06 text (no clue text at all), so their sources
+// are byte-equal and the stills unchanged; 11 … 17 are appended to `programOrder` and to the program table. The solve
+// celebration rewrites `u_bead` (solved gain × factor) and `u_core` (ring core × factor) after the look
+// (`setCelebration(_:look:factor:)`); factor 1 writes the look's values.
 #if os(iOS)
 import PhasePrismScene
 import VisualCoreMath
@@ -126,13 +149,47 @@ enum PhasePrismShaders {
     static let highlightPrograms: [Int] = [cagesHighlightProgram, chambersHighlightProgram, sourcesHighlightProgram,
                                            ringsHighlightProgram]
 
+    // T-R03G0807-017: the clue variants.
+
+    /// Program class of the cages part while the clues are on (R03-G08-07: `PP_PROGRAM` 1 with `PRISM_CLUE`; plus
+    /// crosshatch on a lit trap, plus dots on a dark one).
+    static let cagesClueProgram: Int = 11
+    /// Program class of a source part while the clues are on (`PP_PROGRAM` 3 with `PRISM_CLUE`; the packet's mark on
+    /// the emitter).
+    static let sourcesClueProgram: Int = 12
+    /// Program class of the rings part while the clues are on (`PP_PROGRAM` 4 with `PRISM_CLUE`; diamond solid on a
+    /// full ring, diamond stripes on the others).
+    static let ringsClueProgram: Int = 13
+    /// Program class of a light part while the clues are on (`PP_PROGRAM` 5 with `PRISM_CLUE`; the packet's mark on
+    /// every bead).
+    static let lightsClueProgram: Int = 14
+    /// Program class of the highlighted cages part while the clues are on (`PP_PROGRAM` 1 with `PRISM_HIGHLIGHT` and
+    /// `PRISM_CLUE`).
+    static let cagesClueHighlightProgram: Int = 15
+    /// Program class of a highlighted source part while the clues are on (`PP_PROGRAM` 3 with `PRISM_HIGHLIGHT` and
+    /// `PRISM_CLUE`).
+    static let sourcesClueHighlightProgram: Int = 16
+    /// Program class of the highlighted rings part while the clues are on (`PP_PROGRAM` 4 with `PRISM_HIGHLIGHT` and
+    /// `PRISM_CLUE`).
+    static let ringsClueHighlightProgram: Int = 17
+
+    /// The clue variant classes 11 … 17 (R03-G08-07).
+    static let cluePrograms: [Int] = [cagesClueProgram, sourcesClueProgram, ringsClueProgram, lightsClueProgram,
+                                      cagesClueHighlightProgram, sourcesClueHighlightProgram,
+                                      ringsClueHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
     /// frame, cages, chambers, sources, rings and lights; then (R03-G08-06) the highlight variants of the cages,
     /// chambers, sources and rings (every part is opaque and depth tested, so a highlighted part drawn last covers the
-    /// same pixels; with nothing selected no part is in a variant class and the drawn classes are the R03-G08-05 ones).
+    /// same pixels; with nothing selected no part is in a variant class and the drawn classes are the R03-G08-05 ones);
+    /// then (R03-G08-07) the clue variants 11 … 17 (empty while the clues are off, so the drawn classes are the
+    /// R03-G08-06 ones).
     static let programOrder: [Int] = [backdropProgram, frameProgram, cagesProgram, chambersProgram, sourcesProgram,
                                       ringsProgram, lightsProgram, cagesHighlightProgram, chambersHighlightProgram,
-                                      sourcesHighlightProgram, ringsHighlightProgram]
+                                      sourcesHighlightProgram, ringsHighlightProgram, cagesClueProgram,
+                                      sourcesClueProgram, ringsClueProgram, lightsClueProgram,
+                                      cagesClueHighlightProgram, sourcesClueHighlightProgram,
+                                      ringsClueHighlightProgram]
 
     /// The program class of a part kind: frame → frame, cages → cages, chamber → chambers, source → sources,
     /// rings → rings, light → lights. Cost: O(1). Deterministic.
@@ -148,32 +205,62 @@ enum PhasePrismShaders {
     }
 
     /// The highlight variant of program class `program` (R03-G08-06): cages 1 → 7, chambers 2 → 8, sources 3 → 9,
-    /// rings 4 → 10; every other class (frame, lights, backdrop, a variant) unchanged. Cost: O(1). Deterministic.
+    /// rings 4 → 10; (R03-G08-07) cages clue 11 → 15, sources clue 12 → 16, rings clue 13 → 17; every other class
+    /// (frame, lights, the lights clue, backdrop, a highlight variant) unchanged. Cost: O(1). Deterministic.
     static func highlightVariant(of program: Int) -> Int {
         switch program {
         case cagesProgram: return cagesHighlightProgram
         case chambersProgram: return chambersHighlightProgram
         case sourcesProgram: return sourcesHighlightProgram
         case ringsProgram: return ringsHighlightProgram
+        // T-R03G0807-017: the clue variants keep their clue.
+        case cagesClueProgram: return cagesClueHighlightProgram
+        case sourcesClueProgram: return sourcesClueHighlightProgram
+        case ringsClueProgram: return ringsClueHighlightProgram
         default: return program
         }
     }
 
-    /// The `PP_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 1, 8 → 2, 9 → 3,
-    /// 10 → 4); every other class is its own. Cost: O(1). Deterministic.
+    /// The clue variant of program class `program` (R03-G08-07 research D9): cages 1 → 11, sources 3 → 12,
+    /// rings 4 → 13, lights 5 → 14, cages highlight 7 → 15, sources highlight 9 → 16, rings highlight 10 → 17; every
+    /// other class (frame, chambers, the chambers highlight, backdrop, a clue variant) unchanged, since only cages,
+    /// sources, rings and lights carry a clue. Cost: O(1). Deterministic.
+    static func clueVariant(of program: Int) -> Int {
+        switch program {
+        case cagesProgram: return cagesClueProgram
+        case sourcesProgram: return sourcesClueProgram
+        case ringsProgram: return ringsClueProgram
+        case lightsProgram: return lightsClueProgram
+        case cagesHighlightProgram: return cagesClueHighlightProgram
+        case sourcesHighlightProgram: return sourcesClueHighlightProgram
+        case ringsHighlightProgram: return ringsClueHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `PP_PROGRAM` of class `program`: a highlight or clue variant shades as its base class (7, 11, 15 → 1;
+    /// 8 → 2; 9, 12, 16 → 3; 10, 13, 17 → 4; 14 → 5); every other class is its own. Cost: O(1). Deterministic.
     static func baseProgram(of program: Int) -> Int {
         switch program {
-        case cagesHighlightProgram: return cagesProgram
+        case cagesHighlightProgram, cagesClueProgram, cagesClueHighlightProgram: return cagesProgram
         case chambersHighlightProgram: return chambersProgram
-        case sourcesHighlightProgram: return sourcesProgram
-        case ringsHighlightProgram: return ringsProgram
+        case sourcesHighlightProgram, sourcesClueProgram, sourcesClueHighlightProgram: return sourcesProgram
+        case ringsHighlightProgram, ringsClueProgram, ringsClueHighlightProgram: return ringsProgram
+        case lightsClueProgram: return lightsProgram
         default: return program
         }
     }
 
-    /// Whether class `program` defines `PRISM_HIGHLIGHT` (7, 8, 9, 10). Cost: O(1). Deterministic.
+    /// Whether class `program` defines `PRISM_HIGHLIGHT` (7, 8, 9, 10 and, R03-G08-07, 15, 16, 17). Cost: O(1).
+    /// Deterministic.
     static func isHighlightVariant(_ program: Int) -> Bool {
-        highlightPrograms.contains(program)
+        highlightPrograms.contains(program) || program == cagesClueHighlightProgram
+            || program == sourcesClueHighlightProgram || program == ringsClueHighlightProgram
+    }
+
+    /// Whether class `program` defines `PRISM_CLUE` (11 … 17; R03-G08-07). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        cluePrograms.contains(program)
     }
 
     // MARK: Uniform names
@@ -228,6 +315,19 @@ enum PhasePrismShaders {
     /// `float` the code the highlight covers: −1 the whole part, else a trap's or ring's code (R03-G08-06;
     /// `HighlightUniforms.code`); declared only by the highlight variants 7 … 10.
     static let highlightCodeUniform: String = HighlightUniforms.code
+    // T-R03G0807-017: the clue uniforms of the clue variants.
+    /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G08-07; `SurfaceClueUniforms.on`); declared only by
+    /// the clue variants 11 … 17.
+    static let clueOnUniform: String = SurfaceClueUniforms.on
+    /// `int` the `ClueShape` raw value of a source or light draw's packet mark (`SurfaceClueUniforms.shape`); declared
+    /// only by the clue variants 11 … 17 (the cages and rings variants choose the mark per fragment and ignore it).
+    static let clueShapeUniform: String = SurfaceClueUniforms.shape
+    /// `int` the `CluePattern` raw value of a source or light draw's packet mark (`SurfaceClueUniforms.pattern`);
+    /// declared only by the clue variants 11 … 17.
+    static let cluePatternUniform: String = SurfaceClueUniforms.pattern
+    /// `float` the clue cell size in world units (`SurfaceClueUniforms.cell`): `PrismClueSet.cell` of the part's kind
+    /// (packets 0.10, rings 0.06, cages 0.05); declared only by the clue variants 11 … 17.
+    static let clueCellUniform: String = SurfaceClueUniforms.cell
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -587,12 +687,116 @@ enum PhasePrismShaders {
         """
     }
 
+    // MARK: Clue text (T-R03G0807-017)
+
+    /// A mark's (`ClueShape`, `CluePattern`) raw values as GLSL int literals.
+    private typealias ClueCodes = (shape: String, pattern: String)
+
+    /// The (`ClueShape`, `CluePattern`) raw values of `kind`'s mark (`PrismClueSet.mark`) as GLSL int literals
+    /// (R03-G08-07 research D4). Cost: O(1). Deterministic.
+    private static func clueCodes(_ kind: PrismClueKind) -> ClueCodes {
+        let mark: SurfaceClueMark = PrismClueSet.mark(kind)
+        return ("\(mark.shape.rawValue)", "\(mark.pattern.rawValue)")
+    }
+
+    /// The clue declarations of the variants 11 … 17 (R03-G08-07; inside `#ifdef PRISM_CLUE`): the include of
+    /// `vc/clue3d.glsl` and the four `SurfaceClueUniforms` uniforms (shape and pattern read by the sources and lights
+    /// variants; the cages and rings variants choose the mark per fragment, and their compiler removes the two).
+    private static var clueDeclarations: String {
+        """
+        #ifdef PRISM_CLUE
+        #include "vc/clue3d.glsl"
+        uniform float \(clueOnUniform);
+        uniform int \(clueShapeUniform);
+        uniform int \(cluePatternUniform);
+        uniform float \(clueCellUniform);
+        #endif
+
+        """
+    }
+
+    /// The clue ending of `main` in the variants 11 … 17 (R03-G08-07; see the file header): under `PRISM_CLUE` the
+    /// linear colour (with the highlight strength of the fragment's code under `PRISM_HIGHLIGHT`, the R03-G08-06
+    /// gate: hs ≤ 0 is the six-argument colour), darkened by 1 − darkening · coverage while `u_clueOn > 0.5` and the
+    /// fragment carries a mark, then `pp_fitEncode`; otherwise the R03-G08-06 ending (`highlightGate` when
+    /// `highlight`, then the plain write). Cost: O(source length). Deterministic.
+    private static func clueEnding(highlight: Bool) -> String {
+        let cageLit: ClueCodes = clueCodes(.cageLit)
+        let cageDark: ClueCodes = clueCodes(.cageDark)
+        let ringFull: ClueCodes = clueCodes(.ringFull)
+        let ringDim: ClueCodes = clueCodes(.ringDim)
+        let darkening: String = lit(PrismClueSet.darkening)
+        let antialias: String = lit(PrismClueSet.antialias)
+        return """
+        #ifdef PRISM_CLUE
+        #ifdef PRISM_HIGHLIGHT
+            float hs = vc_highlightCovered(\(highlightUniform), \(highlightCodeUniform), code);
+            vec3 lin = pp_shadeLinear(cls, v_normal, v_toViewer, intensity, dial, layer, hs);
+        #else
+            vec3 lin = pp_shadeLinear(cls, v_normal, v_toViewer, intensity, dial, layer);
+        #endif
+            if (\(clueOnUniform) > 0.5) {
+                int clueShape = -1;
+                int cluePattern = 0;
+        #if PP_PROGRAM == 1
+                if (code > 0) {
+                    clueShape = lit ? \(cageLit.shape) : \(cageDark.shape);
+                    cluePattern = lit ? \(cageLit.pattern) : \(cageDark.pattern);
+                }
+        #elif PP_PROGRAM == 3
+                if (code == 0) {
+                    clueShape = \(clueShapeUniform);
+                    cluePattern = \(cluePatternUniform);
+                }
+        #elif PP_PROGRAM == 4
+                if (code > 0) {
+                    clueShape = full ? \(ringFull.shape) : \(ringDim.shape);
+                    cluePattern = full ? \(ringFull.pattern) : \(ringDim.pattern);
+                }
+        #elif PP_PROGRAM == 5
+                if (code > 0) {
+                    clueShape = \(clueShapeUniform);
+                    cluePattern = \(cluePatternUniform);
+                }
+        #endif
+                if (clueShape >= 0) {
+                    lin *= 1.0 - \(darkening) * vc_clueSurface(v_world, vc_litNormalize(v_normal), \
+        \(clueCellUniform), clueShape, cluePattern, \(antialias));
+                }
+            }
+            color = vec4(pp_fitEncode(lin), 1.0);
+        #else
+
+        """ + (highlight ? highlightGate : "") + """
+            color = vec4(pp_shade(cls, v_normal, v_toViewer, intensity, dial, layer), 1.0);
+        #endif
+        }
+
+        """
+    }
+
+    /// The `main` of a clue variant (11 … 17; R03-G08-07): `clueDeclarations`, the R03-G08-05 uniforms, the highlight
+    /// uniforms when `highlight`, the R03-G08-05 decoding and `clueEnding(highlight:)`. Cost: O(source length).
+    /// Deterministic.
+    private static func clueMain(highlight: Bool) -> String {
+        clueDeclarations + partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + clueEnding(highlight: highlight)
+    }
+
     /// The fragment program of part program class `program` (0 frame, 1 cages, 2 chambers, 3 sources, 4 rings,
     /// 5 lights): `header`, `#define PP_PROGRAM <program>`, `shadingFunction` and the decoding `main`, the R03-G08-05
     /// text byte for byte. For a highlight variant (7 … 10; R03-G08-06): `header`, `#define PP_PROGRAM <base>`,
-    /// `#define PRISM_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`.
-    /// Cost: O(source length). Deterministic.
+    /// `#define PRISM_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`. For a clue
+    /// variant (11 … 17; R03-G08-07, T-R03G0807-017): `header`, `#define PP_PROGRAM <base>`, `#define PRISM_HIGHLIGHT`
+    /// for 15 … 17, `#define PRISM_CLUE`, `shadingFunction`, `highlightFunction` for 15 … 17 and
+    /// `clueMain(highlight:)`; classes 0 … 10 keep their R03-G08-06 text. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
+        if isClueVariant(program) {
+            let highlight: Bool = isHighlightVariant(program)
+            return header + "#define PP_PROGRAM \(baseProgram(of: program))\n"
+                + (highlight ? "#define PRISM_HIGHLIGHT\n" : "") + "#define PRISM_CLUE\n" + shadingFunction
+                + (highlight ? highlightFunction : "") + clueMain(highlight: highlight)
+        }
         guard isHighlightVariant(program) else {
             return header + "#define PP_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
         }
@@ -646,15 +850,23 @@ enum PhasePrismShaders {
         case chambersHighlightProgram: return "phase-prism-chambers-highlight.frag"
         case sourcesHighlightProgram: return "phase-prism-sources-highlight.frag"
         case ringsHighlightProgram: return "phase-prism-rings-highlight.frag"
+        // T-R03G0807-017: the clue variants.
+        case cagesClueProgram: return "phase-prism-cages-clue.frag"
+        case sourcesClueProgram: return "phase-prism-sources-clue.frag"
+        case ringsClueProgram: return "phase-prism-rings-clue.frag"
+        case lightsClueProgram: return "phase-prism-lights-clue.frag"
+        case cagesClueHighlightProgram: return "phase-prism-cages-clue-highlight.frag"
+        case sourcesClueHighlightProgram: return "phase-prism-sources-clue-highlight.frag"
+        case ringsClueHighlightProgram: return "phase-prism-rings-clue-highlight.frag"
         default: return "phase-prism-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5 and (R03-G08-06) the highlight variants 7 … 10, the backdrop stages for 6. When the expansion fails the
-    /// unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index
-    /// outside 0 … 10 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
-    /// Deterministic.
+    /// 0 … 5, (R03-G08-06) the highlight variants 7 … 10 and (R03-G08-07) the clue variants 11 … 17, the backdrop
+    /// stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer build throws and the
+    /// drawing falls back (fail closed); an index outside 0 … 17 gives a fragment with an `#error` line (fail closed).
+    /// Cost: O(1) after the first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -662,11 +874,11 @@ enum PhasePrismShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The eleven programs (six part classes, the backdrop and, since R03-G08-06, the four highlight variants),
-    /// expanded once.
+    /// The eighteen programs (six part classes, the backdrop, since R03-G08-06 the four highlight variants and, since
+    /// R03-G08-07 T-R03G0807-017, the seven clue variants), expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms + highlightPrograms {
+        for program in partPrograms + highlightPrograms + cluePrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -771,6 +983,41 @@ enum PhasePrismShaders {
     @MainActor
     static func setHighlight(_ program: ShaderProgram, strength: Double, code: Int) {
         HighlightUniforms.set(program, strength: strength, code: code)
+    }
+
+    // T-R03G0807-017: the celebration and the clue writers.
+
+    /// The solve celebration factor as written (R03-G08-07 plan §Celebration): a non-finite `factor` gives 1, others
+    /// are clamped to 1 … 2. Cost: O(1). Deterministic.
+    static func celebrationFactor(_ factor: Double) -> Double {
+        factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// Writes the light glow of a part draw scaled by the solve celebration `factor` (R03-G08-07 plan §Celebration;
+    /// `GuideCelebration`), after `setLookUniforms`: the bead gain `u_bead` = (`look.beadBase`, `look.beadSpan`,
+    /// `look.solvedGain` · f) and the cores `u_core` = (`look.ringCore` · f, `look.sourceCore`, `look.pointerCore`)
+    /// with f = `celebrationFactor(factor)`, so the solved beads and the full rings brighten; factor 1 writes the
+    /// look's unchanged values (the same Double product, hence the same Float bits). A uniform the program lacks is
+    /// skipped. Cost: O(1). Deterministic.
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: PrismLook, factor: Double) {
+        let scale: Double = celebrationFactor(factor)
+        program.setIfPresent(beadUniform, SIMD3<Double>(look.beadBase, look.beadSpan, look.solvedGain * scale))
+        program.setIfPresent(coreUniform, SIMD3<Double>(look.ringCore * scale, look.sourceCore, look.pointerCore))
+    }
+
+    /// Writes the clue uniforms of a clue-class draw (R03-G08-07 research D9): `SurfaceClueUniforms.write` with
+    /// `kind`'s mark (`PrismClueSet.mark`) and cell (`PrismClueSet.cell`); nil writes the clue off (`u_clueOn` 0 and
+    /// the other three 0, fail closed). Every clue draw writes all four, so none inherits another's. Cost: O(1).
+    /// Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, kind: PrismClueKind?) {
+        guard let kind else {
+            SurfaceClueUniforms.write(program, shape: nil, pattern: .solid, cell: 0)
+            return
+        }
+        let mark: SurfaceClueMark = PrismClueSet.mark(kind)
+        SurfaceClueUniforms.write(program, shape: mark.shape, pattern: mark.pattern, cell: PrismClueSet.cell(kind))
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).

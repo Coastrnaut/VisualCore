@@ -161,7 +161,7 @@ test**: the CPU twin and the greyscale stills.
   actions and key table unchanged (the R03-G08-06 interaction suite requires each element value to be contained in
   `ringValue`; analyze amendment A1). The R03-G08-06 interaction suite runs unedited and its pinned interaction digest
   stays (`--name scene-host`). T-019 asserts the exact hints. — Verified 2026-12-11: run-check prism-host-1, R03-G08-06 interaction suite unedited and green, PROBE interaction-digest 84f45f7d…; hints asserted in PhasePrismFirstViewTests
-- [ ] T-R03G0807-017 [P] [US4] (agent F) `Experience/PhasePrismShaders.swift` and
+- [X] T-R03G0807-017 [P] [US4] (agent F) `Experience/PhasePrismShaders.swift` and
   `Experience/PhasePrismLitDrawing.swift` per research D9:
   - program classes `cagesClueProgram` 11, `sourcesClueProgram` 12, `ringsClueProgram` 13, `lightsClueProgram` 14
     (`#define PRISM_CLUE`), `cagesClueHighlightProgram` 15, `sourcesClueHighlightProgram` 16 and
@@ -171,7 +171,7 @@ test**: the CPU twin and the greyscale stills.
   - classes 0 … 10 unchanged after preprocessing (the R03-G08-05 and R03-G08-06 stills byte-identical);
   - `setClues(_ on:)` moves the clued parts into their clue class (or highlight clue class) and writes
     `SurfaceClueUniforms` per clued draw with the part's mark and cell; `setCelebration(factor:)` clamped to 1 … 2
-    (non-finite 1) scales the light glow; factor 1 writes the unchanged value.
+    (non-finite 1) scales the light glow; factor 1 writes the unchanged value. — Verified 2026-12-11: guide-27 (comment build error) failed; fixed; guide-27c and guide-26 exit 0: clue parity within 2/255, clue classes 11–17 drawn, LookParity green with the one I1 edit
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -191,23 +191,23 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0807-020 [P] (agent F) `Experience/PhasePrismGuideViews.swift`: `PhasePrismLevelListView` =
+- [X] T-R03G0807-020 [P] (agent F) `Experience/PhasePrismGuideViews.swift`: `PhasePrismLevelListView` =
   `LevelListView<PrismLevelRules>`, and `PhasePrismGuideView` = `GuidePanelView` with an internal `init()` using the
-  prefix "pp" (the Fountain file's shape).
-- [ ] T-R03G0807-021 (agent G) `ExperienceTests/PhasePrismGuideTests.swift`:
+  prefix "pp" (the Fountain file's shape). — Verified 2026-12-11: guide-27c and guide-26 exit 0, PROBE guide-view cells=100 locked=99
+- [X] T-R03G0807-021 (agent G) `ExperienceTests/PhasePrismGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the fallback with clues on;
   - clues: lit clue parity against `PrismShading` within 2/255 on pp-021 (cages, sources, rings, lights); clues off
     byte-identical; Reduce Motion frames 0.5 s apart identical (SC-006); the reduced glow graph equals the shared one;
     `PROBE progress-digest` equals the host's;
   - stills (with `VC_WRITE_STILLS`): the clue frames of pp-021, pp-061 and pp-082, the reduced celebration end frame of
-    pp-001 and the first view of pp-082 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0807-022 (lead) Simulator runs of `PhasePrismGuideTests`, `PhasePrismLookParityTests`,
+    pp-001 and the first view of pp-082 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-11: guide-27c and guide-26 exit 0 (32 tests in 4 suites each); progress digest 2ba4d16f… equals the host's
+- [X] T-R03G0807-022 (lead) Simulator runs of `PhasePrismGuideTests`, `PhasePrismLookParityTests`,
   `PhasePrismLitStillTests` and `PhasePrismInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name
-  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0807-023 (lead) Stills into `docs/apps/phase-prism/stills-guide/<runtime>/` with a SHA256SUMS file. Compare
+  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified 2026-12-11: guide-27 failed (string concatenation in a test comment); guide-27c and guide-26 exit 0; 14 of 14 lit and input stills re-rendered byte-equal on both runtimes
+- [X] T-R03G0807-023 (lead) Stills into `docs/apps/phase-prism/stills-guide/<runtime>/` with a SHA256SUMS file. Compare
   them with `scripts/compare_stills.py --dir docs/apps/phase-prism/stills-guide` (`--name stills-compare`, SC-005,
-  SC-008).
+  SC-008). — Verified 2026-12-11: run-check stills-compare exit 0, worst 0/255 over 5 stills; SHA256SUMS ok on both runtimes
 - [ ] T-R03G0807-024 [device] After ImplementationLock-100, on D1–D3, check Phase Prism:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;

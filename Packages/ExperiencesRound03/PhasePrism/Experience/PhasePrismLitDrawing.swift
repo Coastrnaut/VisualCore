@@ -61,6 +61,23 @@
 // through `HighlightUniforms.set(_:strength:code:)` (`PhasePrismShaders.setHighlight`). A ring or cage index the drawn
 // snapshot does not carry, or a chamber or source no part has, highlights nothing. The flat fallback draws no
 // highlight.
+//
+// Clues and celebration — feature R03-G08-07 T-R03G0807-017 (agent F) (FR-R03G0807-008; US4; research D4, D9; plan
+// §Per-fragment clue, §Celebration; contracts/guide.md §PhasePrismExperience (iOS)):
+// - `setClues(_:)` stores the clue switch; while on, the cages, source, rings and light parts are published in their
+//   clue classes 11, 12, 13 and 14 (`PhasePrismShaders.clueVariant(of:)`), or 15, 16 and 17 while the cages, a source
+//   or the rings are highlighted, and every clue draw writes the four `SurfaceClueUniforms`
+//   (`PhasePrismShaders.setClue`) with its part's mark and cell (`clueKind(for:)`): a source or light of packet p the
+//   mark of `.packet(p)` (cell 0.10); the rings the mark of `.ringDim` and the ring cell 0.06, the cages that of
+//   `.cageDark` and the cage cell 0.05 (their variants choose diamond solid or stripes and plus crosshatch or dots per
+//   fragment from `u_rings` and `u_cages`, the records `PrismClueSet.ringKinds` and `cageKinds` read); a packet
+//   outside 0 … `PrismStateUniforms.maxPackets` − 1 writes the clue off. The frame, the chambers and the backdrop
+//   carry no clue; with the clues off every part keeps its R03-G08-06 class and picture. The flat fallback draws no
+//   clue.
+// - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration`, clamped to 1 … 2, non-finite
+//   1); every part draw writes `u_bead` with the solved gain × factor and `u_core` with the ring core × factor after
+//   the look's (`PhasePrismShaders.setCelebration`), so the light glow of the solved crystal rises; factor 1 writes
+//   the look's unchanged values.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -151,6 +168,12 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
     var coded: [PrismLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
     var codings: Int { codedParts.codings }
+    /// Whether the cages, sources, rings and lights draw their colour-independent clues (internal; tests;
+    /// T-R03G0807-017); set by `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The solve celebration factor of every part draw (internal; tests; T-R03G0807-017), 1 … 2 (1 while nothing is
+    /// celebrated); set by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
     /// The selected dial, ring or cage whose part draws the highlight (internal; tests); nil for none. Set by
     /// `setHighlight(_:gain:)`.
     var highlighted: PrismSelection? { selectionHighlight.key }
@@ -243,6 +266,54 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
         let before: SelectionHighlight<PrismSelection> = selectionHighlight
         selectionHighlight.set(selection, gain: gain)
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// Turns the colour-independent clues on or off from the next frame on (R03-G08-07 FR-R03G0807-008; research D4,
+    /// D9; T-R03G0807-017): while on, every source emitter and every bead of packet p draws the packet's mark
+    /// (circle solid, triangle stripes, square dots for packets 1 … 3), every ring bead diamond solid while full and
+    /// diamond stripes otherwise, every cage plus crosshatch while lit and plus dots while dark; the cages in clue
+    /// class 11, the sources in 12, the rings in 13 and the lights in 14 (15, 16, 17 for a highlighted cages, source
+    /// or rings part); the frame and the chambers draw none. Only those parts change class (the shared drawing
+    /// rebuilds just their renderers; the meshes stay coded); no GL call is made here, and while the drawing falls back
+    /// to the flat picture no clue is drawn.
+    ///
+    /// Range: `on` false gives the R03-G08-06 classes and picture bit for bit. Cost: O(parts) when it changes, O(1)
+    /// otherwise. Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        if !handed.isEmpty { publishParts() }
+    }
+
+    /// Sets the solve celebration glow from the next frame on (R03-G08-07 plan §Celebration; T-R03G0807-017): every
+    /// part draw writes its bead gain `u_bead` = (`look.beadBase`, `look.beadSpan`, `look.solvedGain` · factor) and
+    /// its cores `u_core` = (`look.ringCore` · factor, `look.sourceCore`, `look.pointerCore`), so the solved beads and
+    /// the full rings brighten; `GuideCelebration` supplies the factor frame by frame. A uniform only: nothing is
+    /// rebuilt and no GL call is made here.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2; 1 writes the look's unchanged values.
+    /// Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = PhasePrismShaders.celebrationFactor(factor)
+    }
+
+    /// The clue kind whose mark and cell a clue draw of part `key` writes (internal; tests; T-R03G0807-017): a source
+    /// or light of packet p `.packet(p)` while 0 ≤ p < `PrismStateUniforms.maxPackets`; the rings `.ringDim` and the
+    /// cages `.cageDark` (their variants choose the mark per fragment, so only the cell is read); nil for every other
+    /// part, the backdrop and a packet outside the range (the clue is then written off). Cost: O(1). Deterministic.
+    nonisolated static func clueKind(for key: PrismLitKey) -> PrismClueKind? {
+        guard let kind = key.kind else { return nil }
+        switch kind {
+        case .source, .light:
+            guard key.index >= 0, key.index < PrismStateUniforms.maxPackets else { return nil }
+            return .packet(key.index)
+        case .rings:
+            return .ringDim
+        case .cages:
+            return .cageDark
+        case .frame, .chamber:
+            return nil
+        }
     }
 
     /// The highlight a draw of part (`kind`, `index`) writes (internal; tests): `highlight(_:strength:key:level:
@@ -437,16 +508,22 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
 
     /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 over the handed snapshot) in
     /// its program's highlight variant class (`PhasePrismShaders.highlightVariant(of:)`) and every other in its base
-    /// class (R03-G08-06). With nothing highlighted the list is the handed one unchanged. No GL call. Cost: O(parts).
+    /// class (R03-G08-06); while the clues are on, the cages, source, rings and light parts then move to their clue
+    /// variant (1 → 11, 3 → 12, 4 → 13, 5 → 14, 7 → 15, 9 → 16, 10 → 17; R03-G08-07 T-R03G0807-017). With nothing
+    /// highlighted and the clues off the list is the handed one unchanged. No GL call. Cost: O(parts).
     private func publishParts() {
         let selection: PrismSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
         let level: PhasePrismLevel = self.level
         let snapshot: PrismSceneSnapshot = self.snapshot
+        let cluesOn: Bool = self.cluesOn
         parts.update(handed.map { (part: LitPart<PrismLitKey>) -> LitPart<PrismLitKey> in
-            guard Self.highlight(selection, strength: strength, key: part.key, level: level,
-                                 snapshot: snapshot).strength > 0 else { return part }
-            let programClass: Int = PhasePrismShaders.highlightVariant(of: part.programClass)
+            var programClass: Int = part.programClass
+            if Self.highlight(selection, strength: strength, key: part.key, level: level,
+                              snapshot: snapshot).strength > 0 {
+                programClass = PhasePrismShaders.highlightVariant(of: programClass)
+            }
+            if cluesOn { programClass = PhasePrismShaders.clueVariant(of: programClass) }
             guard programClass != part.programClass else { return part }
             return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
         })
@@ -464,8 +541,9 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
     /// the look and the solved flag on every draw; the backdrop with depth writes off, its centre and half diagonal;
     /// parts with depth writes on, camera, beat and grid; the cages their flags, each chamber its dial, each source its
     /// packet's colour, the rings their flags, each light its packet's colour and 48 intensities; a highlight variant
-    /// (R03-G08-06) its base class's uniforms and its highlight strength and code. Called by the shared lifecycle after
-    /// it synced the parts (`LitPartRenderScene`).
+    /// (R03-G08-06) its base class's uniforms and its highlight strength and code; every part (R03-G08-07) the
+    /// celebrated bead gain and cores, and a clue variant its base class's uniforms and the clue uniforms of its part's
+    /// mark and cell. Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`).
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: PrismSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
@@ -483,6 +561,7 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
         let drawnLevel: PhasePrismLevel = level
         let selection: PrismSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: PhasePrismShaders.programOrder) { key, classIndex, program in
             PhasePrismShaders.setLookUniforms(program, look: look, states: state, palette: palette)
             if classIndex == PhasePrismShaders.backdropProgram {
@@ -495,6 +574,12 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
             PhasePrismShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             PhasePrismShaders.setBeat(program, beat: beat, look: look)
             PhasePrismShaders.setGrid(program, layers: layers, lanes: lanes)
+            // T-R03G0807-017 (plan §Celebration): the celebrated glow after the look's; factor 1 writes the look's.
+            PhasePrismShaders.setCelebration(program, look: look, factor: celebration)
+            if PhasePrismShaders.isClueVariant(classIndex) {
+                // T-R03G0807-017: a clue draw writes all four clue uniforms with its part's mark and cell.
+                PhasePrismShaders.setClue(program, kind: Self.clueKind(for: key))
+            }
             if PhasePrismShaders.isHighlightVariant(classIndex) {
                 // R03-G08-06: a variant draw writes its highlight (strength 0 over −1 when it no longer covers).
                 let lit: (strength: Double, code: Int) = Self.highlight(selection, strength: strength, key: key,

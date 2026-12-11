@@ -523,8 +523,9 @@ import VisualCoreTestSupport
                     "program \(pair.variant) is drawn (programOrder)")
         }
         let order: [Int] = PhasePrismShaders.programOrder
-        #expect(Set(order) == Set(0...10) && order.count == 11,
-                "programOrder holds the classes 0 … 6 and the highlight variants 7 … 10 once each: \(order)")
+        // R03-G08-07 (implement amendment I1): the clue variants 11 … 17 are appended after the highlight variants.
+        #expect(Set(order) == Set(0...17) && order.count == 18,
+                "programOrder holds the base classes, the highlight and the clue variants once each: \(order)")
         #expect(Array(order.prefix(Self.baseOrder.count)) == Self.baseOrder,
                 "the R03-G08-05 draw order is unchanged and the variants are appended: \(order)")
 
