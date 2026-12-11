@@ -211,8 +211,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0904-024 `--name script-tests` (`test_scripts.py`), run alone. — Verified 2026-12-11: run-check script-tests exit 0, run alone
 - [X] T-R03G0904-025 After the push, read the next `ci` run with `gh run list` and record its outcome (or its state,
   if still running) in research.md. — Verified 2026-12-11: 48804307505 success; 48826083673 queued at the close, state recorded in research.md
-- [ ] T-R03G0904-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0904-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-11: converge round 1 appended T-027 (done); round 2 converged; run-check catalog exit 0
 
 ## Traceability
 
