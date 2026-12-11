@@ -37,6 +37,86 @@ Canonical overrides:
   interference heightfield and animation (the visual signature) belong to R03-G09-05 and later.
 - **Device-only items:** frame time and memory on D1–D3 (after ImplementationLock-100). **Owner-only items:** none.
 
+## Clarifications
+
+### Session 2026-12-11
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `Mesh.extrusion(outline:depth:caps:)` (MeshShapes.swift) extrudes a simple closed XY outline along z from −depth/2
+  to +depth/2 (ear-clipped caps; refused for a self-intersecting or zero-area outline); `Mesh.translated(by:)` moves a
+  mesh; three round-three scene compilers already build closed parts with it.
+- `Mesh.tube(path:radius:sides:caps:closed:)` builds a closed tube along a closed loop (rotation-minimizing frames,
+  the seam joined); `Mesh.sphere(centre:radius:segments:)` has (2s + 1)² vertices; `Mesh.capsule(from:to:radius:
+  segments:minimumLength:)` is a closed capsule about any axis; `Mesh.bevelledBox` is closed after the weld by
+  position; `Mesh.merged` concatenates.
+- `SceneMeshBuild.closed` builds and validates a part with closure required; `SceneRowPlan.firstFitting` steps down
+  detail rows and throws `budget(tier:vertices:)` past the last row. The "Wave mathematics" budgets are (instances,
+  draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457, 48, 157,286; tier 2: 1,433, 48, 91,750; tier 3:
+  819, 48, 52,428.
+- `PolarWaveglassRim.radii`, `readout` (radii, crests, sweeps), `judge` (a `PolarJudgement` with `canonicalText`) and
+  `PolarWaveglassPuzzle(level:).isBoard(_:)` are public; `PolarSetting` holds `petals`, `amplitudes` and `twists`
+  per lens. The curriculum's levels have at most 4 lenses, 6 gates and 8 shards; base 33 … 194; window and band radii
+  8 … 319; the largest reachable radius (base + 16 · Σ largest allowed amplitude) is 49 … 370; 112 shards are less
+  than 4 radius units wide.
+
+- Q: Where does the disk sit in world space, and at what scale? → A: one radius unit is 1/64 world unit for every
+  level (511, the rules' largest radius, is 7.98). The disk lies in the plane z = 0 facing +z, centred on the origin;
+  spoke j points at the angle 15° · j counter-clockwise from +x. With R = (base + 16 · Σ largest allowed
+  amplitude) ÷ 64, the level's largest reachable radius in world units, lens i of L sits at
+  (0.9 (i − (L − 1) ÷ 2), −(R + 0.9), 0), so hubs never move when a dial turns. Rejected: a scale fitted to each level (equal radii would differ between
+  levels); hubs placed by the current rim (they would jump on every move).
+- Q: Which meshes make the frame, the disk, the rim, the lenses, the gates and the shards? → A:
+  - **Outline:** n samples per sector (the detail row); sample k of sector j at the angle 15° · (j + k ÷ n) with
+    radius (1 − k ÷ n) r(j) + (k ÷ n) r(j + 1 mod 24), all scaled by 1/64, so the 24 spoke points are exact and the
+    radius over each sector stays within its sweep.
+  - **Frame:** a hub sphere of radius 0.10 at (0, 0, 0.10) and per spoke a mark, a capsule of radius 0.02 from radius
+    R + 0.25 to R + 0.45 on its spoke at z = 0.
+  - **Disk:** the outline extruded with caps, depth 0.10 (z −0.05 … 0.05).
+  - **Rim:** a closed tube of radius 0.035 along the outline at z = 0.05 (the disk's front face), and per crest of the
+    readout a bead, a sphere of radius 0.08 at the crest's spoke point at z = 0.12.
+  - **Lens:** at its hub a centre, a sphere of radius 0.10 when the twist may change and a bevelled cube 0.18 (bevel
+    0.03, a lock) when fixed; a twist pointer, a capsule of radius 0.03 from the centre 0.28 towards the angle
+    15° · twist (the direction it turns the petals towards on the disk); `petals` petal marks on a ring of radius 0.22
+    at angles 90° + 60° · k (spheres of radius 0.04 when the petals may change, bevelled cubes 0.07 when fixed);
+    `amplitude` amplitude marks in a column under the hub from y − 0.38, spacing 0.10 (the same sphere-or-cube rule).
+  - **Gates:** per gate a post, a capsule of radius 0.035 on its spoke at z = 0.14 between the radii lo and hi scaled,
+    lengthened about its middle to at least 0.12 (counterexample 2).
+  - **Shards:** per shard a band, the annular sector between radii lo and hi over its sector (n + 1 points per arc)
+    extruded with caps at depth 0.04 and centred at z = 0.09, widened about its middle to at least 0.06 world units.
+  Shapes merged into one part never share a position. Rejected: the smooth cosine sum between spokes
+  (counterexample 1); colour for fixed or adjustable dials; posts and bands of their exact length when shorter than
+  the minimum (counterexample 2).
+- Q: What detail does each tier use, and does the largest scene fit? → A:
+  - **Detail rows** (samples per sector, tube sides, sphere segments, capsule segments, bevel segments): tier 0:
+    8, 12, 6, 4, 3; tier 1: 6, 10, 5, 3, 2; tier 2: 4, 8, 4, 3, 2; tier 3: 2, 6, 3, 2, 1.
+  - **Estimate** for the largest level the rules allow (4 lenses each of 6 petals and amplitude 4, 12 gates,
+    24 shards, 12 crests) at tier 0: about 6,800 (lenses) + 2,600 (rim tube) + 2,600 (shards) + 1,700 (beads) +
+    1,700 (frame) + 1,200 (disk) + 1,000 (gates) ≈ 17,600 vertices, below tier 3's 52,428. The planning probe
+    measures the curriculum's largest scene; the step-down exists for safety and is tested with a reduced budget.
+- Q: What exactly is recorded, and what is the digest? → A: the rim: the 24 radii and the crest spokes; per lens:
+  index, petals, amplitude, twist and three flags (petals, amplitude, twist may change); per gate: gate, spoke, lo,
+  hi, radius, crest (0 or 1) and holds (crest and lo ≤ radius ≤ hi); per shard: shard, sector, lo, hi, swept low,
+  swept high and crossed (the sweep meets lo … hi); the scene's judgement text. The digest is SHA-256 over the header
+  "pw-scene 1\n<tier> <detail row>\n", per part "<kind> <index> <mesh digest> <records>\n" and a final
+  "judgement <text>\n". Rejected: digesting floats of the records (they are integers).
+- Q: Where do the pieces live, and how are stills captured? → A:
+  - A new pure target `PolarWaveglassScene` (host-testable; it depends on PolarWaveglassCore, VisualCoreScenes and
+    VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `PolarWaveglassExperience` holds the drawing on the shared `PartMeshDrawing`, with test targets
+    `PolarWaveglassSceneTests` (host and simulators) and `PolarWaveglassExperienceTests` (simulators).
+  - Stills: pw-001, pw-021, pw-041, pw-061 and pw-081 at their target settings, tier 0, drawn off screen at 256 × 256
+    with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/polar-waveglass/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles (linear
+    RGBA, shared Lambert `MeshRenderer`, clear black): frame (0.70, 0.78, 0.92, 1), disk (0.62, 0.80, 0.95, 1), rim
+    (1.00, 0.95, 0.80, 1), lenses (0.85, 0.85, 1.00, 1), gates (0.55, 0.95, 0.70, 1), shards (0.95, 0.55, 0.55, 1).
+  - The polar outline sampler and the annular-sector outline are candidates for VisualCore; the plan's copy check
+    (research D0) decides whether a second game would copy them.
+- Not applicable here: camera and gesture timing (R03-G09-06), shading, glass, emissive colour and the interference
+  heightfield (R03-G09-05), versioned persistence (R03-G09-07), the level catalog (R03-G09-03, stored). D3 resource
+  caps: the tier budgets above; device measurement waits for ImplementationLock-100.
+
 ## Product meaning
 
 The player looks at a glass disk lying face-on. Its rim is a closed petal curve: at each of 24 spokes it stands at the
@@ -179,10 +259,10 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   and colour role, plus the rim, lens, gate and shard records, the judgement text, the tier, the detail row used, the
   bounding sphere and a digest. It MUST NOT read time, randomness, GPU state or UIKit.
 - **FR-R03G0904-002**: World positions MUST use one fixed scale from radius units to world units for every level, so
-  equal radii look equal in every level: the disk centred on the origin in the plane z = 0 facing +z, spoke j at the
-  angle 15° · j counter-clockwise from +x, and the lens hubs in a row below the disk at a fixed spacing by lens index,
-  placed by the level's largest reachable radius so they do not move when a dial turns (proposal; exact numbers in
-  Clarifications).
+  equal radii look equal in every level: one radius unit is 1/64 world unit; the disk centred on the origin in the
+  plane z = 0 facing +z, spoke j at the angle 15° · j counter-clockwise from +x; lens i of L at
+  (0.9 (i − (L − 1) ÷ 2), −(R + 0.9), 0) with R the level's largest reachable radius in world units, so hubs do not
+  move when a dial turns (Clarifications).
 - **FR-R03G0904-003**: The frame MUST be one closed part depending on the level only: a hub at the centre and one
   spoke mark per spoke at a radius outside the largest reachable rim, so the 24 spokes are visible on every setting.
 - **FR-R03G0904-004**: The disk MUST be one closed part: the outline of the rim extruded to a fixed thickness, the rim
@@ -228,7 +308,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - **Scene part**: kind (frame, disk, rim, lens, gates, shards), index, mesh, colour role and its records.
 - **Scene snapshot**: the parts in order, the rim, lens, gate and shard records, the judgement text, the tier, the
   detail row, the bounding sphere and the digest.
-- **Detail table**: per tier, the samples per sector and the segment counts of the shared builders.
+- **Detail table**: per tier, the samples per sector, tube sides and the segment counts of the shared builders
+  (Clarifications).
 - **Level mesh cache**: the meshes that depend on the level and detail row only, keyed by level fingerprint and row,
   and the lens parts keyed by (row, lens, dials).
 
