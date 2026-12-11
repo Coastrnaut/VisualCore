@@ -82,7 +82,7 @@ public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-
 }
 ```
 
- holds domain indices of the variables in  order, the shape  and
- take. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
+`prefix` holds domain indices of the variables in `variables(level)` order, the shape `ProductSearch.run` and
+`RefutationChecker.verify` take. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
 moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in the order of spec §Invalid
 action: level ended, stale tick, unknown control, bad direction, fixed dial, budget exhausted.
