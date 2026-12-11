@@ -106,3 +106,11 @@ public enum PolarWaveglassReplay {
 - **`verifyCertificate`** requires domain sizes `domain(level, v).count` per variable, judges a dead end (prefix, c)
   with `PolarWaveglassRim.violates(level, prefix:, constraint: c)`, a solution as a full-length vector that
   `setting(_:values:)` builds and whose `firstViolation` is nil, and returns `RefutationChecker.verify`'s count.
+
+Convergence amendment (2026-12-11, T-R03G0902-016): `solve` maps a refusal of the shared `ProductSearch.run` other
+than its budget refusal to `.undecided(work: 0)` instead of trapping (fail closed: no verdict). With domains of the
+level ranges, at most 12 variables, the budget checked first and the keep limit 65,536, no such refusal is expected;
+the mapping exists so that a later change of the shared search cannot crash the game. A budget refusal still throws
+`PolarSolverError.budget(budget)`. `verifyCertificate` refuses wrong domain sizes before calling the checker
+(`RefutationError.size`), and its judges treat a prefix longer than the variable count as not violated and a vector
+of the wrong length as not solving.

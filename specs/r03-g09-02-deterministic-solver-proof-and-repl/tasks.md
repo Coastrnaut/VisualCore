@@ -182,7 +182,7 @@ Coverage:
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0902-016 Record in `contracts/polar-waveglass-solver.md`, with a dated convergence amendment, that
+- [X] T-R03G0902-016 Record in `contracts/polar-waveglass-solver.md`, with a dated convergence amendment, that
   `solve` maps a shared-search refusal other than its budget refusal to `.undecided(work: 0)` instead of trapping
   (shipped in `PolarWaveglassSolver.swift`), per plan §fail-closed paths (partial); evidence `documented-api-r2` and
-  `docs-r2` checks.
+  `docs-r2` checks. — Verified 2026-12-11: contract carries a dated convergence amendment (undecided(work: 0) for a non-budget search refusal; verifyCertificate's size and length guards); documented-api-r2 and docs-r2 exit 0
