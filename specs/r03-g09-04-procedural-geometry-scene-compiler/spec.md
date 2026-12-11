@@ -112,8 +112,9 @@ facts were checked read-only:
     `docs/apps/polar-waveglass/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles (linear
     RGBA, shared Lambert `MeshRenderer`, clear black): frame (0.70, 0.78, 0.92, 1), disk (0.62, 0.80, 0.95, 1), rim
     (1.00, 0.95, 0.80, 1), lenses (0.85, 0.85, 1.00, 1), gates (0.55, 0.95, 0.70, 1), shards (0.95, 0.55, 0.55, 1).
-  - The polar outline sampler and the annular-sector outline are candidates for VisualCore; the plan's copy check
-    (research D0) decides whether a second game would copy them.
+  - The polar outline sampler and the annular-sector outline were candidates for VisualCore. The plan's copy check
+    (research D0) found `MeshOutline.annularSector` already shared, and Harmonic Archipelago's crown repeating the
+    polar outline, so `MeshOutline.polar(radii:samples:from:)` is lifted and the crown adopts it byte-identically.
 - Not applicable here: camera and gesture timing (R03-G09-06), shading, glass, emissive colour and the interference
   heightfield (R03-G09-05), versioned persistence (R03-G09-07), the level catalog (R03-G09-03, stored). D3 resource
   caps: the tier budgets above; device measurement waits for ImplementationLock-100.
@@ -347,7 +348,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   most 24 crest beads (in fact at most 12, since two neighbouring spokes cannot both be crests).
 - **Memory**: a scene holds at most its tier's vertex budget (tier 0: 262,144 vertices, at 64 bytes per CPU vertex at
   most 16.8 MB); the largest curriculum scene is expected far below it. The cache holds one set of level meshes per
-  detail row and the lens parts seen. GPU copies are released on a memory warning (FR-011).
+  detail row and at most 256 lens parts per row, the oldest dropped first. GPU copies are released on a memory
+  warning (FR-011).
 - **Accessibility**: lens dials, crests, gates and shards are told apart by shape, count, direction and place, never
   by colour alone; holding gates and crossed shards are recorded here and shown by R03-G09-05 with a colour-free cue;
   this feature has no controls or text; Reduce Motion is honoured by R03-G09-05 and R03-G09-07, since this scene has
@@ -384,12 +386,14 @@ the same inputs.
 This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: it must call the shared extrusion,
 tube, band, sphere, capsule, box, merge, validation, bounds and batch-planning functions and the shared scene helpers,
 not copy them. It is also rejected if it adds a private copy of the coverage mask or of the part drawing, reuses
-another game's scene types, or keeps a private helper another game would copy (for example a polar outline sampler or
-an annular-sector outline) instead of lifting it to VisualCore; the plan decides each candidate with a copy check.
+another game's scene types, or keeps a private helper another game would copy instead of lifting it to VisualCore:
+the polar outline is lifted as `MeshOutline.polar` and adopted by Harmonic Archipelago's crown, and the shard bands
+use the shared `MeshOutline.annularSector` (plan research D0).
 
 ## Exit gates
 
-Host tests of the scene compiler and any lifted helper; the same tests on iOS 27.2 and 26.5 with equal digests; the
+Host tests of the scene compiler and of `MeshOutline.polar`; Harmonic Archipelago's tests unchanged with its
+package manifest refreshed; the same tests on iOS 27.2 and 26.5 with equal digests; the
 stills test on both simulators; the CI command locally; the API baseline (if VisualCore changes); the reference
 regression in two chunks (VisualCore changes); docs check; script tests; converge clean; seal and record.
 
@@ -402,9 +406,11 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneProbeTests.swift` — the planning probe.
 - `Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassStillTests.swift` — stills.
-- Any lifted helper in `Packages/VisualCore/Sources/VisualCoreScenes/` with its tests and API baseline lines, only if
-  the plan's copy check finds logic a second game would copy.
-- Edits: `Package.swift` (the new targets). The CI filter of round-three half b already matches `PolarWaveglass`.
+- `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Polar.swift` — the shared polar outline (plan research
+  D0, D1), with `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlinePolarTests.swift`.
+- Edits: `Package.swift` (the new targets); `HarmonicArchipelagoSceneCompiler.swift` (the crown adopts the shared
+  outline); `docs/api/visualcore-public-api.txt`; `docs/apps/harmonic-archipelago/package-manifest.json`. The CI
+  filter of round-three half b already matches `PolarWaveglass`.
 
 ## Assumptions
 
