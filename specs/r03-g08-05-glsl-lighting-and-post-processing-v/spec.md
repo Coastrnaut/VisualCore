@@ -52,6 +52,61 @@ Canonical overrides:
   `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's `PhasePrismCrystal` (`seenPhase`, `readout`,
   `judge`) through the snapshot's records.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitShading.base/specular(normal:toViewer:light:)`, `luminance`,
+`capLuminance(_:cap:)`, `fitted` and `encode`; `GlassShading.facing`, `rim`, `film(cosTheta:thicknessNm:filmIndex:
+strength:)` (zero for strength ≤ 0), `tint(white:colour:share:)` and `colour(tint:albedo:lit:specular:…)`, twin of
+`vc_glassColour`; `VertexCode.coded(_:runs:scale:)` (scale ≤ 256) with `VertexCodeRun(count:code:)` and
+`code(uvx:scale:)`; `TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`, `maxStep` and
+`reducedBeat`; `RadialGradient(inner:outer:radius:falloff:)`. The R03-G08-04 layouts (verified from
+`PhasePrismSceneCompiler`): a chamber part merges its body box, then `arm` arm-mark spheres, then the hub sphere or
+lock box, then the pointer capsule; a source part merges the emitter sphere, `harmonic` mark spheres, then the collar
+band when the packet is adjustable; a light part merges one sphere per facet with n > 0, layers 1 … L outer, lanes
+inner (every sphere of one detail row has 4s² + 1 vertices); the rings part one band per bead in packet then bead
+order; the cages part four capsule bars per trap in trap order.
+
+- Q: How does a light, ring, cage, chamber or source vertex tell the shader which piece it belongs to? → A: by the
+  R03-G08-04 merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one
+  piece built with the compiler's own call and detail row): light code f + 1 with f = (k − 1) · lanes + l for the
+  sphere of facet (k, l) (scale 64; at most 48 facets; dark facets have no run), rings code r + 1 per ring (scale 16;
+  at most 10), cages code t + 1 per trap's four bars (scale 8; at most 6), chamber code 0 body, 1 arm marks, 2 hub or
+  lock, 3 pointer (scale 8), source code 0 emitter, 1 harmonic marks, 2 collar (scale 8). Totals that do not match are
+  the edge case "part codes cannot be built". Rejected: codes from vertex positions (beads of neighbouring facets are
+  close at coarse rows; the order is exact) and one part per bead (up to 144 more draw calls).
+- Q: How do the exact facet intensities reach the shader? → A: per light draw a uniform array of 48 floats
+  `u_intensity[f]` = n ÷ 4^k from the snapshot's light record (row-major, the record's own layout; 0 for a dark
+  facet), indexed by the decoded facet code; numerators up to 4^8 = 65,536 and their quotient by a power of two are
+  exact in 32-bit floats. The CPU twin reads the same record. Rejected: the intensity baked into uv.x (a second
+  encoding beside the part code, and a light copy that changes when only the look changes) and recomputing the
+  readout on the GPU (shaders only portray truth).
+- Q: Which parts glow, and in which colours? → A: light beads emit their packet's colour (packet 0 cyan
+  (0.25, 0.85, 1.0), 1 magenta (1.0, 0.35, 0.85), 2 amber (1.0, 0.70, 0.25)) times beadBase + beadSpan · √t times
+  the shimmer gain, times `solvedGain` when solved; full rings emit gold (1.0, 0.80, 0.35) times `ringCore`, dim rings
+  are dim gold capped at linear luminance 0.25; lit cages red (1.0, 0.20, 0.15) by `cageTint`, capped below the glow's
+  soft start, dark cages lit silver metal; chamber bodies glass through `GlassShading` with the film of their dial
+  (four look thicknesses), arm marks and hubs pale glass, locks and frame lit metal, the pointer soft white times
+  `pointerCore`; sources' emitters their packet colour times `sourceCore`, marks and collar pale metal. Pointer,
+  sources and unsolved beads stay below the soft start; only full rings and solved beads reach the glow. Rejected:
+  glowing cages (a lit trap would bloom like a goal) and colour-only packet identity (packets already differ in depth).
+- Q: At which settings are the lit stills drawn? → A: the five curriculum levels (pp-001, pp-021, pp-041, pp-061,
+  pp-081) at their target settings (every ring full, no cage lit, solved), tier 0, beat 0, 256 × 256, stored per
+  runtime under `docs/apps/phase-prism/stills-lit/<runtime>/`, each runtime's PNGs within 2/255 per channel of the
+  other's; the dim-ring check uses the first of the five whose start setting leaves a ring dim, and the lit-cage check
+  the first curriculum entry, in curriculum order, whose start setting lights a trap, both drawn but not stored (if no
+  entry's start lights a trap, the cage check runs in the CPU twin only and the reason is recorded). Rejected: start
+  settings for the stored stills (the solved blaze and full rings would not show) and byte equality across runtimes
+  (the blur's float rounding is not guaranteed equal).
+- Q: What, if anything, moves to VisualCore? → A: nothing expected: the coding, film, wave, gradient, glow, look
+  encoding and lit drawing pieces are all shared already, and the facet glow rule (base + span · √t over exact
+  intensities), the packet colours and the ring and cage states are Phase Prism's own. The copy check at plan
+  confirms it against the round-three look files; a piece it finds that a second game would copy goes to VisualCore
+  with tests, an API baseline update and the reference regression. Rejected: lifting the facet glow (no other game
+  has facet intensities) and a Phase Prism copy of any shared piece (owner ruling 2026-12-03).
+
 ## Product meaning
 
 The look is what makes Phase Prism recognisable: a dark crystal of glass chambers hangs in a violet night whose centre
@@ -207,6 +262,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   tier's graph fits the default quota.
 - A shader compile failure on a runtime: the drawing falls back to the flat `PhasePrismGeometryDrawing` of R03-G08-04
   and records the reason; nothing crashes.
+- No curriculum entry's start setting lights a trap: the lit-cage check runs in the CPU twin only and the reason is
+  recorded (clarification 4).
 - The part codes cannot be built for a part (a vertex that no rule places): that part is drawn lit untinted, the reason
   is recorded, and every other part still draws lit.
 
@@ -219,8 +276,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
 - **FR-R03G0805-002**: Each light part MUST be shaded as emissive beads: packet p's colour times a facet gain that is a
   monotone function of the exact facet intensity t = n ÷ 4^k, read per vertex through the facet's part code and the
-  packet's intensity uniforms (Part codes below); the gain MUST be raised by the look's solved gain when the judgement
-  is "solved" and, unsolved, MUST keep every bead below the glow threshold.
+  packet's intensity uniforms (clarifications 1 and 2); the gain MUST be raised by the look's solved gain when the
+  judgement is "solved" and, unsolved, MUST keep every bead below the glow threshold.
 - **FR-R03G0805-003**: The shimmer MUST be the shared `TravellingWave` gain along each packet's path (position = the
   facet row k divided by the level's layers), from an integer beat (frame index modulo the beat period) and never from
   wall-clock time, moving from the source row towards the last layer; Reduce Motion holds the beat at 0.
@@ -292,11 +349,11 @@ beadBase + beadSpan · √t (√t is the radius rule of R03-G08-04, so a brighte
 shimmer gain.
 
 **Part codes (proposal).** Light part: code f + 1 for a vertex of the sphere of facet f = (k − 1) · lanes + l, in the
-R03-G08-04 order of lit facets (scale 64; at most 48 facets); rings part: code r + 1 per ring in record order (scale
-16; at most 10 rings); cages part: code t + 1 per cage (scale 8; at most 6 cages); chamber part: code 0 body, 1 arm
-marks, 2 hub or lock, 3 pointer (scale 8); source part: code 0 emitter, 1 harmonic marks, 2 collar (scale 8). Run
-lengths are the exact vertex counts of one piece built with the compiler's own call and detail row; the decode is the
-shared one.
+R03-G08-04 order of lit facets (scale 64; at most 48 facets); rings part: code r + 1 per ring in record order (scale 16;
+at most 10 rings); cages part: code t + 1 for the four bars of trap t (scale 8; at most 6 cages); chamber part: code 0
+body, 1 arm marks, 2 hub or lock, 3 pointer (scale 8); source part: code 0 emitter, 1 harmonic marks, 2 collar (scale
+8). Run lengths are the exact vertex counts of one piece built with the compiler's own call and detail row; the decode
+is the shared one.
 
 ### Key Entities
 
