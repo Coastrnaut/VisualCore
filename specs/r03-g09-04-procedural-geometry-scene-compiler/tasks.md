@@ -27,8 +27,10 @@
   of equal petals and amplitude with twists 12 ÷ petals apart (a constant rim, no crest); pw-033 at its start (a
   plateau at gate 0's spoke 1); a gate window lo = hi; two shards on one sector with touching bands (10 … 20 and
   20 … 30); a fixed lens (one allowed petals, one allowed amplitude, twist fixed) and an adjustable one; a
-  `certifiedImpossible` level; the rules maximum (4 lenses, 12 gates, 24 shards, adjustable dials kept within the
-  core's 1,000,000-setting cap); synthetic small budgets for the fallback. No random draw is used; every test is
+  `certifiedImpossible` level; the rules maximum (analysis A1: base 255; 4 lenses at 6 petals with amplitudes 4, 4, 4,
+  3 (Σ 15, the most the radius floor allows); lens 0 adjustable in petals 1 … 6, amplitude 1 … 4 and twist, lens 1
+  in twist, lens 2 in petals, lens 3 fixed: 576 · 24 · 6 = 82,944 settings, within the core's 1,000,000 cap; 12 gates;
+  24 shards, one per sector); synthetic small budgets for the fallback. No random draw is used; every test is
   deterministic.
 - **Lessons carried from R03-G08-04's convergence:** whole lens parts are cached by (row, lens, petals, amplitude,
   twist) with a test that an unchanged lens part is reused; the digest ends with the "judgement <text>" line; a

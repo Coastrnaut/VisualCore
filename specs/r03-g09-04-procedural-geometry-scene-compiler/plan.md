@@ -47,7 +47,7 @@ encoder and coverage mask are the shared ones.
   asserted); the 800-scene sweep inside the 30 s class limit.
 - **Constraints:** the "Wave mathematics" budgets of tiers 0 … 3; no GPU, time or randomness in the compiler; one
   writer per file.
-- **Scale:** at most 9 parts and draw calls (≤ 48). The largest scene the rules allow is about 17.6 k vertices at
+- **Scale:** at most 9 parts and draw calls (≤ 48). The largest scene the rules allow is about 17.5 k vertices at
   tier 0 (research D5); the probe T-R03G0904-002 confirms it before the rows are fixed.
 - **Memory budget:** a scene is bounded by its tier's vertex budget. Per row, the cache holds the level meshes and the
   lens parts seen (at most 4 lenses × 6 petals × 4 amplitudes × 24 twists = 2,304 keys, each under 2,000 vertices;

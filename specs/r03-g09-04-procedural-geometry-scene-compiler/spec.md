@@ -91,9 +91,10 @@ facts were checked read-only:
 - Q: What detail does each tier use, and does the largest scene fit? → A:
   - **Detail rows** (samples per sector, tube sides, sphere segments, capsule segments, bevel segments): tier 0:
     8, 12, 6, 4, 3; tier 1: 6, 10, 5, 3, 2; tier 2: 4, 8, 4, 3, 2; tier 3: 2, 6, 3, 2, 1.
-  - **Estimate** for the largest level the rules allow (4 lenses each of 6 petals and amplitude 4, 12 gates,
-    24 shards, 12 crests) at tier 0: about 6,800 (lenses) + 2,600 (rim tube) + 2,600 (shards) + 1,700 (beads) +
-    1,700 (frame) + 1,200 (disk) + 1,000 (gates) ≈ 17,600 vertices, below tier 3's 52,428. The planning probe
+  - **Estimate** for the largest level the rules allow (4 lenses of 6 petals with amplitudes 4, 4, 4 and 3 — the
+    radius floor base − 16 · Σ largest allowed amplitude ≥ 1 with base ≤ 255 allows Σ ≤ 15 (analysis A1) — 12 gates,
+    24 shards, 12 crests) at tier 0: about 6,700 (lenses) + 2,600 (rim tube) + 2,600 (shards) + 1,700 (beads) +
+    1,700 (frame) + 1,200 (disk) + 1,000 (gates) ≈ 17,500 vertices, below tier 3's 52,428. The planning probe
     measures the curriculum's largest scene; the step-down exists for safety and is tested with a reduced budget.
 - Q: What exactly is recorded, and what is the digest? → A: the rim: the 24 radii and the crest spokes; per lens:
   index, petals, amplitude, twist and three flags (petals, amplitude, twist may change); per gate: gate, spoke, lo,

@@ -75,7 +75,7 @@ one group per gate "<gate>,<spoke>,<lo>,<hi>,<radius>,<crest>,<holds>" joined by
 ## D5 — Detail rows and budget (spec clarification 3)
 
 Rows (samples per sector, tube sides, sphere segments, capsule segments, bevel segments): 0: 8, 12, 6, 4, 3;
-1: 6, 10, 5, 3, 2; 2: 4, 8, 4, 3, 2; 3: 2, 6, 3, 2, 1. The rules-maximum estimate is about 17,600 vertices at tier 0;
+1: 6, 10, 5, 3, 2; 2: 4, 8, 4, 3, 2; 3: 2, 6, 3, 2, 1. The rules-maximum estimate is about 17,500 vertices at tier 0 (analysis A1);
 the probe T-R03G0904-002 prints every curriculum scene's vertex count per tier and the largest, and a rules-maximum
 fixture's, before the rows are fixed. `SceneRowPlan.firstFitting` from the requested tier; past row 3
 `.budget(tier:vertices:)`.
