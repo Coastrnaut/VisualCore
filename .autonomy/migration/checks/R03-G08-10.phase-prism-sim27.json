@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/phase_prism_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/phase_prism_regression.py --only sim27",
+  "elapsed_seconds": 240.398,
+  "exit_code": 0,
+  "finished": "2026-12-11T11:32:30+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.phase-prism-sim27.log",
+  "log_sha256": "580f1f9e26162483c85f8bc2e33786a5ac7ef0089574d826d52ceca9ff5f12aa",
+  "name": "phase-prism-sim27",
+  "started": "2026-12-11T11:28:30+00:00",
+  "timed_out": false
+}

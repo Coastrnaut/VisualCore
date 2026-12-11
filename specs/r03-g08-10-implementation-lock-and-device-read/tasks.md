@@ -424,11 +424,11 @@ content shortfall; the host suite replays them twice.
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test`); the linked-products
   list already names the three products (edited with `project.yml` in T-025; analysis A14). Needs: T-023, T-025,
   T-032, T-035. — Verified 2026-12-11: script-tests exit 0 run alone (1342 tests, ledger tree unchanged 7d92d3a54cf642a2); the linked-products list names the three Phase Prism products
-- [ ] T-R03G0810-039 (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit 0 with
+- [X] T-R03G0810-039 (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit 0 with
   host, sim27, sim26, memory, stills and package PASS (each simulator run < 540 s; split by `--only` if near); the
   seven earlier commands `--only host`: `--name fountain-regression`, `locksmith-regression`, `spires-regression`,
   `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression` exit 0, one at a time.
-  Needs: T-033, T-038.
+  Needs: T-033, T-038. — Verified 2026-12-11: Phase Prism parts each PASS as their own run-check: phase-prism-host, phase-prism-sim27 and phase-prism-sim26 (4 golden + 210 + 155 incl. PhasePrismScenarioTests + 29 presenter and fault tests; stills unchanged), memory, phase-prism-stills, regression-package; fountain-, locksmith-, spires-, archipelago-, prism-, ripple-, helix-regression --only host exit 0, one at a time
 - [X] T-R03G0810-040 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
   `archipelago-package`, `spires-package` (each `python3 scripts/check_package_manifest.py --experience
   r03-g0N.<game>`) exit 0 with no rewrite; GL's and BF's pass as written in T-015 / T-016 (`locksmith-package`,
@@ -443,9 +443,9 @@ content shortfall; the host suite replays them twice.
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`) exit 0. Needs: T-012.
-- [ ] T-R03G0810-043 (lead) App rerun only if an app-linked source changed after T-028 (no rerun on an unchanged
+- [X] T-R03G0810-043 (lead) App rerun only if an app-linked source changed after T-028 (no rerun on an unchanged
   tree): `--name app-build-for-testing-2`, `app-unit-2`, `app-ui-2` as T-028 on sim-27.2 (iOS 26 app runs wait for
-  X-R03-G08); otherwise record "unchanged since T-028" with the tree comparison in the tick. Needs: T-033.
+  X-R03-G08); otherwise record "unchanged since T-028" with the tree comparison in the tick. Needs: T-033. — Verified 2026-12-11: unchanged since T-028: git diff c8e420fd7..HEAD -- Packages Apps project.yml is empty (only the two package READMEs changed in the working tree, not compiled); no app rerun
 - [ ] T-R03G0810-044 (lead) Documents: `README.md` R03-G08 row and date (R03-G08-10: a registered premium candidate
   until X-R03-G08, 141 scenarios, package manifest, device rows PP-D1 … PP-D8 pending; lifts C1 … C5);
   `Packages/VisualCore/README.md` (C1, C2, C4, C5 and adopters) and `Packages/VisualCoreRendering/README.md` (C3);
