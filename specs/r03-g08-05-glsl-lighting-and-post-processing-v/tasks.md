@@ -204,6 +204,12 @@
   throwing init, `sceneReason`, `setReduceFlashing(_:)`. Run `--name docs-2 -- python3 scripts/validate_docs.py` per
   contracts/look.md and data-model.md (partial) — Verified 2026-12-10: contracts/look.md and data-model.md name the implemented API (checked against the sources); run-check docs-2 exit 0.
 
+## Phase 10: Convergence
+
+- [ ] T-R03G0805-026 Bring research.md D3 to the tuned constants (beadSpan 0.28, solvedGain 2.5, ringCore 1.05) and
+  the measured luminances, pointing to plan.md §Implementation decisions for the reason (white fit, whole face-on
+  colour); run `--name docs-3 -- python3 scripts/validate_docs.py` per plan: implementation decisions (partial)
+
 ## Traceability
 
 | Requirement | Tasks |
