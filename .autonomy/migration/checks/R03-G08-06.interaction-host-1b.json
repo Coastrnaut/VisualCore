@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismInteractionTests/frontBead"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismInteractionTests/frontBead",
+  "elapsed_seconds": 12.623,
+  "exit_code": 1,
+  "finished": "2026-12-11T04:28:57+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.interaction-host-1b.log",
+  "log_sha256": "5e55b15162897a31a794e1f5a11d511c94faeb3d1c7896e050c3c7d94c3e2ec9",
+  "name": "interaction-host-1b",
+  "started": "2026-12-11T04:28:44+00:00",
+  "timed_out": false
+}

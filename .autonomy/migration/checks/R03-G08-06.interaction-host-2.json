@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismInteractionTests",
+  "elapsed_seconds": 36.919,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:31:09+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.interaction-host-2.log",
+  "log_sha256": "383069505f547c582bf1e19d0ac3fb575ed027bf5da977b8dc22b891a3b02499",
+  "name": "interaction-host-2",
+  "started": "2026-12-11T04:30:32+00:00",
+  "timed_out": false
+}

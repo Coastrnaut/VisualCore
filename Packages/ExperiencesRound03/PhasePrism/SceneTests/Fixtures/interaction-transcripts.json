@@ -1,0 +1,1556 @@
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "plus",
+      "level": "pp-001",
+      "name": "pp-001-plus",
+      "note": [
+        "Chamber 0 is the level's first adjustable chamber. Down on it, 30 pt of sweep (screen +x when its",
+        "hub circle is under the touch radius on screen, else clockwise round the hub): pending +1, the preview",
+        "is stepped(.chamber(0), +1); release sends one phase step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "longSweep",
+      "level": "pp-001",
+      "name": "pp-001-longSweep",
+      "note": [
+        "Chamber 0 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending count at +1 and the",
+        "release sends exactly one phase step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 120,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 0,
+        "index": 0
+      },
+      "kind": "returned",
+      "level": "pp-001",
+      "name": "pp-001-returned",
+      "note": [
+        "Chamber 0 swept 30 pt forward (+1 pending) and 30 pt back (count 0, preview gone); the release",
+        "sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": -1,
+        "index": 0
+      },
+      "kind": "minus",
+      "level": "pp-001",
+      "name": "pp-001-minus",
+      "note": [
+        "The level has no adjustable packet, so the minus intent is a phase sweep -1 of the first",
+        "adjustable chamber 0: pending -1, preview stepped(.chamber(0), -1) (the wrap on the ring of",
+        "4); release sends one phase step -1 at tick 1, 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "chamber 0 -1",
+          "points": 30,
+          "preview": "chamber 0 -1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "plus",
+      "level": "pp-021",
+      "name": "pp-021-plus",
+      "note": [
+        "Chamber 0 is the level's first adjustable chamber. Down on it, 30 pt of sweep (screen +x when its",
+        "hub circle is under the touch radius on screen, else clockwise round the hub): pending +1, the preview",
+        "is stepped(.chamber(0), +1); release sends one phase step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "longSweep",
+      "level": "pp-021",
+      "name": "pp-021-longSweep",
+      "note": [
+        "Chamber 0 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending count at +1 and the",
+        "release sends exactly one phase step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 120,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 0,
+        "index": 0
+      },
+      "kind": "returned",
+      "level": "pp-021",
+      "name": "pp-021-returned",
+      "note": [
+        "Chamber 0 swept 30 pt forward (+1 pending) and 30 pt back (count 0, preview gone); the release",
+        "sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": -1,
+        "index": 0
+      },
+      "kind": "minus",
+      "level": "pp-021",
+      "name": "pp-021-minus",
+      "note": [
+        "The level has no adjustable packet, so the minus intent is a phase sweep -1 of the first",
+        "adjustable chamber 0: pending -1, preview stepped(.chamber(0), -1) (the wrap on the ring of",
+        "4); release sends one phase step -1 at tick 1, 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "chamber 0 -1",
+          "points": 30,
+          "preview": "chamber 0 -1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 1
+      },
+      "kind": "plus",
+      "level": "pp-041",
+      "name": "pp-041-plus",
+      "note": [
+        "Chamber 1 is the level's first adjustable chamber. Down on it, 30 pt of sweep (screen +x when its",
+        "hub circle is under the touch radius on screen, else clockwise round the hub): pending +1, the preview",
+        "is stepped(.chamber(1), +1); release sends one phase step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 1 1",
+          "points": 30,
+          "preview": "chamber 1 1",
+          "selection": "chamber 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 1
+      },
+      "kind": "longSweep",
+      "level": "pp-041",
+      "name": "pp-041-longSweep",
+      "note": [
+        "Chamber 1 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending count at +1 and the",
+        "release sends exactly one phase step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 1 1",
+          "points": 120,
+          "preview": "chamber 1 1",
+          "selection": "chamber 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 0,
+        "index": 1
+      },
+      "kind": "returned",
+      "level": "pp-041",
+      "name": "pp-041-returned",
+      "note": [
+        "Chamber 1 swept 30 pt forward (+1 pending) and 30 pt back (count 0, preview gone); the release",
+        "sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 1 1",
+          "points": 30,
+          "preview": "chamber 1 1",
+          "selection": "chamber 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "harmonic.0 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "harmonic",
+        "direction": -1,
+        "index": 0
+      },
+      "kind": "minus",
+      "level": "pp-041",
+      "name": "pp-041-minus",
+      "note": [
+        "Packet 0 is the level's first adjustable packet (allowed list of 2 or more). Down on its source,",
+        "30 pt to the left: pending -1, the preview is stepped(.harmonic(packet: 0), -1) (cyclic in the",
+        "sorted allowed list); release sends one harmonic step -1 at tick 1, 1 move."
+      ],
+      "steps": [
+        {
+          "at": "source 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "source 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "source 0 -1",
+          "points": 30,
+          "preview": "source 0 -1",
+          "selection": "source 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "plus",
+      "level": "pp-081",
+      "name": "pp-081-plus",
+      "note": [
+        "Chamber 0 is the level's first adjustable chamber. Down on it, 30 pt of sweep (screen +x when its",
+        "hub circle is under the touch radius on screen, else clockwise round the hub): pending +1, the preview",
+        "is stepped(.chamber(0), +1); release sends one phase step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 1,
+        "index": 0
+      },
+      "kind": "longSweep",
+      "level": "pp-081",
+      "name": "pp-081-longSweep",
+      "note": [
+        "Chamber 0 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending count at +1 and the",
+        "release sends exactly one phase step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 120,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "chamber",
+        "direction": 0,
+        "index": 0
+      },
+      "kind": "returned",
+      "level": "pp-081",
+      "name": "pp-081-returned",
+      "note": [
+        "Chamber 0 swept 30 pt forward (+1 pending) and 30 pt back (count 0, preview gone); the release",
+        "sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30,
+          "preview": "chamber 0 1",
+          "selection": "chamber 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "harmonic.0 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "harmonic",
+        "direction": -1,
+        "index": 0
+      },
+      "kind": "minus",
+      "level": "pp-081",
+      "name": "pp-081-minus",
+      "note": [
+        "Packet 0 is the level's first adjustable packet (allowed list of 2 or more). Down on its source,",
+        "30 pt to the left: pending -1, the preview is stepped(.harmonic(packet: 0), -1) (cyclic in the",
+        "sorted allowed list); release sends one harmonic step -1 at tick 1, 1 move."
+      ],
+      "steps": [
+        {
+          "at": "source 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "source 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "source 0 -1",
+          "points": 30,
+          "preview": "source 0 -1",
+          "selection": "source 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.1 +1 1"
+        ],
+        "moves": 1
+      },
+      "kind": "edge",
+      "level": "pp-041",
+      "name": "pp-041-drift",
+      "note": [
+        "Counterexample 2: down on chamber 1, 30 pt of sweep (+1 pending), then three moves onto",
+        "chamber 2's point with x kept 18 pt right of the touch-down (x travel 18 of 24 rounds to +1);",
+        "the release steps chamber 1, taken at touch-down, never chamber 2."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 1 1",
+          "points": 30,
+          "selection": "chamber 1"
+        },
+        {
+          "chamber": 2,
+          "minTravel": 18,
+          "op": "drift",
+          "pending": "chamber 1 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "pp-041",
+      "name": "pp-041-second-finger",
+      "note": [
+        "Edge case: a second finger during a sweep discards the pending step (no action) and the pinch",
+        "takes over the camera; both releases send nothing."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 1 1",
+          "points": 30
+        },
+        {
+          "at": "empty",
+          "id": 2,
+          "op": "pointer",
+          "pending": "none",
+          "phase": "began",
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "op": "pointer",
+          "phase": "ended"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "pp-041",
+      "name": "pp-041-cancel",
+      "note": [
+        "Edge case: the system cancels the touch during a sweep of -1: the preview ends and no action",
+        "is sent."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "chamber 1 -1",
+          "points": 30,
+          "preview": "chamber 1 -1"
+        },
+        {
+          "op": "cancel",
+          "pending": "none",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 1,
+        "spoken": [
+          "@levelEndedSolved"
+        ]
+      },
+      "kind": "edge",
+      "level": "pp-001",
+      "name": "pp-001-ended-sweep",
+      "note": [
+        "Setup: chamber 0 from phase 1 to 2 (the target) and a commit: solved, play has ended. A sweep",
+        "on chamber 0 has nothing pending and explains once with the ended-level text; nothing sent."
+      ],
+      "setup": [
+        "chamber.0 +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 1 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-041",
+      "name": "pp-041-chamber-0-locked-drag",
+      "note": [
+        "Chamber 0 of pp-041 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 4 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-041",
+      "name": "pp-041-chamber-3-locked-drag",
+      "note": [
+        "Chamber 3 of pp-041 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 3",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 3"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 2 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-061",
+      "name": "pp-061-chamber-1-locked-drag",
+      "note": [
+        "Chamber 1 of pp-061 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 4 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-061",
+      "name": "pp-061-chamber-3-locked-drag",
+      "note": [
+        "Chamber 3 of pp-061 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 3",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 3"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 2 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-081",
+      "name": "pp-081-chamber-1-locked-drag",
+      "note": [
+        "Chamber 1 of pp-081 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Chamber 5 is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-081",
+      "name": "pp-081-chamber-4-locked-drag",
+      "note": [
+        "Chamber 4 of pp-081 is fixed (a lock instead of a hub; limit 0): the drag reports blocked",
+        "once (lockDial and the fixed-chamber text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "chamber 4",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "chamber 4"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Packet 1 has one harmonic"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-001",
+      "name": "pp-001-source-0-locked-drag",
+      "note": [
+        "Packet 0 of pp-001 has one allowed harmonic (limit 0): the drag reports blocked once (lockDial",
+        "and the one-harmonic text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "source 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "source 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Packet 1 has one harmonic"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pp-021",
+      "name": "pp-021-source-0-locked-drag",
+      "note": [
+        "Packet 0 of pp-021 has one allowed harmonic (limit 0): the drag reports blocked once (lockDial",
+        "and the one-harmonic text), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "source 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "source 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 -1 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [
+          "@levelEndedSolved"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-ended",
+      "note": [
+        "Setup solves pp-001 (phase 1 -> 2, commit); any later action is refused as levelEnded with the",
+        "solved ended-level text and no visible cue."
+      ],
+      "setup": [
+        "chamber.0 +1 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "action": "chamber.0 -1 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [],
+        "refusals": [
+          "staleTick none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-stale",
+      "note": [
+        "Setup accepts a step at tick 5; an undo at tick 3 is refused as staleTick: a caller timing fault,",
+        "no cue and nothing announced."
+      ],
+      "setup": [
+        "chamber.0 +1 5"
+      ],
+      "steps": [
+        {
+          "action": "undo 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.5 +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "unknownControl shakeDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-unknown",
+      "note": [
+        "pp-001 has one chamber; chamber 5 is refused as unknownControl (shakeDial)."
+      ],
+      "steps": [
+        {
+          "action": "chamber.5 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +2 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "badDirection shakeDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-direction",
+      "note": [
+        "A phase step of +2 is refused as badDirection (shakeDial)."
+      ],
+      "steps": [
+        {
+          "action": "chamber.0 +2 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Chamber 1 is fixed"
+        ],
+        "refusals": [
+          "fixedChamber lockDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-041",
+      "name": "pp-041-refuse-fixed",
+      "note": [
+        "Chamber 0 of pp-041 is fixed: refused as fixedChamber (lockDial)."
+      ],
+      "steps": [
+        {
+          "action": "chamber.0 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "harmonic.0 +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Packet 1 has one harmonic"
+        ],
+        "refusals": [
+          "harmonicLocked lockDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-harmonic",
+      "note": [
+        "Packet 0 of pp-001 allows one harmonic: refused as harmonicLocked (lockDial)."
+      ],
+      "steps": [
+        {
+          "action": "harmonic.0 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 -1 6"
+        ],
+        "moves": 5,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-budget",
+      "note": [
+        "Setup spends the budget of 5; a sixth step is refused as budgetExhausted",
+        "(flashBudget) with the shared no-moves text."
+      ],
+      "setup": [
+        "chamber.0 +1 1",
+        "chamber.0 -1 2",
+        "chamber.0 +1 3",
+        "chamber.0 -1 4",
+        "chamber.0 +1 5"
+      ],
+      "steps": [
+        {
+          "action": "chamber.0 -1 6",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToUndo"
+        ],
+        "refusals": [
+          "nothingToUndo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-undo",
+      "note": [
+        "An undo with an empty undo list: nothingToUndo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "undo 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToRedo"
+        ],
+        "refusals": [
+          "nothingToRedo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-refuse-redo",
+      "note": [
+        "A redo with an empty redo list: nothingToRedo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "redo 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "chamber.0 +1 6"
+        ],
+        "moves": 5,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pp-001",
+      "name": "pp-001-budget-release",
+      "note": [
+        "Setup spends the budget of 5. A sweep +1 on chamber 0 is released: the interaction sends the",
+        "step at tick 6 (it never pre-checks the budget, research D4), the rules refuse it as",
+        "budgetExhausted and the interaction answers flashBudget and the no-moves text; no retry."
+      ],
+      "setup": [
+        "chamber.0 +1 1",
+        "chamber.0 -1 2",
+        "chamber.0 +1 3",
+        "chamber.0 -1 4",
+        "chamber.0 +1 5"
+      ],
+      "steps": [
+        {
+          "at": "chamber 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "chamber 0 1",
+          "points": 30
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    844,
+    390
+  ]
+}

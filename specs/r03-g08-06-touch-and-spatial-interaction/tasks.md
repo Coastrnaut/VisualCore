@@ -93,76 +93,76 @@
   bit-equal to the R03-G08-05 output on every class; highlight > 0 raises luminance ≥ 0.05 (a saturated role where the
   sum would pass white), keeps the hue within 15°, respects `raisedCap`; scene and look digests unchanged
   (`--name look-host`). — Verified 2026-12-10: highlight path, highlightRole(_:look:packet:) (amendment I3) and look tests; look-host failed (chamber hue, a near-grey role), the test then checks near-grey added light for roles below saturation 0.10; look-host-2 exit 0 (53 tests), look digest 3c5f...c24a and scene digests unchanged.
-- [ ] T-R03G0806-011 [P] (agent D) `Scene/PhasePrismPicking.swift` per research D2, D3: pickables (chambers i,
+- [X] T-R03G0806-011 [P] (agent D) `Scene/PhasePrismPicking.swift` per research D2, D3: pickables (chambers i,
   sources 100 + p, lights 200 + p, rings 300, cages 400, frame 500), `elementPickables` (chambers i, sources 100 + p,
   rings 1000 + r and cages 2000 + t from `VertexCode.bounds` over `PrismPartCodes.coded(_:snapshot:level:)` at scales
   32 and 16), `pick` over `ScenePicker.touchHit` (frame not fallback-eligible), the ring, cage and facet split through
   `SceneNearest` (cages with z = 0; lit facets only), `twist(chamber:…)` over the camera form (axis −z, centre the hub
-  at z −0.64, radius 0.16), `target(_:level:setting:)`.
+  at z −0.64, radius 0.16), `target(_:level:setting:)`. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); picking 64/64 on pp-021, pp-041, pp-081 against the ray test (agent D's PhasePrismPicking; extra PrismControl.bead case).
 
 ## Phase 3: US1 — Sweep a dial (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0806-012 [P] [US1] (agent E) `SceneTests/PhasePrismInteractionTests.swift` and the fixtures: for pp-001,
+- [X] T-R03G0806-012 [P] [US1] (agent E) `SceneTests/PhasePrismInteractionTests.swift` and the fixtures: for pp-001,
   pp-021, pp-041 and pp-081, a phase sweep +1, a long phase sweep (one step), a sweep returned to 0, and a harmonic
   sweep −1 (pp-041, pp-081) or a phase sweep −1 (pp-001, pp-021) (16 of SC-001), each with the expected actions
   (control `chamber.<i>` or `harmonic.<p>`, direction) and final fingerprint after applying them through
   `PhasePrismPlay`; the drift counterexample (a sweep from chamber i over chamber j steps i); the preview equals
   `stepped` while pending and nil after release; a sweep right on chamber 0 of pp-001 gives +1 and a clockwise sweep
   round its hub at a close zoom gives +1 (research D3); a forged `commitAction` with count 2 or a fixed chamber gives
-  nil.
-- [ ] T-R03G0806-013 [US1] (agent D) `Scene/PhasePrismInteraction.swift` per contract and data-model.md over
+  nil. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); touchTranscripts 16 intents + 4 edge transcripts, sweepRight, clockwise at close zoom, commitAction fail-closed; fixture 38 transcripts.
+- [X] T-R03G0806-013 [US1] (agent D) `Scene/PhasePrismInteraction.swift` per contract and data-model.md over
   `TwistControlGesture<PrismControl>`, `SteppedCommit.unitStep`, `TwistGestureOutput.startsTwist`, M1, `stepped` and
   `PrismInputSettings` (`SceneInputRanges.firstRefusal`, `r3-g08.input`; `stepTravel` 8 … 64 default 24,
   `touchRadius` 22 … 44 default 22, `highlightGain` 0.0 … 1.0 default 0.5). Expected: T-012 passes
-  (`--name interaction-host-1`).
+  (`--name interaction-host-1`). — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0).
 
 ## Phase 4: US2 — Locked dials answer instead of moving (P1)
 
-- [ ] T-R03G0806-014 [P] [US2] (agent E) Blocked transcripts: a drag on each fixed chamber of pp-041, pp-061 and pp-081
+- [X] T-R03G0806-014 [P] [US2] (agent E) Blocked transcripts: a drag on each fixed chamber of pp-041, pp-061 and pp-081
   (pp-001 and pp-021 have none) and on each one-harmonic source (pp-001's, pp-021's) gives `lockDial` and "Chamber i + 1
   is fixed" / "Packet p + 1 has one harmonic" once and orbits; no action; fingerprint unchanged; a tap on each selects
-  and reads.
-- [ ] T-R03G0806-015 [US2] (agent D) Locked targets and their feedback. Expected: T-014 passes.
+  and reads. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); lockedDialsAnswerAndOrbit (8 blocked transcripts) and lockedDialsByKeyAndAdjustment.
+- [X] T-R03G0806-015 [US2] (agent D) Locked targets and their feedback. Expected: T-014 passes. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0).
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
-- [ ] T-R03G0806-016 [P] [US3] (agent E) Picking tests for pp-021, pp-041 and pp-081 at the authored camera: 64
+- [X] T-R03G0806-016 [P] [US3] (agent E) Picking tests for pp-021, pp-041 and pp-081 at the authored camera: 64
   lattice points each pick what a CPU ray test (M6 oracles) over the part meshes names (nearest in depth; ring, cage and
   facet by nearest centre) (SC-002); counterexample 1 (the front packet's bead over the beads behind) reads the front
-  packet.
-- [ ] T-R03G0806-017 [P] [US3] (agent E) Reading and camera tests: a tap on each chamber, source, ring and cage of
+  packet. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); pickingAgreesWithTheRayTest 64/64 x 3 levels; frontBeadPicksTheFrontPacket witness pp-069 at its start.
+- [X] T-R03G0806-017 [P] [US3] (agent E) Reading and camera tests: a tap on each chamber, source, ring and cage of
   pp-001, pp-021, pp-041, pp-061 and pp-081 announces `chamberValue` / `sourceValue` / `ringValue` / `cageValue`,
   whose state words equal the snapshot records and the judgement; a tap on a bead reads `beadText` and keeps the
   selection; the frame does nothing; camera transcripts stay within limits, reset returns the aspect-framed authored
-  view, and the fingerprint is unchanged (SC-003).
-- [ ] T-R03G0806-018 [US3] (agent D) Readings, selection and camera paths. Expected: T-016 and T-017 pass.
+  view, and the fingerprint is unchanged (SC-003). — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); readingsAgreeWithTheJudgement, tapsSelectAndRead, cameraStaysWithinLimits, resetReturnsTheAuthoredView.
+- [X] T-R03G0806-018 [US3] (agent D) Readings, selection and camera paths. Expected: T-016 and T-017 pass. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0).
 
 ## Phase 6: US4 — Play without touch (P1)
 
-- [ ] T-R03G0806-019 [P] [US4] (agent E) Parity tests: for the 16 intents of T-012, keyboard and accessibility
+- [X] T-R03G0806-019 [P] [US4] (agent E) Parity tests: for the 16 intents of T-012, keyboard and accessibility
   transcripts give identical action lists and move counts (SC-004); the no-selection key starts of FR-R03G0806-007
   ("Select a chamber or a source first"); one element per chamber, source, ring and cage with the stated label, value
-  and actions.
-- [ ] T-R03G0806-020 [US4] (agent D) `Scene/PhasePrismInputMap.swift`: `PrismKeyCommand`, bindings (Tab, P, B, T and
+  and actions. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); PROBE parity keyboard 16/16 accessibility 16/16.
+- [X] T-R03G0806-020 [US4] (agent D) `Scene/PhasePrismInputMap.swift`: `PrismKeyCommand`, bindings (Tab, P, B, T and
   their Shift forms, → ←, Escape, ⌘Z, ⇧⌘Z, ⌘R, Space, 0), `history` with M3 and M4, `controls`, labels, values,
-  `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-019 passes.
+  `command` and `accessibility` paths (`SceneSelectionCycle` for cycling). Expected: T-019 passes. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); keyTableAndCommands 16 bindings, 15 command kinds.
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
-- [ ] T-R03G0806-021 [P] [US5] (agent E) Refusal tests, 11 cases (one per `PrismRejectReason` plus the two blocked
+- [X] T-R03G0806-021 [P] [US5] (agent E) Refusal tests, 11 cases (one per `PrismRejectReason` plus the two blocked
   drags): cue and text of the spec's table (none for `staleTick`), fingerprint unchanged (SC-005); `budgetExhausted`
   by release and by key press; `accepted` texts after a step, undo, redo, restart and commit (solved, beadDim, trapLit,
-  impossible).
-- [ ] T-R03G0806-022 [US5] (agent D) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
-  Expected: T-021 passes.
+  impossible). — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0); refusalsAnnounceAndKeepTheState (10 refusal transcripts over all reasons + 2 blocked kinds), acceptedTexts.
+- [X] T-R03G0806-022 [US5] (agent D) `rejected(_:action:state:)`, `accepted(_:state:)`, `refusalText`, `commitText`.
+  Expected: T-021 passes. — Verified 2026-12-10: PhasePrismInteractionTests 29/29 in interaction-host-2 and interaction-host-3 exit 0 (interaction-host-1 failed only frontBeadPicksTheFrontPacket, fixed by amendment I7, interaction-host-1c exit 0).
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0806-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0806-023 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   Core's replay digest of each fixture's action list equals the pinned value (pinned after two agreeing host runs)
-  (SC-006); `--name interaction-host-2`.
+  (SC-006); `--name interaction-host-2`. — Verified 2026-12-10: interaction digest 84f45f7d...de0e printed equal by interaction-host-1 and interaction-host-2, pinned; interaction-host-3 exit 0 with the pin asserted.
 - [ ] T-R03G0806-024 [P] [US4] (agent F) `Experience/PhasePrismInputView.swift` on `SceneInteractionView`, the element
   frames, the M4 key titles and the focus rule.
 - [ ] T-R03G0806-025 [P] [US3] (agent F) Highlight: variant classes 7 … 10 (`#define PRISM_HIGHLIGHT`) of the cages,
