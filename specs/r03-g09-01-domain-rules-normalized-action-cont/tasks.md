@@ -230,3 +230,4 @@ shipped Core shapes (`PhasePrismCrystal.firstViolation`, `violates`, `dialSteps`
 - Stale assumptions to verify before implementing: the round-three CI half-b filter text in ci.yml (lead at T-016),
   that `CyclicProfile` is an unused name in VisualCore (agent A, checked by grep on 2026-12-11: unused), and the
   fixture numbers of spec §Certified fixture (agent D re-derives them independently).
+- Rerun (2026-12-11, after 4fbaedd75): no blocker; no stale prefix wording; all 12 requirements and 8 criteria mapped; checklists 16/16 and 29/29.
