@@ -302,10 +302,10 @@
   curriculum in `PolarWaveglassCore`") and the README date.
 - [ ] T-R03G0903-035 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py` (no
   run-check or tick meanwhile).
-- [ ] T-R03G0903-036 (lead) Reconcile the text with the installed code: contracts/curriculum.md (every public
+- [X] T-R03G0903-036 (lead) Reconcile the text with the installed code: contracts/curriculum.md (every public
   declaration added by the drafts, the solver-error mapping, the internal statics), research D2/D3 (every redraw and
   rejection path as built), the spec's band table and clarifications (any narrowing), data-model.md (stored fields);
-  then `--name docs -- python3 scripts/validate_docs.py`.
+  then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-11: contract internal statics, research D2/D3 as built, spec measured note; docs exit 0 (.autonomy/migration/checks/R03-G09-03.docs.json)
 
 ## Phase 13: Close
 

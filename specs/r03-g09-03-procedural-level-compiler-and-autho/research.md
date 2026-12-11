@@ -88,6 +88,8 @@
   9. the level ("pw-key", budget 60) must validate and the target must be a board that `judge` solves → else redraw;
   10. start: `CurriculumDraw.start` with half widths 6 (twist) and ⌊size / 2⌋ (petal, amplitude), 64 tries; nil →
      `generate` returns nil (`noCandidate`), as Phase Prism's does.
+- **As built (T-R03G0903-036, 2026-12-11):** the order above is the code's; step 9 also requires the target to be a
+  board of the level (`PolarWaveglassPuzzle.isBoard`), and a sector without a defined sweep redraws.
 - **Band kinds:** band 1 draws only amplitude and twist dials (spec table "1 (twist or amplitude)"; `petalDial` is
   introduced in band 2), so a correct generator never meets `untaught`.
 - **Why the twin rules:** spec clarification 2 (exhaustive over two lenses: 3,487 twin classes, none mixing distinct
@@ -105,6 +107,10 @@
   not equal to an existing shard, while shards < `shape.shards.upperBound` (authored recipes are never
   repaired). No separator, or 16 rounds without uniqueness → `ambiguous`; no certificate → `uncertified`; a
   refused level or solve → `invalidLevel`.
+- **As built (T-R03G0903-036, 2026-12-11):** a narrowed window is clamped to the old one (`hi = min(hi, rc − 1)`,
+  `lo = max(lo, rc + 1)`); only the first separating sector is tried, and when its shard is already present or the
+  shard count has reached min(`shape.shards.upperBound`, 24) the repair returns nil (`ambiguous`) without trying a
+  later sector; a competitor equal to the target or off the board also returns nil.
 - **Counterexamples 2 and 3** fix the expected rounds: from w = 16 four narrowing rounds end at 146 … 159; the mirror
   twin needs the sector-0 shard 164 … 169.
 

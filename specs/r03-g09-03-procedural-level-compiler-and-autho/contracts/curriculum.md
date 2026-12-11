@@ -176,3 +176,13 @@ Geometry key: research D5 (lenses sorted by canonical encoding, gates by spoke, 
   generated levels only; at least 6 manifest refusals; one exhausted band (attempts 1) with its index and counts;
   decode refusals (schema 2, digest, noncanonical level, bad row, bad world); seeds 0 and `UInt64.max` accepted.
 - `PolarWaveglassProbeTests` (lead): research D8.
+
+## Internal statics as built (T-R03G0903-036, 2026-12-11)
+
+- `PolarWaveglassCompiler`: `maxRepairs` 16, `keyID` "pw-key", `solveBudget` 60, `drawTries` 64, `startTries` 64,
+  `twistOffset` 6 (the twist half width of the start draw), `maxCrests` 12, `petalCounts` [1, …, 6]; a thrown
+  `PolarSolverError` in the candidate step or the repair is `invalidLevel`.
+- `PolarCurriculumManifest`: `standardSeed` `0x5057_474C_4153_5332` (the ASCII bytes of "PWGLASS2", research
+  §Tuning), `standardShapes` (the spec's band table, 2,000 attempts each), `standardAuthored` (10 recipes),
+  `keyID` "pw-key" and `keyBudget` 60 for the recipe checks.
+- The pinned digest `c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b` (100,051 bytes).

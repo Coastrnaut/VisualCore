@@ -422,6 +422,10 @@ entries. A twist dial costs at most 6 moves from its drawn offset and a list dia
 move count is reachable (band 1: 6 ≥ 3; band 5: 2 · 6 + 2 = 14 ≥ 12). With 4 lenses of amplitude at most 3 the base
 is at most 16 · 12 + 32 = 224 ≤ 255. The medians rise strictly (1, 2, 5, 6, 7).
 
+Measured on the Swift compiler (2026-12-11, research §Tuning): every band fills under its 2,000 attempts with no
+narrowing; the stored catalog (seed "PWGLASS2") has 13 rejections in total and generated medians 1, 3, 5, 6, 7. The
+first seed tried ("PWGLASS1") tied bands 1 and 2 at 2 and was replaced before the pin.
+
 ### Ideas (clarification 3)
 
 Two authored levels open each band: band 1 `twistDial`, `amplitudeDial`; band 2 `petalDial`, `shard`; band 3
