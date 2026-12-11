@@ -52,20 +52,18 @@
   `PolarWaveglassExperience` and its tests (plus VisualCoreTestSupport); then
   `SceneTests/PolarWaveglassLookProbeTests.swift` (1) prints `PROBE runs row=<r> tube=<n per path point> sphere=<n>
   capsule=<n> box=<n> band=<n per shard>` for the four detail rows, built with the compiler's own builders, and (2)
-  evaluates research D3 directly on the shared functions at the proposed constants over a fixed set of 64 normals
-  facing a fixed view and prints `PROBE class-luminance <class> mean=<m> max=<x>` for the rim per palette (ρ = 0,
-  0.5, 1, unsolved and solved), held, misplaced and stray beads, holding and idle gates, crossed and uncrossed shards,
-  disk glass at ρ = 0, 0.5, 1, lens centre, lock, pointer, marks, frame and the backdrop centre per palette; and the
-  three film colours' pairwise linear distance. The lens mask is the centre sphere, pointer and adjustable marks;
-  locks and fixed marks count as metal (analysis A2). Accept constants when held bead mean > solved rim mean (ρ averaged)
-  > holding gate > disk > lenses > metal > backdrop with every compared mean below 1; every capped class's max ≤ its
-  cap; the unsolved rim's whole face-on colour at ρ = 1 with the largest shimmer and rhythm gain stays below the glow
+  evaluates research D3 directly on the shared functions at the proposed constants over a fixed set of 64 normals facing
+  a fixed view and prints `PROBE class-luminance <class> mean=<m> max=<x>` for the rim per palette (ρ = 0, 0.5, 1,
+  unsolved and solved), held, misplaced and stray beads, holding and idle gates, crossed and uncrossed shards, disk
+  glass at ρ = 0, 0.5, 1, lens centre, lock, pointer, marks, frame and the backdrop centre per palette; and the three
+  film colours' pairwise linear distance. The lens mask is the centre sphere, pointer and adjustable marks; locks and
+  fixed marks count as metal (analysis A2). Accept constants when held bead mean > solved rim mean (ρ averaged) >
+  holding gate > disk > lenses > metal > backdrop with every compared mean below 1; every capped class's max ≤ its cap;
+  the unsolved rim's whole face-on colour at ρ = 1 with the largest shimmer and rhythm gain stays below the glow
   threshold 0.55 and the solved rim at ρ = 0.5 exceeds it; held beads and holding gates exceed 0.55 face-on; film
-  colours differ pairwise ≥ 0.05; otherwise adjust only albedos, cores, caps, rimBase, rimSpan, solvedGain, palettes
-  and film range and rerun. Record the run lengths and constants in plan §Implementation decisions and research D3.
-  Run `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter
-  PolarWaveglassLookProbeTests`).
-
+  colours differ pairwise ≥ 0.05; otherwise adjust only albedos, cores, caps, rimBase, rimSpan, solvedGain, palettes and
+  film range and rerun. Record the run lengths and constants in plan §Implementation decisions and research D3. Run
+  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookProbeTests`).
 ## Phase 2: Foundational (the look)
 
 - [ ] T-R03G0905-003 [P] (agent A) `Scene/PolarWaveglassLook.swift`: `WaveglassLookError` (reason code

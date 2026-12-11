@@ -62,12 +62,12 @@
 
 albedo 0.30 for every lit class; rimBase 0.20, rimSpan 0.30, solvedGain 2.5 (rim emission unsolved at most 0.50 times
 the rim colour's luminance, kept below the 0.55 threshold by the probe); beadCore 1.05 (gold (1.0, 0.80, 0.35)),
-misplaced amber (0.60, 0.40, 0.12) with cap 0.25; gateCore 0.9 (pale cyan (0.55, 0.95, 1.0)); warnTint 0.8 (red
-(1.0, 0.20, 0.15) share), warn cap 0.25; metal cap 0.07; shard frost (0.10, 0.10, 0.16) albedo, cap 0.07; glass albedo
-0.30, glass cap 0.12, film 250 … 520 nm over ρ, film index 1.45, film edge power 0; pointerCore 0.20. The probe fixes rimSpan,
-solvedGain, beadCore and gateCore together so that the SC-002 order holds at the proposed palettes: a held bead's
-mean above the solved rim's mean (ρ averaged over the rim) above a holding gate's mean, and the unsolved rim's whole
-face-on colour (lit + specular + emission at the largest shimmer) below the 0.55 threshold.
+misplaced amber (0.60, 0.40, 0.12) with cap 0.25; gateCore 0.9 (pale cyan (0.55, 0.95, 1.0)); warnTint 0.8 (red (1.0,
+0.20, 0.15) share), warn cap 0.25; metal cap 0.07; shard frost (0.10, 0.10, 0.16) albedo, cap 0.07; glass albedo 0.30,
+glass cap 0.12, film 250 … 520 nm over ρ, film index 1.45, film edge power 0; pointerCore 0.20. The probe fixes rimSpan,
+solvedGain, beadCore and gateCore together so that the SC-002 order holds at the proposed palettes: a held bead's mean
+above the solved rim's mean (ρ averaged over the rim) above a holding gate's mean, and the unsolved rim's whole face-on
+colour (lit + specular + emission at the largest shimmer) below the 0.55 threshold.
 
 ### D4 — The polar radius rule ρ(θ)
 

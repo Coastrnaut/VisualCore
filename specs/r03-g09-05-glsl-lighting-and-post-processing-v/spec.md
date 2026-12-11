@@ -140,9 +140,8 @@ shading with its CPU twin on a parity grid.
 **Acceptance Scenarios**:
 
 1. **Given** a compiled scene at tier 0 and the target setting, **When** it is drawn lit, **Then** the mean luminance
-   order is crest beads > rim > gates > disk > lenses (centres, pointers, adjustable marks) > metal (frame, locks,
-   fixed marks) > backdrop, and a part facing away from the key
-   light is still visible (ambient), never pure black.
+   order is crest beads > rim > gates > disk > lenses (centres, pointers, adjustable marks) > metal (frame, locks, fixed
+   marks) > backdrop, and a part facing away from the key light is still visible (ambient), never pure black.
 2. **Given** a grid of normals, view directions, radii, angles, part codes and beats, **When** the GPU shading and its
    CPU twin are evaluated for each part class and for the backdrop, **Then** they agree within 2/255 per 8-bit channel.
 3. **Given** two rim points with radii ρ1 < ρ2 (relative to the level's reach) and the same normal, view and shimmer
