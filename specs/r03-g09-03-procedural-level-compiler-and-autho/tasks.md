@@ -59,9 +59,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0903-001 (lead) Baseline: VisualCore sources, `docs/api`, `PW/Core` and `R3/PhasePrism/Core` are unchanged
+- [X] T-R03G0903-001 (lead) Baseline: VisualCore sources, `docs/api`, `PW/Core` and `R3/PhasePrism/Core` are unchanged
   since 5cab74a38; record `--name baseline` (`git diff --exit-code --stat 5cab74a38 -- …`, plan table). Re-read
-  research §0 and C1 … C4.
+  research §0 and C1 … C4. — Verified 2026-12-11: baseline exit 0 (.autonomy/migration/checks/R03-G09-03.baseline.json)
 - [ ] T-R03G0903-002 (lead) Resource bootstrap: `PW/Core/Resources/PolarWaveglassCurriculum.json` holds `{}` in the
   working tree only, so the package resolves before the first compile; never committed with `{}`. It is replaced by
   T-R03G0903-028 and committed only then. Evidence: `host-core-r2` (T-R03G0903-028).

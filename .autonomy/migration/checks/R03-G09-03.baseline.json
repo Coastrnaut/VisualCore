@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "5cab74a38",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/PolarWaveglass/Core",
+    "Packages/ExperiencesRound03/PhasePrism/Core"
+  ],
+  "command": "git diff --exit-code --stat 5cab74a38 -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/PolarWaveglass/Core Packages/ExperiencesRound03/PhasePrism/Core",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-11T14:12:07+00:00",
+  "gate": "R03-G09-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-03.baseline.log",
+  "log_sha256": "c29fb270fc2aa94723d9bb578110be04bff405e002293576a7d74537c2347f3e",
+  "name": "baseline",
+  "started": "2026-12-11T14:12:07+00:00",
+  "timed_out": false
+}
