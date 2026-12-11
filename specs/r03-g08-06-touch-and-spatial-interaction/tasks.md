@@ -209,3 +209,14 @@ agent F; G last.
 
 MVP: the lifts plus US1 (a sweep steps a dial). Then US2 (locked answers), US3 (taps, readings, picking and camera),
 US4 (keyboard and VoiceOver), US5 (refusals), the iOS view and highlight, each proven by its own run-check.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0806-032 (lead) In `ExperienceTests/PhasePrismInputTests.swift` `selectionStills`, measure the encoded
+  luminance rise of the selected chamber, source, ring and (where shown) cage over the plain frame on the pixels that
+  change, assert at least 0.05 each, and print `PROBE input-highlight <level> chamber-rise=… source-rise=…
+  ring-rise=… cage-rise=…`; on both runtimes (`--name pp-rise-27`, `pp-rise-26`), the nine input stills unchanged
+  per SC-R03G0806-007 (partial)
+- [ ] T-R03G0806-033 (lead) Record implement amendment I8 in plan.md: the near-grey roles (frosted chamber, steel
+  metal, HSV saturation below 0.10) are checked by the added light's saturation (≤ 0.25) instead of the 15° hue bound,
+  because a near-grey colour has no stable hue, per SC-R03G0806-007 and plan: amendments (partial)
