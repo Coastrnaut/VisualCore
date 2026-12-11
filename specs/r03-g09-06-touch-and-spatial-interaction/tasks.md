@@ -261,3 +261,14 @@ run-check.
   gain:)` with k at or beyond the drawn rim's crest count draws no highlight (strength 0, every part in its base class,
   frame equal to the plain frame), on both runtimes (`--name pw-crest-27`, `pw-crest-26`), per spec Edge Cases (the
   preview highlight) and SC-R03G0906-007 (partial) — Verified 2026-12-11: outOfRangeCrestDrawsNoHighlight on pw-001 and pw-081 (4 out-of-range crest indices each): strength 0 and base class for every part, frame equal to the plain frame; pw-crest-27 and pw-crest-26 exit 0 (5 tests each), PROBE lines equal.
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0906-032 (lead) In `Experience/PolarWaveglassInputView.swift` `update(level:snapshot:play:tick:)`, after
+  `setScene`, run the driver's `refresh(snapshot:play:)` through the base's `apply(_:)` and deliver an output carrying
+  the new selection only when the selection changed (nothing otherwise), so the highlight follows a crest's spoke
+  right after an accepted step and not only at the next input. Add a case to
+  `ExperienceTests/PolarWaveglassInputTests.swift`: on a level and witness step where a selected crest shifts or
+  vanishes, `update` with the stepped play leaves `interaction?.selection` re-indexed or nil and delivers exactly one
+  output, and a second `update` with the same play delivers none (`--name pw-follow-27`, `pw-follow-26`), per spec
+  Edge Cases (a crest that vanishes) and FR highlight (partial)
