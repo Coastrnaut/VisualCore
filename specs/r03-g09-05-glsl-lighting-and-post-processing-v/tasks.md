@@ -204,12 +204,12 @@
   unchanged). — Verified 2026-12-11: run-check host-look-all exit 0 (PolarWaveglassLook|PolarWaveglassScene; R03-G09-04 scene digests unchanged).
 - [ ] T-R03G0905-020 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0905-021 Run CI round03 part c locally: `--name ci-local-c -- swift test --package-path
-  Packages/ExperiencesRound03 --filter "PhasePrism|PolarWaveglass"`; Phase Prism's look digest unchanged.
-- [ ] T-R03G0905-022 Docs: README R03-G09 row, `docs/automatedtesting.md` (the Polar Waveglass look tests, the
+- [X] T-R03G0905-021 Run CI round03 part c locally: `--name ci-local-c -- swift test --package-path
+  Packages/ExperiencesRound03 --filter "PhasePrism|PolarWaveglass"`; Phase Prism's look digest unchanged. — Verified 2026-12-11: run-check ci-local-c exit 0 (4 test runs, all passed; Phase Prism look digest 3c5f3918…c24a unchanged).
+- [X] T-R03G0905-022 Docs: README R03-G09 row, `docs/automatedtesting.md` (the Polar Waveglass look tests, the
   probe, the stills), `docs/apps/polar-waveglass/package-manifest.json` if a packaged file changed; contracts/look.md,
   data-model.md and research D3 at the implemented names and constants; `--name docs -- python3
-  scripts/validate_docs.py`; `--name script-tests` run alone.
+  scripts/validate_docs.py`; `--name script-tests` run alone. — Verified 2026-12-11: README row, docs/automatedtesting.md entry, contract and data model at implemented names, research D5 and plan implement decisions; run-checks docs, docs-readme and script-tests exit 0 (no package manifest exists for Polar Waveglass yet).
 - [ ] T-R03G0905-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
   research.md.
 - [ ] T-R03G0905-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
