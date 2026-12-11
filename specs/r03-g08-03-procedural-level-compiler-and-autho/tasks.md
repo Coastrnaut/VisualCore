@@ -157,8 +157,8 @@
 - [X] T-R03G0803-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
   watching a queued run); record the outcome, or the run's state if it has not finished, in research.md §Tuning
   (SC-R03G0803-008). — Verified 2026-12-10: pushed 0e1db6c9e; ci run 48695308445 queued at record; previous run's test jobs green, app-build cancelled at its time limit; research Tuning
-- [ ] T-R03G0803-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
-  (`--name catalog`), seal and record.
+- [X] T-R03G0803-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
+  (`--name catalog`), seal and record. — Verified 2026-12-10: converge round 1 appended T-023..026 (done), round 2 converged; run-check catalog exit 0
 
 ## Dependencies
 
