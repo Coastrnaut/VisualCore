@@ -364,23 +364,23 @@ eight commands.
 - [X] T-R03G0809-035 (lead) `--name ci-local-a` (`swift test --package-path Packages/ExperiencesRound03 --filter
   "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`) and `--name ci-local-b` (`--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism"`) exit 0, each in its own foreground call. Needs: T-033. — Verified 2026-12-11: ci-local-a (205 s) and ci-local-b (562 s) exit 0.
-- [ ] T-R03G0809-036 (lead) VisualCore changed (Q1, Q2): the seven-step reference regression in two chunks, `--name
+- [X] T-R03G0809-036 (lead) VisualCore changed (Q1, Q2): the seven-step reference regression in two chunks, `--name
   reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`) exit 0. Needs: T-009.
+  projectm-reference-ios26`) exit 0. Needs: T-009. — Verified 2026-12-11: reference-1 (23 s) and reference-2 (28 s) exit 0.
 - [X] T-R03G0809-037 (lead) The other four package manifests unchanged: `--name harmonic-archipelago-package`,
   `--name harmonic-helix-package`, `--name prism-symphony-package`, `--name ripple-clockwork-package` (each
   `python3 scripts/check_package_manifest.py --experience r03-g0N.<game>`) exit 0; Phase Prism has no manifest until
   R03-G08-10. Needs: T-014. — Verified 2026-12-11: harmonic-archipelago-, harmonic-helix-, prism-symphony- and ripple-clockwork-package exit 0; Phase Prism has no manifest until R03-G08-10.
-- [ ] T-R03G0809-038 (lead) `docs/automatedtesting.md`: the R03-G08-09 lesson (the copy check's lifts Q1 and Q2 and
+- [X] T-R03G0809-038 (lead) `docs/automatedtesting.md`: the R03-G08-09 lesson (the copy check's lifts Q1 and Q2 and
   their byte-equal adoption proven by the adopters' simulator probe lines and re-recorded manifests; the 32-pair
   coverage test; the 20 expanded shader pins; stills only through an exported `TEST_RUNNER_VC_WRITE_STILLS`; the
-  observed `undo` checkpoint). Needs: T-034.
-- [ ] T-R03G0809-039 (lead) `README.md` R03-G08 row and date (regression: 100 witnesses and re-solves, 21 golden
+  observed `undo` checkpoint). Needs: T-034. — Verified 2026-12-11: docs/automatedtesting.md R03-G08-09 lesson and Last updated line; docs exit 0.
+- [X] T-R03G0809-039 (lead) `README.md` R03-G08 row and date (regression: 100 witnesses and re-solves, 21 golden
   frames, 20 shader pins, 32 parity pairs, 12-checkpoint session, 12 memory cycles; lifts Q1, Q2); then `--name docs`
   (`python3 scripts/validate_docs.py`) and `--name docs-steering` (`python3 scripts/validate_autocreator.py`) exit 0.
-  Needs: T-038.
+  Needs: T-038. — Verified 2026-12-11: README R03-G08 row (R03-G08-09 pass, lifts Q1/Q2, regression spec link) and counts (79 round-three game features, R03-G08-01 ... R03-G08-09); docs and docs-steering exit 0.
 - [ ] T-R03G0809-040 [device] After ImplementationLock-100 (`guard-device` passes): frame time and memory at each of
   the four tiers on D1–D3 (SC-R03G0809-008). Do not update D3 from iPadOS 26.5. Not part of this gate's record.
 - [ ] T-R03G0809-041 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
