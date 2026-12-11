@@ -457,9 +457,9 @@ content shortfall; the host suite replays them twice.
   is appended. Needs: T-044. — Verified 2026-12-11: converge round 1 appended T-048 ... T-050 (C6 evidence), implement round 2 ticked them, converge round 2 appended nothing (converged)
 - [X] T-R03G0810-046 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
   closing check, after any `planning_index.py build`. Needs: T-045. — Verified 2026-12-11: catalog-check exit 0 (runtime catalog, 0 problems), the last closing check; no planning_index build since
-- [ ] T-R03G0810-047 (lead) `gh run list` shows the latest `ci` run of this gate's commits completed `success`
+- [X] T-R03G0810-047 (lead) `gh run list` shows the latest `ci` run of this gate's commits completed `success`
   (fix any failure first); seal and record R03-G08-10 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
-  `origin main`; then `next`. Needs: T-046.
+  `origin main`; then `next`. Needs: T-046. — Verified 2026-12-11: gh run list shows ci run 48775378664 on df51e627b (the gate's last commit) completed success; sealed and recorded
 
 ## Dependencies
 
