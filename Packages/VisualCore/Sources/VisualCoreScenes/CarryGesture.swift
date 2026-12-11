@@ -20,6 +20,8 @@
 // events, owns picking (`target` and `dropTarget`), the move a drop becomes, the texts and the preview. Non-finite
 // locations and timestamps are ignored. Times come only from event timestamps and `time(now:)`: no clock, no
 // randomness, no UIKit, so transcripts replay bit-identically.
+// `resetView()` returns whether the orbit had moved: feature R03-G08-06 T-R03G0806-004 (agent A) (research D8,
+// lift M2), replacing the moved-then-reset lines the input maps kept.
 import VisualCoreMath
 
 /// What the first touch-down of a gesture landed on, as the game reports it.
@@ -206,10 +208,16 @@ public struct CarryGesture<Source: Hashable & Sendable, Target: Hashable & Senda
     }
 
     /// Returns the orbit to the authored view (a "Reset view" command or key); the touch in progress is kept.
+    /// Returns whether the orbit had moved before the reset (`BoundedOrbit.isMoved`), so a game can stay quiet when
+    /// nothing changed (R03-G08-06 lift M2; callers that ignore it compile unchanged).
     ///
-    /// Range: any time. Cost: O(1). Deterministic.
-    public mutating func resetView() {
+    /// Range: any time; true exactly when yaw, pitch or distance differed from the authored view. Cost: O(1).
+    /// Deterministic.
+    @discardableResult
+    public mutating func resetView() -> Bool {
+        let moved: Bool = orbit.isMoved
         orbit.reset()
+        return moved
     }
 
     /// Makes a press on a source or a selectable part, or a carry in progress, inert with no event: nothing more

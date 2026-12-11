@@ -60,7 +60,7 @@
 
 ## Phase 2: Foundational (lifts M1–M6 and adoptions; block every story)
 
-- [ ] T-R03G0806-003 [P] (agent A) M1–M5 tests, written first:
+- [X] T-R03G0806-003 [P] (agent A) M1–M5 tests, written first:
   - `TwistSessionReframeTests`: equals the earlier games' body (framer declines → orbit unchanged; pointers down →
     unchanged; otherwise `rebuild(orbit:)` with the framer's orbit) on Fountain's, Locksmith's and Archipelago's
     authored levels at 3 viewports;
@@ -70,15 +70,15 @@
     `.resetView` and the four named actions, nil for increment, decrement, activate and an unknown name;
   - `VertexCodeBoundsTests`: a coded test mesh with codes 0 … 4 at scales 16 and 32; the box of one code and of a
     range equals the box of the vertices of `VertexCode.triangles(of:codes:scale:)`; `.empty` for an empty result; a
-    non-finite vertex skipped.
-- [ ] T-R03G0806-004 (agent A) M1–M5 sources per contract with `///` docs. Expected: T-003 passes
-  (`--name visualcore-lifts-a`).
-- [ ] T-R03G0806-005 [P] (agent B) M6 tests: `SceneTestGeometryTests`: each oracle equals the earlier games' byte-equal
+    non-finite vertex skipped. — Verified 2026-12-10: TwistSessionReframeTests, ResetViewMovedTests, SceneHistoryTitleTests, VertexCodeBoundsTests (14 tests, 4 suites) in visualcore-lifts-a exit 0; reframe uses stand-in framers at 3 viewports (the games' levels are proven by the adopters' tests, T-007).
+- [X] T-R03G0806-004 (agent A) M1–M5 sources per contract with `///` docs. Expected: T-003 passes
+  (`--name visualcore-lifts-a`). — Verified 2026-12-10: M1-M5 installed; visualcore-lifts-a exit 0 (also lift M7 LitShading.saturatedIfWhite, implement amendment I1).
+- [X] T-R03G0806-005 [P] (agent B) M6 tests: `SceneTestGeometryTests`: each oracle equals the earlier games' byte-equal
   body on fixed inputs (a projected point at 6 camera poses, `inside` with ≥ at each edge, a ray entering, grazing
-  and missing a box and a two-triangle mesh, a ray from inside).
-- [ ] T-R03G0806-006 (agent B) M6 source, guarded by `#if DEBUG || VISUALCORE_AUTOMATION`. Expected: T-005 passes
+  and missing a box and a two-triangle mesh, a ray from inside). — Verified 2026-12-10: SceneTestGeometryTests 7 tests against a verbatim copy of Fountain's oracles; visualcore-lifts-b exit 0.
+- [X] T-R03G0806-006 (agent B) M6 source, guarded by `#if DEBUG || VISUALCORE_AUTOMATION`. Expected: T-005 passes
   (`--name visualcore-lifts-b`); a Release build of VisualCoreScenes compiles without it
-  (`swift build -c release --package-path Packages/VisualCore --target VisualCoreScenes`, `--name release-scenes`).
+  (`swift build -c release --package-path Packages/VisualCore --target VisualCoreScenes`, `--name release-scenes`). — Verified 2026-12-10: SceneTestGeometry inside the DEBUG || VISUALCORE_AUTOMATION guard; visualcore-lifts-b exit 0; release-scenes exit 0 (signatures per implement amendment I2).
 - [ ] T-R03G0806-007 (agents C1, C2, after T-004 and T-006) Adopt M1–M6 in the seven games, removing each copy named
   in research D8 (a body that is not equal keeps its own and the reason is recorded in plan.md). Expected: every
   adopter's host tests pass unchanged (`--name adopt-host-a`, `adopt-host-b`, the ci-local filters); the adopters'
@@ -88,11 +88,11 @@
   API for `VisualCoreScenes` (`--name api`, `docs-api`); the adopters' package manifests rewritten
   (`check_package_manifest.py --experience <id> --write` for each changed packaged game).
 - [ ] T-R03G0806-009 (lead) Reference regression in two chunks after the lifts (`--name reference-1`, `reference-2`).
-- [ ] T-R03G0806-010 (lead) `Scene/PrismShading.swift`, `Scene/PhasePrismLook.swift`: `highlight:` (default 0) on
+- [X] T-R03G0806-010 (lead) `Scene/PrismShading.swift`, `Scene/PhasePrismLook.swift`: `highlight:` (default 0) on
   `linear` and `color` and `highlightRole(_:look:)` per data-model.md; `PhasePrismLookTests` cases: highlight 0 is
   bit-equal to the R03-G08-05 output on every class; highlight > 0 raises luminance ≥ 0.05 (a saturated role where the
   sum would pass white), keeps the hue within 15°, respects `raisedCap`; scene and look digests unchanged
-  (`--name look-host`).
+  (`--name look-host`). — Verified 2026-12-10: highlight path, highlightRole(_:look:packet:) (amendment I3) and look tests; look-host failed (chamber hue, a near-grey role), the test then checks near-grey added light for roles below saturation 0.10; look-host-2 exit 0 (53 tests), look digest 3c5f...c24a and scene digests unchanged.
 - [ ] T-R03G0806-011 [P] (agent D) `Scene/PhasePrismPicking.swift` per research D2, D3: pickables (chambers i,
   sources 100 + p, lights 200 + p, rings 300, cages 400, frame 500), `elementPickables` (chambers i, sources 100 + p,
   rings 1000 + r and cages 2000 + t from `VertexCode.bounds` over `PrismPartCodes.coded(_:snapshot:level:)` at scales

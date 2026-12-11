@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismLook|PhasePrismScene"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismLook|PhasePrismScene'",
+  "elapsed_seconds": 83.269,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:15:21+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.look-host-2.log",
+  "log_sha256": "5a8d235e6eebb9c18b50751e8f6d3f952f7730cdd21da8376c91473024772a23",
+  "name": "look-host-2",
+  "started": "2026-12-11T04:13:58+00:00",
+  "timed_out": false
+}

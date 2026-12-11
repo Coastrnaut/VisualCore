@@ -37,6 +37,13 @@
 //   solved full bead by at most its emission times that step; the intensity order of a packet's beads survives every
 //   beat wherever two beads share a row or their gains differ by more than the shimmer's own swing
 //   (`PROBE bead-order`).
+// - R03-G08-06 T-R03G0806-010 (lead): `highlight:` 0 (and every non-positive or non-finite gain) is bit-equal to the
+//   path without the argument for every class, tier, packet and dial; a highlight of 0.5 at a normal facing away from
+//   the key light makes every lit class brighter by ≥ 0.05 linear luminance in the hue of its role
+//   (`PrismShading.highlightRole`, `HueReading` within 15°; a near-grey role's added light stays at saturation
+//   ≤ 0.25) and keeps a capped class within
+//   `SelectionHighlight.raisedCap` of its cap; an uncapped class whose sum would reach white shows its role at full
+//   saturation (`LitShading.saturatedIfWhite`), visibly different once encoded (`PROBE prism-highlight-min-added`).
 // - T-017: the look digest is pinned (`PROBE look-digest <hex>`; fails while the constant is "RECORD"); the encoding's
 //   header, constants line and tier lines; the standard table holds the spec's input-schema values; `look(tier: 4)` is
 //   refused; invalid settings are refused with their exact errors and "r3-g08.look"; the governor's levels 0 … 3 are
@@ -121,21 +128,34 @@ struct PhasePrismLookTests {
 
     // MARK: Helpers — colour
 
-    /// The twin's linear colour before the fit and encode (the only call of `PrismShading.linear`).
+    /// The twin's linear colour before the fit and encode (the only call of `PrismShading.linear`); a nil
+    /// `highlight` calls it without the argument (the R03-G08-05 signature).
     static func linear(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: PrismLook,
                        packet: Int = 0, intensity: Double = 0, solved: Bool = false, dial: Int = 0, layer: Int = 0,
-                       layers: Int = 1, beat: Int = 0) -> SIMD3<Double> {
-        PrismShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look, packet: packet,
-                            intensity: intensity, solved: solved, dial: dial, layer: layer, layers: layers,
-                            beat: beat)
+                       layers: Int = 1, beat: Int = 0, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return PrismShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                       packet: packet, intensity: intensity, solved: solved, dial: dial,
+                                       layer: layer, layers: layers, beat: beat)
+        }
+        return PrismShading.linear(class: partClass, normal: normal, toViewer: toViewer, look: look, packet: packet,
+                                   intensity: intensity, solved: solved, dial: dial, layer: layer, layers: layers,
+                                   beat: beat, highlight: highlight)
     }
 
-    /// The twin's sRGB colour (the only call of `PrismShading.color`).
+    /// The twin's sRGB colour (the only call of `PrismShading.color`); a nil `highlight` calls it without the
+    /// argument.
     static func color(_ partClass: PartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: PrismLook,
                       packet: Int = 0, intensity: Double = 0, solved: Bool = false, dial: Int = 0, layer: Int = 0,
-                      layers: Int = 1, beat: Int = 0) -> SIMD3<Double> {
-        PrismShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look, packet: packet,
-                           intensity: intensity, solved: solved, dial: dial, layer: layer, layers: layers, beat: beat)
+                      layers: Int = 1, beat: Int = 0, highlight: Double? = nil) -> SIMD3<Double> {
+        guard let highlight else {
+            return PrismShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                      packet: packet, intensity: intensity, solved: solved, dial: dial,
+                                      layer: layer, layers: layers, beat: beat)
+        }
+        return PrismShading.color(class: partClass, normal: normal, toViewer: toViewer, look: look, packet: packet,
+                                  intensity: intensity, solved: solved, dial: dial, layer: layer, layers: layers,
+                                  beat: beat, highlight: highlight)
     }
 
     /// The twin's shimmer gain (the only call of `PrismShading.shimmer`).
@@ -1652,5 +1672,120 @@ struct PhasePrismLookTests {
             refusedLevel = true
         }
         #expect(refusedLevel, "governor level 4 is refused")
+    }
+
+    // MARK: R03-G08-06 T-R03G0806-010 — the selection highlight
+
+    /// Below this HSV saturation a role counts as grey (frosted 0.053, steel 0.082; every packet colour, gold and the
+    /// cage tint lie far above).
+    static let greyRoleSaturation: Double = 0.10
+    /// The largest HSV saturation of the light a grey role adds.
+    static let greyAddedSaturation: Double = 0.25
+
+    /// The HSV saturation (max − min) ÷ max of a colour, 0 for black.
+    static func saturation(_ c: SIMD3<Double>) -> Double {
+        let high: Double = max(c.x, c.y, c.z)
+        guard high > 0 else { return 0 }
+        return (high - min(c.x, c.y, c.z)) / high
+    }
+
+    /// The cap of a capped class, nil for the uncapped bead and full ring (and the backdrop).
+    static func cap(of partClass: PartClass) -> Double? {
+        switch partClass {
+        case .metal: return PrismShading.metalCap
+        case .chamber: return PrismShading.glassCap
+        case .pointer, .source, .ringDim, .cageLit: return PrismShading.cap
+        case .bead, .ringFull, .backdrop: return nil
+        }
+    }
+
+    @Test func highlightZeroIsBitEqualToTheUnhighlightedPath() throws {
+        for tier in 0...3 {
+            let look: PrismLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in Self.litClasses {
+                for normal in [l, viewer, -l, Self.normalized(l + viewer)] {
+                    for (packet, dial) in [(0, 0), (2, 3)] {
+                        let plain: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                               look: look, packet: packet, intensity: 0.5,
+                                                               dial: dial, layers: 3, beat: 7)
+                        let encoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                look: look, packet: packet, intensity: 0.5,
+                                                                dial: dial, layers: 3, beat: 7)
+                        for gain in [0.0, -1.0, Double.nan, -Double.infinity] {
+                            let zero: SIMD3<Double> = Self.linear(partClass, normal: normal, toViewer: viewer,
+                                                                  look: look, packet: packet, intensity: 0.5,
+                                                                  dial: dial, layers: 3, beat: 7, highlight: gain)
+                            #expect(plain == zero, "tier \(tier) \(partClass) gain \(gain)")
+                            let zeroEncoded: SIMD3<Double> = Self.color(partClass, normal: normal, toViewer: viewer,
+                                                                        look: look, packet: packet, intensity: 0.5,
+                                                                        dial: dial, layers: 3, beat: 7,
+                                                                        highlight: gain)
+                            #expect(encoded == zeroEncoded, "tier \(tier) \(partClass) gain \(gain)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheRaisedCap() throws {
+        var minimumAdded: Double = Double.infinity
+        var saturated: [String] = []
+        for tier in 0...3 {
+            let look: PrismLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in Self.litClasses {
+                for packet in 0...2 {
+                    let plain: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
+                                                           packet: packet, intensity: 1, solved: true)
+                    let lit: SIMD3<Double> = Self.linear(partClass, normal: -l, toViewer: viewer, look: look,
+                                                         packet: packet, intensity: 1, solved: true, highlight: 0.5)
+                    let label: String = "tier \(tier) \(partClass) packet \(packet)"
+                    let role: SIMD3<Double> = PrismShading.highlightRole(partClass, look: look, packet: packet)
+                    if Self.cap(of: partClass) == nil && Self.luminance(plain + role * 0.5) >= 1 {
+                        let peak: Double = max(role.x, role.y, role.z)
+                        #expect(lit == role / peak, "\(label): the saturated role")
+                        let plainEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer,
+                                                                     look: look, packet: packet, intensity: 1,
+                                                                     solved: true)
+                        let litEncoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer,
+                                                                   look: look, packet: packet, intensity: 1,
+                                                                   solved: true, highlight: 0.5)
+                        #expect(Self.difference(litEncoded, plainEncoded) >= 0.05, "\(label): visibly different")
+                        saturated.append("\(tier):\(partClass):\(packet)")
+                        continue
+                    }
+                    #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
+                    if Self.saturation(role) >= Self.greyRoleSaturation {
+                        let addedHue: Double = HueReading.hue(lit - plain) ?? 0
+                        let roleHue: Double = HueReading.hue(role) ?? 0
+                        #expect(HueReading.distance(addedHue, roleHue) <= 15,
+                                "\(label): the added light keeps the hue")
+                    } else {
+                        // A near-grey role (frosted, steel) has no stable hue: the added light stays near grey.
+                        #expect(Self.saturation(lit - plain) <= Self.greyAddedSaturation,
+                                "\(label): the added light stays near grey (\(Self.saturation(lit - plain)))")
+                    }
+                    let addedLuminance: Double = Self.luminance(lit) - Self.luminance(plain)
+                    if Self.luminance(role) >= 0.10 {
+                        #expect(addedLuminance >= 0.05, "\(label): adds \(addedLuminance) ≥ 0.05")
+                        minimumAdded = min(minimumAdded, addedLuminance)
+                    }
+                    if let classCap = Self.cap(of: partClass) {
+                        let raised: Double = SelectionHighlight<Int>.raisedCap(classCap)
+                        #expect(raised == max(classCap, SelectionHighlight<Int>.cap))
+                        #expect(Self.luminance(lit) <= raised + 1e-12, "\(label): within the raised cap")
+                    }
+                    let encoded: SIMD3<Double> = Self.color(partClass, normal: -l, toViewer: viewer, look: look,
+                                                            packet: packet, intensity: 1, solved: true,
+                                                            highlight: 0.5)
+                    #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
+                }
+            }
+        }
+        print("PROBE prism-highlight-min-added \(minimumAdded) saturated \(saturated)")
     }
 }

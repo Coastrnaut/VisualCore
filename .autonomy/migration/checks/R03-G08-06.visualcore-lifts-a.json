@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TwistSessionReframe|ResetViewMoved|SceneHistoryTitle|VertexCodeBounds|saturatedIfWhite|SaturatedIfWhite"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'TwistSessionReframe|ResetViewMoved|SceneHistoryTitle|VertexCodeBounds|saturatedIfWhite|SaturatedIfWhite'",
+  "elapsed_seconds": 12.43,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:11:23+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.visualcore-lifts-a.log",
+  "log_sha256": "5435e97b41a1c1ca6667ca5c8fdef4a4b86d7fff200690d60f0d9502e31c58d4",
+  "name": "visualcore-lifts-a",
+  "started": "2026-12-11T04:11:10+00:00",
+  "timed_out": false
+}

@@ -271,3 +271,12 @@ Stale assumptions to verify before execution (each proven by a named test, not b
 
 Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
 least one task (31 tasks, one [device]).
+
+## Implement amendments (2026-12-10, round 1)
+
+| ID | Finding | Resolution |
+|---|---|---|
+| I1 | Phase Prism's full ring (and a bead) is uncapped: a highlight over white needs Bessel Fountain's `saturatedIfWhite`, which a second game would copy | lift M7: `LitShading.saturatedIfWhite(_:role:)` (VisualCoreShaderSource) with GLSL twin `vc_saturatedIfWhite` in the new `vc/saturate.glsl` (no includer's expanded source changes); `SaturatedIfWhiteTests` (host) and `SaturateParityTests` (GPU, 2/255); Fountain adopts it (agent C1) |
+| I2 | M6's real bodies: `rayHitsBox` returns `Bool`, `triangleEntry` takes one triangle; labels are positional | contract corrected; a mesh overload added; Helix keeps `triangleHit` |
+| I3 | `highlightRole` needs the packet (source and bead roles are packet colours) and takes the tier's `PrismLook` | signature `highlightRole(_:look:packet:) -> SIMD3<Double>` |
+| I4 | the hue helpers of three look tests duplicate `HueReading` up to the grey threshold (1e-12 vs 1e-9, 0 vs nil) | Phase Prism's tests use `HueReading`; no new lift |

@@ -21,6 +21,12 @@
 // - ringDim: capLuminance(gold · (albedo · lit + dimLevel) + spec, cap 0.25);
 // - cageLit: capLuminance(`GlassShading.tint(white: steel, colour: red, share: cageTint)` · albedo · lit + spec, cap);
 // - backdrop: not a surface class (zero here); `backdrop(q:look:palette:)` shades the backdrop quad;
+// with a highlight (R03-G08-06, research D6) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
+// class adds s · role before its cap (metal: steel; chamber and pointer: frosted; source and bead: the packet colour;
+// ringFull and ringDim: gold; cageLit: the cage tint), a capped class's cap rises to `SelectionHighlight.raisedCap`
+// (max(cap, 0.40)), and an uncapped class (bead, ringFull) whose sum reaches linear luminance 1, which the fit would
+// draw white, shows its role at full saturation instead (`LitShading.saturatedIfWhite`, lift M7); s = 0 takes
+// exactly the unhighlighted path, so its output is bit-equal to R03-G08-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is the palette's
 // `RadialGradient.color(at: q)`, sRGB-encoded. The constants are the probe's (T-R03G0805-002); a retune changes one
 // named constant here and the look digest. Nothing here allocates on the heap or reads time, randomness or global
@@ -28,6 +34,7 @@
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit Phase Prism shading and the backdrop (data-model.md §PrismShading; see the file header for
@@ -106,11 +113,87 @@ public enum PrismShading {
     ///   - layer: The bead's layer for the shimmer position (bead only; the source uses 0).
     ///   - layers: The level's layer count for the shimmer position.
     ///   - beat: The integer beat (0 under Reduce Motion).
-    /// - Returns: Channels ≥ 0; bead and ringFull may exceed 1.
+    ///   - highlight: The selection highlight gain (R03-G08-06), reduced by `SelectionHighlight.strength` to 0 … 1
+    ///     (0 by default: unhighlighted, bit-equal to R03-G08-05).
+    /// - Returns: Channels ≥ 0; bead and ringFull may exceed 1. With a highlight of strength s > 0 every class adds
+    ///   s · ``highlightRole(_:look:packet:)`` before its cap and a capped class's cap is
+    ///   `SelectionHighlight.raisedCap` of it.
     /// - Complexity: O(1): a few square roots, at most two `pow` calls, two sines and three cosines. Deterministic.
     public static func linear(class partClass: PrismPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: PrismLook, packet: Int = 0, intensity: Double = 0, solved: Bool = false,
-                              dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0) -> SIMD3<Double> {
+                              dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let base: SIMD3<Double> = unhighlighted(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                                packet: packet, intensity: intensity, solved: solved, dial: dial,
+                                                layer: layer, layers: layers, beat: beat)
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else { return base }
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        let role: SIMD3<Double> = highlightRole(partClass, look: look, packet: packet)
+        let added: SIMD3<Double> = role * strength
+        switch partClass {
+        case .metal:
+            return LitShading.capLuminance(steel * albedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(metalCap))
+        case .chamber:
+            return LitShading.capLuminance(chamberGlass(normal: normal, toViewer: toViewer, look: look, dial: dial,
+                                                        lit: lit, spec: spec) + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(glassCap))
+        case .pointer:
+            let c: SIMD3<Double> = frosted * (albedo * lit + SIMD3<Double>(repeating: look.pointerCore)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .source:
+            let gain: Double = look.sourceCore * shimmer(layer: 0, layers: layers, look: look, beat: beat)
+            let c: SIMD3<Double> = colour(packet, look: look) * (albedo * lit + SIMD3<Double>(repeating: gain)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .bead, .ringFull:
+            return LitShading.saturatedIfWhite(base + added, role: role)
+        case .ringDim:
+            let c: SIMD3<Double> = gold * (albedo * lit + SIMD3<Double>(repeating: dimLevel)) + spec
+            return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .cageLit:
+            return LitShading.capLuminance(role * albedo * lit + spec + added,
+                                           cap: SelectionHighlight<Int>.raisedCap(cap))
+        case .backdrop:
+            return .zero
+        }
+    }
+
+    /// The role colour a highlight adds to a class (R03-G08-06, research D6): steel for metal, frosted for chamber
+    /// and pointer, the packet colour for source and bead, gold for both ring classes, the cage tint
+    /// (`GlassShading.tint(white: steel, colour: red, share: cageTint)`) for cageLit and zero for the backdrop.
+    ///
+    /// Range: a checked look; every channel 0 … 1; `packet` clamped as in ``colour(_:look:)``. Cost: O(1).
+    /// Deterministic.
+    public static func highlightRole(_ partClass: PrismPartClass, look: PrismLook, packet: Int = 0) -> SIMD3<Double> {
+        switch partClass {
+        case .metal: return steel
+        case .chamber, .pointer: return frosted
+        case .source, .bead: return colour(packet, look: look)
+        case .ringFull, .ringDim: return gold
+        case .cageLit: return GlassShading.tint(white: steel, colour: red, share: look.cageTint)
+        case .backdrop: return .zero
+        }
+    }
+
+    /// The chamber's glass before its cap (shared by both paths). Cost: O(1). Deterministic.
+    static func chamberGlass(normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: PrismLook, dial: Int,
+                             lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
+        let thickness: Double = look.filmThickness[min(max(dial, 0), look.filmThickness.count - 1)]
+        return GlassShading.colour(tint: frosted, albedo: albedo, lit: lit, specular: spec, normal: normal,
+                                   toViewer: toViewer, rimPower: rimPower, rimIntensity: rimIntensity,
+                                   thicknessNm: thickness, filmIndex: look.filmIndex, filmStrength: look.filmShare,
+                                   edgePower: filmEdgePower)
+    }
+
+    /// The R03-G08-05 linear colour, unchanged (the highlight-free path of
+    /// ``linear(class:normal:toViewer:look:packet:intensity:solved:dial:layer:layers:beat:highlight:)``).
+    /// Cost: O(1). Deterministic.
+    static func unhighlighted(class partClass: PrismPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: PrismLook, packet: Int, intensity: Double, solved: Bool,
+                              dial: Int, layer: Int, layers: Int, beat: Int) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))
@@ -150,15 +233,16 @@ public enum PrismShading {
     }
 
     /// The sRGB-encoded colour 0 … 1 of a part class: `LitShading.encode(LitShading.fitted(linear(…)))` with the same
-    /// arguments as ``linear(class:normal:toViewer:look:packet:intensity:solved:dial:layer:layers:beat:)``.
+    /// arguments as ``linear(class:normal:toViewer:look:packet:intensity:solved:dial:layer:layers:beat:highlight:)``.
     ///
     /// Range: each channel in 0 … 1. Cost: O(1) plus three `pow` calls. Deterministic.
     public static func color(class partClass: PrismPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                              look: PrismLook, packet: Int = 0, intensity: Double = 0, solved: Bool = false,
-                             dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0) -> SIMD3<Double> {
+                             dial: Int = 0, layer: Int = 0, layers: Int = 1, beat: Int = 0,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
                                       packet: packet, intensity: intensity, solved: solved, dial: dial,
-                                      layer: layer, layers: layers, beat: beat)
+                                      layer: layer, layers: layers, beat: beat, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 

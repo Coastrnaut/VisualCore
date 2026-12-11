@@ -127,6 +127,22 @@ public enum LitShading {
         0.2126 * c.x + 0.7152 * c.y + 0.0722 * c.z
     }
 
+    /// A highlighted uncapped colour `c` that the fit would draw white (``luminance(_:)`` ≥ 1, where nothing added
+    /// could show): `role` at full saturation (divided by its largest channel, which the fit keeps); else `c`
+    /// unchanged (R03-G08-06 lift M7, from Bessel Fountain's R03-G07-06 `saturatedIfWhite`). GPU twin
+    /// `vc_saturatedIfWhite` (vc/saturate.glsl).
+    ///
+    /// - Parameters:
+    ///   - c: Linear RGB, any finite values.
+    ///   - role: The highlight's role colour; a role without a positive channel leaves `c` unchanged.
+    /// - Returns: `role / max(role)` when luminance(c) ≥ 1 and max(role) > 0, else `c`.
+    /// - Complexity: O(1). Deterministic. GPU parity within 2/255 after the fit.
+    public static func saturatedIfWhite(_ c: SIMD3<Double>, role: SIMD3<Double>) -> SIMD3<Double> {
+        let peak: Double = max(role.x, role.y, role.z)
+        guard luminance(c) >= 1, peak > 0 else { return c }
+        return role / peak
+    }
+
     /// `c · min(1, cap ÷ max(luminance(c), 1e-5))`: scales a colour down until its luminance is at most `cap`.
     ///
     /// The scale is one factor for all channels, so the hue (channel ratios) is kept; a colour already at or below the

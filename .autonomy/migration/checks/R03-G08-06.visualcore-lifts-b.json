@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneTestGeometry"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SceneTestGeometry",
+  "elapsed_seconds": 7.467,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:13:31+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.visualcore-lifts-b.log",
+  "log_sha256": "f699a00acf28fac774c9b0d7767cb7367b2514fc98f3ea568472204770560c09",
+  "name": "visualcore-lifts-b",
+  "started": "2026-12-11T04:13:23+00:00",
+  "timed_out": false
+}

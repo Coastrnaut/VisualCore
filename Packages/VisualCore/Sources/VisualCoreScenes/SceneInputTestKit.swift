@@ -19,6 +19,15 @@
 // with the same scan order and arithmetic so every returned point is bit-identical:
 //   - `PickableSampling.gridPoint(viewport:margin:steps:accepts:)`: the first point of a margin-inset
 //     (steps + 1) × (steps + 1) grid, row by row, that `accepts` (for example "the pick names nothing").
+// R03-G08-06 lift M6 (T-R03G0806-006, agent B; research D8): the independent geometry oracles that the seven
+// round-three interaction tests (Bessel Fountain, Gradient Locksmith, Color Alchemy Spires, Harmonic Archipelago,
+// Harmonic Helix, Prism Symphony, Ripple Clockwork) each kept as a byte-equal private copy, lifted with the same
+// parameter lists, arithmetic and order:
+//   - `SceneTestGeometry.viewProjection`, `screen`, `inside` (≥ on every edge, unlike `PickableSampling.isInside`'s
+//     strict >): byte-equal in all seven;
+//   - `SceneTestGeometry.rayHitsBox` (slab test) and `triangleEntry` (two-sided Möller–Trumbore with 1e-12 slack):
+//     byte-equal in Fountain, Locksmith, Spires, Archipelago and Prism Symphony; `triangleEntry(_:_:mesh:)` is the
+//     nearest entry over a whole mesh built on it. None of them calls `ScenePicker`.
 // Test support (rule R5): compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`, never in a Release app. Pure and
 // deterministic: no clock, no randomness, no UIKit.
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -240,6 +249,113 @@ public enum PickableSampling {
             }
         }
         return nil
+    }
+}
+
+/// Independent geometry oracles of the interaction tests (R03-G08-06 M6): projection, the inclusive on-screen
+/// test and brute-force ray tests that never call ``ScenePicker``, so a test can check the picker against them.
+///
+/// Every function is pure and keeps the arithmetic and order of the games' former private copies, so results are
+/// bit-identical to them. Cost: O(1) each, O(t) for a mesh of t triangles. Deterministic.
+public enum SceneTestGeometry {
+    /// The view-projection of `camera` for `viewport` (aspect `viewport.x / viewport.y`).
+    ///
+    /// Range: any camera; a non-positive or non-finite aspect falls back to 1 (``OrbitCamera``'s rule).
+    /// Cost: O(1). Deterministic.
+    public static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
+        camera.viewProjection(aspect: viewport.x / viewport.y)
+    }
+
+    /// The screen point (view points, origin top left, y down) of `world` seen by `camera` in `viewport`, or nil
+    /// behind the camera (``ScreenProjection/project(_:viewProjection:viewport:)``).
+    ///
+    /// Range: any point, possibly outside the viewport; nil for a non-finite input or a viewport that is not finite
+    /// and positive. Cost: O(1). Deterministic.
+    public static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
+        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
+    }
+
+    /// Whether `point` lies at least `margin` inside `viewport` on every edge (inclusive: a point exactly `margin`
+    /// from an edge is inside, unlike ``PickableSampling/isInside(_:viewport:margin:)``).
+    ///
+    /// Range: any finite point; false for NaN; a margin above half a side admits nothing. Cost: O(1). Deterministic.
+    public static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
+        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
+    }
+
+    /// Whether the ray `o + t · d` (t ≥ 0) meets the closed box [`low`, `high`] (slab test). An axis with
+    /// |d| < 1e-300 counts as parallel: the ray misses unless `o` lies within that slab, edges included. A ray that
+    /// starts inside the box or touches only a face, edge or corner meets it.
+    ///
+    /// Range: any finite input, `low` ≤ `high` per axis; `d` need not be unit. Cost: O(1). Deterministic.
+    public static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool {
+        var enter: Double = 0
+        var exit: Double = Double.infinity
+        let origin: [Double] = [o.x, o.y, o.z]
+        let direction: [Double] = [d.x, d.y, d.z]
+        let lows: [Double] = [low.x, low.y, low.z]
+        let highs: [Double] = [high.x, high.y, high.z]
+        for axis in 0..<3 {
+            if abs(direction[axis]) < 1e-300 {
+                if origin[axis] < lows[axis] || origin[axis] > highs[axis] { return false }
+                continue
+            }
+            var t0: Double = (lows[axis] - origin[axis]) / direction[axis]
+            var t1: Double = (highs[axis] - origin[axis]) / direction[axis]
+            if t0 > t1 { swap(&t0, &t1) }
+            enter = max(enter, t0)
+            exit = min(exit, t1)
+            if enter > exit { return false }
+        }
+        return true
+    }
+
+    /// The two-sided Möller–Trumbore parameter t ≥ 0 at which the ray `o + t · d` meets triangle `a`, `b`, `c`, or
+    /// nil. Barycentric slack 1e-12 (edges and vertices hit); a degenerate triangle or a ray parallel to its plane
+    /// (|det| ≤ 1e-12 · |b − a| · |c − a|) misses. t is a distance when `d` is unit.
+    ///
+    /// Range: t in [0, ∞); nil behind the origin. Cost: O(1). Deterministic.
+    public static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double? {
+        let e1: Vec3 = b - a
+        let e2: Vec3 = c - a
+        let p: Vec3 = d.cross(e2)
+        let det: Double = e1.dot(p)
+        let scale: Double = e1.length * e2.length
+        guard scale > 0, abs(det) > 1e-12 * scale else { return nil }
+        let inv: Double = 1 / det
+        let s: Vec3 = o - a
+        let u: Double = s.dot(p) * inv
+        guard u >= -1e-12, u <= 1 + 1e-12 else { return nil }
+        let q: Vec3 = s.cross(e1)
+        let v: Double = d.dot(q) * inv
+        guard v >= -1e-12, u + v <= 1 + 1e-12 else { return nil }
+        let t: Double = e2.dot(q) * inv
+        return t >= 0 ? t : nil
+    }
+
+    /// The smallest ``triangleEntry(_:_:_:_:_:)`` of the ray over the triangles of `mesh`, in index order (a tie
+    /// keeps the first), or nil when none is met. A triangle naming a vertex outside `mesh.positions` is skipped.
+    ///
+    /// Range: t in [0, ∞); a ray from inside a closed mesh returns its exit. Cost: O(t) for t triangles.
+    /// Deterministic.
+    public static func triangleEntry(_ o: Vec3, _ d: Vec3, mesh: Mesh) -> Double? {
+        var best: Double? = nil
+        let count: Int = mesh.positions.count
+        var k: Int = 0
+        while k + 2 < mesh.indices.count {
+            let ia: Int = Int(mesh.indices[k])
+            let ib: Int = Int(mesh.indices[k + 1])
+            let ic: Int = Int(mesh.indices[k + 2])
+            k += 3
+            guard ia < count, ib < count, ic < count else { continue }
+            let a: Vec3 = mesh.positions[ia]
+            let b: Vec3 = mesh.positions[ib]
+            let c: Vec3 = mesh.positions[ic]
+            guard let t = triangleEntry(o, d, a, b, c) else { continue }
+            if let current = best, current <= t { continue }
+            best = t
+        }
+        return best
     }
 }
 

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/VisualCore",
+    "--target",
+    "VisualCoreScenes"
+  ],
+  "command": "swift build -c release --package-path Packages/VisualCore --target VisualCoreScenes",
+  "elapsed_seconds": 22.169,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:13:55+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.release-scenes.log",
+  "log_sha256": "7ddf9f2fd26066e442aae154f4a4c81b72541aac2982b9660efbf4a831d3aba7",
+  "name": "release-scenes",
+  "started": "2026-12-11T04:13:33+00:00",
+  "timed_out": false
+}

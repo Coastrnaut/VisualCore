@@ -36,17 +36,27 @@ extension VertexCode {
 #if DEBUG || VISUALCORE_AUTOMATION
 /// M6: independent oracles for interaction tests; they never call ScenePicker.
 public enum SceneTestGeometry {
-    public static func viewProjection(_ camera: OrbitCamera, aspect: Double) -> Mat4
-    public static func screen(_ point: Vec3, camera: OrbitCamera, viewport: Vec2) -> Vec2?
-    public static func inside(_ point: Vec2, viewport: Vec2, margin: Double) -> Bool      // ≥ on every edge
-    public static func rayHitsBox(origin: Vec3, direction: Vec3, min: Vec3, max: Vec3) -> Double?
-    public static func triangleEntry(origin: Vec3, direction: Vec3, mesh: Mesh) -> Double?
+    public static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4
+    public static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2?
+    public static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool    // ≥ / ≤ on every edge
+    public static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool
+    public static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double?
+    public static func triangleEntry(_ o: Vec3, _ d: Vec3, mesh: Mesh) -> Double?      // nearest; ties keep first
 }
 #endif
 ```
 
-The exact parameter lists of M6 follow the byte-equal bodies in the adopters' tests; where the adopters' helper takes
-other argument labels, the lift keeps the most common one and the adopters call it unchanged in meaning.
+The parameter lists of M6 are those of the byte-equal bodies in the adopters' tests (identical labels in every game;
+implement amendment: `rayHitsBox` returns `Bool` and `triangleEntry` takes one triangle, as the bodies do; the mesh
+overload is the games' one-chunk loop). Harmonic Helix keeps its own `triangleHit` (no 1e-12 slack, so edge hits can
+differ) and Ripple Clockwork has no box or triangle oracle.
+
+```swift
+// VisualCoreShaderSource (lift M7, implement amendment; GLSL twin vc_saturatedIfWhite in vc/saturate.glsl)
+extension LitShading {
+    public static func saturatedIfWhite(_ c: SIMD3<Double>, role: SIMD3<Double>) -> SIMD3<Double>
+}
+```
 
 ## PhasePrismScene (pure)
 
@@ -131,7 +141,7 @@ public enum PhasePrismInputMap {
 
 extension PrismShading {
     // linear(…, highlight: Double = 0) and color(…, highlight: Double = 0): 0 is the R03-G08-05 path bit for bit.
-    public static func highlightRole(_ partClass: PrismPartClass, look: PrismLookTable) -> Vec3
+    public static func highlightRole(_ partClass: PrismPartClass, look: PrismLook, packet: Int = 0) -> SIMD3<Double>
 }
 ```
 

@@ -10,6 +10,11 @@
 // `SceneHistoryCommandMap<Command>` maps the five onto a game's own command enum, so each game keeps its enum, its
 // key order and its command handling (the arms build the game's own actions and stay in the game). Pure data; no
 // clock, no randomness, no UIKit.
+//
+// Key titles and the `ControlAction` lookup: feature R03-G08-06 T-R03G0806-004 (agent A) (research D8, lifts M3 and
+// M4; contract specs/r03-g08-06-touch-and-spatial-interaction/contracts/interaction.md §VisualCoreScenes). The key
+// titles "Undo", "Redo", "Restart level", "Check" and "Reset view" every round-three `*InputView` spelled out,
+// and the `.resetView` / `.named` arms of the input maps' `accessibility(_:control:state:tick:)` switches.
 
 /// One of the five history commands of a stepped puzzle scene (undo, redo, restart, check and reset view).
 ///
@@ -71,6 +76,26 @@ public enum SceneHistoryCommand: String, Sendable, Hashable, CaseIterable {
         case .restart: Self.restartAction
         case .check: Self.checkAction
         case .resetView: nil
+        }
+    }
+
+    /// The key-command title of the reset-view command: "Reset view" (lift M4).
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    public static let resetViewTitle: String = "Reset view"
+
+    /// The key-command title of this command, as every round-three input view shows it: "Undo", "Redo",
+    /// "Restart level", "Check", and ``resetViewTitle`` ("Reset view") for ``resetView`` (lift M4). The restart title
+    /// differs from its named action ("Restart").
+    ///
+    /// Range: five fixed, distinct strings. Cost: O(1). Deterministic.
+    public var title: String {
+        switch self {
+        case .undo: "Undo"
+        case .redo: "Redo"
+        case .restart: "Restart level"
+        case .check: "Check"
+        case .resetView: Self.resetViewTitle
         }
     }
 
@@ -139,6 +164,29 @@ public struct SceneHistoryCommandMap<Command: Sendable & Equatable>: Sendable, E
     /// Range: any name. Cost: O(1). Deterministic.
     public func command(action name: String) -> Command? {
         SceneHistoryCommand.named(name).map { (history: SceneHistoryCommand) -> Command in command(history) }
+    }
+
+    /// The game command of an accessibility action (lift M3): ``ControlAction/resetView`` gives ``resetView``,
+    /// ``ControlAction/named(_:)`` gives ``command(action:)`` of its name ("Undo", "Redo", "Restart", "Check"; any
+    /// other name nil), and ``ControlAction/activate``, ``ControlAction/increment`` and ``ControlAction/decrement``
+    /// give nil (the game handles those itself).
+    ///
+    /// Range: any action. Cost: O(1). Deterministic.
+    public func command(for action: ControlAction) -> Command? {
+        switch action {
+        case .resetView: resetView
+        case .named(let name): command(action: name)
+        case .activate, .increment, .decrement: nil
+        }
+    }
+
+    /// The key-command title of `command` (lift M4): ``SceneHistoryCommand/title`` of the history command it is
+    /// ("Undo", "Redo", "Restart level", "Check", "Reset view"), or nil when it is none of the five (the game titles
+    /// its own commands).
+    ///
+    /// Range: any command. Cost: O(1). Deterministic.
+    public func title(of command: Command) -> String? {
+        history(of: command)?.title
     }
 
     /// The history command `command` is, or nil when it is none of the five.
