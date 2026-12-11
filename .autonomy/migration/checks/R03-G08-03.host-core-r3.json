@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismCoreTests",
+  "elapsed_seconds": 28.962,
+  "exit_code": 0,
+  "finished": "2026-12-11T01:34:35+00:00",
+  "gate": "R03-G08-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-03.host-core-r3.log",
+  "log_sha256": "e986f2cfc010c79cf7747ec8e32430fa536089876f394bf910648b052f365ff1",
+  "name": "host-core-r3",
+  "started": "2026-12-11T01:34:06+00:00",
+  "timed_out": false
+}

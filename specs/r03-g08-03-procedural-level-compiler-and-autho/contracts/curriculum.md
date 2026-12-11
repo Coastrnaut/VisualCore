@@ -42,7 +42,8 @@ earlier failure (a counter), the boundaries of `moves` and of the budget sum, de
 nil`) and `GradientLocksmithCompiler`, `BesselFountainCompiler` (agent E, every check): inside `accept`, the chain
 after the solver's result becomes one `CurriculumAcceptance.verdict` call whose summary is built from the game's
 result and witness, and whose `replays` closure is the game's existing rebudget-and-verify expression. The pre-solve
-checks (`targetFails` on the judgement, `invalidLevel` on a thrown solver error) stay as they are. Public API,
+checks (`targetFails` on the judgement; a thrown solver error, which four adopters map to `undecided` and Bessel
+Fountain to `invalidLevel`) stay as they are. Public API,
 resources, error cases, rejection totals and pins unchanged. Ripple Clockwork and Harmonic Helix keep their chains
 (research D1).
 
@@ -63,6 +64,7 @@ public struct PrismRecipe: Sendable, Equatable {
     public let idea: PrismIdea?
     public let note: String?             // 1 … 80 characters
     public init(...)                     // memberwise
+    public var start: PrismSetting { get }   // the chambers' and packets' start values (added in implementation)
 }
 public struct PrismBandShape: Sendable, Equatable {
     public let name: String              // 1 … 32 characters
@@ -84,6 +86,7 @@ public struct PrismBandShape: Sendable, Equatable {
 public struct PrismCurriculumManifest: Sendable, Equatable {
     public static let perBand = 20
     public static let authoredPerBand = 2
+    public static let bandCount = 5, maxNoteLength = 80, maxIDLength = 64   // added in implementation
     public let id: String; public let seed: UInt64; public let shapes: [PrismBandShape]
     public let authored: [PrismRecipe]
     public init(id:seed:shapes:authored:) throws(PrismCurriculumError)   // checks in the order below

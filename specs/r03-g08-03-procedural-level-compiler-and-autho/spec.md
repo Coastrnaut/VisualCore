@@ -83,7 +83,8 @@ ImplementationLock-100).
     after 64 failed draws the attempt is rejected as `noCandidate`.
   - Beads: per packet, the facets of full intensity at the target (numerator 4^k) are listed by layer; the bead count
     is drawn from the band's range and the beads from distinct layers, always including the deepest full facet.
-    A packet with no full facet below its first chamber gives `noCandidate`.
+    A packet with no full facet below its first chamber, or fewer beads than the band's minimum, redraws the crystal
+    (at most 64 draws, then `noCandidate`).
   - Traps: drawn from the facets dark for every packet at the target (numerator 0), on no bead, count from the
     band's range.
   - The start is the target turned by drawn offsets (at most 64 draws): every adjustable phase by −2 … 2 and every
@@ -323,7 +324,8 @@ digests with its stored resource.
   solves).
 - **A candidate the level refuses, or whose hidden target does not solve:** rejected as `invalidLevel` or
   `targetFails`; `unverified` when the witness does not replay.
-- **A packet with no full-intensity facet:** no bead can be drawn; `noCandidate`.
+- **A packet with no full-intensity facet:** no bead can be drawn; the crystal is redrawn, and after 64 failed draws
+  the attempt is `noCandidate`.
 - **An authored level that fails any check:** compilation is refused; authored levels are never skipped.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
 - **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 60

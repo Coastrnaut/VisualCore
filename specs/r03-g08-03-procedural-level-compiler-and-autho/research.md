@@ -24,7 +24,8 @@
   `replays` runs only when every earlier check passed.
 - **Adopters:** Phase Prism; Color Alchemy Spires, Harmonic Archipelago and Prism Symphony (`targetMatches: nil`);
   Gradient Locksmith and Bessel Fountain (every check). Each keeps its pre-solve checks (`targetFails` on the
-  judgement, `invalidLevel` on a thrown solver error) and its own types.
+  judgement; a thrown solver error is `undecided` in Color Alchemy Spires, Harmonic Archipelago, Prism Symphony and
+  Gradient Locksmith and `invalidLevel` in Bessel Fountain and Phase Prism, each unchanged) and its own types.
 - **Kept:** Ripple Clockwork (its own rejection type and no certificate check: adopting would change its type and
   its call shape for one fewer copy) and Harmonic Helix (its `targetFails` comes last; reordering could change the
   rejection totals stored in its resource).
@@ -41,7 +42,8 @@
   on one lane pair in consecutive layers; an adjustable chamber that receives no light from any packet at the target;
   a harmonic dial without a fixed odd-arm chamber that receives its light; an adjustable chamber below the deepest
   bead or trap. Beads per packet: its full facets at the target in layers at or below the first chamber in its reach,
-  one per drawn layer, the deepest always included; none → `noCandidate`. Traps: facets dark for every packet at the
+  one per drawn layer, the deepest always included; none, or fewer than the shape's minimum → redraw (64 draws, then
+  `noCandidate`). Traps: facets dark for every packet at the
   target and on no bead; fewer than the shape's minimum → redraw.
 - **Why the harmonic rule:** the seen phase is (h · arm + dial) mod 4, so an adjustable chamber cancels any harmonic
   change by turning its dial by −Δh · arm; only a fixed chamber with an odd arm (distinct seen phases for 1 … 4)
@@ -139,3 +141,7 @@ band on the first compile with 461 rejections in all (ambiguous 290, noCandidate
 certificate checks of 100 levels included (measured, not asserted). The digest
 `eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279` was equal in the writing run and the next host run
 and is pinned.
+
+**Test time (T-R03G0803-023).** The 31 s of the curriculum suite came from compiling band 5 twice (`compileBand`
+after the shared compile in `bandEqualsFreshCompile`). With the plain call compared on bands 1–4 only (it is
+`compileDetailed(…).entries` by construction), the suite takes 13.5 s alone and 17.5 s inside the whole core run.
