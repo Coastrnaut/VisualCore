@@ -3657,6 +3657,8 @@ VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec
 VisualCoreScenes | func | public static func closed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
 VisualCoreScenes | func | public static func code(uvx: Double, scale: Int) -> Int
 VisualCoreScenes | func | public static func coded(_ mesh: Mesh, runs: [VertexCodeRun], scale: Int) throws(VertexCodeError) -> Mesh
+VisualCoreScenes | func | public static func codedBox(_ mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> PickShape?
+VisualCoreScenes | func | public static func codedMesh(_ mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> PickShape?
 VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, parameters: SkyParameters) throws(SkyError) -> Vec3
 VisualCoreScenes | func | public static func command(in table: [SceneKeyBinding<Command>], input: String,
 VisualCoreScenes | func | public static func coverage(point: Vec3, a: Vec3, b: Vec3, width: Double) -> Double

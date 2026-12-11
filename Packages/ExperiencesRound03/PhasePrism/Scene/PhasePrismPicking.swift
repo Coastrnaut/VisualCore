@@ -400,13 +400,9 @@ public enum PhasePrismPicking {
     }
 
     /// The `.box` pick shape of the vertices of `mesh`'s triangles coded `code` at `scale` (the shared
-    /// `VertexCode.bounds(of:codes:scale:)`, lift M5), or nil when no triangle carries the code. Cost: O(triangles).
+    /// `PickShape.codedBox(_:codes:scale:)`, lift L1a of R03-G09-06), or nil when no triangle carries the code.
+    /// Cost: O(triangles).
     static func codedBox(_ mesh: Mesh, code: Int, scale: Int) -> PickShape? {
-        switch VertexCode.bounds(of: mesh, codes: code...code, scale: scale) {
-        case .empty:
-            return nil
-        case .box(let low, let high):
-            return .box(min: low, max: high)
-        }
+        PickShape.codedBox(mesh, codes: code...code, scale: scale)
     }
 }

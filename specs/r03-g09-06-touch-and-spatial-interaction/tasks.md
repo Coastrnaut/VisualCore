@@ -64,23 +64,23 @@
 
 ## Phase 2: Foundational (lift L1, adoption, highlight twin; block every story)
 
-- [ ] T-R03G0906-003 [P] (agent A) `PickShapeCodesTests`, written first. Use a coded test mesh (two boxes and a
+- [X] T-R03G0906-003 [P] (agent A) `PickShapeCodesTests`, written first. Use a coded test mesh (two boxes and a
   sphere, codes 0 … 4 at scales 8, 16 and 32) to show:
   - `codedBox` of one code and of a range equals the box of the vertices of
     `VertexCode.triangles(of:codes:scale:)`; it is nil when no triangle is coded; non-finite vertices are skipped (as
     `VertexCode.bounds`);
   - `codedMesh` keeps exactly those triangles with every vertex attribute unchanged, and is nil when none is coded;
-  - a ray through the kept piece hits it, and a ray through a dropped piece misses (with `SceneTestGeometry`).
-- [ ] T-R03G0906-004 (agent A) `PickShape+Codes.swift` per the contract, with `///` docs. Expected: T-003 passes
-  (`--name visualcore-lift`).
+  - a ray through the kept piece hits it, and a ray through a dropped piece misses (with `SceneTestGeometry`). — Verified 2026-12-11: PickShapeCodesTests (5 tests: codedBox single and range against a box oracle, nil cases, non-finite skip, codedMesh attributes, ray hit/miss with SceneTestGeometry and ScenePicker) in visualcore-lift exit 0.
+- [X] T-R03G0906-004 (agent A) `PickShape+Codes.swift` per the contract, with `///` docs. Expected: T-003 passes
+  (`--name visualcore-lift`). — Verified 2026-12-11: PickShape+Codes.swift (codedBox, codedMesh, /// docs) installed; visualcore-lift exit 0.
 - [ ] T-R03G0906-005 (lead, after T-004) Phase Prism adopts L1a. Its private `codedBox(_:code:scale:)` becomes
   `PickShape.codedBox(_:codes: code...code, scale:)`, and the private body is removed. Expected:
   - `PhasePrismInteractionTests` pass unchanged, with the pinned interaction digest unchanged (`--name adopt-host`);
   - `PhasePrismInputTests` pass on both runtimes, with the input still hashes unchanged (`--name adopt-sim-27`,
     `adopt-sim-26`).
-- [ ] T-R03G0906-006 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
+- [X] T-R03G0906-006 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
   API for `VisualCoreScenes` (`--name api`, `docs-api`). Rewrite Phase Prism's package manifest
-  (`check_package_manifest.py --experience <id> --write`).
+  (`check_package_manifest.py --experience <id> --write`). — Verified 2026-12-11: api-update then api exit 0 (2 new VisualCoreScenes declarations); docs-api-visualcorescenes and docs-api-phaseprism-scene exit 0; r03-g08.phase-prism manifest rewritten, check PASS (83 files, 20 shader pins).
 - [ ] T-R03G0906-007 (lead) Reference regression in two chunks after the lift (`--name reference-1`, `reference-2`).
 - [X] T-R03G0906-008 (lead) `Scene/WaveglassShading.swift`: add `highlight:` (default 0) to `linear` and `color`, and
   `highlightRole(_:look:)` per data-model.md. White-fitted classes go through `LitShading.saturatedIfWhite`.

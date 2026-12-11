@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PickShapeCodesTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter PickShapeCodesTests",
+  "elapsed_seconds": 9.397,
+  "exit_code": 0,
+  "finished": "2026-12-11T18:30:38+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.visualcore-lift.log",
+  "log_sha256": "d98d9873259bd6e057badfc91fc66bad6f60354963439be76e90b9d368563ea6",
+  "name": "visualcore-lift",
+  "started": "2026-12-11T18:30:28+00:00",
+  "timed_out": false
+}
