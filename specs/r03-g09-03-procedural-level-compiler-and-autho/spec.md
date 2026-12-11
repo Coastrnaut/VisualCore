@@ -140,7 +140,7 @@ choices do not arise in a data-only feature; they belong to R03-G09-04 and later
     provenance only. Generation seeds come from the manifest seed through `SeedDerivation`.
   - **Rejected:** one generator seed per archived level (it would tie the catalog to 100 unrelated strings and defeat
     the band's attempt loop).
-- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal (names fixed in planning).
+- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal (`CurriculumDraw`, clarify session).
   - A start draw on domain-index vectors: given the target's indices, the domain sizes, a half-offset per variable,
     the move range and a `SeededRandom`, one cyclic offset per variable in order, the target and solving draws
     skipped (a closure judges a draw), the first draw whose dial distance (the game's own, as a closure) lies in the
@@ -150,6 +150,41 @@ choices do not arise in a data-only feature; they belong to R03-G09-04 and later
     Polar Waveglass uses them; the planning reuse audit checks the other seven compilers for further copies.
   - **Rejected:** a generic compiler (each game's recipe, twin rules, repair and witness differ); a second copy of
     either step in `PolarWaveglassCore`.
+
+### Session 2026-12-11 (clarify; resolved autonomously from the committed code)
+
+- Q: Exactly how does the compiler call the shared acceptance verdict? → A: Through the committed
+  `CurriculumAcceptance.verdict(_:moves:slack:largestBudget:replays:)` with a `CurriculumSolveSummary` built from
+  `PolarWaveglassSolver.solve`: kind solved/trivial/unsolvable/undecided as the result case; `certified` = the
+  witness's certificate is not nil; `unique` = `solutionCount == 1`; `targetMatches` = witness target equals the hidden
+  target; `moveCount` = witness moves; `hasContrast` = contrast is not nil; `largestBudget` = 60 (the level budget
+  limit); `replays` rebuilds the level with budget `moveCount + slack` and returns `PolarWaveglassReplay.verify`.
+  Rejected: a Polar-only acceptance list (it would copy the shared order and keys).
+- Q: What are the exact names and shape of the lifted start draw and competitor pick? → A: A new `CurriculumDraw`
+  enum in `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumDraw.swift`:
+  `start(target: [Int], sizes: [Int], halfWidths: [Int], moves: ClosedRange<Int>, tries: Int,
+  random: inout SeededRandom, distance: ([Int]) -> Int?, solves: ([Int]) -> Bool) -> [Int]?` (per try, one
+  `random.int(-h...h)` per variable in order, index (t + shift) mod size; a draw equal to the target or that `solves`
+  is skipped; the first whose `distance` lies in `moves` is returned) and `competitor(goal: [Int], solutions: [[Int]])
+  -> [Int]?`. Phase Prism's `drawStart` and `competitor` forward to them (64 tries, its half widths) and its stored
+  curriculum digest and every test stay unchanged, which proves the draw order. The seven other compilers with such
+  steps convert game values differently and stay as they are; the reuse audit of planning names them.
+  Rejected: generic over game settings (each game's setting type differs); leaving the copy in each compiler.
+- Q: Where do generation seeds come from? → A: The manifest seed (UInt64) through the committed
+  `SeedDerivation.derive(_:label:)` with labels "band-<n>" and then `derive(_:index:)` per attempt, feeding
+  `SeededRandom(seed:)`; the archived per-level seeds are provenance only (specify session). Rejected: system random,
+  the clock, one stored seed per level.
+- Q: What is the stored JSON schema? → A: The committed generic `CurriculumDocument<Entry>` (schema 1, `id`, `seed`
+  as a decimal string, `entries`, `digest`, `rejections`) encoded with `CanonicalJSON.encoder` like Phase Prism's
+  resource, at `Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json` and copied
+  as a target resource; an entry holds the band, index, authored flag, idea, the level in its committed Codable form,
+  the start, the witness move count and the solve work. Decoding uses `CurriculumDocument.decoded(_:schema:)`; a
+  schema other than 1 or a digest mismatch is refused with `r3-g09.curriculum`. Rejected: a Polar-only document type.
+- Q: Which input, camera, gesture, geometry, shading, persistence and D3 questions apply here? → A: None. The
+  compiler is pure CPU logic; geometry and normals belong to R03-G09-04, shading to R03-G09-05, input, camera and
+  gesture timing to R03-G09-06, persistence to R03-G09-08 and device resource caps to the D1–D3 campaign after
+  ImplementationLock-100. The only memory bound here is the solver's (65,536 certificate entries; largest band space
+  5,184 settings).
 
 ## Product meaning
 
@@ -508,7 +543,7 @@ replace, never sit beside, the private copies in Phase Prism's compiler.
 
 ## Proposed files (not yet built)
 
-- `Packages/VisualCore/Sources/VisualCoreSimulation/` (name fixed in planning): the lifted start draw and competitor
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumDraw.swift`: the lifted start draw and competitor
   pick, with their tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
 - `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCompiler.swift`: band shapes, the seeded generator,
   the twin exclusion, the uniqueness repair, the geometry key and the acceptance call.
