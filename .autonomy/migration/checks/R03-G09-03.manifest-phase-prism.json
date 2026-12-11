@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g08.phase-prism"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g08.phase-prism",
+  "elapsed_seconds": 0.041,
+  "exit_code": 0,
+  "finished": "2026-12-11T14:17:27+00:00",
+  "gate": "R03-G09-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-03.manifest-phase-prism.log",
+  "log_sha256": "0800f1aa50624f7b93b4188fbb6ae180d221f65e836da818ccce7db2e7899530",
+  "name": "manifest-phase-prism",
+  "started": "2026-12-11T14:17:27+00:00",
+  "timed_out": false
+}

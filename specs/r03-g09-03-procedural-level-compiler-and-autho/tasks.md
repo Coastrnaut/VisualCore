@@ -92,17 +92,17 @@
 - [X] T-R03G0903-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; exactly the
   three lines of contracts/curriculum-draw.md §API baseline are new, nothing else moves. The VisualCore README table
   row and paragraph in `Packages/VisualCore/README.md`; `--name documented-api-sim`. Pushed only with this baseline. — Verified 2026-12-11: api exit 0 with exactly three new baseline lines; documented-api-sim exit 0; VisualCore README row and paragraph
-- [ ] T-R03G0903-007 [US5] (lead) Phase Prism adoption in `R3/PhasePrism/Core/PhasePrismCompiler.swift`: `drawStart`
+- [X] T-R03G0903-007 [US5] (lead) Phase Prism adoption in `R3/PhasePrism/Core/PhasePrismCompiler.swift`: `drawStart`
   and `competitor` keep their signatures and forward to `CurriculumDraw.start` (64 tries, `phaseOffset` 2 per
   chamber, `count / 2` per harmonic, closures over `PhasePrismCrystal.setting`, `judge`, `dialSteps`) and
   `CurriculumDraw.competitor`; the private loops are deleted, not kept beside. Unit: `PhasePrismCompilerTests` unchanged
   (including its `competitor` call). E2E: the stored curriculum recompiles byte for byte per band and the digest pin of
   contracts/curriculum-draw.md holds; the Phase Prism `PROBE` lines equal the previous run's. Check:
-  `--name phase-prism-unchanged` (SC-R03G0903-008, US5 scenario 3).
-- [ ] T-R03G0903-008 (lead) In the same commit as T-R03G0903-007:
+  `--name phase-prism-unchanged` (SC-R03G0903-008, US5 scenario 3). — Verified 2026-12-11: phase-prism-unchanged exit 0, 210 tests in 17 suites (byte equality per band and digest pin hold; core PROBE lines identical to X-R03-G08's host run)
+- [X] T-R03G0903-008 (lead) In the same commit as T-R03G0903-007:
   `python3 scripts/check_package_manifest.py --experience r03-g08.phase-prism --write` rewrites
   `docs/apps/phase-prism/package-manifest.json`; the diff moves only the compiler's hash, never the curriculum digest.
-  Check: `--name manifest-phase-prism`.
+  Check: `--name manifest-phase-prism`. — Verified 2026-12-11: manifest --write moved only PhasePrismCompiler.swift's hash; manifest-phase-prism exit 0
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 disks (P1) 🎯 MVP
 

@@ -259,32 +259,36 @@ public enum PhasePrismCompiler {
     }
 
     /// Up to 64 start draws (step 5 of the file header): the first draw moved from `target` that differs from it,
-    /// does not already solve and whose dial steps to the target lie in `moves`; nil otherwise.
+    /// does not already solve and whose dial steps to the target lie in `moves`; nil otherwise. Forwards to the shared
+    /// ``CurriculumDraw/start(target:sizes:halfWidths:moves:tries:random:distance:solves:)`` (R03-G09-03) over the
+    /// domain-index vectors of ``PhasePrismCrystal/variables(_:)``: half width ``phaseOffset`` per chamber and
+    /// `count / 2` per harmonic, the same random draws in the same order as before the lift.
     static func drawStart(_ level: PhasePrismLevel, target: PrismSetting, moves: ClosedRange<Int>,
                           random: inout SeededRandom) -> PrismSetting? {
         let variables: [PrismVariable] = PhasePrismCrystal.variables(level)
-        for _ in 0..<startTries {
-            var start: PrismSetting = target
-            for variable in variables {
-                let options: [Int] = PhasePrismCrystal.domain(level, variable)
-                let count: Int = options.count
-                let position: Int = options.firstIndex(of: PhasePrismSolver.value(of: variable, in: target)) ?? 0
-                let half: Int
-                switch variable {
-                case .chamber: half = phaseOffset
-                case .harmonic: half = count / 2
-                }
-                let shift: Int = random.int((-half)...half)
-                let value: Int = options[((position + shift) % count + count) % count]
-                assign(variable, value, in: &start)
+        guard let goal = domainVector(level, target) else { return nil }
+        var sizes: [Int] = []
+        var halfWidths: [Int] = []
+        for variable in variables {
+            let count: Int = PhasePrismCrystal.domain(level, variable).count
+            sizes.append(count)
+            switch variable {
+            case .chamber: halfWidths.append(phaseOffset)
+            case .harmonic: halfWidths.append(count / 2)
             }
-            guard start != target else { continue }
-            guard PhasePrismCrystal.judge(level, start) != .solved else { continue }
-            guard let steps = PhasePrismCrystal.dialSteps(level, from: start, to: target),
-                  moves.contains(steps) else { continue }
-            return start
         }
-        return nil
+        let drawn: [Int]? = CurriculumDraw.start(
+            target: goal, sizes: sizes, halfWidths: halfWidths, moves: moves, tries: startTries, random: &random,
+            distance: { vector in
+                guard let start = PhasePrismCrystal.setting(level, values: vector) else { return nil }
+                return PhasePrismCrystal.dialSteps(level, from: start, to: target)
+            },
+            solves: { vector in
+                guard let start = PhasePrismCrystal.setting(level, values: vector) else { return true }
+                return PhasePrismCrystal.judge(level, start) == .solved
+            })
+        guard let vector = drawn else { return nil }
+        return PhasePrismCrystal.setting(level, values: vector)
     }
 
     // MARK: Twin exclusion
@@ -484,14 +488,13 @@ public enum PhasePrismCompiler {
         return vector
     }
 
-    /// The first of `solutions` (odometer order) other than `goal`, as a setting
+    /// The first of `solutions` (odometer order) other than `goal` (the shared
+    /// ``CurriculumDraw/competitor(goal:solutions:)``, R03-G09-03), as a setting
     /// (``PhasePrismCrystal/setting(_:values:)``); nil when every solution is `goal` or the first other one is not a
     /// vector of the level.
     static func competitor(_ level: PhasePrismLevel, goal: [Int], solutions: [[Int]]) -> PrismSetting? {
-        for solution in solutions where solution != goal {
-            return PhasePrismCrystal.setting(level, values: solution)
-        }
-        return nil
+        guard let solution = CurriculumDraw.competitor(goal: goal, solutions: solutions) else { return nil }
+        return PhasePrismCrystal.setting(level, values: solution)
     }
 
     // MARK: Acceptance
