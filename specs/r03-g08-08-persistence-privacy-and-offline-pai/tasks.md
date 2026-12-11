@@ -194,17 +194,17 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0808-024 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0808-024 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` (CI half a) and `--name ci-local-b`
   (`'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`), and `--name vc-host -- swift test --package-path
-  Packages/VisualCore`; every game's privacy audit stays at 0 (SC-R03G0808-005).
-- [ ] T-R03G0808-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`).
+  Packages/VisualCore`; every game's privacy audit stays at 0 (SC-R03G0808-005). — Verified 2026-12-11: ci-local-a exit_code 0 (205 s), ci-local-b exit_code 0 (560 s), vc-host exit_code 0; eight privacy audits pass, findings=0
+- [X] T-R03G0808-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`). — Verified 2026-12-11: reference-1 exit_code 0 (3/3 steps) and reference-2 exit_code 0 (4/4 steps)
 - [X] T-R03G0808-026 Docs: VisualCore README (`PuzzleMoveResult.init(_:_:reason:solved:)`), `docs/automatedtesting.md`
   (Prism persistence suites, the restore parity rule and its enumeration proof, L1 and its unchanged adopters); then
   `--name docs` (`validate_docs.py`). — Verified 2026-12-11: VisualCore README names L1 and L2; docs/automatedtesting.md R03-G08-08 lesson (enumeration proof, L1 adopters, L2, largest save, result names); run-check docs exit_code 0
-- [ ] T-R03G0808-027 Run the script tests on their own: `--name script-tests`; then `--name autocreator`
-  (`validate_autocreator.py`).
+- [X] T-R03G0808-027 Run the script tests on their own: `--name script-tests`; then `--name autocreator`
+  (`validate_autocreator.py`). — Verified 2026-12-11: script-tests exit_code 0 (376 s, run alone), autocreator exit_code 0
 - [ ] T-R03G0808-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the README
   R03-G08 row, `build_catalog.py --check` last (`--name catalog`), seal, record and push.
 
