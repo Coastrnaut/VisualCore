@@ -179,3 +179,10 @@ Coverage:
 | SC-R03G0902-004, 005 | 007, 008 |
 | SC-R03G0902-006, 007 | 009, 010 |
 | SC-R03G0902-009 | 002, 003, 010 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0902-016 Record in `contracts/polar-waveglass-solver.md`, with a dated convergence amendment, that
+  `solve` maps a shared-search refusal other than its budget refusal to `.undecided(work: 0)` instead of trapping
+  (shipped in `PolarWaveglassSolver.swift`), per plan §fail-closed paths (partial); evidence `documented-api-r2` and
+  `docs-r2` checks.
