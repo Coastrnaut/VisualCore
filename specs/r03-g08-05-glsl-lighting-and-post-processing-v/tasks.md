@@ -179,15 +179,15 @@
 
 ## Phase 8: Polish and evidence
 
-- [ ] T-R03G0805-019 (lead) Host pass of everything new: `--name host-look-all -- swift test --package-path
-  Packages/ExperiencesRound03 --filter "PhasePrismLook|PhasePrismScene"` (the R03-G08-04 scene digests unchanged).
+- [X] T-R03G0805-019 (lead) Host pass of everything new: `--name host-look-all -- swift test --package-path
+  Packages/ExperiencesRound03 --filter "PhasePrismLook|PhasePrismScene"` (the R03-G08-04 scene digests unchanged). — Verified 2026-12-10: run-check host-look-all exit 0 (51 tests in 4 suites; R03-G08-04 scene digests unchanged).
 - [ ] T-R03G0805-020 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0805-021 Run ci-local half b: `--name ci-local-b -- swift test --package-path Packages/ExperiencesRound03
-  --filter "HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism"`; the other games' look digests unchanged.
-- [ ] T-R03G0805-022 Docs: README R03-G08 row, `docs/automatedtesting.md` (the Phase Prism look tests, the
+- [X] T-R03G0805-021 Run ci-local half b: `--name ci-local-b -- swift test --package-path Packages/ExperiencesRound03
+  --filter "HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism"`; the other games' look digests unchanged. — Verified 2026-12-10: run-check ci-local-b exit 0 (8 test runs, all passed; other games' look digests unchanged).
+- [X] T-R03G0805-022 Docs: README R03-G08 row, `docs/automatedtesting.md` (the Phase Prism look tests, the
   probe, the stills), `docs/apps/phase-prism/README.md` if present; `--name docs -- python3
-  scripts/validate_docs.py`; `--name script-tests` run alone.
+  scripts/validate_docs.py`; `--name script-tests` run alone. — Verified 2026-12-10: docs/automatedtesting.md entry and date; run-check docs exit 0; run-check script-tests exit 0, run alone; README row at record.
 - [ ] T-R03G0805-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
   research.md.
 - [ ] T-R03G0805-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py

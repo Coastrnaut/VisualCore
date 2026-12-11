@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py"
+  ],
+  "command": "python3 scripts/test_scripts.py",
+  "elapsed_seconds": 376.069,
+  "exit_code": 0,
+  "finished": "2026-12-11T03:48:41+00:00",
+  "gate": "R03-G08-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-05.script-tests.log",
+  "log_sha256": "dd4a836019d40efc4b92fbaf7a42ab430c89b2d02f12cf21da66b8a8d468fca9",
+  "name": "script-tests",
+  "started": "2026-12-11T03:42:25+00:00",
+  "timed_out": false
+}
