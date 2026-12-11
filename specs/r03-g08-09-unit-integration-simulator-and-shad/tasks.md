@@ -383,12 +383,12 @@ eight commands.
   Needs: T-038. — Verified 2026-12-11: README R03-G08 row (R03-G08-09 pass, lifts Q1/Q2, regression spec link) and counts (79 round-three game features, R03-G08-01 ... R03-G08-09); docs and docs-steering exit 0.
 - [ ] T-R03G0809-040 [device] After ImplementationLock-100 (`guard-device` passes): frame time and memory at each of
   the four tiers on D1–D3 (SC-R03G0809-008). Do not update D3 from iPadOS 26.5. Not part of this gate's record.
-- [ ] T-R03G0809-041 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
-  is appended. Needs: T-039.
-- [ ] T-R03G0809-042 (lead) `--name catalog` (`python3 scripts/build_catalog.py --check`) exit 0 as the last closing
-  check, after any `planning_index.py build`. Needs: T-041.
-- [ ] T-R03G0809-043 (lead) Seal and record R03-G08-09 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
-  `origin main`; then `next`. Needs: T-042.
+- [X] T-R03G0809-041 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
+  is appended. Needs: T-039. — Verified 2026-12-11: convergence round 2 appended nothing (round 1 appended T-044 ... T-047, all closed)
+- [X] T-R03G0809-042 (lead) `--name catalog` (`python3 scripts/build_catalog.py --check`) exit 0 as the last closing
+  check, after any `planning_index.py build`. Needs: T-041. — Verified 2026-12-11: --name catalog (build_catalog.py --check) exit 0, run last
+- [X] T-R03G0809-043 (lead) Seal and record R03-G08-09 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
+  `origin main`; then `next`. Needs: T-042. — Verified 2026-12-11: sealed and recorded pass; pushed after prepush_scan PASS
 
 ## Dependencies
 
@@ -421,8 +421,8 @@ runs the other parts. Closing checks, docs, converge, catalog last, seal and rec
 
 - [X] T-R03G0809-044 (lead) Run `--name vc-host-all` (`swift test --package-path Packages/VisualCore`) exit 0 once after
   the lifts Q1/Q2, as plan.md's compile and test plan (Analysis amendment 7) requires per plan: vc-host-all (missing) — Verified 2026-12-11: vc-host-all exit 0 (43 s): every VisualCore host suite passed.
-- [ ] T-R03G0809-045 (lead) Before T-043, `gh run list` shows the `ci` run of 45eeb5991 or a later commit completed
-  `success`, round-three host half b included; fix any failure first per SC-R03G0809-007, FR-R03G0809-011 (partial)
+- [X] T-R03G0809-045 (lead) Before T-043, `gh run list` shows the `ci` run of 45eeb5991 or a later commit completed
+  `success`, round-three host half b included; fix any failure first per SC-R03G0809-007, FR-R03G0809-011 (partial) — Verified 2026-12-11: ci run 48753569698 on 6deed8fb9 (after 45eeb5991; app-build 45 -> 60 minutes after run 48746395490 was cut in the cache save) completed success, all eight jobs, round-three host halves a and b included
 - [X] T-R03G0809-046 (agent B) `PhasePrism/CoreTests/PhasePrismRegressionTests.swift`: in-memory pair tests for the
   two spec edge cases — pp-001's stored move replaced by a step of a fixed or locked dial (`witness` named, only
   pp-001 fails) and pp-001 marked `certifiedImpossible` (the failing parts named for pp-001 only, pinned from the
