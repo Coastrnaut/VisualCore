@@ -145,8 +145,8 @@
 - [X] T-R03G0902-014 Docs: add the Polar Waveglass solver and lifted ring helper lessons and commands to
   `docs/automatedtesting.md`, the helpers to `Packages/VisualCore/README.md`, and update the R03-G09 row of
   `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-11: docs/automatedtesting.md lesson (rim solver, lifted helpers with a bounded exhaustive test, one brute force for two suites), VisualCore README helpers, README R03-G09 row; docs exit 0
-- [ ] T-R03G0902-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0902-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-11: converge round 1 appended T-016 (done), round 2 appended nothing (converged; no source change since host-core-r2, core-27/26, math-27/26); catalog exit 0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G09 is scheduled in the D1 → D3 campaign after the round lock.
