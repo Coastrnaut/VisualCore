@@ -1068,6 +1068,42 @@ typealias PolarOutputLog = SceneOutputLog<PolarInteractionOutput>
 
     // MARK: - The R03-G09-05 lit stills with nothing selected (SC-007)
 
+    /// T-R03G0906-031 (spec §Edge Cases, the preview highlight; SC-R03G0906-007): a crest index at or beyond the
+    /// drawn rim's crest count draws no highlight: every part writes strength 0 over the whole part, stays in its
+    /// base program class, and the frame equals the unhighlighted frame. Runs on pw-001 and pw-081.
+    @Test func outOfRangeCrestDrawsNoHighlight() throws {
+        let curriculum: PolarCurriculum = try PolarCurriculum.load()
+        let gain: Double = PolarInputSettings.standard.highlightGain
+        let size: Int = PolarWaveglassLitStillTests.size
+        for id in ["pw-001", "pw-081"] {
+            let entry: PolarCurriculumEntry = try PolarWaveglassLitStillTests.entry(id, in: curriculum)
+            let drawing: PolarWaveglassLitDrawing = try PolarWaveglassLitStillTests.drawing(entry)
+            drawing.setBeat(0)
+            let host: RenderHost = try RenderHost(
+                scene: try PolarWaveglassLitStillTests.glowing(drawing, entry: entry, tier: 0))
+            let plain: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            let count: Int = drawing.snapshot.rim.crests.count
+            var checked: Int = 0
+            for crest in [count, count + 1, 23, 24] where crest >= count {
+                Self.highlight(drawing, .crest(crest), gain: gain)
+                for part in drawing.snapshot.parts {
+                    let written: (strength: Double, codes: ClosedRange<Int>) =
+                        drawing.highlight(kind: part.kind, index: part.index)
+                    #expect(written.strength == 0, "\(id) crest \(crest): \(part.kind) \(part.index) is lit")
+                    #expect(Self.programClass(drawing, part.kind, part.index)
+                            == PolarWaveglassShaders.program(of: part.kind),
+                            "\(id) crest \(crest): \(part.kind) \(part.index) left its base class")
+                }
+                let frame: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+                #expect(frame == plain, "\(id) crest \(crest): the frame changed")
+                checked += 1
+            }
+            Self.highlight(drawing, nil, gain: gain)
+            print("PROBE crest-out-of-range \(id) crests \(count) checked \(checked)")
+            #expect(checked >= 3)
+        }
+    }
+
     @Test func unselectedLitStillsAreUnchanged() throws {
         let curriculum: PolarCurriculum = try PolarCurriculum.load()
         let gain: Double = PolarInputSettings.standard.highlightGain

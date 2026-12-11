@@ -257,7 +257,7 @@ run-check.
   step where a crest vanishes, and one where an earlier crest vanishes so the selected crest's index shifts, the
   selection clears or follows the same spoke; the interaction digest is unchanged (`--name interaction-host-4`), per
   spec Edge Cases (a crest that vanishes) and data-model §PolarSelection (contradicts) — Verified 2026-12-11: refresh(snapshot:play:) re-indexes a selected crest to its spoke or clears it; selectedCrestFollowsItsSpoke over the witness steps of 18 levels (PROBE crest-follow kept 56, shifted 4, cleared 8; preview snapshots change nothing); interaction-host-4 exit 0, 31 tests, digest 7205d0a3...ac53 unchanged; contract and data model updated.
-- [ ] T-R03G0906-031 (lead) In `ExperienceTests/PolarWaveglassInputTests.swift`, assert that `setHighlight(.crest(k),
+- [X] T-R03G0906-031 (lead) In `ExperienceTests/PolarWaveglassInputTests.swift`, assert that `setHighlight(.crest(k),
   gain:)` with k at or beyond the drawn rim's crest count draws no highlight (strength 0, every part in its base class,
   frame equal to the plain frame), on both runtimes (`--name pw-crest-27`, `pw-crest-26`), per spec Edge Cases (the
-  preview highlight) and SC-R03G0906-007 (partial)
+  preview highlight) and SC-R03G0906-007 (partial) — Verified 2026-12-11: outOfRangeCrestDrawsNoHighlight on pw-001 and pw-081 (4 out-of-range crest indices each): strength 0 and base class for every part, frame equal to the plain frame; pw-crest-27 and pw-crest-26 exit 0 (5 tests each), PROBE lines equal.
