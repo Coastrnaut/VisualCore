@@ -52,6 +52,62 @@ Canonical overrides:
   `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's `PolarWaveglassRim` (`readout`, `judge`)
   through the snapshot's records.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitShading.base/specular(normal:toViewer:light:)`, `luminance`,
+`capLuminance(_:cap:)`, `fitted` and `encode`; `GlassShading.facing`, `rim`, `film(cosTheta:thicknessNm:filmIndex:
+…)`, `tint(white:colour:share:)` and `colour(tint:albedo:lit:specular:…)`; `VertexCode.coded(_:runs:scale:)` (scale
+≤ 256) with `VertexCodeRun(count:code:)` and `code(uvx:scale:)`; `TravellingWave.gain(core:wave:length:rhythm:
+position:…)`, `maxStep` and `reducedBeat`; `RadialGradient(inner:outer:radius:falloff:)`. The R03-G09-04 layouts
+(verified from `PolarWaveglassSceneCompiler`): the rim part merges one closed tube along the outline, then one sphere
+per crest in the record's ascending spoke order; the gates part one capsule per gate in gate order; the shards part
+one extruded band per shard in shard order; a lens part merges the centre sphere or lock box, the pointer capsule,
+`petals` petal marks, then `amplitude` amplitude marks; the reach is (base + 16 · Σ largest allowed amplitude) ÷ 64.
+Camera, gesture, persistence and level-catalog questions belong to R03-G09-06 … 08 and R03-G09-03 and are not
+applicable here.
+
+- Q: How does a rim, gate, shard or lens vertex tell the shader which piece it belongs to? → A: by the R03-G09-04
+  merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one piece
+  built with the compiler's own call and detail row): rim code 0 tube, c + 1 for the bead of the c-th crest (scale
+  16; at most 12), gates code g + 1 (scale 16; at most 12), shards code s + 1 (scale 32; at most 24), lens code 0
+  centre or lock, 1 pointer, 2 petal marks, 3 amplitude marks (scale 8); frame and disk stay uncoded. Totals that do
+  not match are the edge case "part codes cannot be built". Rejected: codes from vertex positions (a bead and the
+  tube meet at the crest) and one part per bead or gate (up to 24 more draw calls).
+- Q: How do the exact radii and the states reach the shader? → A: per rim and disk draw a uniform array of 24 floats
+  `u_radii[j]` = r(j) (integers up to 511, exact in 32-bit floats) and `u_reach` = base + 16 · Σ largest allowed
+  amplitude in radius units; the shader takes the angle θ = atan(y, x) of the world position, j = ⌊24 θ ÷ 2π⌋ and
+  t = 24 θ ÷ 2π − j, and ρ = clamp(((1 − t) r(j) + t r(j + 1 mod 24)) ÷ reach, 0, 1), as the outline does; per draw
+  `u_bead[12]` (0 held, 1 misplaced, 2 stray), `u_gate[12]` (1 holds) and `u_shard[24]` (1 crossed) and the solved
+  flag. The CPU twin reads the same records. Rejected: the radius baked into uv.x (a second encoding, and a disk copy
+  that changes with the look) and recomputing the rim from the dials on the GPU (shaders only portray truth).
+- Q: Which parts glow, and in which colours? → A: the rim emits its palette's rim colour times rimBase + rimSpan · ρ
+  times the shimmer gain, times `solvedGain` when solved (unsolved below the glow threshold); held beads emit gold
+  (1.0, 0.80, 0.35) times `beadCore`; holding gates emit pale cyan (0.55, 0.95, 1.0) times `gateCore`; misplaced
+  beads are dim amber capped at linear luminance 0.25; stray beads and crossed shards red (1.0, 0.20, 0.15) by
+  `warnTint`, below the glow's soft start; gates that do not hold and the frame lit metal; uncrossed shards dark
+  frosted glass; the disk glass through `GlassShading` with the film of ρ; lens centres and adjustable marks pale
+  glass, locks and fixed marks lit metal, the pointer soft white times `pointerCore`. Only the solved rim, held beads
+  and holding gates reach the glow. Rejected: glowing warnings (a crossed shard would bloom like a goal) and
+  colour-only states (states also differ in brightness).
+- Q: At which settings are the lit stills drawn? → A: the five curriculum levels (pw-001, pw-021, pw-041, pw-061,
+  pw-081) at their target settings (every gate holds, no shard crossed, solved), tier 0, beat 0, 256 × 256, stored per
+  runtime under `docs/apps/polar-waveglass/stills-lit/<runtime>/`, each runtime's PNGs within 2/255 per channel of
+  the other's; the misplaced or stray bead check uses the first of the five whose start setting has such a bead, and
+  the crossed-shard check the first curriculum entry, in curriculum order, whose start setting crosses a shard, both
+  drawn but not stored (if none exists, that check runs in the CPU twin only and the reason is recorded). Rejected:
+  start settings for the stored stills (the solved blaze would not show) and byte equality across runtimes (the
+  blur's float rounding is not guaranteed equal).
+- Q: What, if anything, moves to VisualCore? → A: nothing expected: the coding, film, wave, gradient, glow, look
+  encoding and lit drawing pieces are shared already, and the rim glow by radius, the bead, gate and shard states and
+  the palettes are Polar Waveglass's own; the linear polar interpolation of the radii is the shared `MeshOutline.polar`
+  rule written as a GLSL function of this game's shader (its CPU twin calls the same arithmetic). The copy check at
+  plan confirms it against the round-three look files; a piece a second game would copy goes to VisualCore with
+  tests, an API baseline update and the reference regression. Rejected: lifting the rim glow (no other game has a
+  polar rim) and a Polar Waveglass copy of any shared piece (owner ruling 2026-12-03).
+
 ## Product meaning
 
 The look is what makes Polar Waveglass recognisable: a disk of dark glass floats in a deep night, and its edge is a
@@ -223,24 +279,24 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G0905-001**: The parts MUST be lit with one directional key light, a hemisphere ambient term and a specular
   highlight, in linear light, in GLSL ES programs of the experience compiled through the shared shader path; the base
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
-- **FR-R03G0905-002**: The rim tube MUST be shaded as emissive light in the level palette's rim colour times a gain
-  that is a monotone function of ρ = r(θ) ÷ reach, with r(θ) the snapshot's exact rim radii interpolated linearly in
-  angle between neighbouring spokes (the outline's rule) and passed as a uniform array of 24 values; the gain MUST be
-  raised by the look's solved gain when the judgement is "solved" and, unsolved, MUST keep the rim below the glow
-  threshold.
+- **FR-R03G0905-002**: The rim tube MUST be shaded as emissive light in the level palette's rim colour times a gain that
+  is a monotone function of ρ = r(θ) ÷ reach, with r(θ) the snapshot's exact rim radii interpolated linearly in angle
+  between neighbouring spokes (the outline's rule) and passed as a uniform array of 24 values with the reach
+  (clarification 2); the gain MUST be raised by the look's solved gain when the judgement is "solved" and, unsolved,
+  MUST keep the rim below the glow threshold.
 - **FR-R03G0905-003**: The shimmer MUST be the shared `TravellingWave` gain around the rim (position = the angle θ
   divided by 2π, counter-clockwise from spoke 0), from an integer beat (frame index modulo the beat period) and never
   from wall-clock time; Reduce Motion holds the beat at 0.
 - **FR-R03G0905-004**: Bead states (held, misplaced, stray), gate states (holds or not), shard states (crossed or not)
-  and the solved state MUST be derived from the snapshot's rim, gate and shard records and its judgement text only,
-  and MUST reach the shader as uniforms (no mesh rebuild on a state change alone); the vertices of the c-th crest bead
+  and the solved state MUST be derived from the snapshot's rim, gate and shard records and its judgement text only, and
+  MUST reach the shader as uniforms (no mesh rebuild on a state change alone); the vertices of the c-th crest bead
   (ascending spoke) MUST carry the part code c + 1 and the tube the code 0, those of gate g the code g + 1 and those of
-  shard s the code s + 1, following from the R03-G09-04 merge order and counts through the shared per-vertex part
-  code.
+  shard s the code s + 1, following from the R03-G09-04 merge order and counts through the shared per-vertex part code
+  (clarification 1).
 - **FR-R03G0905-005**: Held beads and holding gates MUST add an emissive band whose peak luminance exceeds the glow
   threshold; misplaced beads MUST NOT emit and their whole linear colour is capped at luminance 0.25; stray beads and
-  crossed shards MUST be tinted red, never emitting and staying below the glow's soft start; gates that do not hold
-  are lit metal and uncrossed shards dark frosted glass.
+  crossed shards MUST be tinted red, never emitting and staying below the glow's soft start; gates that do not hold are
+  lit metal and uncrossed shards dark frosted glass (colours: clarification 3).
 - **FR-R03G0905-006**: The disk MUST be glass through the shared glass shading with the shared thin-film term whose
   film thickness follows ρ at the point's angle (between a look minimum and maximum), so the petal pattern shows as
   film colour bands; lens centres and adjustable marks MUST be lit pale glass, locks, fixed marks and the frame lit
