@@ -348,12 +348,12 @@ eight commands.
 - [X] T-R03G0809-032 [US5] (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit
   0, printing host, sim27, sim26, memory and stills as PASS and one total line (SC-R03G0809-007). Needs: T-019,
   T-024, T-027, T-029, T-031. — Verified 2026-12-11: phase-prism-regression exit 0 (542 s): host, sim27, sim26, memory and stills PASS and one total PASS line; stills rewritten byte-identically.
-- [ ] T-R03G0809-033 [US5] (lead) The seven earlier games' commands with `--only host`: `--name
+- [X] T-R03G0809-033 [US5] (lead) The seven earlier games' commands with `--only host`: `--name
   fountain-regression`, `--name locksmith-regression`, `--name spires-regression`, `--name archipelago-regression`,
   `--name prism-regression` (Prism Symphony), `--name ripple-regression`, `--name helix-regression` exit 0 with
   their summaries byte-equal in form to the sealed ones; CI's round-three host job, half b filter
   `'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`, already runs the new host suites (no `ci.yml` edit).
-  Needs: T-014, T-019.
+  Needs: T-014, T-019. — Verified 2026-12-11: fountain-, locksmith-, spires-, archipelago-, prism-, ripple- and helix-regression (--only host) exit 0, each ending '<game>-regression: PASS'; CI half b filter already includes PhasePrism (no ci.yml edit).
 
 ## Phase 8: Polish and cross-cutting
 
@@ -369,10 +369,10 @@ eight commands.
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`) exit 0. Needs: T-009.
-- [ ] T-R03G0809-037 (lead) The other four package manifests unchanged: `--name harmonic-archipelago-package`,
+- [X] T-R03G0809-037 (lead) The other four package manifests unchanged: `--name harmonic-archipelago-package`,
   `--name harmonic-helix-package`, `--name prism-symphony-package`, `--name ripple-clockwork-package` (each
   `python3 scripts/check_package_manifest.py --experience r03-g0N.<game>`) exit 0; Phase Prism has no manifest until
-  R03-G08-10. Needs: T-014.
+  R03-G08-10. Needs: T-014. — Verified 2026-12-11: harmonic-archipelago-, harmonic-helix-, prism-symphony- and ripple-clockwork-package exit 0; Phase Prism has no manifest until R03-G08-10.
 - [ ] T-R03G0809-038 (lead) `docs/automatedtesting.md`: the R03-G08-09 lesson (the copy check's lifts Q1 and Q2 and
   their byte-equal adoption proven by the adopters' simulator probe lines and re-recorded manifests; the 32-pair
   coverage test; the 20 expanded shader pins; stills only through an exported `TEST_RUNNER_VC_WRITE_STILLS`; the
