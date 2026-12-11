@@ -56,7 +56,9 @@ public enum PolarWaveglassRim {
     public static func judge(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarJudgement
     public static func variables(_ level: PolarWaveglassLevel) -> [PolarVariable]
     public static func domain(_ level: PolarWaveglassLevel, _ variable: PolarVariable) -> [Int]
-    public static func firstViolation(_ level: PolarWaveglassLevel, assigned: [Int]) -> Int?   // gate index or nil
+    public static func firstViolation(_ level: PolarWaveglassLevel, prefix: [Int]) -> Int?    // gate index or nil
+    public static func violates(_ level: PolarWaveglassLevel, prefix: [Int], constraint: Int) -> Bool
+    public static func dialSteps(_ level: PolarWaveglassLevel, from: PolarSetting, to: PolarSetting) -> Int?
     public static func readoutHash(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> String
     public static func judgementDigest(_ level: PolarWaveglassLevel) -> String?                // nil above 4,096
     public static func describe(_ level: PolarWaveglassLevel, _ setting: PolarSetting, lens: Int) -> String
@@ -80,6 +82,7 @@ public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-
 }
 ```
 
-Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
+ holds domain indices of the variables in  order, the shape  and
+ take. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
 moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in the order of spec §Invalid
 action: level ended, stale tick, unknown control, bad direction, fixed dial, budget exhausted.
