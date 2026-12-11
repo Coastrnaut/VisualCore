@@ -234,6 +234,8 @@ glow. Both frames use frame time 0 and Reduce Motion off, and the byte-for-byte 
 - Identity: the unique mechanic of this feature is the parity-exact closed-form restore of a dial-ring crystal
   (research D3); the shader signature is unchanged (no GLSL change; the R03-G08-05/07 lit programs draw the stills).
 - No blocker remains.
+- Converge round 1 (2026-12-11): the largest-save arithmetic of research D8 is corrected to the measured facts (641
+  turns, harmonic form longest, bound 40,369 bytes, measured save 38,835 bytes); the conclusion is unchanged.
 - Implement round 1 (2026-12-11), finding of agent E's `failedCommitThenUndoOrRedoMirrorsThePlay`: the shared
   `ActionTrace` pushes every commit because every earlier game's play pushes a snapshot for it, while Phase Prism's
   play records nothing for a commit (R03-G08-01 clarification 1), so a dial step, a failed check and an undo lost the

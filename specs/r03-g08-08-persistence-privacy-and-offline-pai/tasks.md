@@ -230,9 +230,9 @@ Every story is proven by its host suite before the simulator runs; stills come l
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0808-029 Correct the largest-save arithmetic in research D8 and the plan's analysis amendments to the
+- [X] T-R03G0808-029 Correct the largest-save arithmetic in research D8 and the plan's analysis amendments to the
   measured facts of `PROBE worst-case-save` (prism-host-pinned): an honest padded save keeps 641 turns (40 levels have
   an odd slack, one move left unspent) and 100 commits, 741 actions; the longest action is the harmonic form
   (`{"harmonic":{"direction":-1,"packet":2,"tick":t}}`, 2 bytes longer than the phase form); kept-bound 40,369 bytes,
   measured save 38,835 bytes; the conclusion (fits the shared 65,536) is unchanged. Then `--name docs-2`
-  (`validate_docs.py`) per SC-R03G0808-006 (partial)
+  (`validate_docs.py`) per SC-R03G0808-006 (partial) — Verified 2026-12-11: research D8 and plan amendments carry the measured facts (641 turns, 741 actions, bound 40,369, save 38,835); docs-2 exit_code 0

@@ -143,6 +143,12 @@ until the implement step proves them.
   The host test builds the largest honest save (each witness, then +1/−1 pairs on an adjustable dial to fill the
   even part of the slack; an odd remainder is left unspent), measures it exactly, asserts ≤ 65,536, and measures save
   plus restore (asserted locally only).
+- **Measured (implement round 2, 2026-12-11; `PROBE worst-case-save`, run-check prism-host-pinned):** the honest
+  padded save keeps 641 turns, not 681: 40 levels have an odd slack and leave one move unspent. With 100 commits that
+  is 741 actions. The longest action is the harmonic form (`{"harmonic":{"direction":-1,"packet":2,"tick":t}}`),
+  2 bytes longer than the phase form counted above, so the full-budget bound is 40,369 bytes of kept solutions. The
+  measured save is 38,835 bytes (36,691 of kept solutions), and save plus restore took 119.9 ms. The conclusion stands:
+  it fits the shared 65,536.
 
 ## D9 Privacy audit
 
