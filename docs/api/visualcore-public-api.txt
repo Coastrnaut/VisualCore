@@ -3454,6 +3454,7 @@ VisualCoreScenes | enum | public enum ScenePicker
 VisualCoreScenes | enum | public enum ScenePointerScript
 VisualCoreScenes | enum | public enum SceneRowPlan
 VisualCoreScenes | enum | public enum SceneSelectionCycle
+VisualCoreScenes | enum | public enum SceneTestGeometry
 VisualCoreScenes | enum | public enum ScenesInfo
 VisualCoreScenes | enum | public enum ScreenAxis
 VisualCoreScenes | enum | public enum ShadowError: Error, Equatable, Sendable
@@ -3482,6 +3483,7 @@ VisualCoreScenes | func | public func cellCentre(x: Int, y: Int) -> Vec2
 VisualCoreScenes | func | public func clampedLongEdge(_ longEdge: Int) -> Int
 VisualCoreScenes | func | public func command(_ history: SceneHistoryCommand) -> Command
 VisualCoreScenes | func | public func command(action name: String) -> Command?
+VisualCoreScenes | func | public func command(for action: ControlAction) -> Command?
 VisualCoreScenes | func | public func contains(_ key: UInt64) -> Bool
 VisualCoreScenes | func | public func contains(_ p: Vec2) -> Bool
 VisualCoreScenes | func | public func contains(_ p: Vec3) -> Bool
@@ -3540,6 +3542,7 @@ VisualCoreScenes | func | public func size(longEdge: Int, aspect: ExportAspect) 
 VisualCoreScenes | func | public func startsTwist(at index: Int) -> Bool
 VisualCoreScenes | func | public func strength(for key: Key) -> Double
 VisualCoreScenes | func | public func subMesh(triangles: [Int]) -> Mesh
+VisualCoreScenes | func | public func title(of command: Command) -> String?
 VisualCoreScenes | func | public func toCamera(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toNDC(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toPixels(_ p: Vec2) -> Vec2?
@@ -3590,10 +3593,11 @@ VisualCoreScenes | func | public mutating func record(_ label: String, before: V
 VisualCoreScenes | func | public mutating func redo() -> Bool
 VisualCoreScenes | func | public mutating func redo() -> Value?
 VisualCoreScenes | func | public mutating func reframe(_ orbit: BoundedOrbit, viewport: Vec2, pointersDown: Bool) -> BoundedOrbit?
+VisualCoreScenes | func | public mutating func reframe(framer: inout SphereFramer, viewport: Vec2)
 VisualCoreScenes | func | public mutating func reframe(viewport: Vec2)
 VisualCoreScenes | func | public mutating func release(_ slot: Int)
 VisualCoreScenes | func | public mutating func reset()
-VisualCoreScenes | func | public mutating func resetView()
+VisualCoreScenes | func | public mutating func resetView() -> Bool
 VisualCoreScenes | func | public mutating func set(_ key: Key?, gain: Double)
 VisualCoreScenes | func | public mutating func set(index: Int) throws(SceneControlError)
 VisualCoreScenes | func | public mutating func setDistance(_ distance: Double)
@@ -3622,6 +3626,7 @@ VisualCoreScenes | func | public static func backToFront(depths: [Double]) throw
 VisualCoreScenes | func | public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
 VisualCoreScenes | func | public static func bevelledBox(size: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func bounded(by planes: [ClipPlane], min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
+VisualCoreScenes | func | public static func bounds(of mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds
 VisualCoreScenes | func | public static func box(halfExtents: Vec3) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func box(min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func build(_ skeleton: PlantSkeleton, petal: PetalShape, cap: CapShape,
@@ -3674,6 +3679,7 @@ VisualCoreScenes | func | public static func hull(_ points: [Vec2]) -> [Vec2]
 VisualCoreScenes | func | public static func index(of point: Vec3, among points: [Vec3]) -> Int?
 VisualCoreScenes | func | public static func index(of value: Double, among values: [Double]) -> Int?
 VisualCoreScenes | func | public static func index(of value: Double, spans: [ClosedRange<Double>]) -> Int?
+VisualCoreScenes | func | public static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool
 VisualCoreScenes | func | public static func interpret(_ word: String, grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
 VisualCoreScenes | func | public static func intersection(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func isInside(_ point: Vec2, viewport: Vec2, margin: Double) -> Bool
@@ -3715,6 +3721,7 @@ VisualCoreScenes | func | public static func radial(_ point: Vec3) -> Double
 VisualCoreScenes | func | public static func raisedCap(_ cap: Double) -> Double
 VisualCoreScenes | func | public static func ramp(_ value: Double, plane: Double, scale: Double) -> Double
 VisualCoreScenes | func | public static func ramped(_ mesh: Mesh, axis: Vec3, plane: Double, scale: Double) -> Mesh
+VisualCoreScenes | func | public static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool
 VisualCoreScenes | func | public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double) -> BoundedOrbit
 VisualCoreScenes | func | public static func resolve(current: Int, count: Int, places: Int) -> Outcome?
 VisualCoreScenes | func | public static func revolution(profile: [Vec2], segments: Int,
@@ -3725,6 +3732,7 @@ VisualCoreScenes | func | public static func sample(_ curve: some ParametricCurv
 VisualCoreScenes | func | public static func sample(_ shape: SDFShape, boundsMin: Vec3, boundsMax: Vec3,
 VisualCoreScenes | func | public static func samples(_ samples: [HarmonicSample], scale: Double,
 VisualCoreScenes | func | public static func scatter(minX: Double, maxX: Double, minZ: Double, maxZ: Double, spacing: Double, maxCount: Int,
+VisualCoreScenes | func | public static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2?
 VisualCoreScenes | func | public static func select(_ settings: TerrainSettings, viewpoint: Vec3) throws(TerrainError) -> [TerrainPiece]
 VisualCoreScenes | func | public static func signed(_ value: Int) -> String
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double
@@ -3741,6 +3749,8 @@ VisualCoreScenes | func | public static func tap(at point: Vec2, t0: Double) -> 
 VisualCoreScenes | func | public static func torus(major: Double, minor: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func touchHit(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
 VisualCoreScenes | func | public static func touchPick(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
+VisualCoreScenes | func | public static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double?
+VisualCoreScenes | func | public static func triangleEntry(_ o: Vec3, _ d: Vec3, mesh: Mesh) -> Double?
 VisualCoreScenes | func | public static func triangles(of mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> [Int]
 VisualCoreScenes | func | public static func tube(path: [Vec3], radius: Double, sides: Int, caps: Bool, closed: Bool,
 VisualCoreScenes | func | public static func tube(samples: CurveSamples, radius: Double, sides: Int, caps: Bool, repeatLength: Double = 1,
@@ -3754,6 +3764,7 @@ VisualCoreScenes | func | public static func upper(point: Vec3, meshFallback: Bo
 VisualCoreScenes | func | public static func uvSphere(segments: Int = 32, rings: Int = 16, radius: Double = 1) -> Mesh
 VisualCoreScenes | func | public static func validated(_ node: Node) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func value(code: Int, scale: Int) -> Double
+VisualCoreScenes | func | public static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4
 VisualCoreScenes | func | public static func wrap(_ value: Int, places: Int) -> Int
 VisualCoreScenes | init | public init()
 VisualCoreScenes | init | public init(_ a: CoverageMask, _ b: CoverageMask) throws(ShadowError)
@@ -4124,6 +4135,7 @@ VisualCoreScenes | let | public static let portrait
 VisualCoreScenes | let | public static let problemLimit
 VisualCoreScenes | let | public static let rate: Double
 VisualCoreScenes | let | public static let redoAction: String
+VisualCoreScenes | let | public static let resetViewTitle: String
 VisualCoreScenes | let | public static let restartAction: String
 VisualCoreScenes | let | public static let rightArrow: String
 VisualCoreScenes | let | public static let ringRange
@@ -4407,6 +4419,7 @@ VisualCoreScenes | var | public var sunColour
 VisualCoreScenes | var | public var sunRadius
 VisualCoreScenes | var | public var tangent: Vec3
 VisualCoreScenes | var | public var timestamp: Double
+VisualCoreScenes | var | public var title: String
 VisualCoreScenes | var | public var tolerance: Double
 VisualCoreScenes | var | public var triangle: Int?
 VisualCoreScenes | var | public var triangleCount: Int
@@ -4469,6 +4482,7 @@ VisualCoreShaderSource | func | public static func parse(_ log: String, stage: S
 VisualCoreShaderSource | func | public static func refusal(_ error: LitShadingError, keyLight: SIMD3<Double>, ambientSky: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func rim(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
+VisualCoreShaderSource | func | public static func saturatedIfWhite(_ c: SIMD3<Double>, role: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func sha256Hex(_ text: String) -> String
 VisualCoreShaderSource | func | public static func specular(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> Double
 VisualCoreShaderSource | func | public static func thinFilm(cosTheta: Double, thicknessNm: Double,
