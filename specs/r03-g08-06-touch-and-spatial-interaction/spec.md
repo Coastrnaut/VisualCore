@@ -83,6 +83,61 @@ VoiceOver reach every chamber, source, ring and cage, undo, redo, restart, check
 The interaction never decides the rules. It only produces the normalized actions of R03-G08-01. The same action list
 gives the same play state whatever the input method.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: How does a phase dial twist, how far does one gesture step it, and which way is +1? (source read 2026-12-10:
+  `TwistControlGesture.swift`, `SteppedControls.swift` `RingTwist.usable(at:touchRadius:)`, `SteppedCommit.swift`)
+  → A: each steppable dial is a `TwistTarget.control(control, twist:, limit: 1)`. A chamber's phase dial twists with
+  the shared `RingTwist` camera form about world (0, 0, −1) centred on its hub (z −0.64) with radius 0.16, the
+  pointer's circle, so a finger moving clockwise round the hub as seen from the front gives +1 (dials 0 … 3 point up,
+  right, down, left). When `usable(at:touchRadius:)` gives nil (the circle is smaller on screen than the touch radius
+  or edge-on), the shared rule reads screen +x travel: a sweep to the right is +1. A source's harmonic dial has no
+  ring (twist nil): screen +x, right is +1 (the next allowed harmonic). The clamp ±1 makes any sweep a pending count of
+  −1, 0 or +1; on release `SteppedCommit.unitStep(current:count:places:)` gives the direction (current the dial 0 … 3
+  and places 4 for a phase; current the harmonic's index in its allowed list and places its length 2 … 4 for a
+  harmonic), and exactly one action is sent for ±1, nothing for nil. A fixed chamber or a one-harmonic source is
+  `.control(control, twist: nil, limit: 0)`: a tap selects and reads it, a drag reports `.blocked` once and orbits.
+  Rejected: one action per step of a long sweep (counterexample 3); a vertical drag for the harmonic (the shared flow
+  has no axis-drag target; a new one is a shared change without a failing test).
+- Q: How are the merged rings, cages and light parts split into single rings, traps and facets? (source read
+  2026-12-10: `SceneNearest.swift`, `PhasePrismSceneCompiler.swift` world mapping) → A: by the hit point and the
+  records, through the shared `SceneNearest.index(of:among:)` (ties to the lower index): a ring is the target bead
+  (packet then bead order) whose centre (x_l, y_k, z_p) is nearest the hit point; a cage is the trap whose centre
+  (x_l, y_k, 0) is nearest the hit point with z set to 0 (the bars surround every packet); a facet of light p is the
+  lit facet (numerator above 0, row-major) whose centre is nearest. The screen fallback (no surface hit within the
+  touch radius) uses the same rule at the fallback part's nearest point. Chambers and sources are one part each and
+  need no split. A ring reading's state word is the record's `full`; a cage's is the record's `lit` with its first
+  lighting `packet`. Rejected: splitting the R03-G08-04 parts (it changes the scene digests); a game-local nearest
+  rule (the shared one exists).
+- Q: At which quality tier is the preview compiled and what is rebuilt? (source read 2026-12-10:
+  `PhasePrismSceneCompiler.swift` `PrismSceneCache.snapshot(setting:tier:)`, `PhasePrismLitDrawing.swift`
+  `update(setting:)`) → A: the preview setting is `PhasePrismCrystal.stepped` of the shown setting, compiled through
+  the drawing's `PrismSceneCache` at the tier the drawing is showing (the governor's current tier) and handed to the
+  drawing's existing `update(setting:)`; the cache keeps chamber parts per (row, chamber, dial) and source parts per
+  (row, packet, harmonic), so a preview change builds at most the stepped chamber or source part and the light parts,
+  coalesced to one rebuild per frame. A tier change during a gesture recompiles the preview at the new tier. Rejected:
+  always tier 0 (a denser mesh than the frame on a lowered tier); turning the pointer by a model matrix (the compiler
+  draws identity-model world meshes).
+- Q: How is a selection highlighted, given rings and cages are merged parts? (source read 2026-12-10:
+  `SelectionHighlight.swift` `strength(for:)`, `covered(strength:want:code:)`; `PrismPartCodes.swift`) → A: a selected
+  chamber or source highlights its whole part (`strength(for:)`, one part per dial); a selected ring highlights its
+  code r + 1 in the rings part (scale 32) and a selected cage its code t + 1 in the cages part (scale 16), both
+  through `covered(strength:want:code:)`. The highlight is the shared uniform per part draw added to `PrismShading` and
+  the lit fragments through `vc/highlight.glsl`; with nothing selected the strength is 0 and the five R03-G08-05 lit
+  stills stay byte-identical (SC-R03G0806-007). When the lit drawing has fallen back to the unlit drawing, no highlight
+  is drawn. Rejected: highlighting the whole rings or cages part (it does not say which); a new code range rule (one
+  code per ring and cage suffices).
+- Q: Which timings, caps and persistence apply, down to the smallest device (D3)? → A: exactly the shared timings
+  through `TwistControlGesture` (drag start 10 points, double tap 0.3 s, π/600 rad per point, the input settings' step
+  travel and touch radius); time reaches the flow only through `time(now:)`, so transcripts are clock-free, and no
+  Phase Prism-only constant is added except the phase ring (hub centre, radius 0.16, axis −z). One pick per touch-down
+  over at most 33 pickables (1 frame, 24 chambers, 3 sources, 3 lights, 1 rings, 1 cages). Nothing is persisted:
+  selection, a pending step and the camera live only for the session; a resumed level opens at the authored view with
+  nothing selected (persistence of play is R03-G08-08's). Rejected: storing the camera per level (not in the save
+  schema; a schema change belongs to the save feature).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sweep a dial (Priority: P1)
