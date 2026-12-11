@@ -174,7 +174,7 @@
   reference-2`). — Verified 2026-12-11: baseline-host, reference-1 and reference-2 exit 0
 - [X] T-R03G0901-019 Docs: update `docs/automatedtesting.md` (the new target, the shared profile and their commands)
   and the README (the R03-G09 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-11: lesson and Last updated in docs/automatedtesting.md, README R03-G09 row and package row, VisualCore README Cyclic profile paragraph; check docs exit 0
-- [ ] T-R03G0901-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [X] T-R03G0901-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-11: check script-tests exit 0, run alone
 - [ ] T-R03G0901-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
 
