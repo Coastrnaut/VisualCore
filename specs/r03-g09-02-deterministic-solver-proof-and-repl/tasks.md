@@ -50,14 +50,14 @@
   stay byte-identical. Lead: `python3 scripts/check_public_api.py --update`, then the VisualCore README's `RingTurns`
   mention extended. Evidence: `--name host-ring -- swift test --package-path Packages/VisualCore --filter
   RingTurnsTests`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-11: costRows and steps added in an extension of RingTurns.swift (existing code unchanged, never trap); baseline +2 lines; VisualCore README extended; host-ring exit 0; api exit 0
-- [ ] T-R03G0902-004 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift`
+- [X] T-R03G0902-004 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift`
   (agent A), additively in an extension, per research W10 and clarification 8: true exactly when
   `PolarWaveglassRim.dialSteps(level, from: level.startSetting, to: state)` is not nil. The puzzle body, the rim and
-  every R03-G09-01 pin stay unchanged (FR-R03G0902-007).
+  every R03-G09-01 pin stay unchanged (FR-R03G0902-007). — Verified 2026-12-11: isBoard added in an extension of PolarWaveglassPuzzle.swift (body unchanged) = dialSteps from startSetting non-nil; isBoard sweep and probe tests pass; host-core-r2 exit 0 with every R03-G09-01 pin
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G0902-005 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G0902-005 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassSolverTests.swift`, with one internal
   `PolarSolverFixtures` (brute force `brute(_:start:)` over every domain index vector through `setting(_:values:)`,
   judged with `physicalJudge == .solved` only and costed by `dialSteps`; move builder `m(lens, dial, direction)`) that
@@ -80,8 +80,8 @@
     `trivial` or `unsolvable` after one node;
   - at least 4 refusals carry `r3-g09.solver` (FR-011): budget 0, budget 100,000,001, a start of the wrong shape and a
     start that is not a board (budget checked first when both are wrong);
-  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
-- [ ] T-R03G0902-006 [US1] [US2] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassSolver.swift`
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise. — Verified 2026-12-11: PolarWaveglassSolverTests with the shared PolarSolverFixtures (one brute force, m/v builders, 22 small levels at most 384 settings), brute-force equality, acceptance 1, four counterexamples, pruning, budgets, 13 refusals, contradictsFlag; host-core-r2 exit 0 (106 tests in 7 suites)
+- [X] T-R03G0902-006 [US1] [US2] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassSolver.swift`
   (agent A) per the contract and research W2 … W5, W11, W12 over `ProductSearch`, `CheapestSolution`,
   `PuzzleContrast` and the lifted `RingTurns.costRows` and `steps`:
   - the variables of `PolarWaveglassRim.variables(level)`, each with domain size `domain(level, v).count`;
@@ -91,11 +91,11 @@
   - the target re-judged by the full `firstViolation` and `physicalJudge`; a disagreement reports `undecided`;
   - the contrast per W8; `PolarWitness` and `PolarContrast` with public memberwise initializers (contract). Evidence:
     `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassCoreTests`; the
-    R03-G09-01 pins hold in the same run.
+    R03-G09-01 pins hold in the same run. — Verified 2026-12-11: PolarWaveglassSolver over ProductSearch, CheapestSolution, PuzzleContrast and RingTurns.costRows/steps (4,000,000 / 100,000,000 / 65,536; target re-judged; public memberwise initializers); host-core exit 1 only on the unpinned RECORD digest, host-core-r2 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0902-007 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G0902-007 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassReplayTests.swift`, using
   `PolarSolverFixtures` (no own brute force or move builder):
   - every certificate of the small levels (and of `r03-g09-cx-single-lens` and `r03-g09-cx-swept-shard`) is accepted
@@ -109,16 +109,16 @@
   - one level reports no contrast (a single one-petal lens with only its amplitude adjustable and a window wide enough
     for every amplitude);
   - `verify` is true for every witness within budget, and false for a dropped move, a target off by one twist, a
-    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G0902-008 [US3] [US4] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassReplay.swift`
+    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-11: PolarWaveglassReplayTests reuse PolarSolverFixtures (no own brute force); certificates equal brute-force counts on 11 levels, 6 tamper refusals, contrast and failed-commit checks, no-contrast level, verify true/false cases; host-core-r2 exit 0
+- [X] T-R03G0902-008 [US3] [US4] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassReplay.swift`
   (agent B) per the contract and research W6, W7: `actions(for:)` (ticks 1 … n, commit n + 1; `step(control:
   move.variable.controlID, ...)`), `verify` (shape, puzzle replay, `dialSteps` and play replay), and
   `verifyCertificate` through `RefutationChecker.verify` with `PolarWaveglassRim.violates` per named constraint and the
-  full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  full `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-11: PolarWaveglassReplay actions, verify (shape, puzzle and play replay, dialSteps) and verifyCertificate through RefutationChecker with violates/firstViolation, never the solver; host-core-r2 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0902-009 [US5] Add the replay-digest and pipeline tests to `PolarWaveglassReplayTests.swift` (agent B), and
+- [X] T-R03G0902-009 [US5] Add the replay-digest and pipeline tests to `PolarWaveglassReplayTests.swift` (agent B), and
   `digest` and `pipelineParts` to `PolarWaveglassReplay.swift`:
   - the digest of a fixed 20-action list on `r03-g09-fx-small` is pinned by the RECORD rule. The list mixes accepted
     steps, a refused fixed-dial step, a stale tick, undo, redo, restart and commits (FR-010);
@@ -126,7 +126,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on at least 5 small levels (SC-007);
-  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-11: digest of the 20-action fx-small script pinned 50a7445d...53283f64 after two agreeing host launches (host-core, host-record-2); changed action changes it; equals FingerprintChain.digest; certify valid on 6 levels; pipelineParts; host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 

@@ -84,3 +84,17 @@ public struct PolarWaveglassPuzzle: PuzzleRules {
         PolarWaveglassRim.judge(level, state) == .solved
     }
 }
+
+// R03-G09-02 T-R03G0902-004 (agent A) (FR-R03G0902-007; clarification 8; research W10): the board rule, additive.
+extension PolarWaveglassPuzzle {
+    /// Whether `state` is a setting the player can hold: exactly where
+    /// ``PolarWaveglassRim/dialSteps(_:from:to:)`` from the level's start setting to `state` is defined (one entry per
+    /// lens in each list, petals and amplitude in their allowed lists, twists in 0 … 23, fixed twists at their level
+    /// value). The level's start is itself a board (R03-G09-01 validation), so this is exactly the board rule.
+    ///
+    /// Range: any setting; false for one of another shape than the level's. O(lenses · |allowed|). Deterministic;
+    /// never traps.
+    public func isBoard(_ state: PolarSetting) -> Bool {
+        PolarWaveglassRim.dialSteps(level, from: level.startSetting, to: state) != nil
+    }
+}
