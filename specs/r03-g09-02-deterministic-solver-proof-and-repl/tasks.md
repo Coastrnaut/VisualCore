@@ -29,11 +29,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0902-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 67f4103c8
+- [X] T-R03G0902-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 67f4103c8
   (R03-G09-01 T-001 … T-005) and `Packages/ExperiencesRound03/PolarWaveglass` at ae7612ee5 (R03-G09-01 T-022/T-023,
   recorded ebfa27909), and which R03-G09-01 attestations ran on those trees (`baseline-host`, `math-27/26`,
   `host-converge-1`, `core-27/26`, `ci-mirror-b1/b2`, `reference-1/2`). This feature edits `RingTurns`, so the full
-  VisualCore host baseline is rerun after T-003 (`baseline-host`, T-013); no other rerun on an unchanged tree.
+  VisualCore host baseline is rerun after T-003 (`baseline-host`, T-013); no other rerun on an unchanged tree. — Verified 2026-12-11: git log shows Packages/VisualCore last changed at 67f4103c8 and PolarWaveglass at ae7612ee5 (recorded ebfa27909); R03-G09-01 attestations baseline-host, math-27/26, host-converge-1, core-27/26, ci-mirror-b1/b2, reference-1/2 ran on those trees; baseline-host rerun after T-003
 
 ## Phase 2: Foundational — the lifted ring helpers and the board rule (block every story)
 
