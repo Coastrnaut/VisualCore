@@ -420,10 +420,10 @@ content shortfall; the host suite replays them twice.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0810-038 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
+- [X] T-R03G0810-038 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test`); the linked-products
   list already names the three products (edited with `project.yml` in T-025; analysis A14). Needs: T-023, T-025,
-  T-032, T-035.
+  T-032, T-035. — Verified 2026-12-11: script-tests exit 0 run alone (1342 tests, ledger tree unchanged 7d92d3a54cf642a2); the linked-products list names the three Phase Prism products
 - [ ] T-R03G0810-039 (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit 0 with
   host, sim27, sim26, memory, stills and package PASS (each simulator run < 540 s; split by `--only` if near); the
   seven earlier commands `--only host`: `--name fountain-regression`, `locksmith-regression`, `spires-regression`,
