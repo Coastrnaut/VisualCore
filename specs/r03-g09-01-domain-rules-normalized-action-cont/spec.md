@@ -73,7 +73,8 @@ one every 15°. The rim's radius at spoke j is
 
 where C is a pinned table of 24 integers (16 · cos(m · 15°), rounded). Each **lens** is one angular wave mode: its
 **petals** (1 … 6) set how many times it ripples around the disk (the angular mode), its **amplitude** (1 … 4) how far
-it pushes the rim out and in (the radial mode) and its **twist** (0 … 23 spokes) where its ripples sit. The player turns
+it pushes the rim out and in (the radial mode) and its **twist** (0 … 23, in 15° steps of the cosine's argument) where
+its ripples sit. The player turns
 the three dials of the adjustable lenses one step at a time.
 
 The goal is an **iris**: the rim's **crests** (spokes strictly higher than both neighbours) must be exactly the
@@ -115,6 +116,35 @@ rim as glasslike polar waves blooming into petals.
    lens) < 1, so every radius of every setting is at least 1; a degenerate or inverted rim cannot occur.
 10. **Settings bound.** A level has at most 1,000,000 settings (the product of the adjustable dials' domains), inside
     the shared `FairnessBudget.maxNodes`; larger levels are refused at load.
+
+## Clarifications
+
+### Session 2026-12-11
+
+All five questions were answered autonomously with the recommended option (owner delegation); rendering, persistence,
+catalog, camera and gesture questions belong to R03-G09-03 … 08 and are not decided here.
+
+- Q: Does the twist rotate the whole lens by whole spokes, or shift the cosine argument? → A: It shifts the argument:
+  the term is C[(petals · j − twist) mod 24], so all 24 twists of a lens give 24 different rims and a twist step moves
+  the petals by 1/petals of a spoke's worth of phase. Rejected: rotation by spokes (petals · (j − twist)), under which
+  twists t and t + 24/petals draw the same rim whenever petals divides 24 (2, 3, 4 or 6 petals: only 12, 8, 6 or 4
+  distinct rims of 24), so most solutions would be non-unique. Checked by enumeration on 2026-12-11.
+- Q: Does a dial step that makes the rim sweep through a shard get refused? → A: No. Shards, gates and windows are
+  judged only at commit; a step is refused only for the reasons of "Invalid action", and the readout always shows which
+  shard the current rim crosses. Rejected: refusing such steps (the player could not pass through a crossing setting
+  on the way to a clean one, and dial order would matter).
+- Q: What are the stable control ids and their order? → A: `lens<i>.petals`, `lens<i>.amplitude` and `lens<i>.twist`
+  for lens i = 0 … 3, ordered lens by lens and petals, amplitude, twist within a lens. The same order is the product
+  search's variable order and, later, the focus order. Rejected: a flat dial index (meaningless to VoiceOver and to
+  replay logs).
+- Q: Is a level with no adjustable dial valid? → A: Yes, at load: it has exactly one setting and its judgement is
+  fixed; only `certifiedImpossible: true` is refused for it (`impossibleFlag`). Whether such a level ships (for example
+  as a tutorial view) is the compiler's decision in R03-G09-03. Rejected: refusing it at load (the kernel would decide
+  curriculum).
+- Q: Are solutions counted by setting or by distinct rim? → A: By setting. Two settings that draw the same rim (two
+  adjustable lenses swapping equal values) are two solutions, so such a level is reported non-unique through the
+  certificate's solution count and refused by R03-G09-03. Rejected: counting distinct rims (the player would see two
+  dial positions that both win while the level claims one).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -231,6 +261,10 @@ and solution fingerprints and repeat the enumeration.
 - A crest exactly on a window's edge (radius = lo or = hi) is inside the window.
 - A shard band touching a swept interval at one end (hi = r(s) or lo = r(s + 1)) is crossed: the bounds are inclusive.
 - A rim with no crest at all (every lens at a flat-top setting) fails on the first gate.
+- Shard sector 23 is the segment from spoke 23 back to spoke 0.
+- A level with no adjustable dial has exactly one setting; it may not carry `certifiedImpossible: true`.
+- Two adjustable lenses that can swap equal values give two solving settings for one rim; the solution count is per
+  setting.
 - An action with a non-increasing tick, on an ended level, with nothing to undo or nothing to redo is refused with cue
   `none`.
 - A level whose every setting is refuted must carry `certifiedImpossible: true`; committing then reports `impossible`.
@@ -267,8 +301,9 @@ and solution fingerprints and repeat the enumeration.
   (the lenses decided so far): with the undecided lenses bounded by ± 16 · their largest allowed amplitude, a gate
   whose radius interval cannot meet its window refutes the prefix, so the product search can prune.
 - **FR-R03G0901-008**: Actions MUST be normalized into `PolarWaveglassAction` (petal step, amplitude step, twist step,
-  undo, redo, restart, commit) with a stable control id, a tick and a direction ±1; rejections MUST carry a reason
-  and a cue and leave the state unchanged.
+  undo, redo, restart, commit) with a stable control id (`lens<i>.petals`, `lens<i>.amplitude`, `lens<i>.twist`), a
+  tick and a direction ±1; rejections MUST carry a reason and a cue and leave the state unchanged. A step is never
+  refused for what the new rim crosses or misses; gates, windows and shards are judged at commit only.
 - **FR-R03G0901-009**: Play MUST provide undo and redo by snapshot (every lens's petals, amplitude and twist and the
   moves spent), an undoable restart to the level's start that resets the moves to 0, and a budget check before any
   dial step only; every accepted dial step and every restart clears the redo stack; a failed commit MUST leave play
