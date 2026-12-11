@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0809-sim27-session",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismSessionTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0809-sim27-session --only-testing PhasePrismExperienceTests/PhasePrismSessionTests",
+  "elapsed_seconds": 7.871,
+  "exit_code": 0,
+  "finished": "2026-12-11T07:51:10+00:00",
+  "gate": "R03-G08-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-09.sim27-session.log",
+  "log_sha256": "b923bb5806225ab8c43ac5bb687b9c6c4fba74950a7ac9ba6c33d284ddcf36b3",
+  "name": "sim27-session",
+  "started": "2026-12-11T07:51:02+00:00",
+  "timed_out": false
+}

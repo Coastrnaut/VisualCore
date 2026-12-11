@@ -282,7 +282,7 @@ parity suites on sim-27.2 and sim-26.5.
 
 **Goal**: 12 checkpoints equal one transcript on both runtimes. **Independent test**: the session suite.
 
-- [ ] T-R03G0809-025 [P] [US3] (agent F) `ExperienceTests/PhasePrismSessionTests.swift`: one host of
+- [X] T-R03G0809-025 [P] [US3] (agent F) `ExperienceTests/PhasePrismSessionTests.swift`: one host of
   `PhasePrismInputView` (390 × 844), `PhasePrismExperienceCore` (seed 0, pp-001, `CoreDriver`), `PhasePrismGuideView`
   and the lit drawing (tier 0, beat 0, 128 × 128) on `PuzzleSessionHosting` and `PuzzleSessionTestHosting`, through
   the 12 checkpoints of clarification 3 in order: `fresh`; `tutorial` (step 1); `stale` (through
@@ -298,15 +298,15 @@ parity suites on sim-27.2 and sim-26.5.
   (`SessionCheckpoint`), compared or written by `SessionTranscript.checkOrWrite`. Assert: a refused action leaves
   the digest unchanged; every checkpoint equals the transcript entry of the same name and index. Fixture:
   `ExperienceTests/Fixtures/session-transcript.json`. Check: `sim27-session`, `sim26-session` (T-027).
-  Needs: T-002, T-018.
+  Needs: T-002, T-018. — Verified 2026-12-11: sim27-session and sim26-session exit 0; 12 PROBE session lines each; refused actions leave the digest unchanged.
 - [X] T-R03G0809-026 [US3] (lead) Install T-025; generate the transcript on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose, not attested); assert 12 entries in the
   clarified order, schema 1, keys sorted, LF; write the observed `undo` state into this task's tick text and research
   D6; commit the fixture. Needs: T-025. — Verified 2026-12-11: write run on sim-27.2 (not attested) wrote 12 checkpoints in the clarified order, schema 1, LF, no path or UUID; observed undo: phase 0 (pointer up, 0 of 4), one move spent, play open (research D6).
-- [ ] T-R03G0809-027 [US3] (lead) `--name sim27-session` (`PKG --destination sim-27.2 --result-name
+- [X] T-R03G0809-027 [US3] (lead) `--name sim27-session` (`PKG --destination sim-27.2 --result-name
   g0809-sim27-session --only-testing PPSessionTests`) and `--name sim26-session` (`sim-26.5`,
   `g0809-sim26-session`) exit 0: 12 of 12 checkpoints equal the one transcript on both runtimes (SC-R03G0809-004).
-  Needs: T-026.
+  Needs: T-026. — Verified 2026-12-11: sim27-session (7.9 s) and sim26-session (8.2 s) exit 0; 12 of 12 checkpoints equal the one transcript on both runtimes.
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
