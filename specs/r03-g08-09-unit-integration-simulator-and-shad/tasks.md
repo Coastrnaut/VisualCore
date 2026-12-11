@@ -345,9 +345,9 @@ eight commands.
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test` running). Assert: the new
   class covers dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part and NOT RUN for a missing
   runtime. Needs: T-030. — Verified 2026-12-11: snippet pasted (git diff adds 56 lines, removes none); script-tests exit 0, run alone.
-- [ ] T-R03G0809-032 [US5] (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit
+- [X] T-R03G0809-032 [US5] (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit
   0, printing host, sim27, sim26, memory and stills as PASS and one total line (SC-R03G0809-007). Needs: T-019,
-  T-024, T-027, T-029, T-031.
+  T-024, T-027, T-029, T-031. — Verified 2026-12-11: phase-prism-regression exit 0 (542 s): host, sim27, sim26, memory and stills PASS and one total PASS line; stills rewritten byte-identically.
 - [ ] T-R03G0809-033 [US5] (lead) The seven earlier games' commands with `--only host`: `--name
   fountain-regression`, `--name locksmith-regression`, `--name spires-regression`, `--name archipelago-regression`,
   `--name prism-regression` (Prism Symphony), `--name ripple-regression`, `--name helix-regression` exit 0 with
