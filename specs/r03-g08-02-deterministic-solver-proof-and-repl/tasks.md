@@ -36,14 +36,14 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G0802-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift`
+- [X] T-R03G0802-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift`
   (agent A), additively in an extension, per research P10 and clarification 8: |phases| = chamber count,
   |harmonics| = packet count, fixed chambers at their phase, adjustable phases in 0 … 3, every harmonic in its packet's
-  allowed list. The puzzle body, the judgement and every R03-G08-01 pin stay unchanged (FR-R03G0802-007).
+  allowed list. The puzzle body, the judgement and every R03-G08-01 pin stay unchanged (FR-R03G0802-007). — Verified 2026-12-10: isBoard added in an extension (puzzle body byte-identical); boardRuleAcceptsStartsAndEverySettingAndRefusesTheRest and boardRuleHandProbes pass; host-core exit 0 (100 tests in 7 suites, R03-G08-01 suites and pins unchanged)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G0802-003 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G0802-003 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismSolverTests.swift`:
   - `isBoard` accepts every start and every setting of the brute force, and refuses a moved fixed chamber, a phase of
     4 or −1, a harmonic outside its list, a wrong chamber count and a wrong packet count;
@@ -64,8 +64,8 @@
     budget its result; a physically solved start gives `trivial` with 0 moves;
   - at least 4 refusals carry `r3-g08.solver` (FR-011): budget 0, budget 100,000,001, a start of the wrong shape and a
     start that is not a board (budget checked first when both are wrong);
-  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
-- [ ] T-R03G0802-004 [US1] [US2] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismSolver.swift` (agent A)
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise. — Verified 2026-12-10: PhasePrismSolverTests 21 tests (brute force on 7 fixtures, 4 counterexample variants and 24 small levels pp-s01…s24, every board as start, acceptance h(1,-1) c(0,+1) c(1,-1), cx-one-harmonic unsolvable work 5, -b/cx-tuned 3 turns, cx-recombine not trivial, half-bead, pruning = plain, budgets 1…20, trivial starts, 15 refusals r3-g08.solver, contradictsFlag); passed on first run, host-core exit 0
+- [X] T-R03G0802-004 [US1] [US2] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismSolver.swift` (agent A)
   per the contract and research P1 … P5, P11, P12 over `ProductSearch`, `CheapestSolution`, `PuzzleContrast` and
   `RingTurns`:
   - the variables of `PhasePrismCrystal.variables(level)`, each with domain size `domain(level, v).count`;
@@ -74,11 +74,11 @@
     entries, else nil; counts never saturate (≤ 1,000,000); default budget 4,000,000, maximum 100,000,000;
   - the target re-judged by the full `firstViolation` and `physicalJudge`; a disagreement reports `undecided`;
   - the contrast per P8. Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-    PhasePrismCoreTests`; the R03-G08-01 pins hold in the same run.
+    PhasePrismCoreTests`; the R03-G08-01 pins hold in the same run. — Verified 2026-12-10: PhasePrismSolver.swift over ProductSearch, CheapestSolution, PuzzleContrast and RingTurns per contract (defaults 4,000,000 / 100,000,000 / 65,536; target re-judged); host-core exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0802-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G0802-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismReplayTests.swift`:
   - every certificate of the small levels (and of `r03-g08-cx-one-harmonic`) is accepted by `verifyCertificate`,
     which returns the brute-force count; a unique level (count 1) and a multi-solution level are proven (SC-004);
@@ -89,15 +89,15 @@
     witness actions, the contrast as one action and a commit give exactly a failed commit with that reason (SC-005);
   - one level reports `noContrast`;
   - `verify` is true for every witness within budget, and false for a dropped move, a target off by one phase, a
-    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G0802-006 [US3] [US4] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismReplay.swift` (agent B)
+    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-10: PhasePrismReplayTests certificate, tamper, contrast, noContrast and verify tests (certificates = brute force on 10 levels, hand certificate of cx-one-harmonic, 6 tamper kinds, failed commit with the contrast reason, pp-still noContrast, budget and flag refusals); host-core exit 0
+- [X] T-R03G0802-006 [US3] [US4] Write `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismReplay.swift` (agent B)
   per the contract and research P6, P7: `actions(for:)` (ticks 1 … n, commit n + 1), `verify` (puzzle replay and play
   replay), and `verifyCertificate` through `RefutationChecker.verify` with `PhasePrismCrystal.violates` per named
-  packet and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  packet and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-10: PhasePrismReplay.swift (actions, verify through puzzle and play replay, verifyCertificate through RefutationChecker with violates per packet and full firstViolation, never the solver); host-core exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0802-007 [US5] Add the replay-digest and pipeline tests to `PhasePrismReplayTests.swift` (agent B), and
+- [X] T-R03G0802-007 [US5] Add the replay-digest and pipeline tests to `PhasePrismReplayTests.swift` (agent B), and
   `digest` and `pipelineParts` to `PhasePrismReplay.swift`:
   - the digest of a fixed 20-action list on `r03-g08-fx-small` is pinned by the RECORD rule. The list mixes turns, a
     rejected action, undo, redo, restart and commit (FR-010);
@@ -105,7 +105,7 @@
   - the digest equals `FingerprintChain.digest` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on at least 5 small levels (SC-007);
-  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-10: digest of the 20-action fx-small script pinned 618f5a6c…1c9a4e21 after two agreeing host launches; one changed action changes it; equals the hand FingerprintChain and SHA-256 of LF lines; certify valid with shortest = moveCount on >= 5 levels; pipelineParts; host-core exit 0 with the pin
 
 ## Phase 6: Platforms, CI, regression and close
 
