@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumDrawTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CurriculumDrawTests",
+  "elapsed_seconds": 14.217,
+  "exit_code": 0,
+  "finished": "2026-12-11T14:15:51+00:00",
+  "gate": "R03-G09-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-03.host-draw.log",
+  "log_sha256": "9677dd459a987ba6120424861ba62e3c015623c16471bca92565700706c6d1f3",
+  "name": "host-draw",
+  "started": "2026-12-11T14:15:37+00:00",
+  "timed_out": false
+}

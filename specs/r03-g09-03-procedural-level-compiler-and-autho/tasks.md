@@ -71,7 +71,7 @@
 
 ## Phase 2: Foundational — the shared start draw and competitor pick (US5, blocks the compiler)
 
-- [ ] T-R03G0903-004 [P] [US5] Write tests first in `SimTests/CurriculumDrawTests.swift` (agent A), per
+- [X] T-R03G0903-004 [P] [US5] Write tests first in `SimTests/CurriculumDrawTests.swift` (agent A), per
   contracts/curriculum-draw.md §Tests:
   - **Refusals.** Mismatched lengths, a size 0, a half width −1, a target index equal to its size, tries 0: each
     returns nil and leaves a copied `SeededRandom` state equal to the original.
@@ -83,15 +83,15 @@
   - **Equivalence.** A hand-written loop of Phase Prism's pre-lift form over plain vectors agrees with `start` on
     1,000 seeded cases (sizes 2 … 24, half widths 0 … 6, seeds derived from one constant): results and states.
   - **Competitor.** First other solution; nil for all-goal and for empty; order kept; a shorter vector returned.
-  - E2E: the Phase Prism recompile (T-R03G0903-007). Check: `--name host-draw`.
-- [ ] T-R03G0903-005 [US5] Write `Sim/CurriculumDraw.swift` (agent A) exactly per contracts/curriculum-draw.md and
+  - E2E: the Phase Prism recompile (T-R03G0903-007). Check: `--name host-draw`. — Verified 2026-12-11: host-draw exit 0, 9 tests in suite CurriculumDraw (.autonomy/migration/checks/R03-G09-03.host-draw.json)
+- [X] T-R03G0903-005 [US5] Write `Sim/CurriculumDraw.swift` (agent A) exactly per contracts/curriculum-draw.md and
   research D1: input checks before any draw, `((t + shift) % size + size) % size`, skip order equal → solves →
   distance; `///` docs with range, cost and determinism; the `start` declaration breaks after
   `moves: ClosedRange<Int>,` (the baseline records its first line); no other declaration changes. Check:
-  `--name host-draw`.
-- [ ] T-R03G0903-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; exactly the
+  `--name host-draw`. — Verified 2026-12-11: host-draw exit 0 (CurriculumDraw.swift installed from agent A, retested by the lead)
+- [X] T-R03G0903-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; exactly the
   three lines of contracts/curriculum-draw.md §API baseline are new, nothing else moves. The VisualCore README table
-  row and paragraph in `Packages/VisualCore/README.md`; `--name documented-api-sim`. Pushed only with this baseline.
+  row and paragraph in `Packages/VisualCore/README.md`; `--name documented-api-sim`. Pushed only with this baseline. — Verified 2026-12-11: api exit 0 with exactly three new baseline lines; documented-api-sim exit 0; VisualCore README row and paragraph
 - [ ] T-R03G0903-007 [US5] (lead) Phase Prism adoption in `R3/PhasePrism/Core/PhasePrismCompiler.swift`: `drawStart`
   and `competitor` keep their signatures and forward to `CurriculumDraw.start` (64 tries, `phaseOffset` 2 per
   chamber, `count / 2` per harmonic, closures over `PhasePrismCrystal.setting`, `judge`, `dialSteps`) and

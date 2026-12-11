@@ -4627,6 +4627,7 @@ VisualCoreSimulation | enum | public enum CurriculumAcceptance
 VisualCoreSimulation | enum | public enum CurriculumBandAssembly
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum CurriculumDraw
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumManifestCheck
 VisualCoreSimulation | enum | public enum CurriculumSolveKind: String, Sendable, Equatable, CaseIterable
@@ -4883,6 +4884,7 @@ VisualCoreSimulation | func | public static func closestPoint(on capsule: Collis
 VisualCoreSimulation | func | public static func clueNotice(_ text: String, cluesOn: Bool, fallbackActive: Bool) -> String?
 VisualCoreSimulation | func | public static func collide(_ a: Shape2D, _ poseA: Pose2D, _ b: Shape2D, _ poseB: Pose2D) -> ContactManifold2D?
 VisualCoreSimulation | func | public static func colorVisionKey(prefix: String) -> String
+VisualCoreSimulation | func | public static func competitor(goal: [Int], solutions: [[Int]]) -> [Int]?
 VisualCoreSimulation | func | public static func countersInRange(movesSpent: Int, budget: Int, lastTick: Int) -> Bool
 VisualCoreSimulation | func | public static func data<Value: Encodable>(_ value: Value) throws -> Data
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(ContentError) -> PuzzleCatalog
@@ -4948,6 +4950,7 @@ VisualCoreSimulation | func | public static func solve(_ bodies: inout [RigidBod
 VisualCoreSimulation | func | public static func stableDamping(effectiveMass m: Double, dt: Double) -> Double
 VisualCoreSimulation | func | public static func stableStiffness(effectiveMass m: Double, dt: Double) -> Double
 VisualCoreSimulation | func | public static func start(checksum: UInt64) -> ReplayHash
+VisualCoreSimulation | func | public static func start(target: [Int], sizes: [Int], halfWidths: [Int], moves: ClosedRange<Int>,
 VisualCoreSimulation | func | public static func status<Status: Equatable>(
 VisualCoreSimulation | func | public static func step8(_ value: UInt8, factor: Double, subtract: Double = 1) -> UInt8
 VisualCoreSimulation | func | public static func subtraction(delta: Double) -> Double
