@@ -72,8 +72,8 @@ order; the cages part four capsule bars per trap in trap order.
 - Q: How does a light, ring, cage, chamber or source vertex tell the shader which piece it belongs to? → A: by the
   R03-G08-04 merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one
   piece built with the compiler's own call and detail row): light code f + 1 with f = (k − 1) · lanes + l for the
-  sphere of facet (k, l) (scale 64; at most 48 facets; dark facets have no run), rings code r + 1 per ring (scale 16;
-  at most 10), cages code t + 1 per trap's four bars (scale 8; at most 6), chamber code 0 body, 1 arm marks, 2 hub or
+  sphere of facet (k, l) (scale 64; at most 48 facets; dark facets have no run), rings code r + 1 per ring (scale 32;
+  at most 24), cages code t + 1 per trap's four bars (scale 16; at most 12), chamber code 0 body, 1 arm marks, 2 hub or
   lock, 3 pointer (scale 8), source code 0 emitter, 1 harmonic marks, 2 collar (scale 8). Totals that do not match are
   the edge case "part codes cannot be built". Rejected: codes from vertex positions (beads of neighbouring facets are
   close at coarse rows; the order is exact) and one part per bead (up to 144 more draw calls).
@@ -349,8 +349,8 @@ beadBase + beadSpan · √t (√t is the radius rule of R03-G08-04, so a brighte
 shimmer gain.
 
 **Part codes (proposal).** Light part: code f + 1 for a vertex of the sphere of facet f = (k − 1) · lanes + l, in the
-R03-G08-04 order of lit facets (scale 64; at most 48 facets); rings part: code r + 1 per ring in record order (scale 16;
-at most 10 rings); cages part: code t + 1 for the four bars of trap t (scale 8; at most 6 cages); chamber part: code 0
+R03-G08-04 order of lit facets (scale 64; at most 48 facets); rings part: code r + 1 per ring in record order (scale 32;
+at most 24 rings); cages part: code t + 1 for the four bars of trap t (scale 16; at most 12 cages); chamber part: code 0
 body, 1 arm marks, 2 hub or lock, 3 pointer (scale 8); source part: code 0 emitter, 1 harmonic marks, 2 collar (scale
 8). Run lengths are the exact vertex counts of one piece built with the compiler's own call and detail row; the decode
 is the shared one.
@@ -361,7 +361,8 @@ is the shared one.
 - **PrismPartCodes**: the coding rules of the light, rings, cages, chamber and source parts (runs by merge order and
   exact vertex counts).
 - **PrismStateUniforms**: per packet its facet intensities (at most 48, exact n ÷ 4^k), per ring its full flag, per cage
-  its lit flag, per chamber its dial, the solved flag and the palette index.
+  its lit flag, per chamber its dial, the solved flag and the palette index (a drawing input from the curriculum
+  entry, not a level field).
 - **PrismShading (CPU twin)**: the colour of a part class from the shared base terms plus its tint, film, glow and
   emission rules, and the backdrop colour.
 - **PhasePrismLitDrawing** (iOS): draws a scene snapshot lit, with part codes, state uniforms, beat and backdrop,
@@ -403,7 +404,7 @@ is the shared one.
 - **Invalid action**: refused by the rule kernel (R03-G08-01); the frame shows the unchanged state.
 - **UI**: no controls; the quality tier comes from the governor (or a fixed tier in tests).
 - **Limits**: glow intensity ≤ 1.5; beat period 60 … 720 frames; shimmer plus rhythm amplitude ≤ 0.8 of the bead
-  gain; solved gain ≤ 4; at most 3 packets, 48 facets per packet (6 lanes × 8 layers), 10 rings, 6 cages and 9
+  gain; solved gain ≤ 4; at most 3 packets, 48 facets per packet (6 lanes × 8 layers), 24 rings, 12 cages and 24
   chambers; glow targets within the shared effect quota; four tiers; one part code per vertex of the coded copies (at
   most the scene's vertex budget of R03-G08-04).
 - **Memory**: beside the R03-G08-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
@@ -417,7 +418,7 @@ is the shared one.
   hue, dial state by the pointer's direction as well as the film colour. Touch, focus and spoken descriptions belong to
   R03-G08-06 and R03-G08-07.
 - **Portability**: GLSL ES 3.0 through the shared expansion; no extension beyond those R03-F02 proved on both runtimes;
-  at most 48 + 10 + 6 + 9 = 73 float array uniforms (73 vectors at worst packing) beyond the shared ones per draw,
+  at most 48 + 24 + 12 = 84 float array uniforms (84 vectors at worst packing) beyond the shared ones per draw,
   inside the ES 3.0 minimum of 224 fragment uniform vectors.
 - **Originality and licensing**: shaders and look are written in code from the shared library; no asset, texture,
   font or third-party shader.

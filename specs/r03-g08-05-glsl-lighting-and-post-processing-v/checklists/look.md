@@ -53,8 +53,8 @@ simulator result bundle, and later signed device samples).
   ≈ 1.10, ring ≈ 1.13)? [Spec §FR-002, FR-005, FR-006; research D3]
 - [x] CHK014 Are the tier rules (tier 3 without glow, shimmer and film) consistent between US5 AC1, FR-010 and the
   tier table? [Spec]
-- [x] CHK015 Are the part-code scales consistent with the limits (48 facets < 64, 10 rings < 16, 6 cages and 4 chamber
-  pieces < 8)? [Spec §Part codes, §Limits]
+- [x] CHK015 Are the part-code scales consistent with the limits (48 facets < 64, 24 rings < 32, 12 cages < 16, 4
+  chamber pieces < 8; fixed by analysis A1)? [Spec §Part codes, §Limits]
 - [x] CHK016 Do the stills' paths agree across spec, plan and quickstart (`docs/apps/phase-prism/stills-lit/`)?
   [Spec US5 AC3; plan; quickstart]
 

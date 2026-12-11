@@ -18,8 +18,9 @@ None new (research D0). Used unchanged: see research §0.
   (parts: [PrismScenePart], reason: String?)` (a part that cannot be coded keeps uv.x 0 and names itself in
   `reason`); run builders `lightRuns`, `ringRuns`, `cageRuns`, `chamberRuns`, `sourceRuns`; `facetIndex(layer:lane:
   lanes:)` = (layer − 1) · lanes + lane.
-- `PrismStateUniforms(snapshot:level:)` with `intensities` ([[Float]] 48 per packet), `rings` (10), `cages` (6),
-  `dials` (9), `solved`, `palette` (0 … 4).
+- `PrismPalette` (quartz, citrine, amethyst, sapphire, opal; `init(name:)` gives quartz for an unknown name);
+  `PrismStateUniforms(snapshot:level:palette:)` with `intensities` ([[Float]] 48 per packet), `rings` (24), `cages`
+  (12), `dials` (24), `solved`, `palette`.
 - `PrismShading.linear(...)` and `.color(...)` (sRGB 0 … 1) for the part classes; `PrismShading.backdrop(q:look:
   palette:)`; `PrismShading.shimmer(layer:layers:look:beat:)`; the class constants.
 - Reason code of every refusal: `r3-g08.look`.

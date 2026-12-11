@@ -10,6 +10,6 @@ Prerequisites: `python3 scripts/verify_environment.py` passes; simulators `sim-2
    --destination sim-27.2 --action test --only-testing PhasePrismExperienceTests --result-name <name>` — parity within
    2/255, safety, fallback and leak tests pass.
 3. Lit stills: export `TEST_RUNNER_VC_WRITE_STILLS` to `docs/apps/phase-prism/stills-lit/ios27` (and `ios26`), run
-   `PhasePrismExperienceTests/PhasePrismLitStillTests`, then `python3 scripts/compare_stills.py` on the two folders —
-   at most 2/255 per channel.
+   `PhasePrismExperienceTests/PhasePrismLitStillTests`, then `python3 scripts/compare_stills.py --dir
+   docs/apps/phase-prism/stills-lit` — at most 2/255 per channel.
 4. CI half b locally, docs check, script tests; then converge, seal and record.

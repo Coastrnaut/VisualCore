@@ -115,19 +115,19 @@
   (US2 AC2); prints `PROBE codes scenes=200 vertices=<n>`.
 - [ ] T-R03G0805-009 [US2] (agent A) `Scene/PrismPartCodes.swift`: `facetIndex(layer:lane:lanes:)`, run builders per
   research D1 from the compiler's own calls and detail row (`lightRuns`, `ringRuns`, `cageRuns`, `chamberRuns`,
-  `sourceRuns`), `coded(_:level:setting:detail:)`, `codedParts(_:level:)`, scales 64, 16, 8 through
-  `VertexCode.coded`. Expected: T-008 green.
+  `sourceRuns`), `coded(_:level:setting:detail:)`, `codedParts(_:level:)`, scales 64 (light), 32 (rings), 16 (cages) and
+  8 (chambers, sources) through `VertexCode.coded`. Expected: T-008 green.
 
 ## Phase 5: US3 — Rings fill, cages warn, the crystal blazes when solved (P1)
 
-- [ ] T-R03G0805-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `rings[r]` equals the
-  snapshot's `rings[r].full`, `cages[t]` equals `cages[t].lit`, `solved` equals judgement "solved", `dials` equal
-  `setting.phases`, `palette` equals the entry's palette index; padding 0 beyond the counts; every ring full, no cage
-  lit and solved at every target setting; the number of start settings with a dim ring and with a lit cage (counted;
-  the cage count may be 0); prints `PROBE states scenes=200 dim=<n> lit=<n>`.
-- [ ] T-R03G0805-011 [US3] (agent A) `PrismStateUniforms(snapshot:level:)` in `Scene/PrismPartCodes.swift` per
-  research D2 (arrays sized 48 per packet, 10, 6, 9; palette index from the level's curriculum palette, quartz when
-  absent). Expected: T-010 green.
+- [ ] T-R03G0805-010 [P] [US3] (agent B) State tests over the 200 curriculum scenes: `rings[r]` equals the snapshot's
+  `rings[r].full`, `cages[t]` equals `cages[t].lit`, `solved` equals judgement "solved", `dials` equal `setting.phases`,
+  `palette` equals `PrismPalette(name: entry.palette)`; padding 0 beyond the counts; every ring full, no cage lit and
+  solved at every target setting; the number of start settings with a dim ring and with a lit cage (counted; the cage
+  count may be 0); prints `PROBE states scenes=200 dim=<n> lit=<n>`.
+- [ ] T-R03G0805-011 [US3] (agent A) `PrismStateUniforms(snapshot:level:)` in `Scene/PrismPartCodes.swift` per research
+  D2 (arrays sized 48 per packet, 24, 12, 24 at the rules maxima; `PrismPalette(name:)` from the curriculum entry's
+  palette, quartz when absent). Expected: T-010 green.
 
 ## Phase 6: US4 — Shimmering light and a breathing glow, safely (P1)
 
@@ -168,8 +168,7 @@
   the 5 levels (tier 0, target settings, beat 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` through
   `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes through `Mesh.subMesh(triangles:)`);
   the lead stores them in `docs/apps/phase-prism/stills-lit/ios27/` and `.../ios26/` and runs
-  `--name stills-compare -- python3 scripts/compare_stills.py docs/apps/phase-prism/stills-lit/ios27
-  docs/apps/phase-prism/stills-lit/ios26` (≤ 2/255).
+  `--name stills-compare -- python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-lit` (≤ 2/255).
 - [ ] T-R03G0805-017 [P] [US5] (agent B) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, solvedGain 4.5, sourceCore 1.1,

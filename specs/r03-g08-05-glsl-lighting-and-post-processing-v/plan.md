@@ -45,7 +45,8 @@ API baseline update and no reference regression (the spec's exit gates make both
   code and state sweep under 15 s on the host; coded copies O(part vertices) per changed part; state uniforms
   O(facets + rings + cages) per setting change; governor O(1) per frame; GPU cost device-only.
 - **Constraints:** colour ≤ 1 per channel after the fit; glow intensity ≤ 1.5; glow targets within the shared quota;
-  uniform arrays of 48 intensities, 10 ring flags, 6 cage flags and 9 dials; lines ≤ 120; one writer per file.
+  uniform arrays of 48 intensities, 24 ring flags and 12 cage flags (rules maxima: 3 packets × 8 beads, 12 traps); one
+  dial per chamber draw; lines ≤ 120; one writer per file.
 - **Memory budget (1,290 × 2,796 px view):** effect scene target about 14 MB, owned colour and depth about 29 MB, two
   half-size blur targets at tier 0 about 14 MB (tier 2 quarter-size about 3.6 MB, tier 3 none), coded copies of the
   light, rings, cages, chamber and source meshes under 2 MB (the rules maximum is 60,318 vertices at row 0 and the
@@ -120,7 +121,7 @@ PhasePrismCore stays free of look code; VisualCoreTestSupport stays test-only.
   `vc_srgbEncode`, the fit. No new shared GLSL.
 - Uniforms: `u_mvp`, `u_eye`, the six light uniforms (`LitProgramUniforms.lightDeclarations`), `u_packet` (colour of
   the drawn packet), `u_bead` (base, span, solved gain applied), `u_intensity[48]`, `u_layers` (for the shimmer
-  position), `u_lanes`, `u_wave` (length, amplitude, rhythm, period), `u_rings[10]`, `u_cages[6]`, `u_dial` (the drawn
+  position), `u_lanes`, `u_wave` (length, amplitude, rhythm, period), `u_rings[24]`, `u_cages[12]`, `u_dial` (the drawn
   chamber's dial), `u_film[4]` (thickness per dial), `u_filmLook` (index, share), `u_core` (ring, source, pointer),
   `u_cage` (tint), `u_beat`, the class constants of `PrismShading`; backdrop: the shared `RadialBackdropFrame`
   uniforms with the palette's inner colour.
@@ -204,3 +205,14 @@ Recorded at implement (probe results, tuned tier values, palette inner colours).
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-10 ([analysis.md](analysis.md)) found three issues, all resolved in place; no blocker
+remains.
+
+- **A1 (high):** ring, cage and chamber limits were curriculum maxima; arrays and scales now follow the rules maxima
+  (rings 24 at scale 32, cages 12 at scale 16, dials 24), 84 uniform vectors at worst.
+- **A2 (medium):** the palette comes from the curriculum entry through `PrismPalette(name:)`, an argument of
+  `PrismStateUniforms` and the drawing.
+- **A3 (low):** `compare_stills.py --dir docs/apps/phase-prism/stills-lit`.

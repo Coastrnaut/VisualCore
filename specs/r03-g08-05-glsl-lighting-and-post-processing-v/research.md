@@ -43,9 +43,9 @@
 
 ### D2 — State uniforms
 
-- Decision: `PrismStateUniforms(snapshot:level:)`: per packet 48 floats n ÷ 4^k (0 for dark or absent facets), 10
-  ring flags, 6 cage flags, the dial per chamber, `solved` = judgement "solved", and the palette index. Built from the
-  snapshot's records only.
+- Decision: `PrismStateUniforms(snapshot:level:)`: per packet 48 floats n ÷ 4^k (0 for dark or absent facets), 24 ring
+  flags, 12 cage flags, the dial per chamber, `solved` = judgement "solved", and the palette index (the drawing's
+  palette argument from the curriculum entry; the level has no palette). Built from the snapshot's records only.
 - Rationale: the records are built from the core (R03-G08-04), so the shader portrays the core's truth exactly.
 - Alternatives: re-reading `PhasePrismCrystal` in the drawing (a second path to the same truth).
 
