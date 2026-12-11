@@ -138,7 +138,7 @@
   Packages/ExperiencesRound03/PolarWaveglass` (the consumer of the lifted helpers), confirm CI half b's filter
   already names `PolarWaveglass`, and run that half locally in two parts (`ci-mirror-b1` 'HarmonicHelix|PrismSymphony',
   `ci-mirror-b2` 'RippleClockwork|PhasePrism|PolarWaveglass'). — Verified 2026-12-11: documented-api exit 0; ci.yml half b already filters PolarWaveglass; ci-mirror-b1 exit 0 and ci-mirror-b2 exit 0
-- [ ] T-R03G0902-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0902-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-11: reference-1 exit 0 (3 steps), reference-2 exit 0 (4 steps)
 - [ ] T-R03G0902-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`), never while
   a host chunk of another check runs.
