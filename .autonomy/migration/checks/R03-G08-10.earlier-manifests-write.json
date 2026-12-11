@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixScenario|RippleClockworkScenario|PrismSymphonyScenario|HarmonicArchipelagoScenario|ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixScenario|RippleClockworkScenario|PrismSymphonyScenario|HarmonicArchipelagoScenario|ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario'",
+  "elapsed_seconds": 31.886,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:29:52+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.earlier-manifests-write.log",
+  "log_sha256": "4d5293f300a261bb8ee2ddd4bdd1ce8867853be7a55da9f8736322fe64219b9f",
+  "name": "earlier-manifests-write",
+  "started": "2026-12-11T10:29:20+00:00",
+  "timed_out": false
+}

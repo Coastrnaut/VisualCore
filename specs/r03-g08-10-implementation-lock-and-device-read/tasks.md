@@ -215,10 +215,10 @@
   BF's before lines, `adopt-fountain-package-delta`, `adopt-fountain-package-write`, `adopt-fountain-package` for
   `r03-g07.bessel-fountain`). Assert: the 16 pins, curriculum digest and scenario-manifest hash unchanged; only the
   three adopted files' hashes differ. Commit with the manifest. Needs: T-015, T-014. — Verified 2026-12-11: adopt-fountain-host and -manifest exit 0 (0 bytes differ); adopt-fountain-sim27 and -sim26 exit 0, 27 tests, 4 PROBE lines each, none outside the baseline; package delta (3 allowed, pins unchanged), write, check exit 0
-- [ ] T-R03G0810-017 (lead) All seven earlier manifests: `--name earlier-manifests-write` (`env
+- [X] T-R03G0810-017 (lead) All seven earlier manifests: `--name earlier-manifests-write` (`env
   UPDATE_SCENARIO_MANIFEST=1 R3 --filter SEVEN`) exit 0, then `--name earlier-manifests` (`git diff --exit-code --
   Packages/ExperiencesRound03/*/scenario-manifest.json` with the seven paths written out) exit 0. Assert: 0 bytes
-  differ (SC-R03G0810-006). Needs: T-016.
+  differ (SC-R03G0810-006). Needs: T-016. — Verified 2026-12-11: earlier-manifests-write and earlier-manifests (git diff over the seven) exit 0: 0 bytes differ
 
 **Checkpoint**: C1 … C5 shared, documented and baselined; B2 calls C5; Locksmith and Fountain adopted with identical
 manifests and probes on both runtimes. Phase Prism's files may now be installed.

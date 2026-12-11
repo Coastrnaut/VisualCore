@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--",
+    "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
+    "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
+    "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json",
+    "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
+    "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code -- Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
+  "elapsed_seconds": 0.047,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:29:52+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.earlier-manifests.log",
+  "log_sha256": "dce4d32ff2820de66fd2aaa3bfd00b1a31874be4055d842289ea81ba20a881f2",
+  "name": "earlier-manifests",
+  "started": "2026-12-11T10:29:52+00:00",
+  "timed_out": false
+}
