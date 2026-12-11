@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreParameters"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters",
+  "elapsed_seconds": 0.84,
+  "exit_code": 0,
+  "finished": "2026-12-11T05:38:04+00:00",
+  "gate": "R03-G08-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-07.api-documented-visualcoreparameters.log",
+  "log_sha256": "3bf329b78045dbf978c60bddc91921da473dd538f76a8a2b979a2b334cd93aa3",
+  "name": "api-documented-visualcoreparameters",
+  "started": "2026-12-11T05:38:03+00:00",
+  "timed_out": false
+}

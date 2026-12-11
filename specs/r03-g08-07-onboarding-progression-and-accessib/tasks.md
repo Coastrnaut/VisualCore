@@ -219,19 +219,19 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0807-025 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
+- [X] T-R03G0807-025 Run `--name ci-local-a` and `--name ci-local-b` (`swift test --package-path
   Packages/ExperiencesRound03` with the ci-local round-three filters a and b), the VisualCore host tests (`--name
   visualcore-tests`) and the adopter chunk again if any shared file changed since T-006. Expected: the Helix, Ripple,
-  Prism Symphony, Archipelago, Spires, Locksmith and Fountain digests unchanged.
-- [ ] T-R03G0807-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py` with
-  its `--sources`, one folder per call (`--name api-documented-<folder>`).
-- [ ] T-R03G0807-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore changed.
-- [ ] T-R03G0807-028 Docs:
+  Prism Symphony, Archipelago, Spires, Locksmith and Fountain digests unchanged. — Verified 2026-12-11: run-checks ci-local-a, ci-local-b (16 bundles, no failure) and visualcore-tests exit 0; no shared file changed since adopters; every pinned digest suite green
+- [X] T-R03G0807-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py` with
+  its `--sources`, one folder per call (`--name api-documented-<folder>`). — Verified 2026-12-11: run-checks api-check and api-documented-{visualcoreparameters,core,scene,experience-2,besselfountain-scene,harmonicarchipelago-scene} exit 0
+- [X] T-R03G0807-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore changed. — Verified 2026-12-11: run-checks reference-1 and reference-2 exit 0 (seven steps)
+- [X] T-R03G0807-028 Docs:
   - `Packages/VisualCore/README.md` (`ClueShape.spokenName`, `SurfaceClueMark(shape:pattern:)`);
   - `docs/automatedtesting.md`;
   - no Phase Prism package manifest: r03-g08 is not yet a packaged experience (it joins at R03-G08-10; amendment A2);
-  - `scripts/validate_docs.py` (`--name docs`).
+  - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-11: VisualCore README and docs/automatedtesting.md updated; no Phase Prism manifest (A2); run-check docs exit 0
 - [ ] T-R03G0807-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
   (`--name autocreator`).
 - [ ] T-R03G0807-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the README
