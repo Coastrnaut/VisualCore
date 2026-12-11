@@ -278,7 +278,9 @@ public enum PolarWaveglassRim {
             let next: Int = RingTurns.stepped(position, direction: direction, count: lens.allowedAmplitudes.count)
             result.amplitudes[index] = lens.allowedAmplitudes[next]
         case .twist:
-            guard lens.twistAdjustable else { return nil }
+            // Converge T-R03G0901-023: a twist outside 0 … 23 is refused, as a petal or amplitude outside its list is.
+            guard lens.twistAdjustable, setting.twists[index] >= 0,
+                  setting.twists[index] < PolarWaveglassLevel.spokes else { return nil }
             result.twists[index] = RingTurns.stepped(setting.twists[index], direction: direction,
                                                      count: PolarWaveglassLevel.spokes)
         }

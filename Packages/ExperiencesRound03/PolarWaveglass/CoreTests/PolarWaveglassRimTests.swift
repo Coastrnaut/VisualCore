@@ -500,6 +500,12 @@ import VisualCoreSimulation
         #expect(Rim.stepped(small, start, variable: PolarVariable(lens: 1, dial: .twist), direction: 1) == nil)
         #expect(Rim.stepped(small, start, variable: PolarVariable(lens: 1, dial: .petals), direction: 1) == nil)
         #expect(Rim.stepped(small, start, variable: PolarVariable(lens: 2, dial: .twist), direction: 1) == nil)
+        // Converge T-R03G0901-023: twists 24 and −1 are refused in both directions, like dialSteps refuses them.
+        for bad in [24, -1] {
+            for direction in [1, -1] {
+                #expect(Rim.stepped(small, Self.fx(4, 2, bad), variable: twist, direction: direction) == nil)
+            }
+        }
         #expect(Rim.stepped(small, start, variable: twist, direction: 0) == nil)
         #expect(Rim.stepped(small, start, variable: twist, direction: 2) == nil)
         #expect(Rim.stepped(small, Self.fx(5, 2, 10), variable: petals, direction: 1) == nil, "5 is not allowed")

@@ -41,11 +41,13 @@ public struct PolarWaveglassLevel: Codable, Sendable, Hashable {
 }
 public struct PolarWaveglassError: Error, ReasonCodedError { public let code: Code; public let detail: String }
 // Code: version id base lensCount petals amplitude twist allowed gateCount gateOrder window shardCount shard radius
-//       budget impossibleFlag settings; reasonCode = "r3-g09.<code>"
+//       budget impossibleFlag settings, and encoding (decode-only: unreadable or non-canonical bytes);
+//       reasonCode = "r3-g09.<code>"
 
 public struct PolarSetting: Sendable, Hashable, Codable { petals, amplitudes, twists; var line: String }
-public enum PolarDial: String, Sendable, Hashable, Codable { case petals, amplitude, twist }
-public struct PolarVariable: Sendable, Hashable { lens: Int; dial: PolarDial; var controlID: String }
+public enum PolarDial: String, Sendable, Hashable, Codable, CaseIterable { case petals, amplitude, twist }
+public struct PolarVariable: Sendable, Hashable, Codable { lens: Int; dial: PolarDial; var controlID: String
+    public init?(controlID: String) }                     // lens<i>.<dial>, canonical integer i
 public struct PolarReadout: Sendable, Equatable { radii: [Int]; crests: [Int]; sweeps: [ClosedRange<Int>] }
 public enum PolarJudgement: Sendable, Hashable { solved, gateMissed(gate:), crestOutsideWindow(gate:radius:),
                                                  strayCrest(spoke:radius:), shardCrossed(shard:low:high:),
@@ -55,6 +57,12 @@ public enum PolarWaveglassRim {
     public static func radii(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> [Int]
     public static func readout(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarReadout
     public static func judge(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarJudgement
+                                                           // impossible on a certified level, before the rim
+    public static func physicalJudge(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarJudgement
+    public static func constraintCount(_ level: PolarWaveglassLevel) -> Int    // gates + 1 + shards
+    public static func setting(_ level: PolarWaveglassLevel, values: [Int]) -> PolarSetting?
+    public static func stepped(_ level: PolarWaveglassLevel, _ setting: PolarSetting, variable: PolarVariable,
+                               direction: Int) -> PolarSetting?   // nil: bad direction, shape, fixed dial or value
     public static func variables(_ level: PolarWaveglassLevel) -> [PolarVariable]
     public static func domain(_ level: PolarWaveglassLevel, _ variable: PolarVariable) -> [Int]
     public static func firstViolation(_ level: PolarWaveglassLevel, prefix: [Int]) -> Int?    // constraint or nil
@@ -63,23 +71,31 @@ public enum PolarWaveglassRim {
     public static func readoutHash(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> String
     public static func judgementDigest(_ level: PolarWaveglassLevel) -> String?                // nil above 4,096
     public static func describe(_ level: PolarWaveglassLevel, _ setting: PolarSetting, lens: Int) -> String
+    public static func describe(_ level: PolarWaveglassLevel, _ setting: PolarSetting, gate: Int) -> String
+    public static func describe(_ level: PolarWaveglassLevel, _ setting: PolarSetting, shard: Int) -> String
 }
 
 public enum PolarWaveglassAction: Sendable, Hashable, Codable {
     case step(control: String, direction: Int, tick: Int)   // control ids lens<i>.petals|amplitude|twist
     case undo(tick: Int), redo(tick: Int), restart(tick: Int), commit(tick: Int)
+    public var tick: Int; public var controlID: String
 }
-public struct ActionRejected: Error, Sendable, Hashable { reason: Reason; cue: Cue }
-// Reason: unknownControl badDirection fixedDial budgetExhausted staleTick levelEnded nothingToUndo nothingToRedo
-// Cue: shakeDial lockDial flashBudget none
+public struct ActionRejected: Error, Sendable, Hashable { reason: Reason; cue: Cue; init(reason:) }
+// Reason, in check order: levelEnded staleTick unknownControl badDirection fixedDial budgetExhausted nothingToUndo
+//   nothingToRedo
+// Cue: shakeDial lockDial flashBudget none; Cue.init(reason:)
 public struct PolarWaveglassPlay: Sendable, Equatable {
     public init(level: PolarWaveglassLevel)
-    public var setting, moves, tick, outcome, canUndo, canRedo, fingerprint
+    public let level
+    public var setting, moves, outcome, canUndo, canRedo, fingerprint
+    public var tick: Int?                                   // nil before the first accepted action
+    public enum Outcome { open, failedCommit(PolarJudgement), solved, impossible; hasEnded, canonicalText }
     public mutating func apply(_ action: PolarWaveglassAction) -> Result<PolarWaveglassPlay.Outcome, ActionRejected>
 }
 public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-polar-waveglass"
     public typealias State = PolarSetting
-    public struct Move: Hashable, Sendable { variable: PolarVariable; direction: Int }
+    public struct Move: Hashable, Sendable, Codable { variable: PolarVariable; direction: Int }
+    public let level; public var start: PolarSetting
 }
 ```
 
@@ -92,6 +108,7 @@ constraint) and nil exactly when the setting solves, because `ProductSearch.run`
 violation as a solution. `violates(_:prefix:constraint:)` is true for every constraint `firstViolation` reports.
 `certifiedImpossible` is not a constraint.
 
-Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
-moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in the order of spec §Invalid
+Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the level
+fingerprint, the setting, moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in
+the order of spec §Invalid
 action: level ended, stale tick, unknown control, bad direction, fixed dial, budget exhausted.

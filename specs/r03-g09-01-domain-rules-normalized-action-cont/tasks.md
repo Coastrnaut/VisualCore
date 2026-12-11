@@ -230,19 +230,25 @@ shipped Core shapes (`PhasePrismCrystal.firstViolation`, `violates`, `dialSteps`
 - Stale assumptions to verify before implementing: the round-three CI half-b filter text in ci.yml (lead at T-016),
   that `CyclicProfile` is an unused name in VisualCore (agent A, checked by grep on 2026-12-11: unused), and the
   fixture numbers of spec §Certified fixture (agent D re-derives them independently).
+- Convergence (2026-12-11, T-R03G0901-022): the contract shows the shipped shapes — the decode-only `encoding` code,
+  `PolarVariable` Codable with `init?(controlID:)`, `PolarDial` CaseIterable, `physicalJudge`, `constraintCount`,
+  `setting(_:values:)`, `stepped`, the gate and shard `describe`, `judge` reporting `impossible` on a certified level
+  before the rim (as Phase Prism), the play's `tick: Int?` and `level`, a play fingerprint that covers the level
+  fingerprint, `Outcome.hasEnded` and `canonicalText`, the action's `tick` and `controlID`, `Cue.init(reason:)` and
+  the puzzle's Codable `Move`, `level` and `start`.
 - Rerun (2026-12-11, after 4fbaedd75): no blocker; no stale prefix wording; all 12 requirements and 8 criteria mapped; checklists 16/16 and 29/29.
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0901-022 Update `contracts/polar-waveglass-core.md` to the shipped shapes: the `encoding` code (decode-only
+- [X] T-R03G0901-022 Update `contracts/polar-waveglass-core.md` to the shipped shapes: the `encoding` code (decode-only
   failures), `PolarVariable` Codable with `init?(controlID:)`, `PolarDial` CaseIterable, the extra public members of
   `PolarWaveglassRim` (`physicalJudge`, `constraintCount`, `setting(_:values:)`, `stepped`, `describe(_:_:gate:)` and
   `describe(_:_:shard:)`), `judge` reporting `impossible` on a certified level before the rim, the play's `tick: Int?`
   (nil before the first accepted action), its fingerprint covering the level fingerprint, `Outcome.canonicalText` and
   `hasEnded`, the action's `tick` and `controlID`, `Cue.init(reason:)`, and the puzzle's Codable `Move`, `level` and
-  `start`. Each change goes in the analyze amendment log. per contracts/polar-waveglass-core.md (partial)
-- [ ] T-R03G0901-023 Refuse a twist outside 0 … 23 in `PolarWaveglassRim.stepped`
+  `start`. Each change goes in the analyze amendment log. per contracts/polar-waveglass-core.md (partial) — Verified 2026-12-11: contract shows the encoding code, PolarVariable Codable and init?(controlID:), physicalJudge, constraintCount, setting(_:values:), stepped, gate and shard describe, play tick Int? and level, Outcome members, action tick and controlID, Codable Move; convergence amendment recorded; documented-api-r2 exit 0
+- [X] T-R03G0901-023 Refuse a twist outside 0 … 23 in `PolarWaveglassRim.stepped`
   (`Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRim.swift`), as a petal or amplitude outside its
   list is refused and as `dialSteps` refuses it; test in `PolarWaveglassRimTests.swift` that twists 24 and −1 give nil
   for both directions and every other pin is unchanged. Evidence `--name host-converge-1`. per FR-R03G0901-005 and
-  spec §Edge Cases (partial)
+  spec §Edge Cases (partial) — Verified 2026-12-11: stepped refuses twists 24 and -1 in both directions (4 new expectations); every pin unchanged; check host-converge-1 exit 0 (61 tests)
