@@ -183,11 +183,11 @@
   `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; chamber selection, ring selection and pending preview for
   pp-001, pp-041 and pp-081 under `docs/apps/phase-prism/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py` at
   most 2/255 (SC-008). — Verified 2026-12-10: stills-27 and stills-26 exit 0 wrote 9 stills each (chamber, ring, preview of pp-001, pp-041, pp-081) to docs/apps/phase-prism/stills-input/ios27|ios26 with PROBE input-still SHA-256; stills-compare-2 exit 0, worst 0/255 (byte-identical).
-- [ ] T-R03G0806-029 (lead) Docs: README (R03-G08 row, date), the VisualCore package README (the lifts),
+- [X] T-R03G0806-029 (lead) Docs: README (R03-G08 row, date), the VisualCore package README (the lifts),
   `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of the
-  changed games.
-- [ ] T-R03G0806-030 (lead) Closing checks: VisualCore tests (host), ci-local a and b, docs, script tests alone,
-  `validate_autocreator.py`, and `build_catalog.py --check` last.
+  changed games. — Verified 2026-12-11: README R03-G08 row (R03-G08-06 sentence, interaction spec link), date 2026-12-11 and round-three count 76; VisualCore README lift paragraph and module rows; docs/automatedtesting.md entry and Last updated; api-2 and 19 docs-api checks exit 0; 7 adopter manifests PASS; docs exit 0, autocreator exit 0.
+- [X] T-R03G0806-030 (lead) Closing checks: VisualCore tests (host), ci-local a and b, docs, script tests alone,
+  `validate_autocreator.py`, and `build_catalog.py --check` last. — Verified 2026-12-11: visualcore-tests, ci-local-a, ci-local-b, docs, script-tests (alone), autocreator exit 0, and build_catalog.py --check last (catalog exit 0).
 - [ ] T-R03G0806-031 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids `D1-R03G0806-*`, `D2-…`, `D3-…`; signed device samples).
 
