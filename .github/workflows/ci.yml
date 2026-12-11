@@ -348,8 +348,10 @@ jobs:
     # license texts; the stand-ins go into its gitignored Build/ folder, where the real frameworks are built locally,
     # and the reference-clean check proves afterwards that no tracked file of it changed. Nothing is run, signed or
     # published.
+    # R03-G08-09 (2026-12-11): 45 → 60 minutes. Run 48746395490 passed every build, audit and license step (Debug 18
+    # minutes, Release 21) and was cut at 45 minutes while saving the DerivedData cache; recent runs took 37 … 43.
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Reference submodule (shallow, non-recursive; license texts only)
