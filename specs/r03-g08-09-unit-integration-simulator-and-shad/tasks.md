@@ -186,7 +186,7 @@ Prism's own files may now be installed.
 **Goal**: witness replay and re-solve for 100 levels; every catalog alteration named. **Independent test**: the host
 suites.
 
-- [ ] T-R03G0809-015 [P] [US1] (agent B) `CoreTests/PhasePrismRegressionTests.swift` (write first; `extension
+- [X] T-R03G0809-015 [P] [US1] (agent B) `CoreTests/PhasePrismRegressionTests.swift` (write first; `extension
   PrismCurriculum: RegressionCurriculum {}` here): the shipped catalog gives 0 failures, split by band (5 tests of
   20 levels through `RegressionExpect.band`, printing the shared `PROBE regression band=<b> levels=20 failures=0` (b = 0
   … 4 as `index / 20`; `index` is 0-based), each under 10 s); 100
@@ -203,15 +203,15 @@ suites.
   `RegressionExpect.digestAlterationProblems` gives `level catalog digest`; a stored `moveCount` other than the move
   list's length gives `witness`; `PrismRegression.pinnedCurriculumDigest` equals
   `PhasePrismCurriculumTests.pinnedDigest` and `PrismCurriculum.load().digest`. Plain `catch` on typed throws.
-  Fixture: `PhasePrismCurriculum.json`. Check: `host-regression`, `serial-times` (T-019). Needs: T-014.
-- [ ] T-R03G0809-016 [P] [US1] (agent B) `Core/PhasePrismRegression.swift`: `PrismRegression`
+  Fixture: `PhasePrismCurriculum.json`. Check: `host-regression`, `serial-times` (T-019). Needs: T-014. — Verified 2026-12-11: host-regression exit 0; 5 bands PROBE regression band=b levels=20 failures=0; layout pp-021 trap-removed-0 names fewest, moves, target, unique (pinned, research D2); stored moveCount 1 -> 2 names fewest and witness.
+- [X] T-R03G0809-016 [P] [US1] (agent B) `Core/PhasePrismRegression.swift`: `PrismRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay` per contract and
   data-model.md; re-solve with `PhasePrismSolver.solve(level, start: nil, budget: defaultBudget)` (thrown, undecided
   or unsolvable is `fewest`; `moves`, `unique` and the solver's `target` judged only with a witness, a trivial one
   included); each part at most once per level; sorted failures; `///` on every public declaration; plain `catch`.
-  Expected: T-015 passes. Check: `host-regression` (T-019). Needs: T-002, T-014.
-- [ ] T-R03G0809-017 [P] [US1] (agent C) `SceneTests/PhasePrismGoldenTests.swift` (write first): the golden set
+  Expected: T-015 passes. Check: `host-regression` (T-019). Needs: T-002, T-014. — Verified 2026-12-11: PrismRegression on RegressionCheck; host-regression exit 0; every public declaration documented.
+- [X] T-R03G0809-017 [P] [US1] (agent C) `SceneTests/PhasePrismGoldenTests.swift` (write first): the golden set
   (`GoldenFrameSet.problems` empty: 21 frames, keys `pp-001-t0` … `pp-081-t3` level-major, then `hero`, tick 0, size
   256, hero pp-100); a flipped save byte and an altered kept solution of the R03-G08-08 save fixtures refused by name
   through `PuzzleSaveAlteration` (`r03-g08.*` refusal codes; the refused restore leaves the digest unchanged); the
@@ -220,16 +220,16 @@ suites.
   `play.commit`) with the moves spent exact, printing `PROBE core-witness solved=100/100`; `TierChecks.problems`
   empty for tiers 0 … 3 (FR-R03G0809-008: digest and save bytes unchanged, reset keeps the tier). Fixtures:
   `SceneTests/Fixtures/save-fixtures.json`, the catalog. Check: `host-regression`, `serial-times` (T-019).
-  Needs: T-014.
-- [ ] T-R03G0809-018 [P] [US1] (agent C) `Scene/PhasePrismGolden.swift`: `PrismGolden` (`heroKey` "hero",
+  Needs: T-014. — Verified 2026-12-11: host-regression exit 0; PROBE core-witness solved=100/100; GoldenFrameSet 21 frames; flipped and kept-solution saves refused by name with the digest unchanged; TierChecks empty.
+- [X] T-R03G0809-018 [P] [US1] (agent C) `Scene/PhasePrismGolden.swift`: `PrismGolden` (`heroKey` "hero",
   `heroLevel` pp-100, `levels` pp-001, pp-021, pp-041, pp-061, pp-081, `tiers` 4, `beat` 0, `size` 256, `frames` from
-  `GoldenFrameSet.frames`) with `///` docs. Expected: T-017 passes. Check: `host-regression` (T-019). Needs: T-014.
-- [ ] T-R03G0809-019 [US1] (lead) Install T-015 … T-018; `--name host-regression` (`swift test --package-path
+  `GoldenFrameSet.frames`) with `///` docs. Expected: T-017 passes. Check: `host-regression` (T-019). Needs: T-014. — Verified 2026-12-11: PrismGolden (hero pp-100, pp-001 ... pp-081, 4 tiers, beat 0, 256); host-regression exit 0.
+- [X] T-R03G0809-019 [US1] (lead) Install T-015 … T-018; `--name host-regression` (`swift test --package-path
   Packages/ExperiencesRound03 --filter PhasePrism`) exit 0; `--name serial-times` (`swift test --package-path
   Packages/ExperiencesRound03 --no-parallel --filter "PhasePrismRegressionTests|PhasePrismGoldenTests"`) exit 0 with
   every test under 10 s (FR-R03G0809-012; measured locally, never asserted on CI). The game modules are outside the
   API baseline and `documented-api`'s sources (as at R03-G07-09); the `///` docs of `PrismRegression` and
-  `PrismGolden` are read in the diff. Needs: T-015 … T-018.
+  `PrismGolden` are read in the diff. Needs: T-015 … T-018. — Verified 2026-12-11: host-regression exit 0 (208 tests); serial-times exit 0, slowest test 0.80 s.
 
 ## Phase 4: US2 — The picture does not drift (P1)
 

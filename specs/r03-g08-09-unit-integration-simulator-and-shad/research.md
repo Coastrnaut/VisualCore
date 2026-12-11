@@ -107,6 +107,12 @@ Each host alteration test expects the named failure present and no failure of an
 of the layout kind (`fewest` may join `unique` when the second solution is nearer) is settled at implement from the
 first run and recorded; the test asserts the parts the run names, never a superset chosen in advance.
 
+- **Measured (implement, 2026-12-11):** the first run chose pp-021, the first entry in index order whose trap 0
+  removal admits a second solving setting (no fallback needed), and named `fewest`, `moves`, `target` and `unique`;
+  `PhasePrismRegressionTests.pinnedLayout` pins exactly these. A stored `moveCount` other than the move list's length
+  (pp-001 1 → 2) names `fewest` and `witness`: the re-solve's fewest count 1 differs from the stored 2, as the
+  data-model's `fewest` rule says.
+
 ## D3 Witness replay
 
 - **Decision:** `RegressionCheck.replay` with Phase Prism's closures: a fresh `PhasePrismPlay(level:)`, the actions

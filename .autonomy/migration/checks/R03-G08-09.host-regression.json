@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrism"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrism",
+  "elapsed_seconds": 121.451,
+  "exit_code": 0,
+  "finished": "2026-12-11T07:48:13+00:00",
+  "gate": "R03-G08-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-09.host-regression.log",
+  "log_sha256": "728d05b34b6e0270bf4b07010656197f1e30928c3ab7f1cfeffbd5ef47658542",
+  "name": "host-regression",
+  "started": "2026-12-11T07:46:11+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "PhasePrismRegressionTests|PhasePrismGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'PhasePrismRegressionTests|PhasePrismGoldenTests'",
+  "elapsed_seconds": 5.236,
+  "exit_code": 0,
+  "finished": "2026-12-11T07:48:21+00:00",
+  "gate": "R03-G08-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-09.serial-times.log",
+  "log_sha256": "c7ffa66c4028fda9346322b240dc5a2ea156eb8606e542abd1825778df715dc8",
+  "name": "serial-times",
+  "started": "2026-12-11T07:48:16+00:00",
+  "timed_out": false
+}
