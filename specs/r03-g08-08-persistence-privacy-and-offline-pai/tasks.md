@@ -90,14 +90,14 @@
   "Solved", "open " and "failedCommit"; a restored play's next action at a tick ≤ the stored last tick is refused
   `staleTick`; undo right after a restore is refused `nothingToUndo`.
 - [ ] T-R03G0808-009 [P] [US1] (agent C) `Core/PhasePrismPlay.swift`: the existing internal
-  `PrismPlayState.init(levelFingerprint:setting:moves:lastTick:outcome:)` made `public` (no second initializer); `public static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public
-  init?(level:restoring:)` per research D3 (fingerprint; "phase count = chamber count; harmonic count = packet count";
-  "every phase in 0 … 3 (not reduced modulo 4)"; a fixed chamber at its start phase; "every harmonic in its packet's
-  allowed list"; `PlayRestoreCheck.countersInRange`; moves ≥ `dialSteps` with the parity rule (a), (b), (c);
-  "lastTick ≥ moves, and ≥ moves + 1 when the outcome is not open"; the outcome through
-  `PlayRestoreCheck.status(_:playing: .open, committed:)`; `invalidPlay` before `statusMismatch`; an empty history);
-  `public init?(canonicalText:)` on `PrismOutcome` and on `PrismJudgement`, the exact inverses, with
-  `CurriculumText.canonicalInteger`. Every existing Play test stays green.
+  `PrismPlayState.init(levelFingerprint:setting:moves:lastTick:outcome:)` made `public` (no second initializer); `public
+  static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3
+  (fingerprint; "phase count = chamber count; harmonic count = packet count"; "every phase in 0 … 3 (not reduced modulo
+  4)"; a fixed chamber at its start phase; "every harmonic in its packet's allowed list";
+  `PlayRestoreCheck.countersInRange`; moves ≥ `dialSteps` with the parity rule (a), (b), (c); "lastTick ≥ moves, and ≥
+  moves + 1 when the outcome is not open"; the outcome through `PlayRestoreCheck.status(_:playing: .open, committed:)`;
+  `invalidPlay` before `statusMismatch`; an empty history); `public init?(canonicalText:)` on `PrismOutcome` and on
+  `PrismJudgement`, the exact inverses, with `CurriculumText.canonicalInteger`. Every existing Play test stays green.
 - [ ] T-R03G0808-010 [P] [US1] (agent F) `SceneTests/PhasePrismSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): the 12 saved states encode canonically (sorted keys, exactly
   `kept`, `level`, `play`, `progress`, `settings`; `play` exactly `aided`, `harmonics`, `lastTick`, `moves`, `outcome`,
