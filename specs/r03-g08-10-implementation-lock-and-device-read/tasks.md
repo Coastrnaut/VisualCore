@@ -496,15 +496,15 @@ regression, documents, converge, catalog check last) seal the gate.
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0810-048 (lead) Re-attest the public API after lift C6: `--name api-baseline-2` (`python3
+- [X] T-R03G0810-048 (lead) Re-attest the public API after lift C6: `--name api-baseline-2` (`python3
   scripts/check_public_api.py`) and `--name api-documented-rendering-2` (`python3 scripts/check_documented_api.py
   --sources Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost`) exit 0 on the current tree (the earlier
-  attestations predate C6's four declarations) per FR-R03G0810-012, plan A20 (partial)
-- [ ] T-R03G0810-049 (lead) Run the whole `VisualCoreExperienceHostTests` target after C6: `--name
+  attestations predate C6's four declarations) per FR-R03G0810-012, plan A20 (partial) — Verified 2026-12-11: api-baseline-2 exit 0 (6332 declarations, 0 undocumented, matches the baseline incl. C6) and api-documented-rendering-2 exit 0 on the current tree
+- [X] T-R03G0810-049 (lead) Run the whole `VisualCoreExperienceHostTests` target after C6: `--name
   shared-rendering-all-sim27` and `--name shared-rendering-all-sim26` (`python3 scripts/xcodebuild_package.py
   --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test --destination
   sim-27.2|sim-26.5 --only-testing VisualCoreExperienceHostTests`) exit 0 with 0 failures per FR-R03G0810-012,
-  SC-R03G0810-006 (partial)
+  SC-R03G0810-006 (partial) — Verified 2026-12-11: shared-rendering-all-sim27 and shared-rendering-all-sim26 exit 0 (VisualCoreExperienceHostTests whole: 195 XCTest + 47 swift-testing tests, 0 failures each)
 - [ ] T-R03G0810-050 (lead) Prove the five other earlier games unchanged under C6: `--name c6-others-sim27` (the
   presenter and fault suites of Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color
   Alchemy Spires on sim-27.2) exit 0, each suite's test count equal to its last sealed run and its PROBE lines equal
