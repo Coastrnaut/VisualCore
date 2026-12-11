@@ -29,6 +29,10 @@
 //     give exactly the named failure. Before the manifest is generated the pins are well-formed stand-ins; while the
 //     shader pins are "RECORD" the pinned-table part is skipped with a PROBE line and an in-memory pin proves it.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G08-09 T-R03G0809-012 (agent I) (research D11, lift Q2): `shaderSources()` is one call of the shared
+// `GoldenFrameSuite.shaderSources(vertices:fragments:expand:)` and `fragmentPrograms()` is
+// `GoldenFrameSuite.programs(count:name:)`; every source, issue, pin, test, `#expect` text and PROBE line is
+// unchanged.
 #if os(iOS)
 import BesselFountainCore
 import Foundation
@@ -94,11 +98,7 @@ import VisualCoreTestSupport
 
     /// The fragment programs pinned, by pin name and program class, in class order 0 … 13.
     static func fragmentPrograms() -> [(name: String, partClass: Int)] {
-        var programs: [(name: String, partClass: Int)] = []
-        for program in 0..<fragmentCount {
-            programs.append((name: fragmentPinName(program), partClass: program))
-        }
-        return programs
+        GoldenFrameSuite.programs(count: fragmentCount, name: { (program: Int) -> String in fragmentPinName(program) })
     }
 
     /// The expanded fragment of program class `program`, as the drawing's program table expands it: the backdrop
@@ -156,25 +156,21 @@ import VisualCoreTestSupport
 
     /// The 16 game shader sources by pin name, with the issue of each that does not expand: the part vertex stage,
     /// the backdrop vertex stage, then the fourteen fragment programs in class order (`GoldenFrameSuite.shaderSources`,
-    /// once per vertex stage).
+    /// one call for both vertex stages since R03-G08-09).
     static func shaderSources() -> (sources: [(name: String, text: String)], issues: [String]) {
-        let noFragments: [(name: String, partClass: Int)] = []
-        let parts: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
-            vertexName: vertexPinName,
-            vertex: { () throws -> String in
+        let vertices: [(name: String, text: () throws -> String)] = [
+            (name: vertexPinName, text: { () throws -> String in
                 try BesselFountainShaders.expanded(BesselFountainShaders.vertex,
                                                    named: BesselFountainShaders.vertexName)
-            },
-            fragments: noFragments, expand: { (program: Int) throws -> String in try Self.expandedFragment(program) })
-        let backdrop: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
-            vertexName: backdropVertexPinName,
-            vertex: { () throws -> String in
+            }),
+            (name: backdropVertexPinName, text: { () throws -> String in
                 try BesselFountainShaders.expanded(BesselFountainShaders.backdropVertex,
                                                    named: BesselFountainShaders.backdropVertexName)
-            },
-            fragments: fragmentPrograms(),
+            }),
+        ]
+        return GoldenFrameSuite.shaderSources(
+            vertices: vertices, fragments: fragmentPrograms(),
             expand: { (program: Int) throws -> String in try Self.expandedFragment(program) })
-        return (parts.sources + backdrop.sources, parts.issues + backdrop.issues)
     }
 
     // MARK: - T-R03G0709-009: the manifest

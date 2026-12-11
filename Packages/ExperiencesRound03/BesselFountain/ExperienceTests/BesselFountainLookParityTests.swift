@@ -66,6 +66,10 @@
 //     `FountainShading.color` at that look, each through the shared `ParityGrid.inspect` (one compile per grid).
 //   The test expects 30 grids compared with the 30 new pairs, and the pairs of `cases`, `tierCases` and the new cases
 //   together to be all 48 pairs (12 × 4). Every earlier case keeps its name, tier, bound, fragment and PROBE value.
+// R03-G08-09 T-R03G0809-012 (agent I) (research D11, lift Q1): `classTierCases`, `listedPairs`, the pair insert of
+// `compareGrids`, the `wanted` sets and the `everyPair` set are the shared `ParityGrid.tierCases`, `ParityGrid.pairs`,
+// `ParityGrid.pair` and `ParityGrid.everyPair`; the 30 class × tier cases (each class's tier-0 case of the same name as
+// base, so its class and ramp), the 48 pairs, every name, test, `#expect` text and PROBE line are unchanged.
 #if os(iOS)
 import BesselFountainCore
 import Foundation
@@ -203,26 +207,21 @@ import VisualCoreTestSupport
     /// R03-G07-09 T-R03G0709-010: the 30 new class × tier grids "<class>-tier<t>" (t = 1 … 3), each with the ramp of
     /// the class's tier-0 case (waterRising 1, the others `neutralRamp`) and beat 0.
     static let classTierCases: [ParityCase] = {
-        var out: [ParityCase] = []
-        for entry in classTierNames {
-            var ramp: Double = neutralRamp
-            for parityCase in cases where parityCase.name == entry.className { ramp = parityCase.ramp }
-            for tier in 1..<tierCount {
-                out.append(ParityCase(name: "\(entry.className)-tier\(tier)", partClass: entry.partClass, ramp: ramp,
-                                      beat: 0, tier: tier))
-            }
-        }
-        return out
+        var representatives: [(className: String, base: String)] = []
+        for entry in classTierNames { representatives.append((className: entry.className, base: entry.className)) }
+        return ParityGrid.tierCases(
+            representatives: representatives, in: cases, tiers: 1..<tierCount,
+            name: { (c: ParityCase) -> String in c.name },
+            make: { (base: ParityCase, className: String, tier: Int) -> ParityCase in
+                ParityCase(name: "\(className)-tier\(tier)", partClass: base.partClass, ramp: base.ramp, beat: 0,
+                           tier: tier)
+            })
     }()
 
     /// R03-G07-09: the (class, tier) pairs of `list` as slot × `tierCount` + tier, without drawing (part grids only).
     static func listedPairs(_ list: [ParityCase]) -> Set<Int> {
-        var pairs: Set<Int> = []
-        for parityCase in list {
-            guard let partClass = parityCase.partClass else { continue }
-            pairs.insert(partClass.rawValue * tierCount + parityCase.tier)
-        }
-        return pairs
+        ParityGrid.pairs(list, tierCount: tierCount, slot: { (c: ParityCase) -> Int? in c.partClass?.rawValue },
+                         tier: { (c: ParityCase) -> Int in c.tier })
     }
 
     /// The eight highlight grids of R03-G07-06 T-R03G0706-026 (see the file header), at strength
@@ -401,7 +400,7 @@ import VisualCoreTestSupport
             guard result.worst != nil else { return }
             grids += 1
             let slot: Int = parityCase.partClass?.rawValue ?? backdropSlot
-            pairs.insert(slot * tierCount + parityCase.tier)
+            pairs.insert(ParityGrid.pair(slot: slot, tier: parityCase.tier, tierCount: tierCount))
         })
         #expect(leaked == 0, "\(label): \(leaked) leaked GPU objects")
         return (grids, pairs)
@@ -444,8 +443,12 @@ import VisualCoreTestSupport
     @Test func shadingMatchesTheTwinOnEveryCell() throws {
         let result: (grids: Int, pairs: Set<Int>) = try Self.compareGrids(Self.cases, label: "parity grids")
         #expect(result.grids == Self.cases.count, "\(result.grids) parity grids compared, not \(Self.cases.count)")
-        var everyClass: Set<Int> = [Self.backdropSlot * Self.tierCount + Self.tier]
-        for partClass in Self.classes { everyClass.insert(partClass.rawValue * Self.tierCount + Self.tier) }
+        var everyClass: Set<Int> = [
+            ParityGrid.pair(slot: Self.backdropSlot, tier: Self.tier, tierCount: Self.tierCount),
+        ]
+        for partClass in Self.classes {
+            everyClass.insert(ParityGrid.pair(slot: partClass.rawValue, tier: Self.tier, tierCount: Self.tierCount))
+        }
         #expect(result.pairs == everyClass, "every class and the backdrop have a grid: \(result.pairs.sorted())")
     }
 
@@ -457,8 +460,10 @@ import VisualCoreTestSupport
                 "\(result.grids) tier grids compared, not \(Self.tierCases.count)")
         var wanted: Set<Int> = []
         for tier in 1..<Self.tierCount {
-            wanted.insert(FountainPartClass.water.rawValue * Self.tierCount + tier)
-            wanted.insert(FountainPartClass.lidClear.rawValue * Self.tierCount + tier)
+            wanted.insert(ParityGrid.pair(slot: FountainPartClass.water.rawValue, tier: tier,
+                                          tierCount: Self.tierCount))
+            wanted.insert(ParityGrid.pair(slot: FountainPartClass.lidClear.rawValue, tier: tier,
+                                          tierCount: Self.tierCount))
         }
         #expect(result.pairs == wanted, "water and lidClear have a grid at tiers 1 … 3: \(result.pairs.sorted())")
     }
@@ -507,10 +512,9 @@ import VisualCoreTestSupport
         #expect(earlier.count == 18, "\(earlier.count) (class, tier) pairs in the earlier grids, not 18")
         #expect(added.count == wantedCount && earlier.isDisjoint(with: added),
                 "the new grids add \(added.count) pairs none of which an earlier grid covers")
-        var everyPair: Set<Int> = []
-        for partClass in Self.classes {
-            for tier in 0..<Self.tierCount { everyPair.insert(partClass.rawValue * Self.tierCount + tier) }
-        }
+        var slots: [Int] = []
+        for partClass in Self.classes { slots.append(partClass.rawValue) }
+        let everyPair: Set<Int> = ParityGrid.everyPair(slots: slots, tierCount: Self.tierCount)
         #expect(everyPair.count == Self.classes.count * Self.tierCount, "48 (class, tier) pairs: \(everyPair.count)")
         #expect(earlier.union(added) == everyPair,
                 "every class has a grid at every tier: missing \(everyPair.subtracting(earlier.union(added)).sorted())")
@@ -613,7 +617,9 @@ import VisualCoreTestSupport
         let shown: [FountainPartClass] = [
             .modeBead, .beadPositive, .beadNegative, .metal, .crownPassed, .crownDim, .lidClear, .lidTouched,
         ]
-        for partClass in shown { wanted.insert(partClass.rawValue * Self.tierCount + Self.tier) }
+        for partClass in shown {
+            wanted.insert(ParityGrid.pair(slot: partClass.rawValue, tier: Self.tier, tierCount: Self.tierCount))
+        }
         #expect(result.pairs == wanted, "beads, stand, crowns and slabs have highlight grids: \(result.pairs.sorted())")
     }
 

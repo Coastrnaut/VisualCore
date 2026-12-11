@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g07.bessel-fountain"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g07.bessel-fountain",
+  "elapsed_seconds": 0.04,
+  "exit_code": 0,
+  "finished": "2026-12-11T07:45:48+00:00",
+  "gate": "R03-G08-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-09.bessel-fountain-package.log",
+  "log_sha256": "6be77eb045c3f224921f850859e2c6e98a3bd0791b539df18ab36870cf67ee6d",
+  "name": "bessel-fountain-package",
+  "started": "2026-12-11T07:45:48+00:00",
+  "timed_out": false
+}

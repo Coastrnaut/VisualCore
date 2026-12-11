@@ -137,7 +137,7 @@
   (`python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) exit 0;
   `Packages/VisualCore/README.md` names `ParityTierPairs` (Q1) and the two `GoldenFrameSuite` members (Q2) with their
   adopters. Needs: T-008. — Verified 2026-12-11: baseline +6 lines (shaderSources one-vertex line unchanged); api exit 0; documented-api exit 0; VisualCore README names Q1/Q2.
-- [ ] T-R03G0809-010 [P] (agent I) Color Alchemy Spires adopts Q1 and Q2: in
+- [X] T-R03G0809-010 [P] (agent I) Color Alchemy Spires adopts Q1 and Q2: in
   `ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLookParityTests.swift` `tierCases` (217-229) becomes a
   `ParityGrid.tierCases` call with the game's own representative table and `tierCase` closure, the `everyPair` loop
   (533-536; the `#expect` on 537 stays) becomes `ParityGrid.everyPair`, the pair insert of `compareTierGrids` (425)
@@ -147,20 +147,20 @@
   `expandedFragment` stays. Assert (lead reads the diff): every `@Test` name, case name, `#expect` text and `PROBE`
   format string is byte-equal before and after (`grep -n '@Test\|#expect\|PROBE'` lists equal); no fixture, pin or
   still changes. Fixture: the committed R03-G05-09 manifest and pins. Check: `adopters-sim27`, `adopters-sim26`
-  (T-013). Needs: T-007 (Q2 signature), T-005 (Q1 signature).
-- [ ] T-R03G0809-011 [P] (agent I) Gradient Locksmith adopts Q1 and Q2: `GradientLocksmithLookParityTests.swift`
+  (T-013). Needs: T-007 (Q2 signature), T-005 (Q1 signature). — Verified 2026-12-11: @Test/#expect/PROBE lines byte-equal before and after; adopters-sim27 and -sim26 exit 0.
+- [X] T-R03G0809-011 [P] (agent I) Gradient Locksmith adopts Q1 and Q2: `GradientLocksmithLookParityTests.swift`
   `tierCases` (192-203), `everyPair` (495-498), the pair insert of `compareTierGrids` (362);
   `GradientLocksmithGoldenFrameTests.swift` `shaderSources()` (153-171) and `fragmentPrograms()` (89-95); same
   assertions and limits as T-010. Fixture: the committed R03-G06-09 manifest and pins. Check: `adopters-sim27`,
-  `adopters-sim26` (T-013). Needs: T-005, T-007.
-- [ ] T-R03G0809-012 [P] (agent I) Bessel Fountain adopts Q1 and Q2: `BesselFountainLookParityTests.swift`
+  `adopters-sim26` (T-013). Needs: T-005, T-007. — Verified 2026-12-11: @Test/#expect/PROBE lines byte-equal before and after; adopters-sim27 and -sim26 exit 0.
+- [X] T-R03G0809-012 [P] (agent I) Bessel Fountain adopts Q1 and Q2: `BesselFountainLookParityTests.swift`
   `classTierCases` (205-217), `listedPairs` (219-227), the `everyPair` loop (510-513; the `#expect`s on 514-516 stay),
   the pair insert of
   `compareGrids` (~405) and the `wanted` sets (448, 460-461, 616); `BesselFountainGoldenFrameTests.swift`
   `shaderSources()` (160-178) and `fragmentPrograms()` (96-102); same assertions and limits as T-010 (the 48 class ×
   tier pairs and their 30 `<class>-tier<t>` names unchanged). Fixture: the committed R03-G07-09 manifest, 16 pins
-  and stills. Check: `adopters-sim27`, `adopters-sim26` (T-013). Needs: T-005, T-007.
-- [ ] T-R03G0809-013 (lead) Install T-010 … T-012; run the three adopters' LookParity and GoldenFrame suites on
+  and stills. Check: `adopters-sim27`, `adopters-sim26` (T-013). Needs: T-005, T-007. — Verified 2026-12-11: @Test/#expect/PROBE lines byte-equal before and after; adopters-sim27 and -sim26 exit 0.
+- [X] T-R03G0809-013 (lead) Install T-010 … T-012; run the three adopters' LookParity and GoldenFrame suites on
   sim-27.2 and sim-26.5 in parallel: `--name adopters-sim27` (`PKG --destination sim-27.2 --result-name
   g0809-adopters-sim27 --only-testing` the six suites `ColorAlchemySpiresExperienceTests/
   ColorAlchemySpiresLookParityTests`, `…GoldenFrameTests`, and the Gradient Locksmith and Bessel Fountain pairs) and
@@ -168,15 +168,15 @@
   `shaderSourcesMatchTheirPins` pin still matches); the `PROBE look-parity` lines equal, as sorted sets, those of
   `adopters-before-sim27` / `adopters-before-sim26` (T-003); no `PROBE shader-digest` line is printed; no
   stills written (no `TEST_RUNNER_VC_WRITE_STILLS` in the environment); `git status --short` lists only the six test
-  files. Needs: T-009, T-010 … T-012.
-- [ ] T-R03G0809-014 (lead) Re-record the three adopters' manifests: `--name adopters-manifest-write` (`python3
+  files. Needs: T-009, T-010 … T-012. — Verified 2026-12-11: adopters-sim27 and adopters-sim26 exit 0 (29 tests each); 191 PROBE look-parity lines equal the adopters-before sets on both runtimes; 0 PROBE shader-digest lines; no stills written.
+- [X] T-R03G0809-014 (lead) Re-record the three adopters' manifests: `--name adopters-manifest-write` (`python3
   scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires --write`, then
   `r03-g06.gradient-locksmith`, `r03-g07.bessel-fountain`, one run-check each: `adopters-manifest-write-spires`,
   `-locksmith`, `-fountain`; run-check takes one argv, no shell); then `--name
   color-alchemy-spires-package`, `--name gradient-locksmith-package`, `--name bessel-fountain-package` (each
   `check_package_manifest.py --experience <id>`) exit 0. Assert: `git diff` of each manifest changes only the
   hashes of `<Game>LookParityTests.swift` and `<Game>GoldenFrameTests.swift` (curriculum digest and shader pins
-  unchanged). Commit the adoption with the manifests. Needs: T-013.
+  unchanged). Commit the adoption with the manifests. Needs: T-013. — Verified 2026-12-11: adopters-manifest-write-spires/-locksmith/-fountain exit 0; the three <game>-package checks exit 0; each manifest diff changes only the LookParity and GoldenFrame test hashes.
 
 **Checkpoint**: Q1 and Q2 shared, documented and baselined; three adopters proven unchanged on both runtimes. Phase
 Prism's own files may now be installed.

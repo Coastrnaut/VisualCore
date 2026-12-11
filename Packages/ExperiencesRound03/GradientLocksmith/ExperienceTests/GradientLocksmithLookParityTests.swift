@@ -58,6 +58,9 @@
 //   glow is a post pass outside `lock_shade` and the grids are full-screen fragments, so no per-tier geometry enters.
 //   Each grid goes through the shared `ParityGrid.inspect`. The test expects 36 grids compared and the nine classes ×
 //   four tiers covered.
+// R03-G08-09 T-R03G0809-011 (agent I) (research D11, lift Q1): `tierCases`, the pair insert of `compareTierGrids` and
+// the `everyPair` set are the shared `ParityGrid.tierCases`, `ParityGrid.pair` and `ParityGrid.everyPair`; every case,
+// name, test, `#expect` text and PROBE line is unchanged.
 #if os(iOS)
 import Foundation
 import GradientLocksmithCore
@@ -189,18 +192,12 @@ import VisualCoreTestSupport
     }
 
     /// The 36 tier grids of R03-G06-09 T-R03G0609-013 (see the file header): each representative × tiers 0 … 3.
-    static let tierCases: [ParityCase] = {
-        var out: [ParityCase] = []
-        for representative in tierRepresentatives {
-            guard let base = cases.first(where: { (c: ParityCase) -> Bool in c.name == representative.base }) else {
-                continue
-            }
-            for tier in 0..<tierCount {
-                out.append(tierCase(base, className: representative.className, tier: tier))
-            }
-        }
-        return out
-    }()
+    static let tierCases: [ParityCase] = ParityGrid.tierCases(
+        representatives: tierRepresentatives, in: cases, tiers: 0..<tierCount,
+        name: { (c: ParityCase) -> String in c.name },
+        make: { (base: ParityCase, className: String, tier: Int) -> ParityCase in
+            tierCase(base, className: className, tier: tier)
+        })
 
     /// The pin grid's uv.x of cell column `cx`: (1 + ⌊cx ÷ `pinBand`⌋) ÷ `LockPartCodes.pinScale` (exact in float).
     static func pinUV(_ cx: Int) -> Double {
@@ -359,7 +356,9 @@ import VisualCoreTestSupport
             for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
             guard result.worst != nil else { return }
             grids += 1
-            if let partClass = parityCase.partClass { pairs.insert(partClass.rawValue * tierCount + parityCase.tier) }
+            if let partClass = parityCase.partClass {
+                pairs.insert(ParityGrid.pair(slot: partClass.rawValue, tier: parityCase.tier, tierCount: tierCount))
+            }
         })
         #expect(leaked == 0, "\(label): \(leaked) leaked GPU objects")
         return (grids, pairs)
@@ -492,10 +491,9 @@ import VisualCoreTestSupport
         let result: (grids: Int, pairs: Set<Int>) = try Self.compareTierGrids(Self.tierCases, label: "tier grids")
         #expect(result.grids == Self.tierCases.count,
                 "\(result.grids) tier grids compared, not \(Self.tierCases.count)")
-        var everyPair: Set<Int> = []
-        for partClass in Self.classes {
-            for tier in 0..<Self.tierCount { everyPair.insert(partClass.rawValue * Self.tierCount + tier) }
-        }
+        var slots: [Int] = []
+        for partClass in Self.classes { slots.append(partClass.rawValue) }
+        let everyPair: Set<Int> = ParityGrid.everyPair(slots: slots, tierCount: Self.tierCount)
         #expect(result.pairs == everyPair, "every class has a grid at every tier: \(result.pairs.sorted())")
     }
 
