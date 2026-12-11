@@ -95,7 +95,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0810-001 (lead) Duplicate rule (spec "Rejecting this feature as a duplicate"): `git grep -n
+- [X] T-R03G0810-001 (lead) Duplicate rule (spec "Rejecting this feature as a duplicate"): `git grep -n
   phase-prism -- Catalog/registrations.json Apps/VisualCore/App project.yml` finds nothing and
   `ExperienceRegistry.candidates` is `[]`. Check: `--name duplicate-check` (`test ! -e
   Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismPresenter.swift -a ! -e
@@ -104,7 +104,7 @@
   `witnessWin`, `stablySorted` or `firstUnsolvedPair` declaration exists (`git grep`); `--name api-before`
   (`python3 scripts/check_public_api.py`) exit 0. Assert: the grep output is empty; on any hit stop and write the
   audit of the existing pieces instead. Also assert `python3 scripts/migration_ledger.py status` shows R03-G08-09
-  recorded pass (spec "Prior completions"; it was ready, not recorded, on 2026-12-11; analysis A16). Needs: nothing.
+  recorded pass (spec "Prior completions"; it was ready, not recorded, on 2026-12-11; analysis A16). Needs: nothing. — Verified 2026-12-11: duplicate-check exit 0; no phase-prism in registrations, app or project.yml; ExperienceRegistry.candidates is []; no declaration of the five lifts; api-before exit 0; R03-G08-09 recorded pass (5778e42b7)
 - [ ] T-R03G0810-002 (lead) Baseline on the unchanged tree, before any edit (the probe and manifest references of
   every later "unchanged" assertion): `--name baseline` (`swift build --build-tests --package-path
   Packages/ExperiencesRound03`) exit 0; `--name scenarios-before` (`R3 --filter SEVEN`) exit 0; while agents draft,
