@@ -383,8 +383,8 @@ is the shared one.
   curriculum scenes; every ring is full, no cage is lit and the judgement is "solved" at every target setting; dim
   rings stay at luminance ≤ 0.25 and lit cages below the glow's soft start in the CPU twin over the parity grid.
 - **SC-R03G0805-005**: In 5 of 5 tier-0 stills the glow raises the mean linear luminance of the 4-px band outside the
-  full rings' and full beads' silhouettes by at least 0.02 over the same still without glow; backdrop pixels farther
-  than 16 px from every part stay below 5 % luminance; at tier 3 the band is unchanged.
+  full rings' and full beads' (intensity 1) silhouettes by at least 0.02 over the same still without glow; backdrop
+  pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band is unchanged.
 - **SC-R03G0805-006**: Over one beat period (480 frames at 128 × 128 px), no 8 × 8 region shows more than 3 flashes in
   any 60-frame window (WCAG 2.x general flash threshold, 3 per second) by the shared flash counter; with Reduce
   Flashing the glow intensity is half and the shared flash limit pass runs; with Reduce Motion two frames at different
@@ -417,8 +417,8 @@ is the shared one.
   hue, dial state by the pointer's direction as well as the film colour. Touch, focus and spoken descriptions belong to
   R03-G08-06 and R03-G08-07.
 - **Portability**: GLSL ES 3.0 through the shared expansion; no extension beyond those R03-F02 proved on both runtimes;
-  at most 48 + 10 + 6 + 9 float uniforms beyond the shared ones per draw, inside the ES 3.0 minimum of 224 fragment
-  uniform vectors.
+  at most 48 + 10 + 6 + 9 = 73 float array uniforms (73 vectors at worst packing) beyond the shared ones per draw,
+  inside the ES 3.0 minimum of 224 fragment uniform vectors.
 - **Originality and licensing**: shaders and look are written in code from the shared library; no asset, texture,
   font or third-party shader.
 - **Paid content, privacy, no ads**: no network, purchase, tracking or advertising code.

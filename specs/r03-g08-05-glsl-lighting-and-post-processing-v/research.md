@@ -84,3 +84,13 @@ indices; Reduce Flashing halves intensity and adds the limit pass (shared).
 
 Clarification 4: pp-001, pp-021, pp-041, pp-061, pp-081 at target settings, tier 0, beat 0, 256 × 256, under
 `docs/apps/phase-prism/stills-lit/<runtime>/`, compared across runtimes with `scripts/compare_stills.py` (2/255).
+
+### D9 — Look encoding and refusal order
+
+- Encoding (`LookEncoding`): header line "pp-look 1", the constants line (`LookEncoding.constantsLine`) of the class
+  constants of D3, then one line per tier 0 … 3 with every field of `PrismLook` in schema order (shared light, glow
+  and backdrop through their own shared encodings); `digest` = SHA-256 of the UTF-8 lines joined by "\n".
+- Refusal order (first failure wins, reason code `r3-g08.look`): tier; the shared light's refusal; packet colours
+  (channel 0 … 1, finite); bead base, span, solved gain; ring core, cage tint; film thicknesses, index, share; source
+  and pointer cores; shimmer length, amplitude, rhythm, then their sum ≤ 0.8; beat period; backdrop (shared
+  `RadialGradient` refusal per palette inner, then outer, each channel ≤ 0.05); glow (shared `GlowSetting` refusal).
