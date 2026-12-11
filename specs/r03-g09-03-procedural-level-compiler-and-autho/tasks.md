@@ -286,9 +286,9 @@
 - [X] T-R03G0903-031 (lead) Run the CI host commands locally: `--name ci-mirror-b` (half b already names
   `PolarWaveglass` and `PhasePrism`; no workflow change) and `--name baseline-host` (`swift test --package-path
   Packages/VisualCore`). — Verified 2026-12-11: ci-mirror-b timed out at 590 s and was split by whole classes: ci-mirror-b-a and ci-mirror-b-b exit 0; baseline-host exit 0
-- [ ] T-R03G0903-032 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
+- [X] T-R03G0903-032 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
   watching a queued run; keep working meanwhile); record the outcome, or its state if unfinished, in research §Tuning
-  (SC-R03G0903-008); a failure is fixed before the gate is recorded.
+  (SC-R03G0903-008); a failure is fixed before the gate is recorded. — Verified 2026-12-11: ci run 48804307505 of d7e9e6eff, 8 of 9 jobs success incl. round03-host-tests b; app-build got no runner (cancelled, no step), re-run queued; recorded in research Tuning
 
 ## Phase 11: Reference regression
 

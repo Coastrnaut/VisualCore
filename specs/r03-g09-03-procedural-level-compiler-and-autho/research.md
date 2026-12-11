@@ -232,5 +232,9 @@ Measured 2026-12-11 on the installed code (host, debug build).
   `c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b`; the resource is 100,051 bytes (under 1 MB).
   `host-core` and `host-core-r2`: 159 tests in 10 suites, about 5.6 s each; the slowest class,
   `PolarWaveglassCompilerTests`, 5.6 s (under 30 s).
+- **CI** (T-R03G0903-032): the `ci` run of the resource commit (d7e9e6eff, run 48804307505) passed 8 of 9 jobs,
+  among them `round03-host-tests` half b, which runs the Phase Prism and Polar Waveglass suites, `host-tests`,
+  `checks` and `simulator-build`. `app-build` never received a runner (no step ran; cancelled after 32 minutes in
+  the queue); it was re-run on 2026-12-11 and its result is read before the next gate's push.
 - **Type check** (T-R03G0903-029): the four new test files built with `-warn-long-expression-type-checking=100`
   report no expression over the limit.
