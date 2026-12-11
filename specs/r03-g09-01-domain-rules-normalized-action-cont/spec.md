@@ -380,7 +380,8 @@ and solution fingerprints and repeat the enumeration.
   art (no image, model or generated asset).
 - **Limits:** base 255, 4 lenses (12 dials; the 1,000,000-setting bound limits how many are adjustable), 12 gates,
   24 shards, budget 60. One judgement evaluates at most 4 × 24 table terms, 24 crest tests and 24 swept intervals; a
-  radius is at most 511. A level has at most 1,000,000 settings. The judgement digest is defined only for levels of at most 4,096 reachable boards.
+  radius is at most 511. A level has at most 1,000,000 settings. The judgement digest is defined only for levels of
+  at most 4,096 reachable boards.
 
 ## Counterexamples (real cases the rules must catch)
 
