@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g08.phase-prism",
+    "--runtime",
+    "26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g08.phase-prism --runtime 26",
+  "elapsed_seconds": 52.366,
+  "exit_code": 0,
+  "finished": "2026-12-11T13:36:28+00:00",
+  "gate": "X-R03-G08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G08.sim26.log",
+  "log_sha256": "6b448c832748071f01aa62ad53f4d2bc04b9a5b001f3f39fa90ed4a3377a7524",
+  "name": "sim26",
+  "started": "2026-12-11T13:35:36+00:00",
+  "timed_out": false
+}

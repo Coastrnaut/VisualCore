@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/phase_prism_regression.py"
+  ],
+  "command": "python3 scripts/phase_prism_regression.py",
+  "elapsed_seconds": 583.478,
+  "exit_code": 0,
+  "finished": "2026-12-11T13:50:23+00:00",
+  "gate": "X-R03-G08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G08.regression.log",
+  "log_sha256": "ee7ca3f027a408a7eea28299caaecab1f6198112518c18cc88180da056dd4af5",
+  "name": "regression",
+  "started": "2026-12-11T13:40:39+00:00",
+  "timed_out": false
+}
