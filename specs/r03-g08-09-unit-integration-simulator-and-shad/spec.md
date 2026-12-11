@@ -358,7 +358,7 @@ host part and fails on any failure; the seven earlier round-three games' regress
 | Field | Type | Default | Meaning |
 |-------|------|---------|---------|
 | `VC_WRITE_GOLDENS` | environment switch | unset | Regenerate the golden manifest and transcript (explicit). |
-| `VC_WRITE_STILLS` | directory | unset | Write the golden and session stills as PNG files for comparison. |
+| `VC_WRITE_STILLS` | directory | unset | Write the golden stills as PNG files (the session suite writes none). |
 | `--only` | part name | all | Run one part of the local command (host, sim27, sim26, memory, stills). |
 | `PHASE_PRISM_MEMORY_ISOLATED` | environment switch | unset | Apply the 16 MB bound (own process). |
 

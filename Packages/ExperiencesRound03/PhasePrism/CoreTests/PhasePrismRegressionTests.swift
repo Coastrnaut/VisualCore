@@ -327,6 +327,44 @@ import VisualCoreTestSupport
                 "failures: \(RegressionExpect.texts(failures))")
     }
 
+    @Test func storedMoveOnALockedHarmonicIsNamed() throws {
+        // Spec §Edge cases: a stored move on a locked harmonic fails the witness; only that level fails.
+        let base: Entry = try Self.entry("pp-001")
+        #expect(base.level.packets.first?.allowed == [1], "pp-001's one packet has a single allowed harmonic")
+        let moves: [PrismMove] = [PrismMove(variable: .harmonic(packet: 0), direction: 1)]
+        let altered: Entry = Self.entry(base, level: base.level, target: base.target, moves: moves,
+                                        moveCount: moves.count)
+        let failures: [RegressionFailure] = try Self.pairFailures(altered)
+        Self.expectWellFormed(failures)
+        print("PROBE locked-move-alteration \(RegressionExpect.texts(failures))")
+        #expect(RegressionExpect.parts(failures, level: "pp-001").contains("witness"),
+                "failures: \(RegressionExpect.texts(failures))")
+        #expect(failures == RegressionExpect.expected(level: "pp-001", parts: Self.pinnedLockedMove),
+                "failures: \(RegressionExpect.texts(failures))")
+    }
+
+    @Test func levelMarkedCertifiedImpossibleIsNamed() throws {
+        // Spec §Edge cases: none of the 100 is certified impossible; one that became so fails by level only.
+        let base: Entry = try Self.entry("pp-001")
+        #expect(base.level.certifiedImpossible == false)
+        let level: Level = try Level(id: base.level.id, lanes: base.level.lanes, layers: base.level.layers,
+                                     chambers: base.level.chambers, packets: base.level.packets,
+                                     traps: base.level.traps, budget: base.level.budget,
+                                     certifiedImpossible: true, version: base.level.version)
+        let altered: Entry = Self.entry(base, level: level, target: base.target, moves: base.moves,
+                                        moveCount: base.moveCount)
+        let failures: [RegressionFailure] = try Self.pairFailures(altered)
+        Self.expectWellFormed(failures)
+        print("PROBE impossible-alteration \(RegressionExpect.texts(failures))")
+        #expect(!failures.isEmpty, "a level marked impossible is never accepted")
+        #expect(failures == RegressionExpect.expected(level: "pp-001", parts: Self.pinnedImpossible),
+                "failures: \(RegressionExpect.texts(failures))")
+    }
+
+    /// The parts named for the two spec edge cases, pinned from the first run (R03-G08-09 T-046).
+    static let pinnedLockedMove: [String] = ["moves", "witness"]
+    static let pinnedImpossible: [String] = ["witness"]
+
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("pp-001"))
         let problems: [String] = RegressionExpect.digestAlterationProblems(
