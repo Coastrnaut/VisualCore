@@ -139,9 +139,9 @@
   already names `PolarWaveglass`, and run that half locally in two parts (`ci-mirror-b1` 'HarmonicHelix|PrismSymphony',
   `ci-mirror-b2` 'RippleClockwork|PhasePrism|PolarWaveglass'). — Verified 2026-12-11: documented-api exit 0; ci.yml half b already filters PolarWaveglass; ci-mirror-b1 exit 0 and ci-mirror-b2 exit 0
 - [X] T-R03G0902-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-11: reference-1 exit 0 (3 steps), reference-2 exit 0 (4 steps)
-- [ ] T-R03G0902-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
+- [X] T-R03G0902-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`), never while
-  a host chunk of another check runs.
+  a host chunk of another check runs. — Verified 2026-12-11: script-tests exit 0 (run alone); baseline-host exit 0 (full VisualCore host suite after the RingTurns edit)
 - [ ] T-R03G0902-014 Docs: add the Polar Waveglass solver and lifted ring helper lessons and commands to
   `docs/automatedtesting.md`, the helpers to `Packages/VisualCore/README.md`, and update the R03-G09 row of
   `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
