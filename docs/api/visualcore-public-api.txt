@@ -3730,6 +3730,7 @@ VisualCoreScenes | func | public static func plane(subdivisions: Int = 1) -> Mes
 VisualCoreScenes | func | public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
 VisualCoreScenes | func | public static func point(at position: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3]
+VisualCoreScenes | func | public static func polar(radii: [Double], samples: Int, from: Double = 0) throws(MeshError) -> [Vec2]
 VisualCoreScenes | func | public static func project(_ p: Vec3, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Vec2?
 VisualCoreScenes | func | public static func project(mesh: Mesh, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [[Vec2]]
 VisualCoreScenes | func | public static func projectTriangle(_ a: Vec3, _ b: Vec3, _ c: Vec3, light: ShadowLight,

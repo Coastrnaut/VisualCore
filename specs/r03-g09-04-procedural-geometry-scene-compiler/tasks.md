@@ -61,27 +61,27 @@
 
 ## Phase 2: Foundational (shared outline, adoption, types)
 
-- [ ] T-R03G0904-003 [P] (agent D) Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/
+- [X] T-R03G0904-003 [P] (agent D) Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/
   MeshOutlinePolarTests.swift`: `pointsFollowTheFormula` (radii [1, 2, 3, 4], samples 3, from 0.25: 12 points; point
   (j, k) at the angle and radius of research D1, bit-equal to the formula); `spokePointsAreExact` (k = 0 points have
   radius r_j and angle 2π j ÷ m + from, compared bit for bit); `crownExpressionIsReproduced` (radii of Harmonic
   Archipelago's crown shape [0.52, 0.30, 0.42, 0.30, …] with samples 1 and from = 2π · 3 ÷ 16 equal the crown's loop
   `Vec2(r · cos(2π m ÷ count + turn), r · sin(…))` bit for bit); `outlineExtrudesClosed` (24 radii of pw-041's target
   ÷ 64 with samples 8 extrude with caps and validate closed); `refusals` (2 radii, a radius of 0, −1, NaN or ∞,
-  samples 0, from NaN each throw `.invalidInput`). Run `--name host-outline`.
-- [ ] T-R03G0904-004 (agent D) `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Polar.swift`:
+  samples 0, from NaN each throw `.invalidInput`). Run `--name host-outline`. — Verified 2026-12-11: 5 tests pass (run-check host-outline exit 0)
+- [X] T-R03G0904-004 (agent D) `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Polar.swift`:
   `MeshOutline.polar(radii:samples:from:)` exactly per research D1 and the contract, with `///` docs giving range, cost
   and determinism. Run `--name host-outline` with T-003, then `--name documented-api` (`python3
-  scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`).
+  scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`). — Verified 2026-12-11: host-outline exit 0; documented-api exit 0
 - [ ] T-R03G0904-005 (lead) Adoption: `HarmonicArchipelagoSceneCompiler.crown(lobes:step:steps:)` builds its radii list
   (vertex 0 `crownKey` when steps > 1, else even `crownOuter`, odd `crownInner`) and calls
   `MeshOutline.polar(radii:samples: 1, from: turn)`. Proof: `--name harmonic-unchanged` (`swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicArchipelago`, exit 0 with its pinned scene digests unchanged), then
   `check_package_manifest.py --experience r03-g04.harmonic-archipelago --write` and `--name manifest-harmonic`
   (the check, exit 0; only the compiler's hash moved).
-- [ ] T-R03G0904-006 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MeshOutline.polar` line as
+- [X] T-R03G0904-006 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MeshOutline.polar` line as
   the tool writes it; `--name api` (`python3 scripts/check_public_api.py`); the VisualCore README's VisualCoreScenes
-  row names `MeshOutline.polar`.
+  row names `MeshOutline.polar`. — Verified 2026-12-11: baseline +1 line (MeshOutline.polar); run-check api exit 0; VisualCore README note
 - [ ] T-R03G0904-007 [P] (agent A) `Scene/PolarWaveglassScene.swift`: `PolarPartKind` (frame, disk, rim, lens, gates,
   shards), `PolarColorRole`, `PolarRimRecord` {radii, crests}, `PolarLensRecord` {lens, petals, amplitude, twist,
   petalsAdjustable, amplitudeAdjustable, twistAdjustable}, `PolarGateRecord` {gate, spoke, lo, hi, radius, crest,

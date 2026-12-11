@@ -710,6 +710,10 @@ one requirement a game's enum case satisfies. `MeshOutline.annularSector` is the
 then inner arc back, counter-clockwise; a pie slice when the inner radius is 0), and `Mesh.flatPrism` extrudes an
 outline, lays it flat and moves it into place. Gradient Locksmith's rings of blocks and gear teeth are built from them,
 and the five earlier round-three scene compilers forward their private copies to them.
+`MeshOutline.polar(radii:samples:from:)` (R03-G09-04, `MeshOutline+Polar.swift`) is a closed star-shaped outline with
+one radius per equally spaced spoke plus a turn and `samples` points per spoke whose radius moves linearly in angle;
+the spoke points are exact. Polar Waveglass's disk and rim use it, and Harmonic Archipelago's crown adopts it with one
+sample per vertex, bit for bit.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for

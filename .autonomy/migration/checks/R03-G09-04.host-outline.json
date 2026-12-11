@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshOutlinePolarTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter MeshOutlinePolarTests",
+  "elapsed_seconds": 11.508,
+  "exit_code": 0,
+  "finished": "2026-12-11T15:45:36+00:00",
+  "gate": "R03-G09-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-04.host-outline.log",
+  "log_sha256": "e139e963dbefd29cbe4cc892f7476c01c6d9efce2e68cb624dbf9dda3699516b",
+  "name": "host-outline",
+  "started": "2026-12-11T15:45:25+00:00",
+  "timed_out": false
+}
