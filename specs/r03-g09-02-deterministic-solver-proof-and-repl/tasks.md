@@ -142,9 +142,9 @@
 - [X] T-R03G0902-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`), never while
   a host chunk of another check runs. — Verified 2026-12-11: script-tests exit 0 (run alone); baseline-host exit 0 (full VisualCore host suite after the RingTurns edit)
-- [ ] T-R03G0902-014 Docs: add the Polar Waveglass solver and lifted ring helper lessons and commands to
+- [X] T-R03G0902-014 Docs: add the Polar Waveglass solver and lifted ring helper lessons and commands to
   `docs/automatedtesting.md`, the helpers to `Packages/VisualCore/README.md`, and update the R03-G09 row of
-  `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
+  `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-11: docs/automatedtesting.md lesson (rim solver, lifted helpers with a bounded exhaustive test, one brute force for two suites), VisualCore README helpers, README R03-G09 row; docs exit 0
 - [ ] T-R03G0902-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
