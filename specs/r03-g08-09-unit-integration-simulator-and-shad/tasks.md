@@ -264,10 +264,10 @@ parity suites on sim-27.2 and sim-26.5.
   `shadingMatchesTheTwinOnEveryCell`, `tierGridsMatchTheTwin`, `highlightGridsMatchTheTwin`, `lookDigestIsPrinted`,
   `unselectedLitStillsAreUnchanged` and every existing case keep their names, tolerance, `#expect` texts and probe
   lines. Seeds: fixed beats 0 and 120. Check: `sim27-golden`, `sim26-golden` (T-023). Needs: T-009 (Q1).
-- [ ] T-R03G0809-022 [US2] (lead) Install T-020 and T-021; generate the manifest on sim-27.2 with
+- [X] T-R03G0809-022 [US2] (lead) Install T-020 and T-021; generate the manifest on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose and is not attested); fill the 20 shader
   pins from its `PROBE shader-digest` lines; assert `golden-frames.json` holds exactly the 21 keys, schema 1, keys
-  sorted, LF, no path, UUID, date or device name; commit fixture and pins. Needs: T-020, T-021.
+  sorted, LF, no path, UUID, date or device name; commit fixture and pins. Needs: T-020, T-021. — Verified 2026-12-11: write run on sim-27.2 (not attested, failed on purpose) wrote golden-frames.json with exactly 21 keys, schema 1, sorted, LF, no path or UUID; the 20 pins filled from its PROBE shader-digest lines; LookParity passed in the same run (classTierGridsMatchTheTwin included).
 - [ ] T-R03G0809-023 [US2] (lead) Golden and parity suites with stills on both runtimes in parallel, the still
   directory given only through an exported `TEST_RUNNER_VC_WRITE_STILLS` (never in the argv, so no absolute path
   reaches the evidence): `--name sim27-golden` (`PKG --destination sim-27.2 --result-name g0809-sim27-golden
