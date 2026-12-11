@@ -200,19 +200,12 @@ import VisualCoreTestSupport
 
     // MARK: - Win
 
+    /// The shared `PresenterChecks.witnessWin` (lift C3 of R03-G08-10) with this game's move phrase.
     @Test func levelOneIsWonByItsCertifiedWitness() async throws {
-        let shell: LocksmithShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        let controls: [LocksmithShellTest.Control] = try LocksmithShellTest.witness(1)
-        #expect(controls.last?.control == "play.commit", "the witness ends with the commit")
-        #expect(controls.count >= 2, "the witness turns at least one wheel: \(controls.count)")
-        try LocksmithShellTest.win(shell, 1)
-        let core: GradientLocksmithExperienceCore = try kit.core(shell)
-        let values: [String: String] = GradientLocksmithPresenter.probeValues(core)
-        #expect(values["level"] == LocksmithShellTest.openingID, "level: \(values["level"] ?? "none")")
-        #expect(values["solved"] == "true", "solved: \(values["solved"] ?? "none")")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the win")
-        try kit.close(shell, host, label: "win")
+        try await PresenterChecks.witnessWin(kit, openingID: LocksmithShellTest.openingID,
+                                             moves: "turns at least one wheel", witness: LocksmithShellTest.witness,
+                                             win: LocksmithShellTest.win,
+                                             probeValues: GradientLocksmithPresenter.probeValues)
     }
 }
 

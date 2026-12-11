@@ -307,18 +307,11 @@ extension ScenarioScript where Core == GradientLocksmithExperienceCore {
         return result
     }
 
-    /// The witness turns of `entry` stably sorted by wheel (turns of one wheel keep their witness order).
+    /// The witness turns of `entry` stably sorted by wheel (turns of one wheel keep their witness order), by the
+    /// shared `ScenarioScript.stablySorted(_:by:)` (lift C4 of R03-G08-10).
     /// Cost: O(turns · log turns).
     static func wheelOrderTurns(_ entry: LockCurriculumEntry) -> [LockMove] {
-        let indexed: [(index: Int, move: LockMove)] = entry.turns.enumerated().map {
-            (pair: (offset: Int, element: LockMove)) -> (index: Int, move: LockMove) in
-            (index: pair.offset, move: pair.element)
-        }
-        let sorted: [(index: Int, move: LockMove)] = indexed.sorted {
-            (lhs: (index: Int, move: LockMove), rhs: (index: Int, move: LockMove)) -> Bool in
-            lhs.move.wheel != rhs.move.wheel ? lhs.move.wheel < rhs.move.wheel : lhs.index < rhs.index
-        }
-        return sorted.map { (item: (index: Int, move: LockMove)) -> LockMove in item.move }
+        stablySorted(entry.turns, by: { (move: LockMove) -> [Int] in [move.wheel] })
     }
 
     /// The iOS-compatibility turns of `entry` with `movesLeft` moves left: ``wheelOrderTurns(_:)`` when every turn

@@ -183,7 +183,7 @@
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) and `--name api-documented-rendering`
   (`--sources Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost`) exit 0; `--name vc-host` (`swift test
   --package-path Packages/VisualCore`) exit 0, in its own foreground call. Needs: T-009, T-010. — Verified 2026-12-11: check_public_api --update added only the five C1 ... C5 lines; api-baseline, api-documented, api-documented-rendering (VisualCoreExperienceHost) and vc-host exit 0
-- [ ] T-R03G0810-013 [P] (agent L) Gradient Locksmith adopts C1, C3, C4: in `GradientLocksmithScenarioTests.swift`
+- [X] T-R03G0810-013 [P] (agent L) Gradient Locksmith adopts C1, C3, C4: in `GradientLocksmithScenarioTests.swift`
   lines 109–135 become a `compatibilityRows(manifest, moveControls: ["lock.turn"], noun: "turn", commitLast: false)`
   call (the `#expect(rows == 6, …)` stays); in `GradientLocksmithPresenterTests.swift`
   `levelOneIsWonByItsCertifiedWitness` (203–216) calls `witnessWin(kit, openingID:moves: "turns at least one
@@ -191,7 +191,7 @@
   `wheelOrderTurns` (312–322) becomes `stablySorted(_:by: { [wheel] })`. Assert (lead reads the diff): every `@Test`
   name, `#expect` text, issue text and `PROBE` format is byte-equal (`grep -n '@Test\|#expect\|PROBE'` lists equal
   before and after); no Core, Save, shader or golden file changes. Check: T-015. Needs: T-004, T-006, T-008 (signatures;
-  drafted against the contract).
+  drafted against the contract). — Verified 2026-12-11: GL adopts C1 (noun turn, commitLast false), C3 (moves 'turns at least one wheel'), C4; @Test names and issue texts byte-equal (five #expect texts now recorded by C3 with the same words); checks T-015
 - [ ] T-R03G0810-014 [P] (agent M) Bessel Fountain adopts C1 … C4: `BesselFountainScenarioTests.swift` 152–185
   becomes `compatibilityRows(…, moveControls: ["fountain.step"], noun: "step", commitLast: true)` and 130–147
   `rejectionCarries(manifest, required:leftOut:)` with BF's own lists (the `#require` on presence becomes the problem
@@ -200,7 +200,7 @@
   first-control `#expect` on the returned controls; `BesselFountainScenarios.swift` `slotDialOrderSteps` (379–393)
   becomes `stablySorted(_:by: { [slot, mode] })`. Same assertions and limits as T-013. Check: T-016. Needs: T-004,
   T-006, T-008.
-- [ ] T-R03G0810-015 (lead) Install T-013 alone. `--name adopt-locksmith-host` (`env UPDATE_SCENARIO_MANIFEST=1 R3
+- [X] T-R03G0810-015 (lead) Install T-013 alone. `--name adopt-locksmith-host` (`env UPDATE_SCENARIO_MANIFEST=1 R3
   --filter GradientLocksmith`) exit 0; `--name adopt-locksmith-manifest` (`git diff --exit-code --
   Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json`) exit 0; in parallel `--name
   adopt-locksmith-sim27` (`PKG --destination sim-27.2 --result-name g0810-adopt-locksmith-sim27 --only-testing GLP`)
@@ -209,7 +209,7 @@
   scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith --since HEAD --allow` the three files)
   exit 0; `--write` (`adopt-locksmith-package-write`), then `--name adopt-locksmith-package` (the check) exit 0.
   Assert: the manifest diff changes only the three files' sha256 (curriculum digest, 12 pins and scenario-manifest
-  hash unchanged). Commit with the manifest. Needs: T-011, T-012, T-013.
+  hash unchanged). Commit with the manifest. Needs: T-011, T-012, T-013. — Verified 2026-12-11: adopt-locksmith-host and -manifest exit 0 (0 bytes differ); adopt-locksmith-sim27 and -sim26 exit 0, 27 tests, PROBE lines a subset of the baseline with none new; package delta exit 0 (3 allowed, curriculum and 12 pins unchanged), write, check exit 0: only three sha256 changed
 - [ ] T-R03G0810-016 (lead) Install T-014 alone: the same six steps for Bessel Fountain (`adopt-fountain-host`
   with `--filter BesselFountain`, `adopt-fountain-manifest`, `adopt-fountain-sim27` / `-sim26` with `BFP` against
   BF's before lines, `adopt-fountain-package-delta`, `adopt-fountain-package-write`, `adopt-fountain-package` for

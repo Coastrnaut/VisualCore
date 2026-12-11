@@ -204,7 +204,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithPresenterTests.swift",
-      "sha256": "25129160f8603783683cdac1a289a8cf42d674a3e6a3fd1e92c7537f5f7acf54"
+      "sha256": "cf069095c291a7d69b95b4dd01fe76982622d2b3fb0be23f6e9094e9717bddb3"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithSessionTests.swift",
@@ -256,7 +256,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift",
-      "sha256": "486b34576f5ed177e36a9caaacf23db8735075dfd9d33b1118be666d33a3c2ae"
+      "sha256": "94b0ec9fc16a1871fa503ddfc6e86e289fc51d5f3a3b42b2eb71705f56d57d24"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScene.swift",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift",
-      "sha256": "49a08efc7c9215242b3a8784c9cdee526f4cea31194185824902a82f497553ab"
+      "sha256": "bf315e5f5021727cef39faba39c5d3e0b52de5e14be71c29e12a31b3ed4f6cbf"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneProbeTests.swift",

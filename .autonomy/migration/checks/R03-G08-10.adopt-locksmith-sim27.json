@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--result-name",
+    "g0810-adopt-locksmith-sim27",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithPresenterTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --result-name g0810-adopt-locksmith-sim27 --only-testing GradientLocksmithExperienceTests/GradientLocksmithPresenterTests GradientLocksmithExperienceTests/GradientLocksmithFaultTests",
+  "elapsed_seconds": 60.212,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:26:59+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-locksmith-sim27.log",
+  "log_sha256": "c40f8974a65c340ada09a0a46eff9b301fc05cdb4824e8dc7f322a8c1afb58f5",
+  "name": "adopt-locksmith-sim27",
+  "started": "2026-12-11T10:25:59+00:00",
+  "timed_out": false
+}

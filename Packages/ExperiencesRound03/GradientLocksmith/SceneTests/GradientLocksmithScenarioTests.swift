@@ -105,31 +105,12 @@ private typealias Checks = ArchivedScenarioChecks<GradientLocksmithScenarios>
     }
 
     /// The iOS compatibility rows (the witness's turns sorted by wheel) end solved, every action an accepted
-    /// `lock.turn`: the turns commute, so the sorted list reaches the target within the witness's budget.
+    /// `lock.turn`: the turns commute, so the sorted list reaches the target within the witness's budget. The shared
+    /// `ArchivedScenarioChecks.compatibilityRows` (lift C1 of R03-G08-10) checks the rows with this game's words.
     @Test func theIOSCompatibilityRowsEndSolved() throws {
         let manifest: ScenarioManifest = try #require(builtManifest)
-        var problems: [String] = []
-        var rows: Int = 0
-        for row in 1...ArchivedScenarioPlan.acceptanceRows {
-            if ArchivedScenarioPlan.condition(row) != Self.iosCompatibility { continue }
-            rows += 1
-            let name: String = ArchivedScenarioPlan.acceptanceName(row)
-            guard let spec = manifest.scenarios.first(where: { $0.name == name }) else {
-                problems.append("\(name) missing")
-                continue
-            }
-            let outcome: String = spec.expect.outcome ?? "none"
-            if outcome != "level-solved" { problems.append("\(name) outcome \(outcome)") }
-            var turns: Int = 0
-            for entry in spec.entries {
-                guard let action = entry.action, action.control == "lock.turn" else { continue }
-                turns += 1
-                if let result = entry.result, result != "accepted" {
-                    problems.append("\(name) turn refused: \(result)")
-                }
-            }
-            if turns < 1 { problems.append("\(name) has no turn") }
-        }
+        let (rows, problems): (Int, [String]) = Checks.compatibilityRows(
+            manifest, condition: Self.iosCompatibility, moveControls: ["lock.turn"], noun: "turn", commitLast: false)
         #expect(rows == 6, "rows 12, 24, 36, 48, 60 and 72")
         Self.expectNone(problems)
     }

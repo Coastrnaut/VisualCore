@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g06.gradient-locksmith",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithPresenterTests.swift",
+    "Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift",
+    "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith --since HEAD --allow Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithPresenterTests.swift Packages/ExperiencesRound03/GradientLocksmith/Scene/GradientLocksmithScenarios.swift Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithScenarioTests.swift",
+  "elapsed_seconds": 0.05,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:27:16+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-locksmith-package-delta.log",
+  "log_sha256": "13dea8257261820d1fcac881a9e288e38a2390ea435fa3bb32f59db76e40ab5f",
+  "name": "adopt-locksmith-package-delta",
+  "started": "2026-12-11T10:27:16+00:00",
+  "timed_out": false
+}
