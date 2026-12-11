@@ -110,7 +110,7 @@ extension WaveglassShading {
 
 - `PolarWaveglassPlay` is the play of R03-G09-01 (`PolarWaveglassPlay.swift`). Its `setting`, `outcome`, `moves`,
   `tick`, `canUndo` and `canRedo` are what the interaction reads.
-- Crest, gate and shard texts read the snapshot's records and `WaveglassStateUniforms(snapshot)` bead states, so they
+- Crest, gate and shard texts read the snapshot's records and `WaveglassStateUniforms(snapshot:level:)` bead states, so they
   agree with the drawing.
 - `handle` picks only at the first `began` of a touch: one pick per touch-down.
 - The fail-closed paths are in plan.md.

@@ -262,3 +262,25 @@ Early warning:
 |---|---|---|
 | A shared lift (L1) inside a game gate | Owner reuse ruling (2026-12-03): lift any helper a second game would copy | Copying Phase Prism's `codedBox` into Polar Waveglass adds a second copy, against rule 13 |
 | 33 sub-mesh pickables instead of 9 parts | The code split is the only exact split for a pointer crossing its petal ring (research D2) | Nearest-centre splits are ambiguous there; per-piece scene parts change the R03-G09-04 digests |
+
+## Analysis amendments (2026-12-11, /speckit-analyze)
+
+These were checked read-only against VisualCoreScenes (`TwistTarget`, `SteppedCommit`, `TwistGestureOutput`,
+`SceneNearest`, `SceneInputRanges`, `MeshSelection`, `VertexCode+Triangles`, `ScenePicker`), VisualCoreShaderSource
+(`LitShading.saturatedIfWhite`), VisualCoreRendering (`HighlightUniforms.set(_:strength:codes:)`), Polar Waveglass's
+Core (`PolarVariable.controlID`, `PolarWaveglassRim.stepped`, `ActionRejected`, `PolarWaveglassPlay.Outcome`,
+`PolarWaveglassReplay.digest`) and Scene (`WaveglassPartCodes`, `WaveglassStateUniforms`, `PolarSceneSnapshot`), and the
+CI half b filter.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | LOW | The contract named `WaveglassStateUniforms(snapshot)`; the initialiser is `init(snapshot:level:palette:)` | Contract corrected to `WaveglassStateUniforms(snapshot:level:)` |
+| A2 | MEDIUM | T-020 named two agents without the split by file | T-020 now gives agent B the Interaction functions and agent C the InputMap texts |
+| A3 | LOW | SC-004's element check on the five fixture levels was named only in T-015 | T-017 now names the five levels |
+| A4 | LOW | The tube is not fallback-eligible (research D2); FR-002 lists only dials, crests, gates and shards for the fallback | Consistent; no change |
+| A5 | LOW | The ring sense +1 was measured at the authored camera (research D0) | Proven by T-010's counter-clockwise (pw-001) and right-sweep (pw-081) transcripts |
+| A6 | LOW | Identity: one mechanic and one shader signature (research D11) | Recorded; no change |
+
+Re-run: no CRITICAL or HIGH finding. FR-001 … 012 and SC-001 … 008 each map to at least one task (29 tasks, one
+[device]).
+

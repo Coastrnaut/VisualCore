@@ -159,7 +159,8 @@
   - for the 16 intents of T-010, keyboard and accessibility transcripts give identical action lists and move counts
     (SC-004);
   - the no-selection key starts of FR-R03G0906-007 ("Select a dial first");
-  - one element per dial, crest, gate and shard, with the stated label, value and actions.
+  - one element per dial, crest, gate and shard, with the stated label, value and actions, on pw-001, pw-021, pw-041,
+    pw-061 and pw-081.
 - [ ] T-R03G0906-018 [US4] (agent C) `Scene/PolarWaveglassInputMap.swift`:
   - `PolarKeyCommand` and its bindings (Tab, C, G, S and their Shift forms, → ←, Escape, ⌘Z, ⇧⌘Z, ⌘R, Space, 0);
   - `history` with the shared titles;
@@ -176,8 +177,9 @@
   - `budgetExhausted` is reached both by release and by key press.
   - `accepted` texts after a step, undo, redo, restart, and a commit (solved, gateMissed, crestOutsideWindow,
     strayCrest, shardCrossed, impossible).
-- [ ] T-R03G0906-020 [US5] (agents B and C) `rejected(_:action:play:)`, `accepted(_:play:snapshot:)`, `refusalText`,
-  `blockedText`, `commitText`. Expected: T-019 passes.
+- [ ] T-R03G0906-020 [US5] Agent B writes `rejected(_:action:play:)` and `accepted(_:play:snapshot:)` in
+  `PolarWaveglassInteraction.swift`; agent C writes `refusalText`, `blockedText` and `commitText` in
+  `PolarWaveglassInputMap.swift`. Expected: T-019 passes.
 
 ## Phase 8: Replay, iOS view, highlight
 
