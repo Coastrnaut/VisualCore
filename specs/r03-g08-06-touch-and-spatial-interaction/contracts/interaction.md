@@ -29,8 +29,9 @@ extension SceneHistoryCommand {
     public static let resetViewTitle: String                           // "Reset view"
 }
 extension VertexCode {
-    /// M5: the finite-only axis-aligned box of the vertices of the triangles whose code lies in `codes`; nil when none.
-    public static func bounds(of mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds?
+    /// M5: the finite-only axis-aligned box of the vertices of the triangles whose code lies in `codes`; `.empty`
+    /// when none.
+    public static func bounds(of mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds
 }
 #if DEBUG || VISUALCORE_AUTOMATION
 /// M6: independent oracles for interaction tests; they never call ScenePicker.
@@ -38,7 +39,7 @@ public enum SceneTestGeometry {
     public static func viewProjection(_ camera: OrbitCamera, aspect: Double) -> Mat4
     public static func screen(_ point: Vec3, camera: OrbitCamera, viewport: Vec2) -> Vec2?
     public static func inside(_ point: Vec2, viewport: Vec2, margin: Double) -> Bool      // ≥ on every edge
-    public static func rayHitsBox(origin: Vec3, direction: Vec3, box: MeshBounds) -> Double?
+    public static func rayHitsBox(origin: Vec3, direction: Vec3, min: Vec3, max: Vec3) -> Double?
     public static func triangleEntry(origin: Vec3, direction: Vec3, mesh: Mesh) -> Double?
 }
 #endif

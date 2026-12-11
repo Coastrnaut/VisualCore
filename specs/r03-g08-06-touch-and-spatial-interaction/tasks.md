@@ -69,7 +69,7 @@
   - `SceneHistoryTitleTests`: titles "Undo", "Redo", "Restart level", "Check", "Reset view"; `command(for:)` maps
     `.resetView` and the four named actions, nil for increment, decrement, activate and an unknown name;
   - `VertexCodeBoundsTests`: a coded test mesh with codes 0 … 4 at scales 16 and 32; the box of one code and of a
-    range equals the box of the vertices of `VertexCode.triangles(of:codes:scale:)`; nil for an empty result; a
+    range equals the box of the vertices of `VertexCode.triangles(of:codes:scale:)`; `.empty` for an empty result; a
     non-finite vertex skipped.
 - [ ] T-R03G0806-004 (agent A) M1–M5 sources per contract with `///` docs. Expected: T-003 passes
   (`--name visualcore-lifts-a`).
@@ -120,9 +120,10 @@
 
 ## Phase 4: US2 — Locked dials answer instead of moving (P1)
 
-- [ ] T-R03G0806-014 [P] [US2] (agent E) Blocked transcripts: a drag on each fixed chamber of pp-021 … pp-081 and on
-  each one-harmonic source gives `lockDial` and "Chamber i + 1 is fixed" / "Packet p + 1 has one harmonic" once and
-  orbits; no action; fingerprint unchanged; a tap on each selects and reads.
+- [ ] T-R03G0806-014 [P] [US2] (agent E) Blocked transcripts: a drag on each fixed chamber of pp-041, pp-061 and pp-081
+  (pp-001 and pp-021 have none) and on each one-harmonic source (pp-001's, pp-021's) gives `lockDial` and "Chamber i + 1
+  is fixed" / "Packet p + 1 has one harmonic" once and orbits; no action; fingerprint unchanged; a tap on each selects
+  and reads.
 - [ ] T-R03G0806-015 [US2] (agent D) Locked targets and their feedback. Expected: T-014 passes.
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)

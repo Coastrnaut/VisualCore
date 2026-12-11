@@ -240,3 +240,34 @@ run at once. Adopters start only after their shared piece is installed and its t
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
 | Six lifts and their adoption in seven earlier games in one game gate | Owner reuse ruling (2026-12-03): lift any helper a second game would copy | Copying them into Phase Prism adds another copy of each, against rule 13 |
+
+## Analysis amendments (2026-12-10, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (TwistControlSession, TwistControlGesture, CarryGesture,
+SceneHistoryCommand, VertexCode+Triangles, MeshBounds, SceneInputTestKit), `vc/highlight.glsl`, the ExperiencesRound03
+manifest, Phase Prism's Core (`PhasePrismCrystal.stepped`, `PhasePrismPlay`, `PhasePrismReplay`), Scene
+(`PhasePrismSceneCompiler`, `PhasePrismScene`, `PrismPartCodes`) and Experience (`PhasePrismShaders`) sources, and
+Bessel Fountain's picking file.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | `MeshBounds` is an enum (`.empty`, `.box(min:max:)`), not a struct; M5 was drafted to return `MeshBounds?` | M5 returns `MeshBounds` (`.empty` when no triangle is coded); contract, research D8 and T-003 corrected; M6's `rayHitsBox` takes `min`/`max` as the adopters' bodies do |
+| A2 | MEDIUM | pp-021 has two chambers, both adjustable: T-014 listed fixed chambers of "pp-021 … pp-081" | T-014 names pp-041, pp-061 and pp-081 for fixed chambers and pp-001's and pp-021's one-harmonic sources |
+| A3 | LOW | M2 changes the result type of two public functions from `Void` to `Bool`; with `@discardableResult` every call site compiles unchanged, but the API baseline lines change | T-008 updates the baseline; no ADR (an addition of information, not a behaviour change) |
+| A4 | LOW | verified as the contract uses them: `TwistControlSession.pointers` and `.orbit` (M1 body), `SphereFramer.reframe(_:viewport:pointersDown:)`, `TwistControlSession.rebuild(orbit:)`, `SceneHistoryCommand` and `SceneHistoryCommandMap` (no title yet), `SceneInputTestKit.swift` already under `#if DEBUG \|\| VISUALCORE_AUTOMATION`, `vc_highlightCovered` (single code; no GLSL change needed), `PhasePrismSceneCompiler.pointerDirection` (dial 0 … 3 up, right, down, left: clockwise), `chamberCentre`, `facetCentre`, `PrismPartCodes.coded(_:snapshot:level:)`, programs 0 … 6 in `PhasePrismShaders` | as assumed; no change |
+| A5 | LOW | `stepped` returns nil for a fixed chamber or a one-harmonic packet and never refuses otherwise; the only rules refusals a step can meet are `budgetExhausted`, `levelEnded`, `staleTick` | research D4 and the copy-check note hold; no pending-refusal path |
+| A6 | LOW | identity check: one unique mechanic (a quarter-turn phase dial or a harmonic dial re-lighting every bead below by interference, judged at rings and cages) and one shader signature (one target ring or trap cage highlighted by its code inside a merged part) | recorded (research D11); no change |
+| A7 | LOW | thread affinity and memory: the controller, picking and input map are value types without GL; `update(setting:)` and `setHighlight(_:gain:)` make no GL call; GLSL ES 3.00 (no `#version` in sources); iOS 27.2 and 26.5; no device identity: consistent across the artifacts | recorded; no change |
+
+Stale assumptions to verify before execution (each proven by a named test, not by this text):
+
+- `RingTwist` with axis (0, 0, −1) makes a clockwise sweep seen from the front +1, and a right sweep with the fallback
+  +1 (research D3) — T-012;
+- the adopters' bodies are equal to M1–M6 (each adopter's pinned digests and tests, T-007); a body found unequal keeps
+  its own and the reason is recorded here;
+- program classes 7 … 10 are free in Phase Prism's drawing and the base programs' preprocessed sources are unchanged
+  (T-025, the R03-G08-05 still and look digests);
+- baseline `git diff --stat 9ce62ff15 -- Packages` is empty at the start of implement (T-001).
+
+Re-run: after these edits no CRITICAL or HIGH finding remains; coverage FR-001 … 012 and SC-001 … 008 each map to at
+least one task (31 tasks, one [device]).

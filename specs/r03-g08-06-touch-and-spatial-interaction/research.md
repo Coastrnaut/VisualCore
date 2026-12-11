@@ -126,7 +126,7 @@ choice, why, and what was rejected. Source signatures were read on 2026-12-10.
 | M2 | `@discardableResult` `Bool` ("was moved") from `TwistControlGesture.resetView()` and `CarryGesture.resetView()` | the moved-then-reset lines in Fountain, Locksmith, Archipelago, Prism Symphony and Spires `*InputMap` / `*Interaction` | byte-equal ×5 |
 | M3 | `SceneHistoryCommandMap.command(for: ControlAction) -> Command?` | the `ControlAction` → key command switch in Fountain, Locksmith, Archipelago, Prism Symphony and Ripple (Spires keeps its own fallback after it) | near-equal ×6 |
 | M4 | `SceneHistoryCommand.title` and `SceneHistoryCommandMap.title(of:) -> String?` ("Undo", "Redo", "Restart level", "Check", "Reset view") | the key titles of all seven `*InputView` files | byte-equal ×7 |
-| M5 | `VertexCode.bounds(of: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds?` (finite-only box of the coded triangles' vertices) | Fountain Picking's `codedPoints` + `box`; Phase Prism's ring and cage element frames | first copy, Phase Prism equal |
+| M5 | `VertexCode.bounds(of: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds` (finite-only box of the coded triangles' vertices; `.empty` when none) | Fountain Picking's `codedPoints` + `box`; Phase Prism's ring and cage element frames | first copy, Phase Prism equal |
 | M6 | `SceneTestGeometry` in `SceneInputTestKit.swift` (`#if DEBUG \|\| VISUALCORE_AUTOMATION`): `viewProjection`, `screen`, `inside` (≥, unlike `PickableSampling.isInside`'s >), `rayHitsBox`, `triangleEntry` | the oracle helpers of every `SceneTests/*InteractionTests.swift` that holds a byte-equal copy | byte-equal ×2 … ×7 |
 
 - **Not lifted:**
