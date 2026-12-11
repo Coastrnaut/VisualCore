@@ -231,3 +231,18 @@ shipped Core shapes (`PhasePrismCrystal.firstViolation`, `violates`, `dialSteps`
   that `CyclicProfile` is an unused name in VisualCore (agent A, checked by grep on 2026-12-11: unused), and the
   fixture numbers of spec §Certified fixture (agent D re-derives them independently).
 - Rerun (2026-12-11, after 4fbaedd75): no blocker; no stale prefix wording; all 12 requirements and 8 criteria mapped; checklists 16/16 and 29/29.
+
+## Phase 8: Convergence
+
+- [ ] T-R03G0901-022 Update `contracts/polar-waveglass-core.md` to the shipped shapes: the `encoding` code (decode-only
+  failures), `PolarVariable` Codable with `init?(controlID:)`, `PolarDial` CaseIterable, the extra public members of
+  `PolarWaveglassRim` (`physicalJudge`, `constraintCount`, `setting(_:values:)`, `stepped`, `describe(_:_:gate:)` and
+  `describe(_:_:shard:)`), `judge` reporting `impossible` on a certified level before the rim, the play's `tick: Int?`
+  (nil before the first accepted action), its fingerprint covering the level fingerprint, `Outcome.canonicalText` and
+  `hasEnded`, the action's `tick` and `controlID`, `Cue.init(reason:)`, and the puzzle's Codable `Move`, `level` and
+  `start`. Each change goes in the analyze amendment log. per contracts/polar-waveglass-core.md (partial)
+- [ ] T-R03G0901-023 Refuse a twist outside 0 … 23 in `PolarWaveglassRim.stepped`
+  (`Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRim.swift`), as a petal or amplitude outside its
+  list is refused and as `dialSteps` refuses it; test in `PolarWaveglassRimTests.swift` that twists 24 and −1 give nil
+  for both directions and every other pin is unchanged. Evidence `--name host-converge-1`. per FR-R03G0901-005 and
+  spec §Edge Cases (partial)
