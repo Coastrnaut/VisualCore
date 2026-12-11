@@ -37,9 +37,10 @@ Canonical overrides:
 - **Shared pieces, lifted (owner ruling of 2026-12-03, maximal reuse).** Any part of the save, restore or experience
   core that Phase Prism would otherwise copy from Bessel Fountain's R03-G07-08 files (`BesselFountainSolutions.swift`,
   `BesselFountainSave.swift`, `BesselFountainExperienceCore.swift`) becomes a shared VisualCore piece (proposal; the
-  exact split is a plan decision, made by the round-three copy check). The earlier games adopt it with their save
-  bytes, digests, refusal codes and every test unchanged; where a shared form would change one of their bytes, that
-  part stays in the game.
+  exact split is a plan decision, made by the round-three copy check). The plan's copy check (research D1) found one:
+  the identical mapping of a play's result to the move result in six games' `perform`, lifted as L1, a shared
+  `PuzzleMoveResult` initializer. The earlier games adopt it with their save bytes, digests, refusal codes and every
+  test unchanged; where a shared form would change one of their bytes, that part stays in the game.
 - **Device-only items:** a real app termination and relaunch on D1–D3, and the airplane-mode completion check, after
   ImplementationLock-100. **Owner-only items:** none (no store, signing or account step is needed for this feature).
 - **Prior completions (traceability, the last two):**
@@ -115,9 +116,12 @@ Fountain's R03-G07-08 decisions where the game does not differ):
   each in its packet's allowed list (so a one-harmonic packet keeps its only harmonic). Every such setting is reachable
   (phases wrap mod 4, harmonics wrap over their list). Anything else is an invalid play. Rejected: accepting a setting
   the rules cannot reach. Impact: FR-002; counterexample 2.
-- **Valid moves.** 0 ≤ moves ≤ budget, moves ≥ `dialSteps(start, setting)` (every snapshot a play holds was reached by
-  exactly its moves of steps from the start, so it is never nearer in moves than in turns), and lastTick ≥ moves (every
-  move is an accepted action with a strictly rising tick). An ended or failed outcome also needs lastTick ≥ 1.
+- **Valid moves.** 0 ≤ moves ≤ budget, moves ≥ d = `dialSteps(start, setting)` (every snapshot a play holds was
+  reached by exactly its moves of steps from the start, so it is never nearer in moves than in turns), the parity rule
+  (moves − d even, unless an adjustable packet with 3 allowed harmonics can absorb an odd excess: its own distance 1,
+  or distance 0 with an excess of at least 3; with no adjustable variable, moves = 0), and lastTick ≥ moves (every
+  move is an accepted action with a strictly rising tick). A non-open outcome needs lastTick ≥ moves + 1 (the commit
+  came after the moves). The parity rule and the commit bound were found by the plan (research D3).
   Rejected: Bessel Fountain's weaker "moves within the budget" alone (a save at the target with 1 move spent on a
   six-turn level would claim a play no player made). Impact: FR-002; counterexample 4.
 - **Migration 1 → 2.** A schema 1 save (the progress alone) opens the progress's `last` level, or "pp-001" when it is
@@ -160,7 +164,8 @@ each checked read-only in the committed code on 2026-12-11:
   value is not taken modulo 4, so 4 and −1 are refused although `dialSteps` would reduce them); a fixed chamber at its
   start phase; every harmonic in its packet's `allowed` list; 0 ≤ moves ≤ budget; moves ≥
   `PhasePrismCrystal.dialSteps(level, from: level.startSetting, to: setting)` (non-nil by the checks before it); last
-  tick ≥ moves, and ≥ 1 when the outcome is not `open`. Every snapshot a play holds is a start followed by exactly its
+  tick ≥ moves, and ≥ 1 when the outcome is not `open` (refined by the plan, research D3: the parity rule of the moves
+  and last tick ≥ moves + 1 for a non-open outcome). Every snapshot a play holds is a start followed by exactly its
   moves of ±1 steps (undo and redo restore such snapshots, restart returns to the start with 0), so these checks pass
   exactly when some play reaches the saved state. Rejected: a reachability search (needless work for a closed form);
   Bessel Fountain's weaker form without the turn distance (counterexample 4 would pass). Impact: FR-002;
@@ -339,6 +344,9 @@ save stays within the size limit, and no value is a time, an identifier or free 
 - A saved `impossible` outcome: refused as an outcome mismatch on every catalog level (none is certified impossible).
 - A setting at its target with moves equal to the witness's turn count is valid; one move fewer is an invalid play.
 - A phase of exactly 3 is valid; 4 or −1 is an invalid play.
+- pp-001 (one adjustable chamber, ring of 4) at phase 2 with 2 moves: the excess over the dial distance 1 is odd, so no
+  play holds it: an invalid play; the same phase with 1 or 3 moves is valid.
+- A failed check stored with last tick equal to its moves (no tick left for the commit): an invalid play.
 - `hint.next` on an ended play or with the ladder at level 3: accepted; the ladder stays capped at 3 and the aided flag,
   once set, stays set until another level is opened (a restart keeps it).
 
@@ -352,10 +360,11 @@ save stays within the size limit, and no value is a time, an identifier or free 
   watching position, a sweep preview, the camera, the shimmer phase or the selection. It MUST be written as one JSON
   object with sorted keys and no time, identifier or device field.
 - **FR-R03G0808-002**: Restoring MUST rebuild the play at the stored state and re-check it against the catalog level:
-  one phase per chamber in 0 … 3, every fixed chamber at its start phase, one harmonic per packet in its allowed list,
-  0 ≤ moves ≤ budget, moves ≥ the fewest turns from the start setting, last tick ≥ moves (and ≥ 1 for a non-open
-  outcome), the stored outcome valid for that setting (the outcome a commit there would give, or `open`), and the
-  level open under the progress. Any failure refuses the restore with a typed reason; nothing is half-restored.
+  one phase per chamber in 0 … 3, every fixed chamber at its start phase, one harmonic per packet in its allowed list, 0
+  ≤ moves ≤ budget, moves ≥ the fewest turns from the start setting with the parity rule of the clarifications (Valid
+  moves), last tick ≥ moves (and ≥ moves + 1 for a non-open outcome), the stored outcome valid for that setting (the
+  outcome a commit there would give, or `open`), and the level open under the progress. Any failure refuses the restore
+  with a typed reason; nothing is half-restored.
 - **FR-R03G0808-003**: Migration MUST bring a schema 1 save (the R03-G08-07 progress value alone) to schema 2 without
   losing a solved, unaided, card or tutorial fact; a save newer than schema 2 MUST be refused as newer (shared store
   behaviour).
@@ -499,8 +508,9 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore): whatever the plan's copy check of Bessel Fountain's three R03-G07-08 files finds that a second
-  game would copy (proposal; none is assumed).
+- Shared (VisualCore): L1, a `PuzzleMoveResult` initializer in `VisualCoreExperience/PuzzleSession.swift`, its tests
+  (`PuzzleMoveResultTests.swift`), and its adoption in the `perform` of six earlier games' `<Game>Save.swift`
+  (Bessel Fountain, Gradient Locksmith, Color Alchemy Spires, Prism Symphony, Ripple Clockwork, Harmonic Archipelago).
 - `PhasePrism/Core/PhasePrismSolutions.swift`: Prism's kept solution and trace over the shared rules.
 - `PhasePrism/Core/PhasePrismPlay.swift` (edit): a play restored at a checked state.
 - `PhasePrism/Scene/PhasePrismSave.swift`: the codes, the catalog cache over `BundledCatalogCache`, the game type, the
