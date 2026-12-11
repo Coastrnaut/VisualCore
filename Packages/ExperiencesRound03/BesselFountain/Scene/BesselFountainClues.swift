@@ -72,37 +72,19 @@ public enum FountainClueSet {
     public static let darkening: Double = 0.45
 
     /// The mark of `state`: crownReached circle solid, crownBelow triangle stripes, crownAbove square stripes,
-    /// lidClear ring dots, lidTouched plus crosshatch, each named "<shape>, <pattern>" (the pattern word is
-    /// `CluePattern.spokenName`), for example "triangle, stripes".
+    /// lidClear ring dots, lidTouched plus crosshatch, each named "<shape>, <pattern>" by the shared
+    /// `SurfaceClueMark(shape:pattern:)` (`ClueShape.spokenName` and `CluePattern.spokenName`, R03-G08-07 lift N1,
+    /// T-R03G0807-005), for example "triangle, stripes".
     ///
     /// Range: every state; the five marks are pairwise distinct. Cost: O(1). Deterministic.
     public static func mark(_ state: FountainClueState) -> SurfaceClueMark {
-        let shape: ClueShape
-        let shapeName: String
-        let pattern: CluePattern
         switch state {
-        case .crownReached:
-            shape = .circle
-            shapeName = "circle"
-            pattern = .solid
-        case .crownBelow:
-            shape = .triangle
-            shapeName = "triangle"
-            pattern = .stripes
-        case .crownAbove:
-            shape = .square
-            shapeName = "square"
-            pattern = .stripes
-        case .lidClear:
-            shape = .ring
-            shapeName = "ring"
-            pattern = .dots
-        case .lidTouched:
-            shape = .plus
-            shapeName = "plus"
-            pattern = .crosshatch
+        case .crownReached: SurfaceClueMark(shape: .circle, pattern: .solid)
+        case .crownBelow: SurfaceClueMark(shape: .triangle, pattern: .stripes)
+        case .crownAbove: SurfaceClueMark(shape: .square, pattern: .stripes)
+        case .lidClear: SurfaceClueMark(shape: .ring, pattern: .dots)
+        case .lidTouched: SurfaceClueMark(shape: .plus, pattern: .crosshatch)
         }
-        return SurfaceClueMark(shape: shape, pattern: pattern, name: shapeName + ", " + pattern.spokenName)
     }
 
     /// The clue state of one crown side: reached → crownReached, below → crownBelow, above → crownAbove.

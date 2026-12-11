@@ -55,12 +55,10 @@ public enum ArchipelagoClueSet {
     public static let antialias: Double = 0.08
 
     /// The shape of bridge b (0-based): circle, triangle, square, diamond, star (the catalog has at most 5 bridges).
+    /// Its spoken word is the shared `ClueShape.spokenName` (R03-G08-07 lift N1, T-R03G0807-005).
     ///
     /// Range: exactly 5 distinct shapes. Cost: O(1). Deterministic.
     public static let bridgeShapes: [ClueShape] = [.circle, .triangle, .square, .diamond, .star]
-
-    /// The spoken names of ``bridgeShapes``, index for index.
-    static let bridgeShapeNames: [String] = ["circle", "triangle", "square", "diamond", "star"]
 
     /// The membrane clue cell in world units: the strip width 0.30 (`HarmonicArchipelagoSceneCompiler.stripWidth`).
     ///
@@ -77,25 +75,20 @@ public enum ArchipelagoClueSet {
     /// Range: the constant 0.5. Cost: O(1). Deterministic.
     public static let stormCellFraction: Double = 0.5
 
-    /// The clue of every storm volume: plus, crosshatched, "plus, crosshatch".
+    /// The clue of every storm volume: plus, crosshatched, "plus, crosshatch" (the shared
+    /// `SurfaceClueMark(shape:pattern:)`, R03-G08-07 lift N1, T-R03G0807-005).
     ///
     /// Range: the constant clue. Cost: O(1). Deterministic.
-    public static let storm: ArchipelagoClue = ArchipelagoClue(shape: .plus, pattern: .crosshatch,
-                                                               name: "plus, crosshatch")
-
-    /// The spoken name of `pattern`: "solid", "stripes", "dots" or "crosshatch". Cost: O(1). Deterministic.
-    static func patternName(_ pattern: CluePattern) -> String {
-        pattern.spokenName
-    }
+    public static let storm: ArchipelagoClue = ArchipelagoClue(shape: .plus, pattern: .crosshatch)
 
     /// The clue of bridge `bridge` (0 … 4) with `pattern`: ``bridgeShapes``[bridge] and the name
-    /// "<shape>, <pattern>"; nil for any other bridge index.
+    /// "<shape>, <pattern>" from the shared `SurfaceClueMark(shape:pattern:)` (`ClueShape.spokenName` and
+    /// `CluePattern.spokenName`, R03-G08-07 lift N1, T-R03G0807-005); nil for any other bridge index.
     ///
     /// Range: any index and pattern. Cost: O(1). Deterministic.
     public static func bridge(_ bridge: Int, pattern: CluePattern) -> ArchipelagoClue? {
         guard bridge >= 0, bridge < bridgeShapes.count else { return nil }
-        return ArchipelagoClue(shape: bridgeShapes[bridge], pattern: pattern,
-                               name: bridgeShapeNames[bridge] + ", " + patternName(pattern))
+        return ArchipelagoClue(shape: bridgeShapes[bridge], pattern: pattern)
     }
 
     /// The clue of the membrane of bridge `bridge` in verdict `holds`: the bridge's shape, solid when it holds,

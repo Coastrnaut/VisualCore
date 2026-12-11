@@ -49,11 +49,11 @@
   lessons (variants keep base programs byte-identical; the darkening sits after the class cap; a lifted helper adopted
   at the call site keeps names unchanged; the tap reading and element value stay, the new clause goes where no sealed
   test reads it). Expected: `git diff --quiet 75214de73..HEAD -- Packages` exits 0 (`--name baseline`). — Verified 2026-12-11: run-check baseline exit 0 (git diff --quiet 75214de73..HEAD -- Packages)
-- [ ] T-R03G0807-002 (lead) `Packages/ExperiencesRound03/Package.swift`: PhasePrismCore gains
+- [X] T-R03G0807-002 (lead) `Packages/ExperiencesRound03/Package.swift`: PhasePrismCore gains
   `.product(name: "VisualCoreScenes", package: visualCore)` if the tutorial event type needs it (as BesselFountainCore
   did); PhasePrismScene and its tests gain `VisualCoreExperience` and `VisualCoreSimulation` where missing;
   PhasePrismExperience and its tests the same; PhasePrismCoreTests gains `resources: [.copy("Fixtures")]`. Expected:
-  `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host (`--name host-build`).
+  `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host (`--name host-build`). — Verified 2026-12-11: run-check host-build exit 0 (Scene, Experience and tests gain VisualCoreExperience and VisualCoreSimulation; CoreTests gains Fixtures; Core needs no new product, amendment A4)
 
 ## Phase 2: Foundational (shared VisualCore lift N1)
 
@@ -65,15 +65,15 @@
 - [X] T-R03G0807-004 (lead) Install A; run `--name lift-host` (`swift test --package-path Packages/VisualCore
   --filter "SurfaceClueMark|ClueShapeWords"`); update the API baseline (`scripts/check_public_api.py --update`) and run
   `scripts/check_documented_api.py` on the file (`--name api-baseline`). — Verified 2026-12-11: run-check lift-host exit 0 (6 tests); api-baseline exit 0 after --update; api-documented-lift exit 0
-- [ ] T-R03G0807-005 [P] (agent H) Bessel Fountain: `FountainClueSet.mark(_:)` returns
+- [X] T-R03G0807-005 [P] (agent H) Bessel Fountain: `FountainClueSet.mark(_:)` returns
   `SurfaceClueMark(shape:pattern:)` (its switch over shape words removed); Harmonic Archipelago: its bridge marks use
   `SurfaceClueMark(shape:pattern:)` and `bridgeShapeNames` is removed or derived from `spokenName`. No name text, case,
-  sentence or pinned digest changes.
-- [ ] T-R03G0807-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
+  sentence or pinned digest changes. — Verified 2026-12-11: agent H drafts installed (Fountain mark, Archipelago bridge and storm marks through SurfaceClueMark(shape:pattern:)); retested in adopters
+- [X] T-R03G0807-006 (lead) Install H; run `--name adopters` (`swift test --package-path Packages/ExperiencesRound03
   --filter "BesselFountain|HarmonicArchipelago"`): every clue, look and guide suite unchanged, every PROBE unchanged;
   rewrite the two adopters' package manifests (`scripts/check_package_manifest.py --experience
   r03-g04.harmonic-archipelago --write` and `r03-g07.bessel-fountain`; analyze amendment A2) and run the copy detector
-  over the clue files (no shape-word table left in a game module).
+  over the clue files (no shape-word table left in a game module). — Verified 2026-12-11: run-check adopters exit 0 (665 tests in 4 bundles, no failure); r03-g04 and r03-g07 package manifests rewritten; no shape-word table left in the two clue files
 
 ## Phase 3: US1 — Learn by playing (P1)
 

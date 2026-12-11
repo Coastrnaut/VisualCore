@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|HarmonicArchipelago'",
+  "elapsed_seconds": 154.141,
+  "exit_code": 0,
+  "finished": "2026-12-11T05:29:10+00:00",
+  "gate": "R03-G08-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-07.adopters.log",
+  "log_sha256": "e5249911c65fe58d4f5ba2c1d243c10d80282fb90a6dda6471b39cc5232a0fbb",
+  "name": "adopters",
+  "started": "2026-12-11T05:26:36+00:00",
+  "timed_out": false
+}
