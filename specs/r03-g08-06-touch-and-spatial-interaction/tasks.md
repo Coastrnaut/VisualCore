@@ -173,16 +173,16 @@
   bridging, key commands, accessibility elements; a highlighted chamber, source, ring and cage within 2/255 of
   `PrismShading`; the five R03-G08-05 lit stills unchanged with nothing selected (SC-007). Expected on both runtimes
   (`--name pp-input-27`, `pp-input-26`). — Verified 2026-12-10: pp-input-27 (Prism suites all passed; the only failure was the Fountain pins, re-recorded) and pp-input-26 exit 0; every PROBE line equal between runtimes except the runtime label.
-- [ ] T-R03G0806-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
+- [X] T-R03G0806-027 (lead) Interaction transcripts on both simulator runtimes, every PROBE line equal to the host
   (`--only-testing PhasePrismSceneTests/PhasePrismInteractionTests`, `--name interaction-sim-27`,
-  `interaction-sim-26`) (SC-001, SC-006).
+  `interaction-sim-26`) (SC-001, SC-006). — Verified 2026-12-10: interaction-sim-27 and interaction-sim-26 exit 0 (29/29 each); every PROBE line equal to interaction-host-3 on both runtimes (sorted diff empty), interaction digest 84f45f7d...de0e.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0806-028 (lead) Stills: rerun T-026's still test on both runtimes with an absolute
+- [X] T-R03G0806-028 (lead) Stills: rerun T-026's still test on both runtimes with an absolute
   `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell; chamber selection, ring selection and pending preview for
   pp-001, pp-041 and pp-081 under `docs/apps/phase-prism/stills-input/ios27|ios26/` with SHA-256; `compare_stills.py` at
-  most 2/255 (SC-008).
+  most 2/255 (SC-008). — Verified 2026-12-10: stills-27 and stills-26 exit 0 wrote 9 stills each (chamber, ring, preview of pp-001, pp-041, pp-081) to docs/apps/phase-prism/stills-input/ios27|ios26 with PROBE input-still SHA-256; stills-compare-2 exit 0, worst 0/255 (byte-identical).
 - [ ] T-R03G0806-029 (lead) Docs: README (R03-G08 row, date), the VisualCore package README (the lifts),
   `docs/automatedtesting.md` (Last updated), API baseline, documented API per changed folder, package manifests of the
   changed games.

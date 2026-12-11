@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/phase-prism/stills-input",
+    "--a",
+    "ios27",
+    "--b",
+    "ios26",
+    "--ids",
+    "pp-001-chamber",
+    "pp-001-ring",
+    "pp-001-preview",
+    "pp-041-chamber",
+    "pp-041-ring",
+    "pp-041-preview",
+    "pp-081-chamber",
+    "pp-081-ring",
+    "pp-081-preview"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-input --a ios27 --b ios26 --ids pp-001-chamber pp-001-ring pp-001-preview pp-041-chamber pp-041-ring pp-041-preview pp-081-chamber pp-081-ring pp-081-preview",
+  "elapsed_seconds": 0.028,
+  "exit_code": 2,
+  "finished": "2026-12-11T04:42:29+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.stills-compare.log",
+  "log_sha256": "dca3236622d7bec6e05bbd4213c1fcbe4bd90c6dd4a69ab442710fb4dd0a28e6",
+  "name": "stills-compare",
+  "started": "2026-12-11T04:42:29+00:00",
+  "timed_out": false
+}

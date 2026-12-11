@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/phase-prism/stills-input"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-input",
+  "elapsed_seconds": 1.709,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:42:37+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.stills-compare-2.log",
+  "log_sha256": "b79622e4cc7e7dbaa2aac3238f7c56ebe84a6f18a6f516953344c75912059812",
+  "name": "stills-compare-2",
+  "started": "2026-12-11T04:42:35+00:00",
+  "timed_out": false
+}
