@@ -61,6 +61,124 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
     and Q2 (`GoldenFrameSuite` shader sources and programs) and the one regression command
     `scripts/phase_prism_regression.py`; its package part is added by this feature.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Facts checked (read-only, 2026-12-11): the ledger holds R03-G08-01 … 08 pass, R03-G08-09 pending (closing),
+R03-G08-10, X-R03-G08 and its three device gates pending, X-R03-G07 pass; `Catalog/experiences.json` lists
+`r03-g08.phase-prism` (premium, puzzle, order 58) with empty palette, capabilities and quality tiers, no content and
+`available` false; `Catalog/registrations.json` and `project.yml` do not name Phase Prism; Phase Prism has Core, Scene
+and Experience targets with lit and geometry drawings, input and guide views, but no presenter, no public entry point,
+no frame probe type, no schema-1 example, no scenario manifest and neither opt-in conformance; its core declares 13
+controls (`prism.phase [chamber 0 … 23, direction −1 … 1]`, `prism.harmonic [packet 0 … 2, direction −1 … 1]`, both
+whole ranges, then the shared tail of 11), writes snapshot schema 2 and declares four quality tiers; the play refuses
+in the order `levelEnded`, `staleTick`, `unknownControl`, `badDirection`, `fixedChamber` or `harmonicLocked`,
+`budgetExhausted`, and `nothingToUndo`, `nothingToRedo`, with the cues `shakeDial`, `lockDial`, `flashBudget` or none,
+as `r03-g08.<reason>` (`PrismCodes.codePrefix`); the shared session adds `locked`, `not-whole`, `watching`,
+`no-solution` and `watch-end`; a commit that solves ends the play, `impossible` ends it only on a level marked
+`certifiedImpossible` (none of the 100), and every other judgement is `failedCommit` (bead dim or trap lit), which
+leaves the play open, so `PhasePrismGame.end` never gives `level-failed` on a curriculum level; a save of schema 1
+restores through `PhasePrismSave.migrateOneToTwo` (the shared `PuzzleSave.migrateOneToTwo`); a witness is a curriculum
+entry's `moves: [PrismMove]` (variable `.chamber(i)` or `.harmonic(packet: p)`, direction ±1), and pp-001's is the
+one move `chamber.0 +1` (budget 5); pp-001 … pp-005, the levels the shared `ArchivedScenarioPlan` reaches
+(`reachableLevels` 5), each have one or two adjustable chambers, no fixed chamber, one packet with one allowed
+harmonic and one solving setting, and every witness move there is a phase turn; fixed chambers first appear at
+pp-022 and an adjustable harmonic at pp-041; `PhasePrismCrystal.variables` lists the adjustable packets first, then
+the adjustable chambers by (layer, lane); the curriculum's largest level has 9 chambers, 3 packets and 6 traps, its
+longest witness 10 moves, its largest budget 12; the largest curriculum scene is pp-093 (R03-G08-04 probe); the seven
+earlier round-three presenters are 776 … 1,085 lines, their entry points 38 … 46, their scenario-move files
+400 … 607 and their schema examples 35 … 39; Phase Prism's golden-frame pin table is `pins` (20 names: `vertex`,
+`backdrop-vertex` and 18 `phase-prism-<part>.frag`), where the seven earlier tables are `pinnedShaderDigests`;
+`scripts/phase_prism_regression.py` has no package part yet; the package-manifest experience table and the release
+check have no Phase Prism row, and the device-row script finds every input from the experience id.
+
+Answered autonomously under the owner's standing delegation (CLAUDE.md rule 7), safest well-supported option each
+time, following R03-G07-10 and the owner's reuse ruling of 2026-12-03.
+
+- Q: Should Phase Prism's presenter copy an earlier game's presenter code? → A: no. It is built on the shared
+  presenter pieces unchanged (Q1 … Q8 and S1 … S7 of R03-G06-10, B1 … B3 of R03-G07-10), and a read-only comparison
+  of the seven earlier presenters, entry points, scenario-move files, schema examples and presenter, fault and
+  scenario tests (at plan; names removed, comments skipped) finds what they still each hold as game-independent code;
+  anything found in two or more is lifted into the shared packages and the earlier games adopt it with their scenario
+  manifests, presenter tests, probes, pins and saves byte-identical; if nothing is found, the plan records the
+  comparison and lifts nothing. Phase Prism supplies only its drawings (`PhasePrismLitDrawing` with the
+  `PhasePrismGeometryDrawing` fallback), views, summary words and moves; the entry point stays per game, since the
+  registry names each `make`. A piece only Phase Prism needs (the open-ended Failure analog, Q2) stays game code.
+  Rejected: an eighth copy (owner reuse ruling); a lift with one user (no second game would adopt it). Impact:
+  FR-R03G0810-002, 012; SC-R03G0810-006.
+- Q: Which Phase Prism moves play each archived analog? → A: a move is `prism.phase [c, d]` for `.chamber(c)` and
+  `prism.harmonic [p, d]` for `.harmonic(packet: p)`. The nudge is the level's first witness move f (legal from the
+  start by construction) and the nudge back its inverse (same dial, opposite direction); a win is the certified
+  witness's moves at steps 0, 1, 2, … then `play.commit`, `level-solved` (S1 `playWitness`); Gesture is the same moves
+  0 steps apart; the iOS compatibility analog plays the witness's moves stably sorted by (dial kind in the puzzle's
+  order, harmonic before phase, then index) through B3 `orderedIfLegal`, then `play.commit`; the sweep alternates f
+  and its inverse while the budget allows (B2 `sweepFirstPair`); Undo/redo ends with `play.redo` refused
+  `r03-g08.nothingToRedo`; Replay watches the kept solution and ends with `watch.step` refused `r03-g08.watch-end`.
+  Failure: no curriculum level can end `level-failed`, so the analog takes B2's first pair whose move leaves the
+  crystal unsolved from the start (f's pair first; one always exists on pp-001 … pp-005, where the start is unsolved
+  and one setting solves), alternates it over the whole remaining budget (S2 `sendAlternating`), sends `play.commit`
+  (accepted, a `failedCommit`, the play open, no outcome) and then the pair's move once more, refused
+  `r03-g08.budgetExhausted`. The injections are `prism.phase [c, 2]` (zero tick: a direction beyond −1 … 1),
+  `prism.phase [c, 0.5]` (NaN payload: JSON carries no NaN; refused `r03-g08.not-whole`), `prism.phase [−1, 1]`
+  (negative parameter), and `prism.phase [24, 1]`, `prism.phase [n, 1]` and `prism.harmonic [m, 1]` (excess object
+  index; n the level's chamber count, at most 9, and m its packet count, refused `r03-g08.unknownControl`, or out of
+  range when m = 3), with c the nudge's chamber. The rejection scenario plays on pp-001 and pins only refusals: values
+  outside the declared ranges, fractional values (`r03-g08.not-whole`), wrong value counts, `prism.harmonic [0, 1]`
+  (`harmonicLocked`: pp-001's packet has one allowed harmonic), direction 0 (`badDirection`), `prism.phase [1, 1]` and
+  `prism.harmonic [1, 1]` (`unknownControl`), nothing to undo or redo, a locked `level.open` and watching without a
+  kept solution (`no-solution`). Left out, with the reason: `fixedChamber` (no fixed chamber on pp-001 … pp-005; the
+  core tests of R03-G08-01 and 08 prove it), `budgetExhausted` (pinned by the Failure analog), `levelEnded` (needs a
+  solved level first) and `staleTick` (the engine stamps the step index). Every timing is in engine steps. Rejected:
+  the shared `failOnFirstUnsolvedPair` or `spendAndFail` (both require `level-failed` and would break the build);
+  marking a level impossible (changes the sealed curriculum). Impact: FR-R03G0810-005; SC-R03G0810-002.
+- Q: Which snapshot example and scenario manifest does the candidate carry? → A: one schema-1 example on the shared
+  `SchemaOneExampling` defaults (S4): `PhasePrismExperienceCore` supplies the id `r03-g08.phase-prism`, the seed 0 and
+  the payload `PrismProgress.fresh.encoded()` (the R03-G08-07 progress object `migrateOneToTwo` accepts), which
+  restores to pp-001 at its start setting (0 moves, tick 0, `open`), not aided, with the standard settings and no kept
+  solutions, so its digest equals a fresh preparation's; without it the X follow-through app model tests fail
+  (schema 2 > 1). The premium lock goes through the shared paths unchanged (`locked-without-entitlement`,
+  `opens-with-entitlement`, the UI test with `-uitestEntitlement premium`, an app unit test without it). The manifest
+  is built by the shared `ArchivedScenarioBuilder` over `PhasePrismScenarios: ArchivedScenarioMoving`, on
+  `ArchivedScenarioPlan(gameCode: "R03-G08", levelPrefix: "pp", seeds:)` with the 80 archived seeds verbatim (round3.md
+  lines 9482 … 9561) and the cases F001 … F050 (lines 9566 … 9615): 141 scenarios (9 standard, `full-playthrough` over
+  pp-001 … pp-003, `hero`, 80 acceptance, 50 fault), row r on level (r − 1) mod 5 + 1, case f on (f − 1) mod 5 + 1
+  after 9 · f ticks, every expectation derived by play from seed 0 and written by the scenario tests with
+  `UPDATE_SCENARIO_MANIFEST=1`. Rejected: a game-specific lock check (duplicates E-15's shared gate); scenarios on the
+  archived level numbers (the checked restore refuses a locked level); hand-written expectations. Impact:
+  FR-R03G0810-003, 005, 011; SC-R03G0810-001, 002.
+- Q: Which device rows cover the six open device tasks? → A: eight rows in Bessel Fountain's pattern: PP-D1 launch,
+  first frame and the premium lock; PP-D2 frame time and memory per tier, the pp-093 scene (the largest) included
+  (T-R03G0804-016, T-R03G0805-020, T-R03G0809-040); PP-D3 memory, thermal state and the 30-minute stress session on D3
+  only (T-R03G0805-020, T-R03G0809-040); PP-D4 touch latency, the sweep feel of the dials, VoiceOver and the hardware
+  keyboard (T-R03G0806-031); PP-D5 tutorial with VoiceOver and Dynamic Type at the largest size in the level list,
+  manual and non-gating (T-R03G0807-024, T-R03G0806-031); PP-D6 progress across a real termination and relaunch
+  mid-level and airplane-mode play to level 100 (T-R03G0808-023); PP-D7 the playthrough of levels 1–3 and watching a
+  kept solution (T-R03G0808-023); PP-D8 packet, ring and cage clues with Differentiate Without Color, Reduce Flashing,
+  Reduce Motion, the portrait first view on the phone and the look on device screens (T-R03G0807-024,
+  T-R03G0805-020). Every row is "pending device campaign" until after ImplementationLock-100, on D1, D2, D3 in that
+  order; D3 stays on iPadOS 26.5. On the simulator the caps are zero live GL objects after teardown, presenter memory
+  growth under 2 MiB over 12 open/close cycles and the isolated 16 MB bound of R03-G08-09; on D3 no number is claimed
+  (PP-D2, PP-D3 measure it; the core's tier 0 … 3 is the only lever). A lit drawing that cannot prepare or draw sets
+  `fallbackReason`, releases its GPU objects and hands drawing to `PhasePrismGeometryDrawing`; play and digests go on,
+  the guide notes the fallback while clues are on, no probe is declared, and a presenter test forces it through the
+  setup seam. The package-manifest script learns Phase Prism by one more experience-table row (the six target
+  folders and the scenario manifest, `Core/Resources/PhasePrismCurriculum.json`, the shader table `pins` of
+  `PhasePrismGoldenFrameTests` with its 20 names, output under `docs/apps/phase-prism/`); the device-row script needs
+  no change. Rejected: device numbers inferred from simulator runs (rule 9); a blank frame or second renderer on
+  fallback (rule 4). Impact: FR-R03G0810-004, 007 … 010; SC-R03G0810-003, 004, 005.
+- Q: What do the two opt-in conformances need? → A: one empty extension each, no member, no digest or text change.
+  `QualityTierReading` (VisualCoreExperience) requires only `var qualityTier: Int { get }`, which
+  `PhasePrismExperienceCore` already has (`public private(set)`, 0 … 3, `qualityTiers` 4); the default
+  `drawTier(lookCount:)` then clamps it to the look table; the file goes in the Scene target, beside the core.
+  `PuzzleTutorialText` requires `associatedtype Rules: LevelProgressRules`, `static func restore(step: Int) ->
+  TutorialContractProgress`, `static func instruction(progress:levelID:enabled:) -> String?` and `static func
+  ideaCard(levelID:progress: LevelProgress<Rules>, enabled:) -> String?`; `PrismTutorial` (public enum, Core target)
+  declares all three with those signatures, and `Rules` is inferred as `PrismLevelRules` from `ideaCard`'s
+  `PrismProgress` (`LevelProgress<PrismLevelRules>`). `PhasePrismCore` already depends on `VisualCoreExperience`
+  (R03-G08-09), so `Package.swift` does not change. Rejected: presenter-local tier and tutorial wiring (copies the
+  shared guide state). Impact: FR-R03G0810-002, 004.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Phase Prism opens inside the one app (Priority: P1) 🎯
@@ -165,11 +283,16 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   a test step, and the package manifest check names the changed files.
 - A scenario's entry names a control the core does not declare → the manifest test fails before the runner sees it.
 - The phase dial of a fixed chamber, or the harmonic dial of a packet with one allowed harmonic, is stepped → the core
-  refuses it (`fixedChamber`, `harmonicLocked`); the `rejection` scenario pins both (fixed chambers first appear at
-  pp-022, a one-harmonic packet beside a free one at pp-062).
+  refuses it (`fixedChamber`, `harmonicLocked`); the `rejection` scenario pins `harmonicLocked` on pp-001 (its one
+  packet has one allowed harmonic); `fixedChamber` is left out of the manifest, since no level the scenarios reach
+  (pp-001 … pp-005) has a fixed chamber (the first is pp-022), and stays proved by the core tests.
 - A reordered list of witness turns → every turn is legal in any order (phases wrap on the ring of 4, harmonics cycle
-  in the sorted allowed list; only the budget limits steps), but the scenario builder still keeps the witness's own
-  order, recorded in the scenario's entries, never decided at replay.
+  in the sorted allowed list; only the budget limits steps), so the iOS compatibility analog plays the witness sorted
+  by (dial kind, index) through the shared `orderedIfLegal`, which still checks every step and falls back to the
+  witness's own order; the order is recorded in the scenario's entries, never decided at replay.
+- A failed Check never ends a curriculum level (`failedCommit` leaves the play open; `impossible` only on a level
+  marked `certifiedImpossible`, and none is) → the Failure analog spends the budget, commits with no outcome and pins
+  the next dial step refused `r03-g08.budgetExhausted`; it never expects `level-failed`.
 - A step lands between two witness ticks → scenarios use the witness's own ticks, so a replay never depends on frame
   timing.
 - A step of direction 0 → refused (`badDirection`) with an unchanged digest; a chamber or packet the level lacks →
@@ -197,31 +320,37 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - **FR-R03G0810-002**: The package MUST expose a public entry point with the catalog id `r03-g08.phase-prism` and a
   factory with the registry's parameter list (id, storage, reduce motion, reduce flashing) returning an experience
   whose presenter adapts the existing scene compiler, lit and geometry drawings, input and guide views to the shared
-  experience host.
+  experience host on the shared presenter pieces unchanged; the core MUST opt in to `QualityTierReading` and
+  `PrismTutorial` to `PuzzleTutorialText`, each an empty extension that adds no member.
 - **FR-R03G0810-003**: The app's registry MUST list Phase Prism among the candidates (with its scenario manifest, a
-  snapshot example for every schema below the current one — schema 1 — and opening seed 0) and MUST NOT list it among
-  the integrated experiences; the catalog keeps it unavailable.
-- **FR-R03G0810-004**: The presenter MUST draw at the core's quality tier, declare frame probes the drawn frame
-  shows, speak a summary naming the level, the chambers, the packets, the target rings and traps, the moves and the
-  outcome, and release every GPU resource at teardown and at a memory warning.
+  snapshot example for every schema below the current one — schema 1, the fresh `PrismProgress` through the shared
+  `SchemaOneExampling` defaults, restoring to the fresh preparation's digest — and opening seed 0) and MUST NOT list
+  it among the integrated experiences; the catalog keeps it unavailable.
+- **FR-R03G0810-004**: The presenter MUST draw at the core's quality tier (`drawTier(lookCount:)`), declare frame
+  probes the drawn frame shows (none on the fallback frame), speak a summary naming the level, the chambers, the
+  packets, the target rings and traps, the moves and the outcome, hand drawing to `PhasePrismGeometryDrawing` with
+  unchanged digests when the lit drawing sets `fallbackReason`, and release every GPU resource at teardown and at a
+  memory warning.
 - **FR-R03G0810-005**: The scenario manifest MUST contain the nine standard scenarios, `full-playthrough`, `hero`,
   `acceptance-01` … `acceptance-80` (rows R03-G08-S001 … S080) and `fault-01` … `fault-50` (cases F001 … F050), each
-  with its seed, its control entries and its expected digests, generated from the core and committed; the GL side of
-  each fault case MUST be exercised by presenter simulator tests named after the case.
+  with its seed, its control entries and its expected digests, generated from the core and committed, each row and
+  case on level (n − 1) mod 5 + 1 with the analog moves of Clarifications Q2 (the Failure analog ending open with
+  `r03-g08.budgetExhausted`, never `level-failed`); the GL side of each fault case MUST be exercised by presenter
+  simulator tests named after the case.
 - **FR-R03G0810-006**: `Catalog/registrations.json` MUST hold Phase Prism's entry: capabilities, four quality tiers
   (`level-0` … `level-3`), a palette taken from the look table, content (curriculum digest and 100 levels), the
   manifest path, no permissions and a summary of at most 300 characters; the catalog build MUST fill the catalog's
   empty fields from it.
 - **FR-R03G0810-007**: `docs/apps/phase-prism/package-manifest.json` MUST list the sha256 of every tracked file of
-  the Phase Prism target directories and of the scenario manifest, plus the curriculum digest and the 20 shader pins,
-  sorted by path.
+  the Phase Prism target directories and of the scenario manifest, plus the curriculum digest and the 20 shader pins
+  read from the `pins` table of `PhasePrismGoldenFrameTests`, sorted by path.
 - **FR-R03G0810-008**: The package manifest check MUST recompute the manifest and fail naming every `changed`,
   `missing` or `unlisted` path; it MUST run in the release check and as the `package` part of the game's regression
   command.
 - **FR-R03G0810-009**: `docs/apps/phase-prism/device-rows.json` and `device-campaign.md` MUST define rows PP-D1 …
-  PP-D8 on D1, D2, D3 in that order (the 30-minute stress session on D3 only), covering the six open device tasks,
-  launch and first frame, and the premium lock, each "pending device campaign", with owner steps written as
-  owner-only.
+  PP-D8 on D1, D2, D3 in that order (the 30-minute stress session on D3 only), covering the six open device tasks as
+  mapped in Clarifications Q4, launch and first frame, and the premium lock, each "pending device campaign", with
+  owner steps written as owner-only; D3 stays on iPadOS 26.5.
 - **FR-R03G0810-010**: The device-row check MUST accept `r03-g08.phase-prism` with its rules unchanged, and
   `release_check.py` MUST run it as `device-rows-r03-g08`; the script tests MUST pass the real definition and fail
   each planted defect by name.
@@ -329,6 +458,11 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - **Archived scenario plan, scenario script and archived scenario builder** (shared, used unchanged): the game's id
   prefix, level prefix and 80 seeds; the step index and entries; the manifest assembly, the nine standard scenarios
   and the condition and fault dispatch over the game-moves protocol.
+- **Prism scenario game** (`PhasePrismScenarios`, game code): the moves of Clarifications Q2 over the witness
+  `moves: [PrismMove]`, the move pairs (f's first), the sorted compatibility order, the open-ended Failure analog and
+  the injection lists; the frame probes the `hero` and Graphics scenarios expect.
+- **Schema-1 example**: the id `r03-g08.phase-prism`, seed 0 and the fresh `PrismProgress` bytes, through the shared
+  `SchemaOneExampling` defaults.
 - **Shared presenter pieces** (used unchanged, plus any lifted at plan): what the earlier presenters hold as
   game-independent code; each game supplies its drawings, views, words and moves.
 - **Package manifest**: schema, experience, files (path, sha256), curriculum digest, shader pins.
@@ -366,10 +500,10 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
   point (20 lines, 12 differing from Gradient Locksmith's), shell test (83 lines, all differing) and fault tests (197
   lines, 180 differing) to be game code; the presenter's game-independent steps are already shared. Whether any
   further body is a lift is a plan decision (proposal).
-- Proposed one-line opt-ins, not lifts: `QualityTierReading` on `PhasePrismExperienceCore` (it already holds
-  `qualityTier` and `qualityTiers` 4) and `PuzzleTutorialText` on `PrismTutorial` (it already declares
-  `restore(step:)`, `instruction(progress:levelID:enabled:)` and `ideaCard(levelID:progress:enabled:)`), as Bessel
-  Fountain did; the plan confirms that the signatures fit.
+- One-line opt-ins, not lifts (Clarifications Q5): `QualityTierReading` on `PhasePrismExperienceCore` (it already
+  holds `qualityTier` and `qualityTiers` 4) and `PuzzleTutorialText` on `PrismTutorial` (it already declares
+  `restore(step:)`, `instruction(progress:levelID:enabled:)` and `ideaCard(levelID:progress:enabled:)` with the
+  protocol's signatures, `Rules` inferred as `PrismLevelRules`), as Bessel Fountain did; no `Package.swift` change.
 - The open device tasks of R03-G08-01 … 09 are exactly six: T-R03G0804-016 (frame time and memory of the largest
   curriculum scene, pp-093), T-R03G0805-020 (lit GPU time per tier, thermal behaviour, the look), T-R03G0806-031
   (touch latency, sweep feel, VoiceOver, hardware keyboard), T-R03G0807-024 (tutorial with VoiceOver, Dynamic Type,
@@ -378,15 +512,8 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
   tier).
 - X-R03-G08 (a later gate) runs the full verification, makes the candidate available and flips the catalog flag; its
   follow-through adds Phase Prism's opening seed to the app model tests' set.
-- Facts checked at specify (read-only, 2026-12-11): `Catalog/experiences.json` lists `r03-g08.phase-prism` (premium,
-  puzzle, order 58) with empty palette, capabilities and quality tiers, no content and `available` false;
-  `Catalog/registrations.json` has no entry for it; `ExperienceRegistry.candidates` is empty (Bessel Fountain is
-  integrated, X-R03-G07 pass); `project.yml` does not link Phase Prism; Phase Prism has Core, Scene and Experience
-  targets with lit and geometry drawings, input and guide views, but no presenter, no public entry point, no frame
-  probe type, no schema-1 example and no scenario manifest; its core declares 13 controls (`prism.phase`,
-  `prism.harmonic`, then the shared tail), writes snapshot schema 2 and declares four quality tiers;
-  `scripts/phase_prism_regression.py` has no package part yet; the package-manifest and device-row tables and the
-  release check have no Phase Prism row.
+- `ExperienceRegistry.candidates` is empty (Bessel Fountain is integrated, X-R03-G07 pass); the other facts checked
+  are listed under Clarifications, session 2026-12-11.
 
 ## Source provenance
 
@@ -408,7 +535,8 @@ documentation check pass as `run-check` attestations; Spec Kit converged; the ga
 - `Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScenarios.swift` (the game's moves and frame probes)
 - `Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismSchemaExample.swift` (schema-1 example)
 - `Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismExperienceCore+QualityTier.swift`,
-  `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismTutorial+Text.swift` (conformances)
+  `Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismTutorial+Text.swift` (conformances, one empty extension
+  each; no `Package.swift` change)
 - `Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`
 - `Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift`
 - `Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismPresenterTests.swift`,
@@ -416,7 +544,8 @@ documentation check pass as `run-check` attestations; Spec Kit converged; the ga
 - `Apps/VisualCore/Tests/Unit/PhasePrismCandidateTests.swift`, `Apps/VisualCore/Tests/UI/PhasePrism/` (the UI test)
 - `docs/apps/phase-prism/package-manifest.json`, `device-rows.json`, `device-campaign.md`
 - edits (not new files): `project.yml`, `Catalog/registrations.json`, the app registry, the real-catalog
-  registrations list, the script tests' linked products, the package-manifest experience table, `release_check.py`
+  registrations list, the script tests' linked products, the package-manifest experience table (shader table
+  `pins`), `release_check.py`
   (package, device-row and UI chunk steps) and the regression command's `package` part
 - shared: every piece lifted at plan, if the copy check finds any, in `Packages/VisualCore` or
   `Packages/VisualCoreRendering` with its tests; the earlier games' files reduced to their game parts
