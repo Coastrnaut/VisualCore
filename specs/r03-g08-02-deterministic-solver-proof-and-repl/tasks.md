@@ -120,9 +120,9 @@
 - [X] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-10: reference-1 exit 0 (3 steps), reference-2 exit 0 (4 steps)
 - [ ] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
   R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
-- [ ] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
+- [X] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`, analysis
-  A1), never while a host chunk of another check runs.
+  A1), never while a host chunk of another check runs. — Verified 2026-12-10: script-tests exit 0 (run alone); baseline-host exit 0 (full VisualCore host suite after e69cde36b, analysis A1)
 - [ ] T-R03G0802-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
