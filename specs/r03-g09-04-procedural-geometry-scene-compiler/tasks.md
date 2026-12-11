@@ -24,11 +24,11 @@
     `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlinePolarTests.swift`.
 - **Fixtures:** the stored curriculum of R03-G09-03 (`PolarWaveglassCurriculum.load()`, digest pinned there; no new
   seed); hand-built levels with literal lenses, gates and shards: pw-001's shape (1 lens, 1 gate, no shard); two lenses
-  of equal petals and amplitude with twists 12 ÷ petals apart (a constant rim, no crest); pw-033 at its start (a
-  plateau at gate 0's spoke 1); a gate window lo = hi; two shards on one sector with touching bands (10 … 20 and
-  20 … 30); a fixed lens (one allowed petals, one allowed amplitude, twist fixed) and an adjustable one; a
-  `certifiedImpossible` level; the rules maximum (analysis A1: base 255; 4 lenses at 6 petals with amplitudes 4, 4, 4,
-  3 (Σ 15, the most the radius floor allows); lens 0 adjustable in petals 1 … 6, amplitude 1 … 4 and twist, lens 1
+  of equal petals and amplitude with twists 12 apart (implement: the table term negates, a constant rim, no crest);
+  pw-033 at its start (a plateau at gate 0's spoke 1); a gate window lo = hi; two shards on one sector with touching
+  bands (10 … 20 and 20 … 30); a fixed lens (one allowed petals, one allowed amplitude, twist fixed) and an adjustable
+  one; a `certifiedImpossible` level; the rules maximum (analysis A1: base 255; 4 lenses at 6 petals with amplitudes 4,
+  4, 4, 3 (Σ 15, the most the radius floor allows); lens 0 adjustable in petals 1 … 6, amplitude 1 … 4 and twist, lens 1
   in twist, lens 2 in petals, lens 3 fixed: 576 · 24 · 6 = 82,944 settings, within the core's 1,000,000 cap; 12 gates;
   24 shards, one per sector); synthetic small budgets for the fallback. No random draw is used; every test is
   deterministic.
@@ -82,7 +82,7 @@
 - [X] T-R03G0904-006 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MeshOutline.polar` line as
   the tool writes it; `--name api` (`python3 scripts/check_public_api.py`); the VisualCore README's VisualCoreScenes
   row names `MeshOutline.polar`. — Verified 2026-12-11: baseline +1 line (MeshOutline.polar); run-check api exit 0; VisualCore README note
-- [ ] T-R03G0904-007 [P] (agent A) `Scene/PolarWaveglassScene.swift`: `PolarPartKind` (frame, disk, rim, lens, gates,
+- [X] T-R03G0904-007 [P] (agent A) `Scene/PolarWaveglassScene.swift`: `PolarPartKind` (frame, disk, rim, lens, gates,
   shards), `PolarColorRole`, `PolarRimRecord` {radii, crests}, `PolarLensRecord` {lens, petals, amplitude, twist,
   petalsAdjustable, amplitudeAdjustable, twistAdjustable}, `PolarGateRecord` {gate, spoke, lo, hi, radius, crest,
   holds}, `PolarShardRecord` {shard, sector, lo, hi, low, high, crossed}, `PolarScenePart` {kind, index, role, mesh},
@@ -90,14 +90,14 @@
   3, 2, 1), or the probe's corrected rows), `PolarWaveglassSceneError` (`reasonCode` "r3-g09.scene"; cases `.tier`,
   `.setting(reason:)`, `.budget(tier:vertices:)`, `.mesh(part:reason:)`; conforms to `SceneBudgetFailure`) and
   `PolarSceneSnapshot` (digest computed on read, research D4, ending with the "judgement <text>" line), exactly per
-  the contract. Run with T-009.
+  the contract. Run with T-009. — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part,
 crest-bead, post and band counts.
 
-- [ ] T-R03G0904-008 [P] [US1] (agent B) Tests first in `SceneTests/PolarWaveglassSceneTests.swift`:
+- [X] T-R03G0904-008 [P] [US1] (agent B) Tests first in `SceneTests/PolarWaveglassSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes (`PolarWaveglassCurriculum.load()`, entry `level.startSetting` and
     `target`); parts in the order frame, disk, rim, lenses 0 … L − 1, gates, shards (only when the level has shards)
     (SC-001);
@@ -116,43 +116,43 @@ crest-bead, post and band counts.
   - `recordsEqualTheRim`: rim, lens, gate and shard records and the judgement equal `radii`, `readout`, the setting
     and `judge` at start and target of every level (US4 AC3);
   - `oneStepChangesOnlyItsParts`: a step of one lens's dial leaves the frame, the gates, the shards and every other
-    lens mesh equal (US1 AC3).
-- [ ] T-R03G0904-009 [US1] (agent A) `Scene/PolarWaveglassSceneCompiler.swift` `compile` per research D2 … D4, D6 and
+    lens mesh equal (US1 AC3). — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
+- [X] T-R03G0904-009 [US1] (agent A) `Scene/PolarWaveglassSceneCompiler.swift` `compile` per research D2 … D4, D6 and
   the contract: validation order of D6; frame hub and spoke marks; disk from `MeshOutline.polar` and
   `Mesh.extrusion`; rim tube and crest beads; lens centre or lock, pointer, petal and amplitude marks; gate posts;
-  shard bands from `MeshOutline.annularSector`; records from the rim. Run `--name host-scene` with T-008.
+  shard bands from `MeshOutline.annularSector`; records from the rim. Run `--name host-scene` with T-008. — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0904-010 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
+- [X] T-R03G0904-010 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
   `try FamilyBudget.round3(.waveMathematics, tier:)`; tier 3 strictly fewer vertices than tier 0 with the same parts,
   crest beads, posts and bands and the same 24 spoke points; prints `PROBE tier3-ratio <max>`) (SC-002);
   `overBudgetStepsDown` (a budget just below the tier-0 count gives `detailTier` 1 with the same parts and records);
-  `tooSmallBudgetIsRefused` (100 vertices gives `.budget`, reason code "r3-g09.scene").
-- [ ] T-R03G0904-011 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  `tooSmallBudgetIsRefused` (100 vertices gives `.budget`, reason code "r3-g09.scene"). — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
+- [X] T-R03G0904-011 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: PolarWaveglassSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`,
-  `vertexCount` and `drawCalls`.
+  `vertexCount` and `drawCalls`. — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the hand-built edge levels validates closed.
 
-- [ ] T-R03G0904-012 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
+- [X] T-R03G0904-012 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
   with the fixtures of the header at start and every one-move setting on tiers 0 … 3 (smallest: 5 parts; rules
   maximum: 9 parts within tier 3's budget; the constant rim with no crest bead; the lo = hi post of length 0.12; the
-  touching bands; the `certifiedImpossible` level with judgement "impossible").
-- [ ] T-R03G0904-013 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
-  `SceneMeshBuild.closed` for every part.
+  touching bands; the `certifiedImpossible` level with judgement "impossible"). — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
+- [X] T-R03G0904-013 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
+  `SceneMeshBuild.closed` for every part. — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G0904-014 [P] [US4] (agent B) Tests:
+- [X] T-R03G0904-014 [P] [US4] (agent B) Tests:
   - `digestsArePinned`: pw-001, pw-021, pw-041, pw-061, pw-081 at their target settings, tier 0; prints
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerMove`: pw-061's stored `moves` applied with `PolarWaveglassPuzzle.apply` give an equal
@@ -170,11 +170,11 @@ compile; refusals.
     the allowed list, an amplitude outside it, a twist of 24 and a moved fixed twist each throw with "r3-g09.scene"
     in the order of research D6 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the probe's largest curriculum scene,
-    tier 0 (SC-008; printed only).
-- [ ] T-R03G0904-015 [US4] (agent A) `PolarSceneCache` (research D7, with the 256-part cap), the digest (D4), bounds via
-  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0904-016 (lead) Run `--name host-scene` twice (`host-scene`, `host-scene-a2`), pin the 5 digests, then
-  `--name host-scene-r2` with them.
+    tier 0 (SC-008; printed only). — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
+- [X] T-R03G0904-015 [US4] (agent A) `PolarSceneCache` (research D7, with the 256-part cap), the digest (D4), bounds via
+  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-11: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (24 tests)
+- [X] T-R03G0904-016 (lead) Run `--name host-scene` twice (`host-scene`, `host-scene-a2`), pin the 5 digests, then
+  `--name host-scene-r2` with them. — Verified 2026-12-11: host-scene and host-scene-a2 digests equal; 5 pinned; host-scene-r2 exit 0
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 
