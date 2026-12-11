@@ -150,6 +150,51 @@ Fountain's R03-G07-08 decisions where the game does not differ):
   `r03-g08.save.badSolution`; the reconciling decode, which the shell uses, drops and counts it, keeps the level solved
   and replays the survivors. Impact: FR-006; US3/AC4; counterexample 3.
 
+### Session 2026-12-11
+
+Answered autonomously under the owner's standing delegation (recommended option first, existing project patterns),
+each checked read-only in the committed code on 2026-12-11:
+
+- Q: In what exact form is "a setting and moves the rules can reach" checked on restore? → A: In closed form against
+  the level alone: phase count = chamber count and harmonic count = packet count; every phase in 0 … 3 (the saved
+  value is not taken modulo 4, so 4 and −1 are refused although `dialSteps` would reduce them); a fixed chamber at its
+  start phase; every harmonic in its packet's `allowed` list; 0 ≤ moves ≤ budget; moves ≥
+  `PhasePrismCrystal.dialSteps(level, from: level.startSetting, to: setting)` (non-nil by the checks before it); last
+  tick ≥ moves, and ≥ 1 when the outcome is not `open`. Every snapshot a play holds is a start followed by exactly its
+  moves of ±1 steps (undo and redo restore such snapshots, restart returns to the start with 0), so these checks pass
+  exactly when some play reaches the saved state. Rejected: a reachability search (needless work for a closed form);
+  Bessel Fountain's weaker form without the turn distance (counterexample 4 would pass). Impact: FR-002;
+  counterexamples 2 and 4; Edge Cases (phase, moves).
+- Q: What does the restored game show for the selection, a pending sweep, the camera, the hint ladder and the
+  shimmer, and how are the two persistence stills drawn? → A: No selection, no pending turn, the authored first view of
+  R03-G08-07 (the `PhasePrismInteraction` camera at the current aspect), hint ladder level 0 with the saved aided flag,
+  and the shimmer at the caller's frame time (presentation, kept out of every digest by R03-G08-06). The stills are
+  drawn by the R03-G08-05 lit drawing at 390 × 844 from that first view, clues off, Reduce Motion and Reduce Flashing
+  off, the highest quality tier, frame time 0, once from the state before saving and once from the restored (or
+  watched) state; the PNGs must be byte-equal within a runtime and within 2/255 per channel across runtimes, and are
+  written with `SHA256SUMS` to `docs/apps/phase-prism/stills-persistence/`. Rejected: saving the camera, selection or
+  shimmer phase (presentation in the save); comparing digests only (it would not prove the renderer draws the
+  restored truth). Impact: FR-001, FR-004; SC-R03G0808-008.
+- Q: Which step lists build the out-of-moves and failed-check states of US1? → A: Named, reproducible lists: out of
+  moves is pp-001 with chamber 0 turned −1 five times (phase 1 → 0 → 3 → 2 → 1 → 0; 5 of 5 moves, open, not the target
+  phase 2); a failed check on a dim bead is pp-001's witness (chamber 0 +1), one more chamber 0 +1, then a commit
+  (`failedCommit beadDim:0,2,0,8/16`, the catalog contrast); a failed check on a lit trap is pp-021 from its start
+  with chamber 1 turned −1, then a commit (`failedCommit trapLit …`, the very play R03-G08-07's feedback tests pin with
+  "Packet 1 lights the trap at layer 2, lane 1 with 16 of 16"); solved is pp-021's witness, then a commit. The host
+  test asserts each outcome's kind before saving. Rejected: hand-written settings (they could show a state no play
+  reaches). Impact: US1; SC-R03G0808-001.
+- Q: Which experience snapshot schema does the game write, and where is its schema 1 example registered? → A: Schema 2
+  through `PuzzleSave` (the progress-only schema 1 migrates by the shared 1 → 2 step); the registered schema 1 example
+  that the app's migration check restores belongs to the integration packaging gate R03-G08-10, as Bessel Fountain's
+  did at R03-G07-10, and is not built here. Rejected: registering it now (the app registry does not link the
+  experience before X-R03-G08). Impact: FR-003; Exit gates.
+- Q: Does the shared 65,536-byte save limit hold Phase Prism, or does it need a per-game value? → A: It holds; Phase
+  Prism declares no `maxSaveBytes`. The largest honest save keeps 100 solutions spending every budget (681 turns and
+  100 commits, each turn at most `{"phase":{"chamber":8,"direction":-1,"tick":13}}`), about 39,000 bytes of kept
+  solutions by a count over the catalog, plus the progress of 100 solved levels and one play; the host test measures
+  the exact bytes and asserts ≤ 65,536. Rejected: declaring 131,072 like Bessel Fountain (no need; a larger limit only
+  widens what a damaged file may hold). Impact: FR-011; SC-R03G0808-006; Edge Cases (size).
+
 ## Product meaning
 
 A player who paid once can leave Phase Prism at any moment (a call, a swipe home, the system ending the app) and come
@@ -173,9 +218,8 @@ witness turn, harmonic forward); a backward chamber turn (pp-002 after both witn
 committed); the largest crystal (pp-096 after 4 witness turns: 8 chambers, 6 lanes, 8 layers); out of moves (pp-001 with
 chamber 0 turned −1 five times: 5 of 5 moves, open, not solving); a failed check on a dim bead (pp-001's witness, one
 more chamber 0 +1, then a commit: `failedCommit beadDim:0,2,0,8/16`, the catalog contrast); a failed check on a lit trap
-(pp-021's witness, then chamber 1 turned −1, then a commit, expected `failedCommit trapLit …`; the step list is
-confirmed or replaced in clarify); solved (pp-021's witness, then a commit); all 100 solved; aided by hint level 3; and
-with tutorial and clue settings changed.
+(pp-021 from its start with chamber 1 turned −1, then a commit: `failedCommit trapLit …`); solved (pp-021's witness,
+then a commit); all 100 solved; aided by hint level 3; and with tutorial and clue settings changed.
 
 **Acceptance Scenarios**:
 
