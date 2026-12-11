@@ -164,7 +164,7 @@ The deterministic fixtures are:
   - a chamber of arm 0 and one of arm 3;
   - a fixed chamber and an adjustable one;
   - a three-packet level with two packets lighting one facet;
-  - a facet of intensity 1/4^8;
+  - a dim facet of intensity 1/64 (analysis A1);
   - a `certifiedImpossible` level;
   - the rules maximum (6 lanes, 8 layers, 24 chambers, 3 packets with 8 beads each, 12 traps).
 
@@ -224,3 +224,9 @@ commits. Lessons applied from R03-G03-04 … R03-G07-04:
 ## Complexity Tracking
 
 None.
+
+## Amendments after analysis (2026-12-10)
+
+- A1: the dim-facet fixture is 1/64, the dimmest facet a seeded search found; 1/4^8 cannot be reached by unit
+  quarter-turn chambers (analysis.md).
+- A3: the probe prints every curriculum scene's vertex count and names the largest one; the compile-time probe uses it.

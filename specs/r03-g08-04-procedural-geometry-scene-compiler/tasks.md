@@ -19,7 +19,9 @@
 - **Fixtures:** the stored curriculum of R03-G08-03 (`PhasePrismCurriculum.json`, digest pinned there; no new seed);
   hand-built levels with literal chambers, packets and traps (the smallest: pp-001's shape, 2 lanes, 2 layers, 1
   chamber; arm 0 and arm 3 chambers; a fixed and an adjustable chamber; a three-packet level with two packets lighting
-  one facet; a facet of 1/4^8 (8 layers, light spread by chambers of seen phase 1); a `certifiedImpossible` level; the
+  one facet; a dim facet of 1/64 (analysis A1: 4 lanes, 8 layers,
+  source lane 1, arm-0 chambers (layer, lane, phase) (1,1,3), (2,0,0), (2,2,0), (3,2,3), (4,1,1), (5,0,3), (6,1,1),
+  (7,0,2), (8,0,3); lane 0 after layer 8 reads 1,024/65,536); a `certifiedImpossible` level; the
   rules maximum: 6 lanes, 8 layers, 24 chambers, 3 packets of 8 beads with allowed [1, 2, 3, 4], 12 traps); synthetic
   small budgets for the fallback. No random draw is used; every test is deterministic.
 - **Tags:** [device] tasks wait for ImplementationLock-100. No [owner] task.
@@ -39,8 +41,9 @@
   the empty diff, then a build exit 0.
 - [ ] T-R03G0804-002 (lead) Probe first (research D5): `SceneTests/PhasePrismSceneProbeTests.swift` builds, from the
   shared shapes (`Mesh.sphere`, `Mesh.band`, `Mesh.capsule`, `Mesh.bevelledBox` with the sizes of spec clarification
-  2), the rules-maximum scene and the curriculum's largest scene (pp-094) with each detail row and prints
-  `PROBE scene-vertices <id> <row> <count>`; it validates one chamber, one source and the rings and cages of the rules
+  2), the rules-maximum scene and every curriculum scene at its target with each detail row and prints
+  `PROBE vertices <id> tier <t> <count>` for the rules maximum and the largest curriculum scene (expected pp-093:
+  6 lanes, 8 layers, 3 packets; analysis A3); it validates one chamber, one source and the rings and cages of the rules
   maximum closed after merging. Expected: rules-maximum row 0 below 262,144, row 3 below 52,428, counts strictly
   falling; otherwise lower the sphere rows and record it in research D5. Run `--name probe`.
 
@@ -104,8 +107,8 @@ Independent test: every part of the 800 scenes and of the hand-built edge levels
 
 - [ ] T-R03G0804-008 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003); `edgeLevelsAreClosed`
   with the fixtures of the header at start and every one-move setting on tiers 0 … 3 (smallest: 5 parts; rules
-  maximum: 33 parts within tier 3's budget; the 1/4^8 facet's bead of radius ≥ 0.05; arm 0 with no mark; two packets
-  on one facet; the `certifiedImpossible` level with judgement "impossible").
+  maximum: 33 parts within tier 3's budget; the 1/64 facet's bead of radius 0.05 + 0.11/8; arm 0 with no mark; two
+  packets on one facet; the `certifiedImpossible` level with judgement "impossible").
 - [ ] T-R03G0804-009 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
   `SceneMeshBuild.closed` for every part.
 
@@ -119,14 +122,15 @@ compile; refusals.
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerMove`: pp-061's stored `moves` applied with `PhasePrismPuzzle.apply` give an equal digest
     list on a second compile (SC-005);
-  - `compilingLeavesThePlayStateUnchanged`: the play state's fingerprint of a `PhasePrismPlay` before and after
+  - `compilingLeavesThePlayStateUnchanged`: `PrismPlayState.fingerprint` of a `PhasePrismPlay` before and after
     (SC-007);
   - `cacheEqualsCompileAndReuses`: `PrismSceneCache` snapshots equal `compile`; after 3 moves `levelBuilds` is 1 per
     row, `lightBuilds` P per snapshot, `chamberBuilds` only for new (chamber, dial) pairs, `sourceBuilds` only for new
     (packet, harmonic) pairs (FR-010);
   - `refusals`: tier −1, tier 4, a wrong phase count, a wrong harmonic count, a moved fixed chamber, a dial of 4 and a
     harmonic outside the allowed list each throw with "r3-g08.scene" in the order of research D6 (SC-007, ≥ 5);
-  - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for pp-094, tier 0 (SC-008; printed only).
+  - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the probe's largest
+  curriculum scene, tier 0 (SC-008; printed only).
 - [ ] T-R03G0804-011 [US4] (agent A) `PrismSceneCache` (research D7), the digest (D4), bounds via
   `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
 - [ ] T-R03G0804-012 (lead) Run `--name host-scene` twice, pin the 5 digests, then `--name host-scene-r2` with them.

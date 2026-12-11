@@ -191,7 +191,8 @@ Every mesh is valid: no degenerate or non-finite triangle, no out-of-range index
 **Acceptance Scenarios**:
 
 1. **Given** any compiled scene, **When** each part is validated with closure required, **Then** the report is valid.
-2. **Given** a facet of the smallest non-zero intensity (1 over 4^8) and a chamber of arm 0, **When** compiled,
+2. **Given** a dim lit facet (1/64, the dimmest an analysis search
+   found; analysis A1) and a chamber of arm 0, **When** compiled,
    **Then** the light bead is a closed solid of a fixed minimum visible size and the chamber carries no arm mark, and
    both parts are closed.
 
@@ -367,7 +368,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 2. Three packets in one lane drawn at one depth and told apart by colour alone would hide each other and vanish for a
    colour-blind player. Packets sit at their own depth, and a source shows its harmonic by a count of marks.
 3. A dark facet drawn as a light bead of radius 0 would be a degenerate mesh that the validation refuses and a
-   player cannot see; a facet of 1/4^8 drawn to scale would be a speck. Dark facets get no bead, and a lit one gets
+   player cannot see; a facet of 1/64 drawn with its radius in proportion to the
+   intensity would be a speck. Dark facets get no bead, and a lit one gets
    at least a fixed minimum visible size while its record keeps the exact numerator.
 
 ## Impossible states
