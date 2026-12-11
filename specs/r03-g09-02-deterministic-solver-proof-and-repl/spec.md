@@ -343,9 +343,11 @@ and both simulators, and one changed action gives a different digest.
   every small solvable level with a unique solution, and the step count equals a breadth-first move count.
 - **SC-R03G0902-008**: The three counterexamples below are reported exactly as written, and every R03-G09-01 pin is
   unchanged.
-- **SC-R03G0902-009**: The two lifted ring helpers equal the hand-written loops on every start, target and size of
-  rings 1 … 6 and 24 (lists of up to 3 entries), and return nil on each of the 3 bad shapes; every existing
-  `RingTurns` test still passes.
+- **SC-R03G0902-009**: The two lifted ring helpers equal the hand-written loops on every start and target of rings
+  1 … 6 and 24 in lists of 1 entry, and on lists of 2 and 3 entries over those sizes with a ring of 24 sampled at
+  fixed positions (0, 1, 11, 12, 13, 23 or fewer; the full 3-entry product is about 191 million cases), and return nil
+  on each of the 3 bad shapes; every existing `RingTurns` test still passes. (Implement amendment 2026-12-11: the
+  exhaustive 3-entry wording was unbounded; bounded by arithmetic per the short-test rule.)
 
 ## Replay, invalid actions, UI and limits
 

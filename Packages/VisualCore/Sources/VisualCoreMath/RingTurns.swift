@@ -62,3 +62,59 @@ public enum RingTurns {
         wrapped(position + direction, count: count)
     }
 }
+
+// Lists of rings — feature R03-G09-02 T-R03G0902-003 (clarification Q1, research W1, contract
+// specs/r03-g09-02-deterministic-solver-proof-and-repl/contracts/polar-waveglass-solver.md). The cost rows and the
+// step expansion that Phase Prism, Harmonic Archipelago and Gradient Locksmith each wrote in their solvers, shared:
+// they check their inputs and answer nil instead of trapping, then use only distance(from:to:count:) and
+// plan(from:to:count:).
+extension RingTurns {
+    /// The cost rows of a list of rings: row v has `sizes[v]` entries, and entry i is
+    /// ``distance(from:to:count:)`` from `start[v]` to i on a ring of `sizes[v]` positions.
+    ///
+    /// Range: `start` and `sizes` of equal length (empty lists give an empty result), every size ≥ 1 and every
+    /// `start[v]` in 0 ..< sizes[v]; otherwise nil, never a trap. Each entry lies in 0 … sizes[v] / 2 (rounded down)
+    /// and entry start[v] is 0. Exact and deterministic; cost O(n + Σ sizes) time and memory for n rings.
+    public static func costRows(from start: [Int], sizes: [Int]) -> [[Int]]? {
+        guard start.count == sizes.count else { return nil }
+        for ring in 0..<sizes.count {
+            guard sizes[ring] >= 1, start[ring] >= 0, start[ring] < sizes[ring] else { return nil }
+        }
+        var rows: [[Int]] = []
+        rows.reserveCapacity(sizes.count)
+        for ring in 0..<sizes.count {
+            let size: Int = sizes[ring]
+            var row: [Int] = []
+            row.reserveCapacity(size)
+            for position in 0..<size {
+                row.append(distance(from: start[ring], to: position, count: size))
+            }
+            rows.append(row)
+        }
+        return rows
+    }
+
+    /// The single turns from `start` to `target` on a list of rings: ring by ring in index order,
+    /// ``plan(from:to:count:)``'s delta repeated its count, each turn tagged with its ring's index. A tie at exactly
+    /// half a ring turns +1; a ring whose start equals its target adds nothing, so equal lists give an empty result.
+    ///
+    /// Range: `start`, `target` and `sizes` of equal length, every size ≥ 1 and every `start[v]` and `target[v]` in
+    /// 0 ..< sizes[v]; otherwise nil, never a trap. Every delta is +1 or −1; the result has Σ
+    /// ``distance(from:to:count:)`` entries, and applying them wraps `start` onto `target`. Exact and deterministic;
+    /// cost O(n + Σ steps) for n rings.
+    public static func steps(from start: [Int], to target: [Int], sizes: [Int]) -> [(index: Int, delta: Int)]? {
+        guard start.count == sizes.count, target.count == sizes.count else { return nil }
+        for ring in 0..<sizes.count {
+            let size: Int = sizes[ring]
+            guard size >= 1, start[ring] >= 0, start[ring] < size, target[ring] >= 0, target[ring] < size else {
+                return nil
+            }
+        }
+        var result: [(index: Int, delta: Int)] = []
+        for ring in 0..<sizes.count {
+            let turn: (delta: Int, count: Int) = plan(from: start[ring], to: target[ring], count: sizes[ring])
+            for _ in 0..<turn.count { result.append((index: ring, delta: turn.delta)) }
+        }
+        return result
+    }
+}

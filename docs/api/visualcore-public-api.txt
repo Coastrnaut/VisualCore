@@ -2127,6 +2127,7 @@ VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func constantsLine(_ constants: [LookConstant]) -> String
 VisualCoreMath | func | public static func cosineTable(steps: Int, scale: Int) -> [Int]?
+VisualCoreMath | func | public static func costRows(from start: [Int], sizes: [Int]) -> [[Int]]?
 VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func couple(_ a: GaussianInt, _ b: GaussianInt, phase: Int) -> (GaussianInt, GaussianInt)
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
@@ -2191,6 +2192,7 @@ VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3)
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
 VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?
 VisualCoreMath | func | public static func stepped(_ position: Int, direction: Int, count: Int) -> Int
+VisualCoreMath | func | public static func steps(from start: [Int], to target: [Int], sizes: [Int]) -> [(index: Int, delta: Int)]?
 VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
 VisualCoreMath | func | public static func sweep(_ values: [Int], segment: Int) -> ClosedRange<Int>?
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3

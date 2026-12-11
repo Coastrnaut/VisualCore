@@ -204,6 +204,10 @@ cost O(1). Harmonic Helix, Ripple Clockwork (its dials) and Prism Symphony forwa
 every pin unchanged, and Harmonic Archipelago's solver uses it. `wrapped(_:count:)` (the non-negative remainder) and
 `stepped(_:direction:count:)` (one ±1 turn that wraps) were added for R03-G08-01, 2026-12-06; Phase Prism's phase
 dials and harmonic lists step through them, and its `dialSteps` sums `distance` over the dials.
+The list forms `costRows(from:sizes:)` (row v holds `distance` from start v to every index of ring v) and
+`steps(from:to:sizes:)` (ring by ring, `plan`'s delta repeated its count) were lifted for R03-G09-02, 2026-12-11, from
+the copies in three earlier solvers; both return nil, never trap, on unequal lengths, a size below 1 or an index
+outside its ring, and cost O(Σ sizes) and O(Σ distances). Polar Waveglass's solver uses them.
 
 **Quarter-turn optics** (`VisualCoreMath`, R03-G08-01, 2026-12-06): `QuarterTurnOptics.propagate(lanes:source:layers:)`
 sends unit light from a source lane through layers of couplers, each joining lanes l and l + 1 at a phase p (mod 4).

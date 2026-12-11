@@ -37,19 +37,19 @@
 
 ## Phase 2: Foundational — the lifted ring helpers and the board rule (block every story)
 
-- [ ] T-R03G0902-002 [P] Write the tests first (agent D), added to
+- [X] T-R03G0902-002 [P] Write the tests first (agent D), added to
   `Packages/VisualCore/Tests/VisualCoreMathTests/RingTurnsTests.swift` with the existing tests unchanged
   (SC-R03G0902-009): for every start and target of rings of size 1 … 6 and 24, in lists of 1 … 3 entries,
   `RingTurns.costRows(from:sizes:)` equals the hand-written row loop (entry i = `distance(from: start[v], to: i,
   count: sizes[v])`) and `RingTurns.steps(from:to:sizes:)` equals index by index `plan(...)`'s delta repeated its count
   (an empty list when start equals target; +1 on an exact half); both return nil for unequal lengths, a size of 0 or −1,
-  and an index of −1 or equal to its size.
-- [ ] T-R03G0902-003 Add `costRows(from:sizes:) -> [[Int]]?` and `steps(from:to:sizes:) -> [(index: Int, delta:
+  and an index of −1 or equal to its size. — Verified 2026-12-11: four RingTurnsTests added (21,753 cost-row and 43,796 step cases against hand loops, tie/order, nil on bad shapes); existing tests unchanged; host-ring exit 0 (12 tests in 1 suite)
+- [X] T-R03G0902-003 Add `costRows(from:sizes:) -> [[Int]]?` and `steps(from:to:sizes:) -> [(index: Int, delta:
   Int)]?` to `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (agent D) per the contract and research W1,
   additively in an extension with `///` docs (range, cost, determinism), never trapping; the four existing functions
   stay byte-identical. Lead: `python3 scripts/check_public_api.py --update`, then the VisualCore README's `RingTurns`
   mention extended. Evidence: `--name host-ring -- swift test --package-path Packages/VisualCore --filter
-  RingTurnsTests`; `--name api -- python3 scripts/check_public_api.py`.
+  RingTurnsTests`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-11: costRows and steps added in an extension of RingTurns.swift (existing code unchanged, never trap); baseline +2 lines; VisualCore README extended; host-ring exit 0; api exit 0
 - [ ] T-R03G0902-004 Add `isBoard(_:)` to `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift`
   (agent A), additively in an extension, per research W10 and clarification 8: true exactly when
   `PolarWaveglassRim.dialSteps(level, from: level.startSetting, to: state)` is not nil. The puzzle body, the rim and

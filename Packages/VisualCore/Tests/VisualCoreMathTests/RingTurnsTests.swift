@@ -146,4 +146,182 @@ import Testing
         #expect(RingTurns.stepped(3, direction: 1, count: 4) == 0)
         #expect(RingTurns.stepped(0, direction: -1, count: 4) == 3)
     }
+
+    // MARK: Lists of rings — feature R03-G09-02 T-R03G0902-002 (clarification Q1, research W1, SC-R03G0902-009).
+    // costRows and steps against hand-written loops for ring sizes 1 … 6 and 24 in lists of 1 … 3 entries. Every
+    // position of every ring is tried, except that the multi-entry step lists and the three-entry rows bound a ring of
+    // 24 to the positions 0, 1, 11, 12, 13 and 23, and the three-entry step lists use sizes 1, 2, 4 and 24 with a ring
+    // of 24 at 0, 12 and 23 only, so the two loops run about 65,000 cases together. Mismatches are counted and checked
+    // once, with the first one described.
+
+    /// Every position 0 ..< n, or for a ring of 24 the given sample when there is one.
+    private static func positions(_ n: Int, sampleOf24: [Int]?) -> [Int] {
+        if n == 24, let sample = sampleOf24 { return sample }
+        var result: [Int] = []
+        for position in 0..<n { result.append(position) }
+        return result
+    }
+
+    /// The six sampled positions of a ring of 24: both ends, both neighbours of the half and the half itself.
+    private static let wide24: [Int] = [0, 1, 11, 12, 13, 23]
+
+    /// Calls `body` with every vector whose entry k is one of `choices[k]`, in odometer order (last entry fastest).
+    private static func forEachVector(_ choices: [[Int]], _ body: ([Int]) -> Void) {
+        for list in choices where list.isEmpty { return }
+        var digits: [Int] = Array(repeating: 0, count: choices.count)
+        while true {
+            var vector: [Int] = []
+            for k in 0..<choices.count { vector.append(choices[k][digits[k]]) }
+            body(vector)
+            var k: Int = choices.count - 1
+            while k >= 0 {
+                digits[k] += 1
+                if digits[k] < choices[k].count { break }
+                digits[k] = 0
+                k -= 1
+            }
+            if k < 0 { return }
+        }
+    }
+
+    /// The hand-written cost rows: row v, entry i is distance(from: start[v], to: i, count: sizes[v]).
+    private static func expectedRows(_ start: [Int], _ sizes: [Int]) -> [[Int]] {
+        var rows: [[Int]] = []
+        for v in 0..<sizes.count {
+            var row: [Int] = []
+            for i in 0..<sizes[v] { row.append(RingTurns.distance(from: start[v], to: i, count: sizes[v])) }
+            rows.append(row)
+        }
+        return rows
+    }
+
+    /// The hand-written step expansion, flattened as index, delta, index, delta, …: index by index, plan(...)'s delta
+    /// repeated its count.
+    private static func expectedSteps(_ start: [Int], _ target: [Int], _ sizes: [Int]) -> [Int] {
+        var flat: [Int] = []
+        for v in 0..<sizes.count {
+            let plan: (delta: Int, count: Int) = RingTurns.plan(from: start[v], to: target[v], count: sizes[v])
+            for _ in 0..<plan.count {
+                flat.append(v)
+                flat.append(plan.delta)
+            }
+        }
+        return flat
+    }
+
+    /// A step list flattened as index, delta, index, delta, …
+    private static func flattened(_ steps: [(index: Int, delta: Int)]) -> [Int] {
+        var flat: [Int] = []
+        for step in steps {
+            flat.append(step.index)
+            flat.append(step.delta)
+        }
+        return flat
+    }
+
+    @Test func costRowsMatchHandWrittenLoops() {
+        let pool: [Int] = [1, 2, 3, 4, 5, 6, 24]
+        var cases: Int = 0
+        var mismatches: Int = 0
+        var first: String = ""
+        for length in 1...3 {
+            let sizeChoices: [[Int]] = Array(repeating: pool, count: length)
+            Self.forEachVector(sizeChoices) { (sizes: [Int]) in
+                var startChoices: [[Int]] = []
+                for n in sizes { startChoices.append(Self.positions(n, sampleOf24: length == 3 ? Self.wide24 : nil)) }
+                Self.forEachVector(startChoices) { (start: [Int]) in
+                    cases += 1
+                    let rows: [[Int]]? = RingTurns.costRows(from: start, sizes: sizes)
+                    if rows != Self.expectedRows(start, sizes) {
+                        mismatches += 1
+                        if first.isEmpty { first = "sizes \(sizes) start \(start): \(String(describing: rows))" }
+                    }
+                }
+            }
+        }
+        #expect(cases == 45 + 2_025 + 19_683)
+        #expect(mismatches == 0, "\(mismatches) mismatches; first \(first)")
+    }
+
+    @Test func stepsMatchHandWrittenLoops() {
+        var cases: Int = 0
+        var mismatches: Int = 0
+        var first: String = ""
+        for length in 1...3 {
+            let pool: [Int] = length == 3 ? [1, 2, 4, 24] : [1, 2, 3, 4, 5, 6, 24]
+            let sample: [Int]? = length == 1 ? nil : (length == 2 ? Self.wide24 : [0, 12, 23])
+            let sizeChoices: [[Int]] = Array(repeating: pool, count: length)
+            Self.forEachVector(sizeChoices) { (sizes: [Int]) in
+                var choices: [[Int]] = []
+                for n in sizes { choices.append(Self.positions(n, sampleOf24: sample)) }
+                choices += choices
+                Self.forEachVector(choices) { (pair: [Int]) in
+                    cases += 1
+                    let start: [Int] = Array(pair[0..<length])
+                    let target: [Int] = Array(pair[length...])
+                    let expected: [Int] = Self.expectedSteps(start, target, sizes)
+                    guard let steps: [(index: Int, delta: Int)] = RingTurns.steps(from: start, to: target,
+                                                                                    sizes: sizes) else {
+                        mismatches += 1
+                        if first.isEmpty { first = "sizes \(sizes) start \(start) target \(target): nil" }
+                        return
+                    }
+                    // Applying the steps lands on the target; the count is the summed distance.
+                    var at: [Int] = start
+                    var total: Int = 0
+                    for step in steps { at[step.index] = RingTurns.stepped(at[step.index], direction: step.delta,
+                                                                          count: sizes[step.index]) }
+                    for v in 0..<length { total += RingTurns.distance(from: start[v], to: target[v], count: sizes[v]) }
+                    if Self.flattened(steps) != expected || at != target || steps.count != total {
+                        mismatches += 1
+                        if first.isEmpty { first = "sizes \(sizes) start \(start) target \(target): \(steps)" }
+                    }
+                }
+            }
+        }
+        #expect(cases == 667 + 127 * 127 + 30 * 30 * 30)
+        #expect(mismatches == 0, "\(mismatches) mismatches; first \(first)")
+    }
+
+    @Test func listCasesPinTheTieAndTheOrder() {
+        let half: [(index: Int, delta: Int)]? = RingTurns.steps(from: [0], to: [2], sizes: [4])
+        #expect(half.map { Self.flattened($0) } == [0, 1, 0, 1])
+        let mixed: [(index: Int, delta: Int)]? = RingTurns.steps(from: [0, 5, 1], to: [3, 5, 23], sizes: [4, 6, 24])
+        #expect(mixed.map { Self.flattened($0) } == [0, -1, 2, -1, 2, -1])
+        let same: [(index: Int, delta: Int)]? = RingTurns.steps(from: [1, 2], to: [1, 2], sizes: [3, 24])
+        #expect(same.map { $0.isEmpty } == true)
+        #expect(RingTurns.costRows(from: [1], sizes: [4]) == [[1, 0, 1, 2]])
+        #expect(RingTurns.costRows(from: [0, 0], sizes: [1, 2]) == [[0], [0, 1]])
+        #expect(RingTurns.costRows(from: [], sizes: []) == [])
+        #expect(RingTurns.steps(from: [], to: [], sizes: []).map { $0.isEmpty } == true)
+    }
+
+    @Test func listsRefuseBadInputWithNil() {
+        // Unequal lengths.
+        #expect(RingTurns.costRows(from: [0], sizes: [2, 2]) == nil)
+        #expect(RingTurns.costRows(from: [0, 0], sizes: [2]) == nil)
+        #expect(RingTurns.steps(from: [0], to: [0, 0], sizes: [2, 2]) == nil)
+        #expect(RingTurns.steps(from: [0, 0], to: [0], sizes: [2, 2]) == nil)
+        #expect(RingTurns.steps(from: [0, 0], to: [0, 0], sizes: [2]) == nil)
+        // A size of 0 or −1.
+        for size in [0, -1] {
+            #expect(RingTurns.costRows(from: [0], sizes: [size]) == nil, "size \(size)")
+            #expect(RingTurns.costRows(from: [0, 0], sizes: [3, size]) == nil, "size \(size)")
+            #expect(RingTurns.steps(from: [0], to: [0], sizes: [size]) == nil, "size \(size)")
+            #expect(RingTurns.steps(from: [0, 0], to: [1, 0], sizes: [3, size]) == nil, "size \(size)")
+        }
+        // An index of −1 or equal to its ring's size.
+        for size in [1, 2, 5, 24] {
+            for bad in [-1, size] {
+                #expect(RingTurns.costRows(from: [bad], sizes: [size]) == nil, "size \(size) index \(bad)")
+                #expect(RingTurns.costRows(from: [0, bad], sizes: [2, size]) == nil, "size \(size) index \(bad)")
+                #expect(RingTurns.steps(from: [bad], to: [0], sizes: [size]) == nil, "size \(size) start \(bad)")
+                #expect(RingTurns.steps(from: [0], to: [bad], sizes: [size]) == nil, "size \(size) target \(bad)")
+                #expect(RingTurns.steps(from: [1, bad], to: [0, 0], sizes: [2, size]) == nil,
+                        "size \(size) start \(bad)")
+                #expect(RingTurns.steps(from: [1, 0], to: [0, bad], sizes: [2, size]) == nil,
+                        "size \(size) target \(bad)")
+            }
+        }
+    }
 }
