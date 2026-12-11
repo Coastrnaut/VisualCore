@@ -51,11 +51,14 @@
 
 ### D3 — Class constants (proposal; fixed by the probe T-002)
 
-albedo 0.30 for every lit class; beadBase 0.15, beadSpan 0.35, solvedGain 3.0; ringCore 1.4, dimLevel 0.10 (dim
+albedo 0.30 for every lit class; beadBase 0.15, beadSpan 0.28, solvedGain 2.5; ringCore 1.05, dimLevel 0.10 (dim
 ring gold scale), ring cap 0.25; cageTint 0.8 (red share), cage cap 0.25; metal cap 0.07; glass albedo 0.30, film
-thicknesses 250, 330, 410, 490 nm for dials 0 … 3, film index 1.45; pointerCore 0.20; sourceCore 0.15. Expected:
-the unsolved bead peak (cyan, t = 1, shimmer gain 1.35) is 0.733 · 0.50 · 1.35 ≈ 0.49 < 0.55 (the glow threshold);
-solved at t = 1 0.733 · 0.50 · 3.0 ≈ 1.10 > 0.55; a full ring 0.81 · 1.4 ≈ 1.13; sources about 0.11 above their lit
+thicknesses 250, 330, 410, 490 nm for dials 0 … 3, film index 1.45; pointerCore 0.20; sourceCore 0.15; glass cap
+0.12 (added by the probe). Tuned at implement from beadSpan 0.35, solvedGain 3.0, ringCore 1.4 (plan.md
+§Implementation decisions): those took a full ring and a solved bead past linear luminance 1, which the shared fit
+turns white, and the whole face-on colour of an unsolved bead peaked at 0.594. Measured with the tuned constants:
+unsolved face-on peak 0.525 < 0.55 (the glow threshold), least solved emission 0.564 and solved face-on floor 0.634
+> 0.55, full ring mean 0.957 (face-on 0.960); sources about 0.11 above their lit
 base. Luminances of the packet colours: cyan 0.733, magenta 0.524, amber 0.731.
 
 ### D4 — Shimmer position

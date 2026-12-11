@@ -206,9 +206,9 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0805-026 Bring research.md D3 to the tuned constants (beadSpan 0.28, solvedGain 2.5, ringCore 1.05) and
+- [X] T-R03G0805-026 Bring research.md D3 to the tuned constants (beadSpan 0.28, solvedGain 2.5, ringCore 1.05) and
   the measured luminances, pointing to plan.md §Implementation decisions for the reason (white fit, whole face-on
-  colour); run `--name docs-3 -- python3 scripts/validate_docs.py` per plan: implementation decisions (partial)
+  colour); run `--name docs-3 -- python3 scripts/validate_docs.py` per plan: implementation decisions (partial) — Verified 2026-12-10: research.md D3 gives the tuned constants and the measured luminances (host-look log); run-check docs-3 exit 0.
 
 ## Traceability
 
