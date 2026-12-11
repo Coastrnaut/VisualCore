@@ -236,7 +236,7 @@ suites.
 **Goal**: 21 pinned frames, 20 shader pins, 32 parity pairs on both runtimes. **Independent test**: the golden and
 parity suites on sim-27.2 and sim-26.5.
 
-- [ ] T-R03G0809-020 [P] [US2] (agent D) `ExperienceTests/PhasePrismGoldenFrameTests.swift` on `GoldenFrameSuite`:
+- [X] T-R03G0809-020 [P] [US2] (agent D) `ExperienceTests/PhasePrismGoldenFrameTests.swift` on `GoldenFrameSuite`:
   the manifest names every frame (`GoldenFrameSuite.wanted`); the 21 frames of `PrismGolden.frames` drawn by
   `PhasePrismLitDrawing` alone (no glow pass) through `PhasePrismLitStillTests.entry` and `drawing(entry, setting:
   entry.target, tier:)`, `setBeat(0)`, `setClues(false)`, no highlight, no `setCelebration` call, the R03-G08-05
@@ -248,8 +248,8 @@ parity suites on sim-27.2 and sim-26.5.
   <sha256>`); `GoldenManifest.alterationProblems` names a missing, an extra and a malformed entry, `hero`, and the
   `phase-prism-rings.frag` pin for an edited rings source (counterexample 1); stills written only when
   `VC_WRITE_STILLS` is set. Fixture: `ExperienceTests/Fixtures/golden-frames.json`. Check: `sim27-golden`,
-  `sim26-golden` (T-023). Needs: T-009 (Q2), T-018, T-002 (Fixtures folder).
-- [ ] T-R03G0809-021 [P] [US2] (agent E) `ExperienceTests/PhasePrismLookParityTests.swift`: 18 new `<class>-tier<t>`
+  `sim26-golden` (T-023). Needs: T-009 (Q2), T-018, T-002 (Fixtures folder). — Verified 2026-12-11: sim27-golden and sim26-golden exit 0; 21 of 21 frames equal their pins; 20 of 20 shader pins pass; alterations named.
+- [X] T-R03G0809-021 [P] [US2] (agent E) `ExperienceTests/PhasePrismLookParityTests.swift`: 18 new `<class>-tier<t>`
   grids (metal, pointer, source at packet 0 and beat 120, ringFull, ringDim, cageLit, the others at beat 0; tiers
   1 … 3) built with Q1 `ParityGrid.tierCases(representatives:in:tiers:name:make:)` from the existing tier-0 cases,
   each at its own tier's look of `PrismLookTable.standard`, 64 × 64 cells, every cell within 2/255 through
@@ -263,20 +263,20 @@ parity suites on sim-27.2 and sim-26.5.
   existing tests
   `shadingMatchesTheTwinOnEveryCell`, `tierGridsMatchTheTwin`, `highlightGridsMatchTheTwin`, `lookDigestIsPrinted`,
   `unselectedLitStillsAreUnchanged` and every existing case keep their names, tolerance, `#expect` texts and probe
-  lines. Seeds: fixed beats 0 and 120. Check: `sim27-golden`, `sim26-golden` (T-023). Needs: T-009 (Q1).
+  lines. Seeds: fixed beats 0 and 120. Check: `sim27-golden`, `sim26-golden` (T-023). Needs: T-009 (Q1). — Verified 2026-12-11: sim27-golden and sim26-golden exit 0; classTierGridsMatchTheTwin passes (18 new grids, 32 of 32 pairs within 2/255); 72 PROBE look-parity lines per runtime.
 - [X] T-R03G0809-022 [US2] (lead) Install T-020 and T-021; generate the manifest on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose and is not attested); fill the 20 shader
   pins from its `PROBE shader-digest` lines; assert `golden-frames.json` holds exactly the 21 keys, schema 1, keys
   sorted, LF, no path, UUID, date or device name; commit fixture and pins. Needs: T-020, T-021. — Verified 2026-12-11: write run on sim-27.2 (not attested, failed on purpose) wrote golden-frames.json with exactly 21 keys, schema 1, sorted, LF, no path or UUID; the 20 pins filled from its PROBE shader-digest lines; LookParity passed in the same run (classTierGridsMatchTheTwin included).
-- [ ] T-R03G0809-023 [US2] (lead) Golden and parity suites with stills on both runtimes in parallel, the still
+- [X] T-R03G0809-023 [US2] (lead) Golden and parity suites with stills on both runtimes in parallel, the still
   directory given only through an exported `TEST_RUNNER_VC_WRITE_STILLS` (never in the argv, so no absolute path
   reaches the evidence): `--name sim27-golden` (`PKG --destination sim-27.2 --result-name g0809-sim27-golden
   --only-testing PPGoldenFrameTests PPLookParityTests`, stills to `docs/apps/phase-prism/stills-golden/ios27`) and
   `--name sim26-golden` (`sim-26.5`, `g0809-sim26-golden`, `…/ios26`) exit 0: 21 of 21 frames equal their pins, 20
-  of 20 shader pins pass, 32 of 32 pairs within 2/255; 21 PNG stills per runtime with `SHA256SUMS`. Needs: T-022.
-- [ ] T-R03G0809-024 [US2] (lead) `--name stills-compare` (`python3 scripts/compare_stills.py --dir
+  of 20 shader pins pass, 32 of 32 pairs within 2/255; 21 PNG stills per runtime with `SHA256SUMS`. Needs: T-022. — Verified 2026-12-11: sim27-golden (20.1 s) and sim26-golden (21.8 s) exit 0, 11 tests each; 21 PNG stills per runtime (their SHA-256 values are printed by stills-compare; no SHA256SUMS file, as Bessel Fountain's folder); the still folder given only through the exported variable.
+- [X] T-R03G0809-024 [US2] (lead) `--name stills-compare` (`python3 scripts/compare_stills.py --dir
   docs/apps/phase-prism/stills-golden`) exit 0: worst difference at most 2/255 over the 21 stills (SC-R03G0809-003).
-  Needs: T-023.
+  Needs: T-023. — Verified 2026-12-11: stills-compare exit 0, worst 0/255 over 21 stills.
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
