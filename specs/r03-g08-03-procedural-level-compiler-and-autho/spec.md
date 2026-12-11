@@ -309,8 +309,9 @@ digests with its stored resource.
   that remain as `ambiguous`.
 - **A dark dial:** an adjustable chamber whose lanes receive no light at the target changes no facet; excluded at draw
   time.
-- **A harmonic twin:** allowed harmonics 1 and 3 behind chambers of even arms see the same phases; excluded at draw
-  time (an odd arm is required in the dial's reach).
+- **A harmonic twin:** an adjustable dial can cancel a harmonic change (seen phase h · arm + dial), and allowed
+  harmonics 1 and 3 behind even arms see the same phases; excluded at draw time (a fixed chamber with an odd arm must
+  receive the dial's light).
 - **A candidate with more than one solving setting after the repair rounds:** rejected as `ambiguous`.
 - **A candidate whose certificate would exceed 65,536 entries:** rejected as `uncertified`; uniqueness is never
   accepted without a certificate.
@@ -451,8 +452,8 @@ Impossible states, each refused or never produced:
   compiling twice gives identical bytes.
 - **SC-R03G0803-005**: The first 2 levels of each band are its authored levels in order; 0 levels use an idea before
   its introduction.
-- **SC-R03G0803-006**: Within each band the generated levels' move counts never decrease, and the band median of moves
-  rises strictly from band 1 to band 5.
+- **SC-R03G0803-006**: Within each band the generated levels' move counts never decrease, and the median move count
+  of each band's 18 generated levels rises strictly from band 1 to band 5.
 - **SC-R03G0803-007**: At least 6 invalid inputs are refused with `r3-g08.curriculum`, and 1 unfillable band fails
   with its index and rejection counts.
 - **SC-R03G0803-008**: The host and simulator tests pass; the CI job runs them; every adopting game's curriculum
