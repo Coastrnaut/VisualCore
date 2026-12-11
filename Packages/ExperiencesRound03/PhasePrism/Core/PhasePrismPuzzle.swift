@@ -84,3 +84,32 @@ public struct PhasePrismPuzzle: PuzzleRules {
         PhasePrismCrystal.judge(level, state) == .solved
     }
 }
+
+// Board rule — feature R03-G08-02 T-R03G0802 (agent A) (FR-R03G0802-007; clarification 8; research P10; contract
+// specs/r03-g08-02-deterministic-solver-proof-and-repl/contracts/phase-prism-solver.md). Additive: the settings a
+// player can hold, the start settings ``PhasePrismSolver/solve(_:start:budget:)`` accepts.
+extension PhasePrismPuzzle {
+    /// Whether `state` is a setting the player can hold: one phase per chamber and one harmonic per packet; fixed
+    /// chambers at their level phase; adjustable phases in 0 … 3; every harmonic in its packet's allowed list (so a
+    /// one-harmonic packet at its harmonic).
+    ///
+    /// Range: any setting; false for one of another length than the level's. O(chambers + packets · |allowed|).
+    /// Deterministic; never traps.
+    public func isBoard(_ state: PrismSetting) -> Bool {
+        guard state.phases.count == level.chambers.count, state.harmonics.count == level.packets.count else {
+            return false
+        }
+        for (index, chamber) in level.chambers.enumerated() {
+            let phase: Int = state.phases[index]
+            if chamber.adjustable {
+                guard phase >= 0 && phase <= 3 else { return false }
+            } else if phase != chamber.phase {
+                return false
+            }
+        }
+        for (index, packet) in level.packets.enumerated() where !packet.allowed.contains(state.harmonics[index]) {
+            return false
+        }
+        return true
+    }
+}
