@@ -64,6 +64,7 @@
   colours differ pairwise ≥ 0.05; otherwise adjust only albedos, cores, caps, rimBase, rimSpan, solvedGain, palettes and
   film range and rerun. Record the run lengths and constants in plan §Implementation decisions and research D3. Run
   `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookProbeTests`).
+
 ## Phase 2: Foundational (the look)
 
 - [ ] T-R03G0905-003 [P] (agent A) `Scene/PolarWaveglassLook.swift`: `WaveglassLookError` (reason code
