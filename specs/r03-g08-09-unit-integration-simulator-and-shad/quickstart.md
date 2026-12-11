@@ -8,7 +8,8 @@
    `TEST_RUNNER_VC_WRITE_GOLDENS=1` (the run fails on purpose after writing), fill the 20 shader pins from the
    `PROBE shader-digest` lines, then commit the two fixtures ([data-model.md](data-model.md)).
 3. `python3 scripts/phase_prism_regression.py` prints host, sim27, sim26, memory and stills and exits 0; the seven
-   earlier games' commands with `--only host` still exit 0 (research D11 decides whether any shared file changed).
+   earlier games' commands with `--only host` still exit 0; the three adopters of Q1 and Q2 (research D11) rerun
+   their LookParity and GoldenFrame suites on sim-27.2 and sim-26.5 with every pin and probe line unchanged.
 4. `python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-golden` reports at most 2/255 over the 21
    stills per runtime.
 5. Device items (SC-008) wait for `ImplementationLock-100` and `python3 scripts/migration_ledger.py guard-device`.

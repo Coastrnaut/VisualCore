@@ -270,9 +270,12 @@ ExperiencesRound03-Package --action test`; `PP` for `PhasePrismExperienceTests/P
   reference-build-projectm-ios-sim reference-clean`; `reference-2`: `python3 scripts/release_check.py --only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`.
+- `adopters-manifest-write` (after the Q1/Q2 adoption): `python3 scripts/check_package_manifest.py --experience <id>
+  --write` for `r03-g05.color-alchemy-spires`, `r03-g06.gradient-locksmith` and `r03-g07.bessel-fountain` (their
+  manifests hash the two edited test files; only those hashes change).
 - `<game>-package`: `python3 scripts/check_package_manifest.py --experience <id>` for each of the seven existing
-  manifests (bessel-fountain, color-alchemy-spires, gradient-locksmith, harmonic-archipelago, harmonic-helix,
-  prism-symphony, ripple-clockwork).
+  manifests (full ids `r03-g0N.<game>`: bessel-fountain, color-alchemy-spires, gradient-locksmith,
+  harmonic-archipelago, harmonic-helix, prism-symphony, ripple-clockwork).
 - `docs`, `docs-steering`: `python3 scripts/validate_docs.py`, `python3 scripts/validate_autocreator.py`.
 - `catalog`: `python3 scripts/build_catalog.py --check` (the last closing step before seal and record).
 

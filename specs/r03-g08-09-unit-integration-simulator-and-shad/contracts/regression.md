@@ -48,3 +48,21 @@ Script: `python3 scripts/phase_prism_regression.py [--only host|sim27|sim26|memo
 then `phase-prism-regression: PASS|FAIL`; exit 0 only when every part that should run ran and passed. Settings only;
 the runner is `scripts/experience_regression.py`. The presenter run and the package part join at R03-G08-10. The
 seven earlier games' commands and output are unchanged.
+
+## Lifts Q1 and Q2 (research D11; VisualCoreTestSupport, additive, test-only)
+
+- Q1, `extension ParityGrid` in `ParityTierPairs.swift`:
+  - `static func pair(slot: Int, tier: Int, tierCount: Int) -> Int` (`slot * tierCount + tier`);
+  - `static func everyPair(slots: [Int], tierCount: Int) -> Set<Int>`;
+  - `static func pairs<Case>(_ cases: [Case], tierCount: Int, slot: (Case) -> Int?, tier: (Case) -> Int)
+    -> Set<Int>` (a nil slot is skipped);
+  - `static func tierCases<Case>(representatives: [(className: String, base: String)], in cases: [Case],
+    tiers: Range<Int>, name: (Case) -> String, make: (Case, String, Int) -> Case) -> [Case]` (per representative,
+    the first case named `base`, then `make(base, className, tier)` per tier in order; a missing base is skipped).
+- Q2, `GoldenFrameSuite`:
+  - `shaderSources(vertices:fragments:expand:)`: several vertex stages (name, expand) and the fragment programs in
+    one call; sources in the order vertices then fragments, issues in the same order as the earlier two calls;
+  - `programs(count:name:)`: the fragment program list `(name, program)` for programs 0 ..< count.
+- Adopted by Color Alchemy Spires, Gradient Locksmith and Bessel Fountain with every test name, case name, `#expect`
+  text, `PROBE` line, shader pin, fixture and still unchanged; final argument labels are settled at implement and
+  recorded in research D11.

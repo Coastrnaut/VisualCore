@@ -34,11 +34,14 @@ Canonical overrides:
   `GoldenFrameSuite`, `ShaderSourcePins`, `SessionTranscript`, `SessionCheckpoint`, `PuzzleSessionScript`,
   `PuzzleSessionHosting`, `CoreDriver`, `FootprintCycles`); the golden frame render, the still probe, the parity run,
   the render memory cycle and the puzzle memory cycles (VisualCoreRendering); the experience shell kit
-  (VisualCoreExperienceHost); and the regression command runner (`scripts/experience_regression.py`). Any further
-  piece that Phase Prism would otherwise copy from Bessel Fountain's R03-G07-09 files (or from Gradient Locksmith's,
-  Color Alchemy Spires', Harmonic Archipelago's, Prism Symphony's, Ripple Clockwork's or Harmonic Helix's regression)
-  is lifted into the shared packages, adopted by those seven games, and the earlier games keep their pinned results
-  and every test unchanged, byte for byte.
+  (VisualCoreExperienceHost); and the regression command runner (`scripts/experience_regression.py`). The plan's
+  round-three copy check (research D11) found two bodies Phase Prism would otherwise copy a fourth time; both are
+  lifted into VisualCoreTestSupport (additive, test-only) and adopted by the three games that hold them, Color
+  Alchemy Spires, Gradient Locksmith and Bessel Fountain: Q1, `extension ParityGrid` (`ParityTierPairs.swift`),
+  the class × tier parity bookkeeping; Q2, `GoldenFrameSuite.shaderSources(vertices:fragments:expand:)` and
+  `GoldenFrameSuite.programs(count:name:)`, the two-stage shader-source body. The adopters keep every test name,
+  case name, `#expect` text, `PROBE` line, shader pin, fixture and still byte for byte; Harmonic Archipelago, Prism
+  Symphony, Ripple Clockwork and Harmonic Helix keep their files unchanged (FR-R03G0809-012).
 - **Device-only items:** frame time and memory per quality tier on D1–D3 after ImplementationLock-100. **Owner-only
   items:** none.
 - **Prior completions (traceability, the last two):**
@@ -140,8 +143,9 @@ changes nothing. Bessel Fountain's memory suite gates its footprint bound on `BE
   edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
 - Q: What does the integration session do? → A: the shared 12-checkpoint script in Phase Prism's terms on one
   simulator host: (1) fresh prepare (pp-001); (2) tutorial step 1; (3) refusals: a stale tick (`r03-g08.staleTick`)
-  and an open of a level the progress still locks (`r03-g08.locked`), the digest unchanged and the refusal text
-  announced; (4) a step of chamber 0 by −1 (against the solving direction) by a touch sweep through the input view;
+  and an open of a level the progress still locks (`r03-g08.locked`), the digest and the save unchanged both times,
+  the stale tick refused silently and the locked refusal's text shown and announced; (4) a step of chamber 0 by −1
+  (against the solving direction) by a touch sweep through the input view;
   (5) a VoiceOver increment of chamber 0's adjustable element back to phase 1 (the dial wraps on its ring of 4, so no
   limit refuses it); (6) a commit that does not light the bead (the status names the first failure); (7) undo;
   (8) restart, the solving +1 step and commit of pp-001; (9) save; (10) restore into a new core and view; (11) watch
@@ -264,8 +268,9 @@ host part and fails on any failure; the seven earlier round-three games' regress
    memory and stills parts as passing and exits 0 (a package part joins at R03-G08-10 with the game's manifest).
 2. **Given** one failing part or a runtime that is not installed, **When** the local command runs, **Then** it names
    the part and exits non-zero.
-3. **Given** any piece lifted by this feature, **When** the seven earlier games' host regressions run, **Then** their
-   golden digests, session checkpoints, shader pins and catalog failures equal the committed ones.
+3. **Given** the lifts Q1 and Q2, **When** the seven earlier games' host regressions run and the three adopters'
+   LookParity and GoldenFrame suites run on iOS 27.2 and 26.5, **Then** their catalog failures, golden digests,
+   shader pins and `PROBE` lines equal the committed ones.
 
 ### Edge Cases
 
@@ -318,8 +323,11 @@ host part and fails on any failure; the seven earlier round-three games' regress
 - **FR-R03G0809-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
 - **FR-R03G0809-007**: A scripted session MUST drive input, core, drawing and save together through the 12 checkpoints
-  of the clarify session (pp-001, both refusals in checkpoint 3) and compare each checkpoint's core digest, frame
-  digest (128 × 128, beat 0) and status accessibility value with a pinned transcript.
+  of the clarify session, named in order `fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`,
+  `save`, `restore`, `watch-start`, `watch-end` (pp-001, both refusals in checkpoint 3 `stale`), and compare each
+  checkpoint's name, core digest, frame digest (128 × 128, beat 0, tier 0) and accessibility value (the status text,
+  then the input view's object element values for chamber 0, source 0 and ring 0) with one pinned transcript that
+  both runtimes must equal.
 - **FR-R03G0809-008**: The experience core MUST declare four quality tiers (as many as the look table) and accept a
   tier change without changing its digest.
 - **FR-R03G0809-009**: 12 open-draw-warn-close cycles MUST keep footprint growth within 16 MB of cycle 1 (checked when
@@ -330,10 +338,19 @@ host part and fails on any failure; the seven earlier round-three games' regress
 - **FR-R03G0809-011**: One documented local command MUST run the host, both simulator, memory and stills parts with one
   summary, and CI MUST run the host part on every push.
 - **FR-R03G0809-012**: The regression MUST use the shared regression pieces unchanged (additions only: no shared
-  signature or output changes); any game-independent piece it needs that one of the seven earlier round-three games
-  (Bessel Fountain included) holds as game code MUST be lifted into the shared packages or scripts and adopted by
-  those games with their pinned results and every test unchanged. The regression MUST be deterministic (fixed seeds,
-  no clock, no random source), short (each test under 10 seconds on the host) and MUST NOT change the game's rules,
+  signature or output changes) and MUST add exactly the two lifts of the copy check (research D11) to
+  VisualCoreTestSupport, each with `///` docs, a host test in VisualCoreTestSupportTests, the API baseline and the
+  documented-API check: Q1, `extension ParityGrid` in `ParityTierPairs.swift` (`pair(slot:tier:tierCount:)`,
+  `everyPair(slots:tierCount:)`, `pairs(_:tierCount:slot:tier:)`, `tierCases(representatives:in:tiers:name:make:)`);
+  Q2, `GoldenFrameSuite.shaderSources(vertices:fragments:expand:)` (the existing one-vertex form becomes a call of
+  it) and `GoldenFrameSuite.programs(count:name:)`. Color Alchemy Spires, Gradient Locksmith and Bessel Fountain MUST
+  adopt Q1 and Q2 in their LookParity and GoldenFrame suites with every test name, case name, `#expect` text,
+  `PROBE` line, shader pin, fixture and still unchanged byte for byte, and their package manifests re-recorded for
+  the two edited test files' hashes only (curriculum digest and shader pins unchanged); Harmonic Archipelago, Prism
+  Symphony, Ripple Clockwork and Harmonic Helix do not adopt and keep their files. Phase Prism's 18 new class-tier
+  grids and 20 shader pins MUST be written on Q1 and Q2. No other piece is lifted: the memory suite's per-drawing
+  body was compared and rejected (game types and data only). The regression MUST be deterministic (fixed seeds, no
+  clock, no random source), short (each test under 10 seconds on the host) and MUST NOT change the game's rules,
   levels, saves or look.
 
 ### Input schema (proposal)
@@ -375,7 +392,10 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
   live GPU objects remain after each close and each warning.
 - **SC-R03G0809-006**: Every Phase Prism test passes on the host, iOS 27.2 and iOS 26.5 (0 failures in each).
 - **SC-R03G0809-007**: The local command runs all parts and exits 0 with one summary; CI's host part passes; the seven
-  earlier round-three games' host regressions pass with every pinned result unchanged.
+  earlier round-three games' host regressions pass with every pinned result unchanged; the LookParity and
+  GoldenFrame suites of the three adopters of Q1 and Q2 pass on iOS 27.2 and 26.5 with 0 failures and their shader
+  pins, golden digests and `PROBE look-parity` lines unchanged; the seven earlier games' package manifest checks
+  exit 0 (the three adopters' after re-recording only the two edited test files' hashes).
 - **SC-R03G0809-008** {device}: after ImplementationLock-100, frame time and memory at each tier are recorded on D1–D3.
 
 ## Non-functional guardrails
@@ -394,9 +414,10 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 
 - **Replay strategy:** witnesses replay as player actions through the experience core; the session replays scripted
   input events through the input view; both compare against pinned digests.
-- **Invalid action:** checkpoint 3 of the session holds a refused action (a stale tick, `r03-g08.staleTick`) and a
-  refused open of a level the progress still locks (`r03-g08.locked`), and checks that the digest is unchanged and a
-  refusal with a text is announced.
+- **Invalid action:** checkpoint 3 of the session holds a refused action (a stale tick, `r03-g08.staleTick`, refused
+  silently) and a refused open of a level the progress still locks (`r03-g08.locked`, its refusal text shown and
+  announced); after each the digest and the save are unchanged, as the shared `PuzzleSessionScript.staleAndLocked`
+  checks.
 - **UI:** this feature changes no interface; the session reads the existing tutorial, status and watching values.
 - **Limits:** 100 levels; 21 golden frames; 32 parity grids; 20 shader pins (two vertex stages and eighteen fragment
   programs); 12 session checkpoints; 12 memory cycles.
@@ -429,12 +450,14 @@ regression property (alteration detection, golden pinning, integration, memory o
 
 ## Exit gates
 
-- Host tests (`swift test`) of any new shared piece and of the game, including witness replay, re-solve with
-  uniqueness, alteration detection and the tier declaration; the seven earlier games' host suites if a piece is lifted.
+- Host tests (`swift test`) of Q1 and Q2 (VisualCoreTestSupportTests) and of the game, including witness replay,
+  re-solve with uniqueness, alteration detection and the tier declaration; the seven earlier games' host suites.
+- Simulator tests on iOS 27.2 and 26.5 of the three adopters' LookParity and GoldenFrame suites (Q1, Q2) with every
+  pin and probe line unchanged; the seven earlier games' package manifest checks (the three adopters re-recorded).
 - Simulator tests on iOS 27.2 and 26.5 of every Phase Prism suite, the golden set, the session and the memory
   cycles; the golden stills compared across runtimes.
-- The local regression command exits 0; script tests; API baseline and documented-API checks (if VisualCore changes);
-  the reference regression in two chunks; docs.
+- The local regression command exits 0; script tests; API baseline and documented-API checks (VisualCoreTestSupport
+  gains Q1 and Q2); the reference regression in two chunks; docs.
 - Device items (after ImplementationLock-100): frame time and memory per tier on D1–D3.
 - Every exit gate is proven by a run-check attestation with exit 0 (never by a checkbox).
 
@@ -452,10 +475,12 @@ regression property (alteration detection, golden pinning, integration, memory o
 - `docs/apps/phase-prism/stills-golden/ios27` and `ios26` (the 21 golden stills per runtime).
 - `scripts/phase_prism_regression.py` (settings for the shared runner) and its script test in
   `scripts/test_scripts.py`.
-- Shared (only if the plan's copy check finds a copy; candidates, not findings): a shared form of the memory suite's
-  per-drawing cycle body (Bessel Fountain's and Gradient Locksmith's differ in type names and the setting field only)
-  in VisualCoreRendering or VisualCoreTestSupport, adopted by the seven earlier games with every test unchanged; any
-  other lifted piece in VisualCore or `scripts/`.
+- Shared (research D11): `Packages/VisualCore/Sources/VisualCoreTestSupport/ParityTierPairs.swift` (new, Q1),
+  `GoldenFrameSuite.swift` (Q2 added), `Packages/VisualCore/Tests/VisualCoreTestSupportTests/ParityTierPairsTests.swift`
+  (new) and Q2 cases in `GoldenFrameSuiteTests.swift`; the API baseline `docs/api/visualcore-public-api.txt`.
+- Adopters: `<Game>LookParityTests.swift` and `<Game>GoldenFrameTests.swift` of Color Alchemy Spires, Gradient
+  Locksmith and Bessel Fountain (Q1, Q2; every expectation text and pin unchanged) and their re-recorded
+  `docs/apps/<game>/package-manifest.json` (the two edited files' hashes only).
 
 ## Assumptions
 
