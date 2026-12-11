@@ -151,8 +151,8 @@
   `'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`) and `--name baseline-host -- swift test --package-path
   Packages/VisualCore`; the slow type-check scan of the new test files.
 - [ ] T-R03G0803-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0803-019 Docs: `docs/automatedtesting.md` (the shared verdict, the probe, the Phase Prism curriculum
-  resource) and the README R03-G08 row; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0803-019 Docs: `docs/automatedtesting.md` (the shared verdict, the probe, the Phase Prism curriculum
+  resource) and the README R03-G08 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-10: docs/automatedtesting.md and README R03-G08 row; run-check docs exit 0
 - [ ] T-R03G0803-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R03G0803-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
   watching a queued run); record the outcome, or the run's state if it has not finished, in research.md §Tuning
