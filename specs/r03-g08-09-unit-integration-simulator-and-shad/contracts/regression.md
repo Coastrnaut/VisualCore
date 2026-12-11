@@ -61,7 +61,8 @@ seven earlier games' commands and output are unchanged.
     the first case named `base`, then `make(base, className, tier)` per tier in order; a missing base is skipped).
 - Q2, `GoldenFrameSuite`:
   - `shaderSources(vertices:fragments:expand:)`: several vertex stages (name, expand) and the fragment programs in
-    one call; sources in the order vertices then fragments, issues in the same order as the earlier two calls;
+    one call; sources in the order vertices then fragments, issues in the same order as the earlier two calls; the
+    one-vertex form forwards its non-escaping `vertex` through `withoutActuallyEscaping`;
   - `programs(count:name:)`: the fragment program list `(name, program)` for programs 0 ..< count.
 - Adopted by Color Alchemy Spires, Gradient Locksmith and Bessel Fountain with every test name, case name, `#expect`
   text, `PROBE` line, shader pin, fixture and still unchanged; final argument labels are settled at implement and

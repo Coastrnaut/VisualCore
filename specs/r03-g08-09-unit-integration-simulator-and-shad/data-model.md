@@ -9,8 +9,9 @@ not exist yet are proposals.
 sorted by level, then part. Phase Prism's parts:
 
 - `witness`: the stored `moveCount` differs from the stored move list's length, or the replay of the stored moves
-  (`PhasePrismReplay.actions(for:)`, ticks 1 … n, commit at n + 1) on a fresh `PhasePrismPlay` is refused, does not
-  end `solved`, spends a move count other than `moveCount`, or ends at a setting other than the stored target.
+  (`PhasePrismReplay.actions(for:)`, ticks 1 … n, commit at n + 1; `actions.dropLast()` as the shared replay's moves
+  with `action` returning each unchanged and `commit` returning `actions.last`) on a fresh `PhasePrismPlay` is refused,
+  does not end `solved`, spends a move count other than `moveCount`, or ends at a setting other than the stored target.
 - `budget`: the level's move budget is below `moveCount`.
 - `fewest`: the re-solve at `PhasePrismSolver.defaultBudget` (4,000,000) is refused, undecided or unsolvable, or its
   move count or changed-variable count differs from the stored `moveCount` or `changedVariables`.

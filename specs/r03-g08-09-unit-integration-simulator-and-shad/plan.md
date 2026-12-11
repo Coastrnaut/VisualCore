@@ -242,7 +242,8 @@ ExperiencesRound03-Package --action test`; `PP` for `PhasePrismExperienceTests/P
 
 - `host-build`: `swift build --build-tests --package-path Packages/ExperiencesRound03`.
 - `api-before`, `api`: `python3 scripts/check_public_api.py`.
-- `vc-host`: `swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests`.
+- `vc-host`: `swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests`; `vc-host-all`
+  (`swift test --package-path Packages/VisualCore`, as R03-G08-08's `vc-host`) once after T-009.
 - `documented-api`: `python3 scripts/check_documented_api.py --sources
   Packages/VisualCore/Sources`.
 - `host-regression`: `swift test --package-path Packages/ExperiencesRound03 --filter PhasePrism`.
@@ -251,6 +252,8 @@ ExperiencesRound03-Package --action test`; `PP` for `PhasePrismExperienceTests/P
 - `sim27-golden`, `sim26-golden`: `PKG --destination sim-27.2` (`sim-26.5`) `--result-name g0809-sim27-golden`
   (`g0809-sim26-golden`) `--only-testing PPGoldenFrameTests PPLookParityTests`.
 - `stills-compare`: `python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-golden`.
+- `adopters-before-sim27`, `adopters-before-sim26`: the same six suites on the tree before the adoption (T-003),
+  the baseline of the `PROBE look-parity` lines.
 - `adopters-sim27`, `adopters-sim26`: `PKG --destination sim-27.2` (`sim-26.5`) `--only-testing` the LookParity and
   GoldenFrame suites of Color Alchemy Spires, Gradient Locksmith and Bessel Fountain (Q1, Q2 adoption: pins, probe
   lines and stills unchanged).
@@ -270,7 +273,8 @@ ExperiencesRound03-Package --action test`; `PP` for `PhasePrismExperienceTests/P
   reference-build-projectm-ios-sim reference-clean`; `reference-2`: `python3 scripts/release_check.py --only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`.
-- `adopters-manifest-write` (after the Q1/Q2 adoption): `python3 scripts/check_package_manifest.py --experience <id>
+- `adopters-manifest-write-spires`, `-locksmith`, `-fountain` (after the Q1/Q2 adoption, one run-check each):
+  `python3 scripts/check_package_manifest.py --experience <id>
   --write` for `r03-g05.color-alchemy-spires`, `r03-g06.gradient-locksmith` and `r03-g07.bessel-fountain` (their
   manifests hash the two edited test files; only those hashes change).
 - `<game>-package`: `python3 scripts/check_package_manifest.py --experience <id>` for each of the seven existing
@@ -320,6 +324,42 @@ the rules, no trap lit, so a lit → dark, full → dim or dark → red flip cha
 no glow; the 20 expanded-source pins name the shader first, includes and every variant included; the 32 class × tier
 parity grids (source and bead at the moving beat 120) show which class and tier moved, and the four tiers of every
 band level have their own frames, so a tier-0 film change is never hidden by tier 3.
+
+## Analysis amendments (2026-12-11)
+
+- Verified in code (read-only): the one `GoldenFrameSuite.shaderSources(vertexName:vertex:fragments:expand:)` form
+  (no `vertices:` form, no `programs`, no `ParityTierPairs`); `GoldenFrameSuiteTests.swift` in
+  `Packages/VisualCore/Tests/VisualCoreTestSupportTests`; `PrismCurriculum` has every `RegressionCurriculum` member;
+  `RegressionCheck.replay` (move i at tick i, commit at n); the curriculum data of pp-001, pp-037 and pp-100; 20
+  shader sources (2 vertex stages, `fragmentName(program:)` 0 … 17, GLSL ES 3.00 from `ShaderLibrary.versionLine`);
+  14 of 32 parity pairs today; the adopters' GoldenFrame line ranges; seven manifests and their ids; every planned
+  run-check name unused; R03-G07-09's memory growth 98,304 bytes.
+1. Adopters' baseline (H1): T-003 adds `adopters-before-sim27` / `adopters-before-sim26` on the unchanged tree;
+   T-013 compares `PROBE look-parity` with them (the sealed R03-G05/G06/G07-09 logs predate later suite and include
+   changes) and expects no `PROBE shader-digest` line. Files: tasks.md T-003, T-013; plan compile list.
+2. Q2 forwarding (M1): the one-vertex `shaderSources` calls the new form inside `withoutActuallyEscaping(vertex)`.
+   Files: tasks.md T-007; contracts/regression.md.
+3. New parity grids (M2): a separate `classTierCases`, names unique over all four lists, `pairs` with
+   `slot: { $0.partClass?.rawValue }`, `pair` only at the single-tier wanted sets. File: tasks.md T-021.
+4. Band probe (M3): the shared `PROBE regression band=<b> levels=20 failures=0`. File: tasks.md T-015.
+5. GL suites (M4): `#if os(iOS)` and `@Suite(.serialized) @MainActor` for every new ExperienceTests file. File:
+   tasks.md conventions.
+6. Layout alteration (M5): a fallback (one packet's `allowed` harmonics widened) when no one-trap removal admits a
+   second setting. Files: tasks.md T-015; research D2 (L2 wording).
+7. Low: `everyPair` ranges 533-536, 495-498, 510-513 (L1); three manifest-write run-checks (L3); memory palette from
+   pp-001's entry and `drawing.look.tier == core.qualityTier` (L4, L6); session `lockedNumber` 2 (L4); replay split
+   `dropLast` / `last` (L5, data-model); `vc-host-all` once after T-009 (L7).
+- Stale assumptions to verify before execution: a level whose one-trap removal (or fallback) admits a second
+  solving setting, and the parts the first run names (T-015, research D2); the observed `undo` checkpoint state
+  (T-026, D6); each host test under 10 s with 100 re-solves at 4,000,000 (T-019) and CI half b's duration;
+  `api` adds exactly six baseline lines; iOS 27.2 and 26.5 stills byte-equal (T-024); the adopters' before-run
+  probe sets equal their after-run sets (T-013).
+- Identity: `r03-g08.phase-prism` (digest domain `r03-g08.phase-prism.v2`, 4 tiers); unique mechanic: quarter-turn
+  chamber phase dials on a ring of 4 and packet harmonics, judged exactly in Gaussian integers at beads, rings and
+  trap cages; shader signature: thin-film dial colour on frosted chambers, travelling-wave source shimmer
+  (`vc/wave.glsl`) and facet-intensity bead glow, unchanged here and pinned as 20 expanded sources.
+- No blocker remains.
+```
 
 ## Complexity Tracking
 

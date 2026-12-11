@@ -59,6 +59,9 @@
 - **Paths:** `Core`, `CoreTests`, `Scene`, `SceneTests`, `Experience` and `ExperienceTests` without a game prefix are
   under `Packages/ExperiencesRound03/PhasePrism/`; a game prefix (`BesselFountain/…`) is under
   `Packages/ExperiencesRound03/`.
+- **GL suites:** every new or extended `ExperienceTests` file is wrapped in `#if os(iOS)` (the target also builds
+  on the macOS host) and declares `@Suite(.serialized) @MainActor` (GL on the main thread, one `RenderHost` per
+  suite), as the existing Phase Prism suites do.
 - **Task fields:** each task names its file, expected behaviour, falsifiable assertion, fixture or seed, run-check
   name, agent and prerequisites (`Needs:`).
 
@@ -79,7 +82,11 @@
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`); the existing
   `GoldenFrameSuite.shaderSources(vertexName:vertex:fragments:expand:)` is the form Q2 extends; no `ParityTierPairs`
   declaration exists yet; the agents' briefs name the pieces and nothing is copied. Check: `--name api-before`
-  (`python3 scripts/check_public_api.py`) exit 0. Needs: T-001.
+  (`python3 scripts/check_public_api.py`) exit 0. While the agents draft, the adopters' baseline on the unchanged
+  tree: `--name adopters-before-sim27` (`PKG --destination sim-27.2 --result-name g0809-adopters-before-sim27
+  --only-testing` the six suites of T-013) and `--name adopters-before-sim26` (`sim-26.5`,
+  `g0809-adopters-before-sim26`) exit 0; their `PROBE look-parity` lines are T-013's baseline (the sealed
+  R03-G05/G06/G07-09 logs predate later changes to these suites and to the shared includes). Needs: T-001.
 
 ## Phase 2: Foundational (shared lifts Q1 and Q2, then their three adopters)
 
@@ -117,7 +124,8 @@
   added): `static func shaderSources<Part>(vertices: [(name: String, text: () throws -> String)], fragments:
   [(name: String, partClass: Part)], expand: (Part) throws -> String) -> (sources: [(name: String, text: String)],
   issues: [String])` and `static func programs(count: Int, name: (Int) -> String) -> [(name: String, partClass:
-  Int)]`; the existing one-vertex form becomes a call of the new one (its signature, defaults and output unchanged);
+  Int)]`; the existing one-vertex form becomes a call of the new one inside `withoutActuallyEscaping(vertex)` (an
+  array element is an escaping closure; the parameter stays non-escaping; signature, defaults and output unchanged);
   the file header names the addition; `///` on both. Expected: T-006 and every existing GoldenFrameSuiteTests case
   pass. Check: `vc-host` (T-008). Needs: T-003.
 - [ ] T-R03G0809-008 (lead) Install T-004 … T-007; `--name vc-host` (`swift test --package-path Packages/VisualCore
@@ -132,7 +140,8 @@
 - [ ] T-R03G0809-010 [P] (agent I) Color Alchemy Spires adopts Q1 and Q2: in
   `ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLookParityTests.swift` `tierCases` (217-229) becomes a
   `ParityGrid.tierCases` call with the game's own representative table and `tierCase` closure, the `everyPair` loop
-  (533-537) becomes `ParityGrid.everyPair`, the pair insert of `compareTierGrids` (425) becomes `ParityGrid.pair`; in
+  (533-536; the `#expect` on 537 stays) becomes `ParityGrid.everyPair`, the pair insert of `compareTierGrids` (425)
+  becomes `ParityGrid.pair`; in
   `ColorAlchemySpiresGoldenFrameTests.swift` `shaderSources()` (147-165) becomes one call of the Q2
   `shaderSources(vertices:fragments:expand:)` and `fragmentPrograms()` (83-89) a call of `programs(count:name:)`;
   `expandedFragment` stays. Assert (lead reads the diff): every `@Test` name, case name, `#expect` text and `PROBE`
@@ -140,12 +149,13 @@
   still changes. Fixture: the committed R03-G05-09 manifest and pins. Check: `adopters-sim27`, `adopters-sim26`
   (T-013). Needs: T-007 (Q2 signature), T-005 (Q1 signature).
 - [ ] T-R03G0809-011 [P] (agent I) Gradient Locksmith adopts Q1 and Q2: `GradientLocksmithLookParityTests.swift`
-  `tierCases` (192-203), `everyPair` (495-499), the pair insert of `compareTierGrids` (362);
+  `tierCases` (192-203), `everyPair` (495-498), the pair insert of `compareTierGrids` (362);
   `GradientLocksmithGoldenFrameTests.swift` `shaderSources()` (153-171) and `fragmentPrograms()` (89-95); same
   assertions and limits as T-010. Fixture: the committed R03-G06-09 manifest and pins. Check: `adopters-sim27`,
   `adopters-sim26` (T-013). Needs: T-005, T-007.
 - [ ] T-R03G0809-012 [P] (agent I) Bessel Fountain adopts Q1 and Q2: `BesselFountainLookParityTests.swift`
-  `classTierCases` (205-217), `listedPairs` (219-227), the `everyPair` loop (510-516), the pair insert of
+  `classTierCases` (205-217), `listedPairs` (219-227), the `everyPair` loop (510-513; the `#expect`s on 514-516 stay),
+  the pair insert of
   `compareGrids` (~405) and the `wanted` sets (448, 460-461, 616); `BesselFountainGoldenFrameTests.swift`
   `shaderSources()` (160-178) and `fragmentPrograms()` (96-102); same assertions and limits as T-010 (the 48 class ×
   tier pairs and their 30 `<class>-tier<t>` names unchanged). Fixture: the committed R03-G07-09 manifest, 16 pins
@@ -154,13 +164,15 @@
   sim-27.2 and sim-26.5 in parallel: `--name adopters-sim27` (`PKG --destination sim-27.2 --result-name
   g0809-adopters-sim27 --only-testing` the six suites `ColorAlchemySpiresExperienceTests/
   ColorAlchemySpiresLookParityTests`, `…GoldenFrameTests`, and the Gradient Locksmith and Bessel Fountain pairs) and
-  `--name adopters-sim26` (`sim-26.5`, `g0809-adopters-sim26`) exit 0. Assert: 0 failures; the `PROBE look-parity`
-  and `PROBE shader-digest` lines equal, as sorted sets, those of each game's sealed R03-G0N-09 golden evidence; no
+  `--name adopters-sim26` (`sim-26.5`, `g0809-adopters-sim26`) exit 0. Assert: 0 failures (every golden digest and
+  `shaderSourcesMatchTheirPins` pin still matches); the `PROBE look-parity` lines equal, as sorted sets, those of
+  `adopters-before-sim27` / `adopters-before-sim26` (T-003); no `PROBE shader-digest` line is printed; no
   stills written (no `TEST_RUNNER_VC_WRITE_STILLS` in the environment); `git status --short` lists only the six test
   files. Needs: T-009, T-010 … T-012.
 - [ ] T-R03G0809-014 (lead) Re-record the three adopters' manifests: `--name adopters-manifest-write` (`python3
   scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires --write`, then
-  `r03-g06.gradient-locksmith`, `r03-g07.bessel-fountain`, chained in one command); then `--name
+  `r03-g06.gradient-locksmith`, `r03-g07.bessel-fountain`, one run-check each: `adopters-manifest-write-spires`,
+  `-locksmith`, `-fountain`; run-check takes one argv, no shell); then `--name
   color-alchemy-spires-package`, `--name gradient-locksmith-package`, `--name bessel-fountain-package` (each
   `check_package_manifest.py --experience <id>`) exit 0. Assert: `git diff` of each manifest changes only the
   hashes of `<Game>LookParityTests.swift` and `<Game>GoldenFrameTests.swift` (curriculum digest and shader pins
@@ -176,14 +188,17 @@ suites.
 
 - [ ] T-R03G0809-015 [P] [US1] (agent B) `CoreTests/PhasePrismRegressionTests.swift` (write first; `extension
   PrismCurriculum: RegressionCurriculum {}` here): the shipped catalog gives 0 failures, split by band (5 tests of
-  20 levels through `RegressionExpect.band`, printing `PROBE regression band <b> failures=0`, each under 10 s); 100
+  20 levels through `RegressionExpect.band`, printing the shared `PROBE regression band=<b> levels=20 failures=0` (b = 0
+  … 4 as `index / 20`; `index` is 0-based), each under 10 s); 100
   of 100 witnesses replay through `PhasePrismPlay` (`PhasePrismReplay.actions(for:)`, ticks 1 … n, commit at n + 1)
   to `solved` with exactly `moveCount` moves at the stored target; each of the five catalog kinds on an in-memory
   copy gives its named failures and no other level fails (research D2): budget pp-037 7 → 3 (counterexample 2) gives
   exactly `level pp-037 budget` and `level pp-037 witness`; witness target (pp-001's chamber 0 target phase 2 → 3)
   gives `target` and `witness`; witness moves (pp-001's `chamber.0` +1 → −1) gives `moves` and `witness`; level
   layout (trap 0 removed from the first catalog entry, in index order, whose removal admits a second solving
-  setting; the test asserts such an entry exists) gives `unique` plus exactly the parts the first run names (recorded
+  setting; the test asserts such an entry exists; if none does, the first entry whose one packet's `allowed` harmonics
+  widened by one value admits a second solving setting, recorded in research D2) gives `unique` plus exactly the parts
+  the first run names (recorded
   in research D2 at implement, never a superset fixed in advance); the curriculum digest through
   `RegressionExpect.digestAlterationProblems` gives `level catalog digest`; a stored `moveCount` other than the move
   list's length gives `witness`; `PrismRegression.pinnedCurriculumDigest` equals
@@ -241,7 +256,11 @@ parity suites on sim-27.2 and sim-26.5.
   `ParityScene` and `ParityGrid.inspect`, printing `PROBE look-parity <case> <worst>`; a new test
   `classTierGridsMatchTheTwin` asserts `ParityGrid.pairs(existing + new, tierCount: 4, slot:, tier:)` equals
   `ParityGrid.everyPair(slots: Array(0 ..< 8), tierCount: 4)` (32 pairs; removing any one new case fails it naming
-  the missing pair); `slot(_:)` and the `wanted` sets adopt `pair` / `everyPair`; the existing tests
+  the missing pair); the 18 cases form a new list `classTierCases` (never appended to `tierCases`); the new test draws
+  them (18 grids), checks every name of `cases`, `tierCases`, `highlightCases` and `classTierCases` is unique, and calls
+  `pairs` with `slot: { $0.partClass?.rawValue }` so the backdrop grids are skipped; `slot(_:)` and the three
+  single-tier `wanted` sets (460, 472-473, 565) adopt `pair` only (`everyPair` only in the new 32-pair test); the
+  existing tests
   `shadingMatchesTheTwinOnEveryCell`, `tierGridsMatchTheTwin`, `highlightGridsMatchTheTwin`, `lookDigestIsPrinted`,
   `unselectedLitStillsAreUnchanged` and every existing case keep their names, tolerance, `#expect` texts and probe
   lines. Seeds: fixed beats 0 and 120. Check: `sim27-golden`, `sim26-golden` (T-023). Needs: T-009 (Q1).
@@ -267,7 +286,8 @@ parity suites on sim-27.2 and sim-26.5.
   `PhasePrismInputView` (390 × 844), `PhasePrismExperienceCore` (seed 0, pp-001, `CoreDriver`), `PhasePrismGuideView`
   and the lit drawing (tier 0, beat 0, 128 × 128) on `PuzzleSessionHosting` and `PuzzleSessionTestHosting`, through
   the 12 checkpoints of clarification 3 in order: `fresh`; `tutorial` (step 1); `stale` (through
-  `PuzzleSessionScript.staleAndLocked`: `r03-g08.staleTick` refused silently, then `r03-g08.locked` with its text
+  `PuzzleSessionScript.staleAndLocked`: `r03-g08.staleTick` refused silently, then `r03-g08.locked` (`lockedNumber` 2,
+  as Bessel Fountain's) with its text
   shown and announced, digest and save unchanged both times); `drag` (a touch sweep of chamber 0's dial by −1: phase
   1 → 0); `voiceover` (`accessibilityIncrement()` of element 0: phase 0 → 1, no limit refuses); `check` (commit at
   phase 1: `failedCommit`, the status names the dark bead); `undo` (the state the first run shows, research D6:
@@ -294,7 +314,9 @@ parity suites on sim-27.2 and sim-26.5.
 
 - [ ] T-R03G0809-028 [P] [US4] (agent G) `ExperienceTests/PhasePrismMemoryTests.swift`: 12 cycles through
   `PuzzleMemoryCycles.run` in the `FootprintCycles.recordMessages` frame: prepare (seed 0, pp-001, tier 0), the lit
-  drawing (`PhasePrismLitDrawing(level:setting:look:palette:reduceFlashing:)`, beat 0, framing camera) then the
+  drawing (`PhasePrismLitDrawing(level:setting:look:palette:reduceFlashing:)` with `PrismPalette(name:)` of pp-001's
+  curriculum entry (level and core carry no palette), beat 0, framing camera,
+  `#expect(drawing.look.tier == core.qualityTier)`) then the
   geometry drawing (`PhasePrismGeometryDrawing(snapshot:)` of `PhasePrismSceneCompiler.compile` at the core's tier),
   each on its own host after the previous cycle: 3 frames, a memory warning, 1 frame, close; assert `gpuParts` 0
   after each warning and each close and `codeReason` / `sceneReason` / `failureReason` nil; print `PROBE memory

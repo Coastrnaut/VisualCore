@@ -94,7 +94,7 @@ Paths without a prefix are under `Packages/ExperiencesRound03/PhasePrism/`.
 
 | Kind | Caught by | Named part |
 |---|---|---|
-| level layout (a trap moved off the light: 2 solving settings) | `PrismRegression.check` (host) | `unique` |
+| level layout (one trap removed: 2 solving settings; fallback in T-015) | `PrismRegression.check` (host) | `unique` |
 | budget (pp-037 7 → 3, counterexample 2) | same | `budget`, `witness` |
 | witness target (one chamber's phase changed) | same | `target`, `witness` |
 | witness moves (one move's direction flipped) | same | `moves`, `witness` |
