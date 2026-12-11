@@ -309,8 +309,8 @@
 
 ## Phase 13: Close
 
-- [ ] T-R03G0903-037 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
-  last (`--name catalog`), seal and record.
+- [X] T-R03G0903-037 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
+  last (`--name catalog`), seal and record. — Verified 2026-12-11: converge round 1 appended T-038, implement round 2 ticked it, converge round 2 clean; catalog exit 0 last before seal
 
 ## Dependencies
 
