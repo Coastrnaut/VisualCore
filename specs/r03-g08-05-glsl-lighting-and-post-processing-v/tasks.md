@@ -188,10 +188,10 @@
 - [X] T-R03G0805-022 Docs: README R03-G08 row, `docs/automatedtesting.md` (the Phase Prism look tests, the
   probe, the stills), `docs/apps/phase-prism/README.md` if present; `--name docs -- python3
   scripts/validate_docs.py`; `--name script-tests` run alone. — Verified 2026-12-10: docs/automatedtesting.md entry and date; run-check docs exit 0; run-check script-tests exit 0, run alone; README row at record.
-- [ ] T-R03G0805-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
-  research.md.
-- [ ] T-R03G0805-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
-  --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0805-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
+  research.md. — Verified 2026-12-10: gh run list: ci 48702447084 completed success; pushed 6d4d89d87, ci 48708587025 queued, recorded in research D10
+- [X] T-R03G0805-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` last (`--name catalog`), seal and record. — Verified 2026-12-10: converge round 1 appended T-025, round 2 appended T-026 (both implemented, docs-2 and docs-3 exit 0); round 3 converged with nothing appended; catalog exit 0 (.autonomy/migration/checks/R03-G08-05.catalog.json); sealed and recorded
 
 
 ## Phase 9: Convergence

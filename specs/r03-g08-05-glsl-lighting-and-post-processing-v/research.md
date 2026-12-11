@@ -97,3 +97,10 @@ Clarification 4: pp-001, pp-021, pp-041, pp-061, pp-081 at target settings, tier
   (channel 0 … 1, finite); bead base, span, solved gain; ring core, cage tint; film thicknesses, index, share; source
   and pointer cores; shimmer length, amplitude, rhythm, then their sum ≤ 0.8; beat period; backdrop (shared
   `RadialGradient` refusal per palette inner, then outer, each channel ≤ 0.05); glow (shared `GlowSetting` refusal).
+
+## D10 — CI after the push (T-R03G0805-023, 2026-12-10)
+
+The `ci` run 48702447084 on 56563e95a (the R03-G08-04 commits) completed with every job green (app-build, checks,
+host tests, both halves of round two and round three, simulator-build). The R03-G08-05 implement commits went out at
+6d4d89d87; their `ci` run 48708587025 was queued at the record and is read at the next gate before any further push.
+The local half-b run (ci-local-b) passed 8 test runs, the largest 150 s.

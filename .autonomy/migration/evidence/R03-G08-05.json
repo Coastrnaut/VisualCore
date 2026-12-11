@@ -1,0 +1,137 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g08-05-glsl-lighting-and-post-processing-v/research.md",
+    "specs/r03-g08-05-glsl-lighting-and-post-processing-v/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G08-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git diff --exit-code --stat 85c0888e6 HEAD -- Packages/ExperiencesRound03 Packages/VisualCore Packages/VisualCoreRendering",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:11:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.baseline.log",
+      "log_sha256": "c19ae74c1f7faa4be1b945fe58f5010f950f276a19f30a8435af905f5da3ec55",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:51:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.catalog.log",
+      "log_sha256": "f7def654c43866c7a0a9a6fdac14849ba9a46ac507ad97f77f95deec5a7986b4",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:42:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.ci-local-b.log",
+      "log_sha256": "16442af8f71b6e6f8f7e2a3f379ef79b89b451d76c2b04cd8a7b9efa414c013a",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:50:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.docs-2.log",
+      "log_sha256": "a2ce895ea9b528c0b9396037b25c79b029dec7d4387575c76e0484941776d523",
+      "name": "docs-2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:51:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.docs-3.log",
+      "log_sha256": "a52a3a7b49ba1a28b594e599d9fb9bf579c3ea037c4906129357da06c7567d2f",
+      "name": "docs-3"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:33:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.docs.log",
+      "log_sha256": "ab3d476b080ed69d82323e0f3bc16fb297b73501313ab6a54d225fb6fc944b8c",
+      "name": "docs"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismLook|PhasePrismScene'",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:33:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.host-look-all.log",
+      "log_sha256": "2193d1b7a84ca17fb7bbf2e6b93ea56ac4c84685348db14db54066444efa6ac0",
+      "name": "host-look-all"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismLook",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:30:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.host-look-pin.log",
+      "log_sha256": "3a0053eb466fa85a580e0a4ac880a7f32ad5b95dc7488db3c01a6c435f016ac3",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismLook",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:30:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.host-look.log",
+      "log_sha256": "af48bf2af86a23703136826f8b4ecde312014cf86160300580a00e326cfb9f2f",
+      "name": "host-look"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:13:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.probe-2.log",
+      "log_sha256": "4eb678c4a81d6d77fb85522fee27ad432a74d4367b45a048aeb5da1b8295f46b",
+      "name": "probe-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:13:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.probe.log",
+      "log_sha256": "8484878b841d5182e38ee2104c20883a9c1f60fd618fdc024c663648decb3705",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:48:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.script-tests.log",
+      "log_sha256": "dd4a836019d40efc4b92fbaf7a42ab430c89b2d02f12cf21da66b8a8d468fca9",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhasePrismExperienceTests/PhasePrismLookParityTests --only-testing PhasePrismExperienceTests/PhasePrismLitStillTests --result-name r03g0805-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:31:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.sim-26.log",
+      "log_sha256": "17fb5c71b447ad07fbfa5c2c540d341830c836c6a5f4e7a030e9d3fc8a904f37",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhasePrismExperienceTests/PhasePrismLookParityTests --only-testing PhasePrismExperienceTests/PhasePrismLitStillTests --result-name r03g0805-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:31:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.sim-27.log",
+      "log_sha256": "5996ef6cfee3e5c665e15f1849598ad4c0ab1b81c4ee603cfef445cc51d50d73",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/phase-prism/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:31:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-05.stills-compare.log",
+      "log_sha256": "1d0fc687f6756eaaaa35000d4da8b60d75f566d536913876c7c4bc16826396eb",
+      "name": "stills-compare"
+    }
+  ],
+  "revision": "f259c1bdedb030a9376a0dee243bfdfc2d6ec548",
+  "revision_number": 1,
+  "sealed": "2026-12-11T03:51:53+00:00"
+}
