@@ -159,3 +159,10 @@ Coverage:
   `h`), and the domain sizes and index vectors of `PhasePrismCrystalTests.sizes`/`vectors`, used by both suites, with
   every assertion, count and the digest pin unchanged; evidence a host run of `PhasePrismCoreTests` (100 tests in 7
   suites). — Verified 2026-12-10: PhasePrismReplayTests now uses the solver suite's single brute force (ST.brute, physicalJudge only), its c/h move builders and PhasePrismCrystalTests.sizes/vectors; its own copies removed; every assertion and the digest pin unchanged; host-converge-1 exit 0 (100 tests in 7 suites)
+
+## Phase 8: Convergence
+
+- [ ] T-R03G0802-016 Record the public memberwise initializers of `PrismWitness` and `PrismContrast` (shipped in
+  `PhasePrismSolver.swift`, used by `PhasePrismReplayTests` for tampered witnesses, as Bessel Fountain's witness
+  types have them) in `contracts/phase-prism-solver.md` with a dated convergence amendment, per plan §Public API
+  (unrequested); evidence `documented-api` and `docs` checks.
