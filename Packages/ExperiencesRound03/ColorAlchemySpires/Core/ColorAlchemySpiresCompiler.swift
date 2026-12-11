@@ -394,6 +394,10 @@ public enum ColorAlchemySpiresCompiler {
     /// "outOfBand", "overBudget", "noContrast" or "unverified"). The idea and duplicate checks need the band and the
     /// compilation's history and are made by the band filler's candidate step.
     ///
+    /// The checks after the solve are the shared `CurriculumAcceptance.verdict(_:moves:slack:largestBudget:replays:)`
+    /// (no target comparison: `targetMatches` nil; largest budget `solveBudget`; the replay on the level rebuilt with
+    /// budget min(`solveBudget`, count + `slack`)), in the same order as before.
+    ///
     /// Range: any checked level; `target` any stacks (not a board of the level, or not solved, is "targetFails");
     /// `moves` any range; `slack` any integer. Deterministic. Cost: one judgement, one solve within ``workBudget``
     /// (with its contrast judgements), one level validation and one replay.
@@ -408,24 +412,29 @@ public enum ColorAlchemySpiresCompiler {
         } catch {
             return .failure(CurriculumRejection(reason: "undecided"))
         }
-        let witness: SpireWitness
+        let kind: CurriculumSolveKind
+        let solved: SpireWitness?
         switch result {
-        case .trivial: return .failure(CurriculumRejection(reason: "trivial"))
-        case .unsolvable: return .failure(CurriculumRejection(reason: "unsolvable"))
-        case .undecided: return .failure(CurriculumRejection(reason: "undecided"))
-        case .solved(let found): witness = found
+        case .trivial: kind = .trivial; solved = nil
+        case .unsolvable: kind = .unsolvable; solved = nil
+        case .undecided: kind = .undecided; solved = nil
+        case .solved(let found): kind = .solved; solved = found
         }
-        guard witness.certificate != nil else { return .failure(CurriculumRejection(reason: "uncertified")) }
-        guard witness.solvingStackings == 1 else { return .failure(CurriculumRejection(reason: "ambiguous")) }
-        guard moves.contains(witness.moveCount) else { return .failure(CurriculumRejection(reason: "outOfBand")) }
-        guard witness.moveCount + slack <= solveBudget else {
-            return .failure(CurriculumRejection(reason: "overBudget"))
-        }
-        guard witness.contrast != nil else { return .failure(CurriculumRejection(reason: "noContrast")) }
-        guard let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.moveCount + slack)),
-              ColorAlchemySpiresReplay.verify(finalLevel, witness: witness) else {
-            return .failure(CurriculumRejection(reason: "unverified"))
-        }
+        let summary: CurriculumSolveSummary = CurriculumSolveSummary(
+            kind: kind, certified: solved.map { $0.certificate != nil }, unique: solved?.solvingStackings == 1,
+            targetMatches: nil, moveCount: solved?.moveCount ?? 0, hasContrast: solved?.contrast != nil)
+        let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
+            summary, moves: moves, slack: slack, largestBudget: solveBudget,
+            replays: {
+                guard let witness = solved,
+                      let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.moveCount + slack)) else {
+                    return false
+                }
+                return ColorAlchemySpiresReplay.verify(finalLevel, witness: witness)
+            })
+        if let rejection { return .failure(rejection) }
+        // Unreachable: the verdict rejects every kind but `solved`, which always carries its witness.
+        guard let witness = solved else { return .failure(CurriculumRejection(reason: "undecided")) }
         return .success(witness)
     }
 

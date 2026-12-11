@@ -37,18 +37,18 @@
 // ring) while the crowns stay below the shape's maximum. No differing ring, the maximum reached or the round limit
 // reached: `ambiguous`; no certificate: `uncertified`.
 //
-// Acceptance order (contract §Compiler): the target is a board of the level that the judgement raises
-// ("targetFails"); `BesselFountainSolver.solve` with the 2,000,000 work budget gives "trivial", "unsolvable" or
-// "undecided" unless solved (a thrown `FountainSolverError` is "invalidLevel", analysis A2); no certificate →
-// "uncertified"; a raising count other than 1 → "ambiguous"; a witness target other than the given target →
-// "targetFails"; steps outside the range → "outOfBand"; steps + slack above 60 → "overBudget"; no contrast →
-// "noContrast"; `BesselFountainReplay.verify` on the level rebuilt with budget min(60, steps + slack) false →
-// "unverified". The candidate step adds "noCandidate" (a generate nil), "invalidLevel" (a refused level), "ambiguous"
-// and "uncertified" from the repair, then "untaught" (an idea introduced after the band) and "duplicate" (the
-// fingerprint or the geometry key already in the filler's seen set; analysis A2). The level refuses a start that
-// already rises, so "trivial" cannot follow; since the target is judged first, "unsolvable" cannot follow; a unique
-// level always has a contrast (a level step from the one raising setting is always accepted and reaches a setting
-// that does not rise); all three stay as fail-closed keys.
+// Acceptance order (contract §Compiler): the target is a board of the level that the judgement raises ("targetFails");
+// `BesselFountainSolver.solve` with the 2,000,000 work budget gives "trivial", "unsolvable" or "undecided" unless
+// solved (a thrown `FountainSolverError` is "invalidLevel", analysis A2); no certificate → "uncertified"; a raising
+// count other than 1 → "ambiguous"; a witness target other than the given target → "targetFails"; steps outside the
+// range → "outOfBand"; steps + slack above 60 → "overBudget"; no contrast → "noContrast"; `BesselFountainReplay.verify`
+// on the level rebuilt with budget min(60, steps + slack) false → "unverified" (all after the solve through the shared
+// `CurriculumAcceptance.verdict`). The candidate step adds "noCandidate" (a generate nil), "invalidLevel" (a refused
+// level), "ambiguous" and "uncertified" from the repair, then "untaught" (an idea introduced after the band) and
+// "duplicate" (the fingerprint or the geometry key already in the filler's seen set; analysis A2). The level refuses a
+// start that already rises, so "trivial" cannot follow; since the target is judged first, "unsolvable" cannot follow; a
+// unique level always has a contrast (a level step from the one raising setting is always accepted and reaches a
+// setting that does not rise); all three stay as fail-closed keys.
 //
 // Geometry key (spec clarification 4): `CanonicalJSON.fingerprint` of {rings, limit, pump, slots: [{kind, modes,
 // mode, level}] sorted by (kind raw name, modes, mode, level), crowns, lids}; id, budget, hold, schema and
@@ -343,8 +343,10 @@ public enum BesselFountainCompiler {
 
     /// The acceptance checks of a candidate level in order (see the file header): the accepted witness, or the
     /// rejection with its key ("targetFails", "invalidLevel", "trivial", "unsolvable", "undecided", "uncertified",
-    /// "ambiguous", "outOfBand", "overBudget", "noContrast" or "unverified"). The idea and duplicate checks need the
-    /// band and the compilation's history and are made by the candidate step.
+    /// "ambiguous", "outOfBand", "overBudget", "noContrast" or "unverified"). The checks after the solve are the shared
+    /// `CurriculumAcceptance.verdict` with every check (certificate and witness target included) and the rebudgeted
+    /// replay as its last one. The idea and duplicate checks need the band and the compilation's history and are made
+    /// by the candidate step.
     ///
     /// Range: any checked level; `target` any setting (not a board of the level, or not raised, is "targetFails");
     /// `moves` any range; `slack` any integer. Deterministic. Cost: one judgement, one solve within ``workBudget``
@@ -361,25 +363,32 @@ public enum BesselFountainCompiler {
         } catch {
             return .failure(CurriculumRejection(reason: "invalidLevel"))
         }
-        let witness: FountainWitness
+        let kind: CurriculumSolveKind
+        let found: FountainWitness?
         switch result {
-        case .trivial: return .failure(CurriculumRejection(reason: "trivial"))
-        case .unsolvable: return .failure(CurriculumRejection(reason: "unsolvable"))
-        case .undecided: return .failure(CurriculumRejection(reason: "undecided"))
-        case .solved(let found): witness = found
+        case .trivial: kind = .trivial; found = nil
+        case .unsolvable: kind = .unsolvable; found = nil
+        case .undecided: kind = .undecided; found = nil
+        case .solved(let solved): kind = .solved; found = solved
         }
-        guard witness.certificate != nil else { return .failure(CurriculumRejection(reason: "uncertified")) }
-        guard witness.raisingSettings == 1 else { return .failure(CurriculumRejection(reason: "ambiguous")) }
-        guard witness.target == target else { return .failure(CurriculumRejection(reason: "targetFails")) }
-        guard moves.contains(witness.stepCount) else { return .failure(CurriculumRejection(reason: "outOfBand")) }
-        guard witness.stepCount + slack <= solveBudget else {
-            return .failure(CurriculumRejection(reason: "overBudget"))
-        }
-        guard witness.contrast != nil else { return .failure(CurriculumRejection(reason: "noContrast")) }
-        guard let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.stepCount + slack)),
-              BesselFountainReplay.verify(finalLevel, witness: witness) else {
-            return .failure(CurriculumRejection(reason: "unverified"))
-        }
+        // The verdict reads no field but `kind` unless the kind is `solved`, so the neutral values of an unsolved
+        // result are never judged.
+        let summary: CurriculumSolveSummary = CurriculumSolveSummary(
+            kind: kind, certified: found.map { $0.certificate != nil }, unique: found?.raisingSettings == 1,
+            targetMatches: found.map { $0.target == target }, moveCount: found?.stepCount ?? 0,
+            hasContrast: found?.contrast != nil)
+        let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
+            summary, moves: moves, slack: slack, largestBudget: solveBudget,
+            replays: {
+                guard let witness = found,
+                      let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.stepCount + slack)) else {
+                    return false
+                }
+                return BesselFountainReplay.verify(finalLevel, witness: witness)
+            })
+        if let rejection { return .failure(rejection) }
+        // Unreachable: the verdict accepts only a solved summary, which has a witness; fail closed all the same.
+        guard let witness = found else { return .failure(CurriculumRejection(reason: "undecided")) }
         return .success(witness)
     }
 

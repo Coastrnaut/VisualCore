@@ -38,11 +38,12 @@
 // solved; no certificate → "uncertified"; an opening count other than 1 → "ambiguous"; a witness target other than the
 // given target → "targetFails"; turns outside the range → "outOfBand"; turns + slack above 60 → "overBudget"; no
 // contrast → "noContrast"; `GradientLocksmithReplay.verify` on the level rebuilt with budget min(60, turns + slack)
-// false → "unverified". The generator adds "noCandidate" and "invalidLevel" (a refused level), the candidate step
-// "untaught" (an idea introduced after the band) and "duplicate" (fingerprint or geometry key already in the filler's
-// seen set; plan amendment A2). The level refuses a start that already opens, so "trivial" cannot follow; since the
-// target is judged first, "unsolvable" cannot follow; a unique level always has a contrast (every single turn from the
-// one opening setting reaches another setting, which does not open); all three stay as fail-closed keys.
+// false → "unverified" (all after the solve through the shared `CurriculumAcceptance.verdict`). The generator adds
+// "noCandidate" and "invalidLevel" (a refused level), the candidate step "untaught" (an idea introduced after the band)
+// and "duplicate" (fingerprint or geometry key already in the filler's seen set; plan amendment A2). The level refuses
+// a start that already opens, so "trivial" cannot follow; since the target is judged first, "unsolvable" cannot follow;
+// a unique level always has a contrast (every single turn from the one opening setting reaches another setting, which
+// does not open); all three stay as fail-closed keys.
 //
 // Geometry key (spec clarification 4): the least, over the S spoke rotations k and the 12 hue shifts c, of
 // `CanonicalJSON.fingerprint` of {sectors, wheels: [{hues rotated by k (new[(i + k) mod S] = old[i]) plus c mod 12,
@@ -287,8 +288,10 @@ public enum GradientLocksmithCompiler {
 
     /// The acceptance checks of a candidate level in order (see the file header): the accepted witness, or the
     /// rejection with its key ("targetFails", "trivial", "unsolvable", "undecided", "uncertified", "ambiguous",
-    /// "outOfBand", "overBudget", "noContrast" or "unverified"). The idea and duplicate checks need the band and the
-    /// compilation's history and are made by the band filler's candidate step.
+    /// "outOfBand", "overBudget", "noContrast" or "unverified"). The checks after the solve are the shared
+    /// `CurriculumAcceptance.verdict` with every check (certificate and witness target included) and the rebudgeted
+    /// replay as its last one. The idea and duplicate checks need the band and the compilation's history and are
+    /// made by the band filler's candidate step.
     ///
     /// Range: any checked level; `target` any offsets (not a board of the level, or not opened, is "targetFails");
     /// `moves` any range; `slack` any integer. Deterministic. Cost: one judgement, one solve within ``workBudget``
@@ -305,25 +308,32 @@ public enum GradientLocksmithCompiler {
         } catch {
             return .failure(CurriculumRejection(reason: "undecided"))
         }
-        let witness: LockWitness
+        let kind: CurriculumSolveKind
+        let found: LockWitness?
         switch result {
-        case .trivial: return .failure(CurriculumRejection(reason: "trivial"))
-        case .unsolvable: return .failure(CurriculumRejection(reason: "unsolvable"))
-        case .undecided: return .failure(CurriculumRejection(reason: "undecided"))
-        case .solved(let found): witness = found
+        case .trivial: kind = .trivial; found = nil
+        case .unsolvable: kind = .unsolvable; found = nil
+        case .undecided: kind = .undecided; found = nil
+        case .solved(let solved): kind = .solved; found = solved
         }
-        guard witness.certificate != nil else { return .failure(CurriculumRejection(reason: "uncertified")) }
-        guard witness.openingSettings == 1 else { return .failure(CurriculumRejection(reason: "ambiguous")) }
-        guard witness.target == target else { return .failure(CurriculumRejection(reason: "targetFails")) }
-        guard moves.contains(witness.turnCount) else { return .failure(CurriculumRejection(reason: "outOfBand")) }
-        guard witness.turnCount + slack <= solveBudget else {
-            return .failure(CurriculumRejection(reason: "overBudget"))
-        }
-        guard witness.contrast != nil else { return .failure(CurriculumRejection(reason: "noContrast")) }
-        guard let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.turnCount + slack)),
-              GradientLocksmithReplay.verify(finalLevel, witness: witness) else {
-            return .failure(CurriculumRejection(reason: "unverified"))
-        }
+        // The verdict reads no field but `kind` unless the kind is `solved`, so the neutral values of an unsolved
+        // result are never judged.
+        let summary: CurriculumSolveSummary = CurriculumSolveSummary(
+            kind: kind, certified: found.map { $0.certificate != nil }, unique: found?.openingSettings == 1,
+            targetMatches: found.map { $0.target == target }, moveCount: found?.turnCount ?? 0,
+            hasContrast: found?.contrast != nil)
+        let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
+            summary, moves: moves, slack: slack, largestBudget: solveBudget,
+            replays: {
+                guard let witness = found,
+                      let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.turnCount + slack)) else {
+                    return false
+                }
+                return GradientLocksmithReplay.verify(finalLevel, witness: witness)
+            })
+        if let rejection { return .failure(rejection) }
+        // Unreachable: the verdict accepts only a solved summary, which has a witness; fail closed all the same.
+        guard let witness = found else { return .failure(CurriculumRejection(reason: "undecided")) }
         return .success(witness)
     }
 

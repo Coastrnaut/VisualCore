@@ -49,18 +49,18 @@
 - [X] T-R03G0803-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumAcceptance`, `CurriculumSolveSummary` and `CurriculumSolveKind` are new); the VisualCore README table row
   and paragraph; `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`). — Verified 2026-12-10: run-checks api and documented-api-sim exit 0; VisualCore README row and paragraph
-- [ ] T-R03G0803-005 [P] [US5] (agent D) Adoptions in `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift`,
+- [X] T-R03G0803-005 [P] [US5] (agent D) Adoptions in `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift`,
   `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift` and
   `R3/PrismSymphony/Core/PrismSymphonyCompiler.swift`: inside `accept`, the chain after the solver's result becomes
   one `CurriculumAcceptance.verdict` call (`targetMatches: nil`), its `replays` closure the existing rebudget-and-verify
-  expression; the pre-solve checks unchanged. Public API, resources, rejection totals and pins unchanged.
-- [ ] T-R03G0803-006 [P] [US5] (agent E) The same adoption, with every check, in
-  `R3/GradientLocksmith/Core/GradientLocksmithCompiler.swift` and `R3/BesselFountain/Core/BesselFountainCompiler.swift`.
-- [ ] T-R03G0803-007 (lead) Install T-005 and T-006; `check_package_manifest.py --experience <id> --write` for
+  expression; the pre-solve checks unchanged. Public API, resources, rejection totals and pins unchanged. — Verified 2026-12-10: agent D drafts installed (solver error stays undecided in these games); run-check host-adopt exit 0
+- [X] T-R03G0803-006 [P] [US5] (agent E) The same adoption, with every check, in
+  `R3/GradientLocksmith/Core/GradientLocksmithCompiler.swift` and `R3/BesselFountain/Core/BesselFountainCompiler.swift`. — Verified 2026-12-10: agent E drafts installed; run-check host-adopt exit 0
+- [X] T-R03G0803-007 (lead) Install T-005 and T-006; `check_package_manifest.py --experience <id> --write` for
   r03-g05.color-alchemy-spires, r03-g04.harmonic-archipelago, r03-g03.prism-symphony, r03-g06.gradient-locksmith and
   r03-g07.bessel-fountain. Evidence: `--name host-adopt` (`--filter "ColorAlchemySpiresCoreTests|
   HarmonicArchipelagoCoreTests|PrismSymphonyCoreTests|GradientLocksmithCoreTests|BesselFountainCoreTests"`; the
-  per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games.
+  per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games. — Verified 2026-12-10: run-checks host-adopt (5 games' core suites, byte equality and pins unchanged) and manifest-<game> x5 exit 0
 - [ ] T-R03G0803-008 (lead) `R3/Package.swift`: `PhasePrismCore` gains `resources:
   [.copy("Resources/PhasePrismCurriculum.json")]`. Until the first compile the file holds `{}` in the working tree
   only; this task is committed and ticked together with T-R03G0803-015, which replaces the file.

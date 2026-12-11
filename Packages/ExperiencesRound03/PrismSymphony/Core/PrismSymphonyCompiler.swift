@@ -278,6 +278,10 @@ public enum PrismSymphonyCompiler {
     /// "outOfBand", "overBudget", "noContrast" or "unverified"). The duplicate check needs the compilation's history
     /// and is made by the band filler's candidate step.
     ///
+    /// The checks after the solve are the shared `CurriculumAcceptance.verdict(_:moves:slack:largestBudget:replays:)`
+    /// (no target comparison: `targetMatches` nil; largest budget `solveBudget`; the replay on the level rebuilt with
+    /// budget min(`solveBudget`, count + `slack`)), in the same order as before.
+    ///
     /// Range: any checked level; `target` any settings (a wrong count or an out-of-range index is "targetFails");
     /// `turns` any range; `slack` any integer. Deterministic. Cost: one judgement, one solve within ``workBudget``
     /// (with its contrast judgements), one level validation and one replay.
@@ -292,24 +296,29 @@ public enum PrismSymphonyCompiler {
         } catch {
             return .failure(CurriculumRejection(reason: "undecided"))
         }
-        let witness: PrismWitness
+        let kind: CurriculumSolveKind
+        let solved: PrismWitness?
         switch result {
-        case .trivial: return .failure(CurriculumRejection(reason: "trivial"))
-        case .unsolvable: return .failure(CurriculumRejection(reason: "unsolvable"))
-        case .undecided: return .failure(CurriculumRejection(reason: "undecided"))
-        case .solved(let found): witness = found
+        case .trivial: kind = .trivial; solved = nil
+        case .unsolvable: kind = .unsolvable; solved = nil
+        case .undecided: kind = .undecided; solved = nil
+        case .solved(let found): kind = .solved; solved = found
         }
-        guard witness.certificate != nil else { return .failure(CurriculumRejection(reason: "uncertified")) }
-        guard witness.solvingSettings == 1 else { return .failure(CurriculumRejection(reason: "ambiguous")) }
-        guard turns.contains(witness.turnCount) else { return .failure(CurriculumRejection(reason: "outOfBand")) }
-        guard witness.turnCount + slack <= solveBudget else {
-            return .failure(CurriculumRejection(reason: "overBudget"))
-        }
-        guard witness.contrast != nil else { return .failure(CurriculumRejection(reason: "noContrast")) }
-        guard let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.turnCount + slack)),
-              PrismSymphonyReplay.verify(finalLevel, witness: witness) else {
-            return .failure(CurriculumRejection(reason: "unverified"))
-        }
+        let summary: CurriculumSolveSummary = CurriculumSolveSummary(
+            kind: kind, certified: solved.map { $0.certificate != nil }, unique: solved?.solvingSettings == 1,
+            targetMatches: nil, moveCount: solved?.turnCount ?? 0, hasContrast: solved?.contrast != nil)
+        let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
+            summary, moves: turns, slack: slack, largestBudget: solveBudget,
+            replays: {
+                guard let witness = solved,
+                      let finalLevel = rebudgeted(level, budget: min(solveBudget, witness.turnCount + slack)) else {
+                    return false
+                }
+                return PrismSymphonyReplay.verify(finalLevel, witness: witness)
+            })
+        if let rejection { return .failure(rejection) }
+        // Unreachable: the verdict rejects every kind but `solved`, which always carries its witness.
+        guard let witness = solved else { return .failure(CurriculumRejection(reason: "undecided")) }
         return .success(witness)
     }
 
