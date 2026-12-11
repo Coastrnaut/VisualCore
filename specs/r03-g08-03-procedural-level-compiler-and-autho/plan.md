@@ -121,7 +121,7 @@ Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCompilerTests.swift  
 Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCurriculumTests.swift                 new (agent C)
 Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismProbeTests.swift                      new (lead)
 docs/api/visualcore-public-api.txt, Packages/VisualCore/README.md, README.md, docs/automatedtesting.md,
-docs/apps/<game>/package-manifest.json of the adopting games and Phase Prism                     lead
+docs/apps/<game>/package-manifest.json of the adopting games                                     lead
 ```
 
 Interfaces: [contracts/curriculum.md](contracts/curriculum.md). Data: [data-model.md](data-model.md).
@@ -148,8 +148,8 @@ Interfaces: [contracts/curriculum.md](contracts/curriculum.md). Data: [data-mode
 ## Tests and commands
 
 - **Run-checks:** `probe`, `host-sim` (the shared verdict), `api`, `host-adopt` (the five earlier core suites),
-  `host-core` (repeated `-r2` …), `core-27`, `core-26`, `sim-27`, `sim-26`, `ci-mirror`, `baseline-host`,
-  `documented-api`, `manifest-<game>` for the adopting games and Phase Prism, `reference-1`, `reference-2`,
+  `host-core` (repeated `-r2` …), `core-27`, `core-26`, `sim-27`, `sim-26`, `ci-mirror-a`, `ci-mirror-b`, `baseline-host`,
+  `documented-api`, `manifest-<game>` for the adopting games, `reference-1`, `reference-2`,
   `script-tests`, `docs`, `catalog` (last).
 - **Fixtures:** recipes in code; the seed fixed (`PrismCurriculumManifest.standard.seed`); a test-only small manifest
   for refusal and exhaustion cases; the three spec counterexamples as fixed crystals. No placeholder levels. Pinned
@@ -191,6 +191,18 @@ R03-G08-02 fixtures; the Swift tests are the evidence.
 | A generated crystal uses an idea before its band teaches it | Every producible idea is introduced in its band or earlier; `untaught` rejects a fault |
 | A band-5 space grows past what a short test can certify | Band 5 narrowed to 4–5 adjustable chambers (research D6); certificates are bounded by 65,536 and `uncertified` rejects more |
 | The lifted verdict changes an earlier catalog | Each earlier game's byte-equality and pinned digest tests run after adoption (`host-adopt`) |
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-10)
+
+- **A1 (run-check names):** the plan named one `ci-mirror` check; tasks T-017 runs the two round-three CI halves
+  separately. The plan now names `ci-mirror-a` and `ci-mirror-b` (filters as in `.github/workflows/ci.yml`: half a
+  `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`, half b
+  `HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism`).
+- **A2 (package manifests):** `docs/apps/` has no Phase Prism manifest yet (it is written at the experience gate,
+  as Bessel Fountain's was); the plan no longer lists one. The five adopting games' manifests exist and are rewritten
+  in T-007.
+- **A3 (probe timing):** the planning probe ran on the model (research D6); the Swift probe test calls the compiler
+  and therefore runs after it (T-011). The spec's file list now says so.
 
 ## Complexity Tracking
 

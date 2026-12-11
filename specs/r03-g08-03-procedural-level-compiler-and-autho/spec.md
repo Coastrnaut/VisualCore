@@ -522,7 +522,8 @@ it comes from in the adopting games.
   `PhasePrismCurriculumTests.swift`.
 - `Packages/ExperiencesRound03/*/Core/*Compiler.swift` of the adopting games: modify (call the lifted verdict).
 - `Packages/ExperiencesRound03/Package.swift`: modify (the resource of `PhasePrismCore`).
-- A planning probe test in `Packages/ExperiencesRound03/PhasePrism/CoreTests/` (as the earlier games').
+- A probe test in `Packages/ExperiencesRound03/PhasePrism/CoreTests/` that runs the compiler's generator per band
+  (after the compiler; the planning probe ran on a model of the light rule, research D6).
 
 ## Assumptions
 
