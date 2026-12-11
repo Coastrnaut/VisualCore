@@ -44,8 +44,8 @@ Canonical overrides:
   verdict that every round-three compiler repeats (solve; refuse `trivial`, `unsolvable`, `undecided`; refuse a missing
   certificate, a count above 1, a different target, moves outside the band, moves plus slack above 60, no contrast and
   a witness that does not replay) would be its eighth copy; it is lifted into VisualCoreSimulation as a proposal
-  (clarification 5), and every earlier compiler whose order is identical adopts it with its stored curriculum
-  byte-identical.
+  (clarification 5 and the second session), and every earlier compiler whose order it reproduces adopts it with its
+  stored curriculum byte-identical.
 - **Procedural art acceptance:** this feature produces level data only. The screenshots captured from the GL renderer
   that prove the code-only art of these levels (interference beads lighting along crystal facets, analytic
   oscillators, Fourier curve meshes, interference heightfields and emissive colour) belong to R03-G08-04 (hero
@@ -124,9 +124,66 @@ ImplementationLock-100).
     result (kind, solution count, certificate present, target equal to the hidden one, move count, contrast present)
     with the band's move range, slack and the largest budget, and a replay closure, it returns nil or the
     `CurriculumRejection` of the first failed check in the fixed order of the reuse note above.
-  - Phase Prism uses it; the planning reuse audit lists every earlier compiler whose acceptance order is identical,
-    and each of those adopts it with its stored curriculum, digest and every pinned test value byte-identical.
+  - Phase Prism uses it; the adopters and the two games that keep their own chains are fixed in the second session
+    below.
   - **Rejected:** a generic compiler (each game's recipe, witness and errors differ); an eighth copy of the verdict.
+
+### Session 2026-12-10 (clarify, second pass; resolved autonomously from the committed code)
+
+The actual public API this feature builds on, read from the committed source (commit e66ad212a):
+
+- `PhasePrismSolver.solve(_ level: PhasePrismLevel, start: PrismSetting? = nil, budget: Int = defaultBudget)
+  throws(PrismSolverError) -> PrismSolverResult`; `defaultBudget` 4,000,000, `maxBudget` 100,000,000,
+  `certificateLimit` 65,536. `PrismSolverResult` is `.solved(PrismWitness)`, `.trivial(PrismWitness)`,
+  `.unsolvable(work:certificate: ProductRefutation?)` or `.undecided(work:)`. `PrismWitness` carries `target:
+  PrismSetting`, `moves: [PrismMove]`, `changedVariables`, `solutionCount`, `work`, `contrast: PrismContrast?`,
+  `certificate: ProductRefutation?` (its `solutions` list every solving setting as domain-index vectors in
+  `PhasePrismCrystal.variables` order) and `contradictsFlag`, with `moveCount` and `isUnique`.
+- `PhasePrismCrystal.readout(_:_:packet:) -> OpticsReadout` (`numerator(layer:lane:)` over `denominator(layer:)` =
+  4^layer), `judge`, `physicalJudge`, `variables`, `domain`, `setting(_:values:) -> PrismSetting?`, `stepped`,
+  `dialSteps(_:from:to:) -> Int?`; `PhasePrismPuzzle(level:)` with `moves(in:)`, `apply(_:to:)`, `isSolved(_:)` and
+  `isBoard(_:)`; `PhasePrismReplay.digest(_:actions:)`, `actions(for:)`, `verify(_:witness:) -> Bool`,
+  `verifyCertificate(_:_:) throws(RefutationError) -> Int` and `pipelineParts(_:)`.
+- `CurriculumBandAssembly.assemble(band:shapeCount:perBand:authored:authoredCount:attempts:seed:as:check:candidate:)
+  throws(Failure) -> CurriculumBandAssembled<Value>` (authored values first, then the filler's, with the rejection
+  totals); `CurriculumBandFiller` with `CurriculumCandidate(value:order:fingerprint:key:)` and
+  `CurriculumRejection(reason:)`; `CurriculumDocument<Entry>(schema:id:seed:entries:rejections:digest:)` with
+  `encoded(using:)` and `decoded(_:schema:)`; `CurriculumText.seedHex`, `joined`, `catalogDigest(id:lines:)` and
+  `levelID(prefix:index:)`; `LevelVarietyPlanner.planCurriculum(_:seed:bands:perBand:) -> [LevelVariety]`.
+- The acceptance chains after the solve, read from the seven earlier compilers: Color Alchemy Spires, Harmonic
+  Archipelago and Prism Symphony refuse trivial, unsolvable, undecided, uncertified, ambiguous, outOfBand, overBudget,
+  noContrast, unverified in that order; Gradient Locksmith and Bessel Fountain insert targetFails after ambiguous;
+  Ripple Clockwork omits uncertified and uses its own rejection type; Harmonic Helix checks targetFails last.
+
+- Q: What exactly is the lifted acceptance verdict, and who adopts it? → A: One game-free function in
+  VisualCoreSimulation, `CurriculumAcceptance.verdict(kind:certified:unique:targetMatches:moves:range:slack:
+  largestBudget:hasContrast:replays:) -> CurriculumRejection?` (proposal; final names fixed in planning).
+  - `kind` is one of solved, trivial, unsolvable, undecided; `certified` and `targetMatches` are optional, nil skipping
+    that check; `replays` is a closure run last. Order: trivial, unsolvable, undecided, uncertified, ambiguous,
+    targetFails, outOfBand, overBudget (moves + slack above the largest budget), noContrast, unverified.
+  - Adopters: Phase Prism (every check), Color Alchemy Spires, Harmonic Archipelago and Prism Symphony (target check
+    skipped), Gradient Locksmith and Bessel Fountain (every check). Ripple Clockwork (no certificate check, own
+    rejection type) and Harmonic Helix (target check last) keep their chains; the planning reuse audit records why.
+    Every adopter's stored curriculum, digest and pinned test values stay byte-identical.
+  - **Rejected:** forcing Ripple Clockwork and Harmonic Helix into one order (their rejection totals in the stored
+    resources would change); a verdict that calls the solver itself (each game's solver and witness types differ).
+- Q: How are facet intensities read for beads, traps and the repair? → A: Through `PhasePrismCrystal.readout` per
+  packet at the target (and at the competitor): a facet is full when `numerator(layer:lane:)` equals
+  `denominator(layer:)`, dark when it is 0. Light "received" by a chamber in layer k means a nonzero numerator in
+  layer k − 1 on one of its two lanes for some packet (layer 0: the packet's source lane).
+  - **Rejected:** a second propagation in the compiler (it would duplicate the committed optics).
+- Q: How is the stored witness written, and what is a catalog entry's form? → A: As in Bessel Fountain: the level in
+  its canonical stored form, the witness as the target's phases and harmonics plus its turns as (variable, direction)
+  pairs, changed variables, solution count, the contrast as its turn and its judgement's `canonicalText`, the idea
+  tag (authored levels only), the variety record and the band and index. Decoding re-checks each level through
+  `PhasePrismLevel.decode` and refuses anything else with `r3-g08.curriculum`.
+  - **Rejected:** storing the certificate (up to 65,536 entries per level; the test recomputes it).
+- Q: Which variety record does each level carry? → A: `LevelVarietyPlanner.planCurriculum` with a Phase Prism variety
+  spec of its own (palette and look axes chosen in planning, rules untouched), one record per level index, as the
+  earlier games do; the renderer reads it in R03-G08-04.
+- Q: What are the camera, gesture, geometry, normal, shading and D3 resource choices? → A: None arise here: this
+  feature produces level data only. They belong to R03-G08-04 (hero renderer) and later features; D3 waits for
+  ImplementationLock-100.
 
 ## Product meaning
 
