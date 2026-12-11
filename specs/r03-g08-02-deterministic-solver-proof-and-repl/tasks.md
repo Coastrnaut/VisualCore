@@ -123,8 +123,8 @@
 - [X] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`, analysis
   A1), never while a host chunk of another check runs. — Verified 2026-12-10: script-tests exit 0 (run alone); baseline-host exit 0 (full VisualCore host suite after e69cde36b, analysis A1)
-- [ ] T-R03G0802-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0802-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-10: converge round 1 appended T-015, round 2 T-016 (both done), round 3 appended nothing (converge-core-27/26 exit 0); catalog exit 0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G08 is scheduled in the D1 → D3 campaign after the round lock.
