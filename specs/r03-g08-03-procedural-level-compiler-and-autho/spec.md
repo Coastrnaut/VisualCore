@@ -76,9 +76,11 @@ ImplementationLock-100).
     harmonic) are drawn within the band's shape.
   - **Twin exclusion at draw time:** every adjustable chamber must receive light from at least one packet at the
     target (a nonzero amplitude on one of its lanes just above it), no two adjustable chambers may stand on the same
-    lane pair in consecutive layers with no facet judged between them, and an adjustable harmonic dial needs an odd
-    arm among the chambers its light reaches (arm 1 or 3 gives a distinct seen phase for each of 1 … 4). A draw that
-    breaks a rule is redrawn; after 64 failed draws the attempt is rejected as `noCandidate`.
+    lane pair in consecutive layers, no adjustable chamber may lie below the deepest bead or trap (nothing would
+    judge it), and an adjustable harmonic dial needs a fixed chamber with an odd arm that receives its light (arm 1
+    or 3 gives a distinct seen phase for each of 1 … 4, and a fixed dial cannot cancel the change, whereas an
+    adjustable dial can always turn by −Δh · arm and restore every seen phase). A draw that breaks a rule is redrawn;
+    after 64 failed draws the attempt is rejected as `noCandidate`.
   - Beads: per packet, the facets of full intensity at the target (numerator 4^k) are listed by layer; the bead count
     is drawn from the band's range and the beads from distinct layers, always including the deepest full facet.
     A packet with no full facet below its first chamber gives `noCandidate`.
@@ -375,16 +377,18 @@ the arm range of every chamber.
 
 | Band | Lanes | Layers | Packets | Dials (harmonics) | Adj. | Fixed | Arms | Beads per packet | Traps | Moves | Slack |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2–3 | 2–3 | 1 | 0 | 1–2 | 0 | 0 | 1–2 | 0 | 1–3 | 4 |
-| 2 | 3–4 | 3–4 | 1 | 0 | 2–3 | 0–2 | 0 | 1–3 | 1–2 | 2–5 | 3 |
+| 1 | 2–3 | 2–3 | 1 | 0 | 1–2 | 0 | 0 | 1–2 | 0 | 1–2 | 4 |
+| 2 | 3–4 | 3–4 | 1 | 0 | 2–3 | 0–2 | 0 | 1–3 | 1–2 | 3–5 | 3 |
 | 3 | 3–4 | 4–5 | 1 | 1 (2–3) | 2–4 | 0–2 | 0–3 | 2–3 | 1–3 | 3–7 | 3 |
 | 4 | 4–5 | 5–6 | 2 | 0–1 (2–3) | 3–5 | 1–3 | 0–3 | 2–3 | 2–4 | 4–9 | 2 |
-| 5 | 5–6 | 6–8 | 2–3 | 1–2 (2–4) | 4–6 | 1–4 | 0–3 | 2–4 | 3–6 | 5–12 | 2 |
+| 5 | 5–6 | 6–8 | 2–3 | 1–2 (2–4) | 4–5 | 1–4 | 0–3 | 2–4 | 3–6 | 5–12 | 2 |
 
+Planning narrowed three cells (research D6): band 1 moves 1–3 → 1–2 and band 2 moves 2–5 → 3–5, so the band
+medians rise strictly, and band 5 adjustable chambers 4–6 → 4–5, which quarters its largest space and certificate.
 A phase dial costs at most 2 turns and a harmonic dial at most ⌊|allowed| / 2⌋, so every band's largest move count is
-reachable (band 1: 2 dials · 2 = 4 ≥ 3; band 3: 4 · 2 + 1 = 9 ≥ 7; band 5: 6 · 2 + 2 · 2 = 16 ≥ 12). The largest space
-is 4⁶ · 4 · 4 = 65,536 settings (band 5), far inside the 1,000,000 of the level rule and the solver's 4,000,000-node
-budget; certificate sizes are measured by the planning probe (proposal: well below 65,536).
+reachable (band 1: 2 dials · 2 = 4 ≥ 2; band 3: 4 · 2 + 1 = 9 ≥ 7; band 5: 5 · 2 + 2 · 2 = 14 ≥ 12). The largest space
+is 4⁵ · 4 · 4 = 16,384 settings (band 5), far inside the 1,000,000 of the level rule and the solver's 4,000,000-node
+budget; the probe's largest certificate held 12,288 entries, below 65,536.
 
 ### Ideas (clarification 3)
 
@@ -464,12 +468,12 @@ Impossible states, each refused or never produced:
   and progress.
 - **Limits:** 100 levels; at most 10,000 attempts per level; solver work budget 4,000,000 per candidate; certificates
   at most 65,536 entries; levels within the ranges of R03-G08-01 (2 … 6 lanes, 1 … 8 layers, 1 … 24 chambers with at
-  most 8 adjustable, 1 … 3 packets, 1 … 8 beads per packet, 0 … 12 traps, budget 1 … 60), at most 65,536 settings by
+  most 8 adjustable, 1 … 3 packets, 1 … 8 beads per packet, 0 … 12 traps, budget 1 … 60), at most 16,384 settings by
   the band table.
 
 ## Counterexamples (real cases the compiler must catch)
 
-Each was reproduced on a model of the committed light rule (2026-12-10); the planning probe reproduces them with the
+Each was reproduced on a model of the committed light rule (2026-12-10); the compiler tests reproduce them with the
 Swift solver.
 
 1. **Two chambers stacked on one lane pair.** A 2-lane crystal with an adjustable chamber in layers 1 and 2 (arms
