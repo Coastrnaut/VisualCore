@@ -186,3 +186,6 @@ Geometry key: research D5 (lenses sorted by canonical encoding, gates by spoke, 
   §Tuning), `standardShapes` (the spec's band table, 2,000 attempts each), `standardAuthored` (10 recipes),
   `keyID` "pw-key" and `keyBudget` 60 for the recipe checks.
 - The pinned digest `c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b` (100,051 bytes).
+- Authored recipes (`standardAuthored`) are checked by `checkAuthored` against moves 1 … 60, their own slack, the
+  level rules, their band's ideas and the shared seen set, never against `PolarBandShape`; they are never repaired
+  (research D9).

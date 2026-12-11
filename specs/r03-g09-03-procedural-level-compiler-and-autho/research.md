@@ -184,6 +184,12 @@
   lens, a twist dial), `amplitudeDial` (one lens, an amplitude dial); band 2 `petalDial`, `shard`; band 3
   `twoModes`, `fixedLens`; band 4 `twinTwists`, `threeModes`; band 5 `fourModes`, `practice`. Each is checked first on
   the Python model (one solving setting, a contrast); the Swift compile is the evidence.
+- **As built (T-R03G0903-038, 2026-12-11):** an authored recipe is checked against moves 1 … 60, its own slack, the
+  level rules and its band's ideas, never against the band's shape. Two band-2 recipes use that freedom: `petalDial`
+  has no shard (so the petal dial is taught alone; the shape asks for 1 … 3), and `shard` has windows 92 … 114 so
+  that both amplitudes fit the gates and only the shard parts them (a single lens's crests otherwise fix petals,
+  twist and amplitude, and a shard could never matter in band 2). Some authored shards are teaching filler, placed 2
+  clear of the target's sweep to show the band's shard count; the comments in the file name which shard is needed.
 
 ## D10 — Variety
 

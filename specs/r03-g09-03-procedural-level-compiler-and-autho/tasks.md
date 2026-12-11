@@ -357,7 +357,7 @@ first in spec order, then the two P2 stories; the shared lift of US5 is foundati
 
 ## Phase 14: Convergence
 
-- [ ] T-R03G0903-038 Record in research D9 and contracts/curriculum.md that authored recipes are checked against moves
+- [X] T-R03G0903-038 Record in research D9 and contracts/curriculum.md that authored recipes are checked against moves
   1 … 60, their own slack and their band's ideas, never against the band shape (the band-2 `petalDial` recipe has no
   shard and the band-2 `shard` recipe has windows 92 … 114; some authored shards are teaching filler 2 clear of the
-  target's sweep) per FR-R03G0903-003, FR-R03G0903-008 and plan: text equals code (partial)
+  target's sweep) per FR-R03G0903-003, FR-R03G0903-008 and plan: text equals code (partial) — Verified 2026-12-11: research D9 as built and contract line match checkAuthored (moves 1...60, own slack, ideas, seen set, no shape check); docs-r2 exit 0
