@@ -416,3 +416,17 @@ eight commands.
 Lifts first (Phase 2), proven byte-equal in the three adopters on both runtimes and committed with their manifests.
 Then MVP US1 (host regression), then US2 and US3 (simulator goldens and session), US4, and US5 last, since its command
 runs the other parts. Closing checks, docs, converge, catalog last, seal and record.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0809-044 (lead) Run `--name vc-host-all` (`swift test --package-path Packages/VisualCore`) exit 0 once after
+  the lifts Q1/Q2, as plan.md's compile and test plan (Analysis amendment 7) requires per plan: vc-host-all (missing)
+- [ ] T-R03G0809-045 (lead) Before T-043, `gh run list` shows the `ci` run of 45eeb5991 or a later commit completed
+  `success`, round-three host half b included; fix any failure first per SC-R03G0809-007, FR-R03G0809-011 (partial)
+- [ ] T-R03G0809-046 (agent B) `PhasePrism/CoreTests/PhasePrismRegressionTests.swift`: in-memory pair tests for the
+  two spec edge cases — pp-001's stored move replaced by a step of a fixed or locked dial (`witness` named, only
+  pp-001 fails) and pp-001 marked `certifiedImpossible` (the failing parts named for pp-001 only, pinned from the
+  first run); check `host-regression-2` per spec §Edge cases (partial)
+- [ ] T-R03G0809-047 (lead) spec.md §Input schema: the `VC_WRITE_STILLS` row says golden stills only (the session
+  suite writes none, as in every earlier game); `docs-2` (`python3 scripts/validate_docs.py`) exit 0 per spec §Input
+  schema (contradicts)
