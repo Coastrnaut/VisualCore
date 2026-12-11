@@ -202,6 +202,18 @@ build, commit or push; the lead installs, builds, retests, ticks and commits.
 
 Recorded at implement (probe results, tuned tier values, palette inner colours).
 
+- **Probe (T-002, run-checks probe and probe-2, 2026-12-10).** Vertex counts per detail row 0 … 3: bevelled box 380,
+  212, 212, 92 (body, guide and lock alike: the count depends only on the bevel segments); capsule 74, 44, 44, 22
+  (pointer and cage bar alike); sphere 145, 101, 65, 37 (4s² + 1); band 245, 185, 125, 85 (5 (s + 1)). These are the
+  run lengths of research D1.
+- **Class constants (probe).** Research D3 stands with one addition: the chamber glass is capped at linear luminance
+  0.12 (`glassCap`); uncapped by its own cap the full film reached the shared 0.25 and outshone a magenta source
+  (probe run 1). Means over 64 normals: full ring 1.24 (face-on 1.24), solved beads at t = 1 0.86 … 1.20, sources
+  0.147 … 0.190, chambers 0.120, metal 0.052, backdrop centres 0.014 … 0.025; unsolved emission peak 0.495 < 0.55,
+  least solved emission 0.786 > 0.55; least pairwise film distance 0.47 ≥ 0.05. The glass uses edge power 0 so the
+  dial's film shows face-on.
+- **Palette inner colours.** Research D6 unchanged.
+
 ## Complexity Tracking
 
 None.

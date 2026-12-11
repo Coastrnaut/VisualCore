@@ -39,10 +39,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0805-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G08-04
+- [X] T-R03G0805-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G08-04
   record (git diff of their sources since 85c0888e6 is empty); that gate's host, simulator and ci-local checks passed;
-  no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
-- [ ] T-R03G0805-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-10: run-check baseline exit 0 (git diff 85c0888e6..HEAD of the three packages empty); R03-G08-04 record checks reused, no rerun.
+- [X] T-R03G0805-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `PhasePrismScene` and its tests (plus
   VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) and the same pure products for
   `PhasePrismExperience` and its tests (plus VisualCoreTestSupport); then `SceneTests/PhasePrismLookProbeTests.swift`
@@ -57,7 +57,7 @@
   exceeds it; ringFull exceeds 0.55 at a face-on normal; film colours differ pairwise ≥ 0.05; otherwise adjust only
   albedos, cores, caps, beadBase, beadSpan, solvedGain and film thicknesses and rerun. Record the run lengths and
   constants in plan §Implementation decisions. Run `--name probe` (`swift test --package-path
-  Packages/ExperiencesRound03 --filter PhasePrismLookProbeTests`).
+  Packages/ExperiencesRound03 --filter PhasePrismLookProbeTests`). — Verified 2026-12-10: run-checks probe and probe-2 exit 0 (2 tests); runs and constants in plan §Implementation decisions; glassCap 0.12 added.
 
 ## Phase 2: Foundational (the look)
 
