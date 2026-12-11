@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer right, 1 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 8 of 16, dim",
+      "core" : "0fcf07f09db37727bf4bcd42d90bbecd1e12b552e46869fd4d0e2608d46a0e5a",
+      "frame" : "47bf0bdc431823cfa374f0f673710c4a01f2c20652e102fb0ba7f8003f8c4b29",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Sweep around a chamber to turn its dial, or select it and use the arrows. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer right, 1 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 8 of 16, dim",
+      "core" : "0fcf07f09db37727bf4bcd42d90bbecd1e12b552e46869fd4d0e2608d46a0e5a",
+      "frame" : "47bf0bdc431823cfa374f0f673710c4a01f2c20652e102fb0ba7f8003f8c4b29",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer right, 1 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 8 of 16, dim",
+      "core" : "0fcf07f09db37727bf4bcd42d90bbecd1e12b552e46869fd4d0e2608d46a0e5a",
+      "frame" : "47bf0bdc431823cfa374f0f673710c4a01f2c20652e102fb0ba7f8003f8c4b29",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: When every gold ring is full and every cage dark, press Check. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer up, 0 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 0 of 16, dim",
+      "core" : "3a1a114d79dae4636217504f94656d7a97825e237d9e89f957298625313a11aa",
+      "frame" : "d9eb45bd4680349c363412cf7f85a64ae54c70f4bd8f5853bdfca8c58346d761",
+      "name" : "drag"
+    },
+    {
+      "accessibility" : "status: When every gold ring is full and every cage dark, press Check. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer right, 1 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 8 of 16, dim",
+      "core" : "f8b964a4b8ae8db2c09377c86faaa0aaddab131ce46c2688672b1016e207df27",
+      "frame" : "dfa0f1b74af164427785405ffe074774c3395e1ad9f76bf771d72f549b21af14",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: Packet 1's bead at layer 2, lane 0 gets 8 of 16: it needs full light. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer right, 1 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 8 of 16, dim",
+      "core" : "ec65329fe79e7a5fcf4c00e23b62d6bd574342a7d3786a067a750b89908b08e9",
+      "frame" : "dfa0f1b74af164427785405ffe074774c3395e1ad9f76bf771d72f549b21af14",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: When every gold ring is full and every cage dark, press Check. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer up, 0 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has 0 of 16, dim",
+      "core" : "3a1a114d79dae4636217504f94656d7a97825e237d9e89f957298625313a11aa",
+      "frame" : "d9eb45bd4680349c363412cf7f85a64ae54c70f4bd8f5853bdfca8c58346d761",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every ring is full and every cage dark: the crystal shines. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer down, 2 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has full, lit",
+      "core" : "483ea0a9fe214d28a16a6efac8f8846218fdcc25d78a089e425040af5f9736d9",
+      "frame" : "558573d81f0e74e637580bf424356e3d47fdbdd32c96fa69209c019d9437bb98",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every ring is full and every cage dark: the crystal shines. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer down, 2 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has full, lit",
+      "core" : "483ea0a9fe214d28a16a6efac8f8846218fdcc25d78a089e425040af5f9736d9",
+      "frame" : "558573d81f0e74e637580bf424356e3d47fdbdd32c96fa69209c019d9437bb98",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every ring is full and every cage dark: the crystal shines. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer down, 2 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has full, lit",
+      "core" : "483ea0a9fe214d28a16a6efac8f8846218fdcc25d78a089e425040af5f9736d9",
+      "frame" : "6dd84d2d273cce140b4ad0b6f12b9da04cf1cef0c82a728b8c54de67196b9633",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 2 | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer down, 2 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has full, lit",
+      "core" : "483ea0a9fe214d28a16a6efac8f8846218fdcc25d78a089e425040af5f9736d9",
+      "frame" : "f762218f2b469883fc3881b646fa154265be60221c8c086811f40b5477f30c53",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every ring is full and every cage dark: the crystal shines. | Chamber 1: layer 1, lanes 0 and 1; adjustable; arm 0; pointer down, 2 of 4 | Packet 1: cyan, lane 1; harmonic 1; fixed | Bead for packet 1 at layer 2, lane 0: needs full, has full, lit",
+      "core" : "483ea0a9fe214d28a16a6efac8f8846218fdcc25d78a089e425040af5f9736d9",
+      "frame" : "6dd84d2d273cce140b4ad0b6f12b9da04cf1cef0c82a728b8c54de67196b9633",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }

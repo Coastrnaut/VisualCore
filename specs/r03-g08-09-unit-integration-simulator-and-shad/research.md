@@ -165,6 +165,10 @@ first run and recorded; the test asserts the parts the run names, never a supers
 - **Why:** the same twelve names and order as the seven earlier games; a session through the app is impossible before
   X-R03-G08; random play is not reproducible.
 
+- **Measured (implement, 2026-12-11):** the first sim-27.2 run shows `undo` after the failed check at phase 0
+  ("pointer up, 0 of 4") with one move spent and the play open: a commit records no history, so undo restores the
+  setting before the VoiceOver turn. The transcript pins it.
+
 ## D7 Quality tiers
 
 - **Decision:** `qualityTiers` is 4 in code; the shared `TierChecks.problems` proves a tier change leaves the digest

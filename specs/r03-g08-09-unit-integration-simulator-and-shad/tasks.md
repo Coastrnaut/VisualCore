@@ -299,10 +299,10 @@ parity suites on sim-27.2 and sim-26.5.
   the digest unchanged; every checkpoint equals the transcript entry of the same name and index. Fixture:
   `ExperienceTests/Fixtures/session-transcript.json`. Check: `sim27-session`, `sim26-session` (T-027).
   Needs: T-002, T-018.
-- [ ] T-R03G0809-026 [US3] (lead) Install T-025; generate the transcript on sim-27.2 with
+- [X] T-R03G0809-026 [US3] (lead) Install T-025; generate the transcript on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose, not attested); assert 12 entries in the
   clarified order, schema 1, keys sorted, LF; write the observed `undo` state into this task's tick text and research
-  D6; commit the fixture. Needs: T-025.
+  D6; commit the fixture. Needs: T-025. — Verified 2026-12-11: write run on sim-27.2 (not attested) wrote 12 checkpoints in the clarified order, schema 1, LF, no path or UUID; observed undo: phase 0 (pointer up, 0 of 4), one move spent, play open (research D6).
 - [ ] T-R03G0809-027 [US3] (lead) `--name sim27-session` (`PKG --destination sim-27.2 --result-name
   g0809-sim27-session --only-testing PPSessionTests`) and `--name sim26-session` (`sim-26.5`,
   `g0809-sim26-session`) exit 0: 12 of 12 checkpoints equal the one transcript on both runtimes (SC-R03G0809-004).
