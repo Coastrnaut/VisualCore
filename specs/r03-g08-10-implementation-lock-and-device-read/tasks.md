@@ -453,10 +453,10 @@ content shortfall; the host suite replays them twice.
   Failure analog for a game with no `level-failed`; the `pins` table row; the synthetic candidate move) and its
   date; `--name docs` (`python3 scripts/validate_docs.py`) and `--name docs-steering` (`python3
   scripts/validate_autocreator.py`) exit 0 (FR-R03G0810-012). Needs: T-039 … T-042. — Verified 2026-12-11: README R03-G08 row (R03-G08-10 sentence: candidate, 29 presenter and fault tests, 141 scenarios, 83-file package manifest, 20 pins, PP-D1 ... PP-D8 pending, lifts C1 ... C6) and lock spec link; Packages/VisualCore/README.md (C1, C2, C4, C5) and Packages/VisualCoreRendering/README.md (C3, C6); docs/automatedtesting.md lesson and Last updated; docs exit 0 (560 dossiers), docs-steering exit 0
-- [ ] T-R03G0810-045 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
-  is appended. Needs: T-044.
-- [ ] T-R03G0810-046 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
-  closing check, after any `planning_index.py build`. Needs: T-045.
+- [X] T-R03G0810-045 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
+  is appended. Needs: T-044. — Verified 2026-12-11: converge round 1 appended T-048 ... T-050 (C6 evidence), implement round 2 ticked them, converge round 2 appended nothing (converged)
+- [X] T-R03G0810-046 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
+  closing check, after any `planning_index.py build`. Needs: T-045. — Verified 2026-12-11: catalog-check exit 0 (runtime catalog, 0 problems), the last closing check; no planning_index build since
 - [ ] T-R03G0810-047 (lead) `gh run list` shows the latest `ci` run of this gate's commits completed `success`
   (fix any failure first); seal and record R03-G08-10 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
   `origin main`; then `next`. Needs: T-046.
