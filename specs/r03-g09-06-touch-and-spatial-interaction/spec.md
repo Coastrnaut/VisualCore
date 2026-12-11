@@ -115,6 +115,99 @@ and undo, redo, restart, check and reset view.
 The interaction never decides the rules. It only produces the normalized actions of R03-G09-01, so the same action
 list gives the same play state whatever the input method.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: How does each dial twist, how far does one gesture step it, and which way is +1? (source read 2026-12-11:
+  `TwistControlGesture.swift`; `SteppedControls.swift` `RingTwist.init(centre:axis:radius:camera:viewport:…)`,
+  `travel(at:delta:)` and `usable(at:touchRadius:)`; `SteppedCommit.swift`; `PolarWaveglassRim.stepped`; the lens
+  layout in `PolarWaveglassSceneCompiler.swift`)
+  → A: each steppable dial is a `TwistTarget.control(control, twist:, limit: 1)`.
+  - Twist: the shared `RingTwist` camera form about world (0, 0, +1), centred on the lens hub (x_i, −(R + 0.9), 0)
+    with radius 0.28, the pointer's length. Positive travel about +z is counter-clockwise as seen from the front, the
+    direction in which spoke angles and the pointer's 2π · twist ÷ 24 grow. So a finger moving counter-clockwise
+    round the hub gives +1.
+  - When `usable(at:touchRadius:)` gives nil (the circle is smaller on screen than the touch radius, or edge-on), the
+    shared rule reads screen +x travel: a sweep to the right is +1.
+  - Petals and amplitude have no ring (twist nil). Their marks stand on a ring and in a column, not on a circle of
+    their own. Screen +x applies: right is +1, the next allowed value.
+  - The clamp ±1 makes any sweep a pending count of −1, 0 or +1. On release,
+    `SteppedCommit.unitStep(current:count:places:)` gives the direction, and exactly one action is sent for ±1,
+    nothing for nil. For the twist, current is the twist 0 … 23 and places 24. For petals or amplitude, current is the
+    value's index in its allowed list and places is the list's length (2 … 6 for petals, 2 … 4 for amplitude).
+  - A fixed dial is `.control(control, twist: nil, limit: 0)`: a tap selects and reads it, and a drag reports
+    `.blocked` once and orbits.
+  - Rejected:
+    - one action per step of a long sweep (counterexample 3);
+    - a vertical drag for the amplitude column (the shared flow has no axis-drag target, and a new one is a shared
+      change without a failing test);
+    - a ring twist for the petal marks (their ring of 0.22 crosses the pointer's circle, and the twist already owns the
+      hub).
+- Q: How are the merged lens, rim, gates and shards parts split into single dials, crests, gates and shards? (source
+  read 2026-12-11: `WaveglassPartCodes.swift` codes and scales; `VertexCode+Triangles.swift`
+  `triangles(of:codes:scale:)` and `bounds(of:codes:scale:)`; `MeshSelection.subMesh(triangles:)`;
+  `ScenePicker+TouchPick.swift`)
+  → A: by the R03-G09-05 part codes, not by positions.
+  - Each coded piece becomes its own pickable mesh: `MeshSelection.subMesh(triangles: VertexCode.triangles(of:
+    codes:scale:))` of the coded copy from `WaveglassPartCodes.codedParts`.
+  - Lens i at scale 8: codes 0 … 1 (the centre and the pointer) are its twist dial, code 2 its petal dial and code 3
+    its amplitude dial.
+  - Rim at scale 16: code 0 is the tube; c + 1 is the bead of the c-th crest.
+  - Gates at scale 16: g + 1. Shards at scale 32: s + 1.
+  - The disk and the frame stay whole.
+  - The scene picker's nearest hit in depth then names exactly one dial, crest, gate or shard, and its screen fallback
+    uses the same sub-meshes. A tube hit is read at the spoke whose angle is nearest the hit point's angle
+    (`SceneNearest`, ties to the lower spoke).
+  - A part whose codes failed (`WaveglassLookError.codes`, all uv.x 0) is pickable only as a whole:
+    - a lens as its twist dial;
+    - the rim as the tube;
+    - the gates part as gate 0 and the shards part as shard 0, both only when the level has exactly one.
+    Otherwise it is not pickable, and the keyboard and VoiceOver still reach every item.
+  - At most 1 frame, 1 disk, 13 rim pieces, 12 dials, 12 gates and 24 shards: 63 pickables.
+  - Rejected:
+    - nearest-centre splitting as in Phase Prism's rings: the pointer capsule passes through the petal ring and over
+      petal marks, so centres are ambiguous (the code split is exact);
+    - splitting the R03-G09-04 parts (it changes the scene digests).
+- Q: At which quality tier is the preview compiled and what is rebuilt? (source read 2026-12-11:
+  `PolarWaveglassSceneCompiler.swift` `PolarSceneCache.snapshot(setting:tier:)` and its keys;
+  `PolarWaveglassLitDrawing.swift` `update(setting:)`)
+  → A: the preview setting is `PolarWaveglassRim.stepped` of the shown setting. It is compiled through the drawing's
+  `PolarSceneCache` at the tier the drawing is showing (the governor's current tier) and handed to the drawing's
+  existing `update(setting:)`.
+  - The cache keeps lens parts per (row, lens, petals, amplitude, twist) and builds the disk and rim per snapshot,
+    while frame, gates and shards stay per row. A preview change builds at most the stepped lens part, the disk and
+    the rim, and new state uniforms; the gates and shards keep their meshes.
+  - Rebuilds are coalesced to one per frame. A tier change during a gesture recompiles the preview at the new tier.
+  - Rejected:
+    - always tier 0 (a denser mesh than the frame on a lowered tier);
+    - turning the pointer by a model matrix (the compiler draws identity-model world meshes).
+- Q: How is a selection highlighted, given lenses, the rim, gates and shards are merged coded parts? (source read
+  2026-12-11: `SelectionHighlight.swift` `covered(strength:want:code:)` and `covered(strength:low:high:code:)`;
+  `GLSL/vc/highlight.glsl`; `WaveglassPartCodes.swift`)
+  → A: through the shared code-range coverage per part draw.
+  - A twist dial covers lens codes 0 … 1 (`covered(strength:low: 0, high: 1, code:)`); petals cover code 2 and
+    amplitude code 3.
+  - A crest covers rim code c + 1, a gate gates code g + 1 and a shard shards code s + 1.
+  - The highlight is the shared uniform added to `WaveglassShading` and the lit fragments through
+    `vc/highlight.glsl`. On white-fitted classes (held beads, the solved rim) it applies
+    `LitShading.saturatedIfWhite`, so a highlight stays visible.
+  - With nothing selected the strength is 0, and the five R03-G09-05 lit stills stay byte-identical to their
+    `SHA256SUMS` (SC-R03G0906-007).
+  - When the lit drawing has fallen back to the unlit drawing, no highlight is drawn.
+  - Rejected:
+    - highlighting a whole lens (it does not say which dial);
+    - a new code rule (the R03-G09-05 codes already name every piece).
+- Q: Which timings, caps and persistence apply, down to the smallest device (D3)?
+  → A: exactly the shared timings through `TwistControlGesture`: drag start 10 points, double tap 0.3 s, π/600 rad
+  per point, and the input settings' step travel and touch radius.
+  - Time reaches the flow only through `time(now:)`, so transcripts are clock-free.
+  - No Polar Waveglass-only constant is added except the twist ring (hub centre, radius 0.28, axis +z).
+  - One pick per touch-down over at most 63 pickables.
+  - Nothing is persisted. Selection, a pending step and the camera live only for the session, and a resumed level
+    opens at the authored view with nothing selected (persistence of play is R03-G09-08's).
+  - Rejected: storing the camera per level (not in the save schema; a schema change belongs to the save feature).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sweep a dial (Priority: P1)
@@ -248,13 +341,16 @@ why, and the play state does not change.
 - **Twist wrap.** A twist at 23 stepped +1 shows twist 0 (the rules' ring of 24); the preview shows it.
 - **Petal and amplitude wrap.** A dial at its largest allowed value stepped +1 shows its smallest (the rules' cyclic
   step).
-- **Which dial of a lens.** A lens is one part. The hit is split by which of the lens's pieces lies nearest the hit
-  point: the centre or the pointer give the twist, a petal mark the petals, an amplitude mark the amplitude (ties: the
-  lower piece in that order).
-- **Which crest.** The rim is one part. A hit on a crest's bead (the bead whose centre is nearest the hit point, ties
-  to the lower crest) reads that crest; a hit on the tube reads the radius at the spoke nearest the hit point's angle.
-- **Which gate, which shard.** The gates and the shards are one part each; the gate (shard) is the one whose post
-  (band) centre is nearest the hit point (ties: the lower index).
+- **Which dial of a lens.** A lens is one part. Its R03-G09-05 codes split it into pickable pieces: the centre and the
+  pointer (codes 0 … 1) are the twist dial, the petal marks (2) the petal dial, the amplitude marks (3) the amplitude
+  dial. The nearest hit in depth names one.
+- **Which crest.** The rim is one part, split by code: each crest's bead (c + 1) is its own pickable. A hit on the tube
+  (code 0) reads the radius at the spoke nearest the hit point's angle (ties: the lower spoke).
+- **Which gate, which shard.** The gates and the shards are one part each, split by code (g + 1, s + 1) into one
+  pickable per gate and per shard.
+- **A part whose codes failed.** A lens is picked as its twist dial and the rim as the tube. The gates or shards part
+  is picked as item 0 only when the level has exactly one; otherwise it is not pickable. The keyboard and VoiceOver
+  still reach every item.
 - **The disk and the frame.** A tap does nothing; a drag orbits.
 - **A failed commit.** A commit that did not solve leaves the play open with `failedCommit`; steps and checks stay
   allowed.
@@ -279,9 +375,9 @@ why, and the play state does not change.
   - It is built on the shared twist-control flow `TwistControlGesture` in VisualCore.
 - **FR-R03G0906-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. The nearest hit in depth wins.
-  - A lens part is split into its twist, petal and amplitude dials, and the rim part into crests and tube, by the
-    nearest piece (Edge Cases).
-  - The gates part is split into gates and the shards part into shards by the nearest centre.
+  - Lens, rim, gates and shards parts are split by their R03-G09-05 part codes into one pickable per dial, crest bead,
+    tube, gate and shard (Edge Cases).
+  - The disk and the frame stay whole.
   - With no surface hit, the shared screen fallback picks a lens dial, a crest, a gate or a shard within the shared
     minimum touch radius (22 points).
 - **FR-R03G0906-003**: A drag from a steppable dial MUST twist it, clamped to ±1.
@@ -442,8 +538,8 @@ These are fixed values, not settings:
   change only state uniforms. Rebuilds are coalesced to one per frame.
 - **Performance.** At most one pick per touch-down, and O(1) other work per moved event plus one `stepped` and one
   `judge` per change of the pending count.
-  - The pickables are at most 1 frame, 1 disk, 1 rim, 4 lenses, 1 gates and 1 shards part: 9, within the shared
-    picker's 4,096.
+  - The pickables are at most 1 frame, 1 disk, 13 rim pieces (tube and 12 crest beads), 12 lens dials, 12 gates and
+    24 shards: 63, within the shared picker's 4,096. Their sub-meshes are cut once per snapshot.
   - Latency and feel are measured only on devices after ImplementationLock-100; no simulator timing is claimed.
 - **Originality and licensing.** The code and shader change are written for this app. There are no third-party
   gesture libraries, assets or textures.
