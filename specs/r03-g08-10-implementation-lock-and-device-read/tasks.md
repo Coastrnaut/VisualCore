@@ -105,13 +105,13 @@
   (`python3 scripts/check_public_api.py`) exit 0. Assert: the grep output is empty; on any hit stop and write the
   audit of the existing pieces instead. Also assert `python3 scripts/migration_ledger.py status` shows R03-G08-09
   recorded pass (spec "Prior completions"; it was ready, not recorded, on 2026-12-11; analysis A16). Needs: nothing. — Verified 2026-12-11: duplicate-check exit 0; no phase-prism in registrations, app or project.yml; ExperienceRegistry.candidates is []; no declaration of the five lifts; api-before exit 0; R03-G08-09 recorded pass (5778e42b7)
-- [ ] T-R03G0810-002 (lead) Baseline on the unchanged tree, before any edit (the probe and manifest references of
+- [X] T-R03G0810-002 (lead) Baseline on the unchanged tree, before any edit (the probe and manifest references of
   every later "unchanged" assertion): `--name baseline` (`swift build --build-tests --package-path
   Packages/ExperiencesRound03`) exit 0; `--name scenarios-before` (`R3 --filter SEVEN`) exit 0; while agents draft,
   in parallel, `--name adopters-before-sim27` (`PKG --destination sim-27.2 --result-name g0810-adopters-before-sim27
   --only-testing GLP BFP`) and `--name adopters-before-sim26` (`sim-26.5`, `g0810-adopters-before-sim26`) exit 0.
   Assert: their `PROBE` lines are kept, sorted, as T-015's and T-016's references; `git status --short` is empty
-  after the runs (no manifest rewritten). Do not rerun on an unchanged commit. Needs: T-001.
+  after the runs (no manifest rewritten). Do not rerun on an unchanged commit. Needs: T-001. — Verified 2026-12-11: baseline exit 0; scenarios-before exit 0; adopters-before-sim27 and -sim26 exit 0 (27 + 27 tests each, 7 PROBE lines kept as references); no manifest rewritten
 
 ## Phase 2: Foundational — lifts C1 … C5, B2's call, two adoptions (blocks every Phase Prism install)
 
