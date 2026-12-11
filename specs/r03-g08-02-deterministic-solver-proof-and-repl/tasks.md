@@ -118,8 +118,8 @@
 - [X] T-R03G0802-010 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PhasePrism`. — Verified 2026-12-10: documented-api exit 0
 - [X] T-R03G0802-011 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-10: reference-1 exit 0 (3 steps), reference-2 exit 0 (4 steps)
-- [ ] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
-  R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0802-012 Docs: add the Phase Prism solver lessons and commands to `docs/automatedtesting.md` and update the
+  R03-G08 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-10: docs/automatedtesting.md lesson (exact optics solver over shared pieces, model-chosen small levels, digest pinned after two launches) and Last updated; README R03-G08 row, round-three count 72 and state date; docs and docs-r2 exit 0
 - [X] T-R03G0802-013 Run the script tests on their own (`--name script-tests -- python3 scripts/test_scripts.py`) and
   the VisualCore host baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`, analysis
   A1), never while a host chunk of another check runs. — Verified 2026-12-10: script-tests exit 0 (run alone); baseline-host exit 0 (full VisualCore host suite after e69cde36b, analysis A1)
