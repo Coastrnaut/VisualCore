@@ -123,16 +123,18 @@ choices do not arise in a data-only feature; they belong to R03-G09-04 and later
   are `pw-001` … `pw-100` (`CurriculumText.levelID(prefix: "pw", index:)`).
   - The digest is `CurriculumText.catalogDigest` over the catalog id and one line per level:
     `<fingerprint> <moves> <target line>`, the target's `PolarSetting.line` ("p=…;a=…;t=…").
-  - The geometry key is the `CanonicalJSON` fingerprint of the level without id and budget, gates sorted by spoke and
-    shards sorted by (sector, lo, hi), taken as the smallest over the level's images under the symmetries that are
-    exact puzzle isomorphisms: the reflection j → −j (gate spoke s → −s, shard sector k → −k − 1, every twist
-    t → −t, all mod 24), always; and the rotation by k spokes (spoke s → s + k, sector k' → k' + k, twist
-    t → t + petals · k), when for every lens petals · k mod 24 is the same for all its allowed petal counts (always
-    so for a fixed petal dial). Listing shards in another order is the same puzzle too.
+  - The geometry key is the `CanonicalJSON` fingerprint of the level without id and budget, lenses sorted by their
+    canonical encoding, gates sorted by spoke and shards sorted by (sector, lo, hi), taken as the smallest over the
+    level's images under the symmetries that are exact puzzle isomorphisms: the reflection j → −j (gate spoke
+    s → −s, shard sector k → −k − 1, every twist t → −t, all mod 24), always; and the rotation by k spokes (spoke
+    s → s + k, sector k' → k' + k, twist t → t + petals · k), when for every lens petals · k mod 24 is the same for
+    all its allowed petal counts (always so for a fixed petal dial). Listing lenses or shards in another order is the
+    same puzzle too.
   - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
     replaced by a partial catalog, and the app only loads the verified resource.
 - Q: How does the archived 100-level manifest map onto the bands? → A: World w (1 … 10) of the archive is the first or
-  second half of band ⌈w / 2⌉, so each catalog entry records its world (⌈index / 10⌉) and tier.
+  second half of band ⌈w / 2⌉, so each catalog entry records its world (⌈i / 10⌉ for the position i = 1 … 100,
+  that is index / 10 + 1 for the stored 0-based index) and its tier, equal to the world.
   - The archive's distinct controls per world (1, 1, 1, 2, 2, 2, 3, 3, 3, 4) become the band dial counts 1, 2,
     2 … 3, 3 and 3 … 4; its depth caps per world (14, 18, … 50 moves) stay upper limits that every band's moves
     (at most 12) respect.
@@ -309,6 +311,8 @@ its stored resource.
 
 - **A candidate whose start already solves:** rejected as `trivial` (the start draw skips such draws first).
 - **A candidate the solver cannot decide within the work budget:** rejected as `undecided`, never accepted.
+- **A candidate the solver reports unsolvable:** rejected as `unsolvable` (only by a generator fault, since the
+  target solves by construction).
 - **Two lenses of one petal count:** their amplitude and twist pairs can give the identical rim (for example twists
   12 apart with amplitudes 3, 1 and 4, 2), so no gate or shard separates them; excluded at draw time.
 - **Two lenses that can swap values:** the swap is a second setting with the identical rim (counterexample 1);
@@ -423,10 +427,12 @@ Two authored levels open each band: band 1 `twistDial`, `amplitudeDial`; band 2 
 `twoModes`, `fixedLens`; band 4 `twinTwists`, `threeModes`; band 5 `fourModes`, `practice`. A `practice` level
 repeats its band's ideas with a harder start. Idea use: `twistDial` by an adjustable twist; `amplitudeDial` by an
 adjustable amplitude; `petalDial` by an adjustable petal count; `shard` by at least one shard; `twoModes` by 2 or
-more lenses; `fixedLens` by a lens with no adjustable dial; `twinTwists` by 2 adjustable twists; `threeModes` by 3
-or more lenses; `fourModes` by 4 lenses. Every idea a band's shape can produce is introduced by that band's authored
-levels or earlier ones, so a generated level uses an untaught idea only by a generator fault (rejected as
-`untaught`).
+more lenses; `fixedLens` by a lens with no adjustable dial; `twinTwists` by 2 or more adjustable twists;
+`threeModes` by 3 or more lenses; `fourModes` by 4 lenses. An idea is introduced at the first level of the band whose
+authored levels carry its tag (the band's 2 authored levels introduce its ideas together, so the first may already
+use the second's idea); `practice` is a tag only and is used by no level. Every idea a band's shape can produce is
+introduced by that band's authored levels or earlier ones, so a generated level uses an untaught idea only by a
+generator fault (rejected as `untaught`).
 
 ### Input schema (proposal)
 
@@ -436,9 +442,9 @@ levels or earlier ones, so a generated level uses an untaught idea only by a gen
   are the table above.
 - **Authored level:** a fixed recipe (base, lenses with start values, allowed lists and twist flags, target, gates,
   shards), an `idea` tag and a `note`.
-- **Catalog entry:** index, band, world, tier, level, witness (target, steps as (control id, direction) pairs,
-  changed variables, solution count), contrast (its step and judgement `canonicalText`), idea tag (authored levels)
-  and variety.
+- **Catalog entry:** index, band, world, tier, authored flag, level, witness (target, steps as (control id,
+  direction) pairs, move count, changed variables, solution count, solver work), contrast (its step and judgement
+  `canonicalText`), idea tag and note (authored levels), palette and variety.
 
 Impossible states, each refused or never produced:
 
@@ -453,7 +459,8 @@ Impossible states, each refused or never produced:
 
 - Pure logic, deterministic, `Sendable` values; integers only; no clock or system random source.
 - Each test class runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
-- The stored resource is decoded once and stays under 1 MB (proposal; measured in planning).
+- The stored resource is decoded once and stays under 1 MB (proposal; planning estimates under 250 KB, and the
+  generated file's byte count is recorded in the plan's Tuning).
 
 ### Key Entities
 
