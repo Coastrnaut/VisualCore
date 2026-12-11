@@ -112,7 +112,8 @@ platform.
   - `PolarWitness` (`target`, `moves`, `changedVariables`, `solutionCount`, `work`, `contrast`, `certificate`,
     `contradictsFlag`, plus the computed `moveCount` and `isUnique`) and `PolarContrast(move:reason:)`;
   - `PolarWaveglassReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`, `verifyCertificate(_:_:)`
-    and `pipelineParts(_:)`.
+    and `pipelineParts(_:)`;
+  - `PolarWitness.contrast` is optional: nil is "noContrast" (clarify session).
 - Q: How are witness steps played, given the move budget and the impossibility flag? → A:
   `PolarWaveglassReplay.actions(for:)` turns move i (0-based) into `.step(control: move.variable.controlID,
   direction:, tick: i + 1)`, then `.commit(tick: n + 1)`. The play ends `solved` exactly when n ≤ the level budget
@@ -124,6 +125,55 @@ platform.
   persistence, the level catalog, renderer fallback paths and D3 resource caps belong to R03-G09-03 … 07 and the
   device campaign; this feature is pure CPU logic with no stored state. Its only resource bound is the work budget and
   the certificate limit, both fixed above.
+
+### Session 2026-12-11 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` (`work`, `finished`, a saturating `solutionCount`,
+`refutation`), `RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`,
+`CheapestSolution(start:costs:)` with `record(_:) -> Bool`, `best`, `bestCost` and `bestChanged`,
+`PuzzleContrast.first(_:from:reason:)`, `PuzzleReplay.digest(from:actions:apply:fingerprint:)` and
+`replayed(_:moves:from:)`, `RingTurns.distance`, `plan`, `wrapped` and `stepped`; the model `PhasePrismSolver` and
+`PhasePrismReplay` (R03-G08-02); and in `PolarWaveglassCore`: `PolarWaveglassRim.variables`, `domain`,
+`setting(_:values:) -> PolarSetting?`, `constraintCount`, `firstViolation(_:prefix:) -> Int?`,
+`violates(_:prefix:constraint:) -> Bool`, `physicalJudge`, `dialSteps(_:from:to:) -> Int?`, `PolarWaveglassPuzzle`
+(`moves(in:)`, `apply(_:to:)`, `isSolved(_:)`, `Move(variable:direction:)`), `PolarWaveglassAction.step(control:
+direction:tick:)`, `.commit(tick:)`, `PolarWaveglassPlay.apply(_:) -> Result<Outcome, ActionRejected>` and its
+`fingerprint`.
+
+- Q: The cost rows (`RingTurns.distance` from each start index to every domain index) and the expansion of a value
+  change into ±1 steps (`RingTurns.plan` per variable) are written out by hand in `PhasePrismSolver`,
+  `HarmonicArchipelagoSolver` and `GradientLocksmithSolver`; does this solver copy them a fourth time? → A: No. Both
+  loops are game-free, so by the owner's reuse rule they are lifted into `RingTurns` in VisualCoreMath (proposal:
+  `RingTurns.costRows(from:sizes:) -> [[Int]]` and `RingTurns.steps(from:to:sizes:) -> [(index: Int, delta: Int)]`),
+  with `///` docs, API baseline lines and tests that equal the hand-written loops on every input of small rings. This
+  solver uses them; the three earlier solvers stay as they are (completed work stays completed).
+  - Rejected: a fourth private copy (the reuse rule); rewriting the earlier solvers (no failing test asks for it).
+- Q: How does the search call the rim, and what does the certificate checker judge? → A: The search's
+  `violated(prefix)` is `PolarWaveglassRim.firstViolation(level, prefix: prefix)` directly: its prefix is already a
+  list of domain indices in `variables` order. On a partial prefix it reads no start value (it bounds each gate's
+  radius over every completion), so the search does not depend on the start; only the costs do. The domain sizes are
+  `domain(level, v).count` per variable. The checker's `violates(prefix, c)` is `violates(level, prefix:, constraint:
+  c)` for a prefix no longer than the variable count, and `solves(values)` holds exactly when `values.count` equals
+  the variable count, `setting(level, values:)` exists and `firstViolation(level, prefix: values)` is nil; a
+  certificate whose domain sizes differ from the level's is refused before any check.
+  - Rejected: a second, solver-private judgement.
+- Q: How is the start given and refused, and how is a start value turned into an index? → A: `start: PolarSetting? =
+  nil` (nil means the level's start). The budget is checked first (`.budget(n)`), then `isBoard` (`.start("board")`),
+  then each variable's start value is looked up in its domain; for a board every lookup succeeds. A test-only internal
+  entry judges only full settings (the plain enumeration of SC-R03G0902-002).
+- Q: How does the result say there is no contrast? → A: `contrast: PolarContrast?` is nil exactly when every move of
+  the puzzle's move list from the target still solves ("noContrast" in this spec means nil). Before a witness is
+  built, the kept setting is judged again by `firstViolation` and `physicalJudge`; a disagreement would be reported
+  `undecided`, never as a wrong witness.
+- Q: How is the replay digest formed, and what are the pipeline parts? → A: `PuzzleReplay.digest(from:
+  PolarWaveglassPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling `PolarWaveglassPlay.apply` and
+  ignoring its result, and `fingerprint` the play's `fingerprint`; the digest is SHA-256 lowercase hex (64
+  characters). `pipelineParts(_:)` returns the witness moves, the move count and the work, the R03-F07
+  `LevelWitness` parts. The pinned 20-action list on `r03-g09-fx-small` mixes accepted steps, a refused fixed-dial
+  step, a stale tick, undo, redo, restart and commits.
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G09-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -241,7 +291,7 @@ and both simulators, and one changed action gives a different digest.
 - **FR-R03G0902-007**: The puzzle MUST expose the board rule of clarification 8 (`PolarWaveglassPuzzle.isBoard`), and
   the solver MUST refuse a start that is not a board before any work.
 - **FR-R03G0902-008**: For a solved or trivial witness the solver MUST report the contrast of clarification 6 through
-  the shared `PuzzleContrast`, or `noContrast` when none exists.
+  the shared `PuzzleContrast`, or no contrast (nil) when none exists.
 - **FR-R03G0902-009**: A witness checker MUST re-verify a witness from the level's start setting using only the public
   rules: the puzzle accepts every step, the target is reached and `physicalJudge` is `solved`; and the play over the
   witness actions plus a commit ends `solved` exactly when the steps fit the level budget and the level is not
@@ -331,7 +381,9 @@ The feature is rejected in any of these cases:
 - it would add a second search, certificate, cheapest-solution keeper, contrast loop, fingerprint chain, replay loop
   or ring arithmetic beside the shared pieces;
 - it would add a second prefix judgement, board check or dial distance beside the rim's `firstViolation`, `violates`
-  and `dialSteps`.
+  and `dialSteps`;
+- the lifted `RingTurns` helpers would duplicate an existing shared function (none exists on 2026-12-11: `RingTurns`
+  holds `distance`, `plan`, `wrapped` and `stepped`, and `CheapestSolution` takes its costs ready-made).
 
 None of these holds (checked 2026-12-11: `PolarWaveglassCore` holds the level, rim, play and puzzle only).
 
@@ -349,6 +401,9 @@ None of these holds (checked 2026-12-11: `PolarWaveglassCore` holds the level, r
 - `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassReplay.swift`: the replay digest, the witness
   actions, the witness and certificate checkers, and the R03-F07 parts.
 - Edit: `PolarWaveglassPuzzle.swift` gets `isBoard(_:)` (FR-R03G0902-007).
+- Edit: `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` gets the two lifted helpers of the clarify
+  session, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/` and lines in
+  `docs/api/visualcore-public-api.txt`.
 - Tests: `PolarWaveglassSolverTests.swift` and `PolarWaveglassReplayTests.swift` in `PolarWaveglass/CoreTests/`.
 
 ## Assumptions
