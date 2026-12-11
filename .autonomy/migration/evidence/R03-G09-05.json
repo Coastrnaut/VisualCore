@@ -1,0 +1,160 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g09-05-glsl-lighting-and-post-processing-v/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G09-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git diff --exit-code 29d607818 HEAD -- Packages/ExperiencesRound03 Packages/VisualCore Packages/VisualCoreRendering",
+      "exit_code": 0,
+      "finished": "2026-12-11T16:52:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.baseline.log",
+      "log_sha256": "f383fedffc209248696db2f15432ef06ff31e380a54b9458b1f5a0fbb326c623",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-11T18:10:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.catalog.log",
+      "log_sha256": "440576a8a7bbe7efc9fa2bb28364e40797edb8231dd175b6a877378df3ef4607",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass'",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:19:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.ci-local-c.log",
+      "log_sha256": "1ba2ef7ed1e37d16cdeb495fad7857135f7fb7934123d76ebc92ef9857108fdc",
+      "name": "ci-local-c"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:28:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.docs-r2.log",
+      "log_sha256": "2417cd33551c6751cfb3d87dc390b6b498fb6eea5fcdc08cf2ff70695b31e3dd",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:19:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.docs-readme.log",
+      "log_sha256": "c8a49cc614eafeb04cc599d2c6f19f12ea8ef3fa1d112ac90e77d9e3bcefda69",
+      "name": "docs-readme"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:19:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.docs.log",
+      "log_sha256": "eb96b710cba22961e2c945888fccd5295bc26873bc5e709ea682f754ae867c80",
+      "name": "docs"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PolarWaveglassLook|PolarWaveglassScene'",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:15:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.host-look-all.log",
+      "log_sha256": "84f1c2f2561e0cf08676037f342df325c693b4b0603d71eeac5f6ee41cbd10f7",
+      "name": "host-look-all"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLook",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:11:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.host-look-pin.log",
+      "log_sha256": "7823f940db60f7f758b2c9b549cd298a790b424f6872f5d4e9246410fdf7fdfd",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLook",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:11:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.host-look.log",
+      "log_sha256": "ad24f1d320cd426614dde5204e90fdb0868e3f8b48d63fb18afe45960fcda2b7",
+      "name": "host-look"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-11T16:54:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.probe.log",
+      "log_sha256": "80ab62e0c81cf3db64c3eb7532283761da291c5d8fd03b9e2c37795515765c94",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:27:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.script-tests.log",
+      "log_sha256": "9d166ee67104eddefddae6332497d42cf288fc7e41e1f6bc8c0dacdf3fb12131",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests --only-testing PolarWaveglassExperienceTests/PolarWaveglassLitStillTests --result-name r03g0905-sim-26-r3",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:30:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.sim-26-r3.log",
+      "log_sha256": "f98cdd3952262ea85e903e11d02e10eb085a19ff2e5a95a8c09c5ac034197df4",
+      "name": "sim-26-r3"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests --only-testing PolarWaveglassExperienceTests/PolarWaveglassLitStillTests --result-name r03g0905-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:13:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.sim-26.log",
+      "log_sha256": "8cc0d0c1cc437b90fb3f6e71de0b163b563de721ac666194d10b8d464f7fa526",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests --only-testing PolarWaveglassExperienceTests/PolarWaveglassLitStillTests --result-name r03g0905-sim-27-r3",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:30:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.sim-27-r3.log",
+      "log_sha256": "11c47fe7b7b8c07f231d5a6cedd2f5a2af48bbc5584e121d96b3d20188cd537c",
+      "name": "sim-27-r3"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests --only-testing PolarWaveglassExperienceTests/PolarWaveglassLitStillTests --result-name r03g0905-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:12:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.sim-27.log",
+      "log_sha256": "b30e2a7a24a796a54a13a1cbb27bf7b65ab808d4c66e8bfb9a97dbcd802a3383",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:30:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.stills-compare-r3.log",
+      "log_sha256": "3188445914aa390de73951c54ed2f194cf07aac8a01c8c9463dac106c0e2d455",
+      "name": "stills-compare-r3"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.stills-compare-sums.log",
+      "log_sha256": "35e162258100112fe0e5b2b1b5341019729e8537b2c7a23f967593f48ddc26c7",
+      "name": "stills-compare-sums"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-11T17:13:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G09-05.stills-compare.log",
+      "log_sha256": "25eb8161542bfbdef0d66399da2f662c981dfd08a3f3dd9f4770f81622fe9d84",
+      "name": "stills-compare"
+    }
+  ],
+  "revision": "0375e36225c0657f700551a7bf5244bc99711197",
+  "revision_number": 1,
+  "sealed": "2026-12-11T18:10:37+00:00"
+}

@@ -212,8 +212,8 @@
   scripts/validate_docs.py`; `--name script-tests` run alone. — Verified 2026-12-11: README row, docs/automatedtesting.md entry, contract and data model at implemented names, research D5 and plan implement decisions; run-checks docs, docs-readme and script-tests exit 0 (no package manifest exists for Polar Waveglass yet).
 - [X] T-R03G0905-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
   research.md. — Verified 2026-12-11: 48826083673 success before the push; the push's run state recorded in research.md §CI outcome.
-- [ ] T-R03G0905-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
-  --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0905-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` last (`--name catalog`), seal and record. — Verified 2026-12-11: converge round 1 appended T-025 … T-027, round 2 appended T-028 (all done), round 3 converged; run-check catalog exit 0.
 
 ## Traceability
 
