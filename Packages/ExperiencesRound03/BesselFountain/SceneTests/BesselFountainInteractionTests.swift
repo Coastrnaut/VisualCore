@@ -52,6 +52,9 @@
 // ("Slot s + 1", "Crown at ring k", "Lid over rings a to b"); values carry the fragments of D10 (checked here from
 // independent arithmetic); refusal and commit texts are the spec's fixed table; "Select a slot first" for arrows with
 // no slot selected. Explicit types, plain loops, synthetic timestamps, no wall clock, no long runs.
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M6): the oracle geometry (view-projection, screen point,
+// inside-with-margin, ray-box slab test, two-sided Möller–Trumbore entry) is the shared `SceneTestGeometry`
+// (VisualCoreScenes, SceneInputTestKit.swift), whose bodies equal the copies this file kept until then.
 import BesselFountainCore
 import Foundation
 import Testing
@@ -918,21 +921,6 @@ struct BesselFountainInteractionTests {
         values.count >= 2 ? Vec2(values[0], values[1]) : Vec2(0, 0)
     }
 
-    /// The view-projection of `camera` for `viewport`.
-    static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
-        camera.viewProjection(aspect: viewport.x / viewport.y)
-    }
-
-    /// The screen point of `world`, or nil behind the camera.
-    static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
-        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
-    }
-
-    /// Whether `point` lies at least `margin` inside the viewport.
-    static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
-        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
-    }
-
     /// "(x, y)" with one decimal.
     static func text(_ point: Vec2) -> String {
         String(format: "(%.1f, %.1f)", point.x, point.y)
@@ -969,7 +957,7 @@ struct BesselFountainInteractionTests {
         let height: Double = plinth(level.slots[slot].kind) + modeBeadHeight
         let centre: Vec3 = slotCentre(slot) + Vec3(0, height, 0)
         return RingTwist(centre: centre, axis: Vec3(0, -1, 0), radius: modeCircle, viewport: viewport,
-                         viewProjection: viewProjection(camera, viewport), eye: camera.eye,
+                         viewProjection: SceneTestGeometry.viewProjection(camera, viewport), eye: camera.eye,
                          minimumExtent: touchRadius)
     }
 
@@ -1061,59 +1049,17 @@ struct BesselFountainInteractionTests {
         let point: Vec3?
     }
 
-    /// Whether the ray o + t d (t ≥ 0) meets the box [low, high] (slab test).
-    static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool {
-        var enter: Double = 0
-        var exit: Double = Double.infinity
-        let origin: [Double] = [o.x, o.y, o.z]
-        let direction: [Double] = [d.x, d.y, d.z]
-        let lows: [Double] = [low.x, low.y, low.z]
-        let highs: [Double] = [high.x, high.y, high.z]
-        for axis in 0..<3 {
-            if abs(direction[axis]) < 1e-300 {
-                if origin[axis] < lows[axis] || origin[axis] > highs[axis] { return false }
-                continue
-            }
-            var t0: Double = (lows[axis] - origin[axis]) / direction[axis]
-            var t1: Double = (highs[axis] - origin[axis]) / direction[axis]
-            if t0 > t1 { swap(&t0, &t1) }
-            enter = max(enter, t0)
-            exit = min(exit, t1)
-            if enter > exit { return false }
-        }
-        return true
-    }
-
-    /// The two-sided Möller–Trumbore distance of the ray (unit `d`) to triangle a, b, c, or nil.
-    static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double? {
-        let e1: Vec3 = b - a
-        let e2: Vec3 = c - a
-        let p: Vec3 = d.cross(e2)
-        let det: Double = e1.dot(p)
-        let scale: Double = e1.length * e2.length
-        guard scale > 0, abs(det) > 1e-12 * scale else { return nil }
-        let inv: Double = 1 / det
-        let s: Vec3 = o - a
-        let u: Double = s.dot(p) * inv
-        guard u >= -1e-12, u <= 1 + 1e-12 else { return nil }
-        let q: Vec3 = s.cross(e1)
-        let v: Double = d.dot(q) * inv
-        guard v >= -1e-12, u + v <= 1 + 1e-12 else { return nil }
-        let t: Double = e2.dot(q) * inv
-        return t >= 0 ? t : nil
-    }
-
     /// The nearest entry of the ray (unit `d`) into `part`, or nil.
     static func partEntry(_ o: Vec3, _ d: Vec3, _ part: Part) -> Double? {
         var best: Double? = nil
-        for chunk in part.chunks where rayHitsBox(o, d, chunk.low, chunk.high) {
+        for chunk in part.chunks where SceneTestGeometry.rayHitsBox(o, d, chunk.low, chunk.high) {
             var k: Int = chunk.begin
             while k + 2 < chunk.end {
                 let a: Vec3 = part.positions[Int(part.indices[k])]
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 k += 3
-                guard let t = triangleEntry(o, d, a, b, c) else { continue }
+                guard let t = SceneTestGeometry.triangleEntry(o, d, a, b, c) else { continue }
                 if let current = best, current <= t { continue }
                 best = t
             }
@@ -1177,7 +1123,7 @@ struct BesselFountainInteractionTests {
     static func rayTest(_ touch: Vec2, viewport: Vec2, camera: OrbitCamera, geometry: Geometry,
                         level: Level) -> RayHit {
         let none: RayHit = RayHit(pick: Pick.none, geometric: false, id: nil, point: nil)
-        let vp: Mat4 = viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         guard let inverse = vp.inverse,
               let ray = ScreenProjection.ray(through: touch, viewport: viewport, inverseViewProjection: inverse) else {
             return none
@@ -1233,7 +1179,7 @@ struct BesselFountainInteractionTests {
         for corner in 0..<8 {
             let c: Vec3 = Vec3(corner & 1 == 0 ? low.x : high.x, corner & 2 == 0 ? low.y : high.y,
                                corner & 4 == 0 ? low.z : high.z)
-            guard let s = screen(c, camera, viewport) else { continue }
+            guard let s = SceneTestGeometry.screen(c, camera, viewport) else { continue }
             minX = min(minX, s.x)
             minY = min(minY, s.y)
             maxX = max(maxX, s.x)
@@ -1336,8 +1282,8 @@ struct BesselFountainInteractionTests {
         }
         var tried: Int = 0
         for candidate in candidates where tried < candidateLimit {
-            guard let p = screen(candidate.centroid, camera, viewport),
-                  inside(p, viewport, margin: edgeMargin) else { continue }
+            guard let p = SceneTestGeometry.screen(candidate.centroid, camera, viewport),
+                  SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
             tried += 1
             let hit: RayHit = rayTest(p, viewport: viewport, camera: camera, geometry: geometry, level: level)
             if hit.geometric && hit.pick == wanted { return p }
@@ -2293,7 +2239,7 @@ struct BesselFountainInteractionTests {
             let rig: Rig = try Rig(level: try Self.level(id), viewport: viewport)
             let camera: OrbitCamera = rig.camera
             let geometry: Geometry = Geometry(snapshot: rig.snapshot)
-            guard let inverse = Self.viewProjection(camera, viewport).inverse,
+            guard let inverse = SceneTestGeometry.viewProjection(camera, viewport).inverse,
                   let part = geometry.part(Self.crownsID), let water = geometry.part(Self.waterID) else { continue }
             var k: Int = 0
             while k + 2 < part.indices.count && found == nil {
@@ -2301,8 +2247,8 @@ struct BesselFountainInteractionTests {
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 k += 9
-                guard let p = Self.screen((a + b + c) / 3, camera, viewport),
-                      Self.inside(p, viewport, margin: Self.edgeMargin),
+                guard let p = SceneTestGeometry.screen((a + b + c) / 3, camera, viewport),
+                      SceneTestGeometry.inside(p, viewport, margin: Self.edgeMargin),
                       let ray = ScreenProjection.ray(through: p, viewport: viewport, inverseViewProjection: inverse)
                 else { continue }
                 let hit: RayHit = Self.rayTest(p, viewport: viewport, camera: camera, geometry: geometry,
@@ -2752,8 +2698,8 @@ struct BesselFountainInteractionTests {
         let elementPickables: [Pickable] = API.elementPickables(rig.snapshot, level: level)
         let coverage: ControlCoverage = controls.coverage(pickables: elementPickables)
         #expect(coverage.undescribed.isEmpty && coverage.orphans.isEmpty, "coverage \(coverage)")
-        let elements: [SceneElement] = controls.elements(pickables: elementPickables,
-                                                         viewProjection: Self.viewProjection(rig.camera, viewport),
+        let vp: Mat4 = SceneTestGeometry.viewProjection(rig.camera, viewport)
+        let elements: [SceneElement] = controls.elements(pickables: elementPickables, viewProjection: vp,
                                                          viewport: viewport)
         var framed: Int = 0
         for element in elements where element.frame.width > 0 && element.frame.height > 0 { framed += 1 }

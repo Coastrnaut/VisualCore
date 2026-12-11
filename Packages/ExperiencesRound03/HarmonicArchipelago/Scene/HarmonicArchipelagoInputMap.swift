@@ -32,6 +32,9 @@
 // pending counts use `SteppedDrag.nudge` and `SteppedDrag.place`.
 // R03-G07-06 T-R03G0706-009 (research D8, lift L3): the minus sign and the signed pending count are the shared
 // `SceneAnnouncements.minusSign` and `SceneAnnouncements.signed(_:)` (byte-equal); the local copies are gone.
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lifts M2, M3): the reset view's moved flag is the return of the
+// shared `TwistControlGesture.resetView()`, and the container's reset view and the named actions of
+// `accessibilityCommand(_:control:)` map to commands through the shared `SceneHistoryCommandMap.command(for:)`.
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -452,9 +455,7 @@ extension HarmonicArchipelagoInteraction {
             pending = nil
             return output(actions: [.commit(tick: tick)])
         case .resetView:
-            let moved: Bool = gesture.orbit.isMoved
-            gesture.resetView()
-            return output(cameraChanged: moved)
+            return output(cameraChanged: gesture.resetView()) // R03-G08-06 lift M2: true when the orbit had moved
         }
     }
 
@@ -513,8 +514,9 @@ extension HarmonicArchipelagoInteraction {
     /// Range: any action and id. Cost: O(1). Deterministic.
     public func accessibilityCommand(_ action: ControlAction, control id: Int) -> ArchipelagoKeyCommand? {
         switch action {
-        case .resetView: return .resetView
-        case .named(let name): return HarmonicArchipelagoInputMap.command(action: name)
+        case .resetView, .named:
+            // R03-G08-06 lift M3: reset view → `.resetView`, a named action → its history command, else nil.
+            return HarmonicArchipelagoInputMap.history.command(for: action)
         case .activate, .increment, .decrement:
             guard let control = elementControl(id) else { return nil }
             switch (action, control.kind) {

@@ -58,7 +58,8 @@ import VisualCoreTestSupport
     /// The level id of the extra key of the alteration test (not in the golden set).
     static let extraLevel: String = "bf-099"
     /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved), recorded by the
-    /// iOS 27.2 run of T-R03G0709-011 from its `PROBE shader-digest` lines (a "RECORD" pin prints the value).
+    /// iOS 27.2 run of T-R03G0709-011 from its `PROBE shader-digest` lines (a "RECORD" pin prints the value); the five
+    /// highlight programs re-recorded by R03-G08-06 (pp-input-27) after adopting `vc_saturatedIfWhite` (lift M7).
     static let pinnedShaderDigests: [String: String] = [
         "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
         "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
@@ -70,18 +71,18 @@ import VisualCoreTestSupport
         "bessel-fountain-sheet.frag": "b15c1f334aef13a35a2b1f6093dab9a6882a17a707e55d81faebbca42f34da3f",
         "bessel-fountain-backdrop.frag": "c0229ed95be8fae89d5388af5c9d01027713c5624accc148c7e8ceacb8431e9a",
         "bessel-fountain-emitter-highlight.frag":
-            "0275b150583699685f1beabe1ade8b7e1b295a542596a8391df422faa4878cd8",
+            "a0a06cd392da8fb40d411b81c851cd4765cbea49c932d346f63393742c64abd0",
         "bessel-fountain-crowns-highlight.frag":
-            "69f6bc744d7b0dcd94e510c4b2979edc5b508df2556b84b62469543b132925f7",
+            "1d6bb761a3029098e794cce382e797e4429886512f90f42c7e0a9cd5e715991f",
         "bessel-fountain-lids-highlight.frag":
-            "538ecc0737103af7eceff3e07c499540343c871eda10b30567ab1938d1c67ca2",
+            "d22acf80b619471e143fdd53d8d9b4a72ffd2ba46b039222832ff8b72ab2b5bd",
         "bessel-fountain-crowns-clue.frag":
             "2ed95bf017684afe40ea33855ffcf8606f429aea06017e6dd2ab7ad96abcf680",
         "bessel-fountain-lids-clue.frag": "3a9bf2ed0eaa7245d931338515510699774d622a7d9e32bcad32aa0bb2a07490",
         "bessel-fountain-crowns-highlight-clue.frag":
-            "591be8c69c54f1ac6ae02c7182c809659b55b06c4e7bd2ab95a8b11b3e3208b3",
+            "b837d6e2104c6698ee522fe0c9bf55e7236b7cc28819a5977e0ec62f5f33104d",
         "bessel-fountain-lids-highlight-clue.frag":
-            "9995b54e44efce6e118e969a17a972cf8700994e10c40b2ae7ce7e9cdbe17adf",
+            "e79617a3fd33fa62935cfb1157bba75555de1eb4946254e1ea12487e41415a4b",
     ]
 
     // MARK: - Helpers

@@ -36,6 +36,10 @@
 // `rejected(_:action:state:)`, BesselFountainInputMap.swift). Ticks come only from the caller and times only from
 // event timestamps and `time(now:)`: no clock, no randomness, no UIKit, so transcripts replay bit-identically. Nothing
 // is persisted (selection, pending step and camera live per session).
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lifts M1, M2): the body of `reframe(viewport:)` is the shared
+// `TwistControlSession.reframe(framer:viewport:)`, and the keyboard's reset view reads the moved flag from the
+// shared `TwistControlGesture.resetView()` (InputMap.swift).
 import BesselFountainCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -362,13 +366,12 @@ public struct BesselFountainInteraction: Sendable {
     /// loses or doubles nothing): when the adapted aspect differs from the framed one, the orbit becomes
     /// `SphereFraming.reframed(_:centre:radius:aspect:)` (an orbit at its authored view moves to the new first view, a
     /// moved orbit keeps its offsets and distance, clamped) and the flow is rebuilt over it. An aspect framed as
-    /// before is a no-op. A viewport that is not finite or has no height changes nothing.
+    /// before is a no-op. A viewport that is not finite or has no height changes nothing. The body is the shared
+    /// `TwistControlSession.reframe(framer:viewport:)` (R03-G08-06 lift M1).
     ///
     /// Range: any viewport. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard let orbit = framer.reframe(session.orbit, viewport: viewport,
-                                         pointersDown: !session.pointers.isEmpty) else { return }
-        session.rebuild(orbit: orbit)
+        session.reframe(framer: &framer, viewport: viewport) // R03-G08-06 lift M1
     }
 
     // MARK: - Touch-down target

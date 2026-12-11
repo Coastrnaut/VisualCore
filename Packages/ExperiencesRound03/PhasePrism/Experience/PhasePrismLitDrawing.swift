@@ -48,6 +48,19 @@
 // switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`, `programBuilds`, `retiredCount`,
 // `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods, `litDrawing(of:)` and
 // `apply(_:reduceFlashing:to:)` come from those protocols' extensions.
+//
+// Highlight — feature R03-G08-06 T-R03G0806-025 (agent F) (FR-R03G0806-006; SC-R03G0806-007; research D6;
+// data-model.md §Highlight coverage; contracts/interaction.md §PhasePrismExperience (iOS)): `setHighlight(_:gain:)`
+// stores the selection in a shared `SelectionHighlight<PrismSelection>` (strength `SelectionHighlight.strength(gain)`).
+// A selected chamber dial i draws chamber part i in the chambers highlight variant 8 and a selected harmonic dial of
+// packet p source part p in the sources variant 9, both over the whole part (code −1, `HighlightUniforms.wholePart`);
+// a selected ring r draws the rings part in the rings variant 10 with code r + 1; a selected cage t the cages part in
+// the cages variant 7 with code t + 1. Only the highlighted part changes class (the shared drawing rebuilds just its
+// renderer; its coded mesh is kept); with nothing selected every part keeps its R03-G08-05 class and the picture is
+// unchanged. `setHighlight` makes no GL call; every draw of a variant class writes `u_highlight` and `u_highlightCode`
+// through `HighlightUniforms.set(_:strength:code:)` (`PhasePrismShaders.setHighlight`). A ring or cage index the drawn
+// snapshot does not carry, or a chamber or source no part has, highlights nothing. The flat fallback draws no
+// highlight.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -128,7 +141,8 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
-    /// `programBuilds` counts the six part classes and the backdrop in use) and the seams. Cost: O(1).
+    /// `programBuilds` counts the six part classes, the backdrop and each highlight variant in use) and the seams.
+    /// Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<PhasePrismGeometryDrawing> { life }
 
     /// The shared per-key cache of coded part copies: a part is coded again only when its mesh changed.
@@ -137,6 +151,17 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
     var coded: [PrismLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
     var codings: Int { codedParts.codings }
+    /// The selected dial, ring or cage whose part draws the highlight (internal; tests); nil for none. Set by
+    /// `setHighlight(_:gain:)`.
+    var highlighted: PrismSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    var highlightStrength: Double { selectionHighlight.strength }
+
+    /// The highlighted selection and its strength (R03-G08-06: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<PrismSelection> = .init()
+    /// The parts last handed to the shared drawing in their base program classes (`publishParts` moves the
+    /// highlighted one to its variant).
+    private var handed: [LitPart<PrismLitKey>] = []
 
     private let level: PhasePrismLevel
     private var cache: PrismSceneCache
@@ -202,6 +227,62 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
     public func setReduceFlashing(_ reduceFlashing: Bool) {
         self.reduceFlashing = reduceFlashing
+    }
+
+    /// Highlights `selection` with strength `SelectionHighlight.strength(gain)` from the next frame on (R03-G08-06
+    /// FR-R03G0806-006; research D6: `PrismInputSettings.highlightGain`): a chamber dial i its chamber part in the
+    /// variant class 8 and a harmonic dial of packet p its source part in the variant class 9, both whole (code −1); a
+    /// ring r the rings part in the variant class 10 with code r + 1; a cage t the cages part in the variant class 7
+    /// with code t + 1. nil, a non-finite or non-positive gain highlights nothing (the R03-G08-05 parts, classes and
+    /// picture bit for bit); an index no part carries highlights nothing. Only the part whose highlight changed is
+    /// handed again (no mesh is coded again, only its renderer is rebuilt on the next frame); no GL call is made here.
+    /// While the drawing falls back to the flat picture no highlight is drawn.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the highlight changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: PrismSelection?, gain: Double) {
+        let before: SelectionHighlight<PrismSelection> = selectionHighlight
+        selectionHighlight.set(selection, gain: gain)
+        if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// The highlight a draw of part (`kind`, `index`) writes (internal; tests): `highlight(_:strength:key:level:
+    /// snapshot:)` of the current selection over the handed snapshot. Cost: O(1).
+    func highlight(kind: PrismPartKind, index: Int) -> (strength: Double, code: Int) {
+        Self.highlight(selectionHighlight.key, strength: selectionHighlight.strength,
+                       key: PrismLitKey(kind: kind, index: index), level: level, snapshot: snapshot)
+    }
+
+    /// The highlight of a part that draws none: strength 0 over the whole part (−1).
+    nonisolated static let noHighlight: (strength: Double, code: Int) = (0, HighlightUniforms.wholePart)
+
+    /// The highlight of part `key` under `selection` at `strength` over `snapshot` (data-model.md §Highlight
+    /// coverage): chamber part i for `.dial(.chamber(i))` and source part p for `.dial(.harmonic(packet: p))`, the
+    /// whole part (−1); the rings part for `.ring(r)` with code r + 1 when r is one of the snapshot's rings and
+    /// r + 1 < `PrismPartCodes.ringScale`; the cages part for `.cage(t)` with code t + 1 when t is one of the level's
+    /// traps and t + 1 < `PrismPartCodes.cageScale`; `noHighlight` for every other part, the backdrop, a strength of
+    /// 0 and nothing selected.
+    ///
+    /// Range: strength 0 … 1 as given; code −1 or 1 … scale − 1. Cost: O(1). Deterministic.
+    nonisolated static func highlight(_ selection: PrismSelection?, strength: Double, key: PrismLitKey,
+                                      level: PhasePrismLevel,
+                                      snapshot: PrismSceneSnapshot) -> (strength: Double, code: Int) {
+        guard let selection, strength > 0, let kind = key.kind else { return noHighlight }
+        switch selection {
+        case .dial(.chamber(let chamber)):
+            guard kind == .chamber, key.index == chamber else { return noHighlight }
+            return (strength, HighlightUniforms.wholePart)
+        case .dial(.harmonic(packet: let packet)):
+            guard kind == .source, key.index == packet else { return noHighlight }
+            return (strength, HighlightUniforms.wholePart)
+        case .ring(let ring):
+            guard kind == .rings, ring >= 0, ring < snapshot.rings.count,
+                  ring + 1 < PrismPartCodes.ringScale else { return noHighlight }
+            return (strength, ring + 1)
+        case .cage(let trap):
+            guard kind == .cages, trap >= 0, trap < level.traps.count,
+                  trap + 1 < PrismPartCodes.cageScale else { return noHighlight }
+            return (strength, trap + 1)
+        }
     }
 
     /// The beat a frame writes as `u_beat` (internal; tests): 0 under Reduce Motion, else `beat` reduced into
@@ -349,8 +430,26 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
                             programClass: PhasePrismShaders.backdropProgram))
         codeReason = pass.failureReason
         self.snapshot = snapshot
-        parts.update(list)
+        handed = list
+        publishParts()
         fallback?.update(snapshot)
+    }
+
+    /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 over the handed snapshot) in
+    /// its program's highlight variant class (`PhasePrismShaders.highlightVariant(of:)`) and every other in its base
+    /// class (R03-G08-06). With nothing highlighted the list is the handed one unchanged. No GL call. Cost: O(parts).
+    private func publishParts() {
+        let selection: PrismSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
+        let level: PhasePrismLevel = self.level
+        let snapshot: PrismSceneSnapshot = self.snapshot
+        parts.update(handed.map { (part: LitPart<PrismLitKey>) -> LitPart<PrismLitKey> in
+            guard Self.highlight(selection, strength: strength, key: part.key, level: level,
+                                 snapshot: snapshot).strength > 0 else { return part }
+            let programClass: Int = PhasePrismShaders.highlightVariant(of: part.programClass)
+            guard programClass != part.programClass else { return part }
+            return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
+        })
     }
 
     // MARK: Lit frame
@@ -364,8 +463,9 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// the look and the solved flag on every draw; the backdrop with depth writes off, its centre and half diagonal;
     /// parts with depth writes on, camera, beat and grid; the cages their flags, each chamber its dial, each source its
-    /// packet's colour, the rings their flags, each light its packet's colour and 48 intensities. Called by the shared
-    /// lifecycle after it synced the parts (`LitPartRenderScene`).
+    /// packet's colour, the rings their flags, each light its packet's colour and 48 intensities; a highlight variant
+    /// (R03-G08-06) its base class's uniforms and its highlight strength and code. Called by the shared lifecycle after
+    /// it synced the parts (`LitPartRenderScene`).
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: PrismSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
@@ -380,6 +480,9 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
         let beat: Int = drawnBeat()
         let state: PrismStateUniforms = states
         let layers: Int = level.layers, lanes: Int = level.lanes
+        let drawnLevel: PhasePrismLevel = level
+        let selection: PrismSelection? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
         try parts.draw(context: context, order: PhasePrismShaders.programOrder) { key, classIndex, program in
             PhasePrismShaders.setLookUniforms(program, look: look, states: state, palette: palette)
             if classIndex == PhasePrismShaders.backdropProgram {
@@ -392,7 +495,13 @@ public final class PhasePrismLitDrawing: LitPartRenderScene {
             PhasePrismShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             PhasePrismShaders.setBeat(program, beat: beat, look: look)
             PhasePrismShaders.setGrid(program, layers: layers, lanes: lanes)
-            switch classIndex {
+            if PhasePrismShaders.isHighlightVariant(classIndex) {
+                // R03-G08-06: a variant draw writes its highlight (strength 0 over −1 when it no longer covers).
+                let lit: (strength: Double, code: Int) = Self.highlight(selection, strength: strength, key: key,
+                                                                       level: drawnLevel, snapshot: snapshot)
+                PhasePrismShaders.setHighlight(program, strength: lit.strength, code: lit.code)
+            }
+            switch PhasePrismShaders.baseProgram(of: classIndex) {
             case PhasePrismShaders.cagesProgram:
                 PhasePrismShaders.setCages(program, flags: state.cages)
             case PhasePrismShaders.chambersProgram:

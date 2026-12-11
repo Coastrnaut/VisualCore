@@ -26,11 +26,40 @@
 // The parity fragment is `PhasePrismShaders.header`, `PhasePrismShaders.shadingFunction` and a `main` of the shared
 // cell preamble, the case's call and the clamped colour. The six part programs and the backdrop fragment are checked to
 // call those same functions, so the grids test what the drawing draws. Explicit types, plain loops.
+// R03-G08-06 T-R03G0806-026 (agent G) (FR-R03G0806-006; SC-R03G0806-007; research D6, D8 lift M7; data-model.md
+// §PrismShading highlight, §Highlight coverage (drawing); contracts/interaction.md §PhasePrismExperience (iOS)):
+//   - highlightGridsMatchTheTwin adds ten grids at the same 64 × 64 cells and the tier-0 look, each at the strength
+//     s = `SelectionHighlight<Int>.strength(0.5)` of the standard `PrismInputSettings.highlightGain`, through the gate
+//     of the highlight variants (classes 7 cages, 8 chambers, 9 sources, 10 rings): code = vc_vertexCode(u, scale)
+//     over the code grid u = ⌊x ÷ 8⌋ ÷ scale (codes 0 … 7, exact in float, so `VertexCode.code(uvx:scale:)` and the
+//     GLSL decode agree), hs = vc_highlightCovered(s, want, code), the R03-G08-05 `pp_shade(…)` where hs is 0 and the
+//     seven-argument `pp_shade(…, hs)` elsewhere; the twin is `PrismShading.color(…, highlight:)` with
+//     `SelectionHighlight<Int>.covered(strength: s, want:, code:)`:
+//       - a selected chamber (whole part, want −1): its glass at dial 1 `chamber-d1-hl`, its pointer `pointer-hl` and
+//         its metal (arm marks, hub, lock) `chamber-metal-hl`;
+//       - a selected source (whole part): the emitter of each packet `source-p<p>-hl` (beat 120);
+//       - a selected ring (rings scale 32, want r + 1 = 4): `ringFull-hl`, `ringDim-hl`;
+//       - a selected cage (cages scale 16, want t + 1 = 3): `cageLit-hl` and a dark cage `cage-metal-hl`.
+//     Every code grid holds covered and uncovered cells (other rings and cages keep the R03-G08-05 shading); a
+//     whole-part grid is covered everywhere. The overloads and the uniforms sit inside `#ifdef PRISM_HIGHLIGHT` in
+//     `PhasePrismShaders.highlightFunction` (the six R03-G08-05 part programs keep their sources), so these grids'
+//     fragments put `#define PRISM_HIGHLIGHT` before `shadingFunction` and the highlight function after it, as the
+//     variant programs do; the R03-G08-05 grids' fragments are unchanged. The test also checks the variant sources:
+//     classes 7, 8, 9 and 10 define `PRISM_HIGHLIGHT` over `PP_PROGRAM` 1, 2, 3 and 4, read `u_highlight` and
+//     `u_highlightCode` through `vc_highlightCovered`, and join `programOrder` after the R03-G08-05 order; classes
+//     0 … 5 define no highlight. Every grid prints `PROBE look-parity <case> <maxError>` and must be within 2/255.
+//   - unselectedLitStillsAreUnchanged (SC-R03G0806-007): the five R03-G08-05 lit stills, drawn exactly as
+//     `PhasePrismLitStillTests.measure` draws the stored stills (reused, not copied), keep the SHA-256 of the
+//     committed PNGs of docs/apps/phase-prism/stills-lit (identical on iOS 27 and iOS 26; `pinnedLitStills`); and on
+//     one glowing presentation a chamber, a source, a ring and (when the level has traps) a cage highlight set and
+//     cleared (and a chamber at gain 0) draw the frame of a presentation that never had one, with every part back in
+//     its base class. Prints `PROBE input-unselected <id> sha256=<hex> equal=<bool> cleared=<bool>`.
 #if os(iOS)
 import Foundation
 import PhasePrismCore
 import Testing
 import UIKit
+import VisualCoreEffects
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
@@ -71,8 +100,39 @@ import VisualCoreTestSupport
     /// The chamber dials 0 … 3 (one film thickness each).
     static let dials: Int = 4
 
+    /// R03-G08-06: the highlight gain of the highlight grids, the standard `PrismInputSettings.highlightGain`.
+    static let highlightGain: Double = 0.5
+    /// R03-G08-06: the columns of one code band of a highlight grid (8 bands, codes 0 … 7).
+    static let codeBand: Int = 8
+    /// R03-G08-06: the ring and the trap whose codes the ring and cage grids highlight (codes r + 1 = 4, t + 1 = 3).
+    static let highlightRing: Int = 3
+    static let highlightTrap: Int = 2
+    /// R03-G08-06: the GLSL library file of `vc_highlightCovered` (lift L8).
+    static let highlightInclude: String = "vc/highlight.glsl"
+    /// R03-G08-06: the GLSL library file of `vc_saturatedIfWhite` (lift M7).
+    static let saturateInclude: String = "vc/saturate.glsl"
+    /// R03-G08-06: the define of the highlight variant programs (contract §PhasePrismExperience (iOS)).
+    static let highlightDefine: String = "#define PRISM_HIGHLIGHT"
+    /// R03-G08-06: the GLSL gate of the variants (lift L8).
+    static let coveredFunction: String = "vc_highlightCovered"
+    /// R03-G08-06: the highlight variant classes (7 cages, 8 chambers, 9 sources, 10 rings) and the base class each
+    /// shades as.
+    static let variants: [(variant: Int, base: Int)] = [(7, 1), (8, 2), (9, 3), (10, 4)]
+    /// R03-G08-05's draw order, which the variants follow (backdrop, then the six part programs).
+    static let baseOrder: [Int] = [6, 0, 1, 2, 3, 4, 5]
+    /// R03-G08-06: the R03-G08-05 lit stills' SHA-256: the committed PNGs of docs/apps/phase-prism/stills-lit/ios27
+    /// and ios26 (byte-identical), as `StillProbe.record` hashes them.
+    static let pinnedLitStills: [String: String] = [
+        "pp-001": "c4c6f0baf56114cd473366a383e6ccd5887616b261c8dce8c2a11245804a845c",
+        "pp-021": "eac0c0125143862fe47c47164e8066df0bfad8f74a919463ca488e0811878b3b",
+        "pp-041": "4776c919ef74c81ebefb97d2525e01b27a9cda008b9b8393aae6fe2958bbf832",
+        "pp-061": "834913cc1ee501eb41262aa590453d249903ae17ca42a1a37468273957f3e8da",
+        "pp-081": "b1345b0df55b34bd1d3b330fd3491d1a0eebb37c458f63aac27c34b4426df0a7",
+    ]
+
     /// One parity case: a printed name, the part class (nil for the backdrop), the packet, intensity, solved flag,
-    /// dial, beat, palette and look tier.
+    /// dial, beat, palette and look tier; R03-G08-06: the highlight strength (0: the R03-G08-05 call and fragment),
+    /// the wanted code (`HighlightUniforms.wholePart` −1: the whole part) and the code scale of the cells' code grid.
     struct ParityCase: Sendable {
         let name: String
         let partClass: PrismPartClass?
@@ -83,6 +143,9 @@ import VisualCoreTestSupport
         var beat: Int = 0
         var palette: PrismPalette = .quartz
         var tier: Int = 0
+        var highlight: Double = 0
+        var want: Int = HighlightUniforms.wholePart
+        var codeScale: Int = PrismPartCodes.chamberScale
     }
 
     /// A short, stable text of an intensity for case names ("1/64", "1/4", "1").
@@ -132,6 +195,43 @@ import VisualCoreTestSupport
         return out
     }()
 
+    /// The ten highlight grids of R03-G08-06 T-R03G0806-026 (see the file header), at strength
+    /// `SelectionHighlight<Int>.strength(highlightGain)`.
+    static let highlightCases: [ParityCase] = {
+        let s: Double = SelectionHighlight<Int>.strength(highlightGain)
+        let whole: Int = HighlightUniforms.wholePart
+        let ring: Int = highlightRing + 1
+        let trap: Int = highlightTrap + 1
+        let ringScale: Int = PrismPartCodes.ringScale
+        let cageScale: Int = PrismPartCodes.cageScale
+        var out: [ParityCase] = [
+            ParityCase(name: "chamber-d1-hl", partClass: .chamber, dial: 1, highlight: s, want: whole),
+            ParityCase(name: "pointer-hl", partClass: .pointer, highlight: s, want: whole),
+            ParityCase(name: "chamber-metal-hl", partClass: .metal, highlight: s, want: whole),
+        ]
+        for packet in 0..<packets {
+            out.append(ParityCase(name: "source-p\(packet)-hl", partClass: .source, packet: packet, beat: movingBeat,
+                                  highlight: s, want: whole, codeScale: PrismPartCodes.sourceScale))
+        }
+        out.append(ParityCase(name: "ringFull-hl", partClass: .ringFull, highlight: s, want: ring,
+                              codeScale: ringScale))
+        out.append(ParityCase(name: "ringDim-hl", partClass: .ringDim, highlight: s, want: ring, codeScale: ringScale))
+        out.append(ParityCase(name: "cageLit-hl", partClass: .cageLit, highlight: s, want: trap, codeScale: cageScale))
+        out.append(ParityCase(name: "cage-metal-hl", partClass: .metal, highlight: s, want: trap,
+                              codeScale: cageScale))
+        return out
+    }()
+
+    /// R03-G08-06: the code-grid uv.x of cell column `cx`: ⌊cx ÷ `codeBand`⌋ ÷ `scale` (exact in float).
+    static func codeUV(_ cx: Int, scale: Int) -> Double {
+        Double(cx / codeBand) / Double(scale)
+    }
+
+    /// R03-G08-06: the decoded code of cell column `cx` of `parityCase` (`VertexCode.code(uvx:scale:)`).
+    static func cellCode(_ parityCase: ParityCase, cx: Int) -> Int {
+        VertexCode.code(uvx: codeUV(cx, scale: parityCase.codeScale), scale: parityCase.codeScale)
+    }
+
     /// The (class, tier) slot of a case: the class's raw value (the backdrop has its own class) × `tierCount` + tier.
     static func slot(_ parityCase: ParityCase) -> Int {
         (parityCase.partClass ?? .backdrop).rawValue * tierCount + parityCase.tier
@@ -146,6 +246,9 @@ import VisualCoreTestSupport
     /// colour, solved flag, grid layers and beat are uniforms (`bind`); the class, intensity, dial and layer are
     /// literals of the call (a bead's layer is x + y, every other class layer 0).
     static func statements(_ parityCase: ParityCase) -> String {
+        if parityCase.highlight > 0, let partClass = parityCase.partClass {
+            return highlightStatements(parityCase, partClass: partClass)
+        }
         let position: String = "(cell.x + cell.y)"
         guard let partClass = parityCase.partClass else {
             let layers: String = GLSLLiteral.float(Double(gridLayers))
@@ -170,7 +273,61 @@ import VisualCoreTestSupport
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """
-        return PhasePrismShaders.header + "\n" + PhasePrismShaders.shadingFunction + "\n" + main
+        return PhasePrismShaders.header + "\n" + highlightPrefix(parityCase) + PhasePrismShaders.shadingFunction
+            + highlightSuffix(parityCase) + "\n" + main
+    }
+
+    /// R03-G08-06: the GLSL call of the highlighted shading (the variants' seven-argument `pp_shade` overload) with
+    /// the six R03-G08-05 arguments `arguments` and the covered strength `strength` (the only place that names the
+    /// overload).
+    static func highlightCall(_ arguments: String, strength: String) -> String {
+        "\(shadeFunction)(\(arguments), \(strength))"
+    }
+
+    /// R03-G08-06: the statements of a highlight grid's `main` after the shared cell preamble (the variants' gate, see
+    /// the file header): the cell's code, the covered strength hs and `vec3 o`. A highlight grid's class shimmers at
+    /// layer 0 (no bead grid is highlighted).
+    static func highlightStatements(_ parityCase: ParityCase, partClass: PrismPartClass) -> String {
+        let arguments: String = "\(partClass.rawValue), n, v, \(GLSLLiteral.float(parityCase.intensity)), "
+            + "\(parityCase.dial), 0.0"
+        let scale: Int = parityCase.codeScale
+        let u: String = "floor(cell.x / \(GLSLLiteral.float(Double(codeBand)))) / \(GLSLLiteral.float(Double(scale)))"
+        let gate: String = "\(GLSLLiteral.float(parityCase.highlight)), \(GLSLLiteral.float(Double(parityCase.want))), "
+            + "code"
+        return """
+            int code = vc_vertexCode(\(u), \(scale));
+            float hs = \(coveredFunction)(\(gate));
+            vec3 o = \(shadeFunction)(\(arguments));
+            if (hs > 0.0) {
+                o = \(highlightCall(arguments, strength: "hs"));
+            }
+
+        """
+    }
+
+    /// R03-G08-06: the variants' highlight shading that follows `shadingFunction` (the seven-argument overloads and
+    /// the includes, all inside `#ifdef PRISM_HIGHLIGHT`; the only place that names it).
+    static var highlightShading: String {
+        PhasePrismShaders.highlightFunction
+    }
+
+    /// R03-G08-06: what a highlight grid puts before `shadingFunction`: `highlightDefine` and, when the shaders' own
+    /// header, shading function and highlight shading do not already include them, `#include "vc/highlight.glsl"` and
+    /// `#include "vc/saturate.glsl"`; "" for every R03-G08-05 grid (their fragments are unchanged).
+    static func highlightPrefix(_ parityCase: ParityCase) -> String {
+        guard parityCase.highlight > 0 else { return "" }
+        let shaders: String = PhasePrismShaders.header + PhasePrismShaders.shadingFunction + highlightShading
+        var out: String = highlightDefine + "\n"
+        for include in [highlightInclude, saturateInclude] where !shaders.contains(include) {
+            out += "#include \"\(include)\"\n"
+        }
+        return out
+    }
+
+    /// R03-G08-06: what a highlight grid puts after `shadingFunction`: the variants' highlight shading; "" for every
+    /// R03-G08-05 grid.
+    static func highlightSuffix(_ parityCase: ParityCase) -> String {
+        parityCase.highlight > 0 ? highlightShading : ""
     }
 
     /// The expected sRGB colour 0 … 1 of cell (`cx`, `cy`): the twin's shading, or the palette's backdrop.
@@ -180,10 +337,20 @@ import VisualCoreTestSupport
             return PrismShading.backdrop(q: q, look: look, palette: parityCase.palette)
         }
         let layer: Int = movesAlongGrid(parityCase) ? cx + cy : 0
+        guard parityCase.highlight > 0 else {
+            return PrismShading.color(class: partClass, normal: ParityGrid.normal(cx),
+                                      toViewer: ParityGrid.toViewer(cy), look: look, packet: parityCase.packet,
+                                      intensity: parityCase.intensity, solved: parityCase.solved,
+                                      dial: parityCase.dial, layer: layer, layers: gridLayers, beat: parityCase.beat)
+        }
+        // R03-G08-06: a highlight grid's twin at the covered strength of the cell's code (layer 0, as its GLSL call).
+        let covered: Double = SelectionHighlight<Int>.covered(strength: parityCase.highlight,
+                                                              want: Double(parityCase.want),
+                                                              code: cellCode(parityCase, cx: cx))
         return PrismShading.color(class: partClass, normal: ParityGrid.normal(cx), toViewer: ParityGrid.toViewer(cy),
                                   look: look, packet: parityCase.packet, intensity: parityCase.intensity,
-                                  solved: parityCase.solved, dial: parityCase.dial, layer: layer,
-                                  layers: gridLayers, beat: parityCase.beat)
+                                  solved: parityCase.solved, dial: parityCase.dial, layer: 0, layers: gridLayers,
+                                  beat: parityCase.beat, highlight: covered)
     }
 
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
@@ -316,6 +483,161 @@ import VisualCoreTestSupport
         for character in digest where !hex.contains(character) { allHex = false }
         #expect(digest.count == 64 && allHex, "the digest is 64 lowercase hex digits: \(digest)")
         #expect(PrismLookTable.standard.digest == digest, "the digest is stable across reads")
+    }
+
+    // MARK: - R03-G08-06 T-R03G0806-026 the highlight grids (FR-R03G0806-006; SC-R03G0806-007; research D6)
+
+    /// The lit drawing's highlight (contract: `PhasePrismLitDrawing.setHighlight(_:gain:)`; the only use of the API
+    /// drafted in parallel in this file).
+    static func highlight(_ drawing: PhasePrismLitDrawing, _ selection: PrismSelection?, gain: Double) {
+        drawing.setHighlight(selection, gain: gain)
+    }
+
+    @Test func highlightGridsMatchTheTwin() throws {
+        let strength: Double = SelectionHighlight<Int>.strength(Self.highlightGain)
+        #expect(strength == 0.5, "the standard gain gives strength 0.5: \(strength)")
+        #expect(PrismInputSettings.standard.highlightGain == Self.highlightGain, "the grids use the standard gain")
+        #expect(HighlightUniforms.wholePart == -1, "a whole-part highlight wants code -1")
+        for parityCase in Self.cases + Self.tierCases {
+            #expect(parityCase.highlight == 0, "\(parityCase.name): the R03-G08-05 grids carry no highlight")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the R03-G08-05 grids compile without the highlight define")
+        }
+
+        // The variant sources: the six part programs define no highlight; 7 … 10 are their highlight variants.
+        for base in Self.partPrograms {
+            let source: String = PhasePrismShaders.fragment(program: base)
+            #expect(!source.contains(Self.highlightDefine), "program \(base) defines no highlight")
+        }
+        for pair in Self.variants {
+            let source: String = PhasePrismShaders.fragment(program: pair.variant)
+            #expect(source.contains(Self.highlightDefine), "program \(pair.variant) defines PRISM_HIGHLIGHT")
+            #expect(source.contains("#define PP_PROGRAM \(pair.base)\n"),
+                    "program \(pair.variant) shades as program \(pair.base)")
+            #expect(source.contains("\(Self.coveredFunction)("),
+                    "program \(pair.variant) gates by \(Self.coveredFunction)")
+            #expect(source.contains(HighlightUniforms.strength) && source.contains(HighlightUniforms.code),
+                    "program \(pair.variant) reads \(HighlightUniforms.strength) and \(HighlightUniforms.code)")
+            #expect(source.contains("\(Self.shadeFunction)("), "program \(pair.variant) shades with pp_shade")
+            #expect(PhasePrismShaders.programOrder.contains(pair.variant),
+                    "program \(pair.variant) is drawn (programOrder)")
+        }
+        let order: [Int] = PhasePrismShaders.programOrder
+        #expect(Set(order) == Set(0...10) && order.count == 11,
+                "programOrder holds the classes 0 … 6 and the highlight variants 7 … 10 once each: \(order)")
+        #expect(Array(order.prefix(Self.baseOrder.count)) == Self.baseOrder,
+                "the R03-G08-05 draw order is unchanged and the variants are appended: \(order)")
+
+        // Every code grid has covered and uncovered cells, every whole-part grid only covered ones; every highlight
+        // case has its own name.
+        for parityCase in Self.highlightCases {
+            var covered: Int = 0
+            var plain: Int = 0
+            var codes: Set<Int> = []
+            for cx in 0..<Self.grid {
+                let code: Int = Self.cellCode(parityCase, cx: cx)
+                codes.insert(code)
+                let hs: Double = SelectionHighlight<Int>.covered(strength: parityCase.highlight,
+                                                                 want: Double(parityCase.want), code: code)
+                if hs > 0 { covered += 1 } else { plain += 1 }
+            }
+            #expect(codes == Set(0..<(Self.grid / Self.codeBand)), "\(parityCase.name): codes \(codes.sorted())")
+            #expect(covered > 0, "\(parityCase.name): the grid has highlighted cells")
+            if parityCase.want >= 0 {
+                #expect(plain > 0, "\(parityCase.name): the grid has cells of other rings or cages")
+            } else {
+                #expect(plain == 0, "\(parityCase.name): the whole part is highlighted")
+            }
+        }
+        var names: Set<String> = []
+        for parityCase in Self.cases + Self.tierCases + Self.highlightCases { names.insert(parityCase.name) }
+        #expect(names.count == Self.cases.count + Self.tierCases.count + Self.highlightCases.count,
+                "every grid has its own name")
+        #expect(Self.highlightCases.count == 10, "\(Self.highlightCases.count) highlight grids, not 10")
+
+        let result: (grids: Int, slots: Set<Int>) = try Self.compareGrids(Self.highlightCases,
+                                                                          label: "highlight grids")
+        #expect(result.grids == Self.highlightCases.count,
+                "\(result.grids) highlight grids compared, not \(Self.highlightCases.count)")
+        var wanted: Set<Int> = []
+        let shown: [PrismPartClass] = [.chamber, .pointer, .metal, .source, .ringFull, .ringDim, .cageLit]
+        for partClass in shown { wanted.insert(partClass.rawValue * Self.tierCount + Self.tier) }
+        #expect(result.slots == wanted,
+                "chambers, sources, rings and cages have highlight grids: \(result.slots.sorted())")
+    }
+
+    // MARK: - R03-G08-06 the R03-G08-05 lit stills with nothing selected (SC-R03G0806-007)
+
+    @Test func unselectedLitStillsAreUnchanged() throws {
+        let curriculum: PrismCurriculum = try PrismCurriculum.load()
+        let gain: Double = Self.highlightGain
+        let size: Int = PhasePrismLitStillTests.size
+        #expect(Set(Self.pinnedLitStills.keys) == Set(PhasePrismLitStillTests.stillIDs),
+                "a pinned digest per R03-G08-05 lit still")
+        for id in PhasePrismLitStillTests.stillIDs {
+            let entry: PrismCurriculumEntry = try PhasePrismLitStillTests.entry(id, in: curriculum)
+            let level: PhasePrismLevel = entry.level
+            // (1) The stored still, drawn as the R03-G08-05 test draws it (reused): the committed digest.
+            let m: PhasePrismLitStillTests.LitMeasure = try PhasePrismLitStillTests.measure(entry, tier: 0)
+            let hex: String = try StillProbe.record(m.withGlow, id: id, folder: nil)
+            let pinned: String = Self.pinnedLitStills[id] ?? ""
+
+            // (2) One glowing presentation: never highlighted, then a chamber, a source, a ring and a cage set and
+            // cleared.
+            let reference: PhasePrismLitDrawing = try PhasePrismLitStillTests.drawing(entry)
+            reference.setBeat(0)
+            let host: RenderHost = try RenderHost(scene: try PhasePrismLitStillTests.glowing(reference, tier: 0))
+            let never: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            let shown: PhasePrismLitDrawing = try PhasePrismLitStillTests.drawing(entry)
+            shown.setBeat(0)
+            let scene: EffectScene = try PhasePrismLitStillTests.glowing(shown, tier: 0)
+            host.replaceScene(scene)
+            // Any element of a group counts: a ring or cage behind a chamber is covered from the still camera.
+            var selections: [[PrismSelection]] = []
+            var chambers: [PrismSelection] = []
+            for chamber in level.chambers.indices { chambers.append(.dial(.chamber(chamber))) }
+            selections.append(chambers)
+            var sources: [PrismSelection] = []
+            for packet in level.packets.indices { sources.append(.dial(.harmonic(packet: packet))) }
+            selections.append(sources)
+            var rings: [PrismSelection] = []
+            for packet in level.packets {
+                for _ in packet.beads { rings.append(.ring(rings.count)) }
+            }
+            if !rings.isEmpty { selections.append(rings) }
+            var cages: [PrismSelection] = []
+            for trap in level.traps.indices { cages.append(.cage(trap)) }
+            if !cages.isEmpty { selections.append(cages) }
+            var changed: Int = 0
+            for group in selections {
+                for selection in group {
+                    Self.highlight(shown, selection, gain: gain)
+                    let lit: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+                    if lit != never {
+                        changed += 1
+                        break
+                    }
+                }
+            }
+            Self.highlight(shown, nil, gain: gain)
+            let cleared: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            for part in shown.snapshot.parts {
+                let built: Int? = shown.programClass(part.kind, part.index)
+                #expect(built == PhasePrismShaders.program(of: part.kind),
+                        "\(id): \(part.kind) \(part.index) is in its base class after clearing")
+            }
+            Self.highlight(shown, .dial(.chamber(0)), gain: 0)
+            let zeroGain: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            #expect(shown.fallbackReason == nil, "\(id): \(shown.fallbackReason ?? "")")
+            #expect(scene.lastError == nil && host.lastError == nil, "\(id): the host keeps presenting")
+            PhasePrismLitStillTests.finish(host, "\(id) unselected")
+
+            print("PROBE input-unselected \(id) sha256=\(hex) equal=\(hex == pinned) cleared=\(cleared == never)")
+            #expect(hex == pinned, "\(id): the unselected still is the R03-G08-05 lit still")
+            #expect(changed == selections.count, "\(id): \(changed) of \(selections.count) highlights show")
+            #expect(cleared == never, "\(id): a cleared highlight draws the never-selected frame")
+            #expect(zeroGain == never, "\(id): gain 0 highlights nothing")
+        }
     }
 }
 #endif

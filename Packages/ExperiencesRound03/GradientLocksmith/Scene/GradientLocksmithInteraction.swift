@@ -45,6 +45,10 @@
 // R03-G07-06 T-R03G0706-009 (research D8, lifts L6, L7): the twist-start test of `apply` is the shared
 // `TwistGestureOutput.startsTwist(at:)` and the commit mapping of `commitAction` the shared
 // `SteppedCommit.unitStep(current:count:places:)`; the pending guard `abs(count) <= 1` (0 accepted) stays here.
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lifts M1, M2): the body of `reframe(viewport:)` is the shared
+// `TwistControlSession.reframe(framer:viewport:)`, and the keyboard's reset view reads the moved flag from the
+// shared `TwistControlGesture.resetView()` (InputMap.swift).
 import GradientLocksmithCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -335,13 +339,12 @@ public struct GradientLocksmithInteraction: Sendable {
     /// loses or doubles nothing): when the adapted aspect differs from the framed one, the orbit becomes
     /// `SphereFraming.reframed(_:centre:radius:aspect:)` (lift L7: an orbit at its authored view moves to the new
     /// first view, a moved orbit keeps its offsets and distance, clamped) and the flow is rebuilt over it. An aspect
-    /// framed as before is a no-op. A viewport that is not finite or has no height changes nothing.
+    /// framed as before is a no-op. A viewport that is not finite or has no height changes nothing. The body is the
+    /// shared `TwistControlSession.reframe(framer:viewport:)` (R03-G08-06 lift M1).
     ///
     /// Range: any viewport. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard let orbit = framer.reframe(session.orbit, viewport: viewport,
-                                         pointersDown: !session.pointers.isEmpty) else { return }
-        session.rebuild(orbit: orbit)
+        session.reframe(framer: &framer, viewport: viewport) // R03-G08-06 lift M1
     }
 
     // MARK: - Touch-down target

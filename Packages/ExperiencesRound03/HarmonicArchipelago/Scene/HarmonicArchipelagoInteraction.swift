@@ -45,6 +45,10 @@
 // `TwistTouchHandling` extension; this file supplies its requirements (``session``, ``lastState``, ``lastTick``,
 // ``camera``, ``pending``, ``reframe(viewport:)``, ``apply(_:state:tick:)``, `clearTouchSelection()`,
 // `twistIdleOutput()`), so they and `ArchipelagoGestureID` are public now, and builds the touch-down target.
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lifts M1, M2): the body of `reframe(viewport:)` is the shared
+// `TwistControlSession.reframe(framer:viewport:)`, and the keyboard's reset view reads the moved flag from the
+// shared `TwistControlGesture.resetView()` (InputMap.swift).
 import HarmonicArchipelagoCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -383,11 +387,10 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// `SphereFraming.reframed(_:centre:radius:aspect:)` (R03-G06-06 research D8, lift L7). An aspect of 1 or wider
     /// framed as before is a no-op, so landscape transcripts are unchanged. With a pointer down it does nothing, so a
     /// resize during a gesture loses or doubles nothing (the shared `SphereFramer.reframe(_:viewport:pointersDown:)`,
-    /// R03-G06-06 T-R03G0606-036). Cost: O(1). Deterministic.
+    /// R03-G06-06 T-R03G0606-036); since R03-G08-06 (lift M1) the whole body is the shared
+    /// `TwistControlSession.reframe(framer:viewport:)`. Cost: O(1). Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard let orbit = framer.reframe(session.orbit, viewport: viewport,
-                                         pointersDown: !session.pointers.isEmpty) else { return }
-        session.rebuild(orbit: orbit)
+        session.reframe(framer: &framer, viewport: viewport) // R03-G08-06 lift M1
     }
 
     // MARK: - Touch-down target

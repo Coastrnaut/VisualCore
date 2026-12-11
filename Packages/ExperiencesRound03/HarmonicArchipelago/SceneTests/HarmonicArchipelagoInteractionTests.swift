@@ -77,6 +77,9 @@
 // stones and storms numbered from 1 in bridge readings; adjustable controls carry the actions Undo, Redo, Restart and
 // Check, static elements none.
 // Explicit types, plain loops, synthetic timestamps, no wall clock, no long runs.
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M6): the oracle geometry (view-projection, screen point,
+// inside-with-margin, ray-box slab test, two-sided Möller–Trumbore entry) is the shared `SceneTestGeometry`
+// (VisualCoreScenes, SceneInputTestKit.swift), whose bodies equal the copies this file kept until then.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -670,21 +673,6 @@ import HarmonicArchipelagoCore
         values.count >= 2 ? Vec2(values[0], values[1]) : Vec2(0, 0)
     }
 
-    /// The view-projection of `camera` for `viewport`.
-    static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4 {
-        camera.viewProjection(aspect: viewport.x / viewport.y)
-    }
-
-    /// The screen point of `world`, or nil behind the camera.
-    static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2? {
-        ScreenProjection.project(world, viewProjection: viewProjection(camera, viewport), viewport: viewport)?.point
-    }
-
-    /// Whether `point` lies at least `margin` inside the viewport.
-    static func inside(_ point: Vec2, _ viewport: Vec2, margin: Double) -> Bool {
-        point.x >= margin && point.x <= viewport.x - margin && point.y >= margin && point.y <= viewport.y - margin
-    }
-
     /// "(x, y)" with one decimal.
     static func text(_ point: Vec2) -> String {
         String(format: "(%.1f, %.1f)", point.x, point.y)
@@ -843,59 +831,17 @@ import HarmonicArchipelagoCore
         let point: Vec3?
     }
 
-    /// Whether the ray o + t d (t ≥ 0) meets the box [low, high] (slab test).
-    static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool {
-        var enter: Double = 0
-        var exit: Double = Double.infinity
-        let origin: [Double] = [o.x, o.y, o.z]
-        let direction: [Double] = [d.x, d.y, d.z]
-        let lows: [Double] = [low.x, low.y, low.z]
-        let highs: [Double] = [high.x, high.y, high.z]
-        for axis in 0..<3 {
-            if abs(direction[axis]) < 1e-300 {
-                if origin[axis] < lows[axis] || origin[axis] > highs[axis] { return false }
-                continue
-            }
-            var t0: Double = (lows[axis] - origin[axis]) / direction[axis]
-            var t1: Double = (highs[axis] - origin[axis]) / direction[axis]
-            if t0 > t1 { swap(&t0, &t1) }
-            enter = max(enter, t0)
-            exit = min(exit, t1)
-            if enter > exit { return false }
-        }
-        return true
-    }
-
-    /// The two-sided Möller–Trumbore distance of the ray (unit `d`) to triangle a, b, c, or nil.
-    static func triangleEntry(_ o: Vec3, _ d: Vec3, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double? {
-        let e1: Vec3 = b - a
-        let e2: Vec3 = c - a
-        let p: Vec3 = d.cross(e2)
-        let det: Double = e1.dot(p)
-        let scale: Double = e1.length * e2.length
-        guard scale > 0, abs(det) > 1e-12 * scale else { return nil }
-        let inv: Double = 1 / det
-        let s: Vec3 = o - a
-        let u: Double = s.dot(p) * inv
-        guard u >= -1e-12, u <= 1 + 1e-12 else { return nil }
-        let q: Vec3 = s.cross(e1)
-        let v: Double = d.dot(q) * inv
-        guard v >= -1e-12, u + v <= 1 + 1e-12 else { return nil }
-        let t: Double = e2.dot(q) * inv
-        return t >= 0 ? t : nil
-    }
-
     /// The nearest entry of the ray (unit `d`) into `part`, or nil.
     static func partEntry(_ o: Vec3, _ d: Vec3, _ part: Part) -> Double? {
         var best: Double? = nil
-        for chunk in part.chunks where rayHitsBox(o, d, chunk.low, chunk.high) {
+        for chunk in part.chunks where SceneTestGeometry.rayHitsBox(o, d, chunk.low, chunk.high) {
             var k: Int = chunk.begin
             while k + 2 < chunk.end {
                 let a: Vec3 = part.positions[Int(part.indices[k])]
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 k += 3
-                if let t = triangleEntry(o, d, a, b, c), best == nil || t < best! { best = t }
+                if let t = SceneTestGeometry.triangleEntry(o, d, a, b, c), best == nil || t < best! { best = t }
             }
         }
         return best
@@ -944,7 +890,7 @@ import HarmonicArchipelagoCore
     /// empty.
     static func bruteForce(_ touch: Vec2, viewport: Vec2, camera: OrbitCamera, geometry: Geometry,
                            level: Level) -> BruteHit {
-        let vp: Mat4 = viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         guard let inverse = vp.inverse,
               let ray = ScreenProjection.ray(through: touch, viewport: viewport, inverseViewProjection: inverse) else {
             return BruteHit(target: API.emptyTarget, geometric: false, screen: 0, id: nil, point: nil)
@@ -1001,7 +947,7 @@ import HarmonicArchipelagoCore
         for corner in 0..<8 {
             let c: Vec3 = Vec3(corner & 1 == 0 ? low.x : high.x, corner & 2 == 0 ? low.y : high.y,
                                corner & 4 == 0 ? low.z : high.z)
-            guard let s = screen(c, camera, viewport) else { continue }
+            guard let s = SceneTestGeometry.screen(c, camera, viewport) else { continue }
             minX = min(minX, s.x)
             minY = min(minY, s.y)
             maxX = max(maxX, s.x)
@@ -1266,7 +1212,7 @@ import HarmonicArchipelagoCore
     /// ring twist with the independent centre and sense; nil when none qualifies.
     static func ringStart(_ rig: Rig, island: Int, camera: OrbitCamera, viewport: Vec2) -> GestureGeometry? {
         let world: Vec3 = crownCentre(rig.level, island)
-        guard let c = screen(world, camera, viewport) else { return nil }
+        guard let c = SceneTestGeometry.screen(world, camera, viewport) else { return nil }
         let s: Double = sense(centre: world, camera: camera)
         guard s != 0 else { return nil }
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
@@ -1279,7 +1225,7 @@ import HarmonicArchipelagoCore
             for j in 0..<twistAngles {
                 let angle: Double = 2 * Double.pi * Double(j) / Double(twistAngles)
                 let start: Vec2 = c + Vec2(rho * cos(angle), rho * sin(angle))
-                guard inside(start, viewport, margin: edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(start, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(start, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 guard hit.target == wanted, hit.geometric else { continue }
@@ -1300,15 +1246,15 @@ import HarmonicArchipelagoCore
     /// first) that the brute force names as `wanted` by a surface hit.
     static func lineStart(_ rig: Rig, island: Int, near world: Vec3, wanted: Target, camera: OrbitCamera,
                           viewport: Vec2) -> GestureGeometry? {
-        guard let c = screen(world, camera, viewport) else { return nil }
+        guard let c = SceneTestGeometry.screen(world, camera, viewport) else { return nil }
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
         let directions: [Vec2] = [Vec2(0, -1), Vec2(0, 1), Vec2(-1, 0), Vec2(1, 0)]
         let centre: Vec3 = crownCentre(rig.level, island)
-        let crownScreen: Vec2 = screen(centre, camera, viewport) ?? c
+        let crownScreen: Vec2 = SceneTestGeometry.screen(centre, camera, viewport) ?? c
         for step in 0..<8 {
             for direction in directions {
                 let start: Vec2 = c + direction * (3 * Double(step))
-                guard inside(start, viewport, margin: edgeMargin) else { continue }
+                guard SceneTestGeometry.inside(start, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(start, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 guard hit.target == wanted, hit.geometric else { continue }
@@ -1327,7 +1273,7 @@ import HarmonicArchipelagoCore
         let level: Level = rig.level
         let centre: Vec3 = crownCentre(level, island)
         let base: Vec3 = anchor(level, island)
-        guard let c = screen(centre, camera, viewport) else { return nil }
+        guard let c = SceneTestGeometry.screen(centre, camera, viewport) else { return nil }
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
         let shape: ArchipelagoIsland = level.islands[island]
         let lobes: Int = shape.modes[rig.play.state.settings.modes[island]] + 2
@@ -1337,10 +1283,13 @@ import HarmonicArchipelagoCore
         for lobe in 0..<lobes {
             let angle: Double = 2 * Double.pi * Double(2 * lobe + 1) / Double(2 * lobes) + turn
             let direction: Vec3 = Vec3(cos(angle), 0, -sin(angle))
-            guard let outer = screen(centre + direction * crownOuter, camera, viewport) else { continue }
+            guard let outer = SceneTestGeometry.screen(centre + direction * crownOuter, camera, viewport) else {
+                continue
+            }
             for r in radii {
                 let world: Vec3 = base + direction * r + Vec3(0, -0.06, 0)
-                guard let p = screen(world, camera, viewport), inside(p, viewport, margin: edgeMargin) else { continue }
+                guard let p = SceneTestGeometry.screen(world, camera, viewport),
+                      SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
                                                level: level)
                 guard hit.geometric, hit.id == island, hit.target == wanted, let point = hit.point,
@@ -1362,7 +1311,7 @@ import HarmonicArchipelagoCore
         for row in 0..<20 {
             for column in 0..<14 {
                 let p: Vec2 = Vec2(30 + dx * Double(column), 30 + dy * Double(row))
-                guard inside(p, viewport, margin: 20) else { continue }
+                guard SceneTestGeometry.inside(p, viewport, margin: 20) else { continue }
                 let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 if hit.target == API.emptyTarget { return p }
@@ -1387,8 +1336,8 @@ import HarmonicArchipelagoCore
                 let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                 let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                 let centroid: Vec3 = (a + b + c) / 3
-                guard let p = screen(centroid, camera, viewport),
-                      inside(p, viewport, margin: edgeMargin) else { continue }
+                guard let p = SceneTestGeometry.screen(centroid, camera, viewport),
+                      SceneTestGeometry.inside(p, viewport, margin: edgeMargin) else { continue }
                 let hit: BruteHit = bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
                                                level: rig.level)
                 if hit.geometric && hit.target == wanted { return p }
@@ -1808,7 +1757,8 @@ import HarmonicArchipelagoCore
         let viewport: Vec2 = vec(fixture.viewport)
         let before: Vec3 = keyVertex(run.level, island: island, step: run.initialSettings.steps[island])
         let moved: Vec3 = keyVertex(run.level, island: island, step: after.steps[island])
-        guard let r0 = screen(before, gesture.camera, viewport), let r1 = screen(moved, gesture.camera, viewport) else {
+        guard let r0 = SceneTestGeometry.screen(before, gesture.camera, viewport),
+              let r1 = SceneTestGeometry.screen(moved, gesture.camera, viewport) else {
             Issue.record("\(spec.name): the key vertex is behind the camera")
             return
         }
@@ -2108,7 +2058,7 @@ import HarmonicArchipelagoCore
             let rig: Rig = try Rig(level: try Self.entry(id).level)
             let camera: OrbitCamera = rig.camera
             let geometry: Geometry = Geometry(snapshot: rig.snapshot)
-            let vp: Mat4 = Self.viewProjection(camera, viewport)
+            let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
             guard let inverse = vp.inverse else { continue }
             for bridge in 0..<rig.level.bridges.count where found == nil {
                 guard let part = geometry.part(100 + bridge) else { continue }
@@ -2118,8 +2068,8 @@ import HarmonicArchipelagoCore
                     let b: Vec3 = part.positions[Int(part.indices[k + 1])]
                     let c: Vec3 = part.positions[Int(part.indices[k + 2])]
                     k += 9
-                    guard let p = Self.screen((a + b + c) / 3, camera, viewport),
-                          Self.inside(p, viewport, margin: Self.edgeMargin),
+                    guard let p = SceneTestGeometry.screen((a + b + c) / 3, camera, viewport),
+                          SceneTestGeometry.inside(p, viewport, margin: Self.edgeMargin),
                           let ray = ScreenProjection.ray(through: p, viewport: viewport, inverseViewProjection: inverse)
                     else { continue }
                     let hit: BruteHit = Self.bruteForce(p, viewport: viewport, camera: camera, geometry: geometry,
@@ -2163,10 +2113,10 @@ import HarmonicArchipelagoCore
         var rig: Rig = try Rig(level: try Self.entry("ha-001").level)
         let camera: OrbitCamera = rig.camera
         let geometry: Geometry = Geometry(snapshot: rig.snapshot)
-        let vp: Mat4 = Self.viewProjection(camera, viewport)
+        let vp: Mat4 = SceneTestGeometry.viewProjection(camera, viewport)
         let island: Int = 0
-        guard let part = geometry.part(island), let c = Self.screen(Self.crownCentre(rig.level, island), camera,
-                                                                    viewport) else {
+        guard let part = geometry.part(island),
+              let c = SceneTestGeometry.screen(Self.crownCentre(rig.level, island), camera, viewport) else {
             Issue.record("ha-001: island 1 not visible")
             return
         }
@@ -2181,7 +2131,7 @@ import HarmonicArchipelagoCore
                 rho += 0.5
                 guard let distance = Self.screenDistance(q, part: part, viewProjection: vp, viewport: viewport),
                       distance >= 15 else { continue }
-                guard distance <= 15.5, Self.inside(q, viewport, margin: Self.edgeMargin) else { break }
+                guard distance <= 15.5, SceneTestGeometry.inside(q, viewport, margin: Self.edgeMargin) else { break }
                 let hit: BruteHit = Self.bruteForce(q, viewport: viewport, camera: camera, geometry: geometry,
                                                     level: rig.level)
                 if hit.target == wanted && !hit.geometric { found = q }

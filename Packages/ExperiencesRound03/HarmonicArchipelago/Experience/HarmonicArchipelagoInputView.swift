@@ -36,6 +36,9 @@
 //
 // The entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`, `accessibilityFocus(id:)` and
 // `time(now:)` let simulator tests drive the view without real `UITouch` objects.
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M4): the key titles "Undo", "Redo", "Restart level",
+// "Check" and "Reset view" are the shared `SceneHistoryCommand.title` (VisualCoreScenes), the same strings.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -191,11 +194,12 @@ public final class HarmonicArchipelagoInputView: SceneInteractionView<HarmonicAr
         case .modePlace(let d): return "Mode place \(d)"
         case .apply: return "Apply change"
         case .clearPending: return "Cancel change"
-        case .undo: return "Undo"
-        case .redo: return "Redo"
-        case .restart: return "Restart level"
-        case .check: return "Check"
-        case .resetView: return "Reset view"
+        // R03-G08-06 lift M4: the five history titles are the shared `SceneHistoryCommand.title`.
+        case .undo: return SceneHistoryCommand.undo.title
+        case .redo: return SceneHistoryCommand.redo.title
+        case .restart: return SceneHistoryCommand.restart.title
+        case .check: return SceneHistoryCommand.check.title
+        case .resetView: return SceneHistoryCommand.resetViewTitle
         }
     }
 }

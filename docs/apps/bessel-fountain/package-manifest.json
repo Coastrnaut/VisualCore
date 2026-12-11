@@ -148,7 +148,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainInputView.swift",
-      "sha256": "536d2b3bbea5cc0c70d61eade43da3799026dacec9610c1c101bdac71ef6cfde"
+      "sha256": "928b973467a6ad906b3bd29a67ccd5ce445b0432d90ea84cb1b4d7f67ea46ebd"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainLitDrawing.swift",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainShaders.swift",
-      "sha256": "c0635f18269ccfb199197712d7943847551ef95f50777255f35a9fc9cc08bb58"
+      "sha256": "bea768e6f48d51a15198c41e9b1b334e706d25eb9be5432419fc6d9f2382de70"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainFaultTests.swift",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGoldenFrameTests.swift",
-      "sha256": "d2f8e424ba52a52ca297c36b795bd80387ddb959f1a927da57aa6a3db66980da"
+      "sha256": "e11111374df5e6590bb03c62526bcc91f6dad8911d6da976416978cd63e63c43"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGuideTests.swift",
@@ -236,11 +236,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainInputMap.swift",
-      "sha256": "589ecf4550d4f59996df31db83e7d6c8c1070d943ff0508131f495a1ee96f805"
+      "sha256": "f059e478adc38a15466f80769ad3be436d1ae59f20883d7d0f5cb02d1288e4a9"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainInteraction.swift",
-      "sha256": "579a3ac536ad397fcb64e21f0c828f9c54674fc0731d5555cef59e0a0f5cb82f"
+      "sha256": "2a5a6916658681a9811a1a26bcc27f6bcc07a2643d200cd6b55b09072eff1083"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainLook.swift",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainPicking.swift",
-      "sha256": "e649f33253073b91c10391c7b9948c28b1e2e9892707f860770e516a4c90f0c9"
+      "sha256": "6ef6df273598a3d0d81dce142b298a8e085d1ce9dd2672a4c641d5c5e5b4ed33"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainSave.swift",
@@ -276,7 +276,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/Scene/FountainShading.swift",
-      "sha256": "bb707d225cedb1384aedcb1d3dfd1410f2d10c5a21d3aebd8000239f02f6221f"
+      "sha256": "ff49c79df802ef08d0fa746ab9cfd4610d81ed6d5bd85edf9714f5c618707feb"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainCluesTests.swift",
@@ -296,7 +296,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainInteractionTests.swift",
-      "sha256": "22f593c1c03434466454d894777b57901a5ac1bdcea654eaa89920e1f39d9eb1"
+      "sha256": "0947da02eb1d19a29c5970573748c9ab1bf240db025cd1bc661e2f9e7b28359a"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainLookProbeTests.swift",
@@ -340,14 +340,14 @@
     "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
     "bessel-fountain-backdrop.frag": "c0229ed95be8fae89d5388af5c9d01027713c5624accc148c7e8ceacb8431e9a",
     "bessel-fountain-crowns-clue.frag": "2ed95bf017684afe40ea33855ffcf8606f429aea06017e6dd2ab7ad96abcf680",
-    "bessel-fountain-crowns-highlight-clue.frag": "591be8c69c54f1ac6ae02c7182c809659b55b06c4e7bd2ab95a8b11b3e3208b3",
-    "bessel-fountain-crowns-highlight.frag": "69f6bc744d7b0dcd94e510c4b2979edc5b508df2556b84b62469543b132925f7",
+    "bessel-fountain-crowns-highlight-clue.frag": "b837d6e2104c6698ee522fe0c9bf55e7236b7cc28819a5977e0ec62f5f33104d",
+    "bessel-fountain-crowns-highlight.frag": "1d6bb761a3029098e794cce382e797e4429886512f90f42c7e0a9cd5e715991f",
     "bessel-fountain-crowns.frag": "7cc188cc54ece37c9f4f8ff9714b5995061e60780d1e3ff2362985d8d5075341",
-    "bessel-fountain-emitter-highlight.frag": "0275b150583699685f1beabe1ade8b7e1b295a542596a8391df422faa4878cd8",
+    "bessel-fountain-emitter-highlight.frag": "a0a06cd392da8fb40d411b81c851cd4765cbea49c932d346f63393742c64abd0",
     "bessel-fountain-emitter.frag": "f5e3b5ad1062cd808e32f94e289b4245b8b7165f1914a0db66338405c750fcb9",
     "bessel-fountain-lids-clue.frag": "3a9bf2ed0eaa7245d931338515510699774d622a7d9e32bcad32aa0bb2a07490",
-    "bessel-fountain-lids-highlight-clue.frag": "9995b54e44efce6e118e969a17a972cf8700994e10c40b2ae7ce7e9cdbe17adf",
-    "bessel-fountain-lids-highlight.frag": "538ecc0737103af7eceff3e07c499540343c871eda10b30567ab1938d1c67ca2",
+    "bessel-fountain-lids-highlight-clue.frag": "e79617a3fd33fa62935cfb1157bba75555de1eb4946254e1ea12487e41415a4b",
+    "bessel-fountain-lids-highlight.frag": "d22acf80b619471e143fdd53d8d9b4a72ffd2ba46b039222832ff8b72ab2b5bd",
     "bessel-fountain-lids.frag": "6684c45785eee7eed68fc992dc239055566e87681cf474675663630de4309e38",
     "bessel-fountain-pump.frag": "2289ae859d8961db2949b80db3e1348c4f7a9ecd05b0a9cc61916335eee46b49",
     "bessel-fountain-rim.frag": "9611110f7c7dc6042b7f64088a413e6ad9787313c0175f1a2443ff685df10d32",

@@ -94,6 +94,12 @@
 // sources are byte-equal and the stills unchanged; 10 … 13 are appended to `programOrder`. The solve celebration
 // rewrites `u_core` and, on a rising sheet, `u_glow` after the look (`setCelebration(_:look:factor:)`,
 // `setGlow(_:look:rises:celebration:)`).
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M7): the highlight variants' over-white rule is the shared
+// `vc_saturatedIfWhite` (`#include "vc/saturate.glsl"` in `highlightFunction`), which replaces the local
+// `bf_highlightSaturated` with the same arithmetic (Rec. 709 luminance ≥ 1 and a positive role peak give role ÷ peak).
+// The expanded sources of the highlight variants (7, 8, 9) and of the highlighted clue variants (12, 13) change, so
+// their shader pins are re-recorded; every other program's text is unchanged.
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -451,25 +457,21 @@ enum BesselFountainShaders {
     }
 
     /// The highlight shading of the variants 7, 8, 9 (R03-G07-06; after `shadingFunction`, all of it inside
-    /// `#ifdef FOUNTAIN_HIGHLIGHT`): the `vc/highlight.glsl` include, `vec3 bf_shadeLinear(int cls, vec3 n, vec3 v,
-    /// float ramp, float ripple, float hl)` (`FountainShading.linear(…, highlight:)`, term by term; hl ≤ 0 is the
-    /// five-argument function) and `vec3 bf_shade(…, float hl)` (`FountainShading.color(…, highlight:)`).
+    /// `#ifdef FOUNTAIN_HIGHLIGHT`): the `vc/highlight.glsl` and `vc/saturate.glsl` includes (the latter gives
+    /// `vc_saturatedIfWhite`, R03-G08-06 lift M7), `vec3 bf_shadeLinear(int cls, vec3 n, vec3 v, float ramp,
+    /// float ripple, float hl)` (`FountainShading.linear(…, highlight:)`, term by term; hl ≤ 0 is the five-argument
+    /// function) and `vec3 bf_shade(…, float hl)` (`FountainShading.color(…, highlight:)`).
     static var highlightFunction: String {
         """
         #ifdef FOUNTAIN_HIGHLIGHT
         #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
         // R03-G07-06: the linear colour of class cls with highlight strength hl (`FountainShading.linear(…,
         // highlight:)`, term by term): s = min(hl, 1) times the class's role colour is added before the cap, and a
         // capped class's cap is raised to max(cap, 0.40); hl <= 0 is exactly the five-argument function.
         // R03-G07-06: an uncapped highlighted colour the fit would turn white shows its role at full saturation
-        // (`FountainShading.saturatedIfWhite`).
-        vec3 bf_highlightSaturated(vec3 c, vec3 role) {
-            float peak = max(role.x, max(role.y, role.z));
-            if (vc_litLuminance(c) >= 1.0 && peak > 0.0) {
-                return role / peak;
-            }
-            return c;
-        }
+        // (R03-G08-06 lift M7: the shared `vc_saturatedIfWhite` of vc/saturate.glsl, twin
+        // `LitShading.saturatedIfWhite`, which `FountainShading.saturatedIfWhite` forwards to).
         vec3 bf_shadeLinear(int cls, vec3 n, vec3 v, float ramp, float ripple, float hl) {
             if (!(hl > 0.0)) {
                 return bf_shadeLinear(cls, n, v, ramp, ripple);
@@ -478,10 +480,10 @@ enum BesselFountainShaders {
             vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
             vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
             if (cls == \(cls(.water)) || cls == \(cls(.waterRising))) {
-                return bf_highlightSaturated(bf_shadeLinear(cls, n, v, ramp, ripple) + u_water * s, u_water);
+                return vc_saturatedIfWhite(bf_shadeLinear(cls, n, v, ramp, ripple) + u_water * s, u_water);
             }
             if (cls == \(cls(.crownPassed))) {
-                return bf_highlightSaturated(bf_shadeLinear(cls, n, v, ramp, ripple) + \(lit(FountainShading.gold)) * s,
+                return vc_saturatedIfWhite(bf_shadeLinear(cls, n, v, ramp, ripple) + \(lit(FountainShading.gold)) * s,
                     \(lit(FountainShading.gold)));
             }
             if (cls == \(cls(.crownDim))) {

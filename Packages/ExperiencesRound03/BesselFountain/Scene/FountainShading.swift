@@ -34,6 +34,8 @@
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. The constants are the probe's (T-R03G0705-002); a retune
 // changes one named constant here and the look digest. Nothing here allocates on the heap or reads time, randomness
 // or global state.
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M7): `saturatedIfWhite` forwards to the shared
+// `LitShading.saturatedIfWhite(_:role:)` (byte-equal body); the public symbol stays for its callers.
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
@@ -228,15 +230,14 @@ public enum FountainShading {
 
     /// A highlighted uncapped colour `c` that the fit would turn white (linear luminance ≥ 1; a passed crown's
     /// emission already reaches it, so nothing added could show): `role` at full saturation (divided by its largest
-    /// channel, which the fit keeps), else `c` unchanged (R03-G07-06 implement amendment; GLSL twin
-    /// `bf_highlightSaturated`).
+    /// channel, which the fit keeps), else `c` unchanged (R03-G07-06 implement amendment). Since R03-G08-06 (lift M7)
+    /// a forward to the shared `LitShading.saturatedIfWhite(_:role:)`, whose body equals the one kept here before;
+    /// GLSL twin `vc_saturatedIfWhite` (vc/saturate.glsl).
     ///
     /// Range: a role with a positive largest channel (every role colour); `c` any finite colour. Cost: O(1).
     /// Deterministic.
     public static func saturatedIfWhite(_ c: SIMD3<Double>, role: SIMD3<Double>) -> SIMD3<Double> {
-        let peak: Double = max(role.x, role.y, role.z)
-        guard LitShading.luminance(c) >= 1, peak > 0 else { return c }
-        return role / peak
+        LitShading.saturatedIfWhite(c, role: role)
     }
 
     /// The role colour a highlight adds to a class (R03-G07-06, research D6): waterTint for the water classes,

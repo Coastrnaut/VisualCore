@@ -30,6 +30,10 @@
 // laid clockwise from north). At the authored distance the ring is usually smaller on screen than the minimum extent
 // and the camera form returns nil (screen +x travel). The level dial never has a ring. The caller drops a ring near its
 // projected centre with `RingTwist.usable(at:touchRadius:)`.
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M5): the crown and slab element boxes are the shared
+// `VertexCode.bounds(of:codes:scale:)` (the same finite-only fold over the same corners in the same order as
+// `codedPoints` + `box`); the dial boxes keep `codedPoints` and `box`, since they filter the stand's points by height
+// and join several code ranges before the fold.
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit, no GPU state.
 import BesselFountainCore
 import VisualCoreMath
@@ -153,19 +157,19 @@ public enum BesselFountainPicking {
             case .crowns:
                 guard let coded else { continue }
                 for crown in level.crowns.indices {
-                    let points: [Vec3] = codedPoints(coded, codes: (crown + 1)...(crown + 1),
-                                                     scale: FountainPartCodes.crownScale)
-                    guard let bounds = box(points) else { continue }
-                    out.append(Pickable(id: crownElementBase + crown, shape: .box(min: bounds.min, max: bounds.max)))
+                    let bounds: MeshBounds = VertexCode.bounds(of: coded, codes: (crown + 1)...(crown + 1),
+                                                               scale: FountainPartCodes.crownScale)
+                    guard case .box(let low, let high) = bounds else { continue }
+                    out.append(Pickable(id: crownElementBase + crown, shape: .box(min: low, max: high)))
                 }
             case .lids:
                 guard let coded else { continue }
                 let slabs: Int = BesselFountainSceneCompiler.lidSlabs(level.lids).count
                 for slab in 0..<slabs {
-                    let points: [Vec3] = codedPoints(coded, codes: (slab + 1)...(slab + 1),
-                                                     scale: FountainPartCodes.pieceScale)
-                    guard let bounds = box(points) else { continue }
-                    out.append(Pickable(id: slabElementBase + slab, shape: .box(min: bounds.min, max: bounds.max)))
+                    let bounds: MeshBounds = VertexCode.bounds(of: coded, codes: (slab + 1)...(slab + 1),
+                                                               scale: FountainPartCodes.pieceScale)
+                    guard case .box(let low, let high) = bounds else { continue }
+                    out.append(Pickable(id: slabElementBase + slab, shape: .box(min: low, max: high)))
                 }
             case .pump:
                 out.append(Pickable(id: pumpID, shape: .mesh(part.mesh)))
@@ -414,7 +418,9 @@ public enum BesselFountainPicking {
     }
 
     /// The positions of every vertex of the triangles of `mesh` whose vertices decode into `codes` at `scale`
-    /// (`VertexCode.triangles(of:codes:scale:)`, lift L9), in triangle order (repeats kept). Cost: O(triangles).
+    /// (`VertexCode.triangles(of:codes:scale:)`, lift L9), in triangle order (repeats kept). Only the dial boxes use
+    /// it now (they split the stand's points at a height and join bead points); a single code range's box is the
+    /// shared `VertexCode.bounds(of:codes:scale:)` (R03-G08-06 lift M5). Cost: O(triangles).
     static func codedPoints(_ mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> [Vec3] {
         var points: [Vec3] = []
         let count: Int = mesh.positions.count

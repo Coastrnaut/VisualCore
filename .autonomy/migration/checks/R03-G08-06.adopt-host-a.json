@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain|GradientLocksmith|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|HarmonicArchipelago'",
+  "elapsed_seconds": 191.344,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:35:38+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.adopt-host-a.log",
+  "log_sha256": "7b927a35202197864994da6d389eb66af7c1c51cfff7e13e37a8bff0d7b9655a",
+  "name": "adopt-host-a",
+  "started": "2026-12-11T04:32:26+00:00",
+  "timed_out": false
+}

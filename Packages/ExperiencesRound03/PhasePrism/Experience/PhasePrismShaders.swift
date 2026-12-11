@@ -64,6 +64,23 @@
 // `fract`; the shimmer position divides by max(u_layers, 1); the backdrop divides by max(u_halfDiagonal, 1e-6); codes
 // are clamped by the shared decode and array indices into their arrays; √t reads clamp(t, 0, 1); the colour is clamped
 // to 0 … 1 by the encoding.
+//
+// Highlight — feature R03-G08-06 T-R03G0806-025 (agent F) (FR-R03G0806-006; SC-R03G0806-007; research D6, D8 lift
+// M7; data-model.md §Highlight coverage; contracts/interaction.md §PhasePrismExperience (iOS)): four more program
+// classes draw a highlighted part: `cagesHighlightProgram` 7, `chambersHighlightProgram` 8, `sourcesHighlightProgram`
+// 9 and `ringsHighlightProgram` 10, the cages, chambers, sources and rings sources with `#define PRISM_HIGHLIGHT` after
+// their `PP_PROGRAM` 1, 2, 3, 4. Only those four sources carry the highlight text (`highlightFunction` and the extra
+// lines of `partMain(highlight:)`, each inside `#ifdef PRISM_HIGHLIGHT`): they include `vc/highlight.glsl` and
+// `vc/saturate.glsl`, declare `u_highlight` and `u_highlightCode` (`HighlightUniforms`), and add the seven-argument
+// overloads `pp_shadeLinear(…, hl)` and `pp_shade(…, hl)`, the twin of `PrismShading.linear(…, highlight:)` term by
+// term: s = min(hl, 1); every capped class (metal, chamber, pointer, source, ringDim, cageLit) adds s · role before its
+// cap, which rises to `SelectionHighlight.raisedCap` (max(cap, 0.40)); bead and ringFull add s · role to the
+// unhighlighted colour and pass it through `vc_saturatedIfWhite` (twin `LitShading.saturatedIfWhite`, lift M7); the
+// roles are `PrismShading.highlightRole`'s (steel, frosted, `u_packet`, gold, the cage tint); hl ≤ 0 is the
+// six-argument function. A fragment's strength is `vc_highlightCovered(u_highlight, u_highlightCode, code)` with code
+// the fragment's trap, piece or ring code. The base sources 0 … 6 are byte for byte the R03-G08-05 text (no define,
+// no highlight line), so their programs, the five lit stills with nothing selected and the look digests are
+// unchanged; 7 … 10 are appended to `programOrder` and to the program table.
 #if os(iOS)
 import PhasePrismScene
 import VisualCoreMath
@@ -95,10 +112,27 @@ enum PhasePrismShaders {
     static let partPrograms: [Int] = [frameProgram, cagesProgram, chambersProgram, sourcesProgram, ringsProgram,
                                       lightsProgram]
 
+    /// Program class of the highlighted cages part (R03-G08-06: `PP_PROGRAM` 1 with `PRISM_HIGHLIGHT`; one trap by its
+    /// code t + 1).
+    static let cagesHighlightProgram: Int = 7
+    /// Program class of a highlighted chamber part (`PP_PROGRAM` 2 with `PRISM_HIGHLIGHT`; the whole part).
+    static let chambersHighlightProgram: Int = 8
+    /// Program class of a highlighted source part (`PP_PROGRAM` 3 with `PRISM_HIGHLIGHT`; the whole part).
+    static let sourcesHighlightProgram: Int = 9
+    /// Program class of the highlighted rings part (`PP_PROGRAM` 4 with `PRISM_HIGHLIGHT`; one ring by its code r + 1).
+    static let ringsHighlightProgram: Int = 10
+
+    /// The highlight variant classes 7, 8, 9, 10 (R03-G08-06).
+    static let highlightPrograms: [Int] = [cagesHighlightProgram, chambersHighlightProgram, sourcesHighlightProgram,
+                                           ringsHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
-    /// frame, cages, chambers, sources, rings and lights.
+    /// frame, cages, chambers, sources, rings and lights; then (R03-G08-06) the highlight variants of the cages,
+    /// chambers, sources and rings (every part is opaque and depth tested, so a highlighted part drawn last covers the
+    /// same pixels; with nothing selected no part is in a variant class and the drawn classes are the R03-G08-05 ones).
     static let programOrder: [Int] = [backdropProgram, frameProgram, cagesProgram, chambersProgram, sourcesProgram,
-                                      ringsProgram, lightsProgram]
+                                      ringsProgram, lightsProgram, cagesHighlightProgram, chambersHighlightProgram,
+                                      sourcesHighlightProgram, ringsHighlightProgram]
 
     /// The program class of a part kind: frame → frame, cages → cages, chamber → chambers, source → sources,
     /// rings → rings, light → lights. Cost: O(1). Deterministic.
@@ -111,6 +145,35 @@ enum PhasePrismShaders {
         case .rings: return ringsProgram
         case .light: return lightsProgram
         }
+    }
+
+    /// The highlight variant of program class `program` (R03-G08-06): cages 1 → 7, chambers 2 → 8, sources 3 → 9,
+    /// rings 4 → 10; every other class (frame, lights, backdrop, a variant) unchanged. Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int {
+        switch program {
+        case cagesProgram: return cagesHighlightProgram
+        case chambersProgram: return chambersHighlightProgram
+        case sourcesProgram: return sourcesHighlightProgram
+        case ringsProgram: return ringsHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `PP_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 1, 8 → 2, 9 → 3,
+    /// 10 → 4); every other class is its own. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case cagesHighlightProgram: return cagesProgram
+        case chambersHighlightProgram: return chambersProgram
+        case sourcesHighlightProgram: return sourcesProgram
+        case ringsHighlightProgram: return ringsProgram
+        default: return program
+        }
+    }
+
+    /// Whether class `program` defines `PRISM_HIGHLIGHT` (7, 8, 9, 10). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        highlightPrograms.contains(program)
     }
 
     // MARK: Uniform names
@@ -159,6 +222,12 @@ enum PhasePrismShaders {
     static let backdropOuterUniform: String = "u_outer"
     /// `vec2` the backdrop's (radius, falloff), `RadialGradient.uniforms.shape`.
     static let backdropShapeUniform: String = "u_radial"
+    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G08-06; `HighlightUniforms.strength`); declared
+    /// only by the highlight variants 7 … 10.
+    static let highlightUniform: String = HighlightUniforms.strength
+    /// `float` the code the highlight covers: −1 the whole part, else a trap's or ring's code (R03-G08-06;
+    /// `HighlightUniforms.code`); declared only by the highlight variants 7 … 10.
+    static let highlightCodeUniform: String = HighlightUniforms.code
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -332,16 +401,144 @@ enum PhasePrismShaders {
         """
     }
 
+    /// The highlighted cap of a class whose unhighlighted cap is `cap`: `SelectionHighlight.raisedCap(cap)`
+    /// (max(cap, 0.40); R03-G08-06 research D6), as `PrismShading.linear(…, highlight:)` uses it. Cost: O(1).
+    /// Deterministic.
+    static func raisedCap(_ cap: Double) -> Double {
+        SelectionHighlight<Int>.raisedCap(cap)
+    }
+
+    /// The highlight shading of the variants 7 … 10 (R03-G08-06; after `shadingFunction`, all of it inside
+    /// `#ifdef PRISM_HIGHLIGHT`): the `vc/highlight.glsl` and `vc/saturate.glsl` includes, `vec3 pp_glassUncapped(…)`
+    /// (the chamber glass of `pp_glass` before its cap, `PrismShading.chamberGlass`), `vec3 pp_shadeLinear(int cls,
+    /// vec3 n, vec3 v, float intensity, int dial, float layer, float hl)` (`PrismShading.linear(…, highlight:)`, term
+    /// by term; hl ≤ 0 is the six-argument function) and `vec3 pp_shade(…, float hl)` (`PrismShading.color(…,
+    /// highlight:)`). Cost: O(source length) to build. Deterministic.
+    static var highlightFunction: String {
+        """
+        #ifdef PRISM_HIGHLIGHT
+        #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
+        // R03-G08-06: the chamber glass of the dial's film before its cap (`PrismShading.chamberGlass`).
+        vec3 pp_glassUncapped(vec3 base, vec3 spec, vec3 n, vec3 v, int dial) {
+            float thickness = u_film[clamp(dial, 0, \(filmSlots - 1))];
+            vec3 glass = vc_glassColour(\(lit(PrismShading.frosted)), \(lit(PrismShading.albedo)), base, spec, n, v,
+                \(lit(PrismShading.rimPower)), \(lit(PrismShading.rimIntensity)),
+                vec3(thickness, u_filmLook.x, \(filmStrengthInGlass)), \(filmEdgeInGlass));
+        \(filmTerm)\
+            return glass;
+        }
+        // R03-G08-06: the linear colour of class cls with highlight strength hl (`PrismShading.linear(…,
+        // highlight:)`, term by term): s = min(hl, 1) times the class's role is added before the cap, a capped class's
+        // cap rises to max(cap, 0.40), and bead and ringFull show their role at full saturation when the sum would
+        // draw white (`vc_saturatedIfWhite`); hl <= 0 is exactly the six-argument function.
+        vec3 pp_shadeLinear(int cls, vec3 n, vec3 v, float intensity, int dial, float layer, float hl) {
+            if (!(hl > 0.0)) {
+                return pp_shadeLinear(cls, n, v, intensity, dial, layer);
+            }
+            float s = min(hl, 1.0);
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            vec3 lit = \(lit(PrismShading.albedo)) * base;
+            if (cls == \(cls(.chamber))) {
+                vec3 role = \(lit(PrismShading.frosted));
+                return vc_capLuminance(pp_glassUncapped(base, spec, n, v, dial) + role * s,
+                    \(lit(raisedCap(PrismShading.glassCap))));
+            }
+            if (cls == \(cls(.pointer))) {
+                vec3 role = \(lit(PrismShading.frosted));
+                return vc_capLuminance(role * (lit + vec3(u_core.z)) + spec + role * s,
+                    \(lit(raisedCap(PrismShading.cap))));
+            }
+            if (cls == \(cls(.source))) {
+                return vc_capLuminance(u_packet * (lit + vec3(u_core.y * pp_shimmer(0.0))) + spec + u_packet * s,
+                    \(lit(raisedCap(PrismShading.cap))));
+            }
+            if (cls == \(cls(.bead))) {
+                return vc_saturatedIfWhite(pp_shadeLinear(cls, n, v, intensity, dial, layer) + u_packet * s, u_packet);
+            }
+            if (cls == \(cls(.ringFull))) {
+                vec3 role = \(lit(PrismShading.gold));
+                return vc_saturatedIfWhite(pp_shadeLinear(cls, n, v, intensity, dial, layer) + role * s, role);
+            }
+            if (cls == \(cls(.ringDim))) {
+                vec3 role = \(lit(PrismShading.gold));
+                return vc_capLuminance(role * (lit + vec3(\(lit(PrismShading.dimLevel)))) + spec + role * s,
+                    \(lit(raisedCap(PrismShading.cap))));
+            }
+            if (cls == \(cls(.cageLit))) {
+                vec3 role = vc_glassTint(\(lit(PrismShading.steel)), \(lit(PrismShading.red)), u_cage);
+                return vc_capLuminance(role * lit + spec + role * s, \(lit(raisedCap(PrismShading.cap))));
+            }
+            vec3 role = \(lit(PrismShading.steel));
+            return vc_capLuminance(role * lit + spec + role * s, \(lit(raisedCap(PrismShading.metalCap))));
+        }
+        // R03-G08-06: the sRGB-encoded colour with highlight strength hl (`PrismShading.color(…, highlight:)`).
+        vec3 pp_shade(int cls, vec3 n, vec3 v, float intensity, int dial, float layer, float hl) {
+            return pp_fitEncode(pp_shadeLinear(cls, n, v, intensity, dial, layer, hl));
+        }
+        #endif
+
+        """
+    }
+
     /// The `main` of each part program (after `header`, the define and `shadingFunction`): decodes the class, the
     /// intensity, the dial and the layer for `PP_PROGRAM` (see the file header) and writes `vec4(pp_shade(…), 1)`
-    /// (opaque).
-    private static var partMain: String {
+    /// (opaque). With `highlight` (the variants 7 … 10; R03-G08-06) it also declares the two highlight uniforms and,
+    /// before that write, shades a covered fragment (`vc_highlightCovered` of its trap, piece or ring code) with
+    /// `pp_shade(…, hs)`; both insertions sit inside `#ifdef PRISM_HIGHLIGHT`. Without `highlight` the text is the
+    /// R03-G08-05 `main` byte for byte. Cost: O(source length). Deterministic.
+    private static func partMain(highlight: Bool) -> String {
+        partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + (highlight ? highlightGate : "") + partMainWrite
+    }
+
+    /// The highlight uniforms of the variants (inside `#ifdef PRISM_HIGHLIGHT`): strength and covered code.
+    private static var highlightDeclarations: String {
+        """
+        #ifdef PRISM_HIGHLIGHT
+        uniform float \(highlightUniform);
+        uniform float \(highlightCodeUniform);
+        #endif
+
+        """
+    }
+
+    /// The highlight gate of the variants (inside `#ifdef PRISM_HIGHLIGHT`, before the final write): the covered
+    /// strength hs of the fragment's trap, piece or ring code (0 for any other program) and, when hs > 0, the
+    /// highlighted colour and an early return.
+    private static var highlightGate: String {
+        """
+        #ifdef PRISM_HIGHLIGHT
+        #if PP_PROGRAM >= 1 && PP_PROGRAM <= 4
+            float hs = vc_highlightCovered(\(highlightUniform), \(highlightCodeUniform), code);
+        #else
+            float hs = vc_highlightCovered(\(highlightUniform), \(highlightCodeUniform), 0);
+        #endif
+            if (hs > 0.0) {
+                color = vec4(pp_shade(cls, v_normal, v_toViewer, intensity, dial, layer, hs), 1.0);
+                return;
+            }
+        #endif
+
+        """
+    }
+
+    /// The first piece of `partMain(highlight:)`: the per-draw uniforms of the R03-G08-05 `main`.
+    private static var partMainUniforms: String {
         """
         uniform float u_lanes;
         uniform float u_dial;
         uniform float u_intensity[\(facetSlots)];
         uniform float u_rings[\(ringSlots)];
         uniform float u_cages[\(cageSlots)];
+
+        """
+    }
+
+    /// The second piece of `partMain(highlight:)`: the inputs, the output and the decoding of the R03-G08-05 `main`.
+    private static var partMainDecode: String {
+        """
         in vec3 v_normal;
         in vec3 v_toViewer;
         in vec2 v_uv;
@@ -377,6 +574,13 @@ enum PhasePrismShaders {
                 layer = float(facet / lanes + 1);
             }
         #endif
+
+        """
+    }
+
+    /// The last piece of `partMain(highlight:)`: the opaque write of the R03-G08-05 `main` and its closing brace.
+    private static var partMainWrite: String {
+        """
             color = vec4(pp_shade(cls, v_normal, v_toViewer, intensity, dial, layer), 1.0);
         }
 
@@ -384,10 +588,16 @@ enum PhasePrismShaders {
     }
 
     /// The fragment program of part program class `program` (0 frame, 1 cages, 2 chambers, 3 sources, 4 rings,
-    /// 5 lights): `header`, `#define PP_PROGRAM <program>`, `shadingFunction` and the decoding `main`.
+    /// 5 lights): `header`, `#define PP_PROGRAM <program>`, `shadingFunction` and the decoding `main`, the R03-G08-05
+    /// text byte for byte. For a highlight variant (7 … 10; R03-G08-06): `header`, `#define PP_PROGRAM <base>`,
+    /// `#define PRISM_HIGHLIGHT`, `shadingFunction`, `highlightFunction` and `partMain(highlight: true)`.
     /// Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
-        header + "#define PP_PROGRAM \(program)\n" + shadingFunction + partMain
+        guard isHighlightVariant(program) else {
+            return header + "#define PP_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
+        }
+        return header + "#define PP_PROGRAM \(baseProgram(of: program))\n#define PRISM_HIGHLIGHT\n"
+            + shadingFunction + highlightFunction + partMain(highlight: true)
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes `vec4(pp_backdrop(q), 1)`
@@ -432,14 +642,19 @@ enum PhasePrismShaders {
         case ringsProgram: return "phase-prism-rings.frag"
         case lightsProgram: return "phase-prism-lights.frag"
         case backdropProgram: return backdropFragmentName
+        case cagesHighlightProgram: return "phase-prism-cages-highlight.frag"
+        case chambersHighlightProgram: return "phase-prism-chambers-highlight.frag"
+        case sourcesHighlightProgram: return "phase-prism-sources-highlight.frag"
+        case ringsHighlightProgram: return "phase-prism-rings-highlight.frag"
         default: return "phase-prism-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5, the backdrop stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer
-    /// build throws and the drawing falls back (fail closed); an index outside 0 … 6 gives a fragment with an `#error`
-    /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
+    /// 0 … 5 and (R03-G08-06) the highlight variants 7 … 10, the backdrop stages for 6. When the expansion fails the
+    /// unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index
+    /// outside 0 … 10 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use (cached).
+    /// Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -447,10 +662,11 @@ enum PhasePrismShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The seven programs (six part classes and the backdrop), expanded once.
+    /// The eleven programs (six part classes, the backdrop and, since R03-G08-06, the four highlight variants),
+    /// expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms {
+        for program in partPrograms + highlightPrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -546,6 +762,15 @@ enum PhasePrismShaders {
     @MainActor
     static func setBackdropFrame(_ program: ShaderProgram, centre: SIMD2<Float>, halfDiagonal: Float) {
         RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: halfDiagonal)
+    }
+
+    /// Writes the highlight uniforms of one highlight-variant draw (R03-G08-06): `u_highlight` and `u_highlightCode`
+    /// through `HighlightUniforms.set(_:strength:code:)` (strength reduced to 0 … 1; both written on every call, so
+    /// no draw inherits a previous draw's highlight; skipped where the program lacks them, as in classes 0 … 6).
+    /// Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, strength: Double, code: Int) {
+        HighlightUniforms.set(program, strength: strength, code: code)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).

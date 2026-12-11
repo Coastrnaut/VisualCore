@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0806-bfpins-27",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainGoldenFrameTests",
+    "BesselFountainExperienceTests/BesselFountainLookParityTests",
+    "BesselFountainExperienceTests/BesselFountainInputStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0806-bfpins-27 --only-testing BesselFountainExperienceTests/BesselFountainGoldenFrameTests BesselFountainExperienceTests/BesselFountainLookParityTests BesselFountainExperienceTests/BesselFountainInputStillTests",
+  "elapsed_seconds": 16.102,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:38:24+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.fountain-pins-27.log",
+  "log_sha256": "75d324f7a41940c5424afd601709aa0cc53f734d5955090db5084fae1a0e9e6c",
+  "name": "fountain-pins-27",
+  "started": "2026-12-11T04:38:08+00:00",
+  "timed_out": false
+}

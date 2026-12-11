@@ -20,6 +20,9 @@
 //     clarifications on the shared `SceneAnnouncements` (`staleTick`: no text).
 // R03-G06-06 T-R03G0606-037 (agent P2): the four action names, their lookup and the five history key rows come from
 // the shared `SceneHistoryCommand` through ``GradientLocksmithInputMap/history`` (same names, keys and order).
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lifts M2, M3): the reset view's moved flag is the return of the
+// shared `TwistControlGesture.resetView()`, and the container's reset view and the named actions of
+// `accessibility(_:control:state:tick:)` map to commands through the shared `SceneHistoryCommandMap.command(for:)`.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import GradientLocksmithCore
 import VisualCoreMath
@@ -429,9 +432,7 @@ extension GradientLocksmithInteraction {
             pending = nil
             return output(actions: [.commit(control: "commit", tick: tick)])
         case .resetView:
-            let moved: Bool = gesture.orbit.isMoved
-            gesture.resetView()
-            return output(cameraChanged: moved)
+            return output(cameraChanged: gesture.resetView()) // R03-G08-06 lift M2: true when the orbit had moved
         }
     }
 
@@ -451,10 +452,9 @@ extension GradientLocksmithInteraction {
         lastTick = tick
         let pinBase: Int = GradientLocksmithPicking.pinElementBase
         switch action {
-        case .resetView:
-            return command(.resetView, state: state, tick: tick)
-        case .named(let name):
-            guard let next = GradientLocksmithInputMap.command(action: name) else { return output() }
+        case .resetView, .named:
+            // R03-G08-06 lift M3: reset view → `.resetView`, a named action → its history command, else nothing.
+            guard let next = GradientLocksmithInputMap.history.command(for: action) else { return output() }
             return command(next, state: state, tick: tick)
         case .activate:
             if id >= 0, id < level.wheels.count { return read(.wheel(id), offsets: shownOffsets(state)) }

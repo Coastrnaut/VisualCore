@@ -30,6 +30,9 @@
 // The caller applies the delivered actions, reports refusals with `rejected(_:action:state:)`, draws
 // `previewSetting(_:) ?? state.setting` (`BesselFountainLitDrawing.update(setting:)`), sets the drawing's highlight
 // (`BesselFountainLitDrawing.setHighlight(_:gain:)` with `settings.highlightGain`) and calls `update` again.
+//
+// R03-G08-06 T-R03G0806-007 (agent C1) (research D8, lift M4): the key titles "Undo", "Redo", "Restart level",
+// "Check" and "Reset view" are the shared `SceneHistoryCommand.title` (VisualCoreScenes), the same strings.
 #if os(iOS)
 import BesselFountainCore
 import BesselFountainScene
@@ -141,11 +144,12 @@ public final class BesselFountainInputView: SceneInteractionView<BesselFountainI
                 return "Step level"
             }
         case .clearSelection: return "Clear selection"
-        case .undo: return "Undo"
-        case .redo: return "Redo"
-        case .restart: return "Restart level"
-        case .check: return "Check"
-        case .resetView: return "Reset view"
+        // R03-G08-06 lift M4: the five history titles are the shared `SceneHistoryCommand.title`.
+        case .undo: return SceneHistoryCommand.undo.title
+        case .redo: return SceneHistoryCommand.redo.title
+        case .restart: return SceneHistoryCommand.restart.title
+        case .check: return SceneHistoryCommand.check.title
+        case .resetView: return SceneHistoryCommand.resetViewTitle
         }
     }
 }
