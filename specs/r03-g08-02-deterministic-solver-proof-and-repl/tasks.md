@@ -150,3 +150,12 @@ Coverage:
 | SC-R03G0802-001 … 003, 008 | 003, 004 |
 | SC-R03G0802-004, 005 | 005, 006 |
 | SC-R03G0802-006, 007 | 007, 008 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0802-015 Merge the duplicated test helpers of `PhasePrismSolverTests.swift` and
+  `PhasePrismReplayTests.swift` per the owner reuse ruling of 2026-12-03 and plan §Project Structure (unrequested):
+  one brute force (`PrismSolverFixtures`/`PhasePrismSolverTests.brute(_:start:)`), one pair of move builders (`c`,
+  `h`), and the domain sizes and index vectors of `PhasePrismCrystalTests.sizes`/`vectors`, used by both suites, with
+  every assertion, count and the digest pin unchanged; evidence a host run of `PhasePrismCoreTests` (100 tests in 7
+  suites).
