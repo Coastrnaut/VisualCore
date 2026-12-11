@@ -202,10 +202,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `--name host-visualcore-scenes` (`swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`);
   `--name compile-time` (`swift test -c release … --filter
   PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms, printed). — Verified 2026-12-11: ci-local-a exit 0; ci-local-b timed out at 560 s with every reached suite passing, split into ci-local-b1 and ci-local-b2, both exit 0 (CI split likewise); host-visualcore-scenes exit 0 (800 tests); compile-time-r2 exit 0, pw-095 24.3 ms in release (compile-time without -DVISUALCORE_AUTOMATION failed on Harmonic Helix's DEBUG-only test kit)
-- [ ] T-R03G0904-022 Reference regression (VisualCore changed): `--name reference-1` (`python3 scripts/release_check.py
+- [X] T-R03G0904-022 Reference regression (VisualCore changed): `--name reference-1` (`python3 scripts/release_check.py
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`) and `--name reference-2`
   (`… --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`).
+  projectm-reference-ios26`). — Verified 2026-12-11: reference-1 exit 0, reference-2 exit 0 (4/4 steps)
 - [X] T-R03G0904-023 Docs: the README R03-G09 row, the ExperiencesRound03 package row and the VisualCore row; a
   `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-11: README R03-G09 row, package row and VisualCore row; testing doc entry; run-check docs exit 0
 - [ ] T-R03G0904-024 `--name script-tests` (`test_scripts.py`), run alone.
