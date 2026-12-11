@@ -169,9 +169,9 @@
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism|PolarWaveglass'`. — Verified 2026-12-11: PolarWaveglass in half b of ci.yml; the full filter ran past 540 s (ci-mirror exit 124, every suite passing), so it was split: ci-mirror-b1 (HarmonicHelix|PrismSymphony) and ci-mirror-b2 (RippleClockwork|PhasePrism|PolarWaveglass) exit 0
 - [X] T-R03G0901-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/PolarWaveglass`. The shared profile's own `///` docs are proven by `api`. — Verified 2026-12-11: check documented-api exit 0 (every VisualCore API the consumer uses is documented)
-- [ ] T-R03G0901-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G0901-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`).
+  reference-2`). — Verified 2026-12-11: baseline-host, reference-1 and reference-2 exit 0
 - [X] T-R03G0901-019 Docs: update `docs/automatedtesting.md` (the new target, the shared profile and their commands)
   and the README (the R03-G09 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-11: lesson and Last updated in docs/automatedtesting.md, README R03-G09 row and package row, VisualCore README Cyclic profile paragraph; check docs exit 0
 - [ ] T-R03G0901-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`.
