@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter BesselFountain",
+  "elapsed_seconds": 70.214,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:28:41+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-fountain-host.log",
+  "log_sha256": "86979f923e88340afbc107b3a478955d071b66d6ab9bcb8e2a0fc8b5ee5f1a93",
+  "name": "adopt-fountain-host",
+  "started": "2026-12-11T10:27:30+00:00",
+  "timed_out": false
+}

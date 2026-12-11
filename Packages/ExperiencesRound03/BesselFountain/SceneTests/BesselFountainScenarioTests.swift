@@ -28,6 +28,9 @@
 // - `schemaOneMigrationExample()` (T-R03G0710-007, `SchemaOneExampling`): a schema-1 snapshot of bf-001 that
 //   restores through the migration chain to the digest of a fresh `prepare(seed: 0)`, and passes the registry's
 //   `SnapshotMigrationCheck`.
+// The rejection coverage and the iOS compatibility rows run on the shared `ArchivedScenarioChecks.rejectionCarries`
+// and `compatibilityRows` (R03-G08-10 lifts C1 and C2) with this game's lists, control, noun and final commit; an
+// absent rejection scenario is the problem "rejection missing".
 // The frame probes and the solved code are read through the `ArchivedScenarioGame` requirements
 // (`ArchivedScenarioChecks.declaredProbes(_:)` and `declaredSolvedCode(_:)`, with the pair test
 // `isDarkBackdropPair(_:)`, lifted by T-R03G0710-030), so the test holds whatever `BackdropFrameProbes` value the
@@ -129,21 +132,8 @@ private typealias Checks = ArchivedScenarioChecks<BesselFountainScenarios>
     /// reason, so the record above stays true.
     @Test func theRejectionScenarioCarriesEveryReachableRefusal() throws {
         let manifest: ScenarioManifest = try #require(builtManifest)
-        let spec: ScenarioSpec = try #require(manifest.scenarios.first(where: { $0.name == "rejection" }))
-        var results: Set<String> = []
-        for entry in spec.entries where entry.action != nil {
-            if let result = entry.result { results.insert(result) }
-        }
-        var problems: [String] = []
-        for code in Self.requiredRejections where !results.contains(code) {
-            problems.append("rejection lacks \(code)")
-        }
-        for (code, reason) in Self.leftOutRejections.sorted(by: { $0.key < $1.key }) {
-            if results.contains(code) { problems.append("\(code) is carried; drop its left-out reason: \(reason)") }
-            if reason.isEmpty { problems.append("\(code) left out without a reason") }
-        }
-        if results.contains("accepted") { problems.append("rejection accepts an action") }
-        Self.expectNone(problems)
+        Self.expectNone(Checks.rejectionCarries(manifest, required: Self.requiredRejections,
+                                                leftOut: Self.leftOutRejections))
     }
 
     /// The iOS compatibility rows (the witness's steps sorted by (slot, dial), or the witness's own order where a
@@ -151,37 +141,11 @@ private typealias Checks = ArchivedScenarioChecks<BesselFountainScenarios>
     /// `play.commit`.
     @Test func theIOSCompatibilityRowsEndSolved() throws {
         let manifest: ScenarioManifest = try #require(builtManifest)
-        var problems: [String] = []
-        var rows: Int = 0
-        for row in 1...ArchivedScenarioPlan.acceptanceRows {
-            if ArchivedScenarioPlan.condition(row) != Self.iosCompatibility { continue }
-            rows += 1
-            let name: String = ArchivedScenarioPlan.acceptanceName(row)
-            guard let spec = manifest.scenarios.first(where: { $0.name == name }) else {
-                problems.append("\(name) missing")
-                continue
-            }
-            let outcome: String = spec.expect.outcome ?? "none"
-            if outcome != "level-solved" { problems.append("\(name) outcome \(outcome)") }
-            var steps: Int = 0
-            var lastControl: String = "none"
-            var lastResult: String = "accepted"
-            for entry in spec.entries {
-                guard let action = entry.action else { continue }
-                lastControl = action.control
-                lastResult = entry.result ?? "accepted"
-                if action.control != "fountain.step" { continue }
-                steps += 1
-                if let result = entry.result, result != "accepted" {
-                    problems.append("\(name) step refused: \(result)")
-                }
-            }
-            if steps < 1 { problems.append("\(name) has no step") }
-            if lastControl != "play.commit" { problems.append("\(name) ends on \(lastControl), not play.commit") }
-            if lastResult != "accepted" { problems.append("\(name) commit refused: \(lastResult)") }
-        }
-        #expect(rows == 6, "rows 12, 24, 36, 48, 60 and 72")
-        Self.expectNone(problems)
+        let checked: (rows: Int, problems: [String]) = Checks.compatibilityRows(
+            manifest, condition: Self.iosCompatibility, moveControls: ["fountain.step"], noun: "step",
+            commitLast: true)
+        #expect(checked.rows == 6, "rows 12, 24, 36, 48, 60 and 72")
+        Self.expectNone(checked.problems)
     }
 
     /// Replays the scenarios of slice `slice` twice each and compares them with their expectations.

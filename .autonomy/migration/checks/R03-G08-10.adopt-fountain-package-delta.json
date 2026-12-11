@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g07.bessel-fountain",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainPresenterTests.swift",
+    "Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainScenarios.swift",
+    "Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g07.bessel-fountain --since HEAD --allow Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainPresenterTests.swift Packages/ExperiencesRound03/BesselFountain/Scene/BesselFountainScenarios.swift Packages/ExperiencesRound03/BesselFountain/SceneTests/BesselFountainScenarioTests.swift",
+  "elapsed_seconds": 0.056,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:29:11+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-fountain-package-delta.log",
+  "log_sha256": "064034ed0b8f15a586ce73765c66a6760896853bede3f476bfe8bc3f46a06387",
+  "name": "adopt-fountain-package-delta",
+  "started": "2026-12-11T10:29:11+00:00",
+  "timed_out": false
+}

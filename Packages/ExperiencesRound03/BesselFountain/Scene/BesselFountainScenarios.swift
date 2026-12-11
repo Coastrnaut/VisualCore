@@ -375,21 +375,12 @@ extension ScenarioScript where Core == BesselFountainExperienceCore {
     }
 
     /// The witness steps of `entry` stably sorted by (slot, dial), the mode dial before the level dial (steps of one
-    /// slot and dial keep their witness order). Cost: O(steps · log steps).
+    /// slot and dial keep their witness order), through the shared C4 `stablySorted(_:by:)` keyed `[slot, mode 0 /
+    /// level 1]`. Cost: O(steps · log steps).
     static func slotDialOrderSteps(_ entry: FountainCurriculumEntry) -> [FountainMove] {
-        let indexed: [(index: Int, move: FountainMove)] = entry.steps.enumerated().map {
-            (pair: (offset: Int, element: FountainMove)) -> (index: Int, move: FountainMove) in
-            (index: pair.offset, move: pair.element)
-        }
-        let sorted: [(index: Int, move: FountainMove)] = indexed.sorted {
-            (lhs: (index: Int, move: FountainMove), rhs: (index: Int, move: FountainMove)) -> Bool in
-            let lhsDial: Int = lhs.move.dial == .mode ? 0 : 1
-            let rhsDial: Int = rhs.move.dial == .mode ? 0 : 1
-            if lhs.move.slot != rhs.move.slot { return lhs.move.slot < rhs.move.slot }
-            if lhsDial != rhsDial { return lhsDial < rhsDial }
-            return lhs.index < rhs.index
-        }
-        return sorted.map { (item: (index: Int, move: FountainMove)) -> FountainMove in item.move }
+        Self.stablySorted(entry.steps, by: { (move: FountainMove) -> [Int] in
+            [move.slot, move.dial == .mode ? 0 : 1]
+        })
     }
 
     /// The iOS-compatibility steps of `entry` with `movesLeft` moves left (the shared B3 `orderedIfLegal`):

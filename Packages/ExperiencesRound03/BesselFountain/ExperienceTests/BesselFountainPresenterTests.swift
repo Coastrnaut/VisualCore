@@ -35,7 +35,8 @@
 //   - levelOneIsWonByItsCertifiedWitness (S5): `level.open [1]` and bf-001's certified witness (the curriculum
 //     entry's `steps` through `BesselFountainReplay.actions(for:)`, each action as the presenter's control:
 //     `fountain.step [0, 1, 1]`, then `play.commit`) end in `level-solved`; the presenter's probe values then read
-//     level "bf-001", solved "true".
+//     level "bf-001", solved "true". The body is the shared `PresenterChecks.witnessWin` (R03-G08-10 lift C3); this
+//     game keeps its first-step check on the witness the check returns.
 //   - twelveOpenCloseCyclesStayWithinTwoMiB (suite BesselFountainPresenterMemoryTests,
 //     `PresenterChecks.memoryCycles`): 12 open-draw-close cycles, each ending with zero live GL objects; the footprint
 //     after each cycle is printed as `PROBE presenter-memory cycle=<n> footprint=<bytes>`; the growth from cycle 1 to
@@ -215,21 +216,16 @@ import VisualCoreTestSupport
 
     // MARK: - Win
 
+    /// The shared witness win (`PresenterChecks.witnessWin`, lift C3 of R03-G08-10): the witness ends with the
+    /// commit and steps at least one dial, the win reads bf-001 solved, the frame after it is non-blank and the close
+    /// is clean; this game then checks its first step on the returned witness.
     @Test func levelOneIsWonByItsCertifiedWitness() async throws {
-        let shell: FountainShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        let controls: [FountainShellTest.Control] = try FountainShellTest.witness(1)
-        #expect(controls.last?.control == "play.commit", "the witness ends with the commit")
-        #expect(controls.count >= 2, "the witness steps at least one dial: \(controls.count)")
+        let controls: [FountainShellTest.Control] = try await PresenterChecks.witnessWin(
+            kit, openingID: FountainShellTest.openingID, moves: "steps at least one dial",
+            witness: FountainShellTest.witness, win: FountainShellTest.win,
+            probeValues: BesselFountainPresenter.probeValues)
         #expect(controls.first?.control == "fountain.step" && controls.first?.values == [0, 1, 1],
                 "bf-001's witness starts with fountain.step [0, 1, 1]: \(controls.first?.values ?? [])")
-        try FountainShellTest.win(shell, 1)
-        let core: BesselFountainExperienceCore = try kit.core(shell)
-        let values: [String: String] = BesselFountainPresenter.probeValues(core)
-        #expect(values["level"] == FountainShellTest.openingID, "level: \(values["level"] ?? "none")")
-        #expect(values["solved"] == "true", "solved: \(values["solved"] ?? "none")")
-        #expect(kit.nonBlank(try kit.still(host)), "the frame after the win")
-        try kit.close(shell, host, label: "win")
     }
 }
 
