@@ -195,5 +195,4 @@
 ## Tuning (implementation)
 
 To be filled by the probe (T-R03G0903-013, run by T-R03G0903-026), the full compile (rejection totals, medians,
-compile seconds per band), the pin
-and the CI run.
+compile seconds per band), the pin and the CI run.
