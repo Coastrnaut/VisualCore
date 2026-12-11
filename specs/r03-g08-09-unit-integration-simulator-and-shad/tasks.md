@@ -312,7 +312,7 @@ parity suites on sim-27.2 and sim-26.5.
 
 **Goal**: 12 cycles inside 16 MB and 0 live GPU parts. **Independent test**: the memory suite alone.
 
-- [ ] T-R03G0809-028 [P] [US4] (agent G) `ExperienceTests/PhasePrismMemoryTests.swift`: 12 cycles through
+- [X] T-R03G0809-028 [P] [US4] (agent G) `ExperienceTests/PhasePrismMemoryTests.swift`: 12 cycles through
   `PuzzleMemoryCycles.run` in the `FootprintCycles.recordMessages` frame: prepare (seed 0, pp-001, tier 0), the lit
   drawing (`PhasePrismLitDrawing(level:setting:look:palette:reduceFlashing:)` with `PrismPalette(name:)` of pp-001's
   curriculum entry (level and core carry no palette), beat 0, framing camera,
@@ -322,29 +322,29 @@ parity suites on sim-27.2 and sim-26.5.
   after each warning and each close and `codeReason` / `sceneReason` / `failureReason` nil; print `PROBE memory
   cycle=<n> footprint=<bytes>`; the bound 16 × 1,048,576 bytes relative to cycle 1 applied only when
   `FootprintCycles.isolatedKey(game: "phase-prism")` (`PHASE_PRISM_MEMORY_ISOLATED`) is "1". Fails if one GPU part
-  survives a close. Check: `memory` (T-029). Needs: T-002.
-- [ ] T-R03G0809-029 [US4] (lead) Install T-028; `--name memory` (`python3 scripts/phase_prism_regression.py --only
+  survives a close. Check: `memory` (T-029). Needs: T-002. — Verified 2026-12-11: memory exit 0; 12 PROBE memory lines, growth 131,072 bytes relative to cycle 1 (bound 16,777,216); gpuParts 0 after each warning and close.
+- [X] T-R03G0809-029 [US4] (lead) Install T-028; `--name memory` (`python3 scripts/phase_prism_regression.py --only
   memory`: the suite alone on sim-27.2 with `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`, never in a process with a
-  still suite) exit 0 (SC-R03G0809-005). Needs: T-028, T-030 (the script).
+  still suite) exit 0 (SC-R03G0809-005). Needs: T-028, T-030 (the script). — Verified 2026-12-11: memory (phase_prism_regression.py --only memory, isolated on sim-27.2) exit 0.
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
 **Goal**: one command, CI's host part, earlier games unchanged. **Independent test**: the script tests and the
 eight commands.
 
-- [ ] T-R03G0809-030 [P] [US5] (agent G) `scripts/phase_prism_regression.py`: settings only,
+- [X] T-R03G0809-030 [P] [US5] (agent G) `scripts/phase_prism_regression.py`: settings only,
   `Settings.for_game("PhasePrism", "phase-prism", ("Guide", "Input", "LitStill", "LookParity", "PersistenceStill",
   "Still", "Session"), parts=("host", "sim27", "sim26", "memory", "stills"), description=__doc__)` (research D10);
   no presenter run, no package part; plus a snippet file `PhasePrismRegressionTests(GameRegressionScriptCase,
   unittest.TestCase)` (`TOOL` `phase_prism_regression`, `NAME` `phase-prism`, `MODULE` `PhasePrism`, `SUITES`,
   `HOST_FAILING` a real Phase Prism host test name, the seven `check_*` methods, a settings test asserting the five
   parts, two simulator runs, the golden suite alone with stills first and `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`).
-  Fixture: the dry-run plan text (no subprocess). Check: `script-tests` (T-031). Needs: T-002.
-- [ ] T-R03G0809-031 [US5] (lead) `scripts/test_scripts.py`: paste the snippet class; the earlier classes unchanged
+  Fixture: the dry-run plan text (no subprocess). Check: `script-tests` (T-031). Needs: T-002. — Verified 2026-12-11: settings as specified (five parts); script-tests exit 0 with the new class.
+- [X] T-R03G0809-031 [US5] (lead) `scripts/test_scripts.py`: paste the snippet class; the earlier classes unchanged
   (`git diff` adds lines only); `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test` running). Assert: the new
   class covers dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part and NOT RUN for a missing
-  runtime. Needs: T-030.
+  runtime. Needs: T-030. — Verified 2026-12-11: snippet pasted (git diff adds 56 lines, removes none); script-tests exit 0, run alone.
 - [ ] T-R03G0809-032 [US5] (lead) `--name phase-prism-regression` (`python3 scripts/phase_prism_regression.py`) exit
   0, printing host, sim27, sim26, memory and stills as PASS and one total line (SC-R03G0809-007). Needs: T-019,
   T-024, T-027, T-029, T-031.
