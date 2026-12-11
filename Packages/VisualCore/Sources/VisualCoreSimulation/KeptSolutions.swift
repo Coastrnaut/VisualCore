@@ -14,7 +14,9 @@
 // play restored from a save (its history before the restore is unknown), and only when it holds at most
 // ``KeptSolutions/maxActions`` actions. ``KeptSolutions`` decides which solution is kept (fewer moves; a tie keeps the
 // old one) and reconciles a stored list with a caller-supplied check; ``SolutionWatch`` steps through a kept solution
-// ("Step p of n"). Integers only; no clock, no random source.
+// ("Step p of n"). A game whose commit records nothing in its play's history declares
+// ``TraceableAction/commitEntersHistory`` false (R03-G08-08 L2), and its commits are then not traced at all.
+// Integers only; no clock, no random source.
 import Foundation
 
 /// The role an action plays in the undo and redo stacks of a play.
@@ -43,6 +45,15 @@ public protocol TraceableAction: Sendable, Equatable, Codable {
     func renumbered(tick: Int) -> Self
     /// The commit action at tick `tick`.
     static func commit(tick: Int) -> Self
+    /// Whether the play pushes a snapshot for an accepted commit, so an undo after it pops the commit (feature
+    /// R03-G08-08 L2). True by default; a game whose commit records nothing (an undo after it pops the last move)
+    /// declares false, and ``ActionTrace`` then does not push its commits nor clear the redo list on them.
+    static var commitEntersHistory: Bool { get }
+}
+
+extension TraceableAction {
+    /// True: the play pushes a snapshot for each accepted commit (every game before R03-G08-08). Cost: O(1).
+    public static var commitEntersHistory: Bool { true }
 }
 
 /// A kept solution of one level: the effective actions of a winning play, replayable on a fresh play.
@@ -86,6 +97,8 @@ public struct ActionTrace<Action: TraceableAction>: Sendable, Equatable {
     /// a push clears the redo list. Deterministic.
     public mutating func record(_ action: Action) {
         switch action.traceKind {
+        case .commit where !Action.commitEntersHistory:
+            break
         case .move, .restart, .commit:
             effective.append(action)
             undone.removeAll()

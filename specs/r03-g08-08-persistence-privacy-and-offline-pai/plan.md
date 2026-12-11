@@ -234,6 +234,13 @@ glow. Both frames use frame time 0 and Reduce Motion off, and the byte-for-byte 
 - Identity: the unique mechanic of this feature is the parity-exact closed-form restore of a dial-ring crystal
   (research D3); the shader signature is unchanged (no GLSL change; the R03-G08-05/07 lit programs draw the stills).
 - No blocker remains.
+- Implement round 1 (2026-12-11), finding of agent E's `failedCommitThenUndoOrRedoMirrorsThePlay`: the shared
+  `ActionTrace` pushes every commit because every earlier game's play pushes a snapshot for it, while Phase Prism's
+  play records nothing for a commit (R03-G08-01 clarification 1), so a dial step, a failed check and an undo lost the
+  kept solution (never a wrong one: `verifies` replays it). Lift L2: `TraceableAction.commitEntersHistory` (default
+  true, so the six adopters and Harmonic Helix are unchanged); Phase Prism declares false and its commits are not
+  traced. Tests: `Packages/VisualCore/Tests/VisualCoreSimulationTests/ActionTraceUntracedCommitTests.swift`; API
+  baseline one added line.
 
 ## Complexity tracking
 

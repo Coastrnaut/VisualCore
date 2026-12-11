@@ -1,0 +1,1474 @@
+{
+ "schema": 1,
+ "format": "saves: the 12 saved states of US1 (spec Session 2026-12-11 Q3; extra false) and four malformed-save bases (extra true), each built by driving PhasePrismExperienceCore with its own controls on the bundled catalog: steps start with run n (the core after the witnesses of pp-001 ... pp-n were played in order, each level opened, each witness move [\"chamber.<c>\", d] sent as prism.phase [c, d] and [\"harmonic.<p>\", d] as prism.harmonic [p, d], then play.commit; run 0 is prepare(seed: 0)), then open n (level.open n), witness n with count m (the first m witness moves of pp-n, all of them without count) or control with values; level, outcome (canonical text), moves and solved (levels solved) are the expected facts. The pinned save and state digests live in the test sources (the placeholder PIN until the lead pins them after two agreeing host runs; every run prints PROBE save-digest and PROBE state-digest). migrations: the 6 R03-G08-07 progress fixtures (name, schema 1 canonical bytes and pinned SHA-256, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read). malformed: saves that PhasePrismSave.decode refuses; either raw bytes, or a base save (by name) whose encoded save is parsed, edited (set: path -> value, remove: path; an array index is a decimal string), re-serialized with sorted keys and, with pad, filled with trailing spaces to that many bytes; refusal is the PrismSaveRefusal case and value its associated id (empty for none).",
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare(seed: 0): pp-001 at its start (adjustable chamber 0 at phase 1, one packet locked at harmonic 1, budget 5), nothing solved, standard settings",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "level": "pp-001",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "mid-pp-081",
+   "description": "the witness run through pp-080, pp-081 opened and the first 3 turns of its witness (harmonic 0 -1, chamber 0 -1, chamber 2 +1)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "count": 3
+    }
+   ],
+   "level": "pp-081",
+   "outcome": "open",
+   "moves": 3,
+   "solved": 80
+  },
+  {
+   "name": "pp-041-harmonic",
+   "description": "the witness run through pp-040, pp-041 opened and its first witness turn (harmonic 0 +1, allowed [1, 3]: from 1 to 3)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    },
+    {
+     "witness": 41,
+     "count": 1
+    }
+   ],
+   "level": "pp-041",
+   "outcome": "open",
+   "moves": 1,
+   "solved": 40
+  },
+  {
+   "name": "pp-002-back-turn",
+   "description": "pp-001 solved, pp-002 opened and both witness turns (chamber 0 +1, then chamber 1 -1), not committed",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2
+    }
+   ],
+   "level": "pp-002",
+   "outcome": "open",
+   "moves": 2,
+   "solved": 1
+  },
+  {
+   "name": "mid-pp-096",
+   "description": "the witness run through pp-095, pp-096 opened and the first 4 turns of its witness (8 chambers, 6 lanes, 8 layers)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 95
+    },
+    {
+     "open": 96
+    },
+    {
+     "witness": 96,
+     "count": 4
+    }
+   ],
+   "level": "pp-096",
+   "outcome": "open",
+   "moves": 4,
+   "solved": 95
+  },
+  {
+   "name": "out-of-moves",
+   "description": "fresh, then chamber 0 turned -1 five times (phase 1, 0, 3, 2, 1, 0; 5 of 5 moves, open, not the target phase 2)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      -1
+     ]
+    }
+   ],
+   "level": "pp-001",
+   "outcome": "open",
+   "moves": 5,
+   "solved": 0
+  },
+  {
+   "name": "failed-bead",
+   "description": "fresh, pp-001's witness (chamber 0 +1), one more chamber 0 +1 and a commit (the catalog contrast)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "witness": 1
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      0,
+      1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pp-001",
+   "outcome": "failedCommit beadDim:0,2,0,8/16",
+   "moves": 2,
+   "solved": 0
+  },
+  {
+   "name": "failed-trap",
+   "description": "the witness run through pp-020, pp-021 opened at its start, chamber 1 turned -1 and a commit (packet 0 lights trap 0 at layer 2, lane 1 with 16 of 16)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "prism.phase",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pp-021",
+   "outcome": "failedCommit trapLit:0,0,16/16",
+   "moves": 1,
+   "solved": 20
+  },
+  {
+   "name": "solved",
+   "description": "the witness run through pp-020, pp-021 opened, its witness (3 turns) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pp-021",
+   "outcome": "solved",
+   "moves": 3,
+   "solved": 21
+  },
+  {
+   "name": "all-100",
+   "description": "the 100 witnesses solved in order (each level opened, its turns, a commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "level": "pp-100",
+   "outcome": "solved",
+   "moves": 7,
+   "solved": 100
+  },
+  {
+   "name": "aided",
+   "description": "the witness run through pp-020, pp-021 opened, hint.next three times (hint level 3, aided), then its 3 witness turns (no commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "witness": 21
+    }
+   ],
+   "level": "pp-021",
+   "outcome": "open",
+   "moves": 3,
+   "solved": 20
+  },
+  {
+   "name": "settings-changed",
+   "description": "fresh, then settings.tutorial 0 and settings.clues 1 (tutorial off, clues on)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "level": "pp-001",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "pp-001-solved",
+   "description": "a malformed-save base: pp-001 solved by its witness (one kept solution)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    }
+   ],
+   "level": "pp-001",
+   "outcome": "solved",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "pp-002-start",
+   "description": "a malformed-save base: pp-001 solved, pp-002 opened at its start (phases [1, 3], harmonics [1])",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "level": "pp-002",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 1
+  },
+  {
+   "name": "pp-041-start",
+   "description": "a malformed-save and refusal base: the witness run through pp-040, pp-041 opened at its start (chambers 0 and 3 fixed at phases 2 and 3, chambers 1 and 2 adjustable at 3 and 2; packet 0 at harmonic 1 of [1, 3]; budget 7)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    }
+   ],
+   "level": "pp-041",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 40
+  },
+  {
+   "name": "pp-061-start",
+   "description": "a malformed-save base: the witness run through pp-060, pp-061 opened at its start (phases [3, 0, 1, 2, 0, 3]; its witness turns chambers 0, 2 and 4 twice each to [1, 0, 3, 2, 2, 3]; budget 8)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 60
+    },
+    {
+     "open": 61
+    }
+   ],
+   "level": "pp-061",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 60
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"pp-001\",\"schema\":1,\"solved\":[\"pp-001\"],\"tutorialStep\":2,\"unaided\":[\"pp-001\"]}",
+   "sha256": "1c0888557e1bf6b3761cd5eac941715cbe164d691e899221a436b693754bb84d"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"pp-006\",\"schema\":1,\"solved\":[\"pp-001\",\"pp-002\",\"pp-003\",\"pp-004\",\"pp-005\"],\"tutorialStep\":4,\"unaided\":[\"pp-002\",\"pp-004\"]}",
+   "sha256": "9092b210e48cd3761bef00cbad9917dda9266b8b19bd207bc02ef0290f3e9daa"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"pp-021\"],\"last\":\"pp-021\",\"schema\":1,\"solved\":[\"pp-001\",\"pp-002\",\"pp-003\",\"pp-004\",\"pp-005\",\"pp-006\",\"pp-007\",\"pp-008\",\"pp-009\",\"pp-010\",\"pp-021\"],\"tutorialStep\":4,\"unaided\":[\"pp-021\"]}",
+   "sha256": "a8e0dc5b9e85748489e9f06abc04f4b89f6f4f74a35d26b6973eb66d46565efd"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"pp-021\",\"pp-041\",\"pp-061\",\"pp-081\"],\"last\":\"pp-081\",\"schema\":1,\"solved\":[\"pp-001\",\"pp-002\",\"pp-003\",\"pp-004\",\"pp-005\",\"pp-006\",\"pp-007\",\"pp-008\",\"pp-009\",\"pp-010\",\"pp-021\",\"pp-022\",\"pp-023\",\"pp-024\",\"pp-025\",\"pp-026\",\"pp-027\",\"pp-028\",\"pp-029\",\"pp-030\",\"pp-041\",\"pp-042\",\"pp-043\",\"pp-044\",\"pp-045\",\"pp-046\",\"pp-047\",\"pp-048\",\"pp-049\",\"pp-050\",\"pp-061\",\"pp-062\",\"pp-063\",\"pp-064\",\"pp-065\",\"pp-066\",\"pp-067\",\"pp-068\",\"pp-069\",\"pp-070\",\"pp-081\"],\"tutorialStep\":4,\"unaided\":[\"pp-061\",\"pp-081\"]}",
+   "sha256": "794be184731e301f409533fe215e547ad5241a592fdeae100c0b00a18f78a53a"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"pp-021\",\"pp-022\",\"pp-041\",\"pp-042\",\"pp-061\",\"pp-062\",\"pp-081\",\"pp-082\"],\"last\":\"pp-100\",\"schema\":1,\"solved\":[\"pp-001\",\"pp-002\",\"pp-003\",\"pp-004\",\"pp-005\",\"pp-006\",\"pp-007\",\"pp-008\",\"pp-009\",\"pp-010\",\"pp-011\",\"pp-012\",\"pp-013\",\"pp-014\",\"pp-015\",\"pp-016\",\"pp-017\",\"pp-018\",\"pp-019\",\"pp-020\",\"pp-021\",\"pp-022\",\"pp-023\",\"pp-024\",\"pp-025\",\"pp-026\",\"pp-027\",\"pp-028\",\"pp-029\",\"pp-030\",\"pp-031\",\"pp-032\",\"pp-033\",\"pp-034\",\"pp-035\",\"pp-036\",\"pp-037\",\"pp-038\",\"pp-039\",\"pp-040\",\"pp-041\",\"pp-042\",\"pp-043\",\"pp-044\",\"pp-045\",\"pp-046\",\"pp-047\",\"pp-048\",\"pp-049\",\"pp-050\",\"pp-051\",\"pp-052\",\"pp-053\",\"pp-054\",\"pp-055\",\"pp-056\",\"pp-057\",\"pp-058\",\"pp-059\",\"pp-060\",\"pp-061\",\"pp-062\",\"pp-063\",\"pp-064\",\"pp-065\",\"pp-066\",\"pp-067\",\"pp-068\",\"pp-069\",\"pp-070\",\"pp-071\",\"pp-072\",\"pp-073\",\"pp-074\",\"pp-075\",\"pp-076\",\"pp-077\",\"pp-078\",\"pp-079\",\"pp-080\",\"pp-081\",\"pp-082\",\"pp-083\",\"pp-084\",\"pp-085\",\"pp-086\",\"pp-087\",\"pp-088\",\"pp-089\",\"pp-090\",\"pp-091\",\"pp-092\",\"pp-093\",\"pp-094\",\"pp-095\",\"pp-096\",\"pp-097\",\"pp-098\",\"pp-099\",\"pp-100\"],\"tutorialStep\":4,\"unaided\":[\"pp-001\",\"pp-002\",\"pp-004\",\"pp-005\",\"pp-007\",\"pp-008\",\"pp-010\",\"pp-011\",\"pp-013\",\"pp-014\",\"pp-016\",\"pp-017\",\"pp-019\",\"pp-020\",\"pp-022\",\"pp-023\",\"pp-025\",\"pp-026\",\"pp-028\",\"pp-029\",\"pp-031\",\"pp-032\",\"pp-034\",\"pp-035\",\"pp-037\",\"pp-038\",\"pp-040\",\"pp-041\",\"pp-043\",\"pp-044\",\"pp-046\",\"pp-047\",\"pp-049\",\"pp-050\",\"pp-052\",\"pp-053\",\"pp-055\",\"pp-056\",\"pp-058\",\"pp-059\",\"pp-061\",\"pp-062\",\"pp-064\",\"pp-065\",\"pp-067\",\"pp-068\",\"pp-070\",\"pp-071\",\"pp-073\",\"pp-074\",\"pp-076\",\"pp-077\",\"pp-079\",\"pp-080\",\"pp-082\",\"pp-083\",\"pp-085\",\"pp-086\",\"pp-088\",\"pp-089\",\"pp-091\",\"pp-092\",\"pp-094\",\"pp-095\",\"pp-097\",\"pp-098\",\"pp-100\"]}",
+   "sha256": "587c0390b8528bbcca06d7634ac582ef140d4e22e81fd6edf146d081d3c43a33"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "phases"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key-setting",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      1
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "non-string-outcome",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": {
+      "0": 1
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-nested",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      1.5
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      true
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "phases-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases",
+      "0"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "harmonics-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "harmonics",
+      "0"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "harmonics-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "harmonics"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": true
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "pp-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "settings-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "volume"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pp-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "pp-101"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pp-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "pp-003"
+  },
+  {
+   "name": "bad-settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "bad-settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "unknown-outcome-text",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-capitalised",
+   "base": "pp-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "Solved"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-trailing-space",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "open "
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-bare-failed-commit",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-leading-zero",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit beadDim:0,02,0,8/16"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-negative-trap",
+   "base": "failed-trap",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit trapLit:-1,0,1/2"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "phase-count",
+   "base": "pp-002-start",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "phases",
+      "1"
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "harmonic-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "harmonics"
+     ],
+     "value": [
+      1,
+      1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "phase-four",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      4
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "phase-minus-one",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      -1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "locked-harmonic-changed",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "harmonics"
+     ],
+     "value": [
+      3
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-fixed-chamber-turned",
+   "base": "pp-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases",
+      "0"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-harmonic-off-list",
+   "base": "pp-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "harmonics",
+      "0"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-4-pp-061-target-one-move",
+   "base": "pp-061-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      1,
+      0,
+      3,
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "pp-061-target-five-moves",
+   "base": "pp-061-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      1,
+      0,
+      3,
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "parity-pp-001-phase-2-two-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      2
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 6
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-below-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "phases"
+     ],
+     "value": [
+      2
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 0
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "failed-commit-tick-equals-moves",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-pp-002-solved",
+   "base": "pp-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "impossible"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "solved-at-a-dim-setting",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-dim-intensity",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit beadDim:0,2,0,4/16"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "trap-not-in-level",
+   "base": "failed-bead",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit trapLit:0,0,16/16"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-commit-at-the-solve",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit beadDim:0,3,1,32/64"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "phase": {
+          "chamber": 0,
+          "direction": 1,
+          "tick": 1
+         }
+        },
+        {
+         "commit": {
+          "tick": 2
+         }
+        }
+       ],
+       "level": "pp-001",
+       "moves": 1
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pp-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "pp-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pp-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "pp-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "phase": {
+        "chamber": 0,
+        "direction": 1,
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pp-001"
+  },
+  {
+   "name": "kept-wrong-direction",
+   "base": "pp-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "phase": {
+        "chamber": 0,
+        "direction": -1,
+        "tick": 1
+       }
+      },
+      {
+       "commit": {
+        "tick": 2
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pp-001"
+  },
+  {
+   "name": "too-large-65537-bytes",
+   "base": "fresh",
+   "pad": 65537,
+   "refusal": "tooLarge",
+   "value": ""
+  }
+ ]
+}

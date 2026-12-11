@@ -5494,6 +5494,7 @@ VisualCoreSimulation | var | public private(set) var time: Double
 VisualCoreSimulation | var | public private(set) var totalSteps
 VisualCoreSimulation | var | public private(set) var undoList: [Snapshot]
 VisualCoreSimulation | var | public private(set) var wantsToPlay: Bool
+VisualCoreSimulation | var | public static var commitEntersHistory: Bool
 VisualCoreSimulation | var | public static var completeHeader: String
 VisualCoreSimulation | var | public static var dropLast: LevelAlteration
 VisualCoreSimulation | var | public static var encoder: JSONEncoder

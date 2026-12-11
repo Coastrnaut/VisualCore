@@ -74,7 +74,7 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0808-008 [P] [US1] (agent E) `CoreTests/PhasePrismPlayRestoreTests.swift` (write first): the play
+- [X] T-R03G0808-008 [P] [US1] (agent E) `CoreTests/PhasePrismPlayRestoreTests.swift` (write first): the play
   restore accepts the 12 play states of US1 (built from witnesses and the step lists of spec Session 2026-12-11 Q3,
   each outcome kind asserted first: pp-001 five −1 turns open at 5/5; pp-001 witness, +1, commit `failedCommit
   beadDim:0,2,0,8/16`; pp-021 chamber 1 −1, commit `failedCommit trapLit…`; pp-021 witness, commit `solved`) and
@@ -88,8 +88,8 @@
   `PrismOutcome(canonicalText:)` and `PrismJudgement(canonicalText:)` invert `canonicalText` for every outcome of the
   catalog's witnesses and contrasts and refuse "failedCommit beadDim:0,02,0,8/16", "failedCommit trapLit:-1,0,1/2",
   "Solved", "open " and "failedCommit"; a restored play's next action at a tick ≤ the stored last tick is refused
-  `staleTick`; undo right after a restore is refused `nothingToUndo`.
-- [ ] T-R03G0808-009 [P] [US1] (agent C) `Core/PhasePrismPlay.swift`: the existing internal
+  `staleTick`; undo right after a restore is refused `nothingToUndo`. — Verified 2026-12-11: PhasePrismPlayRestoreTests pass in prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24); closed form equals BFS on pp-001..004, pp-081 and two synthetic levels (r03-g08-08-still decodes); the label fix state: at line 562 by the lead
+- [X] T-R03G0808-009 [P] [US1] (agent C) `Core/PhasePrismPlay.swift`: the existing internal
   `PrismPlayState.init(levelFingerprint:setting:moves:lastTick:outcome:)` made `public` (no second initializer); `public
   static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3
   (fingerprint; "phase count = chamber count; harmonic count = packet count"; "every phase in 0 … 3 (not reduced modulo
@@ -97,83 +97,83 @@
   `PlayRestoreCheck.countersInRange`; moves ≥ `dialSteps` with the parity rule (a), (b), (c); "lastTick ≥ moves, and ≥
   moves + 1 when the outcome is not open"; the outcome through `PlayRestoreCheck.status(_:playing: .open, committed:)`;
   `invalidPlay` before `statusMismatch`; an empty history); `public init?(canonicalText:)` on `PrismOutcome` and on
-  `PrismJudgement`, the exact inverses, with `CurriculumText.canonicalInteger`. Every existing Play test stays green.
-- [ ] T-R03G0808-010 [P] [US1] (agent F) `SceneTests/PhasePrismSaveTests.swift` and
+  `PrismJudgement`, the exact inverses, with `CurriculumText.canonicalInteger`. Every existing Play test stays green. — Verified 2026-12-11: restoreCheck, init?(level:restoring:), parsers and the public PrismPlayState init; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-010 [P] [US1] (agent F) `SceneTests/PhasePrismSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): the 12 saved states encode canonically (sorted keys, exactly
   `kept`, `level`, `play`, `progress`, `settings`; `play` exactly `aided`, `harmonics`, `lastTick`, `moves`, `outcome`,
   `phases`; `phases` and `harmonics` integer arrays in chamber and packet order), decode equal and re-encode byte for
-  byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0808-011 [P] [US1] (agent D) `Scene/PhasePrismSave.swift` per contract and data-model: `PrismCodes`
+  byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-11: PhasePrismSaveTests pass with 12 save digests pinned; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-011 [P] [US1] (agent D) `Scene/PhasePrismSave.swift` per contract and data-model: `PrismCodes`
   ("r03-g08"), `PrismSaveRefusal`, `PrismCatalogCache` on `BundledCatalogCache`, `PhasePrismGame: PuzzleSessionGame`
   (no `maxSaveBytes`; play keys "aided, harmonics, lastTick, moves, outcome, phases"; `phases` or `harmonics` not an
   array of integers `damaged`; a non-string outcome `damaged`, unknown text `invalidPlay`, then `restoreCheck`
   through `PuzzleSaveRefusal.check`; `perform` through L1 with the `PrismRejectReason` raw value and `outcome ==
   .solved`; `end(of:)` `solved` for `solved`, `failed` for `impossible`, nil otherwise), `PhasePrismSave =
-  PuzzleSave<PhasePrismGame>`, `PrismWatching`.
-- [ ] T-R03G0808-012 [P] [US1] (agent F) `SceneTests/PhasePrismExperienceCoreTests.swift` (write first):
+  PuzzleSave<PhasePrismGame>`, `PrismWatching`. — Verified 2026-12-11: PhasePrismSave.swift (no maxSaveBytes; PuzzleSaveParts.integers for the arrays); prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-012 [P] [US1] (agent F) `SceneTests/PhasePrismExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-R03G0808-004); `level.open` of a locked
   level gives `r03-g08.locked`, 2.5 gives `r03-g08.not-whole`, digest unchanged (FR-R03G0808-008); `prism.phase` of
   pp-041's fixed chamber 0 gives `r03-g08.fixedChamber`, `prism.harmonic` of pp-001's packet 0
   `r03-g08.harmonicLocked`, direction 0 `r03-g08.badDirection`, chamber 5 on pp-001 `r03-g08.unknownControl`; three
   `hint.next`, snapshot, restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped;
-  `controls` lists the 13 ids of research D6 in order.
-- [ ] T-R03G0808-013 [US1] (agent D) `Scene/PhasePrismExperienceCore.swift`: a `PuzzleExperienceCore` with
+  `controls` lists the 13 ids of research D6 in order. — Verified 2026-12-11: PhasePrismExperienceCoreTests pass with 12 state digests pinned; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-013 [US1] (agent D) `Scene/PhasePrismExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g08.phase-prism.v2", `schemaVersion` 2, `gameControls` (`prism.phase [chamber 0…23, direction
   -1…1]`, `prism.harmonic [packet 0…2, direction -1…1]`), `playAction` building `.phase(chamber:direction:tick:)` and
   `.harmonic(packet:direction:tick:)`, `displayName` "Phase Prism", `firstLevelID` "pp-001", `qualityTiers` 4 with its
-  own `qualityTier` and `setQualityTier(_:)` (clamped).
+  own `qualityTier` and `setQualityTier(_:)` (clamped). — Verified 2026-12-11: PhasePrismExperienceCore (13 controls, domain r03-g08.phase-prism.v2); prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0808-014 [P] [US2] (agent F, in `SceneTests/PhasePrismSaveTests.swift`): the 6 R03-G08-07 progress
+- [X] T-R03G0808-014 [P] [US2] (agent F, in `SceneTests/PhasePrismSaveTests.swift`): the 6 R03-G08-07 progress
   fixtures (copied into the `migrations` section of `save-fixtures.json`) migrate to schema 2 with every solved,
   unaided, card and tutorial fact kept, level = `last` or pp-001 at its start setting, unaided, default settings, no
   kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 12 malformed saves (one
   per refusal case, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown outcome
-  text, a non-string outcome, `phases` not an array of integers, `harmonics` holding a string) give their refusals.
-- [ ] T-R03G0808-015 [US2] (agent D, in `Scene/PhasePrismSave.swift`) the 1 → 2 step through the shared
+  text, a non-string outcome, `phases` not an array of integers, `harmonics` holding a string) give their refusals. — Verified 2026-12-11: 6 migrations, 59 malformed cases over all 8 refusals, the 65,537-byte refusal; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-015 [US2] (agent D, in `Scene/PhasePrismSave.swift`) the 1 → 2 step through the shared
   `PuzzleSave.migrateOneToTwo` per research D5 (no game code expected); a progress failing `PrismProgress.decode`
-  fails the step.
+  fails the step. — Verified 2026-12-11: the shared PuzzleSave 1 -> 2 step, no game code (as Bessel Fountain); prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0808-016 [US4] (agent F, in `SceneTests/PhasePrismExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0808-016 [US4] (agent F, in `SceneTests/PhasePrismExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, each witness move `["chamber.<c>", d]` as `prism.phase [c, d]` and
   `["harmonic.<p>", d]` as `prism.harmonic [p, d]`, then `play.commit`); 100 solved, 100 kept, reconcile drops 0, the
   final save round-trips; the largest honest save of research D8 is at most 65,536 bytes and round-trips; print `PROBE
   offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-R03G0808-006: timing
-  printed, never asserted on CI).
+  printed, never asserted on CI). — Verified 2026-12-11: PROBE offline-completion 100/100 bytes=27351; PROBE worst-case-save bytes=38835 (<= 65,536, kept-bound 40369); prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0808-017 [P] [US5] (agent E) `CoreTests/PhasePrismPrivacyAuditTests.swift`: every `.swift` file under
+- [X] T-R03G0808-017 [P] [US5] (agent E) `CoreTests/PhasePrismPrivacyAuditTests.swift`: every `.swift` file under
   `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded string
-  built at run time gives its findings; print `PROBE privacy-audit files=<n> findings=0`.
+  built at run time gives its findings; print `PROBE privacy-audit files=<n> findings=0`. — Verified 2026-12-11: PROBE privacy-audit files=28 findings=0, seeded source 2 findings; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0808-018 [P] [US3] (agent E) `CoreTests/PhasePrismSolutionsTests.swift` (write first): Prism's trace
+- [X] T-R03G0808-018 [P] [US3] (agent E) `CoreTests/PhasePrismSolutionsTests.swift` (write first): Prism's trace
   (turn, undo, redo, restart and failed-commit cases) replays to a solve; the keep rule on pp-021 (a 5-move solve,
   then 3 keeps 3; a later 4 keeps 3; a tie keeps the older); counterexample 3 (pp-041's witness kept for pp-001)
   dropped with count 1, the level stays solved; > 64 actions dropped; kept actions encode as the action's own JSON
   (`{"phase":{"chamber":0,"direction":1,"tick":1}}`, `{"commit":{"tick":2}}`); `commit(tick:)` gives `.commit`; 100 of
-  100 witnesses verify.
-- [ ] T-R03G0808-019 [P] [US3] (agent C) `Core/PhasePrismSolutions.swift` per contract and research D2:
+  100 witnesses verify. — Verified 2026-12-11: PhasePrismSolutionsTests pass incl. failedCommitThenUndoOrRedoMirrorsThePlay after lift L2 (TraceableAction.commitEntersHistory, shared-host-2 exit 0, adopters-l2 exit 0, 21 suites); PROBE kept-witnesses 100/100; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-019 [P] [US3] (agent C) `Core/PhasePrismSolutions.swift` per contract and research D2:
   `PhasePrismAction: TraceableAction`, `PrismKeptSolution`, `PrismTrace`, `PrismSolutions` (`verifies` and
-  `reconcile` through `KeptSolutions`).
-- [ ] T-R03G0808-020 [US3] (agent F, in `SceneTests/PhasePrismExperienceCoreTests.swift`): watching pp-001, pp-041,
+  `reconcile` through `KeptSolutions`). — Verified 2026-12-11: PhasePrismSolutions.swift with commitEntersHistory false (L2); prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
+- [X] T-R03G0808-020 [US3] (agent F, in `SceneTests/PhasePrismExperienceCoreTests.swift`): watching pp-001, pp-041,
   pp-096: `watchText` "Step p of n" each step, ends solved, `r03-g08.watch-end` past the end, `r03-g08.watching` for a
   play action and for `hint.next`, `r03-g08.no-solution` without one; stop restores the digest exactly
-  (SC-R03G0808-007).
+  (SC-R03G0808-007). — Verified 2026-12-11: watching pp-001, pp-041, pp-096 to a solve with watch-end, watching and no-solution refusals; prism-host-pinned exit_code 0 (329 tests; digests pinned after prism-host and prism-host-2 agreed on all 24)
 
 ## Phase 8: Simulator evidence and stills
 

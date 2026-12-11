@@ -19,6 +19,10 @@
 // nothing, clarification 1), so a repeated commit returns the same judgement. Every accepted action sets the last tick
 // to its tick. The state is fingerprinted with `CanonicalJSON.fingerprint` without the last tick. Integers only; no
 // clock, no random source.
+// Feature R03-G08-08 T-R03G0808-009 (research D3; contracts/persistence.md): the state's initializer is public, so a
+// save can build a state to check; at the end of the file `PrismOutcome(canonicalText:)` and
+// `PrismJudgement(canonicalText:)`, the exact inverses of `canonicalText`, and the restore check
+// `restoreCheck(level:state:)` (closed form, with the parity rule) with `init?(level:restoring:)`.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -169,8 +173,10 @@ public struct PrismPlayState: Hashable, Sendable {
     /// The outcome.
     public let outcome: PrismOutcome
 
-    /// A state of the given values (unchecked; ``PhasePrismPlay`` makes only valid ones). Exact; cost O(1).
-    init(levelFingerprint: String, setting: PrismSetting, moves: Int, lastTick: Int, outcome: PrismOutcome) {
+    /// A state of the given values, unchecked: ``PhasePrismPlay`` makes only valid ones, and a state built elsewhere
+    /// (for example from a save) is checked by ``PhasePrismPlay/restoreCheck(level:state:)`` before a play restores
+    /// it. Public since R03-G08-08. Exact; deterministic; cost O(1).
+    public init(levelFingerprint: String, setting: PrismSetting, moves: Int, lastTick: Int, outcome: PrismOutcome) {
         self.levelFingerprint = levelFingerprint
         self.setting = setting
         self.moves = moves
@@ -256,16 +262,21 @@ public struct PhasePrismPlay: Sendable, Equatable {
             history.record(current)
             restore(Snapshot(setting: level.startSetting, moves: 0), outcome: .open, tick: tick)
         case .commit:
-            let outcome: PrismOutcome
-            let judgement: PrismJudgement = PhasePrismCrystal.judge(level, state.setting)
-            switch judgement {
-            case .solved: outcome = .solved
-            case .impossible: outcome = .impossible
-            case .beadDim, .trapLit: outcome = .failedCommit(judgement)
-            }
-            restore(current, outcome: outcome, tick: tick)
+            restore(current, outcome: Self.committedOutcome(level: level, setting: state.setting), tick: tick)
         }
         return .success(state)
+    }
+
+    /// The outcome a commit gives at `setting` (shared by ``apply(_:)`` and ``restoreCheck(level:state:)``): the
+    /// judgement `PhasePrismCrystal.judge` mapped as solved → `solved`, impossible → `impossible`, any other →
+    /// `failedCommit` of it. Deterministic; cost one judgement.
+    private static func committedOutcome(level: PhasePrismLevel, setting: PrismSetting) -> PrismOutcome {
+        let judgement: PrismJudgement = PhasePrismCrystal.judge(level, setting)
+        switch judgement {
+        case .solved: return .solved
+        case .impossible: return .impossible
+        case .beadDim, .trapLit: return .failedCommit(judgement)
+        }
     }
 
     /// The current snapshot.
@@ -293,5 +304,165 @@ public struct PhasePrismPlay: Sendable, Equatable {
     private mutating func restore(_ snapshot: Snapshot, outcome: PrismOutcome, tick: Int) {
         state = PrismPlayState(levelFingerprint: state.levelFingerprint, setting: snapshot.setting,
                                moves: snapshot.moves, lastTick: tick, outcome: outcome)
+    }
+}
+
+// MARK: - Canonical text, inverse (R03-G08-08)
+
+// Feature R03-G08-08 T-R03G0808-009 (research D3; data-model.md; contracts/persistence.md). The save form stores the
+// outcome as its canonical text; `PrismOutcome(canonicalText:)` gives the outcome whose `canonicalText` is exactly the
+// given string and nil for any other string (an unknown word, a missing or extra field, a sign, a leading zero, a
+// non-decimal digit, an integer beyond `Int`, a double or edge space). Indices, layers, lanes and intensities are
+// never negative, so no sign is accepted. A `failedCommit` judgement the judge of the level would never give (for
+// example `failedCommit solved`) is still parsed here; the restore check refuses it as a status mismatch.
+
+extension PrismJudgement {
+    /// The judgement whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `solved`,
+    /// `impossible`, `beadDim:<packet>,<layer>,<lane>,<n>/<d>` or `trapLit:<trap>,<packet>,<n>/<d>`, integers decimal
+    /// with no sign and no leading zero ("0" itself allowed, ``CurriculumText/canonicalInteger(_:)``), no space.
+    /// Exact inverse of ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let judgement: PrismJudgement
+        switch canonicalText {
+        case "solved":
+            judgement = .solved
+        case "impossible":
+            judgement = .impossible
+        default:
+            let head: [Substring] = canonicalText.split(separator: ":", omittingEmptySubsequences: false)
+            guard head.count == 2 else { return nil }
+            let fields: [Substring] = head[1].split(separator: ",", omittingEmptySubsequences: false)
+            guard let last = fields.last else { return nil }
+            let ratio: [Substring] = last.split(separator: "/", omittingEmptySubsequences: false)
+            guard ratio.count == 2, let numerator = CurriculumText.canonicalInteger(ratio[0]),
+                  let denominator = CurriculumText.canonicalInteger(ratio[1]) else { return nil }
+            var values: [Int] = []
+            for field in fields.dropLast() {
+                guard let value = CurriculumText.canonicalInteger(field) else { return nil }
+                values.append(value)
+            }
+            switch head[0] {
+            case "beadDim":
+                guard values.count == 3 else { return nil }
+                judgement = .beadDim(packet: values[0], layer: values[1], lane: values[2], numerator: numerator,
+                                     denominator: denominator)
+            case "trapLit":
+                guard values.count == 2 else { return nil }
+                judgement = .trapLit(trap: values[0], packet: values[1], numerator: numerator,
+                                     denominator: denominator)
+            default:
+                return nil
+            }
+        }
+        guard judgement.canonicalText == canonicalText else { return nil }
+        self = judgement
+    }
+}
+
+extension PrismOutcome {
+    /// The outcome whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `open`, `solved`,
+    /// `impossible`, or `failedCommit ` (one space) followed by a judgement's text that
+    /// ``PrismJudgement/init(canonicalText:)`` reads. Exact inverse of ``canonicalText``. Deterministic; cost O(text
+    /// length).
+    public init?(canonicalText: String) {
+        let outcome: PrismOutcome
+        switch canonicalText {
+        case "open": outcome = .open
+        case "solved": outcome = .solved
+        case "impossible": outcome = .impossible
+        default:
+            let prefix: String = "failedCommit "
+            guard canonicalText.hasPrefix(prefix),
+                  let judgement = PrismJudgement(canonicalText: String(canonicalText.dropFirst(prefix.count))) else {
+                return nil
+            }
+            outcome = .failedCommit(judgement)
+        }
+        guard outcome.canonicalText == canonicalText else { return nil }
+        self = outcome
+    }
+}
+
+// MARK: - Restore (R03-G08-08)
+
+// Feature R03-G08-08 T-R03G0808-009 (research D3; spec clarification Q1; contracts/persistence.md). A play is restored
+// from a stored state only when the state is one the play can hold. Every snapshot the play holds is the start setting
+// followed by exactly `moves` ±1 dial turns on adjustable variables (undo and redo restore such snapshots; restart
+// returns to the start with 0 moves). On a ring of even size (a chamber's ring of 4; a packet with 2 or 4 allowed
+// harmonics) a walk of w turns ends at a distance d_i ≤ w with w − d_i even; only a ring of 3 (a packet with 3 allowed
+// harmonics) changes the parity: an odd excess needs d_p = 1 (excess 1 from w = 2), or d_p = 0 with an excess of at
+// least 3. So with d the dial distance from the start (`PhasePrismCrystal.dialSteps`) and m the moves, the setting is
+// held at m moves exactly when (a) the level has no adjustable variable and m = 0; (b) d ≤ m ≤ budget and m − d is
+// even; or (c) d ≤ m ≤ budget, m − d is odd, and some adjustable packet with 3 allowed harmonics has d_p = 1, or
+// d_p = 0 with m − d ≥ 3. A closed form; no search. Every move is an accepted step at its own tick and a commit comes
+// after them at a later tick, so lastTick ≥ m, and ≥ m + 1 when the outcome is not `open`. Then the outcome is `open`
+// or exactly the outcome the play's own commit rule (`committedOutcome(level:setting:)`, reused, not copied) gives at
+// that setting (else `statusMismatch`). The restored play's undo and redo lists start empty.
+
+extension PhasePrismPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PlayRestoreCheck/invalidPlay``), in order: the level fingerprint equals `level.fingerprint`; one phase per
+    /// chamber and one harmonic per packet; every phase in 0 … 3 (not reduced modulo 4) and a fixed chamber at its
+    /// start phase; every harmonic in its packet's allowed list (a one-harmonic packet thus at its start harmonic);
+    /// 0 ≤ moves ≤ budget and lastTick ≥ 0 (``PlayRestoreCheck/countersInRange(movesSpent:budget:lastTick:)``);
+    /// moves ≥ d = `PhasePrismCrystal.dialSteps` from the start setting, with the parity rule of the section comment
+    /// ((a) no adjustable variable: moves = 0; (b) moves − d even; (c) moves − d odd only with a 3-harmonic adjustable
+    /// packet at ring distance 1 from its start, or at distance 0 with moves − d ≥ 3); lastTick ≥ moves, and
+    /// lastTick ≥ moves + 1 when the outcome is not `open`. Then the outcome (``PlayRestoreCheck/statusMismatch``
+    /// otherwise): `open` is always valid; any other outcome must equal what a commit gives at the stored setting.
+    /// Deterministic; cost O(chambers + packets · |allowed|) plus the level fingerprint, plus one judgement for an
+    /// outcome other than `open`.
+    public static func restoreCheck(level: PhasePrismLevel, state: PrismPlayState) -> PlayRestoreCheck {
+        let setting: PrismSetting = state.setting
+        guard state.levelFingerprint == level.fingerprint, setting.phases.count == level.chambers.count,
+              setting.harmonics.count == level.packets.count else { return .invalidPlay }
+        for (index, chamber) in level.chambers.enumerated() {
+            let phase: Int = setting.phases[index]
+            guard phase >= 0 && phase <= 3 else { return .invalidPlay }
+            if !chamber.adjustable && phase != chamber.phase { return .invalidPlay }
+        }
+        for (index, packet) in level.packets.enumerated() where !packet.allowed.contains(setting.harmonics[index]) {
+            return .invalidPlay
+        }
+        let moves: Int = state.moves
+        guard PlayRestoreCheck.countersInRange(movesSpent: moves, budget: level.budget, lastTick: state.lastTick),
+              let distance = PhasePrismCrystal.dialSteps(level, from: level.startSetting, to: setting),
+              moves >= distance, reachable(level: level, setting: setting, moves: moves, distance: distance),
+              state.lastTick >= moves else { return .invalidPlay }
+        if state.outcome != .open && state.lastTick <= moves { return .invalidPlay }
+        return PlayRestoreCheck.status(state.outcome, playing: .open) {
+            committedOutcome(level: level, setting: setting)
+        }
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PlayRestoreCheck/valid``. The state is kept exactly as given, its last tick included, and the undo and redo
+    /// lists start empty (the history before the save is not kept), so an undo or redo right after a restore is
+    /// refused, and an action with a tick at or below `state.lastTick` is refused as a stale tick, as in any play.
+    /// Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: PhasePrismLevel, restoring state: PrismPlayState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
+    }
+
+    /// The parity rule of the section comment, given `moves ≥ distance` and a setting whose values passed the range
+    /// checks: (a) with no adjustable chamber and no adjustable packet only 0 moves; (b) an even excess
+    /// `moves − distance`; (c) an odd excess only with an adjustable packet of 3 allowed harmonics whose ring distance
+    /// from its start harmonic is 1, or 0 with an excess of at least 3. Deterministic; cost O(chambers + packets ·
+    /// |allowed|).
+    private static func reachable(level: PhasePrismLevel, setting: PrismSetting, moves: Int,
+                                  distance: Int) -> Bool {
+        let adjustable: Bool = level.chambers.contains { $0.adjustable } || level.packets.contains { $0.isAdjustable }
+        guard adjustable else { return moves == 0 }
+        let excess: Int = moves - distance
+        if excess % 2 == 0 { return true }
+        for (index, packet) in level.packets.enumerated() where packet.isAdjustable && packet.allowed.count == 3 {
+            guard let start = packet.allowed.firstIndex(of: packet.harmonic),
+                  let end = packet.allowed.firstIndex(of: setting.harmonics[index]) else { continue }
+            let ring: Int = RingTurns.distance(from: start, to: end, count: 3)
+            if ring == 1 || (ring == 0 && excess >= 3) { return true }
+        }
+        return false
     }
 }
