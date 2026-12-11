@@ -81,6 +81,10 @@ Rules:
   `judgement == judge(level, setting).canonicalText`.
 - **Light:** one sphere per facet with a non-zero numerator, none on a dark facet.
 - **Equality:** a cache snapshot equals `compile` for the same inputs; compiling never changes the play state.
+- **Digest:** header "pp-scene 1", "<tier> <detail row>", one line per part "<kind> <index> <mesh digest> <records>"
+  and a closing "judgement <text>" line (implement-log I2, converge T-023).
+- **Cache:** the frame, rings and cages once per row; a chamber part once per (row, chamber, dial); a source part once
+  per (row, packet, harmonic); the light parts per snapshot (research D7, converge T-022).
 
 ## PhasePrismGeometryDrawing.swift (iOS, agent C)
 

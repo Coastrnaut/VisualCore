@@ -288,12 +288,12 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   record it, and MUST refuse with `.budget` if the last row does not fit. Light beads, rings, cages, chamber marks and
   parts are never dropped.
 - **FR-R03G0804-009**: Every part MUST pass the shared mesh validation with closure required.
-- **FR-R03G0804-010**: Meshes that depend only on the level and detail row (frame, rings, cages, each chamber's body
-  and arm marks, each source's body) MUST be built once and reused; a setting change MUST rebuild only the changed
-  chambers' pointers, the changed sources' marks and the light parts, and the records MUST be read from the crystal
-  per snapshot.
-- **FR-R03G0804-011**: The scene digest MUST be the SHA-256 of a header (scene schema, tier, detail row) and each
-  part's kind, index, mesh digest and records in order, and MUST be equal on the host, iOS 27.2 and iOS 26.5.
+- **FR-R03G0804-010**: Meshes that depend only on the level and detail row (frame, rings, cages) MUST be built once
+  and reused; a chamber part MUST be built once per (row, chamber, dial) and a source part once per (row, packet,
+  harmonic), so a setting change builds only the parts of keys not seen before plus the light parts (research D7,
+  converge T-022), and the records MUST be read from the crystal per snapshot.
+- **FR-R03G0804-011**: The scene digest MUST be the SHA-256 of a header (scene schema, tier, detail row), each
+  part's kind, index, mesh digest and records in order, and a closing judgement line (converge T-023), and MUST be equal on the host, iOS 27.2 and iOS 26.5.
   Compiling or drawing a scene MUST NOT change the play state. GPU copies MUST belong to the GL context that made
   them, MUST be released on a memory warning or context loss and rebuilt from the CPU scene, and a failure MUST be
   reported with its reason with nothing partial drawn, through the shared `PartMeshDrawing`; the stills' coverage

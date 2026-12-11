@@ -1567,6 +1567,67 @@ struct PhasePrismSceneTests {
         #expect(play.level.fingerprint == levelFingerprint, "the level fingerprint is unchanged")
     }
 
+    /// T-R03G0804-022 (FR-R03G0804-010, research D7): after one dial step of the first adjustable chamber of pp-061,
+    /// the cache builds exactly one chamber part (the new (row, chamber, dial) key) and every other chamber part keeps
+    /// its mesh digest.
+    @Test func unchangedChamberPartIsReused() throws {
+        let curriculum: PrismCurriculum = try Self.catalog()
+        var chosen: Entry? = nil
+        for entry in curriculum.entries where entry.level.id == "pp-061" {
+            chosen = entry
+        }
+        guard let entry = chosen else {
+            Issue.record("pp-061 is missing")
+            return
+        }
+        let level: Level = entry.level
+        var target: Int = -1
+        for (index, chamber) in level.chambers.enumerated() where chamber.adjustable && target < 0 {
+            target = index
+        }
+        #expect(target >= 0, "pp-061 has an adjustable chamber")
+        if target < 0 { return }
+        let start: PrismSetting = level.startSetting
+        var phases: [Int] = start.phases
+        phases[target] = (phases[target] + 1) % 4
+        let stepped: PrismSetting = PrismSetting(phases: phases, harmonics: start.harmonics)
+        var cache: PrismSceneCache = PrismSceneCache(level: level)
+        let before: Snapshot = try cache.snapshot(setting: start, tier: 0)
+        let builds: Int = cache.chamberBuilds
+        let after: Snapshot = try cache.snapshot(setting: stepped, tier: 0)
+        #expect(cache.chamberBuilds == builds + 1, "exactly one new chamber part")
+        var compared: Int = 0
+        for index in 0..<min(before.parts.count, after.parts.count) {
+            let old: PrismScenePart = before.parts[index]
+            let new: PrismScenePart = after.parts[index]
+            guard old.kind == .chamber, new.kind == .chamber else { continue }
+            if old.index == target {
+                #expect(old.mesh.digest != new.mesh.digest, "the stepped chamber's pointer turns")
+            } else {
+                #expect(old.mesh.digest == new.mesh.digest, "chamber \(old.index) keeps its mesh")
+                compared += 1
+            }
+        }
+        #expect(compared == level.chambers.count - 1)
+    }
+
+    /// T-R03G0804-023 (FR-R03G0804-011): the closing judgement line of the digest separates a `certifiedImpossible`
+    /// level from its physical twin, whose parts are equal.
+    @Test func impossibleLevelDigestsApart() throws {
+        let impossible: Level = try Self.impossibleLevel()
+        let twin: Level = try Level(id: impossible.id, lanes: impossible.lanes, layers: impossible.layers,
+                                    chambers: impossible.chambers, packets: impossible.packets,
+                                    traps: impossible.traps, budget: impossible.budget, certifiedImpossible: false)
+        let setting: PrismSetting = impossible.startSetting
+        let a: Snapshot = try SceneCompiler.compile(impossible, setting: setting, tier: 0)
+        let b: Snapshot = try SceneCompiler.compile(twin, setting: setting, tier: 0)
+        #expect(a.parts == b.parts, "the light is physical: equal parts")
+        #expect(a.lights == b.lights, "equal light records")
+        #expect(a.judgement != b.judgement, "the judgements differ")
+        #expect(a.digest != b.digest, "the digests differ")
+        print("PROBE scene-judgement impossible \(a.judgement) twin \(b.judgement)")
+    }
+
     @Test func cacheEqualsCompileAndReuses() throws {
         let curriculum: PrismCurriculum = try Self.catalog()
         // pp-061, or the first later level whose moves number at least 3.
