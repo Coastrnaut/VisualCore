@@ -215,12 +215,12 @@
   2. It writes a dial selection, a crest selection and a pending preview for pw-001, pw-041 and pw-081 under
      `docs/apps/polar-waveglass/stills-input/ios27|ios26/`, with `SHA256SUMS`.
   3. `compare_stills.py` allows at most 2/255 (SC-008). — Verified 2026-12-11: stills-27 and stills-26 exit 0 wrote 9 stills each (dial, crest, preview of pw-001, pw-041, pw-081) to docs/apps/polar-waveglass/stills-input/ios27|ios26 with SHA256SUMS (identical on both runtimes); stills-compare exit 0, worst 0/255.
-- [ ] T-R03G0906-027 (lead) Docs:
+- [X] T-R03G0906-027 (lead) Docs:
   - README: the R03-G09 row and the date;
   - the VisualCore package README: the lift;
   - `docs/automatedtesting.md`: the entry and Last updated;
   - contract and data-model.md updated to the implemented names;
-  - API baseline, documented API per changed folder, and package manifests of the changed games.
+  - API baseline, documented API per changed folder, and package manifests of the changed games. — Verified 2026-12-11: README R03-G09 row (R03-G09-06 sentence, interaction spec link) and the round-three count 86; VisualCore README lift paragraph; docs/automatedtesting.md entry and Last updated; contract and data model at the implemented names; api exit 0; docs-api-visualcorescenes, docs-api-phaseprism-scene, docs-api-polarwaveglass-scene and -experience exit 0; Phase Prism manifest PASS (Polar Waveglass has no package manifest yet).
 - [ ] T-R03G0906-028 (lead) Closing checks: VisualCore tests (host), ci-local half b, docs, script tests alone,
   `validate_autocreator.py`, and `build_catalog.py --check` last.
 - [ ] T-R03G0906-029 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
