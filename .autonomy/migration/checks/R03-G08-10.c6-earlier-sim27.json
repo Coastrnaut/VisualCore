@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--result-name",
+    "g0810-c6-earlier-sim27",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithPresenterTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithFaultTests",
+    "BesselFountainExperienceTests/BesselFountainPresenterTests",
+    "BesselFountainExperienceTests/BesselFountainFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --result-name g0810-c6-earlier-sim27 --only-testing GradientLocksmithExperienceTests/GradientLocksmithPresenterTests GradientLocksmithExperienceTests/GradientLocksmithFaultTests BesselFountainExperienceTests/BesselFountainPresenterTests BesselFountainExperienceTests/BesselFountainFaultTests",
+  "elapsed_seconds": 22.734,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:46:03+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.c6-earlier-sim27.log",
+  "log_sha256": "61ce8618922676c345cfedb3b0a1e5a63e1cd016141baf392ed80c1232295d8f",
+  "name": "c6-earlier-sim27",
+  "started": "2026-12-11T10:45:40+00:00",
+  "timed_out": false
+}

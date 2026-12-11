@@ -414,6 +414,23 @@ None: no constitution deviation.
   signature (18 programs, 20 pinned sources) stated in spec "Identity" and unchanged. Devices: none before
   ImplementationLock-100 (T-037 [device] only), D1 → D2 → D3, D3 stays on iPadOS 26.5. Money: no ads, tracking,
   store code. Hygiene: lines ≤ 120, LF, no absolute user path, e-mail-like string or UUID; task ids unchanged.
+- A19 (implement round 1, 2026-12-11; Phase Prism's tick rule): Phase Prism's play refuses an action whose tick is
+  not above its last (`staleTick`, `PhasePrismPlay.swift:234`, `lastTick` 0 at the opening; every earlier game
+  refuses only a tick below it). In the scenarios (T-030) the Gesture analog therefore plays the witness one step
+  apart (`gap: max(gap, 1)`, the closest the rule allows), the Rejection scenario idles one step before the play
+  refusals so that each reaches its own rule, and the Failure rows' last refusal is the full rule code
+  `action.rule.r03-g08.budgetExhausted`. C2 names the scenario in all three texts ("<scenario> lacks <code>",
+  "<scenario> accepts an action", "<scenario> missing"; contracts/api.md). The adoption tasks T-013 and T-014 keep
+  every issue text byte-equal, now recorded by C3; T-020's fault tests run on pp-001, as Bessel Fountain's do.
+- A20 (implement round 1, 2026-12-11; new lift C6): the presenter and fault suites of T-019 and T-020 failed 23 of 29
+  tests on iOS 27.2 and 26.5 with `staleTick`: the shared kit sent several actions within one engine step, which
+  the app's frames never do. Lift C6 in VisualCoreRendering: `ExperienceShellKit.actionGap` (init parameter, default
+  0, clamped 0 … 1,000) runs that many engine steps before each action of `send` and `bareDigest`, and
+  `step(_:)` before any other send; `ExperienceShell.run(steps:)` (debug and automation builds) runs steps and
+  refreshes the port's summary without a new revision; `ExperiencePortForwarder.beforeEach` and
+  `FaultChecks.pointerActions(…, beforeEach:)` call a hook per action and per event; `PresenterChecks.moveAndBack`
+  steps before its port send. Every earlier game keeps the gap 0 and sends exactly as before; Phase Prism's kit
+  passes 1. Tests: `ExperienceShellKitGapTests` (6). The rule and the scenarios are unchanged.
 - Coverage: FR-001 T-025; FR-002 T-018, T-021, T-022; FR-003 T-018, T-025, T-027; FR-004 T-019, T-021, T-024;
   FR-005 T-020, T-029 … T-031; FR-006 T-026; FR-007 T-032, T-033; FR-008 T-023, T-032, T-033; FR-009 T-034; FR-010
   T-035; FR-011 T-027, T-028; FR-012 T-003 … T-017, T-040, T-042, T-044. SC-001 T-028; SC-002 T-029, T-031; SC-003

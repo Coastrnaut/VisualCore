@@ -6,6 +6,9 @@
 // module, so it imports no test framework: an issue is handed to the kit's `record` closure with the text the
 // games' `#expect` calls used, and a failed precondition (`#require` in the games) throws an
 // `ExperienceShellKitFailure` with the games' text. No clock, no random source.
+// Feature R03-G08-10 (lift C6, analysis A20): `actionGap`, the engine steps run before each action the kit sends
+// (`send`, `bareDigest`, `step`), 0 by default, so every earlier game sends as before; Phase Prism's play takes one
+// action per tick, a tick after its last (`staleTick` otherwise, R03-G08-01), and passes 1, as the app's frames do.
 import Foundation
 import UIKit
 import VisualCoreExperience
@@ -63,6 +66,9 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
     public let frameAttempts: Int
     /// Where issues go: callers pass `{ Issue.record(Comment(rawValue: $0)) }` or `{ XCTFail($0) }`.
     public let record: (String) -> Void
+    /// The engine steps run before each action the kit sends (0 in every game before Phase Prism; 1 there, whose
+    /// play refuses a second action at the same tick). Range: 0 … 1,000.
+    public let actionGap: Int
 
     private let catalogID: ExperienceID?
     private let name: String
@@ -71,9 +77,10 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
 
     /// A kit for the experience `id` (nil only when the game's id text were malformed) named `name` in the
     /// "<name>.id is nil" failure, with `levelID` reading the open level of a core, `record` receiving issues and
-    /// `make` the game's factory. Cost: O(1).
+    /// `make` the game's factory; `actionGap` steps run before each action the kit sends (clamped to 0 … 1,000).
+    /// Cost: O(1).
     public init(id: ExperienceID?, name: String, seed: UInt64 = 0, edge: Int = 96, liveEdge: Double = 128,
-                frameAttempts: Int = 8, levelID: @escaping (P.Core) -> String,
+                frameAttempts: Int = 8, actionGap: Int = 0, levelID: @escaping (P.Core) -> String,
                 record: @escaping (String) -> Void, make: @escaping Factory) {
         self.catalogID = id
         self.name = name
@@ -81,6 +88,7 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
         self.edge = edge
         self.liveEdge = liveEdge
         self.frameAttempts = frameAttempts
+        self.actionGap = min(max(actionGap, 0), 1_000)
         self.level = levelID
         self.record = record
         self.factory = make
@@ -130,6 +138,7 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
         try await engine.prepare(seed: seed)
         try engine.activate()
         for item in controls {
+            if actionGap > 0 { try engine.run(steps: actionGap) }
             let result: ActionResult = engine.handle(control: item.control, values: item.values)
             if result != .accepted { record("bare \(item.control) \(item.values): \(result.code)") }
         }
@@ -140,9 +149,18 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
     /// gave <code>". Cost: the actions.
     public func send(_ shell: Shell, _ controls: [Control], label: String) {
         for item in controls {
+            step(shell)
             let result: ActionResult = shell.handle(control: item.control, values: item.values)
             if result != .accepted { record("\(label): \(item.control) \(item.values) gave \(result.code)") }
         }
+    }
+
+    /// Runs ``actionGap`` engine steps on `shell` (`ExperienceShell.run(steps:)`, no new port revision); nothing when
+    /// the gap is 0 or the shell is not active. Call it before an action sent past the kit (the port, a panel
+    /// button). Cost: the steps.
+    public func step(_ shell: Shell) {
+        guard actionGap > 0, shell.state == .active else { return }
+        try? shell.run(steps: actionGap)
     }
 
     /// The `ExperienceError` that `body` throws; nil when it throws nothing or something else. Cost: `body`'s.

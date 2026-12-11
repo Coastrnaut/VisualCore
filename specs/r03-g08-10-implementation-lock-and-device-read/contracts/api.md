@@ -72,6 +72,19 @@ never drops or duplicates a move (a unit test checks the output is a permutation
 implement (amendments recorded in research and tasks); the behaviour and the byte-identical guards are as research.md R2
 states.
 
+C6 (implement round 1; plan.md A20), VisualCoreExperienceHost, debug and automation builds only:
+
+```swift
+// ExperienceShellKit.swift: steps before each action the kit sends (0 = as before; Phase Prism passes 1).
+public let actionGap: Int                                  // init(…, frameAttempts:, actionGap: Int = 0, levelID:, …)
+public func step(_ shell: Shell)                           // actionGap steps while active, no port revision
+// ExperienceShell.swift: steps as frames would; the summary refreshed without a new revision.
+public func run(steps: Int) throws(ExperienceError)
+// FaultChecks.swift / FaultChecks+HeldDrag.swift: a hook per action, per pointer event (nil: nothing).
+public var beforeEach: (@MainActor () -> Void)?            // ExperiencePortForwarder
+public static func pointerActions<P>(_ shell:, _ events:, viewSize:, beforeEach: (@MainActor () -> Void)? = nil) -> Int
+```
+
 ## Phase Prism (new)
 
 ```swift

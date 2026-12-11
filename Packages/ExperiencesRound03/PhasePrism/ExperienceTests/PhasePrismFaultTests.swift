@@ -158,6 +158,7 @@ import VisualCoreUI
         let forwarder: Forwarder = view.layOutForwarding(
             to: shell.port, size: Self.viewSize, map: PhasePrismPresenter.control(for:),
             actions: { (output: PrismInteractionOutput) -> [PhasePrismAction] in output.actions })
+        forwarder.beforeEach = { PrismShellTest.kit.step(shell) }
         view.update(level: core.play.level, snapshot: fixture.snapshot, state: core.playState)
         return (view, forwarder)
     }
@@ -181,7 +182,8 @@ import VisualCoreUI
 
     /// Hands `events` to the shell's canvas; the accepted actions it caused (`FaultChecks.pointerActions`).
     static func pointer(_ shell: PrismShellTest.Shell, _ events: [PointerEvent]) -> Int {
-        FaultChecks.pointerActions(shell, events, viewSize: Self.viewSize)
+        FaultChecks.pointerActions(shell, events, viewSize: Self.viewSize,
+                                   beforeEach: { PrismShellTest.kit.step(shell) })
     }
 
     /// The sweep of f's dial (pp-001's first witness move) at the authored camera: the touch-down point (a view

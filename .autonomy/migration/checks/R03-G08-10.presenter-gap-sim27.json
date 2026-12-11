@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--result-name",
+    "g0810-presenter-gap-sim27",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismPresenterTests",
+    "PhasePrismExperienceTests/PhasePrismFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --result-name g0810-presenter-gap-sim27 --only-testing PhasePrismExperienceTests/PhasePrismPresenterTests PhasePrismExperienceTests/PhasePrismFaultTests",
+  "elapsed_seconds": 17.657,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:40:02+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.presenter-gap-sim27.log",
+  "log_sha256": "5822d5f3c96e31619437839635f40bec805087478158a4ef6530d0038a89b194",
+  "name": "presenter-gap-sim27",
+  "started": "2026-12-11T10:39:44+00:00",
+  "timed_out": false
+}

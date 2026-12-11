@@ -414,6 +414,9 @@ public final class ExperiencePortForwarder<Action> {
     public private(set) var results: [ActionResult] = []
 
     private let map: @MainActor (Action) -> Control
+    /// Run before each action is sent (nil: nothing): a game whose play takes one action per tick passes its kit's
+    /// `step` of the shell (R03-G08-10 lift C6).
+    public var beforeEach: (@MainActor () -> Void)?
 
     /// A forwarder to `port` that turns each action into a control with `map`. Cost: O(1).
     public init(port: ExperienceActionPort, map: @escaping @MainActor (Action) -> Control) {
@@ -427,6 +430,7 @@ public final class ExperiencePortForwarder<Action> {
         for action in actions {
             let control: Control = map(action)
             sent.append(Self.text(control))
+            beforeEach?()
             results.append(port.send(control.control, control.values))
         }
     }

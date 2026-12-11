@@ -37,8 +37,10 @@ import VisualCoreTestSupport
     /// One control and its values.
     typealias Control = Kit.Control
 
-    /// The shell kit: the tests' factory, seed 0, issues recorded through Swift Testing.
-    static let kit: Kit = Kit(id: PhasePrismExperience.id, name: "PhasePrismExperience",
+    /// The shell kit: the tests' factory, seed 0, issues recorded through Swift Testing; one engine step before each
+    /// action it sends (`actionGap` 1: the play takes one action per tick, a tick after its last, as the app's frames
+    /// give it; R03-G08-10 lift C6).
+    static let kit: Kit = Kit(id: PhasePrismExperience.id, name: "PhasePrismExperience", actionGap: 1,
                               levelID: { (core: PhasePrismExperienceCore) -> String in core.levelID },
                               record: { (text: String) in Issue.record(Comment(rawValue: text)) },
                               make: { (id: ExperienceID, reduceMotion: Bool, reduceFlashing: Bool) -> Shell in

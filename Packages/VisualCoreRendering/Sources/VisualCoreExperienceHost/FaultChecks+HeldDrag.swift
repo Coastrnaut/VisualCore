@@ -134,12 +134,16 @@ extension FaultChecks {
         return count
     }
 
-    /// Hands `events` to the shell's canvas (`handlePointer`, view size `viewSize` points) in order; the actions
-    /// the engine accepted meanwhile (0 when the shell is not active). Cost: O(n) plus the presenter's pointer cost.
+    /// Hands `events` to the shell's canvas (`handlePointer`, view size `viewSize` points) in order, running
+    /// `beforeEach` (nil: nothing; a kit's `step`, R03-G08-10 lift C6) before each; the actions the engine accepted
+    /// meanwhile (0 when the shell is not active). Cost: O(n) plus the presenter's pointer cost.
     public static func pointerActions<P>(_ shell: ExperienceShell<P>, _ events: [PointerEvent],
-                                         viewSize: Vec2) -> Int {
+                                         viewSize: Vec2, beforeEach: (@MainActor () -> Void)? = nil) -> Int {
         let before: Int = shell.engine.acceptedActions
-        for event in events { shell.handlePointer(event, viewSize: viewSize) }
+        for event in events {
+            beforeEach?()
+            shell.handlePointer(event, viewSize: viewSize)
+        }
         return shell.engine.acceptedActions - before
     }
 }

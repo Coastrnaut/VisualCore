@@ -113,6 +113,7 @@ import VisualCoreTestSupport
         #expect(presenter.mirror.pickedChamber == nil, "nothing chosen at the opening")
         #expect(presenter.mirror.pickedText == PhasePrismPresenter.nothingChosenText)
         let quietRevision: Int = shell.port.revision
+        kit.step(shell)
         presenter.stepPicked(dial: .phase, direction: first.direction)
         #expect(shell.port.revision == quietRevision, "a step without a choice sends nothing")
         #expect(try kit.digest(shell) == opening, "a step without a choice keeps the digest")
@@ -130,6 +131,7 @@ import VisualCoreTestSupport
         #expect(up.control == "prism.phase" && up.values == [Double(chamber), Double(first.direction)],
                 "f as the panel's step: \(up.control) \(up.values)")
         let revision: Int = shell.port.revision
+        kit.step(shell)
         presenter.stepPicked(dial: .phase, direction: first.direction)
         #expect(shell.port.revision == revision + 1, "one revision for the first step")
         let stepped: String = try kit.digest(shell)
@@ -144,6 +146,7 @@ import VisualCoreTestSupport
         // The opposite step brings the chosen chamber back.
         let down: PrismShellTest.Control = try PrismShellTest.back(up)
         let downRevision: Int = shell.port.revision
+        kit.step(shell)
         presenter.stepPicked(dial: .phase, direction: -first.direction)
         #expect(shell.port.revision == downRevision + 1, "one revision for the opposite step")
         let back: String = try kit.digest(shell)

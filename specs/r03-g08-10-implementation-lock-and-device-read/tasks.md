@@ -238,7 +238,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   digest or text change (FR-R03G0810-002, 003; research R4, R10). Assert: the example restores to a core whose digest
   equals a fresh preparation's at seed 0 (proved in T-029). Check: `package-deps` (T-022), `host-scenarios` (T-031).
   Needs: T-001.
-- [ ] T-R03G0810-019 [P] [US1] (agent H) `PhasePrismShellTest.swift` (the kit, `openingID` "pp-001", `nudge`
+- [X] T-R03G0810-019 [P] [US1] (agent H) `PhasePrismShellTest.swift` (the kit, `openingID` "pp-001", `nudge`
   `prism.phase [0, 1]` and `back` `[0, -1]`, `witness(n)` from the entry's `moves` plus `play.commit`, `win`) and
   `PhasePrismPresenterTests.swift` (write first, on the kits): prepare seed 0, activate, one frame non-blank with the
   two backdrop probes "dark"; panel buttons choose chamber 1 and turn Phase + (digest changes as the core's);
@@ -249,15 +249,15 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   probeValues: PhasePrismPresenter.probeValues)` plus the first control `prism.phase [0, 1]`; suite
   `PhasePrismPresenterMemoryTests`: 12 open/close cycles through `PresenterChecks.memoryCycles`, growth under 2 MiB,
   bound applied only with `PHASE_PRISM_MEMORY_ISOLATED` (FR-R03G0810-004; SC-R03G0810-003). Fixture: seed 0, pp-001.
-  Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-024). Needs: T-010 (C3).
-- [ ] T-R03G0810-020 [P] [US1] (agent I) `PhasePrismFaultTests.swift` on `FaultChecks`: the shared bodies,
+  Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-024). Needs: T-010 (C3). — Verified 2026-12-11: PrismShellTest (kit with actionGap 1, lift C6, plan A20) and PhasePrismPresenterTests incl. PhasePrismPresenterMemoryTests; sim27-presenter-2 and sim26-presenter-2 exit 0 (29 presenter and fault tests each), memory exit 0 (growth -196584 < 2097152, isolated)
+- [X] T-R03G0810-020 [P] [US1] (agent I) `PhasePrismFaultTests.swift` on `FaultChecks`: the shared bodies,
   `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff`, and one test per remaining GL-side fault kind of
   F001 … F050 (EGL context recreation, rapid pause/resume, memory warning mid-frame, rotation, tier change and the
   rest, as the archived cases name them), each named after its case ids, seed 0, on level (f − 1) mod 5 + 1, digest
   unchanged and the drawing recovered or a typed failure shown (FR-R03G0810-005). Assert: no test sleeps or reads a
   clock; every case id F001 … F050 appears in exactly one test name or its list. Check: `sim27-presenter`,
-  `sim26-presenter` (T-024). Needs: T-019 (shell test types).
-- [ ] T-R03G0810-021 [P] [US1] (agent G) `PhasePrismPresenter.swift` per research R7 on the shared pieces unchanged
+  `sim26-presenter` (T-024). Needs: T-019 (shell test types). — Verified 2026-12-11: PhasePrismFaultTests, every case id F001 ... F050 named once, all on pp-001 as Bessel Fountain's (plan A19), forwarder and pointer steps through C6; sim27-presenter-2 and sim26-presenter-2 exit 0
+- [X] T-R03G0810-021 [P] [US1] (agent G) `PhasePrismPresenter.swift` per research R7 on the shared pieces unchanged
   (`LitEffectSlot<PhasePrismLitDrawing>` with B1's five frame steps and `requiresLitFrame` true, `WarmProgramSet`
   over the 18 programs of `PhasePrismShaders.programOrder` warmed in `setup`, `TierSnapshotCache`,
   `LevelSceneCacheSlot`, `PuzzleStatusMirror`, `PuzzlePanelScaffold` prefix "pp." with chamber and packet pickers as
@@ -267,7 +267,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   fallback to `PhasePrismGeometryDrawing` with no probe; every GL object released in `teardown` and `shedCaches`) and
   `PhasePrismExperience.swift` (`id` `r03-g08.phase-prism`, public `make(id:storage:reduceMotion:reduceFlashing:)
   -> any Experience`, internal `make` returning `ExperienceShell<PhasePrismPresenter>`) (FR-R03G0810-002, 004). No
-  drawing, view, shader or core file changes. Check: T-024. Needs: T-012.
+  drawing, view, shader or core file changes. Check: T-024. Needs: T-012. — Verified 2026-12-11: PhasePrismPresenter.swift and PhasePrismExperience.swift installed unchanged from the draft; package-deps exit 0; first frame pp-001 with both backdrop probes, fallback declares no probe, memory warning 46 -> 16 live objects, zero after close
 - [X] T-R03G0810-022 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismExperience` and
   `PhasePrismExperienceTests` gain `.product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
   condition: .when(platforms: [.iOS]))` (research R7; as `6fadcf2be`); no target or product added. Install T-018,
@@ -285,12 +285,12 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   three simulator runs, the experience id, both memory suites, `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`; analysis
   A4). Run before any simulator run that uses the settings (T-024). Check: `--name regression-settings` (`python3
   scripts/test_scripts.py PhasePrismRegressionTests`) exit 0; the full script tests run in T-038. Needs: T-017. — Verified 2026-12-11: settings in Bessel Fountain's shape (extra run Presenter+Fault, memory suites Memory+PresenterMemory, experience r03-g08.phase-prism, parts with package); test renamed; regression-settings exit 0 (8 tests)
-- [ ] T-R03G0810-024 [US1] (lead) Install T-019, T-020; in parallel `--name sim27-presenter` (`python3
+- [X] T-R03G0810-024 [US1] (lead) Install T-019, T-020; in parallel `--name sim27-presenter` (`python3
   scripts/phase_prism_regression.py --only sim27`) and `--name sim26-presenter` (`--only sim26`) exit 0 (the
   presenter run included); then alone `--name memory` (`--only memory`, isolated) exit 0. Assert: 0 failures; the
   forced-fallback test declares no probe; zero live GL objects after each close; growth < 2,097,152 bytes over 12
   cycles; no golden still or pin changes (`git status --short` lists none) (SC-R03G0810-003). Needs: T-022, T-023,
-  T-019, T-020.
+  T-019, T-020. — Verified 2026-12-11: first attempt sim27-presenter / sim26-presenter exit 1 (23 staleTick failures: the kit sent several actions per engine step), fixed by lift C6 (plan A20, ExperienceShellKitGapTests 6 in shared-rendering-gap exit 0, earlier presenters unchanged: c6-earlier-sim27 exit 0, PROBE set equal); sim27-presenter-2 and sim26-presenter-2 exit 0 (4 + 210 + 140 + 29 tests), memory exit 0; no still or pin changed
 - [ ] T-R03G0810-025 [US1] (lead) Link and register: `project.yml` gains products `PhasePrismCore`,
   `PhasePrismScene`, `PhasePrismExperience` after the Bessel Fountain entries; `--name xcodegen` (`xcodegen
   generate`) exit 0; `ExperienceRegistry.swift`: the imports, `fileprivate static var phasePrism` (examples

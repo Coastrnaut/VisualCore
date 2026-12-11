@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--result-name",
+    "g0810-rendering-gap",
+    "--only-testing",
+    "VisualCoreExperienceHostTests/ExperienceShellKitGapTests",
+    "VisualCoreExperienceHostTests/PresenterChecksWinTests",
+    "VisualCoreExperienceHostTests/PresenterChecksMoveTests",
+    "VisualCoreExperienceHostTests/FaultChecksHeldDragTests",
+    "VisualCoreExperienceHostTests/ExperienceShellKitTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test --destination sim-27.2 --result-name g0810-rendering-gap --only-testing VisualCoreExperienceHostTests/ExperienceShellKitGapTests VisualCoreExperienceHostTests/PresenterChecksWinTests VisualCoreExperienceHostTests/PresenterChecksMoveTests VisualCoreExperienceHostTests/FaultChecksHeldDragTests VisualCoreExperienceHostTests/ExperienceShellKitTests",
+  "elapsed_seconds": 6.923,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:40:55+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.shared-rendering-gap.log",
+  "log_sha256": "be805694ea0400ec228426df91147dde28fa0f1386678685826aaf47b8200c15",
+  "name": "shared-rendering-gap",
+  "started": "2026-12-11T10:40:48+00:00",
+  "timed_out": false
+}

@@ -1770,6 +1770,7 @@ VisualCoreExperienceHost | func | public func resume() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func retry() async -> SessionOpenResult
 VisualCoreExperienceHost | func | public func run(_ scenario: ExperienceScenario) -> ExperienceScenarioResult
 VisualCoreExperienceHost | func | public func run(_ spec: ScenarioSpec, request: RequestMaker, phase: ScenarioPhase = .single,
+VisualCoreExperienceHost | func | public func run(steps: Int) throws(ExperienceError)
 VisualCoreExperienceHost | func | public func runScenario(_ scenario: ExperienceScenario) -> ExperienceScenarioResult
 VisualCoreExperienceHost | func | public func say(_ text: String)
 VisualCoreExperienceHost | func | public func send(_ control: String, _ values: [Double] = []) -> ActionResult
@@ -1781,6 +1782,7 @@ VisualCoreExperienceHost | func | public func setScenePhase(_ phase: ScenePhaseI
 VisualCoreExperienceHost | func | public func shedCaches()
 VisualCoreExperienceHost | func | public func shedCaches() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func snapshot() throws(ExperienceError) -> ExperienceSnapshot
+VisualCoreExperienceHost | func | public func step(_ shell: Shell)
 VisualCoreExperienceHost | func | public func still(_ host: RenderHost, width: Int? = nil, height: Int? = nil) throws -> StillImage
 VisualCoreExperienceHost | func | public func suspend() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func win(_ shell: Shell, _ number: Int, solvedCode: String,
@@ -1842,6 +1844,7 @@ VisualCoreExperienceHost | init | public init(text: String, onBack: @escaping @M
 VisualCoreExperienceHost | init | public init(timed: @escaping @MainActor @Sendable (Int, Int, Double) throws(OffscreenRenderError) -> StillImage)
 VisualCoreExperienceHost | init | public init(title: String, detail: String, code: String,
 VisualCoreExperienceHost | let | public let accessibilityPrefix: String
+VisualCoreExperienceHost | let | public let actionGap: Int
 VisualCoreExperienceHost | let | public let commands: [Command]
 VisualCoreExperienceHost | let | public let control: Control
 VisualCoreExperienceHost | let | public let edge: Int
@@ -1927,6 +1930,7 @@ VisualCoreExperienceHost | var | public private(set) var state: SessionState
 VisualCoreExperienceHost | var | public private(set) var summary: String
 VisualCoreExperienceHost | var | public private(set) weak var port: ExperienceActionPort?
 VisualCoreExperienceHost | var | public var accessibilitySummary: String
+VisualCoreExperienceHost | var | public var beforeEach: (@MainActor () -> Void)?
 VisualCoreExperienceHost | var | public var body: some View
 VisualCoreExperienceHost | var | public var budget: ResourceBudget
 VisualCoreExperienceHost | var | public var canvasOverlay: AnyView?

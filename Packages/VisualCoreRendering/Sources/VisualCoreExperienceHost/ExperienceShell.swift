@@ -202,6 +202,14 @@ public final class ExperienceShell<Presenter: ExperiencePresenter>: Experience {
     public func runScenario(_ scenario: ExperienceScenario) -> ExperienceScenarioResult {
         run(scenario)
     }
+
+    /// Runs `steps` fixed steps without the clock (a negative count is 0), as frames would; the port's summary is
+    /// refreshed without a new revision, since time alone is no action (the action gap of `ExperienceShellKit`,
+    /// R03-G08-10 lift C6). Legal only while active. Not part of release builds. Cost: the steps.
+    public func run(steps: Int) throws(ExperienceError) {
+        try engine.run(steps: steps)
+        port.setSummary(accessibilitySummary)
+    }
     #endif
 
     /// Hands a canvas touch to the presenter with this shell's port while the experience is active; in any other

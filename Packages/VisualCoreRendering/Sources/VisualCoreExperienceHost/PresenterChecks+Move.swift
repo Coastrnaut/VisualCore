@@ -40,6 +40,7 @@ extension PresenterChecks {
         kit.expect(moved == bareMoved, "the \(noun) equals the bare core's")
         kit.expect(shell.port.revision == revision + 1, "one revision per accepted action")
 
+        kit.step(shell)
         let viaPort: ActionResult = shell.port.send(back.control, back.values)
         kit.expect(viaPort == .accepted, "the port's \(noun): \(viaPort.code)")
         let returned: String = try kit.digest(shell)
