@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 34.528,
+  "exit_code": 1,
+  "finished": "2026-12-11T16:31:56+00:00",
+  "gate": "R03-G09-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-04.compile-time.log",
+  "log_sha256": "b3c9e7fa7aaf36fbf9c41a63a7670f8f85adb1fddb617dbc7b1c75ecda95e0d6",
+  "name": "compile-time",
+  "started": "2026-12-11T16:31:22+00:00",
+  "timed_out": false
+}

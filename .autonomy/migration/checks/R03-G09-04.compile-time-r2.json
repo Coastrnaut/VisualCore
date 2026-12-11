@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 69.543,
+  "exit_code": 0,
+  "finished": "2026-12-11T16:33:17+00:00",
+  "gate": "R03-G09-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-04.compile-time-r2.log",
+  "log_sha256": "b5534bac331a88a690f795660ca5c59c15b35fd236f4c82b0bb43b84b8df690b",
+  "name": "compile-time-r2",
+  "started": "2026-12-11T16:32:08+00:00",
+  "timed_out": false
+}

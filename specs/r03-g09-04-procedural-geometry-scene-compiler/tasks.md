@@ -196,12 +196,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0904-021 Run `--name ci-local-a` (`swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0904-021 Run `--name ci-local-a` (`swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`) and `--name ci-local-b` (`… --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism|PolarWaveglass'`), each under 540 s or split by bundle;
   `--name host-visualcore-scenes` (`swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`);
   `--name compile-time` (`swift test -c release … --filter
-  PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms, printed).
+  PolarWaveglassSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms, printed). — Verified 2026-12-11: ci-local-a exit 0; ci-local-b timed out at 560 s with every reached suite passing, split into ci-local-b1 and ci-local-b2, both exit 0 (CI split likewise); host-visualcore-scenes exit 0 (800 tests); compile-time-r2 exit 0, pw-095 24.3 ms in release (compile-time without -DVISUALCORE_AUTOMATION failed on Harmonic Helix's DEBUG-only test kit)
 - [ ] T-R03G0904-022 Reference regression (VisualCore changed): `--name reference-1` (`python3 scripts/release_check.py
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`) and `--name reference-2`
   (`… --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
