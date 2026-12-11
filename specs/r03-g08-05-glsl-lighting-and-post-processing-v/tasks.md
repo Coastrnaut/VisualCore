@@ -196,13 +196,13 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0805-025 Bring contracts/look.md and data-model.md to the implemented names (the contract said "names fixed
+- [X] T-R03G0805-025 Bring contracts/look.md and data-model.md to the implemented names (the contract said "names fixed
   at implement"): `PrismLook(…, backdrops: [RadialGradient] /* 5, palette order */, glow:)` and `backdrop(_:)`,
   `PrismLook.light/glow/backdrop` builders; `PrismPartCodes.coded(_:snapshot:level:)` (detail row from the snapshot);
   `PrismShading.backdropLinear`, `partClass(kind:code:states:)` (light code 0 → metal), `filmEdgePower`, `glassCap`;
   `PrismPartClass` cases metal, chamber, pointer, source, bead, ringFull, ringDim, cageLit, backdrop; the drawing's
   throwing init, `sceneReason`, `setReduceFlashing(_:)`. Run `--name docs-2 -- python3 scripts/validate_docs.py` per
-  contracts/look.md and data-model.md (partial)
+  contracts/look.md and data-model.md (partial) — Verified 2026-12-10: contracts/look.md and data-model.md name the implemented API (checked against the sources); run-check docs-2 exit 0.
 
 ## Traceability
 
