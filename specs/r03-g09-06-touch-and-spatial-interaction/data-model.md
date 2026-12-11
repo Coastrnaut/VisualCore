@@ -17,6 +17,7 @@ state. Both return nil when no triangle of the mesh carries a code in the range.
   - `.crest(Int)`: 0 ..< `snapshot.rim.crests.count`;
   - `.gate(Int)`: 0 ..< gates;
   - `.shard(Int)`: 0 ..< shards.
+  - `.spoke(Int)`: the rim tube read at a spoke, 0 … 23 (implemented addition; id 10, selectable for reading only).
 - **`PolarPick`** is `.control(PolarControl)`, `.spoke(Int)` (the rim tube, 0 … 23), `.disk`, `.frame` or `.none`.
   A dial is steppable when `PolarWaveglassRim.stepped(level, setting, variable:, direction: 1)` is not nil.
 - **Control ids** are the rules' `PolarVariable.controlID` (`lens<i>.petals | amplitude | twist`).

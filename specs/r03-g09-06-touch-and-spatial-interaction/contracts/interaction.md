@@ -1,8 +1,8 @@
 # Contract: R03-G09-06 — Polar Waveglass interaction
 
 This is the Swift boundary of [plan.md](plan.md). Types are in [../data-model.md](../data-model.md) and the lift in
-[../research.md](../research.md) D8. Everything here is a proposal until built. Existing shared and game signatures
-were read on 2026-12-11.
+[../research.md](../research.md) D8. Updated to the implemented names on 2026-12-11 (implement round 1).
+Existing shared and game signatures were read on 2026-12-11.
 
 ## VisualCoreScenes (pure lift L1, new file `PickShape+Codes.swift`)
 
@@ -21,7 +21,7 @@ Phase Prism's private `codedBox(_:code:scale:)` becomes a call to `PickShape.cod
 ## PolarWaveglassScene (pure)
 
 ```swift
-public enum PolarControl: Sendable, Hashable { case dial(PolarVariable), crest(Int), gate(Int), shard(Int) }
+public enum PolarControl: Sendable, Hashable { case dial(PolarVariable), crest(Int), gate(Int), shard(Int), spoke(Int) }
 public enum PolarPick: Sendable, Equatable { case control(PolarControl), spoke(Int), disk, frame, none }
 public enum PolarSelection: Sendable, Equatable { case dial(PolarVariable), crest(Int), gate(Int), shard(Int) }
 public struct PolarPendingStep: Sendable, Equatable { public let variable: PolarVariable; public let count: Int }
@@ -65,6 +65,8 @@ public struct PolarWaveglassInteraction: Sendable {
     public init(level: PolarWaveglassLevel, snapshot: PolarSceneSnapshot,
                 settings: PolarInputSettings = .standard, aspect: Double = 1)
     public func previewSetting(_ play: PolarWaveglassPlay) -> PolarSetting?
+    /// Stores the reading snapshot; clears a selected crest whose index no longer exists (implemented addition).
+    public mutating func refresh(snapshot: PolarSceneSnapshot, play: PolarWaveglassPlay)
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: PolarSceneSnapshot,
                                 play: PolarWaveglassPlay, tick: Int) -> PolarInteractionOutput
     public mutating func time(now: Double) -> PolarInteractionOutput
@@ -92,25 +94,32 @@ public enum PolarWaveglassInputMap {
     public static func dialLabel(_ variable: PolarVariable) -> String
     public static func dialValue(_ variable: PolarVariable, level: PolarWaveglassLevel,
                                  setting: PolarSetting) -> String
-    public static func crestValue(_ crest: Int, snapshot: PolarSceneSnapshot) -> String
+    public static func crestValue(_ crest: Int, snapshot: PolarSceneSnapshot, level: PolarWaveglassLevel) -> String
     public static func gateValue(_ gate: Int, snapshot: PolarSceneSnapshot) -> String
     public static func shardValue(_ shard: Int, snapshot: PolarSceneSnapshot) -> String
     public static func spokeText(_ spoke: Int, snapshot: PolarSceneSnapshot) -> String
     public static func refusalText(_ reason: ActionRejected.Reason, action: PolarWaveglassAction?,
                                    play: PolarWaveglassPlay) -> String?
     public static func blockedText(_ variable: PolarVariable) -> String
-    public static func commitText(_ outcome: PolarWaveglassPlay.Outcome) -> String?
+    public static func commitText(_ outcome: PolarWaveglassPlay.Outcome, level: PolarWaveglassLevel) -> String?
+    // Implemented additions: selectDialFirst, impossibleText, dials(_:), crestLabel, gateLabel, shardLabel,
+    // dialReading, crestReading, gateReading, shardReading, endedText(_:).
 }
+
+// `command(_:play:snapshot:tick:)` and `accessibility(_:control:play:snapshot:tick:)` are implemented in
+// PolarWaveglassInputMap.swift as an extension of PolarWaveglassInteraction (the Phase Prism layout).
 
 extension WaveglassShading {
     // linear(…, highlight: Double = 0) and color(…, highlight: Double = 0): 0 is the R03-G09-05 path bit for bit.
-    public static func highlightRole(_ partClass: WaveglassPartClass, look: WaveglassLook) -> SIMD3<Double>
+    public static func highlightRole(_ partClass: WaveglassPartClass, look: WaveglassLook,
+                                     palette: WaveglassPalette = .moonglass) -> SIMD3<Double>
 }
 ```
 
 - `PolarWaveglassPlay` is the play of R03-G09-01 (`PolarWaveglassPlay.swift`). Its `setting`, `outcome`, `moves`,
   `tick`, `canUndo` and `canRedo` are what the interaction reads.
-- Crest, gate and shard texts read the snapshot's records and `WaveglassStateUniforms(snapshot:level:)` bead states, so they
+- Crest, gate and shard texts read the snapshot's records and `WaveglassStateUniforms(snapshot:level:)` bead states, so
+  they
   agree with the drawing.
 - `handle` picks only at the first `began` of a touch: one pick per touch-down.
 - The fail-closed paths are in plan.md.
@@ -118,6 +127,10 @@ extension WaveglassShading {
 ## PolarWaveglassExperience (iOS)
 
 ```swift
+public struct PolarWaveglassViewState: Sendable, Equatable {
+    public let play: PolarWaveglassPlay
+    public let snapshot: PolarSceneSnapshot
+}
 @MainActor public final class PolarWaveglassInputView: SceneInteractionView<PolarWaveglassInteraction> {
     public init(settings: PolarInputSettings = .standard)
     public func update(level: PolarWaveglassLevel, snapshot: PolarSceneSnapshot, play: PolarWaveglassPlay,
