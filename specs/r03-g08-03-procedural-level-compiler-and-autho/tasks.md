@@ -144,8 +144,8 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0803-016 Run `--name core-27` and `--name core-26` (Phase Prism core on iOS 27.2 and 26.5; the loaded
-  digest equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-R03G0803-004, 008).
+- [X] T-R03G0803-016 Run `--name core-27` and `--name core-26` (Phase Prism core on iOS 27.2 and 26.5; the loaded
+  digest equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-R03G0803-004, 008). — Verified 2026-12-10: run-checks core-27, core-26 (149 tests, digest equal to the pin) and sim-27, sim-26 (622 tests) exit 0
 - [ ] T-R03G0803-017 (lead) Run the CI host commands locally: `--name ci-mirror-a` and `--name ci-mirror-b` (the two
   round-three halves, `--filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` and
   `'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`) and `--name baseline-host -- swift test --package-path
