@@ -503,15 +503,16 @@ These are fixed values, not settings:
   - a sweep returned to 0;
   - a petal or amplitude sweep −1 on pw-021, pw-041 and pw-081, or a twist sweep −1 on pw-001, whose only adjustable
     dial is its twist.
-- **SC-R03G0906-002**: Depth picking on 3 levels (pw-001, pw-041, pw-081): 100 % of 64 fixture points per level pick the dial, crest, rim spoke, gate,
-  shard, disk or frame the CPU ray test names (nearest in depth). No touch on a crest, a gate, a shard, the rim, the
-  disk, the frame or empty space produces an action.
+- **SC-R03G0906-002**: Depth picking on 3 levels (pw-001, pw-041, pw-081): 100 % of 64 fixture points per level pick
+  the dial, crest, rim spoke, gate, shard, disk or frame the CPU ray test names (nearest in depth). No touch on a
+  crest, a gate, a shard, the rim, the disk, the frame or empty space produces an action.
 - **SC-R03G0906-003**: Camera transcripts keep yaw, pitch and distance within the limits for every event, a reset
   returns the authored view exactly, and the play fingerprint is unchanged by any camera transcript.
 - **SC-R03G0906-004**: Parity:
   - keyboard and accessibility transcripts for the same intents as SC-001 produce identical action lists and move
     counts (16 of 16 each);
-  - on the five fixture levels (pw-001, pw-021, pw-041, pw-061, pw-081) each dial, crest, gate and shard has one accessibility element with the stated label, value and actions;
+  - on the five fixture levels (pw-001, pw-021, pw-041, pw-061, pw-081) each dial, crest, gate and shard has one
+    accessibility element with the stated label, value and actions;
   - every crest, gate and shard reading's state word equals the judgement and the drawn state uniforms.
 - **SC-R03G0906-005**: A transcript of 11 cases covers each `ActionRejected.Reason` plus the blocked drags on a fixed
   twist, fixed petals and a fixed amplitude. In 11 of 11, the case surfaces its cue and the table's announcement (none

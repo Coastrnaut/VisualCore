@@ -129,6 +129,7 @@ extension PolarWaveglassLitDrawing {
 ```
 
 - The uniforms `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms.set(_:strength:codes:)`)
-  exist only in the highlight variants: the lens, gates, shards and rim programs compiled with `#define PW_HIGHLIGHT`, as classes 7 … 10.
+  exist only in the highlight variants: the lens, gates, shards and rim programs compiled with `#define PW_HIGHLIGHT`,
+  as classes 7 … 10.
 - A selection draws its part in the variant with the codes of data-model.md §Highlight coverage.
 - Every other part keeps its R03-G09-05 program, so the five lit stills stay byte-identical with nothing selected.

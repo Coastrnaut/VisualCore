@@ -31,7 +31,8 @@
 
 ## Notes
 
-- Shared and file names (`TwistControlGesture`, `SteppedCommit`, `RingTwist`, `PolarWaveglassRim.stepped`, the proposed files)
+- Shared and file names (`TwistControlGesture`, `SteppedCommit`, `RingTwist`, `PolarWaveglassRim.stepped`, the proposed
+  files)
   are named as in the model gate R03-G08-06, because the canonical override requires source provenance, every new
   necessary file and the reuse of named shared pieces; they are marked as proposals, final cut at plan.
 - Validation passed on the first iteration (2026-12-11).
