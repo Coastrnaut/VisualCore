@@ -2633,6 +2633,7 @@ VisualCoreParameters | init | public init(id: String, title: String, seed: UInt6
 VisualCoreParameters | init | public init(inner: SIMD3<Double>, outer: SIMD3<Double>, radius: Double,
 VisualCoreParameters | init | public init(name: String, title: String, unit: String = "", range: ClosedRange<Double>, defaultValue: Double,
 VisualCoreParameters | init | public init(schema: ParameterSchema, values: [String: Double] = [:]) throws(ParameterError)
+VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern)
 VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern, name: String)
 VisualCoreParameters | init | public init(step: HueStep)
 VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,

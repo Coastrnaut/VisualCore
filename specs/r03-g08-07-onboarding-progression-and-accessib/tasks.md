@@ -57,14 +57,14 @@
 
 ## Phase 2: Foundational (shared VisualCore lift N1)
 
-- [ ] T-R03G0807-003 [P] (agent A) `ClueShapeWords.swift` and `ClueShapeWordsTests.swift` per contract §N1 and
+- [X] T-R03G0807-003 [P] (agent A) `ClueShapeWords.swift` and `ClueShapeWordsTests.swift` per contract §N1 and
   research D2, with `///` docs (range, cost, determinism): `ClueShape.spokenName` is "circle", "square", "triangle",
   "diamond", "hexagon", "plus", "ring", "star" for raw values 0 … 7, eight distinct non-empty words;
   `SurfaceClueMark(shape:pattern:)` has name `shape.spokenName + ", " + pattern.spokenName` and equals
-  `SurfaceClueMark(shape:pattern:name:)` with that name, for all 32 pairs.
-- [ ] T-R03G0807-004 (lead) Install A; run `--name lift-host` (`swift test --package-path Packages/VisualCore
+  `SurfaceClueMark(shape:pattern:name:)` with that name, for all 32 pairs. — Verified 2026-12-11: agent A draft installed; lead retested in lift-host
+- [X] T-R03G0807-004 (lead) Install A; run `--name lift-host` (`swift test --package-path Packages/VisualCore
   --filter "SurfaceClueMark|ClueShapeWords"`); update the API baseline (`scripts/check_public_api.py --update`) and run
-  `scripts/check_documented_api.py` on the file (`--name api-baseline`).
+  `scripts/check_documented_api.py` on the file (`--name api-baseline`). — Verified 2026-12-11: run-check lift-host exit 0 (6 tests); api-baseline exit 0 after --update; api-documented-lift exit 0
 - [ ] T-R03G0807-005 [P] (agent H) Bessel Fountain: `FountainClueSet.mark(_:)` returns
   `SurfaceClueMark(shape:pattern:)` (its switch over shape words removed); Harmonic Archipelago: its bridge marks use
   `SurfaceClueMark(shape:pattern:)` and `bridgeShapeNames` is removed or derived from `spokenName`. No name text, case,
