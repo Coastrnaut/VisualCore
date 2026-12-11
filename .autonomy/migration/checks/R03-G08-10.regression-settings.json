@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py",
+    "PhasePrismRegressionTests"
+  ],
+  "command": "python3 scripts/test_scripts.py PhasePrismRegressionTests",
+  "elapsed_seconds": 1.74,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:30:33+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.regression-settings.log",
+  "log_sha256": "1dd3c05b62bcbc613eae041c2a793e3fb66ddd8bae69d9bbf0b79666afdad410",
+  "name": "regression-settings",
+  "started": "2026-12-11T10:30:31+00:00",
+  "timed_out": false
+}

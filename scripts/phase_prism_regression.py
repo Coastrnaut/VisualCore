@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
 """Phase Prism regression, one local command (feature R03-G08-09, task T-R03G0809-030, User Story 5; research
-D10): runs the host, iOS 27.2, iOS 26.5, memory and stills parts of the Phase Prism regression and prints one
-summary line per part (the package part joins at R03-G08-10).
+D10): runs the host, iOS 27.2, iOS 26.5, memory, stills and package parts of the Phase Prism regression and prints
+one summary line per part (the presenter run and the package part: R03-G08-10, task T-R03G0810-023).
 
-  python3 scripts/phase_prism_regression.py                    # host, sim27, sim26, memory, stills
+  python3 scripts/phase_prism_regression.py                    # host, sim27, sim26, memory, stills, package
   python3 scripts/phase_prism_regression.py --only host        # one part (or several: --only host stills)
-  python3 scripts/phase_prism_regression.py --skip-simulator   # host and stills only
+  python3 scripts/phase_prism_regression.py --skip-simulator   # host, stills and package only
   python3 scripts/phase_prism_regression.py --dry-run          # print the planned commands, run nothing
 
 Parts, in run order:
 
 - host: `swift test --package-path Packages/ExperiencesRound03 --filter PhasePrism`.
-- sim27 / sim26: `scripts/xcodebuild_package.py --action test` on `sim-27.2` / `sim-26.5`, in two runs. The first runs
+- sim27 / sim26: `scripts/xcodebuild_package.py --action test` on `sim-27.2` / `sim-26.5`, in three runs. The first runs
   PhasePrismExperienceTests/PhasePrismGoldenFrameTests alone with `TEST_RUNNER_VC_WRITE_STILLS` naming
   `docs/apps/phase-prism/stills-golden/ios27` (`ios26`), so the golden stills, and only they, land there. The second
   runs PhasePrismCoreTests, PhasePrismSceneTests and the Guide, Input, LitStill, LookParity, PersistenceStill, Still
-  and Session suites of PhasePrismExperienceTests (every other suite except the memory suite). The part passes only
-  when both runs pass.
-- memory: PhasePrismExperienceTests/PhasePrismMemoryTests on `sim-27.2` with
+  and Session suites of PhasePrismExperienceTests (every other suite except the memory and presenter suites). The
+  third runs PhasePrismPresenterTests and PhasePrismFaultTests. The part passes only when every run passes.
+- memory: PhasePrismExperienceTests/PhasePrismMemoryTests and PhasePrismPresenterMemoryTests on `sim-27.2` with
   `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1` (the footprint bound applies only in a process of its own).
 - stills: `scripts/compare_stills.py --dir docs/apps/phase-prism/stills-golden` (every channel within 2/255);
   NOT RUN when `ios27` or `ios26` is missing there.
+- package: `scripts/check_package_manifest.py --experience r03-g08.phase-prism` (sha256 of every tracked file of
+  the package's six targets, the curriculum digest and the shader pins).
 
 Every simulator run is stopped after 540 s and reported as FAIL naming the test it was on. A simulator runtime that
 is not installed makes that part NOT RUN, never PASS. Each part prints `phase-prism-regression <part>: PASS`,
@@ -40,11 +42,13 @@ from experience_regression import (  # noqa: E402,F401  (re-exported for the scr
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The settings (`Settings.for_game`, lift L10 of R03-G04-09); no presenter run and no package part until R03-G08-10.
+# The settings (`Settings.for_game`, lift L10 of R03-G04-09); the presenter run and the package part: R03-G08-10.
 SETTINGS = Settings.for_game(
     "PhasePrism", "phase-prism",
     ("Guide", "Input", "LitStill", "LookParity", "PersistenceStill", "Still", "Session"),
-    parts=("host", "sim27", "sim26", "memory", "stills"),
+    extra_runs=(("Presenter", "Fault"),),
+    memory_suites=("Memory", "PresenterMemory"),
+    experience="r03-g08.phase-prism",
     description=__doc__,
 )
 

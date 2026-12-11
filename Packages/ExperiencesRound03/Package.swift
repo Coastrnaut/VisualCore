@@ -133,7 +133,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                // R03-G08-07: the shared guide settings, progression and views.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G08-10: the experience host the presenter adapts to.
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PhasePrism/Experience"),
         .testTarget(name: "PhasePrismExperienceTests",
                     dependencies: ["PhasePrismExperience", "PhasePrismScene", "PhasePrismCore",
@@ -155,7 +158,10 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    // R03-G08-07: the shared guide settings, progression and views.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G08-10: the shared presenter and fault checks.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PhasePrism/ExperienceTests",
                     // R03-G08-09: the golden manifest and the session transcript.
                     resources: [.copy("Fixtures")]),

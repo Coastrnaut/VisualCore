@@ -268,14 +268,14 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   `PhasePrismExperience.swift` (`id` `r03-g08.phase-prism`, public `make(id:storage:reduceMotion:reduceFlashing:)
   -> any Experience`, internal `make` returning `ExperienceShell<PhasePrismPresenter>`) (FR-R03G0810-002, 004). No
   drawing, view, shader or core file changes. Check: T-024. Needs: T-012.
-- [ ] T-R03G0810-022 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismExperience` and
+- [X] T-R03G0810-022 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismExperience` and
   `PhasePrismExperienceTests` gain `.product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
   condition: .when(platforms: [.iOS]))` (research R7; as `6fadcf2be`); no target or product added. Install T-018,
   T-030 (`PhasePrismScenarios.swift` holds `PhasePrismFrameProbes`, which the presenter's `probes` reads, as
   `BesselFountainPresenter.swift:578` does; analysis A12) and T-021. `--name package-deps` (`swift build
   --package-path Packages/ExperiencesRound03`) exit 0. Assert: the `Package.swift` diff touches only those two
-  targets. Needs: T-017, T-018, T-021, T-030.
-- [ ] T-R03G0810-023 [US1] (lead) `scripts/phase_prism_regression.py` settings in Bessel Fountain's shape:
+  targets. Needs: T-017, T-018, T-021, T-030. — Verified 2026-12-11: Package.swift diff touches only PhasePrismExperience and PhasePrismExperienceTests (VisualCoreExperienceHost, iOS only); T-018, T-030 scenarios file and T-021 installed; package-deps exit 0
+- [X] T-R03G0810-023 [US1] (lead) `scripts/phase_prism_regression.py` settings in Bessel Fountain's shape:
   `extra_runs=(("Presenter", "Fault"),)`, `memory_suites=("Memory", "PresenterMemory")`,
   `experience="r03-g08.phase-prism"`, the explicit `parts=` dropped (parts host, sim27, sim26, memory, stills,
   package), docstring naming R03-G08-10; `scripts/test_scripts.py` `PhasePrismRegressionTests` gains `EXPERIENCE`,
@@ -284,7 +284,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   `test_the_settings_have_the_presenter_run_and_the_package_part` in Bessel Fountain's shape (parts with `package`,
   three simulator runs, the experience id, both memory suites, `TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`; analysis
   A4). Run before any simulator run that uses the settings (T-024). Check: `--name regression-settings` (`python3
-  scripts/test_scripts.py PhasePrismRegressionTests`) exit 0; the full script tests run in T-038. Needs: T-017.
+  scripts/test_scripts.py PhasePrismRegressionTests`) exit 0; the full script tests run in T-038. Needs: T-017. — Verified 2026-12-11: settings in Bessel Fountain's shape (extra run Presenter+Fault, memory suites Memory+PresenterMemory, experience r03-g08.phase-prism, parts with package); test renamed; regression-settings exit 0 (8 tests)
 - [ ] T-R03G0810-024 [US1] (lead) Install T-019, T-020; in parallel `--name sim27-presenter` (`python3
   scripts/phase_prism_regression.py --only sim27`) and `--name sim26-presenter` (`--only sim26`) exit 0 (the
   presenter run included); then alone `--name memory` (`--only memory`, isolated) exit 0. Assert: 0 failures; the
