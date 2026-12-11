@@ -357,7 +357,8 @@ the first view of a portrait and a landscape phone viewport.
 - **FR-R03G0807-005**: Every status after a check MUST have exactly one sentence, from a fixed table keyed by status
   kind (bead dim, trap lit, solved, impossible) with packets, layers, lanes and exact intensities filled in (US3
   scenarios 1 … 3), and an open play with every move spent MUST have the shared out-of-moves sentence in place of any
-  judgement sentence (clarification 2). The sentence MUST be shown and announced and never depend on colour.
+  judgement sentence (clarification 2). The sentence MUST be shown and announced and never depend on colour. It is the
+  status line that stays on screen; the R03-G08-06 commit announcements stay unchanged.
 - **FR-R03G0807-006**: Hints MUST come in three levels (dial; first turn; exact target of that dial) computed by
   `PhasePrismSolver.solve(level, start: currentSetting)` through the shared `GuideHintRoute`. The witness's first turn
   gives the variable and direction; the witness target gives that variable's value (a chamber's pointer word, a packet's
