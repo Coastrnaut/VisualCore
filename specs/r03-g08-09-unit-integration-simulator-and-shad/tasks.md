@@ -77,7 +77,7 @@
   changes. Expected: the package resolves and builds with tests. Assert: `git diff` of `Package.swift` touches only
   the two Phase Prism targets. Check: `--name host-build` (`swift build --build-tests --package-path
   Packages/ExperiencesRound03`) exit 0. Needs: T-001. — Verified 2026-12-11: host-build exit 0 (R03-G08-09.host-build); Package.swift diff touches only PhasePrismCore and PhasePrismExperienceTests.
-- [ ] T-R03G0809-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
+- [X] T-R03G0809-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
   R03-G02-09 … R03-G07-09 signature (`grep` of the declarations in `Packages/VisualCore/Sources/VisualCoreExperience`,
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`); the existing
   `GoldenFrameSuite.shaderSources(vertexName:vertex:fragments:expand:)` is the form Q2 extends; no `ParityTierPairs`
@@ -86,7 +86,7 @@
   tree: `--name adopters-before-sim27` (`PKG --destination sim-27.2 --result-name g0809-adopters-before-sim27
   --only-testing` the six suites of T-013) and `--name adopters-before-sim26` (`sim-26.5`,
   `g0809-adopters-before-sim26`) exit 0; their `PROBE look-parity` lines are T-013's baseline (the sealed
-  R03-G05/G06/G07-09 logs predate later changes to these suites and to the shared includes). Needs: T-001.
+  R03-G05/G06/G07-09 logs predate later changes to these suites and to the shared includes). Needs: T-001. — Verified 2026-12-11: api-before exit 0; no ParityTierPairs or vertices: form declared; adopters-before-sim27 and -sim26 exit 0 (6 suites, 29 tests, 191 PROBE look-parity lines each, identical sets).
 
 ## Phase 2: Foundational (shared lifts Q1 and Q2, then their three adopters)
 
