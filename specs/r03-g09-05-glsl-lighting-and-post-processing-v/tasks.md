@@ -257,13 +257,13 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0905-025 Store each runtime's lit stills with their SHA-256: `SHA256SUMS` (`shasum -a 256 *.png`) in
+- [X] T-R03G0905-025 Store each runtime's lit stills with their SHA-256: `SHA256SUMS` (`shasum -a 256 *.png`) in
   `docs/apps/polar-waveglass/stills-lit/ios27` and `ios26`; `--name stills-compare-sums` exit 0 per SC-R03G0905-008
-  (partial)
-- [ ] T-R03G0905-026 Correct the uniform limit in spec.md Limits to the measured count (72 state-array vectors plus 19
-  look and state vectors, 91 ≤ 224) per spec Limits and plan §Implementation decisions (partial)
-- [ ] T-R03G0905-027 Record in research.md which classes `PROBE lit-order` measured in each tier-0 still (gates in 3 of
-  5, the frame in 4 of 5, masks under 4 px skipped) per SC-R03G0905-002 (partial)
+  (partial) — Verified 2026-12-11: SHA256SUMS in stills-lit/ios27 and ios26 (equal); run-check stills-compare-sums exit 0 (both folders ok, 5 stills).
+- [X] T-R03G0905-026 Correct the uniform limit in spec.md Limits to the measured count (72 state-array vectors plus 19
+  look and state vectors, 91 ≤ 224) per spec Limits and plan §Implementation decisions (partial) — Verified 2026-12-11: spec.md Portability limit now 72 + 19 = 91 ≤ 224, matching plan §Implementation decisions.
+- [X] T-R03G0905-027 Record in research.md which classes `PROBE lit-order` measured in each tier-0 still (gates in 3 of
+  5, the frame in 4 of 5, masks under 4 px skipped) per SC-R03G0905-002 (partial) — Verified 2026-12-11: research.md §Implement round 2 lists the measured classes per still from the sim-27 log.
 
 ## Implementation strategy
 

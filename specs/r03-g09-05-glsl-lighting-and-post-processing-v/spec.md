@@ -428,8 +428,9 @@ counts of one piece built with the compiler's own call and detail row; the decod
   (R03-G09-04), the rim's radius by its position as well as its glow. Touch, focus and spoken descriptions belong to
   R03-G09-06 and R03-G09-07.
 - **Portability**: GLSL ES 3.0 through the shared expansion; no extension beyond those R03-F02 proved on both runtimes;
-  at most 24 + 12 + 12 + 24 = 72 float array uniforms (72 vectors at worst packing) beyond the shared ones per draw,
-  inside the ES 3.0 minimum of 224 fragment uniform vectors.
+  at most 24 + 12 + 12 + 24 = 72 float array uniforms (72 vectors at worst packing) for the states plus 19 look and
+  state vectors, 91 per part program at most (implement round 1), inside the ES 3.0 minimum of 224 fragment uniform
+  vectors.
 - **Originality and licensing**: shaders and look are written in code from the shared library; no asset, texture,
   font or third-party shader.
 - **Paid content, privacy, no ads**: no network, purchase, tracking or advertising code.

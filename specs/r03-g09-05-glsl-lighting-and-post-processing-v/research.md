@@ -128,3 +128,12 @@ docs/apps/polar-waveglass/stills-lit` (2/255). Variety values of each entry appl
   max), index, share; pointer core; shimmer length, amplitude, rhythm, then their sum ≤ 0.8; beat period; backdrop
   (shared `RadialGradient` refusal per palette inner, then outer, each channel ≤ 0.05); glow (shared `GlowSetting`
   refusal); a variety value outside its curriculum range (`WaveglassVariety`).
+
+## Implement round 2 (2026-12-11): the classes measured in each tier-0 still (SC-R03G0905-002)
+
+`PROBE lit-order` compares the mean luminance of each class present with at least 4 measured pixels; a class under 4
+pixels is skipped and counted. On iOS 27.2 (run-check sim-27) the beads, rim, disk, lenses and backdrop were measured
+in 5 of 5 stills, the gates in 3 of 5 (pw-001, pw-021, pw-061; under 4 pixels at pw-041 and pw-081) and the frame's
+metal in 4 of 5 (under 4 pixels at pw-081). Every measured order held. The rim comparison between the largest- and
+smallest-radius spokes (`PROBE lit-rim-spokes`) ran on pw-081 at the four tiers only (0.86 against 0.58 at tier 0).
+The stills' SHA-256 are stored in `SHA256SUMS` beside them (run-check stills-compare-sums).
