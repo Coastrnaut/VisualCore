@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs'",
+  "elapsed_seconds": 9.848,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:22:58+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.shared-host.log",
+  "log_sha256": "725bfc30137d239fd85871edcac8d6eae493374e5ae5c42893cbeb31bab8c898",
+  "name": "shared-host",
+  "started": "2026-12-11T10:22:48+00:00",
+  "timed_out": false
+}

@@ -867,6 +867,7 @@ VisualCoreExperience | func | public static func faultKind(_ number: Int) -> Str
 VisualCoreExperience | func | public static func faultName(_ number: Int) -> String
 VisualCoreExperience | func | public static func faultScenario(number: Int, id: ExperienceID, initial: String) -> ScenarioSpec?
 VisualCoreExperience | func | public static func faultTicks(_ number: Int) -> Int
+VisualCoreExperience | func | public static func firstUnsolvedPair<Move>(_ pairs: [(move: Move, back: Move)],
 VisualCoreExperience | func | public static func fold(_ text: String) -> String
 VisualCoreExperience | func | public static func frames(levels: [String], tiers: Int, heroLevel: String, tick: Int, size: Int) -> [GoldenFrame]
 VisualCoreExperience | func | public static func glowFactor(t: Double, reduced: Bool) -> Double
@@ -944,6 +945,7 @@ VisualCoreExperience | func | public static func shouldClose(liveBytes: Int, lim
 VisualCoreExperience | func | public static func shown(manifest: CatalogManifest, registered: Set<ExperienceID>) -> [ExperienceDescriptor]
 VisualCoreExperience | func | public static func silhouette(_ rgba: [UInt8], width: Int, height: Int,
 VisualCoreExperience | func | public static func snapshot<Core: ExperienceCore>(_ core: Core.Type, experienceID: String, payload: Data,
+VisualCoreExperience | func | public static func stablySorted<Move>(_ moves: [Move], by key: (Move) -> [Int]) -> [Move]
 VisualCoreExperience | func | public static func standardScenarios(id: ExperienceID, initial: String) -> [ScenarioSpec]?
 VisualCoreExperience | func | public static func state(from current: [VerifiedTransaction], previous: EntitlementState) -> EntitlementState
 VisualCoreExperience | func | public static func state(manifest: Result<CatalogManifest, CatalogError>, categories: CategoryList?,
@@ -1820,6 +1822,7 @@ VisualCoreExperienceHost | func | public static func tierSwitch<P>(_ kit: Experi
 VisualCoreExperienceHost | func | public static func tiers<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
 VisualCoreExperienceHost | func | public static func twoFingerEvents(_ gesture: [PointerEvent], second: Vec2,
 VisualCoreExperienceHost | func | public static func twoFingerRelease<P>(_ kit: ExperienceShellKit<P>, gesture: [PointerEvent], second: Vec2,
+VisualCoreExperienceHost | func | public static func witnessWin<P>(_ kit: ExperienceShellKit<P>, openingID: String, moves: String,
 VisualCoreExperienceHost | init | public init()
 VisualCoreExperienceHost | init | public init(_ capabilities: RenderCapabilities)
 VisualCoreExperienceHost | init | public init(_ render: @escaping @MainActor @Sendable (Int, Int) throws(OffscreenRenderError) -> StillImage)
@@ -5758,6 +5761,7 @@ VisualCoreTestSupport | func | public static func committedPins(bundle: Bundle, 
 VisualCoreTestSupport | func | public static func committedPins(writing: Bool, record: ((String) -> Void)? = nil,
 VisualCoreTestSupport | func | public static func compare(_ a: [UInt8], _ b: [UInt8]) -> ImageDifference
 VisualCoreTestSupport | func | public static func compare(_ first: ArchivedScenarioReplay, _ second: ArchivedScenarioReplay,
+VisualCoreTestSupport | func | public static func compatibilityRows(_ manifest: ScenarioManifest, condition: String = "iOS compatibility",
 VisualCoreTestSupport | func | public static func constants(id: ExperienceID, controls: Int, prefix: String, firstSeed: String) -> [String]
 VisualCoreTestSupport | func | public static func coverageProblem(name: String, width: Int, height: Int, bytes: Int) -> String
 VisualCoreTestSupport | func | public static func covers(pixels: [UInt8], width: Int, height: Int, grid: Int) -> Bool
@@ -5855,6 +5859,7 @@ VisualCoreTestSupport | func | public static func refusal<Game: PuzzleGame>(_ da
 VisualCoreTestSupport | func | public static func regenerated(_ manifest: ScenarioManifest) -> Data?
 VisualCoreTestSupport | func | public static func regionMeans(rgba: [UInt8], width: Int, height: Int, region: Int) -> [Double]
 VisualCoreTestSupport | func | public static func regressionScript(name: String) -> String
+VisualCoreTestSupport | func | public static func rejectionCarries(_ manifest: ScenarioManifest, required: [String],
 VisualCoreTestSupport | func | public static func relativePath(name: String, folder: String = fixturesFolder) -> String
 VisualCoreTestSupport | func | public static func replay(_ spec: ScenarioSpec, id: ExperienceID) async throws -> ArchivedScenarioReplay
 VisualCoreTestSupport | func | public static func replays(_ manifest: ScenarioManifest, id: ExperienceID, slice: Int = 0,

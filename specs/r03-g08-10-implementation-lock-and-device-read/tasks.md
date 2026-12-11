@@ -117,7 +117,7 @@
 
 **Purpose**: research R2. Phase Prism's scenario tests use C1 and C2, its presenter tests C3, its scenarios C4 and C5.
 
-- [ ] T-R03G0810-003 [P] (agent A) `ArchivedScenarioChecksRowsTests.swift` (new; write first), Swift Testing, a
+- [X] T-R03G0810-003 [P] (agent A) `ArchivedScenarioChecksRowsTests.swift` (new; write first), Swift Testing, a
   literal `ScenarioManifest` built in the test (loops, not nested closure literals: CI type-check), the checks reached
   as `ArchivedScenarioChecks<CounterGame>` (the existing test game, made internal by T-009; analysis A11): for
   `compatibilityRows(_:condition:moveControls:noun:commitLast:)` a manifest with six "iOS compatibility" rows passing
@@ -127,14 +127,14 @@
   either; for `rejectionCarries(_:required:leftOut:scenario:)` a carried set gives `[]`, and each of "rejection lacks
   <code>", "<code> is carried; drop its left-out reason: <reason>", "<code> left out without a reason", "rejection
   accepts an action", "rejection missing" appears exactly when planted. Fails if a missing scenario passes, a text
-  changes or a problem is reported twice. Fixture: literals only. Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-004 [P] (agent A) `ArchivedScenarioChecks+Rows.swift` (new): `extension ArchivedScenarioChecks` with
+  changes or a problem is reported twice. Fixture: literals only. Check: `shared-host` (T-009). Needs: T-001. — Verified 2026-12-11: shared-host exit 0 (ArchivedScenarioChecksRowsTests 14 and ScenarioScriptOrderTests 15 with the existing suites: 28 + 30 tests)
+- [X] T-R03G0810-004 [P] (agent A) `ArchivedScenarioChecks+Rows.swift` (new): `extension ArchivedScenarioChecks` with
   `compatibilityRows` and `rejectionCarries` exactly as contracts/api.md C1/C2 (default `condition` "iOS
   compatibility", default `scenario` "rejection"); file header naming R03-G08-10 T-R03G0810-004 (agent A), research
   R2 and the replaced ranges (GL ScenarioTests 109–135, BF 152–185 and 130–147); `///` on both with cost and
   determinism; the guard `DEBUG || VISUALCORE_AUTOMATION` as its neighbours. Expected: T-003 passes. Check:
-  `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-005 [P] (agent B) `PresenterChecksWinTests.swift` (new; write first) on `KitPresenter` and the
+  `shared-host` (T-009). Needs: T-001. — Verified 2026-12-11: shared-host exit 0 (ArchivedScenarioChecksRowsTests 14 and ScenarioScriptOrderTests 15 with the existing suites: 28 + 30 tests)
+- [X] T-R03G0810-005 [P] (agent B) `PresenterChecksWinTests.swift` (new; write first) on `KitPresenter` and the
   sample core of `ExperienceShellKitTests.swift` (no test puzzle core; analysis A2): the witness is
   `ExperienceShellKitWinTests.witness(1)` (twelve `move` controls) plus `play.commit`; the test's `win` sends the
   moves without the commit through `kit.send` (the sample declares no `play.commit`); its `probeValues` closure gives
@@ -143,46 +143,46 @@
   returns the witness; a witness without the commit records "the witness ends with the commit"; a one-control witness
   records "the witness <moves>: 1"; a win that misses the target records "solved: false"; opening id "sample-2"
   records "level: sample-1"; a throwing `witness` rethrows before any shell or host exists. Seed 0; small off-screen
-  frames; no sleep, no clock. Check: `shared-rendering` (T-010). Needs: T-001.
-- [ ] T-R03G0810-006 [P] (agent B) `PresenterChecks+Win.swift` (new): `extension PresenterChecks` with
+  frames; no sleep, no clock. Check: `shared-rendering` (T-010). Needs: T-001. — Verified 2026-12-11: shared-rendering exit 0 on iOS 27.2 (PresenterChecksWinTests, 6 tests)
+- [X] T-R03G0810-006 [P] (agent B) `PresenterChecks+Win.swift` (new): `extension PresenterChecks` with
   `@discardableResult witnessWin` exactly as contracts/api.md C3 (witness read first, probe values through the
   `probeValues` closure, no core constraint; records through `kit.expect`; closes with label "win"); header naming
   T-R03G0810-006 (agent B) and GL PresenterTests 203–216, BF 218–233; `///` with cost and determinism. Expected: T-005
-  passes. Check: `shared-rendering` (T-010). Needs: T-001.
-- [ ] T-R03G0810-007 [P] (agent C) `ScenarioScriptOrderTests.swift` (new; write first): `stablySorted(_:by:)` on a
+  passes. Check: `shared-rendering` (T-010). Needs: T-001. — Verified 2026-12-11: shared-rendering exit 0 on iOS 27.2 (PresenterChecksWinTests, 6 tests)
+- [X] T-R03G0810-007 [P] (agent C) `ScenarioScriptOrderTests.swift` (new; write first): `stablySorted(_:by:)` on a
   list with ties keeps equal keys in input order; a shorter prefix key sorts first; the output is a permutation (same
   multiset, same count); with GL's key `[wheel]` and BF's key `[slot, mode]` on literal lists with ties it equals the
   output of a copy of `wheelOrderTurns` / `slotDialOrderSteps` written in the test; Phase Prism's key
   `[kind (harmonic 0, phase 1), index]` puts harmonics first. `firstUnsolvedPair(_:solvesAfter:)`: skips a nil
   (move not applying) and a true, returns the first false; nil when none qualifies; an empty list gives nil. Fails if
-  a sort is unstable or a nil is taken as unsolved. Literal inputs. Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-008 [P] (agent C) `ScenarioScript+Order.swift` (new): `extension ScenarioScript` with the static
+  a sort is unstable or a nil is taken as unsolved. Literal inputs. Check: `shared-host` (T-009). Needs: T-001. — Verified 2026-12-11: shared-host exit 0 (ArchivedScenarioChecksRowsTests 14 and ScenarioScriptOrderTests 15 with the existing suites: 28 + 30 tests)
+- [X] T-R03G0810-008 [P] (agent C) `ScenarioScript+Order.swift` (new): `extension ScenarioScript` with the static
   `stablySorted` and `firstUnsolvedPair` exactly as contracts/api.md C4/C5; pure, no script state; header naming
   T-R03G0810-008 (agent C), GL Scenarios 312–322, BF 379–393 and B2's pick; `///` on both. Expected: T-007 passes.
-  Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0810-009 (lead) Install T-003, T-004, T-007, T-008; drop `private` from `CounterCore`, `CounterBase`
+  Check: `shared-host` (T-009). Needs: T-001. — Verified 2026-12-11: shared-host exit 0 (ArchivedScenarioChecksRowsTests 14 and ScenarioScriptOrderTests 15 with the existing suites: 28 + 30 tests)
+- [X] T-R03G0810-009 (lead) Install T-003, T-004, T-007, T-008; drop `private` from `CounterCore`, `CounterBase`
   and `CounterGame` in `ArchivedScenarioChecksTests.swift` (nothing else; analysis A11); edit B2's
   `failOnFirstUnsolvedPair` in `ScenarioScript+Pairs.swift` (lines 40–46) to call `firstUnsolvedPair(pairs,
   solvesAfter:)`; signature, `require` calls, entries and steps unchanged. `--name shared-host` (`swift test
   --package-path Packages/VisualCore --filter 'ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs'`) exit 0
   with the new suites and the existing `ScenarioScriptPairsTests` listed among the passed. Needs: T-003, T-004, T-007,
-  T-008.
-- [ ] T-R03G0810-010 (lead) Install T-005, T-006; `--name shared-rendering` (`PKG-R --destination sim-27.2
+  T-008. — Verified 2026-12-11: installed; private dropped from CounterCore, CounterBase, CounterGame only; B2 calls firstUnsolvedPair (lines 40-42); shared-host exit 0
+- [X] T-R03G0810-010 (lead) Install T-005, T-006; `--name shared-rendering` (`PKG-R --destination sim-27.2
   --result-name g0810-rendering-win --only-testing VisualCoreExperienceHostTests/PresenterChecksWinTests`) exit 0
-  with every case of T-005 passing. Needs: T-005, T-006.
-- [ ] T-R03G0810-011 (lead) B2 adopters unchanged in output (B2's callers are Spires, Locksmith and Fountain,
+  with every case of T-005 passing. Needs: T-005, T-006. — Verified 2026-12-11: shared-rendering exit 0
+- [X] T-R03G0810-011 (lead) B2 adopters unchanged in output (B2's callers are Spires, Locksmith and Fountain,
   `BesselFountainScenarios.swift:561`; analysis A10): `--name adopt-spires-manifest-write` (`env
   UPDATE_SCENARIO_MANIFEST=1 R3 --filter
   'ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario'`) exit 0, then `--name
   adopt-spires-manifest` (`git diff --exit-code -- Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json
   Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json
-  Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json`) exit 0. Assert: 0 bytes differ. Needs: T-009.
-- [ ] T-R03G0810-012 (lead) API and docs of the lifts: `python3 scripts/check_public_api.py --update`, then `--name
+  Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json`) exit 0. Assert: 0 bytes differ. Needs: T-009. — Verified 2026-12-11: adopt-spires-manifest-write exit 0, adopt-spires-manifest (git diff) exit 0: Spires, Locksmith and Fountain manifests 0 bytes differ
+- [X] T-R03G0810-012 (lead) API and docs of the lifts: `python3 scripts/check_public_api.py --update`, then `--name
   api-baseline` (`python3 scripts/check_public_api.py`) exit 0, with only the C1 … C5 lines added to
   `docs/api/visualcore-public-api.txt` (`git diff` adds lines only); `--name api-documented` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) and `--name api-documented-rendering`
   (`--sources Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost`) exit 0; `--name vc-host` (`swift test
-  --package-path Packages/VisualCore`) exit 0, in its own foreground call. Needs: T-009, T-010.
+  --package-path Packages/VisualCore`) exit 0, in its own foreground call. Needs: T-009, T-010. — Verified 2026-12-11: check_public_api --update added only the five C1 ... C5 lines; api-baseline, api-documented, api-documented-rendering (VisualCoreExperienceHost) and vc-host exit 0
 - [ ] T-R03G0810-013 [P] (agent L) Gradient Locksmith adopts C1, C3, C4: in `GradientLocksmithScenarioTests.swift`
   lines 109–135 become a `compatibilityRows(manifest, moveControls: ["lock.turn"], noun: "turn", commitLast: false)`
   call (the `#expect(rows == 6, …)` stays); in `GradientLocksmithPresenterTests.swift`

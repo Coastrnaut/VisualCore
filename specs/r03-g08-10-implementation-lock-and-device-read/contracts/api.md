@@ -22,9 +22,10 @@ extension ArchivedScenarioChecks {
     public static func compatibilityRows(_ manifest: ScenarioManifest, condition: String = "iOS compatibility",
                                          moveControls: Set<String>, noun: String,
                                          commitLast: Bool) -> (rows: Int, problems: [String])
-    /// The coverage of scenario `scenario`: "rejection lacks <code>" for each `required` result it does not carry,
+    /// The coverage of scenario `scenario`: "<scenario> lacks <code>" for each `required` result it does not carry,
     /// "<code> is carried; drop its left-out reason: <reason>" and "<code> left out without a reason" for `leftOut`,
-    /// "rejection accepts an action" when any entry is accepted, "<scenario> missing" when absent (BF's words).
+    /// "<scenario> accepts an action" when any entry is accepted, "<scenario> missing" when absent (BF's words with
+    /// the default "rejection"; implement round 1 named the scenario in all three texts).
     /// Cost: O(entries + codes). Deterministic.
     public static func rejectionCarries(_ manifest: ScenarioManifest, required: [String],
                                         leftOut: [String: String], scenario: String = "rejection") -> [String]

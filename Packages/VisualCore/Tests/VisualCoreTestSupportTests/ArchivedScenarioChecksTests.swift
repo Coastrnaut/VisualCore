@@ -23,7 +23,7 @@ import VisualCoreTestSupport
 /// `level.open [n]` opens an unlocked level fresh, `watch.start [n]` / `watch.step` / `watch.stop` step a kept
 /// solution, `play.undo`/`play.redo`/`play.restart` work on the turns, `settings.*` change nothing digested. Its
 /// save (schema 2) is `{"level", "position", "unlocked"}`; schema 1 named the position "pos".
-private struct CounterCore: ExperienceCore, Equatable {
+struct CounterCore: ExperienceCore, Equatable {
     var level = 1
     var unlocked = 1
     var position = 0
@@ -155,7 +155,7 @@ private struct CounterCore: ExperienceCore, Equatable {
 
 /// The values and moves of a test game on ``CounterCore`` (open, reach and watch are the defaults); the conforming
 /// enums add or override single members.
-private protocol CounterBase: ArchivedScenarioGame where Core == CounterCore {}
+protocol CounterBase: ArchivedScenarioGame where Core == CounterCore {}
 
 extension CounterBase {
     static var experienceID: String { "r03-g97.counter-checks" }
@@ -217,7 +217,7 @@ extension CounterBase {
 }
 
 /// The counter game: the defaults plus its kept action count.
-private enum CounterGame: CounterBase {
+enum CounterGame: CounterBase {
     typealias Core = CounterCore
     static func keptActionCount(_ core: CounterCore, level id: String) -> Int? { core.keptCount(level: id) }
 }

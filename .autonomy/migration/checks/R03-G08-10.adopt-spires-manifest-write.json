@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario'",
+  "elapsed_seconds": 28.487,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:23:48+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-spires-manifest-write.log",
+  "log_sha256": "cd56eb83eb841590e8da1ff043dea3cc9c906c48861656a1c63390422e5080d6",
+  "name": "adopt-spires-manifest-write",
+  "started": "2026-12-11T10:23:20+00:00",
+  "timed_out": false
+}

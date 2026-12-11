@@ -37,9 +37,7 @@ extension ScenarioScript {
                                                        remaining: Int, failedCode: String) {
         require(atStart)
         require(!startSolved)
-        let unsolved: (move: Move, back: Move)? = pairs.first(where: { (pair: (move: Move, back: Move)) -> Bool in
-            solvesAfter(pair.move) == false
-        })
+        let unsolved: (move: Move, back: Move)? = Self.firstUnsolvedPair(pairs, solvesAfter: solvesAfter)
         guard let pair = unsolved else {
             require(false)
             return

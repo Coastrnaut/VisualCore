@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json",
+    "Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json",
+    "Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code -- Packages/ExperiencesRound03/ColorAlchemySpires/scenario-manifest.json Packages/ExperiencesRound03/GradientLocksmith/scenario-manifest.json Packages/ExperiencesRound03/BesselFountain/scenario-manifest.json",
+  "elapsed_seconds": 0.042,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:23:48+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.adopt-spires-manifest.log",
+  "log_sha256": "e8d7c65541753525fd109786607dcdb4f400384a707a72d2afb350223c74cd0d",
+  "name": "adopt-spires-manifest",
+  "started": "2026-12-11T10:23:48+00:00",
+  "timed_out": false
+}
