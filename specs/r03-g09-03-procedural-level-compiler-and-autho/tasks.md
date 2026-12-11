@@ -354,3 +354,10 @@ first in spec order, then the two P2 stories; the shared lift of US5 is foundati
 | FR-R03G0903-011 | 011 |
 | FR-R03G0903-012 | 004, 005, 006, 007, 008, 022, 023 |
 | SC-R03G0903-001 … 008 | 011; 016; 018; 014, 028, 030; 020; 027; 022; 030–033 |
+
+## Phase 14: Convergence
+
+- [ ] T-R03G0903-038 Record in research D9 and contracts/curriculum.md that authored recipes are checked against moves
+  1 … 60, their own slack and their band's ideas, never against the band shape (the band-2 `petalDial` recipe has no
+  shard and the band-2 `shard` recipe has windows 92 … 114; some authored shards are teaching filler 2 clear of the
+  target's sweep) per FR-R03G0903-003, FR-R03G0903-008 and plan: text equals code (partial)
