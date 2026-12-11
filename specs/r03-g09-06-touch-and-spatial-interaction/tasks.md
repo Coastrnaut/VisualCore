@@ -81,7 +81,7 @@
 - [X] T-R03G0906-006 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
   API for `VisualCoreScenes` (`--name api`, `docs-api`). Rewrite Phase Prism's package manifest
   (`check_package_manifest.py --experience <id> --write`). — Verified 2026-12-11: api-update then api exit 0 (2 new VisualCoreScenes declarations); docs-api-visualcorescenes and docs-api-phaseprism-scene exit 0; r03-g08.phase-prism manifest rewritten, check PASS (83 files, 20 shader pins).
-- [ ] T-R03G0906-007 (lead) Reference regression in two chunks after the lift (`--name reference-1`, `reference-2`).
+- [X] T-R03G0906-007 (lead) Reference regression in two chunks after the lift (`--name reference-1`, `reference-2`). — Verified 2026-12-11: reference-1 exit 0 (3/3 steps) and reference-2 exit 0 (4/4 steps: ANGLE rendering and ProjectM reference on iOS 27 and 26).
 - [X] T-R03G0906-008 (lead) `Scene/WaveglassShading.swift`: add `highlight:` (default 0) to `linear` and `color`, and
   `highlightRole(_:look:)` per data-model.md. White-fitted classes go through `LitShading.saturatedIfWhite`.
   `PolarWaveglassLookTests` cases:
