@@ -80,5 +80,6 @@ public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-
 }
 ```
 
-Rejections leave every field unchanged. `fingerprint` of play is the SHA-256 of the setting line, moves, tick and
-outcome.
+Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the setting,
+moves and outcome, without the last tick (as in Phase Prism). Rejection checks run in the order of spec §Invalid
+action: level ended, stale tick, unknown control, bad direction, fixed dial, budget exhausted.

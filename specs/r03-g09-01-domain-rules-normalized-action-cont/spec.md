@@ -362,9 +362,15 @@ and solution fingerprints and repeat the enumeration.
 - **Replay strategy:** state is a pure function of the level and the accepted action list; no random source, no wall
   clock, no shader. The tick on each action is only checked for monotonicity. Replays are compared by the fingerprint
   after each action. A shuffled action list either reproduces the same setting (dial steps commute while none is
-  refused) with the same fingerprint or is rejected at its first stale tick or first refused step.
-- **Invalid action:** the state is unchanged and the rejection carries its reason and a cue:
-  - `shakeDial`: an unknown control (`unknownControl`) or a direction other than ±1 (`badDirection`);
+  refused) with the same fingerprint or is rejected at its first stale tick or first refused step. The fingerprint
+  of play covers the setting, the moves spent and the outcome but not the last tick, so the same accepted actions on
+  different ticks give the same fingerprints.
+- **Invalid action:** the state is unchanged and the rejection carries its reason and a cue. Checks run in this
+  order: level ended, stale tick (at or below the last accepted tick; the first action may carry any tick ≥ 0),
+  unknown control, bad direction, fixed dial, budget exhausted; undo and redo with an empty list are refused as nothing
+  to undo or redo.
+  - `shakeDial`: an unknown control (`unknownControl`: an id other than `lens<i>.petals`, `lens<i>.amplitude` or
+    `lens<i>.twist` for an existing lens i) or a direction other than ±1 (`badDirection`);
   - `lockDial`: a dial with one allowed value or a fixed twist (`fixedDial`);
   - `flashBudget`: a step over budget (`budgetExhausted`);
   - `none`: a stale tick, an ended level (`levelEnded`), nothing to undo, nothing to redo.
@@ -372,9 +378,9 @@ and solution fingerprints and repeat the enumeration.
   the renderer's acceptance uses actual screenshots captured from the GL renderer there, never mockups, and its
   glasslike polar waves, Fourier curve meshes, interference heightfields and emissive colour are code-only procedural
   art (no image, model or generated asset).
-- **Limits:** base 255, 4 lenses (12 dials, at most 8 adjustable), 12 gates, 24 shards, budget 60. One judgement
-  evaluates at most 4 × 24 table terms, 24 crest tests and 24 swept intervals; a radius is at most 511. A level has at
-  most 1,000,000 settings. The judgement digest is defined only for levels of at most 4,096 reachable boards.
+- **Limits:** base 255, 4 lenses (12 dials; the 1,000,000-setting bound limits how many are adjustable), 12 gates,
+  24 shards, budget 60. One judgement evaluates at most 4 × 24 table terms, 24 crest tests and 24 swept intervals; a
+  radius is at most 511. A level has at most 1,000,000 settings. The judgement digest is defined only for levels of at most 4,096 reachable boards.
 
 ## Counterexamples (real cases the rules must catch)
 
