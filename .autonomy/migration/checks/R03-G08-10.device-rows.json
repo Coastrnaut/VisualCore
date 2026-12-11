@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g08.phase-prism"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g08.phase-prism",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:53:14+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.device-rows.log",
+  "log_sha256": "791c9cfc2be3984ae3ecef3a117ed72fc88f49de4f34e455cf1be98bfa606551",
+  "name": "device-rows",
+  "started": "2026-12-11T10:53:14+00:00",
+  "timed_out": false
+}

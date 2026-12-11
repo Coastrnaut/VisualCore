@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreTests/PhasePrismCandidateTests",
+    "VisualCoreTests/AppModelTests",
+    "--log-name",
+    "pp-app-unit",
+    "--max-seconds",
+    "560"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PhasePrismCandidateTests VisualCoreTests/AppModelTests --log-name pp-app-unit --max-seconds 560",
+  "elapsed_seconds": 83.647,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:51:23+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.app-unit.log",
+  "log_sha256": "75df3ba44f7f0269e23f800801bd47b6ef723457d5a6e93ebd29220a4bb231ae",
+  "name": "app-unit",
+  "started": "2026-12-11T10:49:59+00:00",
+  "timed_out": false
+}

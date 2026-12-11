@@ -132,10 +132,10 @@ final class AppModelTests: XCTestCase {
     func testTheCandidatesArgumentMakesTheCandidatesAvailableAndRegistersThem() throws {
         let storage = try TestStorage(self)
         let integrated = ExperienceRegistry.all.map(\.id)
-        // Any catalog experience before its X gate works as a candidate; R03-G08 is one (unavailable, not in `all`, not
-        // yet registered; R02-G01 … R02-G25 and R03-G01 … R03-G07 were real candidates until their X gates).
+        // Any catalog experience before its X gate works as a candidate; R03-G09 is one (unavailable, not in `all`, not
+        // yet registered; R02-G01 … R02-G25 and R03-G01 … R03-G08 were or are real candidates).
         // The synthetic debug registration stands in for one.
-        let id = try XCTUnwrap(ExperienceID(rawValue: "r03-g08.phase-prism"))
+        let id = try XCTUnwrap(ExperienceID(rawValue: "r03-g09.polar-waveglass"))
         XCTAssertFalse(integrated.contains(id), "the synthetic candidate is not integrated")
         let candidate = DebugExperience.registration(for: id)
         let base = try storage.environment(catalog: bundled("experiences"), categories: bundled("categories"),

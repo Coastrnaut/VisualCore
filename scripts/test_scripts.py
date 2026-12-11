@@ -1813,7 +1813,9 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     "GradientLocksmithCore", "GradientLocksmithScene",
                                     "GradientLocksmithExperience",
                                     # Feature R03-G07-10: Bessel Fountain, a candidate until X-R03-G07.
-                                    "BesselFountainCore", "BesselFountainScene", "BesselFountainExperience"])
+                                    "BesselFountainCore", "BesselFountainScene", "BesselFountainExperience",
+                                    # Feature R03-G08-10: Phase Prism, a candidate until X-R03-G08.
+                                    "PhasePrismCore", "PhasePrismScene", "PhasePrismExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],
@@ -10379,6 +10381,11 @@ ROUND_THREE_SHADER_NAMES = {
         f"bessel-fountain-{part}.frag" for part in (
             "rim", "emitter", "pump", "crowns", "lids", "sheet", "backdrop", "emitter-highlight", "crowns-highlight",
             "lids-highlight", "crowns-clue", "lids-clue", "crowns-highlight-clue", "lids-highlight-clue")),
+    "r03-g08.phase-prism": ("vertex", "backdrop-vertex") + tuple(
+        f"phase-prism-{part}.frag" for part in (
+            "frame", "cages", "chambers", "sources", "rings", "lights", "backdrop", "cages-highlight",
+            "chambers-highlight", "sources-highlight", "rings-highlight", "cages-clue", "sources-clue", "rings-clue",
+            "lights-clue", "cages-clue-highlight", "sources-clue-highlight", "rings-clue-highlight")),
 }
 
 
@@ -10395,11 +10402,16 @@ class RoundThreePackageManifestChecks:
     def setUpClass(cls):
         cls.tool = load("check_package_manifest")
 
+    @property
+    def table(self):
+        # The row's pin table name: `pinnedShaderDigests`, or `pins` for Phase Prism (R03-G08-10 T-R03G0810-032).
+        return self.tool.EXPERIENCES[self.GAME]["shader_table"]
+
     def pin_table(self, names):
         # One hex digit per pin (1 … f), so that a table of more than nine pins still holds 64-hex digests.
         pins = "".join(f'        "{name}": "{format(i % 16, "x") * 64}",\n' for i, name in enumerate(names, start=1))
         return ("struct GoldenFrameTests {\n"
-                "    static let pinnedShaderDigests: [String: String] = [\n" + pins + "    ]\n}\n")
+                f"    static let {self.table}: [String: String] = [\n" + pins + "    ]\n}\n")
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -10451,7 +10463,7 @@ class RoundThreePackageManifestChecks:
 
     def check_foreign_pin_refused(self, name):
         self.put(f"{self.PACKAGE}/{self.PINS}", self.pin_table(self.NAMES + (name,)))
-        self.assert_fails(f"FAIL: shader pin {name} not expected in pinnedShaderDigests")
+        self.assert_fails(f"FAIL: shader pin {name} not expected in {self.table}")
 
     def test_real_repository_passes(self):
         code, out = self.run_main(root=ROOT_DIR)
@@ -10500,7 +10512,7 @@ class RoundThreePackageManifestChecks:
 
     def test_missing_pin_name_fails(self):
         self.put(f"{self.PACKAGE}/{self.PINS}", self.pin_table(self.NAMES[:-1]))
-        self.assert_fails(f"FAIL: shader pin {self.NAMES[-1]} not found in pinnedShaderDigests")
+        self.assert_fails(f"FAIL: shader pin {self.NAMES[-1]} not found in {self.table}")
 
     def test_curriculum_digest_change_fails(self):
         self.put(f"{self.PACKAGE}/Core/Resources/{self.STEM}Curriculum.json",
@@ -10862,10 +10874,12 @@ class BesselFountainPackageManifestCheckTests(RoundThreePackageManifestChecks, u
         self.assertEqual(pins, {"bessel-fountain-rim.frag": two, "vertex": one})
 
     def test_earlier_rows_keep_their_names(self):
-        # The widened name class adds the `.` only: every earlier row still names exactly its own pins.
+        # The widened name class adds the `.` only: every earlier row still names exactly its own pins (rows after
+        # the Fountain, Phase Prism's since R03-G08-10, key their pins by file name too).
         for game in ROUND_THREE_SHADER_NAMES:
-            if game != self.GAME:
-                self.assertNotIn(".", "".join(self.tool.EXPERIENCES[game]["shader_names"]), game)
+            if game == self.GAME:
+                break
+            self.assertNotIn(".", "".join(self.tool.EXPERIENCES[game]["shader_names"]), game)
 
 
 class ColorAlchemySpiresDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
@@ -10908,6 +10922,57 @@ class BesselFountainDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.Te
     DEVICE_TASKS = ["T-R03G0704-017", "T-R03G0705-023", "T-R03G0706-031", "T-R03G0707-024", "T-R03G0708-022",
                     "T-R03G0709-023"]
     STEP = "device-rows-r03-g07"
+
+
+class PhasePrismPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Phase Prism (feature R03-G08-10, T-R03G0810-032, FR-R03G0810-007, 008; research R5):
+    twenty shader pins keyed by file name in the table `pins`; the local `let pins = GoldenManifest.alterationPins(…)`
+    of the alteration test is not read; a Fountain pin name in the Prism's table is refused."""
+
+    GAME = "r03-g08.phase-prism"
+    PACKAGE = "Packages/ExperiencesRound03/PhasePrism"
+    OUTPUT = "docs/apps/phase-prism/package-manifest.json"
+    PINS = "ExperienceTests/PhasePrismGoldenFrameTests.swift"
+    STEM = "PhasePrism"
+    STEP = "package-manifest-r03-g08"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_twenty_names(self):
+        self.assertEqual(len(self.NAMES), 20)
+        self.check_real_pins()
+
+    def test_fountain_pin_name_is_refused(self):
+        # The Prism's row expects its own twenty names: a Fountain-only name in the table is not accepted.
+        self.check_foreign_pin_refused("bessel-fountain-rim.frag")
+
+    def test_the_local_pins_decoy_is_not_read(self):
+        # The static table is read; a local `let pins: [String: String] = GoldenManifest…` (no `[` after `=`) is not.
+        one = "1" * 64
+        text = ("struct T {\n    static let pins: [String: String] = [\n"
+                f'        "vertex": "{one}",\n'
+                "    ]\n    func f() {\n"
+                "        let pins: [String: String] = GoldenManifest.alterationPins(committed: c,\n"
+                "                                                                   wanted: w)\n"
+                "    }\n}\n")
+        self.assertEqual(self.tool.parse_shader_pins(text, "pins", ("vertex",)), {"vertex": one})
+
+    def test_earlier_rows_keep_their_names(self):
+        for game, names in ROUND_THREE_SHADER_NAMES.items():
+            self.assertEqual(tuple(self.tool.EXPERIENCES[game]["shader_names"]), names, game)
+
+
+class PhasePrismDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G08-10 (T-R03G0810-034, T-R03G0810-035, FR-R03G0810-009, 010, SC-R03G0810-005, 008): Phase
+    Prism's rows PP-D1 ... PP-D8."""
+
+    GAME = "r03-g08.phase-prism"
+    FOLDER = "phase-prism"
+    STEM = "PhasePrism"
+    CODE = "R03-G08"
+    ROW = "PP"
+    DEVICE_TASKS = ["T-R03G0804-016", "T-R03G0805-020", "T-R03G0806-031", "T-R03G0807-024", "T-R03G0808-023",
+                    "T-R03G0809-040"]
+    STEP = "device-rows-r03-g08"
 
 
 if __name__ == "__main__":

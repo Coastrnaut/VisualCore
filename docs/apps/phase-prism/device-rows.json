@@ -1,0 +1,243 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R03-G08",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R03-G08",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R03-G08",
+      "name": "D3"
+    }
+  ],
+  "experience": "r03-g08.phase-prism",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D1",
+      "measurements": [
+        "launch",
+        "first-frame",
+        "premium-lock"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "No purchase is made in this row: the entitlement comes from the testing argument, and buying is owner-only."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive (the eighteen programs of PhasePrismShaders.programOrder, the backdrop, frame, cages, chambers, sources, rings and lights programs, the highlighted cages, chambers, sources and rings programs, the clued cages, sources, rings and lights programs and the clued-highlighted cages, sources and rings programs built from the 20 pinned expanded sources, compile during preparation); stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal). Without the entitlement the session is refused with notEntitled, nothing is prepared or drawn and the shared paywall is shown instead of the game; no purchase is made (recorded observation).",
+      "procedure": "Open Phase Prism from the catalog with the testing arguments (-vcCandidates -uitestEntitlement premium -openExperience r03-g08.phase-prism), 200 times per device across the four tiers level-0 … level-3; the campaign records preparation, shader set-up and first present as stage times. Then open it once without the entitlement argument and observe the premium lock.",
+      "status": "pending device campaign",
+      "title": "Launch, first frame and the premium lock"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R03G0804-016",
+        "T-R03G0805-020",
+        "T-R03G0809-040"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier",
+        "memory-per-tier",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "60 frames per second with automatic tiers (30 frames per second is acceptable at tier 3, level-3) and at least 95% of refreshes on time, 200 samples per device; frame time and memory footprint recorded per pinned tier, the pp-093 scene included; the lit frame's cost per tier is the presented-frame interval (time on the graphics processor is not observable on this rendering path, docs/performance/budgets.md); the intensity of every light bead, which target rings are full and which trap cages are lit, the pointer of every chamber, the harmonic of every source and the silhouette of every chamber, source, ring and cage are the same on every tier (recorded observation).",
+      "procedure": "Run the hero and full-playthrough scenarios and level pp-093 (the curriculum's largest scene: 8 layers, 6 lanes, 8 chambers, 3 packets and 6 traps) pinned to tiers level-0, level-1, level-2 and level-3 in turn, then with automatic tiers (the quality governor); the campaign records each frame's interval and the memory footprint per tier while the chambers' phase dials and the packets' harmonic dials are turned one step either way and the beads below re-light to the new interference, the sources shimmer, the target rings glow gold as they fill or stay dim, the trap cages turn red where a packet lights them, the crystal is checked and the solve celebration plays, and the owner looks at the lit picture on the device screen.",
+      "status": "pending device campaign",
+      "title": "Frame time and memory per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R03G0805-020",
+        "T-R03G0809-040"
+      ],
+      "devices": [
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner keeps D3 unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192); the tier steps down under serious thermal state and never moves more than one tier per 30 frames; thermal state and every tier change recorded.",
+      "procedure": "On D3 only (OD-08: 30 minutes on D3 for a round-three game), run the 30-minute stress session at the tier the quality governor chooses: levels opened from the list, chambers swept round their hubs and sources swept sideways and both turned with the Phase and Harmonic buttons of the panel, crystals checked that shine and that do not shine yet (a dim bead, a lit trap), refusals provoked (a fixed chamber, a packet with one harmonic, a spent move budget, nothing to undo or redo), undo, redo and restart, hints shown at all three levels, chambers, sources, target rings, trap cages and light beads tapped and read, the camera orbited, pinched and reset, kept solutions watched, the app sent to the background and resumed; the campaign samples memory footprint, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the 30-minute stress session (D3 only)"
+    },
+    {
+      "covers": [
+        "T-R03G0806-031"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D4",
+      "measurements": [
+        "touch-to-frame",
+        "sweep-feel",
+        "sweep-to-step",
+        "voiceover-adjust",
+        "hardware-keyboard"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner sweeps, taps, pinches and double-taps, turns VoiceOver on and off and connects a hardware keyboard to each device; the campaign does not synthesise touches, gestures or key presses on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device (median under 80 ms and 95th percentile under 150 ms, docs/performance/budgets.md, proposal); a sweep of a dial previews at most one step and its release sends exactly one step of +1 or −1 of that dial, while the preview never changes the play; a step over a spent move budget keeps the shown setting, shows the cue flashBudget once and on release sends nothing and announces \"No moves left — undo or restart\"; choosing another part discards a previewed step without spending a move; a drag on a fixed chamber is refused once with the cue lockDial and \"Chamber i is fixed\", a drag on the source of a packet with one harmonic once with the cue lockDial and \"Packet p has one harmonic\", and the drag then orbits; a tap on a chamber reads \"Chamber i, layer k, lanes a and a + 1; adjustable\" (or \"fixed\") with its arm and \"pointer <up|right|down|left>, d of 4\", a tap on a source \"Packet p <cyan|magenta|amber>, lane l; harmonic h\" with \"k of n\" or \"fixed\", a tap on a target ring \"Bead for packet p at layer k, lane l: needs full, has …\" with \"lit\" or \"dim\", a tap on a trap cage \"Trap at layer k, lane l: dark\" or \"lit by packet p, …\", and a tap on a light bead \"Packet p <colour>, layer k, lane l: n of 4^k\" (or \"full\"), the last leaving the selection as it was and none sending anything; a step key with no dial selected announces \"Select a chamber or a source first\"; a drag elsewhere orbits the camera at π/600 rad per point and a pinch or double tap changes only the view, never the play; the VoiceOver adjustment, the keyboard and touch give the same actions and move counts for the same intent; the sweep follows the finger and feels immediate to the owner (recorded observation).",
+      "procedure": "Sweep round the hub of an adjustable chamber (the pointer previews one quarter turn forward or back while the sweep lasts; near the chamber's projected centre, or where it is seen edge-on, the step follows the finger's sideways travel) and release; sweep back the other way; sweep sideways on the source of a packet with two or more allowed harmonics; sweep a fixed chamber (from pp-022) and the source of a packet with one harmonic; spend a level's move budget and sweep once more; tap a chamber and a source to select them and hear their readings, a target ring and a trap cage to select them and hear theirs, and a light bead to hear its reading; choose another part while a step is previewed; drag the frame and empty space to orbit the camera, pinch to change the distance and double-tap empty space to reset the view; tap empty space to clear the selection. With VoiceOver on, focus a chamber's or a source's adjustable element and swipe up or down to step it, focus a target ring's and a trap cage's element, and use the custom actions Undo, Redo, Restart and Check and the container's Reset view. Then with a hardware keyboard: Tab and Shift-Tab, P and Shift-P, B and Shift-B, T and Shift-T, → and ← (also with no chamber or source selected), Escape, ⌘Z, ⇧⌘Z, ⌘R, Space and 0.",
+      "status": "pending device campaign",
+      "title": "Touch and spatial interaction: the sweep feel of the dials, VoiceOver and the hardware keyboard"
+    },
+    {
+      "covers": [
+        "T-R03G0807-024",
+        "T-R03G0806-031"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "PP-D5",
+      "measurements": [
+        "voiceover-observation",
+        "tutorial-observation",
+        "dynamic-type-layout"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "The four instructions (\"Sweep around a chamber to turn its dial, or select it and use the arrows.\", \"When every gold ring is full and every cage dark, press Check.\", \"Dials turn both ways: one step back can beat three forward.\", \"Undo, Redo and Restart are free; only turns use moves.\") are shown and spoken once each, in order; every chamber element reads its label \"Chamber i\" and its value (\"layer k, lanes a and a + 1\"; \"fixed\" or \"adjustable\"; \"arm m\"; \"pointer <up|right|down|left>, d of 4\"), every source element its label \"Packet p\" and its value (\"<cyan|magenta|amber>, lane l\"; \"harmonic h\"; \"k of n\" or \"fixed\"), every target ring element its label \"Bead for packet p at layer k, lane l\", its value (\"needs full, has n of 4^k, dim\" or \"needs full, has full, lit\") and, while not full, its hint \"Short by m of 4^k.\", every trap cage element its label \"Trap at layer k, lane l\" and its value (\"dark\" or \"lit by packet p, …\"); intensities are read as exact fractions and states in words, the packet number always before its colour word, and \"Solved — undo or restart to keep playing\" is spoken on each solve; at the largest text size the level list's 5 bands of 20 levels show number, state and unaided mark unclipped and legible; recorded observation, non-gating (P-08).",
+      "procedure": "From a reset progress with VoiceOver on, play the tutorial on levels pp-001 and pp-002: step chamber 1's dial with its adjustable element (increment, decrement), read the target ring's element, solve pp-001 and pp-002 (pp-002 needs one turn back) with the custom actions Undo, Redo, Restart and Check where needed and acknowledge the last instruction; then, at the largest accessibility text size, open the level list and scroll through its five bands.",
+      "status": "pending device campaign",
+      "title": "Tutorial, VoiceOver and Dynamic Type (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R03G0808-023"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D6",
+      "measurements": [
+        "progress-kept",
+        "offline-completion"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner ends the app from the app switcher and turns airplane mode on and off."
+      ],
+      "pass": "After each reopen pp-002 is open with the same chamber pointers and packet harmonics and moves spent (the undo history is not kept, by design), pp-001 is solved and its kept solution is offered; with airplane mode on every level pp-001 … pp-100 opens and is solved, and no network, store, account or permission prompt appears; recorded observation.",
+      "procedure": "Solve level pp-001, open pp-002 and make one accepted turn without checking, send the app to the background, end it from the app switcher and reopen Phase Prism. Then turn airplane mode on (Wi-Fi and cellular off), end and reopen the app again, and let the campaign open and solve levels pp-001 … pp-100 in order with their bundled certified witnesses through the core's controls.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination and offline play"
+    },
+    {
+      "covers": [
+        "T-R03G0808-023"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D7",
+      "measurements": [
+        "scenarios",
+        "journeys",
+        "watch"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "Every scenario of the device set reaches the digests of the scenario manifest; levels pp-001, pp-002 and pp-003 read \"Every ring is full and every cage dark: the crystal shines.\" and show as solved in the level list with pp-004 open; Watch steps the kept solution of pp-001 to \"Step n of n\" ending solved, and Stop returns to the play that was left with the progress and kept solutions unchanged; recorded observation.",
+      "procedure": "Run the device scenario set by id; then, with -vcResetData -vcSkipWelcome -vcCandidates -uitestEntitlement premium -openExperience r03-g08.phase-prism, dismiss the tutorial and solve levels pp-001, pp-002 and pp-003 with the panel's chamber and packet buttons, Phase −, Phase +, Harmonic −, Harmonic + and Check, reading the status after each; end and reopen the app, choose Watch on pp-001, Step to its last step and Stop.",
+      "status": "pending device campaign",
+      "title": "Full playthrough of levels 1–3 and watching a kept solution"
+    },
+    {
+      "covers": [
+        "T-R03G0807-024",
+        "T-R03G0805-020"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "PP-D8",
+      "measurements": [
+        "reduce-flashing-observation",
+        "reduce-motion-observation",
+        "clues-observation",
+        "portrait-first-view",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns Reduce Motion, Reduce Flashing and Differentiate Without Color on and off in Settings, holds D1 upright for the portrait view and looks at each device screen."
+      ],
+      "pass": "With Reduce Flashing on the solve celebration ramps the glow from 1.0 to 1.25 over 1.0 s and holds it, with no flash (the shared limiter of 0.3 mean-luminance change per second never clips it), the glow uses the reduced graph and the move counter turns bold outlined for 1 s instead of pulsing on flashBudget; with Reduce Motion on no dial wobbles (the refusal is still shown and announced), the sources' shimmer and rhythm hold still at beat 0, and the camera cuts instead of gliding when the view resets or a level opens; with Differentiate Without Color on every light bead and source emitter carries its packet's mark (packet 1 circle solid, packet 2 triangle stripes, packet 3 square dots), every target ring diamond solid while full and diamond stripes while not full, and every trap cage plus dots while dark and plus crosshatch while lit, each clue changing on the same frame as the glow, while the chambers, the frame and the pointers carry none; the lit picture on each device screen shows the frosted chambers, the three packet colours, the gold full rings and the red lit cages distinct and legible to the owner (recorded observation); in portrait on D1 the centre of every chamber body, every source emitter, every target ring and the middle of every trap cage lie at least 22 points inside every edge of the first view; recorded observation.",
+      "procedure": "With Reduce Flashing on, solve a level, spend a level's move budget and then try one more turn (a refusal whose cue is flashBudget); with Reduce Motion on, sweep a fixed chamber and the source of a packet with one harmonic (cue lockDial), reset the view, open a level and watch the sources and beads of a playing level; with Differentiate Without Color on, open pp-022 (the first fixed chamber, two traps), pp-082 (three packets, nine chambers) and pp-093 (the largest scene, six traps); then turn each setting off and repeat, looking at the lit picture of each level on the device screen. On D1 in portrait, open pp-001 and pp-082 and look at the first view.",
+      "status": "pending device campaign",
+      "title": "Clues, Reduce Flashing, Reduce Motion, the portrait first view and the look on device screens"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero"
+  ],
+  "schema": 1
+}

@@ -1,0 +1,361 @@
+{
+  "curriculum_digest": "eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279",
+  "experience": "r03-g08.phase-prism",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCompiler.swift",
+      "sha256": "847c44fe65758aadce101c63e150e082e32038d228251ac3decd944f74665bdc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCrystal.swift",
+      "sha256": "8a4ddee042e4eeea5e07eaaeceb04d9f4ddc158829fa01e21a5654c5750bf240"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismCurriculum.swift",
+      "sha256": "f06aa6e9f8628401592321e463a98862abceec9e3800b854bed14aee5639aa63"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismFeedback.swift",
+      "sha256": "62c3a26aacb4b8f9759346490c1cd7fe80826565ff1341a1e145bde483997dcb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismLevel.swift",
+      "sha256": "17df93d44616aebc393a5cd17d9f72b0983708d1f8646e816b312efd2258c528"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPlay.swift",
+      "sha256": "0fb5206c796433a0aa4dd14fca178cdebe5f0f202ffb420a0e9817f292fd4bda"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismProgress.swift",
+      "sha256": "d37ab1ca7a3fb0722b15f42f8e99cff5dd0d9042900e1c625a7adf8ef3ca4703"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismPuzzle.swift",
+      "sha256": "5efcd1de11e68977bd220161110cf82bf4e8151f9e3ca422a6d6181b115ecd24"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismRegression.swift",
+      "sha256": "592afd5ee47b5b9a219d7ba857bf9737f8266359bdbb91c4332b1c6c69549789"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismReplay.swift",
+      "sha256": "ce9e33e5c969dc434a00524d5ddd8f69dc0dfe5c335506d771d39d3cf6ae76a1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismSolutions.swift",
+      "sha256": "d9c62fe1e0ac6754d9f73a965313b76641eb799f6dd4ccf851c5de730384ebdd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismSolver.swift",
+      "sha256": "286d9221ff2e2899e6b35a1164d55fad1e0f9b8de72ac60fa802377c3ac2e274"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismTutorial+Text.swift",
+      "sha256": "2f0ae94b88f381b6a22659acc42a3634b53beee4e1a2a6a9b1f91fce4374ce1b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/PhasePrismTutorial.swift",
+      "sha256": "59c61cbd71169f0a373c84e6f4232d6399015c74d3876be73f092efcb1d6bc3b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Core/Resources/PhasePrismCurriculum.json",
+      "sha256": "2a5574d1c40e6cc7bc0caaf4038686c7b87db408ad306afc510fa799170b57c9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "d9cbbdce6087044ff53af6e670818f3a1a88b0c1fa24718f9a27cfddcb332d7b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCompilerTests.swift",
+      "sha256": "d957abb7f336c6a24c9721c902a6e698aded29f7da78efb5d3bf9831bab731ff"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCounterexampleTests.swift",
+      "sha256": "52f3858d9e21128edfd266bbbc0c45b890df6cb135e158cad4d9412750f5ad67"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCrystalTests.swift",
+      "sha256": "619cf8122b07ebc7a72beddfae5bf98a78fa89e3490c05f4b36d8726c0c55b11"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismCurriculumTests.swift",
+      "sha256": "d9c36473bfb6b291fb629219173d2c64352c52c9f70e64ef2d4821d26a2f8929"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismFeedbackTests.swift",
+      "sha256": "ea26d244c6d94a77fe9bd85096cd5f8770e90fd5ff7875d5a6d17de7522d9067"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismLevelTests.swift",
+      "sha256": "251b5556f0dcfd1b0fdfdd0c0194ad6f47b1b3517ac30a3df4a4abd19899e53f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPlayRestoreTests.swift",
+      "sha256": "dbfdeb438e16bd52bdb61109dce4144a8d26f2bbeac3b6719ab9130c1ffb4917"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPlayTests.swift",
+      "sha256": "745c6c3c64758bd4f2418bfec1a6ab33ce0903a4d66307fc050aec77cd255693"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPrivacyAuditTests.swift",
+      "sha256": "da0336aefc1db232c2f3af65fe847e75b453aad2ce946c6b88fab8b43093e922"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismProbeTests.swift",
+      "sha256": "68608cfcbdb9b4d39a630f42f3a3f8d0464e9ced8f2c1b57b1b56431688e79d2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismProgressTests.swift",
+      "sha256": "14312067ab506b3772c628b5f39b138c39fa45e4caa68398f45e6cdc86bc2502"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismPuzzleTests.swift",
+      "sha256": "064dcc4248e0f0794f2bbb122bb4e4e75c2fdda3bd5df1f3d88165c6c2fa1570"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismRegressionTests.swift",
+      "sha256": "dcbdd7a704ff293e046af07a8a760a63ea61cced19ef6c1dee95e4ce5223ce5c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismReplayTests.swift",
+      "sha256": "5620673faf82f70efe68068635f15cce0d5124a30e21dc0ce005fec987cc5f9c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismSolutionsTests.swift",
+      "sha256": "76a6e68b0e58e62f0aefc483e196b97e13f50f3a6699b421607c669fdf8763b2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismSolverTests.swift",
+      "sha256": "58aca5bdd40bbddeb5315f215949e91258506a2c1c4febf314d0092f2fcbf9e4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/CoreTests/PhasePrismTutorialTests.swift",
+      "sha256": "75f8fd1eca2bb421f2b955e265aeb346c9e9e1ad20e308bfd15c427969da1893"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismExperience.swift",
+      "sha256": "0b7a7a433824e6dfec49307b104c635d416f42b2d3ef1a29f160d4cdbfcff1dd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismGeometryDrawing.swift",
+      "sha256": "095ebd4a1b9cbef6950dc3b454a9b2364e07d112801f65e61c7769f5fec65b13"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismGuideViews.swift",
+      "sha256": "88ad68c3cf692462c7ea8cff22aa6dedcf09d47ef8764b0153447796e0b308b4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismInputView.swift",
+      "sha256": "007428b8e9dceb04664be3d721a860bebb6aafcb1fc951b850e746ccb2bd8cfb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismLitDrawing.swift",
+      "sha256": "0d43ce3467900002220165ab8b9c93aae4c39d6610d9e14743f8d16a895710d2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismPresenter.swift",
+      "sha256": "dbbe9ca8bf3cf3bc2e6b1ebe32caf7fd3d9edf5bbd2f911e0a80088fa36b0c45"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismShaders.swift",
+      "sha256": "d9d7dc0df35388e3b9ef753498d804e265f3400b0381fb64db9f1bba01ffc6dd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "88804ff875fb86a090b2b17249968508399d8a06e961e6e087be5909e74414e6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "64021e96c582b0a6a2bf1b01076d5b81f742f8266cbcc1413cee79bb6e65802e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismFaultTests.swift",
+      "sha256": "41f3432811cc06688f4cd42aeded754154daa89c833edf99ffd9aab1948938c3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismGoldenFrameTests.swift",
+      "sha256": "a806459de066efff0abd0d9d7736ad406798ee8ea73fb21243ea474e56871698"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismGuideTests.swift",
+      "sha256": "5c209762384dd936f037707861dc49b08e9849f1e827d9dc7efb3c5a4a823868"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismInputTests.swift",
+      "sha256": "bbe2dc1ee91750d9e1d8855a25a4372c5117cf8bfc0918bd8ecb47c811552e3d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismLitStillTests.swift",
+      "sha256": "9eb8f6cc26e4559d7fd27a039cc56310b41c6e4bf16fc6908c6ef9e8b049bcdd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismLookParityTests.swift",
+      "sha256": "02da4ab8c35ea2ff606518c683970f8dcb509ada8054e0034d791fd09cfedcbe"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismMemoryTests.swift",
+      "sha256": "e466d317ac985fe4b5fe014febe18e58de13440c825673c5b47734e19eee5deb"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismPersistenceStillTests.swift",
+      "sha256": "50c8ef48d0295f0e694b74be2fc6167d5ec05d045e413fe1197af188386a2f5a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismPresenterTests.swift",
+      "sha256": "cdac19f6f5518ec08c9081e46f38503d5acf6a6df5eed02987b912a12578ebab"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismSessionTests.swift",
+      "sha256": "b2124b57ba13d54048bbdf3212292e2ef3d0ee35c103f8e00191ecd625eb04d3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismShellTest.swift",
+      "sha256": "88fb4147b5af00d468b0cda3726fbae93daf0111d2cce3986cb192b1437cd3b7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismStillTests.swift",
+      "sha256": "ecf64dbc8db57dae1abd2d234e01c8d7a913f861b3bdcf6616241dc961bb7758"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismClues.swift",
+      "sha256": "1a287681d31cbd07cbfff4727c1747c55bebc078fa0d04a62b10be798d43464f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismExperienceCore+QualityTier.swift",
+      "sha256": "78c8b4460b96149fe973512caca0c2d40500e4560724e302435760a45156979d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismExperienceCore.swift",
+      "sha256": "e5f3f3df46215065893a98241c6753ac8e8f466d799bdae6049f6144afe8e69b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismGolden.swift",
+      "sha256": "5b6c3b593b947680072f4de1d25ba186b5a714a86d7a8c346f1fa1f1ce89795f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismInputMap.swift",
+      "sha256": "243df5a8f92b36f27c0d534e81371ef6a5173be1c4841f300976a3605b26ad88"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismInteraction.swift",
+      "sha256": "0c4ceecf927eaa11c2dadec7fa36ef78903fe44dd69933be6d6ce664f9e9c304"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismLook.swift",
+      "sha256": "9aae20386fccddea44066125ca589b7f3912811e8343307224abb868883c05bd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismPicking.swift",
+      "sha256": "43b98d25b9090c5930c9814c5d6366b9928beb586a5b883ed76015cbd42871b0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismSave.swift",
+      "sha256": "9766317e49338ed15da417c45c9b05e02995b6cfc6791ee907372ce759a81ec0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScenarios.swift",
+      "sha256": "444b0b1e0a0ab1ee0b7a3b30eebd9b4560c7c68f62b11bff448eae0b495db3d4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScene.swift",
+      "sha256": "d5c1c5bf38a843e6be01dac85154d6b8642bba5dbd05e010c87bbb5bea38acc8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismSceneCompiler.swift",
+      "sha256": "7322efda4fdd163e69e6faec52f33f9832ed4df086940d89a42f7835d846b406"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismSchemaExample.swift",
+      "sha256": "7dd80796480d39d7d9ec19739f51b66e6512c66da46a13159ffe9d360276791f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PrismPartCodes.swift",
+      "sha256": "9ec567e6b123b8ba9f9f8b38315eade8ef4ea21f7eb1ca4b33eea1c214f68542"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PrismShading.swift",
+      "sha256": "2b5cdd1015382e3b520a61ab43411d3e7986df6804ac218f52853e987eed1bab"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "f12634b199323aa7cd9625b51a0088c01db09b0a491fd83e2ebc2a97a05fc768"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "136590219df14f2283ce51628ad374924a190435afec7052d69bc27a5eb9a6b8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismCluesTests.swift",
+      "sha256": "0a7fa8db6e0a77d2c6a45c2386b9320e2de7ff71c083924199a5978cdfee9474"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismExperienceCoreTests.swift",
+      "sha256": "d1c69ee7cd5440da98184ac1a65ebf7e5d784703010cb6a45121c45b0ade77ae"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismFirstViewTests.swift",
+      "sha256": "d9235e38140ff3575fcc5629a7af516e2a03bf05959efeba19e5f9d5338a07d5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismGoldenTests.swift",
+      "sha256": "0be0600465c56e035543490264129f13ea539e8e26d9e48d3eab459aef9a6d04"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismInteractionTests.swift",
+      "sha256": "13043843ec4e7533dba7ea529f44fb28ab9f6ae3bac3f7df38fbe15f74936a6f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismLookProbeTests.swift",
+      "sha256": "cda9fc21c11b40a745eefc99c741a83b749c81e132cd71c7de1bb324f4cdc238"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismLookTests.swift",
+      "sha256": "30aff5ae7d53a092e893b5246184eba146158ecb118a6d33cd11b0c2055e016a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSaveTests.swift",
+      "sha256": "1235aa85ddea44810806b2764a46f662b978bc5e5ea98a578907697ae27f3343"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift",
+      "sha256": "897e23084e9e9c4fff25df661174468f27d6b8690121ef0495a50af794431964"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneProbeTests.swift",
+      "sha256": "e2bcc29ab4805834f651cd1ac6009759911b0afccbda3e055a09e413289bc880"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneTests.swift",
+      "sha256": "0d82985c154cade6698b082155340012e4d731418bbb27c54b522dc06121f09b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json",
+      "sha256": "51850a7c702c176b6ffcb6b625201cebc4dca693e011e0db1d28c54c259a33d4"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+    "phase-prism-backdrop.frag": "672a568da4cbaf13e88de06e23b12f3bcd6c5adee6033cb3b4922f924875f83f",
+    "phase-prism-cages-clue-highlight.frag": "463e0fe536aabe6dc1e28db3a095d7a4edf37710c2ce7a5c4784710ba809c840",
+    "phase-prism-cages-clue.frag": "b0097f362cc8110c7fe21786cca453246feba3d74745a80dafe996e14479fa5a",
+    "phase-prism-cages-highlight.frag": "c56e5db2c494fee61860af8910274a7004aafda337756943d80750c1ae1c9b28",
+    "phase-prism-cages.frag": "4a180b2a2b82779757baa0ded1cd13000573eb09c913fb8bf126ce787495af71",
+    "phase-prism-chambers-highlight.frag": "6f864ad1995d21ae101ce74809edf3c8012fc8fc745cd1b063a21d31d98c371d",
+    "phase-prism-chambers.frag": "a1939be735b51d91101bfaf5df04ecb7f8238f81a5cf0ab406ac1f29c7e1bbd3",
+    "phase-prism-frame.frag": "7b52e49f8ad5cc266b7422d073fea27462e1ac6708ba15c62411960d041efa82",
+    "phase-prism-lights-clue.frag": "4efa2dfae39f56e2c9b5cbc613ffbdfb0607423be235dc1b620f759fdf3d3ade",
+    "phase-prism-lights.frag": "384a7a69fddf53160eee21be677ba9a6d06b3e3ea95c32fdc454ecdd0aa74e8c",
+    "phase-prism-rings-clue-highlight.frag": "19dd0ba3e67758299402e9e05aa4c914ad3087146071e7f9662b858acd5fcb9e",
+    "phase-prism-rings-clue.frag": "07dedc691d5645855a2bfa47b9f801225a217c56ccaad51993c2efc37ebd9cd9",
+    "phase-prism-rings-highlight.frag": "f7e8e115362889460a49f80c2d82eb900e0be89d1ff59adc98e5817380b2f283",
+    "phase-prism-rings.frag": "4b3f9ea0eea95ecbef9c1b2a844f448968fc1ace221325b18f8eb98556ed853d",
+    "phase-prism-sources-clue-highlight.frag": "f98e92b9b9416def0fbf7ffb3b56fdb2ad0cb50a8682c93859471db7057f3c00",
+    "phase-prism-sources-clue.frag": "05ad037744eddee2b0d518126b730456bc0f2612561e60e2238332231697b708",
+    "phase-prism-sources-highlight.frag": "425be0928e18e5539fef9af5710027a38ad0dd0f4f9e715d7fc040db229649b2",
+    "phase-prism-sources.frag": "d0c95d8f50fecc4acec7f8c076682864d39b2b2708c8dcccae1ad3cbdd91836f",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}

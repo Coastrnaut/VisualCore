@@ -49,10 +49,13 @@ Packages/ExperiencesRound03/ColorAlchemySpires or Packages/ExperiencesRound03/Gr
                 r03-g07.bessel-fountain   vertex, backdrop-vertex, bessel-fountain-<part>.frag (14, keyed by file
                                           name; R03-G07-10 research R5)
                                           (ExperienceTests/BesselFountainGoldenFrameTests.swift)
+                r03-g08.phase-prism       vertex, backdrop-vertex, phase-prism-<part>.frag (18, keyed by file
+                                          name, table `pins`; R03-G08-10 research R5)
+                                          (ExperienceTests/PhasePrismGoldenFrameTests.swift)
   output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json,
               docs/apps/prism-symphony/package-manifest.json, docs/apps/harmonic-archipelago/package-manifest.json,
               docs/apps/color-alchemy-spires/package-manifest.json, docs/apps/gradient-locksmith/package-manifest.json,
-              docs/apps/bessel-fountain/package-manifest.json
+              docs/apps/bessel-fountain/package-manifest.json, docs/apps/phase-prism/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -174,6 +177,20 @@ EXPERIENCES = {
                 "crowns-highlight", "lids-highlight", "crowns-clue", "lids-clue", "crowns-highlight-clue",
                 "lids-highlight-clue")),
         "output": "docs/apps/bessel-fountain/package-manifest.json",
+    },
+    "r03-g08.phase-prism": {
+        "package": "Packages/ExperiencesRound03/PhasePrism",
+        "scenario_manifest": "Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/PhasePrism/Core/Resources/PhasePrismCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/PhasePrism/ExperienceTests/PhasePrismGoldenFrameTests.swift",
+        "shader_table": "pins",
+        "shader_names": ("vertex", "backdrop-vertex") + tuple(
+            f"phase-prism-{part}.frag" for part in (
+                "frame", "cages", "chambers", "sources", "rings", "lights", "backdrop", "cages-highlight",
+                "chambers-highlight", "sources-highlight", "rings-highlight", "cages-clue", "sources-clue",
+                "rings-clue", "lights-clue", "cages-clue-highlight", "sources-clue-highlight",
+                "rings-clue-highlight")),
+        "output": "docs/apps/phase-prism/package-manifest.json",
     },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")

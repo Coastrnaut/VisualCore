@@ -291,7 +291,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   forced-fallback test declares no probe; zero live GL objects after each close; growth < 2,097,152 bytes over 12
   cycles; no golden still or pin changes (`git status --short` lists none) (SC-R03G0810-003). Needs: T-022, T-023,
   T-019, T-020. — Verified 2026-12-11: first attempt sim27-presenter / sim26-presenter exit 1 (23 staleTick failures: the kit sent several actions per engine step), fixed by lift C6 (plan A20, ExperienceShellKitGapTests 6 in shared-rendering-gap exit 0, earlier presenters unchanged: c6-earlier-sim27 exit 0, PROBE set equal); sim27-presenter-2 and sim26-presenter-2 exit 0 (4 + 210 + 140 + 29 tests), memory exit 0; no still or pin changed
-- [ ] T-R03G0810-025 [US1] (lead) Link and register: `project.yml` gains products `PhasePrismCore`,
+- [X] T-R03G0810-025 [US1] (lead) Link and register: `project.yml` gains products `PhasePrismCore`,
   `PhasePrismScene`, `PhasePrismExperience` after the Bessel Fountain entries; `--name xcodegen` (`xcodegen
   generate`) exit 0; `ExperienceRegistry.swift`: the imports, `fileprivate static var phasePrism` (examples
   `[PhasePrismExperienceCore.schemaOneMigrationExample()]`, opening seed 0, the scenario manifest under `DEBUG ||
@@ -303,7 +303,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   `PhasePrismExperience` with the comment "Feature R03-G08-10: Phase Prism, a candidate until X-R03-G08", so no push
   between here and T-038 fails CI's script tests (analysis A14) (FR-R03G0810-001, 003). Assert: `git grep -n
   'r03-g08.phase-prism' Apps/VisualCore/Tests/Unit/AppModelTests.swift` finds nothing. Check: T-028. Needs: T-022, T-031
-  (manifest).
+  (manifest). — Verified 2026-12-11: project.yml links PhasePrismCore/Scene/Experience after Bessel Fountain; xcodegen and xcodegen-2 exit 0; ExperienceRegistry candidate phasePrism (schema-1 example, seed 0, manifest under DEBUG || VISUALCORE_AUTOMATION), all unchanged; AppModelTests synthetic id r03-g09.polar-waveglass (git grep r03-g08.phase-prism finds nothing); linked-products list gains the three; app-build-for-testing and app-unit exit 0
 - [X] T-R03G0810-026 [US1] (lead) `Catalog/registrations.json` entry (capabilities, `quality_tiers` `level-0` …
   `level-3`, palette hex colours from `PrismLookTable.standard`, content {`catalog_sha256` the curriculum digest,
   `levels` 100}, manifest path, `permissions` [], summary ≤ 300 characters); `python3 scripts/build_catalog.py`;
@@ -314,14 +314,14 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   --package-path Packages/VisualCore --filter Catalog`: RealCatalogTests, CatalogSearchTests and the fixture-catalog
   suites, as R03-G04-10 … R03-G06-10; analysis A7) exit 0. Assert: `Catalog/experiences.json` changes only the
   Phase Prism row's empty fields; `available` false. Needs: T-025. — Verified 2026-12-11: registration entry (5 capabilities <= 40 chars, level-0 ... level-3, palette of PrismLookTable.standard, catalog_sha256 eff12637..., 100 levels, manifest, permissions [], 261-char summary); build_catalog.py 100/50/50/57 available; fixtures byte-equal; RealCatalogTests list gains the id; real-catalog exit 0 (1 + 27 + 36 tests); available false (plan A21)
-- [ ] T-R03G0810-027 [P] [US1] (agent K) `PhasePrismCandidateTests.swift` (not in `all`; in `candidates` with a
+- [X] T-R03G0810-027 [P] [US1] (agent K) `PhasePrismCandidateTests.swift` (not in `all`; in `candidates` with a
   manifest and the schema-1 example, which restores to the fresh digest; `.refused(.notEntitled)` without the
   entitlement; available count unchanged without `-vcCandidates`) and `PhasePrism/PhasePrismUITests.swift` (launch
   `-vcCandidates -uitestEntitlement premium`, open Phase Prism by its accessibility identifier, wait for the
   first-frame probe, solve pp-001 with panel buttons only (Chamber 1, Phase +, Check), read "Solved", attach a
   screenshot; never a segmented picker or a timed drag) (FR-R03G0810-011; research R8). Check: `app-unit`, `app-ui`
-  (T-028). Needs: T-001.
-- [ ] T-R03G0810-028 [US1] (lead) Install T-027; `release_check.py`: `"n8": ["PhasePrismUITests"]` (key checked
+  (T-028). Needs: T-001. — Verified 2026-12-11: PhasePrismCandidateTests and PhasePrismUITests installed; app-unit exit 0 (154 tests incl. 7 candidate tests); app-ui exit 0 (1 test: opens Phase Prism, solves pp-001 with Chamber 1, Phase +, Check, reads Solved)
+- [X] T-R03G0810-028 [US1] (lead) Install T-027; `release_check.py`: `"n8": ["PhasePrismUITests"]` (key checked
   unused by grep) in `UI_CHUNKS` and `SERIAL_CHUNKS`; `xcodegen generate` again (new UI folder). `--name
   app-build-for-testing` (`APP --action build-for-testing --log-name pp-app-build`) exit 0; `--name app-unit` (`APP
   --action test-without-building --only-testing VisualCoreTests/PhasePrismCandidateTests
@@ -329,7 +329,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   nothing: CatalogSearchTests runs in T-026's `real-catalog`; analysis A8) and `--name app-ui`
   (`--only-testing VisualCoreUITests/PhasePrismUITests --log-name pp-app-ui`) exit 0. Assert: the UI test ran (≥ 1
   test, not 0); the build-for-testing step's status read before the test errors (SC-R03G0810-001). Needs: T-024,
-  T-025, T-026, T-027.
+  T-025, T-026, T-027. — Verified 2026-12-11: release_check UI chunk n8 (unused before) in UI_CHUNKS and SERIAL_CHUNKS; xcodegen-2 exit 0; app-build-for-testing exit 0 (TEST BUILD SUCCEEDED); app-unit exit 0 (154 tests, 0 failures); app-ui exit 0 (1 test ran, 0 failures)
 
 ## Phase 4: User Story 2 — The verification runner can run Phase Prism's scenarios (P1)
 
@@ -373,7 +373,7 @@ content shortfall; the host suite replays them twice.
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0810-032 [US3] (lead) `scripts/check_package_manifest.py`: one `EXPERIENCES` row `r03-g08.phase-prism`
+- [X] T-R03G0810-032 [US3] (lead) `scripts/check_package_manifest.py`: one `EXPERIENCES` row `r03-g08.phase-prism`
   per research R5 (package `Packages/ExperiencesRound03/PhasePrism`, the scenario manifest, curriculum
   `Core/Resources/PhasePrismCurriculum.json`, `shader_source` `ExperienceTests/PhasePrismGoldenFrameTests.swift`,
   `shader_table` `pins`, the 20 names, output `docs/apps/phase-prism/package-manifest.json`) and its docstring; no
@@ -381,31 +381,31 @@ content shortfall; the host suite replays them twice.
   (the real `pins` table gives 20 names; the local `let pins = GoldenManifest.alterationPins(…)` decoy is not read;
   dotted names read; the seven earlier rows keep their names; a changed byte, a deleted file, a new file and a pin
   mismatch each fail by path). `--name package-manifest-row` (`python3 scripts/test_scripts.py
-  PhasePrismPackageManifestCheckTests`) exit 0 (FR-R03G0810-007, 008). Needs: T-017.
-- [ ] T-R03G0810-033 [US3] (lead) After the last Phase Prism source change: `--name package-manifest-write`
+  PhasePrismPackageManifestCheckTests`) exit 0 (FR-R03G0810-007, 008). Needs: T-017. — Verified 2026-12-11: check_package_manifest.py row r03-g08.phase-prism (pins table, 20 names); PhasePrismPackageManifestCheckTests; package-manifest-row exit 1 before the manifest existed (ordering), package-manifest-row-2 exit 0 (17 tests)
+- [X] T-R03G0810-033 [US3] (lead) After the last Phase Prism source change: `--name package-manifest-write`
   (`python3 scripts/check_package_manifest.py --experience r03-g08.phase-prism --write`) exit 0; release-check step
   `package-manifest-r03-g08`; `--name package-manifest` (the check without `--write`) exit 0 reporting the file
   count (about 80), the curriculum digest and 20 pins; `--name regression-package` (`python3
-  scripts/phase_prism_regression.py --only package`) exit 0 (SC-R03G0810-004). Needs: T-024, T-028, T-031, T-032.
+  scripts/phase_prism_regression.py --only package`) exit 0 (SC-R03G0810-004). Needs: T-024, T-028, T-031, T-032. — Verified 2026-12-11: package-manifest-write exit 0 (83 files); release-check step package-manifest-r03-g08; package-manifest exit 0 (83 files, curriculum eff126375179, 20 shader pins); regression-package exit 0
 
 ## Phase 6: User Story 4 — The device campaign knows exactly what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g08.phase-prism` passes with 8 rows.
 
-- [ ] T-R03G0810-034 [P] [US4] (agent J) `docs/apps/phase-prism/device-rows.json` (schema 1 of feature 310; devices
+- [X] T-R03G0810-034 [P] [US4] (agent J) `docs/apps/phase-prism/device-rows.json` (schema 1 of feature 310; devices
   DEV1/2/3-R03-G08 on D1, D2, D3 in that order; rows PP-D1 … PP-D8 of Clarifications Q4 with `procedure`,
   `measurements`, `pass`, `gating`, `covers`, `owner_steps` (signing, trust and unlock as owner-only) and `status`
   "pending device campaign"; PP-D3's 30-minute stress session on D3 only; D3 never updated from iPadOS 26.5; scenarios
   the nine standard, `full-playthrough`, `hero`; coverage T-R03G0804-016, T-R03G0805-020, T-R03G0806-031,
   T-R03G0807-024, T-R03G0808-023, T-R03G0809-040 as data-model "Device row"; no `result`, no measured number) and
-  `device-campaign.md` (FR-R03G0810-009). Check: `device-rows` (T-035). Needs: T-001.
-- [ ] T-R03G0810-035 [US4] (lead) Install T-034; release-check step `device-rows-r03-g08`; `scripts/test_scripts.py`
+  `device-campaign.md` (FR-R03G0810-009). Check: `device-rows` (T-035). Needs: T-001. — Verified 2026-12-11: device-rows.json (DEV1/2/3-R03-G08, PP-D1 ... PP-D8 pending device campaign, no result or measured value, D3 stays on iPadOS 26.5) and device-campaign.md installed; device-rows exit 0
+- [X] T-R03G0810-035 [US4] (lead) Install T-034; release-check step `device-rows-r03-g08`; `scripts/test_scripts.py`
   gains `PhasePrismDeviceRowsCheckTests(RoundThreeDeviceRowsChecks)` (real definition passes; a dropped covered
   task, a dropped row field, an unknown scenario, a `result` field and a measured value each fail by name);
   `--name device-rows` (`python3 scripts/check_device_rows.py --experience r03-g08.phase-prism`) exit 0 with 8 rows;
   `--name device-rows-tests` (`python3 scripts/test_scripts.py PhasePrismDeviceRowsCheckTests`) exit 0; `--name
   release-steps` (`python3 scripts/release_check.py --only package-manifest-r03-g08 device-rows-r03-g08`) exit 0
-  (FR-R03G0810-010; SC-R03G0810-005). Needs: T-033, T-034.
+  (FR-R03G0810-010; SC-R03G0810-005). Needs: T-033, T-034. — Verified 2026-12-11: release-check step device-rows-r03-g08; PhasePrismDeviceRowsCheckTests; device-rows exit 0 (8 rows, 11 scenarios); device-rows-tests exit 0 (21 tests); release-steps exit 0 (2/2)
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 

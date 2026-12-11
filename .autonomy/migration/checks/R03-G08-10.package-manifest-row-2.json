@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py",
+    "PhasePrismPackageManifestCheckTests"
+  ],
+  "command": "python3 scripts/test_scripts.py PhasePrismPackageManifestCheckTests",
+  "elapsed_seconds": 1.425,
+  "exit_code": 0,
+  "finished": "2026-12-11T10:53:10+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.package-manifest-row-2.log",
+  "log_sha256": "6318e3c383b42bdf3ce51d2bc6fa0098714298421b1a4a6ce42fe55c244b2ddc",
+  "name": "package-manifest-row-2",
+  "started": "2026-12-11T10:53:09+00:00",
+  "timed_out": false
+}
