@@ -229,7 +229,7 @@ manifests and probes on both runtimes. Phase Prism's files may now be installed.
 first frame of pp-001 and solves it with its witness; without the entitlement it is refused; without
 `-vcCandidates` it is absent and the available count is unchanged.
 
-- [ ] T-R03G0810-018 [P] [US1] (agent E) `PhasePrism/Scene/PhasePrismSchemaExample.swift`:
+- [X] T-R03G0810-018 [P] [US1] (agent E) `PhasePrism/Scene/PhasePrismSchemaExample.swift`:
   `extension PhasePrismExperienceCore: SchemaOneExampling` with `exampleExperienceID` "r03-g08.phase-prism",
   `schemaOneExampleSeed` 0 and `schemaOnePayload` `PrismProgress.fresh.encoded()` (accepted by
   `PhasePrismSave.migrateOneToTwo`); `PhasePrism/Scene/PhasePrismExperienceCore+QualityTier.swift`
@@ -237,7 +237,7 @@ first frame of pp-001 and solves it with its witness; without the entitlement it
   (`extension PrismTutorial: PuzzleTutorialText {}`; `Rules` inferred `PrismLevelRules`), each empty, no member, no
   digest or text change (FR-R03G0810-002, 003; research R4, R10). Assert: the example restores to a core whose digest
   equals a fresh preparation's at seed 0 (proved in T-029). Check: `package-deps` (T-022), `host-scenarios` (T-031).
-  Needs: T-001.
+  Needs: T-001. — Verified 2026-12-11: PhasePrismSchemaExample.swift, PhasePrismExperienceCore+QualityTier.swift, PhasePrismTutorial+Text.swift installed empty of members; package-deps exit 0; host-scenarios exit 0 (the schema-1 example restores to the fresh digest at seed 0); app-unit exit 0 (candidate schema example)
 - [X] T-R03G0810-019 [P] [US1] (agent H) `PhasePrismShellTest.swift` (the kit, `openingID` "pp-001", `nudge`
   `prism.phase [0, 1]` and `back` `[0, -1]`, `witness(n)` from the entry's `moves` plus `play.commit`, `win`) and
   `PhasePrismPresenterTests.swift` (write first, on the kits): prepare seed 0, activate, one frame non-blank with the
@@ -429,10 +429,10 @@ content shortfall; the host suite replays them twice.
   seven earlier commands `--only host`: `--name fountain-regression`, `locksmith-regression`, `spires-regression`,
   `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression` exit 0, one at a time.
   Needs: T-033, T-038.
-- [ ] T-R03G0810-040 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
+- [X] T-R03G0810-040 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
   `archipelago-package`, `spires-package` (each `python3 scripts/check_package_manifest.py --experience
   r03-g0N.<game>`) exit 0 with no rewrite; GL's and BF's pass as written in T-015 / T-016 (`locksmith-package`,
-  `fountain-package`). Assert: `git diff` of these five manifests since T-002 is empty. Needs: T-017.
+  `fountain-package`). Assert: `git diff` of these five manifests since T-002 is empty. Needs: T-017. — Verified 2026-12-11: helix-package, ripple-package, prism-package, archipelago-package, spires-package exit 0 with no rewrite; locksmith-package-2 and fountain-package-2 exit 0; git diff since d6b625740 touches only the Gradient Locksmith and Bessel Fountain manifests (T-015, T-016) and adds Phase Prism's
 - [ ] T-R03G0810-041 (lead) `--name ci-local-a` (`R3 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`) and `--name ci-local-b` (`R3 --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`) exit 0, each in its own foreground call (never a
