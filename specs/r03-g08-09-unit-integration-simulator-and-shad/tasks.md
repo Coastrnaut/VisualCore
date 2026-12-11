@@ -357,10 +357,10 @@ eight commands.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0809-034 (lead) Every Phase Prism suite on sim-27.2 and sim-26.5 in parallel: `--name sim27-all`,
+- [X] T-R03G0809-034 (lead) Every Phase Prism suite on sim-27.2 and sim-26.5 in parallel: `--name sim27-all`,
   `--name sim26-all` (`PKG … --only-testing PhasePrismCoreTests PhasePrismSceneTests PhasePrismExperienceTests`,
   split by test class with `--only-testing` if a run nears 540 s) exit 0 (FR-R03G0809-010, SC-R03G0809-006).
-  Needs: T-032.
+  Needs: T-032. — Verified 2026-12-11: sim27-all (217 s) and sim26-all (219 s) exit 0: 208 Core, 44 Scene and 140 Experience tests on each runtime.
 - [ ] T-R03G0809-035 (lead) `--name ci-local-a` (`swift test --package-path Packages/ExperiencesRound03 --filter
   "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`) and `--name ci-local-b` (`--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism"`) exit 0, each in its own foreground call. Needs: T-033.
