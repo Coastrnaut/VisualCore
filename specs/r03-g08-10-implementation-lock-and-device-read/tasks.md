@@ -409,10 +409,10 @@ content shortfall; the host suite replays them twice.
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0810-036 [US5] (lead) The R03-G08 device gates stay pending (`python3 scripts/migration_ledger.py
+- [X] T-R03G0810-036 [US5] (lead) The R03-G08 device gates stay pending (`python3 scripts/migration_ledger.py
   status`); no file under `docs/apps/phase-prism/`, README or `docs/automatedtesting.md` states a device result (`git
   grep -nE '"result"|measured|passed on (D1|D2|D3|device)'` over them is empty); `--name no-device-claims` (`python3
-  scripts/check_device_rows.py --experience r03-g08.phase-prism`) exit 0 (SC-R03G0810-008). Needs: T-035.
+  scripts/check_device_rows.py --experience r03-g08.phase-prism`) exit 0 (SC-R03G0810-008). Needs: T-035. — Verified 2026-12-11: ledger status shows R03-G08-10 ready and no R03-G08 device gate recorded; the grep finds nothing under docs/apps/phase-prism; in README.md and docs/automatedtesting.md it finds only 'measured' in earlier entries' host and simulator method text (README rows A11, A19, A24, R03-G04, R03-G05, docs lines 8, 75, 475), no device result; no-device-claims exit 0
 - [ ] T-R03G0810-037 [device] After ImplementationLock-100 (`guard-device` passes): run PP-D1 … PP-D8 on D1, D2, D3
   in order (the stress session on D3 only; D3 stays on iPadOS 26.5); signing, trust, unlock and every handling step
   are [owner] and recorded as BLOCKED_OWNER_ACTION when not done; evidence ids DEV1-R03-G08, DEV2-R03-G08,
@@ -438,21 +438,21 @@ content shortfall; the host suite replays them twice.
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`) exit 0, each in its own foreground call (never a
   trailing `&`); `--name vc-host-all` (`swift test --package-path Packages/VisualCore`) exit 0 (SC-R03G0810-007).
   Needs: T-031, T-017. — Verified 2026-12-11: ci-local-a exit 0, ci-local-b exit 0 (Phase Prism half incl. 122 + 92 swift-testing tests), vc-host-all exit 0 (738 + 45 + 115 tests, 0 failures), each its own run in one background chain, never a trailing &
-- [ ] T-R03G0810-042 (lead) VisualCore and VisualCoreRendering changed (C1 … C5): the seven-step reference regression
+- [X] T-R03G0810-042 (lead) VisualCore and VisualCoreRendering changed (C1 … C5): the seven-step reference regression
   in two chunks, `--name reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`) exit 0. Needs: T-012.
+  projectm-reference-ios26`) exit 0. Needs: T-012. — Verified 2026-12-11: reference-1 exit 0 (3/3: engine xcframework, projectM iOS simulator build, clean) and reference-2 exit 0 (4/4: ANGLE rendering tests and projectM reference on iOS 27 and 26)
 - [X] T-R03G0810-043 (lead) App rerun only if an app-linked source changed after T-028 (no rerun on an unchanged
   tree): `--name app-build-for-testing-2`, `app-unit-2`, `app-ui-2` as T-028 on sim-27.2 (iOS 26 app runs wait for
   X-R03-G08); otherwise record "unchanged since T-028" with the tree comparison in the tick. Needs: T-033. — Verified 2026-12-11: unchanged since T-028: git diff c8e420fd7..HEAD -- Packages Apps project.yml is empty (only the two package READMEs changed in the working tree, not compiled); no app rerun
-- [ ] T-R03G0810-044 (lead) Documents: `README.md` R03-G08 row and date (R03-G08-10: a registered premium candidate
+- [X] T-R03G0810-044 (lead) Documents: `README.md` R03-G08 row and date (R03-G08-10: a registered premium candidate
   until X-R03-G08, 141 scenarios, package manifest, device rows PP-D1 … PP-D8 pending; lifts C1 … C5);
   `Packages/VisualCore/README.md` (C1, C2, C4, C5 and adopters) and `Packages/VisualCoreRendering/README.md` (C3);
   `docs/automatedtesting.md` lesson (the copy check's C1 … C5 and their byte-identical adoption; the open-ended
   Failure analog for a game with no `level-failed`; the `pins` table row; the synthetic candidate move) and its
   date; `--name docs` (`python3 scripts/validate_docs.py`) and `--name docs-steering` (`python3
-  scripts/validate_autocreator.py`) exit 0 (FR-R03G0810-012). Needs: T-039 … T-042.
+  scripts/validate_autocreator.py`) exit 0 (FR-R03G0810-012). Needs: T-039 … T-042. — Verified 2026-12-11: README R03-G08 row (R03-G08-10 sentence: candidate, 29 presenter and fault tests, 141 scenarios, 83-file package manifest, 20 pins, PP-D1 ... PP-D8 pending, lifts C1 ... C6) and lock spec link; Packages/VisualCore/README.md (C1, C2, C4, C5) and Packages/VisualCoreRendering/README.md (C3, C6); docs/automatedtesting.md lesson and Last updated; docs exit 0 (560 dossiers), docs-steering exit 0
 - [ ] T-R03G0810-045 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
   is appended. Needs: T-044.
 - [ ] T-R03G0810-046 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
