@@ -355,7 +355,9 @@ why, and the play state does not change.
 - **A failed commit.** A commit that did not solve leaves the play open with `failedCommit`; steps and checks stay
   allowed.
 - **A crest that appears or vanishes in the preview.** Crest beads follow the previewed rim. A selected crest whose
-  spoke is no longer a crest after an accepted step clears the selection.
+  spoke is no longer a crest after an accepted step clears the selection. During a preview, a selected crest is
+  highlighted only while its index exists in the previewed rim; the selection itself changes only on an accepted
+  step.
 - **Selection of a part the next level does not have.** The selection clears on the next level.
 - **View resize or rotation during a gesture.** The gesture continues in the new coordinates; no action is lost or
   doubled.
@@ -501,15 +503,15 @@ These are fixed values, not settings:
   - a sweep returned to 0;
   - a petal or amplitude sweep −1 on pw-021, pw-041 and pw-081, or a twist sweep −1 on pw-001, whose only adjustable
     dial is its twist.
-- **SC-R03G0906-002**: Depth picking on 3 levels: 100 % of 64 fixture points pick the dial, crest, rim spoke, gate,
+- **SC-R03G0906-002**: Depth picking on 3 levels (pw-001, pw-041, pw-081): 100 % of 64 fixture points per level pick the dial, crest, rim spoke, gate,
   shard, disk or frame the CPU ray test names (nearest in depth). No touch on a crest, a gate, a shard, the rim, the
   disk, the frame or empty space produces an action.
 - **SC-R03G0906-003**: Camera transcripts keep yaw, pitch and distance within the limits for every event, a reset
   returns the authored view exactly, and the play fingerprint is unchanged by any camera transcript.
-- **SC-R03G0906-004**: Parity on the five fixture levels:
+- **SC-R03G0906-004**: Parity:
   - keyboard and accessibility transcripts for the same intents as SC-001 produce identical action lists and move
     counts (16 of 16 each);
-  - each dial, crest, gate and shard has one accessibility element with the stated label, value and actions;
+  - on the five fixture levels (pw-001, pw-021, pw-041, pw-061, pw-081) each dial, crest, gate and shard has one accessibility element with the stated label, value and actions;
   - every crest, gate and shard reading's state word equals the judgement and the drawn state uniforms.
 - **SC-R03G0906-005**: A transcript of 11 cases covers each `ActionRejected.Reason` plus the blocked drags on a fixed
   twist, fixed petals and a fixed amplitude. In 11 of 11, the case surfaces its cue and the table's announcement (none
@@ -518,8 +520,10 @@ These are fixed values, not settings:
   fingerprint and replay digest. The digest of the fixture transcripts is pinned. The earlier twist-control consumers'
   pinned transcript digests are unchanged after they adopt any lifted piece.
 - **SC-R03G0906-007**: The highlight:
-  - keeps the selected dial, crest, gate and shard within 15° of their role hue in the shading twin;
-  - raises their encoded luminance by at least 0.05 over the unselected part in the still;
+  - keeps the selected dial, crest, gate and shard within 15° of their role hue in the shading twin. A role below HSV
+    saturation 0.10 (near-grey metal) has no stable hue; its added light's saturation stays ≤ 0.25 instead;
+  - raises their encoded luminance by at least 0.05 over the unselected part in the still. A class already fitted to
+    white (a held bead, the solved rim) instead raises the mean saturation of its changed pixels by at least 0.05;
   - matches the GPU within 2/255;
   - leaves the five R03-G09-05 lit stills byte-identical with nothing selected (their `SHA256SUMS`);
   - keeps the R03-G09-05 caps and glow rules passing.
