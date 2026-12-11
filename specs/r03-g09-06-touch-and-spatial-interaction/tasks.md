@@ -1,0 +1,247 @@
+# Tasks: R03-G09-06 — Polar Waveglass: Touch and spatial interaction
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/interaction.md](contracts/interaction.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G09-06 --name <check> -- <command>`. Use
+  relative paths only, and give every check a new name.
+- **Commits:** commit after each task with explicit paths and no trailers. `prepush_scan.py` must pass before each
+  push to `origin main`.
+- **Order:** write the tests before the code they prove. Agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - **The lead** owns:
+    - `Packages/ExperiencesRound03/Package.swift`;
+    - `PhasePrism/Scene/PhasePrismPicking.swift` (the L1a adoption only);
+    - `PolarWaveglass/Scene/WaveglassShading.swift` and `PolarWaveglass/SceneTests/PolarWaveglassLookTests.swift`;
+    - `docs/api/visualcore-public-api.txt`, every package manifest, and the stills under
+      `docs/apps/polar-waveglass/stills-input/`;
+    - the pinned interaction digest, set after two agreeing host runs;
+    - the documents, every run and every commit.
+  - **Agent A** drafts lift L1: `Packages/VisualCore/Sources/VisualCoreScenes/PickShape+Codes.swift` and
+    `Packages/VisualCore/Tests/VisualCoreScenesTests/PickShapeCodesTests.swift`.
+  - **Agent B** (after A is installed) drafts `PolarWaveglass/Scene/PolarWaveglassPicking.swift` and
+    `PolarWaveglass/Scene/PolarWaveglassInteraction.swift`.
+  - **Agent C** drafts `PolarWaveglass/Scene/PolarWaveglassInputMap.swift`.
+  - **Agent D** drafts `PolarWaveglass/SceneTests/PolarWaveglassInteractionTests.swift` and
+    `PolarWaveglass/SceneTests/Fixtures/interaction-transcripts.json`.
+  - **Agent E** (after B and C are installed) drafts `PolarWaveglass/Experience/PolarWaveglassInputView.swift`.
+  - **Agent F** (after the lead's T-008 is installed) drafts the highlight edits in
+    `PolarWaveglass/Experience/PolarWaveglassLitDrawing.swift` and
+    `PolarWaveglass/Experience/PolarWaveglassShaders.swift`.
+  - **Agent G** drafts `PolarWaveglass/ExperienceTests/PolarWaveglassInputTests.swift` and the highlight cases in
+    `PolarWaveglass/ExperienceTests/PolarWaveglassLookParityTests.swift`.
+- **Fixtures:**
+  - The R03-G09-03 curriculum levels pw-001, pw-021, pw-041 and pw-081 at their start settings. pw-081 has four
+    lenses with hub rings below the touch radius (research D0), and crest beads standing on gate posts.
+  - pw-061 for the reading agreement.
+  - Transcripts are fixed JSON with synthetic timestamps. The test expands each sweep from the dial's projected pick
+    point. Picking points lie on a fixed 8 × 8 lattice over the scene's projected bounds.
+  - Nothing is random, so no seed is needed.
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks, no placeholder levels and no
+  open-ended generation runs.
+- **Paths:** game paths are under `Packages/ExperiencesRound03/` unless a full path is given.
+- **Lessons carried from R03-G08-06 (applied up front):**
+  - contract and data model are updated to implemented names in the same commit as the code;
+  - SC-007's near-grey roles (HSV saturation below 0.10) are bounded by the added light's saturation (≤ 0.25);
+  - white-fitted classes (held beads, the solved rim) are bounded by a mean saturation rise ≥ 0.05 on their changed
+    pixels, instead of the luminance rise;
+  - the still test measures the rises itself and prints them;
+  - the reference regression runs in two chunks when VisualCore changes.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0906-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+  R03-G09-05 record (6c10538f5; `git diff --stat 6c10538f5 -- Packages` is empty). Do not rerun tests on an unchanged
+  commit.
+- [ ] T-R03G0906-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - add `resources: [.copy("Fixtures")]` to `PolarWaveglassSceneTests`;
+  - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `PolarWaveglassExperience` and its tests.
+
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). The
+  Fixtures folder is committed with T-010's transcripts before any push.
+
+## Phase 2: Foundational (lift L1, adoption, highlight twin; block every story)
+
+- [ ] T-R03G0906-003 [P] (agent A) `PickShapeCodesTests`, written first. Use a coded test mesh (two boxes and a
+  sphere, codes 0 … 4 at scales 8, 16 and 32) to show:
+  - `codedBox` of one code and of a range equals the box of the vertices of
+    `VertexCode.triangles(of:codes:scale:)`; it is nil when no triangle is coded; non-finite vertices are skipped (as
+    `VertexCode.bounds`);
+  - `codedMesh` keeps exactly those triangles with every vertex attribute unchanged, and is nil when none is coded;
+  - a ray through the kept piece hits it, and a ray through a dropped piece misses (with `SceneTestGeometry`).
+- [ ] T-R03G0906-004 (agent A) `PickShape+Codes.swift` per the contract, with `///` docs. Expected: T-003 passes
+  (`--name visualcore-lift`).
+- [ ] T-R03G0906-005 (lead, after T-004) Phase Prism adopts L1a. Its private `codedBox(_:code:scale:)` becomes
+  `PickShape.codedBox(_:codes: code...code, scale:)`, and the private body is removed. Expected:
+  - `PhasePrismInteractionTests` pass unchanged, with the pinned interaction digest unchanged (`--name adopt-host`);
+  - `PhasePrismInputTests` pass on both runtimes, with the input still hashes unchanged (`--name adopt-sim-27`,
+    `adopt-sim-26`).
+- [ ] T-R03G0906-006 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
+  API for `VisualCoreScenes` (`--name api`, `docs-api`). Rewrite Phase Prism's package manifest
+  (`check_package_manifest.py --experience <id> --write`).
+- [ ] T-R03G0906-007 (lead) Reference regression in two chunks after the lift (`--name reference-1`, `reference-2`).
+- [ ] T-R03G0906-008 (lead) `Scene/WaveglassShading.swift`: add `highlight:` (default 0) to `linear` and `color`, and
+  `highlightRole(_:look:)` per data-model.md. White-fitted classes go through `LitShading.saturatedIfWhite`.
+  `PolarWaveglassLookTests` cases:
+  - highlight 0 is bit-equal to the R03-G09-05 output on every class;
+  - highlight > 0 raises luminance ≥ 0.05, or the saturation ≥ 0.05 for a white-fitted class;
+  - it keeps the hue within 15° for roles at HSV saturation ≥ 0.10; near-grey roles keep their added light's
+    saturation ≤ 0.25;
+  - it respects `raisedCap`;
+  - the look digest and the scene digests are unchanged.
+
+  `--name look-host`.
+- [ ] T-R03G0906-009 [P] (agent B) `Scene/PolarWaveglassPicking.swift` per research D2 and D3:
+  - `pickables` from `WaveglassPartCodes.codedParts` with `PickShape.codedMesh`: frame 0, disk 1, tube 10, crest
+    20 + c, lens dials 100 + 10 i + d, gate 200 + g, shard 300 + s. The frame, disk and tube are not
+    fallback-eligible;
+  - the coded-failure fallback of research D2;
+  - `elementPickables` with `PickShape.codedBox`;
+  - `pick` over `ScenePicker.touchHit`;
+  - `spoke(nearest:)` through `SceneNearest` (ties to the lower spoke);
+  - `twist(lens:…)` over the camera form: axis +z, centre the hub, radius 0.28, minimumExtent the touch radius;
+  - `target(_:level:setting:snapshot:)`.
+
+## Phase 3: US1 — Sweep a dial (P1)
+
+**Independent test:** host touch transcripts give the expected action lists and fingerprints.
+
+- [ ] T-R03G0906-010 [P] [US1] (agent D) `SceneTests/PolarWaveglassInteractionTests.swift` and the fixtures. For
+  pw-001, pw-021, pw-041 and pw-081, four gestures each (the 16 of SC-001), each with the expected actions (control
+  `lens<i>.<dial>`, direction) and the final fingerprint after applying them through `PolarWaveglassPlay`:
+  - a twist sweep +1;
+  - a long twist sweep (one step);
+  - a sweep returned to 0;
+  - a petals or amplitude sweep −1 (pw-021: petals of lens 0; pw-041: petals or amplitude of lens 1; pw-081: amplitude
+    of lens 1), or a twist sweep −1 on pw-001.
+
+  Also:
+  - the drift counterexample: a sweep from lens i's petal marks over its pointer steps the petals;
+  - the preview equals `stepped` while pending and is nil after release;
+  - a counter-clockwise sweep round lens 0's hub on pw-001 at 390 × 844 gives +1, and a right sweep on pw-081's lens 0
+    twist gives +1 (research D3);
+  - a forged `commitAction` with count 2, or for a fixed dial, gives nil.
+- [ ] T-R03G0906-011 [US1] (agent B) `Scene/PolarWaveglassInteraction.swift` per the contract and data-model.md, over
+  `TwistControlGesture<PolarControl>`, `SteppedCommit.unitStep`, `TwistGestureOutput.startsTwist`,
+  `TwistControlSession.reframe`, `stepped` and `PolarInputSettings` (`SceneInputRanges.firstRefusal`, `r3-g09.input`;
+  `stepTravel` 8 … 64 default 24, `touchRadius` 22 … 44 default 22, `highlightGain` 0.0 … 1.0 default 0.5). Expected:
+  T-010 passes (`--name interaction-host-1`).
+
+## Phase 4: US2 — Fixed dials answer instead of moving (P1)
+
+- [ ] T-R03G0906-012 [P] [US2] (agent D) Blocked transcripts on pw-001, pw-021, pw-041 and pw-081: a drag on each fixed
+  dial. Each gives `lockDial` and "Lens i + 1's twist is fixed" / "… petals are fixed" / "… amplitude is fixed" once,
+  then orbits. No action is sent and the fingerprint is unchanged. A tap on each fixed dial selects and reads it.
+- [ ] T-R03G0906-013 [US2] (agent B) Fixed targets and their feedback. Expected: T-012 passes.
+
+## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
+
+- [ ] T-R03G0906-014 [P] [US3] (agent D) Picking tests for pw-001, pw-041 and pw-081 at the authored camera:
+  - 64 lattice points each pick what a CPU ray test (`SceneTestGeometry.triangleEntry` over each piece's coded
+    triangles) names, nearest in depth (SC-002);
+  - counterexample 1: a touch on a held crest bead standing on its gate post reads the crest;
+  - a tube hit reads the spoke nearest its angle.
+- [ ] T-R03G0906-015 [P] [US3] (agent D) Reading and camera tests:
+  - a tap on each dial, crest, gate and shard of pw-001, pw-021, pw-041, pw-061 and pw-081 announces `dialValue` /
+    `crestValue` / `gateValue` / `shardValue`. Their state words equal the snapshot records, the
+    `WaveglassStateUniforms` bead states and the judgement;
+  - a tube tap reads `spokeText` and keeps the selection; the disk and frame do nothing;
+  - camera transcripts stay within limits, reset returns the aspect-framed authored view, and the fingerprint is
+    unchanged (SC-003).
+- [ ] T-R03G0906-016 [US3] (agent B) Readings, selection and camera paths, including the selected-crest clearing of the
+  Edge Cases. Expected: T-014 and T-015 pass.
+
+## Phase 6: US4 — Play without touch (P1)
+
+- [ ] T-R03G0906-017 [P] [US4] (agent D) Parity tests:
+  - for the 16 intents of T-010, keyboard and accessibility transcripts give identical action lists and move counts
+    (SC-004);
+  - the no-selection key starts of FR-R03G0906-007 ("Select a dial first");
+  - one element per dial, crest, gate and shard, with the stated label, value and actions.
+- [ ] T-R03G0906-018 [US4] (agent C) `Scene/PolarWaveglassInputMap.swift`:
+  - `PolarKeyCommand` and its bindings (Tab, C, G, S and their Shift forms, → ←, Escape, ⌘Z, ⇧⌘Z, ⌘R, Space, 0);
+  - `history` with the shared titles;
+  - `controls`, labels, values and every text of spec FR-004 and FR-009;
+  - the `command` and `accessibility` paths, with `SceneSelectionCycle` for cycling.
+
+  Expected: T-017 passes.
+
+## Phase 7: US5 — Clear answers to impossible moves (P2)
+
+- [ ] T-R03G0906-019 [P] [US5] (agent D) Refusal tests, 11 cases: one per `ActionRejected.Reason` plus the three
+  blocked drags.
+  - Each gives the cue and text of the spec's table (none for `staleTick`), with the fingerprint unchanged (SC-005).
+  - `budgetExhausted` is reached both by release and by key press.
+  - `accepted` texts after a step, undo, redo, restart, and a commit (solved, gateMissed, crestOutsideWindow,
+    strayCrest, shardCrossed, impossible).
+- [ ] T-R03G0906-020 [US5] (agents B and C) `rejected(_:action:play:)`, `accepted(_:play:snapshot:)`, `refusalText`,
+  `blockedText`, `commitText`. Expected: T-019 passes.
+
+## Phase 8: Replay, iOS view, highlight
+
+- [ ] T-R03G0906-021 [US1] (agent D; the lead pins) Replay test:
+  - every transcript replayed twice gives equal outputs;
+  - `PolarWaveglassReplay.digest` of each fixture's action list equals the pinned value, pinned after two agreeing host
+    runs (SC-006);
+  - `--name interaction-host-2`.
+- [ ] T-R03G0906-022 [P] [US4] (agent E) `Experience/PolarWaveglassInputView.swift` on `SceneInteractionView`: element
+  frames from the element pickables, the shared key titles and the focus rule.
+- [ ] T-R03G0906-023 [P] [US3] (agent F) Highlight in `PolarWaveglassShaders` and `PolarWaveglassLitDrawing`:
+  - variant classes 7 … 10 (`#define PW_HIGHLIGHT`) of the lens, gates, shards and rim programs, appended to the
+    program order; base classes 0 … 6 are unchanged;
+  - `HighlightUniforms.set(_:strength:codes:)` and `vc_highlightCoveredRange`;
+  - `PolarWaveglassLitDrawing.setHighlight(_:gain:)`, moving only the highlighted part to its variant class with the
+    codes of data-model.md.
+- [ ] T-R03G0906-024 [US4] (agent G) `ExperienceTests/PolarWaveglassInputTests.swift` and the parity cases:
+  - touch bridging, key commands and accessibility elements;
+  - a highlighted twist, petal and amplitude dial, crest, gate and shard within 2/255 of `WaveglassShading`;
+  - the five R03-G09-05 lit stills unchanged with nothing selected, against their `SHA256SUMS` (SC-007);
+  - in `selectionStills`, the rise of each selection over the plain frame on its changed pixels (luminance ≥ 0.05, or
+    mean saturation ≥ 0.05 for a white-fitted class), printed as `PROBE input-highlight <level> …`.
+
+  Expected on both runtimes (`--name pw-input-27`, `pw-input-26`).
+- [ ] T-R03G0906-025 (lead) Interaction transcripts on both simulator runtimes, with every PROBE line equal to the
+  host's (`--only-testing PolarWaveglassSceneTests/PolarWaveglassInteractionTests`, `--name interaction-sim-27`,
+  `interaction-sim-26`) (SC-001, SC-006).
+
+## Phase 9: Polish and evidence
+
+- [ ] T-R03G0906-026 (lead) Stills:
+  1. Rerun T-024's still test on both runtimes with an absolute `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell.
+  2. It writes a dial selection, a crest selection and a pending preview for pw-001, pw-041 and pw-081 under
+     `docs/apps/polar-waveglass/stills-input/ios27|ios26/`, with `SHA256SUMS`.
+  3. `compare_stills.py` allows at most 2/255 (SC-008).
+- [ ] T-R03G0906-027 (lead) Docs:
+  - README: the R03-G09 row and the date;
+  - the VisualCore package README: the lift;
+  - `docs/automatedtesting.md`: the entry and Last updated;
+  - contract and data-model.md updated to the implemented names;
+  - API baseline, documented API per changed folder, and package manifests of the changed games.
+- [ ] T-R03G0906-028 (lead) Closing checks: VisualCore tests (host), ci-local half b, docs, script tests alone,
+  `validate_autocreator.py`, and `build_catalog.py --check` last.
+- [ ] T-R03G0906-029 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
+  ImplementationLock-100 (evidence ids `D1-R03G0906-*`, `D2-…`, `D3-…`; signed device samples).
+
+## Dependencies
+
+- Phase 1 comes before Phase 2.
+- T-003 and T-004 block T-005, T-009 and every story. T-005 blocks T-006 and T-007. T-008 blocks T-023.
+- T-009 and US1 (T-010, T-011) come before US2, US3, US4 and US5. T-018 (agent C) runs in parallel with T-011.
+- T-022 and T-023 come before T-024, which comes before T-026.
+- Everything comes before T-027 and T-028. T-029 runs only after ImplementationLock-100.
+
+## Parallel example
+
+1. Agent A drafts the lift while agent C drafts the input map, agent D the host tests and agent G the simulator tests,
+   all against the contract.
+2. Once A is installed, agent B drafts the picking file and the controller.
+3. Once B and C are installed, agent E drafts the input view.
+4. Once T-008 is in, agent F drafts the highlight.
+
+## Implementation strategy
+
+The MVP is the lift plus US1 (a sweep steps a dial). Then come US2 (fixed answers), US3 (taps, readings, picking and
+camera), US4 (keyboard and VoiceOver), US5 (refusals), and the iOS view and highlight. Each is proven by its own
+run-check.
