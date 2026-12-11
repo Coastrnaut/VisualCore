@@ -194,10 +194,11 @@ ColorAlchemySpires, GradientLocksmith, BesselFountain ExperienceTests/<Game>Look
 Module owners (Principle II): the checker in PhasePrismCore, the golden set in PhasePrismScene, every test body in the
 game's test targets on VisualCoreTestSupport / VisualCoreRendering; any lifted piece goes to VisualCoreExperience
 (pure), VisualCoreTestSupport (test kits) or VisualCoreRendering (GL kits) as D11 decides.
- One wave of eight agents (B … I; H and I first, since D and E build on Q1 and Q2) drafting in scratchpad copies: no
+
+One wave of eight agents (B … I; H and I first, since D and E build on Q1 and Q2) drafting in scratchpad copies: no
 build, no commit, no edit of the repository tree. The lead (A) owns `Packages/ExperiencesRound03/Package.swift`,
 `docs/api` (the baseline), `Packages/VisualCore/README.md`, `scripts/test_scripts.py` (agent G hands over a snippet
-file), `scripts/experience_regression.py` (unchanged unless D11 lifts), `.github/workflows/ci.yml` (unchanged: half b's
+file), `scripts/experience_regression.py` (unchanged), `.github/workflows/ci.yml` (unchanged: half b's
 filter already names `PhasePrism`), the two fixtures (made with the switch), the shader pins' values, the API baseline,
 the stills, README, `docs/automatedtesting.md`, the ledger and every build, test and commit. Agents' Swift is installed
 by the lead and retested before any task is ticked.
