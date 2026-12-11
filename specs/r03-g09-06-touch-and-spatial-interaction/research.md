@@ -5,6 +5,11 @@ records the choice, the reason, and what was rejected. Source signatures were re
 
 ## D0 — Planning probe (2026-12-11, measured, then removed)
 
+> Implement amendment I2 (2026-12-11): the ring extents below were measured at `PolarWaveglassSceneCompiler.camera`.
+> The controller frames the portrait 390 × 844 view, which pulls the camera back; there pw-001's ring is 18.3 pt and
+> every lens of the five fixture levels takes the screen +x fallback until the player zooms in (62.3 pt after one
+> spread).
+
 A temporary host test, `PolarWaveglassInputPlanProbe`, covered all 100 curriculum levels at their start and target
 settings, tier 0. It ran for 24 s, its result was recorded here, and the file was deleted. It compiled each scene,
 coded the parts with `WaveglassPartCodes.codedParts` (no failure on any level) and counted the code-split pickables of

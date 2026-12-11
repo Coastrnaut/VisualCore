@@ -93,7 +93,7 @@
   - the look digest and the scene digests are unchanged. — Verified 2026-12-11: highlight path and highlightRole(_:look:palette:) (amendment I1); look-host failed (disk film under the raised cap, I1), look-host-2 exit 0 (29 tests): bit-equal at 0 for every class and tier, min added luminance 0.052, white-fitted saturation rise >= 0.084, look digest 3a74...0b1d unchanged.
 
   `--name look-host`.
-- [ ] T-R03G0906-009 [P] (agent B) `Scene/PolarWaveglassPicking.swift` per research D2 and D3:
+- [X] T-R03G0906-009 [P] (agent B) `Scene/PolarWaveglassPicking.swift` per research D2 and D3:
   - `pickables` from `WaveglassPartCodes.codedParts` with `PickShape.codedMesh`: frame 0, disk 1, tube 10, crest
     20 + c, lens dials 100 + 10 i + d, gate 200 + g, shard 300 + s. The frame, disk and tube are not
     fallback-eligible;
@@ -102,20 +102,20 @@
   - `pick` over `ScenePicker.touchHit`;
   - `spoke(nearest:)` through `SceneNearest` (ties to the lower spoke);
   - `twist(lens:…)` over the camera form: axis +z, centre the hub, radius 0.28, minimumExtent the touch radius;
-  - `target(_:level:setting:snapshot:)`.
+  - `target(_:level:setting:snapshot:)`. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); PROBE picking pw-001, pw-041, pw-081 64/64 against the ray test; PROBE spoke-split 1440 points; PROBE taps 54 covered [].
 
 ## Phase 3: US1 — Sweep a dial (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0906-010 [P] [US1] (agent D) `SceneTests/PolarWaveglassInteractionTests.swift` and the fixtures. For
+- [X] T-R03G0906-010 [P] [US1] (agent D) `SceneTests/PolarWaveglassInteractionTests.swift` and the fixtures. For
   pw-001, pw-021, pw-041 and pw-081, four gestures each (the 16 of SC-001), each with the expected actions (control
   `lens<i>.<dial>`, direction) and the final fingerprint after applying them through `PolarWaveglassPlay`:
   - a twist sweep +1;
   - a long twist sweep (one step);
   - a sweep returned to 0;
   - a petals or amplitude sweep −1 (pw-021: petals of lens 0; pw-041: petals or amplitude of lens 1; pw-081: amplitude
-    of lens 1), or a twist sweep −1 on pw-001.
+    of lens 1), or a twist sweep −1 on pw-001. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); 16 touch intents plus drift, cancel, second finger and ended sweep; the ring twist is unusable at the aspect-framed view (PROBE ring-authored pw-001 extent 18.3, implement amendment I2), so the counter-clockwise case spreads once first (extent 62.3, +1 and -1); forged commitAction nil.
 
   Also:
   - the drift counterexample: a sweep from lens i's petal marks over its pointer steps the petals;
@@ -123,71 +123,71 @@
   - a counter-clockwise sweep round lens 0's hub on pw-001 at 390 × 844 gives +1, and a right sweep on pw-081's lens 0
     twist gives +1 (research D3);
   - a forged `commitAction` with count 2, or for a fixed dial, gives nil.
-- [ ] T-R03G0906-011 [US1] (agent B) `Scene/PolarWaveglassInteraction.swift` per the contract and data-model.md, over
+- [X] T-R03G0906-011 [US1] (agent B) `Scene/PolarWaveglassInteraction.swift` per the contract and data-model.md, over
   `TwistControlGesture<PolarControl>`, `SteppedCommit.unitStep`, `TwistGestureOutput.startsTwist`,
   `TwistControlSession.reframe`, `stepped` and `PolarInputSettings` (`SceneInputRanges.firstRefusal`, `r3-g09.input`;
   `stepTravel` 8 … 64 default 24, `touchRadius` 22 … 44 default 22, `highlightGain` 0.0 … 1.0 default 0.5). Expected:
-  T-010 passes (`--name interaction-host-1`).
+  T-010 passes (`--name interaction-host-1`). — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts) (agent B's PolarWaveglassInteraction).
 
 ## Phase 4: US2 — Fixed dials answer instead of moving (P1)
 
-- [ ] T-R03G0906-012 [P] [US2] (agent D) Blocked transcripts on pw-001, pw-021, pw-041 and pw-081: a drag on each fixed
+- [X] T-R03G0906-012 [P] [US2] (agent D) Blocked transcripts on pw-001, pw-021, pw-041 and pw-081: a drag on each fixed
   dial. Each gives `lockDial` and "Lens i + 1's twist is fixed" / "… petals are fixed" / "… amplitude is fixed" once,
-  then orbits. No action is sent and the fingerprint is unchanged. A tap on each fixed dial selects and reads it.
-- [ ] T-R03G0906-013 [US2] (agent B) Fixed targets and their feedback. Expected: T-012 passes.
+  then orbits. No action is sent and the fingerprint is unchanged. A tap on each fixed dial selects and reads it. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); 14 blocked transcripts on the fixed dials of pw-001 ... pw-081 answer lockDial and the blocked text once, then orbit; fingerprints unchanged.
+- [X] T-R03G0906-013 [US2] (agent B) Fixed targets and their feedback. Expected: T-012 passes. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts).
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
-- [ ] T-R03G0906-014 [P] [US3] (agent D) Picking tests for pw-001, pw-041 and pw-081 at the authored camera:
+- [X] T-R03G0906-014 [P] [US3] (agent D) Picking tests for pw-001, pw-041 and pw-081 at the authored camera:
   - 64 lattice points each pick what a CPU ray test (`SceneTestGeometry.triangleEntry` over each piece's coded
     triangles) names, nearest in depth (SC-002);
   - counterexample 1: a touch on a held crest bead standing on its gate post reads the crest;
-  - a tube hit reads the spoke nearest its angle.
-- [ ] T-R03G0906-015 [P] [US3] (agent D) Reading and camera tests:
+  - a tube hit reads the spoke nearest its angle. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); PROBE picking 64/64 on pw-001, pw-041, pw-081; PROBE crest-on-post pw-001 crest 0 gate 0 reads the crest; tube hits read the nearest spoke.
+- [X] T-R03G0906-015 [P] [US3] (agent D) Reading and camera tests:
   - a tap on each dial, crest, gate and shard of pw-001, pw-021, pw-041, pw-061 and pw-081 announces `dialValue` /
     `crestValue` / `gateValue` / `shardValue`. Their state words equal the snapshot records, the
     `WaveglassStateUniforms` bead states and the judgement;
   - a tube tap reads `spokeText` and keeps the selection; the disk and frame do nothing;
   - camera transcripts stay within limits, reset returns the aspect-framed authored view, and the fingerprint is
-    unchanged (SC-003).
-- [ ] T-R03G0906-016 [US3] (agent B) Readings, selection and camera paths, including the selected-crest clearing of the
-  Edge Cases. Expected: T-014 and T-015 pass.
+    unchanged (SC-003). — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); readings agree with the snapshot records, bead states and the judgement on pw-001, 021, 041, 061, 081 (PROBE level lines); camera limits and reset checked.
+- [X] T-R03G0906-016 [US3] (agent B) Readings, selection and camera paths, including the selected-crest clearing of the
+  Edge Cases. Expected: T-014 and T-015 pass. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts).
 
 ## Phase 6: US4 — Play without touch (P1)
 
-- [ ] T-R03G0906-017 [P] [US4] (agent D) Parity tests:
+- [X] T-R03G0906-017 [P] [US4] (agent D) Parity tests:
   - for the 16 intents of T-010, keyboard and accessibility transcripts give identical action lists and move counts
     (SC-004);
   - the no-selection key starts of FR-R03G0906-007 ("Select a dial first");
   - one element per dial, crest, gate and shard, with the stated label, value and actions, on pw-001, pw-021, pw-041,
-    pw-061 and pw-081.
-- [ ] T-R03G0906-018 [US4] (agent C) `Scene/PolarWaveglassInputMap.swift`:
+    pw-061 and pw-081. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); PROBE parity keyboard 16/16 accessibility 16/16; elements on the five fixture levels.
+- [X] T-R03G0906-018 [US4] (agent C) `Scene/PolarWaveglassInputMap.swift`:
   - `PolarKeyCommand` and its bindings (Tab, C, G, S and their Shift forms, → ←, Escape, ⌘Z, ⇧⌘Z, ⌘R, Space, 0);
   - `history` with the shared titles;
   - `controls`, labels, values and every text of spec FR-004 and FR-009;
-  - the `command` and `accessibility` paths, with `SceneSelectionCycle` for cycling.
+  - the `command` and `accessibility` paths, with `SceneSelectionCycle` for cycling. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts) (agent C's PolarWaveglassInputMap, 16 bindings, 15 command kinds).
 
   Expected: T-017 passes.
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
-- [ ] T-R03G0906-019 [P] [US5] (agent D) Refusal tests, 11 cases: one per `ActionRejected.Reason` plus the three
+- [X] T-R03G0906-019 [P] [US5] (agent D) Refusal tests, 11 cases: one per `ActionRejected.Reason` plus the three
   blocked drags.
   - Each gives the cue and text of the spec's table (none for `staleTick`), with the fingerprint unchanged (SC-005).
   - `budgetExhausted` is reached both by release and by key press.
   - `accepted` texts after a step, undo, redo, restart, and a commit (solved, gateMissed, crestOutsideWindow,
-    strayCrest, shardCrossed, impossible).
-- [ ] T-R03G0906-020 [US5] Agent B writes `rejected(_:action:play:)` and `accepted(_:play:snapshot:)` in
+    strayCrest, shardCrossed, impossible). — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts); 9 refusal transcripts over all 8 reasons plus the blocked kinds; accepted texts (PROBE accepted-texts gateMissed, crestOutsideWindow, strayCrest, shardCrossed); impossible on a certified-impossible copy of pw-001 (no curriculum level is certified impossible).
+- [X] T-R03G0906-020 [US5] Agent B writes `rejected(_:action:play:)` and `accepted(_:play:snapshot:)` in
   `PolarWaveglassInteraction.swift`; agent C writes `refusalText`, `blockedText` and `commitText` in
-  `PolarWaveglassInputMap.swift`. Expected: T-019 passes.
+  `PolarWaveglassInputMap.swift`. Expected: T-019 passes. — Verified 2026-12-11: PolarWaveglassInteractionTests 30/30 in interaction-host-1, -2 and -3 exit 0 (agent D's suite, 43 transcripts).
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0906-021 [US1] (agent D; the lead pins) Replay test:
+- [X] T-R03G0906-021 [US1] (agent D; the lead pins) Replay test:
   - every transcript replayed twice gives equal outputs;
   - `PolarWaveglassReplay.digest` of each fixture's action list equals the pinned value, pinned after two agreeing host
     runs (SC-006);
-  - `--name interaction-host-2`.
+  - `--name interaction-host-2`. — Verified 2026-12-11: interaction digest 7205d0a3...ac53 printed equal by interaction-host-1 and interaction-host-2, pinned; interaction-host-3 exit 0 with the pin asserted.
 - [X] T-R03G0906-022 [P] [US4] (agent E) `Experience/PolarWaveglassInputView.swift` on `SceneInteractionView`: element
   frames from the element pickables, the shared key titles and the focus rule. — Verified 2026-12-11: PolarWaveglassInputView (agent E; driver state PolarWaveglassViewState) compiles and PolarWaveglassInputTests pass on iOS 27.2 (pw-input-27b) and iOS 26.5 (pw-input-26 exit 0); PROBE input-view keys=16, pw-081 elements=19.
 - [X] T-R03G0906-023 [P] [US3] (agent F) Highlight in `PolarWaveglassShaders` and `PolarWaveglassLitDrawing`:
@@ -204,9 +204,9 @@
     mean saturation ≥ 0.05 for a white-fitted class), printed as `PROBE input-highlight <level> …`. — Verified 2026-12-11: pw-input-27 failed to compile (switch without .spoke, crestValue level:), fixed; pw-input-27b and pw-input-26 exit 0 (22 tests, 3 suites); PROBE lines equal on both runtimes; rises: twist 0.34, petals 0.41-0.43, amplitude 0.41-0.43, crest 0.13-0.28, gate 0.40-0.41, shard 0.13-0.15; lit stills pw-001..081 unchanged.
 
   Expected on both runtimes (`--name pw-input-27`, `pw-input-26`).
-- [ ] T-R03G0906-025 (lead) Interaction transcripts on both simulator runtimes, with every PROBE line equal to the
+- [X] T-R03G0906-025 (lead) Interaction transcripts on both simulator runtimes, with every PROBE line equal to the
   host's (`--only-testing PolarWaveglassSceneTests/PolarWaveglassInteractionTests`, `--name interaction-sim-27`,
-  `interaction-sim-26`) (SC-001, SC-006).
+  `interaction-sim-26`) (SC-001, SC-006). — Verified 2026-12-11: interaction-sim-27 and interaction-sim-26 exit 0 (30/30 each); all 50 PROBE lines equal to interaction-host-3 on both runtimes (sorted diff empty), digest 7205d0a3...ac53.
 
 ## Phase 9: Polish and evidence
 

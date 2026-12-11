@@ -1,0 +1,1787 @@
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "plus",
+      "level": "pw-001",
+      "name": "pw-001-plus",
+      "note": [
+        "Lens 0's twist dial of pw-001 at its start, 30 pt of sweep (counter-clockwise round the hub when",
+        "its ring is usable at the touch-down, else screen +x): pending +1, the preview is stepped(lens 0",
+        "twist, +1); the release sends one step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "longSweep",
+      "level": "pw-001",
+      "name": "pw-001-longSweep",
+      "note": [
+        "Lens 0's twist dial of pw-001 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending",
+        "count at +1 and the release sends exactly one step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 120,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 0,
+        "lens": 0
+      },
+      "kind": "returned",
+      "level": "pw-001",
+      "name": "pw-001-returned",
+      "note": [
+        "Lens 0's twist dial of pw-001: 30 pt of sweep (+1 pending), then 30 pt back to the touch-down:",
+        "pending 0, no preview; the release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": -1,
+        "lens": 0
+      },
+      "kind": "minus",
+      "level": "pw-001",
+      "name": "pw-001-minus",
+      "note": [
+        "Lens 0's twist dial of pw-001 at its start, 30 pt of sweep the other way: pending -1, the",
+        "preview is stepped(lens 0 twist, -1); the release sends one step -1 at tick 1, 1 move. pw-001's",
+        "only adjustable dial is its twist."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "twist 0 -1",
+          "points": 30,
+          "preview": "twist 0 -1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "plus",
+      "level": "pw-021",
+      "name": "pw-021-plus",
+      "note": [
+        "Lens 0's twist dial of pw-021 at its start, 30 pt of sweep (counter-clockwise round the hub when",
+        "its ring is usable at the touch-down, else screen +x): pending +1, the preview is stepped(lens 0",
+        "twist, +1); the release sends one step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "longSweep",
+      "level": "pw-021",
+      "name": "pw-021-longSweep",
+      "note": [
+        "Lens 0's twist dial of pw-021 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending",
+        "count at +1 and the release sends exactly one step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 120,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 0,
+        "lens": 0
+      },
+      "kind": "returned",
+      "level": "pw-021",
+      "name": "pw-021-returned",
+      "note": [
+        "Lens 0's twist dial of pw-021: 30 pt of sweep (+1 pending), then 30 pt back to the touch-down:",
+        "pending 0, no preview; the release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.petals -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "petals",
+        "direction": -1,
+        "lens": 0
+      },
+      "kind": "minus",
+      "level": "pw-021",
+      "name": "pw-021-minus",
+      "note": [
+        "Lens 0's petals dial of pw-021 at its start, 30 pt of sweep the other way: pending -1, the",
+        "preview is stepped(lens 0 petals, -1); the release sends one step -1 at tick 1, 1 move. Petals",
+        "of lens 0 (allowed 1, 2, 3, start 1) step cyclically to 3."
+      ],
+      "steps": [
+        {
+          "at": "petals 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "petals 0 -1",
+          "points": 30,
+          "preview": "petals 0 -1",
+          "selection": "petals 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "plus",
+      "level": "pw-041",
+      "name": "pw-041-plus",
+      "note": [
+        "Lens 0's twist dial of pw-041 at its start, 30 pt of sweep (counter-clockwise round the hub when",
+        "its ring is usable at the touch-down, else screen +x): pending +1, the preview is stepped(lens 0",
+        "twist, +1); the release sends one step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "longSweep",
+      "level": "pw-041",
+      "name": "pw-041-longSweep",
+      "note": [
+        "Lens 0's twist dial of pw-041 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending",
+        "count at +1 and the release sends exactly one step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 120,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 0,
+        "lens": 0
+      },
+      "kind": "returned",
+      "level": "pw-041",
+      "name": "pw-041-returned",
+      "note": [
+        "Lens 0's twist dial of pw-041: 30 pt of sweep (+1 pending), then 30 pt back to the touch-down:",
+        "pending 0, no preview; the release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens1.petals -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "petals",
+        "direction": -1,
+        "lens": 1
+      },
+      "kind": "minus",
+      "level": "pw-041",
+      "name": "pw-041-minus",
+      "note": [
+        "Lens 1's petals dial of pw-041 at its start, 30 pt of sweep the other way: pending -1, the",
+        "preview is stepped(lens 1 petals, -1); the release sends one step -1 at tick 1, 1 move. Petals",
+        "of lens 1 (allowed 2, 3, start 3) step to 2."
+      ],
+      "steps": [
+        {
+          "at": "petals 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "petals 1 -1",
+          "points": 30,
+          "preview": "petals 1 -1",
+          "selection": "petals 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "plus",
+      "level": "pw-081",
+      "name": "pw-081-plus",
+      "note": [
+        "Lens 0's twist dial of pw-081 at its start, 30 pt of sweep (counter-clockwise round the hub when",
+        "its ring is usable at the touch-down, else screen +x): pending +1, the preview is stepped(lens 0",
+        "twist, +1); the release sends one step +1 at tick 1 and spends 1 move."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 1,
+        "lens": 0
+      },
+      "kind": "longSweep",
+      "level": "pw-081",
+      "name": "pw-081-longSweep",
+      "note": [
+        "Lens 0's twist dial of pw-081 swept 120 pt (5 steps of travel): the clamp +-1 keeps the pending",
+        "count at +1 and the release sends exactly one step +1 at tick 1, 1 move (counterexample 3)."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 120,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 0
+      },
+      "intent": {
+        "dial": "twist",
+        "direction": 0,
+        "lens": 0
+      },
+      "kind": "returned",
+      "level": "pw-081",
+      "name": "pw-081-returned",
+      "note": [
+        "Lens 0's twist dial of pw-081: 30 pt of sweep (+1 pending), then 30 pt back to the touch-down:",
+        "pending 0, no preview; the release sends nothing and spends nothing."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30,
+          "preview": "twist 0 1",
+          "selection": "twist 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens1.amplitude -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "moves": 1
+      },
+      "intent": {
+        "dial": "amplitude",
+        "direction": -1,
+        "lens": 1
+      },
+      "kind": "minus",
+      "level": "pw-081",
+      "name": "pw-081-minus",
+      "note": [
+        "Lens 1's amplitude dial of pw-081 at its start, 30 pt of sweep the other way: pending -1, the",
+        "preview is stepped(lens 1 amplitude, -1); the release sends one step -1 at tick 1, 1 move.",
+        "Amplitude of lens 1 (allowed 1, 2, 3, start 3) steps to 2."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "amplitude 1 -1",
+          "points": 30,
+          "preview": "amplitude 1 -1",
+          "selection": "amplitude 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens1.petals +1 1"
+        ],
+        "moves": 1
+      },
+      "kind": "edge",
+      "level": "pw-041",
+      "name": "pw-041-drift",
+      "note": [
+        "Counterexample 2: down on lens 1's petal marks, 30 pt of sweep (+1 pending, screen +x), then",
+        "three moves onto lens 1's pointer (twist 1) with x kept 18 pt right of the touch-down (x travel",
+        "18 of 24 rounds to +1); the release steps lens 1's petals, taken at touch-down."
+      ],
+      "steps": [
+        {
+          "at": "petals 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "petals 1 1",
+          "points": 30,
+          "selection": "petals 1"
+        },
+        {
+          "minTravel": 18,
+          "op": "drift",
+          "pending": "petals 1 1",
+          "preview": "petals 1 1",
+          "to": "twist 1"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "pw-041",
+      "name": "pw-041-second-finger",
+      "note": [
+        "Edge case: a second finger during a sweep of lens 0's twist discards the pending step (no",
+        "action) and the pinch takes over the camera; both releases send nothing."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30
+        },
+        {
+          "at": "empty",
+          "id": 2,
+          "op": "pointer",
+          "pending": "none",
+          "phase": "began",
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "op": "pointer",
+          "phase": "ended"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "pw-041",
+      "name": "pw-041-cancel",
+      "note": [
+        "Edge case: the system cancels the touch during a sweep of -1 on lens 0's twist: the preview ends",
+        "and no action is sent."
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "twist 0 -1",
+          "points": 30,
+          "preview": "twist 0 -1"
+        },
+        {
+          "op": "cancel",
+          "pending": "none",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 2,
+        "spoken": [
+          "@levelEndedSolved"
+        ]
+      },
+      "kind": "edge",
+      "level": "pw-001",
+      "name": "pw-001-ended-sweep",
+      "note": [
+        "Setup: lens 0's twist from 2 to 0 (the target) and a commit: solved, play has ended. A sweep on",
+        "the twist has nothing pending and explains once with the ended-level text; nothing sent."
+      ],
+      "setup": [
+        "lens0.twist -1 1",
+        "lens0.twist -1 2",
+        "commit 3"
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's petals are fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-001",
+      "name": "pw-001-petals-0-fixed-drag",
+      "note": [
+        "Lens 0's petals dial of pw-001 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 1's petals are fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "petals 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-001",
+      "name": "pw-001-amplitude-0-fixed-drag",
+      "note": [
+        "Lens 0's amplitude dial of pw-001 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 1's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-021",
+      "name": "pw-021-amplitude-0-fixed-drag",
+      "note": [
+        "Lens 0's amplitude dial of pw-021 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 1's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's petals are fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-041",
+      "name": "pw-041-petals-0-fixed-drag",
+      "note": [
+        "Lens 0's petals dial of pw-041 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 1's petals are fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "petals 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-041",
+      "name": "pw-041-amplitude-0-fixed-drag",
+      "note": [
+        "Lens 0's amplitude dial of pw-041 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 1's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 2's twist is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-041",
+      "name": "pw-041-twist-1-fixed-drag",
+      "note": [
+        "Lens 1's twist dial of pw-041 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 2's twist is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "twist 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's petals are fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-petals-0-fixed-drag",
+      "note": [
+        "Lens 0's petals dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 1's petals are fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "petals 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 0"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 1's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-amplitude-0-fixed-drag",
+      "note": [
+        "Lens 0's amplitude dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 1's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 0",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 0"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 2's petals are fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-petals-1-fixed-drag",
+      "note": [
+        "Lens 1's petals dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 2's petals are fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "petals 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 1"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 2's twist is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-twist-1-fixed-drag",
+      "note": [
+        "Lens 1's twist dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 2's twist is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "twist 1",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 1"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 3's petals are fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-petals-2-fixed-drag",
+      "note": [
+        "Lens 2's petals dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 3's petals are fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "petals 2",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "petals 2"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 3's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-amplitude-2-fixed-drag",
+      "note": [
+        "Lens 2's amplitude dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 3's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 2",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 2"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 4's amplitude is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-amplitude-3-fixed-drag",
+      "note": [
+        "Lens 3's amplitude dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial",
+        "and \"Lens 4's amplitude is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "amplitude 3",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "amplitude 3"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockDial"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Lens 4's twist is fixed"
+        ]
+      },
+      "kind": "blocked",
+      "level": "pw-081",
+      "name": "pw-081-twist-3-fixed-drag",
+      "note": [
+        "Lens 3's twist dial of pw-081 is fixed (limit 0): the drag reports blocked once (lockDial and",
+        "\"Lens 4's twist is fixed\"), then orbits the camera; no action, no move."
+      ],
+      "steps": [
+        {
+          "at": "twist 3",
+          "op": "pointer",
+          "phase": "began",
+          "pick": "twist 3"
+        },
+        {
+          "direction": -1,
+          "op": "sweep",
+          "pending": "none",
+          "points": 30,
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 4"
+        ],
+        "moves": 2,
+        "refusalSpoken": [
+          "@levelEndedSolved"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-ended",
+      "note": [
+        "Setup solves pw-001 (twist 2 -> 0, commit); any later action is refused as levelEnded with the",
+        "solved ended-level text and no visible cue."
+      ],
+      "setup": [
+        "lens0.twist -1 1",
+        "lens0.twist -1 2",
+        "commit 3"
+      ],
+      "steps": [
+        {
+          "action": "lens0.twist +1 4",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [],
+        "refusals": [
+          "staleTick none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-stale",
+      "note": [
+        "Setup accepts a step at tick 5; an undo at tick 3 is refused as staleTick: a caller timing",
+        "fault, no cue and nothing announced."
+      ],
+      "setup": [
+        "lens0.twist +1 5"
+      ],
+      "steps": [
+        {
+          "action": "undo 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens5.twist +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "unknownControl shakeDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-unknown",
+      "note": [
+        "pw-001 has one lens; lens 5's twist is refused as unknownControl (shakeDial)."
+      ],
+      "steps": [
+        {
+          "action": "lens5.twist +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +2 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@notPossible"
+        ],
+        "refusals": [
+          "badDirection shakeDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-direction",
+      "note": [
+        "A twist step of +2 is refused as badDirection (shakeDial)."
+      ],
+      "steps": [
+        {
+          "action": "lens0.twist +2 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens1.twist +1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Lens 2's twist is fixed"
+        ],
+        "refusals": [
+          "fixedDial lockDial"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-041",
+      "name": "pw-041-refuse-fixed",
+      "note": [
+        "Lens 1's twist of pw-041 is fixed: refused as fixedDial (lockDial)."
+      ],
+      "steps": [
+        {
+          "action": "lens1.twist +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 7"
+        ],
+        "moves": 6,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-budget",
+      "note": [
+        "Setup spends the budget of 6; a seventh step is refused as budgetExhausted (flashBudget) with",
+        "the shared no-moves text."
+      ],
+      "setup": [
+        "lens0.twist +1 1",
+        "lens0.twist -1 2",
+        "lens0.twist +1 3",
+        "lens0.twist -1 4",
+        "lens0.twist +1 5",
+        "lens0.twist -1 6"
+      ],
+      "steps": [
+        {
+          "action": "lens0.twist +1 7",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToUndo"
+        ],
+        "refusals": [
+          "nothingToUndo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-undo",
+      "note": [
+        "An undo with an empty undo list: nothingToUndo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "undo 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "@nothingToRedo"
+        ],
+        "refusals": [
+          "nothingToRedo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-refuse-redo",
+      "note": [
+        "A redo with an empty redo list: nothingToRedo, the shared text."
+      ],
+      "steps": [
+        {
+          "action": "redo 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lens0.twist +1 7"
+        ],
+        "moves": 6,
+        "refusalSpoken": [
+          "@noMovesLeft"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "pw-001",
+      "name": "pw-001-budget-release",
+      "note": [
+        "Setup spends the budget of 6. A sweep +1 on lens 0's twist is released: the interaction sends",
+        "the step at tick 7 (it never pre-checks the budget, research D4), the rules refuse it as",
+        "budgetExhausted and the interaction answers flashBudget and the no-moves text; no retry."
+      ],
+      "setup": [
+        "lens0.twist +1 1",
+        "lens0.twist -1 2",
+        "lens0.twist +1 3",
+        "lens0.twist -1 4",
+        "lens0.twist +1 5",
+        "lens0.twist -1 6"
+      ],
+      "steps": [
+        {
+          "at": "twist 0",
+          "op": "pointer",
+          "phase": "began"
+        },
+        {
+          "direction": 1,
+          "op": "sweep",
+          "pending": "twist 0 1",
+          "points": 30
+        },
+        {
+          "at": "here",
+          "op": "pointer",
+          "pending": "none",
+          "phase": "ended",
+          "preview": "none"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    390,
+    844
+  ]
+}

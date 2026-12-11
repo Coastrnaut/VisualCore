@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PolarWaveglassSceneTests/PolarWaveglassInteractionTests",
+    "--result-name",
+    "g0906-int-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassSceneTests/PolarWaveglassInteractionTests --result-name g0906-int-27",
+  "elapsed_seconds": 42.727,
+  "exit_code": 0,
+  "finished": "2026-12-11T18:46:29+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.interaction-sim-27.log",
+  "log_sha256": "d2c94ee79d08183488f21ee210510f4db43e1265ac154f6e67e2c41215a0524c",
+  "name": "interaction-sim-27",
+  "started": "2026-12-11T18:45:47+00:00",
+  "timed_out": false
+}

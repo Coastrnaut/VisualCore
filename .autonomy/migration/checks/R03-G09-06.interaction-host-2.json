@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassInteractionTests",
+  "elapsed_seconds": 34.356,
+  "exit_code": 0,
+  "finished": "2026-12-11T18:44:58+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.interaction-host-2.log",
+  "log_sha256": "81150e43d97dd9f35e638998f04046be8977fd92734ddccfe808105795b433c9",
+  "name": "interaction-host-2",
+  "started": "2026-12-11T18:44:24+00:00",
+  "timed_out": false
+}
