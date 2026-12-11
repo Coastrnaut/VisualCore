@@ -60,7 +60,9 @@ let package = Package(
         .target(name: "PhasePrismCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "PhasePrism/Core"),
+                path: "PhasePrism/Core",
+                // R03-G08-03: the stored 100-level curriculum.
+                resources: [.copy("Resources/PhasePrismCurriculum.json")]),
         .testTarget(name: "PhasePrismCoreTests",
                     dependencies: ["PhasePrismCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

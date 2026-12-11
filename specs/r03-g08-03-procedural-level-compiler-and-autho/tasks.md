@@ -61,13 +61,13 @@
   r03-g07.bessel-fountain. Evidence: `--name host-adopt` (`--filter "ColorAlchemySpiresCoreTests|
   HarmonicArchipelagoCoreTests|PrismSymphonyCoreTests|GradientLocksmithCoreTests|BesselFountainCoreTests"`; the
   per-band byte-equality and pinned digest tests pass unchanged) and `--name manifest-<game>` for the five games. — Verified 2026-12-10: run-checks host-adopt (5 games' core suites, byte equality and pins unchanged) and manifest-<game> x5 exit 0
-- [ ] T-R03G0803-008 (lead) `R3/Package.swift`: `PhasePrismCore` gains `resources:
+- [X] T-R03G0803-008 (lead) `R3/Package.swift`: `PhasePrismCore` gains `resources:
   [.copy("Resources/PhasePrismCurriculum.json")]`. Until the first compile the file holds `{}` in the working tree
-  only; this task is committed and ticked together with T-R03G0803-015, which replaces the file.
+  only; this task is committed and ticked together with T-R03G0803-015, which replaces the file. — Verified 2026-12-10: Package.swift resources entry for PhasePrismCore; committed with the resource
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair crystals (P1) 🎯
 
-- [ ] T-R03G0803-009 [P] [US1] [US3] Write tests first in `Tests/PhasePrismCompilerTests.swift` (agent B):
+- [X] T-R03G0803-009 [P] [US1] [US3] Write tests first in `Tests/PhasePrismCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a fixed chamber, a harmonic dial, two packets, a
     trap, an odd arm), `level(from:id:budget:)` gives the recipe's lanes, layers, chambers with start phases, packets
     with start harmonics, beads and traps exactly.
@@ -86,23 +86,23 @@
     of at most 4,096 settings an in-test brute force with the public judgement agrees.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and budget, for a level with its
     chambers, packets or traps listed in another order, and for its lane mirror (spec counterexample 3), and differs
-    when a bead moves; `ideas(_:witness:)` follows the contract's idea-use rules for one level per idea.
-- [ ] T-R03G0803-010 [US1] [US3] Write `Core/PhasePrismCompiler.swift` (agent B) per the contract and research D2,
+    when a bead moves; `ideas(_:witness:)` follows the contract's idea-use rules for one level per idea. — Verified 2026-12-10: 21 test functions in PhasePrismCompilerTests; run-checks host-core and host-core-r2 exit 0
+- [X] T-R03G0803-010 [US1] [US3] Write `Core/PhasePrismCompiler.swift` (agent B) per the contract and research D2,
   D3, D4, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`,
   `undecided`, `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`,
   `untaught`; acceptance through `CurriculumAcceptance.verdict`; bands through `CurriculumBandAssembly.assemble`; ids
   through `CurriculumText.levelID(prefix: "pp", index:)`; `compileBand` uses global level indices so `compile` equals
   its 5 bands; a geometry key repeated across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name
-  host-core`; `--name documented-api-core` over `Core`.
-- [ ] T-R03G0803-011 (lead) Probe on the Swift code: `Tests/PhasePrismProbeTests.swift` draws 30 candidates per
+  host-core`; `--name documented-api-core` over `Core`. — Verified 2026-12-10: agent B draft installed; run-checks host-core, host-core-r2 and documented-api-core exit 0
+- [X] T-R03G0803-011 (lead) Probe on the Swift code: `Tests/PhasePrismProbeTests.swift` draws 30 candidates per
   standard shape with `generate`, repairs and accepts them, and prints `PROBE <band> …` lines with attempts, accepted,
   rejections by reason, median and largest work, largest certificate, largest space and the move median (no
   wall-clock assertion; it expects each shape to accept at least one candidate). Evidence: `--name probe`
-  (`--filter PhasePrismProbeTests`); the figures go to research §Tuning beside the model's (research D6).
+  (`--filter PhasePrismProbeTests`); the figures go to research §Tuning beside the model's (research D6). — Verified 2026-12-10: PhasePrismProbeTests; run-check probe exit 0; figures in research Tuning
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0803-012 [P] [US2] [US4] [US5] Write tests first in `Tests/PhasePrismCurriculumTests.swift` (agent C),
+- [X] T-R03G0803-012 [P] [US2] [US4] [US5] Write tests first in `Tests/PhasePrismCurriculumTests.swift` (agent C),
   compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0803-001, 003).** 100 entries, 20 per band in band order, ids `pp-001` … `pp-100`; every witness
@@ -124,23 +124,23 @@
     standard seed.
   - **Refusals (SC-R03G0803-007).** At least 6 with `r3-g08.curriculum`: shape ranges, failing authored recipes, an id
     that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
-    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0803-013 [US2] [US4] [US5] Write `Core/PhasePrismCurriculum.swift` (agent C): the types of the data model
+    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. — Verified 2026-12-10: 27 test functions (27 tests) in PhasePrismCurriculumTests; run-checks host-core and host-core-r2 exit 0
+- [X] T-R03G0803-013 [US2] [US4] [US5] Write `Core/PhasePrismCurriculum.swift` (agent C): the types of the data model
   ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 32; slack
   0 … 10"), `PrismCurriculumManifest.standard` (id `phase-prism`, a fixed 64-bit seed, the spec band table, 10
   authored recipes per the spec's Ideas and research D7), JSON per research D5 through `CurriculumDocument` with
   `CanonicalJSON.encoder`, the digest of clarification 4 through `CurriculumText.catalogDigest`, `decode` with schema
   and digest checks and `PhasePrismLevel.decode` per level, `load()` through `CurriculumText.resourceData(bundle:
-  .module, name:)`; manifest checks through the shared `CurriculumManifestCheck`.
+  .module, name:)`; manifest checks through the shared `CurriculumManifestCheck`. — Verified 2026-12-10: agent C draft installed (10 authored recipes, each 1 solution); run-check host-core exit 0
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0803-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
+- [X] T-R03G0803-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
   not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
   clarification 2 (never the checks), recording each change in research.md §Tuning and the spec table. Evidence: the
-  rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0803-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
-  and run `--name host-core-r2` (all pass, byte equality holds).
+  rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-10: no tuning needed: all bands filled, 461 rejections, medians 1/3/4/4.5/6; research Tuning
+- [X] T-R03G0803-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-10: resource written with VC_WRITE_CURRICULUM, digest equal in two host runs and pinned; run-check host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 

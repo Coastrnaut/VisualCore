@@ -114,3 +114,28 @@
 - **Decision:** one band per test case; the brute force with the public judgement and `PuzzleValidator.certify` on
   the levels of at most 4,096 settings; every certificate re-checked with `verifyCertificate`. Each class stays under
   30 s on the host (measured in Tuning).
+
+## Tuning (implementation, 2026-12-10)
+
+**Swift probe (T-R03G0803-011, run-check `probe`).** `PhasePrismProbeTests` runs the compiler's own candidate step
+(generate, repair, accept, idea check; no duplicate check) per standard shape until 30 acceptances:
+
+| Band | Attempts | Ambiguous | No candidate | Median work | Largest work | Largest certificate | Largest space | Moves (median) |
+|---|---|---|---|---|---|---|---|---|
+| first-light | 30 | 0 | 0 | 5 | 21 | 16 | 16 | 1–2 (2) |
+| traps | 51 | 19 | 2 | 21 | 85 | 64 | 64 | 3–4 (3) |
+| harmonics | 132 | 47 | 55 | 64 | 171 | 128 | 128 | 3–5 (3) |
+| two-packets | 108 | 73 | 5 | 85 | 1,365 | 1,024 | 1,024 | 4–7 (5) |
+| wide-crystals | 366 | 202 | 134 | 1,708 | 16,384 | 12,288 | 12,288 | 5–9 (7) |
+
+The Swift figures agree with the model's (D6) in work and certificate size; the harmonics band accepts more often
+than the model (132 against 181 attempts for 30) because a draft with too few beads is redrawn inside `generate`
+(agent B's reading, counted as one attempt). Every band accepts within its 2,000 attempts per level by a wide margin.
+
+**Full compile (T-R03G0803-014).** No tuning was needed: the standard manifest (2,000 attempts per band) filled every
+band on the first compile with 461 rejections in all (ambiguous 290, noCandidate 167, duplicate 4). The medians of the
+18 generated move counts per band are 1, 3, 4, 4.5 and 6, strictly rising. Host compile time per band: 0.04, 0.09,
+0.47, 1.82 and 16.0 s (band 5 dominates); the whole curriculum suite took 31 s on the host, the brute-force and
+certificate checks of 100 levels included (measured, not asserted). The digest
+`eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279` was equal in the writing run and the next host run
+and is pinned.
