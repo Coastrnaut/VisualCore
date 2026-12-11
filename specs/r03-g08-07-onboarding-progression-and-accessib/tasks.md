@@ -232,8 +232,8 @@ test**: the CPU twin and the greyscale stills.
   - `docs/automatedtesting.md`;
   - no Phase Prism package manifest: r03-g08 is not yet a packaged experience (it joins at R03-G08-10; amendment A2);
   - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-11: VisualCore README and docs/automatedtesting.md updated; no Phase Prism manifest (A2); run-check docs exit 0
-- [ ] T-R03G0807-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
-  (`--name autocreator`).
+- [X] T-R03G0807-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
+  (`--name autocreator`). — Verified 2026-12-11: run-checks script-tests (alone) and autocreator exit 0
 - [ ] T-R03G0807-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the README
   R03-G08 row and totals, seal, run `scripts/build_catalog.py --check` last (`--name catalog`), record and push.
 
