@@ -93,7 +93,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "PhasePrism/SceneTests"),
+                    path: "PhasePrism/SceneTests",
+                    // R03-G08-06: the interaction transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G08-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "PhasePrismExperience",
                 dependencies: ["PhasePrismScene", "PhasePrismCore",
@@ -108,7 +110,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G08-06: the shared input view (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PhasePrism/Experience"),
         .testTarget(name: "PhasePrismExperienceTests",
                     dependencies: ["PhasePrismExperience", "PhasePrismScene", "PhasePrismCore",
@@ -124,7 +129,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G08-06: the shared input view (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PhasePrism/ExperienceTests"),
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",
