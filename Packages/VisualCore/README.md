@@ -1001,6 +1001,13 @@ Round 3 of that convergence added `PickableSampling.centroids(of:limit:)`, `isIn
 input tests) and `ParityGrid.highlightReadback` (the highlight-parity
 readback check with its PROBE line) for tests only.
 
+**Polar Waveglass interaction lift** (`VisualCoreScenes`, R03-G09-06, 2026-12-11): `PickShape.codedBox(_:codes:scale:)`
+is the box pick shape of a code range of a coded mesh (nil when no triangle carries the range) and
+`PickShape.codedMesh(_:codes:scale:)` the exact sub-mesh of that range, so a merged part splits into one pickable per
+coded piece. Phase Prism's private `codedBox` adopts L1a with its interaction digest and stills unchanged; Polar
+Waveglass picks its lenses, rim, gates and shards through both. Contract:
+[interaction.md](../../specs/r03-g09-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Phase Prism interaction lifts** (`VisualCoreScenes`, `VisualCoreShaderSource`, R03-G08-06, 2026-12-10):
 `TwistControlSession.reframe(framer:viewport:)` refits the orbit after an aspect change;
 `TwistControlGesture.resetView()` and `CarryGesture.resetView()` now return whether the view had moved
