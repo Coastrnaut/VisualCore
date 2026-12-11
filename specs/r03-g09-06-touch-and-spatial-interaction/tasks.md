@@ -221,8 +221,8 @@
   - `docs/automatedtesting.md`: the entry and Last updated;
   - contract and data-model.md updated to the implemented names;
   - API baseline, documented API per changed folder, and package manifests of the changed games. — Verified 2026-12-11: README R03-G09 row (R03-G09-06 sentence, interaction spec link) and the round-three count 86; VisualCore README lift paragraph; docs/automatedtesting.md entry and Last updated; contract and data model at the implemented names; api exit 0; docs-api-visualcorescenes, docs-api-phaseprism-scene, docs-api-polarwaveglass-scene and -experience exit 0; Phase Prism manifest PASS (Polar Waveglass has no package manifest yet).
-- [ ] T-R03G0906-028 (lead) Closing checks: VisualCore tests (host), ci-local half b, docs, script tests alone,
-  `validate_autocreator.py`, and `build_catalog.py --check` last.
+- [X] T-R03G0906-028 (lead) Closing checks: VisualCore tests (host), ci-local half b, docs, script tests alone,
+  `validate_autocreator.py`, and `build_catalog.py --check` last. — Verified 2026-12-11: visualcore-tests, ci-local-c (round03 half b filter PhasePrism|PolarWaveglass, 159 + 155 + 210 tests), docs, script-tests (alone), autocreator exit 0, and build_catalog.py --check last (catalog exit 0).
 - [ ] T-R03G0906-029 [device] Touch latency, sweep feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids `D1-R03G0906-*`, `D2-…`, `D3-…`; signed device samples).
 
