@@ -123,7 +123,7 @@
   - the digest of a fixed 20-action list on `r03-g09-fx-small` is pinned by the RECORD rule. The list mixes accepted
     steps, a refused fixed-dial step, a stale tick, undo, redo, restart and commits (FR-010);
   - one changed action changes the digest;
-  - the digest equals `FingerprintChain` over the fingerprints collected by hand;
+  - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on at least 5 small levels (SC-007);
   - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
@@ -135,7 +135,7 @@
   --destination sim-27.2|sim-26.5 --action test --only-testing PolarWaveglassCoreTests`; the digest pin holds on both.
   Then `math-27` and `math-26` for `Packages/VisualCore` with `--only-testing VisualCoreMathTests/RingTurnsTests`.
 - [ ] T-R03G0902-011 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/PolarWaveglass Packages/VisualCore/Sources/VisualCoreMath`, confirm CI half b's filter
+  Packages/ExperiencesRound03/PolarWaveglass` (the consumer of the lifted helpers), confirm CI half b's filter
   already names `PolarWaveglass`, and run that half locally in two parts (`ci-mirror-b1` 'HarmonicHelix|PrismSymphony',
   `ci-mirror-b2` 'RippleClockwork|PhasePrism|PolarWaveglass').
 - [ ] T-R03G0902-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
@@ -150,6 +150,12 @@
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G09 is scheduled in the D1 → D3 campaign after the round lock.
+
+## Analyze amendments
+
+- 2026-12-11 analyze round 1 (lead, owner delegation): A1 — `check_documented_api.py` takes one `--sources`
+  directory, so T-011 names only the Polar Waveglass sources, which consume the lifted helpers; A2 — T-009 names
+  `FingerprintChain.digest(_:)`. Round 2 found no further finding.
 
 ## Dependencies and parallel work
 
