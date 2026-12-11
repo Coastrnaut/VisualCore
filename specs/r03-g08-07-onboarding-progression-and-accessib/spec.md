@@ -85,6 +85,60 @@ Canonical overrides:
   `unsolvable(work:certificate:)` and `undecided(work:)`; the witness gives the target setting and the ±1 turns
   (`PrismMove`: variable `chamber(i)` or `harmonic(packet:)`, direction) that reach it from the start it was given.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Five questions, answered autonomously under the owner's standing delegation (resolve every open choice with
+deterministic behaviour and existing project patterns, record the rejected alternatives). Public APIs checked in code on
+2026-12-11: `PrismWitness` (`target: PrismSetting`, `moves: [PrismMove]` with `variable: PrismVariable` (`chamber(_:)`
+or `harmonic(packet:)`) and `direction`, `moveCount`), `PhasePrismSolver.solve(_:start:budget:)`,
+`PhasePrismCrystal.judge(_:_:)` and `stepped(_:_:variable:direction:)`, `PrismJudgement`, `PrismCue` (`shakeDial`,
+`lockDial`, `flashBudget`, `none`), `PrismPartCodes`, the scene records (`PrismRingRecord`: packet, layer, lane,
+numerator, full; `PrismCageRecord`: trap, layer, lane, lit, packet), the `PhasePrismSceneCompiler` constants (emitter
+radius 0.10, light bead radius 0.05 + 0.11 · t, ring band 0.17 … 0.20 with half height 0.03, cage bar radius 0.025), the
+R03-G08-06 pointer words (`up`, `right`, `down`, `left` for dials 0 … 3), `SurfaceClue`, `SurfaceClueMark`, `ClueShape`
+(circle, square, triangle, diamond, hexagon, plus), `CluePattern` (solid, stripes, dots, crosshatch), `GuideRefusalCue`
+(`shake`, `lock`, `flashBudget`, `none`) with `GuideCuePresentation` and
+`SphereFraming.authoredCamera(centre:radius:aspect:)`.
+
+- Q: Which clue does each part carry, and how large is a clue cell? → A: light beads and source emitters carry their
+  packet's clue: packet 1 circle solid, packet 2 triangle stripes, packet 3 square dots, cell 0.10 world units (one
+  glyph spans the smallest bead's diameter, 2 × 0.05, and half an emitter's); a target ring carries diamond solid while
+  full and diamond stripes while not full, cell 0.06 (the band's height, 2 × 0.03); a trap cage carries plus dots while
+  dark and plus crosshatch while lit, cell 0.05 (a bar's diameter, 2 × 0.025); all use antialias 0.08 cell units and
+  darken the linear colour by 0.45 × coverage, as Bessel Fountain does. The 7 (shape, pattern) pairs are distinct.
+  Rejected: one clue per packet on rings too (a ring's packet is already in its reading, and a ring needs its state);
+  hue-glyph clues (they still lean on hue); a clue on the chambers (their dial is already shown by the pointer's
+  direction).
+- Q: What does a ring's shortfall say, and when is a play out of moves? → A: the shortfall of a ring that is not full is
+  m = 4^k − n, n its record's numerator at the drawn setting and k its layer, spoken "short by m of 4^k" with 4^k
+  written out; a full ring adds nothing. A play is out of moves when its outcome has not ended and its moves spent
+  equal the budget; the shared out-of-moves sentence then replaces any judgement sentence, since no turn is possible.
+  Rejected: a shortfall as a fraction of full ("half") (inexact for 3 of 16); keeping the judgement sentence when out of
+  moves (it suggests a turn the budget refuses).
+- Q: How do the hint sentences word a chamber turn, a harmonic turn and the target? → A: a chamber turn +1 is "Turn
+  chamber i + 1 forward one step." (a quarter turn clockwise, dial + 1 mod 4), −1 "… back one step."; a harmonic turn
+  +1 is "Turn packet p + 1's harmonic dial forward one step." (the next entry of its allowed list, wrapping, as
+  `PhasePrismCrystal.stepped` does), −1 "… back one step."; the level-3 target is "Set chamber i + 1's pointer to
+  <word> (k steps)." with the R03-G08-06 pointer word of the witness target's dial, or "Set packet p + 1 to harmonic h
+  (k steps)." with the target harmonic value; k is the number of the witness's turns of that variable ("(1 step)" for
+  one). Level 1 is "Work on chamber i + 1." or "Work on packet p + 1's harmonic.". Rejected: "Raise/Lower" for
+  harmonics (the dial wraps, so "raise" can lower the value); naming the dial number instead of the pointer word (the
+  scene shows the pointer, not a number).
+- Q: Which points must the first view keep 22 points inside the edges? → A: from the start snapshot, the centre of every
+  chamber body, every source emitter, every target ring and every trap cage, at the positions the R03-G08-04 compiler
+  places them, projected with the shared aspect-aware authored camera of the snapshot's bounding sphere at the view's
+  aspect (`SphereFraming.authoredCamera(centre:radius:aspect:)`, the camera the R03-G08-06 interaction resets to).
+  Rejected: every vertex (the frame may touch the margin without hiding a control); the light beads (they move with
+  the setting and lie on the lanes the other points already bound).
+- Q: How are the `shakeDial` and `lockDial` cues presented, with and without Reduce Motion? → A: `shakeDial` maps to the
+  shared `shake` (0.25 s) and `lockDial` to the shared `lock` (a 0.25 s wobble), and the R03-G08-06 lock mark over the
+  dial stays for 0.5 s; with Reduce Motion the shared presentation drops the shake and the wobble and the lock mark is
+  shown without fading; `flashBudget` pulses the counter, or takes the outlined counter for 1 s with Reduce Flashing.
+  Rejected: a lock-mark flash in the shader (a luminance step Reduce Flashing would have to remove again); mapping
+  `lockDial` to `none` (the lock would lose its motion cue for players who keep motion on).
+
 ## Product meaning
 
 A new player meets a glowing crystal: lanes of light running down through layers of frosted chambers, gold rings
@@ -179,11 +233,11 @@ R03-G08-06 readings; intensities are exact fractions "n of 4^k" with 4^k written
    **given** `impossible`, **then** "No setting solves this crystal."
 4. **Given** a playing state and the hint button pressed once, twice and three times, **Then** the hint names in turn
    the dial to work on ("Work on chamber 3." or "Work on packet 2's harmonic."), then the first turn ("Turn chamber 3
-   forward one step.", "Turn chamber 3 back one step.", "Raise packet 2's harmonic one step." or "Lower packet 2's
-   harmonic one step."), then the exact target of that dial ("Set chamber 3's pointer to right (2 steps)." or "Set
-   packet 2 to harmonic 4 (1 step)."); each is taken from the witness solved from the current setting: the variable
-   and direction of its first turn, that variable's target value and the number of the witness's turns of that
-   variable.
+   forward one step.", "Turn chamber 3 back one step.", "Turn packet 2's harmonic dial forward one step." or "Turn
+   packet 2's harmonic dial back one step."), then the exact target of that dial ("Set chamber 3's pointer to right (2
+   steps)." or "Set packet 2 to harmonic 4 (1 step)."); each is taken from the witness solved from the current setting:
+   the variable and direction of its first turn, that variable's target value and the number of the witness's turns of
+   that variable.
 5. **Given** the current setting already solves, **Then** the hint is "The crystal would shine: press Check."
 6. **Given** the fewest turns to an answer exceed the moves left, **Then** the hint is the shared "Not enough moves
    left to reach an answer: undo or restart."
@@ -244,9 +298,9 @@ the first view of a portrait and a landscape phone viewport.
    shake and the lock mark shows without fading; the refusal is still shown and announced.
 4. **Given** Reduce Motion on, **Then** the shimmer holds still at beat 0 (the drawing's existing `setReduceMotion`)
    and the camera cuts instead of gliding when the view resets or a level opens.
-5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the centre
-   of every chamber body, every source emitter and every target ring projects at least 22 points inside every edge of
-   the view, and the reset view returns to that first view.
+5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the centre of
+   every chamber body, source emitter, target ring and trap cage (clarification 4) projects at least 22 points inside
+   every edge of the view, and the reset view returns to that first view.
 
 ---
 
@@ -302,14 +356,14 @@ the first view of a portrait and a landscape phone viewport.
   US2.
 - **FR-R03G0807-005**: Every status after a check MUST have exactly one sentence, from a fixed table keyed by status
   kind (bead dim, trap lit, solved, impossible) with packets, layers, lanes and exact intensities filled in (US3
-  scenarios 1 … 3), and an open play with every move spent MUST have the shared out-of-moves sentence. The sentence
-  MUST be shown and announced and never depend on colour.
+  scenarios 1 … 3), and an open play with every move spent MUST have the shared out-of-moves sentence in place of any
+  judgement sentence (clarification 2). The sentence MUST be shown and announced and never depend on colour.
 - **FR-R03G0807-006**: Hints MUST come in three levels (dial; first turn; exact target of that dial) computed by
   `PhasePrismSolver.solve(level, start: currentSetting)` through the shared `GuideHintRoute`. The witness's first turn
-  gives the variable and direction; the witness target gives that variable's value (a chamber's pointer word, a
-  packet's harmonic), and the count of the witness's turns of that variable its step count. Hints MUST NOT change the
-  play state, the move count or the fingerprint; the shared hint ladder resets to level 1 after any accepted action,
-  undo, redo or restart.
+  gives the variable and direction; the witness target gives that variable's value (a chamber's pointer word, a packet's
+  harmonic), and the count of the witness's turns of that variable its step count (clarification 3). Hints MUST NOT
+  change the play state, the move count or the fingerprint; the shared hint ladder resets to level 1 after any accepted
+  action, undo, redo or restart.
 - **FR-R03G0807-007**: The special hints of US3 scenarios 5 and 6 and the edge cases (`undecided`, `unsolvable`,
   solved, impossible) MUST each have one fixed sentence, the shared ones from `GuideSentences`. The cost of the fastest
   answer is the witness's turn count from the current setting, compared with the moves left (budget minus moves
@@ -318,10 +372,10 @@ the first view of a portrait and a landscape phone viewport.
   packet's clue, every target ring the clue of its state at the drawn setting (full, not full) and every trap cage the
   clue of its state (dark, lit), drawn with the shared `SurfaceClue` as a darkening of 0.45 × coverage with antialias
   0.08 cell units through the shared `SurfaceClueUniforms`; two clued parts MUST carry the same clue exactly when they
-  are of the same kind (packet marks of one packet, rings, cages) in the same state. Proposed table (confirmed in
-  clarify): packet 1 circle solid, packet 2 triangle stripes, packet 3 square dots; ring full diamond solid, ring not
-  full diamond stripes; cage dark plus dots, cage lit plus crosshatch. The frame, chamber parts, harmonic marks,
-  collars and backdrop carry no clue.
+  are of the same kind (packet marks of one packet, rings, cages) in the same state. Packet 1 circle solid, packet 2
+  triangle stripes, packet 3 square dots (cell 0.10 world units); ring full diamond solid, not full diamond stripes
+  (cell 0.06); cage dark plus dots, lit plus crosshatch (cell 0.05) (clarification 1). The frame, chamber parts,
+  harmonic marks, collars and backdrop carry no clue.
 - **FR-R03G0807-009**: The VoiceOver element value of a ring MUST add, after the R03-G08-06 reading, "short by m of
   4^k" for a ring that is not full, m = 4^k − n from `PhasePrismCrystal`'s exact intensity of its packet at its facet;
   the R03-G08-06 tap reading of a ring (the announcement its pinned transcripts hash), labels, dial values, cage,
@@ -329,7 +383,8 @@ the first view of a portrait and a landscape phone viewport.
 - **FR-R03G0807-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. The cue
-  mapping is `shakeDial` → `shake`, `lockDial` → `lock`, `flashBudget` → `flashBudget`, `none` → `none`. When the
+  mapping is `shakeDial` → `shake`, `lockDial` → `lock` with the R03-G08-06 lock mark kept, `flashBudget` →
+  `flashBudget`, `none` → `none` (clarification 5). When the
   shell's Reduce Motion resolves to on, the shake, the lock fade, the shimmer and camera glides MUST be replaced as in
   US5.
 - **FR-R03G0807-011**: The progress MUST be the shared `LevelProgress` with Phase Prism's ids, cards, tutorial length
@@ -392,12 +447,12 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **SC-R03G0807-007**: The canonical encoding of 6 Prism fixture progresses has the same SHA-256 on the host and both
   simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple, Prism Symphony,
   Archipelago, Spires, Locksmith and Fountain progress digests are unchanged.
-- **SC-R03G0807-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every chamber body, source emitter and
-  target ring centre projects at least 22 points inside every edge of the first view (200 of 200 views); at a square
-  view the first view equals the R03-G08-04 camera bit for bit, and the R03-G08-05 look digest, lit stills and the
-  R03-G08-06 interaction digest and input stills are unchanged. GL stills of the clue frames (3 levels), the Reduce
-  Flashing celebration end frame and a portrait first view are stored per runtime with their SHA-256 and differ
-  between the runtimes by at most 2/255 per channel.
+- **SC-R03G0807-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every chamber body, source emitter,
+  target ring and trap cage centre (clarification 4) projects at least 22 points inside every edge of the first view
+  (200 of 200 views); at a square view the first view equals the R03-G08-04 camera bit for bit, and the R03-G08-05 look
+  digest, lit stills and the R03-G08-06 interaction digest and input stills are unchanged. GL stills of the clue frames
+  (3 levels), the Reduce Flashing celebration end frame and a portrait first view are stored per runtime with their
+  SHA-256 and differ between the runtimes by at most 2/255 per channel.
 
 ## Non-functional guardrails
 
