@@ -1,0 +1,84 @@
+# Contract: PolarWaveglassCore and CyclicProfile (R03-G09-01)
+
+Every public declaration carries `///` docs. Names are binding for later features of R03-G09; signatures may gain
+defaulted parameters only.
+
+## VisualCoreMath.CyclicProfile (shared)
+
+```swift
+public enum CyclicProfile {
+    /// round-half-even(scale · cos(2π m / steps)) for m in 0 ..< steps, from HarmonicKernel.sinCos.
+    /// steps 1 … 65,536, scale 1 … 2^20; nil outside.
+    public static func cosineTable(steps: Int, scale: Int) -> [Int]?
+    /// Indices i with values[i] > values[i − 1] and values[i] > values[i + 1] (mod count), ascending;
+    /// [] below 3 values.
+    public static func crests(_ values: [Int]) -> [Int]
+    /// min … max of values[segment] and values[(segment + 1) mod count]; nil for an empty list or a bad segment.
+    public static func sweep(_ values: [Int], segment: Int) -> ClosedRange<Int>?
+    /// Whether two closed ranges share a value.
+    public static func meets(_ a: ClosedRange<Int>, _ b: ClosedRange<Int>) -> Bool
+}
+```
+
+## PolarWaveglassCore
+
+```swift
+public struct PolarWaveglassLevel: Codable, Sendable, Hashable {
+    public struct Lens: Codable, Sendable, Hashable { petals, allowedPetals, amplitude, allowedAmplitudes, twist,
+                                                      twistAdjustable }
+    public struct Gate: Codable, Sendable, Hashable { spoke, lo, hi }
+    public struct Shard: Codable, Sendable, Hashable { sector, lo, hi }
+    public static let schemaVersion = 1
+    public static let spokes = 24, tableScale = 16, maxSettings = 1_000_000
+    public let version, id, base, lenses, gates, shards, budget, certifiedImpossible
+    public init(...) throws(PolarWaveglassError)          // validates in the order of plan.md
+    public static func decode(_ data: Data) throws(PolarWaveglassError) -> PolarWaveglassLevel
+    public func canonicalData() -> Data                    // CanonicalJSON
+    public var fingerprint: String                         // StableHash.sha256Hex of canonicalData()
+    public var startSetting: PolarSetting
+    public var settingCount: Int
+}
+public struct PolarWaveglassError: Error, ReasonCodedError { public let code: Code; public let detail: String }
+// Code: version id base lensCount petals amplitude twist allowed gateCount gateOrder window shardCount shard radius
+//       budget impossibleFlag settings; reasonCode = "r3-g09.<code>"
+
+public struct PolarSetting: Sendable, Hashable, Codable { petals, amplitudes, twists; var line: String }
+public enum PolarDial: String, Sendable, Hashable, Codable { case petals, amplitude, twist }
+public struct PolarVariable: Sendable, Hashable { lens: Int; dial: PolarDial; var controlID: String }
+public struct PolarReadout: Sendable, Equatable { radii: [Int]; crests: [Int]; sweeps: [ClosedRange<Int>] }
+public enum PolarJudgement: Sendable, Hashable { solved, gateMissed(gate:), crestOutsideWindow(gate:radius:),
+                                                 strayCrest(spoke:radius:), shardCrossed(shard:low:high:),
+                                                 impossible }
+public enum PolarWaveglassRim {
+    public static let table: [Int]                         // CyclicProfile.cosineTable(steps: 24, scale: 16)!
+    public static func radii(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> [Int]
+    public static func readout(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarReadout
+    public static func judge(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> PolarJudgement
+    public static func variables(_ level: PolarWaveglassLevel) -> [PolarVariable]
+    public static func domain(_ level: PolarWaveglassLevel, _ variable: PolarVariable) -> [Int]
+    public static func firstViolation(_ level: PolarWaveglassLevel, assigned: [Int]) -> Int?   // gate index or nil
+    public static func readoutHash(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> String
+    public static func judgementDigest(_ level: PolarWaveglassLevel) -> String?                // nil above 4,096
+    public static func describe(_ level: PolarWaveglassLevel, _ setting: PolarSetting, lens: Int) -> String
+}
+
+public enum PolarWaveglassAction: Sendable, Hashable, Codable {
+    case step(control: String, direction: Int, tick: Int)   // control ids lens<i>.petals|amplitude|twist
+    case undo(tick: Int), redo(tick: Int), restart(tick: Int), commit(tick: Int)
+}
+public struct ActionRejected: Error, Sendable, Hashable { reason: Reason; cue: Cue }
+// Reason: unknownControl badDirection fixedDial budgetExhausted staleTick levelEnded nothingToUndo nothingToRedo
+// Cue: shakeDial lockDial flashBudget none
+public struct PolarWaveglassPlay: Sendable, Equatable {
+    public init(level: PolarWaveglassLevel)
+    public var setting, moves, tick, outcome, canUndo, canRedo, fingerprint
+    public mutating func apply(_ action: PolarWaveglassAction) -> Result<PolarWaveglassPlay.Outcome, ActionRejected>
+}
+public struct PolarWaveglassPuzzle: PuzzleRules {           // rulesID "r03-g09-polar-waveglass"
+    public typealias State = PolarSetting
+    public struct Move: Hashable, Sendable { variable: PolarVariable; direction: Int }
+}
+```
+
+Rejections leave every field unchanged. `fingerprint` of play is the SHA-256 of the setting line, moves, tick and
+outcome.
