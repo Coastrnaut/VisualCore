@@ -176,3 +176,18 @@
 
 MVP: US1 and US3 (a compiled, proven catalog) once T-010 and T-013 pass `host-core`; then the stored resource and pins
 (US2), the teaching and refusal checks (US4, US5) and the close.
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0803-023 Remove the duplicate band compile in `Tests/PhasePrismCurriculumTests.swift`
+  `bandEqualsFreshCompile`: `compileBand` is `compileDetailed(…).entries`, so compare the plain call with the shared
+  compile only for bands 1–4 (band 5 costs 16 s twice); then measure the suite alone below 30 s and record it in
+  research §Tuning. Evidence: `--name host-core-r3`, per plan/research D9 (partial).
+- [ ] T-R03G0803-024 Correct contract §Adoptions and research D1 to the code: four adopters (Color Alchemy Spires,
+  Harmonic Archipelago, Prism Symphony, Gradient Locksmith) map a thrown solver error to `undecided`, Bessel Fountain
+  and Phase Prism to `invalidLevel`, all unchanged; per contract §Adoptions (contradicts).
+- [ ] T-R03G0803-025 Correct spec clarification 2 and edge cases and research D2 to the generator: a packet with no
+  full facet, or fewer beads than the shape's minimum, redraws the crystal (at most 64 draws, then `noCandidate`);
+  per spec clarification 2 (contradicts).
+- [ ] T-R03G0803-026 Record the public additions `PrismRecipe.start`, `PrismCurriculumManifest.bandCount`,
+  `maxNoteLength` and `maxIDLength` in contract §PhasePrismCurriculum.swift; per contract (unrequested).
