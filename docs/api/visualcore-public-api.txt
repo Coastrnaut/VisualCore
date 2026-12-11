@@ -5779,6 +5779,7 @@ VisualCoreTestSupport | func | public static func drifts(_ readings: [Int], boun
 VisualCoreTestSupport | func | public static func encodedLuminance(_ rgba: [UInt8], pixels: [Int]) -> Double
 VisualCoreTestSupport | func | public static func encoding(_ manifest: ScenarioManifest, limit: Int = ScenarioManifest.maxBytes) -> [String]
 VisualCoreTestSupport | func | public static func equalityProblems<Core: ExperienceCore>(cores: [(name: String, core: Core)],
+VisualCoreTestSupport | func | public static func everyPair(slots: [Int], tierCount: Int) -> Set<Int>
 VisualCoreTestSupport | func | public static func expected(level: String, parts: [String]) -> [RegressionFailure]
 VisualCoreTestSupport | func | public static func expectedNames() -> [String]
 VisualCoreTestSupport | func | public static func expectedTable(grid: Int,
@@ -5829,7 +5830,9 @@ VisualCoreTestSupport | func | public static func namingProblems(wanted: Set<Str
 VisualCoreTestSupport | func | public static func normal(_ x: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func normalized(_ v: SIMD3<Double>, zeroBelow: Double? = nil) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func notIsolatedLine(name: String) -> String
+VisualCoreTestSupport | func | public static func pair(slot: Int, tier: Int, tierCount: Int) -> Int
 VisualCoreTestSupport | func | public static func pair<Catalog: RegressionCurriculum>(_ altered: Catalog.Entry, _ untouched: Catalog.Entry,
+VisualCoreTestSupport | func | public static func pairs<Case>(_ cases: [Case], tierCount: Int, slot: (Case) -> Int?,
 VisualCoreTestSupport | func | public static func parse(_ data: Data) -> Result<[String: Any], GoldenManifestError>
 VisualCoreTestSupport | func | public static func parts(_ failures: [RegressionFailure], level id: String) -> [String]
 VisualCoreTestSupport | func | public static func payloadV1(seed: UInt64) -> String
@@ -5845,6 +5848,7 @@ VisualCoreTestSupport | func | public static func probeLine(band: Int, levels: I
 VisualCoreTestSupport | func | public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
 VisualCoreTestSupport | func | public static func problems(id: ExperienceID, controls: Int, prefix: String, firstSeed: String,
 VisualCoreTestSupport | func | public static func problems<Core: ExperienceCore>(start: Core, cores: [(name: String, core: Core)],
+VisualCoreTestSupport | func | public static func programs(count: Int, name: (Int) -> String) -> [(name: String, partClass: Int)]
 VisualCoreTestSupport | func | public static func recordMessages(name: String, cycles: Int, bound: Int,
 VisualCoreTestSupport | func | public static func recordRun(cycles: Int, bound: Int, isolatedKey: String, name: String,
 VisualCoreTestSupport | func | public static func refusal<Game: PuzzleGame>(_ data: Data, catalog: Game.Catalog,
@@ -5861,6 +5865,7 @@ VisualCoreTestSupport | func | public static func saveRestoreWatch<Host: PuzzleS
 VisualCoreTestSupport | func | public static func scan(directory: URL) throws -> [(file: String, findings: [String])]
 VisualCoreTestSupport | func | public static func schemaExample(_ example: MigrationExample?, id: ExperienceID) async -> [String]
 VisualCoreTestSupport | func | public static func shaderSources<Part>(vertexName: String = "vertex", vertex: () throws -> String,
+VisualCoreTestSupport | func | public static func shaderSources<Part>(vertices: [(name: String, text: () throws -> String)],
 VisualCoreTestSupport | func | public static func snapshotV1(seed: UInt64) -> Data
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, folder: String, name: String) -> URL
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, name: String, folder: String = fixturesFolder) -> URL
@@ -5868,6 +5873,7 @@ VisualCoreTestSupport | func | public static func staleAndLocked<Host: PuzzleSes
 VisualCoreTestSupport | func | public static func stillsFolderSetting(in environment: [String: String]) -> String?
 VisualCoreTestSupport | func | public static func text(_ digests: [String: String]) -> String
 VisualCoreTestSupport | func | public static func texts(_ failures: [RegressionFailure]) -> [String]
+VisualCoreTestSupport | func | public static func tierCases<Case>(representatives: [(className: String, base: String)], in cases: [Case],
 VisualCoreTestSupport | func | public static func titles() -> [String]
 VisualCoreTestSupport | func | public static func toViewer(_ y: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func toleranceProblem(name: String, worst: Int) -> String

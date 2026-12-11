@@ -92,7 +92,7 @@
 
 **Purpose**: research D11. Blocks every Phase Prism file: D (T-020) is written on Q2 and E (T-021) on Q1.
 
-- [ ] T-R03G0809-004 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/ParityTierPairsTests.swift`
+- [X] T-R03G0809-004 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/ParityTierPairsTests.swift`
   (new; write first), Swift Testing, literal inputs, loops instead of nested closure literals (CI type-check):
   `ParityGrid.pair(slot: 2, tier: 3, tierCount: 4) == 11` and `pair(slot: 0, tier: 0, tierCount: 4) == 0`;
   `everyPair(slots: [0, 1], tierCount: 2) == [0, 1, 2, 3]` and `everyPair(slots: [], tierCount: 4)` is empty;
@@ -102,15 +102,15 @@
   and tiers `1 ..< 4`, exactly six cases in the order x-1, x-2, x-3, y-1, y-2, y-3, built from the first `base-a`
   (asserted by a field only that case carries), with `make` receiving the class name and tier in that order; an empty
   representative list gives an empty array. Each assertion fails if the encoding becomes `tier * slots + slot`, if a
-  nil slot is counted or if the last duplicate base is taken. Check: `vc-host` (T-008). Needs: T-003.
-- [ ] T-R03G0809-005 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/ParityTierPairs.swift` (new):
+  nil slot is counted or if the last duplicate base is taken. Check: `vc-host` (T-008). Needs: T-003. — Verified 2026-12-11: vc-host exit 0 (196 passed, ParityTierPairsTests and the Q2 cases listed).
+- [X] T-R03G0809-005 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/ParityTierPairs.swift` (new):
   `extension ParityGrid` with `pair(slot:tier:tierCount:)`, `everyPair(slots:tierCount:)`,
   `pairs(_:tierCount:slot:tier:)` and `tierCases(representatives:in:tiers:name:make:)` exactly as the contract's Q1
   section; file header naming R03-G08-09 T-R03G0809-005 (agent H), research D11 and the three adopters' line ranges;
   `///` on every public declaration with cost and determinism; pure, no Testing import, no UIKit, test-only (rule
   R5, the same target and guards as `ParityTables.swift`). Expected: T-004 passes. Check: `vc-host` (T-008).
-  Needs: T-003.
-- [ ] T-R03G0809-006 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/GoldenFrameSuiteTests.swift`
+  Needs: T-003. — Verified 2026-12-11: vc-host exit 0 (196 passed, ParityTierPairsTests and the Q2 cases listed).
+- [X] T-R03G0809-006 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/GoldenFrameSuiteTests.swift`
   (Q2 cases added; existing tests unchanged): `programs(count: 3, name: { "p\($0)" })` is `[("p0", 0), ("p1", 1),
   ("p2", 2)]` and `programs(count: 0, …)` is empty; `shaderSources(vertices:fragments:expand:)` with two vertex
   stages and three programs returns the names in the order vertex, backdrop-vertex, p0, p1, p2 with each text from
@@ -119,24 +119,24 @@
   listed; the existing one-vertex form `shaderSources(vertexName:vertex:fragments:expand:)` returns the same sources
   and issues as the new form with one vertex stage on the same literal inputs (byte-equal names, texts and issues).
   Fails if a stage is reordered, an issue text changes or a failing source drops the rest. Literal inputs; no
-  bundle. Check: `vc-host` (T-008). Needs: T-003.
-- [ ] T-R03G0809-007 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/GoldenFrameSuite.swift` (Q2
+  bundle. Check: `vc-host` (T-008). Needs: T-003. — Verified 2026-12-11: vc-host exit 0 (196 passed, ParityTierPairsTests and the Q2 cases listed).
+- [X] T-R03G0809-007 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/GoldenFrameSuite.swift` (Q2
   added): `static func shaderSources<Part>(vertices: [(name: String, text: () throws -> String)], fragments:
   [(name: String, partClass: Part)], expand: (Part) throws -> String) -> (sources: [(name: String, text: String)],
   issues: [String])` and `static func programs(count: Int, name: (Int) -> String) -> [(name: String, partClass:
   Int)]`; the existing one-vertex form becomes a call of the new one inside `withoutActuallyEscaping(vertex)` (an
   array element is an escaping closure; the parameter stays non-escaping; signature, defaults and output unchanged);
   the file header names the addition; `///` on both. Expected: T-006 and every existing GoldenFrameSuiteTests case
-  pass. Check: `vc-host` (T-008). Needs: T-003.
-- [ ] T-R03G0809-008 (lead) Install T-004 … T-007; `--name vc-host` (`swift test --package-path Packages/VisualCore
+  pass. Check: `vc-host` (T-008). Needs: T-003. — Verified 2026-12-11: vc-host exit 0 (196 passed, ParityTierPairsTests and the Q2 cases listed).
+- [X] T-R03G0809-008 (lead) Install T-004 … T-007; `--name vc-host` (`swift test --package-path Packages/VisualCore
   --filter VisualCoreTestSupportTests`) exit 0 with `ParityTierPairsTests` and the Q2 cases listed among the passed
-  tests. Needs: T-004 … T-007.
-- [ ] T-R03G0809-009 (lead) API baseline and docs of the lift: `python3 scripts/check_public_api.py --update`, then
+  tests. Needs: T-004 … T-007. — Verified 2026-12-11: vc-host exit 0 (R03-G08-09.vc-host; 196 tests passed).
+- [X] T-R03G0809-009 (lead) API baseline and docs of the lift: `python3 scripts/check_public_api.py --update`, then
   `--name api` (`python3 scripts/check_public_api.py`) exit 0 with only the six Q1/Q2 lines added to
   `docs/api/visualcore-public-api.txt` (the existing `shaderSources` line unchanged); `--name documented-api`
   (`python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) exit 0;
   `Packages/VisualCore/README.md` names `ParityTierPairs` (Q1) and the two `GoldenFrameSuite` members (Q2) with their
-  adopters. Needs: T-008.
+  adopters. Needs: T-008. — Verified 2026-12-11: baseline +6 lines (shaderSources one-vertex line unchanged); api exit 0; documented-api exit 0; VisualCore README names Q1/Q2.
 - [ ] T-R03G0809-010 [P] (agent I) Color Alchemy Spires adopts Q1 and Q2: in
   `ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresLookParityTests.swift` `tierCases` (217-229) becomes a
   `ParityGrid.tierCases` call with the game's own representative table and `tierCase` closure, the `everyPair` loop

@@ -4,6 +4,9 @@
 // manifests opened through their test folders as flat bundles (located from `#filePath`), where the suite's pins equal
 // `RegressionFixtures.manifestPins`, the body of the games' `pins()`. Synthetic 64-hex digests only. No clock, no
 // random source.
+// R03-G08-09 T-R03G0809-006 (agent H) (research D11, lift Q2): `programs(count:name:)` and the several-vertex
+// `shaderSources(vertices:fragments:expand:)`: source and issue order, issue texts, and the one-vertex form equal to
+// the new form with one stage on the same inputs. Existing tests unchanged.
 import Foundation
 import Testing
 import VisualCoreExperience
@@ -50,6 +53,30 @@ private struct ExpandFailure: Error, CustomStringConvertible {
 private func lines(_ pairs: [(key: String, tier: Int)]) -> [String] {
     var result: [String] = []
     for pair in pairs { result.append("\(pair.key) \(pair.tier)") }
+    return result
+}
+
+/// A vertex stage named `name` whose text is `text`.
+private func stage(_ name: String, _ text: String) -> (name: String, text: () throws -> String) {
+    (name: name, text: { () throws -> String in text })
+}
+
+/// A vertex stage named `name` that does not expand: it throws `ExpandFailure(include: include)`.
+private func stage(_ name: String, failing include: String) -> (name: String, text: () throws -> String) {
+    (name: name, text: { () throws -> String in throw ExpandFailure(include: include) })
+}
+
+/// The (name, program) list as "<name> <program>" lines, so it compares with `==`.
+private func sourceLines(_ programs: [(name: String, partClass: Int)]) -> [String] {
+    var result: [String] = []
+    for program in programs { result.append("\(program.name) \(program.partClass)") }
+    return result
+}
+
+/// The (name, text) sources as "<name>: <text>" lines, so they compare with `==` byte for byte.
+private func textLines(_ sources: [(name: String, text: String)]) -> [String] {
+    var result: [String] = []
+    for source in sources { result.append("\(source.name): \(source.text)") }
     return result
 }
 
@@ -187,6 +214,98 @@ private func lines(_ pairs: [(key: String, tier: Int)]) -> [String] {
         #expect(plain.sources.count == 2 && plain.sources[0].text == "plain vertex")
         #expect(GoldenFrameSuite.vertexIssue(name: "vertex-x", error: ExpandFailure(include: "a"))
                 == "vertex-x: the vertex stage does not expand: no include a")
+    }
+
+    // MARK: - R03-G08-09: several vertex stages (lift Q2)
+
+    @Test func programsListEachClassInOrder() {
+        let programs: [(name: String, partClass: Int)] = GoldenFrameSuite.programs(
+            count: 3, name: { (program: Int) -> String in "p\(program)" })
+        #expect(sourceLines(programs) == ["p0 0", "p1 1", "p2 2"])
+        #expect(GoldenFrameSuite.programs(count: 0, name: { (program: Int) -> String in "p\(program)" }).isEmpty)
+    }
+
+    @Test func severalVertexStagesComeFirstInOrder() {
+        let vertices: [(name: String, text: () throws -> String)] = [stage("vertex", "part vertex"),
+                                                                     stage("backdrop-vertex", "backdrop vertex")]
+        let programs: [(name: String, partClass: Int)] = GoldenFrameSuite.programs(
+            count: 3, name: { (program: Int) -> String in "p\(program)" })
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertices: vertices, fragments: programs,
+            expand: { (program: Int) throws -> String in "fragment \(program)" })
+        #expect(textLines(built.sources) == ["vertex: part vertex", "backdrop-vertex: backdrop vertex",
+                                             "p0: fragment 0", "p1: fragment 1", "p2: fragment 2"])
+        #expect(built.issues.isEmpty)
+    }
+
+    @Test func failingStagesAreNamedInSourceOrder() {
+        let vertices: [(name: String, text: () throws -> String)] = [stage("vertex", "part vertex"),
+                                                                     stage("backdrop-vertex", failing: "vc/sky.glsl")]
+        let programs: [(name: String, partClass: Int)] = [("p0", 0), ("p1", 1), ("p2", 2)]
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertices: vertices, fragments: programs,
+            expand: { (program: Int) throws -> String in
+                if program == 1 { throw ExpandFailure(include: "vc/lit.glsl") }
+                return "fragment \(program)"
+            })
+        #expect(textLines(built.sources) == ["vertex: part vertex", "p0: fragment 0", "p2: fragment 2"])
+        #expect(built.issues == [
+            GoldenFrameSuite.vertexIssue(name: "backdrop-vertex", error: ExpandFailure(include: "vc/sky.glsl")),
+            GoldenFrameSuite.fragmentIssue(name: "p1", error: ExpandFailure(include: "vc/lit.glsl")),
+        ])
+        #expect(built.issues == ["backdrop-vertex: the vertex stage does not expand: no include vc/sky.glsl",
+                                 "p1: the fragment does not expand: no include vc/lit.glsl"])
+    }
+
+    @Test func severalStagesEqualTheTwoEarlierCalls() {
+        // The adopters' earlier `shaderSources()`: the part stage with no fragments, then the backdrop stage with
+        // every fragment, concatenated.
+        let programs: [(name: String, partClass: Int)] = [("p0", 0), ("p1", 1), ("p2", 2)]
+        let noFragments: [(name: String, partClass: Int)] = []
+        let expand: (Int) throws -> String = { (program: Int) throws -> String in
+            if program == 2 { throw ExpandFailure(include: "vc/glow.glsl") }
+            return "fragment \(program)"
+        }
+        let parts: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertexName: "vertex", vertex: { () throws -> String in throw ExpandFailure(include: "vc/part.glsl") },
+            fragments: noFragments, expand: expand)
+        let backdrop: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertexName: "backdrop-vertex", vertex: { () throws -> String in "backdrop vertex" },
+            fragments: programs, expand: expand)
+        let vertices: [(name: String, text: () throws -> String)] = [stage("vertex", failing: "vc/part.glsl"),
+                                                                     stage("backdrop-vertex", "backdrop vertex")]
+        let joined: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertices: vertices, fragments: programs, expand: expand)
+        #expect(textLines(joined.sources) == textLines(parts.sources + backdrop.sources))
+        #expect(joined.issues == parts.issues + backdrop.issues)
+    }
+
+    @Test func oneVertexFormEqualsTheNewForm() {
+        let programs: [(name: String, partClass: Int)] = [("fragment-a", 0), ("fragment-b", 1), ("fragment-c", 2)]
+        let expand: (Int) throws -> String = { (program: Int) throws -> String in
+            if program == 1 { throw ExpandFailure(include: "vc/b.glsl") }
+            return "fragment \(program)"
+        }
+        let texts: [String?] = ["vertex text", nil]
+        for text in texts {
+            let vertex: () throws -> String = { () throws -> String in
+                guard let text else { throw ExpandFailure(include: "vc/v.glsl") }
+                return text
+            }
+            let old: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+                vertexName: "vertex-x", vertex: vertex, fragments: programs, expand: expand)
+            let new: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+                vertices: [(name: "vertex-x", text: vertex)], fragments: programs, expand: expand)
+            #expect(textLines(old.sources) == textLines(new.sources))
+            #expect(old.issues == new.issues)
+            #expect(old.issues.count == (text == nil ? 2 : 1))
+            let defaulted: (sources: [(name: String, text: String)], issues: [String]) =
+                GoldenFrameSuite.shaderSources(vertex: vertex, fragments: programs, expand: expand)
+            let named: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+                vertices: [(name: "vertex", text: vertex)], fragments: programs, expand: expand)
+            #expect(textLines(defaulted.sources) == textLines(named.sources))
+            #expect(defaulted.issues == named.issues)
+        }
     }
 
     // MARK: - The games' committed manifests
