@@ -73,11 +73,11 @@
   - a ray through the kept piece hits it, and a ray through a dropped piece misses (with `SceneTestGeometry`). — Verified 2026-12-11: PickShapeCodesTests (5 tests: codedBox single and range against a box oracle, nil cases, non-finite skip, codedMesh attributes, ray hit/miss with SceneTestGeometry and ScenePicker) in visualcore-lift exit 0.
 - [X] T-R03G0906-004 (agent A) `PickShape+Codes.swift` per the contract, with `///` docs. Expected: T-003 passes
   (`--name visualcore-lift`). — Verified 2026-12-11: PickShape+Codes.swift (codedBox, codedMesh, /// docs) installed; visualcore-lift exit 0.
-- [ ] T-R03G0906-005 (lead, after T-004) Phase Prism adopts L1a. Its private `codedBox(_:code:scale:)` becomes
+- [X] T-R03G0906-005 (lead, after T-004) Phase Prism adopts L1a. Its private `codedBox(_:code:scale:)` becomes
   `PickShape.codedBox(_:codes: code...code, scale:)`, and the private body is removed. Expected:
   - `PhasePrismInteractionTests` pass unchanged, with the pinned interaction digest unchanged (`--name adopt-host`);
   - `PhasePrismInputTests` pass on both runtimes, with the input still hashes unchanged (`--name adopt-sim-27`,
-    `adopt-sim-26`).
+    `adopt-sim-26`). — Verified 2026-12-11: Phase Prism's private codedBox now calls PickShape.codedBox(_:codes: code...code, scale:); adopt-host exit 0 (PhasePrismInteractionTests 29/29, interaction digest 84f45f7d...de0e unchanged); adopt-sim-27b and adopt-sim-26 exit 0 (PhasePrismInputTests; adopt-sim-27 failed only on an unknown runner flag).
 - [X] T-R03G0906-006 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
   API for `VisualCoreScenes` (`--name api`, `docs-api`). Rewrite Phase Prism's package manifest
   (`check_package_manifest.py --experience <id> --write`). — Verified 2026-12-11: api-update then api exit 0 (2 new VisualCoreScenes declarations); docs-api-visualcorescenes and docs-api-phaseprism-scene exit 0; r03-g08.phase-prism manifest rewritten, check PASS (83 files, 20 shader pins).
