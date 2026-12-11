@@ -112,8 +112,11 @@ jobs:
         include:
           - group: a
             filter: 'AuroraLoom|LissajousLabyrinth|WaveKnotKeeper|HueCompass|ColorfallCanyons|ChronoConstellator|AmethystEscape|FacetedForge|NocturneGarden|BackwardsAurora'
+          # 2026-12-11 (R03-G09-01): half b ran 51-55 minutes and passed the 60-minute limit once; split into b and c.
           - group: b
-            filter: 'EchoCartographer|HarmonicBridges|AcousticConstellator|MoonlitMechanism|VoxelOrigami|StarlitCartouche|CelestialEclipseLab|ApsidesWorkshop|MicroscopicAurora|MushroomWeather|BinaryGardens|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors'
+            filter: 'EchoCartographer|HarmonicBridges|AcousticConstellator|MoonlitMechanism|VoxelOrigami|StarlitCartouche|CelestialEclipseLab|ApsidesWorkshop'
+          - group: c
+            filter: 'MicroscopicAurora|MushroomWeather|BinaryGardens|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
@@ -234,41 +237,41 @@ jobs:
         # name; the simulator part runs locally through scripts/apsides_workshop_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter ApsidesWorkshopRegression
       - name: Microscopic Aurora regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 488 (R02-G19-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/microscopic_aurora_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter MicroscopicAuroraRegression
       - name: Mushroom Weather regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 498 (R02-G20-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/mushroom_weather_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter MushroomWeatherRegression
 
       - name: Binary Gardens regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 508 (R02-G21-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/binary_gardens_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter BinaryGardensRegression
 
       - name: Mycelium Architect regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 518 (R02-G22-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/mycelium_architect_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter MyceliumArchitectRegression
 
       - name: Erosion Painter regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 528 (R02-G23-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/erosion_painter_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainterRegression
 
       - name: Crystal Quarry regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 538 (R02-G24-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/crystal_quarry_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarryRegression
       - name: Starlight Surveyors regression (host)
-        if: matrix.group == 'b'
+        if: matrix.group == 'c'
         # Feature 548 (R02-G25-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/starlight_surveyors_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyorsRegression

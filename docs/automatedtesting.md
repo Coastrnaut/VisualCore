@@ -1642,6 +1642,10 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   45931217289, cancelled on the last regression step, no failing test). The job is now a matrix of two halves (`a`: the
   games of R02-G01 … G10; `b`: R02-G11 … G20), each building the package once and running its games' filter and their
   named regression steps. A new game's name joins half `b`'s filter.
+- **The round-two host job split in three** (R03-G09-01, 2026-12-11). Half `b` (15 games) ran 51 to 55 minutes on a
+  runner and was cut at its 60 minutes once (run 48763449861, no failing test). Its last seven games (Microscopic
+  Aurora … Starlight Surveyors) and their regression steps moved to a third group `c`; round two is complete, so no
+  game joins these filters again.
 - **Overloads on enums that share case names can recurse** (R02-G11-04, 2026-11-23). Echo Cartographer's gesture
   action and kernel action both have `.claim(x, y)`; a test helper `adapterAction(_:)` overloaded on both resolved
   `adapterAction(.claim(x, y))` to the gesture overload, which called itself, and the run crashed with a stack overflow
