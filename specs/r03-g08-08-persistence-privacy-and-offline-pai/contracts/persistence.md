@@ -29,10 +29,8 @@ extension PhasePrismPlay {
         -> PlayRestoreCheck                                     // research D3 (with the parity condition)
     public init?(level: PhasePrismLevel, restoring state: PrismPlayState)
 }
-extension PrismPlayState {
-    public init(level: PhasePrismLevel, setting: PrismSetting, moves: Int, lastTick: Int, outcome: PrismOutcome)
-                                                                // public form of the internal memberwise init
-}
+// PrismPlayState: the existing internal init(levelFingerprint:setting:moves:lastTick:outcome:) becomes public
+// (analysis F2; a second initializer with the same signature would be a redeclaration).
 extension PrismOutcome {
     public init?(canonicalText: String)                         // exact inverse of canonicalText; nil otherwise
 }

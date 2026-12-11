@@ -42,8 +42,8 @@
   Packages` is empty.
 - [ ] T-R03G0808-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismScene` + `VisualCorePersistence`;
   `PhasePrismCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`; `PhasePrismSceneTests` +
-  `VisualCorePersistence`; `docs/apps/phase-prism/package-manifest.json` rewritten (`--write`). Expected: `--name
-  host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0.
+  `VisualCorePersistence` (Phase Prism has no package manifest before its packaging gate R03-G08-10). Expected:
+  `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0.
 
 ## Phase 2: Foundational (shared L1 and its six adopters)
 
@@ -89,8 +89,8 @@
   catalog's witnesses and contrasts and refuse "failedCommit beadDim:0,02,0,8/16", "failedCommit trapLit:-1,0,1/2",
   "Solved", "open " and "failedCommit"; a restored play's next action at a tick ≤ the stored last tick is refused
   `staleTick`; undo right after a restore is refused `nothingToUndo`.
-- [ ] T-R03G0808-009 [P] [US1] (agent C) `Core/PhasePrismPlay.swift`: a public `PrismPlayState(levelFingerprint:
-  setting:moves:lastTick:outcome:)`; `public static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public
+- [ ] T-R03G0808-009 [P] [US1] (agent C) `Core/PhasePrismPlay.swift`: the existing internal
+  `PrismPlayState.init(levelFingerprint:setting:moves:lastTick:outcome:)` made `public` (no second initializer); `public static func restoreCheck(level:state:) -> PlayRestoreCheck` and `public
   init?(level:restoring:)` per research D3 (fingerprint; "phase count = chamber count; harmonic count = packet count";
   "every phase in 0 … 3 (not reduced modulo 4)"; a fixed chamber at its start phase; "every harmonic in its packet's
   allowed list"; `PlayRestoreCheck.countersInRange`; moves ≥ `dialSteps` with the parity rule (a), (b), (c);

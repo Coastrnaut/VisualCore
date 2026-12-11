@@ -212,6 +212,29 @@ objects). Truth (play, progress, kept solutions) never depends on the renderer.
 **Second risk:** the shimmer animates with time; any frame-time drift between the two renders would move every bead's
 glow. Both frames use frame time 0 and Reduce Motion off, and the byte-for-byte comparison catches drift.
 
+## Analysis amendments (2026-12-11)
+
+- Verified in code (read-only): `PuzzleMoveResult` (`rejected(String)`, `moved`, `committed(solved:)`) and
+  `PuzzleSessionGame.perform` (`PuzzleSession.swift` lines 31, 51); `TraceKind.commit` and `TraceableAction`
+  (`KeptSolutions.swift` lines 23, 39); `PlayRestoreCheck.countersInRange` and `status(_:playing:committed:)`; all six
+  adopters map their commit action to `traceKind` `.commit` and have the identical `perform` body (Harmonic
+  Archipelago's success value is `ArchipelagoStatus` itself, its rejection `ActionRejected.reason:
+  ArchipelagoRejection`); package manifests exist for the six adopters and Harmonic Helix.
+- F1: Phase Prism has no `docs/apps/phase-prism/package-manifest.json` (manifests start at a game's packaging gate,
+  as Bessel Fountain's at R03-G07-10); T-002 no longer writes one. T-007 rewrites the six adopters' manifests.
+- F2: `PrismPlayState`'s existing internal initializer becomes public (contract and T-009); no second initializer.
+- F3 coverage: FR-001 → T-010, T-011; FR-002 → T-008, T-009; FR-003 → T-014, T-015; FR-004 → T-012; FR-005, 006 →
+  T-018, T-019; FR-007 → T-020; FR-008 → T-012, T-014; FR-009, 011 → T-016; FR-010 → T-017; FR-012 → T-012; SC-001 →
+  T-010, T-012, T-022; SC-002, 003 → T-014; SC-004, 006 → T-016; SC-005 → T-017, T-024; SC-007 → T-020; SC-008 →
+  T-021, T-022. 20 of 20.
+- Stale assumptions to verify at implement: a level with no adjustable variable decodes (the format bounds only the
+  maximum, 8 adjustable chambers, and `certifiedImpossible` needs one) — T-008 builds it through the decoder, and if
+  the decoder refuses it, the synthetic case is replaced by the proof that such a level cannot exist; the largest
+  honest save is at most 65,536 bytes (plan-time ≈ 39 KB of kept solutions), measured at T-016.
+- Identity: the unique mechanic of this feature is the parity-exact closed-form restore of a dial-ring crystal
+  (research D3); the shader signature is unchanged (no GLSL change; the R03-G08-05/07 lit programs draw the stills).
+- No blocker remains.
+
 ## Complexity tracking
 
 None.
