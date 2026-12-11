@@ -83,7 +83,8 @@ facts were checked read-only:
   - **Gates:** per gate a post, a capsule of radius 0.035 on its spoke at z = 0.14 between the radii lo and hi scaled,
     lengthened about its middle to at least 0.12 (counterexample 2).
   - **Shards:** per shard a band, the annular sector between radii lo and hi over its sector (n + 1 points per arc)
-    extruded with caps at depth 0.04 and centred at z = 0.09, widened about its middle to at least 0.06 world units.
+    extruded with caps at depth 0.04 and centred at z = 0.09 + 0.0005 · shard (plan research D3), widened about its
+    middle to at least 0.06 world units.
   Shapes merged into one part never share a position. Rejected: the smooth cosine sum between spokes
   (counterexample 1); colour for fixed or adjustable dials; posts and bands of their exact length when shorter than
   the minimum (counterexample 2).
