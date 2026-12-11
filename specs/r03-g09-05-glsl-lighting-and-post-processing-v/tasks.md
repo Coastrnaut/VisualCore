@@ -267,10 +267,10 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0905-028 Compare the rim near the largest- and smallest-radius spokes in each of the 5 tier-0 stills
+- [X] T-R03G0905-028 Compare the rim near the largest- and smallest-radius spokes in each of the 5 tier-0 stills
   (`checkRimSpokes` in `litStillsShowTheLook`, `PolarWaveglassLitStillTests.swift`; a still whose neighbourhoods are
   too small is printed as skipped); `--name sim-27-r3` and `--name sim-26-r3` exit 0, stills unchanged
-  (`SHA256SUMS`) per SC-R03G0905-002 and US2 AC3 (partial)
+  (`SHA256SUMS`) per SC-R03G0905-002 and US2 AC3 (partial) — Verified 2026-12-11: run-checks sim-27-r3 and sim-26-r3 exit 0 (17 tests each; PROBE lit-rim-spokes on all 5 tier-0 stills, far > near on both runtimes); stills-compare-r3 exit 0, stills byte-unchanged against SHA256SUMS.
 
 ## Implementation strategy
 

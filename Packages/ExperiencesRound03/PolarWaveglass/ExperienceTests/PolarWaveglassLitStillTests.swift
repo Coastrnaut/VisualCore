@@ -65,7 +65,8 @@
 //     the soft start; with no such entry the reason is printed and the twin's crossed shard is checked below the soft
 //     start over the parity grid. Prints `PROBE lit-shard`.
 //   - litStillsShowTheLook (T-016; SC-002, SC-008): the five levels at tier 0, target settings, beat 0, their palettes
-//     and variety, 256 × 256 px; on the steady frame the class order holds; each glowing still prints
+//     and variety, 256 × 256 px; on the steady frame the class order holds and the rim near the largest-radius spoke
+//     is brighter than near the smallest (`checkRimSpokes`, T-028); each glowing still prints
 //     `PROBE lit-still <id> sha256=<hex>` (`StillProbe`) and, when `VC_WRITE_STILLS` names a folder (the runner passes
 //     `TEST_RUNNER_VC_WRITE_STILLS`; by convention docs/apps/polar-waveglass/stills-lit/<runtime>/), is written there
 //     as <id>.png.
@@ -1321,6 +1322,7 @@ struct PolarStillPartKey: Hashable, Sendable {
             let m: LitMeasure = try Self.measure(entry, tier: 0)
             #expect(m.withGlow.width == Self.size && m.withGlow.height == Self.size, "\(id)")
             Self.checkOrder(m)
+            try Self.checkRimSpokes(m)
             let hex: String = try StillProbe.record(m.withGlow, id: id, folder: folder)
             print(StillProbe.line(id: id, sha256: hex))
         }

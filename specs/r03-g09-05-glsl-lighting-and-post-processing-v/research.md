@@ -135,5 +135,7 @@ docs/apps/polar-waveglass/stills-lit` (2/255). Variety values of each entry appl
 pixels is skipped and counted. On iOS 27.2 (run-check sim-27) the beads, rim, disk, lenses and backdrop were measured
 in 5 of 5 stills, the gates in 3 of 5 (pw-001, pw-021, pw-061; under 4 pixels at pw-041 and pw-081) and the frame's
 metal in 4 of 5 (under 4 pixels at pw-081). Every measured order held. The rim comparison between the largest- and
-smallest-radius spokes (`PROBE lit-rim-spokes`) ran on pw-081 at the four tiers only (0.86 against 0.58 at tier 0).
+smallest-radius spokes (`PROBE lit-rim-spokes`) first ran on pw-081 at the four tiers only; since implement round 3
+(T-028) it runs on all 5 tier-0 stills and holds on iOS 27.2 and 26.5 alike (far against near: pw-001 0.999 / 0.712,
+pw-021 0.991 / 0.729, pw-041 0.808 / 0.613, pw-061 0.947 / 0.648, pw-081 0.862 / 0.584), stills byte-unchanged.
 The stills' SHA-256 are stored in `SHA256SUMS` beside them (run-check stills-compare-sums).
