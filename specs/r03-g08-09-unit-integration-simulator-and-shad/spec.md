@@ -102,8 +102,8 @@ Autonomous decisions (recorded rationale; the clarify step may refine them):
   levels as the existing lit stills, the existing shared set builder, short runs.
 - Alteration detection is a pure checker in Core on the shared `RegressionCheck` (parts witness, budget, fewest,
   moves, unique, target, digest), applied by the host tests to in-memory copies; files on disk are never mutated.
-- The integration session is the shared 12-checkpoint script in Phase Prism's terms on pp-001 (proposal; see
-  FR-R03G0809-007).
+- The integration session is the shared 12-checkpoint script in Phase Prism's terms on pp-001 (its checkpoints are
+  fixed by the clarify session below).
 - Memory: 12 cycles through the shared `PuzzleMemoryCycles` and `FootprintCycles` frame, as in the seven earlier
   games.
 - Reuse: the plan runs the round-three copy check of Phase Prism's new regression files against the seven earlier
@@ -112,6 +112,56 @@ Autonomous decisions (recorded rationale; the clarify step may refine them):
   Bessel Fountain's and Color Alchemy Spires' in about fifteen (type names and the setting field the drawings take),
   and their golden set declarations in four to six lines of data only; whether any of these is a body to lift is a
   plan decision (proposal).
+
+### Session 2026-12-11 (clarify)
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Curriculum facts read: pp-001 has move budget 5, one adjustable chamber (lane 0, layer 1, phase 1), one packet
+with the single allowed harmonic 1 and one bead, no traps, target phases [2] and one certified move (`chamber.0` by
++1, one changed variable). The refusal codes read in the committed sources and tests: the play's
+`r03-g08.<PrismRejectReason>` (among them `r03-g08.staleTick`) and the session's `r03-g08.locked`; a refused action
+changes nothing. Bessel Fountain's memory suite gates its footprint bound on `BESSEL_FOUNTAIN_MEMORY_ISOLATED`.
+
+- Q: Which frames form the golden set, at what size? → A: as in Bessel Fountain: one level per band (pp-001, pp-021,
+  pp-041, pp-061, pp-081) at their stored target settings, each at tiers 0 … 3, plus the hero frame pp-100 at its
+  target, tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, clues off, no
+  highlight, no celebration, the R03-G08-05 framing; keys `<level>-t<tier>` and `hero`, in the shared manifest (schema
+  1, SHA-256 of the RGBA bytes). Rejected: every level (2,100 frames, slow); frames with the shared glow graph (a
+  shared post-process already pinned by its own tests); a later beat (the shimmer and the solved pulse are pinned by
+  the parity grids at fixed beats). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core on the
+  shared `RegressionCheck` returns the shared regression failures (`level <id> <part>`, parts witness, budget, fewest,
+  moves, unique, target, digest; `moves` compares the solver's move list with the stored one, since the stored moves
+  are what the replay plays; `fewest` compares the move count and the changed-variable count); the host test applies
+  each catalog alteration kind to an in-memory copy and expects exactly the named failure; save byte and kept solution
+  reuse the R03-G08-08 checked restore in a Scene host test. The 20 expanded shader sources (the two vertex stages and
+  the eighteen fragment programs, with the shared includes expanded) are pinned by SHA-256 through the shared shader
+  source pins. Rejected: mutating files on disk (unsafe in a shared tree); pinning unexpanded sources (a shared include
+  edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
+- Q: What does the integration session do? → A: the shared 12-checkpoint script in Phase Prism's terms on one
+  simulator host: (1) fresh prepare (pp-001); (2) tutorial step 1; (3) refusals: a stale tick (`r03-g08.staleTick`)
+  and an open of a level the progress still locks (`r03-g08.locked`), the digest unchanged and the refusal text
+  announced; (4) a step of chamber 0 by −1 (against the solving direction) by a touch sweep through the input view;
+  (5) a VoiceOver increment of chamber 0's adjustable element back to phase 1 (the dial wraps on its ring of 4, so no
+  limit refuses it); (6) a commit that does not light the bead (the status names the first failure); (7) undo;
+  (8) restart, the solving +1 step and commit of pp-001; (9) save; (10) restore into a new core and view; (11) watch
+  start; (12) watch to the end and stop. Each checkpoint records its name, the core digest, the SHA-256 of a
+  128 × 128 lit frame (beat 0) and the accessibility value of the status element in `session-transcript.json`
+  (schema 1), written only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game
+  only at X-R03-G08); random play (not reproducible). Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G07-09 are used
+  unchanged; Phase Prism adds only its own settings and fixtures. The plan compares Phase Prism's planned regression
+  files read-only with the seven earlier games' (the round-three copy check over Regression, Golden, GoldenFrame,
+  Session, Memory and LookParity files); any body an eighth game would copy is lifted into the shared packages with
+  the seven games' committed fixtures, pins and outputs unchanged byte for byte. Rejected: a copy in Phase Prism
+  (owner ruling 2026-12-03); regenerating the earlier games' fixtures. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Bessel Fountain: 12 cycles of
+  open (seed 0, pp-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close, through the shared
+  `FootprintCycles` loop; the lit and geometry drawings' `gpuParts` are 0 after each warning and close; the footprint
+  after each cycle stays within 16 MB of cycle 1 only when the suite runs in its own process
+  (`TEST_RUNNER_PHASE_PRISM_MEMORY_ISOLATED=1`, set by the regression command); the GPU object checks always apply.
+  Rejected: a fixed absolute bound (simulator noise); long soak cycles (owner rule: short tests). Impact: FR-009;
+  SC-005.
 
 ## Product meaning
 
@@ -267,8 +317,9 @@ host part and fails on any failure; the seven earlier round-three games' regress
   ringDim, cageLit) at each of the 4 tiers (32 grids, every cell compared).
 - **FR-R03G0809-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
-- **FR-R03G0809-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
-  compare each checkpoint's core digest, frame digest and accessibility value with a pinned transcript.
+- **FR-R03G0809-007**: A scripted session MUST drive input, core, drawing and save together through the 12 checkpoints
+  of the clarify session (pp-001, both refusals in checkpoint 3) and compare each checkpoint's core digest, frame
+  digest (128 × 128, beat 0) and status accessibility value with a pinned transcript.
 - **FR-R03G0809-008**: The experience core MUST declare four quality tiers (as many as the look table) and accept a
   tier change without changing its digest.
 - **FR-R03G0809-009**: 12 open-draw-warn-close cycles MUST keep footprint growth within 16 MB of cycle 1 (checked when
@@ -343,8 +394,9 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 
 - **Replay strategy:** witnesses replay as player actions through the experience core; the session replays scripted
   input events through the input view; both compare against pinned digests.
-- **Invalid action:** the session includes a refused action (a stale tick, `r03-g08.staleTick`) and a refused open of
-  a locked level (`r03-g08.locked`), and checks that the digest is unchanged and a refusal with a text is announced.
+- **Invalid action:** checkpoint 3 of the session holds a refused action (a stale tick, `r03-g08.staleTick`) and a
+  refused open of a level the progress still locks (`r03-g08.locked`), and checks that the digest is unchanged and a
+  refusal with a text is announced.
 - **UI:** this feature changes no interface; the session reads the existing tutorial, status and watching values.
 - **Limits:** 100 levels; 21 golden frames; 32 parity grids; 20 shader pins (two vertex stages and eighteen fragment
   programs); 12 session checkpoints; 12 memory cycles.
