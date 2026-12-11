@@ -98,7 +98,9 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PolarWaveglass/SceneTests"),
+                    path: "PolarWaveglass/SceneTests",
+                    // R03-G09-06: the interaction transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G09-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "PolarWaveglassExperience",
                 dependencies: ["PolarWaveglassScene", "PolarWaveglassCore",
@@ -113,7 +115,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G09-06: the shared input view (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PolarWaveglass/Experience"),
         .testTarget(name: "PolarWaveglassExperienceTests",
                     dependencies: ["PolarWaveglassExperience", "PolarWaveglassScene", "PolarWaveglassCore",
@@ -129,7 +134,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G09-06: the shared input view (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PolarWaveglass/ExperienceTests"),
         // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
         .target(name: "PhasePrismCore",

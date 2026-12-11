@@ -52,12 +52,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0906-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+- [X] T-R03G0906-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G09-05 record (6c10538f5; `git diff --stat 6c10538f5 -- Packages` is empty). Do not rerun tests on an unchanged
-  commit.
-- [ ] T-R03G0906-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  commit. — Verified 2026-12-11: git diff --stat 6c10538f5 -- Packages empty at 85508b8ec (before any implement edit); no rerun on the unchanged commit.
+- [X] T-R03G0906-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `PolarWaveglassSceneTests`;
-  - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `PolarWaveglassExperience` and its tests.
+  - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `PolarWaveglassExperience` and its tests. — Verified 2026-12-11: manifest edited (PolarWaveglassSceneTests resources Fixtures; VisualCoreUI on iOS for the experience and its tests); host-build exit 0. The Fixtures folder is committed with T-010's transcripts before any push.
 
   Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). The
   Fixtures folder is committed with T-010's transcripts before any push.
