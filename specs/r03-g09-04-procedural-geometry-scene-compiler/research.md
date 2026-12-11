@@ -105,3 +105,11 @@ Positions use `cos` and `sin` of the sampler's angles (Foundation libm). The hos
 runners use Apple's arm64 libm, which Gradient Locksmith's `annularSector` scenes already showed equal on the three
 platforms (its scene digests pinned in R03-G06-04); the pinned scene digests here are the check. Radii are integers
 divided by 64 (exact); every other size is a decimal constant. Records are integers.
+
+## CI outcome (T-R03G0904-025, 2026-12-11)
+
+- Run 48804307505 (R03-G09-03's commits) completed with success before this gate's push.
+- This gate's push (up to 1da7ab8c9) started run 48826083673, queued at the close; its outcome is read with
+  `gh run list --workflow ci` at the next gate, which fixes any failure first. It is the first run with
+  `round03-host-tests` in three parts (a; b Harmonic Helix, Prism Symphony, Ripple Clockwork; c Phase Prism, Polar
+  Waveglass).
