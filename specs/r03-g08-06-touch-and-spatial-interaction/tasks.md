@@ -87,7 +87,7 @@
 - [X] T-R03G0806-008 (lead) API baseline (`check_public_api.py --update`, then `check_public_api.py`) and documented
   API for `VisualCoreScenes` (`--name api`, `docs-api`); the adopters' package manifests rewritten
   (`check_package_manifest.py --experience <id> --write` for each changed packaged game). — Verified 2026-12-10: api-update then api exit 0, api-2 exit 0 (6314 public declarations, 0 undocumented); docs-api-visualcorescenes, docs-api-visualcoreshadersource, docs-api-rendering-glsl and 16 game folders exit 0; manifests of the 7 adopters rewritten and check_package_manifest.py PASS for each.
-- [ ] T-R03G0806-009 (lead) Reference regression in two chunks after the lifts (`--name reference-1`, `reference-2`).
+- [X] T-R03G0806-009 (lead) Reference regression in two chunks after the lifts (`--name reference-1`, `reference-2`). — Verified 2026-12-10: reference-1 exit 0 (3/3 steps) and reference-2 exit 0 (4/4 steps: ANGLE rendering and ProjectM reference on iOS 27 and 26).
 - [X] T-R03G0806-010 (lead) `Scene/PrismShading.swift`, `Scene/PhasePrismLook.swift`: `highlight:` (default 0) on
   `linear` and `color` and `highlightRole(_:look:)` per data-model.md; `PhasePrismLookTests` cases: highlight 0 is
   bit-equal to the R03-G08-05 output on every class; highlight > 0 raises luminance ≥ 0.05 (a saturated role where the

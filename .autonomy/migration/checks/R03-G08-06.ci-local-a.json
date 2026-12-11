@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'",
+  "elapsed_seconds": 210.165,
+  "exit_code": 0,
+  "finished": "2026-12-11T04:46:37+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.ci-local-a.log",
+  "log_sha256": "06983b6a89bf49c79263e65e54250368a3b774e439d5ed25a5b5d43a5dc0a5f4",
+  "name": "ci-local-a",
+  "started": "2026-12-11T04:43:06+00:00",
+  "timed_out": false
+}
