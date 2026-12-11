@@ -195,3 +195,15 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 The MVP is US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism, and US5 proves the picture
 through the GL path.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0804-022 Align FR-R03G0804-010 in spec.md and the cache note in contracts/scene.md with research D7 (whole
+  chamber and source parts cached by (row, chamber, dial) and (row, packet, harmonic); a setting change builds only
+  parts for keys not yet seen, plus the light parts) and add `unchangedChamberPartIsReused` to
+  `SceneTests/PhasePrismSceneTests.swift` (after a dial step of chamber 0 on pp-061, every other chamber part's mesh
+  digest is equal and `chamberBuilds` rises by exactly 1) per FR-R03G0804-010 (contradicts)
+- [ ] T-R03G0804-023 Add the closing "judgement <text>" digest line to FR-R03G0804-011 in spec.md and to
+  contracts/scene.md, and add `impossibleLevelDigestsApart` to `SceneTests/PhasePrismSceneTests.swift` (the
+  `certifiedImpossible` fixture and the same level with `certifiedImpossible: false` give equal parts but different
+  digests and judgements) per FR-R03G0804-011 (contradicts)
