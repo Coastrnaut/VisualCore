@@ -244,3 +244,9 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 The MVP is the shared outline plus US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism, and
 US5 proves the picture through the GL path.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0904-027 Align FR-R03G0904-006's wording ("its amplitude as a count of rings") with spec clarification 2
+  and the built lens part (a column of `amplitude` marks under the hub, spheres when adjustable, cubes when fixed) in
+  specs/r03-g09-04-procedural-geometry-scene-compiler/spec.md per FR-R03G0904-006 (contradicts)
