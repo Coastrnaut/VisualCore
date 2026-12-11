@@ -251,6 +251,11 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     test written from the play's rules, not from the shared code, found it.
   - Measure the largest honest save before deciding on a limit: `PROBE worst-case-save bytes=38835` (741 actions)
     stays under the shared 65,536, so Phase Prism declares no limit of its own.
+  - The lift L1 (`PuzzleMoveResult.init(_:_:reason:solved:)`, `PuzzleMoveResultTests`) replaced six identical
+    `perform(_:on:)` bodies; the six games' save and core suites with no test file changed (`adopters-a`,
+    `adopters-b`) are the proof. Phase Prism's persistence suites: `--filter
+    'PhasePrism(Solutions|PlayRestore|PrivacyAudit|Save|ExperienceCore)Tests'` on the host, plus
+    `PhasePrismPersistenceStillTests` on both simulators.
   - Simulator result bundles are named per gate (`--result-name g0808-persist-27`): a name used by an earlier gate
     makes xcodebuild stop at once with exit 64.
 - **A per-game save limit and a fountain that comes back** (R03-G07-08, 2026-12-06).

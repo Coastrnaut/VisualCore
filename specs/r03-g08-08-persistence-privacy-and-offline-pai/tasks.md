@@ -200,9 +200,9 @@
   Packages/VisualCore`; every game's privacy audit stays at 0 (SC-R03G0808-005).
 - [ ] T-R03G0808-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
-- [ ] T-R03G0808-026 Docs: VisualCore README (`PuzzleMoveResult.init(_:_:reason:solved:)`), `docs/automatedtesting.md`
+- [X] T-R03G0808-026 Docs: VisualCore README (`PuzzleMoveResult.init(_:_:reason:solved:)`), `docs/automatedtesting.md`
   (Prism persistence suites, the restore parity rule and its enumeration proof, L1 and its unchanged adopters); then
-  `--name docs` (`validate_docs.py`).
+  `--name docs` (`validate_docs.py`). — Verified 2026-12-11: VisualCore README names L1 and L2; docs/automatedtesting.md R03-G08-08 lesson (enumeration proof, L1 adopters, L2, largest save, result names); run-check docs exit_code 0
 - [ ] T-R03G0808-027 Run the script tests on their own: `--name script-tests`; then `--name autocreator`
   (`validate_autocreator.py`).
 - [ ] T-R03G0808-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the README
