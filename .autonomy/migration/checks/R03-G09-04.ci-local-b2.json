@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrism|PolarWaveglass"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass'",
+  "elapsed_seconds": 191.056,
+  "exit_code": 0,
+  "finished": "2026-12-11T16:30:29+00:00",
+  "gate": "R03-G09-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-04.ci-local-b2.log",
+  "log_sha256": "895cc8aff621bde1d4d90225736e4808d624f6d48ef420c3d3705312674cdf9f",
+  "name": "ci-local-b2",
+  "started": "2026-12-11T16:27:18+00:00",
+  "timed_out": false
+}

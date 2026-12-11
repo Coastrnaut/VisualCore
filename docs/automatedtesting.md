@@ -63,7 +63,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   pure Cores (rules, levels, solvers) on macOS in seconds, locally and on CI; their Experience targets (UIKit, GL) are
   tested on the simulator from each game's renderer feature on.
 - **Round-three game Cores** (R03-G01-01, 2026-12-03). `swift test --package-path Packages/ExperiencesRound03` runs
-  them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04); on the simulators the package's
+  them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04, three parts since R03-G09-04);
+  on the simulators the package's
   scheme is `ExperiencesRound03` while it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
@@ -697,6 +698,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     band's vertex count (posts, bands) and by a band's depth (0.09 + 0.0005 · shard).
   - Check a fixture's arithmetic against the rule table: two equal lenses cancel with twists 12 apart (the table's
     half period), not 12 ÷ petals; the test computes the flat rim rather than assuming it.
+  - Half b of CI's `round03-host-tests` had taken 32 of its 45 minutes; with these suites the local half b passed 560 s,
+    so CI runs three parts: a, b (Harmonic Helix, Prism Symphony, Ripple Clockwork) and c (Phase Prism, Polar
+    Waveglass), as the local `ci-local-b1` and `ci-local-b2` runs.
   - The digest a stand-in drafting copy of the shared outline produced equalled the real one: drafting against the
     contract's exact operator order paid off.
 - **An eighth scene compiler with no shared change** (R03-G08-04, 2026-12-10).

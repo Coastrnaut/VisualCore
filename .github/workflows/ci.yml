@@ -291,8 +291,12 @@ jobs:
           - group: a
             filter: 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'
           # R03-G08-01: PhasePrism (core only) joins the lighter half b; R03-G09-01: PolarWaveglass (core only) too.
+          # R03-G09-04 (2026-12-11): half b took 32 of the 45 minutes (run 48792850447) before Polar Waveglass's scene
+          # suites; locally its runs went past one 560 s limit, so it is split into b and c like the local runs.
           - group: b
-            filter: 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism|PolarWaveglass'
+            filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
+          - group: c
+            filter: 'PhasePrism|PolarWaveglass'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
