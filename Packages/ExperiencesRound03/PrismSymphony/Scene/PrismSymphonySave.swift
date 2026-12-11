@@ -187,17 +187,12 @@ public enum PrismSymphonyGame: PuzzleSessionGame {
         PrismSolutions.reconcile(kept, catalog: catalog)
     }
 
-    /// Carries out `action` on `play`: the play's refusal as its `RejectReason` raw value (nothing changed), an
-    /// accepted commit as `committed` (solved when the new status is `solved`), any other accepted action as `moved`.
-    /// Cost: O(prisms), plus one judgement for a commit.
+    /// Carries out `action` on `play` and maps the outcome through the shared
+    /// `PuzzleMoveResult.init(_:_:reason:solved:)` (R03-G08-08 L1), with the same result as before: the play's refusal
+    /// as its `RejectReason` raw value (nothing changed), an accepted commit as `committed` (solved when the new status
+    /// is `solved`), any other accepted action as `moved`. Cost: O(prisms), plus one judgement for a commit.
     public static func perform(_ action: PrismSymphonyAction, on play: inout PrismSymphonyPlay) -> PuzzleMoveResult {
-        switch play.apply(action) {
-        case .failure(let rejected):
-            return .rejected(rejected.reason.rawValue)
-        case .success(let state):
-            if case .commit = action { return .committed(solved: state.status == .solved) }
-            return .moved
-        }
+        PuzzleMoveResult(action, play.apply(action), reason: { $0.reason.rawValue }, solved: { $0.status == .solved })
     }
 
     /// `solved` for a solved status, `failed` for a failed one, nil while playing or blocked. Cost: O(1).

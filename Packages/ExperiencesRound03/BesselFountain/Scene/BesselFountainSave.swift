@@ -206,18 +206,13 @@ public enum BesselFountainGame: PuzzleSessionGame {
         FountainSolutions.reconcile(kept, catalog: catalog)
     }
 
-    /// Carries out `action` on `play`: the play's refusal as its `FountainRejectReason` raw value, a commit as
+    /// Carries out `action` on `play` through the shared `PuzzleMoveResult.init(_:_:reason:solved:)` (R03-G08-08
+    /// L1), with the same result as before: the play's refusal as its `FountainRejectReason` raw value, a commit as
     /// `committed(solved:)` (solved when the play's status is `solved`), any other accepted action as `moved`.
     /// Cost: O(slots) plus a commit's judgement.
     public static func perform(_ action: BesselFountainAction,
                                on play: inout BesselFountainPlay) -> PuzzleMoveResult {
-        switch play.apply(action) {
-        case .failure(let rejected):
-            return .rejected(rejected.reason.rawValue)
-        case .success(let state):
-            if case .commit = action { return .committed(solved: state.status == .solved) }
-            return .moved
-        }
+        PuzzleMoveResult(action, play.apply(action), reason: { $0.reason.rawValue }, solved: { $0.status == .solved })
     }
 
     /// `solved` while `state` is solved, `failed` while it has failed, nil while playing or blocked. Cost: O(1).

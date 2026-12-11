@@ -1038,6 +1038,7 @@ VisualCoreExperience | init | public init(tutorial: Bool = true, clues: Accessib
 VisualCoreExperience | init | public init(version: Int, snapshot: Data, expectedDigest: String)
 VisualCoreExperience | init | public init(width: Int, height: Int, sha256: String, nonBlank: Bool, probes: [String: String] = [:])
 VisualCoreExperience | init | public init(win: @escaping @Sendable (inout ScenarioScript<Core>, Int, Int, Int) -> Void,
+VisualCoreExperience | init | public init<Action: TraceableAction, State, Failure: Error>(
 VisualCoreExperience | init | public init?(code: String)
 VisualCoreExperience | init | public init?(gameCode: String, levelPrefix: String, seeds: [String])
 VisualCoreExperience | init | public init?(hex: String)

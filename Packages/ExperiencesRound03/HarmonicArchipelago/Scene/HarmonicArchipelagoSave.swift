@@ -190,18 +190,13 @@ public enum HarmonicArchipelagoGame: PuzzleSessionGame {
         ArchipelagoSolutions.reconcile(kept, catalog: catalog)
     }
 
-    /// Carries out `action` on `play`: the play's refusal as its `ArchipelagoRejection` raw value, a commit as
-    /// `committed(solved:)` (solved when the play's status is `solved`), any other accepted action as `moved`.
-    /// Cost: O(islands) plus a commit's judgement.
+    /// Carries out `action` on `play` and maps the outcome through the shared
+    /// `PuzzleMoveResult.init(_:_:reason:solved:)` (R03-G08-08 L1), with the same result as before: the play's refusal
+    /// as its `ArchipelagoRejection` raw value, a commit as `committed(solved:)` (solved when the play's status is
+    /// `solved`), any other accepted action as `moved`. Cost: O(islands) plus a commit's judgement.
     public static func perform(_ action: HarmonicArchipelagoAction,
                                on play: inout HarmonicArchipelagoPlay) -> PuzzleMoveResult {
-        switch play.apply(action) {
-        case .failure(let rejected):
-            return .rejected(rejected.reason.rawValue)
-        case .success(let status):
-            if case .commit = action { return .committed(solved: status == .solved) }
-            return .moved
-        }
+        PuzzleMoveResult(action, play.apply(action), reason: { $0.reason.rawValue }, solved: { $0 == .solved })
     }
 
     /// `solved` while `state` is solved, `failed` while it has failed, nil while playing or blocked. Cost: O(1).

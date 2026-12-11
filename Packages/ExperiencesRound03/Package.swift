@@ -69,7 +69,10 @@ let package = Package(
         .testTarget(name: "PhasePrismCoreTests",
                     dependencies: ["PhasePrismCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G08-08: the shared privacy audit and the restore verdict's refusal.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "PhasePrism/CoreTests",
                     // R03-G08-07: the progress fixtures.
                     resources: [.copy("Fixtures")]),
@@ -85,7 +88,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G08-07: the shared guide comfort and sentences.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G08-08: the shared state store of the experience core.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "PhasePrism/Scene"),
         // R03-G08-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
         .testTarget(name: "PhasePrismSceneTests",
@@ -100,7 +105,9 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G08-07: the shared guide comfort and sentences.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G08-08: the save and migration tests.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "PhasePrism/SceneTests",
                     // R03-G08-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),

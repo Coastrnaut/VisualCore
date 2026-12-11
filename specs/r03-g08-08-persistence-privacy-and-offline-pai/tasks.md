@@ -37,38 +37,38 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0808-001 Baseline: ExperiencesRound03 and VisualCore at R03-G08-07's recorded tests (its record commit
+- [X] T-R03G0808-001 Baseline: ExperiencesRound03 and VisualCore at R03-G08-07's recorded tests (its record commit
   aabd8e4ee); do not rerun on an unchanged commit. Re-read research §0. Expected: `git diff aabd8e4ee..HEAD --
-  Packages` is empty.
-- [ ] T-R03G0808-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismScene` + `VisualCorePersistence`;
+  Packages` is empty. — Verified 2026-12-11: git diff aabd8e4ee..HEAD -- Packages empty before the edits; R03-G08-07 record aabd8e4ee is the baseline
+- [X] T-R03G0808-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhasePrismScene` + `VisualCorePersistence`;
   `PhasePrismCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`; `PhasePrismSceneTests` +
   `VisualCorePersistence` (Phase Prism has no package manifest before its packaging gate R03-G08-10). Expected:
-  `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0.
+  `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-11: run-check host-build exit_code 0 (swift build --build-tests, ExperiencesRound03 with Persistence on Scene/SceneTests, TestSupport+Experience on CoreTests)
 
 ## Phase 2: Foundational (shared L1 and its six adopters)
 
-- [ ] T-R03G0808-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleMoveResultTests.swift`
+- [X] T-R03G0808-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleMoveResultTests.swift`
   (write first), with a minimal test action whose `traceKind` covers move, undo, redo, restart and commit: a failure
   gives `.rejected(reason(failure))`; a success of a move, undo, redo or restart gives `.moved`; a success of a commit
   gives `.committed(solved: true)` when `solved(state)` and `.committed(solved: false)` otherwise; `reason` is not
-  called on success and `solved` is not called for a non-commit or a failure.
-- [ ] T-R03G0808-004 (lead) `Packages/VisualCore/Sources/VisualCoreExperience/PuzzleSession.swift` per
+  called on success and `solved` is not called for a non-commit or a failure. — Verified 2026-12-11: PuzzleMoveResultTests (3 tests) pass in run-check shared-host exit_code 0
+- [X] T-R03G0808-004 (lead) `Packages/VisualCore/Sources/VisualCoreExperience/PuzzleSession.swift` per
   contracts/persistence.md: `extension PuzzleMoveResult { public init<Action: TraceableAction, State, Failure: Error>(
   _ action: Action, _ result: Result<State, Failure>, reason: (Failure) -> String, solved: (State) -> Bool) }` with
-  `///` docs and the file header updated.
-- [ ] T-R03G0808-005 (lead) Install B; `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
+  `///` docs and the file header updated. — Verified 2026-12-11: L1 in PuzzleSession.swift; shared-host exit_code 0 (105 tests, 8 suites)
+- [X] T-R03G0808-005 (lead) Install B; `--name shared-host` (`swift test --package-path Packages/VisualCore --filter
   'PuzzleMoveResultTests|PuzzleSessionTests|PuzzleSaveTests|PuzzleExperienceCoreTests'`); `check_public_api.py
-  --update`, then `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`).
-- [ ] T-R03G0808-006 [P] (agents H and I) In each of the six `<Game>Save.swift` files named under Ownership, the body
+  --update`, then `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-11: shared-host exit_code 0; api-baseline exit_code 0 after --update (one added line, the L1 init); api-documented-3 exit_code 0
+- [X] T-R03G0808-006 [P] (agents H and I) In each of the six `<Game>Save.swift` files named under Ownership, the body
   of `perform(_:on:)` becomes `PuzzleMoveResult(action, play.apply(action), reason: { $0.reason.rawValue }, solved:
   { <the game's solved test on the success value> })` (Harmonic Archipelago's success value is its status itself);
   the `///` doc says it uses L1; nothing else in the file changes; each game's commit action's `traceKind` is
-  `.commit` (checked by reading its `TraceableAction` conformance).
-- [ ] T-R03G0808-007 (lead) The six adopters unchanged: `--name adopters-a` (`swift test --package-path
+  `.commit` (checked by reading its `TraceableAction` conformance). — Verified 2026-12-11: six perform bodies use L1 (diff only in perform and its doc); every commit traceKind .commit; adopters-a/b exit_code 0
+- [X] T-R03G0808-007 (lead) The six adopters unchanged: `--name adopters-a` (`swift test --package-path
   Packages/ExperiencesRound03 --filter '(BesselFountain|GradientLocksmith|ColorAlchemySpires)(Save|ExperienceCore)
   Tests'`) and `--name adopters-b` (`'(PrismSymphony|RippleClockwork|HarmonicArchipelago)(Save|ExperienceCore)
   Tests'`): every save fixture, pinned digest and refusal code as before; no test file changes; the six package
-  manifests rewritten (`--write`) in the same commit.
+  manifests rewritten (`--write`) in the same commit. — Verified 2026-12-11: adopters-a exit_code 0 (12 suites) and adopters-b exit_code 0 (6 suites), no test file changed; six package manifests rewritten with --write
 
 ## Phase 3: US1 — Come back to the same crystal (P1) 🎯 MVP
 

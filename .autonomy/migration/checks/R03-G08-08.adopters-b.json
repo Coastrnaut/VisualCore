@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--skip-build",
+    "--filter",
+    "(PrismSymphony|RippleClockwork|HarmonicArchipelago)(Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --skip-build --filter '(PrismSymphony|RippleClockwork|HarmonicArchipelago)(Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 40.851,
+  "exit_code": 0,
+  "finished": "2026-12-11T06:21:07+00:00",
+  "gate": "R03-G08-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-08.adopters-b.log",
+  "log_sha256": "5df14bfa879e35df10cf65b7c34345cc4ce2bd0a5fd9e9f24b4f8e554b8887cf",
+  "name": "adopters-b",
+  "started": "2026-12-11T06:20:26+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--skip-build",
+    "--filter",
+    "BesselFountainSave|GradientLocksmithSave|ColorAlchemySpiresSave|PrismSymphonySave|RippleClockworkSave|HarmonicArchipelagoSave|BesselFountainExperienceCore|GradientLocksmithExperienceCore|ColorAlchemySpiresExperienceCore|PrismSymphonyExperienceCore|RippleClockworkExperienceCore|HarmonicArchipelagoExperienceCore"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --skip-build --filter 'BesselFountainSave|GradientLocksmithSave|ColorAlchemySpiresSave|PrismSymphonySave|RippleClockworkSave|HarmonicArchipelagoSave|BesselFountainExperienceCore|GradientLocksmithExperienceCore|ColorAlchemySpiresExperienceCore|PrismSymphonyExperienceCore|RippleClockworkExperienceCore|HarmonicArchipelagoExperienceCore'",
+  "elapsed_seconds": 44.649,
+  "exit_code": 0,
+  "finished": "2026-12-11T06:19:32+00:00",
+  "gate": "R03-G08-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-08.adopters-a.log",
+  "log_sha256": "1ea44536bf9308b02dccaa75dbaf1966f70d3f00013ebb0c9297fdc808021cc6",
+  "name": "adopters-a",
+  "started": "2026-12-11T06:18:47+00:00",
+  "timed_out": false
+}

@@ -1,6 +1,7 @@
 // PuzzleSession.swift — the game-independent state and rules of a round-three level puzzle's experience core
 // (feature R03-G04-08, T-R03G0408-031, convergence; lifted from Prism Symphony's R03-G03-08 core, which Harmonic
-// Archipelago would otherwise copy line for line).
+// Archipelago would otherwise copy line for line). `PuzzleMoveResult.init(_:_:reason:solved:)` (R03-G08-08 L1) maps a
+// play's `Result` to the move result, lifted from six games' identical `perform(_:on:)` bodies.
 //
 // A session holds the open level and its play, the progress, the kept solutions, the guide settings, the aided flag,
 // the hint ladder, the watching state, the count of kept solutions dropped at the last restore and the trace of the
@@ -35,6 +36,26 @@ public enum PuzzleMoveResult: Sendable, Equatable {
     case moved
     /// The action was a commit and was carried out; `solved` tells whether the play is now solved.
     case committed(solved: Bool)
+}
+
+extension PuzzleMoveResult {
+    /// The move result of `action` from the play's `result` (feature R03-G08-08 L1, lifted from the identical
+    /// `perform(_:on:)` body of six round-three games): a failure is `.rejected(reason(failure))`; a carried-out
+    /// action whose `traceKind` is `.commit` is `.committed(solved: solved(state))`; any other carried-out action is
+    /// `.moved`. `reason` is called only for a failure and `solved` only for a carried-out commit.
+    ///
+    /// Cost: O(1) plus the two closures. Deterministic; never traps.
+    public init<Action: TraceableAction, State, Failure: Error>(
+        _ action: Action, _ result: Result<State, Failure>,
+        reason: (Failure) -> String, solved: (State) -> Bool
+    ) {
+        switch result {
+        case .failure(let failure):
+            self = .rejected(reason(failure))
+        case .success(let state):
+            self = action.traceKind == .commit ? .committed(solved: solved(state)) : .moved
+        }
+    }
 }
 
 /// How a play has ended, if it has.
