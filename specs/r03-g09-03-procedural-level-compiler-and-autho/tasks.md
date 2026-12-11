@@ -292,7 +292,7 @@
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G0903-033 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0903-033 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-11: reference-1 and reference-2 exit 0
 
 ## Phase 12: Documents
 
