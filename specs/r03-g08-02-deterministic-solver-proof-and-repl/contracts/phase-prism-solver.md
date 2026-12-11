@@ -23,6 +23,7 @@ public enum PrismSolverError: ReasonCodedError, Sendable, Equatable {
 public struct PrismContrast: Sendable, Equatable {
     public let move: PrismMove
     public let reason: PrismJudgement                  // beadDim or trapLit
+    public init(move: PrismMove, reason: PrismJudgement)
 }
 public struct PrismWitness: Sendable, Equatable {
     public let target: PrismSetting
@@ -35,6 +36,8 @@ public struct PrismWitness: Sendable, Equatable {
     public let contrast: PrismContrast?                // nil: noContrast
     public let certificate: ProductRefutation?         // nil past 65,536 entries
     public let contradictsFlag: Bool                   // solved/trivial on a certifiedImpossible level
+    public init(target: PrismSetting, moves: [PrismMove], changedVariables: Int, solutionCount: Int, work: Int,
+                contrast: PrismContrast?, certificate: ProductRefutation?, contradictsFlag: Bool)
 }
 public enum PrismSolverResult: Sendable, Equatable {
     case solved(PrismWitness), trivial(PrismWitness)
@@ -85,3 +88,11 @@ public enum PhasePrismReplay {
 - **`verifyCertificate`** requires domain sizes `domain(level, v).count` per variable, judges a dead end (prefix, c)
   with `PhasePrismCrystal.violates(level, prefix:, constraint: c)`, a solution as a full-length vector whose
   `firstViolation` is nil, and returns `RefutationChecker.verify`'s count.
+
+## Convergence amendment (2026-12-10)
+
+- `PrismContrast` and `PrismWitness` have public memberwise initializers, as Bessel Fountain's witness types do. The
+  solver alone builds real witnesses; the initializers let the replay tests and the later curriculum compiler
+  (R03-G08-03) build hand-made and tampered witnesses to prove that `verify` refuses them (T-R03G0802-016).
+- `verify` also refuses a target without one entry per chamber and per packet, and `verifyCertificate` also refuses
+  a listed solution that `setting(_:values:)` cannot build; both only narrow what is accepted.

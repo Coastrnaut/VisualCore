@@ -162,7 +162,7 @@ Coverage:
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0802-016 Record the public memberwise initializers of `PrismWitness` and `PrismContrast` (shipped in
+- [X] T-R03G0802-016 Record the public memberwise initializers of `PrismWitness` and `PrismContrast` (shipped in
   `PhasePrismSolver.swift`, used by `PhasePrismReplayTests` for tampered witnesses, as Bessel Fountain's witness
   types have them) in `contracts/phase-prism-solver.md` with a dated convergence amendment, per plan §Public API
-  (unrequested); evidence `documented-api` and `docs` checks.
+  (unrequested); evidence `documented-api` and `docs` checks. — Verified 2026-12-10: contract lists both public initializers with a dated convergence amendment (also the two narrowing checks of verify and verifyCertificate); documented-api-r2 and docs exit 0
