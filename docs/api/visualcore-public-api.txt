@@ -4593,11 +4593,13 @@ VisualCoreSimulation | enum | public enum Collision2D
 VisualCoreSimulation | enum | public enum ColorVisionChoice: String, Sendable, Codable, CaseIterable, Identifiable
 VisualCoreSimulation | enum | public enum Contacts2D
 VisualCoreSimulation | enum | public enum ContentError: Error, Equatable, Sendable
+VisualCoreSimulation | enum | public enum CurriculumAcceptance
 VisualCoreSimulation | enum | public enum CurriculumBandAssembly
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumManifestCheck
+VisualCoreSimulation | enum | public enum CurriculumSolveKind: String, Sendable, Equatable, CaseIterable
 VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum GridNeighbourhood: String, Sendable, Codable, CaseIterable
@@ -4923,6 +4925,7 @@ VisualCoreSimulation | func | public static func sweep(_ a: CollisionCircle, mov
 VisualCoreSimulation | func | public static func text(step: Int, count: Int) -> String
 VisualCoreSimulation | func | public static func unorm8(range: Float) -> SignedRangeEncoding?
 VisualCoreSimulation | func | public static func validate<Shape, Recipe, Failure: CurriculumManifestFailure>(
+VisualCoreSimulation | func | public static func verdict(_ summary: CurriculumSolveSummary, moves: ClosedRange<Int>, slack: Int,
 VisualCoreSimulation | func | public static func verifies<A: TraceableAction, P>(_ solution: KeptSolution<A>, levelID: String,
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, in graph: RouteGraph) throws(RouteError)
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, in graph: RouteGraph,
@@ -4963,6 +4966,7 @@ VisualCoreSimulation | init | public init(id: String, steps: [TutorialContractSt
 VisualCoreSimulation | init | public init(id: String, textKey: String, condition: TutorialCondition) throws(ContentError)
 VisualCoreSimulation | init | public init(issues: [PuzzleCatalogIssue])
 VisualCoreSimulation | init | public init(iterations: Int = 10, restitutionThreshold: Double = 0.5, slop: Double = 0.005,
+VisualCoreSimulation | init | public init(kind: CurriculumSolveKind, certified: Bool?, unique: Bool, targetMatches: Bool?, moveCount: Int,
 VisualCoreSimulation | init | public init(kind: HapticKind, time: Double)
 VisualCoreSimulation | init | public init(level: PuzzleLevel<Rules>, certificate: PuzzleCertificate, attempts: Int, rejections: [String: Int])
 VisualCoreSimulation | init | public init(level: PuzzleLevel<Rules>, difficulty: PuzzleDifficulty)
@@ -5055,6 +5059,7 @@ VisualCoreSimulation | let | public let center: Float
 VisualCoreSimulation | let | public let certificate: PuzzleCertificate
 VisualCoreSimulation | let | public let certificate: SolverCertificate
 VisualCoreSimulation | let | public let certificates: [SolverCertificate]
+VisualCoreSimulation | let | public let certified: Bool?
 VisualCoreSimulation | let | public let channel: Int
 VisualCoreSimulation | let | public let channels: Int
 VisualCoreSimulation | let | public let command: Command
@@ -5095,6 +5100,7 @@ VisualCoreSimulation | let | public let foodChannel: Int
 VisualCoreSimulation | let | public let from: Int
 VisualCoreSimulation | let | public let generated: [CurriculumCandidate<Value>]
 VisualCoreSimulation | let | public let grown: Int
+VisualCoreSimulation | let | public let hasContrast: Bool
 VisualCoreSimulation | let | public let hash: ReplayHash
 VisualCoreSimulation | let | public let hash: String
 VisualCoreSimulation | let | public let height: Int
@@ -5106,6 +5112,7 @@ VisualCoreSimulation | let | public let interval: Int
 VisualCoreSimulation | let | public let issues: [ProgressionIssue]
 VisualCoreSimulation | let | public let issues: [PuzzleCatalogIssue]
 VisualCoreSimulation | let | public let key: String
+VisualCoreSimulation | let | public let kind: CurriculumSolveKind
 VisualCoreSimulation | let | public let kind: NutrientSourceKind
 VisualCoreSimulation | let | public let last: String?
 VisualCoreSimulation | let | public let level: PuzzleLevel<Rules>
@@ -5124,6 +5131,7 @@ VisualCoreSimulation | let | public let maxSteps: Int
 VisualCoreSimulation | let | public let minLength: Int
 VisualCoreSimulation | let | public let minStep: Double
 VisualCoreSimulation | let | public let minimumInterval: Double
+VisualCoreSimulation | let | public let moveCount: Int
 VisualCoreSimulation | let | public let moves: Int
 VisualCoreSimulation | let | public let name: String
 VisualCoreSimulation | let | public let neighbourhood: GridNeighbourhood
@@ -5188,6 +5196,7 @@ VisualCoreSimulation | let | public let stream: ControlStream<Command>
 VisualCoreSimulation | let | public let strength: Double
 VisualCoreSimulation | let | public let substepDuration: Double
 VisualCoreSimulation | let | public let substeps: Int
+VisualCoreSimulation | let | public let targetMatches: Bool?
 VisualCoreSimulation | let | public let textKey: String
 VisualCoreSimulation | let | public let threshold: Double
 VisualCoreSimulation | let | public let time: Int
@@ -5196,6 +5205,7 @@ VisualCoreSimulation | let | public let tutorialStep: Int
 VisualCoreSimulation | let | public let unaided: Bool
 VisualCoreSimulation | let | public let unaided: [String]
 VisualCoreSimulation | let | public let uniform: Double
+VisualCoreSimulation | let | public let unique: Bool
 VisualCoreSimulation | let | public let uniqueness: PuzzleUniqueness
 VisualCoreSimulation | let | public let upper: Double
 VisualCoreSimulation | let | public let value: Value
@@ -5309,6 +5319,7 @@ VisualCoreSimulation | struct | public struct CurriculumBandFill<Value: Sendable
 VisualCoreSimulation | struct | public struct CurriculumCandidate<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumDocument<Entry: Codable & Sendable>: Codable, Sendable
 VisualCoreSimulation | struct | public struct CurriculumRejection: Error, Sendable, Equatable
+VisualCoreSimulation | struct | public struct CurriculumSolveSummary: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CutEdge: Sendable, Equatable, Hashable, Codable, Comparable
 VisualCoreSimulation | struct | public struct CutResult: Sendable, Equatable
 VisualCoreSimulation | struct | public struct DensityRaster: Sendable, Equatable

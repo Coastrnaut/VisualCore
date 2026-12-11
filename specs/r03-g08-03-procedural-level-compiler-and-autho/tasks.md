@@ -46,9 +46,9 @@
 - [X] T-R03G0803-003 [US5] Write `Sim/CurriculumAcceptance.swift` (agent A) exactly per the contract and research D1,
   with `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim` (`--filter
   CurriculumAcceptanceTests`). — Verified 2026-12-10: agent A draft installed; run-check host-sim exit 0
-- [ ] T-R03G0803-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
+- [X] T-R03G0803-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumAcceptance`, `CurriculumSolveSummary` and `CurriculumSolveKind` are new); the VisualCore README table row
-  and paragraph; `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`).
+  and paragraph; `check_documented_api.py --sources` on `Sim` (`--name documented-api-sim`). — Verified 2026-12-10: run-checks api and documented-api-sim exit 0; VisualCore README row and paragraph
 - [ ] T-R03G0803-005 [P] [US5] (agent D) Adoptions in `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift`,
   `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift` and
   `R3/PrismSymphony/Core/PrismSymphonyCompiler.swift`: inside `accept`, the chain after the solver's result becomes
