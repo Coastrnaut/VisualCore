@@ -1,0 +1,128 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g08-04-procedural-geometry-scene-compiler/research.md",
+    "specs/r03-g08-04-procedural-geometry-scene-compiler/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G08-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-11T03:00:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.catalog.log",
+      "log_sha256": "ff2d52d4a2ccc67cdf617881db54a5406a2f553cc7a4e1693a0dc19072af2b19",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:42:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.ci-local-b.log",
+      "log_sha256": "fdbc19771b2941e18dad43f152907363b7cbc67dc99a694727b55ede4c957920",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:43:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.compile-time.log",
+      "log_sha256": "e7eb80020c2f3c383521b94dd3a0ce5b898aeae6fbbe7f0558fa6295ddbddcb5",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:43:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.docs.log",
+      "log_sha256": "a559981a8f80be1fb92d7d8fbbe0f9add03301bc65d43e263d8e18ebd50b8456",
+      "name": "docs"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismSceneTests.(unchangedChamberPartIsReused|impossibleLevelDigestsApart|cacheEqualsCompileAndReuses|digestsArePinned)'",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:51:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.host-converge.log",
+      "log_sha256": "bd4e1b970f70188816ad0cd2b7300b70c5748e81c87afc617daf6fda62bdaeca",
+      "name": "host-converge"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneTests.digestsArePinned",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:29:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.host-scene-a2.log",
+      "log_sha256": "91b125c2fe7c2436cb9f26d59be1989b96eb98f5e449f00087e14aab16e3e4c7",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismScene",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:30:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.host-scene-r2.log",
+      "log_sha256": "9819912876f12572e0fb7a13ebcea5fe09705b6f4a3a194893405e928f4272e1",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:29:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.host-scene.log",
+      "log_sha256": "59779524941a1ad38927dcf7843965db27447d0af2eb4d0514349e9a0cd355f6",
+      "name": "host-scene"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:18:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.probe.log",
+      "log_sha256": "e719d7197118d84d7ea219238b5ef775d592caacbc55300f544f25c0544ace2d",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:49:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.script-tests.log",
+      "log_sha256": "617983631b8a989b5bd1dc7aa869792457e06ca72a6541f3231425161e330fc3",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhasePrismSceneTests PhasePrismExperienceTests --result-name r03g0804-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:33:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.sim-26.log",
+      "log_sha256": "1bce72637007ac88c0b7cfd883c79b8f52b01fde5bc5343c6742516b7e8b452f",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhasePrismSceneTests PhasePrismExperienceTests --result-name r03g0804-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:32:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.sim-27.log",
+      "log_sha256": "257848b6f4e4df79fea8d0475d2cd7f9675949f9a686682f20744019d33957b3",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhasePrismExperienceTests/PhasePrismStillTests --result-name r03g0804-stills-26",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:33:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.stills-26.log",
+      "log_sha256": "714dfda79e3e1dd55dd7b79d2f81de6e7a995f419d67ddd85d3670c61b78ce39",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhasePrismExperienceTests/PhasePrismStillTests --result-name r03g0804-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-11T02:33:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G08-04.stills-27.log",
+      "log_sha256": "63b7601cf1819934be2e4f1c645cbb954c590b2540104a947c543f2d67269b21",
+      "name": "stills-27"
+    }
+  ],
+  "revision": "56563e95a0ea2876b6e8e81ccdf3cc04245e10c4",
+  "revision_number": 1,
+  "sealed": "2026-12-11T03:00:21+00:00"
+}

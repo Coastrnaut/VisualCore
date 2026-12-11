@@ -161,10 +161,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0804-018 Docs: the README R03-G08 row and package table; a `docs/automatedtesting.md` entry; `--name docs`
   (`validate_docs.py`). — Verified 2026-12-10: README R03-G08 row and package table, docs/automatedtesting.md entry; docs exit 0 (.autonomy/migration/checks/R03-G08-04.docs.json)
 - [X] T-R03G0804-019 `--name script-tests` (`test_scripts.py`), run alone. — Verified 2026-12-10: script-tests exit 0 (.autonomy/migration/checks/R03-G08-04.script-tests.json), run alone; ledger tree unchanged
-- [ ] T-R03G0804-020 After the push, read the next `ci` run with `gh run list` and record its outcome (or its state,
-  if still running) in research.md.
-- [ ] T-R03G0804-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0804-020 After the push, read the next `ci` run with `gh run list` and record its outcome (or its state,
+  if still running) in research.md. — Verified 2026-12-10: gh run list: ci 48695308445 completed success on every job; pushed 56563e95a, ci 48702447084 queued, recorded in research D10
+- [X] T-R03G0804-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-10: converge round 1 appended T-022 and T-023 (implemented, host-converge exit 0); round 2 converged with nothing appended; catalog exit 0 (.autonomy/migration/checks/R03-G08-04.catalog.json); sealed and recorded
 
 ## Traceability
 

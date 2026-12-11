@@ -102,3 +102,10 @@ under `VC_WRITE_STILLS`.
 
 x within ±(2.5 + 0.22), y within about ±4.1 (8 layers: row 0 at 3.60 plus four harmonic marks), z −0.86 … 0.66: a
 bounding radius below 5, inside the 7 assumed by the shared framing.
+
+## D10 — CI after the push (T-R03G0804-020, 2026-12-10)
+
+The `ci` run 48695308445 on 0e1db6c9e (the R03-G08-03 record) completed with every job green (app-build, checks,
+host tests, both halves of round two and round three, simulator-build). The R03-G08-04 commits went out at
+56563e95a; their `ci` run 48702447084 was queued at the record and is read at the next gate before any further push.
+The local half-b run took 530 s (about 26.5 min at CI's threefold slowdown), below the 36-minute split mark.
