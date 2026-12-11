@@ -255,6 +255,16 @@
 - Agents A, B, C and D draft against the contract at the same time in isolated copies; the lead installs.
 - iOS 27.2 and 26.5 runs go in parallel.
 
+## Phase 9: Convergence
+
+- [ ] T-R03G0905-025 Store each runtime's lit stills with their SHA-256: `SHA256SUMS` (`shasum -a 256 *.png`) in
+  `docs/apps/polar-waveglass/stills-lit/ios27` and `ios26`; `--name stills-compare-sums` exit 0 per SC-R03G0905-008
+  (partial)
+- [ ] T-R03G0905-026 Correct the uniform limit in spec.md Limits to the measured count (72 state-array vectors plus 19
+  look and state vectors, 91 ≤ 224) per spec Limits and plan §Implementation decisions (partial)
+- [ ] T-R03G0905-027 Record in research.md which classes `PROBE lit-order` measured in each tier-0 still (gates in 3 of
+  5, the frame in 4 of 5, masks under 4 px skipped) per SC-R03G0905-002 (partial)
+
 ## Implementation strategy
 
 - **Probe first:** run lengths and class constants by probe; nothing shared changes (research D0).
