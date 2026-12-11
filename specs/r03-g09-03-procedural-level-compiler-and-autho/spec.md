@@ -167,19 +167,24 @@ choices do not arise in a data-only feature; they belong to R03-G09-04 and later
   `random.int(-h...h)` per variable in order, index (t + shift) mod size; a draw equal to the target or that `solves`
   is skipped; the first whose `distance` lies in `moves` is returned) and `competitor(goal: [Int], solutions: [[Int]])
   -> [Int]?`. Phase Prism's `drawStart` and `competitor` forward to them (64 tries, its half widths) and its stored
-  curriculum digest and every test stay unchanged, which proves the draw order. The seven other compilers with such
-  steps convert game values differently and stay as they are; the reuse audit of planning names them.
+  curriculum digest and every test stay unchanged, which proves the draw order. The other compilers keep
+  their copies in this feature (Gradient Locksmith holds an exact copy of the competitor pick and Bessel Fountain the
+  same pick before converting, found at planning; their adoption is optional work admitted only by analyze).
   Rejected: generic over game settings (each game's setting type differs); leaving the copy in each compiler.
-- Q: Where do generation seeds come from? → A: The manifest seed (UInt64) through the committed
-  `SeedDerivation.derive(_:label:)` with labels "band-<n>" and then `derive(_:index:)` per attempt, feeding
-  `SeededRandom(seed:)`; the archived per-level seeds are provenance only (specify session). Rejected: system random,
+- Q: Where do generation seeds come from? → A: The manifest seed (UInt64) through the committed shared
+  `CurriculumBandFiller` (FR-R03G0903-012): `SeedDerivation.derive(seed, index:)` by the global level index
+  (band · 20 + position), then `derive(_:index:)` per attempt, feeding `SeededRandom(seed:)`
+  (`CurriculumBandFiller.swift:107-111`; plan-time correction of 2026-12-11, the label form first written here does
+  not exist in the filler); the archived per-level seeds are provenance only (specify session). Rejected: system random,
   the clock, one stored seed per level.
-- Q: What is the stored JSON schema? → A: The committed generic `CurriculumDocument<Entry>` (schema 1, `id`, `seed`
-  as a decimal string, `entries`, `digest`, `rejections`) encoded with `CanonicalJSON.encoder` like Phase Prism's
-  resource, at `Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json` and copied
-  as a target resource; an entry holds the band, index, authored flag, idea, the level in its committed Codable form,
-  the start, the witness move count and the solve work. Decoding uses `CurriculumDocument.decoded(_:schema:)`; a
-  schema other than 1 or a digest mismatch is refused with `r3-g09.curriculum`. Rejected: a Polar-only document type.
+- Q: What is the stored JSON schema? → A: The committed generic `CurriculumDocument<Entry>` (schema 1, `id`, `seed` as
+  16 lowercase hex digits (`CurriculumText.seedHex`; plan-time correction), `entries`, `digest`, `rejections`) encoded
+  with `CanonicalJSON.encoder` like Phase Prism's resource, at
+  `Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json` and copied as a target
+  resource; an entry holds the band, index, authored flag, idea, world and tier, the level in its committed Codable
+  form (which carries the start), the witness (move count, work) and the contrast (plan research D-section). Decoding
+  uses `CurriculumDocument.decoded(_:schema:)`; a schema other than 1 or a digest mismatch is refused with
+  `r3-g09.curriculum`. Rejected: a Polar-only document type.
 - Q: Which input, camera, gesture, geometry, shading, persistence and D3 questions apply here? → A: None. The
   compiler is pure CPU logic; geometry and normals belong to R03-G09-04, shading to R03-G09-05, input, camera and
   gesture timing to R03-G09-06, persistence to R03-G09-08 and device resource caps to the D1–D3 campaign after
