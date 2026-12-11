@@ -264,11 +264,11 @@ run-check.
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0906-032 (lead) In `Experience/PolarWaveglassInputView.swift` `update(level:snapshot:play:tick:)`, after
+- [X] T-R03G0906-032 (lead) In `Experience/PolarWaveglassInputView.swift` `update(level:snapshot:play:tick:)`, after
   `setScene`, run the driver's `refresh(snapshot:play:)` through the base's `apply(_:)` and deliver an output carrying
   the new selection only when the selection changed (nothing otherwise), so the highlight follows a crest's spoke
   right after an accepted step and not only at the next input. Add a case to
   `ExperienceTests/PolarWaveglassInputTests.swift`: on a level and witness step where a selected crest shifts or
   vanishes, `update` with the stepped play leaves `interaction?.selection` re-indexed or nil and delivers exactly one
   output, and a second `update` with the same play delivers none (`--name pw-follow-27`, `pw-follow-26`), per spec
-  Edge Cases (a crest that vanishes) and FR highlight (partial)
+  Edge Cases (a crest that vanishes) and FR highlight (partial) — Verified 2026-12-11: PolarWaveglassInputView.update refreshes the driver through apply and delivers one selection output only on a change; updateMovesTheSelectedCrestToItsSpoke over 18 levels (PROBE crest-follow-view shifted 4, cleared 8; repeat update delivers none); pw-follow-27 and pw-follow-26 exit 0 (6 tests each, input stills unchanged); documented API PASS.

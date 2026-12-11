@@ -111,7 +111,9 @@ public final class PolarWaveglassInputView: SceneInteractionView<PolarWaveglassI
     /// Hands the view the level, the snapshot being drawn and the current play, and refreshes the accessibility
     /// elements. A level other than the last one starts a new interaction (nothing selected or pending, the authored
     /// view framed for the view's aspect; nothing persisted). `tick` is the tick of the following events; nil uses the
-    /// play's `tick` (0 before its first action). Events before the first update are ignored.
+    /// play's `tick` (0 before its first action). Events before the first update are ignored. Then the interaction
+    /// takes in the snapshot (`PolarWaveglassInteraction.refresh(snapshot:play:)`): when that moves or clears a
+    /// selected crest, one output with the new selection (no action, no feedback) is delivered.
     ///
     /// Range: a snapshot compiled from `level` at `play`'s setting. Cost: O(Σ coded part vertices) when the snapshot
     /// changed (new frame pickables), then O(pickables + controls) for the elements. Deterministic.
@@ -129,6 +131,15 @@ public final class PolarWaveglassInputView: SceneInteractionView<PolarWaveglassI
         }
         setScene(snapshot: snapshot, state: PolarWaveglassViewState(play: play, snapshot: snapshot),
                  tick: tick ?? play.tick ?? 0)
+        // T-R03G0906-030/032: a selected crest follows its spoke at once after an accepted step; an output (no
+        // action, no feedback) is delivered only when the selection changed, so the owner moves the highlight.
+        apply { (driver: inout PolarWaveglassInteraction,
+                 state: PolarWaveglassViewState) -> PolarInteractionOutput? in
+            let before: PolarSelection? = driver.selection
+            driver.refresh(snapshot: state.snapshot, play: state.play)
+            guard driver.selection != before else { return nil }
+            return PolarInteractionOutput(selection: driver.selection, pending: driver.pending)
+        }
     }
 
     /// The element model: `PolarWaveglassInputMap.controls(level:play:snapshot:)` framed by `framing` through the

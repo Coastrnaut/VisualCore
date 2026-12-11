@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassInputTests",
+    "--result-name",
+    "g0906-follow-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassInputTests --result-name g0906-follow-27",
+  "elapsed_seconds": 24.629,
+  "exit_code": 0,
+  "finished": "2026-12-11T19:04:55+00:00",
+  "gate": "R03-G09-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-06.pw-follow-27.log",
+  "log_sha256": "86b0269eaeead49b42cbf8f9ccc626161dfac48feb7faee9ceb873319756549c",
+  "name": "pw-follow-27",
+  "started": "2026-12-11T19:04:31+00:00",
+  "timed_out": false
+}

@@ -1068,6 +1068,60 @@ typealias PolarOutputLog = SceneOutputLog<PolarInteractionOutput>
 
     // MARK: - The R03-G09-05 lit stills with nothing selected (SC-007)
 
+    /// T-R03G0906-032 (spec §Edge Cases, a crest that vanishes): `update` with a stepped play moves a selected crest
+    /// to its spoke's new index or clears it, delivering exactly one output (the new selection, no action, no
+    /// feedback); a second `update` with the same play delivers none. Walks witness steps until a shifted and a
+    /// cleared crest were both seen (at most 30 levels).
+    @Test func updateMovesTheSelectedCrestToItsSpoke() throws {
+        let curriculum: PolarCurriculum = try PolarCurriculum.load()
+        var shifted: Int = 0
+        var cleared: Int = 0
+        var levels: Int = 0
+        for entry in curriculum.entries {
+            if levels >= 30 || (shifted > 0 && cleared > 0) { break }
+            levels += 1
+            let level: PolarWaveglassLevel = entry.level
+            var cache: PolarSceneCache = PolarSceneCache(level: level)
+            var play: PolarWaveglassPlay = PolarWaveglassPlay(level: level)
+            for move in entry.moves {
+                let action: PolarWaveglassAction = .step(control: move.variable.controlID, direction: move.direction,
+                                                         tick: (play.tick ?? 0) + 1)
+                var next: PolarWaveglassPlay = play
+                guard case .success = next.apply(action) else { break }
+                let before: PolarSceneSnapshot = try cache.snapshot(setting: play.setting, tier: 0)
+                let after: PolarSceneSnapshot = try cache.snapshot(setting: next.setting, tier: 0)
+                for crest in before.rim.crests.indices {
+                    let spoke: Int = before.rim.crests[crest]
+                    let index: Int? = after.rim.crests.firstIndex(of: spoke)
+                    if index == crest { continue }
+                    let view: PolarWaveglassInputView = Self.newView()
+                    let log: PolarOutputLog = view.mountForTesting(viewport: Self.viewport)
+                    view.update(level: level, snapshot: before, play: play)
+                    view.apply { (driver: inout PolarWaveglassInteraction,
+                                  _: PolarWaveglassViewState) -> PolarInteractionOutput? in
+                        driver.selection = .crest(crest)
+                        return nil
+                    }
+                    let start: Int = log.outputs.count
+                    view.update(level: level, snapshot: after, play: next)
+                    let expected: PolarSelection? = index.map { (i: Int) -> PolarSelection in .crest(i) }
+                    #expect(view.interaction?.selection == expected, "\(level.id) crest \(crest) spoke \(spoke)")
+                    #expect(log.outputs.count == start + 1, "\(level.id) crest \(crest): one output")
+                    if let last = log.outputs.last, log.outputs.count == start + 1 {
+                        #expect(last == PolarInteractionOutput(selection: expected), "\(level.id) crest \(crest)")
+                    }
+                    view.update(level: level, snapshot: after, play: next)
+                    #expect(log.outputs.count == start + 1, "\(level.id) crest \(crest): a repeat delivers none")
+                    if index == nil { cleared += 1 } else { shifted += 1 }
+                }
+                play = next
+            }
+        }
+        print("PROBE crest-follow-view levels \(levels) shifted \(shifted) cleared \(cleared)")
+        #expect(shifted > 0)
+        #expect(cleared > 0)
+    }
+
     /// T-R03G0906-031 (spec §Edge Cases, the preview highlight; SC-R03G0906-007): a crest index at or beyond the
     /// drawn rim's crest count draws no highlight: every part writes strength 0 over the whole part, stays in its
     /// base program class, and the frame equals the unhighlighted frame. Runs on pw-001 and pw-081.
