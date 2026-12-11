@@ -80,6 +80,58 @@ typealias PrismOutputLog = SceneOutputLog<PrismInteractionOutput>
     static let viewport: Vec2 = Vec2(390, 844)
     /// The levels of the input-view checks: the smallest and the largest band.
     static let inputIDs: [String] = ["pp-001", "pp-081"]
+    /// The least encoded-luminance rise of a highlighted chamber, source, ring or cage (SC-007).
+    static let luminanceRise: Double = 0.05
+
+    /// The mean encoded-luminance rise of `lit` over `plain` on the pixels whose colour differs (0 when none does).
+    ///
+    /// Range: two stills of one size. Cost: O(pixels). Deterministic.
+    static func rise(_ lit: StillImage, over plain: StillImage) -> Double {
+        var pixels: [Int] = []
+        let count: Int = min(lit.rgba.count, plain.rgba.count) / 4
+        for pixel in 0..<count {
+            let k: Int = pixel * 4
+            if lit.rgba[k] != plain.rgba[k] || lit.rgba[k + 1] != plain.rgba[k + 1]
+                || lit.rgba[k + 2] != plain.rgba[k + 2] {
+                pixels.append(pixel)
+            }
+        }
+        guard !pixels.isEmpty else { return 0 }
+        return PixelStatistics.encodedLuminance(lit.rgba, pixels: pixels)
+            - PixelStatistics.encodedLuminance(plain.rgba, pixels: pixels)
+    }
+
+    /// The mean HSV-saturation rise (encoded channels) of `lit` over `plain` on the pixels whose colour differs (0
+    /// when none does): how far an over-white part moved towards its role colour.
+    ///
+    /// Range: two stills of one size. Cost: O(pixels). Deterministic.
+    static func saturationRise(_ lit: StillImage, over plain: StillImage) -> Double {
+        func saturation(_ rgba: [UInt8], _ k: Int) -> Double {
+            let high: Double = Double(max(rgba[k], rgba[k + 1], rgba[k + 2]))
+            let low: Double = Double(min(rgba[k], rgba[k + 1], rgba[k + 2]))
+            return high > 0 ? (high - low) / high : 0
+        }
+        var sum: Double = 0
+        var changed: Int = 0
+        let count: Int = min(lit.rgba.count, plain.rgba.count) / 4
+        for pixel in 0..<count {
+            let k: Int = pixel * 4
+            if lit.rgba[k] != plain.rgba[k] || lit.rgba[k + 1] != plain.rgba[k + 1]
+                || lit.rgba[k + 2] != plain.rgba[k + 2] {
+                sum += saturation(lit.rgba, k) - saturation(plain.rgba, k)
+                changed += 1
+            }
+        }
+        return changed > 0 ? sum / Double(changed) : 0
+    }
+
+    /// `value` with four decimals (a PROBE field).
+    ///
+    /// Range: any finite value. Cost: O(1). Deterministic.
+    static func format(_ value: Double) -> String {
+        String(format: "%.4f", value)
+    }
+
     /// The rows of the key table (15 kinds in 16 bindings, research D7).
     static let keyRows: Int = 16
     /// The command kinds of the key table.
@@ -904,6 +956,28 @@ typealias PrismOutputLog = SceneOutputLog<PrismInteractionOutput>
             if hasCage { cageLevels += 1 }
             if let litCage, litCage != plain { shownCages += 1 }
             #expect(cleared == plain, "\(id): clearing the highlight restores the plain frame")
+            // The encoded-luminance rises on the pixels each highlight changes (SC-007, T-R03G0806-032).
+            let chamberRise: Double = Self.rise(litChamber, over: plain)
+            let sourceRise: Double = Self.rise(litSource, over: plain)
+            let ringRise: Double = Self.rise(litRing, over: plain)
+            var cageRise: Double? = nil
+            if let litCage, litCage != plain { cageRise = Self.rise(litCage, over: plain) }
+            // A full ring already fits to white: its highlight shows as the saturated gold role (lift M7,
+            // `saturatedIfWhite`), a saturation rise instead of a luminance rise (implement amendment I9).
+            let ringFull: Bool = visibleRing < snapshot.rings.count && snapshot.rings[visibleRing].full
+            let ringSaturation: Double = Self.saturationRise(litRing, over: plain)
+            print("PROBE input-highlight \(id) chamber-rise=\(Self.format(chamberRise)) "
+                  + "source-rise=\(Self.format(sourceRise)) ring-rise=\(Self.format(ringRise)) "
+                  + "ring-full=\(ringFull) ring-saturation-rise=\(Self.format(ringSaturation)) "
+                  + "cage-rise=\(cageRise.map { Self.format($0) } ?? "none")")
+            #expect(chamberRise >= Self.luminanceRise, "\(id): the chamber rises \(chamberRise)")
+            #expect(sourceRise >= Self.luminanceRise, "\(id): the source rises \(sourceRise)")
+            if ringFull && ringRise < Self.luminanceRise {
+                #expect(ringSaturation >= Self.luminanceRise, "\(id): the full ring turns gold \(ringSaturation)")
+            } else {
+                #expect(ringRise >= Self.luminanceRise, "\(id): the ring rises \(ringRise)")
+            }
+            if let cageRise { #expect(cageRise >= Self.luminanceRise, "\(id): the cage rises \(cageRise)") }
 
             // (2) The presentation with the glow: the three stills.
             let shown: PhasePrismLitDrawing = try PhasePrismLitStillTests.drawing(fixture.entry, setting: start)

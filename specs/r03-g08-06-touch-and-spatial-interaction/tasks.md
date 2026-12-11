@@ -212,11 +212,11 @@ US4 (keyboard and VoiceOver), US5 (refusals), the iOS view and highlight, each p
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0806-032 (lead) In `ExperienceTests/PhasePrismInputTests.swift` `selectionStills`, measure the encoded
+- [X] T-R03G0806-032 (lead) In `ExperienceTests/PhasePrismInputTests.swift` `selectionStills`, measure the encoded
   luminance rise of the selected chamber, source, ring and (where shown) cage over the plain frame on the pixels that
   change, assert at least 0.05 each, and print `PROBE input-highlight <level> chamber-rise=… source-rise=…
   ring-rise=… cage-rise=…`; on both runtimes (`--name pp-rise-27`, `pp-rise-26`), the nine input stills unchanged
-  per SC-R03G0806-007 (partial)
-- [ ] T-R03G0806-033 (lead) Record implement amendment I8 in plan.md: the near-grey roles (frosted chamber, steel
+  per SC-R03G0806-007 (partial) — Verified 2026-12-11: pp-rise-27 failed (pp-041 full ring -0.0757, an over-white ring turning gold; amendment I9), pp-rise-27b and pp-rise-26 exit 0; PROBE input-highlight equal on both runtimes (chamber 0.28-0.30, source 0.18-0.29, ring 0.19-0.24 or full-ring saturation +0.30, cage 0.23-0.39); the nine input-still hashes unchanged.
+- [X] T-R03G0806-033 (lead) Record implement amendment I8 in plan.md: the near-grey roles (frosted chamber, steel
   metal, HSV saturation below 0.10) are checked by the added light's saturation (≤ 0.25) instead of the 15° hue bound,
-  because a near-grey colour has no stable hue, per SC-R03G0806-007 and plan: amendments (partial)
+  because a near-grey colour has no stable hue, per SC-R03G0806-007 and plan: amendments (partial) — Verified 2026-12-11: plan.md implement amendments I8 (near-grey roles checked by saturation) and I9 (full ring by saturation rise) recorded; look-host-2 exit 0 holds the I8 checks.

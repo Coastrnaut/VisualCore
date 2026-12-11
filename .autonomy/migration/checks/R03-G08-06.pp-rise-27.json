@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0806-rise-27",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0806-rise-27 --only-testing PhasePrismExperienceTests/PhasePrismInputTests",
+  "elapsed_seconds": 20.791,
+  "exit_code": 65,
+  "finished": "2026-12-11T05:05:09+00:00",
+  "gate": "R03-G08-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-06.pp-rise-27.log",
+  "log_sha256": "cf408d1e199360c1f61c8d8f4e50247a6e978be882314bb380b3a163ef972ed5",
+  "name": "pp-rise-27",
+  "started": "2026-12-11T05:04:48+00:00",
+  "timed_out": false
+}
