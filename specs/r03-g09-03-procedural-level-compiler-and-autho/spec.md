@@ -365,7 +365,8 @@ its stored resource.
   `PolarWaveglassReplay.verify` accepts.
 - **FR-R03G0903-006**: Every catalog level MUST have exactly one solving setting in the whole space, proven by the
   solver's refutation certificate, which `PolarWaveglassReplay.verifyCertificate` re-checks to a count of 1;
-  `PuzzleValidator.certify` and a brute force with the public judgement MUST agree on the levels small enough for a
+  `PuzzleValidator.certify` and a brute force with the public physical judgement
+  (`PolarWaveglassRim.physicalJudge`) MUST agree on the levels small enough for a
   short test (at most 4,096 settings).
 - **FR-R03G0903-007**: No two catalog levels MAY share a fingerprint or a geometry key (clarification 4).
 - **FR-R03G0903-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
@@ -478,7 +479,7 @@ Impossible states, each refused or never produced:
 - **SC-R03G0903-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
 - **SC-R03G0903-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
-  count of 1; `PuzzleValidator.certify` and a brute force with the public judgement agree on every level of at most
+  count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on every level of at most
   4,096 settings.
 - **SC-R03G0903-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels, and a reordered
   twin, a mirror twin and an admitted rotation twin of a catalog level are each refused as duplicates.
@@ -559,8 +560,8 @@ replace, never sit beside, the private copies in Phase Prism's compiler.
   pick, with their tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
 - `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCompiler.swift`: band shapes, the seeded generator,
   the twin exclusion, the uniqueness repair, the geometry key and the acceptance call.
-- `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCurriculum.swift`: the manifest, the authored levels
-  and the catalog with its digest.
+- `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCurriculum.swift`: the manifest and the catalog
+  with its digest; `PolarWaveglassCurriculum+Authored.swift` beside it: the 10 authored levels (analyze 2026-12-11).
 - `Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json`: the stored catalog.
 - `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassCompilerTests.swift`,
   `PolarWaveglassCurriculumTests.swift` and a probe test that runs the compiler's generator per band.

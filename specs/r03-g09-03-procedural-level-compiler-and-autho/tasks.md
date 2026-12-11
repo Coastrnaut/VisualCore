@@ -337,3 +337,20 @@ MVP: US1 (a compiled catalog of 100 levels whose witnesses replay) once T-010, T
 first compile; US3's proofs ride on the same compile; then the stored resource and pins (US2), the teaching and
 refusal checks (US4, US5), platforms, CI, reference, documents and the close. Phase priority: the three P1 stories
 first in spec order, then the two P2 stories; the shared lift of US5 is foundational because the compiler calls it.
+
+## Requirement map (analyze 2026-12-11)
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G0903-001 | 009, 010, 011, 012, 027 |
+| FR-R03G0903-002 | 014, 015, 028 |
+| FR-R03G0903-003 | 012, 013, 026, 027 |
+| FR-R03G0903-004, 005 | 009, 010 |
+| FR-R03G0903-006 | 016, 017 |
+| FR-R03G0903-007 | 017, 018 |
+| FR-R03G0903-008 | 019, 020, 021 |
+| FR-R03G0903-009 | 022, 023, 027 |
+| FR-R03G0903-010 | 014, 015, 028 |
+| FR-R03G0903-011 | 011 |
+| FR-R03G0903-012 | 004, 005, 006, 007, 008, 022, 023 |
+| SC-R03G0903-001 … 008 | 011; 016; 018; 014, 028, 030; 020; 027; 022; 030–033 |

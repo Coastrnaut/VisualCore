@@ -319,3 +319,15 @@ lead retests every draft before a task is ticked. Model files: `PhasePrismCompil
 ## Complexity Tracking
 
 No constitution violation; nothing to justify.
+
+## Analyze decisions (2026-12-11)
+
+- `host-core` may be split by `--filter` into `host-core-a` (`PolarWaveglassCompilerTests|PolarWaveglassProbeTests`)
+  and `host-core-b` (`PolarWaveglassCurriculumTests` and the R03-G09-01/02 suites) when one run nears 540 s.
+- `compile` = the concatenation of its 5 `compileBand` calls is proven on a test-only manifest of five small shapes
+  (one lens each), so the standard band 5 is compiled once per process only.
+- The standard manifest seed is chosen by agent C at T-R03G0903-015 and frozen when the digest is pinned
+  (T-R03G0903-028).
+- Agent E is not admitted: adopting `CurriculumDraw.competitor` in Gradient Locksmith and Bessel Fountain would
+  change two other games' compiler sources and package manifests outside this feature; their copies stay, recorded
+  in research C4 for a later reuse feature.
