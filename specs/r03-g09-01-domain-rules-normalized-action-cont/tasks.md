@@ -26,10 +26,10 @@
 
 - [X] T-R03G0901-001 Baseline: record the last VisualCore host-full run (`R03-G08-10.vc-host-all`) against the last
   change of `Packages/VisualCore` with `git log`; no baseline rerun on an unchanged commit. — Verified 2026-12-11: Packages/VisualCore sources last changed at 82b705d3b (10:48 UTC), before R03-G08-10.vc-host-all exit 0 (11:27 UTC); no baseline rerun
-- [ ] T-R03G0901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PolarWaveglassCore`, the target `PolarWaveglassCore` (path `PolarWaveglass/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PolarWaveglassCoreTests` (path `PolarWaveglass/CoreTests`), with an
-  "R03-G09-01" comment. Proven by `host-core`.
+  "R03-G09-01" comment. Proven by `host-core`. — Verified 2026-12-11: R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed) builds the new targets
 
 ## Phase 2: Foundational — the shared cyclic profile (blocks every story)
 
@@ -59,7 +59,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned disk (P1) 🎯
 
-- [ ] T-R03G0901-006 [P] [US1] Write tests first in
+- [X] T-R03G0901-006 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassLevelTests.swift` (agent B):
   - 10 fixed levels (1 … 4 lenses, fixed and adjustable dials, 1 … 12 gates, 0 … 24 shards, among them
     `r03-g09-fx-small` and the three counterexamples) round-trip byte for byte (`CanonicalJSON`) and decode only
@@ -70,19 +70,19 @@
     list unsorted, repeated, out of range or missing the start; 0 and 13 gates; gate spokes equal or decreasing and
     spoke 24; a window with lo 0, lo > hi or hi 512; 25 shards; a shard sector 24, band lo > hi or a repeated shard;
     a base below 16 · Σ largest amplitude + 1 (`radius`); budget 0 and 61; `certifiedImpossible` without an
-    adjustable dial; more than 1,000,000 settings.
-- [ ] T-R03G0901-007 [US1] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassLevel.swift` (agent B)
+    adjustable dial; more than 1,000,000 settings. — Verified 2026-12-11: PolarWaveglassLevelTests (10 fixtures pinned after two agreeing host runs that matched agent B's Python predictions, 46 refusals over all 17 codes, validation order) in R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
+- [X] T-R03G0901-007 [US1] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassLevel.swift` (agent B)
   following the contract and the data model ("base 1 … 255; lenses 1 … 4; petals 1 … 6; amplitudes 1 … 4; twist
   0 … 23; allowed sorted, distinct, containing the start; gates 1 … 12, spokes strictly increasing, 1 ≤ lo ≤ hi ≤ 511;
   shards 0 … 24, distinct; base − 16 · Σ largest allowed amplitude ≥ 1; budget 1 … 60; settings ≤ 1,000,000"),
   validating in the order of plan §Fail-closed paths, encoding with `CanonicalJSON`, the id with
   `CurriculumText.isSlug`, `PolarWaveglassError` conforming to `ReasonCodedError` (exposing `reasonCode`), the
   fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test
-  --package-path Packages/ExperiencesRound03 --filter PolarWaveglassCoreTests`.
+  --package-path Packages/ExperiencesRound03 --filter PolarWaveglassCoreTests`. — Verified 2026-12-11: R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0901-008 [P] [US3] Write tests first in
+- [X] T-R03G0901-008 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassRimTests.swift` (agent B):
   - **Table and radii:** `PolarWaveglassRim.table` equals the spec's 24 values; `radii` equals an independent
     evaluation (`Double` cosines rounded to the table, a plain loop) on every setting of 3 fixed levels; every radius
@@ -100,14 +100,14 @@
   - **Dial distance:** `dialSteps(_:from:to:)` equals the breadth-first move count of the puzzle from the start to
     every board reachable on the fixture, and is nil for a setting of another shape or a changed fixed dial.
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of `r03-g09-fx-small` are pinned by the
-    "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G0901-009 [US3] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRim.swift` (agent B)
+    "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-11: PolarWaveglassRimTests (table, radii vs an independent Double evaluator, 18 named boards, prefix soundness by brute force on 3 levels, dialSteps vs BFS over 216 boards, readout hash and 216-board digest pinned, matching the Python predictions) in R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
+- [X] T-R03G0901-009 [US3] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRim.swift` (agent B)
   using `CyclicProfile`, `RingTurns` (`wrapped`, `stepped`, `distance`), `ReachableDigest` and `StableHash`.
-  Evidence: `--name host-core-r2`.
+  Evidence: `--name host-core-r2`. — Verified 2026-12-11: R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0901-010 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0901-010 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action, in the spec's check order. Rejections
@@ -122,24 +122,24 @@
     others none; petal and amplitude dials wrap over their allowed lists and twist over 24.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo of a wrapping step, an
     undone restart, a restart at the start, and redo cleared by a new step and by a restart; the same accepted
-    actions on different ticks give the same fingerprints.
-- [ ] T-R03G0901-011 [US2] [US4] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift`
+    actions on different ticks give the same fingerprints. — Verified 2026-12-11: PolarWaveglassPlayTests (69-action script with 39 rejections over all 8 reasons, chain pinned after two agreeing host runs; 15 undo, redo and restart cases; tick-independent fingerprints) in R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
+- [X] T-R03G0901-011 [US2] [US4] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Invalid action; undo and redo through
   `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-11: R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0901-012 [P] [US5] Write tests first in
+- [X] T-R03G0901-012 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPuzzleTests.swift` (agent C):
   - moves in fixed order: the adjustable dials in control order; +1 before −1;
   - `apply` returns nil exactly where play refuses the step (fixed dial);
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 3 and one solved
-    setting on `r03-g09-fx-small` (SC-R03G0901-006).
-- [ ] T-R03G0901-013 [US5] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift` (agent
-  C) with rulesID `r03-g09-polar-waveglass` and State `PolarSetting`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G0901-014 [P] [US3] [US5] Write
+    setting on `r03-g09-fx-small` (SC-R03G0901-006). — Verified 2026-12-11: PolarWaveglassPuzzleTests (7 tests; certify .goal valid, shortest 3, one solved state of 216) in R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
+- [X] T-R03G0901-013 [US5] Write `Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift` (agent
+  C) with rulesID `r03-g09-polar-waveglass` and State `PolarSetting`. Evidence: `--name host-core-r4`. — Verified 2026-12-11: R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
+- [X] T-R03G0901-014 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassCounterexampleTests.swift` (agent D):
   - `r03-g09-fx-small`: exactly one of 216 settings solves (lens 0 at petals 3, amplitude 1, twist 9) with the rim of
     spec §Certified fixture; the start fails with `gateMissed(gate: 0)` and has crests 2, 8, 15, 21; fewest moves 3 by
@@ -152,7 +152,7 @@
   - counterexample 2: the fixture at petals 3, amplitude 2, twist 9 has crests 3, 11, 19 and reports
     `crestOutsideWindow(gate: 0, radius: 112)`;
   - counterexample 3: the fixture with the added shard (sector 1, 88 … 92) at its solution reports
-    `shardCrossed(shard: 1, low: 86, high: 94)`, and all 216 settings are refuted.
+    `shardCrossed(shard: 1, low: 86, high: 94)`, and all 216 settings are refuted. — Verified 2026-12-11: PolarWaveglassCounterexampleTests (13 tests: fx-small unique of 216 and BFS 3; CX1 refuted by ProductSearch and RefutationChecker, tuned variant unique of 1,152; CX2 crestOutsideWindow 112; CX3 shardCrossed 86...94; full-prefix constraints per analyze A1) in R03-G09-01.host-core-r3 exit 0 (61 PolarWaveglassCoreTests in 5 suites passed)
 
 ## Phase 7: Platforms, CI, regression and close
 

@@ -53,12 +53,23 @@ let package = Package(
         // R03-G08-04: Phase Prism's scene compiler and its GL drawing.
         .library(name: "PhasePrismScene", targets: ["PhasePrismScene"]),
         .library(name: "PhasePrismExperience", targets: ["PhasePrismExperience"]),
+        .library(name: "PolarWaveglassCore", targets: ["PolarWaveglassCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G09-01: Polar Waveglass's pure rule kernel on the shared cyclic profile.
+        .target(name: "PolarWaveglassCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PolarWaveglass/Core"),
+        .testTarget(name: "PolarWaveglassCoreTests",
+                    dependencies: ["PolarWaveglassCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PolarWaveglass/CoreTests"),
         // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
         .target(name: "PhasePrismCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
