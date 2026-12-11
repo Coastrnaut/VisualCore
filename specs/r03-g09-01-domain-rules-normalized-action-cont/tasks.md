@@ -163,10 +163,10 @@
     PolarWaveglassCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/CyclicProfileTests`. — Verified 2026-12-11: pins (fx-small fingerprint 3f85dd69…, readout 44d96b54…, digest f24e3627…, chain bce02eda…) equal on host and both simulators; checks core-27, core-26 (61 tests), math-27, math-26 (8 tests) exit 0
-- [ ] T-R03G0901-016 (lead) Add `PolarWaveglass` to half b of the "ExperiencesRound03 host tests" filter in
+- [X] T-R03G0901-016 (lead) Add `PolarWaveglass` to half b of the "ExperiencesRound03 host tests" filter in
   `.github/workflows/ci.yml` (research W6) and run the covering command locally: `--name ci-mirror -- swift test
   --package-path Packages/ExperiencesRound03 --filter
-  'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism|PolarWaveglass'`.
+  'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism|PolarWaveglass'`. — Verified 2026-12-11: PolarWaveglass in half b of ci.yml; the full filter ran past 540 s (ci-mirror exit 124, every suite passing), so it was split: ci-mirror-b1 (HarmonicHelix|PrismSymphony) and ci-mirror-b2 (RippleClockwork|PhasePrism|PolarWaveglass) exit 0
 - [X] T-R03G0901-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/PolarWaveglass`. The shared profile's own `///` docs are proven by `api`. — Verified 2026-12-11: check documented-api exit 0 (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G0901-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
