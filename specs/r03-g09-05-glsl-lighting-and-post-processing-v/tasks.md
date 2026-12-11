@@ -210,8 +210,8 @@
   probe, the stills), `docs/apps/polar-waveglass/package-manifest.json` if a packaged file changed; contracts/look.md,
   data-model.md and research D3 at the implemented names and constants; `--name docs -- python3
   scripts/validate_docs.py`; `--name script-tests` run alone. — Verified 2026-12-11: README row, docs/automatedtesting.md entry, contract and data model at implemented names, research D5 and plan implement decisions; run-checks docs, docs-readme and script-tests exit 0 (no package manifest exists for Polar Waveglass yet).
-- [ ] T-R03G0905-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
-  research.md.
+- [X] T-R03G0905-023 Push after the pre-push scan; read the next `ci` run with `gh run list` and record it in
+  research.md. — Verified 2026-12-11: 48826083673 success before the push; the push's run state recorded in research.md §CI outcome.
 - [ ] T-R03G0905-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
   --check` last (`--name catalog`), seal and record.
 

@@ -139,3 +139,10 @@ smallest-radius spokes (`PROBE lit-rim-spokes`) first ran on pw-081 at the four 
 (T-028) it runs on all 5 tier-0 stills and holds on iOS 27.2 and 26.5 alike (far against near: pw-001 0.999 / 0.712,
 pw-021 0.991 / 0.729, pw-041 0.808 / 0.613, pw-061 0.947 / 0.648, pw-081 0.862 / 0.584), stills byte-unchanged.
 The stills' SHA-256 are stored in `SHA256SUMS` beside them (run-check stills-compare-sums).
+
+## CI outcome (T-R03G0905-023, 2026-12-11)
+
+- Run 48826083673 (R03-G09-04's T-021 commits; the first with `round03-host-tests` in parts a, b and c) completed with
+  success before this gate's push, every job green; run 48827948711 (R03-G09-04's record) was still pending.
+- This gate's push starts the next `ci` run; its outcome is read with `gh run list --workflow ci` at the next gate,
+  which fixes any failure first.
