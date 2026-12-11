@@ -89,7 +89,8 @@ import Testing
                          "r03-g04.harmonic-archipelago",
                          "r03-g05.color-alchemy-spires",
                          "r03-g06.gradient-locksmith",
-                         "r03-g07.bessel-fountain"].compactMap(ExperienceID.init(rawValue:))
+                         "r03-g07.bessel-fountain",
+                         "r03-g08.phase-prism"].compactMap(ExperienceID.init(rawValue:))
         #expect(manifest.registryReport(registered: integrated).isMatch)
         #expect(manifest.registryReport(registered: []).missingRegistrations == integrated)
     }

@@ -469,9 +469,17 @@
       "name": "Bessel Fountain",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G08",
+      "id": "r03-g08.phase-prism",
+      "name": "Phase Prism",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "4077bc8e1a177ecfea992f719c0bc624257a6b48b1f46026025d219a689b864f",
+  "ledger_sha256": "63137ee2ddeb94f9c2ed17ef45a95fc53fbd1f4dec12e303a03fe9078ec3bd3b",
   "privacy_answers": "unproven",
   "schema": 1
 }

@@ -2174,7 +2174,7 @@
         "catalog_sha256": "eff1263751797ad1d46ef0b802ba9da458e011befcf5c16555fbcd3b2b8d6279",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g09.polar-waveglass",

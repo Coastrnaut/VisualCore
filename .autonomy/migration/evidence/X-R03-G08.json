@@ -1,0 +1,103 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "Apps/VisualCore/App/ExperienceRegistry.swift",
+    "Apps/VisualCore/Tests/Unit/AppModelTests.swift",
+    "Catalog/experiences.json",
+    "Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/experiences.json",
+    "Packages/VisualCore/Tests/VisualCoreExperienceTests/RealCatalogTests.swift",
+    "Packages/VisualCore/Tests/VisualCoreExperienceTests/RegistryReportTests.swift",
+    "Packages/VisualCore/Tests/VisualCoreExperienceTests/ShellModelTests.swift",
+    "docs/verification/r03-g08.phase-prism/",
+    "specs/r03-g09-03-procedural-level-compiler-and-autho/plan.md"
+  ],
+  "failed_attempts": [],
+  "gate": "X-R03-G08",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:36:40+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.audits.log",
+      "log_sha256": "ed3251025dd18fca81a9213adf449b640a21625fcb5cc40e3bc67774f51cfa4f",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrism",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:38:49+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.host.log",
+      "log_sha256": "80cebc520f0cc38a8421099152b1ce778cf876ef021d1192478831b5ded815b5",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:53:32+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.reference-1.log",
+      "log_sha256": "7636469f553aa2ecdac6df8cfd76ef78a69bc7644c1d99f6d2f463ac5ff7a249",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:53:59+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.reference-2.log",
+      "log_sha256": "56f5db26c2c34a9c8245f2f20c93d881135110f810ee649138fbba134e03d299",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/phase_prism_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:50:23+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.regression.log",
+      "log_sha256": "ee7ca3f027a408a7eea28299caaecab1f6198112518c18cc88180da056dd4af5",
+      "name": "regression"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g08.phase-prism --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:36:28+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.sim26.log",
+      "log_sha256": "6b448c832748071f01aa62ad53f4d2bc04b9a5b001f3f39fa90ed4a3377a7524",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g08.phase-prism --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:35:28+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.sim27.log",
+      "log_sha256": "90292251763019dcd6e0fcd90757ed5ce5c0afb18c0a931588fb52dfb116f6be",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n8",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:53:00+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.ui-n8.log",
+      "log_sha256": "b527811f354eecfe2983d15c028ec67c1a444e0e5efab900f75d7a94caf52d84",
+      "name": "ui-n8"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:39:32+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.visualcore-host.log",
+      "log_sha256": "0b7ace2418ccf4e088babcf08565709ccb9899f650c6300c6816dfcf561aac38",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g08-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-11T13:40:35+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G08.visualcore-rendering.log",
+      "log_sha256": "fa9253e6907152353312f8aff1a59bdea73fc814b05ee8fd90a1475ee86a567e",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "c79af75081b4d797c89fd122e8747a8c88e0a9e3",
+  "revision_number": 1,
+  "sealed": "2026-12-11T13:54:10+00:00"
+}
