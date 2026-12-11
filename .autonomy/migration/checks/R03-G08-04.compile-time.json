@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 63.214,
+  "exit_code": 0,
+  "finished": "2026-12-11T02:43:40+00:00",
+  "gate": "R03-G08-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-04.compile-time.log",
+  "log_sha256": "e7eb80020c2f3c383521b94dd3a0ce5b898aeae6fbbe7f0558fa6295ddbddcb5",
+  "name": "compile-time",
+  "started": "2026-12-11T02:42:37+00:00",
+  "timed_out": false
+}

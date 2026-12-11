@@ -155,12 +155,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0804-017 Run `--name ci-local-b` (`swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0804-017 Run `--name ci-local-b` (`swift test --package-path Packages/ExperiencesRound03 --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`, under 540 s) and `--name compile-time` (`swift test -c
-  release … --filter PhasePrismSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms).
-- [ ] T-R03G0804-018 Docs: the README R03-G08 row and package table; a `docs/automatedtesting.md` entry; `--name docs`
-  (`validate_docs.py`).
-- [ ] T-R03G0804-019 `--name script-tests` (`test_scripts.py`), run alone.
+  release … --filter PhasePrismSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms). — Verified 2026-12-10: ci-local-b exit 0 (.autonomy/migration/checks/R03-G08-04.ci-local-b.json): 8 bundles, 1,080 tests, 530 s (about 26.5 min at CI's 3x, below 36); compile-time exit 0: release PROBE scene-compile-ms pp-093 25.0 (SC-008 under 50 ms)
+- [X] T-R03G0804-018 Docs: the README R03-G08 row and package table; a `docs/automatedtesting.md` entry; `--name docs`
+  (`validate_docs.py`). — Verified 2026-12-10: README R03-G08 row and package table, docs/automatedtesting.md entry; docs exit 0 (.autonomy/migration/checks/R03-G08-04.docs.json)
+- [X] T-R03G0804-019 `--name script-tests` (`test_scripts.py`), run alone. — Verified 2026-12-10: script-tests exit 0 (.autonomy/migration/checks/R03-G08-04.script-tests.json), run alone; ledger tree unchanged
 - [ ] T-R03G0804-020 After the push, read the next `ci` run with `gh run list` and record its outcome (or its state,
   if still running) in research.md.
 - [ ] T-R03G0804-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
