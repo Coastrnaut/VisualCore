@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/bessel_fountain_regression.py",
+    "--only",
+    "host"
+  ],
+  "command": "python3 scripts/bessel_fountain_regression.py --only host",
+  "elapsed_seconds": 68.778,
+  "exit_code": 0,
+  "finished": "2026-12-11T11:04:19+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.fountain-regression.log",
+  "log_sha256": "0575d8ea7945cf20ec4bcdd82d96cea377529434c74141e34fe7d790ec858839",
+  "name": "fountain-regression",
+  "started": "2026-12-11T11:03:10+00:00",
+  "timed_out": false
+}

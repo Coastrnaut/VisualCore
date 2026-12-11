@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/gradient_locksmith_regression.py",
+    "--only",
+    "host"
+  ],
+  "command": "python3 scripts/gradient_locksmith_regression.py --only host",
+  "elapsed_seconds": 33.567,
+  "exit_code": 0,
+  "finished": "2026-12-11T11:04:52+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.locksmith-regression.log",
+  "log_sha256": "7287cfe8537d6b50708baa737b88b7e21e7ec83091025e76d773dde01acb049e",
+  "name": "locksmith-regression",
+  "started": "2026-12-11T11:04:19+00:00",
+  "timed_out": false
+}

@@ -433,11 +433,11 @@ content shortfall; the host suite replays them twice.
   `archipelago-package`, `spires-package` (each `python3 scripts/check_package_manifest.py --experience
   r03-g0N.<game>`) exit 0 with no rewrite; GL's and BF's pass as written in T-015 / T-016 (`locksmith-package`,
   `fountain-package`). Assert: `git diff` of these five manifests since T-002 is empty. Needs: T-017. — Verified 2026-12-11: helix-package, ripple-package, prism-package, archipelago-package, spires-package exit 0 with no rewrite; locksmith-package-2 and fountain-package-2 exit 0; git diff since d6b625740 touches only the Gradient Locksmith and Bessel Fountain manifests (T-015, T-016) and adds Phase Prism's
-- [ ] T-R03G0810-041 (lead) `--name ci-local-a` (`R3 --filter
+- [X] T-R03G0810-041 (lead) `--name ci-local-a` (`R3 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`) and `--name ci-local-b` (`R3 --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork|PhasePrism'`) exit 0, each in its own foreground call (never a
   trailing `&`); `--name vc-host-all` (`swift test --package-path Packages/VisualCore`) exit 0 (SC-R03G0810-007).
-  Needs: T-031, T-017.
+  Needs: T-031, T-017. — Verified 2026-12-11: ci-local-a exit 0, ci-local-b exit 0 (Phase Prism half incl. 122 + 92 swift-testing tests), vc-host-all exit 0 (738 + 45 + 115 tests, 0 failures), each its own run in one background chain, never a trailing &
 - [ ] T-R03G0810-042 (lead) VisualCore and VisualCoreRendering changed (C1 … C5): the seven-step reference regression
   in two chunks, `--name reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/phase_prism_regression.py",
+    "--only",
+    "host"
+  ],
+  "command": "python3 scripts/phase_prism_regression.py --only host",
+  "elapsed_seconds": 123.314,
+  "exit_code": 0,
+  "finished": "2026-12-11T11:03:09+00:00",
+  "gate": "R03-G08-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-10.phase-prism-host.log",
+  "log_sha256": "8af05218bcbc85044c4d072f37c0b5beaacf4c12a793c2e08c95d00ad8af60e9",
+  "name": "phase-prism-host",
+  "started": "2026-12-11T11:01:06+00:00",
+  "timed_out": false
+}
