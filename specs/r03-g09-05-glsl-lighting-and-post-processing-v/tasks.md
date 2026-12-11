@@ -56,7 +56,8 @@
   facing a fixed view and prints `PROBE class-luminance <class> mean=<m> max=<x>` for the rim per palette (ρ = 0,
   0.5, 1, unsolved and solved), held, misplaced and stray beads, holding and idle gates, crossed and uncrossed shards,
   disk glass at ρ = 0, 0.5, 1, lens centre, lock, pointer, marks, frame and the backdrop centre per palette; and the
-  three film colours' pairwise linear distance. Accept constants when held bead mean > solved rim mean (ρ averaged)
+  three film colours' pairwise linear distance. The lens mask is the centre sphere, pointer and adjustable marks;
+  locks and fixed marks count as metal (analysis A2). Accept constants when held bead mean > solved rim mean (ρ averaged)
   > holding gate > disk > lenses > metal > backdrop with every compared mean below 1; every capped class's max ≤ its
   cap; the unsolved rim's whole face-on colour at ρ = 1 with the largest shimmer and rhythm gain stays below the glow
   threshold 0.55 and the solved rim at ρ = 0.5 exceeds it; held beads and holding gates exceed 0.55 face-on; film
@@ -98,7 +99,8 @@
 - [ ] T-R03G0905-005 [US1] (agent A) `Scene/WaveglassShading.swift` per research D3 on `LitShading`, `GlassShading`,
   `TravellingWave` and `RadialGradient`, with the probe's constants (T-002) as `LookConstant`s, `linear`, `color`,
   `backdrop(q:look:palette:)`, `backdropLinear`, `shimmer(position:look:variety:beat:)`, `partClass(kind:code:states:)`
-  (an uncoded or out-of-range rim, gate or shard vertex → metal). Expected: T-004 green.
+  (rim code 0 → tube; a bead code past the crest count and a gate or shard code 0 or past its count → metal;
+  analysis A1). Expected: T-004 green.
 - [ ] T-R03G0905-006 [US1] (agent C) `Experience/PolarWaveglassShaders.swift`: the shared vertex stage
   (`LitProgramUniforms.vertex`), `pw_rho` (research D4) and `pw_shade` (GLSL mirror of the twin; includes
   `vc/lighting.glsl`, `vc/glass.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with
