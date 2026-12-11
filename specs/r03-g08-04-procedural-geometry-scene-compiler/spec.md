@@ -47,6 +47,82 @@ Canonical overrides:
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
   to VisualCore with tests and an API baseline update; a helper that only this game needs stays in the game.
 
+## Clarifications
+
+### Session 2026-12-10
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `Mesh.band(inner:outer:bottom:top:segments:)` (MeshPlacement.swift) is the closed solid of revolution of a rectangle
+  about +y: a solid cylinder when `inner` is 0 (2 (s + 1) + 2 vertices), else a band (5 (s + 1) vertices, closed after
+  the weld by position).
+- `Mesh.sphere(centre:radius:segments:)` is closed with (2s + 1)² vertices; `Mesh.capsule(from:to:radius:segments:)`
+  is a closed capsule about any axis; `Mesh.bevelledBox(size:radius:segments:)` is closed after welding by position;
+  `Mesh.merged` concatenates. No shared builder rotates a mesh, so every oriented piece here is a capsule (any axis)
+  or a piece of revolution about +y.
+- `SceneMeshBuild.closed(_:as:_:)` builds and validates a part with closure required; `SceneRowPlan.firstFitting`
+  steps down detail rows from the tier until the batch plan fits and throws `budget(tier:vertices:)` when the last
+  row does not.
+- The "Wave mathematics" budgets are (instances, draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457,
+  48, 157,286; tier 2: 1,433, 48, 91,750; tier 3: 819, 48, 52,428.
+- `PhasePrismCrystal.seenPhase(level, setting, chamber:packet:)` is (h · arm + dial) mod 4;
+  `readout(level, setting, packet:)` gives an `OpticsReadout` whose `numerator(layer:lane:)` lies in 0 … 4^layer and
+  whose rows each sum to 4^layer; `judge(level, setting)` gives a `PrismJudgement` with `canonicalText`;
+  `PhasePrismPuzzle(level:).isBoard(_:)` is the board test. The curriculum's levels have at most 6 lanes, 8 layers,
+  9 chambers (5 adjustable), 3 packets, 10 target beads and 6 traps.
+
+- Q: Where does the crystal sit in world space? → A: y up, centred on the origin. Lane l lies at
+  x = l − (lanes − 1) ÷ 2 (spacing 1.00); facet row k (k = 0 the entry row above layer 1, k = 1 … layers the facets
+  under layer k) lies at y = 0.90 (layers ÷ 2 − k); a chamber of layer k sits halfway between rows k − 1 and k.
+  Packet p lies at depth z = 0.36 (p − (P − 1) ÷ 2) for P packets. The frame and chambers stand on a back plane at
+  z = −0.80, behind every packet. Rejected: spacing scaled to the level's size (equal lanes would differ between
+  levels); packets at one depth (counterexample 2).
+- Q: Which meshes make the frame, the chambers, the sources, the light, the rings and the cages? → A:
+  - **Frame:** per lane a guide, a bevelled box 0.12 × (0.90 · layers + 0.60) × 0.12 (bevel 0.03) at (x_l, 0, −0.80).
+  - **Chamber:** a body, a bevelled box 0.70 × 0.16 × 0.16 (bevel 0.04) at its place on the back plane; `arm` arm
+    marks, spheres of radius 0.05 in a row above the body (spacing 0.15, centred, y + 0.14); a hub at the body's front
+    (z + 0.14), a sphere of radius 0.06 when adjustable and a bevelled cube of 0.12 (a lock) when fixed; a pointer, a
+    capsule of radius 0.035 from the hub 0.16 towards up, right, down or left for dial 0, 1, 2, 3 (quarter turns
+    clockwise from up as seen from the front).
+  - **Source:** above its lane at row 0 and its packet's depth: an emitter sphere of radius 0.10; `harmonic` marks,
+    spheres of radius 0.035 stacked above it (spacing 0.09, from y + 0.17); a packet whose harmonic may change also
+    wears a collar, the band 0.12 … 0.15 × −0.02 … 0.02 around the emitter.
+  - **Light:** for each facet (layer k ≥ 1, lane) with numerator n > 0, a sphere at (x_lane, y_k, z_p) of radius
+    0.05 + 0.11 √(n ÷ 4^k) (area grows with intensity; 0.16 at full, at least 0.05 for the dimmest); no sphere at
+    n = 0.
+  - **Ring:** around each target bead, the band 0.19 … 0.23 × y_k − 0.03 … y_k + 0.03 at its packet's depth.
+  - **Cage:** around each trap, four vertical capsule bars of radius 0.025 from y_k − 0.22 to y_k + 0.22 at
+    x_lane ± 0.22 and z = ± (0.36 (P − 1) ÷ 2 + 0.22), enclosing every packet's facet there.
+  Rejected: a flat dial disc (the shared builders have no rotation; a disc about +y is edge-on to the camera); colour
+  for fixed or adjustable (counterexample 2); light radius proportional to n (the dimmest facets vanish).
+- Q: What detail does each tier use, and does the largest scene fit? → A:
+  - **Detail rows** (sphere segments, band segments, capsule segments, bevel segments): tier 0: 6, 48, 4, 3; tier 1:
+    5, 36, 3, 2; tier 2: 4, 24, 3, 2; tier 3: 3, 16, 2, 1.
+  - **Estimate** for the largest level the rules allow (6 lanes, 8 layers, 24 chambers each of arm 3, 3 packets with
+    every facet lit, 24 rings, 12 cages) at tier 0: about 24,300 (light, 144 spheres) + 22,000 (chambers) + 5,900
+    (rings) + 4,800 (cages) + 3,300 (sources) + 900 (frame) ≈ 61,000 vertices; at tier 3 about 19,000, below tier 3's
+    52,428. The planning probe measures the curriculum's largest scene; the step-down exists for safety and is tested
+    with a reduced budget. Rejected: a fixed share of vertices per tier.
+- Q: What exactly is recorded, and what is the digest? → A: per chamber: index, dial and seen phase per packet; per
+  light part: the packet's harmonic and every numerator (layers × lanes, row-major); per ring: packet, layer, lane,
+  numerator and full (numerator = 4^layer); per cage: trap, layer, lane, lit and the first lighting packet (−1 when
+  dark); the scene's judgement text. The digest is SHA-256 over the header "pp-scene 1\n<tier> <detail row>\n" and,
+  per part, "<kind> <index> <mesh digest> <records>\n". Rejected: digesting floats of the records (they are integers).
+- Q: Where do the pieces live, and how are stills captured? → A:
+  - A new pure target `PhasePrismScene` (host-testable; it depends on PhasePrismCore, VisualCoreScenes and
+    VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `PhasePrismExperience` holds the drawing on the shared `PartMeshDrawing`, with test targets
+    `PhasePrismSceneTests` (host and simulators) and `PhasePrismExperienceTests` (simulators).
+  - Stills: pp-001, pp-021, pp-041, pp-061 and pp-081 at their target settings, tier 0, drawn off screen at 256 × 256
+    with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/phase-prism/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles (linear
+    RGBA, shared Lambert `MeshRenderer`, clear black): frame (0.70, 0.78, 0.92, 1), chambers (0.80, 0.84, 0.96, 1),
+    sources (1.00, 1.00, 1.00, 1), light (1.00, 0.90, 0.55, 1), rings (0.55, 0.85, 1.00, 1), cages (0.95, 0.55,
+    0.55, 1).
+  - The four-bar cage and the row of marks are candidates for VisualCore; the plan decides with the round-three copy
+    check, and any helper a second game would copy moves with tests and an API baseline update.
+
 ## Product meaning
 
 The player looks into a crystal: upright lanes of glass, one per lane of the level, stacked in layers. Between two
@@ -192,8 +268,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   or UIKit.
 - **FR-R03G0804-002**: World positions MUST place lanes at a fixed spacing by lane index and layers at a fixed spacing
   by layer index, centred on the origin, y up with light flowing downwards, independent of the level's size, so equal
-  lanes and layers look equal in every level; packets MUST be separated in depth by packet index (exact numbers in
-  Clarifications).
+  lanes and layers look equal in every level: lane l at x = l − (lanes − 1) ÷ 2, facet row k at
+  y = 0.90 (layers ÷ 2 − k), packet p at z = 0.36 (p − (P − 1) ÷ 2) (Clarifications).
 - **FR-R03G0804-003**: The frame MUST be one closed part: one light guide per lane spanning the crystal's layers.
 - **FR-R03G0804-004**: Each chamber MUST become one closed part between its two lanes at its layer whose arm length
   is visible as a count of arm marks (none for arm 0), whose dial is visible as a pointer in one of four quarter-turn
