@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "291a63aba",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/PhasePrism/Core"
+  ],
+  "command": "git diff --exit-code --stat 291a63aba -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/PhasePrism/Core",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-11T00:47:09+00:00",
+  "gate": "R03-G08-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-03.baseline.log",
+  "log_sha256": "cd1292fed5e38e2352e2a65b05444e53575e44be2e2d213296182183eb0c7cbc",
+  "name": "baseline",
+  "started": "2026-12-11T00:47:09+00:00",
+  "timed_out": false
+}

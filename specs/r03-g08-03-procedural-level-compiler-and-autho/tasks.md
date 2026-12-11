@@ -30,9 +30,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0803-001 Baseline: VisualCore, `docs/api` and the R03-G08-01/02 Phase Prism sources are unchanged since
+- [X] T-R03G0803-001 Baseline: VisualCore, `docs/api` and the R03-G08-01/02 Phase Prism sources are unchanged since
   R03-G08-02's record (`git diff --exit-code --stat 291a63aba` over `Packages/VisualCore/Sources`, `docs/api` and
-  `Core`); record it as `--name baseline`. Re-read research §0.
+  `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-10: run-check baseline exit 0 (no change since 291a63aba)
 
 ## Phase 2: Foundational — the shared acceptance verdict and its adoptions (US5, blocks the compiler)
 
