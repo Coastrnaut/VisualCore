@@ -300,8 +300,8 @@
   curriculum resource and its `VC_WRITE_CURRICULUM` rewrite) and the README R03-G09 row (R03-G09-03 pass, the lift
   and Phase Prism's unchanged catalog), the `Packages/ExperiencesRound03` row ("rule kernel, solver and stored
   curriculum in `PolarWaveglassCore`") and the README date. — Verified 2026-12-11: docs/automatedtesting.md R03-G09-03 section and date; README R03-G09 row (R03-G09-03 text and compiler spec link) and ExperiencesRound03 row
-- [ ] T-R03G0903-035 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py` (no
-  run-check or tick meanwhile).
+- [X] T-R03G0903-035 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py` (no
+  run-check or tick meanwhile). — Verified 2026-12-11: script-tests exit 0, run alone (.autonomy/migration/checks/R03-G09-03.script-tests.json)
 - [X] T-R03G0903-036 (lead) Reconcile the text with the installed code: contracts/curriculum.md (every public
   declaration added by the drafts, the solver-error mapping, the internal statics), research D2/D3 (every redraw and
   rejection path as built), the spec's band table and clarifications (any narrowing), data-model.md (stored fields);
