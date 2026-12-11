@@ -276,10 +276,10 @@
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G0903-030 Run `--name core-27` and `--name core-26` (`PolarWaveglassCoreTests` on iOS 27.2 and 26.5; the
+- [X] T-R03G0903-030 Run `--name core-27` and `--name core-26` (`PolarWaveglassCoreTests` on iOS 27.2 and 26.5; the
   loaded digest equals the pin; result names `r03g0903-core-27`/`-26`) and `--name sim-27` and `--name sim-26`
   (`VisualCoreSimulationTests`, including `CurriculumDrawTests`) (SC-R03G0903-004, 008). iOS 27 and 26 run in
-  parallel; each run under 540 s.
+  parallel; each run under 540 s. — Verified 2026-12-11: core-27 and core-26 exit 0 (159 tests, digest c34251b0 loaded); sim-27 and sim-26 exit 0 (634 tests in 69 suites incl. CurriculumDraw)
 
 ## Phase 10: CI
 
