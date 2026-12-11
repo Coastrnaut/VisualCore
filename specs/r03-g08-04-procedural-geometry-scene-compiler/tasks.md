@@ -39,13 +39,13 @@
   `PhasePrismExperienceTests` (path `PhasePrism/ExperienceTests`), in the shape of the Bessel Fountain targets of
   R03-G07-04 without its later R03-G07-05 dependencies. The targets are added with their first real sources. Proof:
   the empty diff, then a build exit 0.
-- [ ] T-R03G0804-002 (lead) Probe first (research D5): `SceneTests/PhasePrismSceneProbeTests.swift` builds, from the
+- [X] T-R03G0804-002 (lead) Probe first (research D5): `SceneTests/PhasePrismSceneProbeTests.swift` builds, from the
   shared shapes (`Mesh.sphere`, `Mesh.band`, `Mesh.capsule`, `Mesh.bevelledBox` with the sizes of spec clarification
   2), the rules-maximum scene and every curriculum scene at its target with each detail row and prints
   `PROBE vertices <id> tier <t> <count>` for the rules maximum and the largest curriculum scene (expected pp-093:
   6 lanes, 8 layers, 3 packets; analysis A3); it validates one chamber, one source and the rings and cages of the rules
   maximum closed after merging. Expected: rules-maximum row 0 below 262,144, row 3 below 52,428, counts strictly
-  falling; otherwise lower the sphere rows and record it in research D5. Run `--name probe`.
+  falling; otherwise lower the sphere rows and record it in research D5. Run `--name probe`. — Verified 2026-12-10: probe exit 0 (.autonomy/migration/checks/R03-G08-04.probe.json): rules maximum 60,318/40,278/29,478/16,074 (rows stand); largest curriculum scene pp-093 20,458 at row 0; merged chamber, source, rings and cage closed
 
 ## Phase 2: Foundational (types)
 

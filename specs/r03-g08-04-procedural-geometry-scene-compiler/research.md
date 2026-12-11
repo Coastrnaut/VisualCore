@@ -67,6 +67,11 @@ maximum at tier 0 is estimated at about 61,000 vertices and about 19,000 at tier
 (6 lanes, 8 layers, 9 chambers, 3 packets) well below. The probe (T-R03G0804-002) prints the exact counts of the
 largest curriculum level and of a rules-maximum level per tier before the rows are fixed.
 
+**Probe outcome (2026-12-10, run-check `probe`):** rules maximum 60,318 / 40,278 / 29,478 / 16,074 vertices on rows
+0 … 3 (below 262,144 at row 0 and 52,428 at row 3, strictly falling); the largest curriculum scene is pp-093 with
+20,458 / 13,218 / 10,434 / 5,478. A merged chamber (1,034), source (970), three rings (735) and a cage (296) validate
+closed. The rows stand.
+
 ## D6 — Validation order
 
 `compile(level, setting, tier)`: tier in 0 … 3 (`.tier`), then `PhasePrismPuzzle(level:).isBoard(setting)`

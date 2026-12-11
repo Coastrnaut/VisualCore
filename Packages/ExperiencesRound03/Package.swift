@@ -68,6 +68,12 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhasePrism/CoreTests"),
+        // R03-G08-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
+        .testTarget(name: "PhasePrismSceneTests",
+                    dependencies: ["PhasePrismCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "PhasePrism/SceneTests"),
         // R03-G07-01: Bessel Fountain's pure rule kernel on the shared drum-mode table.
         .target(name: "BesselFountainCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

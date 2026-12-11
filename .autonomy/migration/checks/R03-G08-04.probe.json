@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismSceneProbeTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismSceneProbeTests",
+  "elapsed_seconds": 14.933,
+  "exit_code": 0,
+  "finished": "2026-12-11T02:18:33+00:00",
+  "gate": "R03-G08-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G08-04.probe.log",
+  "log_sha256": "e719d7197118d84d7ea219238b5ef775d592caacbc55300f544f25c0544ace2d",
+  "name": "probe",
+  "started": "2026-12-11T02:18:18+00:00",
+  "timed_out": false
+}
