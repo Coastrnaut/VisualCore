@@ -54,7 +54,8 @@ public enum CyclicOrder {
 public struct SinewaveSculptorLevel: Codable, Sendable, Hashable {
     public struct Harmonic: Codable, Sendable, Hashable {
         frequency, amplitude, allowedAmplitudes, phase, allowedPhases }
-    public struct Box: Codable, Sendable, Hashable { xLo, xHi, yLo, yHi; public var gridBox: GridBox2 }
+    public struct Box: Codable, Sendable, Hashable { xLo, xHi, yLo, yHi
+        public var gridBox: GridBox2? }                    // nil only for a box the level refuses
     public static let schemaVersion = 1
     public static let sampleCount = 24, tableScale = 32, maxReach = 16, maxSettings = 1_000_000
     public let version, id, harmonics, windows, voids, budget, certifiedImpossible

@@ -226,3 +226,28 @@ Coverage:
 | FR-R03G1101-011 | 009, 011, 016 |
 | FR-R03G1101-012 | 002, 006, 017, 018 |
 | SC-R03G1101-001 … 008 | 007, 009, 011, 013, 015, 016 |
+
+## Analyze amendments (2026-12-22)
+
+Cross-checked against the committed signatures of `CyclicProfile.cosineTable(steps:scale:)` (steps 1 … 65,536, scale
+1 … 2^20, nil outside), `RingTurns` (`distance`, `wrapped`, `stepped`), `ReachableDigest.sha256(from:limit:line:
+successors:)`, `CanonicalJSON.fingerprint(_:)`, `SnapshotHistory<Snapshot>`, `PuzzleValidator.certify(_:rules:)`,
+`ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)`, `RefutationChecker.verify(_:violates:solves:)`
+and `scripts/xcodebuild_package.py` (`--only-testing` takes several ids).
+
+- F1 (medium): the contract's `Box.gridBox` was a non-optional `GridBox2`, but `GridBox2.init?` is failable; it is now
+  `GridBox2?`, nil only for a box the level refuses, so no force unwrap is needed (contract).
+- F2 (low, no change): the spec bounds a cross product by 4 · 1,024², the plan by 2 · 1,024²; both are upper bounds
+  far below overflow.
+- F3 (low, no change): each round-three core declares its own `ActionRejected`; the type lives in its own module, as
+  in all ten earlier cores.
+- One unique mechanic: harmonics are added, tuned and turned to bend a closed loop through windows in its own cyclic
+  order while its straight edges avoid voids exactly; no shader signature applies to this kernel (R03-G11-04 … 07
+  decide GLES 3.0 shaders, mesh memory and thread affinity). One app; iOS 26.5 and 27.2 simulators by runtime; no
+  device identity involved.
+- Stale assumptions to verify before implementing: the ci.yml group c text `PhasePrism|PolarWaveglass|
+  StandingWaveGarden` (lead at T-017), that `GridBox2`, `CyclicOrder` and `CyclicOrderMatch` are unused (agent A;
+  unused on 2026-12-22), the fixture numbers of spec §Certified fixture (agent D re-derives them independently), and
+  `DevToolsSecurity -status` before any simulator run (T-016, T-019).
+- Rerun (2026-12-22, after the fix): no blocker; all 12 requirements and 8 criteria mapped (100%); 22 tasks;
+  checklists 16/16 and 29/29; no ambiguity or duplication left.
