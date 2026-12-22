@@ -376,7 +376,9 @@ the curriculum at the first view of a portrait and a landscape phone viewport.
   state (clear, crossed), all at the drawn setting, drawn with the shared `SurfaceClue` through the shared
   `SurfaceClueUniforms`; two clued parts MUST carry the same clue exactly when they are of the same kind (beads, gates,
   shards) in the same state, so the 7 (shape, pattern) pairs are distinct. The frame, disk, rim tube, lens parts and
-  backdrop carry no clue. The clue table, cell sizes, antialias and darkening are fixed in the clarifications.
+  backdrop carry no clue. The clue table, cell sizes, antialias and darkening are fixed in the clarifications. When
+  the setting resolves to off, every frame MUST be byte-identical to the R03-G09-05 and R03-G09-06 frames of the same
+  inputs.
 - **FR-R03G0907-009**: The VoiceOver element of a gate that does not hold MUST carry a hint (US4 scenario 4,
   clarification 2: "Raise the crest by d.", "Lower the crest by d." or "Needs a crest on this spoke."); its value stays
   the R03-G09-06 reading, and the R03-G09-06 tap readings (the announcements its pinned transcripts hash), labels, dial,
@@ -385,9 +387,8 @@ the curriculum at the first view of a portrait and a landscape phone viewport.
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. The cue
   mapping is `shakeDial` → `shake`, `lockDial` → `lock`, `flashBudget` → `flashBudget`, `none` → `none`
-  (clarification 5). When the
-  shell's Reduce Motion resolves to on, the shake, the lock fade, the shimmer and camera glides MUST be replaced as in
-  US5.
+  (clarification 5). When the shell's Reduce Motion resolves to on, the shake, the lock wobble, the shimmer and camera
+  glides MUST be replaced as in US5.
 - **FR-R03G0907-011**: The progress MUST be the shared `LevelProgress` with Polar Waveglass's ids, cards, tutorial
   length and reason code `r3-g09.progress`: schema 1, one canonical encoding whose SHA-256 is stable across the host and
   both simulator runtimes, and a decode that refuses with the shared typed cases. The Harmonic Helix, Ripple Clockwork,
@@ -465,8 +466,9 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **Memory.** The progress stays under 4 KB encoded for 100 levels (cap 16,384 bytes); the level list holds 100 small
   entries; a hint runs one solve within the solver's default budget. Clues add uniforms per part draw and clue variant
   programs compiled with the others; no texture, buffer or mesh is added, so the R03-G09-05 budgets per tier hold.
-- **Performance.** A hint costs one bounded solve (the rules' space is at most 1,000,000 settings per level); the level
-  list is O(100). Device timing is measured only after ImplementationLock-100; no simulator timing is claimed.
+- **Performance.** A hint costs one bounded solve (at most the solver's default budget of 4,000,000 nodes; the plan's
+  probe found the largest witness search of the campaign at 5,476 nodes); the level list is O(100). Device timing is
+  measured only after ImplementationLock-100; no simulator timing is claimed.
 - **Reuse.** No Polar file re-implements a shared piece; any new game-independent piece goes to VisualCore with its
   tests, `///` docs and API baseline, and its adopters keep every pin.
 - **Originality and licensing.** Texts, clue assignments and code are written for this game; no third-party assets,
