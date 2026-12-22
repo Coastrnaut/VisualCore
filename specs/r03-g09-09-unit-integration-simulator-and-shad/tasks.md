@@ -331,7 +331,7 @@ parity suites on sim-27.2 and sim-26.5.
 **Goal**: one command, CI's host part, earlier games unchanged. **Independent test**: the script tests and the
 nine commands.
 
-- [ ] T-R03G0909-033 [P] [US5] (agent G) `scripts/polar_waveglass_regression.py`: settings only,
+- [X] T-R03G0909-033 [P] [US5] (agent G) `scripts/polar_waveglass_regression.py`: settings only,
   `Settings.for_game("PolarWaveglass", "polar-waveglass", ("Guide", "Input", "LitStill", "LookParity",
   "PersistenceStill", "Still", "Session"), parts=("host", "sim27", "sim26", "memory", "stills"),
   description=__doc__)` (research D10); no package part; plus a snippet file
@@ -339,12 +339,12 @@ nine commands.
   `NAME` `polar-waveglass`, `MODULE` `PolarWaveglass`, `SUITES`, `HOST_FAILING` a real Polar Waveglass host test
   name, the `check_*` methods, a settings test asserting the five parts, two simulator runs, the golden suite alone
   with stills first and `TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`). Fixture: the dry-run plan text (no
-  subprocess). Check: `script-tests` (T-034). Needs: T-002.
-- [ ] T-R03G0909-034 [US5] (lead) `scripts/test_scripts.py`: paste the snippet class; the earlier classes unchanged
+  subprocess). Check: `script-tests` (T-034). Needs: T-002. — Verified 2026-12-22: script-tests exit 0 (1350 tests, PolarWaveglassRegressionTests 8 tests); dry run prints the five parts.
+- [X] T-R03G0909-034 [US5] (lead) `scripts/test_scripts.py`: paste the snippet class; the earlier classes unchanged
   (`git diff` adds lines only); `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test` running). Assert: the new
   class covers dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part and NOT RUN for a missing
-  runtime. Needs: T-033.
+  runtime. Needs: T-033. — Verified 2026-12-22: script-tests exit 0, 1350 tests in 546 s, run alone.
 - [ ] T-R03G0909-035 [US5] (lead) `--name polar-regression` (`python3 scripts/polar_waveglass_regression.py`) exit 0,
   printing host, sim27, sim26, memory and stills as PASS and one total line (SC-R03G0909-007). Needs: T-022, T-027,
   T-030, T-032, T-034.
