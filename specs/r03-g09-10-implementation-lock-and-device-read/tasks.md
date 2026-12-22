@@ -159,7 +159,7 @@
   --only-testing PPP`) and `--name adopters-before-sim26` (`sim-26.5`, `g0910-adopters-before-sim26`) exit 0.
   Assert: the sorted `PROBE` lines and the test counts of each runtime are kept as T-013's references; `git status
   --short` empty. Fixture: seed 0, pp-001. Needs: T-001. — Verified 2026-12-22: pp-scenario-texts-before, adopters-before-sim27 and adopters-before-sim26 exit_code 0, 29 tests and 4 PROBE lines on each runtime; git status clean
-- [ ] T-R03G0910-004 (lead) D4 and D5 reference (test names and counts before), after T-003's simulator runs end
+- [X] T-R03G0910-004 (lead) D4 and D5 reference (test names and counts before), after T-003's simulator runs end
   (one app lane; `pgrep -fl xcodebuild` empty): `--name app-tests-before` (`grep -o
   -E 'func test[A-Za-z0-9_]+' APP16`) exit 0 with 64 lines (7 per candidate file, 1 per UI file); `--name
   xcodegen-before` (`xcodegen generate`, the gitignored project rebuilt from HEAD) exit 0; `--name
@@ -168,7 +168,7 @@
   pw-app-unit-before`) exit 0 with 56 tests; `--name app-ui-adopters-before-a` (`--only-testing UI-A --log-name
   pw-app-ui-before-a`) and `--name app-ui-adopters-before-b` (`UI-B`, `pw-app-ui-before-b`) exit 0 with 4 tests each
   (one run-check per chunk key, `app-ui-adopters-before-<key>`, if a half nears 540 s). Assert: the listing and the
-  three counts are kept as T-019's references. Fixture: the integrated eight at their opening levels. Needs: T-001.
+  three counts are kept as T-019's references. Fixture: the integrated eight at their opening levels. Needs: T-001. — Verified 2026-12-22: app-tests-before 64 lines, xcodegen-before exit 0; app-build-for-testing-before and -2 exit 1 (Fractal Explorer BookmarksView.row type-check timeout, also at load 2; their unit/UI runs reused stale products and are not evidence); row split into parts, app-build-for-testing-before-3 exit 0; app-unit-adopters-before-3 exit 0 with 56 tests, app-ui-adopters-before-a-3 and -b-3 exit 0 with 4 tests each
 
 ## Phase 2: Foundational — lifts D1 … D5 and their adoptions (blocks every Polar Waveglass install)
 

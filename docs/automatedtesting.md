@@ -1588,6 +1588,16 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
 
 ### Swift and test-tool pitfalls
 
+- **A SwiftUI row that type-checks in time on one compiler may not on the next** (R03-G09-10, 2026-12-22).
+  Fractal Explorer's `BookmarksView.row` (one chained button with three accessibility actions, two swipe sets and a
+  context menu, unchanged since UA-F07) failed the app's build-for-testing three times with "unable to type-check
+  this expression in reasonable time", the last at load 2, so it was not load. It was split into `rowButton`,
+  `rowContent`, three `@ViewBuilder` action lists and two small actions, the labels, identifiers and order
+  unchanged; `FEBookmarkUITests` is the proof. A test run after a failed build-for-testing reuses the old
+  products, so its green result is no evidence: read the build check's exit first.
+- **A rule refusal is recorded with the engine's full code** (R03-G09-10). `.rejected(.rule(code: "x"))` appears in
+  a scenario entry as `ActionRejection.rule(code: "x").code`, `action.rule.x`; a test core that compares with the
+  short code sees every refusal as wrong. Build the expected text the same way the game does.
 - **Validate a device definition in a scratch root first** (R02-G03-10, 2026-11-21). `check_device_rows.py --root`
   reads only the ledger, the game's scenario manifest, its device definition and the tasks of its nine earlier
   features, so a new definition was checked against a scratch copy of those while the regression chain ran on the real
