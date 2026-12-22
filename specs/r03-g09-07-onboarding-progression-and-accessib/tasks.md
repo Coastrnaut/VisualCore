@@ -75,7 +75,9 @@
   Packages/ExperiencesRound03 --filter "BesselFountain|GradientLocksmith|HarmonicArchipelago|ColorAlchemySpires|
   PhasePrism|RippleClockwork|PrismSymphony"`, chunked by bundle if it nears 540 s): every feedback, guide and PROBE
   line unchanged; rewrite the seven adopters' package manifests (`scripts/check_package_manifest.py --experience
-  <id> --write` for r03-g02 … r03-g08) and check each (`--name manifest-<game>`).
+  <id> --write` for r03-g02.ripple-clockwork, r03-g03.prism-symphony, r03-g04.harmonic-archipelago,
+  r03-g05.color-alchemy-spires, r03-g06.gradient-locksmith, r03-g07.bessel-fountain and r03-g08.phase-prism; analyze
+  A4) and check each (`--name manifest-<game>`).
 
 ## Phase 3: US1 — Learn by playing (P1)
 
@@ -122,8 +124,10 @@ pw-002 drives the instruction sequence.
 - [ ] T-R03G0907-012 [P] [US3] (agent C) `CoreTests/PolarWaveglassFeedbackTests.swift` (write first):
   - one sentence per state (SC-003) with the exact texts of research D5: pw-001 at its catalog contrast
     (`gateMissed:0`), pw-002 at its contrast (`crestOutsideWindow:0,144`), pw-022 at its contrast
-    (`shardCrossed:0,16,22`), a stray crest found by the test from a level's neighbouring settings, out of moves (the
-    shared text, taking precedence), impossible (a constructed certified-impossible play), solved; an open play with
+    (`shardCrossed:0,16,22`), a stray crest (the first `strayCrest` judgement found by scanning the levels in curriculum order and single steps
+    from each target in control order; analyze A2), out of moves (the
+    shared text, taking precedence), impossible (a level built with the public `PolarWaveglassLevel` initialisers whose gate windows no crest can meet,
+    certified `.unsolvable` by the solver; analyze A3), solved; an open play with
     moves left gives nil;
   - hint levels 1 … 3 on pw-001, pw-041 and pw-081 name the witness's first-step variable, that step (forward or
     back), and that variable's target with its step count, in the exact words of clarification 3 (twist in degrees
@@ -195,9 +199,10 @@ test**: the CPU twin and the greyscale stills.
     plan probe's closest point was 52.4 points);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:aspect:)` bit for bit;
   - reset view returns to the first view;
-  - the gate element of pw-002 at its contrast setting has the hint "Lower the crest by d." with d = 144 − hi, pw-001
-    at its contrast "Needs a crest on this spoke." (or the raise/lower sentence the record gives), a holding gate has
-    none, and the element value and `gateValue` equal the R03-G09-06 text.
+  - the gate element of pw-002 at its contrast setting has the hint "Lower the crest by d." with d = 144 − hi; pw-001
+    at its contrast has the one sentence research D11 derives from its gate record (no crest, r < lo or r > hi), pinned
+    after the first host run (analyze A1); a holding gate has none; the element value and `gateValue` equal the
+    R03-G09-06 text.
 
 ## Phase 8: Views and simulator evidence
 

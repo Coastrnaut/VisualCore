@@ -303,3 +303,16 @@ retry gets a new suffix.
 ## Complexity Tracking
 
 None. The shared addition is one function; no dependency edge is added to VisualCore.
+
+## Amendments (analyze, 2026-12-22)
+
+The analyze step found no CRITICAL or HIGH finding. Every shared signature the plan names exists in the committed
+source; coverage is 12 of 12 FRs and 8 of 8 SCs. The lead resolved its four findings in tasks.md:
+
+- **A1 (MEDIUM):** T-019's pw-001 gate hint had no single expected text; it is now the sentence research D11 derives
+  from the gate record, pinned after the first host run.
+- **A2 (LOW):** T-012's stray-crest state is the first `strayCrest` judgement of a fixed scan (levels in curriculum
+  order, single steps from each target in control order).
+- **A3 (LOW):** T-012's impossible play is a level built with the public `PolarWaveglassLevel` initialisers and
+  certified `.unsolvable` by the solver.
+- **A4 (LOW):** T-006 names the seven adopters' manifest ids.
