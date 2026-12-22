@@ -92,7 +92,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore),
                                // R03-G09-07: the shared comfort mapping.
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G09-08: the shared saved-state store and migration chain.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "PolarWaveglass/Scene"),
         // R03-G09-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
         .testTarget(name: "PolarWaveglassSceneTests",
@@ -107,7 +109,9 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    // R03-G09-07: the shared comfort mapping.
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G09-08: the shared saved-state store and migration chain.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "PolarWaveglass/SceneTests",
                     // R03-G09-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),

@@ -43,13 +43,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0908-001 Baseline: ExperiencesRound03 and VisualCore at R03-G09-07's recorded tests (its record commit
+- [X] T-R03G0908-001 Baseline: ExperiencesRound03 and VisualCore at R03-G09-07's recorded tests (its record commit
   d43db6b11); do not rerun on an unchanged commit. Re-read research §0. Expected: `git diff d43db6b11..HEAD --
-  Packages` is empty.
-- [ ] T-R03G0908-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassScene` +
+  Packages` is empty. — Verified 2026-12-22: git diff d43db6b11..HEAD -- Packages empty before the edits; R03-G09-07 record d43db6b11 is the baseline
+- [X] T-R03G0908-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassScene` +
   `VisualCorePersistence`; `PolarWaveglassSceneTests` + `VisualCorePersistence` (Core and CoreTests already have what
   they need, research §0). Expected: `--name host-build` (`swift build --build-tests --package-path
-  Packages/ExperiencesRound03`) exit 0.
+  Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-22: run-check host-build exit_code 0 (swift build --build-tests, Persistence on PolarWaveglassScene and SceneTests)
 
 ## Phase 2: Foundational (shared L1 and its adopter)
 
