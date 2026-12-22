@@ -13,8 +13,8 @@ public enum IntervalModes {
     public static func sineTable(halfTurnSteps: Int, scale: Int) -> [Int]?
     /// round-half-away-from-zero(halfTurnSteps · mode · position / length) via GridPoint.roundedQuotient: the index of
     /// sin(π · mode · position / length) in a table of `sineTable(halfTurnSteps:scale:)`. Requires length ≥ 1,
-    /// mode ≥ 0, 0 ≤ position ≤ length, halfTurnSteps ≥ 1 and halfTurnSteps · mode · position ≤ 2^53; returns nil
-    /// outside.
+    /// mode ≥ 0, 0 ≤ position ≤ length and halfTurnSteps ≥ 1; returns nil outside and when the product
+    /// halfTurnSteps · mode · position overflows Int (checked with overflow-reporting multiplication).
     public static func phaseIndex(mode: Int, position: Int, length: Int, halfTurnSteps: Int) -> Int?
     /// table[phaseIndex(mode:position:length:halfTurnSteps: table.count / 2) mod table.count]; nil when the index is
     /// nil or the table is empty or of odd size.

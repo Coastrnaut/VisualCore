@@ -102,16 +102,16 @@ StandingWaveGardenCore
   StandingWaveGardenField
       table                                                 IntervalModes.sineTable(halfTurnSteps: 24, scale: 16)
       beds(level, setting) → [GardenBed]                    boundaries, length, mode, amplitude
-      height(level, setting, seed:) → (place, height)       on a wall → 0; in bed b → A · sample(m, X − a, L)
-      readout(level, setting) → GardenReadout               beds, seed places and heights, thorn sweeps
+      readout(level, setting) → GardenReadout               beds, seed places and heights (on a wall → 0; in bed b
+                                                            → A · sample(m, X − a, L)), thorn sweeps
       judge(level, setting) → GardenJudgement               solved | seedOutsideSocket(seed, height)
                                                             | thornSnagged(thorn, low, high) | impossible
       firstViolation(level, prefix:) → Int? (constraint)   prefix in garden order: a seed left of the last decided
                                                             wall has a decided bed and mode, so an exact height;
                                                             refuted when outside its socket or brushing a thorn;
                                                             exact when nothing is unknown
-      variables(level) → [GardenVariable]                   the adjustable dials in garden order
-      domain(level, variable:) → [Int]                      allowed modes or allowed wall positions
+      variables(level) → [GardenDial]                        the adjustable dials in garden order
+      domain(level, dial) → [Int]                           allowed modes or allowed wall positions
       readoutHash(level, setting), judgementDigest(level)   ReachableDigest, nil above 4,096 boards
       describe(level, setting, bed:/seed:/thorn:)
   StandingWaveGardenPlay (state, SnapshotHistory) ── apply(StandingWaveGardenAction) → Result<State, ActionRejected>

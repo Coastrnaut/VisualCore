@@ -215,3 +215,27 @@ Coverage:
 | FR-R03G1001-011 | 008, 010, 015 |
 | FR-R03G1001-012 | 002, 005, 016, 017 |
 | SC-R03G1001-001 … 008 | 006, 008, 010, 012, 014, 015 |
+
+## Analyze amendments (2026-12-22)
+
+Cross-checked against the committed signatures of `CyclicProfile.cosineTable(steps:scale:)` and `meets(_:_:)`,
+`GridPoint.roundedQuotient(_:_:)` (divisor > 0, half away from zero), `RingTurns` (`distance`, `wrapped`, `stepped`),
+`ReachableDigest.sha256(from:limit:line:successors:)`, `CanonicalJSON.fingerprint`, `PuzzleValidator.certify`,
+`ProductSearch.run(domainSizes:budget:keepLimit:…)`, `RefutationChecker.verify` and Polar Waveglass's shipped Core
+shapes (one `ActionRejected` per core module, as all eight earlier round-three cores).
+
+- F1 (medium): the plan named the dial type `GardenVariable`; it is `GardenDial` everywhere now (contract, tasks).
+- F2 (medium): the plan listed a `height(level, setting, seed:)` function absent from the contract; heights come from
+  `readout` only, and the plan says so.
+- F3 (low): `IntervalModes.phaseIndex` returns nil when h · m · x overflows `Int` (overflow-reporting multiplication)
+  instead of an arbitrary 2^53 bound; T-003's nil cases stand.
+- F4 (low, no change): the spec bounds the phase numerator by 13,824 (width 96), the plan by 13,536 (x ≤ 94); both
+  are upper bounds far below overflow.
+- One unique mechanic: wall positions are the dials, so bed lengths change under fixed seeds that can change bed; no
+  shader signature applies to this kernel (R03-G10-04 … 07 decide GLES 3.0 shaders, mesh memory and thread
+  affinity). One app; iOS 26.5 and 27.2 simulators by runtime; no device identity involved.
+- Stale assumptions to verify before implementing: the ci.yml group text `PhasePrism|PolarWaveglass` (lead at
+  T-016), that `IntervalModes` is unused (agent A; unused on 2026-12-22), and the fixture numbers of spec §Certified
+  fixture (agent D re-derives them independently).
+- Rerun (2026-12-22, after the fixes): no blocker; all 12 requirements and 8 criteria mapped; checklists 16/16 and
+  29/29.
