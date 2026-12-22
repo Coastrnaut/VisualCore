@@ -92,8 +92,8 @@ pw-002 drives the instruction sequence.
   - `restore(step:)` works for 0 … 4, below 0 gives step 0 and above 4 finished;
   - instructions appear only on pw-001 and pw-002, and only when enabled;
   - the 8 card levels give their catalog note once, and the `twistDial` and `amplitudeDial` levels have no card.
-- [ ] T-R03G0907-008 [P] [US1] (agent B) `Core/PolarWaveglassTutorial.swift` and `Core/PolarWaveglassTutorial+Text.swift`
-  per contract and research D7 (card notes through `PolarProgress.cardNotes(catalogNotes:)` over
+- [ ] T-R03G0907-008 [P] [US1] (agent B) `Core/PolarWaveglassTutorial.swift` and
+  `Core/PolarWaveglassTutorial+Text.swift` per contract and research D7 (card notes through `PolarProgress.cardNotes(catalogNotes:)` over
   `PolarCurriculum.load()`'s entries; an empty map if the load throws).
 
 ## Phase 4: US2 — Choose a level (P1)
