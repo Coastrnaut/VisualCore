@@ -46,18 +46,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0907-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G09-06's last package
+- [X] T-R03G0907-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G09-06's last package
   commit (6aeccb6bb, whose closing checks exit 0). There is no rerun on an unchanged commit. Re-read the R03-G08-07
   lessons (variants keep base programs byte-identical; the darkening sits after the class cap; a lifted helper adopted
   at the call site keeps every sentence; the element value and tap reading stay, the new clause goes in the hint; the
   `programOrder` assertion is the lead's one edit; the fixture key is `progresses`). Expected: `git diff --quiet
-  6aeccb6bb..HEAD -- Packages` exits 0 (`--name baseline`).
-- [ ] T-R03G0907-002 (lead) `Packages/ExperiencesRound03/Package.swift`: PolarWaveglassCore gains
+  6aeccb6bb..HEAD -- Packages` exits 0 (`--name baseline`). — Verified 2026-12-22: run-check baseline exit 0 (git diff --quiet 6aeccb6bb..HEAD -- Packages)
+- [X] T-R03G0907-002 (lead) `Packages/ExperiencesRound03/Package.swift`: PolarWaveglassCore gains
   `.product(name: "VisualCoreExperience", package: visualCore)` (`PuzzleTutorialText`); PolarWaveglassCoreTests gains
   `VisualCoreExperience`, `VisualCoreTestSupport` and `resources: [.copy("Fixtures")]`; PolarWaveglassScene and its
   tests gain `VisualCoreExperience`; PolarWaveglassExperience and its tests gain `VisualCoreExperience` and
   `VisualCoreSimulation` where missing. Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03`
-  on the host (`--name host-build`).
+  on the host (`--name host-build`). — Verified 2026-12-22: run-check host-build exit 0 (Core gains VisualCoreExperience; CoreTests gains VisualCoreExperience, VisualCoreTestSupport and Fixtures; Scene, Experience and tests gain VisualCoreExperience, Experience VisualCoreSimulation)
 
 ## Phase 2: Foundational (shared VisualCore lift N1)
 
