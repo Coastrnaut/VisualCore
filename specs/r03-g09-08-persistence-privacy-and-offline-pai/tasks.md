@@ -194,17 +194,17 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0908-021 (agent G) `ExperienceTests/PolarWaveglassPersistenceStillTests.swift` per research D10: pw-081
+- [X] T-R03G0908-021 (agent G) `ExperienceTests/PolarWaveglassPersistenceStillTests.swift` per research D10: pw-081
   after its first 3 witness steps before save and after restore equal byte for byte (fingerprints equal first);
   pw-041 watching last step equals the solved witness frame; the highest tier, the authored first view, 390 × 844,
   frame time 0, no selection or preview, no celebration, clues off; stills written to `TEST_RUNNER_VC_WRITE_STILLS`'s
   directory when set (persist-pw081-before.png, persist-pw081-after.png, persist-pw041-witness.png,
-  persist-pw041-watch-last.png), SHA-256 printed; every host destroyed with no leaked GPU object.
-- [ ] T-R03G0908-022 (lead) Polar host run (`--name polar-host`, then `polar-host-2` for the pins, filter
+  persist-pw041-watch-last.png), SHA-256 printed; every host destroyed with no leaked GPU object. — Verified 2026-12-22: PolarWaveglassPersistenceStillTests pass on sim-27.2 (persist-27 exit_code 0) and sim-26.5 (persist-26 exit_code 0); pw-081 before = after (bc911e1a), pw-041 watch-last = witness (dd549a32), differing=0
+- [X] T-R03G0908-022 (lead) Polar host run (`--name polar-host`, then `polar-host-2` for the pins, filter
   `'PolarWaveglass(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`, then `polar-host-pinned`);
   simulator runs of the Polar suites plus the still test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name
   persist-26`); save digests equal the host's; stills into `docs/apps/polar-waveglass/stills-persistence/ios27` and
-  `ios26` with SHA256SUMS; `--name stills-compare` (SC-R03G0908-008).
+  `ios26` with SHA256SUMS; `--name stills-compare` (SC-R03G0908-008). — Verified 2026-12-22: polar-host and polar-host-2 agree, polar-host-pinned exit_code 0; persist-27 and persist-26 exit_code 0 (six suites, pins pass so digests equal the host's); stills with SHA256SUMS; stills-compare exit_code 0 (worst 0/255)
 - [ ] T-R03G0908-023 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100 (evidence ids D1-R03G0908-relaunch, D2-R03G0908-relaunch, D3-R03G0908-relaunch,
   D1…D3-R03G0908-offline). Do not update D3 from iPadOS 26.5.
