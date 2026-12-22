@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0910-presenter-probe-sim27",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassPresenterTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0910-presenter-probe-sim27 --only-testing PolarWaveglassExperienceTests/PolarWaveglassPresenterTests PolarWaveglassExperienceTests/PolarWaveglassFaultTests",
+  "elapsed_seconds": 6.484,
+  "exit_code": 65,
+  "finished": "2026-12-22T19:00:52+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.presenter-probe-sim27.log",
+  "log_sha256": "712f89797cad2d50f1aba5a424ff76dbb954868c0cbed2de9d927ec8fd91b369",
+  "name": "presenter-probe-sim27",
+  "started": "2026-12-22T19:00:45+00:00",
+  "timed_out": false
+}

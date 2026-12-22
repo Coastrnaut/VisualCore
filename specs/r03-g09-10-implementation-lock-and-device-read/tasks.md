@@ -335,7 +335,7 @@ with no content shortfall; the host suite replays all 141 twice.
   left-out reasons (`budgetExhausted`, `levelEnded`, `staleTick`); manifest < 4 MiB; the committed file equals a
   regeneration, rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example restores to the fresh
   digest. Messages built as `String` first. Check: `host-scenarios` (T-027). Needs: T-009 (C1, C2, D2, D3). — Verified 2026-12-22: installed (agent E, revised against D); host-scenarios-write and host-scenarios exit 0, 18 tests
-- [ ] T-R03G0910-023 [P] [US1] (agent D) `PolarWaveglass/Experience/PolarWaveglassPresenter.swift` per research R7
+- [X] T-R03G0910-023 [P] [US1] (agent D) `PolarWaveglass/Experience/PolarWaveglassPresenter.swift` per research R7
   on the shared pieces unchanged (`LitEffectSlot<…, PolarWaveglassLitDrawing, …>` with B1's five frame steps and
   `probesAllowed`, `WarmProgramSet` over the 17 programs of `PolarWaveglassShaders.programOrder` warmed in `setup`,
   `TierSnapshotCache`, `LevelSceneCacheSlot` of `PolarSceneCache`, `PuzzleStatusMirror`, `PuzzlePanelScaffold`
@@ -351,8 +351,8 @@ with no content shortfall; the host suite replays all 141 twice.
   `PolarWaveglassExperience.swift` (`id` `r03-g09.polar-waveglass`, public `make(id:storage:reduceMotion:
   reduceFlashing:) -> any Experience`, internal `make` returning `ExperienceShell<PolarWaveglassPresenter>`, Phase
   Prism's 46-line form) (FR-R03G0910-002, 004). No drawing, view, shader or core file changes. Check: T-026, T-029.
-  Needs: T-010, T-021 (probe type).
-- [ ] T-R03G0910-024 [P] [US1] (agent E) `PolarWaveglassShellTest.swift` (the kit with C6 `actionGap: 1`,
+  Needs: T-010, T-021 (probe type). — Verified 2026-12-22: installed (agent D); package-deps-ios-2 exit 0; presenter run in sim27-presenter and sim26-presenter exit 0; memory exit 0 (zero live GL objects after each close)
+- [X] T-R03G0910-024 [P] [US1] (agent E) `PolarWaveglassShellTest.swift` (the kit with C6 `actionGap: 1`,
   `openingID` "pw-001", `nudge` `polar.twist [0, -1]` and `back` `[0, 1]`, `witness(n)` from the entry's `moves`
   plus `play.commit`, `win`) and `PolarWaveglassPresenterTests.swift` (write first, on the kits): prepare seed 0,
   activate, one frame non-blank with the two backdrop probes "dark"; panel buttons `pw.choose-lens.0` ("Choose
@@ -365,8 +365,8 @@ with no content shortfall; the host suite replays all 141 twice.
   moves: "steps at least one dial", …, probeValues: PolarWaveglassPresenter.probeValues)`; suite
   `PolarWaveglassPresenterMemoryTests`: 12 open/close cycles through `PresenterChecks.memoryCycles`, growth under
   2 MiB, the bound applied only with `POLAR_WAVEGLASS_MEMORY_ISOLATED` (FR-R03G0910-004; SC-R03G0910-003). Fixture:
-  seed 0, pw-001. Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-029). Needs: T-023 (types).
-- [ ] T-R03G0910-025 [P] [US1] (agent F) `PolarWaveglassFaultTests.swift` on `FaultChecks` (kit `actionGap: 1`),
+  seed 0, pw-001. Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-029). Needs: T-023 (types). — Verified 2026-12-22: installed (agent E); presenter-probe-sim27-2, sim27-presenter, sim26-presenter and memory exit 0 (presenter growth -212,992 bytes, bound 2,097,152, isolated). The failSetupForTesting clause is covered as in Phase Prism by FaultChecks.shaderFallbackAndRetry in T-025: the lit drawing's setup seam only switches to the flat fallback and never throws, so there is no presenter-level failure view to show (no seam added)
+- [X] T-R03G0910-025 [P] [US1] (agent F) `PolarWaveglassFaultTests.swift` on `FaultChecks` (kit `actionGap: 1`),
   Phase Prism's 20 tests by name: `everyFaultCaseIsNamedOnce` and one `<kind>F0aaF0bb` test per GL-side fault
   kind of F001 … F050 (`contextRecreationF001F026`, `rapidPauseResumeF002F027`, …, `shaderVariantFailureF013F038`,
   `twoFingerReleaseF019F044`, `keyboardFocusF024F049`, `longProceduralSceneF025F050`; context recreation, rapid
@@ -374,7 +374,7 @@ with no content shortfall; the host suite replays all 141 twice.
   rest, as the archived cases name them), each named after its case ids, seed 0, digest unchanged and the drawing
   recovered or a typed failure shown (FR-R03G0910-005). Assert: no test sleeps or reads a clock; every case id
   F001 … F050 appears in exactly one test name or its list (`grep -o 'F0[0-9][0-9]'` count 50 distinct). Check:
-  `sim27-presenter`, `sim26-presenter` (T-029). Needs: T-024 (shell test types).
+  `sim27-presenter`, `sim26-presenter` (T-029). Needs: T-024 (shell test types). — Verified 2026-12-22: installed (agent F), kit references renamed to E's PolarShellTest (presenter-probe-sim27 exit 65, fixed); presenter-probe-sim27-2 exit 0, 30 tests in 2 suites; 50 distinct F-ids; sim27/sim26-presenter exit 0
 - [X] T-R03G0910-026 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassExperience` and
   `PolarWaveglassExperienceTests` gain `.product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
   condition: .when(platforms: [.iOS]))` (research R7); no target or product added. Install T-020, T-021 and T-023.
@@ -397,12 +397,12 @@ with no content shortfall; the host suite replays all 141 twice.
   `test_the_settings_have_the_presenter_run_and_the_package_part` in Phase Prism's shape (with
   `TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`). `--name regression-settings` (`python3 scripts/test_scripts.py
   PolarWaveglassRegressionTests`) exit 0, before any simulator run that uses the settings. Needs: T-014. — Verified 2026-12-22: settings in Phase Prism's shape (presenter run, PresenterMemory, package part, docstring R03-G09-10); PolarWaveglassRegressionTests gains EXPERIENCE/PRESENTER and the renamed settings test; regression-settings exit 0, ledger tree unchanged
-- [ ] T-R03G0910-029 [US1] (lead) Install T-024, T-025; in parallel `--name sim27-presenter` (`python3
+- [X] T-R03G0910-029 [US1] (lead) Install T-024, T-025; in parallel `--name sim27-presenter` (`python3
   scripts/polar_waveglass_regression.py --only sim27`) and `--name sim26-presenter` (`--only sim26`) exit 0 (the
   presenter run included); then alone `--name memory` (`--only memory`, isolated) exit 0. Assert: 0 failures; the
   forced-fallback test declares no probe; zero live GL objects after each close; growth < 2,097,152 bytes over 12
   cycles; the isolated footprint within 16 MB; no golden still or pin changes (`git status --short` lists none)
-  (SC-R03G0910-003). Needs: T-026, T-027, T-028, T-024, T-025.
+  (SC-R03G0910-003). Needs: T-026, T-027, T-028, T-024, T-025. — Verified 2026-12-22: sim27-presenter and sim26-presenter exit 0 (PASS incl. the presenter run), memory alone exit 0 (cycles within 0.3 MB of cycle 1, bound 16 MB; presenter growth < 2 MiB); git status lists no still or pin change
 - [ ] T-R03G0910-030 [US1] (lead) Link and register: `project.yml` gains `PolarWaveglassCore`,
   `PolarWaveglassScene`, `PolarWaveglassExperience` after the Phase Prism entries; `--name xcodegen` (`xcodegen
   generate`) exit 0; `ExperienceRegistry.swift`: the imports, `fileprivate static var polarWaveglass` (examples

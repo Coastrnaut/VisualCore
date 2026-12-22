@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/polar_waveglass_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/polar_waveglass_regression.py --only memory",
+  "elapsed_seconds": 29.823,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:08:34+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.memory.log",
+  "log_sha256": "cdfc43405c09fdfde7b7e05c404ca86c077f544bf1a4d7619ef72243e1ae3d4b",
+  "name": "memory",
+  "started": "2026-12-22T19:08:04+00:00",
+  "timed_out": false
+}
