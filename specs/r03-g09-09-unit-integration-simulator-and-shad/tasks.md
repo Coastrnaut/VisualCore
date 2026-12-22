@@ -360,26 +360,26 @@ nine commands.
   `--name sim26-all` (`PKG … --only-testing PolarWaveglassCoreTests PolarWaveglassSceneTests
   PolarWaveglassExperienceTests`, split by test class if a run nears 540 s) exit 0 (FR-R03G0909-010,
   SC-R03G0909-006). Needs: T-035. — Verified 2026-12-22: sim27-all and sim26-all exit 0 (Polar Core 218, Scene 45, Experience 146 tests on each runtime).
-- [ ] T-R03G0909-038 (lead) `--name ci-local-a` (`--filter
+- [X] T-R03G0909-038 (lead) `--name ci-local-a` (`--filter
   "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`), `--name ci-local-b` (`--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`) and `--name ci-local-c` (`--filter "PhasePrism|PolarWaveglass"`),
-  each `swift test --package-path Packages/ExperiencesRound03` in its own foreground call, exit 0. Needs: T-036.
-- [ ] T-R03G0909-039 (lead) VisualCore changed (R1, R2): `--name vc-host-all` (`swift test --package-path
+  each `swift test --package-path Packages/ExperiencesRound03` in its own foreground call, exit 0. Needs: T-036. — Verified 2026-12-22: ci-local-a, ci-local-b and ci-local-c (round-three CI groups, c holds PhasePrism|PolarWaveglass) exit 0.
+- [X] T-R03G0909-039 (lead) VisualCore changed (R1, R2): `--name vc-host-all` (`swift test --package-path
   Packages/VisualCore`) exit 0, and the seven-step reference regression in two chunks, `--name reference-1`
   (`python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim
   reference-clean`) and `--name reference-2` (`--only reference-test-anglerendering-ios27
-  reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`) exit 0. Needs: T-009.
+  reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`) exit 0. Needs: T-009. — Verified 2026-12-22: vc-host-all (swift test Packages/VisualCore) exit 0; reference-1 and reference-2 exit 0.
 - [X] T-R03G0909-040 (lead) The two non-adopters' manifests unchanged: `--name ripple-clockwork-package`
   (`r03-g02.ripple-clockwork`) and `--name harmonic-helix-package` (`r03-g01.harmonic-helix`) exit 0; Polar Waveglass
   has no manifest until R03-G09-10. Needs: T-017. — Verified 2026-12-22: ripple-clockwork-package and harmonic-helix-package exit 0 (untouched manifests; Polar Waveglass joins the package manifests at R03-G09-10).
-- [ ] T-R03G0909-041 (lead) `docs/automatedtesting.md`: the R03-G09-09 lesson (the copy check's lifts R1 and R2 and
+- [X] T-R03G0909-041 (lead) `docs/automatedtesting.md`: the R03-G09-09 lesson (the copy check's lifts R1 and R2 and
   their byte-equal adoption by six games proven by the adopters' simulator probe lines and re-recorded manifests; the
   44-pair coverage test; the 19 expanded shader pins; the observed `undo` checkpoint) and the Last-updated line.
-  Needs: T-037.
-- [ ] T-R03G0909-042 (lead) `README.md` R03-G09 row, totals and date (regression: 100 witnesses and re-solves, 21
+  Needs: T-037. — Verified 2026-12-22: docs/automatedtesting.md entry R03-G09-09 (regression, lifts R1/R2 proof, the #expect Comment lesson, script-test time) and header updated.
+- [X] T-R03G0909-042 (lead) `README.md` R03-G09 row, totals and date (regression: 100 witnesses and re-solves, 21
   golden frames, 19 shader pins, 44 parity pairs, 12-checkpoint session, 12 memory cycles; lifts R1, R2); then
   `--name docs` (`python3 scripts/validate_docs.py`) and `--name docs-steering` (`python3
-  scripts/validate_autocreator.py`) exit 0. Needs: T-041.
+  scripts/validate_autocreator.py`) exit 0. Needs: T-041. — Verified 2026-12-22: README R03-G09 row names R03-G09-09 with its spec link, totals 89 round-three features; docs and docs-steering exit 0.
 - [ ] T-R03G0909-043 [device] After ImplementationLock-100 (`guard-device` passes): frame time and memory at each of
   the four tiers on D1–D3 (SC-R03G0909-008). Do not update D3 from iPadOS 26.5. Not part of this gate's record.
 - [ ] T-R03G0909-044 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
