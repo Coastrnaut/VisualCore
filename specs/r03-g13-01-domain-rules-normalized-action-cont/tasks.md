@@ -141,8 +141,8 @@
     script's fingerprints, each followed by LF, is pinned ("RECORD" rule; FR-R03G1301-011 replay).
   - **Acceptance scenarios** US2 and US4 exactly as written (hue 11 + 1 is 0 and one move; pinned, unknown and bad
     direction refused; budget 9 spent refuses turns while undo works).
-  - **Commit outcomes:** solved after the 5-step witness (r0c0 +1 ×3, r0c2 −1 ×2); a failed commit that leaves play open with setting, moves and
-    history unchanged; a commit with the budget spent; a repeated commit with the same judgement; `impossible` on a
+  - **Commit outcomes:** solved after the 5-step witness (r0c0 +1 ×3, r0c2 −1 ×2); a failed commit that leaves
+    play open with setting, moves and history unchanged; a commit with the budget spent; a repeated commit with the same judgement; `impossible` on a
     `certifiedImpossible` level; a turn that closes a blooming flower is accepted (judged at commit only); a turn
     costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
