@@ -194,8 +194,8 @@
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-016).
 - [X] T-R03G1101-020 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
   and the README (the R03-G11 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: docs/automatedtesting.md entry and Last updated line, README R03-G11 row and package row; R03-G11-01.docs exit 0
-- [ ] T-R03G1101-021 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`
-  (split into the a/b/c parts if one run would pass 540 s).
+- [X] T-R03G1101-021 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`
+  (split into the a/b/c parts if one run would pass 540 s). — Verified 2026-12-22: three disjoint parts run alone, R03-G11-01.script-tests-a, -b and -c each exit 0
 - [ ] T-R03G1101-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
 
