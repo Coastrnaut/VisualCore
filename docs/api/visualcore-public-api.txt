@@ -2053,6 +2053,7 @@ VisualCoreMath | func | public func orbitCamera(at distance: Double, fovY: Doubl
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitBounds) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitViewBounds) -> OrbitCamera
 VisualCoreMath | func | public func overlaps(xRange: ClosedRange<Int>, yRange: ClosedRange<Int>) -> Bool
+VisualCoreMath | func | public func pairs(between a: Set<Int>, and b: Set<Int>) -> [CellPair]
 VisualCoreMath | func | public func panned(by delta: Vec2) -> PlaneViewport
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: OrbitViewBounds) -> OrbitCamera
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: ViewBounds2D) -> Camera2D
@@ -2267,6 +2268,7 @@ VisualCoreMath | init | public init(x: Int, y: Int, z: Int)
 VisualCoreMath | init | public init(x: [Harmonic], y: [Harmonic], z: [Harmonic]) throws(HarmonicError)
 VisualCoreMath | init | public init(zoomRange: ClosedRange<Double>, extent: Double)
 VisualCoreMath | init | public init?(_ rawValue: Int)
+VisualCoreMath | init | public init?(control: Int, direction: Int)
 VisualCoreMath | init | public init?(controlPoints: [Vec3], samplesPerSpan: Int = 64)
 VisualCoreMath | init | public init?(mode: Int, amplitude: Int, phase: Int)
 VisualCoreMath | init | public init?(origin: Vec2, direction: Vec2)
@@ -2294,9 +2296,11 @@ VisualCoreMath | let | public let center: Vec2
 VisualCoreMath | let | public let center: Vec3
 VisualCoreMath | let | public let centre: GridPoint
 VisualCoreMath | let | public let columns: Int
+VisualCoreMath | let | public let control: Int
 VisualCoreMath | let | public let controlPoints: [Vec3]
 VisualCoreMath | let | public let coveredFraction: Double
 VisualCoreMath | let | public let d: Int64
+VisualCoreMath | let | public let direction: Int
 VisualCoreMath | let | public let direction: Vec2
 VisualCoreMath | let | public let direction: Vec3
 VisualCoreMath | let | public let distance: Double
@@ -2454,6 +2458,7 @@ VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseSphere: Sendable, Hashable
 VisualCoreMath | struct | public struct CyclicOrderMatch: Sendable, Hashable
+VisualCoreMath | struct | public struct DialTurn: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct DriveTree: Sendable, Hashable
 VisualCoreMath | struct | public struct DrumTerm: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct EclipseBody: Sendable, Equatable

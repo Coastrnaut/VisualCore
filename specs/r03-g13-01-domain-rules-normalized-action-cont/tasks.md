@@ -50,25 +50,25 @@
 
 ## Phase 2: Foundational — the shared pair filter and dial step (blocks every story)
 
-- [ ] T-R03G1301-003 [P] Write tests first in
+- [X] T-R03G1301-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CellGridPairsBetweenTests.swift` (agent A, Swift Testing):
   `CellGrid.pairs(between:and:)` equals a brute-force filter written in the test (its own adjacency loop, not
   `pairs`) for every pair of subsets of the 2 × 2 grid and every pair of disjoint subsets of the 2 × 3 grid; order is
   `pairs` order and every pair is (smaller, larger); `a == b` gives exactly the pairs inside the set; swapping `a`
   and `b` gives the same list; cells −1 and `count` in a set are ignored; empty sets give an empty list; 300 subset
-  pairs of a 6 × 6 grid from the linear congruential sequence (seed 1) against the same filter.
-- [ ] T-R03G1301-004 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DialTurnTests.swift`
+  pairs of a 6 × 6 grid from the linear congruential sequence (seed 1) against the same filter. — Verified 2026-12-22: CellGridPairsBetweenTests (all 2x2 subset pairs, 729 disjoint 2x3 pairs, a == b, edges, 300 LCG pairs on 6x6 vs an independent filter) in R03-G13-01.host-math exit 0 (9 tests in 2 suites passed)
+- [X] T-R03G1301-004 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DialTurnTests.swift`
   (agent A): `DialTurn(control:direction:)` is non-nil exactly for directions +1 and −1 (0, 2, −2, `Int.min`,
   `Int.max` refused) and any control; equal values are equal and hash equal; a `JSONEncoder`/`JSONDecoder` round trip
-  keeps both fields; decoding `{"control":3,"direction":2}` throws `DecodingError.dataCorrupted`.
-- [ ] T-R03G1301-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CellGrid+Pairs.swift` and `DialTurn.swift`
+  keeps both fields; decoding `{"control":3,"direction":2}` throws `DecodingError.dataCorrupted`. — Verified 2026-12-22: DialTurnTests (only ±1 accepted, hash equality, JSON round trip, bad direction decodes to DecodingError.dataCorrupted) in R03-G13-01.host-math exit 0
+- [X] T-R03G1301-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CellGrid+Pairs.swift` and `DialTurn.swift`
   (agent A) following the contract, every declaration with `///` docs giving range, cost and determinism; integers
   only; no import beyond the module (`DialTurn` may import nothing but Swift). Check first that the names
   `pairs(between:and:)` and `DialTurn` are unused in VisualCore. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`.
-- [ ] T-R03G1301-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`. — Verified 2026-12-22: R03-G13-01.host-math exit 0 (9 tests in 2 suites); names unused before; no import beyond Swift and the module
+- [X] T-R03G1301-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `CellGrid.pairs(between:and:)` and `DialTurn` and its
-  members) and add their rows and a paragraph to `Packages/VisualCore/README.md`.
+  members) and add their rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-22: baseline +5 lines (pairs(between:and:), DialTurn and its members) only; R03-G13-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 
