@@ -299,8 +299,9 @@ tests pin the start and solution fingerprints and repeat the enumeration.
   (16 codes; data-model.md gives the rule of each).
 - **FR-R03G1001-004**: A seed's height MUST be the exact integer of the formula in "Product meaning" with the pinned
   table of decision 2 and the phase index of decision 3; the table MUST be derived from
-  `CyclicProfile.cosineTable(steps: 48, scale: 16)` and pinned by a test that compares all 48 entries; a seed on a
-  wall MUST have height 0.
+  `CyclicProfile.cosineTable(steps: 48, scale: 16)` and pinned by a test that compares all 48 entries; the table, the
+  phase index and the sample MUST come from one shared, game-free `VisualCoreMath` piece (`IntervalModes`, decided at
+  plan, research G1) with its own tests and API-baseline lines; a seed on a wall MUST have height 0.
 - **FR-R03G1001-005**: Mode distances MUST come from `RingTurns` (each mode dial a ring over its allowed list); wall
   distances MUST be the index difference on the allowed list (no wrap); the id check MUST use `CurriculumText.isSlug`.
 - **FR-R03G1001-006**: The readout MUST give every bed's boundaries, length and mode, every seed's bed (or the wall it
@@ -308,9 +309,10 @@ tests pin the start and solution fingerprints and repeat the enumeration.
   tested against an independent evaluation.
 - **FR-R03G1001-007**: The win predicate MUST hold when every seed's height lies in its socket and no thorn is
   brushed. It depends only on the setting. A prefix form MUST judge a partial setting (the dials decided so far, in
-  garden order): a seed whose bed and mode are both decided has an exact height, and a seed outside its socket (or
-  brushing a thorn) refutes the prefix, so the product search can prune; a seed whose bed is not yet fixed is never
-  refuted by the prefix.
+  garden order): a seed whose place is fixed (every wall from the left edge up to the first wall at or right of it is
+  decided, or all walls are) and whose bed's mode is decided has an exact height, and a seed outside its socket (or
+  brushing a thorn) refutes the prefix, so the product search can prune; a seed whose place or mode is not yet fixed
+  is never refuted by the prefix.
 - **FR-R03G1001-008**: Actions MUST be normalized into `StandingWaveGardenAction` (wall step, mode step, undo, redo,
   restart, commit) with a stable control id (`wall<i>.position`, `bed<j>.mode`), a tick and a direction ±1; rejections
   MUST carry a reason and a cue and leave the state unchanged; the controls are ordered in garden order (`bed0.mode`,
@@ -446,15 +448,15 @@ an existing game; the differences that make that impossible are:
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
 - CI runs the new target.
-- The VisualCore API baseline (only lines of a lifted helper added, if the plan lifts one) and documented-API checks
-  pass.
+- The VisualCore API baseline (only `IntervalModes` lines added) and documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
 
-- If the plan lifts a phase-index helper: `Packages/VisualCore/Sources/VisualCoreMath/<name>.swift` and its tests in
-  `Packages/VisualCore/Tests/VisualCoreMathTests/`, with the API baseline lines in `docs/api/visualcore-public-api.txt`.
+- The helper the plan lifts: `Packages/VisualCore/Sources/VisualCoreMath/IntervalModes.swift` and its tests in
+  `Packages/VisualCore/Tests/VisualCoreMathTests/IntervalModesTests.swift`, with the API baseline lines in
+  `docs/api/visualcore-public-api.txt`.
 - `Packages/ExperiencesRound03/Package.swift`: targets `StandingWaveGardenCore` and `StandingWaveGardenCoreTests`
   added.
 - `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenLevel.swift`: the level, its encoding,
@@ -468,7 +470,7 @@ an existing game; the differences that make that impossible are:
 - Tests in `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/` (level, field, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
 - `.github/workflows/ci.yml`: a round-three host job filter gains `StandingWaveGarden` if it filters by name.
-- `README.md`, `Packages/VisualCore/README.md` (if a helper is lifted) and `docs/automatedtesting.md`: the new target
+- `README.md`, `Packages/VisualCore/README.md` (the `IntervalModes` row) and `docs/automatedtesting.md`: the new target
   and its tests, updated with the gate record.
 
 ## Assumptions
