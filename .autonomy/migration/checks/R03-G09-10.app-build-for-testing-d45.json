@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--max-seconds",
+    "540",
+    "--action",
+    "build-for-testing",
+    "--log-name",
+    "pw-app-build-d45"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --max-seconds 540 --action build-for-testing --log-name pw-app-build-d45",
+  "elapsed_seconds": 48.128,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:09:52+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.app-build-for-testing-d45.log",
+  "log_sha256": "eb4a3c0c81e34c029a7b667b5ae3ddb235119b81b322edfa7675e665f87ca163",
+  "name": "app-build-for-testing-d45",
+  "started": "2026-12-22T19:09:04+00:00",
+  "timed_out": false
+}

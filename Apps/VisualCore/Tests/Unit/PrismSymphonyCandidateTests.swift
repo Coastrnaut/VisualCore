@@ -9,6 +9,8 @@
 // `.refused(.notEntitled)` as the purchase scenario `locked-without-entitlement` expects) and opens with it.
 // Modelled on `RippleClockworkCandidateTests` as written at R03-G02-10 (T-R03G0210-015), `AppModelTests`,
 // `EntitlementGateTests` and `ScenarioLaunch.purchase`. Bounded waits only (2 s in 10 ms steps).
+// R03-G09-10 T-R03G0910-016 (agent G): adopts the shared `CandidateRegistrationChecks` (research R2 D4); each
+// test method keeps its name and its assertions and messages word for word, made by one call on `subject`.
 import Foundation
 import PrismSymphonyScene
 import VisualCoreExperience
@@ -17,93 +19,35 @@ import VisualCoreStore
 import XCTest
 @testable import VisualCoreApp
 
+/// The app unit tests of Prism Symphony as an integrated premium experience: registration, catalog and
+/// entitlement.
 @MainActor
 final class PrismSymphonyCandidateTests: XCTestCase {
     /// The catalog id of Prism Symphony.
     private static let rawID = "r03-g03.prism-symphony"
-    /// The available experiences of the bundled catalog: every integrated one (53 since X-R03-G03: A01–A25,
-    /// R02-G01 … R02-G25 and R03-G01 … R03-G03; `AppModelTests` pins the number). The catalog test below also checks
-    /// it against the catalog's own flags.
-    private static var available: Int { ExperienceRegistry.all.count }
-    /// The scenarios of the registration's manifest: 9 standard, `full-playthrough`, `hero`, 80 acceptance, 50 fault.
-    private static let scenarioCount = 141
-
-    private func id() throws -> ExperienceID { try XCTUnwrap(ExperienceID(rawValue: Self.rawID)) }
-
-    private func bundled(_ name: String) throws -> Data {
-        try XCTUnwrap(AppEnvironment.bundled(name), "\(name).json missing")
-    }
-
-    /// The integrated registration.
-    private func candidate() throws -> ExperienceRegistration {
-        let id = try id()
-        return try XCTUnwrap(ExperienceRegistry.all.first { $0.id == id }, "Prism Symphony is integrated")
-    }
-
-    /// The real catalog and registry on `storage`, with `arguments`, through the debug launch (the candidates of
-    /// the registry by default), and with `store` as the store.
-    private func environment(_ storage: TestStorage, arguments: [String], store: FakeStoreClient) throws
-        -> AppEnvironment {
-        let base = storage.environment(catalog: try bundled("experiences"), categories: try bundled("categories"),
-                                       registry: ExperienceRegistry.all, arguments: arguments)
-        var environment = DebugLaunch.environment(base: base)
-        environment.storeClient = store
-        return environment
-    }
-
-    /// The catalog manifest of `environment`.
-    private func manifest(_ environment: AppEnvironment) throws -> CatalogManifest {
-        let categories = try CategoryList(data: try XCTUnwrap(environment.categoriesData))
-        return try CatalogManifest(data: try XCTUnwrap(environment.catalogData), categories: categories)
-    }
-
-    /// The entries of the bundled `experiences.json` whose `available` flag is true, read from the raw text.
-    private func flaggedAvailable() throws -> Int {
-        let object = try JSONSerialization.jsonObject(with: try bundled("experiences"))
-        let entries = try XCTUnwrap((object as? [String: Any])?["experiences"] as? [[String: Any]], "entries")
-        return entries.filter { ($0["available"] as? Bool) == true }.count
-    }
-
-    /// Waits, bounded (2 s in 10 ms steps), until `condition` holds.
-    private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<200 where !condition() { try? await Task.sleep(for: .milliseconds(10)) }
-    }
+    /// Prism Symphony as the shared checks name it (research R2 D4): integrated since X-R03-G03, opening ps-001,
+    /// 141 scenarios, its `schemaOneMigrationExample()`; no fresh-digest check (none in this file).
+    private static let subject = CandidateRegistrationChecks.Subject(
+        rawID: rawID, displayName: "Prism Symphony", gateCode: "X-R03-G03",
+        actionIDs: PrismSymphonyExperienceCore.actionIDs,
+        schemaVersion: PrismSymphonyExperienceCore.schemaVersion,
+        openingLevel: "ps-001", scenarioCount: 141, state: .integrated, checksCatalogFlags: true,
+        example: .migration { PrismSymphonyExperienceCore.schemaOneMigrationExample() },
+        freshDigest: nil)
 
     // MARK: Registration
 
     /// X-R03-G03: integrated, once in `all`, no longer a candidate, with opening seed 0, the core's controls and a
     /// schema-1 example (the migration check reports nothing missing for the earlier schema 1 of the schema-2 core).
     func testPrismSymphonyIsIntegratedWithItsExampleAndNotACandidate() async throws {
-        let id = try id()
-        XCTAssertEqual(ExperienceRegistry.all.filter { $0.id == id }.count, 1, "listed once")
-        XCTAssertFalse(ExperienceRegistry.candidates.map(\.id).contains(id), "no longer a candidate")
-        let registration = try candidate()
-        XCTAssertEqual(registration.openingSeed, 0, "seed 0 opens certified level ps-001")
-        XCTAssertEqual(registration.controls.map(\.id), PrismSymphonyExperienceCore.actionIDs)
-        XCTAssertEqual(PrismSymphonyExperienceCore.schemaVersion, 2)
-        let example = try XCTUnwrap(PrismSymphonyExperienceCore.schemaOneMigrationExample(), "the schema-1 example")
-        XCTAssertEqual(example.version, 1)
-        XCTAssertFalse(example.snapshot.isEmpty, "an encoded snapshot")
-        XCTAssertEqual(example.expectedDigest.count, 64, "a 64-digit digest")
-        let problems = await registration.migrationProblems()
-        XCTAssertEqual(problems, [], "every earlier schema has an example that restores to its digest")
+        try await CandidateRegistrationChecks.registration(Self.subject, in: self)
     }
 
     #if DEBUG
     /// The registration carries its scenario manifest (141 valid scenarios for its own id, a round-three game), so the
     /// verification runner can open it; it is one of the runner's targets.
     func testTheCandidateCarriesAValidScenarioManifest() throws {
-        let id = try id()
-        let registration = try candidate()
-        let manifest = try XCTUnwrap(registration.scenarioManifest, "a scenario manifest")
-        XCTAssertEqual(manifest.experience, id)
-        XCTAssertEqual(manifest.kind, .game)
-        XCTAssertEqual(manifest.round, 3)
-        XCTAssertEqual(manifest.scenarios.count, Self.scenarioCount)
-        XCTAssertEqual(Set(manifest.scenarios.map(\.name)).count, Self.scenarioCount, "unique names")
-        XCTAssertEqual(ScenarioManifestValidator.problems(manifest, controls: registration.controls,
-                                                          content: ContentRequirement()), [])
-        XCTAssertNotNil(ScenarioLaunch.targets(only: id)[id], "a runner target")
+        try CandidateRegistrationChecks.scenarioManifest(Self.subject, in: self)
     }
     #endif
 
@@ -113,35 +57,12 @@ final class PrismSymphonyCandidateTests: XCTestCase {
     /// experience is available (as the catalog's own flags say), the registry is `all` and the launcher shows its
     /// tile.
     func testWithoutTheCandidatesArgumentTheIntegratedAreAvailableWithPrismSymphony() throws {
-        let id = try id()
-        let storage = try TestStorage(self)
-        let environment = try environment(storage, arguments: [], store: FakeStoreClient())
-        let manifest = try manifest(environment)
-        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
-        XCTAssertEqual(manifest.experiences.first { $0.id == id }?.tier, .premium)
-        XCTAssertEqual(manifest.available.count, Self.available)
-        XCTAssertEqual(manifest.available.count, try flaggedAvailable(), "the catalog's own available flags")
-        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available since X-R03-G03")
-        XCTAssertEqual(environment.registry.map(\.id), ExperienceRegistry.all.map(\.id))
-        let model = AppModel(environment: environment)
-        XCTAssertTrue(model.shown.contains { $0.id == id }, "a tile")
-        XCTAssertEqual(model.shown.count, Self.available)
+        try CandidateRegistrationChecks.catalog(Self.subject, candidatesArgument: false, in: self)
     }
 
     /// With `-vcCandidates` (no candidates left) Prism Symphony stays available and registered once.
     func testTheCandidatesArgumentKeepsPrismSymphonyAvailableAndRegistered() throws {
-        let id = try id()
-        let storage = try TestStorage(self)
-        let environment = try environment(storage, arguments: [DebugLaunch.candidatesArgument],
-                                          store: FakeStoreClient())
-        let manifest = try manifest(environment)
-        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with -vcCandidates")
-        XCTAssertEqual(manifest.available.count, Self.available + ExperienceRegistry.candidates.count)
-        XCTAssertEqual(environment.registry.map(\.id),
-                       ExperienceRegistry.all.map(\.id) + ExperienceRegistry.candidates.map(\.id))
-        XCTAssertTrue(manifest.registryReport(registered: environment.registry.map(\.id)).isMatch)
-        let model = AppModel(environment: environment)
-        XCTAssertTrue(model.shown.contains { $0.id == id }, "a tile with -vcCandidates")
+        try CandidateRegistrationChecks.catalog(Self.subject, candidatesArgument: true, in: self)
     }
 
     // MARK: Entitlement
@@ -149,61 +70,17 @@ final class PrismSymphonyCandidateTests: XCTestCase {
     /// FR-R03G0310-011: the session refuses the premium open without the entitlement before anything is built
     /// (`.refused(.notEntitled)`, as `ScenarioLaunch.purchase` checks for `locked-without-entitlement`).
     func testTheSessionRefusesPrismSymphonyWithoutTheEntitlementAndBuildsNothing() async throws {
-        let id = try id()
-        let registration = try candidate()
-        let storage = try TestStorage(self)
-        let launch = storage.launch(id)
-        var built = 0
-        let request = ExperienceOpenRequest(id: id, seed: registration.openingSeed ?? 0, tier: .premium,
-                                            entitled: false) {
-            built += 1
-            return registration.make(launch)
-        }
-        let session = ExperienceSession()
-        let result = await session.open(request)
-        session.close()
-        XCTAssertEqual(result, .refused(.notEntitled))
-        XCTAssertEqual(built, 0, "nothing is built without the entitlement")
+        try await CandidateRegistrationChecks.refusedWithoutEntitlement(Self.subject, by: .session, in: self)
     }
 
     /// With `-vcCandidates` and a store that owns nothing, choosing Prism Symphony shows the paywall and opens
     /// nothing; the launch argument's open (not chosen) is refused silently.
     func testWithoutTheEntitlementTheModelRefusesPrismSymphony() async throws {
-        let id = try id()
-        let storage = try TestStorage(self)
-        let store = FakeStoreClient()
-        let model = AppModel(environment: try environment(storage, arguments: [DebugLaunch.candidatesArgument],
-                                                          store: store))
-        model.startStore()
-        await waitUntil { model.purchases.state == .free }
-        XCTAssertEqual(model.purchases.state, .free)
-        let silent = await model.open(id, chosen: false)
-        XCTAssertFalse(silent)
-        XCTAssertFalse(model.paywallShown, "the launch argument's open shows no paywall")
-        let chosen = await model.open(id)
-        XCTAssertFalse(chosen)
-        XCTAssertTrue(model.paywallShown, "choosing it shows the paywall")
-        XCTAssertNil(model.session.experience, "nothing opened")
-        XCTAssertEqual(model.route, .catalog)
+        try await CandidateRegistrationChecks.refusedWithoutEntitlement(Self.subject, by: .model, in: self)
     }
 
     /// With `-vcCandidates` and the premium entitlement Prism Symphony opens in the session and closes again.
     func testWithTheEntitlementPrismSymphonyOpens() async throws {
-        let id = try id()
-        let storage = try TestStorage(self)
-        let store = FakeStoreClient(entitlements: [FakeStoreClient.transaction()])
-        let model = AppModel(environment: try environment(storage, arguments: [DebugLaunch.candidatesArgument],
-                                                          store: store))
-        model.startStore()
-        await waitUntil { model.purchases.state.unlocksPremium }
-        XCTAssertTrue(model.purchases.state.unlocksPremium)
-        let opened = await model.open(id)
-        XCTAssertTrue(opened)
-        XCTAssertFalse(model.paywallShown)
-        XCTAssertEqual(model.route, .experience(id))
-        XCTAssertNotNil(model.session.experience)
-        model.closeExperience()
-        XCTAssertNil(model.session.experience)
-        XCTAssertEqual(model.route, .catalog)
+        try await CandidateRegistrationChecks.opensWithEntitlement(Self.subject, in: self)
     }
 }

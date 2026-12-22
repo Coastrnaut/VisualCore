@@ -252,39 +252,39 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
 - [X] T-R03G0910-014 (lead) All eight earlier manifests: `--name earlier-manifests-write` (`env
   UPDATE_SCENARIO_MANIFEST=1 R3 --filter EIGHT`) exit 0, then `--name earlier-manifests` (`git diff --exit-code --
   EIGHT-M`) exit 0. Assert: 0 bytes differ (SC-R03G0910-006). Needs: T-013. — Verified 2026-12-22: earlier-manifests-write and earlier-manifests (git diff --exit-code on the eight) exit 0, 0 bytes differ
-- [ ] T-R03G0910-015 [P] (agent G) `Apps/VisualCore/Tests/Unit/CandidateRegistrationChecks.swift` (new, D4):
+- [X] T-R03G0910-015 [P] (agent G) `Apps/VisualCore/Tests/Unit/CandidateRegistrationChecks.swift` (new, D4):
   `@MainActor enum CandidateRegistrationChecks` with `State`, `Subject` and the five checks of contracts/api.md
   (registration, scenario manifest under `#if DEBUG`, catalog with and without `-vcCandidates`, refusal without
   the entitlement, opening with it), each through `XCTAssert…` with the eight files' messages word for word and
   `.candidate` / `.integrated` branches where the files differ; messages built as `String` before the assert;
   header naming T-R03G0910-015 (agent G) and research R2 D4. Expected: T-016's adopters pass unchanged. Check:
-  T-019. Needs: T-004.
-- [ ] T-R03G0910-016 [P] (agent G) The eight `Apps/VisualCore/Tests/Unit/<Game>CandidateTests.swift` adopt D4
+  T-019. Needs: T-004. — Verified 2026-12-22: installed (agent G); app-build-for-testing-d45 exit 0; app-unit-adopters exit 0 with 56 tests (names unchanged: app-tests-after equals app-tests-before)
+- [X] T-R03G0910-016 [P] (agent G) The eight `Apps/VisualCore/Tests/Unit/<Game>CandidateTests.swift` adopt D4
   (`.integrated`): each of the 7 test methods keeps its name and becomes one call on the game's `Subject` (id,
   display name, X gate code, action ids, schema, opening level, 141 scenarios, schema-1 example, and the fresh
   digest only where the file checks it today: Phase Prism; nil for the other seven; the catalog-flags check stays
   off for Harmonic Helix, which has none). Assert (lead reads the diff): every assertion and message of the eight
   files is kept, none added or dropped; `grep -o -E 'func test[A-Za-z0-9_]+'` over the eight files is unchanged;
   no other app file changes.
-  Check: T-019. Needs: T-015 (types; drafted against the contract).
-- [ ] T-R03G0910-017 [P] (agent H) `Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift` (new, D5): `enum PuzzlePanelUI`
+  Check: T-019. Needs: T-015 (types; drafted against the contract). — Verified 2026-12-22: installed (agent G); app-build-for-testing-d45 exit 0; app-unit-adopters exit 0 with 56 tests (names unchanged: app-tests-after equals app-tests-before)
+- [X] T-R03G0910-017 [P] (agent H) `Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift` (new, D5): `enum PuzzlePanelUI`
   with `Panel` (prefix, tile id, status and message names) and the helper block of research R2 (`open`,
   `waitForFirstFrame`, `controlsList`, `reveal`, `button`, `commit`, `summary`, `statusText`, `messageText`,
   `guideText`, `solvedShown`, `wait`, `attachScreenshot`) with the eight files' waits and failure texts unchanged;
   buttons only, never a segmented picker or a timed drag; header naming T-R03G0910-017 (agent H). Expected: T-018's
-  adopters pass unchanged. Check: T-019. Needs: T-004.
-- [ ] T-R03G0910-018 [P] (agent H) The eight `Apps/VisualCore/Tests/UI/<Game>/<Game>UITests.swift` adopt D5: each
+  adopters pass unchanged. Check: T-019. Needs: T-004. — Verified 2026-12-22: installed (agent H); app-ui-adopters-a-2 and app-ui-adopters-b exit 0 with 4 tests each (names unchanged: app-tests-after equals app-tests-before)
+- [X] T-R03G0910-018 [P] (agent H) The eight `Apps/VisualCore/Tests/UI/<Game>/<Game>UITests.swift` adopt D5: each
   keeps its one test method, its name and its press plan; the helper block becomes calls on its `Panel`. Assert:
   the method names are unchanged (T-019's listing); every panel button identifier literal is unchanged (the lead
-  compares the quoted `<prefix>.` literals of each file before and after). Check: T-019. Needs: T-017.
-- [ ] T-R03G0910-019 (lead) Install T-015 … T-018; `--name xcodegen-d45` (`xcodegen generate`) exit 0 (two new app
+  compares the quoted `<prefix>.` literals of each file before and after). Check: T-019. Needs: T-017. — Verified 2026-12-22: installed (agent H); app-ui-adopters-a-2 and app-ui-adopters-b exit 0 with 4 tests each (names unchanged: app-tests-after equals app-tests-before)
+- [X] T-R03G0910-019 (lead) Install T-015 … T-018; `--name xcodegen-d45` (`xcodegen generate`) exit 0 (two new app
   test files); `--name app-build-for-testing-d45` (`APP --action build-for-testing --log-name pw-app-build-d45`)
   exit 0, its status read first; `--name app-unit-adopters` (`APP --action test-without-building --only-testing
   CAND8 --log-name pw-app-unit-d45`) exit 0 with 56 tests; `--name app-ui-adopters-a` (`UI-A`, `pw-app-ui-d45-a`)
   and `--name app-ui-adopters-b` (`UI-B`, `pw-app-ui-d45-b`) exit 0 with 4 tests each (one run-check per chunk
   key, `app-ui-adopters-<key>`, if a half nears 540 s); `--name app-tests-after`
   (T-004's grep) exit 0. Assert: the listing equals `app-tests-before` byte for byte and every count equals T-004's
-  (SC-R03G0910-006). Needs: T-015 … T-018.
+  (SC-R03G0910-006). Needs: T-015 … T-018. — Verified 2026-12-22: xcodegen-d45 and app-build-for-testing-d45 exit 0 (status read first); app-unit-adopters exit 0, 56 tests; app-ui-adopters-b exit 0, 4 tests; app-ui-adopters-a exit 1 (SimRenderServer, CoreSimulator's host render service, segfaulted 5 s into Ripple Clockwork's test; runner restarted with 0 tests), rerun app-ui-adopters-a-2 exit 0, 4 tests; app-tests-after listing equal to app-tests-before (only the log's start time differs)
 
 **Checkpoint**: D1 … D5 shared, D1 … D3 documented and baselined; Phase Prism adopted with an identical manifest,
 names, texts and probes on both runtimes; the eight manifests identical; the eight games' app tests unchanged in

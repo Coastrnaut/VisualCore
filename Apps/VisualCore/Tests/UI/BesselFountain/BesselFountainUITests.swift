@@ -34,6 +34,11 @@
 // found either as the bare identifier or as the last part of a prefixed `….<name>` form, so either naming works.
 // Short bounded waits; the test stays under 90 s apart from the launch. System accessibility audits wait for the
 // device campaign (owner ruling of 2026-11-13). Simulator evidence only, never device evidence.
+//
+// R03-G09-10 T-R03G0910-018 (agent H): the helper block (launch and tile tap, first frame, panel reveal, buttons,
+// presses, Check, the solved reading, the screenshot) is the shared `PuzzlePanelUI` (lift D5, `PuzzlePanelUI.swift`)
+// on this file's `panel`; the test method, the press plan, the panel identifiers, the waits and the failure texts are
+// unchanged.
 import Foundation
 import XCTest
 
@@ -103,15 +108,6 @@ enum BF {
     static let solvedWord = "Solved"
     /// The feedback sentence of a solved commit (`FountainGuideFeedback.solvedSentence`).
     static let solvedSentence = "Every crown is reached and no lid is touched: the fountain rises."
-    /// The longest a single check waits.
-    static let shortWait: TimeInterval = 5
-    /// The most taps of one button for one step, lost taps included.
-    static let maxTaps = 3
-    /// The most scrolls of the catalog to reach the tile (the seventh premium tile, after the 50 free ones, Harmonic
-    /// Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago, Color Alchemy Spires and Gradient Locksmith),
-    /// and the most drags of the controls to reach a button.
-    static let maxScrolls = 40
-    static let maxDrags = 12
 
     /// The panel name of the picker button of slot `slot`.
     static func choose(_ slot: Int) -> String { "bf.choose.\(slot)" }
@@ -157,190 +153,53 @@ enum BF {
         return presses
     }
 
-    /// The control `name` of the panel, of any element type: the bare identifier or a prefixed form.
-    @MainActor
-    static func control(_ app: XCUIApplication, _ name: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier == %@ OR identifier ENDSWITH %@", name, "." + name))
-            .firstMatch
-    }
-
-    /// The value of `target` as text, else its label, else "" when it is not there.
-    @MainActor
-    static func reading(_ target: XCUIElement) -> String {
-        guard target.exists else { return "" }
-        if let value = target.value as? String, !value.isEmpty { return value }
-        return target.label
-    }
+    /// The panel of this test for the shared helper `PuzzlePanelUI` (D5): the Bessel Fountain tile (the seventh premium
+    /// tile, after the 50 free ones), Check, the status, the message line, the moves line, the guide sentence and the
+    /// solved texts above.
+    static let panel = PuzzlePanelUI.Panel(
+        naming: .scaffold, prefix: "bf.", experienceID: experienceID, displayName: "Bessel Fountain",
+        commitName: commitName, statusName: statusName, messageName: messageName, movesName: movesName,
+        guideTextID: guideTextID, solvedSentence: solvedSentence, solvedWord: solvedWord)
 
     /// The canvas summary (the presenter's description), or "".
     @MainActor
-    static func summary(_ app: XCUIApplication) -> String {
-        let canvas = element(app, VC.canvas)
-        return canvas.exists ? canvas.label : ""
-    }
+    static func summary(_ app: XCUIApplication) -> String { PuzzlePanelUI.summary(app) }
 
     /// The status text, or "".
     @MainActor
-    static func statusText(_ app: XCUIApplication) -> String { reading(control(app, statusName)) }
-
-    /// The message line, or "".
-    @MainActor
-    static func messageText(_ app: XCUIApplication) -> String { reading(control(app, messageName)) }
-
-    /// The guide sentence, or "".
-    @MainActor
-    static func guideText(_ app: XCUIApplication) -> String {
-        let text = element(app, guideTextID)
-        return text.exists ? text.label : ""
-    }
+    static func statusText(_ app: XCUIApplication) -> String { PuzzlePanelUI.statusText(app, panel) }
 
     /// Whether the status says "Solved" or the solved sentence shows in the message line, the guide or the canvas
     /// summary.
     @MainActor
-    static func solvedShown(_ app: XCUIApplication) -> Bool {
-        statusText(app).contains(solvedWord) || messageText(app).contains(solvedSentence)
-            || guideText(app).contains(solvedSentence) || summary(app).contains(solvedSentence)
-    }
+    static func solvedShown(_ app: XCUIApplication) -> Bool { PuzzlePanelUI.solvedShown(app, panel) }
 
-    /// Waits until `condition` holds, polling every 0.2 s up to `timeout`; true when it does.
-    @MainActor
-    static func wait(_ timeout: TimeInterval = BF.shortWait, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition(), Date() < deadline { usleep(200_000) }
-        return condition()
-    }
-
-    /// Launches a fresh app, taps the Bessel Fountain tile (closing a paywall that shows before the store answered)
-    /// and waits for the first frame.
+    /// Launches a fresh app, taps the Bessel Fountain tile (closing a paywall that shows before the store answered) and
+    /// waits for the first frame.
     @MainActor
     static func open(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
-        let app = launchApp(arguments: fresh)
-        waitFor(element(app, "vc.route.catalog"), timeout: VC.firstWait, file: file, line: line)
-        let tile = element(app, VC.tilePrefix + experienceID)
-        for _ in 0..<maxScrolls where !(tile.exists && tile.isHittable) { scrollCatalog(app) }
-        XCTAssertTrue(tile.exists && tile.isHittable, "the Bessel Fountain tile is shown with -vcCandidates",
-                      file: file, line: line)
-        let route = element(app, "vc.route.experience")
-        let paywall = element(app, "vc.paywall")
-        var taps = 0
-        while !route.exists, taps < maxTaps {
-            tile.tap()
-            taps += 1
-            _ = wait { route.exists || paywall.exists }
-            if paywall.exists {
-                // The store had not answered yet: close the paywall and tap again (the entitlement is owned).
-                let close = element(app, "vc.paywall.close")
-                if close.exists { close.tap() }
-                _ = waitUntilGone(paywall, timeout: shortWait)
-                usleep(500_000)
-            }
-        }
-        waitFor(route, timeout: VC.wait, "the premium candidate opens with the entitlement", file: file, line: line)
-        waitForFirstFrame(app, file: file, line: line)
-        return app
+        PuzzlePanelUI.open(panel, arguments: fresh, file: file, line: line)
     }
 
-    /// Waits for the first frame: the canvas exists, the preparation view is gone, no failure view shows and the
-    /// canvas carries the presenter's summary.
-    @MainActor
-    static func waitForFirstFrame(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        waitFor(element(app, VC.canvas), timeout: VC.firstWait, "the canvas appears", file: file, line: line)
-        XCTAssertTrue(waitUntilGone(element(app, "session.preparing"), timeout: VC.wait),
-                      "the preparation ends", file: file, line: line)
-        XCTAssertFalse(element(app, "session.failure").exists, "no failure view", file: file, line: line)
-        XCTAssertTrue(wait(VC.wait) { !summary(app).isEmpty && summary(app) != experienceID },
-                      "the canvas is labelled with the summary: '\(summary(app))'", file: file, line: line)
-    }
-
-    /// The scroll view that holds the panel below the canvas.
-    @MainActor
-    static func controlsList(_ app: XCUIApplication) -> XCUIElement {
-        app.scrollViews.containing(NSPredicate(format: "identifier BEGINSWITH %@ OR identifier CONTAINS %@",
-                                               "bf.", ".bf.")).firstMatch
-    }
-
-    /// Scrolls the panel with slow drags near its left edge until `target` can be tapped, at most `maxDrags`; true
-    /// when it can.
-    @MainActor
-    @discardableResult
-    static func reveal(_ app: XCUIApplication, _ target: XCUIElement, file: StaticString = #filePath,
-                       line: UInt = #line) -> Bool {
-        var drags = 0
-        while target.exists, !target.isHittable, drags < maxDrags {
-            let list = controlsList(app)
-            let area = list.exists ? list : app.windows.firstMatch
-            let up = target.frame.midY > area.frame.midY
-            let start = area.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: up ? 0.7 : 0.3))
-                .withOffset(CGVector(dx: 8, dy: 0))
-            let end = area.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: up ? 0.3 : 0.7))
-                .withOffset(CGVector(dx: 8, dy: 0))
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
-            drags += 1
-        }
-        let shown = target.exists && target.isHittable
-        XCTAssertTrue(shown, "not reached by scrolling the panel: \(target)", file: file, line: line)
-        return shown
-    }
-
-    /// The panel button `name`, waited for and scrolled into view; nil when it is not there.
-    @MainActor
-    static func button(_ app: XCUIApplication, _ name: String, file: StaticString = #filePath,
-                       line: UInt = #line) -> XCUIElement? {
-        let target = control(app, name)
-        guard target.exists || waitFor(target, timeout: shortWait, "\(name) is there", file: file, line: line),
-              reveal(app, target, file: file, line: line) else { return nil }
-        return target
-    }
-
-    /// What `press` is watched by: its reading when the panel has one, else the moves line, else the canvas summary.
-    @MainActor
-    static func watched(_ app: XCUIApplication, _ press: Press) -> String {
-        let shown = control(app, press.reading)
-        if shown.exists { return reading(shown) }
-        let moves = control(app, movesName)
-        return moves.exists ? reading(moves) : summary(app)
-    }
-
-    /// Plays one panel press: the button is tapped until its watched text (see ``watched(_:_:)``) moves, at most
-    /// `maxTaps` taps and never once it moved; true when it moved.
+    /// Plays one panel press: the button is tapped until its reading (or, without one, the moves line, else the canvas
+    /// summary) moves, at most 3 taps and never once it moved; true when it moved.
     @MainActor
     static func press(_ app: XCUIApplication, _ press: Press, file: StaticString = #filePath,
                       line: UInt = #line) -> Bool {
-        guard let target = button(app, press.button, file: file, line: line) else { return false }
-        let before = watched(app, press)
-        var taps = 0
-        var moved = false
-        while !moved, taps < maxTaps {
-            target.tap()
-            taps += 1
-            moved = wait { watched(app, press) != before }
-        }
-        XCTAssertTrue(moved, "\(press.what) (\(press.button)) moved nothing in \(taps) taps", file: file, line: line)
-        return moved
+        PuzzlePanelUI.press(app, panel, button: press.button, reading: press.reading,
+                            what: press.what, file: file, line: line)
     }
 
-    /// Taps Check until the level reads solved, at most `maxTaps` taps (a commit after the solve is refused and
-    /// changes nothing); true when it does.
+    /// Taps Check until the level reads solved, at most 3 taps (a commit after the solve is refused and changes
+    /// nothing); true when it does.
     @MainActor
     static func commit(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> Bool {
-        guard let target = button(app, commitName, file: file, line: line) else { return false }
-        var taps = 0
-        var solved = false
-        while !solved, taps < maxTaps {
-            target.tap()
-            taps += 1
-            solved = wait { solvedShown(app) }
-        }
-        return solved
+        PuzzlePanelUI.commit(app, panel, file: file, line: line)
     }
 
     /// Adds a screenshot that is kept with the result.
     @MainActor
     static func attachScreenshot(_ app: XCUIApplication, named name: String, to test: XCTestCase) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        test.add(shot)
+        PuzzlePanelUI.attachScreenshot(app, named: name, to: test)
     }
 }
