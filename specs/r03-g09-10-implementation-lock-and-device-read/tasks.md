@@ -152,13 +152,13 @@
   `--name pp-manifest-before` (`shasum -a 256 Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`) exit 0,
   its digest kept as D1's byte-identity reference. Assert: `git status --short` is empty after the runs (no manifest
   rewritten). Do not rerun on an unchanged commit. Fixture: the committed manifests. Needs: T-001. — Verified 2026-12-22: baseline, scenarios-before (eight scenario suites passed), pp-manifest-before exit_code 0; git status showed no manifest change
-- [ ] T-R03G0910-003 (lead) D2 and D3 reference and Phase Prism's probes, while agents draft: `--name
+- [X] T-R03G0910-003 (lead) D2 and D3 reference and Phase Prism's probes, while agents draft: `--name
   pp-scenario-texts-before` (`grep -n -E '@Test|#expect|Issue\.record'
   Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift`) exit 0, its output kept;
   in parallel `--name adopters-before-sim27` (`PKG --destination sim-27.2 --result-name g0910-adopters-before-sim27
   --only-testing PPP`) and `--name adopters-before-sim26` (`sim-26.5`, `g0910-adopters-before-sim26`) exit 0.
   Assert: the sorted `PROBE` lines and the test counts of each runtime are kept as T-013's references; `git status
-  --short` empty. Fixture: seed 0, pp-001. Needs: T-001.
+  --short` empty. Fixture: seed 0, pp-001. Needs: T-001. — Verified 2026-12-22: pp-scenario-texts-before, adopters-before-sim27 and adopters-before-sim26 exit_code 0, 29 tests and 4 PROBE lines on each runtime; git status clean
 - [ ] T-R03G0910-004 (lead) D4 and D5 reference (test names and counts before), after T-003's simulator runs end
   (one app lane; `pgrep -fl xcodebuild` empty): `--name app-tests-before` (`grep -o
   -E 'func test[A-Za-z0-9_]+' APP16`) exit 0 with 64 lines (7 per candidate file, 1 per UI file); `--name
@@ -175,7 +175,7 @@
 **Purpose**: research R2. Polar's scenarios use D1, its scenario tests D2 and D3, its candidate test D4, its UI test
 D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
 
-- [ ] T-R03G0910-005 [P] (agent B) `ScenarioScriptOpenTests.swift` (new; write first), Swift Testing on a private
+- [X] T-R03G0910-005 [P] (agent B) `ScenarioScriptOpenTests.swift` (new; write first), Swift Testing on a private
   test counter core whose non-solving `play.commit` is accepted, leaves `outcome == nil` and an open failed-commit
   state, and whose move past the budget is refused with a literal code: `failOpenOnFirstUnsolvedPair` played next
   to a verbatim copy of Phase Prism's former `fail()` (lines 485–505, written in the test) gives equal entries,
@@ -183,15 +183,15 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   failing path marks the script broken and `manifest(for:)` nil: not at start, start solved, no qualifying pair
   (nothing sent), a refused alternation, a commit that ends the level, a commit not left open, a final refusal
   with another code. Never expects `level-failed`. Fails if a step count, an entry or the order differs from the
-  copy. Fixture: literals, seed 0. Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0910-006 [P] (agent B) `ScenarioScript+Open.swift` (new): `extension ScenarioScript` with `public
+  copy. Fixture: literals, seed 0. Check: `shared-host` (T-009). Needs: T-001. — Verified 2026-12-22: installed from agent drafts; shared-host-2 exit 0 (ScenarioScriptOpenTests and ArchivedScenarioChecksOpenTests passed; the D1 test core now records the engine's full rule codes, ActionRejection.rule(code:).code, as Phase Prism's budget code is)
+- [X] T-R03G0910-006 [P] (agent B) `ScenarioScript+Open.swift` (new): `extension ScenarioScript` with `public
   mutating func failOpenOnFirstUnsolvedPair` exactly as contracts/api.md D1 (C5 `firstUnsolvedPair` pick, S2
   `sendAlternating(…, count: remaining, firstSteps: 1)`, `play.commit` 1 step later accepted with `leftOpen(core)`
   and no outcome, the pair's move 1 step later refused with exactly `exhaustedCode`); header naming R03-G09-10
   T-R03G0910-006 (agent B), research R2 and the replaced range (PP Scenarios 485–505); `///` with cost and
   determinism; under `DEBUG || VISUALCORE_AUTOMATION` as `ScenarioScript+Pairs.swift`. Expected: T-005 passes.
-  Check: `shared-host` (T-009). Needs: T-001.
-- [ ] T-R03G0910-007 [P] (agent C) `ArchivedScenarioChecksOpenTests.swift` (new; write first) on
+  Check: `shared-host` (T-009). Needs: T-001. — Verified 2026-12-22: installed from agent drafts; shared-host-2 exit 0 (ScenarioScriptOpenTests and ArchivedScenarioChecksOpenTests passed; the D1 test core now records the engine's full rule codes, ActionRejection.rule(code:).code, as Phase Prism's budget code is)
+- [X] T-R03G0910-007 [P] (agent C) `ArchivedScenarioChecksOpenTests.swift` (new; write first) on
   `ArchivedScenarioChecks<CounterGame>` with literal manifests built in loops: `openFailureRows` passes seven
   open Failure rows as `(7, [])`, and each of PP's texts appears exactly once when planted ("<name> missing",
   "<name> outcome <o>, expected none", "<name> expects level-failed", "<name> commit refused: <r>", "<name> has no
@@ -201,23 +201,23 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   at least <k>", "<name> injection <i>: <control> <values>", "<name> injection <i> <result>, expected <code>" and
   "<name> declares an outcome after its injections" exactly when planted. Fails if a missing scenario passes, a
   text changes by one byte or a problem is reported twice. Fixture: literals. Check: `shared-host` (T-009).
-  Needs: T-001.
-- [ ] T-R03G0910-008 [P] (agent C) `ArchivedScenarioChecks+Open.swift` (new): `extension ArchivedScenarioChecks`
+  Needs: T-001. — Verified 2026-12-22: installed from agent drafts; shared-host-2 exit 0 (ScenarioScriptOpenTests and ArchivedScenarioChecksOpenTests passed; the D1 test core now records the engine's full rule codes, ActionRejection.rule(code:).code, as Phase Prism's budget code is)
+- [X] T-R03G0910-008 [P] (agent C) `ArchivedScenarioChecks+Open.swift` (new): `extension ArchivedScenarioChecks`
   with `openFailureRows(_:condition:moveControls:exhaustedCode:)` (default condition "Failure") and
   `injectionResults(_:counts:judge:)` exactly as contracts/api.md D2/D3, PP's issue texts word for word; header
   naming T-R03G0910-008 (agent C) and PP ScenarioTests 213–262 and 265–328; `///` with cost and determinism;
   guarded `DEBUG || VISUALCORE_AUTOMATION` as its neighbours. Expected: T-007 passes. Check: `shared-host` (T-009).
-  Needs: T-001.
-- [ ] T-R03G0910-009 (lead) Install T-005 … T-008. `--name shared-host` (`swift test --package-path
+  Needs: T-001. — Verified 2026-12-22: installed from agent drafts; shared-host-2 exit 0 (ScenarioScriptOpenTests and ArchivedScenarioChecksOpenTests passed; the D1 test core now records the engine's full rule codes, ActionRejection.rule(code:).code, as Phase Prism's budget code is)
+- [X] T-R03G0910-009 (lead) Install T-005 … T-008. `--name shared-host` (`swift test --package-path
   Packages/VisualCore --filter
   'ScenarioScriptOpen|ArchivedScenarioChecksOpen|ArchivedScenarioChecks|ScenarioScriptOrder|ScenarioScriptPairs'`)
   exit 0 with `ScenarioScriptOpenTests` and `ArchivedScenarioChecksOpenTests` listed among the passed and the
-  existing suites unchanged in count. Needs: T-005 … T-008.
-- [ ] T-R03G0910-010 (lead) API and docs of D1 … D3: `python3 scripts/check_public_api.py --update`, then `--name
+  existing suites unchanged in count. Needs: T-005 … T-008. — Verified 2026-12-22: shared-host-2 exit 0, 47 XCTest and 41 Swift Testing tests passed, both new suites listed; shared-host (exit 1) failed on the test core's short rule codes, fixed in the test
+- [X] T-R03G0910-010 (lead) API and docs of D1 … D3: `python3 scripts/check_public_api.py --update`, then `--name
   api-baseline` (`python3 scripts/check_public_api.py`) exit 0 with only the D1 … D3 lines added to
   `docs/api/visualcore-public-api.txt` (`git diff` adds lines only); `--name api-documented` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) exit 0; `--name vc-host` (`swift test
-  --package-path Packages/VisualCore`) exit 0 in its own call. Commit the baseline with the lifts. Needs: T-009.
+  --package-path Packages/VisualCore`) exit 0 in its own call. Commit the baseline with the lifts. Needs: T-009. — Verified 2026-12-22: check_public_api --update added 3 lines only (D1, D2, D3); api-baseline, api-documented and vc-host (full VisualCore package, every Swift Testing and XCTest run passed) exit 0
 - [ ] T-R03G0910-011 [P] (agent B) Phase Prism adopts D1: in `PhasePrism/Scene/PhasePrismScenarios.swift` the body
   of `fail()` (485–505) becomes one `failOpenOnFirstUnsolvedPair` call with PP's pairs, `solvesAfter`, `command`,
   remaining count, `leftOpen` (`PrismPlayState.outcome` is `.failedCommit`) and

@@ -796,6 +796,7 @@ VisualCoreExperience | func | public mutating func fail(_ failure: ExperienceFai
 VisualCoreExperience | func | public mutating func fail(_ failure: ExperienceFailure) -> Bool
 VisualCoreExperience | func | public mutating func failByPatterns(control: String, prefix: [Double], patterns: [[Double]], budget: Int,
 VisualCoreExperience | func | public mutating func failOnFirstUnsolvedPair<Move>(_ pairs: [(move: Move, back: Move)], atStart: Bool,
+VisualCoreExperience | func | public mutating func failOpenOnFirstUnsolvedPair<Move>(_ pairs: [(move: Move, back: Move)], atStart: Bool,
 VisualCoreExperience | func | public mutating func finishDeactivation(gpu: GPUResourceCounts? = nil) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func follow(_ progress: LevelProgress<Text.Rules>)
 VisualCoreExperience | func | public mutating func handle(_ action: ExperienceAction) -> ActionResult
@@ -5828,6 +5829,7 @@ VisualCoreTestSupport | func | public static func highlightReadback(leaked: Int,
 VisualCoreTestSupport | func | public static func hue(_ c: SIMD3<Double>) -> Double?
 VisualCoreTestSupport | func | public static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func inUnitRange(_ c: SIMD3<Double>) -> Bool
+VisualCoreTestSupport | func | public static func injectionResults(_ manifest: ScenarioManifest, counts: [String: Int],
 VisualCoreTestSupport | func | public static func inspect(pixels: [UInt8], width: Int, height: Int, grid: Int,
 VisualCoreTestSupport | func | public static func isDarkBackdropPair(_ probes: [String: String]) -> Bool
 VisualCoreTestSupport | func | public static func isDigest(_ text: String) -> Bool
@@ -5855,6 +5857,7 @@ VisualCoreTestSupport | func | public static func namingProblems(wanted: Set<Str
 VisualCoreTestSupport | func | public static func normal(_ x: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func normalized(_ v: SIMD3<Double>, zeroBelow: Double? = nil) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func notIsolatedLine(name: String) -> String
+VisualCoreTestSupport | func | public static func openFailureRows(_ manifest: ScenarioManifest, condition: String = "Failure",
 VisualCoreTestSupport | func | public static func pair(slot: Int, tier: Int, tierCount: Int) -> Int
 VisualCoreTestSupport | func | public static func pair<Catalog: RegressionCurriculum>(_ altered: Catalog.Entry, _ untouched: Catalog.Entry,
 VisualCoreTestSupport | func | public static func pairs<Case>(_ cases: [Case], tierCount: Int, slot: (Case) -> Int?,

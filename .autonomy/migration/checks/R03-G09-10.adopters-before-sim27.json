@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0910-adopters-before-sim27",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismPresenterTests",
+    "PhasePrismExperienceTests/PhasePrismFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0910-adopters-before-sim27 --only-testing PhasePrismExperienceTests/PhasePrismPresenterTests PhasePrismExperienceTests/PhasePrismFaultTests",
+  "elapsed_seconds": 37.377,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:26:54+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.adopters-before-sim27.log",
+  "log_sha256": "959a6604595d611a4c04595b46713a5d6ffc8627f6e061a8079e549372626098",
+  "name": "adopters-before-sim27",
+  "started": "2026-12-22T18:26:17+00:00",
+  "timed_out": false
+}
