@@ -127,6 +127,36 @@ draws the beds as rippling 3D membranes with glowing crest lines and the seeds r
 10. **Settings bound.** A level has at most 1,000,000 settings (the product of the adjustable dials' list sizes),
     inside the shared `FairnessBudget.maxNodes`; larger levels are refused at load.
 
+## Clarifications
+
+### Session 2026-12-22
+
+All five questions were answered autonomously with the recommended option (owner delegation); rendering, persistence,
+catalog, camera and gesture questions belong to R03-G10-03 … 08 and are not decided here.
+
+- Q: Is a seed standing on a wall reported differently from a seed that sits on a node inside a bed? → A: No. Both
+  have height 0 and fail as `seedOutsideSocket` with height 0 when 0 is outside the socket; the readout tells them
+  apart (a seed on a wall names the wall, a seed in a bed names the bed). Rejected: a separate failure `seedOnWall`
+  (a 17th reason in the judgement order for a case whose height, and so whose verdict, is the same).
+- Q: Does a wall dial wrap from its last allowed position to its first? → A: No, it stops; a step past either end is
+  refused (`wallStop`, cue `stopWall`). A wall jumping across the garden is no physical boundary move. With wrapping,
+  the fixture's shortest (4) and the repaired counterexample 1's (3) would be unchanged (checked by enumeration on
+  2026-12-22), so no pinned count depends on this choice. Rejected: wrapping walls (as mode dials do).
+- Q: What are the stable control ids and their order? → A: `bed<j>.mode` and `wall<i>.position`, in garden order
+  from left to right: `bed0.mode`, `wall0.position`, `bed1.mode`, `wall1.position`, …, the last bed's mode. The same
+  order is the product search's variable order and, later, the focus order. In this order a seed left of a decided
+  wall has a decided bed and mode, so the prefix judgement of FR-R03G1001-007 prunes as early as possible. Rejected:
+  all walls first, then all modes (no seed's height is known until every wall is decided), and a flat dial index
+  (meaningless to VoiceOver and to replay logs).
+- Q: Is a level with no adjustable dial valid? → A: Yes, at load: it has exactly one setting and its judgement is
+  fixed; only `certifiedImpossible: true` is refused for it (`impossibleFlag`). Whether such a level ships (for example
+  as a tutorial view) is the compiler's decision in R03-G10-03. Rejected: refusing it at load (the kernel would decide
+  curriculum).
+- Q: Are solutions counted by setting or by distinct seed heights? → A: By setting. Two settings that give every seed
+  the same height are two solutions, so such a level is non-unique through the certificate's solution count and
+  refused by R03-G10-03. Rejected: counting distinct heights (the player would see two wall and mode positions that
+  both win while the level claims one).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned garden that loads the same everywhere (Priority: P1)
@@ -278,13 +308,14 @@ tests pin the start and solution fingerprints and repeat the enumeration.
   tested against an independent evaluation.
 - **FR-R03G1001-007**: The win predicate MUST hold when every seed's height lies in its socket and no thorn is
   brushed. It depends only on the setting. A prefix form MUST judge a partial setting (the dials decided so far, in
-  control order): a seed whose bed and mode are both decided has an exact height, and a seed outside its socket (or
+  garden order): a seed whose bed and mode are both decided has an exact height, and a seed outside its socket (or
   brushing a thorn) refutes the prefix, so the product search can prune; a seed whose bed is not yet fixed is never
   refuted by the prefix.
 - **FR-R03G1001-008**: Actions MUST be normalized into `StandingWaveGardenAction` (wall step, mode step, undo, redo,
   restart, commit) with a stable control id (`wall<i>.position`, `bed<j>.mode`), a tick and a direction ±1; rejections
-  MUST carry a reason and a cue and leave the state unchanged. A step is never refused for what the new garden misses
-  or brushes; sockets and thorns are judged at commit only.
+  MUST carry a reason and a cue and leave the state unchanged; the controls are ordered in garden order (`bed0.mode`,
+  `wall0.position`, `bed1.mode`, …). A step is never refused for what the new garden misses or brushes; sockets and
+  thorns are judged at commit only.
 - **FR-R03G1001-009**: Play MUST provide undo and redo by snapshot (every wall's position, every bed's mode and the
   moves spent), an undoable restart to the level's start that resets the moves to 0, and a budget check before any
   dial step only; every accepted dial step and every restart clears the redo stack; a failed commit MUST leave play
