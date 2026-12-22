@@ -312,7 +312,7 @@ parity suites on sim-27.2 and sim-26.5.
 
 **Goal**: 12 cycles inside 16 MB and 0 live GPU parts. **Independent test**: the memory suite alone.
 
-- [ ] T-R03G0909-031 [P] [US4] (agent G) `ExperienceTests/PolarWaveglassMemoryTests.swift`: 12 cycles through
+- [X] T-R03G0909-031 [P] [US4] (agent G) `ExperienceTests/PolarWaveglassMemoryTests.swift`: 12 cycles through
   `PuzzleMemoryCycles.run` in the `FootprintCycles.recordMessages` frame: prepare (seed 0, pw-001, tier 0), the lit
   drawing (`PolarWaveglassLitDrawing(level:setting:look:palette:…)` with the palette of pw-001's curriculum entry,
   beat 0, framing camera, `#expect(drawing.look.tier == core.qualityTier)`) then the geometry drawing
@@ -321,10 +321,10 @@ parity suites on sim-27.2 and sim-26.5.
   warning and each close and the drawings' failure reasons nil; print `PROBE memory cycle=<n> footprint=<bytes>`; the
   bound 16 × 1,048,576 bytes relative to cycle 1 applied only when `FootprintCycles.isolatedKey(game:
   "polar-waveglass")` (`POLAR_WAVEGLASS_MEMORY_ISOLATED`) is "1". Fails if one GPU part survives a close. Check:
-  `memory` (T-032). Needs: T-002.
-- [ ] T-R03G0909-032 [US4] (lead) Install T-031; `--name memory` (`python3 scripts/polar_waveglass_regression.py
+  `memory` (T-032). Needs: T-002. — Verified 2026-12-22: memory exit 0 (polar_waveglass_regression.py --only memory, isolated): 12 cycles, footprint 30,886,168 to 30,935,320 bytes (+49,152, bound 16 MB), gpuParts 0 after each warning and close.
+- [X] T-R03G0909-032 [US4] (lead) Install T-031; `--name memory` (`python3 scripts/polar_waveglass_regression.py
   --only memory`: the suite alone on sim-27.2 with `TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`, never in a process
-  with a still suite) exit 0 (SC-R03G0909-005). Needs: T-031, T-033 (the script).
+  with a still suite) exit 0 (SC-R03G0909-005). Needs: T-031, T-033 (the script). — Verified 2026-12-22: memory exit 0, 12 PROBE memory lines, growth +49,152 bytes.
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
