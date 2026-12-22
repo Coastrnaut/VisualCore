@@ -292,3 +292,10 @@ The lead installs, builds, runs, ticks and commits.
 3. Then US1.
 4. Then the clues, the spoken gate hints, the comfort and the first view (US4, US5).
 5. Finally, the views with the stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0907-031 (lead) `ExperienceTests/PolarWaveglassGuideTests.swift`: add pw-002 at its catalog contrast
+  setting (a misplaced crest) to `clueShadingMatchesTheTwin`, so the misplaced bead's clue is compared with its
+  `WaveglassShading` twin within 2/255, and assert that the parity summary covers all 7 clue kinds (`kinds=7`); rerun
+  the guide suite on sim-27.2 and sim-26.5 (`--name guide-27c`, `--name guide-26c`) per SC-005, FR-008 (partial)
