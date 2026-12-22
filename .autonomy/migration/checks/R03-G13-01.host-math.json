@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CellGridPairsBetweenTests|DialTurnTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'",
+  "elapsed_seconds": 19.399,
+  "exit_code": 0,
+  "finished": "2026-12-22T23:26:28+00:00",
+  "gate": "R03-G13-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G13-01.host-math.log",
+  "log_sha256": "c609cb3af33f3b079a7a1828af5e9bad7b5680d3d07fe4e36ae501b60659a94d",
+  "name": "host-math",
+  "started": "2026-12-22T23:26:09+00:00",
+  "timed_out": false
+}
