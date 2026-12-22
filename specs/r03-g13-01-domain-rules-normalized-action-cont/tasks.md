@@ -43,10 +43,10 @@
 - [X] T-R03G1301-001 Baseline: record the last VisualCore host-full run (`R03-G12-01.baseline-host`, exit 0, finished
   23:00 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (78955f8ef, 22:42 UTC,
   before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 78955f8ef (22:42 UTC) before R03-G12-01.baseline-host exit 0 (23:00 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `SpectrumGardenCore`, the target `SpectrumGardenCore` (path `SpectrumGarden/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `SpectrumGardenCoreTests` (path `SpectrumGarden/CoreTests`), with an
-  "R03-G13-01" comment. Proven by `host-core`.
+  "R03-G13-01" comment. Proven by `host-core`. — Verified 2026-12-22: SpectrumGardenCore library, target and test target in Package.swift; R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
 
 ## Phase 2: Foundational — the shared pair filter and dial step (blocks every story)
 
@@ -72,13 +72,13 @@
 
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 
-- [ ] T-R03G1301-007 [P] [US1] Write
+- [X] T-R03G1301-007 [P] [US1] Write
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenTestFixtures.swift` (agent B): 10 fixed levels
   (2 × 2 … 6 × 6; one to five turnable lamps; with and without soil; among them `r03-g13-fx-small` and the three
   counterexamples exactly as spec §Certified fixture and §Counterexamples write them), the linear congruential sequence
   (seed 1), an independent plain-loop mix (its own adjacency loop and `(sum) % 12`, not `CellGrid` or `HueStep`), and
-  `checkPin(_:_:)` that records an Issue while a pin is "RECORD".
-- [ ] T-R03G1301-008 [P] [US1] Write tests first in
+  `checkPin(_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-22: GardenFixtures (10 levels, LCG, plain mix/judge, all settings) compiled and used by every suite; R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -91,19 +91,19 @@
     solves (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `paneList` of the fixture (12 pairs, `grid.pairs(between:and:)` order), `turnableLamps` ([0, 2, 6] for the
-    fixture), `startSetting` and `settingCount` (1,728 for the fixture, 144 for each counterexample).
-- [ ] T-R03G1301-009 [US1] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenLevel.swift`
+    fixture), `startSetting` and `settingCount` (1,728 for the fixture, 144 for each counterexample). — Verified 2026-12-22: SpectrumGardenLevelTests (9 tests: 47 single-fault refusals over all 13 codes, 12 two-fault order cases, 10 fingerprint pins, decode refusals); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-009 [US1] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenLevel.swift`
   (agent B) following the contract and the data model ("rows, columns 2 … 6; lamps and flowers each sorted, distinct,
   inside, at least one, disjoint; every lamp and flower in a pane; one hue 0 … 11 per lamp; pinned sorted, distinct
   lamps; one bloom 0 … 11 per flower; pattern sorted, distinct flowers, at least one; one transfer 0 … 11 per pane;
   budget 1 … 60; 1 … 5 turnable lamps; the start does not solve"), validating in that order, encoding with
   `CanonicalJSON`, the id with `CurriculumText.isSlug`, `SpectrumGardenError` conforming to `ReasonCodedError`
   (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name
-  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests`.
+  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests`. — Verified 2026-12-22: SpectrumGardenLevel validates in data-model order, CanonicalJSON round trip byte for byte; R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1301-010 [P] [US3] Write tests first in
+- [X] T-R03G1301-010 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenLightTests.swift` (agent B):
   - **Beds:** `bedID` / `bed(id:)` round-trip every bed of 3 levels; `r0c0`, `r2c2` accepted; `r00c1`, `r-1c0`,
     `r+1c0`, `R0C0`, `r0c`, `r9c9` refused.
@@ -124,14 +124,14 @@
   - **Turns:** `turns` lists the turnable lamps in row-major order, +1 before −1 (6 for the fixture); `turned` is nil
     for a pinned lamp, a flower, soil or an outside control, and wraps 11 → 0 and 0 → 11.
   - **Hashes:** `readoutHash` of a fixed garden and `judgementDigest` of `r03-g13-fx-small` (1,728 settings) are pinned
-    by the "RECORD" rule; the digest is nil above 4,096 settings (a four-lamp level).
-- [ ] T-R03G1301-011 [US3] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenLight.swift`
+    by the "RECORD" rule; the digest is nil above 4,096 settings (a four-lamp level). — Verified 2026-12-22: SpectrumGardenLightTests (12 tests: every setting vs plain mix, prefix soundness 1,885/1,870, readout hash and digest pins); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-011 [US3] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenLight.swift`
   (agent B) using `CellGrid.pairs(between:and:)`, `HueStep.adding`, `HueGlyph`, `RingTurns.stepped`, `DialTurn`,
-  `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+  `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-22: SpectrumGardenLight mix by HueStep.adding, judge, prefix form, turns, digest; R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1301-012 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1301-012 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -147,15 +147,15 @@
     at commit only); a turn costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new turn and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1301-013 [US2] [US4] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPlay.swift`
+    the same fingerprints. — Verified 2026-12-22: SpectrumGardenPlayTests (18 tests: 72-action script with all 8 reasons, chain pin a15319cb…); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-013 [US2] [US4] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-22: SpectrumGardenPlay check order, cues, undo/redo/restart, commit outcomes; R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1301-014 [P] [US5] Write tests first in
+- [X] T-R03G1301-014 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenPuzzleTests.swift` (agent C):
   - moves in fixed order: `turns` (turnable lamps row-major, +1 before −1);
   - `apply` returns nil exactly where play refuses the turn;
@@ -163,11 +163,11 @@
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 5 and one solved
     setting on `r03-g13-fx-small` (SC-R03G1301-006), explored 1,728, with the witness r0c0 +1 three times then
     r0c2 −1 twice (analyze amendment U1); on counterexample 3 it reports `solvedStates` 2
-    (the validator saturates at 2) and the test counts the 12 solving settings itself (implement note, 2026-12-22).
-- [ ] T-R03G1301-015 [US5] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
+    (the validator saturates at 2) and the test counts the 12 solving settings itself (implement note, 2026-12-22). — Verified 2026-12-22: SpectrumGardenPuzzleTests (8 tests: certify .goal valid shortest 5 explored 1,728; cx-wrap counted 12 by search); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-015 [US5] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
   (agent C) with rulesID `r03-g13-spectrum-garden`, State `GardenSetting` and Move `DialTurn`. Evidence: `--name
-  host-core-r4`.
-- [ ] T-R03G1301-016 [P] [US3] [US5] Write
+  host-core-r4`. — Verified 2026-12-22: SpectrumGardenPuzzle rulesID r03-g13-spectrum-garden, moves = turns(level); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
+- [X] T-R03G1301-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenCounterexampleTests.swift` (agent D):
   - `r03-g13-fx-small`: the start is `mismatched(closed: [1, 5], stray: [])`; all 1,728 settings reachable; exactly
     one solves (1, 0, 1, 7, 5); outcome counts solved 1, one wrong flower 30, two 336, three 1,250, four 111; fewest
@@ -181,7 +181,7 @@
   - counterexample 2: 144 settings, none solves: 12 `mismatched(closed: [], stray: [2])`, 132 `mismatched(closed:
     [1], stray: [])`; the search finds 0 solutions (132 dead ends on constraint 0, 12 on constraint 1);
   - counterexample 3: the start is `mismatched(closed: [1], stray: [])`; 12 of 144 settings solve, one of them a
-    single step (r1c1 +1) away; the search finds 12 solutions.
+    single step (r1c1 +1) away; the search finds 12 solutions. — Verified 2026-12-22: SpectrumGardenCounterexampleTests (10 tests: 1,728/1/30/336/1,250/111, search 169 with 154 c0 dead ends, cx 157 work, RefutationChecker); R03-G13-01.host-core-c exit 0 (57 tests in 5 suites passed)
 
 ## Phase 7: Platforms, CI, regression and close
 

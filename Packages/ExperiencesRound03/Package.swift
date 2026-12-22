@@ -63,12 +63,24 @@ let package = Package(
         .library(name: "SinewaveSculptorCore", targets: ["SinewaveSculptorCore"]),
         // R03-G12-01: Neon Mosaic Route's rule kernel (integrated at X-R03-G12).
         .library(name: "NeonMosaicRouteCore", targets: ["NeonMosaicRouteCore"]),
+        // R03-G13-01: Spectrum Garden's rule kernel (integrated at X-R03-G13).
+        .library(name: "SpectrumGardenCore", targets: ["SpectrumGardenCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G13-01: Spectrum Garden's pure rule kernel on the shared cell grid, hue ring and dial step.
+        .target(name: "SpectrumGardenCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "SpectrumGarden/Core"),
+        .testTarget(name: "SpectrumGardenCoreTests",
+                    dependencies: ["SpectrumGardenCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "SpectrumGarden/CoreTests"),
         // R03-G12-01: Neon Mosaic Route's pure rule kernel on the shared cell grid, hue ring and tile arrangements.
         .target(name: "NeonMosaicRouteCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
