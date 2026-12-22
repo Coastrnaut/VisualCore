@@ -42,8 +42,8 @@ Canonical overrides:
     R03-G09-01): `CyclicProfile.cosineTable(steps:scale:)` derives an exact scaled cosine table from
     `HarmonicKernel.sinCos`; the loop's 24-entry table (decision 2) is that table at 24 steps and scale 32, and its
     sine is the same table read a quarter turn (6 entries) later. No platform `sin` or `cos` is used.
-    `IntervalModes` (`VisualCoreMath/IntervalModes.swift`, committed for R03-G10-01) builds sine tables the same way;
-    the plan decides which of the two the kernel reads.
+    `IntervalModes` (`VisualCoreMath/IntervalModes.swift`, committed for R03-G10-01) builds interval sine tables the
+    same way; the plan chose `CyclicProfile` (research S3).
   - **Ring arithmetic** (`VisualCoreMath/RingTurns.swift`): `RingTurns.distance`, `RingTurns.stepped` and
     `RingTurns.plan`; each phase dial is a ring over its allowed list. Amplitude dials do not wrap (decision 5); their
     distance is the plain index difference.
@@ -67,8 +67,8 @@ Canonical overrides:
   - **Not reused, on purpose:** `PolylineCourse` and `SegmentDistance` (`VisualCoreMath`, Harmonic Archipelago's and
     Harmonic Helix's course judgement) work on `Double` distances to spheres and capsules with an `uncertain` verdict;
     here every sample is an integer point and windows and voids are axis-aligned integer boxes, so an exact integer
-    test decides every contact and no verdict is uncertain. The plan checks whether "does a segment between two
-    integer points meet an integer box" is game-free and, if so, lifts it into `VisualCoreMath`.
+    test decides every contact and no verdict is uncertain. The plan found no such test in committed code and lifts
+    it into `VisualCoreMath` as `GridBox2`, with the in-order match on a cycle as `CyclicOrder` (research S1, S2).
 
 ## Product meaning
 
@@ -302,8 +302,9 @@ the start and solution fingerprints and repeat the enumeration.
   `reach`, `windowCount`, `window`, `voidCount`, `void`, `budget`, `impossibleFlag` and `settings` (14 codes; the
   plan's data model gives the rule of each).
 - **FR-R03G1101-004**: A sample MUST be the exact integer point of the formula in "Product meaning" with the pinned
-  table of decision 2; the table MUST come from `CyclicProfile.cosineTable(steps: 24, scale: 32)` (or the shared
-  `IntervalModes`, decided at plan) and be pinned by a test that compares all 24 entries.
+  table of decision 2; the table MUST come from `CyclicProfile.cosineTable(steps: 24, scale: 32)` and be pinned by a
+  test that compares all 24 entries. The window match MUST use the shared `CyclicOrder` and the edge contacts the
+  shared `GridBox2` (both lifted into `VisualCoreMath` by this feature, documented, baselined and tested).
 - **FR-R03G1101-005**: Phase distances MUST come from `RingTurns` (each phase dial a ring over its allowed list);
   amplitude distances MUST be the index difference on the allowed list (no wrap); the id check MUST use
   `CurriculumText.isSlug`.
@@ -312,11 +313,13 @@ the start and solution fingerprints and repeat the enumeration.
   void contact (void and edge); the edge-box test MUST be exact in integers and tested against an independent
   evaluation.
 - **FR-R03G1101-007**: The win predicate MUST hold when the loop meets every window in order (decision 4) and no edge
-  touches a void (decision 6). It depends only on the setting. A prefix form MUST judge a partial setting (the
-  harmonics decided so far, in harmonic order): each sample can still move by at most the reach of the undecided
-  harmonics (32 times the sum of their largest allowed amplitudes) on each axis, and the prefix is refuted when no start
-  meets the windows in order even with every sample allowed anywhere inside its reach; voids are judged on complete
-  settings only. A prefix that could still be completed into a solution is never refuted.
+  touches a void (decision 6). It depends only on the setting. A prefix form MUST judge a partial setting given as the
+  adjustable dials decided so far, in harmonic order with the amplitude before the phase: a harmonic whose dials are
+  all decided adds its exact contribution; one whose amplitude a is decided but phase is not may add anything within
+  ±32 · a on each axis; one with nothing decided anything within ±32 times its largest allowed amplitude. The prefix
+  is refuted (constraint 0) when no start meets the windows in order even with every sample allowed anywhere inside
+  its resulting reach box; voids (constraint 1 + v for void v) are judged on complete settings only. A prefix that
+  could still be completed into a solution is never refuted.
 - **FR-R03G1101-008**: Actions MUST be normalized into `SinewaveSculptorAction` (amplitude step, phase step, undo,
   redo, restart, commit) with a stable control id (`harmonic<i>.amplitude`, `harmonic<i>.phase`), a tick and a
   direction ±1; rejections MUST carry a reason and a cue and leave the state unchanged; the controls are ordered by
@@ -459,14 +462,14 @@ game; the differences that make that impossible are:
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
 - CI runs the new target.
-- The VisualCore API baseline (only lines of a lifted helper, if the plan lifts one) and documented-API checks pass.
+- The VisualCore API baseline (only `GridBox2` and `CyclicOrder` lines added) and documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
 
-- If the plan lifts the exact segment–box test: a new file in `Packages/VisualCore/Sources/VisualCoreMath/` with its
-  tests in `Packages/VisualCore/Tests/VisualCoreMathTests/` and the API baseline lines in
+- `Packages/VisualCore/Sources/VisualCoreMath/GridBox2.swift` and `CyclicOrder.swift`, with `GridBox2Tests.swift` and
+  `CyclicOrderTests.swift` in `Packages/VisualCore/Tests/VisualCoreMathTests/` and their API baseline lines in
   `docs/api/visualcore-public-api.txt`.
 - `Packages/ExperiencesRound03/Package.swift`: targets `SinewaveSculptorCore` and `SinewaveSculptorCoreTests` added.
 - `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorLevel.swift`: the level, its encoding, validation
@@ -478,8 +481,8 @@ game; the differences that make that impossible are:
 - `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/` (level, loop, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host job filter gains `SinewaveSculptor` if it filters by name.
-- `README.md`, `Packages/VisualCore/README.md` (only if a helper is lifted) and `docs/automatedtesting.md`: the new
+- `.github/workflows/ci.yml`: the round-three host group c filter gains `SinewaveSculptor`.
+- `README.md`, `Packages/VisualCore/README.md` (the two shared pieces) and `docs/automatedtesting.md`: the new
   target and its tests, updated with the gate record.
 
 ## Assumptions
