@@ -452,16 +452,16 @@ with no content shortfall; the host suite replays all 141 twice.
   app-ui-adopters-linked` (`UI-B`, `pw-app-ui-linked-b`; Phase Prism's tile now sits next to Polar's) exit 0 with
   4 tests. Assert: the build-for-testing status read before any test error; 7 Polar candidate tests ran;
   the UI test ran (≥ 1 test, not 0) (SC-R03G0910-001, 006). Needs: T-019, T-029, T-030, T-031, T-032, T-033. — Verified 2026-12-22: n9 chunk added (absent before); xcodegen-2 and app-build-for-testing exit 0 (status read first); app-unit exit 0 with 210 tests = 7 Polar + 147 AppModelTests + 56 adopters; app-ui exit 0 with 1 test; app-ui-adopters-linked exit 0 with 4 tests
-- [ ] T-R03G0910-035 [US2] (lead) Runner: `--name runner-plan` (`python3 scripts/verify_experiences.py --only
+- [X] T-R03G0910-035 [US2] (lead) Runner: `--name runner-plan` (`python3 scripts/verify_experiences.py --only
   r03-g09.polar-waveglass --runtime 27 --dry-run`) exit 0 with Polar Waveglass planned from its registration and
   manifest, and `--name content-audit` (`python3 scripts/verify_experiences.py --audits`) exit 0 with no shortfall,
-  one at a time (US2 acceptance 3). Needs: T-027, T-031.
+  one at a time (US2 acceptance 3). Needs: T-027, T-031. — Verified 2026-12-22: runner-plan exit 0 (Polar planned from its registration and manifest, 9 scenarios on 27); content-audit exit 0 (59 registered experiences, no shortfall); run one at a time
 
 ## Phase 4: User Story 3 — The package is accounted for by hash (P2)
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0910-036 [US3] (lead) After the last Polar source change: `scripts/check_package_manifest.py` gains one
+- [X] T-R03G0910-036 [US3] (lead) After the last Polar source change: `scripts/check_package_manifest.py` gains one
   `EXPERIENCES` row `r03-g09.polar-waveglass` per research R5 (package `Packages/ExperiencesRound03/PolarWaveglass`,
   the scenario manifest, curriculum `Core/Resources/PolarWaveglassCurriculum.json`, `shader_source`
   `ExperienceTests/PolarWaveglassGoldenFrameTests.swift`, `shader_table` `pins`, the 19 names, output
@@ -469,35 +469,35 @@ with no content shortfall; the host suite replays all 141 twice.
   package-manifest-write` (`python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass
   --write`) exit 0; release-check step `package-manifest-r03-g09` after the R03-G08 pair; `--name package-manifest`
   (the check without `--write`) exit 0 reporting 84 files (74 tracked today + 10 new), the curriculum digest and
-  19 pins (FR-R03G0910-007, 008). Needs: T-029, T-034, T-027.
-- [ ] T-R03G0910-037 [US3] (lead) `scripts/test_scripts.py`: `ROUND_THREE_SHADER_NAMES` gains the 19 names;
+  19 pins (FR-R03G0910-007, 008). Needs: T-029, T-034, T-027. — Verified 2026-12-22: EXPERIENCES row and docstring added, no regex change; package-manifest-write exit 0; release step package-manifest-r03-g09 added; package-manifest exit 0: 84 files, curriculum c34251b05713, 19 pins
+- [X] T-R03G0910-037 [US3] (lead) `scripts/test_scripts.py`: `ROUND_THREE_SHADER_NAMES` gains the 19 names;
   `PolarWaveglassPackageManifestCheckTests(RoundThreePackageManifestChecks)` (the real `pins` table gives 19
   names; a foreign name `phase-prism-frame.frag` refused; the tuple label and the local `let pins` decoy not read;
   the eight earlier rows keep their names; a changed byte, a deleted file, a new file and a pin mismatch each fail
   by path). `--name package-manifest-row` (`python3 scripts/test_scripts.py
   PolarWaveglassPackageManifestCheckTests`) exit 0 (run after T-036's write); `--name regression-package` (`python3
-  scripts/polar_waveglass_regression.py --only package`) exit 0 (SC-R03G0910-004). Needs: T-036.
+  scripts/polar_waveglass_regression.py --only package`) exit 0 (SC-R03G0910-004). Needs: T-036. — Verified 2026-12-22: ROUND_THREE_SHADER_NAMES gains the 19 names; PolarWaveglassPackageManifestCheckTests; package-manifest-row exit 0 (17 tests); regression-package exit 0
 
 ## Phase 5: User Story 4 — The device campaign knows exactly what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g09.polar-waveglass` passes with 8 rows.
 
-- [ ] T-R03G0910-038 [P] [US4] (agent F) `docs/apps/polar-waveglass/device-rows.json` (schema 1 of feature 310;
+- [X] T-R03G0910-038 [P] [US4] (agent F) `docs/apps/polar-waveglass/device-rows.json` (schema 1 of feature 310;
   devices DEV1/2/3-R03-G09 on device D1, D2, D3 in that order; rows PW-D1 … PW-D8 of Clarifications Q4 with
   `procedure`, `measurements`, `pass`, `gating`, `covers`, `owner_steps` (signing, trust and unlock owner-only) and
   `status` "pending device campaign"; PW-D3's 30-minute stress session on device D3 only; device D3 never updated
   from iPadOS 26.5; scenarios the nine standard, `full-playthrough`, `hero`; coverage T-R03G0904-020,
   T-R03G0905-020, T-R03G0906-029, T-R03G0907-024, T-R03G0908-023, T-R03G0909-043 as data-model "Device row"; no
   `result`, no measured number) and `device-campaign.md` (FR-R03G0910-009). Check: `device-rows` (T-039). Needs:
-  T-001.
-- [ ] T-R03G0910-039 [US4] (lead) Install T-038; release-check step `device-rows-r03-g09`;
+  T-001. — Verified 2026-12-22: installed (agent F); device-rows exit 0, 8 rows, 11 scenarios
+- [X] T-R03G0910-039 [US4] (lead) Install T-038; release-check step `device-rows-r03-g09`;
   `scripts/test_scripts.py` gains `PolarWaveglassDeviceRowsCheckTests(RoundThreeDeviceRowsChecks)` (`ROW` "PW",
   the six `DEVICE_TASKS`, `STEP` "device-rows-r03-g09"; real definition passes; a dropped covered task, a dropped
   row field, an unknown scenario, a `result` field and a measured value each fail by name); `--name device-rows`
   (`python3 scripts/check_device_rows.py --experience r03-g09.polar-waveglass`) exit 0 with 8 rows; `--name
   device-rows-tests` (`python3 scripts/test_scripts.py PolarWaveglassDeviceRowsCheckTests`) exit 0; `--name
   release-steps` (`python3 scripts/release_check.py --only package-manifest-r03-g09 device-rows-r03-g09`) exit 0
-  (FR-R03G0910-010; SC-R03G0910-005). Needs: T-037, T-038.
+  (FR-R03G0910-010; SC-R03G0910-005). Needs: T-037, T-038. — Verified 2026-12-22: release step device-rows-r03-g09; PolarWaveglassDeviceRowsCheckTests (incl. a measured field and a campaign-page claim failing by name); device-rows, device-rows-tests and release-steps (2/2) exit 0
 
 ## Phase 6: User Story 5 — No device success is claimed (P3)
 

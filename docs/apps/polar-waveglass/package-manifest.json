@@ -1,0 +1,364 @@
+{
+  "curriculum_digest": "c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b",
+  "experience": "r03-g09.polar-waveglass",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCompiler.swift",
+      "sha256": "4b0b87e6ebe3807d5e3d918eb084d69084948aac0df4c5017814c6df50bc765d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCurriculum+Authored.swift",
+      "sha256": "157e3e086ea5c0461c1dfb0c77aa7d14c25f962630630f8e5e4937bd695e4c47"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassCurriculum.swift",
+      "sha256": "e884d9f5de4a7297f9da4ce2585509eec62c968d5003f180a424bfdedf3a836b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassFeedback.swift",
+      "sha256": "a1b91480c600f4561d47cb3c6404d17febc36385e4ac45a92273fe73b8a85b79"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassLevel.swift",
+      "sha256": "d7f7485172ff010f38e0eef9e62183665a1e83fc9807180a91ffc1b5d210f310"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift",
+      "sha256": "031264fcf256f2d073d88bb0ad9888ca9b058aa41fbab5c0e9348f61cc2741dd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassProgress.swift",
+      "sha256": "8a059d72a4e85d6d654fbb06ac923a320c62d783fe63c223c23034504f22d815"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPuzzle.swift",
+      "sha256": "324218f8dc60e6557bb07ef2e845531e4a5294319a864b6bc244c7324586082b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRegression.swift",
+      "sha256": "808ecfb8d5327ae6990920f6228ce40ce1628d8721626d40b49bdba31b5f8892"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassReplay.swift",
+      "sha256": "08cbf80eb648075cb82868bc2ed9587194d8417ba41e112b77e4cd58b0e3de8c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassRim.swift",
+      "sha256": "59690563d554a7587dd7e317994b4ac916cff59287db04cfeba3d24c10f0f89a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassSolutions.swift",
+      "sha256": "b048d01f22cb288ff14e64de1018804c657f4f5c9b4986b7b952dc11c323a147"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassSolver.swift",
+      "sha256": "7ff8d9a49364adf75b575d77d4341d03e662fafffecdb535b9783064728c4a6a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassTutorial+Text.swift",
+      "sha256": "9f99aa9986fdd8b9f2fb2ffddcb049a131b2c2fdf9b53ecc992418d25c19a873"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassTutorial.swift",
+      "sha256": "34df6373dfbd52732b968b3788b5c2f27db4ed34542e0bc2af5c079cae5bc184"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json",
+      "sha256": "3aee559ffebe28722521663f0f6e7343a02665db1f720abe2477d4ff95a4ad30"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "6332692dcb6f3c73c0a6108b42de229ddfd10b6fd1007f6524f3c13c572aae8c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassCompilerTests.swift",
+      "sha256": "70ea6fc648e6318c2b2c4c571c15704eba2884e481a48cd9eb805dc22fde5af8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassCounterexampleTests.swift",
+      "sha256": "e19f3e9a58fe7ff5123b4210b17c514e79f1844a562b26fe973e42f7d10c4774"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassCurriculumTests.swift",
+      "sha256": "8ca54b6b1499378cc14f7edbd4de2ef6916d0e4bcbb6935134a84ce428db3f29"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassFeedbackTests.swift",
+      "sha256": "f75edeb620428b9bcd24eb6e654463b7ff0d5d02d63a5dc7348085b47b08eb75"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassLevelTests.swift",
+      "sha256": "dfccd558c4e591e03ce526b9d21d80c57df00ec760351d4c0e5514d25bd0c941"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPlayRestoreTests.swift",
+      "sha256": "ee5d2084b5e1771ce3155b3041ad3b8ba1b7798f2afd93fbc7b4bfff0ebb5253"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPlayTests.swift",
+      "sha256": "a80054a869db20a99cbb9527a3b0c01145084dd04584af27d5ffd9ea7fd3f308"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPrivacyAuditTests.swift",
+      "sha256": "aa1ebf7d70b504c4b2d78200bd3eccd77431b2f0a12fb1aa02af726bd72bc6e3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassProbeTests.swift",
+      "sha256": "86042494d78d12fb5ecb2287caa898e60fb8ee5b52b349f3699a0039fbe55448"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassProgressTests.swift",
+      "sha256": "212c942e0801b1e89086ab982880c4bd6874fd973950a15987c5fbf32732d50f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassPuzzleTests.swift",
+      "sha256": "193b2c773eff19f88ce9a68d228a7111b032f4764f53ba1a14cc15360ce8f935"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassRegressionTests.swift",
+      "sha256": "c5a46d9e5fd7ccdf2041bd57406728ac752b7f582bbc16f6af998bd9c07a1e4a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassReplayTests.swift",
+      "sha256": "fa6d5b593e821cbdc33dfbc85a99edc25d64c8a2445b615edd8a33b6921a714d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassRimTests.swift",
+      "sha256": "f37e0476209354d52061f7eed1c58d599dceb814b97ff18665c6ce11fef85f66"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassSolutionsTests.swift",
+      "sha256": "cd97fb69d444804d2939eff6eff953ad219d2a5297e8e8cde8ac3d07007e3255"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassSolverTests.swift",
+      "sha256": "38bd2857f9f68f29db9dbd9c5168fbe5410a8d553c764ed366a5f897bf8c028e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/CoreTests/PolarWaveglassTutorialTests.swift",
+      "sha256": "ce76a42b848178e69357b33c6af3ca2f3828384b44b8b3bfd028a3d690e0d4dd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassExperience.swift",
+      "sha256": "232fd6a66a32e8d7ab7b072310c434c9ac2d8c4cbabef6eadff1fb6d46534b09"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassGeometryDrawing.swift",
+      "sha256": "d5b44cd9fb74f57e785be581a059f7e42bc63652f5973b5b61efa1ef375d911c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassGuideViews.swift",
+      "sha256": "caf0c6d65feef3d302cdd99994b0284cf8bcc0a6c6811cad031b439b81aa9a4a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassInputView.swift",
+      "sha256": "8b247e5dfe5774d2799347a16c125aef43f3a72afd93a25b95ae0b64f61733b9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassLitDrawing.swift",
+      "sha256": "615d8b6c46d6c2bf07355e5452d66bcbaa20d778e0bf7dd1607d165f22aa417e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassPresenter.swift",
+      "sha256": "bd2b93ac5a392bebf4c1511ce18040b46e7f40c48038dab5cc68cdfd78af6c49"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassShaders.swift",
+      "sha256": "552359d7034c7a7d8240072fc82da7b8fcb4bc66afa7d02ea479bacb512b6cf8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "54434fd159d6930220ad8f73a11fb4d91045db811334ec766771cd3a2c0f1930"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "2261f4ce0da2292bd16b5bbff79f3fdc5fc48c4e43933cd8f441994e146716cf"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassFaultTests.swift",
+      "sha256": "c30230eee3784e159129cf2ca39971c5bf023f970c8413334bfe30593c7f0bd7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassGoldenFrameTests.swift",
+      "sha256": "bebb4e84faf4afa87a010c0f5560e99c4500bf09c1ed7094743c12a77f04c677"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassGuideTests.swift",
+      "sha256": "2593d21c279a51748bd93c683a1fce67bbcff3c13126faf7662178bfffd1df12"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassInputTests.swift",
+      "sha256": "2b69266d75910e4d07a82b1db4fd622815f78fbffd0aaedbe9bb5bb0dc348bfc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassLitStillTests.swift",
+      "sha256": "1c7086db3205997a47384595a23f8cfe783070220a9b94b51a19b4c5cee15680"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassLookParityTests.swift",
+      "sha256": "c972f7f13a7b0d77ed5e161cf3fe7f2781593fca4d32eb99316307bf38829a51"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassMemoryTests.swift",
+      "sha256": "a12e323d5d06aa720aa42b30599d45aeb16d5a418d51d573d07cb139977ba99b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassPersistenceStillTests.swift",
+      "sha256": "fc9e5770596a4a0fc3371e72cd1c1153f701a66650a2ad1cdbbab26e6012a76b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassPresenterTests.swift",
+      "sha256": "6d7ebc5e90dcb65a44923cfa462930a8be934164714bcba5897df698c37046c2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassSessionTests.swift",
+      "sha256": "bb53c2912bd8701d3f10903095c8b3c6952d90e8277ff72a438672a21d537529"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassShellTest.swift",
+      "sha256": "7e4185f43a0832550b11182ff23bf8b6b6960674ee763e665a4b0cb3f703635b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassStillTests.swift",
+      "sha256": "6c4505dc59cb9559661dce3b9713e77077e22037eae3b6df6dc14627f08475ab"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassClues.swift",
+      "sha256": "cf3c57fa92f8392a6b6a98d9eb8206e81173fb4bebd316aff7cd3369c1acd5da"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassExperienceCore+QualityTier.swift",
+      "sha256": "c88370890738fc771360cfa9eb456a76a63cd9829fce0e5094b7b7672136d014"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassExperienceCore.swift",
+      "sha256": "e66f49baeb3ba36b66be9984a737cc79c7b45fe50faf6e0387a59c96f25d3be6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassGolden.swift",
+      "sha256": "30dc5bb8107d78aad89e3bafbbb90f56f278f7eb0ebe926e38450f8e60c015b9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInputMap.swift",
+      "sha256": "09630a1003bec38cf787704ed1800d1d5efc0e3fea7f1abfb54632b410287318"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift",
+      "sha256": "1c32ce82f8f3ae1e64cb10d444ec0ab255e8152d5e37564270ca7b0ca1a964b7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassLook.swift",
+      "sha256": "fd2b727568ccd85fc384fc24b360c57efc1c80e876988aa14bfc5e828626c904"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassPicking.swift",
+      "sha256": "0077b65c075f392f0c075172d4ebdc94617d1fed68996c4ad0dc568881a66d0b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift",
+      "sha256": "b377c90ebe790339ad71ae80318e934b3e2d1afc210ed8aca789d74b6b671b22"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassScenarios.swift",
+      "sha256": "c4dc17c033b2376429a83c2283fcccc4d3d3942fac16887485f6bd799595834d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassScene.swift",
+      "sha256": "91a30afc8e2248deb24c83bb6f3e96885a1969abe3d61d367b192e16105e0af2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSceneCompiler.swift",
+      "sha256": "e151457106efc030ae80752e68767095c1f18979a908dd33a542d70c8c557d53"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSchemaExample.swift",
+      "sha256": "38b1d97099bbbdbc794e410e1ca7a2b8c0265c597e3e2c34368304e5a6d0faf1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassPartCodes.swift",
+      "sha256": "1f13f425640c0bdf209ccfb482607087fa99462bc46bc4befd60eead43e2d0df"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassShading.swift",
+      "sha256": "46326dbbeeb003d66be68e5927a223bc49aac198872d64b2fb510b0c4f7c83ae"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "f60ea4975c29009876934d8912999554648112994c2836685eff504663a029cc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "685278dc60457e5b4d0fdd7dd969bb2b10017f3d8053f88edbd03c708799b833"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassCluesTests.swift",
+      "sha256": "f2cb6e9e51985eefacb46e3cd9140afcbdba051c772023e6d7d08f465b1168e8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassExperienceCoreTests.swift",
+      "sha256": "f3d5f4e0de2389171054e43b1856dbb79205feaf1e671ee18957584ba628a836"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassFirstViewTests.swift",
+      "sha256": "131e982d7118c4da5e570404f8f2d1079908558bebbdbb64d0505ce4a3f750fa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassGoldenTests.swift",
+      "sha256": "7256d7271958ee106a3e79bcde196975c45dc37af5a0039358ad26f636b780fc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassInteractionTests.swift",
+      "sha256": "6ade0d50ef8eaee796538bf86581b09f29a08d043f81654c34f2b90758a90b27"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassLookProbeTests.swift",
+      "sha256": "926ea5909d5c8a9a5acf79cb32482d38c30011796d5251a483ad6b2c66ac32ef"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassLookTests.swift",
+      "sha256": "774c5e10158998aa9b4e6085aeecc7b77797485732c6f6eb5bd3f44445e3a288"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSaveTests.swift",
+      "sha256": "442887c1e55ecfc3823d14d7a461bc798bf37e7ac6a782c6353d9e449c80a98c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassScenarioTests.swift",
+      "sha256": "b56e11fa0a3f3b79c1e9615df2ab32be3a53882a2a53ddff3654e7229e42ea85"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneProbeTests.swift",
+      "sha256": "a450bbd6ff7a118bec00a2aab42e203b2db454ccc51361b27088844da988f02e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneTests.swift",
+      "sha256": "0921d457aff976203817e2743a9c3902ef9ee76f2aff5eab1b4ba48728e3603f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json",
+      "sha256": "3cff9cf224536baf1140d5fdd7549da7b0600ff57fa3e8f477a7d60429ab8631"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+    "polar-waveglass-backdrop.frag": "620931aaa39f4df9a6fbf4268cd7c17585be6518e4cb601d8e7801ed4dff19b7",
+    "polar-waveglass-disk.frag": "c312df35c1c49a208d712e8ca436ac5652817b71272497ed2b568a86401540d8",
+    "polar-waveglass-frame.frag": "1fbc48d1c13de985a389b637804f61584298c0f0df52e73a3794a9ca05b0db9e",
+    "polar-waveglass-gates-clue-highlight.frag": "5130339311bb529c60c7703155705a57c60744e1961f1317c9be6b582e902cd6",
+    "polar-waveglass-gates-clue.frag": "90b2cbe283b7293cfd4f2fa7706d09f7efac75a27de5c88b36704b85adda2657",
+    "polar-waveglass-gates-highlight.frag": "20de14e8d4ec6011dfad9b5d0a58c72071dd80911047f14702b8a17cb2f44392",
+    "polar-waveglass-gates.frag": "0700dfba3d0bb0fd59254eedf260aefd83ee3a207f8925cb6fb5b198d9eca168",
+    "polar-waveglass-lenses-highlight.frag": "5dcf872ee56e20bde38e6d189dd65086ee1e9178ac7cf3e634277b385f1838e8",
+    "polar-waveglass-lenses.frag": "42ee54b1750ccc807e1c7fdfd0a86f2ada851179491278a73d48f6208ff17318",
+    "polar-waveglass-rim-clue-highlight.frag": "f3919ec8fcb81d7d6165e1003954b4d44d9e17906ec544422b332f0f48f54d12",
+    "polar-waveglass-rim-clue.frag": "d6d033cb41c62af4eaa24e02a3105f2c43d280d514bd9c2602dd7ba4fd3d3928",
+    "polar-waveglass-rim-highlight.frag": "84a5b8aa00bbc5ef82234d9268ccf60d76f6acbaab39b437298cd70272cb34b6",
+    "polar-waveglass-rim.frag": "734a138b85983b13776af6f2096bc301d665cd104e726af76f2034e0fb35f3ea",
+    "polar-waveglass-shards-clue-highlight.frag": "5296204e805036ea48ad41ff22234bb89695a8595807ed7b68dab4cad2acfd39",
+    "polar-waveglass-shards-clue.frag": "6532b842fbd54519118c42ac0ce3e7def5adb3a43352d6e23c4bf72218bf22da",
+    "polar-waveglass-shards-highlight.frag": "5e4b3319d3ed888b14fd71c092d17d75fe464d5c935891e5f307e049409da495",
+    "polar-waveglass-shards.frag": "bea50064e3b6a916f0fb18626c9aedd927d7af2d2022f6a6a6305e74fad07f42",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}

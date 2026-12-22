@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/polar_waveglass_regression.py",
+    "--only",
+    "package"
+  ],
+  "command": "python3 scripts/polar_waveglass_regression.py --only package",
+  "elapsed_seconds": 0.069,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:36:05+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.regression-package.log",
+  "log_sha256": "b203c634bc988a765389db84ee9fb929e4b087bb7717e3115eaec18db85988b1",
+  "name": "regression-package",
+  "started": "2026-12-22T19:36:05+00:00",
+  "timed_out": false
+}

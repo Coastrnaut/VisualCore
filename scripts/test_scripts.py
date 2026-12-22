@@ -10452,6 +10452,11 @@ ROUND_THREE_SHADER_NAMES = {
             "frame", "cages", "chambers", "sources", "rings", "lights", "backdrop", "cages-highlight",
             "chambers-highlight", "sources-highlight", "rings-highlight", "cages-clue", "sources-clue", "rings-clue",
             "lights-clue", "cages-clue-highlight", "sources-clue-highlight", "rings-clue-highlight")),
+    "r03-g09.polar-waveglass": ("vertex", "backdrop-vertex") + tuple(
+        f"polar-waveglass-{part}.frag" for part in (
+            "frame", "shards", "disk", "lenses", "gates", "rim", "backdrop", "lenses-highlight", "gates-highlight",
+            "shards-highlight", "rim-highlight", "shards-clue", "gates-clue", "rim-clue", "shards-clue-highlight",
+            "gates-clue-highlight", "rim-clue-highlight")),
 }
 
 
@@ -11010,6 +11015,44 @@ class PhasePrismPackageManifestCheckTests(RoundThreePackageManifestChecks, unitt
     def test_fountain_pin_name_is_refused(self):
         # The Prism's row expects its own twenty names: a Fountain-only name in the table is not accepted.
         self.check_foreign_pin_refused("bessel-fountain-rim.frag")
+
+    def test_the_local_pins_decoy_is_not_read(self):
+        # The static table is read; a local `let pins: [String: String] = GoldenManifest…` (no `[` after `=`) is not.
+        one = "1" * 64
+        text = ("struct T {\n    static let pins: [String: String] = [\n"
+                f'        "vertex": "{one}",\n'
+                "    ]\n    func f() {\n"
+                "        let pins: [String: String] = GoldenManifest.alterationPins(committed: c,\n"
+                "                                                                   wanted: w)\n"
+                "    }\n}\n")
+        self.assertEqual(self.tool.parse_shader_pins(text, "pins", ("vertex",)), {"vertex": one})
+
+    def test_earlier_rows_keep_their_names(self):
+        for game, names in ROUND_THREE_SHADER_NAMES.items():
+            self.assertEqual(tuple(self.tool.EXPERIENCES[game]["shader_names"]), names, game)
+
+
+
+class PolarWaveglassPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Polar Waveglass (feature R03-G09-10, T-R03G0910-037, FR-R03G0910-007, 008; research
+    R5): nineteen shader pins keyed by file name in the table `pins`; the local `let pins = GoldenManifest.alteration
+    Pins(…)` of the alteration test is not read; a Phase Prism pin name in the Waveglass's table is refused."""
+
+    GAME = "r03-g09.polar-waveglass"
+    PACKAGE = "Packages/ExperiencesRound03/PolarWaveglass"
+    OUTPUT = "docs/apps/polar-waveglass/package-manifest.json"
+    PINS = "ExperienceTests/PolarWaveglassGoldenFrameTests.swift"
+    STEM = "PolarWaveglass"
+    STEP = "package-manifest-r03-g09"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_nineteen_names(self):
+        self.assertEqual(len(self.NAMES), 19)
+        self.check_real_pins()
+
+    def test_prism_pin_name_is_refused(self):
+        # The Waveglass's row expects its own nineteen names: a Prism-only name in the table is not accepted.
+        self.check_foreign_pin_refused("phase-prism-frame.frag")
 
     def test_the_local_pins_decoy_is_not_read(self):
         # The static table is read; a local `let pins: [String: String] = GoldenManifest…` (no `[` after `=`) is not.
