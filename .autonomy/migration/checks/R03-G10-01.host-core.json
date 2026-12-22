@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "StandingWaveGardenCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter StandingWaveGardenCoreTests",
+  "elapsed_seconds": 33.531,
+  "exit_code": 1,
+  "finished": "2026-12-22T20:51:25+00:00",
+  "gate": "R03-G10-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-01.host-core.log",
+  "log_sha256": "40181f6ed6abd1f86d8182bf48d373da2d1a3ff6ba11c4957f7c0e17847c4c51",
+  "name": "host-core",
+  "started": "2026-12-22T20:50:51+00:00",
+  "timed_out": false
+}

@@ -34,10 +34,10 @@
 - [X] T-R03G1001-001 Baseline: record the last VisualCore host-full run (`R03-G09-10.vc-host-all`, exit 0, finished
   20:17 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (ec20d559e, README only); no
   baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at ec20d559e (README only) after R03-G09-10.vc-host-all exit 0 (20:17 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `StandingWaveGardenCore`, the target `StandingWaveGardenCore` (path `StandingWaveGarden/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `StandingWaveGardenCoreTests` (path
-  `StandingWaveGarden/CoreTests`), with an "R03-G10-01" comment. Proven by `host-core`.
+  `StandingWaveGarden/CoreTests`), with an "R03-G10-01" comment. Proven by `host-core`. — Verified 2026-12-22: R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed) builds the new targets
 
 ## Phase 2: Foundational — the shared interval modes (blocks every story)
 
@@ -63,7 +63,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 
-- [ ] T-R03G1001-006 [P] [US1] Write tests first in
+- [X] T-R03G1001-006 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenLevelTests.swift` (agent B):
   - 10 fixed levels (1 … 4 walls, fixed and adjustable walls and modes, 1 … 12 seeds, 0 … 12 thorns, negative and
     zero-straddling windows, among them `r03-g10-fx-small` and the three counterexamples) round-trip byte for byte
@@ -76,8 +76,8 @@
     positions 0, width, equal or decreasing (`seedOrder`); a window with lo > hi, lo −65 or hi 65; 13 thorns; a
     thorn on seed 12 of 12, an inverted band or a repeated thorn (`thorn`); budget 0 and 61; `certifiedImpossible`
     without an adjustable dial; more than 1,000,000 settings;
-  - the validation order of plan §Fail-closed paths (a level with two faults reports the earlier).
-- [ ] T-R03G1001-007 [US1] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenLevel.swift`
+  - the validation order of plan §Fail-closed paths (a level with two faults reports the earlier). — Verified 2026-12-22: StandingWaveGardenLevelTests (11 tests; 10 fixtures pinned after host-core and host-core-r2 agreed with agent B's Python predictions by id, 47 refusals over all 16 codes plus encoding, validation order) in R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
+- [X] T-R03G1001-007 [US1] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenLevel.swift`
   (agent B) following the contract and the data model ("width 8 … 96; walls 1 … 4, allowed sorted, distinct,
   containing the start, within 2 … width − 2, ≥ previous wall's last allowed + 2; beds walls + 1, modes 1 … 6,
   amplitude 1 … 4; seeds 1 … 12, positions 1 … width − 1 strictly increasing, −64 ≤ lo ≤ hi ≤ 64; thorns 0 … 12, seed
@@ -85,11 +85,11 @@
   paths, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug`, `StandingWaveGardenError` conforming to
   `ReasonCodedError` (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`.
   Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  StandingWaveGardenCoreTests`.
+  StandingWaveGardenCoreTests`. — Verified 2026-12-22: R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1001-008 [P] [US3] Write tests first in
+- [X] T-R03G1001-008 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenFieldTests.swift` (agent B):
   - **Table and heights:** `StandingWaveGardenField.table` equals the spec's 48 values; every seed height equals an
     independent evaluation (`Double` sines rounded to the table, a plain loop finding each seed's bed) on every
@@ -109,14 +109,14 @@
   - **Dial distance:** `dialSteps(_:from:to:)` equals the breadth-first move count of the puzzle from the start to
     every board reachable on the fixture, and is nil for a setting of another shape or a value outside a list.
   - **Hashes:** `readoutHash` of a fixed garden and `judgementDigest` of `r03-g10-fx-small` (675 boards) are pinned by
-    the "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G1001-009 [US3] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenField.swift`
+    the "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-22: StandingWaveGardenFieldTests (16 tests: table, heights vs an independent Double evaluation, the 23-value garden, 18 named gardens, prefix soundness by brute force on 3 levels, dialSteps vs BFS, readout hash 424f9dbd and 675-board digest ded0acab pinned as predicted) in R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
+- [X] T-R03G1001-009 [US3] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenField.swift`
   (agent B) using `IntervalModes`, `CyclicProfile.meets`, `RingTurns` (`stepped`, `distance`), `ReachableDigest` and
-  `StableHash`. Evidence: `--name host-core-r2`.
+  `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-22: R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1001-010 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1001-010 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action, in the spec's check order. Rejections
@@ -132,24 +132,24 @@
     others none; modes wrap over their allowed lists and walls stop.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo of a wrapping mode step,
     an undone restart, a restart at the start, and redo cleared by a new step and by a restart; the same accepted
-    actions on different ticks give the same fingerprints.
-- [ ] T-R03G1001-011 [US2] [US4] Write
+    actions on different ticks give the same fingerprints. — Verified 2026-12-22: StandingWaveGardenPlayTests (19 tests; 73-action script with 44 rejections over all 9 reasons, chain e26b1db3 pinned as predicted; 16 undo, redo and restart cases; tick-independent fingerprints) in R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
+- [X] T-R03G1001-011 [US2] [US4] Write
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenPlay.swift` (agent C) following the
   contract's action rules and the check order of spec §Invalid action; undo and redo through `SnapshotHistory`; the
-  state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`.
+  state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`. — Verified 2026-12-22: R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1001-012 [P] [US5] Write tests first in
+- [X] T-R03G1001-012 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenPuzzleTests.swift` (agent C):
   - moves in fixed order: the adjustable dials in garden order; +1 before −1;
   - `apply` returns nil exactly where play refuses the step (fixed dial, wall stop);
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 4 and one solved
-    setting on `r03-g10-fx-small` (SC-R03G1001-006).
-- [ ] T-R03G1001-013 [US5] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenPuzzle.swift`
-  (agent C) with rulesID `r03-g10-standing-wave-garden` and State `GardenSetting`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1001-014 [P] [US3] [US5] Write
+    setting on `r03-g10-fx-small` (SC-R03G1001-006). — Verified 2026-12-22: StandingWaveGardenPuzzleTests (7 tests; certify .goal valid, shortest 4, one solved state of 675) in R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
+- [X] T-R03G1001-013 [US5] Write `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenPuzzle.swift`
+  (agent C) with rulesID `r03-g10-standing-wave-garden` and State `GardenSetting`. Evidence: `--name host-core-r4`. — Verified 2026-12-22: R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
+- [X] T-R03G1001-014 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenCounterexampleTests.swift` (agent D):
   - `r03-g10-fx-small`: the start heights are 18, 30, 32, 44 and the start fails with
     `seedOutsideSocket(seed: 0, height: 18)`; exactly one of 675 settings solves (walls 9 and 17, modes 3, 1, 2) with
@@ -162,7 +162,7 @@
   - counterexample 2: the fixture at walls 9 and 18, modes 3, 1, 2 reports `seedOutsideSocket(seed: 3, height: 0)`,
     with seed 3 read as `.wall(1)`;
   - counterexample 3: the fixture with one thorn on seed 1, band 8 … 12, at its solution reports
-    `thornSnagged(thorn: 0, low: 0, high: 22)`, and all 675 settings are refuted.
+    `thornSnagged(thorn: 0, low: 0, high: 22)`, and all 675 settings are refuted. — Verified 2026-12-22: StandingWaveGardenCounterexampleTests (12 tests: fx-small unique of 675 and BFS 4; CX1 refuted by ProductSearch and RefutationChecker, tuned unique of 20 at 3 moves; CX2 seedOutsideSocket(3, 0) on wall 1; CX3 thornSnagged 0...22; numbers re-derived by agent D's own Python) in R03-G10-01.host-core-r2 exit 0 (65 StandingWaveGardenCoreTests in 5 suites passed)
 
 ## Phase 7: Platforms, CI, regression and close
 

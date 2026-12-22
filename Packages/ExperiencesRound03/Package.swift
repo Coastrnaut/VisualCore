@@ -57,12 +57,24 @@ let package = Package(
         // R03-G09-04: Polar Waveglass's scene compiler and its GL drawing.
         .library(name: "PolarWaveglassScene", targets: ["PolarWaveglassScene"]),
         .library(name: "PolarWaveglassExperience", targets: ["PolarWaveglassExperience"]),
+        // R03-G10-01: Standing Wave Garden's rule kernel (integrated at X-R03-G10).
+        .library(name: "StandingWaveGardenCore", targets: ["StandingWaveGardenCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G10-01: Standing Wave Garden's pure rule kernel on the shared interval modes.
+        .target(name: "StandingWaveGardenCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "StandingWaveGarden/Core"),
+        .testTarget(name: "StandingWaveGardenCoreTests",
+                    dependencies: ["StandingWaveGardenCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "StandingWaveGarden/CoreTests"),
         // R03-G09-01: Polar Waveglass's pure rule kernel on the shared cyclic profile.
         .target(name: "PolarWaveglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
