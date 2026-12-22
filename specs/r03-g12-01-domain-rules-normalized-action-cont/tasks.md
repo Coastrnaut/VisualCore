@@ -42,10 +42,10 @@
 - [X] T-R03G1201-001 Baseline: record the last VisualCore host-full run (`R03-G11-01.baseline-host`, exit 0, finished
   22:15 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (2a3bb246a, 21:58 UTC,
   before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 2a3bb246a (21:58 UTC) before R03-G11-01.baseline-host exit 0 (22:15 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `NeonMosaicRouteCore`, the target `NeonMosaicRouteCore` (path `NeonMosaicRoute/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `NeonMosaicRouteCoreTests` (path `NeonMosaicRoute/CoreTests`), with
-  an "R03-G12-01" comment. Proven by `host-core`.
+  an "R03-G12-01" comment. Proven by `host-core`. — Verified 2026-12-22: product, NeonMosaicRouteCore and NeonMosaicRouteCoreTests targets build and run in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
 
 ## Phase 2: Foundational — the shared count and region test (blocks every story)
 
@@ -75,7 +75,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned mosaic (P1) 🎯
 
-- [ ] T-R03G1201-007 [P] [US1] Write tests first in
+- [X] T-R03G1201-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteLevelTests.swift` (agent B):
   - 10 fixed levels (2 × 2 … 6 × 6, with and without walls, δ 1, 4, 5, 6 and 11, among them `r03-g12-fx-small` and
     the three counterexamples) round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
@@ -89,19 +89,19 @@
     a 3 × 4 level with 11 movable tiles of 11 different hues (11! = 39,916,800 arrangements; `arrangements`);
   - the validation order of plan §Fail-closed paths (a level with two faults reports the earlier);
   - `openSquares`, `movableSquares` ([2, 3, 5, 6, 7, 8] for the fixture), `startArrangement` and `arrangementCount`
-    (720 for the fixture, 10 for counterexample 2, 6 for counterexample 3, 5,040 for counterexample 1).
-- [ ] T-R03G1201-008 [US1] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteLevel.swift`
+    (720 for the fixture, 10 for counterexample 2, 6 for counterexample 3, 5,040 for counterexample 1). — Verified 2026-12-22: NeonMosaicRouteLevelTests (validation order, canonical bytes, ten fingerprints pinned) in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
+- [X] T-R03G1201-008 [US1] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteLevel.swift`
   (agent B) following the contract and the data model ("rows, columns 2 … 6; walls sorted, distinct, inside, open
   squares ≥ 2 and `CellGrid.isConnected`; δ 1 … 11; source an open square; one hue 0 … 11 per open square; pinned
   sorted, distinct, open, containing the source; budget 1 … 60; arrangements ≤ 1,000,000; the impossible flag needs a
   swap"), validating in the order of plan §Fail-closed paths, encoding with `CanonicalJSON`, the id with
   `CurriculumText.isSlug`, `NeonMosaicRouteError` conforming to `ReasonCodedError` (exposing `reasonCode`), the
   fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test
-  --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests`.
+  --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests`. — Verified 2026-12-22: NeonMosaicRouteLevel.swift against NeonMosaicRouteLevelTests in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1201-009 [P] [US3] Write tests first in
+- [X] T-R03G1201-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteWaveTests.swift` (agent B):
   - **Squares:** `squareID` / `square(id:)` round-trip every open square of 3 levels; `r0c0`, `r2c2` accepted;
     `r00c1`, `r-1c0`, `r+1c0`, `R0C0`, `r0c`, `r9c9` and a wall's id refused.
@@ -122,14 +122,14 @@
   - **Swaps:** `swaps` lists the allowed pairs in `CellGrid.pairs` order (5 at the fixture's start); `swapped` is nil
     for a pinned, wall, non-adjacent, equal-hue, reversed (`first` > `second`) or outside pair.
   - **Hashes:** `readoutHash` of a fixed mosaic and `judgementDigest` of `r03-g12-fx-small` (720 arrangements) are
-    pinned by the "RECORD" rule; the digest is nil above 4,096 arrangements (counterexample 1).
-- [ ] T-R03G1201-010 [US3] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteWave.swift`
+    pinned by the "RECORD" rule; the digest is nil above 4,096 arrangements (counterexample 1). — Verified 2026-12-22: NeonMosaicRouteWaveTests (wave vs plain model, prefix counts 55,987/55,934, 63/49, 40/32, readout hash and digest pinned) in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
+- [X] T-R03G1201-010 [US3] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteWave.swift`
   (agent B) using `CellGrid.neighbours(of:)` and `pairs`, `HueStep.adding`, `HueGlyph`, `ReachableDigest` and
-  `StableHash`. Evidence: `--name host-core-r2`.
+  `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-22: NeonMosaicRouteWave.swift against NeonMosaicRouteWaveTests in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1201-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1201-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRoutePlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a walled level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -145,25 +145,25 @@
     swap costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new swap and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1201-012 [US2] [US4] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePlay.swift`
+    the same fingerprints. — Verified 2026-12-22: NeonMosaicRoutePlayTests (82-action script, 46 rejections over all 9 reasons, chain pinned) in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
+- [X] T-R03G1201-012 [US2] [US4] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-22: NeonMosaicRoutePlay.swift against NeonMosaicRoutePlayTests in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1201-013 [P] [US5] Write tests first in
+- [X] T-R03G1201-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRoutePuzzleTests.swift` (agent C):
   - moves in fixed order: `swaps` in `CellGrid.pairs` order;
   - `apply` returns nil exactly where play refuses the swap;
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 4 and one solved
-    arrangement on `r03-g12-fx-small` (SC-R03G1201-006), explored 720.
-- [ ] T-R03G1201-014 [US5] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift`
+    arrangement on `r03-g12-fx-small` (SC-R03G1201-006), explored 720. — Verified 2026-12-22: NeonMosaicRoutePuzzleTests (moves on 720 states, certify valid shortest 4, explored 720) in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
+- [X] T-R03G1201-014 [US5] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift`
   (agent C) with rulesID `r03-g12-neon-mosaic-route`, State `MosaicArrangement` and Move `CellPair` (the shared
-  pair; analyze amendment I1). Evidence: `--name host-core-r4`.
-- [ ] T-R03G1201-015 [P] [US3] [US5] Write
+  pair; analyze amendment I1). Evidence: `--name host-core-r4`. — Verified 2026-12-22: NeonMosaicRoutePuzzle.swift against NeonMosaicRoutePuzzleTests in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
+- [X] T-R03G1201-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteCounterexampleTests.swift` (agent D):
   - `r03-g12-fx-small`: the start is `stalled(at: 1, covered: 2)`; all 720 arrangements reachable; exactly one solves
     (0 5 10 / 1 8 3 / 6 11 4); outcome counts solved 1, stalled with 2 lit 600, 3 lit 96, 5 lit 12, 6 lit 6, 7 lit 4,
@@ -175,7 +175,7 @@
     commit with `certifiedImpossible` reports `impossible`;
   - counterexample 2: the start is `forked(at: 0, squares: [1, 3])`; of 10 arrangements 3 fork and 7 stall; the
     route r0c0, r0c1, r0c2, r1c2, r1c1, r1c0 carries the hues the wave needs;
-  - counterexample 3: the start is `stalled(at: 3, covered: 3)`; none of 6 arrangements solves.
+  - counterexample 3: the start is `stalled(at: 3, covered: 3)`; none of 6 arrangements solves. — Verified 2026-12-22: NeonMosaicRouteCounterexampleTests (fixture 720/1 solution, BFS 4 and 15, ProductSearch work 313; cx1 5,040 none, refutation accepted; cx2 fork; cx3 revisit) in R03-G12-01.host-core-2 exit 0 (59 tests in 5 suites passed; host-core exit 1 only on the 13 RECORD pins)
 
 ## Phase 7: Platforms, CI, regression and close
 

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TileArrangementsTests|CellGridRegionTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'TileArrangementsTests|CellGridRegionTests'",
+  "elapsed_seconds": 28.24,
+  "exit_code": 0,
+  "finished": "2026-12-22T22:40:51+00:00",
+  "gate": "R03-G12-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-01.host-math.log",
+  "log_sha256": "dcb6565e52fc6c770d7282212afc8af274c1ea25edf05be1c39391b901e90997",
+  "name": "host-math",
+  "started": "2026-12-22T22:40:23+00:00",
+  "timed_out": false
+}

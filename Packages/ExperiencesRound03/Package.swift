@@ -61,12 +61,24 @@ let package = Package(
         .library(name: "StandingWaveGardenCore", targets: ["StandingWaveGardenCore"]),
         // R03-G11-01: Sinewave Sculptor's rule kernel (integrated at X-R03-G11).
         .library(name: "SinewaveSculptorCore", targets: ["SinewaveSculptorCore"]),
+        // R03-G12-01: Neon Mosaic Route's rule kernel (integrated at X-R03-G12).
+        .library(name: "NeonMosaicRouteCore", targets: ["NeonMosaicRouteCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G12-01: Neon Mosaic Route's pure rule kernel on the shared cell grid, hue ring and tile arrangements.
+        .target(name: "NeonMosaicRouteCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "NeonMosaicRoute/Core"),
+        .testTarget(name: "NeonMosaicRouteCoreTests",
+                    dependencies: ["NeonMosaicRouteCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "NeonMosaicRoute/CoreTests"),
         // R03-G11-01: Sinewave Sculptor's pure rule kernel on the shared cyclic profile, box and cyclic order.
         .target(name: "SinewaveSculptorCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
