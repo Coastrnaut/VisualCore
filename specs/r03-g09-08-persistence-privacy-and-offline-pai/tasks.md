@@ -65,11 +65,11 @@
 - [ ] T-R03G0908-005 (lead) Install B; `--name l1-host` (`swift test --package-path Packages/VisualCore --filter
   'RingTurns'`); `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented-math`
   (`check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`).
-- [ ] T-R03G0908-006 (agent H) `PhasePrism/Core/PhasePrismPlay.swift`: the body of the private `reachable` becomes
-  one call of `RingTurns.holds` with the adjustable chambers (size 4, distance `RingTurns.distance(from: start, to:
-  phase, count: 4)`) and adjustable packets (size |allowed|, distance between the start and saved harmonic indices);
-  the packet distance over allowed-list indices as `dialSteps` measures it; the caller's `moves ≥ distance` check
-  stays (holds re-checks it harmlessly); the no-variable behaviour unchanged; the `///` doc says it uses L1; nothing else in the file
+- [ ] T-R03G0908-006 (agent H) `PhasePrism/Core/PhasePrismPlay.swift`: the body of the private `reachable` becomes one
+  call of `RingTurns.holds` with the adjustable chambers (size 4, distance `RingTurns.distance(from: start, to: phase,
+  count: 4)`) and adjustable packets (size |allowed|, distance between the start and saved harmonic indices); the packet
+  distance over allowed-list indices as `dialSteps` measures it; the caller's `moves ≥ distance` check stays (holds
+  re-checks it harmlessly); the no-variable behaviour unchanged; the `///` doc says it uses L1; nothing else in the file
   changes.
 - [ ] T-R03G0908-007 (lead) Phase Prism unchanged: `--name adopter-prism` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PhasePrism(PlayRestore|Play|Save|ExperienceCore)Tests'`): every BFS proof,
@@ -81,23 +81,23 @@
 **Goal**: save and restore give the same digest. **Independent test**: 14 states round-trip.
 
 - [ ] T-R03G0908-008 [P] [US1] (agent E) `CoreTests/PolarWaveglassPlayRestoreTests.swift` (write first): the play
-  restore accepts the play states of US1, built by the named step lists of spec Session 2026-12-22 Q3 with each
-  outcome kind asserted first (pw-001 lens 0 twist −1 ×6 open at 6/6; pw-001 twist −1, commit `failedCommit
-  gateMissed:0`; pw-002 witness, amplitude +1, commit `failedCommit crestOutsideWindow:0,144`; pw-022 witness,
-  amplitude +1, commit `failedCommit shardCrossed:0,16,22`; the `firstStray` case, commit `failedCommit strayCrest…`
-  with `PROBE stray-case`; pw-021 witness, commit `solved`); refuses counterexample 1 (pw-002 `solved` at its start:
-  `statusMismatch`), counterexample 2 (pw-041 lens 1 twist 5; pw-041 lens 0 petals 2: `invalidPlay`),
-  counterexample 4 (pw-081 at its target with 1 move: `invalidPlay`), a twist of 24 and of −1 (not reduced), a list
-  length other than the lens count, moves above the budget, the spec's parity cases (pw-001 at twist 0 with 3 moves
-  invalid, with 2 and 4 valid; pw-021 at its start with 1 move invalid, with 3 valid), `lastTick` null with moves 1, null with a `failedCommit`, a negative tick, an
-  open tick below moves − 1, a failed check with tick = moves − 1, another level's fingerprint; accepts twist 23,
-  `lastTick` null at 0 moves open, and a fresh restored play's first action at tick 0; the closed form equals a
-  breadth-first enumeration of every (setting, moves ≤ budget) pair on the 10 catalog levels with the fewest states
-  and on two synthetic levels (an adjustable list of 3; no adjustable dial, built through the level decoder);
+  restore accepts the play states of US1, built by the named step lists of spec Session 2026-12-22 Q3 with each outcome
+  kind asserted first (pw-001 lens 0 twist −1 ×6 open at 6/6; pw-001 twist −1, commit `failedCommit gateMissed:0`;
+  pw-002 witness, amplitude +1, commit `failedCommit crestOutsideWindow:0,144`; pw-022 witness, amplitude +1, commit
+  `failedCommit shardCrossed:0,16,22`; the `firstStray` case, commit `failedCommit strayCrest…` with `PROBE stray-case`;
+  pw-021 witness, commit `solved`); refuses counterexample 1 (pw-002 `solved` at its start: `statusMismatch`),
+  counterexample 2 (pw-041 lens 1 twist 5; pw-041 lens 0 petals 2: `invalidPlay`), counterexample 4 (pw-081 at its
+  target with 1 move: `invalidPlay`), a twist of 24 and of −1 (not reduced), a list length other than the lens count,
+  moves above the budget, the spec's parity cases (pw-001 at twist 0 with 3 moves invalid, with 2 and 4 valid; pw-021 at
+  its start with 1 move invalid, with 3 valid), `lastTick` null with moves 1, null with a `failedCommit`, a negative
+  tick, an open tick below moves − 1, a failed check with tick = moves − 1, another level's fingerprint; accepts twist
+  23, `lastTick` null at 0 moves open, and a fresh restored play's first action at tick 0; the closed form equals a
+  breadth-first enumeration of every (setting, moves ≤ budget) pair on the 10 catalog levels with the fewest states and
+  on two synthetic levels (an adjustable list of 3; no adjustable dial, built through the level decoder);
   `PolarWaveglassPlay.Outcome(canonicalText:)` inverts `canonicalText` for every catalog witness and contrast outcome
   and refuses "failedCommit gateMissed:01", "failedCommit strayCrest:-1,2", "Solved", "open " and "failedCommit"; a
-  restored play's next action at a tick ≤ the stored tick is refused `staleTick`; undo right after a restore is
-  refused `nothingToUndo`; the stray step list in `SceneTests/Fixtures/save-fixtures.json` equals the scan's.
+  restored play's next action at a tick ≤ the stored tick is refused `staleTick`; undo right after a restore is refused
+  `nothingToUndo`; the stray step list in `SceneTests/Fixtures/save-fixtures.json` equals the scan's.
 - [ ] T-R03G0908-009 [P] [US1] (agent C) `Core/PolarWaveglassPlay.swift`: `public struct PolarPlayState` with a public
   memberwise initializer (`levelFingerprint`, `setting`, `moves`, `lastTick: Int?`, `outcome`) and `fingerprint`
   equal to the play's current bytes (the play's `fingerprint` forwards to it); `public var state`; `public static func
