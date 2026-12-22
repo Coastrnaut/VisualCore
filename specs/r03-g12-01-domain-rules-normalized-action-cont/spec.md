@@ -61,10 +61,11 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lifts.** Any helper a second game would copy (for example the count of distinct arrangements of a multiset of
-    tiles, or a walk on a `CellGrid` that follows a unique matching neighbour) is decided at the plan after a copy
-    check of the eleven round-three cores and VisualCore; a lifted helper goes into `VisualCoreMath` with its tests and
-    API baseline lines.
+  - **Lifts (decided at plan, research S1, S2).** A copy check of the eleven round-three cores and VisualCore found
+    no multiset arrangement count and no connectivity test of a cell subset, so both go into `VisualCoreMath` with
+    `///` docs, tests and API baseline lines: `TileArrangements.count(of:limit:)` (the multinomial, nil above a
+    limit, used for the `arrangements` bound) and `CellGrid.isConnected(_:)` (one 4-connected region, used for the
+    walls rule). The wave itself stays in the game (no second game follows a hue chain).
 
 ## Product meaning
 
@@ -295,12 +296,13 @@ fingerprints and repeat the enumeration.
 - **FR-R03G1201-006**: The readout MUST give every square's hue, glyph and whether it is a wall, pinned or the source;
   the wave's route (squares in order); and, where the wave ended, the qualifying neighbours (none, or the fork's
   squares). It MUST equal an independent evaluation written in the tests.
-- **FR-R03G1201-007**: The win predicate MUST hold exactly when the wave lights every open square once without a
-  fork; it depends only on the arrangement. A prefix form MUST judge a partial arrangement given as the hues of the
-  movable squares decided so far (in row-major order): constraint 0 refutes a prefix that uses a hue more often than
-  the level's movable tiles hold it; constraint 1 refutes a prefix whose wave, followed while every square it inspects
-  is decided, forks or stops before lighting every square. A prefix that could still be completed into a solution is
-  never refuted.
+- **FR-R03G1201-007**: The win predicate MUST hold exactly when the wave lights every open square once without a fork;
+  it depends only on the arrangement. A prefix form MUST judge a partial arrangement given as the hues of the movable
+  squares decided so far (in row-major order): constraint 0 refutes a prefix that uses a hue more often than the level's
+  movable tiles hold it; constraint 1 refutes a prefix whose wave, followed from the source while every unlit neighbour
+  of the current square is decided (pinned or in the prefix), forks or stops before lighting every square; at the first
+  current square with an undecided unlit neighbour it refutes nothing. A prefix that could still be completed into a
+  solution is never refuted.
 - **FR-R03G1201-008**: Actions MUST be normalized into `NeonMosaicRouteAction` (swap, undo, redo, restart, commit)
   with stable square ids (`r<row>c<column>`, canonical: no sign, no leading zero) and a tick; rejections MUST carry a
   reason and a cue and leave the state unchanged. A swap is never refused for what the new wave does; the wave is
@@ -401,14 +403,14 @@ that check.
    "edge" squares, so it must start on a corner or the centre; from an edge square no route exists whatever the hues.
    All 5,040 reachable arrangements fail (3,600 of them stall at once with 1 square lit), and no arrangement of the
    nine hues with this source solves at all. A level that keeps this source must carry `certifiedImpossible: true`.
-2. **A route exists, but the wave forks.** `r03-g12-cx-fork`: 2 × 3 board, δ = 6, source r0c0 pinned, hues 0 6 0 /
-   6 0 6. The route r0c0, r0c1, r0c2, r1c2, r1c1, r1c0 has exactly the hues 0, 6, 0, 6, 0, 6 the wave needs, yet at
-   the source both r0c1 and r1c0 carry hue 6: the kernel reports `failed(.forked(at: 0, squares: [1, 3]))`. None of
-   the 10 arrangements solves (3 fork, 7 stall); a test that only asked "does some route exist" would call the start
-   solved.
+2. **A route exists, but the wave forks.** `r03-g12-cx-fork`: 2 × 3 board, δ = 6, source r0c0 pinned, hues 0 6 0
+   / 6 0 6. The route r0c0, r0c1, r0c2, r1c2, r1c1, r1c0 has exactly the hues 0, 6, 0, 6, 0, 6 the wave needs, yet at
+   the source both r0c1 and r1c0 carry hue 6: the kernel reports `forked(at: 0, squares: [1, 3])` (play:
+   `failedCommit`). None of the 10 arrangements solves (3 fork, 7 stall); a test that only asked "does some route exist"
+   would call the start solved.
 3. **The wave never returns.** `r03-g12-cx-revisit`: 2 × 2 board, δ = 4, source r0c0 pinned, hues 0 4 / 5 8. The wave
    lights r0c0 (0), r0c1 (4) and r1c1 (8); the next hue, 0, is only on the source, already lit, and r1c0 (5) does not
-   match. The kernel reports `failed(.stalled(at: 3, covered: 3))`. None of the 6 arrangements solves.
+   match. The kernel reports `stalled(at: 3, covered: 3)` (play: `failedCommit`). None of the 6 arrangements solves.
 
 ## Rejection as a duplicate
 
@@ -437,8 +439,9 @@ differences that make that impossible are:
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target.
-- The VisualCore API baseline (unchanged, or only the lines of a helper the plan lifts) and documented-API checks pass.
+- CI runs the new target (round-three host group c gains `NeonMosaicRoute`).
+- The VisualCore API baseline (only the `TileArrangements` and `CellGrid.isConnected` lines added) and documented-API
+  checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -454,9 +457,9 @@ differences that make that impossible are:
 - `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/` (level, wave, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any helper the plan lifts: its file in `Packages/VisualCore/Sources/VisualCoreMath/`, its tests and its API baseline
-  lines in `docs/api/visualcore-public-api.txt`.
-- `.github/workflows/ci.yml`: a round-three host group filter gains `NeonMosaicRoute`.
+- `Packages/VisualCore/Sources/VisualCoreMath/TileArrangements.swift` and `CellGrid+Region.swift`, their tests
+  (`TileArrangementsTests`, `CellGridRegionTests`) and their API baseline lines in `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `NeonMosaicRoute`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
