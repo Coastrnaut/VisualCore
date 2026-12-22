@@ -41,7 +41,7 @@
 
 ## Phase 2: Foundational — the shared interval modes (blocks every story)
 
-- [ ] T-R03G1001-003 [P] Write tests first in
+- [X] T-R03G1001-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/IntervalModesTests.swift` (agent A, Swift Testing):
   - `sineTable(halfTurnSteps: 24, scale: 16)` equals the spec's 48 values (decision 2); for every h in 2, 4, 12, 24,
     36 and scales 1, 16 and 1,000, entry k equals entry (k − h/2) mod 2h of `CyclicProfile.cosineTable(steps: 2h,
@@ -50,16 +50,16 @@
     m 0 … 6, L 1 … 96 and x 0 … L (exact rational ties computed in integers in the test); nil for length 0, a negative
     mode, a position below 0 or above the length, and halfTurnSteps 0;
   - `sample` gives 0 at x = 0 and x = L for every m and L, equals table[phaseIndex mod 48] on 500 triples from the
-    test's linear congruential sequence (seed 1), and is nil for an empty or odd-sized table.
-- [ ] T-R03G1001-004 Write `Packages/VisualCore/Sources/VisualCoreMath/IntervalModes.swift` (agent A) following the
+    test's linear congruential sequence (seed 1), and is nil for an empty or odd-sized table. — Verified 2026-12-22: IntervalModesTests (8 tests: pinned 48 values, shifted-cosine equality and symmetries for 5 h x 3 scales, phaseIndex vs integer-tie reference over m 0-6, L 1-96, x 0-L, nil and overflow cases, nodes, 500 LCG samples) in R03-G10-01.host-math exit 0
+- [X] T-R03G1001-004 Write `Packages/VisualCore/Sources/VisualCoreMath/IntervalModes.swift` (agent A) following the
   contract (`sineTable(halfTurnSteps:scale:)`, `phaseIndex(mode:position:length:halfTurnSteps:)`,
   `sample(_:mode:position:length:)`), every declaration with `///` docs giving range, cost and determinism; the table
   from `CyclicProfile.cosineTable`, the rounding from `GridPoint.roundedQuotient`; no floating point; no import beyond
   the module. Check first that the name `IntervalModes` is unused in VisualCore. Evidence: `--name host-math -- swift
-  test --package-path Packages/VisualCore --filter IntervalModesTests`.
-- [ ] T-R03G1001-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  test --package-path Packages/VisualCore --filter IntervalModesTests`. — Verified 2026-12-22: R03-G10-01.host-math exit 0 (8 tests in 1 suite); integers only, no import, name unused before
+- [X] T-R03G1001-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `IntervalModes` declarations) and add its row and a
-  paragraph to `Packages/VisualCore/README.md`.
+  paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-22: baseline +4 lines, IntervalModes and its three functions only; R03-G10-01.api exit 0; VisualCore README row and Interval modes paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 

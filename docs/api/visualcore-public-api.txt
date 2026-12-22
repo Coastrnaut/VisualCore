@@ -1972,6 +1972,7 @@ VisualCoreMath | enum | public enum EclipseGeometry
 VisualCoreMath | enum | public enum FieldRangeCheck
 VisualCoreMath | enum | public enum HarmonicError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum HarmonicKernel
+VisualCoreMath | enum | public enum IntervalModes
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
@@ -2170,6 +2171,7 @@ VisualCoreMath | func | public static func pcg(_ v: UInt32) -> UInt32
 VisualCoreMath | func | public static func peak(rings: Int, mode: Int, ring: Int) -> Int?
 VisualCoreMath | func | public static func perspective(fovY: Double, aspect: Double, near: Double, far: Double) -> Mat4
 VisualCoreMath | func | public static func phase(of orbit: ConicOrbit, at time: Double) -> Double?
+VisualCoreMath | func | public static func phaseIndex(mode: Int, position: Int, length: Int, halfTurnSteps: Int) -> Int?
 VisualCoreMath | func | public static func place(_ candidates: [Candidate], camera: OrbitCamera, aspect: Double, canvas: Vec2,
 VisualCoreMath | func | public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int)
 VisualCoreMath | func | public static func profile(rings: Int, terms: [DrumTerm]) -> [Int]?
@@ -2182,6 +2184,7 @@ VisualCoreMath | func | public static func rotation(_ a: Double) -> Mat3
 VisualCoreMath | func | public static func rotation(_ q: Quat) -> Mat4
 VisualCoreMath | func | public static func roundedQuotient(_ value: Int64, _ divisor: Int64) -> Int64
 VisualCoreMath | func | public static func route(from: PlaneFraming, to: PlaneFraming) -> [FramingFlight]
+VisualCoreMath | func | public static func sample(_ table: [Int], mode: Int, position: Int, length: Int) -> Int?
 VisualCoreMath | func | public static func scale(_ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func scale(_ s: Vec3) -> Mat4
 VisualCoreMath | func | public static func segments(_ points: [GridPoint]) -> [Segment3]
@@ -2190,6 +2193,7 @@ VisualCoreMath | func | public static func sha256<Board: Hashable>(from start: B
 VisualCoreMath | func | public static func sha256Hex(_ message: [UInt8]) -> String
 VisualCoreMath | func | public static func shape(rings: Int, mode: Int) -> [Int]?
 VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, cos: Int64)
+VisualCoreMath | func | public static func sineTable(halfTurnSteps: Int, scale: Int) -> [Int]?
 VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
 VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "IntervalModesTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter IntervalModesTests",
+  "elapsed_seconds": 18.095,
+  "exit_code": 0,
+  "finished": "2026-12-22T20:37:56+00:00",
+  "gate": "R03-G10-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-01.host-math.log",
+  "log_sha256": "78b13be049e16b5c4550ad77a857031c249e10c76f5826f52d81e5a7b8ac92ba",
+  "name": "host-math",
+  "started": "2026-12-22T20:37:38+00:00",
+  "timed_out": false
+}
