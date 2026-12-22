@@ -31,9 +31,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1001-001 Baseline: record the last VisualCore host-full run (`R03-G09-10.vc-host-all`, exit 0, finished
+- [X] T-R03G1001-001 Baseline: record the last VisualCore host-full run (`R03-G09-10.vc-host-all`, exit 0, finished
   20:17 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (ec20d559e, README only); no
-  baseline rerun on an unchanged source tree.
+  baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at ec20d559e (README only) after R03-G09-10.vc-host-all exit 0 (20:17 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `StandingWaveGardenCore`, the target `StandingWaveGardenCore` (path `StandingWaveGarden/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `StandingWaveGardenCoreTests` (path
