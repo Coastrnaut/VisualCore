@@ -518,13 +518,13 @@ with no content shortfall; the host suite replays all 141 twice.
   tests" counts sum exactly to the full suite's count (1,350 plus the new tests; the three patterns are disjoint
   and cover every test). Assert: the linked-products list names the three
   products. Needs: T-028, T-030, T-037, T-039. — Verified 2026-12-22: script-tests-a (557), -b (508) and -c (325) exit 0, each alone; 557+508+325 = 1,390 = the loaded suite's count; the linked-products list names the three Polar products
-- [ ] T-R03G0910-042 (lead) Regressions: Polar Waveglass's parts as their own run-checks after the last source
+- [X] T-R03G0910-042 (lead) Regressions: Polar Waveglass's parts as their own run-checks after the last source
   change, `--name polar-waveglass-regression-host` (`python3 scripts/polar_waveglass_regression.py --only host`)
   and `--name polar-waveglass-regression-stills` (`--only stills`) exit 0, with sim27, sim26, memory and package
   taken from T-029 and T-037 when `git diff` of `Packages/ExperiencesRound03/PolarWaveglass` since them is empty
   (else rerun as `-2`); the eight earlier commands `--only host`, one at a time: `--name phase-prism-regression`,
   `fountain-regression`, `locksmith-regression`, `spires-regression`, `archipelago-regression`, `prism-regression`
-  (Prism Symphony), `ripple-regression`, `helix-regression` exit 0. Needs: T-037, T-041.
+  (Prism Symphony), `ripple-regression`, `helix-regression` exit 0. Needs: T-037, T-041. — Verified 2026-12-22: polar-waveglass-regression-host and -stills exit 0; sim27, sim26, memory and package carried from T-029/T-037 (git diff 2aa9f04c3..HEAD of the PolarWaveglass package empty); phase-prism, fountain, locksmith, spires, archipelago, prism, ripple and helix -regression (--only host) exit 0, one at a time
 - [X] T-R03G0910-043 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
   `archipelago-package`, `spires-package`, `locksmith-package`, `fountain-package` (each `python3
   scripts/check_package_manifest.py --experience r03-g0N.<game>`) exit 0 with no rewrite, and `--name
@@ -542,10 +542,10 @@ with no content shortfall; the host suite replays all 141 twice.
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`) exit 0. Needs: T-010.
-- [ ] T-R03G0910-046 (lead) App rerun only if an app-linked source changed after T-034 (no rerun on an unchanged
+- [X] T-R03G0910-046 (lead) App rerun only if an app-linked source changed after T-034 (no rerun on an unchanged
   tree): `--name app-build-for-testing-2`, `app-unit-2`, `app-ui-2` as T-034 on sim-27.2 (iOS 26 app runs wait for
   X-R03-G09); otherwise record "unchanged since T-034" with the `git diff <commit>..HEAD -- Packages Apps
-  project.yml` comparison in the tick. Needs: T-037.
+  project.yml` comparison in the tick. Needs: T-037. — Verified 2026-12-22: unchanged since T-034 — git diff 5e48511dd..HEAD -- Packages Apps project.yml is empty, and the working tree changes only Packages/VisualCore/README.md (documentation, not linked); no app rerun
 - [ ] T-R03G0910-047 (lead) Documents: `README.md` R03-G09 row and date (R03-G09-10: a registered premium candidate
   until X-R03-G09, 141 scenarios, the package manifest with its file count and 19 pins, device rows PW-D1 … PW-D8
   pending; lifts D1 … D5); `Packages/VisualCore/README.md` (D1, D2, D3 and their adopters); `docs/automatedtesting.md`

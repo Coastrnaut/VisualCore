@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/polar_waveglass_regression.py",
+    "--only",
+    "stills"
+  ],
+  "command": "python3 scripts/polar_waveglass_regression.py --only stills",
+  "elapsed_seconds": 0.741,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:45:24+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.polar-waveglass-regression-stills.log",
+  "log_sha256": "2372f0fdd67583cce41aa1a23dbd4ebbeef936af61d4282242713cc53efe2b21",
+  "name": "polar-waveglass-regression-stills",
+  "started": "2026-12-22T19:45:23+00:00",
+  "timed_out": false
+}
