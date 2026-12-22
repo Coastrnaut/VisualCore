@@ -182,7 +182,8 @@ public enum PolarWaveglassInputMap {
         for gate in snapshot.gates.indices {
             if let control = try? ObjectControl(id: PolarWaveglassPicking.id(.gate(gate)), label: gateLabel(gate),
                                                 value: gateValue(gate, snapshot: snapshot),
-                                                kind: .staticElement, actions: shared) {
+                                                kind: .staticElement, actions: shared,
+                                                hint: gateHint(gate, snapshot: snapshot)) {
                 list.append(control)
             }
         }
@@ -336,6 +337,25 @@ public enum PolarWaveglassInputMap {
         return value.isEmpty ? "" : gateLabel(gate) + " " + value
     }
 
+    /// The spoken hint of gate `gate` (FR-R03G0907-009, research D11), carried as the gate element's
+    /// `ObjectControl.hint` so its value and ``gateReading(_:snapshot:)`` stay as R03-G09-06 announced them: nil for a
+    /// gate that holds or an index outside the snapshot's gates; "Needs a crest on this spoke." with no crest on the
+    /// gate's spoke; "Raise the crest by <lo − r>." for a crest at radius r below the window; "Lower the crest by
+    /// <r − hi>." for one above it.
+    ///
+    /// Example: a window 80 to 88 and a crest at radius 92 give "Lower the crest by 4.".
+    ///
+    /// Range: any index. Cost: O(1). Deterministic.
+    public static func gateHint(_ gate: Int, snapshot: PolarSceneSnapshot) -> String? {
+        guard gate >= 0, gate < snapshot.gates.count else { return nil }
+        let record: PolarGateRecord = snapshot.gates[gate]
+        if record.holds { return nil }
+        if !record.crest { return "Needs a crest on this spoke." }
+        if record.radius < record.lo { return "Raise the crest by \(record.lo - record.radius)." }
+        if record.radius > record.hi { return "Lower the crest by \(record.radius - record.hi)." }
+        return nil
+    }
+
     /// The label of shard `shard` (FR-R03G0906-008): "Shard <s + 1>".
     ///
     /// Range: any index. Cost: O(1). Deterministic.
@@ -461,9 +481,10 @@ public enum PolarWaveglassInputMap {
 
     // MARK: - Helpers
 
-    /// "<15 s>°" for spoke or twist `steps`. Cost: O(digits).
+    /// "<15 s>°" for spoke or twist `steps`: forwards to `PolarGuideFeedback.degrees(_:)`, the one owner of the degree
+    /// words (R03-G09-07, research D11). Cost: O(digits).
     static func degrees(_ steps: Int) -> String {
-        "\(steps * degreesPerSpoke)" + degree
+        PolarGuideFeedback.degrees(steps)
     }
 
     /// "<value>, <k> of <n>" (k the 1-based place of `value` in `allowed`) for a list of more than one entry, else

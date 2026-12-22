@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglass(Core|Scene)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PolarWaveglass(Core|Scene)Tests'",
+  "elapsed_seconds": 114.64,
+  "exit_code": 0,
+  "finished": "2026-12-22T14:30:22+00:00",
+  "gate": "R03-G09-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-07.polar-host-2.log",
+  "log_sha256": "e17cb0a3cf5d036f25da6bad9c7fca7eb318d310f193df2f003075928623c539",
+  "name": "polar-host-2",
+  "started": "2026-12-22T14:28:28+00:00",
+  "timed_out": false
+}

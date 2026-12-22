@@ -84,7 +84,7 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for pw-001 and
 pw-002 drives the instruction sequence.
 
-- [ ] T-R03G0907-007 [P] [US1] (agent C) `CoreTests/PolarWaveglassTutorialTests.swift` (write first):
+- [X] T-R03G0907-007 [P] [US1] (agent C) `CoreTests/PolarWaveglassTutorialTests.swift` (write first):
   - the contract id is `polar-waveglass-basics`, with steps `turn`, `check`, `back` and `free`, the text keys
     `polar-waveglass.tutorial.<id>` and the US1 texts;
   - a transcript on pw-001 (an accepted dial step, a refused step (a stale tick), undo, the witness steps and a commit
@@ -93,35 +93,35 @@ pw-002 drives the instruction sequence.
     other actions to nil;
   - `restore(step:)` works for 0 … 4, below 0 gives step 0 and above 4 finished;
   - instructions appear only on pw-001 and pw-002, and only when enabled;
-  - the 8 card levels give their catalog note once, and the `twistDial` and `amplitudeDial` levels have no card.
-- [ ] T-R03G0907-008 [P] [US1] (agent B) `Core/PolarWaveglassTutorial.swift` and
+  - the 8 card levels give their catalog note once, and the `twistDial` and `amplitudeDial` levels have no card. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites)
+- [X] T-R03G0907-008 [P] [US1] (agent B) `Core/PolarWaveglassTutorial.swift` and
   `Core/PolarWaveglassTutorial+Text.swift` per contract and research D7 (card notes through
-  `PolarProgress.cardNotes(catalogNotes:)` over `PolarCurriculum.load()`'s entries; an empty map if the load throws).
+  `PolarProgress.cardNotes(catalogNotes:)` over `PolarCurriculum.load()`'s entries; an empty map if the load throws). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites)
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Polar's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0907-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, keys `schema`,
+- [X] T-R03G0907-009 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, keys `schema`,
   `sequences`, `progresses`, `malformed`):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping pw-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
-  - 5 malformed inputs: `schema(2)`, `unknownLevel("pw-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`.
-- [ ] T-R03G0907-010 [P] [US2] (agent C) `CoreTests/PolarWaveglassProgressTests.swift` (write first):
+  - 5 malformed inputs: `schema(2)`, `unknownLevel("pw-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites)
+- [X] T-R03G0907-010 [P] [US2] (agent C) `CoreTests/PolarWaveglassProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `PolarLevelRules` values ("pw-", 100, 20, 10, 4, the cards pw-021 pw-022 pw-041 pw-042 pw-061 pw-062 pw-081
     pw-082, "r3-g09.progress", "Every iris blooms"), with the cards checked against the curriculum ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels ("Level 23, band 2, solved, unaided").
-- [ ] T-R03G0907-011 [P] [US2] (agent B) `Core/PolarWaveglassProgress.swift`: `PolarLevelRules`, `PolarProgress` and
-  `PolarLevelList` per research D3.
+  - the list labels ("Level 23, band 2, solved, unaided"). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites)
+- [X] T-R03G0907-011 [P] [US2] (agent B) `Core/PolarWaveglassProgress.swift`: `PolarLevelRules`, `PolarProgress` and
+  `PolarLevelList` per research D3. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites)
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
 
-- [ ] T-R03G0907-012 [P] [US3] (agent C) `CoreTests/PolarWaveglassFeedbackTests.swift` (write first):
+- [X] T-R03G0907-012 [P] [US3] (agent C) `CoreTests/PolarWaveglassFeedbackTests.swift` (write first):
   - one sentence per state (SC-003) with the exact texts of research D5: pw-001 at its catalog contrast
     (`gateMissed:0`), pw-002 at its contrast (`crestOutsideWindow:0,144`), pw-022 at its contrast
     (`shardCrossed:0,16,22`), a stray crest (the first `strayCrest` judgement found by scanning the levels in curriculum
@@ -136,17 +136,17 @@ pw-002 drives the instruction sequence.
     `PROBE hint-solves 100/100`, `PROBE hint-targets 100/100`; the plan probe ran 565 solves in 2.2 s);
   - the ready, not-enough-moves, solved, impossible, undecided (a budget of 1) and unsolvable sentences;
   - a hint never names a fixed dial and never changes the fingerprint or the move count;
-  - `degrees(0)` = "0°", `degrees(1)` = "15°", `degrees(23)` = "345°".
-- [ ] T-R03G0907-013 [P] [US3] (agent B) `Core/PolarWaveglassFeedback.swift` per contract and research D5, D6, D11:
+  - `degrees(0)` = "0°", `degrees(1)` = "15°", `degrees(23)` = "345°". — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); PROBE hint-solves 100/100, hint-targets 100/100
+- [X] T-R03G0907-013 [P] [US3] (agent B) `Core/PolarWaveglassFeedback.swift` per contract and research D5, D6, D11:
   `PolarHint`, `PolarGuideFeedback` (the dispatch through `GuideHintRoute`, the step count through
-  `GuideSentences.counted`, the degree words owned here).
+  `GuideSentences.counted`, the degree words owned here). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); degree words owned by PolarGuideFeedback.degrees
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: bead, gate and shard clues in the lit path, the fallback notice and the spoken gate hints. **Independent
 test**: the CPU twin and the greyscale stills.
 
-- [ ] T-R03G0907-014 [P] [US4] (agent D) `SceneTests/PolarWaveglassCluesTests.swift` (write first) and
+- [X] T-R03G0907-014 [P] [US4] (agent D) `SceneTests/PolarWaveglassCluesTests.swift` (write first) and
   `Scene/PolarWaveglassClues.swift` per contract §Scene and research D4, D8:
   - `PolarClueSet.mark` gives circle solid, circle stripes and circle crosshatch for a held, misplaced and stray bead,
     diamond solid and diamond stripes for a holding and an open gate, hexagon dots and hexagon crosshatch for a clear
@@ -159,17 +159,17 @@ test**: the CPU twin and the greyscale stills.
   - the fallback notice is `GuideSentences.marksNeedRenderer("Iris")` ("Iris marks need the full renderer.") only with
     clues on and the fallback active;
   - `settingsLeavePlayAndProgressUnchanged`: on pw-001, pw-041 and pw-081 every `GuideSettings` resolution with every
-    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
-- [ ] T-R03G0907-015 (lead) `Scene/WaveglassShading.swift`: `clueCoverage(kind:position:normal:)` (0 for a nil kind;
+    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); PROBE pw-clue-states pairs=330, pw-settings-sweep reads=216
+- [X] T-R03G0907-015 (lead) `Scene/WaveglassShading.swift`: `clueCoverage(kind:position:normal:)` (0 for a nil kind;
   `SurfaceClue.coverage` with the kind's mark, cell and `antialias` otherwise) and a `clueCoverage:` parameter of
   `linear` (default 0) darkening the linear colour by 1 − 0.45 · coverage after the class cap, before the fit and
   encode. Coverage 0 equals the existing result bit for bit, and the look digest is unchanged (`--name scene-host-1`,
-  the Waveglass look and look probe tests).
-- [ ] T-R03G0907-016 [US4] (lead) `Scene/PolarWaveglassInputMap.swift`: `gateHint(_:snapshot:)` per research D11,
+  the Waveglass look and look probe tests). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); Look and look probe suites pass, look digest 3a74d7d8… unchanged
+- [X] T-R03G0907-016 [US4] (lead) `Scene/PolarWaveglassInputMap.swift`: `gateHint(_:snapshot:)` per research D11,
   passed as the gate elements' `hint:`; `degrees(_:)` forwards to `PolarGuideFeedback.degrees(_:)`; `gateValue`,
   `gateReading`, element values, labels, dial, crest and shard values, actions and key table unchanged. The R03-G09-06
   interaction suite runs unedited and its pinned interaction digest stays (`--name scene-host-2`). T-019 asserts the
-  exact hints.
+  exact hints. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); R03-G09-06 interaction suite unedited and green, interaction digest 7205d0a3…; gate hints asserted in PolarWaveglassFirstViewTests (pw-001 'Needs a crest on this spoke.', pw-002 'Lower the crest by 14.')
 - [ ] T-R03G0907-017 [P] [US4] (agent F) `Experience/PolarWaveglassShaders.swift` and
   `Experience/PolarWaveglassLitDrawing.swift` per research D9:
   - program classes `shardsClueProgram` 11, `gatesClueProgram` 12, `rimClueProgram` 13 (`#define PW_CLUE`),
@@ -186,13 +186,13 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
-- [ ] T-R03G0907-018 [US5] (agent D, in `SceneTests/PolarWaveglassCluesTests.swift`):
+- [X] T-R03G0907-018 [US5] (agent D, in `SceneTests/PolarWaveglassCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat is held at 0;
   - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)`, the lock cue keeps its 0.25 s wobble without a
     luminance change, and `GlowSetting.graph(reduceFlashing: true)` holds the flash-limit pass;
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006, `PROBE pw-flash-trace`).
-- [ ] T-R03G0907-019 [P] [US5] (agent E) `SceneTests/PolarWaveglassFirstViewTests.swift` (write first):
+    (≤ 1e-9, SC-006, `PROBE pw-flash-trace`). — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); PROBE pw-flash-trace reduced maxDifference=0.0
+- [X] T-R03G0907-019 [P] [US5] (agent E) `SceneTests/PolarWaveglassFirstViewTests.swift` (write first):
   - on all 100 levels at 390 × 844 and 844 × 390, every gate post, shard band and lens hub centre projects at least 22
     points inside every edge of the interaction's first view (`PROBE first-view 200/200`, SC-008, clarification 4; the
     plan probe's closest point was 52.4 points);
@@ -201,7 +201,7 @@ test**: the CPU twin and the greyscale stills.
   - the gate element of pw-002 at its contrast setting has the hint "Lower the crest by d." with d = 144 − hi; pw-001
     at its contrast has the one sentence research D11 derives from its gate record (no crest, r < lo or r > hi), pinned
     after the first host run (analyze A1); a holding gate has none; the element value and `gateValue` equal the
-    R03-G09-06 text.
+    R03-G09-06 text. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); PROBE first-view 200/200 (closest 52.4 pt); gate hints asserted
 
 ## Phase 8: Views and simulator evidence
 

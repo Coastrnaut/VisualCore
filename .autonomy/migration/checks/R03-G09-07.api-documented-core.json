@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PolarWaveglass/Core"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PolarWaveglass/Core",
+  "elapsed_seconds": 1.415,
+  "exit_code": 0,
+  "finished": "2026-12-22T14:30:36+00:00",
+  "gate": "R03-G09-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-07.api-documented-core.log",
+  "log_sha256": "ab94d3d2e0e9e5e7c983b2cb90a0a03c2ad6bd004038d00f8e3f30579065aa2c",
+  "name": "api-documented-core",
+  "started": "2026-12-22T14:30:35+00:00",
+  "timed_out": false
+}
