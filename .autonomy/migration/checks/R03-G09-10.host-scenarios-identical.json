@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--",
+    "Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code -- Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json",
+  "elapsed_seconds": 0.04,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:59:54+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.host-scenarios-identical.log",
+  "log_sha256": "43751ae80678daf0d7f48d049bc3d542806a5bbff472dba3f0d3a30d05077e7c",
+  "name": "host-scenarios-identical",
+  "started": "2026-12-22T18:59:54+00:00",
+  "timed_out": false
+}

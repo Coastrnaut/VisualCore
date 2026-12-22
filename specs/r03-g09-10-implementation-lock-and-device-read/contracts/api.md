@@ -143,7 +143,7 @@ public enum PolarWaveglassFrameProbes {
 }
 public enum PolarWaveglassScenarios: ArchivedScenarioMoving {
     public typealias Core = PolarWaveglassExperienceCore
-    typealias Move = PolarWaveglassPuzzle.Move
+    public typealias Move = PolarWaveglassPuzzle.Move  // public: `command` and `inverse` are public (implement)
     public static let experienceID: String                         // PolarWaveglassExperienceCore.exampleExperienceID
     public static let frameProbes: [String: String]                // PolarWaveglassFrameProbes.probes
     public static let plan: ArchivedScenarioPlan?                  // R03-G09, pw, the 80 archived seeds

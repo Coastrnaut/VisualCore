@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassScenario",
+  "elapsed_seconds": 5.808,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:59:54+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.host-scenarios-rewrite.log",
+  "log_sha256": "5ba97144a8a97d477cdfa3984cd5a1b2138eaf6114a9959a8455d83b0bec6887",
+  "name": "host-scenarios-rewrite",
+  "started": "2026-12-22T18:59:48+00:00",
+  "timed_out": false
+}

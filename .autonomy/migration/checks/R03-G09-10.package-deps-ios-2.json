@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "build",
+    "--result-name",
+    "g0910-package-deps-ios"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build --result-name g0910-package-deps-ios",
+  "elapsed_seconds": 5.965,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:59:18+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.package-deps-ios-2.log",
+  "log_sha256": "a37a32cbe81027054e6f147e70c62015c112ab27547b30363277adb34c7d9653",
+  "name": "package-deps-ios-2",
+  "started": "2026-12-22T18:59:12+00:00",
+  "timed_out": false
+}

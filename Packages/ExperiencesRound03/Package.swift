@@ -135,7 +135,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                // R03-G09-07: the shared guide pieces.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G09-10: the shared presenter host (iOS only).
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PolarWaveglass/Experience"),
         .testTarget(name: "PolarWaveglassExperienceTests",
                     dependencies: ["PolarWaveglassExperience", "PolarWaveglassScene", "PolarWaveglassCore",
@@ -157,7 +160,10 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    // R03-G09-07: the shared guide pieces.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G09-10: the shared presenter, fault and shell kits (iOS only).
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PolarWaveglass/ExperienceTests",
                     // R03-G09-09: the golden manifest and the session transcript.
                     resources: [.copy("Fixtures")]),

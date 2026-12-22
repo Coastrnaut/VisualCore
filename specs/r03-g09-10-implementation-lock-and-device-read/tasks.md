@@ -298,15 +298,15 @@ rendered first frame of pw-001 and solves it with its witness; without the entit
 **Independent test (US2)**: `verify_experiences.py --only r03-g09.polar-waveglass --dry-run` plans the scenarios
 with no content shortfall; the host suite replays all 141 twice.
 
-- [ ] T-R03G0910-020 [P] [US1] (agent D) `PolarWaveglass/Scene/PolarWaveglassSchemaExample.swift`: `extension
+- [X] T-R03G0910-020 [P] [US1] (agent D) `PolarWaveglass/Scene/PolarWaveglassSchemaExample.swift`: `extension
   PolarWaveglassExperienceCore: SchemaOneExampling` with `exampleExperienceID` "r03-g09.polar-waveglass",
   `schemaOneExampleSeed` 0 and `schemaOnePayload` `PolarProgress.fresh.encoded()` (accepted by
   `PolarWaveglassSave.migrateOneToTwo`); `PolarWaveglass/Scene/PolarWaveglassExperienceCore+QualityTier.swift`
   (`extension PolarWaveglassExperienceCore: QualityTierReading {}`), empty, no member, no digest or text change; no
   tutorial file (FR-R03G0910-002, 003; research R4, R10). Assert: the example restores to pw-001 at its start
   (0 moves, tick `null`, open) with a digest equal to a fresh preparation's at seed 0 (proved in T-022). Check:
-  `package-deps` (T-026), `host-scenarios` (T-027). Needs: T-001.
-- [ ] T-R03G0910-021 [P] [US2] (agent D) `PolarWaveglass/Scene/PolarWaveglassScenarios.swift` per contracts/api.md
+  `package-deps` (T-026), `host-scenarios` (T-027). Needs: T-001. — Verified 2026-12-22: installed (agent D); package-deps-2 and package-deps-ios-2 exit 0; host-scenarios exit 0 incl. the schema-1 example restoring to the fresh digest
+- [X] T-R03G0910-021 [P] [US2] (agent D) `PolarWaveglass/Scene/PolarWaveglassScenarios.swift` per contracts/api.md
   and research R3/R3a: `PolarWaveglassFrameProbes` (the shared `BackdropFrameProbes` pair, top left and bottom left,
   class "dark"); `plan` (`ArchivedScenarioPlan(gameCode: "R03-G09", levelPrefix: "pw", seeds:)`, the 80 seeds
   verbatim); `command` (`polar.<dial> [lens, d]`), `inverse` (−d); nudge f and nudge back f⁻¹; win via S1
@@ -318,8 +318,8 @@ with no content shortfall; the host suite replays all 141 twice.
   counts, ranges, `nothingToUndo`, `nothingToRedo`, `locked`, `no-solution`); the injections `[l, 2]`, `[l, 0.5]`,
   `[−1, 1]`, `[4, 1]`, `[n, 1]` on f's dial; no idle step before the play refusals (opening tick `nil`). Installed
   by T-026 (the presenter reads `PolarWaveglassFrameProbes`). Assert: no clock or random source; every expectation
-  reached by play. Check: T-026, T-027. Needs: T-006 (D1 signature).
-- [ ] T-R03G0910-022 [P] [US2] (agent E) `PolarWaveglass/SceneTests/PolarWaveglassScenarioTests.swift` on
+  reached by play. Check: T-026, T-027. Needs: T-006 (D1 signature). — Verified 2026-12-22: installed (agent D), Move alias made public for the public command/inverse (package-deps exit 1, fixed; contract amended); host-scenarios exit 0, 141 scenarios
+- [X] T-R03G0910-022 [P] [US2] (agent E) `PolarWaveglass/SceneTests/PolarWaveglassScenarioTests.swift` on
   `ArchivedScenarioChecks` (write first): 141 scenarios with unique names in order (9 standard,
   `full-playthrough`, `hero`, `acceptance-01` … `-80`, `fault-01` … `-50`); titles from
   `PolarWaveglassScenarios.plan`; every entry's control among the 14 declared; every scenario replayed twice from
@@ -334,7 +334,7 @@ with no content shortfall; the host suite replays all 141 twice.
   through C2 with research R3a's required codes (full `action.rule.r03-g09.<reason>` texts) and
   left-out reasons (`budgetExhausted`, `levelEnded`, `staleTick`); manifest < 4 MiB; the committed file equals a
   regeneration, rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example restores to the fresh
-  digest. Messages built as `String` first. Check: `host-scenarios` (T-027). Needs: T-009 (C1, C2, D2, D3).
+  digest. Messages built as `String` first. Check: `host-scenarios` (T-027). Needs: T-009 (C1, C2, D2, D3). — Verified 2026-12-22: installed (agent E, revised against D); host-scenarios-write and host-scenarios exit 0, 18 tests
 - [ ] T-R03G0910-023 [P] [US1] (agent D) `PolarWaveglass/Experience/PolarWaveglassPresenter.swift` per research R7
   on the shared pieces unchanged (`LitEffectSlot<…, PolarWaveglassLitDrawing, …>` with B1's five frame steps and
   `probesAllowed`, `WarmProgramSet` over the 17 programs of `PolarWaveglassShaders.programOrder` warmed in `setup`,
@@ -375,18 +375,18 @@ with no content shortfall; the host suite replays all 141 twice.
   recovered or a typed failure shown (FR-R03G0910-005). Assert: no test sleeps or reads a clock; every case id
   F001 … F050 appears in exactly one test name or its list (`grep -o 'F0[0-9][0-9]'` count 50 distinct). Check:
   `sim27-presenter`, `sim26-presenter` (T-029). Needs: T-024 (shell test types).
-- [ ] T-R03G0910-026 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassExperience` and
+- [X] T-R03G0910-026 [US1] (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassExperience` and
   `PolarWaveglassExperienceTests` gain `.product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
   condition: .when(platforms: [.iOS]))` (research R7); no target or product added. Install T-020, T-021 and T-023.
   `--name package-deps` (`swift build --package-path Packages/ExperiencesRound03`) exit 0. Assert: the
-  `Package.swift` diff touches only those two targets. Needs: T-014, T-020, T-021, T-023.
-- [ ] T-R03G0910-027 [US2] (lead) Install T-022 after T-014; generate `PolarWaveglass/scenario-manifest.json`:
+  `Package.swift` diff touches only those two targets. Needs: T-014, T-020, T-021, T-023. — Verified 2026-12-22: Package.swift diff touches only PolarWaveglassExperience and PolarWaveglassExperienceTests (VisualCoreExperienceHost, iOS); package-deps-2 (swift build) exit 0; package-deps-ios-2 (iOS 27.2 build incl. the presenter) exit 0
+- [X] T-R03G0910-027 [US2] (lead) Install T-022 after T-014; generate `PolarWaveglass/scenario-manifest.json`:
   `--name host-scenarios-write` (`env UPDATE_SCENARIO_MANIFEST=1 R3 --filter PolarWaveglassScenario`) exit 0; assert
   141 scenarios, keys sorted, LF, < 4 MiB, no path or UUID; `git add` the manifest (staged); `--name
   host-scenarios` (`R3 --filter PolarWaveglassScenario`) exit 0; `--name host-scenarios-rewrite` (the write again)
   exit 0; `--name host-scenarios-identical` (`git diff --exit-code --
   Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json`, working tree against the staged copy) exit 0
-  (SC-R03G0910-002). Commit the manifest with the Scene files. Needs: T-014, T-020, T-022, T-026.
+  (SC-R03G0910-002). Commit the manifest with the Scene files. Needs: T-014, T-020, T-022, T-026. — Verified 2026-12-22: host-scenarios-write exit 0, manifest 141 scenarios, keys sorted, LF, 393,673 bytes, no path or UUID; staged; host-scenarios, host-scenarios-rewrite and host-scenarios-identical exit 0
 - [ ] T-R03G0910-028 [US1] (lead) `scripts/polar_waveglass_regression.py` settings in Phase Prism's shape:
   `extra_runs=(("Presenter", "Fault"),)`, `memory_suites=("Memory", "PresenterMemory")`,
   `experience="r03-g09.polar-waveglass"`, the explicit `parts=` dropped (parts host, sim27, sim26, memory, stills,
