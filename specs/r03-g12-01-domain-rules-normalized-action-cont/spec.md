@@ -111,6 +111,36 @@ spline light tubes.
 9. **Bounds.** A level has at most 1,000,000 distinct arrangements of its movable tiles (the multinomial count of their
    hues), inside the shared `FairnessBudget.maxNodes`; larger levels are refused at load.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Five questions, each resolved autonomously under the owner's standing delegation with the recommended option and
+checked against committed code or an enumeration of every reachable arrangement (the independent model of the specify
+step).
+
+- Q: When two unlit neighbours carry the next hue, does the wave fail (fork) or take the first neighbour in grid
+  order? → A: It fails with `forked` (decision 1). Rejected alternative: take the first neighbour in `CellGrid` order
+  (east, south, west, north). That turns the source's "unique-neighbour exclusion" into a hidden tie-break the player
+  cannot see on the board: counterexample 2 would then solve in 1 of its 10 arrangements instead of 0. The fixture has
+  no repeated hue, so it keeps 720 arrangements and one solution either way.
+- Q: Is a swap of two tiles of the same hue refused, or accepted as a wasted move? → A: Refused (`sameHue`, cue
+  `dimTile`; decision 4). Rejected alternative: accept it and spend a move. It changes no arrangement, so the reachable
+  set, the shortest witness and the solution count are the same either way; accepting it would only let a player spend
+  the budget for nothing and give `PuzzleRules.moves` moves that return the same state.
+- Q: Must the wave start on the level's source square, or may it start on any square? → A: On the source (decisions 1
+  and 6). Rejected alternative: any start. The source is the lit tile the player is shown first, and a fixed start
+  keeps the judgement a single walk; on the fixture any start also gives exactly 1 solving arrangement, so the fixed
+  start loses nothing and keeps counterexample 1 meaningful (its source is on the wrong colour class).
+- Q: May a swap reach a diagonal neighbour or cross a wall? → A: No: only the orthogonal neighbours of `CellGrid`,
+  never a wall square (decision 3; `notAdjacent` or `unknownSquare`). Rejected alternative: diagonal swaps. They would
+  make "adjacent" mean one thing for moves and another for the wave; on the fixture they change no count (720
+  reachable, shortest 4, one solution) but enlarge every level's move list for no gain.
+- Q: Is a level solved when the wave lights every open square, or when it reaches a target square? → A: When it lights
+  every open square exactly once (the pitch's "traverses every square once"). Rejected alternative: reaching a target
+  square (for example r2c2). On the fixture 3 arrangements reach r2c2 but only 1 lights all nine squares, so the
+  target rule would make the certified fixture non-unique.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned mosaic that loads the same everywhere (Priority: P1)
