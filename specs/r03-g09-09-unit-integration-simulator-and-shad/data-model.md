@@ -93,7 +93,7 @@ GPU parts of the lit and geometry drawings after the warning and after the close
 - **R1** `PuzzleSessionTestHosting.moves(fromOutput:)`: the moves of `recordedOutputs[start...]` in order, through
   the host's own `moves(of:)`; an index at or past the end gives `[]`.
 - **R2** `GoldenDrawingState`: `sceneReason: String?`, `codeReason: String?`, `beat: Int`, `tier: Int`,
-  `cluesOn: Bool`, `highlighted: Bool`, `celebrationFactor: Double`, `hasCamera: Bool`; and
+  `cluesOn: Bool`, `highlighted: Bool`, `celebrationFactor: Double?` (nil: not checked), `hasCamera: Bool`; and
   `GoldenFrameSuite.drawingProblems(label:frame:state:)`, the problem texts of a golden drawing in the order and
   wording of the three identical game bodies.
 

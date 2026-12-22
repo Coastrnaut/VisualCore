@@ -341,14 +341,15 @@ host part and fails on any failure; the eight earlier round-three games' regress
   MUST be lifted into VisualCoreTestSupport with `///` docs, a host test, the API baseline and the documented-API check:
   R1, the moves of a session host's recorded outputs from an index on (adopted by Phase Prism, Bessel Fountain, Gradient
   Locksmith, Color Alchemy Spires, Harmonic Archipelago and Prism Symphony), and R2, the golden drawing-state problems
-  (adopted by Phase Prism, Bessel Fountain and Gradient Locksmith; Color Alchemy Spires and Harmonic Archipelago only
-  where the shared texts equal theirs byte for byte); Ripple Clockwork and Harmonic Helix have neither body and do not
-  adopt. Every adopter keeps every test name, case name, `#expect` text, `PROBE` line, shader pin, fixture and still
-  unchanged byte for byte (package manifests re-recorded for edited test files' hashes only). Polar Waveglass's new
-  class-tier grids and shader pins MUST be written on the shared `ParityGrid` pairs and `GoldenFrameSuite` shader
-  sources, its session on R1 and its golden drawing checks on R2; the copy check's rejected bodies (research D11) stay
-  game code. The regression MUST be deterministic (fixed seeds, no clock, no random source), short (each test under 10
-  seconds on the host) and MUST NOT change the game's rules, levels, saves or look.
+  (adopted by Phase Prism, Bessel Fountain, Gradient Locksmith and Color Alchemy Spires, the last without the
+  celebration check its body lacks; Harmonic Archipelago keeps its own, whose "interference" text is not R2's); Ripple
+  Clockwork and Harmonic Helix have neither body and do not adopt. Every adopter keeps every test name, case name,
+  `#expect` text, `PROBE` line, shader pin, fixture and still unchanged byte for byte (package manifests re-recorded for
+  edited test files' hashes only). Polar Waveglass's new class-tier grids and shader pins MUST be written on the shared
+  `ParityGrid` pairs and `GoldenFrameSuite` shader sources, its session on R1 and its golden drawing checks on R2; the
+  copy check's rejected bodies (research D11) stay game code. The regression MUST be deterministic (fixed seeds, no
+  clock, no random source), short (each test under 10 seconds on the host) and MUST NOT change the game's rules, levels,
+  saves or look.
 
 ### Input schema (proposal)
 
@@ -460,7 +461,7 @@ property (alteration detection, golden pinning, integration, memory or the summa
 ## Proposed files (not yet built)
 
 - `PolarWaveglass/Core/PolarWaveglassRegression.swift`: the catalog checker settings on the shared `RegressionCheck`
-  (`PolarWaveglassCore` already links VisualCoreExperience since R03-G09-08).
+  (`PolarWaveglassCore` already links VisualCoreExperience since R03-G09-07).
 - `PolarWaveglass/Scene/PolarWaveglassGolden.swift`: the golden set (levels, tiers, beat, size) on the shared
   `GoldenFrameSet`.
 - `PolarWaveglass/ExperienceTests/Fixtures/golden-frames.json` and `session-transcript.json` (a new resource folder of
@@ -473,8 +474,8 @@ property (alteration detection, golden pinning, integration, memory or the summa
 - `scripts/polar_waveglass_regression.py` (settings for the shared runner) and its script test in
   `scripts/test_scripts.py`.
 - Shared (the copy check's lifts R1 and R2): additions in
-  `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift` (R1) and `GoldenFrameSuite.swift`
-  or a new `GoldenDrawingChecks.swift` (R2), their tests in `Packages/VisualCore/Tests/VisualCoreTestSupportTests/`,
+  `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift` (R1) and a new
+  `GoldenDrawingChecks.swift` (R2), their tests in `Packages/VisualCore/Tests/VisualCoreTestSupportTests/`,
   the API baseline `docs/api/visualcore-public-api.txt`, the adopters' `<Game>SessionTests.swift` (R1) and
   `<Game>GoldenFrameTests.swift` (R2), and their package manifests `docs/apps/<game>/package-manifest.json`
   re-recorded for those files' hashes only.

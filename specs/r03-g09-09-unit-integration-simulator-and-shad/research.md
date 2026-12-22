@@ -11,7 +11,7 @@ Date 2026-12-22. Only facts read in the committed tree; names that do not exist 
   100,000,000, `certificateLimit` 65,536 and `PolarSolverResult`; `PolarWitness` (`moveCount`, `isUnique`);
   `PolarWaveglassReplay.actions(for:)`, `verify(_:witness:)`, `digest(_:actions:)`; `PolarWaveglassPlay` with
   `step(control:direction:tick:)`, `undo`, `redo`, `restart`, `commit` and the outcomes `open`, `failedCommit`,
-  `solved`, `impossible`. `PolarWaveglassCore` already links VisualCoreExperience (R03-G09-08), so the checker needs
+  `solved`, `impossible`. `PolarWaveglassCore` already links VisualCoreExperience (R03-G09-07), so the checker needs
   no new package edge.
 - Scene: `PolarWaveglassExperienceCore` (`qualityTiers` 4, `setQualityTier` clamps, `digestDomain`
   `r03-g09.polar-waveglass.v2`, 14 `actionIDs`: `polar.petals`, `polar.amplitude`, `polar.twist`, `play.undo`,
@@ -134,7 +134,9 @@ placeholders, function body by function body (bodies of five or more lines). Bod
   moves are the same list.
 - **R2:** `GoldenDrawingState` and `GoldenFrameSuite.drawingProblems(label:frame:state:)` — the eight checks of the
   identical body in one place; each adopter builds the state from its drawing in one initializer call; Polar is the
-  fourth user. Spires and Archipelago adopt only if the shared texts equal theirs byte for byte.
+  fourth user. Color Alchemy Spires adopts with `celebrationFactor` nil (its body has
+  no celebration check, its other seven texts and order are R2's); Harmonic Archipelago keeps its body (its second
+  text, "interference <reason>", is not R2's) and adopts R1 only (analyze amendment I2).
 - Proof: the adopters' Session and GoldenFrame suites on sim-27.2 and sim-26.5 before and after (`adopters-before-*`,
   `adopters-*`), every pin, transcript and `PROBE` line equal; their host regressions with `--only host`; their package
   manifests re-recorded only for the edited test files' hashes.

@@ -57,7 +57,7 @@ eight earlier games' commands and output are unchanged.
     start counts from 0.
   - Adopted by Phase Prism, Bessel Fountain, Gradient Locksmith, Color Alchemy Spires, Harmonic Archipelago and Prism
     Symphony in place of their `actions(of:from:)` bodies, every call site's result unchanged.
-- R2, in `GoldenFrameSuite.swift` (or a new `GoldenDrawingChecks.swift`):
+- R2, in a new `GoldenDrawingChecks.swift`:
   - `public struct GoldenDrawingState: Sendable, Equatable` with the fields of data-model.md §Lifted values and a
     memberwise initializer;
   - `static func drawingProblems(label: String, frame: GoldenFrame, state: GoldenDrawingState) -> [String]`: in
@@ -65,9 +65,9 @@ eight earlier games' commands and output are unchanged.
     `"<label>: look tier <t>"`, `"<label>: the clues are on"`, `"<label>: a part is highlighted"`,
     `"<label>: celebration factor <f>, not 1"`, `"<label>: a camera overrides the framing"`, each only when it
     applies.
-  - Adopted by Phase Prism, Bessel Fountain and Gradient Locksmith (identical bodies); Color Alchemy Spires and
-    Harmonic Archipelago adopt only if the shared texts reproduce theirs byte for byte (checked at implement,
-    research D11).
+  - Adopted by Phase Prism, Bessel Fountain and Gradient Locksmith (identical bodies) and Color Alchemy Spires
+    (`celebrationFactor` nil: its body has no celebration check); Harmonic Archipelago keeps its own body (research
+    D11, analyze amendment I2).
 - Both have `///` docs, host tests in VisualCoreTestSupportTests, the API baseline and the documented-API check.
   Adopters keep every test name, `#expect` text, `PROBE` line, pin, fixture and still unchanged; final labels are
   settled at implement and recorded in research D11.

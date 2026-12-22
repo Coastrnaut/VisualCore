@@ -36,7 +36,7 @@ implement and recorded in research.
 
 **Language/Version**: Swift 6 (strict concurrency); GLSL ES 3.00 (unchanged, pinned only); Python 3 standard library.
 
-**Primary Dependencies**: `PolarWaveglassCore` already links `VisualCoreExperience` (since R03-G09-08), so no package
+**Primary Dependencies**: `PolarWaveglassCore` already links `VisualCoreExperience` (since R03-G09-07), so no package
 edge is added for the checker. `PolarWaveglassSceneTests` and `PolarWaveglassExperienceTests` already depend on
 VisualCoreTestSupport and VisualCoreExperience; the Experience test target gains `resources: [.copy("Fixtures")]` if
 it has none (checked at implement). No earlier game's target changes.
@@ -80,7 +80,7 @@ two lifts with up to six adopters.
                         PuzzleSessionTestHosting (+R1 moves(fromOutput:)),
                         SceneAccessibilitySummary
                                    ▲                                              ▲
-  PolarWaveglassCore ── PolarRegression ─► RegressionCheck        (edge exists since R03-G09-08)
+  PolarWaveglassCore ── PolarRegression ─► RegressionCheck        (edge exists since R03-G09-07)
   PolarWaveglassScene ─ PolarGolden ─────► GoldenFrameSet         (edge exists)
   PolarWaveglassCoreTests ──── PolarWaveglassRegressionTests ─► RegressionExpect, RegressionCurriculum
   PolarWaveglassSceneTests ─── PolarWaveglassGoldenTests ─► PuzzleSaveAlteration, CoreDriver.witnessRun, TierChecks
@@ -136,11 +136,11 @@ two lifts with up to six adopters.
 - **D9 (accepted):** 33 new `<class>-tier<t>` parity grids complete the 44 pairs; existing cases unchanged.
 - **D10 (accepted):** command settings through `Settings.for_game("PolarWaveglass", "polar-waveglass", …)` with parts
   host, sim27, sim26, memory and stills (the package part joins at R03-G09-10).
-- **D11 (accepted):** the copy check lifts R1 and R2 into VisualCoreTestSupport (pure, test-only), with `///` docs,
-  host tests, the API baseline and the documented-API check; R1 adopted by Phase Prism, Bessel Fountain, Gradient
-  Locksmith, Color Alchemy Spires, Harmonic Archipelago and Prism Symphony; R2 by Phase Prism, Bessel Fountain and
-  Gradient Locksmith (Spires and Archipelago only if byte-identical texts); Ripple Clockwork and Harmonic Helix keep
-  their files.
+- **D11 (accepted):** the copy check lifts R1 and R2 into VisualCoreTestSupport (pure, test-only), with `///` docs, host
+  tests, the API baseline and the documented-API check; R1 adopted by Phase Prism, Bessel Fountain, Gradient Locksmith,
+  Color Alchemy Spires, Harmonic Archipelago and Prism Symphony; R2 by Phase Prism, Bessel Fountain and Gradient
+  Locksmith and by Color Alchemy Spires (no celebration check: `celebrationFactor` nil); Harmonic Archipelago keeps its
+  `drawingProblems` (its "interference" text is not R2's); Ripple Clockwork and Harmonic Helix keep their files.
 
 ## Constitution Check
 
@@ -190,7 +190,7 @@ ExperienceTests/PolarWaveglassSessionTests.swift                                
 ExperienceTests/PolarWaveglassMemoryTests.swift                                                (new, agent G)
 scripts/polar_waveglass_regression.py + a snippet file of its script test class              (new, agent G)
 Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift (R1 added),
-  GoldenFrameSuite.swift or GoldenDrawingChecks.swift (R2), and their tests in
+  GoldenDrawingChecks.swift (new, R2), and their tests in
   Packages/VisualCore/Tests/VisualCoreTestSupportTests/                                          (agent H)
 PhasePrism, BesselFountain, GradientLocksmith, ColorAlchemySpires, HarmonicArchipelago, PrismSymphony
   ExperienceTests/<Game>SessionTests.swift (R1) and, where D11 says, <Game>GoldenFrameTests.swift (R2)
@@ -255,9 +255,8 @@ ExperiencesRound03-Package --action test`; `PW` for `PolarWaveglassExperienceTes
   the adoption, the baseline of the transcripts and `PROBE` lines.
 - `adopters-sim27`, `adopters-sim26`: the same suites after adopting R1 and R2 (pins, transcripts, probe lines and
   stills unchanged).
-- `adopters-host`: `swift test --package-path Packages/ExperiencesRound03 --filter
-  "PhasePrism|BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PrismSymphony"` (split into
-  two run-checks if it nears 540 s).
+- The adopters' host suites: covered by the eight `<game>-regression --only host` commands and `ci-local-a/b/c`
+  (analyze amendment U1; no separate `adopters-host` run).
 - `adopters-manifest-write-<game>` then `<game>-package`: `python3 scripts/check_package_manifest.py --experience
   <id> [--write]` for each adopter with an edited test file (only those files' hashes change).
 - `host-regression`: `swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglass`.
@@ -322,6 +321,35 @@ no shard crossed, so a held → misplaced or stray, or frost → crossed flip ch
 highlight, no glow, checked by R2's eight named problems; the 19 expanded-source pins name the shader first, includes
 and every variant included; the 44 class × tier parity grids (rim and beads at the moving beat 120) show which class
 and tier moved; every band level has its own four tier frames; the stills of both runtimes are compared within 2/255.
+
+## Amendments (analyze, 2026-12-22)
+
+The analyze step (read-only report checked against the committed source) found five issues; the lead resolved them
+in the artifacts:
+
+1. **I1 (HIGH):** R2's `celebrationFactor` is `Double?` (nil: not checked) in data-model.md and the contract, as
+   tasks T-006, T-007 and T-013 need for Color Alchemy Spires.
+2. **I2 (HIGH):** the R2 adopters are settled: Phase Prism, Bessel Fountain, Gradient Locksmith and Color Alchemy
+   Spires (nil celebration); Harmonic Archipelago keeps its `drawingProblems` (second text "interference <reason>")
+   and adopts R1 only (spec FR-012, research D11, contract, D11 above).
+3. **I3 (MEDIUM):** R2 lives in a new `GoldenDrawingChecks.swift` (spec §Proposed files, contract, ownership above).
+4. **I4 (MEDIUM):** `PolarWaveglassCore` has linked VisualCoreExperience since R03-G09-07 (Package.swift comment
+   "R03-G09-07: the shared tutorial text"), not R03-G09-08 (spec, plan, research).
+5. **U1 (MEDIUM):** the `adopters-host` run is dropped; the adopters' host suites run in T-036 (the eight
+   `--only host` commands) and T-038 (`ci-local-a/b/c`).
+
+Stale assumptions to confirm on first run (recorded in the tick texts): the `undo` checkpoint state (twist 3, one move
+spent; T-028/T-029); pw-002 locked from fresh progress (T-028); the parts the level-layout alteration names (T-018);
+that Spires' seven `drawingProblems` texts equal R2's byte for byte (T-013).
+
+Verified unchanged: the 17 fragment names and order (`PolarWaveglassShaders.fragmentName(program:)`), program 6 and
+`backdropFragment`; the parity data (`rhos` 0, 0.5, 1; `rimBeats` 0, 120; five palettes); `pinnedDigest`; the
+shared `RegressionExpect.band`, `digestAlterationProblems`, `GoldenManifest.alterationProblems`,
+`GoldenFrameSuite.wanted`, `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`, `CoreDriver.witnessRun`,
+`TierChecks`, `PuzzleSaveAlteration`; the `PuzzleSessionTestHosting` requirements `recordedOutputs` and `moves(of:)`;
+the six adopters' line ranges; the test targets' VisualCoreTestSupport and VisualCoreExperience edges. Game identity:
+the polar twist dials over a radial film and the 19 expanded shader pins (rim, disk, lenses, gates, shards) are
+Polar Waveglass's own; no constitution conflict.
 
 ## Complexity Tracking
 
