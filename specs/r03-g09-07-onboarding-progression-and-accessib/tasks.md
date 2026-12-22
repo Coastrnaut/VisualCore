@@ -95,8 +95,8 @@ pw-002 drives the instruction sequence.
   - instructions appear only on pw-001 and pw-002, and only when enabled;
   - the 8 card levels give their catalog note once, and the `twistDial` and `amplitudeDial` levels have no card.
 - [ ] T-R03G0907-008 [P] [US1] (agent B) `Core/PolarWaveglassTutorial.swift` and
-  `Core/PolarWaveglassTutorial+Text.swift` per contract and research D7 (card notes through `PolarProgress.cardNotes(catalogNotes:)` over
-  `PolarCurriculum.load()`'s entries; an empty map if the load throws).
+  `Core/PolarWaveglassTutorial+Text.swift` per contract and research D7 (card notes through
+  `PolarProgress.cardNotes(catalogNotes:)` over `PolarCurriculum.load()`'s entries; an empty map if the load throws).
 
 ## Phase 4: US2 — Choose a level (P1)
 
@@ -124,11 +124,10 @@ pw-002 drives the instruction sequence.
 - [ ] T-R03G0907-012 [P] [US3] (agent C) `CoreTests/PolarWaveglassFeedbackTests.swift` (write first):
   - one sentence per state (SC-003) with the exact texts of research D5: pw-001 at its catalog contrast
     (`gateMissed:0`), pw-002 at its contrast (`crestOutsideWindow:0,144`), pw-022 at its contrast
-    (`shardCrossed:0,16,22`), a stray crest (the first `strayCrest` judgement found by scanning the levels in curriculum order and single steps
-    from each target in control order; analyze A2), out of moves (the
-    shared text, taking precedence), impossible (a level built with the public `PolarWaveglassLevel` initialisers whose gate windows no crest can meet,
-    certified `.unsolvable` by the solver; analyze A3), solved; an open play with
-    moves left gives nil;
+    (`shardCrossed:0,16,22`), a stray crest (the first `strayCrest` judgement found by scanning the levels in curriculum
+    order and single steps from each target in control order; analyze A2), out of moves (the shared text, taking
+    precedence), impossible (a level built with the public `PolarWaveglassLevel` initialisers whose gate windows no
+    crest can meet, certified `.unsolvable` by the solver; analyze A3), solved; an open play with moves left gives nil;
   - hint levels 1 … 3 on pw-001, pw-041 and pw-081 name the witness's first-step variable, that step (forward or
     back), and that variable's target with its step count, in the exact words of clarification 3 (twist in degrees
     through `degrees(_:)`, "(1 step)" for one);
