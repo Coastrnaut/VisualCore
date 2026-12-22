@@ -378,6 +378,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter StandingWaveGardenCoreTests` (65 tests) and
     `swift test --package-path Packages/VisualCore --filter IntervalModesTests`; CI runs the target in round-three
     group c.
+- **A thirteenth core target on two lifted pieces, pins agreed by two agents before the build** (R03-G13-01,
+  2026-12-22).
+  - The copy check found that Color Alchemy Spires keeps the neighbour pairs inside one cell set while Spectrum Garden
+    needs the pairs between two, and that four games each declare a ±1 dial step of their own, so
+    `CellGrid.pairs(between:and:)` and `DialTurn` were lifted into VisualCoreMath with 9 tests: the pairs against an
+    independent brute force over every subset pair of 2 × 2, every disjoint pair of 2 × 3 and 300 drawn pairs on
+    6 × 6; the dial step's ±1 rule, hashing, JSON round trip and refusal of any other direction on decoding.
+  - Four agents drafted the kernel and its tests against the contract (one writer per file); two of them predicted
+    the same four level fingerprints independently. The first build stopped on one missing helper in a `describe`
+    text; after it, the only 13 issues were the deliberate "RECORD" pins, every printed value (10 level
+    fingerprints, the readout hash, the 1,728-setting judgement digest and the 72-action replay chain) equal to the
+    Python prediction. `PuzzleValidator` saturates its solved-state and shortest-path counts at 2, so the tests
+    count the 10 shortest sequences and the 12 solving settings of the wrap counterexample by their own search.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
+    `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
+    target in round-three group c.
 - **A twelfth core target on two lifted pieces, 13 pins predicted by two agents** (R03-G12-01, 2026-12-22).
   - A copy check of the eleven round-three cores and VisualCore found no multiset arrangement count and no
     connectivity test of a cell subset, so `TileArrangements.count(of:limit:)` and `CellGrid.isConnected(_:)` were
