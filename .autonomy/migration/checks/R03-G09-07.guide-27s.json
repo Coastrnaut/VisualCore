@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "g0907-guide-27s",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassGuideTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassLitStillTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name g0907-guide-27s --only-testing PolarWaveglassExperienceTests/PolarWaveglassGuideTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests PolarWaveglassExperienceTests/PolarWaveglassInputTests",
+  "elapsed_seconds": 74.502,
+  "exit_code": 0,
+  "finished": "2026-12-22T14:37:02+00:00",
+  "gate": "R03-G09-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-07.guide-27s.log",
+  "log_sha256": "8c38b77610b7994962de1e02b11457c3d9a6d44a3fa76c4404a22160dc6e9ef7",
+  "name": "guide-27s",
+  "started": "2026-12-22T14:35:48+00:00",
+  "timed_out": false
+}

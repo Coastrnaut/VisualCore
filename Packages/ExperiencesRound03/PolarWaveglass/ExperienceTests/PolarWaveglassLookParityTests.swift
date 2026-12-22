@@ -567,8 +567,9 @@ import VisualCoreTestSupport
         #expect(bases.count == Self.variantClasses.count && Set(bases) == Self.variantBases,
                 "the variants shade as the shards, lenses, gates and rim programs once each: \(bases)")
         let order: [Int] = PolarWaveglassShaders.programOrder
-        #expect(Set(order) == Set(0...10) && order.count == 11,
-                "programOrder holds the base classes and the highlight variants once each: \(order)")
+        // R03-G09-07 (research D9): the six clue variants 11 … 16 are appended after the highlight variants.
+        #expect(Set(order) == Set(0...16) && order.count == 17,
+                "programOrder holds the base classes, the highlight and the clue variants once each: \(order)")
         #expect(Array(order.prefix(Self.baseOrder.count)) == Self.baseOrder,
                 "the R03-G09-05 draw order is unchanged and the variants are appended: \(order)")
 

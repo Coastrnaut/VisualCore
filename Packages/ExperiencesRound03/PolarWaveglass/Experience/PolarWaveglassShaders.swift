@@ -100,6 +100,31 @@
 // ÷ 16, shards ÷ 32). The base sources 0 … 6 are byte for byte the R03-G09-05 text (no define, no highlight line), so
 // their programs, the five lit stills with nothing selected and the look digest are unchanged; 7 … 10 are appended to
 // `programOrder` and to the program table.
+//
+// Clues — feature R03-G09-07 T-R03G0907-017 (agent F) (FR-R03G0907-008; US4; clarification 1; research D4, D9; plan
+// §Per-fragment clue, §Celebration; contracts/guide.md §PolarWaveglassExperience (iOS)): six more variant classes draw
+// the shards, gates and rim parts while the clues are on: `shardsClueProgram` 11, `gatesClueProgram` 12 and
+// `rimClueProgram` 13 (`PW_PROGRAM` 1, 4, 5 with `#define PW_CLUE`), and `shardsClueHighlightProgram` 14,
+// `gatesClueHighlightProgram` 15 and `rimClueHighlightProgram` 16 (with `PW_HIGHLIGHT` and `PW_CLUE`; the lenses carry
+// no clue, so they have no clue variant). Only these six sources carry the clue text (`clueDeclarations` and
+// `clueEnding(highlight:)`, each inside `#ifdef PW_CLUE`): the include of `vc/clue3d.glsl`, the four
+// `SurfaceClueUniforms` uniforms (`u_clueOn`, `u_clueShape`, `u_cluePattern`, `u_clueCell`) and the end of `main`: the
+// linear colour `pw_shadeLinear(…)` (with the covered highlight strength of the fragment's code in 14 … 16, the gate of
+// 8, 9, 10; hs ≤ 0 is the five-argument colour) is multiplied, only while `u_clueOn > 0.5` and the fragment carries a
+// mark, by 1 − darkening · vc_clueSurface(v_world, n̂, u_clueCell, shape, pattern, antialias) with n̂ =
+// vc_litNormalize(v_normal), darkening and antialias `PolarClueSet.darkening` (0.45) and `.antialias` (0.08), after the
+// class cap and before `pw_fitEncode`. Each variant takes its glyph per fragment from the state array its base program
+// already reads, so it ignores `u_clueShape` and `u_cluePattern` (declared for the shared writer; the compiler removes
+// them): a rim fragment of code c + 1 (1 ≤ code ≤ crest count) circle solid while `u_beads[c]` < 0.5 (held), circle
+// stripes while < 1.5 (misplaced), circle crosshatch otherwise (stray); a gate fragment of code g + 1 (1 ≤ code ≤ gate
+// count) diamond solid while `u_gates[g]` > 0.5 (holds), diamond stripes otherwise; a shard fragment of code s + 1 (1 ≤
+// code ≤ shard count) hexagon crosshatch while `u_shards[s]` > 0.5 (crossed), hexagon dots otherwise
+// (`PolarClueSet.mark(.beadHeld)` … `.shardCrossed` as `ClueShape` and `CluePattern` raw values interpolated into the
+// source). Code 0 (the rim tube, an uncoded gate or shard vertex) and a code past its count (drawn metal) carry none.
+// Classes 0 … 10 are built from exactly the R03-G09-06 text (no clue text at all), so their sources are byte-equal and
+// the stills unchanged; 11 … 16 are appended to `programOrder` and to the program table. The solve celebration rewrites
+// `u_rim` (the solved factor `u_rim.z` × factor) and `u_core` (bead core and gate core × factor, the pointer core
+// unchanged) after the look (`setCelebration(_:look:solved:factor:)`); factor 1 writes the look's values.
 #if os(iOS)
 import PolarWaveglassCore
 import PolarWaveglassScene
@@ -150,12 +175,41 @@ enum PolarWaveglassShaders {
     static let highlightPrograms: [Int] = [lensesHighlightProgram, gatesHighlightProgram, shardsHighlightProgram,
                                            rimHighlightProgram]
 
+    // T-R03G0907-017: the clue variants.
+
+    /// Program class of the shards part while the clues are on (R03-G09-07: `PW_PROGRAM` 1 with `PW_CLUE`; hexagon
+    /// dots on a clear shard, hexagon crosshatch on a crossed one).
+    static let shardsClueProgram: Int = 11
+    /// Program class of the gates part while the clues are on (`PW_PROGRAM` 4 with `PW_CLUE`; diamond solid on a
+    /// holding gate, diamond stripes on the others).
+    static let gatesClueProgram: Int = 12
+    /// Program class of the rim part while the clues are on (`PW_PROGRAM` 5 with `PW_CLUE`; circle solid, stripes or
+    /// crosshatch on a held, misplaced or stray bead; none on the tube).
+    static let rimClueProgram: Int = 13
+    /// Program class of the highlighted shards part while the clues are on (`PW_PROGRAM` 1 with `PW_HIGHLIGHT` and
+    /// `PW_CLUE`).
+    static let shardsClueHighlightProgram: Int = 14
+    /// Program class of the highlighted gates part while the clues are on (`PW_PROGRAM` 4 with `PW_HIGHLIGHT` and
+    /// `PW_CLUE`).
+    static let gatesClueHighlightProgram: Int = 15
+    /// Program class of the highlighted rim part while the clues are on (`PW_PROGRAM` 5 with `PW_HIGHLIGHT` and
+    /// `PW_CLUE`).
+    static let rimClueHighlightProgram: Int = 16
+
+    /// The clue variant classes 11 … 16 (R03-G09-07).
+    static let cluePrograms: [Int] = [shardsClueProgram, gatesClueProgram, rimClueProgram, shardsClueHighlightProgram,
+                                      gatesClueHighlightProgram, rimClueHighlightProgram]
+
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
     /// frame, shards, disk, lenses, gates and rim (every part is opaque and depth tested); then (R03-G09-06) the
-    /// highlight variants of the lenses, gates, shards and rim (a variant draws only the one highlighted part).
+    /// highlight variants of the lenses, gates, shards and rim (a variant draws only the one highlighted part); then
+    /// (R03-G09-07) the clue variants 11 … 16 (empty while the clues are off, so the drawn classes are the R03-G09-06
+    /// ones).
     static let programOrder: [Int] = [backdropProgram, frameProgram, shardsProgram, diskProgram, lensesProgram,
                                       gatesProgram, rimProgram, lensesHighlightProgram, gatesHighlightProgram,
-                                      shardsHighlightProgram, rimHighlightProgram]
+                                      shardsHighlightProgram, rimHighlightProgram, shardsClueProgram,
+                                      gatesClueProgram, rimClueProgram, shardsClueHighlightProgram,
+                                      gatesClueHighlightProgram, rimClueHighlightProgram]
 
     /// The program class of a part kind: frame → frame, shards → shards, disk → disk, lens → lenses, gates → gates,
     /// rim → rim. Cost: O(1). Deterministic.
@@ -171,33 +225,60 @@ enum PolarWaveglassShaders {
     }
 
     /// The highlight variant of program class `program` (R03-G09-06): lenses 3 → 7, gates 4 → 8, shards 1 → 9,
-    /// rim 5 → 10; every other class (frame, disk, backdrop, a highlight variant) unchanged. Cost: O(1).
-    /// Deterministic.
+    /// rim 5 → 10; (R03-G09-07) shards clue 11 → 14, gates clue 12 → 15, rim clue 13 → 16; every other class (frame,
+    /// disk, backdrop, a highlight variant) unchanged. Cost: O(1). Deterministic.
     static func highlightVariant(of program: Int) -> Int {
         switch program {
         case lensesProgram: return lensesHighlightProgram
         case gatesProgram: return gatesHighlightProgram
         case shardsProgram: return shardsHighlightProgram
         case rimProgram: return rimHighlightProgram
+        // T-R03G0907-017: the clue variants keep their clue.
+        case shardsClueProgram: return shardsClueHighlightProgram
+        case gatesClueProgram: return gatesClueHighlightProgram
+        case rimClueProgram: return rimClueHighlightProgram
         default: return program
         }
     }
 
-    /// The `PW_PROGRAM` of class `program`: a highlight variant shades as its base class (7 → 3, 8 → 4, 9 → 1,
-    /// 10 → 5); every other class is its own. Cost: O(1). Deterministic.
+    /// The clue variant of program class `program` (R03-G09-07 research D9): shards 1 → 11, gates 4 → 12, rim 5 → 13,
+    /// shards highlight 9 → 14, gates highlight 8 → 15, rim highlight 10 → 16; every other class (frame, disk, lenses,
+    /// the lenses highlight, backdrop, a clue variant) unchanged, since only the shards, gates and rim carry a clue.
+    /// Cost: O(1). Deterministic.
+    static func clueVariant(of program: Int) -> Int {
+        switch program {
+        case shardsProgram: return shardsClueProgram
+        case gatesProgram: return gatesClueProgram
+        case rimProgram: return rimClueProgram
+        case shardsHighlightProgram: return shardsClueHighlightProgram
+        case gatesHighlightProgram: return gatesClueHighlightProgram
+        case rimHighlightProgram: return rimClueHighlightProgram
+        default: return program
+        }
+    }
+
+    /// The `PW_PROGRAM` of class `program`: a highlight or clue variant shades as its base class (9, 11, 14 → 1;
+    /// 7 → 3; 8, 12, 15 → 4; 10, 13, 16 → 5); every other class is its own. Cost: O(1). Deterministic.
     static func baseProgram(of program: Int) -> Int {
         switch program {
         case lensesHighlightProgram: return lensesProgram
-        case gatesHighlightProgram: return gatesProgram
-        case shardsHighlightProgram: return shardsProgram
-        case rimHighlightProgram: return rimProgram
+        case gatesHighlightProgram, gatesClueProgram, gatesClueHighlightProgram: return gatesProgram
+        case shardsHighlightProgram, shardsClueProgram, shardsClueHighlightProgram: return shardsProgram
+        case rimHighlightProgram, rimClueProgram, rimClueHighlightProgram: return rimProgram
         default: return program
         }
     }
 
-    /// Whether class `program` defines `PW_HIGHLIGHT` (7, 8, 9, 10; R03-G09-06). Cost: O(1). Deterministic.
+    /// Whether class `program` defines `PW_HIGHLIGHT` (7, 8, 9, 10 and, R03-G09-07, 14, 15, 16). Cost: O(1).
+    /// Deterministic.
     static func isHighlightVariant(_ program: Int) -> Bool {
-        highlightPrograms.contains(program)
+        highlightPrograms.contains(program) || program == shardsClueHighlightProgram
+            || program == gatesClueHighlightProgram || program == rimClueHighlightProgram
+    }
+
+    /// Whether class `program` defines `PW_CLUE` (11 … 16; R03-G09-07). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        cluePrograms.contains(program)
     }
 
     // MARK: Uniform names
@@ -255,6 +336,19 @@ enum PolarWaveglassShaders {
     /// `float` the last part code the highlight covers (R03-G09-06; `HighlightUniforms.codeHigh`); declared only by
     /// the highlight variants 7 … 10.
     static let highlightCodeHighUniform: String = HighlightUniforms.codeHigh
+    // T-R03G0907-017: the clue uniforms of the clue variants.
+    /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G09-07; `SurfaceClueUniforms.on`); declared only by
+    /// the clue variants 11 … 16.
+    static let clueOnUniform: String = SurfaceClueUniforms.on
+    /// `int` the `ClueShape` raw value of the draw (`SurfaceClueUniforms.shape`); declared only by the clue variants
+    /// 11 … 16, which choose the mark per fragment from the state arrays and ignore it (the compiler removes it).
+    static let clueShapeUniform: String = SurfaceClueUniforms.shape
+    /// `int` the `CluePattern` raw value of the draw (`SurfaceClueUniforms.pattern`); declared only by the clue
+    /// variants 11 … 16, which ignore it as `clueShapeUniform`.
+    static let cluePatternUniform: String = SurfaceClueUniforms.pattern
+    /// `float` the clue cell size in world units (`SurfaceClueUniforms.cell`): `PolarClueSet.cell` of the part's kind
+    /// (beads 0.16, gates 0.07, shards 0.06); declared only by the clue variants 11 … 16.
+    static let clueCellUniform: String = SurfaceClueUniforms.cell
 
     /// The look uniforms `setLookUniforms` writes, in declaration order (the six light uniforms first).
     static let lookUniforms: [String] = [
@@ -706,12 +800,128 @@ enum PolarWaveglassShaders {
         """
     }
 
+    // MARK: Clue text (T-R03G0907-017)
+
+    /// A mark's (`ClueShape`, `CluePattern`) raw values as GLSL int literals.
+    private typealias ClueCodes = (shape: String, pattern: String)
+
+    /// The (`ClueShape`, `CluePattern`) raw values of `kind`'s mark (`PolarClueSet.mark`) as GLSL int literals
+    /// (R03-G09-07 research D4). Cost: O(1). Deterministic.
+    private static func clueCodes(_ kind: PolarClueKind) -> ClueCodes {
+        let mark: SurfaceClueMark = PolarClueSet.mark(kind)
+        return ("\(mark.shape.rawValue)", "\(mark.pattern.rawValue)")
+    }
+
+    /// The clue declarations of the variants 11 … 16 (R03-G09-07; inside `#ifdef PW_CLUE`): the include of
+    /// `vc/clue3d.glsl` and the four `SurfaceClueUniforms` uniforms (the variants choose the mark per fragment, so
+    /// their compiler removes shape and pattern).
+    private static var clueDeclarations: String {
+        """
+        #ifdef PW_CLUE
+        #include "vc/clue3d.glsl"
+        uniform float \(clueOnUniform);
+        uniform int \(clueShapeUniform);
+        uniform int \(cluePatternUniform);
+        uniform float \(clueCellUniform);
+        #endif
+
+        """
+    }
+
+    /// The per-fragment mark of `PW_PROGRAM` 1, 4 and 5 (R03-G09-07 clarification 1; inside the clue ending, under
+    /// `code > 0 && code <= count`): the shard, gate or bead state read from `u_shards`, `u_gates` or `u_beads` exactly
+    /// as the base decoding reads it (crossed and holds > 0.5; a bead < 0.5 held, < 1.5 misplaced, else stray).
+    private static var clueMarkSelect: String {
+        let held: ClueCodes = clueCodes(.beadHeld)
+        let misplaced: ClueCodes = clueCodes(.beadMisplaced)
+        let stray: ClueCodes = clueCodes(.beadStray)
+        let holds: ClueCodes = clueCodes(.gateHolds)
+        let gateOpen: ClueCodes = clueCodes(.gateOpen)
+        let clear: ClueCodes = clueCodes(.shardClear)
+        let crossed: ClueCodes = clueCodes(.shardCrossed)
+        return """
+        #if PW_PROGRAM == 1
+                    bool clueCrossed = u_shards[clamp(code - 1, 0, \(shardSlots - 1))] > 0.5;
+                    clueShape = clueCrossed ? \(crossed.shape) : \(clear.shape);
+                    cluePattern = clueCrossed ? \(crossed.pattern) : \(clear.pattern);
+        #elif PW_PROGRAM == 4
+                    bool clueHolds = u_gates[clamp(code - 1, 0, \(gateSlots - 1))] > 0.5;
+                    clueShape = clueHolds ? \(holds.shape) : \(gateOpen.shape);
+                    cluePattern = clueHolds ? \(holds.pattern) : \(gateOpen.pattern);
+        #elif PW_PROGRAM == 5
+                    float clueState = u_beads[clamp(code - 1, 0, \(beadSlots - 1))];
+                    clueShape = clueState < 0.5 ? \(held.shape)
+                        : (clueState < 1.5 ? \(misplaced.shape) : \(stray.shape));
+                    cluePattern = clueState < 0.5 ? \(held.pattern)
+                        : (clueState < 1.5 ? \(misplaced.pattern) : \(stray.pattern));
+        #endif
+
+        """
+    }
+
+    /// The clue ending of `main` in the variants 11 … 16 (R03-G09-07; see the file header): under `PW_CLUE` the linear
+    /// colour (with the covered highlight strength of the fragment's code under `PW_HIGHLIGHT`; hs ≤ 0 is the
+    /// five-argument colour, as the R03-G09-06 gate), darkened by 1 − darkening · coverage while `u_clueOn > 0.5` and
+    /// the fragment carries a mark (1 ≤ code ≤ count), then `pw_fitEncode`; otherwise the R03-G09-06 ending
+    /// (`highlightGate` when `highlight`, then the plain write). Cost: O(source length). Deterministic.
+    private static func clueEnding(highlight: Bool) -> String {
+        let darkening: String = lit(PolarClueSet.darkening)
+        let antialias: String = lit(PolarClueSet.antialias)
+        return """
+        #ifdef PW_CLUE
+        #ifdef PW_HIGHLIGHT
+            float hs = vc_highlightCoveredRange(\(highlightUniform), \(highlightCodeUniform),
+                \(highlightCodeHighUniform), code);
+            vec3 lin = pw_shadeLinear(cls, v_normal, v_toViewer, rho, position, hs);
+        #else
+            vec3 lin = pw_shadeLinear(cls, v_normal, v_toViewer, rho, position);
+        #endif
+            if (\(clueOnUniform) > 0.5) {
+                int clueShape = -1;
+                int cluePattern = 0;
+                if (code > 0 && code <= count) {
+
+        """ + clueMarkSelect + """
+                }
+                if (clueShape >= 0) {
+                    lin *= 1.0 - \(darkening) * vc_clueSurface(v_world, vc_litNormalize(v_normal),
+                        \(clueCellUniform), clueShape, cluePattern, \(antialias));
+                }
+            }
+            color = vec4(pw_fitEncode(lin), 1.0);
+        #else
+
+        """ + (highlight ? highlightGate : "") + """
+            color = vec4(pw_shade(cls, v_normal, v_toViewer, rho, position), 1.0);
+        #endif
+        }
+
+        """
+    }
+
+    /// The `main` of a clue variant (11 … 16; R03-G09-07): `clueDeclarations`, the R03-G09-05 state uniforms, the
+    /// highlight uniforms when `highlight`, the R03-G09-05 decoding and `clueEnding(highlight:)`. Cost: O(source
+    /// length). Deterministic.
+    private static func clueMain(highlight: Bool) -> String {
+        clueDeclarations + partMainUniforms + (highlight ? highlightDeclarations : "") + partMainDecode
+            + clueEnding(highlight: highlight)
+    }
+
     /// The fragment program of program class `program` (0 frame, 1 shards, 2 disk, 3 lenses, 4 gates, 5 rim):
     /// `header`, `#define PW_PROGRAM <program>`, `rhoFunction`, `shadingFunction` and the decoding
     /// `partMain(highlight: false)`, the R03-G09-05 text byte for byte; for a highlight variant 7 … 10 (R03-G09-06)
     /// `header`, `#define PW_PROGRAM <base>`, `#define PW_HIGHLIGHT`, `rhoFunction`, `shadingFunction`,
-    /// `highlightFunction` and `partMain(highlight: true)`. Cost: O(source length). Deterministic.
+    /// `highlightFunction` and `partMain(highlight: true)`; for a clue variant 11 … 16 (R03-G09-07, T-R03G0907-017)
+    /// `header`, `#define PW_PROGRAM <base>`, `#define PW_HIGHLIGHT` for 14 … 16, `#define PW_CLUE`, `rhoFunction`,
+    /// `shadingFunction`, `highlightFunction` for 14 … 16 and `clueMain(highlight:)`; classes 0 … 10 keep their
+    /// R03-G09-06 text. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
+        if isClueVariant(program) {
+            let highlight: Bool = isHighlightVariant(program)
+            return header + "#define PW_PROGRAM \(baseProgram(of: program))\n"
+                + (highlight ? "#define PW_HIGHLIGHT\n" : "") + "#define PW_CLUE\n" + rhoFunction + shadingFunction
+                + (highlight ? highlightFunction : "") + clueMain(highlight: highlight)
+        }
         guard isHighlightVariant(program) else {
             return header + "#define PW_PROGRAM \(program)\n" + rhoFunction + shadingFunction
                 + partMain(highlight: false)
@@ -766,15 +976,22 @@ enum PolarWaveglassShaders {
         case gatesHighlightProgram: return "polar-waveglass-gates-highlight.frag"
         case shardsHighlightProgram: return "polar-waveglass-shards-highlight.frag"
         case rimHighlightProgram: return "polar-waveglass-rim-highlight.frag"
+        // T-R03G0907-017: the clue variants.
+        case shardsClueProgram: return "polar-waveglass-shards-clue.frag"
+        case gatesClueProgram: return "polar-waveglass-gates-clue.frag"
+        case rimClueProgram: return "polar-waveglass-rim-clue.frag"
+        case shardsClueHighlightProgram: return "polar-waveglass-shards-clue-highlight.frag"
+        case gatesClueHighlightProgram: return "polar-waveglass-gates-clue-highlight.frag"
+        case rimClueHighlightProgram: return "polar-waveglass-rim-clue-highlight.frag"
         default: return "polar-waveglass-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 5 and the highlight variants 7 … 10 (R03-G09-06), the backdrop stages for 6. When the expansion fails the
-    /// unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an
-    /// index outside 0 … 10 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use
-    /// (cached). Deterministic.
+    /// 0 … 5, the highlight variants 7 … 10 (R03-G09-06) and the clue variants 11 … 16 (R03-G09-07), the backdrop
+    /// stages for 6. When the expansion fails the unexpanded fragment is returned, so the renderer build throws and the
+    /// drawing falls back (fail closed); an index outside 0 … 16 gives a fragment with an `#error` line (fail closed).
+    /// Cost: O(1) after the first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -782,11 +999,11 @@ enum PolarWaveglassShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The eleven programs (six part classes, the backdrop and, since R03-G09-06, the four highlight variants),
-    /// expanded once.
+    /// The seventeen programs (six part classes, the backdrop, since R03-G09-06 the four highlight variants and, since
+    /// R03-G09-07 T-R03G0907-017, the six clue variants), expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms + highlightPrograms {
+        for program in partPrograms + highlightPrograms + cluePrograms {
             table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
                                                        vertexName: vertexName,
                                                        fragmentName: fragmentName(program: program))
@@ -870,6 +1087,43 @@ enum PolarWaveglassShaders {
     @MainActor
     static func setHighlight(_ program: ShaderProgram, strength: Double, codes: ClosedRange<Int>) {
         HighlightUniforms.set(program, strength: strength, codes: codes)
+    }
+
+    // T-R03G0907-017: the celebration and the clue writers.
+
+    /// The solve celebration factor as written (R03-G09-07 plan §Celebration): a non-finite `factor` gives 1, others
+    /// are clamped to 1 … 2. Cost: O(1). Deterministic.
+    static func celebrationFactor(_ factor: Double) -> Double {
+        factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// Writes the solved glow of a part draw scaled by the solve celebration `factor` (R03-G09-07 plan §Celebration;
+    /// `GuideCelebration`), after `setLookUniforms`: the rim gain `u_rim` = (`look.rimBase`, `look.rimSpan`,
+    /// (`solved` ? `look.solvedGain` : 1) · f) and the cores `u_core` = (`look.beadCore` · f, `look.gateCore` · f,
+    /// `look.pointerCore`) with f = `celebrationFactor(factor)`, so the rim, the held beads and the holding gates (the
+    /// uncapped classes) brighten; factor 1 writes the look's unchanged values (the same Double product, hence the
+    /// same Float bits). A uniform the program lacks is skipped. Cost: O(1). Deterministic.
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: WaveglassLook, solved: Bool, factor: Double) {
+        let scale: Double = celebrationFactor(factor)
+        let gain: SIMD3<Double> = rim(look: look, solved: solved)
+        program.setIfPresent(rimUniform, SIMD3<Double>(gain.x, gain.y, gain.z * scale))
+        program.setIfPresent(coreUniform, SIMD3<Double>(look.beadCore * scale, look.gateCore * scale,
+                                                        look.pointerCore))
+    }
+
+    /// Writes the clue uniforms of a clue-class draw (R03-G09-07 research D9): `SurfaceClueUniforms.write` with
+    /// `kind`'s mark (`PolarClueSet.mark`) and cell (`PolarClueSet.cell`); nil writes the clue off (`u_clueOn` 0 and
+    /// the other three 0, fail closed). Every clue draw writes all four, so none inherits another's. Cost: O(1).
+    /// Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, kind: PolarClueKind?) {
+        guard let kind else {
+            SurfaceClueUniforms.write(program, shape: nil, pattern: .solid, cell: 0)
+            return
+        }
+        let mark: SurfaceClueMark = PolarClueSet.mark(kind)
+        SurfaceClueUniforms.write(program, shape: mark.shape, pattern: mark.pattern, cell: PolarClueSet.cell(kind))
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D5). Cost: O(1).

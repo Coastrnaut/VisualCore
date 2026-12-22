@@ -316,3 +316,16 @@ source; coverage is 12 of 12 FRs and 8 of 8 SCs. The lead resolved its four find
 - **A3 (LOW):** T-012's impossible play is a level built with the public `PolarWaveglassLevel` initialisers and
   certified `.unsolvable` by the solver.
 - **A4 (LOW):** T-006 names the seven adopters' manifest ids.
+
+## Amendments (implement, 2026-12-22)
+
+- **I1 (T-017):** the celebration scales two uniforms on every part draw (never the backdrop):
+  `u_rim` = (`rimBase`, `rimSpan`, (solved ? `solvedGain` : 1) · f) and `u_core` = (`beadCore` · f, `gateCore` · f,
+  `pointerCore`), f the factor clamped to 1 … 2 (non-finite 1). Factor 1 writes the look's values bit for bit.
+- **I2 (T-022):** the lead's one edit to `PolarWaveglassLookParityTests`: `programOrder` holds `Set(0...16)` and 17
+  classes (research D9); every other sealed assertion is unchanged.
+- **I3 (T-013):** `PolarGuideFeedback.hint(level:play:ladderLevel:budget:)` takes a defaulted solver budget so the
+  undecided route can be tested; `degreesPerSpoke` and `degreeSign` stay internal, `degrees(_:)` is the public owner.
+- **I4 (T-006):** the seven adopters' whole bundles passed 580 s in one filter (exit 124, every completed bundle
+  green); the change touches Core files only, so the proof is the Core bundles (`adopters-core`, 1,336 tests), and
+  the scene and experience bundles run in the ci-local halves (T-025).

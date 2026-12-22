@@ -170,7 +170,7 @@ test**: the CPU twin and the greyscale stills.
   `gateReading`, element values, labels, dial, crest and shard values, actions and key table unchanged. The R03-G09-06
   interaction suite runs unedited and its pinned interaction digest stays (`--name scene-host-2`). T-019 asserts the
   exact hints. — Verified 2026-12-22: run-checks polar-host-1 (all Polar host suites pass but the 6 then unpinned digests) and polar-host-2 exit 0 (284 tests in 20 suites); R03-G09-06 interaction suite unedited and green, interaction digest 7205d0a3…; gate hints asserted in PolarWaveglassFirstViewTests (pw-001 'Needs a crest on this spoke.', pw-002 'Lower the crest by 14.')
-- [ ] T-R03G0907-017 [P] [US4] (agent F) `Experience/PolarWaveglassShaders.swift` and
+- [X] T-R03G0907-017 [P] [US4] (agent F) `Experience/PolarWaveglassShaders.swift` and
   `Experience/PolarWaveglassLitDrawing.swift` per research D9:
   - program classes `shardsClueProgram` 11, `gatesClueProgram` 12, `rimClueProgram` 13 (`#define PW_CLUE`),
     `shardsClueHighlightProgram` 14, `gatesClueHighlightProgram` 15 and `rimClueHighlightProgram` 16 (with
@@ -182,7 +182,7 @@ test**: the CPU twin and the greyscale stills.
   - `setClues(_ on:)` moves the shards, gates and rim parts into their clue class (or highlight clue class) and writes
     `SurfaceClueUniforms` per clued draw with the part's cell; `setCelebration(factor:)` clamped to 1 … 2 (non-finite
     1) scales the solved-glow uniforms; factor 1 writes the unchanged values. The lead records the exact uniforms as an
-    implement amendment in plan.md.
+    implement amendment in plan.md. — Verified 2026-12-22: run-checks guide-27 and guide-26 exit 0 (33 tests in 4 suites each): clue parity max 1/255 over 13 grids, clue classes 11–16 drawn, clues off byte-equal, LookParity green with the one I2 edit; celebration uniforms recorded as I1
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -205,24 +205,24 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0907-020 [P] (agent F) `Experience/PolarWaveglassGuideViews.swift`: `PolarWaveglassLevelListView` =
+- [X] T-R03G0907-020 [P] (agent F) `Experience/PolarWaveglassGuideViews.swift`: `PolarWaveglassLevelListView` =
   `LevelListView<PolarLevelRules>`, and `PolarWaveglassGuideView` = `GuidePanelView` with an internal `init()` using
-  the prefix "pw" (the Prism file's shape).
-- [ ] T-R03G0907-021 (agent G) `ExperienceTests/PolarWaveglassGuideTests.swift`:
+  the prefix "pw" (the Prism file's shape). — Verified 2026-12-22: run-checks guide-27 and guide-26 exit 0 (33 tests in 4 suites each); PROBE guide-view cells=100 locked=99
+- [X] T-R03G0907-021 (agent G) `ExperienceTests/PolarWaveglassGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the fallback with clues on;
   - clues: lit clue parity against `WaveglassShading` within 2/255 on pw-022 and pw-082 (shards, gates, rim); clues
     off byte-identical; Reduce Motion frames 0.5 s apart identical (SC-006); the reduced glow graph equals the shared
     one; `PROBE progress-digest` equals the host's;
   - stills (with `VC_WRITE_STILLS`): the clue frames of pw-002, pw-022 and pw-082, the reduced celebration end frame of
-    pw-001 and the first view of pw-082 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0907-022 (lead) The `programOrder` assertion of `PolarWaveglassLookParityTests` becomes `Set(0...16)` and
+    pw-001 and the first view of pw-082 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-22: run-checks guide-27 and guide-26 exit 0 (33 tests in 4 suites each); progress digests equal the host's; stills with SHA-256 in guide-26 and guide-27s
+- [X] T-R03G0907-022 (lead) The `programOrder` assertion of `PolarWaveglassLookParityTests` becomes `Set(0...16)` and
   17 classes; then simulator runs of `PolarWaveglassGuideTests`, `PolarWaveglassLookParityTests`,
   `PolarWaveglassLitStillTests` and `PolarWaveglassInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name
-  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0907-023 (lead) Stills into `docs/apps/polar-waveglass/stills-guide/<runtime>/` with a SHA256SUMS file.
+  guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified 2026-12-22: run-checks guide-27 and guide-26 exit 0 (33 tests in 4 suites each); programOrder assertion widened (I2); 14 of 14 lit and input stills re-rendered byte-equal on both runtimes (guide-26, guide-27s)
+- [X] T-R03G0907-023 (lead) Stills into `docs/apps/polar-waveglass/stills-guide/<runtime>/` with a SHA256SUMS file.
   Compare them with `scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-22: run-check stills-compare exit 0, worst 0/255 over 5 stills; SHA256SUMS ok on both runtimes
 - [ ] T-R03G0907-024 [device] After ImplementationLock-100, on D1–D3, check Polar Waveglass:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;

@@ -62,6 +62,22 @@
 // `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` through `HighlightUniforms.set(_:strength:codes:)`
 // (`PolarWaveglassShaders.setHighlight`). A lens, crest, gate or shard the drawn snapshot does not carry highlights
 // nothing. The flat fallback draws no highlight.
+//
+// Clues and celebration — feature R03-G09-07 T-R03G0907-017 (agent F) (FR-R03G0907-008; US4; clarification 1;
+// research D4, D9; plan §Per-fragment clue, §Celebration; contracts/guide.md §PolarWaveglassExperience (iOS)):
+// - `setClues(_:)` stores the clue switch; while on, the shards, gates and rim parts are published in their clue
+//   classes 11, 12 and 13 (`PolarWaveglassShaders.clueVariant(of:)`), or 14, 15 and 16 while that part is highlighted,
+//   and every clue draw writes the four `SurfaceClueUniforms` (`PolarWaveglassShaders.setClue`) with its part's cell
+//   (`clueKind(for:)`): the rim the mark of `.beadHeld` and the bead cell 0.16, the gates that of `.gateHolds` and the
+//   gate cell 0.07, the shards that of `.shardClear` and the shard cell 0.06 (the variants choose the mark per
+//   fragment from `u_beads`, `u_gates` and `u_shards`, the records `PolarClueSet.beadKinds`, `gateKinds` and
+//   `shardKinds` read, so only the switch and the cell are used). The frame, the disk, the lenses and the backdrop
+//   carry no clue; with the clues off every part keeps its R03-G09-06 class and picture. The flat fallback draws no
+//   clue.
+// - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration`, clamped to 1 … 2, non-finite
+//   1); every part draw writes `u_rim` with the solved factor × factor and `u_core` with the bead and gate cores ×
+//   factor after the look's (`PolarWaveglassShaders.setCelebration`), so the solved rim, the held beads and the
+//   holding gates glow brighter; factor 1 writes the look's unchanged values.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -148,7 +164,8 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (the parts are built in snapshot order, the backdrop quad last;
-    /// `programBuilds` counts the six part classes, the backdrop and each highlight variant in use) and the seams.
+    /// `programBuilds` counts the six part classes, the backdrop and each highlight or clue variant in use) and the
+    /// seams.
     /// Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<PolarWaveglassGeometryDrawing> { life }
 
@@ -158,6 +175,13 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
     var coded: [WaveglassLitKey: CodedPart] { codedParts.entries }
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
     var codings: Int { codedParts.codings }
+
+    /// Whether the shards, gates and rim draw their colour-independent clues (internal; tests; T-R03G0907-017); set
+    /// by `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The solve celebration factor of every part draw (internal; tests; T-R03G0907-017), 1 … 2 (1 while nothing is
+    /// celebrated); set by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
 
     /// The selected dial, crest, gate or shard whose part draws the highlight (internal; tests); nil for none. Set by
     /// `setHighlight(_:gain:)`.
@@ -266,6 +290,49 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
         let before: SelectionHighlight<PolarSelection> = selectionHighlight
         selectionHighlight.set(selection, gain: gain)
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// Turns the colour-independent clues on or off from the next frame on (R03-G09-07 FR-R03G0907-008; clarification
+    /// 1; research D4, D9; T-R03G0907-017): while on, every crest bead draws circle solid while held, circle stripes
+    /// while misplaced and circle crosshatch while stray, every gate post diamond solid while it holds and diamond
+    /// stripes otherwise, every shard band hexagon dots while clear and hexagon crosshatch while crossed; the shards in
+    /// clue class 11, the gates in 12 and the rim in 13 (14, 15, 16 for a highlighted shards, gates or rim part); the
+    /// frame, the disk, the rim tube and the lenses draw none. Only those parts change class (the shared drawing
+    /// rebuilds just their renderers; the meshes stay coded); no GL call is made here, and while the drawing falls
+    /// back to the flat picture no clue is drawn.
+    ///
+    /// Range: `on` false gives the R03-G09-06 classes and picture bit for bit. Cost: O(parts) when it changes, O(1)
+    /// otherwise. Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        if !handed.isEmpty { publishParts() }
+    }
+
+    /// Sets the solve celebration glow from the next frame on (R03-G09-07 plan §Celebration; T-R03G0907-017): every
+    /// part draw writes its rim gain `u_rim` = (`look.rimBase`, `look.rimSpan`, (solved ? `look.solvedGain` : 1) ·
+    /// factor) and its cores `u_core` = (`look.beadCore` · factor, `look.gateCore` · factor, `look.pointerCore`), so
+    /// the solved rim, the held beads and the holding gates brighten; `GuideCelebration` supplies the factor frame by
+    /// frame. A uniform only: nothing is rebuilt and no GL call is made here.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2; 1 writes the look's unchanged values.
+    /// Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = PolarWaveglassShaders.celebrationFactor(factor)
+    }
+
+    /// The clue kind whose cell a clue draw of part `key` writes (internal; tests; T-R03G0907-017): the rim
+    /// `.beadHeld` (cell 0.16), the gates `.gateHolds` (0.07) and the shards `.shardClear` (0.06); their variants
+    /// choose the mark per fragment, so only the switch and the cell are read. nil for every other part and the
+    /// backdrop (the clue is then written off). Cost: O(1). Deterministic.
+    nonisolated static func clueKind(for key: WaveglassLitKey) -> PolarClueKind? {
+        guard let kind = key.kind else { return nil }
+        switch kind {
+        case .rim: return .beadHeld
+        case .gates: return .gateHolds
+        case .shards: return .shardClear
+        case .frame, .disk, .lens: return nil
+        }
     }
 
     /// The highlight a draw of part (`kind`, `index`) writes (internal; tests): `highlight(_:strength:key:snapshot:)`
@@ -524,17 +591,21 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
 
     /// Hands the coded parts to the shared drawing, the highlighted part (strength > 0 over the handed snapshot) in
     /// its program's highlight variant class (`PolarWaveglassShaders.highlightVariant(of:)`: lenses 3 → 7, gates
-    /// 4 → 8, shards 1 → 9, rim 5 → 10) and every other in its base class (R03-G09-06). With nothing highlighted the
-    /// list is the handed one unchanged. No GL call. Cost: O(parts + lenses).
+    /// 4 → 8, shards 1 → 9, rim 5 → 10) and every other in its base class (R03-G09-06); while the clues are on, the
+    /// shards, gates and rim parts then move to their clue variant (1 → 11, 4 → 12, 5 → 13, 9 → 14, 8 → 15,
+    /// 10 → 16; R03-G09-07 T-R03G0907-017). With nothing highlighted and the clues off the list is the handed one
+    /// unchanged. No GL call. Cost: O(parts + lenses).
     private func publishParts() {
         let selection: PolarSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
         let snapshot: PolarSceneSnapshot = self.snapshot
+        let cluesOn: Bool = self.cluesOn
         parts.update(handed.map { (part: LitPart<WaveglassLitKey>) -> LitPart<WaveglassLitKey> in
-            guard Self.highlight(selection, strength: strength, key: part.key, snapshot: snapshot).strength > 0 else {
-                return part
+            var programClass: Int = part.programClass
+            if Self.highlight(selection, strength: strength, key: part.key, snapshot: snapshot).strength > 0 {
+                programClass = PolarWaveglassShaders.highlightVariant(of: programClass)
             }
-            let programClass: Int = PolarWaveglassShaders.highlightVariant(of: part.programClass)
+            if cluesOn { programClass = PolarWaveglassShaders.clueVariant(of: programClass) }
             guard programClass != part.programClass else { return part }
             return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
         })
@@ -552,8 +623,9 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
     /// the look (with the solved factor and the variety) on every draw; the backdrop with depth writes off, its centre
     /// and half diagonal; parts with depth writes on, camera, beat, the radii and reach, the bead, gate and shard
     /// states and the counts; each lens its dial flags; a highlight variant (R03-G09-06) its base class's uniforms and
-    /// its highlight strength and codes. Called by the shared lifecycle after it synced the parts
-    /// (`LitPartRenderScene`).
+    /// its highlight strength and codes; every part (R03-G09-07) the celebrated rim gain and cores, and a clue variant
+    /// its base class's uniforms and the clue uniforms of its part's cell. Called by the shared lifecycle after it
+    /// synced the parts (`LitPartRenderScene`).
     ///
     /// Cost: one draw per part plus the backdrop; O(72) uniform floats per part draw. Deterministic.
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
@@ -570,6 +642,7 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
         let counts: (crests: Int, gates: Int, shards: Int) = Self.counts(snapshot)
         let selection: PolarSelection? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: PolarWaveglassShaders.programOrder) { key, classIndex, program in
             PolarWaveglassShaders.setLookUniforms(program, look: look, states: state)
             if classIndex == PolarWaveglassShaders.backdropProgram {
@@ -582,6 +655,12 @@ public final class PolarWaveglassLitDrawing: LitPartRenderScene {
             PolarWaveglassShaders.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             PolarWaveglassShaders.setBeat(program, beat: beat, look: look)
             PolarWaveglassShaders.setStates(program, states: state, counts: counts)
+            // T-R03G0907-017 (plan §Celebration): the celebrated glow after the look's; factor 1 writes the look's.
+            PolarWaveglassShaders.setCelebration(program, look: look, solved: state.solved, factor: celebration)
+            if PolarWaveglassShaders.isClueVariant(classIndex) {
+                // T-R03G0907-017: a clue draw writes all four clue uniforms with its part's cell.
+                PolarWaveglassShaders.setClue(program, kind: Self.clueKind(for: key))
+            }
             if PolarWaveglassShaders.isHighlightVariant(classIndex) {
                 // R03-G09-06: a variant draw writes its highlight (strength 0 over −1 when it no longer covers).
                 let lit: (strength: Double, codes: ClosedRange<Int>) = Self.highlight(selection, strength: strength,
