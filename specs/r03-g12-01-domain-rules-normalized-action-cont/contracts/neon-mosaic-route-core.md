@@ -113,6 +113,6 @@ constraint:)` is true for every constraint `firstViolation` reports. `certifiedI
 A swap is the shared `CellPair` (no game type of its own). `CellPair`'s initializer does not check its values, so
 `swapped` returns nil for a pair that is not (smaller, larger), lies outside the board, is not orthogonally adjacent,
 touches a wall or a pinned square, or holds equal hues. The swap ids of an action may come in either order; play
-normalizes the pair to (smaller, larger) square. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the level fingerprint, the arrangement,
-the moves and the outcome, without the last tick (as in Sinewave Sculptor). Rejection checks run in the order of spec
-§Replay, invalid actions.
+normalizes the pair to (smaller, larger) square. Rejections leave every field unchanged. `fingerprint` of play is the
+`CanonicalJSON` fingerprint of the level fingerprint, the arrangement, the moves and the outcome, without the last tick
+(as in Sinewave Sculptor). Rejection checks run in the order of spec §Replay, invalid actions.
