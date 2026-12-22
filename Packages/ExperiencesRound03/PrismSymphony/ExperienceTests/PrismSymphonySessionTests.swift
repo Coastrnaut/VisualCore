@@ -173,6 +173,7 @@ import VisualCoreTestSupport
     var recordedOutputs: [PrismInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: PrismInteractionOutput) -> [PrismSymphonyAction] {
         output.actions
     }
@@ -354,17 +355,6 @@ import VisualCoreTestSupport
         "action.rule." + code
     }
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: PrismSymphonySessionHost, from start: Int) -> [PrismSymphonyAction] {
-        var out: [PrismSymphonyAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// Selects adjustable prism `prism` with Tab (at most one press per adjustable prism, so a prism that cannot be
     /// chosen stops the loop).
     static func selectPrism(_ prism: Int, on host: PrismSymphonySessionHost) throws {
@@ -465,7 +455,7 @@ import VisualCoreTestSupport
         for event in events {
             host.view.send(event)
         }
-        let dragActions: [PrismSymphonyAction] = Self.actions(of: host, from: outputsBeforeDrag)
+        let dragActions: [PrismSymphonyAction] = host.moves(fromOutput: outputsBeforeDrag)
         try host.drain()
         #expect(dragActions.count == 1, "touch-turn: the twist gave \(dragActions)")
         if let first = dragActions.first {
@@ -498,7 +488,7 @@ import VisualCoreTestSupport
             increments += 1
         }
         _ = element.accessibilityActivate()
-        let voiceOverActions: [PrismSymphonyAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [PrismSymphonyAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         let allowed: Int = entry.level.prisms[prism].allowed.count
         let wantIndex: Int = (indexBeforeVoiceOver + Self.voiceOverIncrements) % allowed

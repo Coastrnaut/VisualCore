@@ -141,50 +141,50 @@
   `docs/api/visualcore-public-api.txt`; `--name documented-api` (`python3 scripts/check_documented_api.py --sources
   Packages/VisualCore/Sources`) exit 0; `Packages/VisualCore/README.md` names R1 `moves(fromOutput:)` and R2
   `GoldenDrawingState` / `drawingProblems(label:frame:state:)` with their adopters. Needs: T-008. — Verified 2026-12-22: API baseline +12 lines (moves(fromOutput:), GoldenDrawingState, drawingProblems(label:frame:state:)); api and documented-api exit 0; VisualCore README names R1/R2.
-- [ ] T-R03G0909-010 [P] (agent I) Phase Prism adopts R1 and R2: in `PhasePrism/ExperienceTests/
+- [X] T-R03G0909-010 [P] (agent I) Phase Prism adopts R1 and R2: in `PhasePrism/ExperienceTests/
   PhasePrismSessionTests.swift` `actions(of:from:)` (371-379) is removed and its three call sites call
   `host.moves(fromOutput:)`; in `PhasePrismGoldenFrameTests.swift` `drawingProblems` (138-151) becomes one call of
   `GoldenFrameSuite.drawingProblems(label: shot(frame).label, frame: frame, state: GoldenDrawingState(…))` built from
   the drawing's properties. Assert (lead reads the diff): every `@Test` name, `#expect` text and `PROBE` format string
   byte-equal before and after (`grep -n '@Test\|#expect\|PROBE'` lists equal); no fixture, pin, transcript or still
   changes. Fixture: the committed R03-G08-09 manifest, pins and transcript. Check: `adopters-sim27`,
-  `adopters-sim26` (T-016). Needs: T-005, T-007 (signatures).
-- [ ] T-R03G0909-011 [P] (agent I) Bessel Fountain adopts R1 and R2: `BesselFountainSessionTests.swift`
+  `adopters-sim26` (T-016). Needs: T-005, T-007 (signatures). — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-011 [P] (agent I) Bessel Fountain adopts R1 and R2: `BesselFountainSessionTests.swift`
   `actions(of:from:)` (375-383, three call sites); `BesselFountainGoldenFrameTests.swift` `drawingProblems`
   (141-154); same assertions and limits as T-010. Fixture: the committed R03-G07-09 fixtures. Check:
-  `adopters-sim27`, `adopters-sim26` (T-016). Needs: T-005, T-007.
-- [ ] T-R03G0909-012 [P] (agent I) Gradient Locksmith adopts R1 and R2: `GradientLocksmithSessionTests.swift`
+  `adopters-sim27`, `adopters-sim26` (T-016). Needs: T-005, T-007. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-012 [P] (agent I) Gradient Locksmith adopts R1 and R2: `GradientLocksmithSessionTests.swift`
   `actions(of:from:)` (379-387, three call sites); `GradientLocksmithGoldenFrameTests.swift` `drawingProblems`
   (134-147); same assertions as T-010. Fixture: the committed R03-G06-09 fixtures. Check: `adopters-sim27`,
-  `adopters-sim26` (T-016). Needs: T-005, T-007.
-- [ ] T-R03G0909-013 [P] (agent I) Color Alchemy Spires adopts R1 and R2: `ColorAlchemySpiresSessionTests.swift`
+  `adopters-sim26` (T-016). Needs: T-005, T-007. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-013 [P] (agent I) Color Alchemy Spires adopts R1 and R2: `ColorAlchemySpiresSessionTests.swift`
   `actions(of:from:)` (364-372, three call sites); `ColorAlchemySpiresGoldenFrameTests.swift` `drawingProblems`
   (129-141) with `highlighted: drawing.highlighted != nil || drawing.highlightedKind != nil` and
   `celebrationFactor: nil` (its body has no celebration check; its seven texts and order equal R2's without it);
   same assertions as T-010. Fixture: the committed R03-G05-09 fixtures. Check: `adopters-sim27`, `adopters-sim26`
-  (T-016). Needs: T-005, T-007.
-- [ ] T-R03G0909-014 [P] (agent I) Harmonic Archipelago adopts R1 only: `HarmonicArchipelagoSessionTests.swift`
+  (T-016). Needs: T-005, T-007. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-014 [P] (agent I) Harmonic Archipelago adopts R1 only: `HarmonicArchipelagoSessionTests.swift`
   `actions(of:from:)` (372-380, three call sites). Its `drawingProblems` (118-127) stays (its second text,
   "interference <reason>", is not R2's; research D11 records the decision). Same assertions as T-010. Check:
-  `adopters-sim27`, `adopters-sim26` (T-016). Needs: T-005.
-- [ ] T-R03G0909-015 [P] (agent I) Prism Symphony adopts R1: `PrismSymphonySessionTests.swift` `actions(of:from:)`
+  `adopters-sim27`, `adopters-sim26` (T-016). Needs: T-005. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-015 [P] (agent I) Prism Symphony adopts R1: `PrismSymphonySessionTests.swift` `actions(of:from:)`
   (358-366, two call sites); same assertions as T-010. Check: `adopters-sim27`, `adopters-sim26` (T-016). Needs:
-  T-005.
-- [ ] T-R03G0909-016 (lead) Install T-010 … T-015; run the adopters' suites on sim-27.2 and sim-26.5 in parallel:
+  T-005. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-016 (lead) Install T-010 … T-015; run the adopters' suites on sim-27.2 and sim-26.5 in parallel:
   `--name adopters-sim27` (`PKG --destination sim-27.2 --result-name g0909-adopters-sim27 --only-testing` the ten
   suites: the Session suites of Phase Prism, Bessel Fountain, Gradient Locksmith, Color Alchemy Spires, Harmonic
   Archipelago and Prism Symphony and the GoldenFrame suites of the first four) and `--name adopters-sim26`
   (`sim-26.5`, `g0909-adopters-sim26`) exit 0. Assert: 0 failures (every transcript checkpoint, golden digest and
   shader pin still matches); the `PROBE` lines equal, as sorted sets, those of `adopters-before-sim27` / `-sim26`
   (T-003); no `PROBE shader-digest` line; no stills written; `git status --short` lists only the ten test files.
-  Needs: T-009, T-010 … T-015.
-- [ ] T-R03G0909-017 (lead) Re-record the six adopters' manifests, one run-check each (one argv, no shell):
+  Needs: T-009, T-010 … T-015. — Verified 2026-12-22: adopters-sim27 and adopters-sim26 exit 0; the 164 PROBE lines of each run equal the before sets byte for byte; no @Test, #expect or PROBE text changed.
+- [X] T-R03G0909-017 (lead) Re-record the six adopters' manifests, one run-check each (one argv, no shell):
   `--name adopters-manifest-write-prism` (`python3 scripts/check_package_manifest.py --experience
   r03-g08.phase-prism --write`), `-fountain` (`r03-g07.bessel-fountain`), `-locksmith` (`r03-g06.gradient-locksmith`),
   `-spires` (`r03-g05.color-alchemy-spires`), `-archipelago` (`r03-g04.harmonic-archipelago`), `-symphony`
   (`r03-g03.prism-symphony`); then `--name <game>-package` for each (`check_package_manifest.py --experience <id>`)
   exit 0. Assert: each manifest's `git diff` changes only the hashes of its edited Session / GoldenFrame test files
-  (curriculum digest and shader pins unchanged). Commit the adoption with the manifests. Needs: T-016.
+  (curriculum digest and shader pins unchanged). Commit the adoption with the manifests. Needs: T-016. — Verified 2026-12-22: six adopters-manifest-write-<game> exit 0, then <game>-package exit 0 for all six.
 
 **Checkpoint**: R1 and R2 shared, documented and baselined; six adopters proven unchanged on both runtimes. Polar
 Waveglass's own files may now be installed.

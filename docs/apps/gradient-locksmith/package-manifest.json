@@ -176,7 +176,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGoldenFrameTests.swift",
-      "sha256": "e71d9bc22849733dd9dbec4f3b5639d9d26b71939622e8911f3d2c33486798ff"
+      "sha256": "8ad960757878c6d2e75378626ac76f724d687d11a6decda64579e5f1fa050ccb"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithGuideTests.swift",
@@ -208,7 +208,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithSessionTests.swift",
-      "sha256": "f1cb0c295b8165865b08ce40f32a8e880c194d4ecbec74009ba49bd533a25c06"
+      "sha256": "5f3dc7acb5fe8cfda075b82feddc96fc023b708edb2bf4dfa4616f7388ed93fe"
     },
     {
       "path": "Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithShellTest.swift",

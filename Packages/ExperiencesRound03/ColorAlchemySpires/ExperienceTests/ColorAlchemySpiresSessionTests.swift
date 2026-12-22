@@ -177,6 +177,7 @@ import VisualCoreUI
     var recordedOutputs: [SpireInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: SpireInteractionOutput) -> [ColorAlchemySpiresAction] {
         output.actions
     }
@@ -360,17 +361,6 @@ import VisualCoreUI
 
     // MARK: - Helpers
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: ColorAlchemySpiresSessionHost, from start: Int) -> [ColorAlchemySpiresAction] {
-        var out: [ColorAlchemySpiresAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// The input-test fixture of what `host` shows now: its level and play state, the snapshot at the play stacks
     /// (tier 0) and its pickables, so the input tests' `partPoint` finds view points on it.
     static func shownFixture(_ host: ColorAlchemySpiresSessionHost,
@@ -515,7 +505,7 @@ import VisualCoreUI
             }
             index += 1
         }
-        let carryActions: [ColorAlchemySpiresAction] = Self.actions(of: host, from: outputsBeforeCarry)
+        let carryActions: [ColorAlchemySpiresAction] = host.moves(fromOutput: outputsBeforeCarry)
         try host.drain()
         #expect(carryActions.count == 1 && Self.isPlace(carryActions.first, cell: carried.cell, kind: Self.carryKind),
                 "carry: the carry gave \(carryActions)")
@@ -534,7 +524,7 @@ import VisualCoreUI
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
         let ran: Bool = SceneAccessibilityProbe.runAction(ColorAlchemySpiresInputMap.liftAction, of: element)
         #expect(ran, "voiceover: plinth \(carried.cell) offers \(ColorAlchemySpiresInputMap.liftAction)")
-        let voiceOverActions: [ColorAlchemySpiresAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [ColorAlchemySpiresAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         #expect(voiceOverActions.count == 1 && Self.isLift(voiceOverActions.first, cell: carried.cell),
                 "voiceover: \(voiceOverActions)")
@@ -576,7 +566,7 @@ import VisualCoreUI
         let outputsBeforeSolve: Int = host.outputs.outputs.count
         host.view.perform(.arm(solving.kind + 1))
         host.view.perform(.place)
-        let solveActions: [ColorAlchemySpiresAction] = Self.actions(of: host, from: outputsBeforeSolve)
+        let solveActions: [ColorAlchemySpiresAction] = host.moves(fromOutput: outputsBeforeSolve)
         try host.drain()
         #expect(solveActions.count == 1 && Self.isPlace(solveActions.first, cell: solving.cell, kind: solving.kind),
                 "solve: the keys sent \(solveActions)")

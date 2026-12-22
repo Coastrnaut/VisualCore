@@ -168,7 +168,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGoldenFrameTests.swift",
-      "sha256": "9f11c805f1d3b692a6e65392f23b004a77a0383d6bcbc316d0a6c5b66692cde5"
+      "sha256": "15e00d0d5e663f07c34d10c6e4478a898d35f8ec4a2e9becf3c478f6c22c6644"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainGuideTests.swift",
@@ -200,7 +200,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainSessionTests.swift",
-      "sha256": "472c53591918a6703c563838cf8f2ab27e1c41cc818713b64f67daa33420f987"
+      "sha256": "7caf5216c49a1d23e7e7e6209bb1d21d2aba31fb5d43bc1cab16598da9020a31"
     },
     {
       "path": "Packages/ExperiencesRound03/BesselFountain/ExperienceTests/BesselFountainShellTest.swift",

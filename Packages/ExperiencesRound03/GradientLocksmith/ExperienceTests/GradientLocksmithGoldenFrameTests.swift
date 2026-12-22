@@ -132,19 +132,13 @@ import VisualCoreTestSupport
     /// The drawing's own checks of one frame: no refused scene, every part coded, the beat and tier asked for, clues
     /// off, no highlight, the default celebration factor, the framing camera.
     static func drawingProblems(_ frame: GoldenFrame, _ drawing: GradientLocksmithLitDrawing) -> [String] {
-        var problems: [String] = []
-        let label: String = shot(frame).label
-        if let reason = drawing.sceneReason { problems.append("\(label): scene \(reason)") }
-        if let reason = drawing.codeReason { problems.append("\(label): \(reason)") }
-        if drawing.beat != frame.tick { problems.append("\(label): beat \(drawing.beat), not \(frame.tick)") }
-        if drawing.look.tier != frame.tier { problems.append("\(label): look tier \(drawing.look.tier)") }
-        if drawing.cluesOn { problems.append("\(label): the clues are on") }
-        if drawing.highlighted != nil { problems.append("\(label): a part is highlighted") }
-        if drawing.celebrationFactor != 1 {
-            problems.append("\(label): celebration factor \(drawing.celebrationFactor), not 1")
-        }
-        if drawing.camera != nil { problems.append("\(label): a camera overrides the framing") }
-        return problems
+        // R03-G09-09 R2: the shared checks, same texts and order.
+        let state: GoldenDrawingState = GoldenDrawingState(
+            sceneReason: drawing.sceneReason, codeReason: drawing.codeReason, beat: drawing.beat,
+            tier: drawing.look.tier, cluesOn: drawing.cluesOn,
+            highlighted: drawing.highlighted != nil,
+            celebrationFactor: drawing.celebrationFactor, hasCamera: drawing.camera != nil)
+        return GoldenFrameSuite.drawingProblems(label: shot(frame).label, frame: frame, state: state)
     }
 
     /// The 14 game shader sources by pin name, with the issue of each that does not expand: the part vertex stage,

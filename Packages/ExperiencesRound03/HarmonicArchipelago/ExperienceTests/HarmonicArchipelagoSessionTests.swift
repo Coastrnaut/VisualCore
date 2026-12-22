@@ -186,6 +186,7 @@ import VisualCoreTestSupport
     var recordedOutputs: [ArchipelagoInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: ArchipelagoInteractionOutput) -> [HarmonicArchipelagoAction] {
         output.actions
     }
@@ -368,17 +369,6 @@ import VisualCoreTestSupport
 
     // MARK: - Helpers
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: HarmonicArchipelagoSessionHost, from start: Int) -> [HarmonicArchipelagoAction] {
-        var out: [HarmonicArchipelagoAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// Selects island `island` with Tab (at most one press per island and one more, so an island that cannot be
     /// chosen stops the loop).
     static func selectIsland(_ island: Int, on host: HarmonicArchipelagoSessionHost) throws {
@@ -487,7 +477,7 @@ import VisualCoreTestSupport
         for event in events {
             host.view.send(event)
         }
-        let twistActions: [HarmonicArchipelagoAction] = Self.actions(of: host, from: outputsBeforeTwist)
+        let twistActions: [HarmonicArchipelagoAction] = host.moves(fromOutput: outputsBeforeTwist)
         try host.drain()
         #expect(twistActions.count == 1, "twist: the twist gave \(twistActions)")
         #expect(Self.isTune(twistActions.first, island: island, phase: true, by: 1), "twist: \(twistActions)")
@@ -510,7 +500,7 @@ import VisualCoreTestSupport
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
         element.accessibilityIncrement()
         _ = element.accessibilityActivate()
-        let voiceOverActions: [HarmonicArchipelagoAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [HarmonicArchipelagoAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         #expect(voiceOverActions.count == 1, "voiceover: \(voiceOverActions)")
         #expect(Self.isTune(voiceOverActions.first, island: island, phase: false, by: 1),
@@ -557,7 +547,7 @@ import VisualCoreTestSupport
         let outputsBeforeSolve: Int = host.outputs.outputs.count
         host.view.perform(.phaseUp)
         host.view.perform(.apply)
-        let solveActions: [HarmonicArchipelagoAction] = Self.actions(of: host, from: outputsBeforeSolve)
+        let solveActions: [HarmonicArchipelagoAction] = host.moves(fromOutput: outputsBeforeSolve)
         try host.drain()
         #expect(Self.isTune(solveActions.first, island: island, phase: true, by: 1) && solveActions.count == 1,
                 "solve: the keys sent \(solveActions)")

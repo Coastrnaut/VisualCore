@@ -179,6 +179,7 @@ import VisualCoreUI
     var recordedOutputs: [FountainInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: FountainInteractionOutput) -> [BesselFountainAction] {
         output.actions
     }
@@ -371,17 +372,6 @@ import VisualCoreUI
 
     // MARK: - Helpers
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: BesselFountainSessionHost, from start: Int) -> [BesselFountainAction] {
-        var out: [BesselFountainAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// The input-test fixture of what `host` shows now: its level and play state, the snapshot at the play setting
     /// (tier 0) and its pickables, so the input tests' `partPoint` finds view points on it.
     static func shownFixture(_ host: BesselFountainSessionHost,
@@ -523,7 +513,7 @@ import VisualCoreUI
             }
             index += 1
         }
-        let dragActions: [BesselFountainAction] = Self.actions(of: host, from: outputsBeforeDrag)
+        let dragActions: [BesselFountainAction] = host.moves(fromOutput: outputsBeforeDrag)
         try host.drain()
         #expect(dragActions.count == 1 && Self.isLevelStep(dragActions.first, slot: slot, direction: back),
                 "drag: the drag gave \(dragActions)")
@@ -546,7 +536,7 @@ import VisualCoreUI
         #expect(expectedVoiceOver == level.startSetting, "voiceover: the increment returns to the start setting")
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
         element?.accessibilityIncrement()
-        let voiceOverActions: [BesselFountainAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [BesselFountainAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         #expect(voiceOverActions.count == 1
                 && Self.isLevelStep(voiceOverActions.first, slot: slot, direction: solving.direction),
@@ -595,7 +585,7 @@ import VisualCoreUI
         try Self.selectSlot(slot, on: host)
         let outputsBeforeSolve: Int = host.outputs.outputs.count
         host.view.perform(.step(dial: .level, direction: solving.direction))
-        let solveActions: [BesselFountainAction] = Self.actions(of: host, from: outputsBeforeSolve)
+        let solveActions: [BesselFountainAction] = host.moves(fromOutput: outputsBeforeSolve)
         try host.drain()
         #expect(solveActions.count == 1
                 && Self.isLevelStep(solveActions.first, slot: slot, direction: solving.direction),

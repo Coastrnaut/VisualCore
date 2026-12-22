@@ -179,6 +179,7 @@ import VisualCoreUI
     var recordedOutputs: [PrismInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: PrismInteractionOutput) -> [PhasePrismAction] {
         output.actions
     }
@@ -367,17 +368,6 @@ import VisualCoreUI
 
     // MARK: - Helpers
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: PhasePrismSessionHost, from start: Int) -> [PhasePrismAction] {
-        var out: [PhasePrismAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// The input-test fixture of what `host` shows now: its level and play state, the snapshot at the play setting
     /// (tier 0) and its pickables, so the input tests' `dialPoint` finds view points on it.
     static func shownFixture(_ host: PhasePrismSessionHost,
@@ -508,7 +498,7 @@ import VisualCoreUI
             }
             index += 1
         }
-        let dragActions: [PhasePrismAction] = Self.actions(of: host, from: outputsBeforeDrag)
+        let dragActions: [PhasePrismAction] = host.moves(fromOutput: outputsBeforeDrag)
         try host.drain()
         #expect(dragActions.count == 1 && Self.isPhaseTurn(dragActions.first, chamber: chamber, direction: back),
                 "drag: the sweep gave \(dragActions)")
@@ -533,7 +523,7 @@ import VisualCoreUI
         #expect(expectedVoiceOver == level.startSetting, "voiceover: the increment returns to the start setting")
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
         element?.accessibilityIncrement()
-        let voiceOverActions: [PhasePrismAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [PhasePrismAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         #expect(voiceOverActions.count == 1
                 && Self.isPhaseTurn(voiceOverActions.first, chamber: chamber, direction: solving.direction),
@@ -585,7 +575,7 @@ import VisualCoreUI
         try Self.selectChamber(chamber, on: host)
         let outputsBeforeSolve: Int = host.outputs.outputs.count
         host.view.perform(.step(direction: solving.direction))
-        let solveActions: [PhasePrismAction] = Self.actions(of: host, from: outputsBeforeSolve)
+        let solveActions: [PhasePrismAction] = host.moves(fromOutput: outputsBeforeSolve)
         try host.drain()
         #expect(solveActions.count == 1
                 && Self.isPhaseTurn(solveActions.first, chamber: chamber, direction: solving.direction),

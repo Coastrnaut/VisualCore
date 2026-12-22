@@ -175,6 +175,7 @@ import VisualCoreUI
     var recordedOutputs: [LockInteractionOutput] { outputs.outputs }
 
     /// The play actions of `output`, in order (`PuzzleSessionTestHosting`).
+    /// The tests list the moves from an output index on with the shared `moves(fromOutput:)` (R03-G09-09 R1).
     func moves(of output: LockInteractionOutput) -> [GradientLocksmithAction] {
         output.actions
     }
@@ -375,17 +376,6 @@ import VisualCoreUI
 
     // MARK: - Helpers
 
-    /// The actions of the outputs of `host` from index `start` on, in order.
-    static func actions(of host: GradientLocksmithSessionHost, from start: Int) -> [GradientLocksmithAction] {
-        var out: [GradientLocksmithAction] = []
-        var index: Int = start
-        while index < host.outputs.outputs.count {
-            out.append(contentsOf: host.outputs.outputs[index].actions)
-            index += 1
-        }
-        return out
-    }
-
     /// The input-test fixture of what `host` shows now: its level and play state, the snapshot at the play offsets
     /// (tier 0) and its pickables, so the input tests' `partPoint` and `twist` find view points on it.
     static func shownFixture(_ host: GradientLocksmithSessionHost,
@@ -519,7 +509,7 @@ import VisualCoreUI
             }
             index += 1
         }
-        let dragActions: [GradientLocksmithAction] = Self.actions(of: host, from: outputsBeforeDrag)
+        let dragActions: [GradientLocksmithAction] = host.moves(fromOutput: outputsBeforeDrag)
         try host.drain()
         #expect(dragActions.count == 1 && Self.isTurn(dragActions.first, wheel: wheel, direction: back),
                 "drag: the drag gave \(dragActions)")
@@ -539,7 +529,7 @@ import VisualCoreUI
                                                                           wheel: wheel, by: back)
         let outputsBeforeVoiceOver: Int = host.outputs.outputs.count
         element?.accessibilityDecrement()
-        let voiceOverActions: [GradientLocksmithAction] = Self.actions(of: host, from: outputsBeforeVoiceOver)
+        let voiceOverActions: [GradientLocksmithAction] = host.moves(fromOutput: outputsBeforeVoiceOver)
         try host.drain()
         #expect(voiceOverActions.count == 1 && Self.isTurn(voiceOverActions.first, wheel: wheel, direction: back),
                 "voiceover: \(voiceOverActions)")
@@ -585,7 +575,7 @@ import VisualCoreUI
         try Self.selectWheel(wheel, on: host)
         let outputsBeforeSolve: Int = host.outputs.outputs.count
         host.view.perform(.turn(solving.direction))
-        let solveActions: [GradientLocksmithAction] = Self.actions(of: host, from: outputsBeforeSolve)
+        let solveActions: [GradientLocksmithAction] = host.moves(fromOutput: outputsBeforeSolve)
         try host.drain()
         #expect(solveActions.count == 1
                 && Self.isTurn(solveActions.first, wheel: wheel, direction: solving.direction),
