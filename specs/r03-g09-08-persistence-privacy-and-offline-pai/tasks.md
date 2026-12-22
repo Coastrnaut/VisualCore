@@ -211,13 +211,13 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0908-024 Run CI's round-three groups locally: `--name ci-local-a -- swift test --package-path
+- [X] T-R03G0908-024 Run CI's round-three groups locally: `--name ci-local-a -- swift test --package-path
   Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`,
   `--name ci-local-b` (`'HarmonicHelix|PrismSymphony|RippleClockwork'`), `--name ci-local-c`
   (`'PhasePrism|PolarWaveglass'`), and `--name vc-host -- swift test --package-path Packages/VisualCore`; every game's
-  privacy audit stays at 0 (SC-R03G0908-005).
-- [ ] T-R03G0908-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`).
+  privacy audit stays at 0 (SC-R03G0908-005). — Verified 2026-12-22: ci-local-a, ci-local-b, ci-local-c and visualcore-tests exit_code 0; every privacy audit findings=0
+- [X] T-R03G0908-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`). — Verified 2026-12-22: reference-1 exit_code 0 (3/3) and reference-2 exit_code 0 (4/4)
 - [X] T-R03G0908-026 Docs: VisualCore README (`RingTurns.holds`), `docs/automatedtesting.md` (Polar persistence
   suites, the optional-tick rule, the walk-parity lift and its enumeration proof, the largest save); then `--name docs`
   (`validate_docs.py`). — Verified 2026-12-22: VisualCore README names RingTurns.holds; docs/automatedtesting.md R03-G09-08 lesson (L1 and its proof, null tick, stray fixture, largest save, suites); run-check docs exit_code 0
