@@ -120,7 +120,7 @@
     `domain` the sorted distinct movable hues; the counts equal the model (research S6, plan): fixture 55,987
     prefixes with 55,934 refuted, counterexample 2 63 with 49, counterexample 3 40 with 32.
   - **Swaps:** `swaps` lists the allowed pairs in `CellGrid.pairs` order (5 at the fixture's start); `swapped` is nil
-    for a pinned, wall, non-adjacent or equal-hue pair.
+    for a pinned, wall, non-adjacent, equal-hue, reversed (`first` > `second`) or outside pair.
   - **Hashes:** `readoutHash` of a fixed mosaic and `judgementDigest` of `r03-g12-fx-small` (720 arrangements) are
     pinned by the "RECORD" rule; the digest is nil above 4,096 arrangements (counterexample 1).
 - [ ] T-R03G1201-010 [US3] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteWave.swift`
@@ -161,8 +161,8 @@
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 4 and one solved
     arrangement on `r03-g12-fx-small` (SC-R03G1201-006), explored 720.
 - [ ] T-R03G1201-014 [US5] Write `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift`
-  (agent C) with rulesID `r03-g12-neon-mosaic-route`, State `MosaicArrangement` and Move `MosaicSwap`. Evidence:
-  `--name host-core-r4`.
+  (agent C) with rulesID `r03-g12-neon-mosaic-route`, State `MosaicArrangement` and Move `CellPair` (the shared
+  pair; analyze amendment I1). Evidence: `--name host-core-r4`.
 - [ ] T-R03G1201-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteCounterexampleTests.swift` (agent D):
   - `r03-g12-fx-small`: the start is `stalled(at: 1, covered: 2)`; all 720 arrangements reachable; exactly one solves
@@ -204,6 +204,19 @@
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1201-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+
+## Analyze amendments (2026-12-22)
+
+- I1 (MEDIUM): the plan and contract defined `MosaicSwap`, a copy of the committed `CellPair` (Hashable, Codable,
+  Sendable, `first` < `second`, produced by `CellGrid.pairs`). The puzzle's Move and the swap lists are now
+  `CellPair`; plan, contract and T-009/T-014 changed; no new type.
+- U1 (LOW): `CellPair`'s initializer is unchecked, so the contract now states every pair `swapped` refuses (reversed,
+  outside, non-adjacent, wall, pinned, equal hues), and T-009 tests them.
+- C1 (LOW): requirement mapping — FR-001…004 → T-005…T-008; FR-005…007 → T-009, T-010; FR-008, 009 → T-011, T-012;
+  FR-010 → T-013, T-014; FR-011 → T-009, T-011, T-015, T-016; FR-012 → T-008…T-014, T-018; SC-001, 002 → T-007;
+  SC-003, 005 → T-011; SC-004 → T-009; SC-006 → T-013; SC-007 → T-015; SC-008 → T-009, T-015, T-016.
+- Stale assumptions to verify before implement: the names `TileArrangements` and `isConnected` unused; ci.yml group c
+  filter at line 301; `DevToolsSecurity -status` (simulator runs held while disabled).
 
 ## Dependencies and parallel work
 

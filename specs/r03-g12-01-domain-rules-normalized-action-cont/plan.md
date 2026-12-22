@@ -104,12 +104,12 @@ NeonMosaicRouteCore
                                                             | impossible
       firstViolation(level, prefix:) → Int? (constraint)    0 multiset overuse, 1 wave refuted while decided
       variables(level), domain(level)                       movable squares row-major; the movable hues, sorted
-      swaps(level, arrangement) → [MosaicSwap]              adjacent, unpinned, different hues; CellGrid.pairs order
+      swaps(level, arrangement) → [CellPair]                adjacent, unpinned, different hues; CellGrid.pairs order
       readoutHash(level, arrangement), judgementDigest(level) ReachableDigest, nil above 4,096 arrangements
       squareID(level, square) / square(level, id:)          r<row>c<column>, canonical only
       describe(level, arrangement, square:)
   NeonMosaicRoutePlay (state, SnapshotHistory) ── apply(NeonMosaicRouteAction) → Result<Outcome, ActionRejected>
-  NeonMosaicRoutePuzzle: PuzzleRules (State = MosaicArrangement, Move = MosaicSwap)
+  NeonMosaicRoutePuzzle: PuzzleRules (State = MosaicArrangement, Move = CellPair)
 ```
 
 Package dependency graph: `NeonMosaicRouteCore` → VisualCoreMath, VisualCoreSimulation (no other game). The app links

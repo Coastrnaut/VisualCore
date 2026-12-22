@@ -46,7 +46,6 @@ public struct NeonMosaicRouteError: Error, ReasonCodedError { public let code: C
 //       reasonCode = "r3-g12.<code>"
 
 public struct MosaicArrangement: Sendable, Hashable, Codable { hues: [Int]; var line: String }
-public struct MosaicSwap: Sendable, Hashable, Codable { first: Int; second: Int }   // squares, first < second
 public enum MosaicWaveEnding: Sendable, Hashable { complete, stalled, forked(candidates: [Int]) }
 public struct MosaicWave: Sendable, Hashable { route: [Int]; ending: MosaicWaveEnding }
 public struct MosaicSquareReadout: Sendable, Hashable { square, isWall, hue: Int?, glyph: HueGlyph?, isPinned,
@@ -62,10 +61,10 @@ public enum NeonMosaicRouteWave {
                                                             // impossible on a certified level, before the wave
     public static func physicalJudge(_ level: NeonMosaicRouteLevel, _ arrangement: MosaicArrangement)
         -> MosaicJudgement                                  // the wave's judgement, ignoring the flag
-    public static func swaps(_ level: NeonMosaicRouteLevel, _ arrangement: MosaicArrangement) -> [MosaicSwap]
+    public static func swaps(_ level: NeonMosaicRouteLevel, _ arrangement: MosaicArrangement) -> [CellPair]
                                                             // CellGrid.pairs order, both open, unpinned, hues differ
     public static func swapped(_ level: NeonMosaicRouteLevel, _ arrangement: MosaicArrangement,
-                               _ swap: MosaicSwap) -> MosaicArrangement?   // nil unless the swap is allowed
+                               _ swap: CellPair) -> MosaicArrangement?     // nil unless the swap is allowed
     public static func constraintCount(_ level: NeonMosaicRouteLevel) -> Int   // 2
     public static func variables(_ level: NeonMosaicRouteLevel) -> [Int]       // movable squares, row-major
     public static func domain(_ level: NeonMosaicRouteLevel) -> [Int]          // sorted distinct movable hues
@@ -100,7 +99,7 @@ public struct NeonMosaicRoutePlay: Sendable, Equatable {
 }
 public struct NeonMosaicRoutePuzzle: PuzzleRules {           // rulesID "r03-g12-neon-mosaic-route"
     public typealias State = MosaicArrangement
-    public typealias Move = MosaicSwap
+    public typealias Move = CellPair                         // the shared VisualCoreMath pair
     public let level; public var start: MosaicArrangement
 }
 ```
@@ -111,7 +110,9 @@ public struct NeonMosaicRoutePuzzle: PuzzleRules {           // rulesID "r03-g12
 solves, because `ProductSearch.run` counts a full prefix with no violation as a solution. `violates(_:prefix:
 constraint:)` is true for every constraint `firstViolation` reports. `certifiedImpossible` is not a constraint.
 
-The swap ids may come in either order; play normalizes the pair to (smaller, larger) square. Rejections leave every
-field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the level fingerprint, the arrangement,
+A swap is the shared `CellPair` (no game type of its own). `CellPair`'s initializer does not check its values, so
+`swapped` returns nil for a pair that is not (smaller, larger), lies outside the board, is not orthogonally adjacent,
+touches a wall or a pinned square, or holds equal hues. The swap ids of an action may come in either order; play
+normalizes the pair to (smaller, larger) square. Rejections leave every field unchanged. `fingerprint` of play is the `CanonicalJSON` fingerprint of the level fingerprint, the arrangement,
 the moves and the outcome, without the last tick (as in Sinewave Sculptor). Rejection checks run in the order of spec
 §Replay, invalid actions.
