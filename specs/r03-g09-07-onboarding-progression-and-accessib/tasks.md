@@ -241,8 +241,8 @@ test**: the CPU twin and the greyscale stills.
 - [X] T-R03G0907-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py` with
   its `--sources`, one folder per call (`--name api-documented-<folder>`): VisualCoreSimulation, Polar Core, Scene
   and Experience, and the seven adopters' Core folders. — Verified 2026-12-22: run-checks api-check and api-documented-{simulation,core,scene,experience} and the seven adopters' api-documented-<game>-core exit 0
-- [ ] T-R03G0907-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore changed.
+- [X] T-R03G0907-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore changed. — Verified 2026-12-22: run-checks reference-1 and reference-2 exit 0 (seven steps)
 - [X] T-R03G0907-028 Docs:
   - `Packages/VisualCore/README.md` (`GuideSentences.counted`);
   - `docs/automatedtesting.md`;
