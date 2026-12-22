@@ -1815,7 +1815,9 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     # Feature R03-G07-10: Bessel Fountain, a candidate until X-R03-G07.
                                     "BesselFountainCore", "BesselFountainScene", "BesselFountainExperience",
                                     # Feature R03-G08-10: Phase Prism, a candidate until X-R03-G08.
-                                    "PhasePrismCore", "PhasePrismScene", "PhasePrismExperience"])
+                                    "PhasePrismCore", "PhasePrismScene", "PhasePrismExperience",
+                                    # Feature R03-G09-10: Polar Waveglass, a candidate until X-R03-G09.
+                                    "PolarWaveglassCore", "PolarWaveglassScene", "PolarWaveglassExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],
@@ -11037,6 +11039,31 @@ class PhasePrismDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCa
     DEVICE_TASKS = ["T-R03G0804-016", "T-R03G0805-020", "T-R03G0806-031", "T-R03G0807-024", "T-R03G0808-023",
                     "T-R03G0809-040"]
     STEP = "device-rows-r03-g08"
+
+
+class PolarWaveglassDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G09-10 (T-R03G0910-038, T-R03G0910-039, FR-R03G0910-009, 010, SC-R03G0910-005): Polar
+    Waveglass's rows PW-D1 ... PW-D8."""
+
+    GAME = "r03-g09.polar-waveglass"
+    FOLDER = "polar-waveglass"
+    STEM = "PolarWaveglass"
+    CODE = "R03-G09"
+    ROW = "PW"
+    DEVICE_TASKS = ["T-R03G0904-020", "T-R03G0905-020", "T-R03G0906-029", "T-R03G0907-024", "T-R03G0908-023",
+                    "T-R03G0909-043"]
+    STEP = "device-rows-r03-g09"
+
+    def test_measured_field_fails(self):
+        # A device value written into a row before the campaign is refused by name.
+        self.edit(self.DEFINITION, lambda d: d["rows"][1].update(measured={"frame-pacing": 60}))
+        self.assert_fails(f"{self.ROW}-D2: result field measured before the device campaign")
+
+    def test_measured_claim_on_the_campaign_page_fails(self):
+        campaign = self.root / f"docs/apps/{self.FOLDER}/device-campaign.md"
+        campaign.parent.mkdir(parents=True, exist_ok=True)
+        campaign.write_text(f"# Campaign\n\n{self.ROW}-D2 frame time measured on D3.\n", encoding="utf-8")
+        self.assert_fails(f"device claim before the campaign: docs/apps/{self.FOLDER}/device-campaign.md:3")
 
 
 if __name__ == "__main__":

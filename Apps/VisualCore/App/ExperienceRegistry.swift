@@ -91,6 +91,8 @@ import BesselFountainScene
 import BesselFountainExperience
 import PhasePrismScene
 import PhasePrismExperience
+import PolarWaveglassScene
+import PolarWaveglassExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -216,7 +218,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [polarWaveglass].compactMap { $0 }
+
+    /// R03-G09 Polar Waveglass (features R03-G09-01…10): a candidate since R03-G09-10 (2026-12-22), premium, opened
+    /// only with the shared entitlement, unavailable until X-R03-G09. Snapshot schema 2 since R03-G09-08; its
+    /// schema-1 example is registered.
+    fileprivate static var polarWaveglass: ExperienceRegistration? {
+        guard let id = PolarWaveglassExperience.id else { return nil }
+        let examples = [PolarWaveglassExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: PolarWaveglassExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return PolarWaveglassExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens pw-001 (the opening of the progress save, R03-G09-08).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { PolarWaveglassScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R03-G08 Phase Prism (features R03-G08-01…10): integrated at X-R03-G08 (2026-12-11), premium, opened only with
     /// the shared entitlement. Snapshot schema 2 since R03-G08-08; its schema-1 example is registered.

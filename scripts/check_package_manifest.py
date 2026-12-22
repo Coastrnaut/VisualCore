@@ -52,10 +52,14 @@ Packages/ExperiencesRound03/ColorAlchemySpires or Packages/ExperiencesRound03/Gr
                 r03-g08.phase-prism       vertex, backdrop-vertex, phase-prism-<part>.frag (18, keyed by file
                                           name, table `pins`; R03-G08-10 research R5)
                                           (ExperienceTests/PhasePrismGoldenFrameTests.swift)
+                r03-g09.polar-waveglass   vertex, backdrop-vertex, polar-waveglass-<part>.frag (17, keyed by
+                                          file name, table `pins`; R03-G09-10 research R5)
+                                          (ExperienceTests/PolarWaveglassGoldenFrameTests.swift)
   output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json,
               docs/apps/prism-symphony/package-manifest.json, docs/apps/harmonic-archipelago/package-manifest.json,
               docs/apps/color-alchemy-spires/package-manifest.json, docs/apps/gradient-locksmith/package-manifest.json,
-              docs/apps/bessel-fountain/package-manifest.json, docs/apps/phase-prism/package-manifest.json
+              docs/apps/bessel-fountain/package-manifest.json, docs/apps/phase-prism/package-manifest.json,
+              docs/apps/polar-waveglass/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -191,6 +195,20 @@ EXPERIENCES = {
                 "rings-clue", "lights-clue", "cages-clue-highlight", "sources-clue-highlight",
                 "rings-clue-highlight")),
         "output": "docs/apps/phase-prism/package-manifest.json",
+    },
+    "r03-g09.polar-waveglass": {
+        "package": "Packages/ExperiencesRound03/PolarWaveglass",
+        "scenario_manifest": "Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/PolarWaveglass/Core/Resources/PolarWaveglassCurriculum.json",
+        "shader_source": ("Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/"
+                          "PolarWaveglassGoldenFrameTests.swift"),
+        "shader_table": "pins",
+        "shader_names": ("vertex", "backdrop-vertex") + tuple(
+            f"polar-waveglass-{part}.frag" for part in (
+                "frame", "shards", "disk", "lenses", "gates", "rim", "backdrop", "lenses-highlight",
+                "gates-highlight", "shards-highlight", "rim-highlight", "shards-clue", "gates-clue", "rim-clue",
+                "shards-clue-highlight", "gates-clue-highlight", "rim-clue-highlight")),
+        "output": "docs/apps/polar-waveglass/package-manifest.json",
     },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")

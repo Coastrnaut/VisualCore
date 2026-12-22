@@ -1537,6 +1537,34 @@
       "manifest": "Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn the phase dials of the crystal's chambers and the harmonic dials of its light packets until every packet lights its target beads in order and no packet lights a trap facet, within the move budget; then check the prism and watch kept solutions step by step."
+    },
+    "r03-g09.polar-waveglass": {
+      "capabilities": [
+        "Tune petals, amplitude and twist dials",
+        "Bloom every polar gate with a crest",
+        "Clear each shard, keep the iris whole",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#BFD9FF",
+        "#59F2D9",
+        "#FFB373"
+      ],
+      "content": {
+        "catalog_sha256": "c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Tune the petals, amplitude and twist of each glass lens until its polar wave puts a crest on every gate and leaves every shard clear, within the move budget; then check the waveglass and watch the iris bloom, with kept solutions replayed step by step."
     }
   }
 }

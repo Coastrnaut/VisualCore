@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--max-seconds",
+    "540",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreUITests/PolarWaveglassUITests",
+    "--log-name",
+    "pw-app-ui"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --max-seconds 540 --action test-without-building --only-testing VisualCoreUITests/PolarWaveglassUITests --log-name pw-app-ui",
+  "elapsed_seconds": 86.458,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:30:11+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.app-ui.log",
+  "log_sha256": "a5dbfa96c8e95d070a95b097b48c182a99e0acd8db1d563e9d21894e83df1cbd",
+  "name": "app-ui",
+  "started": "2026-12-22T19:28:44+00:00",
+  "timed_out": false
+}

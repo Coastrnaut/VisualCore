@@ -403,7 +403,7 @@ with no content shortfall; the host suite replays all 141 twice.
   forced-fallback test declares no probe; zero live GL objects after each close; growth < 2,097,152 bytes over 12
   cycles; the isolated footprint within 16 MB; no golden still or pin changes (`git status --short` lists none)
   (SC-R03G0910-003). Needs: T-026, T-027, T-028, T-024, T-025. — Verified 2026-12-22: sim27-presenter and sim26-presenter exit 0 (PASS incl. the presenter run), memory alone exit 0 (cycles within 0.3 MB of cycle 1, bound 16 MB; presenter growth < 2 MiB); git status lists no still or pin change
-- [ ] T-R03G0910-030 [US1] (lead) Link and register: `project.yml` gains `PolarWaveglassCore`,
+- [X] T-R03G0910-030 [US1] (lead) Link and register: `project.yml` gains `PolarWaveglassCore`,
   `PolarWaveglassScene`, `PolarWaveglassExperience` after the Phase Prism entries; `--name xcodegen` (`xcodegen
   generate`) exit 0; `ExperienceRegistry.swift`: the imports, `fileprivate static var polarWaveglass` (examples
   `[PolarWaveglassExperienceCore.schemaOneMigrationExample()]`, opening seed 0, the scenario manifest under `DEBUG
@@ -415,8 +415,8 @@ with no content shortfall; the host suite replays all 141 twice.
   after line 1818, the three products with the
   comment "Feature R03-G09-10: Polar Waveglass, a candidate until X-R03-G09." (FR-R03G0910-001, 003). Assert: `git
   grep -n 'r03-g09.polar-waveglass' Apps/VisualCore/Tests/Unit/AppModelTests.swift` finds nothing. Check: T-034.
-  Needs: T-026, T-027 (manifest).
-- [ ] T-R03G0910-031 [US1] (lead) `Catalog/registrations.json` entry (capabilities each ≤ 40 characters,
+  Needs: T-026, T-027 (manifest). — Verified 2026-12-22: project.yml links the three products after Phase Prism's; xcodegen exit 0; ExperienceRegistry candidates = [polarWaveglass] (all unchanged); AppModelTests synthetic id r03-g10.standing-wave-garden (git grep finds no r03-g09.polar-waveglass there); linked-products list gains the three; proved by app-unit (T-034)
+- [X] T-R03G0910-031 [US1] (lead) `Catalog/registrations.json` entry (capabilities each ≤ 40 characters,
   `quality_tiers` `level-0` … `level-3`, palette hex colours from `WaveglassLookTable.standard`, content
   {`catalog_sha256` the curriculum digest, `levels` 100}, manifest path, `permissions` [], summary ≤ 300
   characters); `python3 scripts/build_catalog.py`, which also writes the byte-identical fixture copies under
@@ -425,23 +425,23 @@ with no content shortfall; the host suite replays all 141 twice.
   `"r03-g09.polar-waveglass"` with the comment "R03-G09-10: a registered candidate until X-R03-G09."; `available`
   stays false (FR-R03G0910-006). `--name real-catalog` (`swift test --package-path Packages/VisualCore --filter
   Catalog`) exit 0. Assert: `Catalog/experiences.json` changes only the Polar Waveglass row's empty fields;
-  `available` false; the available count unchanged. Needs: T-030.
-- [ ] T-R03G0910-032 [P] [US1] (agent G) `Apps/VisualCore/Tests/Unit/PolarWaveglassCandidateTests.swift` on D4
+  `available` false; the available count unchanged. Needs: T-030. — Verified 2026-12-22: registration entry (capabilities <= 40 chars, tiers level-0..3, palette from WaveglassLookTable rims, content digest c34251b0..., levels 100, manifest, permissions [], summary 251 chars); build_catalog: 58 available unchanged, Polar available false, only its empty fields filled; fixtures rewritten; RealCatalogTests list gains it; real-catalog exit 0
+- [X] T-R03G0910-032 [P] [US1] (agent G) `Apps/VisualCore/Tests/Unit/PolarWaveglassCandidateTests.swift` on D4
   with `Subject` `.candidate` (`r03-g09.polar-waveglass`, the core's 14 action ids, schema 2, opening `pw-001`,
   141 scenarios, the schema-1 example, the fresh digest at seed 0): not in `all`; in `candidates` with a manifest
   and the example, which restores to the fresh digest; `.refused(.notEntitled)` without the entitlement; available
   count unchanged without `-vcCandidates`; seven test methods named as Phase Prism's candidate-era tests
   (`c8e420fd7`: `test<Game>IsTheOnlyCandidateWithItsExampleAndOutsideAll`, …,
   `testWithTheEntitlement<Game>Opens`) (FR-R03G0910-011). Check:
-  `app-unit` (T-034). Needs: T-015.
-- [ ] T-R03G0910-033 [P] [US1] (agent H) `Apps/VisualCore/Tests/UI/PolarWaveglass/PolarWaveglassUITests.swift` on
+  `app-unit` (T-034). Needs: T-015. — Verified 2026-12-22: installed (agent G); app-unit exit 0, 210 tests incl. the 7 PolarWaveglassCandidateTests passed
+- [X] T-R03G0910-033 [P] [US1] (agent H) `Apps/VisualCore/Tests/UI/PolarWaveglass/PolarWaveglassUITests.swift` on
   D5 with `Panel` prefix "pw.": launch `-vcCandidates -uitestEntitlement premium`, open Polar Waveglass by its tile
   id, wait for the first-frame probe, solve pw-001 with panel buttons only (`pw.choose-lens.0` "Choose Lens 1",
   `pw.choose-dial.twist`, `pw.step-minus` twice, `pw.commit`; each press counted by `pw.picked`, `pw.lens.0`,
   `pw.moves` or the canvas summary, as Phase Prism's plan does),
   read "Solved", attach a screenshot; one test method (FR-R03G0910-011; research R8). Check: `app-ui` (T-034).
-  Needs: T-017.
-- [ ] T-R03G0910-034 [US1] (lead) Install T-032, T-033; `release_check.py`: `"n9": ["PolarWaveglassUITests"]` in
+  Needs: T-017. — Verified 2026-12-22: installed (agent H); app-ui exit 0, 1 test (pw-001 solved with panel buttons, screenshot attached)
+- [X] T-R03G0910-034 [US1] (lead) Install T-032, T-033; `release_check.py`: `"n9": ["PolarWaveglassUITests"]` in
   `UI_CHUNKS` and `"n9"` in `SERIAL_CHUNKS` (`grep -n '"n9"' scripts/release_check.py` empty before); `--name
   xcodegen-2` (`xcodegen generate`, the new UI folder) exit 0; `--name app-build-for-testing` (`APP --action
   build-for-testing --log-name pw-app-build`) exit 0; `--name app-unit` (`APP --action test-without-building
@@ -451,7 +451,7 @@ with no content shortfall; the host suite replays all 141 twice.
   (`--only-testing VisualCoreUITests/PolarWaveglassUITests --log-name pw-app-ui`) exit 0 and `--name
   app-ui-adopters-linked` (`UI-B`, `pw-app-ui-linked-b`; Phase Prism's tile now sits next to Polar's) exit 0 with
   4 tests. Assert: the build-for-testing status read before any test error; 7 Polar candidate tests ran;
-  the UI test ran (≥ 1 test, not 0) (SC-R03G0910-001, 006). Needs: T-019, T-029, T-030, T-031, T-032, T-033.
+  the UI test ran (≥ 1 test, not 0) (SC-R03G0910-001, 006). Needs: T-019, T-029, T-030, T-031, T-032, T-033. — Verified 2026-12-22: n9 chunk added (absent before); xcodegen-2 and app-build-for-testing exit 0 (status read first); app-unit exit 0 with 210 tests = 7 Polar + 147 AppModelTests + 56 adopters; app-ui exit 0 with 1 test; app-ui-adopters-linked exit 0 with 4 tests
 - [ ] T-R03G0910-035 [US2] (lead) Runner: `--name runner-plan` (`python3 scripts/verify_experiences.py --only
   r03-g09.polar-waveglass --runtime 27 --dry-run`) exit 0 with Polar Waveglass planned from its registration and
   manifest, and `--name content-audit` (`python3 scripts/verify_experiences.py --audits`) exit 0 with no shortfall,

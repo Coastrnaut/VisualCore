@@ -2180,7 +2180,7 @@
       "id": "r03-g09.polar-waveglass",
       "code": "R03-G09",
       "title": "Polar Waveglass",
-      "summary": "Tune radial and angular wave modes to turn a disk into an iris pattern",
+      "summary": "Tune the petals, amplitude and twist of each glass lens until its polar wave puts a crest on every gate and leaves every shard clear, within the move budget; then check the waveglass and watch the iris bloom, with kept solutions replayed step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -2189,11 +2189,30 @@
         "wave-mathematics"
       ],
       "order": 59,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#BFD9FF",
+        "#59F2D9",
+        "#FFB373"
+      ],
       "tile_seed": 3425274111,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Tune petals, amplitude and twist dials",
+        "Bloom every polar gate with a crest",
+        "Clear each shard, keep the iris whole",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b",
+        "levels": 100
+      },
       "available": false
     },
     {
