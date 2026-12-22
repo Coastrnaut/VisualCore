@@ -87,7 +87,7 @@
   `{"checkpoints": [], "schema": 1}`) until generated. No other target changes. Expected: the package resolves and
   builds with tests. Assert: `git diff` of `Package.swift` touches only `PolarWaveglassExperienceTests`. Check:
   `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0. Needs: T-001. — Verified 2026-12-22: host-build exit 0 (R03-G09-09.host-build); Package.swift diff touches only PolarWaveglassExperienceTests (resources Fixtures); fixtures seeded at schema 1.
-- [ ] T-R03G0909-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
+- [X] T-R03G0909-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
   R03-G02-09 … R03-G08-09 signature (`grep` in `Packages/VisualCore/Sources/VisualCoreExperience`,
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`), `ParityGrid.tierCases` and
   `GoldenFrameSuite.shaderSources(vertices:fragments:expand:)` included; no `moves(fromOutput:)` and no
@@ -96,7 +96,7 @@
   unchanged tree: `--name adopters-before-sim27` (`PKG --destination sim-27.2 --result-name
   g0909-adopters-before-sim27 --only-testing` the ten suites of T-016) and `--name adopters-before-sim26`
   (`sim-26.5`, `g0909-adopters-before-sim26`) exit 0; their `PROBE` lines (session and golden) are T-016's baseline.
-  Needs: T-001.
+  Needs: T-001. — Verified 2026-12-22: api-before exit 0; moves(fromOutput:) and GoldenDrawingState not yet declared, ParityGrid.tierCases and shaderSources(vertices:) present; adopters-before-sim27 and -sim26 exit 0 (10 suites, 28 tests, 164 PROBE lines each, identical sets).
 
 ## Phase 2: Foundational (shared lifts R1 and R2, then their adopters)
 
