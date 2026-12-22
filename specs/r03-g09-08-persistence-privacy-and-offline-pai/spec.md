@@ -40,7 +40,8 @@ Canonical overrides:
   `PhasePrismSave.swift`, `PhasePrismExperienceCore.swift`, the restore check in `PhasePrismPlay.swift`) becomes a
   shared VisualCore piece (proposal; the exact split is a plan decision, made by the round-three copy check). The
   earlier games adopt a lifted piece with their save bytes, digests, refusal codes and every test unchanged; where a
-  shared form would change one of their bytes, that part stays in the game.
+  shared form would change one of their bytes, that part stays in the game. The plan's copy check found one such piece
+  (L1): the walk-parity rule of Phase Prism's restore check, lifted as `RingTurns.holds` and adopted by Phase Prism.
 - **Device-only items:** a real app termination and relaunch on D1–D3, and the airplane-mode completion check, after
   ImplementationLock-100. **Owner-only items:** none (no store, signing or account step is needed for this feature).
 - **Prior completions (traceability, the last two):**
@@ -548,8 +549,10 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore): whatever the plan's copy check lifts from Phase Prism's save, restore and experience-core files,
-  with its tests and its adoption by the earlier games whose bytes it keeps.
+- Shared (VisualCore, the plan's copy check, L1): `VisualCoreMath/RingTurns.swift` (edit: `RingTurns.holds(moves:
+  sizes:distances:)`, the walk-parity rule over independent rings), its tests
+  `Tests/VisualCoreMathTests/RingTurnsHoldsTests.swift`, and its adoption by Phase Prism's private restore helper in
+  `PhasePrism/Core/PhasePrismPlay.swift` with every verdict, byte, digest and test unchanged.
 - `PolarWaveglass/Core/PolarWaveglassSolutions.swift`: Polar's kept solution and trace over the shared rules.
 - `PolarWaveglass/Core/PolarWaveglassPlay.swift` (edit): a play restored at a checked state, with its closed-form
   restore check.
