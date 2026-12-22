@@ -73,10 +73,11 @@
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 
 - [ ] T-R03G1301-007 [P] [US1] Write
-  `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenTestFixtures.swift` (agent B): 10 fixed levels (2 × 2 … 6 × 6; one to five turnable lamps; with and without soil; among them
-  `r03-g13-fx-small` and the three counterexamples exactly as spec §Certified fixture and §Counterexamples write
-  them), the linear congruential sequence (seed 1), an independent plain-loop mix (its own adjacency loop and
-  `(sum) % 12`, not `CellGrid` or `HueStep`), and `checkPin(_:_:)` that records an Issue while a pin is "RECORD".
+  `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenTestFixtures.swift` (agent B): 10 fixed levels
+  (2 × 2 … 6 × 6; one to five turnable lamps; with and without soil; among them `r03-g13-fx-small` and the three
+  counterexamples exactly as spec §Certified fixture and §Counterexamples write them), the linear congruential sequence
+  (seed 1), an independent plain-loop mix (its own adjacency loop and `(sum) % 12`, not `CellGrid` or `HueStep`), and
+  `checkPin(_:_:)` that records an Issue while a pin is "RECORD".
 - [ ] T-R03G1301-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
