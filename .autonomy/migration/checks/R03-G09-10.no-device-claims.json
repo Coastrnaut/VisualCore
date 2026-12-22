@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g09.polar-waveglass"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g09.polar-waveglass",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-12-22T19:36:22+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.no-device-claims.log",
+  "log_sha256": "0c28d1117075423db4b791195a76ee57d679eefa0209c7201797f681b301af83",
+  "name": "no-device-claims",
+  "started": "2026-12-22T19:36:22+00:00",
+  "timed_out": false
+}

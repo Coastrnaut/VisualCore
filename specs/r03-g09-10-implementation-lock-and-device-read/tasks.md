@@ -501,15 +501,15 @@ with no content shortfall; the host suite replays all 141 twice.
 
 ## Phase 6: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0910-040 [US5] (lead) The R03-G09 device gates stay pending (`python3 scripts/migration_ledger.py
+- [X] T-R03G0910-040 [US5] (lead) The R03-G09 device gates stay pending (`python3 scripts/migration_ledger.py
   status`); no file under `docs/apps/polar-waveglass/`, README or `docs/automatedtesting.md` states a device result
   (`git grep -nE '"result"|measured|passed on (D1|D2|D3|device)'` over them shows no Polar Waveglass device claim);
   `--name no-device-claims` (`python3 scripts/check_device_rows.py --experience r03-g09.polar-waveglass`) exit 0
-  (SC-R03G0910-008). Needs: T-039.
+  (SC-R03G0910-008). Needs: T-039. — Verified 2026-12-22: ledger status lists device-row and device-campaign gates pending; the grep over docs/apps/polar-waveglass, README and docs/automatedtesting.md finds no Polar Waveglass device result (two hits are simulator probe wording); no-device-claims exit 0
 
 ## Phase 7: Polish and closing checks
 
-- [ ] T-R03G0910-041 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
+- [X] T-R03G0910-041 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test`). If T-028's and T-037's
   timings put the whole run near 560 s, run it instead as `--name script-tests-a` (`python3 scripts/test_scripts.py
   -k '__main__.[A-L]*'`, 557 tests at `944998768`), `--name script-tests-b` (`-k '__main__.[M-Z]*'`, 468) and
@@ -517,7 +517,7 @@ with no content shortfall; the host suite replays all 141 twice.
   `scripts/tests/test_*.py`, whose ids start with their own module name), each alone, and assert their "Ran N
   tests" counts sum exactly to the full suite's count (1,350 plus the new tests; the three patterns are disjoint
   and cover every test). Assert: the linked-products list names the three
-  products. Needs: T-028, T-030, T-037, T-039.
+  products. Needs: T-028, T-030, T-037, T-039. — Verified 2026-12-22: script-tests-a (557), -b (508) and -c (325) exit 0, each alone; 557+508+325 = 1,390 = the loaded suite's count; the linked-products list names the three Polar products
 - [ ] T-R03G0910-042 (lead) Regressions: Polar Waveglass's parts as their own run-checks after the last source
   change, `--name polar-waveglass-regression-host` (`python3 scripts/polar_waveglass_regression.py --only host`)
   and `--name polar-waveglass-regression-stills` (`--only stills`) exit 0, with sim27, sim26, memory and package
@@ -525,11 +525,11 @@ with no content shortfall; the host suite replays all 141 twice.
   (else rerun as `-2`); the eight earlier commands `--only host`, one at a time: `--name phase-prism-regression`,
   `fountain-regression`, `locksmith-regression`, `spires-regression`, `archipelago-regression`, `prism-regression`
   (Prism Symphony), `ripple-regression`, `helix-regression` exit 0. Needs: T-037, T-041.
-- [ ] T-R03G0910-043 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
+- [X] T-R03G0910-043 (lead) Earlier package manifests: `--name helix-package`, `ripple-package`, `prism-package`,
   `archipelago-package`, `spires-package`, `locksmith-package`, `fountain-package` (each `python3
   scripts/check_package_manifest.py --experience r03-g0N.<game>`) exit 0 with no rewrite, and `--name
   phase-prism-package` exit 0 as written in T-013. Assert: `git diff` of these eight manifests since T-002 touches
-  only Phase Prism's two sha256 lines. Needs: T-013, T-014.
+  only Phase Prism's two sha256 lines. Needs: T-013, T-014. — Verified 2026-12-22: helix-, ripple-, prism-, archipelago-, spires-, locksmith-, fountain- and phase-prism-package exit 0 with no rewrite (git status of docs/apps clean); git diff d4e13686f..HEAD of the eight manifests touches only Phase Prism's two sha256 lines (its two adopted scenario files)
 - [ ] T-R03G0910-044 (lead) `--name ci-local-a` (`R3 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`), `--name ci-local-b` (`R3 --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork'`) and `--name ci-local-c` (`R3 --filter 'PhasePrism|PolarWaveglass'`)
