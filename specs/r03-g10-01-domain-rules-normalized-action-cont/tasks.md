@@ -178,8 +178,8 @@
   "ExperiencesRound03 host tests" matrix in `.github/workflows/ci.yml` (research G6) and run the covering command
   locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter
   'PhasePrism|PolarWaveglass|StandingWaveGarden'` (split by suite if it would pass 540 s).
-- [ ] T-R03G1001-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/StandingWaveGarden`. The shared helper's own `///` docs are proven by `api`.
+- [X] T-R03G1001-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/StandingWaveGarden`. The shared helper's own `///` docs are proven by `api`. — Verified 2026-12-22: check documented-api exit 0 (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G1001-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).
