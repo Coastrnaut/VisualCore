@@ -413,8 +413,8 @@ All three were checked by an independent enumeration of every setting on 2026-12
    (turnable, start hues 7 and 8), one flower r0c1 (bloom 4, marked), soil at r1c0; both panes have transfer 0. The
    setting 7 + 9 = 16 blooms the flower because 16 mod 12 = 4: a mix that did not wrap, or an average of the two hues
    (8), would refuse it. The start (7 + 8 = 3) reports `mismatched(closed: [1], stray: [])`; one step (r1c1 +1)
-   solves; and 12 of the 144 settings solve, so `PuzzleValidator` reports 12 solved states and the level cannot ship
-   as a unique puzzle.
+   solves (so does r0c0 +1); and 12 of the 144 settings solve, so `PuzzleValidator` reports more than one solved state
+   (its count saturates at 2) and the level cannot ship as a unique puzzle.
 
 ## Rejection as a duplicate
 

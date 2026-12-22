@@ -194,8 +194,9 @@ untouched. Interfaces: [contracts/spectrum-garden-core.md](contracts/spectrum-ga
 | `docs` | The documentation validator |
 
 Certification: `PuzzleLevel` uniqueness `.goal` (one solving setting among the 1,728 reachable); the fixture's
-shortest witness is 5 steps, reached by 10 shortest sequences, so `PuzzleValidator` reports shortest 5, one solved
-state and 10 shortest paths. `SpectrumGardenError` conforms to `ReasonCodedError`.
+shortest witness is 5 steps, reached by 10 shortest sequences; `PuzzleValidator` saturates its path and solved-state
+counts at 2, so it reports shortest 5, one solved state and 2 shortest paths (the tests count the 10 themselves).
+`SpectrumGardenError` conforms to `ReasonCodedError`.
 
 Deterministic fixture format: fixed levels written in Swift (the certified fixture `r03-g13-fx-small`, the three
 counterexamples and six more levels for the round-trip pins). The mixes, judgements and counts are predicted by the

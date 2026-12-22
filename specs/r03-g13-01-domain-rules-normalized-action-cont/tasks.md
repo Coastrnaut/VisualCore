@@ -162,7 +162,8 @@
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 5 and one solved
     setting on `r03-g13-fx-small` (SC-R03G1301-006), explored 1,728, with the witness r0c0 +1 three times then
-    r0c2 −1 twice (analyze amendment U1); on counterexample 3 it reports 12 solved states.
+    r0c2 −1 twice (analyze amendment U1); on counterexample 3 it reports `solvedStates` 2
+    (the validator saturates at 2) and the test counts the 12 solving settings itself (implement note, 2026-12-22).
 - [ ] T-R03G1301-015 [US5] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
   (agent C) with rulesID `r03-g13-spectrum-garden`, State `GardenSetting` and Move `DialTurn`. Evidence: `--name
   host-core-r4`.
