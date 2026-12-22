@@ -74,12 +74,12 @@ tier 0.
 {"checkpoints": [{"accessibility": "status: …", "core": "<hex>", "frame": "<hex>", "name": "fresh"}], "schema": 1}
 ```
 
-12 entries in the order of clarification 3: `fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`,
-`solve`, `save`, `restore`, `watch-start`, `watch-end`. `core` is the experience core's state digest (domain
+12 entries in the order of clarification 3: `fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`,
+`save`, `restore`, `watch-start`, `watch-end`. `core` is the experience core's state digest (domain
 `r03-g09.polar-waveglass.v2`), `frame` the SHA-256 of a 128 × 128 lit frame at beat 0 and tier 0, `accessibility`
-"status: <status text>" followed, per object element of the input view in element order, by " | <label>: <value>"
-(pw-001: the twist dial 100, the petals dial 101, the amplitude dial 102, crest 20 and gate 200). Keys sorted; LF;
-written only with `VC_WRITE_GOLDENS=1`; one transcript, both runtimes must equal it.
+"status: <status text>" followed, per object element of the input view in element order, by " | <label>: <value>" (the
+shared `SceneAccessibilitySummary` over the view's object elements, among them the twist dial 100 and gate 200). Keys
+sorted; LF; written only with `VC_WRITE_GOLDENS=1`; one transcript, both runtimes must equal it.
 
 ## Memory cycle (test only)
 

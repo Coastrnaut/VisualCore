@@ -136,19 +136,19 @@ and tests: the play's `r03-g09.<reason>` (among them `r03-g09.staleTick` and `r0
   source pins. Rejected: mutating files on disk (unsafe in a shared tree); pinning unexpanded sources (a shared include
   edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
 - Q: What does the integration session do? → A: the shared 12-checkpoint script in Polar Waveglass's terms on one
-  simulator host: (1) `fresh` prepare (pw-001); (2) `tutorial` step 1; (3) `stale`: a stale tick
-  (`r03-g09.staleTick`) and an open of a level the progress still locks (`r03-g09.locked`), the digest and the save
-  unchanged both times, the stale tick refused silently and the locked refusal's text shown and announced; (4) `drag`:
-  a step of lens 0's twist by +1 (to 3, against the solving direction) by a touch sweep through the input view;
-  (5) `voiceover`: a VoiceOver decrement of the twist dial element (id 100) back to 2 (the twist wraps on its ring of
-  24, so no limit refuses it); (6) `check`: a commit that does not hold the gate (the status names the first failure);
-  (7) `undo` (the commit enters no history, so the VoiceOver step is undone); (8) `solve`: restart, the two solving −1
-  steps and commit of pw-001; (9) `save`; (10) `restore` into a new core and view; (11) `watch-start`; (12)
-  `watch-end`: watch to the end and stop. Each checkpoint records its name, the core digest, the SHA-256 of a
-  128 × 128 lit frame (beat 0, tier 0) and the accessibility value (the status text, then the values of the twist
-  dial element 100 and the gate element 200) in `session-transcript.json` (schema 1), written only with
-  `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game only at X-R03-G09); random play
-  (not reproducible). Impact: FR-007; SC-004.
+  simulator host: (1) `fresh` prepare (pw-001); (2) `tutorial` step 1; (3) `stale`: a stale tick (`r03-g09.staleTick`)
+  and an open of a level the progress still locks (`r03-g09.locked`), the digest and the save unchanged both times, the
+  stale tick refused silently and the locked refusal's text shown and announced; (4) `drag`: a step of lens 0's twist by
+  +1 (to 3, against the solving direction) by a touch sweep through the input view; (5) `voiceover`: a VoiceOver
+  decrement of the twist dial element (id 100) back to 2 (the twist wraps on its ring of 24, so no limit refuses it);
+  (6) `check`: a commit that does not hold the gate (the status names the first failure); (7) `undo` (the commit enters
+  no history, so the VoiceOver step is undone); (8) `solve`: restart, the two solving −1 steps and commit of pw-001; (9)
+  `save`; (10) `restore` into a new core and view; (11) `watch-start`; (12) `watch-end`: watch to the end and stop. Each
+  checkpoint records its name, the core digest, the SHA-256 of a 128 × 128 lit frame (beat 0, tier 0) and the
+  accessibility value (the shared `SceneAccessibilitySummary`: the status text, then the label and value of every object
+  element of the input view in element order, among them the twist dial element 100 and the gate element 200) in
+  `session-transcript.json` (schema 1), written only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the
+  app links the game only at X-R03-G09); random play (not reproducible). Impact: FR-007; SC-004.
 - Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G08-09 are used
   unchanged; Polar Waveglass adds only its own settings and fixtures. The plan compares Polar Waveglass's planned
   regression files read-only with the eight earlier games' (above all Phase Prism's Regression, Golden, GoldenFrame,
@@ -324,7 +324,8 @@ host part and fails on any failure; the eight earlier round-three games' regress
   named in order `fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`, `save`, `restore`,
   `watch-start`, `watch-end` on pw-001 (a stale tick and an open of a locked level both refused in checkpoint 3), and
   compare each checkpoint's name, core digest, frame digest (128 × 128, beat 0, tier 0) and accessibility value (the
-  status text, then the input view's element values for lens 0's twist dial and gate 0) with one pinned transcript
+  shared accessibility summary: the status text, then the label and value of every object element of the input view
+  in element order, among them lens 0's twist dial and gate 0) with one pinned transcript
   that both runtimes must equal.
 - **FR-R03G0909-008**: The experience core MUST declare four quality tiers (as many as the look table) and accept a
   tier change without changing its digest.
@@ -336,13 +337,18 @@ host part and fails on any failure; the eight earlier round-three games' regress
 - **FR-R03G0909-011**: One documented local command MUST run the host, both simulator, memory and stills parts with one
   summary, and CI MUST run the host part on every push.
 - **FR-R03G0909-012**: The regression MUST use the shared regression pieces unchanged (additions only: no shared
-  signature or output changes). Every body the plan's copy check finds that a ninth game would copy MUST be lifted
-  into the shared packages with `///` docs, a host test, the API baseline and the documented-API check, and adopted by
-  every earlier game its types fit with every test name, case name, `#expect` text, `PROBE` line, shader pin, fixture
-  and still unchanged byte for byte (package manifests re-recorded for edited test files' hashes only). Polar
-  Waveglass's new class-tier grids and shader pins MUST be written on the shared `ParityGrid` pairs and
-  `GoldenFrameSuite` shader sources. The regression MUST be deterministic (fixed seeds, no clock, no random source),
-  short (each test under 10 seconds on the host) and MUST NOT change the game's rules, levels, saves or look.
+  signature or output changes). The two bodies the plan's copy check found that a ninth game would copy (research D11)
+  MUST be lifted into VisualCoreTestSupport with `///` docs, a host test, the API baseline and the documented-API check:
+  R1, the moves of a session host's recorded outputs from an index on (adopted by Phase Prism, Bessel Fountain, Gradient
+  Locksmith, Color Alchemy Spires, Harmonic Archipelago and Prism Symphony), and R2, the golden drawing-state problems
+  (adopted by Phase Prism, Bessel Fountain and Gradient Locksmith; Color Alchemy Spires and Harmonic Archipelago only
+  where the shared texts equal theirs byte for byte); Ripple Clockwork and Harmonic Helix have neither body and do not
+  adopt. Every adopter keeps every test name, case name, `#expect` text, `PROBE` line, shader pin, fixture and still
+  unchanged byte for byte (package manifests re-recorded for edited test files' hashes only). Polar Waveglass's new
+  class-tier grids and shader pins MUST be written on the shared `ParityGrid` pairs and `GoldenFrameSuite` shader
+  sources, its session on R1 and its golden drawing checks on R2; the copy check's rejected bodies (research D11) stay
+  game code. The regression MUST be deterministic (fixed seeds, no clock, no random source), short (each test under 10
+  seconds on the host) and MUST NOT change the game's rules, levels, saves or look.
 
 ### Input schema (proposal)
 
@@ -442,8 +448,8 @@ property (alteration detection, golden pinning, integration, memory or the summa
 - Host tests (`swift test`) of every lift (VisualCoreTestSupportTests or the lifted package's tests) and of the game,
   including witness replay, re-solve with uniqueness, alteration detection and the tier declaration; the eight earlier
   games' host suites.
-- Simulator tests on iOS 27.2 and 26.5 of every adopter's affected suites with every pin and probe line unchanged;
-  the earlier games' package manifest checks.
+- Simulator tests on iOS 27.2 and 26.5 of every adopter's Session and GoldenFrame suites, before and after the
+  adoption, with every transcript, pin and probe line unchanged; the adopters' package manifest checks.
 - Simulator tests on iOS 27.2 and 26.5 of every Polar Waveglass suite, the golden set, the session and the memory
   cycles; the golden stills compared across runtimes.
 - The local regression command exits 0; script tests; API baseline and documented-API checks; the reference regression
@@ -453,8 +459,8 @@ property (alteration detection, golden pinning, integration, memory or the summa
 
 ## Proposed files (not yet built)
 
-- `PolarWaveglass/Core/PolarWaveglassRegression.swift`: the catalog checker settings on the shared `RegressionCheck`;
-  `PolarWaveglassCore` gains the VisualCoreExperience dependency if it does not have it.
+- `PolarWaveglass/Core/PolarWaveglassRegression.swift`: the catalog checker settings on the shared `RegressionCheck`
+  (`PolarWaveglassCore` already links VisualCoreExperience since R03-G09-08).
 - `PolarWaveglass/Scene/PolarWaveglassGolden.swift`: the golden set (levels, tiers, beat, size) on the shared
   `GoldenFrameSet`.
 - `PolarWaveglass/ExperienceTests/Fixtures/golden-frames.json` and `session-transcript.json` (a new resource folder of
@@ -466,9 +472,12 @@ property (alteration detection, golden pinning, integration, memory or the summa
 - `docs/apps/polar-waveglass/stills-golden/ios27` and `ios26` (the 21 golden stills per runtime).
 - `scripts/polar_waveglass_regression.py` (settings for the shared runner) and its script test in
   `scripts/test_scripts.py`.
-- Shared (only what the plan's copy check finds): new files or additions in `Packages/VisualCore`, their tests, the
-  API baseline `docs/api/visualcore-public-api.txt`, and the adopters' edited test files with their re-recorded
-  package manifests.
+- Shared (the copy check's lifts R1 and R2): additions in
+  `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift` (R1) and `GoldenFrameSuite.swift`
+  or a new `GoldenDrawingChecks.swift` (R2), their tests in `Packages/VisualCore/Tests/VisualCoreTestSupportTests/`,
+  the API baseline `docs/api/visualcore-public-api.txt`, the adopters' `<Game>SessionTests.swift` (R1) and
+  `<Game>GoldenFrameTests.swift` (R2), and their package manifests `docs/apps/<game>/package-manifest.json`
+  re-recorded for those files' hashes only.
 
 ## Assumptions
 
