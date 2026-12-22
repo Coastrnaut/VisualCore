@@ -231,3 +231,15 @@ glow. Both frames use frame time 0 and Reduce Motion off, and the byte-for-byte 
 ## Complexity tracking
 
 None.
+
+## Amendments (analyze, 2026-12-22)
+
+Every signature the plan names was found in the committed source (research §0). Findings, resolved in tasks.md:
+
+- **F1 (MEDIUM):** T-008's parity cases now are the spec's (pw-001 at twist 0 with 3 moves invalid, 2 and 4 valid;
+  pw-021 at its start with 1 move invalid, 3 valid).
+- **C1 (LOW):** T-014 also accepts a save of exactly 65,536 bytes (spec Edge Cases).
+- **C2 (LOW):** T-012 also covers a restored solved save (`levelEnded`) and a restored out-of-moves save
+  (`budgetExhausted`, commit judged, restart accepted).
+- **U1 (LOW):** T-006 measures Phase Prism's packet distances over allowed-list indices, as `dialSteps` does, and keeps
+  the caller's `moves ≥ distance` check.

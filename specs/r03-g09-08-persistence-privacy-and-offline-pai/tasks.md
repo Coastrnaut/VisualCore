@@ -68,7 +68,8 @@
 - [ ] T-R03G0908-006 (agent H) `PhasePrism/Core/PhasePrismPlay.swift`: the body of the private `reachable` becomes
   one call of `RingTurns.holds` with the adjustable chambers (size 4, distance `RingTurns.distance(from: start, to:
   phase, count: 4)`) and adjustable packets (size |allowed|, distance between the start and saved harmonic indices);
-  the no-variable and `moves ≥ distance` behaviour unchanged; the `///` doc says it uses L1; nothing else in the file
+  the packet distance over allowed-list indices as `dialSteps` measures it; the caller's `moves ≥ distance` check
+  stays (holds re-checks it harmlessly); the no-variable behaviour unchanged; the `///` doc says it uses L1; nothing else in the file
   changes.
 - [ ] T-R03G0908-007 (lead) Phase Prism unchanged: `--name adopter-prism` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PhasePrism(PlayRestore|Play|Save|ExperienceCore)Tests'`): every BFS proof,
@@ -87,8 +88,8 @@
   with `PROBE stray-case`; pw-021 witness, commit `solved`); refuses counterexample 1 (pw-002 `solved` at its start:
   `statusMismatch`), counterexample 2 (pw-041 lens 1 twist 5; pw-041 lens 0 petals 2: `invalidPlay`),
   counterexample 4 (pw-081 at its target with 1 move: `invalidPlay`), a twist of 24 and of −1 (not reduced), a list
-  length other than the lens count, moves above the budget, an even-ring parity case (a twist 1 step away with 2
-  moves) while 1 and 3 moves are valid, `lastTick` null with moves 1, null with a `failedCommit`, a negative tick, an
+  length other than the lens count, moves above the budget, the spec's parity cases (pw-001 at twist 0 with 3 moves
+  invalid, with 2 and 4 valid; pw-021 at its start with 1 move invalid, with 3 valid), `lastTick` null with moves 1, null with a `failedCommit`, a negative tick, an
   open tick below moves − 1, a failed check with tick = moves − 1, another level's fingerprint; accepts twist 23,
   `lastTick` null at 0 moves open, and a fresh restored play's first action at tick 0; the closed form equals a
   breadth-first enumeration of every (setting, moves ≤ budget) pair on the 10 catalog levels with the fewest states
@@ -128,8 +129,10 @@
   level gives `r03-g09.locked`, 2.5 gives `r03-g09.not-whole`, digest unchanged (FR-R03G0908-008); `polar.amplitude`
   of pw-001's lens 0 gives `r03-g09.fixedDial`, direction 0 `r03-g09.badDirection`, lens 3 on pw-001
   `r03-g09.unknownControl`, a seventh step on pw-001 `r03-g09.budgetExhausted`; three `hint.next`, snapshot,
-  restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped; `controls` lists the 14 ids
-  of research D6 in order.
+  restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped; a restored solved save
+  refuses every play action `r03-g09.levelEnded`; a restored out-of-moves save refuses a step
+  `r03-g09.budgetExhausted`, judges a commit and accepts restart; `controls` lists the 14 ids of research D6 in
+  order.
 - [ ] T-R03G0908-013 [US1] (agent D) `Scene/PolarWaveglassExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g09.polar-waveglass.v2", `schemaVersion` 2, `gameControls` (`polar.petals`, `polar.amplitude`,
   `polar.twist`, each `[lens 0…3, direction -1…1]`), `playAction` building `.step(control: "lens<i>.<dial>",
@@ -146,7 +149,7 @@
   damaged progress fails the step; a schema 3 save is refused as newer; ≥ 14 malformed saves (one per refusal case and
   per FR-002 check, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown outcome
   text, a non-string outcome, `petals` not an array of integers, `lastTick` a string, the parity case) give their
-  refusals.
+  refusals; a save of exactly 65,536 bytes is accepted.
 - [ ] T-R03G0908-015 [US2] (agent D, in `Scene/PolarWaveglassSave.swift`) the 1 → 2 step through the shared
   `PuzzleSave.migrateOneToTwo` per research D5 (no game code expected); a progress failing `PolarProgress.decode` fails
   the step.
