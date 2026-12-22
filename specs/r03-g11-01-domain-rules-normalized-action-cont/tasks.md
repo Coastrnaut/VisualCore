@@ -70,7 +70,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned loop (P1) 🎯
 
-- [ ] T-R03G1101-007 [P] [US1] Write tests first in
+- [X] T-R03G1101-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorLevelTests.swift` (agent B):
   - 10 fixed levels (1 … 6 harmonics, fixed and adjustable dials, negative frequencies, 1 … 8 windows, 0 … 8 voids,
     among them `r03-g11-fx-small` and the three counterexamples) round-trip byte for byte (`CanonicalJSON`) and decode
@@ -83,19 +83,19 @@
     513 (`window`); 9 voids and a bad void (`void`); budget 0 and 61; `certifiedImpossible` without an adjustable
     dial; more than 1,000,000 settings;
   - the validation order of plan §Fail-closed paths (a level with two faults reports the earlier);
-  - `startSetting`, `settingCount` (576 for the fixture) and `reach` (6 + 3 + 2 = 11 for the fixture).
-- [ ] T-R03G1101-008 [US1] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorLevel.swift`
+  - `startSetting`, `settingCount` (576 for the fixture) and `reach` (6 + 3 + 2 = 11 for the fixture). — Verified 2026-12-22: SinewaveSculptorLevelTests 10 tests (10 fixed levels, refusals per r3-g11 code in validation order, settingCount 576, reach 11); R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
+- [X] T-R03G1101-008 [US1] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorLevel.swift`
   (agent B) following the contract and the data model ("harmonics 1 … 6; frequency −6 … 6, not 0, distinct; allowed
   amplitudes sorted, distinct, ⊆ 0 … 8, containing the start and one value above 0; allowed phases sorted, distinct,
   ⊆ 0 … 23, containing the start; reach ≤ 16; windows 1 … 8 and voids 0 … 8, −512 ≤ lo ≤ hi ≤ 512 on both axes;
   budget 1 … 60; settings ≤ 1,000,000"), validating in the order of plan §Fail-closed paths, encoding with
   `CanonicalJSON`, the id with `CurriculumText.isSlug`, `SinewaveSculptorError` conforming to `ReasonCodedError`
   (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name
-  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter SinewaveSculptorCoreTests`.
+  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter SinewaveSculptorCoreTests`. — Verified 2026-12-22: SinewaveSculptorLevel.swift installed from agent B; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1101-009 [P] [US3] Write tests first in
+- [X] T-R03G1101-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorLoopTests.swift` (agent B):
   - **Table and samples:** `SinewaveSculptorLoop.table` equals the spec's 24 values; every sample equals an
     independent evaluation (`Double` cosines rounded half even to the table, plain loops) on every setting of 3 fixed
@@ -118,14 +118,14 @@
     every setting of the fixture (all 576 reachable, the farthest 12 moves away), and is nil for a setting of another
     shape or a value outside a list.
   - **Hashes:** `readoutHash` of a fixed loop and `judgementDigest` of `r03-g11-fx-small` (576 settings) are pinned by
-    the "RECORD" rule; the digest is nil above 4,096 settings.
-- [ ] T-R03G1101-010 [US3] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorLoop.swift`
+    the "RECORD" rule; the digest is nil above 4,096 settings. — Verified 2026-12-22: SinewaveSculptorLoopTests 16 tests; the fixture refutes 637 of 709 prefixes, not 636 (Implement notes); R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
+- [X] T-R03G1101-010 [US3] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorLoop.swift`
   (agent B) using `CyclicProfile.cosineTable`, `CyclicOrder`, `GridBox2`, `RingTurns` (`stepped`, `distance`,
-  `wrapped`), `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+  `wrapped`), `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-22: SinewaveSculptorLoop.swift installed from agent B; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1101-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1101-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Replay, invalid actions, in the spec's check order.
@@ -142,24 +142,24 @@
     amplitudes stop.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo of a wrapping phase step,
     an undone restart, a restart at the start, and redo cleared by a new step and by a restart; the same accepted
-    actions on different ticks give the same fingerprints.
-- [ ] T-R03G1101-012 [US2] [US4] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPlay.swift`
+    actions on different ticks give the same fingerprints. — Verified 2026-12-22: SinewaveSculptorPlayTests 20 tests, script of 75 actions (45 rejections, all 9 reasons), chain b31a71bc… pinned; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
+- [X] T-R03G1101-012 [US2] [US4] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-22: SinewaveSculptorPlay.swift installed from agent C; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1101-013 [P] [US5] Write tests first in
+- [X] T-R03G1101-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorPuzzleTests.swift` (agent C):
   - moves in fixed order: the adjustable dials in harmonic order, amplitude before phase; +1 before −1;
   - `apply` returns nil exactly where play refuses the step (fixed dial, amplitude stop);
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 4 and one solved
-    setting on `r03-g11-fx-small` (SC-R03G1101-006).
-- [ ] T-R03G1101-014 [US5] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPuzzle.swift`
-  (agent C) with rulesID `r03-g11-sinewave-sculptor` and State `LoopSetting`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1101-015 [P] [US3] [US5] Write
+    setting on `r03-g11-fx-small` (SC-R03G1101-006). — Verified 2026-12-22: SinewaveSculptorPuzzleTests 7 tests; certify .goal valid, shortest 4, one solved, explored 576; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
+- [X] T-R03G1101-014 [US5] Write `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPuzzle.swift`
+  (agent C) with rulesID `r03-g11-sinewave-sculptor` and State `LoopSetting`. Evidence: `--name host-core-r4`. — Verified 2026-12-22: SinewaveSculptorPuzzle.swift installed from agent C; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
+- [X] T-R03G1101-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorCounterexampleTests.swift` (agent D):
   - `r03-g11-fx-small`: the start fails with `missedWindow(window: 0)`; exactly one of 576 settings solves
     (amplitudes 6, 1, 1; phases 0, 0, 16); 574 settings miss a window and 1 touches the void; fewest moves 4 by
@@ -171,7 +171,7 @@
   - counterexample 2: the fixture at amplitudes 6, 1, 1 and phases 0, 6, 20 meets all three windows, no sample lies in
     the void, and the judgement is `voidTouched(void: 0, edge: 13)` with edge 13 from (−201, −12) to (−168, −96);
   - counterexample 3: the fixture at its solution with the two extra windows reports `missedWindow(window: 4)`; sample
-    0 at (208, −28) is the only sample in either extra window.
+    0 at (208, −28) is the only sample in either extra window. — Verified 2026-12-22: SinewaveSculptorCounterexampleTests 12 tests; every number re-derived independently by agent D equals the spec; R03-G11-01.host-core (exit 0, 65 tests, 64 passed, the unpinned chain recorded as intended; every printed pin equal to the Python prediction) and R03-G11-01.host-core-2 (exit 0, 65 tests in 5 suites passed, all pins set)
 
 ## Phase 7: Platforms, CI, regression and close
 
@@ -251,3 +251,12 @@ and `scripts/xcodebuild_package.py` (`--only-testing` takes several ids).
   `DevToolsSecurity -status` before any simulator run (T-016, T-019).
 - Rerun (2026-12-22, after the fix): no blocker; all 12 requirements and 8 criteria mapped (100%); 22 tasks;
   checklists 16/16 and 29/29; no ambiguity or duplication left.
+
+## Implement notes (2026-12-22)
+
+- The plan's prediction of 636 refuted fixture prefixes missed the one setting that touches the void: the prefix
+  judgement refutes 637 of 709 (575 full settings that do not solve, 574 missing a window and 1 touching the void,
+  plus 62 partial prefixes). Agents B and D derived 637 independently; `SinewaveSculptorLoopTests` asserts it and
+  the soundness check over every completion holds.
+- Every pin printed by the first host run equalled agent B's Python prediction; the pins were set and the second run
+  (`host-core-2`) passed with them. A pin left at "RECORD" now fails instead of being skipped.

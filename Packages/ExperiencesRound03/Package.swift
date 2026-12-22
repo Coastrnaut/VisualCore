@@ -59,12 +59,24 @@ let package = Package(
         .library(name: "PolarWaveglassExperience", targets: ["PolarWaveglassExperience"]),
         // R03-G10-01: Standing Wave Garden's rule kernel (integrated at X-R03-G10).
         .library(name: "StandingWaveGardenCore", targets: ["StandingWaveGardenCore"]),
+        // R03-G11-01: Sinewave Sculptor's rule kernel (integrated at X-R03-G11).
+        .library(name: "SinewaveSculptorCore", targets: ["SinewaveSculptorCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G11-01: Sinewave Sculptor's pure rule kernel on the shared cyclic profile, box and cyclic order.
+        .target(name: "SinewaveSculptorCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "SinewaveSculptor/Core"),
+        .testTarget(name: "SinewaveSculptorCoreTests",
+                    dependencies: ["SinewaveSculptorCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "SinewaveSculptor/CoreTests"),
         // R03-G10-01: Standing Wave Garden's pure rule kernel on the shared interval modes.
         .target(name: "StandingWaveGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

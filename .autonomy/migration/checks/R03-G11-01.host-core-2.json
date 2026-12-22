@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SinewaveSculptorCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter SinewaveSculptorCoreTests",
+  "elapsed_seconds": 10.399,
+  "exit_code": 0,
+  "finished": "2026-12-22T22:10:14+00:00",
+  "gate": "R03-G11-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-01.host-core-2.log",
+  "log_sha256": "0d72eb49fb47fc301b37afdfc570651013afbe736acf18c76363c528301c9cc0",
+  "name": "host-core-2",
+  "started": "2026-12-22T22:10:04+00:00",
+  "timed_out": false
+}
