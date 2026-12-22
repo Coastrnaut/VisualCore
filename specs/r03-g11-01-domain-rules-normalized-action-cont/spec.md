@@ -124,6 +124,37 @@ with the harmonics as orbiting charms.
 10. **Solutions are counted per setting.** Two settings that differ only in a silent harmonic's phase draw the same
     loop; when both solve, the level is non-unique, and R03-G11-03 refuses it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Five questions, each resolved autonomously under the owner's standing delegation with the recommended option and
+checked against committed code or an enumeration of every setting (the independent model of the specify step).
+
+- Q: Is turning the phase of a silent harmonic (amplitude 0) accepted or refused? → A: Accepted, and it spends a move
+  (decision 5). Rejected alternative: refuse it (`silentHarmonic`). That would make the legal moves depend on another
+  dial's value, so `PuzzleRules.moves`, the product-search variables and undo would all need a coupled rule. The
+  enumeration shows nothing is gained: the fixture keeps 576 settings, one solution and a shortest witness of 4 either
+  way, because its witness turns a harmonic only after adding it. The equal loops this allows are handled by Q5.
+- Q: May the in-order window match start at any sample, or must it start at sample 0? → A: At any sample (decision 4).
+  Rejected alternative: from sample 0 only. Then the labels of the samples, which a player never sees, would decide the
+  outcome: listing counterexample 1's windows in the loop's own order but starting from another window gives 17 solving
+  settings of 24 with any start and only 3 when the match must start at sample 0. The fixture has 1 solution either way.
+- Q: What are the stable control ids and their order? → A: `harmonic<i>.amplitude` and `harmonic<i>.phase` for harmonic
+  index i (0-based, in stored order), ordered by harmonic with the amplitude before the phase (FR-R03G1101-008); ids are
+  canonical (no sign, no leading zero), matched exactly, and anything else is `unknownControl`. Rejected alternative:
+  ids by frequency (`f-2.phase`): frequencies are signed and may change between level versions, while the index is the
+  stored order the prefix judgement and the product search already follow.
+- Q: Are voids judged against the loop's edges or only its samples? → A: Against the edges (decision 6). Rejected
+  alternative: samples only. On the fixture it would let a second setting through (2 solutions instead of 1): the
+  setting of counterexample 2, whose edge 13 cuts the void while its 24 samples are all clear. The drawn ribbon would
+  then pass visibly through a void that the rules call clear.
+- Q: Are solutions counted by setting or by distinct loop? → A: By setting (decision 10), as in R03-G10-01 and the
+  shared `ProductSearch`, whose variables are the dials. Rejected alternative: by distinct loop, which needs a
+  canonical form of the loop inside the search. A level unique per setting is also unique per loop, so the per-setting
+  rule is the stricter one and keeps every level it accepts honest; the fixture's 576 settings draw 325 distinct loops,
+  and its one solving setting is also its one solving loop.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned loop that loads the same everywhere (Priority: P1)
@@ -289,8 +320,9 @@ the start and solution fingerprints and repeat the enumeration.
 - **FR-R03G1101-008**: Actions MUST be normalized into `SinewaveSculptorAction` (amplitude step, phase step, undo,
   redo, restart, commit) with a stable control id (`harmonic<i>.amplitude`, `harmonic<i>.phase`), a tick and a
   direction ±1; rejections MUST carry a reason and a cue and leave the state unchanged; the controls are ordered by
-  harmonic, amplitude before phase. A step is never refused for what the new loop misses or touches; windows and voids
-  are judged at commit only.
+  harmonic, amplitude before phase; an id is matched exactly in its canonical form (index without sign or leading
+  zero), anything else is `unknownControl`. A step is never refused for what the new loop misses or touches; windows
+  and voids are judged at commit only.
 - **FR-R03G1101-009**: Play MUST provide undo and redo by snapshot (every harmonic's amplitude and phase and the moves
   spent), an undoable restart to the level's start that resets the moves to 0, and a budget check before any dial step
   only; every accepted dial step and every restart clears the redo stack; a failed commit MUST leave play open, and a
