@@ -230,7 +230,7 @@ import VisualCoreTestSupport
         // The failure list is exactly the printed parts of the chosen level, as its own check names them.
         #expect(failures == RegressionExpect.expected(level: id, parts: parts), "failures: \(texts)")
         #expect(single == failures, "the level's own check agrees with the pair: \(RegressionExpect.texts(single))")
-        // PIN after first run (agent B's prediction; the lead pins level, kind and parts from the PROBE lines).
+        // Pinned from the first run (R03-G09-09, 2026-12-22): PROBE layout pw-037 unique, gate-1-widened.
         #expect(id == "pw-037", "the pinned layout level")
         #expect(chosen.kind == "gate-1-widened", "the pinned layout kind")
         #expect(parts == ["unique"], "the pinned layout parts: \(texts)")

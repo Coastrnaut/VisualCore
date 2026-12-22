@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0909-sim26-golden",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassGoldenFrameTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name g0909-sim26-golden --only-testing PolarWaveglassExperienceTests/PolarWaveglassGoldenFrameTests PolarWaveglassExperienceTests/PolarWaveglassLookParityTests",
+  "elapsed_seconds": 68.28,
+  "exit_code": 0,
+  "finished": "2026-12-22T16:25:58+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.sim26-golden.log",
+  "log_sha256": "ca22115e763b87c140ece452a4390759f9195c52b48b3495ed761c344ca31995",
+  "name": "sim26-golden",
+  "started": "2026-12-22T16:24:50+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/polar-waveglass/stills-golden"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/polar-waveglass/stills-golden",
+  "elapsed_seconds": 1.098,
+  "exit_code": 0,
+  "finished": "2026-12-22T16:26:35+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.stills-compare.log",
+  "log_sha256": "5b3ca9950930d81bba1bb9256d34c8e19e5c0cc04d36e1cd80f4a9c8ae3427ba",
+  "name": "stills-compare",
+  "started": "2026-12-22T16:26:34+00:00",
+  "timed_out": false
+}

@@ -84,6 +84,10 @@ element 100. The accessibility value is the shared `SceneAccessibilitySummary.te
 Clockwork and Harmonic Helix use), not a game copy of Phase Prism's body; the transcript is new, so no earlier pin
 moves. Moves of recorded outputs come from R1.
 
+Observed on the first run (T-R03G0909-029, 2026-12-22, sim-27.2): a commit enters no history, so `undo` after the
+failed check undoes the VoiceOver step and leaves twist 3 with one move spent, as assumed; the checkpoint is pinned in
+the transcript and equal on sim-26.5.
+
 ## D7 Quality tiers
 
 `qualityTiers` 4 (committed); `TierChecks.problems` over tiers 0 … 3 proves a tier change is presentation only.

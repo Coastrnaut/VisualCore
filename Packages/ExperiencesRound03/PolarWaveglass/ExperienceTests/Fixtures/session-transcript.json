@@ -1,1 +1,77 @@
-{"checkpoints": [], "schema": 1}
+{
+  "checkpoints" : [
+    {
+      "accessibility" : "status:  | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 2, 30°, adjustable | Crest at spoke 2: 30°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 76",
+      "core" : "fb3826b35a84eab4fd9c9913079c8cd317b543e4f7e01bdca7cf826c9c9c444f",
+      "frame" : "2cbbac61d1c1d1191652cfc469effa39b172603cf236988ab104bac2e05a5539",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Sweep around a lens to turn its dial, or select it and use the arrows. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 2, 30°, adjustable | Crest at spoke 2: 30°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 76",
+      "core" : "fb3826b35a84eab4fd9c9913079c8cd317b543e4f7e01bdca7cf826c9c9c444f",
+      "frame" : "2cbbac61d1c1d1191652cfc469effa39b172603cf236988ab104bac2e05a5539",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 2, 30°, adjustable | Crest at spoke 2: 30°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 76",
+      "core" : "fb3826b35a84eab4fd9c9913079c8cd317b543e4f7e01bdca7cf826c9c9c444f",
+      "frame" : "2cbbac61d1c1d1191652cfc469effa39b172603cf236988ab104bac2e05a5539",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: When every gate holds a crest and every shard is clear, press Check. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 3, 45°, adjustable | Crest at spoke 3: 45°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 70",
+      "core" : "8a792c5e610cc920f7b2da16dc75b2e1aca25a393fec04857a8acdd72c5f23eb",
+      "frame" : "2373f804f806de9b64599459d431340e434e683e70e242bd99a10d8a1c01885a",
+      "name" : "drag"
+    },
+    {
+      "accessibility" : "status: When every gate holds a crest and every shard is clear, press Check. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 2, 30°, adjustable | Crest at spoke 2: 30°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 76",
+      "core" : "842a0239cb45dea531d947f42f972dd431d0d0210d754bfdf8e21c93e35f4f50",
+      "frame" : "28b79c4a954649c3bf23d780c1c16995cff5dd8ca0e537a3cf110733c6371408",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: No crest reaches gate 1 at spoke 0: move a crest onto it. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 2, 30°, adjustable | Crest at spoke 2: 30°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 76",
+      "core" : "2ff319b58cac352acde7e38b28747737f1642c07b54e99ed9b0c5c203df62ade",
+      "frame" : "28b79c4a954649c3bf23d780c1c16995cff5dd8ca0e537a3cf110733c6371408",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: When every gate holds a crest and every shard is clear, press Check. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 3, 45°, adjustable | Crest at spoke 3: 45°: radius 80, stray, no gate here | Gate 1: at spoke 0, 0°, window 78 to 82, no crest here, radius 70",
+      "core" : "8a792c5e610cc920f7b2da16dc75b2e1aca25a393fec04857a8acdd72c5f23eb",
+      "frame" : "2373f804f806de9b64599459d431340e434e683e70e242bd99a10d8a1c01885a",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every gate holds a crest and every shard is clear: the iris blooms. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 0, 0°, adjustable | Crest at spoke 0: 0°: radius 80, held by gate 1 (78 to 82) | Gate 1: at spoke 0, 0°, window 78 to 82, holds, crest radius 80",
+      "core" : "0ab0e31d3072182243bf0a3f1b8b335a89571a6d0d1a62bba0a3d5980f4b3e53",
+      "frame" : "869136e187982b4c08d53016c5b679d088e8b69b52198be2ed1fd70bcd3238d8",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every gate holds a crest and every shard is clear: the iris blooms. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 0, 0°, adjustable | Crest at spoke 0: 0°: radius 80, held by gate 1 (78 to 82) | Gate 1: at spoke 0, 0°, window 78 to 82, holds, crest radius 80",
+      "core" : "0ab0e31d3072182243bf0a3f1b8b335a89571a6d0d1a62bba0a3d5980f4b3e53",
+      "frame" : "869136e187982b4c08d53016c5b679d088e8b69b52198be2ed1fd70bcd3238d8",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every gate holds a crest and every shard is clear: the iris blooms. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 0, 0°, adjustable | Crest at spoke 0: 0°: radius 80, held by gate 1 (78 to 82) | Gate 1: at spoke 0, 0°, window 78 to 82, holds, crest radius 80",
+      "core" : "0ab0e31d3072182243bf0a3f1b8b335a89571a6d0d1a62bba0a3d5980f4b3e53",
+      "frame" : "11282e16c5edefcde054cca7f5be8b379c543d44821c3a0e15bfc74ef823cc27",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 3 | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 0, 0°, adjustable | Crest at spoke 0: 0°: radius 80, held by gate 1 (78 to 82) | Gate 1: at spoke 0, 0°, window 78 to 82, holds, crest radius 80",
+      "core" : "0ab0e31d3072182243bf0a3f1b8b335a89571a6d0d1a62bba0a3d5980f4b3e53",
+      "frame" : "2cbbac61d1c1d1191652cfc469effa39b172603cf236988ab104bac2e05a5539",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every gate holds a crest and every shard is clear: the iris blooms. | Lens 1 petals: 1, fixed | Lens 1 amplitude: 2, fixed | Lens 1 twist: 0, 0°, adjustable | Crest at spoke 0: 0°: radius 80, held by gate 1 (78 to 82) | Gate 1: at spoke 0, 0°, window 78 to 82, holds, crest radius 80",
+      "core" : "0ab0e31d3072182243bf0a3f1b8b335a89571a6d0d1a62bba0a3d5980f4b3e53",
+      "frame" : "11282e16c5edefcde054cca7f5be8b379c543d44821c3a0e15bfc74ef823cc27",
+      "name" : "watch-end"
+    }
+  ],
+  "schema" : 1
+}

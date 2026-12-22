@@ -55,6 +55,21 @@
 //     the R03-G09-05 order; classes 0 … 5 define no highlight. Every grid prints
 //     `PROBE look-parity <case> <maxError>` and must be within 2/255. `highlightShading` and `highlightCall` are the
 //     only places that name the drafted highlight API.
+// R03-G09-09 T-R03G0909-024 (agent E) (research D1, D9; data-model.md §parity grids): classTierGridsMatchTheTwin
+// completes the 44 (class, tier) grids, the 11 surface classes of `WaveglassPartClass` (metal … shardCrossed, the
+// backdrop apart) × tiers 0 … 3, at the same 64 × 64 cells, every cell within 2/255:
+//   - the 11 tier-0 pairs are the R03-G09-05 grids of `cases` and count as they are (not drawn again);
+//   - the 33 others are a new list `classTierCases` of cases `<class>-tier<t>` (the `WaveglassPartClass` case name,
+//     t = 1 … 3), built by the shared `ParityGrid.tierCases` from one tier-0 case per class (metal: `frame`; disk:
+//     `disk-rho0.5`; lensGlass: `lens-centre`; `pointer`; rim: `rim-moonglass-rho0.5-b120`; `bead-held`,
+//     `bead-misplaced`, `bead-stray` at beat 120; gateHeld: `gate-holds`; `shard-frost`; `shard-crossed`), each a copy
+//     of its base at its own tier, drawn as the earlier grids (`ParityScene` bound with `setLookUniforms` and
+//     `setBeat` to `WaveglassLookTable.standard`'s look of the case's own tier) against `WaveglassShading.color` at
+//     that look, each through the shared `ParityGrid.inspect` (`PROBE look-parity <case> <maxError>`).
+//   `ParityCase.tier` defaults to 0, so every earlier grid keeps its look, fragment, bound and PROBE value. The test
+//   expects 33 grids compared, every name of `cases`, `highlightCases`, the clue grids of `PolarWaveglassGuideTests`
+//   and `classTierCases` unique, and `ParityGrid.pairs` of `cases` and the new cases (the backdrop and ρ grids skipped
+//   by a nil slot) to equal `ParityGrid.everyPair` of the 11 slots × 4 tiers (44 pairs), naming any missing pair.
 #if os(iOS)
 import Foundation
 import PolarWaveglassCore
@@ -130,6 +145,35 @@ import VisualCoreTestSupport
         var low: Int = HighlightUniforms.wholePart
         var high: Int = HighlightUniforms.wholePart
         var codeScale: Int = WaveglassPartCodes.lensScale
+        /// R03-G09-09: the look tier of `WaveglassLookTable.standard` the grid is drawn and twinned at (0: every
+        /// R03-G09-05 and R03-G09-06 grid).
+        var tier: Int = 0
+
+        /// R03-G09-09: the name of `parityCase` (the `name` reader of `ParityGrid.tierCases`).
+        static func caseName(_ parityCase: ParityCase) -> String {
+            parityCase.name
+        }
+
+        /// R03-G09-09: `base` at look tier `tier`, named "<className>-tier<tier>" (the builder of
+        /// `ParityGrid.tierCases`): the same kind, ρ, solved flag, beat and palette, no highlight.
+        static func atTier(_ base: ParityCase, className: String, tier: Int) -> ParityCase {
+            ParityCase(name: "\(className)-tier\(tier)", kind: base.kind, rho: base.rho, solved: base.solved,
+                       beat: base.beat, palette: base.palette, tier: tier)
+        }
+
+        /// R03-G09-09: the class slot of a (class, tier) pair: the part class's raw value; nil for the backdrop and
+        /// ρ grids, which have no surface class (unlike `slot(_:)`, which gives the backdrop its own class).
+        static func pairSlot(_ parityCase: ParityCase) -> Int? {
+            switch parityCase.kind {
+            case .shade(let partClass): return partClass.rawValue
+            case .backdrop, .rho: return nil
+            }
+        }
+
+        /// R03-G09-09: the look tier of `parityCase` (the `tier` reader of `ParityGrid.pairs`).
+        static func lookTier(_ parityCase: ParityCase) -> Int {
+            parityCase.tier
+        }
     }
 
     /// R03-G09-06: the highlight gain of the highlight grids, the standard `PolarInputSettings.highlightGain`.
@@ -225,6 +269,78 @@ import VisualCoreTestSupport
         }
         return out
     }()
+
+    /// R03-G09-09: the look tiers, 0 … 3 (`WaveglassLookTable.standard.looks.count`).
+    static let tierCount: Int = 4
+
+    /// R03-G09-09: the 11 surface classes, each with the name of its representative tier-0 case in `cases` (rhoName
+    /// prints ρ 0.5 as "0.5").
+    static let classTierRepresentatives: [(partClass: WaveglassPartClass, base: String)] = [
+        (partClass: .metal, base: "frame"), (partClass: .disk, base: "disk-rho0.5"),
+        (partClass: .lensGlass, base: "lens-centre"), (partClass: .pointer, base: "pointer"),
+        (partClass: .rim, base: "rim-moonglass-rho0.5-b120"), (partClass: .beadHeld, base: "bead-held"),
+        (partClass: .beadMisplaced, base: "bead-misplaced"), (partClass: .beadStray, base: "bead-stray"),
+        (partClass: .gateHeld, base: "gate-holds"), (partClass: .shardFrost, base: "shard-frost"),
+        (partClass: .shardCrossed, base: "shard-crossed"),
+    ]
+
+    /// R03-G09-09: the representatives as `ParityGrid.tierCases` takes them: the class's case name (e.g. "lensGlass")
+    /// and its base case's name.
+    static let classTierNames: [(className: String, base: String)] = {
+        var out: [(className: String, base: String)] = []
+        for representative in classTierRepresentatives {
+            out.append((className: "\(representative.partClass)", base: representative.base))
+        }
+        return out
+    }()
+
+    /// R03-G09-09 T-R03G0909-024: the 33 class × tier grids "<class>-tier<t>" (t = 1 … 3), each a copy of the
+    /// class's tier-0 case at its own tier, built by the shared `ParityGrid.tierCases`.
+    static let classTierCases: [ParityCase] = ParityGrid.tierCases(
+        representatives: classTierNames, in: cases, tiers: 1..<tierCount, name: ParityCase.caseName,
+        make: ParityCase.atTier(_:className:tier:))
+
+    /// R03-G09-09: the (class, tier) pairs of `list` through the shared `ParityGrid.pairs`, without drawing (the
+    /// backdrop and ρ grids are skipped).
+    static func listedPairs(_ list: [ParityCase]) -> Set<Int> {
+        ParityGrid.pairs(list, tierCount: tierCount, slot: ParityCase.pairSlot, tier: ParityCase.lookTier)
+    }
+
+    /// R03-G09-09: the text of (class, tier) pair `pair`: "<class>-tier<t>" (the slot number when no class has it).
+    static func pairName(_ pair: Int) -> String {
+        let slotNumber: Int = pair / tierCount
+        let tierNumber: Int = pair % tierCount
+        guard let partClass = WaveglassPartClass(rawValue: slotNumber) else { return "\(slotNumber)-tier\(tierNumber)" }
+        return "\(partClass)-tier\(tierNumber)"
+    }
+
+    /// R03-G09-09: the names of the clue parity grids of `PolarWaveglassGuideTests.clueShadingMatchesTheTwin` (its
+    /// contrast levels at their contrast settings, then its start level at its start setting), without drawing.
+    static func clueGridNames() throws -> [String] {
+        let curriculum: PolarCurriculum = try PolarCurriculum.load()
+        var items: [(entry: PolarCurriculumEntry, setting: PolarSetting)] = []
+        for id in PolarWaveglassGuideTests.contrastStillIDs {
+            let contrast: (entry: PolarCurriculumEntry, setting: PolarSetting) =
+                try PolarWaveglassGuideTests.contrastCase(id, in: curriculum)
+            items.append((entry: contrast.entry, setting: contrast.setting))
+        }
+        let started: PolarCurriculumEntry = try PolarWaveglassLitStillTests.entry(PolarWaveglassGuideTests.startID,
+                                                                                 in: curriculum)
+        items.append((entry: started, setting: started.level.startSetting))
+        var names: [String] = []
+        for item in items {
+            let level: PolarWaveglassLevel = item.entry.level
+            let snapshot: PolarSceneSnapshot = try PolarWaveglassSceneCompiler.compile(level, setting: item.setting,
+                                                                                      tier: 0)
+            let states: WaveglassStateUniforms = WaveglassStateUniforms(
+                snapshot: snapshot, level: level, palette: PolarWaveglassLitStillTests.palette(item.entry),
+                variety: try PolarWaveglassLitStillTests.variety(item.entry))
+            for grid in PolarWaveglassGuideTests.clueGrids(level: level, snapshot: snapshot, states: states) {
+                names.append(grid.name)
+            }
+        }
+        return names
+    }
 
     /// R03-G09-06: the code-grid uv.x of cell column `cx`: ⌊cx ÷ `codeBand`⌋ ÷ `scale` (exact in float).
     static func codeUV(_ cx: Int, scale: Int) -> Double {
@@ -455,25 +571,34 @@ import VisualCoreTestSupport
         return GridStates(solved: solved, open: open)
     }
 
-    /// Draws every case of `list` on one host (the shared `ParityRun.draw` of `ParityScene`s bound to the tier-0
-    /// look) and inspects each grid with the shared `ParityGrid.inspect` (probe "look-parity <case>", bound 2/255),
-    /// recording each problem as an issue. Returns the grids compared and the class slots seen. The host is destroyed
-    /// with no leaked GPU object.
+    /// Draws every case of `list` on one host (the shared `ParityRun.draw` of `ParityScene`s, each bound to
+    /// `WaveglassLookTable.standard`'s look of the case's own tier, the tier-0 look for every R03-G09-05 and
+    /// R03-G09-06 grid) and inspects each grid with the shared `ParityGrid.inspect` (probe "look-parity <case>", bound
+    /// 2/255), recording each problem as an issue. Returns the grids compared and the class slots seen. The host is
+    /// destroyed with no leaked GPU object.
     static func compareGrids(_ list: [ParityCase], label: String) throws -> (grids: Int, slots: Set<Int>) {
         let look: WaveglassLook = try WaveglassLookTable.standard.look(tier: tier)
+        // R03-G09-09: the look of every tier in `list` (tier 0 is `look`), read before drawing.
+        var looks: [Int: WaveglassLook] = [tier: look]
+        for parityCase in list where looks[parityCase.tier] == nil {
+            looks[parityCase.tier] = try WaveglassLookTable.standard.look(tier: parityCase.tier)
+        }
+        let tierLooks: [Int: WaveglassLook] = looks
         let states: GridStates = try gridStates()
         var grids: Int = 0
         var slots: Set<Int> = []
         let leaked: Int = try ParityRun.draw(list, side: grid, scene: { (parityCase: ParityCase) -> ParityScene in
-            ParityScene(fragment: fragment(parityCase), name: "pw-parity-\(parityCase.name).frag",
-                        setUniforms: { (program: ShaderProgram) -> Void in
-                            bind(program, parityCase: parityCase, look: look, states: states)
-                        })
+            let caseLook: WaveglassLook = tierLooks[parityCase.tier] ?? look
+            return ParityScene(fragment: fragment(parityCase), name: "pw-parity-\(parityCase.name).frag",
+                               setUniforms: { (program: ShaderProgram) -> Void in
+                                   bind(program, parityCase: parityCase, look: caseLook, states: states)
+                               })
         }, inspect: { (parityCase: ParityCase, frame: ParityFrame) -> Void in
             let name: String = parityCase.name
+            let caseLook: WaveglassLook = tierLooks[parityCase.tier] ?? look
             let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
                 pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid,
-                expected: expectedTable(parityCase, look: look, states: states), tolerance: toleranceBytes,
+                expected: expectedTable(parityCase, look: caseLook, states: states), tolerance: toleranceBytes,
                 name: name, probe: "look-parity \(name)", issues: frame.issues)
             for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
             guard result.worst != nil else { return }
@@ -602,6 +727,78 @@ import VisualCoreTestSupport
         for partClass in shown { wanted.insert(partClass.rawValue) }
         #expect(result.slots == wanted,
                 "dials, crests, gates and shards have highlight grids: \(result.slots.sorted())")
+    }
+
+    // MARK: - R03-G09-09 T-R03G0909-024 the class × tier grids (research D1, D9)
+
+    @Test func classTierGridsMatchTheTwin() throws {
+        #expect(WaveglassLookTable.standard.looks.count == Self.tierCount,
+                "the standard table has \(Self.tierCount) tiers")
+        let surfaceSlots: [Int] = Array(0 ..< 11)
+        var surface: [Int] = []
+        for partClass in WaveglassPartClass.allCases where partClass != .backdrop { surface.append(partClass.rawValue) }
+        #expect(surface == surfaceSlots, "the surface classes are slots 0 … 10: \(surface)")
+        var represented: [Int] = []
+        for representative in Self.classTierRepresentatives { represented.append(representative.partClass.rawValue) }
+        #expect(represented == surfaceSlots, "one representative per surface class, slot order: \(represented)")
+        let wantedCount: Int = Self.classTierRepresentatives.count * (Self.tierCount - 1)
+        #expect(Self.classTierCases.count == wantedCount,
+                "\(Self.classTierCases.count) class tier cases, not \(wantedCount)")
+        for parityCase in Self.cases + Self.highlightCases {
+            #expect(parityCase.tier == Self.tier, "\(parityCase.name): the earlier grids keep tier \(Self.tier)")
+        }
+
+        // Every name of the parity grids, the highlight grids, the clue grids and the class tier grids is unique.
+        let clueNames: [String] = try Self.clueGridNames()
+        #expect(!clueNames.isEmpty, "the clue levels give clue grids")
+        var names: Set<String> = []
+        for parityCase in Self.cases + Self.highlightCases + Self.classTierCases { names.insert(parityCase.name) }
+        for name in clueNames { names.insert(name) }
+        let total: Int = Self.cases.count + Self.highlightCases.count + clueNames.count + Self.classTierCases.count
+        #expect(names.count == total, "every grid has its own name: \(names.count) of \(total)")
+
+        // Each representative is a tier-0 case of its class; each class has its three new tiers.
+        for representative in Self.classTierRepresentatives {
+            var base: ParityCase?
+            for parityCase in Self.cases where parityCase.name == representative.base { base = parityCase }
+            var baseSlot: Int?
+            if let found = base { baseSlot = ParityCase.pairSlot(found) }
+            #expect(baseSlot == representative.partClass.rawValue && base?.tier == Self.tier,
+                    "\(representative.base) is a tier-0 case of \(representative.partClass)")
+            for tier in 1..<Self.tierCount {
+                #expect(names.contains("\(representative.partClass)-tier\(tier)"),
+                        "\(representative.partClass) has tier \(tier)")
+            }
+        }
+        for parityCase in Self.classTierCases {
+            #expect(parityCase.highlight == 0 && ParityCase.pairSlot(parityCase) != nil,
+                    "\(parityCase.name): a class tier grid is an unhighlighted part grid")
+            #expect(parityCase.tier >= 1 && parityCase.tier < Self.tierCount,
+                    "\(parityCase.name): tier \(parityCase.tier) is one of 1 … 3")
+            #expect(!Self.fragment(parityCase).contains(Self.highlightDefine),
+                    "\(parityCase.name): the class tier grids compile without the highlight define")
+        }
+
+        // The 44 pairs: the 11 tier-0 grids of `cases` count as they are; the 33 new ones complete them.
+        let earlier: Set<Int> = Self.listedPairs(Self.cases)
+        let added: Set<Int> = Self.listedPairs(Self.classTierCases)
+        #expect(earlier.count == surfaceSlots.count,
+                "\(earlier.count) (class, tier) pairs in the earlier grids, not \(surfaceSlots.count)")
+        #expect(added.count == wantedCount && earlier.isDisjoint(with: added),
+                "the new grids add \(added.count) pairs none of which an earlier grid covers")
+        let everyPair: Set<Int> = ParityGrid.everyPair(slots: surfaceSlots, tierCount: Self.tierCount)
+        #expect(everyPair.count == surfaceSlots.count * Self.tierCount, "44 (class, tier) pairs: \(everyPair.count)")
+        let listed: Set<Int> = Self.listedPairs(Self.cases + Self.classTierCases)
+        var missing: [String] = []
+        for pair in everyPair.subtracting(listed).sorted() { missing.append(Self.pairName(pair)) }
+        #expect(listed == everyPair, "every class has a grid at every tier: missing \(missing)")
+
+        let result: (grids: Int, slots: Set<Int>) = try Self.compareGrids(Self.classTierCases,
+                                                                          label: "class tier grids")
+        #expect(result.grids == Self.classTierCases.count,
+                "\(result.grids) class tier grids compared, not \(Self.classTierCases.count)")
+        #expect(result.slots == Set(surfaceSlots),
+                "every surface class has class tier grids: \(result.slots.sorted())")
     }
 }
 #endif

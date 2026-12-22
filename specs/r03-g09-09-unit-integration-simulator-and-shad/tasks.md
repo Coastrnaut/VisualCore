@@ -239,7 +239,7 @@ suites.
 **Goal**: 21 pinned frames, 19 shader pins, 44 parity pairs on both runtimes. **Independent test**: the golden and
 parity suites on sim-27.2 and sim-26.5.
 
-- [ ] T-R03G0909-023 [P] [US2] (agent D) `ExperienceTests/PolarWaveglassGoldenFrameTests.swift` on `GoldenFrameSuite`:
+- [X] T-R03G0909-023 [P] [US2] (agent D) `ExperienceTests/PolarWaveglassGoldenFrameTests.swift` on `GoldenFrameSuite`:
   the manifest names every frame (`GoldenFrameSuite.wanted`); the 21 frames of `PolarGolden.frames` drawn by
   `PolarWaveglassLitDrawing` alone (no glow pass) through `PolarWaveglassLitStillTests.entry` and `drawing(entry,
   setting: entry.target, tier:)`, `setBeat(0)`, `setClues(false)`, no `setHighlight`, no `setCelebration` call, the
@@ -251,8 +251,8 @@ parity suites on sim-27.2 and sim-26.5.
   <sha256>`); `GoldenManifest.alterationProblems` names a missing, an extra and a malformed entry, `hero`, and the
   `polar-waveglass-rim.frag` pin for an edited rim source (counterexample 1); stills written only when
   `VC_WRITE_STILLS` is set. Fixture: `ExperienceTests/Fixtures/golden-frames.json`. Check: `sim27-golden`,
-  `sim26-golden` (T-026). Needs: T-009 (R2), T-021, T-002 (Fixtures folder).
-- [ ] T-R03G0909-024 [P] [US2] (agent E) `ExperienceTests/PolarWaveglassLookParityTests.swift`: `ParityCase` gains
+  `sim26-golden` (T-026). Needs: T-009 (R2), T-021, T-002 (Fixtures folder). — Verified 2026-12-22: sim27-golden and sim26-golden exit 0 (GoldenFrame and LookParity suites, 9 tests; 102 PROBE look-parity lines; classTierGridsMatchTheTwin passed with 44 pairs). 19 pins filled from the write run's PROBE shader-digest lines.
+- [X] T-R03G0909-024 [P] [US2] (agent E) `ExperienceTests/PolarWaveglassLookParityTests.swift`: `ParityCase` gains
   `var tier: Int = 0` (existing cases unchanged); 33 new `<class>-tier<t>` grids (one representative tier-0 case per
   surface class: `frame` (metal), `disk-rho0.5` (disk; the name as `rhoName` prints it), `lens-centre` (lensGlass),
   `pointer`, the rim case at ρ 0.5 and beat 120 of the first palette, `bead-held`, `bead-misplaced`, `bead-stray`,
@@ -264,26 +264,26 @@ parity suites on sim-27.2 and sim-26.5.
   missing pair), with `slot` skipping the backdrop and `rho` kinds; the 33 cases form a new list `classTierCases`; the
   test checks every case name of `cases`, `highlightCases`, the clue lists and `classTierCases` is unique; every
   existing test and case keeps its name, tolerance, `#expect` texts and probe lines. Seeds: fixed beats 0 and 120.
-  Check: `sim27-golden`, `sim26-golden` (T-026). Needs: T-003.
-- [ ] T-R03G0909-025 [US2] (lead) Install T-023 and T-024; generate the manifest on sim-27.2 with
+  Check: `sim27-golden`, `sim26-golden` (T-026). Needs: T-003. — Verified 2026-12-22: sim27-golden and sim26-golden exit 0 (GoldenFrame and LookParity suites, 9 tests; 102 PROBE look-parity lines; classTierGridsMatchTheTwin passed with 44 pairs).
+- [X] T-R03G0909-025 [US2] (lead) Install T-023 and T-024; generate the manifest on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose and is not attested); fill the 19 shader
   pins from its `PROBE shader-digest` lines; assert `golden-frames.json` holds exactly the 21 keys, schema 1, keys
-  sorted, LF, no path, UUID, date or device name; commit fixture and pins. Needs: T-023, T-024.
-- [ ] T-R03G0909-026 [US2] (lead) Golden and parity suites with stills on both runtimes in parallel, the still
+  sorted, LF, no path, UUID, date or device name; commit fixture and pins. Needs: T-023, T-024. — Verified 2026-12-22: write run on sim-27.2 with TEST_RUNNER_VC_WRITE_GOLDENS=1 (failed on purpose, not attested); golden-frames.json schema 1, 21 keys sorted, LF, no path, UUID, date or device; 19 shader pins committed; sim27-golden and sim26-golden then exit 0.
+- [X] T-R03G0909-026 [US2] (lead) Golden and parity suites with stills on both runtimes in parallel, the still
   directory given only through an exported `TEST_RUNNER_VC_WRITE_STILLS`: `--name sim27-golden` (`PKG --destination
   sim-27.2 --result-name g0909-sim27-golden --only-testing PWGoldenFrameTests PWLookParityTests`, stills to
   `docs/apps/polar-waveglass/stills-golden/ios27`) and `--name sim26-golden` (`sim-26.5`, `g0909-sim26-golden`,
   `…/ios26`) exit 0: 21 of 21 frames equal their pins, 19 of 19 shader pins pass, 44 of 44 pairs within 2/255; 21
-  PNG stills per runtime. Needs: T-025.
-- [ ] T-R03G0909-027 [US2] (lead) `--name stills-compare` (`python3 scripts/compare_stills.py --dir
+  PNG stills per runtime. Needs: T-025. — Verified 2026-12-22: sim27-golden and sim26-golden exit 0 (GoldenFrame and LookParity suites, 9 tests; 102 PROBE look-parity lines; classTierGridsMatchTheTwin passed with 44 pairs). 21 stills per runtime written through the exported TEST_RUNNER_VC_WRITE_STILLS.
+- [X] T-R03G0909-027 [US2] (lead) `--name stills-compare` (`python3 scripts/compare_stills.py --dir
   docs/apps/polar-waveglass/stills-golden`) exit 0: worst difference at most 2/255 over the 21 stills
-  (SC-R03G0909-003). Needs: T-026.
+  (SC-R03G0909-003). Needs: T-026. — Verified 2026-12-22: stills-compare exit 0, worst 0/255 over 21 stills (limit 2/255).
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
 **Goal**: 12 checkpoints equal one transcript on both runtimes. **Independent test**: the session suite.
 
-- [ ] T-R03G0909-028 [P] [US3] (agent F) `ExperienceTests/PolarWaveglassSessionTests.swift`: one host of
+- [X] T-R03G0909-028 [P] [US3] (agent F) `ExperienceTests/PolarWaveglassSessionTests.swift`: one host of
   `PolarWaveglassInputView` (390 × 844), `PolarWaveglassExperienceCore` (seed 0, pw-001, `CoreDriver`),
   `PolarWaveglassGuideView` and the lit drawing (tier 0, beat 0, 128 × 128) on `PuzzleSessionHosting` and
   `PuzzleSessionTestHosting`, moves of recorded outputs through R1 `moves(fromOutput:)`, through the 12 checkpoints of
@@ -299,14 +299,14 @@ parity suites on sim-27.2 and sim-26.5.
   view.objectElements)` (`SessionCheckpoint`), compared or written by `SessionTranscript.checkOrWrite`. Assert: a
   refused action leaves the digest unchanged; every checkpoint equals the transcript entry of the same name and
   index. Fixture: `ExperienceTests/Fixtures/session-transcript.json`. Check: `sim27-session`, `sim26-session`
-  (T-030). Needs: T-009 (R1), T-002, T-021.
-- [ ] T-R03G0909-029 [US3] (lead) Install T-028; generate the transcript on sim-27.2 with
+  (T-030). Needs: T-009 (R1), T-002, T-021. — Verified 2026-12-22: sim27-session and sim26-session exit 0 (sessionMatchesThePinnedTranscript).
+- [X] T-R03G0909-029 [US3] (lead) Install T-028; generate the transcript on sim-27.2 with
   `TEST_RUNNER_VC_WRITE_GOLDENS=1` exported (the write run fails on purpose, not attested); assert 12 entries in the
   clarified order, schema 1, keys sorted, LF; write the observed `undo` state into this task's tick text and research
-  D6; commit the fixture. Needs: T-028.
-- [ ] T-R03G0909-030 [US3] (lead) `--name sim27-session` (`PKG --destination sim-27.2 --result-name
+  D6; commit the fixture. Needs: T-028. — Verified 2026-12-22: transcript written on sim-27.2 (write run not attested): schema 1, 12 checkpoints fresh, tutorial, stale, drag, voiceover, check, undo, solve, save, restore, watch-start, watch-end; observed undo state twist 3 with one move spent (research D6 confirmed).
+- [X] T-R03G0909-030 [US3] (lead) `--name sim27-session` (`PKG --destination sim-27.2 --result-name
   g0909-sim27-session --only-testing PWSessionTests`) and `--name sim26-session` (`sim-26.5`, `g0909-sim26-session`)
-  exit 0: 12 of 12 checkpoints equal the one transcript on both runtimes (SC-R03G0909-004). Needs: T-029.
+  exit 0: 12 of 12 checkpoints equal the one transcript on both runtimes (SC-R03G0909-004). Needs: T-029. — Verified 2026-12-22: sim27-session and sim26-session exit 0, 12 of 12 checkpoints equal the one transcript on both runtimes.
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
