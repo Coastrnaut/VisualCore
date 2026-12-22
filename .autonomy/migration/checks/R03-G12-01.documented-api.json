@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/NeonMosaicRoute"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/NeonMosaicRoute",
+  "elapsed_seconds": 2.021,
+  "exit_code": 0,
+  "finished": "2026-12-22T22:55:00+00:00",
+  "gate": "R03-G12-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-01.documented-api.log",
+  "log_sha256": "2958b04434f65441bf5c604180f8b728bd3be5717d73d7d9849788925fc2e8ce",
+  "name": "documented-api",
+  "started": "2026-12-22T22:54:58+00:00",
+  "timed_out": false
+}
