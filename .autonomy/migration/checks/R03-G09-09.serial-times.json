@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "PolarWaveglassRegressionTests|PolarWaveglassGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'PolarWaveglassRegressionTests|PolarWaveglassGoldenTests'",
+  "elapsed_seconds": 10.765,
+  "exit_code": 0,
+  "finished": "2026-12-22T16:26:16+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.serial-times.log",
+  "log_sha256": "c38a7cb7ecffb1f6b2394f43abc4fae742e3ac52a51a1ff8614ada0536991b58",
+  "name": "serial-times",
+  "started": "2026-12-22T16:26:05+00:00",
+  "timed_out": false
+}

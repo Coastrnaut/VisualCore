@@ -194,7 +194,7 @@ Waveglass's own files may now be installed.
 **Goal**: witness replay and re-solve for 100 levels; every catalog alteration named. **Independent test**: the host
 suites.
 
-- [ ] T-R03G0909-018 [P] [US1] (agent B) `CoreTests/PolarWaveglassRegressionTests.swift` (write first; `extension
+- [X] T-R03G0909-018 [P] [US1] (agent B) `CoreTests/PolarWaveglassRegressionTests.swift` (write first; `extension
   PolarCurriculum: RegressionCurriculum {}` here): the shipped catalog gives 0 failures, split by band (5 tests of 20
   levels through `RegressionExpect.band`, printing `PROBE regression band=<b> levels=20 failures=0`, b = `index / 20`,
   each under 10 s); 100 of 100 witnesses replay through `PolarWaveglassPlay` (`PolarWaveglassReplay.actions(for:)`,
@@ -208,15 +208,15 @@ suites.
   digest through `RegressionExpect.digestAlterationProblems` gives `level catalog digest`; a stored `moveCount` other
   than the move list's length gives `witness`; `PolarRegression.pinnedCurriculumDigest` equals
   `PolarWaveglassCurriculumTests.pinnedDigest` and `PolarCurriculum.load().digest`. Plain `catch` on typed throws.
-  Fixture: `PolarWaveglassCurriculum.json`. Check: `host-regression`, `serial-times` (T-022). Needs: T-017.
-- [ ] T-R03G0909-019 [P] [US1] (agent B) `Core/PolarWaveglassRegression.swift`: `PolarRegression`
+  Fixture: `PolarWaveglassCurriculum.json`. Check: `host-regression`, `serial-times` (T-022). Needs: T-017. — Verified 2026-12-22: host-regression exit 0 (PolarWaveglassRegressionTests 12 tests; bands 0-4 failures=0, witness-replay 100/100, layout alteration pw-037 gate-1-widened names unique) and host-regression-2 (filter PolarWaveglass) exit 0.
+- [X] T-R03G0909-019 [P] [US1] (agent B) `Core/PolarWaveglassRegression.swift`: `PolarRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay` per contract and
   data-model.md; re-solve with `PolarWaveglassSolver.solve` at `defaultBudget` from the level's start (thrown,
   undecided or unsolvable is `fewest`; `moves`, `unique` and the solver's `target` judged only with a witness); each
   part at most once per level; sorted failures; `///` on every public declaration; plain `catch`. Expected: T-018
-  passes. Check: `host-regression` (T-022). Needs: T-017.
-- [ ] T-R03G0909-020 [P] [US1] (agent C) `SceneTests/PolarWaveglassGoldenTests.swift` (write first): the golden set
+  passes. Check: `host-regression` (T-022). Needs: T-017. — Verified 2026-12-22: host-regression exit 0 (PolarWaveglassRegressionTests 12 tests; bands 0-4 failures=0, witness-replay 100/100, layout alteration pw-037 gate-1-widened names unique) and host-regression-2 (filter PolarWaveglass) exit 0.
+- [X] T-R03G0909-020 [P] [US1] (agent C) `SceneTests/PolarWaveglassGoldenTests.swift` (write first): the golden set
   (`GoldenFrameSet.problems` empty: 21 frames, keys `pw-001-t0` … `pw-081-t3` level-major, then `hero`, tick 0, size
   256, hero pw-100); a flipped save byte and an altered kept solution of the R03-G09-08 save fixtures refused by name
   through `PuzzleSaveAlteration` (`r03-g09.*` refusal codes; the refused restore leaves the digest unchanged); the 100
@@ -224,15 +224,15 @@ suites.
   `polar.<dial> [lens, direction]` per stored move, `play.commit`) with the moves spent exact, printing `PROBE
   core-witness solved=100/100`; `TierChecks.problems` empty for tiers 0 … 3 (FR-R03G0909-008: digest and save bytes
   unchanged, reset keeps the tier). Fixtures: `SceneTests/Fixtures/save-fixtures.json`, the catalog. Check:
-  `host-regression`, `serial-times` (T-022). Needs: T-017.
-- [ ] T-R03G0909-021 [P] [US1] (agent C) `Scene/PolarWaveglassGolden.swift`: `PolarGolden` (`heroKey` "hero",
+  `host-regression`, `serial-times` (T-022). Needs: T-017. — Verified 2026-12-22: host-regression exit 0 (PolarWaveglassGoldenTests 7 tests, PROBE core-witness solved=100/100) and host-regression-2 exit 0.
+- [X] T-R03G0909-021 [P] [US1] (agent C) `Scene/PolarWaveglassGolden.swift`: `PolarGolden` (`heroKey` "hero",
   `heroLevel` pw-100, `levels` pw-001, pw-021, pw-041, pw-061, pw-081, `tiers` 4, `beat` 0, `size` 256, `frames` from
-  `GoldenFrameSet.frames`) with `///` docs. Expected: T-020 passes. Check: `host-regression` (T-022). Needs: T-017.
-- [ ] T-R03G0909-022 [US1] (lead) Install T-018 … T-021; `--name host-regression` (`swift test --package-path
+  `GoldenFrameSet.frames`) with `///` docs. Expected: T-020 passes. Check: `host-regression` (T-022). Needs: T-017. — Verified 2026-12-22: host-regression exit 0 (PolarWaveglassGoldenTests 7 tests, PROBE core-witness solved=100/100) and host-regression-2 exit 0.
+- [X] T-R03G0909-022 [US1] (lead) Install T-018 … T-021; `--name host-regression` (`swift test --package-path
   Packages/ExperiencesRound03 --filter PolarWaveglass`) exit 0; `--name serial-times` (`swift test --package-path
   Packages/ExperiencesRound03 --no-parallel --filter "PolarWaveglassRegressionTests|PolarWaveglassGoldenTests"`) exit
   0 with every test under 10 s (FR-R03G0909-012; measured locally, never asserted on CI); the `///` docs of
-  `PolarRegression` and `PolarGolden` are read in the diff. Needs: T-018 … T-021.
+  `PolarRegression` and `PolarGolden` are read in the diff. Needs: T-018 … T-021. — Verified 2026-12-22: host-regression-2 (swift test --filter PolarWaveglass) exit 0; serial-times exit 0, slowest suite 0.67 s, every test under 10 s; PolarRegression and PolarGolden have /// on every public declaration.
 
 ## Phase 4: US2 — The picture does not drift (P1)
 

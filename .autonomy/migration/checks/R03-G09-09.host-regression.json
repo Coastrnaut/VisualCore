@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassRegressionTests|PolarWaveglassGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PolarWaveglassRegressionTests|PolarWaveglassGoldenTests'",
+  "elapsed_seconds": 8.827,
+  "exit_code": 0,
+  "finished": "2026-12-22T16:22:38+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.host-regression.log",
+  "log_sha256": "461643e83bcd097a877896ad6bbbfde0b86ec550c985a05a2ab6ebcf283ca23e",
+  "name": "host-regression",
+  "started": "2026-12-22T16:22:29+00:00",
+  "timed_out": false
+}
