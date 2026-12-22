@@ -387,7 +387,7 @@ with no content shortfall; the host suite replays all 141 twice.
   exit 0; `--name host-scenarios-identical` (`git diff --exit-code --
   Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json`, working tree against the staged copy) exit 0
   (SC-R03G0910-002). Commit the manifest with the Scene files. Needs: T-014, T-020, T-022, T-026. — Verified 2026-12-22: host-scenarios-write exit 0, manifest 141 scenarios, keys sorted, LF, 393,673 bytes, no path or UUID; staged; host-scenarios, host-scenarios-rewrite and host-scenarios-identical exit 0
-- [ ] T-R03G0910-028 [US1] (lead) `scripts/polar_waveglass_regression.py` settings in Phase Prism's shape:
+- [X] T-R03G0910-028 [US1] (lead) `scripts/polar_waveglass_regression.py` settings in Phase Prism's shape:
   `extra_runs=(("Presenter", "Fault"),)`, `memory_suites=("Memory", "PresenterMemory")`,
   `experience="r03-g09.polar-waveglass"`, the explicit `parts=` dropped (parts host, sim27, sim26, memory, stills,
   package), docstring naming R03-G09-10; `scripts/test_scripts.py` `PolarWaveglassRegressionTests` gains
@@ -396,7 +396,7 @@ with no content shortfall; the host suite replays all 141 twice.
   `test_the_settings_have_no_presenter_run_and_no_package_part` becomes
   `test_the_settings_have_the_presenter_run_and_the_package_part` in Phase Prism's shape (with
   `TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`). `--name regression-settings` (`python3 scripts/test_scripts.py
-  PolarWaveglassRegressionTests`) exit 0, before any simulator run that uses the settings. Needs: T-014.
+  PolarWaveglassRegressionTests`) exit 0, before any simulator run that uses the settings. Needs: T-014. — Verified 2026-12-22: settings in Phase Prism's shape (presenter run, PresenterMemory, package part, docstring R03-G09-10); PolarWaveglassRegressionTests gains EXPERIENCE/PRESENTER and the renamed settings test; regression-settings exit 0, ledger tree unchanged
 - [ ] T-R03G0910-029 [US1] (lead) Install T-024, T-025; in parallel `--name sim27-presenter` (`python3
   scripts/polar_waveglass_regression.py --only sim27`) and `--name sim26-presenter` (`--only sim26`) exit 0 (the
   presenter run included); then alone `--name memory` (`--only memory`, isolated) exit 0. Assert: 0 failures; the
