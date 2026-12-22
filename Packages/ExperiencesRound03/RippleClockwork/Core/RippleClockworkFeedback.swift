@@ -90,7 +90,7 @@ public enum ClockHint: Sendable, Equatable {
         case .dialTarget(let dial, let step):
             "Set dial \(dial + 1) to step \(step + 1)."
         case .selectorTarget(let selector, let ratio, let shifts):
-            "Shift selector \(selector + 1) to ratio \(ratio) (\(shifts) \(shifts == 1 ? "shift" : "shifts"))."
+            "Shift selector \(selector + 1) to ratio \(ratio) (\(GuideSentences.counted(shifts, "shift")))."
         case .ready:
             "The clockwork is ready: press Check."
         case .notEnoughMoves:

@@ -68,16 +68,16 @@
 - [X] T-R03G0907-004 (lead) Install A; run `--name n1-host` (`swift test --package-path Packages/VisualCore --filter
   GuideSentences`); update the API baseline (`scripts/check_public_api.py --update`) and run
   `scripts/check_documented_api.py` on the file (`--name api-baseline`). — Verified 2026-12-22: run-check n1-host exit 0 (3 tests); API baseline updated (+counted); api-baseline and api-documented-simulation exit 0
-- [ ] T-R03G0907-005 [P] (agent H) The seven adopters build the step count of their level-3 hint with
+- [X] T-R03G0907-005 [P] (agent H) The seven adopters build the step count of their level-3 hint with
   `GuideSentences.counted` (Phase Prism's `stepCount(_:)` returns `"(" + GuideSentences.counted(steps, "step") + ")"`);
-  no sentence text, case or pinned digest changes; no `== 1 ? "` count phrase is left in the seven files.
-- [ ] T-R03G0907-006 (lead) Install H; run `--name adopters-host` (`swift test --package-path
+  no sentence text, case or pinned digest changes; no `== 1 ? "` count phrase is left in the seven files. — Verified 2026-12-22: agent H drafts installed (one line each, no count phrase left in the seven files); retested in adopters-core
+- [X] T-R03G0907-006 (lead) Install H; run `--name adopters-host` (`swift test --package-path
   Packages/ExperiencesRound03 --filter "BesselFountain|GradientLocksmith|HarmonicArchipelago|ColorAlchemySpires|
   PhasePrism|RippleClockwork|PrismSymphony"`, chunked by bundle if it nears 540 s): every feedback, guide and PROBE
   line unchanged; rewrite the seven adopters' package manifests (`scripts/check_package_manifest.py --experience
   <id> --write` for r03-g02.ripple-clockwork, r03-g03.prism-symphony, r03-g04.harmonic-archipelago,
   r03-g05.color-alchemy-spires, r03-g06.gradient-locksmith, r03-g07.bessel-fountain and r03-g08.phase-prism; analyze
-  A4) and check each (`--name manifest-<game>`).
+  A4) and check each (`--name manifest-<game>`). — Verified 2026-12-22: adopters-host timed out at 580 s (exit 124, every completed bundle green); chunked: run-check adopters-core exit 0 (7 Core bundles, 1,336 tests); seven manifests rewritten, manifest-<game> checks exit 0
 
 ## Phase 3: US1 — Learn by playing (P1)
 

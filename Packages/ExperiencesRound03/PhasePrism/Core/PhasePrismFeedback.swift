@@ -172,7 +172,7 @@ public enum PrismGuideFeedback {
 
     /// "(1 step)" or "(<k> steps)". Cost: O(digits).
     static func stepCount(_ steps: Int) -> String {
-        "(\(steps) \(steps == 1 ? "step" : "steps"))"
+        "(" + GuideSentences.counted(steps, "step") + ")"
     }
 
     /// The sentence shown and announced for `hint` (spec US3 scenarios 4 … 6, FR-R03G0807-006, 007, clarification 3,

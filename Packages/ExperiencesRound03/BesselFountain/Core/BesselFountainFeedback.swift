@@ -227,7 +227,7 @@ public enum FountainGuideFeedback {
             return "Turn slot \(slot + 1)'s mode dial \(direction >= 0 ? "forward" : "back")."
         case .target(let slot, let mode, let targetLevel, let steps):
             let signed: String = targetLevel == 0 ? "0" : SceneAnnouncements.signed(targetLevel)
-            return "Set slot \(slot + 1) to mode \(mode), level \(signed) (\(steps) \(steps == 1 ? "step" : "steps"))."
+            return "Set slot \(slot + 1) to mode \(mode), level \(signed) (\(GuideSentences.counted(steps, "step")))."
         case .ready:
             return "The fountain would rise: press Check."
         case .notEnoughMoves:

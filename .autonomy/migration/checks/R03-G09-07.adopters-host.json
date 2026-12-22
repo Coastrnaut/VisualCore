@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain|GradientLocksmith|HarmonicArchipelago|ColorAlchemySpires|PhasePrism|RippleClockwork|PrismSymphony"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|HarmonicArchipelago|ColorAlchemySpires|PhasePrism|RippleClockwork|PrismSymphony'",
+  "elapsed_seconds": 580.025,
+  "exit_code": 124,
+  "finished": "2026-12-22T14:21:44+00:00",
+  "gate": "R03-G09-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-07.adopters-host.log",
+  "log_sha256": "4c2f6490cc7f028a735ce8b5d60c3c4942afdcecf65d6bc1d42cdd5331ecb955",
+  "name": "adopters-host",
+  "started": "2026-12-22T14:12:04+00:00",
+  "timed_out": true
+}

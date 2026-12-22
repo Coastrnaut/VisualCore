@@ -170,7 +170,7 @@ public enum ArchipelagoGuideFeedback {
                 placeText = mode.map { "mode \($0), place \(place) of \(count)" } ?? "place \(place) of \(count)"
             }
             return "Set island \(island + 1)'s \(kind.rawValue) to \(placeText) "
-                + "(\(tunes) \(tunes == 1 ? "tune" : "tunes") \(forward ? "forward" : "back"))."
+                + "(\(GuideSentences.counted(tunes, "tune")) \(forward ? "forward" : "back"))."
         case .ready:
             return "Every bridge would hold: press Check."
         case .notEnoughMoves:

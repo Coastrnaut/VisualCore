@@ -196,7 +196,7 @@ public enum SpireGuideFeedback {
                 ? "empty"
                 : "hold " + stack.map { "kind \($0 + 1)" }.joined(separator: ", then ")
             return "Make " + cellName(cell, level: level) + " " + holding
-                + " (\(moves) \(moves == 1 ? "move" : "moves"))."
+                + " (\(GuideSentences.counted(moves, "move")))."
         case .ready:
             return "Every beam would arrive: press Check."
         case .notEnoughMoves:

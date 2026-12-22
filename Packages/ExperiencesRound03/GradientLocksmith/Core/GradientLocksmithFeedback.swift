@@ -153,7 +153,7 @@ public enum LockGuideFeedback {
             return "Turn wheel \(wheel + 1) \(direction >= 0 ? "forward" : "back") one sector."
         case .target(let wheel, let sector, let turns):
             return "Set wheel \(wheel + 1) to sector \(sector) of \(level.sectors)"
-                + " (\(turns) \(turns == 1 ? "turn" : "turns"))."
+                + " (\(GuideSentences.counted(turns, "turn")))."
         case .ready:
             return "Every pin would hold: press Check."
         case .notEnoughMoves:

@@ -76,7 +76,7 @@ public enum PrismHint: Sendable, Equatable {
             "Turn prism \(prism + 1) \(forward ? "forward" : "back")."
         case .target(let prism, let place, let count, let turns, let forward):
             "Set prism \(prism + 1) to place \(place) of \(count) "
-                + "(\(turns) \(turns == 1 ? "turn" : "turns") \(forward ? "forward" : "back"))."
+                + "(\(GuideSentences.counted(turns, "turn")) \(forward ? "forward" : "back"))."
         case .ready:
             "The chords are ready: press Check."
         case .notEnoughMoves:
