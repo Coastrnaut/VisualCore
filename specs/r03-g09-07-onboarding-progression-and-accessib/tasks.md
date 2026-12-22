@@ -247,8 +247,8 @@ test**: the CPU twin and the greyscale stills.
   - `Packages/VisualCore/README.md` (`GuideSentences.counted`);
   - `docs/automatedtesting.md`;
   - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-22: VisualCore README (GuideSentences.counted) and docs/automatedtesting.md updated; run-check docs exit 0
-- [ ] T-R03G0907-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
-  (`--name autocreator`).
+- [X] T-R03G0907-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
+  (`--name autocreator`). — Verified 2026-12-22: run-checks script-tests (alone) and autocreator exit 0
 - [ ] T-R03G0907-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the README
   R03-G09 row and totals, seal, run `scripts/build_catalog.py --check` last (`--name catalog`), record and push.
 
