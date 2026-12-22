@@ -96,7 +96,7 @@ deterministic behaviour and existing project patterns, record the rejected alter
 2026-12-11: `PolarWitness` (`target: PolarSetting`, `moves: [PolarWaveglassPuzzle.Move]`, `changedVariables`,
 `solutionCount`, `work`), `PolarWaveglassSolver`, `PolarJudgement` (`solved`, `gateMissed(gate:)`,
 `crestOutsideWindow(gate:radius:)`, `strayCrest(spoke:radius:)`, `shardCrossed(shard:low:high:)`, `impossible`),
-`PolarWaveglassPlay.Cue` (`shakeDial`, `lockDial`, `flashBudget`, `none`), `PolarVariable` (`lens`, `dial`:
+`ActionRejected.Cue` (`shakeDial`, `lockDial`, `flashBudget`, `none`), `PolarVariable` (`lens`, `dial`:
 `petals`, `amplitude`, `twist`), the scene records (`PolarGateRecord`: spoke, lo, hi, radius, crest, holds;
 `PolarShardRecord`: sector, lo, hi, crossed, low, high), the bead states of `WaveglassStateUniforms` (held 0,
 misplaced 1, stray 2), the `PolarWaveglassSceneCompiler` constants (64 radius units per world unit, bead radius 0.08,
