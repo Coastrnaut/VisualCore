@@ -64,9 +64,10 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
     catalog alteration, all 100 witnesses replayed and re-solved, 21 golden frames and 19 shader pins, 44 (class,
     tier) parity pairs within 2/255, quality tiers 0 … 3 on the core, the 12-checkpoint session transcript, 12
     open-close cycles (+49,152 bytes, no GPU part left, the isolated 16 MB bound), stills equal to 0/255 across both
-    runtimes, the lifts R1 (`moves(fromOutput:)`) and R2 (`GoldenFrameSuite.drawingProblems`) in
-    VisualCoreTestSupport, and the one regression command `scripts/polar_waveglass_regression.py` (parts host, sim27,
-    sim26, memory, stills); its presenter run and package part are added by this feature.
+    runtimes, R03-G09-09's lifts R1 (`moves(fromOutput:)`) and R2 (`GoldenFrameSuite.drawingProblems`, not
+    research.md's sections R1, R2) in VisualCoreTestSupport, and the one regression command
+    `scripts/polar_waveglass_regression.py` (parts host, sim27, sim26, memory, stills); its presenter run and package
+    part are added by this feature.
 
 ## Clarifications
 
@@ -128,10 +129,15 @@ time, following R03-G08-10 and the owner's reuse ruling of 2026-12-03.
   `PhasePrismScenarios.swift`: the play at its start and unsolved there, C5 `firstUnsolvedPair`, S2 `sendAlternating`
   over the moves left, an accepted `play.commit` with no outcome, then the pair's move refused with the game's
   `budgetExhausted` code) gains Polar Waveglass as its second user, so it is lifted into `ScenarioScript`
-  (VisualCoreExperience) with the game supplying its pairs, command, apply and judge and its code, and Phase Prism
-  adopts it with its scenario manifest byte-identical. Rejected: a ninth copy of presenter steps (owner reuse ruling);
-  keeping the Failure analog as game code in a second game (two users make it a lift); a lift with one user. Impact:
-  FR-R03G0910-002, 004, 012; SC-R03G0910-006.
+  (VisualCoreExperience) as D1 `failOpenOnFirstUnsolvedPair` (lift labels D1 … D5 are research.md R2's, not the devices
+  D1, D2, D3), with the game supplying its pairs, command, apply, judge, "left open" test and code, and Phase Prism
+  adopts it with its scenario manifest byte-identical; the other seven games keep their `level-failed` analogs and do
+  not call it. The plan's copy check (research R2) found four more: D2 `ArchivedScenarioChecks.openFailureRows` and D3
+  `injectionResults` (VisualCoreTestSupport, Phase Prism's open Failure-row and injection checks, adopted by Phase Prism
+  with its test names and issue texts unchanged), D4 `CandidateRegistrationChecks` (app unit tests) and D5
+  `PuzzlePanelUI` (app UI tests), adopted by all eight earlier games with their test methods, names and counts
+  unchanged. Rejected: a ninth copy of presenter steps (owner reuse ruling); keeping the Failure analog as game code in
+  a second game (two users make it a lift); a lift with one user. Impact: FR-R03G0910-002, 004, 012; SC-R03G0910-006.
 - Q: Which Polar Waveglass moves play each archived analog? → A: a move is `polar.petals [i, d]`,
   `polar.amplitude [i, d]` or `polar.twist [i, d]` for the witness step `lens<i>.<dial>` of direction d (±1). The
   nudge is the level's first witness move f (legal from the start by construction) and the nudge back f⁻¹ (same dial,
@@ -341,8 +347,8 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - A failed Check never ends a curriculum level (`failedCommit` leaves the play open; `impossible` only on a level
   marked `certifiedImpossible`, and none of the 100 is; `PolarWaveglassGame.end` gives `failed` only for
   `impossible`) → the Failure analog cannot expect `level-failed`; it spends the budget, commits with no outcome and
-  pins the next dial step refused `r03-g09.budgetExhausted` (Phase Prism's open-ended analog, lifted and shared,
-  Clarifications Q1 and Q2).
+  pins the next dial step refused `r03-g09.budgetExhausted` (Phase Prism's open-ended analog, lifted as D1
+  `failOpenOnFirstUnsolvedPair`, Clarifications Q1 and Q2).
 - A step lands between two witness ticks → scenarios use the witness's own ticks, so a replay never depends on frame
   timing; a tick at or below the last accepted tick is refused `r03-g09.staleTick` silently.
 - A step of direction 0 → refused (`badDirection`, cue shake dial) with an unchanged digest.
@@ -418,13 +424,18 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   test MUST show it locked without the entitlement and absent without `-vcCandidates`.
 - **FR-R03G0910-012**: The packaging MUST use the shared scenario plan, scenario script, archived scenario builder,
   presenter pieces, hosted view, input host, test kits and script experience tables unchanged (additions only); any
-  presenter, scenario-move, schema-example, probe, script-test or presenter, fault and scenario test code the eight
-  earlier games still hold as game-independent code (found by the plan's copy check; at least Phase Prism's open-ended
-  Failure analog, Clarifications Q1) MUST be lifted into the shared
-  packages or scripts, each earlier game adopting every lift its types fit, with their scenario manifests, presenter
-  test results, probes, pins and saves unchanged; every new shared declaration MUST carry `///` documentation and be
-  recorded in the public API baseline; no file, test name, README line or ledger note MAY claim device success, and
-  README and the testing document MUST describe the candidate, the package manifest and the pending device rows.
+  presenter, scenario-move, schema-example, probe, script-test, presenter, fault and scenario test or app candidate
+  and UI test code the eight earlier games still hold as game-independent code (found by the plan's copy check; at
+  least Phase Prism's open-ended Failure analog, Clarifications Q1) MUST be lifted into the shared packages
+  (`Packages/VisualCore`, `Packages/VisualCoreRendering`) or scripts, or, for code that needs
+  `@testable import VisualCoreApp` or XCUITest and so cannot live in a package, into one helper file of the app's
+  unit or UI test target shared by all nine games (D4 `CandidateRegistrationChecks`, D5 `PuzzlePanelUI`); each
+  earlier game adopts every lift its types fit (Phase Prism D1 … D3, all eight D4 and D5), with their scenario
+  manifests, presenter test results, probes, pins, saves and app test names and counts unchanged; every new shared
+  declaration MUST carry `///` documentation, and every new package declaration (D1 … D3) MUST be recorded in the
+  public API baseline (the app test helpers are in no package and have no baseline); no file, test name, README
+  line or ledger note MAY claim device success, and README and the testing document MUST describe the candidate, the
+  package manifest and the pending device rows.
 
 ### Input schema (the candidate's controls, unchanged from R03-G09-08)
 
@@ -534,10 +545,10 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
   and Graphics scenarios expect.
 - **Schema-1 example**: the id `r03-g09.polar-waveglass`, seed 0 and the fresh `PolarProgress` bytes,
   through the shared `SchemaOneExampling` defaults.
-- **Shared presenter pieces** (used unchanged, plus the open-ended Failure analog of Clarifications Q1 and any other
-  lift the plan's copy check finds): what the earlier
-  presenters, scenario files and tests held as game-independent code; each game supplies its drawings, views, words
-  and moves.
+- **Shared presenter pieces** (used unchanged, plus the lifts D1 … D5 of Clarifications Q1: D1 in
+  VisualCoreExperience, D2 and D3 in VisualCoreTestSupport, D4 and D5 in the app's unit and UI test targets): what the
+  earlier presenters, scenario files and tests held as game-independent code; each game supplies its drawings, views,
+  words and moves.
 - **Package manifest**: schema, experience, files (path, sha256), curriculum digest, shader pins.
 - **Device row**: id, title, devices, procedure, measurements, pass, gating, covers, owner_steps, status.
 
@@ -560,7 +571,8 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - **SC-R03G0910-006**: The release check and the regression command include the package manifest and device-row
   steps and pass; the eight earlier games' scenario manifests are unchanged (0 bytes differ), their presenter suites
   pass with the same probes, and their package manifests differ at most in the sha256 of adopted sources (curriculum
-  digest, shader pins and scenario-manifest hash unchanged).
+  digest, shader pins and scenario-manifest hash unchanged); their app candidate and UI tests, on D4 and D5, keep the
+  same test names and counts and pass.
 - **SC-R03G0910-007**: CI's local mirror passes with the new files.
 - **SC-R03G0910-008**: Zero device results exist for R03-G09; its device gates stay pending.
 
@@ -569,8 +581,10 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - The shared experience host, entitlement gate, catalog build and verification runner are reused unchanged.
 - Phase Prism's presenter, entry point, scenario moves, schema example and conformance (R03-G08-10, built on the lifts
   Q1 … Q8, S1 … S7, B1 … B3 and C1 … C6) are the model; what they still share with the other seven games is lifted
-  rather than copied. One further body is a lift, Phase Prism's open-ended Failure analog (Clarifications Q1);
-  whether any other is, the plan's copy check decides.
+  rather than copied. One further body was known at specify, Phase Prism's open-ended Failure analog (D1,
+  Clarifications Q1); the plan's copy check found D2 … D5 (research R2). D4 and D5 live in the app's test targets,
+  not a package, because they need `@testable import VisualCoreApp` and XCUITest; they are shared by all nine games,
+  which is the owner ruling's aim, and so count as lifts.
 - One-line opt-in, not a lift (Clarifications Q5): `QualityTierReading` on `PolarWaveglassExperienceCore` (it already
   holds `public private(set) var qualityTier` and `qualityTiers` 4), as Phase Prism did;
   `PolarTutorial: PuzzleTutorialText` already exists (`Core/PolarWaveglassTutorial+Text.swift`, R03-G09-07), so no
@@ -616,10 +630,11 @@ hardware campaign design); the canonical overrides of Auto-Creator.md sections 1
 
 R03-G09-10 is recorded only after: the host tests (scenarios, manifest, shared pieces, the eight earlier games'
 unchanged manifests), the API baseline and documented-API checks, the `Package.swift` build after any new host edge,
-the app unit and UI tests for the candidate on iOS 27.2, the candidate's package simulator tests on iOS 27.2 and 26.5,
-the earlier games' presenter suites on both runtimes when a lift touches them, the script tests, the release-check
-steps, the regression commands, CI's local mirror, the reference regression and the documentation check pass as
-`run-check` attestations; Spec Kit converged; the catalog check passes last; the gate sealed.
+the app unit and UI tests for the candidate and for the eight D4 and D5 adopters on iOS 27.2, the candidate's
+package simulator tests on iOS 27.2 and 26.5, the earlier games' presenter suites on both runtimes when a lift touches
+them, the script tests, the release-check steps, the regression commands, CI's local mirror, the reference regression
+and the documentation check pass as `run-check` attestations; Spec Kit converged; the catalog check passes last; the
+gate sealed.
 
 ## New files (proposals)
 
@@ -646,10 +661,11 @@ steps, the regression commands, CI's local mirror, the reference regression and 
   `pins`, 19 names), `release_check.py` (package, device-row and a unique UI chunk key) and the regression command's
   presenter run and `package` part (`scripts/polar_waveglass_regression.py`, as `scripts/phase_prism_regression.py`
   gained them at R03-G08-10)
-- shared: the open-ended Failure analog (Clarifications Q1) in `ScenarioScript` (VisualCoreExperience) and every
-  other piece the plan's copy check lifts, in `Packages/VisualCore` or `Packages/VisualCoreRendering` with its tests;
-  Phase Prism's `PhasePrismScenarios.swift` and the other earlier games' files reduced to their game parts; the API
-  baseline
+- shared: D1 `ScenarioScript+Open.swift` (VisualCoreExperience), D2 and D3 `ArchivedScenarioChecks+Open.swift`
+  (VisualCoreTestSupport), each with its tests; D4 `Apps/VisualCore/Tests/Unit/CandidateRegistrationChecks.swift` and
+  D5 `Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift`; Phase Prism's `PhasePrismScenarios.swift` (D1) and
+  `PhasePrismScenarioTests.swift` (D2, D3) and the eight earlier games' `<Game>CandidateTests.swift` (D4) and
+  `<Game>UITests.swift` (D5) reduced to their game parts; the API baseline (D1 … D3)
 
 ## Rejecting this feature as a duplicate
 
