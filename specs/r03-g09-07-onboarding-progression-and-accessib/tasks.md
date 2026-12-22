@@ -234,19 +234,19 @@ test**: the CPU twin and the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0907-025 Run `--name ci-local-c` and `--name ci-local-d` (`swift test --package-path
+- [X] T-R03G0907-025 Run `--name ci-local-c` and `--name ci-local-d` (`swift test --package-path
   Packages/ExperiencesRound03` with the ci-local round-three filters a and b), the VisualCore host tests (`--name
   visualcore-tests`) and the adopter chunk again if any shared file changed since T-006. Expected: the Helix, Ripple,
-  Prism Symphony, Archipelago, Spires, Locksmith, Fountain and Phase Prism digests unchanged.
-- [ ] T-R03G0907-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py` with
+  Prism Symphony, Archipelago, Spires, Locksmith, Fountain and Phase Prism digests unchanged. — Verified 2026-12-22: run-checks ci-local-a, ci-local-b, ci-local-c (CI's three round-three groups; 18 bundles, no failure) and visualcore-tests exit 0; every pinned digest suite green
+- [X] T-R03G0907-026 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py` with
   its `--sources`, one folder per call (`--name api-documented-<folder>`): VisualCoreSimulation, Polar Core, Scene
-  and Experience, and the seven adopters' Core folders.
+  and Experience, and the seven adopters' Core folders. — Verified 2026-12-22: run-checks api-check and api-documented-{simulation,core,scene,experience} and the seven adopters' api-documented-<game>-core exit 0
 - [ ] T-R03G0907-027 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
   VisualCore changed.
-- [ ] T-R03G0907-028 Docs:
+- [X] T-R03G0907-028 Docs:
   - `Packages/VisualCore/README.md` (`GuideSentences.counted`);
   - `docs/automatedtesting.md`;
-  - `scripts/validate_docs.py` (`--name docs`).
+  - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-22: VisualCore README (GuideSentences.counted) and docs/automatedtesting.md updated; run-check docs exit 0
 - [ ] T-R03G0907-029 Run the script tests on their own (`--name script-tests`) and `scripts/validate_autocreator.py`
   (`--name autocreator`).
 - [ ] T-R03G0907-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then update the README
