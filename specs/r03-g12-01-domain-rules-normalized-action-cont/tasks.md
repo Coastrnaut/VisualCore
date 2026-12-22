@@ -39,9 +39,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1201-001 Baseline: record the last VisualCore host-full run (`R03-G11-01.baseline-host`, exit 0, finished
+- [X] T-R03G1201-001 Baseline: record the last VisualCore host-full run (`R03-G11-01.baseline-host`, exit 0, finished
   22:15 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (2a3bb246a, 21:58 UTC,
-  before that run); no baseline rerun on an unchanged source tree.
+  before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 2a3bb246a (21:58 UTC) before R03-G11-01.baseline-host exit 0 (22:15 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `NeonMosaicRouteCore`, the target `NeonMosaicRouteCore` (path `NeonMosaicRoute/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `NeonMosaicRouteCoreTests` (path `NeonMosaicRoute/CoreTests`), with
@@ -49,29 +49,29 @@
 
 ## Phase 2: Foundational — the shared count and region test (blocks every story)
 
-- [ ] T-R03G1201-003 [P] Write tests first in
+- [X] T-R03G1201-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/TileArrangementsTests.swift` (agent A, Swift Testing):
   `TileArrangements.count(of:limit:)` equals brute-force enumeration of distinct permutations for every multiset of
   0 … 8 items over the values 0 … 2 (limit 1,000,000); an empty list gives 1; the result is nil exactly when the count
   exceeds the limit (limits 0, 1, 5, 719, 720 on six distinct items); 36 distinct items with limit 1,000,000 gives nil
   without trapping; 36 items of two values 18 + 18 with limit `Int.max` gives 9,075,135,300; the item type does not
   matter (strings and integers give the same count); 200 lists from the linear congruential sequence (seed 1) of up to
-  12 items over 0 … 3 against brute-force counting by the multinomial computed with exact big products in the test.
-- [ ] T-R03G1201-004 [P] Write tests first in
+  12 items over 0 … 3 against brute-force counting by the multinomial computed with exact big products in the test. — Verified 2026-12-22: TileArrangementsTests (165 multisets vs enumeration, limits, 36 distinct nil, 18+18 = 9,075,135,300, 200 LCG lists) in R03-G12-01.host-math exit 0 (9 tests in 2 suites passed)
+- [X] T-R03G1201-004 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CellGridRegionTests.swift` (agent A): `CellGrid.isConnected(_:)`
   equals a brute-force flood written in the test (its own neighbour loop, not `neighbours(of:)`) for every subset of
   the 2 × 2, 2 × 3, 3 × 2 and 3 × 3 grids; the empty set and any set holding −1 or `count` are not connected; a single
   cell is; two cells touching only diagonally are not; 300 subsets of a 6 × 6 grid from the linear congruential
-  sequence (seed 1) against the same flood.
-- [ ] T-R03G1201-005 Write `Packages/VisualCore/Sources/VisualCoreMath/TileArrangements.swift` and
+  sequence (seed 1) against the same flood. — Verified 2026-12-22: CellGridRegionTests (every subset of 2x2, 2x3, 3x2, 3x3 vs an independent flood; edge cases; 300 LCG subsets of 6x6) in R03-G12-01.host-math exit 0
+- [X] T-R03G1201-005 Write `Packages/VisualCore/Sources/VisualCoreMath/TileArrangements.swift` and
   `CellGrid+Region.swift` (agent A) following the contract, every declaration with `///` docs giving range, cost and
   determinism; integers only; the multinomial as a product of binomials compared with the limit before every
   multiplication (research S1); no import beyond the module. Check first that the name `TileArrangements` and the
   member `isConnected` are unused in VisualCore. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter 'TileArrangementsTests|CellGridRegionTests'`.
-- [ ] T-R03G1201-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/VisualCore --filter 'TileArrangementsTests|CellGridRegionTests'`. — Verified 2026-12-22: R03-G12-01.host-math exit 0 (9 tests in 2 suites); exact gcd-reduced binomials, no import, names unused before
+- [X] T-R03G1201-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `TileArrangements` and `CellGrid.isConnected`) and add
-  their rows and a paragraph to `Packages/VisualCore/README.md`.
+  their rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-22: baseline +3 lines (TileArrangements, count(of:limit:), CellGrid.isConnected) only; R03-G12-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned mosaic (P1) 🎯
 

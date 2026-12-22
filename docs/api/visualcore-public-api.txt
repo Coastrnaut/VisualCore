@@ -1997,6 +1997,7 @@ VisualCoreMath | enum | public enum SegmentDistance
 VisualCoreMath | enum | public enum SegmentError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum ShaderHash
 VisualCoreMath | enum | public enum StableHash
+VisualCoreMath | enum | public enum TileArrangements
 VisualCoreMath | enum | public enum WallpaperLattice: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | func | public func adding(_ transfer: Int) -> HueStep
 VisualCoreMath | func | public func apply(_ p: Vec2) -> Vec2
@@ -2037,6 +2038,7 @@ VisualCoreMath | func | public func intersect(boxMin: Vec3, boxMax: Vec3) -> Ray
 VisualCoreMath | func | public func intersect(plane: Plane3) -> RayHit3?
 VisualCoreMath | func | public func intersect(sphereCenter: Vec3, radius: Double) -> RayHit3?
 VisualCoreMath | func | public func intersect(triangle a: Vec3, _ b: Vec3, _ c: Vec3) -> RayHit3?
+VisualCoreMath | func | public func isConnected(_ cells: Set<Int>) -> Bool
 VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
@@ -2135,6 +2137,7 @@ VisualCoreMath | func | public static func constantsLine(_ constants: [LookConst
 VisualCoreMath | func | public static func cosineTable(steps: Int, scale: Int) -> [Int]?
 VisualCoreMath | func | public static func costRows(from start: [Int], sizes: [Int]) -> [[Int]]?
 VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
+VisualCoreMath | func | public static func count<Item: Hashable>(of items: [Item], limit: Int) -> Int?
 VisualCoreMath | func | public static func couple(_ a: GaussianInt, _ b: GaussianInt, phase: Int) -> (GaussianInt, GaussianInt)
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func crests(_ values: [Int]) -> [Int]
