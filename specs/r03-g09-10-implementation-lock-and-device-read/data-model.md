@@ -66,7 +66,7 @@ Catalog/` follows.
 
 `experience`, `files` [{`path`, `sha256`}] of every tracked file under the six target folders (`Core`, `CoreTests`,
 `Scene`, `SceneTests`, `Experience`, `ExperienceTests`) and the scenario manifest, sorted by path (74 tracked today,
-about 85 after this feature); `curriculum_digest`; `shader_pins` (19 names of the `pins` table of
+84 after this feature); `curriculum_digest`; `shader_pins` (19 names of the `pins` table of
 `PolarWaveglassGoldenFrameTests`); `schema`. Differences are named `changed`, `missing`, `unlisted`; build products
 (`.build`, DerivedData) are never listed.
 
@@ -80,7 +80,9 @@ Forbidden: `result`, measured numbers, any other status.
 
 ## App test subjects (D4, D5)
 
-`CandidateRegistrationChecks.Subject`: raw id, the core's `actionIDs`, `schemaVersion`, opening level id, scenario
-count (141 for every round-three game), state (`.candidate` for Polar Waveglass, `.integrated` for the eight earlier
-games), the schema-1 example and the fresh digest at seed 0. `PuzzlePanelUI.Panel`: panel prefix ("pw." for Polar
-Waveglass), tile id, status and message element names.
+`CandidateRegistrationChecks.Subject`: raw id, display name and X gate code (the messages' words), the core's
+`actionIDs`, `schemaVersion`, opening level id, scenario count (141 for every round-three game), state (`.candidate`
+for Polar Waveglass, `.integrated` for the eight earlier games), whether the catalog flags are checked (not for
+Harmonic Helix), the schema-1 example and the optional fresh digest at seed 0 (Phase Prism and Polar Waveglass;
+nil for the other seven, which do not check it today). `PuzzlePanelUI.Panel`: panel prefix ("pw." for Polar
+Waveglass), tile id, display name, status, message, moves and choice element names and the guide text id.

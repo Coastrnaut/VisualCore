@@ -76,7 +76,7 @@ interactive frame; teardown leaves zero live GL objects.
 contact; shared additions documented (`///`), API baseline updated, reference regression in two chunks.
 
 **Scale/Scope**: 100 levels (largest: 4 lenses, 6 gates, 8 shards, budget 14; pw-095 the largest scene, 18,838
-vertices at detail row 0), 141 scenarios, 8 device rows, about 85 hashed files (74 tracked today, about 11 new),
+vertices at detail row 0), 141 scenarios, 8 device rows, 84 hashed files (74 tracked today, 10 new),
 nine app candidate tests and nine UI tests on D4 and D5.
 
 No NEEDS CLARIFICATION remains (research.md R1 … R11).
@@ -90,7 +90,8 @@ No NEEDS CLARIFICATION remains (research.md R1 … R11).
 | I Proven Renderer Only | Pass: the existing OpenGL ES → ANGLE → Metal drawings; no second renderer, no GLSL change. |
 | II App-Neutral Public API | Pass: D1 … D3 name no game; ProjectM types stay out; API baseline updated. |
 | II-a Preserve the Reference | Pass: the seven-step reference regression in two chunks (VisualCore changes). |
-| III Explicit GPU Lifecycle | Pass: programs warmed in `setup`, released in `teardown`, shed on a memory warning. |
+| III GPU Lifecycle, Thread Ownership | Pass: warm in `setup`, release in `teardown` and on a memory warning. |
+| III (threads) | Pass: `@MainActor` presenter; GL only in the host's calls on its context's thread. |
 | IV Host-Testable, Test-First | Pass: scenarios, lifts and checks on the host first; presenter on simulators. |
 | V Implementation Before Devices | Pass: device rows "pending device campaign"; no device listed or contacted. |
 | VI Evidence Over Assertion | Pass: run-check attestations; named-reason package and device-row checks. |
@@ -312,8 +313,8 @@ half c) and the VisualCore host run; each runs in its own foreground call, never
 | Polar presenter, shell and fault tests (`regression --only sim27` / `sim26`) | yes | yes |
 | Polar memory (`PolarWaveglassPresenterMemoryTests` with `PolarWaveglassMemoryTests`, isolated) | yes | no |
 | Phase Prism presenter and fault suites (D1 adoption, probe equality with the before references) | yes | yes |
-| App build-for-testing, unit chunk (Polar candidate, AppModelTests, eight D4 adopters) | yes | no |
-| App UI chunk `n9` (Polar) and the eight adopters' chunks `k4`, `l4`, `m4`, `n4` … `n8` (D5) | yes | no |
+| App D4/D5 pass before linking: build-for-testing, eight candidate suites, UI chunks `k4` … `n8` | yes | no |
+| App after linking: Polar candidate, AppModelTests, eight candidate suites, UI `n9`, `n5` … `n8` | yes | no |
 
 Simulators are chosen by runtime (`sim-27.2`, `sim-26.5`), never by an identifier. iOS 26 runs for the package here
 because the gate packages for a device campaign (as R03-G07-10 and R03-G08-10 did); system accessibility audits wait
@@ -351,16 +352,21 @@ vertices at detail row 0) bounds one level's mesh. On D3 no number is claimed (P
 shell, no `&&`; an environment switch as `env NAME=1 …`; a rerun takes a numbered suffix). In this order:
 
 1. Setup: `duplicate-check` (`test ! -e …` over the presenter, scenarios, package-manifest and device-row paths),
-   `api-before`; `baseline`, `scenarios-before` (the eight manifests), `adopters-before-sim27`,
-   `adopters-before-sim26` (Phase Prism presenter and fault probes).
+   `api-before`; `baseline`, `scenarios-before` (the eight manifests), `pp-manifest-before`,
+   `pp-scenario-texts-before`, `adopters-before-sim27`, `adopters-before-sim26` (Phase Prism presenter and fault
+   probes); then, after those simulator runs, `app-tests-before`, `xcodegen-before`, `app-build-for-testing-before`,
+   `app-unit-adopters-before`, `app-ui-adopters-before-a`, `app-ui-adopters-before-b` (D4/D5 references).
 2. Shared: `shared-host` (D1 … D3 suites with the existing order, pairs and checks suites), `api-baseline`
    (`check_public_api.py --update`, then the check), `api-documented` (`check_documented_api.py --sources
    Packages/VisualCore/Sources`), `vc-host` (VisualCore host). No VisualCoreRendering change, so no
    `shared-rendering`.
 3. Earlier games: `adopt-phase-prism-host`, `adopt-phase-prism-manifest-write`, `adopt-phase-prism-manifest`,
-   `adopt-phase-prism-sim27`, `adopt-phase-prism-sim26`, `adopt-phase-prism-package-delta`,
-   `adopt-phase-prism-package-write`, `adopt-phase-prism-package`; `earlier-manifests-write`, `earlier-manifests`
-   (regenerate the eight manifests, `git diff --exit-code`).
+   `pp-manifest-after`, `pp-scenario-texts-after`, `adopt-phase-prism-sim27`, `adopt-phase-prism-sim26`,
+   `adopt-phase-prism-package-delta`, `adopt-phase-prism-package-write`, `adopt-phase-prism-package`;
+   `earlier-manifests-write`, `earlier-manifests` (regenerate the eight manifests, `git diff --exit-code`); then
+   D4/D5 in their own app pass before Polar Waveglass is linked: `xcodegen-d45`, `app-build-for-testing-d45`,
+   `app-unit-adopters`, `app-ui-adopters-a`, `app-ui-adopters-b` (or `app-ui-adopters-<key>` per chunk),
+   `app-tests-after`.
 4. Polar host: `package-deps` (`swift build --package-path Packages/ExperiencesRound03` after the two edges, with
    the Scene files installed), `regression-settings` (the script tests of `polar_waveglass_regression.py`'s new
    settings, before any simulator run that uses them).
@@ -369,24 +375,26 @@ shell, no `&&`; an environment switch as `env NAME=1 …`; a rerun takes a numbe
 6. Scenarios: `host-scenarios-write`, `host-scenarios`, `host-scenarios-rewrite`, `host-scenarios-identical` (the
    new manifest staged first, so `git diff --exit-code` compares the rewrite with it).
 7. App: `xcodegen`, `real-catalog` (`swift test --package-path Packages/VisualCore --filter Catalog`),
-   `app-build-for-testing`, `app-unit` (`VisualCoreTests/PolarWaveglassCandidateTests`,
-   `VisualCoreTests/AppModelTests`), `app-unit-adopters` (the eight `VisualCoreTests/<Game>CandidateTests`, test list
-   equal to the one before D4), `app-ui` (`VisualCoreUITests/PolarWaveglassUITests`), `app-ui-adopters` (chunks
-   `k4`, `l4`, `m4`, `n4`, `n5`, `n6`, `n7`, `n8`, each its own run-check `app-ui-<key>` if one run would pass
-   540 s); then `runner-plan` (`verify_experiences.py --only r03-g09.polar-waveglass --runtime 27 --dry-run`) and
-   `content-audit` (`verify_experiences.py --audits`).
+   `xcodegen-2`, `app-build-for-testing`, `app-unit` (`VisualCoreTests/PolarWaveglassCandidateTests`,
+   `VisualCoreTests/AppModelTests` and the eight `VisualCoreTests/<Game>CandidateTests` again, now with Polar
+   Waveglass registered), `app-ui` (`VisualCoreUITests/PolarWaveglassUITests`), `app-ui-adopters-linked` (UI-B,
+   chunks `n5` … `n8`); then `runner-plan` (`verify_experiences.py --only r03-g09.polar-waveglass --runtime 27
+   --dry-run`) and `content-audit` (`verify_experiences.py --audits`).
 8. Scripts: `package-manifest-row`, `package-manifest-write`, `package-manifest`, `regression-package`
    (`--only package`), `device-rows`, `device-rows-tests`, `release-steps` (`release_check.py --only
-   package-manifest-r03-g09 device-rows-r03-g09`), `no-device-claims`, `script-tests` (alone, no run-check or tick
-   meanwhile).
-9. Gate close: `polar-waveglass-regression`; `phase-prism-regression`, `fountain-regression`, `locksmith-regression`,
+   package-manifest-r03-g09 device-rows-r03-g09`), `no-device-claims`, `script-tests` (or `script-tests-a`, `-b`,
+   `-c` by `-k`: `__main__.[A-L]*`, `__main__.[M-Z]*`, `tool_tests_*`; alone, no run-check or tick meanwhile).
+9. Gate close: `polar-waveglass-regression-host`, `polar-waveglass-regression-stills` (sim27, sim26, memory and
+   package from steps 5 and 8 when the game's files are unchanged since); `phase-prism-regression`,
+   `fountain-regression`, `locksmith-regression`,
    `spires-regression`, `archipelago-regression`, `prism-regression` (Prism Symphony), `ripple-regression`,
    `helix-regression` (`--only host`); `helix-package`, `ripple-package`, `prism-package`, `archipelago-package`,
    `spires-package`, `locksmith-package`, `fountain-package`, `phase-prism-package`; `ci-local-a`, `ci-local-b`,
-   `ci-local-c`, `vc-host-all`; `reference-1`, `reference-2` (`release_check.py --only` the two chunks of the
-   seven reference steps); `app-build-for-testing-2`, `app-unit-2`, `app-ui-2` only if an app-linked source changed
-   after `app-ui`; `docs` (`validate_docs.py`), `docs-steering` (`validate_autocreator.py`); then `catalog-check`
-   (`build_catalog.py --check`) last; `prepush_scan.py` before every push; `gh run list` between steps.
+   `ci-local-c`, `vc-host-all`; `api-final`, `api-documented-final`; `reference-1`, `reference-2` (`release_check.py
+   --only` the two chunks of the seven reference steps); `app-build-for-testing-2`, `app-unit-2`, `app-ui-2` only if an
+   app-linked source changed after `app-ui`; `docs` (`validate_docs.py`), `docs-steering` (`validate_autocreator.py`);
+   then `catalog-check` (`build_catalog.py --check`) last; `prepush_scan.py` before every push; `gh run list` between
+   steps.
 
 ## Pre-mortem: Wave mathematics visual complexity
 
@@ -410,3 +418,70 @@ unchanged test lists and one run of each existing chunk.
 ## Complexity Tracking
 
 None: no constitution deviation.
+
+## Analysis amendment log (2026-12-22)
+
+`/speckit-analyze` read every artifact against the tree at `944998768`; each finding was fixed in the artifacts.
+
+- A1 (high, wrong command): the script-test fallback by `-k '__main__.[A-L]*'` / `'[M-Z]*'` missed the 325 tests
+  `_collect_tool_tests` imports from `scripts/tests/test_*.py` (ids `tool_tests_test_<tool>.<Class>.<method>`); the
+  two parts held 557 and 468 of 1,350. T-041 now runs three disjoint parts (`-k 'tool_tests_*'` the third) whose
+  "Ran N" sum must equal the full count; the lesson cites T-041, not T-050.
+- A2 (medium, coverage): the eight D4 adopters were run only before Polar Waveglass was registered (T-019), yet
+  their catalog assertions read `ExperienceRegistry.candidates`. T-034's `app-unit` reruns them with Polar
+  registered and adds one UI-B run (`app-ui-adopters-linked`); T-019 stays as the isolated D4/D5 proof.
+- A3 (medium, underspecified): D4's `Subject` gains `displayName`, `gateCode`, `checksCatalogFlags` and an optional
+  `freshDigest`. The eight files' messages name their game and gate. Only Phase Prism checks the fresh digest and
+  Harmonic Helix has no catalog-flags check, so each adopter keeps exactly its assertions (T-015, T-016, contract).
+- A4 (medium, wrong literal): T-022's D3 codes are the recorded full codes `action.rule.r03-g09.not-whole` and
+  `action.rule.r03-g09.unknownControl`, as D2's `action.rule.r03-g09.budgetExhausted`. The spec's `r03-g09.<x>`
+  is shorthand (Clarifications Q2 note).
+- A5 (medium, underspecified): the presenter's panel identifiers are fixed: `pw.choose-lens.<i>` ("Choose Lens
+  <i + 1>"), `pw.choose-dial.<dial>`, `pw.picked`, `pw.lens.<i>`, `pw.step-minus`, `pw.step-plus`, plus the
+  scaffold's `pw.commit`, `pw.moves`, `pw.status`, `pw.message` and `pw.guide.text`. pw-001 is solved by
+  `pw.choose-lens.0`, `pw.choose-dial.twist`, `pw.step-minus` twice, `pw.commit` (T-023, T-024, T-033, contract).
+- A6 (medium, consistency): §Compile and test plan lists every run-check name of tasks.md in task order (the
+  before and after records of steps 1 and 3, the D4/D5 app pass in step 3, step 7 after linking, the split Polar
+  regression and `api-final` in step 9). §Simulator matrix shows the two app passes.
+- A7 (low): convention on candidate lists. Linked products go with `project.yml` (T-030) and `RealCatalogTests` with
+  `registrations.json` (T-031), with no push between.
+- A8 (low): line anchors. AppModelTests' comment is 136–138. The linked-products round-three part is 1800–1818
+  (append after 1818).
+- A9 (low): T-025 uses Phase Prism's 20 fault-test names (`everyFaultCaseIsNamedOnce`, `<kind>F0aaF0bb`).
+- A10 (low): US2's dry run plans the id (the runner's nine standard scenarios, R03-G08-10 A21); the 141 are asserted
+  on the host.
+- A11 (low): Polar Waveglass hashes 84 files (74 tracked + 10 new; no tutorial file), not "about 85".
+- A12 (low): SC-003's memory bounds are iOS 27.2's (the isolated memory part).
+- A13 (low): `pp-manifest-after` records the digest compared with `pp-manifest-before`. The Phase Prism texts are
+  compared as normalized templates.
+- A14 (low): T-004 runs after T-003's simulator runs (one app lane), with `xcodegen-before` first.
+- A15 (low): D3's `counts` are keyed by the fault-kind texts. T-022's pw-001 end-move check names
+  `polar.twist [0, -1]`.
+- A16 (low): T-057 needs T-040 and T-046 too. T-032 names Phase Prism's candidate-era test names (`c8e420fd7`).
+  `build_catalog.py` writes the fixture copies.
+- A17 (low): D5 builds on `AppUITestSupport.swift`, and the contract lists T-017's helper set. Constitution row III
+  names thread ownership.
+- A18 (checked, no change):
+  - Test and environment names: `POLAR_WAVEGLASS_MEMORY_ISOLATED` (PolarWaveglassMemoryTests.swift:19, 111),
+    `TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`, `test_the_settings_have_no_presenter_run_and_no_package_part`
+    (test_scripts.py:6435). UI chunks `k4` … `n8` with `n9` unused; UI-A and UI-B split them correctly.
+  - Line anchors: `AppModelTests.swift:139`; RealCatalogTests registrations 217–232; `candidates` (registry 219);
+    project.yml 374–378.
+  - Package.swift: Polar's Experience targets lack `VisualCoreExperienceHost` (119–163).
+  - Polar code: the refusal order (Play 75–89); `tick: Int?` (222); `PolarCodes.codePrefix`; `qualityTier` and
+    `qualityTiers` 4; `probeValues`; `programOrder` 17; `LitFallbackReporting` (693); the 19 pins (68) and the
+    PIN_TABLE decoys (190, 268).
+  - Curriculum: digest field and facts of pw-001 … pw-005; the Failure end settings were recomputed.
+  - Phase Prism: `fail()` 485–505; tests 213–262 and 265–328; line counts.
+  - Ledger and scripts: the six open device tasks; CI halves a, b, c; the script failures quoted in the spec.
+  - Game identity: one mechanic and one shader signature, unchanged.
+  - Devices: none before ImplementationLock-100, D1 → D2 → D3, D3 stays on iPadOS 26.5.
+  - Money: no ads, tracking or store code.
+- A19 (prerequisite, 2026-12-22): R03-G09-09 was recorded pass after the analysis (`fed5b9bab`, ledger
+  2026-12-22T18:12:26Z), so T-001's prerequisite holds; spec "Prior completions" now says so.
+- Coverage: FR-001 T-030; FR-002 T-020, T-023, T-026; FR-003 T-020, T-030, T-032; FR-004 T-023, T-024, T-029;
+  FR-005 T-021, T-022, T-025, T-027; FR-006 T-031; FR-007 T-036; FR-008 T-028, T-036, T-037; FR-009 T-038; FR-010
+  T-039; FR-011 T-030, T-032 … T-034; FR-012 T-005 … T-019, T-043, T-047. SC-001 T-034; SC-002 T-027; SC-003
+  T-029; SC-004 T-037; SC-005 T-039; SC-006 T-013, T-014, T-019, T-034, T-039, T-042, T-043; SC-007 T-044; SC-008
+  T-040. 12/12 FR, 8/8 SC; no constitution conflict; one high finding (A1), fixed. Re-run after the amendments:
+  no blocker.

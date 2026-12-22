@@ -79,8 +79,10 @@
   `c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b`) and its certified witnesses (pw-001's is
   `lens0.twist −1` twice, budget 6; pw-002 `lens0.amplitude +1` twice; pw-003 … pw-005 one move); the 80 archived
   seeds of rows R03-G09-S001 … S080 (round3.md lines 10547 … 10626) and the cases F001 … F050 (lines 10631 … 10680)
-  verbatim; shared-kit tests use literal inputs and test-only games (`CounterGame`, a private counter core whose
-  non-solving commit is accepted and left open). No clock, no random source, no open-ended generation, no soak run.
+  verbatim; shared-kit tests use literal inputs and test-only games (D2, D3: the internal `CounterGame` of
+  `ArchivedScenarioChecksTests.swift` over literal manifests; D1: a private counter core in
+  `ScenarioScriptOpenTests.swift` whose non-solving commit is accepted and left open). No clock, no random source,
+  no open-ended generation, no soak run.
 - **Earlier games' bytes:** the eight earlier scenario manifests stay byte-identical; Phase Prism changes only
   `Scene/PhasePrismScenarios.swift` and `SceneTests/PhasePrismScenarioTests.swift`, and its package manifest only
   those two hashes; the other seven games change no package file; the sixteen app test files keep every test method
@@ -93,16 +95,18 @@
   - Plain `catch` on typed throws (CI compiler crash); loops, not nested closure literals, in test data (CI
     type-check); no mutating calls inside `#expect`.
   - The script tests take about 546 s for 1,350 tests against the 600 s run-check limit: run them alone (no
-    run-check, tick or other writer of `.autonomy/migration`, no agent `swift test`); split by `-k` if they near it
-    (T-050).
+    run-check, tick or other writer of `.autonomy/migration`, no agent `swift test`); split by `-k` into three parts
+    if they near it (T-041; 325 of the tests come from `scripts/tests/test_*.py` under `tool_tests_*` module names
+    and match no `__main__.` pattern).
   - Run-check names are unique per attempt; read `exit=` before any tick; never chain a tick after a run-check.
   - Long runs go in their own call with `run_in_background`, never a trailing `&`; no source edit while a chain
     compiles the working tree; verify-style runs never overlap; check `pgrep -fl xcodebuild` before a run.
   - `xcodegen generate` after every new app file (D4, D5, the Polar UI folder); a new UI test file ran 0 tests
     without it; read the build-for-testing step's status before any app-ui error.
-  - A new candidate needs the `RealCatalogTests` registrations list and `scripts/test_scripts.py`'s linked-products
-    list in the commit that edits `project.yml`; the synthetic candidate of `AppModelTests` moves to the next
-    unbuilt id; the opening-seed set waits for X-R03-G09.
+  - A new candidate needs `scripts/test_scripts.py`'s linked-products list in the commit that edits `project.yml`
+    (T-030) and the `RealCatalogTests` registrations list in the commit that edits `Catalog/registrations.json`
+    (T-031); nothing is pushed between T-030 and T-031; the synthetic candidate of `AppModelTests` moves to the
+    next unbuilt id; the opening-seed set waits for X-R03-G09.
   - A registration capability is at most 40 characters; the summary at most 300 (CatalogSearchTests in
     `real-catalog`); `build_catalog.py --check` is the last closing check.
   - The package-manifest row tests pass only after `--write` has created the stored manifest: write, then test.
@@ -155,14 +159,16 @@
   --only-testing PPP`) and `--name adopters-before-sim26` (`sim-26.5`, `g0910-adopters-before-sim26`) exit 0.
   Assert: the sorted `PROBE` lines and the test counts of each runtime are kept as T-013's references; `git status
   --short` empty. Fixture: seed 0, pp-001. Needs: T-001.
-- [ ] T-R03G0910-004 (lead) D4 and D5 reference (test names and counts before): `--name app-tests-before` (`grep -o
+- [ ] T-R03G0910-004 (lead) D4 and D5 reference (test names and counts before), after T-003's simulator runs end
+  (one app lane; `pgrep -fl xcodebuild` empty): `--name app-tests-before` (`grep -o
   -E 'func test[A-Za-z0-9_]+' APP16`) exit 0 with 64 lines (7 per candidate file, 1 per UI file); `--name
+  xcodegen-before` (`xcodegen generate`, the gitignored project rebuilt from HEAD) exit 0; `--name
   app-build-for-testing-before` (`APP --action build-for-testing --log-name pw-app-build-before`) exit 0; `--name
   app-unit-adopters-before` (`APP --action test-without-building --only-testing CAND8 --log-name
   pw-app-unit-before`) exit 0 with 56 tests; `--name app-ui-adopters-before-a` (`--only-testing UI-A --log-name
   pw-app-ui-before-a`) and `--name app-ui-adopters-before-b` (`UI-B`, `pw-app-ui-before-b`) exit 0 with 4 tests each
-  (one run-check per chunk key, `app-ui-before-<key>`, if a half nears 540 s). Assert: the listing and the three
-  counts are kept as T-019's references. Fixture: the integrated eight at their opening levels. Needs: T-001.
+  (one run-check per chunk key, `app-ui-adopters-before-<key>`, if a half nears 540 s). Assert: the listing and the
+  three counts are kept as T-019's references. Fixture: the integrated eight at their opening levels. Needs: T-001.
 
 ## Phase 2: Foundational — lifts D1 … D5 and their adoptions (blocks every Polar Waveglass install)
 
@@ -222,15 +228,19 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   `theFailureRowsEndOpenWithTheBudgetSpent` (213–262) calls `openFailureRows(manifest, moveControls:
   ["prism.phase", "prism.harmonic"], exhaustedCode: "action.rule.r03-g08.budgetExhausted")` and keeps the pp-001
   end-move check and `#expect(rows == 7, …)`; `theInjectionsAreRefusedWithTheirCodes` (265–328) calls
-  `injectionResults(manifest, counts:` zero tick 1, NaN 1, negative 1, excess 3`, judge:)` with PP's shapes and
+  `injectionResults(manifest, counts: ["invalid zero tick": 1, "NaN input payload": 1, "negative parameter": 1,
+  "excess object count": 3], judge:)` with PP's shapes and
   codes and keeps `#expect(cases == 8, …)`. Assert: every `@Test` name unchanged; every issue text byte-equal,
   either in the file or in D2/D3 (T-013 compares). Check: T-013. Needs: T-008.
 - [ ] T-R03G0910-013 (lead) Install T-011 and T-012 alone. `--name adopt-phase-prism-host` (`R3 --filter
   PhasePrism`) exit 0; `--name adopt-phase-prism-manifest-write` (`env UPDATE_SCENARIO_MANIFEST=1 R3 --filter
   PhasePrismScenario`) exit 0, then `--name adopt-phase-prism-manifest` (`git diff --exit-code --
-  Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`) exit 0 and its sha256 equal to
-  `pp-manifest-before`; `--name pp-scenario-texts-after` (T-003's grep over the test file and
-  `ArchivedScenarioChecks+Open.swift`) with every `@Test` name and issue text of the before output present; in
+  Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`) exit 0, then `--name pp-manifest-after` (T-002's
+  `shasum`) exit 0 with the digest of `pp-manifest-before`; `--name pp-scenario-texts-after` (T-003's grep over the
+  test file and
+  `ArchivedScenarioChecks+Open.swift`) with every `@Test` name of the before output present and every issue-text
+  template equal (string literals with each `\(…)` replaced by `<>`, compared as sets; T-007's tests pin each text
+  by literal); in
   parallel `--name adopt-phase-prism-sim27` (`PKG --destination sim-27.2 --result-name g0910-adopt-pp-sim27
   --only-testing PPP`) and `--name adopt-phase-prism-sim26` (`sim-26.5`, `g0910-adopt-pp-sim26`) exit 0 with test
   counts and sorted `PROBE` lines equal to T-003's; `--name adopt-phase-prism-package-delta` (`python3
@@ -251,8 +261,11 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   T-019. Needs: T-004.
 - [ ] T-R03G0910-016 [P] (agent G) The eight `Apps/VisualCore/Tests/Unit/<Game>CandidateTests.swift` adopt D4
   (`.integrated`): each of the 7 test methods keeps its name and becomes one call on the game's `Subject` (id,
-  action ids, schema, opening level, 141 scenarios, schema-1 example, fresh digest at seed 0). Assert (lead reads
-  the diff): `grep -o -E 'func test[A-Za-z0-9_]+'` over the eight files is unchanged; no other app file changes.
+  display name, X gate code, action ids, schema, opening level, 141 scenarios, schema-1 example, and the fresh
+  digest only where the file checks it today: Phase Prism; nil for the other seven; the catalog-flags check stays
+  off for Harmonic Helix, which has none). Assert (lead reads the diff): every assertion and message of the eight
+  files is kept, none added or dropped; `grep -o -E 'func test[A-Za-z0-9_]+'` over the eight files is unchanged;
+  no other app file changes.
   Check: T-019. Needs: T-015 (types; drafted against the contract).
 - [ ] T-R03G0910-017 [P] (agent H) `Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift` (new, D5): `enum PuzzlePanelUI`
   with `Panel` (prefix, tile id, status and message names) and the helper block of research R2 (`open`,
@@ -268,7 +281,8 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   test files); `--name app-build-for-testing-d45` (`APP --action build-for-testing --log-name pw-app-build-d45`)
   exit 0, its status read first; `--name app-unit-adopters` (`APP --action test-without-building --only-testing
   CAND8 --log-name pw-app-unit-d45`) exit 0 with 56 tests; `--name app-ui-adopters-a` (`UI-A`, `pw-app-ui-d45-a`)
-  and `--name app-ui-adopters-b` (`UI-B`, `pw-app-ui-d45-b`) exit 0 with 4 tests each; `--name app-tests-after`
+  and `--name app-ui-adopters-b` (`UI-B`, `pw-app-ui-d45-b`) exit 0 with 4 tests each (one run-check per chunk
+  key, `app-ui-adopters-<key>`, if a half nears 540 s); `--name app-tests-after`
   (T-004's grep) exit 0. Assert: the listing equals `app-tests-before` byte for byte and every count equals T-004's
   (SC-R03G0910-006). Needs: T-015 … T-018.
 
@@ -312,9 +326,12 @@ with no content shortfall; the host suite replays all 141 twice.
   seed 0 to its expected digests and outcome; `completion`, `full-playthrough` and the six iOS compatibility rows
   `level-solved` through C1 (`moveControls` the three dial controls, noun "move", `commitLast: true`,
   `#expect(rows == 6)`); the seven Failure rows through D2 (`exhaustedCode`
-  "action.rule.r03-g09.budgetExhausted", `#expect(rows == 7)`) plus the pw-001 end-move check (twist back to 2);
-  the injections through D3 (counts 1, 1, 1, 2; codes `action.out-of-range`, `r03-g09.not-whole`,
-  `r03-g09.unknownControl`; `#expect(cases == 8)`); `rejection` through C2 with research R3a's required codes and
+  "action.rule.r03-g09.budgetExhausted", `#expect(rows == 7)`) plus the pw-001 end-move check (the row on pw-001
+  ends on `polar.twist [0, -1]` refused, after six alternations of (f, f⁻¹) back to twist 2);
+  the injections through D3 (counts keyed by the fault-kind texts "invalid zero tick" 1, "NaN input payload" 1,
+  "negative parameter" 1, "excess object count" 2; recorded codes `action.out-of-range`,
+  `action.rule.r03-g09.not-whole`, `action.rule.r03-g09.unknownControl`; `#expect(cases == 8)`); `rejection`
+  through C2 with research R3a's required codes (full `action.rule.r03-g09.<reason>` texts) and
   left-out reasons (`budgetExhausted`, `levelEnded`, `staleTick`); manifest < 4 MiB; the committed file equals a
   regeneration, rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example restores to the fresh
   digest. Messages built as `String` first. Check: `host-scenarios` (T-027). Needs: T-009 (C1, C2, D2, D3).
@@ -322,7 +339,9 @@ with no content shortfall; the host suite replays all 141 twice.
   on the shared pieces unchanged (`LitEffectSlot<…, PolarWaveglassLitDrawing, …>` with B1's five frame steps and
   `probesAllowed`, `WarmProgramSet` over the 17 programs of `PolarWaveglassShaders.programOrder` warmed in `setup`,
   `TierSnapshotCache`, `LevelSceneCacheSlot` of `PolarSceneCache`, `PuzzleStatusMirror`, `PuzzlePanelScaffold`
-  prefix "pw." with lens and dial pickers as buttons and step − / +, `PuzzleSummaryText` prefix "Polar Waveglass.",
+  prefix "pw." with lens pickers `pw.choose-lens.<i>` ("Choose Lens <i + 1>"), dial pickers
+  `pw.choose-dial.<petals|amplitude|twist>`, the choice line `pw.picked`, lens readings `pw.lens.<i>` and step
+  buttons `pw.step-minus` / `pw.step-plus` (labelled buttons), `PuzzleSummaryText` prefix "Polar Waveglass.",
   `GuideTutorialState<PolarTutorial>`, `PuzzleGuideWiring`, `PuzzleMessenger.sendMoves`, `PuzzleCoreParts`
   `refusedCopy` / `index` / `presenterRefusal`, `CueLog`, `GuideCelebrationClock`, `PuzzleHintSearch`,
   `SingleViewHost.installInput` over `PolarWaveglassInputView`, `PolarWaveglassInputMap.refusalText`,
@@ -336,8 +355,9 @@ with no content shortfall; the host suite replays all 141 twice.
 - [ ] T-R03G0910-024 [P] [US1] (agent E) `PolarWaveglassShellTest.swift` (the kit with C6 `actionGap: 1`,
   `openingID` "pw-001", `nudge` `polar.twist [0, -1]` and `back` `[0, 1]`, `witness(n)` from the entry's `moves`
   plus `play.commit`, `win`) and `PolarWaveglassPresenterTests.swift` (write first, on the kits): prepare seed 0,
-  activate, one frame non-blank with the two backdrop probes "dark"; panel buttons choose lens 1 and the twist dial
-  and step − (digest changes as the core's); `PresenterChecks.moveAndBack`; the summary names level 1, its lens and
+  activate, one frame non-blank with the two backdrop probes "dark"; panel buttons `pw.choose-lens.0` ("Choose
+  Lens 1"), `pw.choose-dial.twist` and `pw.step-minus` (digest changes as the core's: `polar.twist [0, -1]`);
+  `PresenterChecks.moveAndBack`; the summary names level 1, its lens and
   dials, gate, shards, crests and moves left; tiers 0 … 3 keep the digest (`drawTier(lookCount:)`);
   `PresenterChecks.forcedLitFallback` (`failAfterBuildsForTesting`) keeps the digest, switches to
   `PolarWaveglassGeometryDrawing` and declares no probe; `failSetupForTesting` shows the failure view; deactivation
@@ -346,9 +366,11 @@ with no content shortfall; the host suite replays all 141 twice.
   `PolarWaveglassPresenterMemoryTests`: 12 open/close cycles through `PresenterChecks.memoryCycles`, growth under
   2 MiB, the bound applied only with `POLAR_WAVEGLASS_MEMORY_ISOLATED` (FR-R03G0910-004; SC-R03G0910-003). Fixture:
   seed 0, pw-001. Check: `sim27-presenter`, `sim26-presenter`, `memory` (T-029). Needs: T-023 (types).
-- [ ] T-R03G0910-025 [P] [US1] (agent F) `PolarWaveglassFaultTests.swift` on `FaultChecks` (kit `actionGap: 1`):
-  `shaderFallbackAndRetry`, `twoFingerRelease`, `keyboardHandoff` and one test per remaining GL-side fault kind of
-  F001 … F050 (context recreation, rapid pause and resume, memory warning mid-frame, rotation, tier change and the
+- [ ] T-R03G0910-025 [P] [US1] (agent F) `PolarWaveglassFaultTests.swift` on `FaultChecks` (kit `actionGap: 1`),
+  Phase Prism's 20 tests by name: `everyFaultCaseIsNamedOnce` and one `<kind>F0aaF0bb` test per GL-side fault
+  kind of F001 … F050 (`contextRecreationF001F026`, `rapidPauseResumeF002F027`, …, `shaderVariantFailureF013F038`,
+  `twoFingerReleaseF019F044`, `keyboardFocusF024F049`, `longProceduralSceneF025F050`; context recreation, rapid
+  pause and resume, memory warning mid-frame, rotation, tier change and the
   rest, as the archived cases name them), each named after its case ids, seed 0, digest unchanged and the drawing
   recovered or a typed failure shown (FR-R03G0910-005). Assert: no test sleeps or reads a clock; every case id
   F001 … F050 appears in exactly one test name or its list (`grep -o 'F0[0-9][0-9]'` count 50 distinct). Check:
@@ -387,17 +409,18 @@ with no content shortfall; the host suite replays all 141 twice.
   `[PolarWaveglassExperienceCore.schemaOneMigrationExample()]`, opening seed 0, the scenario manifest under `DEBUG
   || VISUALCORE_AUTOMATION`) and `candidates = [polarWaveglass].compactMap { $0 }`, `all` unchanged;
   `AppModelTests.swift` line 139: the synthetic candidate id moves from `r03-g09.polar-waveglass` to
-  `r03-g10.standing-wave-garden` and the comment of lines 135–137 names R03-G10 and "R03-G01 … R03-G09 were or are
+  `r03-g10.standing-wave-garden` and the comment of lines 136–138 names R03-G10 and "R03-G01 … R03-G09 were or are
   real candidates" (research R1); the opening-seed set stays unchanged (X-R03-G09's follow-through adds it); in the
-  same commit `scripts/test_scripts.py`'s linked-products list (lines 1808–1818) gains the three products with the
+  same commit `scripts/test_scripts.py`'s linked-products list (its round-three part, lines 1800–1818) gains,
+  after line 1818, the three products with the
   comment "Feature R03-G09-10: Polar Waveglass, a candidate until X-R03-G09." (FR-R03G0910-001, 003). Assert: `git
   grep -n 'r03-g09.polar-waveglass' Apps/VisualCore/Tests/Unit/AppModelTests.swift` finds nothing. Check: T-034.
   Needs: T-026, T-027 (manifest).
 - [ ] T-R03G0910-031 [US1] (lead) `Catalog/registrations.json` entry (capabilities each ≤ 40 characters,
   `quality_tiers` `level-0` … `level-3`, palette hex colours from `WaveglassLookTable.standard`, content
   {`catalog_sha256` the curriculum digest, `levels` 100}, manifest path, `permissions` [], summary ≤ 300
-  characters); `python3 scripts/build_catalog.py`; the two fixture copies under
-  `Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/` updated to match;
+  characters); `python3 scripts/build_catalog.py`, which also writes the byte-identical fixture copies under
+  `Packages/VisualCore/Tests/VisualCoreExperienceTests/Fixtures/Catalog/` (`FIXTURES`; commit them with the rest);
   `RealCatalogTests.swift` registrations list (lines 215–233, not the integrated list near line 80) gains
   `"r03-g09.polar-waveglass"` with the comment "R03-G09-10: a registered candidate until X-R03-G09."; `available`
   stays false (FR-R03G0910-006). `--name real-catalog` (`swift test --package-path Packages/VisualCore --filter
@@ -407,21 +430,28 @@ with no content shortfall; the host suite replays all 141 twice.
   with `Subject` `.candidate` (`r03-g09.polar-waveglass`, the core's 14 action ids, schema 2, opening `pw-001`,
   141 scenarios, the schema-1 example, the fresh digest at seed 0): not in `all`; in `candidates` with a manifest
   and the example, which restores to the fresh digest; `.refused(.notEntitled)` without the entitlement; available
-  count unchanged without `-vcCandidates`; seven test methods named as Phase Prism's (FR-R03G0910-011). Check:
+  count unchanged without `-vcCandidates`; seven test methods named as Phase Prism's candidate-era tests
+  (`c8e420fd7`: `test<Game>IsTheOnlyCandidateWithItsExampleAndOutsideAll`, …,
+  `testWithTheEntitlement<Game>Opens`) (FR-R03G0910-011). Check:
   `app-unit` (T-034). Needs: T-015.
 - [ ] T-R03G0910-033 [P] [US1] (agent H) `Apps/VisualCore/Tests/UI/PolarWaveglass/PolarWaveglassUITests.swift` on
   D5 with `Panel` prefix "pw.": launch `-vcCandidates -uitestEntitlement premium`, open Polar Waveglass by its tile
-  id, wait for the first-frame probe, solve pw-001 with panel buttons only (Lens 1, Twist, Step − twice, Check),
+  id, wait for the first-frame probe, solve pw-001 with panel buttons only (`pw.choose-lens.0` "Choose Lens 1",
+  `pw.choose-dial.twist`, `pw.step-minus` twice, `pw.commit`; each press counted by `pw.picked`, `pw.lens.0`,
+  `pw.moves` or the canvas summary, as Phase Prism's plan does),
   read "Solved", attach a screenshot; one test method (FR-R03G0910-011; research R8). Check: `app-ui` (T-034).
   Needs: T-017.
 - [ ] T-R03G0910-034 [US1] (lead) Install T-032, T-033; `release_check.py`: `"n9": ["PolarWaveglassUITests"]` in
   `UI_CHUNKS` and `"n9"` in `SERIAL_CHUNKS` (`grep -n '"n9"' scripts/release_check.py` empty before); `--name
   xcodegen-2` (`xcodegen generate`, the new UI folder) exit 0; `--name app-build-for-testing` (`APP --action
   build-for-testing --log-name pw-app-build`) exit 0; `--name app-unit` (`APP --action test-without-building
-  --only-testing VisualCoreTests/PolarWaveglassCandidateTests VisualCoreTests/AppModelTests --log-name
-  pw-app-unit`) exit 0 and `--name app-ui` (`--only-testing VisualCoreUITests/PolarWaveglassUITests --log-name
-  pw-app-ui`) exit 0. Assert: the build-for-testing status read before any test error; 7 Polar candidate tests ran;
-  the UI test ran (≥ 1 test, not 0) (SC-R03G0910-001). Needs: T-019, T-029, T-030, T-031, T-032, T-033.
+  --only-testing VisualCoreTests/PolarWaveglassCandidateTests VisualCoreTests/AppModelTests CAND8 --log-name
+  pw-app-unit`) exit 0 with 7 + the AppModelTests count + 56 tests (the eight adopters rerun with Polar Waveglass
+  registered, since their catalog assertions read `ExperienceRegistry.candidates`), `--name app-ui`
+  (`--only-testing VisualCoreUITests/PolarWaveglassUITests --log-name pw-app-ui`) exit 0 and `--name
+  app-ui-adopters-linked` (`UI-B`, `pw-app-ui-linked-b`; Phase Prism's tile now sits next to Polar's) exit 0 with
+  4 tests. Assert: the build-for-testing status read before any test error; 7 Polar candidate tests ran;
+  the UI test ran (≥ 1 test, not 0) (SC-R03G0910-001, 006). Needs: T-019, T-029, T-030, T-031, T-032, T-033.
 - [ ] T-R03G0910-035 [US2] (lead) Runner: `--name runner-plan` (`python3 scripts/verify_experiences.py --only
   r03-g09.polar-waveglass --runtime 27 --dry-run`) exit 0 with Polar Waveglass planned from its registration and
   manifest, and `--name content-audit` (`python3 scripts/verify_experiences.py --audits`) exit 0 with no shortfall,
@@ -438,8 +468,8 @@ with no content shortfall; the host suite replays all 141 twice.
   `docs/apps/polar-waveglass/package-manifest.json`) and its docstring; no regex change. `--name
   package-manifest-write` (`python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass
   --write`) exit 0; release-check step `package-manifest-r03-g09` after the R03-G08 pair; `--name package-manifest`
-  (the check without `--write`) exit 0 reporting about 85 files, the curriculum digest and 19 pins (FR-R03G0910-007,
-  008). Needs: T-029, T-034, T-027.
+  (the check without `--write`) exit 0 reporting 84 files (74 tracked today + 10 new), the curriculum digest and
+  19 pins (FR-R03G0910-007, 008). Needs: T-029, T-034, T-027.
 - [ ] T-R03G0910-037 [US3] (lead) `scripts/test_scripts.py`: `ROUND_THREE_SHADER_NAMES` gains the 19 names;
   `PolarWaveglassPackageManifestCheckTests(RoundThreePackageManifestChecks)` (the real `pins` table gives 19
   names; a foreign name `phase-prism-frame.frag` refused; the tuple label and the local `let pins` decoy not read;
@@ -482,8 +512,11 @@ with no content shortfall; the host suite replays all 141 twice.
 - [ ] T-R03G0910-041 (lead) `--name script-tests` (`python3 scripts/test_scripts.py`) exit 0, run alone (no
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test`). If T-028's and T-037's
   timings put the whole run near 560 s, run it instead as `--name script-tests-a` (`python3 scripts/test_scripts.py
-  -k '__main__.[A-L]*'`) and `--name script-tests-b` (`-k '__main__.[M-Z]*'`), each alone, and assert their "Ran N
-  tests" counts sum to at least 1,350 plus the new tests. Assert: the linked-products list names the three
+  -k '__main__.[A-L]*'`, 557 tests at `944998768`), `--name script-tests-b` (`-k '__main__.[M-Z]*'`, 468) and
+  `--name script-tests-c` (`-k 'tool_tests_*'`, 325: the classes `_collect_tool_tests` imports from
+  `scripts/tests/test_*.py`, whose ids start with their own module name), each alone, and assert their "Ran N
+  tests" counts sum exactly to the full suite's count (1,350 plus the new tests; the three patterns are disjoint
+  and cover every test). Assert: the linked-products list names the three
   products. Needs: T-028, T-030, T-037, T-039.
 - [ ] T-R03G0910-042 (lead) Regressions: Polar Waveglass's parts as their own run-checks after the last source
   change, `--name polar-waveglass-regression-host` (`python3 scripts/polar_waveglass_regression.py --only host`)
@@ -551,7 +584,7 @@ results only in the device campaign, never in this gate.
 
 - [ ] T-R03G0910-057 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
   is appended; before the record, `gh run list` shows the `ci` run of the last pushed commit (or a later one)
-  completed `success` (fix any failure first). Needs: T-047.
+  completed `success` (fix any failure first). Needs: T-040, T-046, T-047.
 - [ ] T-R03G0910-058 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
   closing check, after any `planning_index.py build`. Needs: T-057.
 - [ ] T-R03G0910-059 (lead) Seal and record R03-G09-10 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
@@ -567,12 +600,14 @@ results only in the device campaign, never in this gate.
 - US1/US2: T-020, T-021, T-022 drafted any time after their `Needs`; T-023 needs T-021's probe type; T-024 needs
   T-023; T-025 needs T-024; T-026 needs T-014, T-020, T-021, T-023; T-027 needs T-026, T-022; T-028 needs T-014;
   T-029 needs T-024 … T-028; T-030 needs T-027; T-031 → T-034; T-032 (needs T-015) and T-033 (needs T-017) →
-  T-034 (also needs T-019, T-029, T-030); T-035 needs T-027, T-031.
+  T-034 (also needs T-019, T-029, T-030; reruns the eight D4 adopters and UI-B with Polar registered); T-035
+  needs T-027, T-031.
 - US3: T-036 after the last Polar source change (T-029, T-034) → T-037. US4: T-038 any time → T-039 (needs T-036's
   release step and T-037). US5: T-040 after T-039.
-- Polish: T-041 → T-042; T-043 after T-013, T-014; T-044, T-045 after Phase 2 and US2; T-046 after T-037; T-047
-  after T-042 … T-045. Device and owner tasks wait for ImplementationLock-100 and block nothing here. T-047 →
-  T-057 → T-058 → T-059.
+- Polish: T-041 → T-042; T-043 after T-013, T-014; T-044, T-045 after Phase 2 and US2; T-046 after T-034, T-037;
+  T-047
+  after T-042 … T-045. Device and owner tasks wait for ImplementationLock-100 and block nothing here. T-040,
+  T-046, T-047 → T-057 → T-058 → T-059.
 - One writer per file: every shared file (`Package.swift`, `project.yml`, the registry, `AppModelTests.swift`,
   `RealCatalogTests.swift`, the catalog and its fixture copies, the scripts, the API baseline, every manifest and
   document) is the lead's; each agent's files are its alone; B and C never touch each other's Phase Prism file.
@@ -587,9 +622,9 @@ results only in the device campaign, never in this gate.
 - US1: T-024 and T-025 drafted while T-026 builds; sim-27.2 and sim-26.5 runs of T-029 in parallel, memory alone.
 - US2: T-022 drafted in wave 1 against D2/D3's contract; T-027 runs after T-014.
 - US3/US4: T-038 drafted in wave 1; T-036 and T-039 are lead steps in sequence.
-- Lead overlaps: T-003's and T-004's simulator baselines while wave 1 drafts; T-013's two runtimes in parallel;
-  T-028 while T-026 compiles nothing new; T-031 while app tests build. Verify-style runs never overlap; no source
-  edit while a run compiles the working tree; host runs never with a trailing `&`.
+- Lead overlaps: T-003's simulator baselines, then T-004's app baselines, while wave 1 drafts; T-013's two
+  runtimes in parallel; T-028 while T-026 compiles nothing new; T-031 while app tests build. Verify-style runs never
+  overlap; no source edit while a run compiles the working tree; host runs never with a trailing `&`.
 
 ## Implementation strategy
 

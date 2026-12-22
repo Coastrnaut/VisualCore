@@ -12,7 +12,7 @@ at commit `d0649bd17`. Everything not yet built is a proposal.
   `ExperienceRegistry.candidates` (empty today, `Apps/VisualCore/App/ExperienceRegistry.swift:219`; Phase Prism is
   integrated, `phasePrism` at lines 223–240); X-R03-G09's follow-through moves it to `all` and flips `available`.
 - **Finding:** `Apps/VisualCore/Tests/Unit/AppModelTests.swift:139` uses `r03-g09.polar-waveglass` as the synthetic,
-  unregistered debug candidate (comment lines 135–137). Once Polar Waveglass is registered that test would collide;
+  unregistered debug candidate (comment lines 136–138). Once Polar Waveglass is registered that test would collide;
   the synthetic id and its comment move to the next unregistered catalog row, `r03-g10.standing-wave-garden`
   (`Catalog/experiences.json`: premium, puzzle, order 60, `available` false; named by neither
   `Catalog/registrations.json`, `project.yml` nor the registry), as R03-G08-10 moved it (commit `c8e420fd7`).
@@ -258,7 +258,8 @@ play refusals), Polar's opening tick is `nil` (`PolarWaveglassPlay.tick: Int?`, 
   `let pins: [String: String] = GoldenManifest.alterationPins(…)` at line 268 (no `[` after `=`); `PIN_ENTRY` accepts
   `.` and `-`. So the row is an addition only. The script tests gain `PolarWaveglassPackageManifestCheckTests`
   (`RoundThreePackageManifestChecks`) with the 19 names in `ROUND_THREE_SHADER_NAMES` (line 10427), a foreign pin name
-  (`phase-prism-frame.frag`) refused and the local decoy not read. Tracked files today: 74; about 85 after this feature.
+  (`phase-prism-frame.frag`) refused and the local decoy not read. Tracked files today: 74; 84 after this feature
+  (10 new: 3 Scene, 2 Experience, 1 SceneTests, 3 ExperienceTests, the scenario manifest).
 - **Alternatives:** renaming the sealed R03-G09-09 table (edits a sealed test). Rejected.
 
 ## R6 Device rows (Clarifications Q4)
@@ -276,8 +277,9 @@ play refusals), Polar's opening tick is `nil` (`PolarWaveglassPlay.tick: Int?`, 
   `LitEffectSlot<…, PolarWaveglassLitDrawing, …>` with B1's five frame steps, `WarmProgramSet` over the 17 programs
   of `PolarWaveglassShaders.programOrder` (line 208), `TierSnapshotCache` of `PolarSceneSnapshot` keyed by level and
   setting (slot key adds selection, pending step, highlight and tier), `LevelSceneCacheSlot` of `PolarSceneCache`,
-  `PuzzleStatusMirror` with lens, gate, shard and crest rows, `PuzzlePanelScaffold` (prefix "pw."; rows: lens picker
-  and dial picker by buttons, step − and +), `PuzzleSummaryText` (prefix "Polar Waveglass."),
+  `PuzzleStatusMirror` with lens, gate, shard and crest rows, `PuzzlePanelScaffold` (prefix "pw."; rows: lens
+  pickers `pw.choose-lens.<i>`, dial pickers `pw.choose-dial.<dial>`, `pw.picked`, step `pw.step-minus` and
+  `pw.step-plus`, by buttons; contracts/api.md), `PuzzleSummaryText` (prefix "Polar Waveglass."),
   `GuideTutorialState<PolarTutorial>` (tutorial levels pw-001, pw-002, `PolarTutorial.tutorialLevels`),
   `PuzzleGuideWiring`, `PuzzleMessenger.sendMoves`, `PuzzleCoreParts.refusedCopy` / `index` / `presenterRefusal`,
   `CueLog`, `GuideCelebrationClock`, `PuzzleHintSearch`. Game parts: `PolarWaveglassInputView`
@@ -297,11 +299,11 @@ play refusals), Polar's opening tick is `nil` (`PolarWaveglassPlay.tick: Int?`, 
 ## R8 UI test
 
 - **Decision:** launch with `-vcCandidates -uitestEntitlement premium`, open Polar Waveglass by its tile id, wait for
-  the first-frame probe, solve pw-001 with panel buttons (lens 1 chosen, twist dial chosen, step − twice, Check; the
-  witness is `polar.twist [0, −1]` twice), read "Solved", on the D5 helper. A unit test (D4, `.candidate`) opens
-  without the entitlement (`.refused(.notEntitled)`) and finds it absent without `-vcCandidates`. UI chunk key `n9`:
-  unused (`scripts/release_check.py` `UI_CHUNKS` lines 333–401 end at `n8`; no `n9` in `scripts/`), added to
-  `UI_CHUNKS` and `SERIAL_CHUNKS` (line 405).
+  the first-frame probe, solve pw-001 with panel buttons (`pw.choose-lens.0` "Choose Lens 1",
+  `pw.choose-dial.twist`, `pw.step-minus` twice, `pw.commit`; the witness is `polar.twist [0, −1]` twice), read
+  "Solved", on the D5 helper. A unit test (D4, `.candidate`) opens without the entitlement (`.refused(.notEntitled)`)
+  and finds it absent without `-vcCandidates`. UI chunk key `n9`: unused (`scripts/release_check.py` `UI_CHUNKS` lines
+  333–401 end at `n8`; no `n9` in `scripts/`), added to `UI_CHUNKS` and `SERIAL_CHUNKS` (line 405).
 - **Rationale:** button taps, never segmented pickers or timed drags (R02-G21-09).
 
 ## R9 Fallback and resource caps

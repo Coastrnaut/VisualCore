@@ -51,7 +51,9 @@ extension ArchivedScenarioChecks {
     /// scenario is found, its last `counts[kind]` action entries are judged by `judge(kind, index, action)` (shape
     /// and expected result) and compared with their recorded results; a declared outcome is a problem. Issue texts are
     /// Phase Prism's word for word (research R2 D3). Returns the case count and the problems.
-    /// Callers: PP counts zero tick 1, NaN 1, negative 1, excess 3; PW 1, 1, 1, 2.
+    /// Callers (keys are the fault-kind texts of `ArchivedScenarioPlan.faultKind`): PP ["invalid zero tick": 1,
+    /// "NaN input payload": 1, "negative parameter": 1, "excess object count": 3]; PW the same with
+    /// "excess object count": 2.
     /// Cost: O(cases · entries). Deterministic.
     public static func injectionResults(_ manifest: ScenarioManifest, counts: [String: Int],
                                         judge: (_ kind: String, _ index: Int, _ action: ScriptedAction)
@@ -73,15 +75,18 @@ App test support (not package API; not in the baseline):
 // Apps/VisualCore/Tests/Unit/CandidateRegistrationChecks.swift (D4), VisualCoreTests target.
 @MainActor enum CandidateRegistrationChecks {
     enum State { case candidate, integrated }
-    struct Subject {                 // id text, core action ids, schema, opening level, scenario count, state,
-        let rawID: String            // the schema-1 example and the fresh digest at seed 0
+    struct Subject {                 // id text, display name, X gate code, core action ids, schema, opening level,
+        let rawID: String            // scenario count, state, the schema-1 example, the fresh digest at seed 0
+        let displayName: String      // "Phase Prism", in the messages ("<name> is integrated")
+        let gateCode: String         // "X-R03-G08", in the messages ("available since <gate>")
         let actionIDs: [String]
         let schemaVersion: Int
         let openingLevel: String
         let scenarioCount: Int
         let state: State
+        let checksCatalogFlags: Bool // false for Harmonic Helix only (its file has no flaggedAvailable check)
         let example: () -> MigrationExample?
-        let freshDigest: () async throws -> String
+        let freshDigest: (() async throws -> String)?   // nil: not checked (seven files today); PP and PW: checked
     }
     static func registration(_ subject: Subject, in test: XCTestCase) async throws
     static func scenarioManifest(_ subject: Subject, in test: XCTestCase) throws      // DEBUG only
@@ -89,9 +94,14 @@ App test support (not package API; not in the baseline):
     static func refusedWithoutEntitlement(_ subject: Subject, in test: XCTestCase) async throws
     static func opensWithEntitlement(_ subject: Subject, in test: XCTestCase) async throws
 }
+// Each adopter passes exactly the assertions its file holds today (analyze A3): a nil `freshDigest` skips the
+// fresh-digest check (seven files), `checksCatalogFlags` false skips the catalog-flags check (Harmonic Helix);
+// messages are built from `displayName` and `gateCode` word for word.
 // Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift (D5), VisualCoreUITests target.
-enum PuzzlePanelUI {
-    struct Panel { let prefix: String; let tileID: String; let statusName: String; let messageName: String }
+enum PuzzlePanelUI {                 // on AppUITestSupport.swift's `VC`, `waitFor`, `element`, `scrollCatalog`
+    struct Panel { let prefix: String; let tileID: String; let displayName: String; let statusName: String
+                   let messageName: String; let movesName: String; let pickedName: String; let guideTextID: String }
+    // also: controlsList, reveal, statusText, messageText, guideText, wait (T-017's list)
     static func open(_ panel: Panel, arguments: [String], file: StaticString, line: UInt) -> XCUIApplication
     static func waitForFirstFrame(_ app: XCUIApplication, file: StaticString, line: UInt)
     static func button(_ app: XCUIApplication, _ panel: Panel, _ name: String, file: StaticString, line: UInt)
@@ -183,6 +193,13 @@ public enum PolarWaveglassExperience {
 `play.commit`. Exact protocol members follow `ExperiencePresenter` as Phase Prism's presenter implements it; private
 helper names are the implementer's. No GLSL change; the 19 pinned sources are untouched.
 
+Panel identifiers (prefix "pw.", analyze A5): lens pickers `pw.choose-lens.<i>` ("Choose Lens <i + 1>"), dial
+pickers `pw.choose-dial.<petals|amplitude|twist>`, the choice line `pw.picked`, lens readings `pw.lens.<i>`, step
+buttons `pw.step-minus` and `pw.step-plus` (labelled buttons, never a segmented picker); from the shared
+`PuzzlePanelScaffold` `pw.commit`, `pw.moves`, `pw.status`, `pw.message`; the guide sentence `pw.guide.text`
+(`GuidePanelView`, prefix "pw"). pw-001's witness in the panel: `pw.choose-lens.0`, `pw.choose-dial.twist`,
+`pw.step-minus` twice, `pw.commit`.
+
 ## Scripts
 
 - `scripts/check_package_manifest.py`: one `EXPERIENCES` row `r03-g09.polar-waveglass` (research R5; `shader_table`
@@ -194,7 +211,8 @@ helper names are the implementer's. No GLSL change; the 19 pinned sources are un
   suites…), extra_runs=(("Presenter", "Fault"),), memory_suites=("Memory", "PresenterMemory"),
   experience="r03-g09.polar-waveglass", description=__doc__)`, dropping the explicit `parts=`, so the parts become
   host, sim27, sim26, memory, stills, package (Phase Prism's settings shape); docstring updated.
-- `scripts/test_scripts.py`: the linked-products list (line 1818) gains the three products with the comment
+- `scripts/test_scripts.py`: the linked-products list gains, after line 1818 (its round-three part, lines
+  1800–1818), the three products with the comment
   "Feature R03-G09-10: Polar Waveglass, a candidate until X-R03-G09."; `PolarWaveglassRegressionTests` gains
   `PRESENTER` and the package part and replaces `test_the_settings_have_no_presenter_run_and_no_package_part` with
   Phase Prism's settings test shape; `ROUND_THREE_SHADER_NAMES` gains the 19 names;

@@ -60,8 +60,8 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
     lifted into VisualCoreMath, Phase Prism adopting it), 14 saved states restored to pinned digests, 77 malformed
     saves refused with typed reasons, kept solutions and watching, 100 of 100 levels solved and kept offline, the
     largest honest save 51,747 bytes within the shared 65,536, and the privacy audit at 0 findings.
-  - R03-G09-09 (closing 2026-12-22, recorded before this feature is implemented): `PolarRegression` names each
-    catalog alteration, all 100 witnesses replayed and re-solved, 21 golden frames and 19 shader pins, 44 (class,
+  - R03-G09-09 (pass 2026-12-22, recorded at `fed5b9bab`): `PolarRegression` names each catalog alteration,
+    all 100 witnesses replayed and re-solved, 21 golden frames and 19 shader pins, 44 (class,
     tier) parity pairs within 2/255, quality tiers 0 … 3 on the core, the 12-checkpoint session transcript, 12
     open-close cycles (+49,152 bytes, no GPU part left, the isolated 16 MB bound), stills equal to 0/255 across both
     runtimes, R03-G09-09's lifts R1 (`moves(fromOutput:)`) and R2 (`GoldenFrameSuite.drawingProblems`, not
@@ -170,9 +170,11 @@ time, following R03-G08-10 and the owner's reuse ruling of 2026-12-03.
   `budgetExhausted` (pinned by the Failure analog), `levelEnded` (needs a solved level first) and `staleTick` (the
   engine stamps the step index). pw-001's witness facts: one lens, one gate at spoke 0 (window 78 … 82), no shard,
   budget 6, twist 2 → 0 by `polar.twist [0, −1]` twice, one solving setting; the UI test and C3 solve it so. Every
-  timing is in engine steps. Rejected: the shared `failOnFirstUnsolvedPair` or `spendAndFail` (both require
-  `level-failed`); marking a level impossible (changes the sealed curriculum); scenarios on the archived level numbers
-  (the checked restore refuses a locked level). Impact: FR-R03G0910-005, 011; SC-R03G0910-002.
+  timing is in engine steps. Codes written `r03-g09.<reason>` here are the play's and session's codes; the
+  manifest records them as `action.rule.r03-g09.<reason>`. Rejected: the shared `failOnFirstUnsolvedPair` or
+  `spendAndFail` (both require `level-failed`); marking a level impossible (changes the sealed curriculum); scenarios on
+  the archived level numbers (the checked restore refuses a locked level). Impact: FR-R03G0910-005, 011;
+  SC-R03G0910-002.
 - Q: Which snapshot example and scenario manifest does the candidate carry? → A: one schema-1 example on the shared
   `SchemaOneExampling` defaults (S4) in `Scene/PolarWaveglassSchemaExample.swift`: `PolarWaveglassExperienceCore`
   supplies the id `r03-g09.polar-waveglass`, the seed 0 and the payload `PolarProgress.fresh.encoded()` (the progress
@@ -260,7 +262,8 @@ and compares the digests it reaches with the manifest.
 **Why this priority**: it is the X gate's evidence path; without it X-R03-G09 cannot be recorded.
 
 **Independent Test**: the manifest loads, every scenario's entries are declared controls, and replaying the scenarios
-on the host reproduces every expected digest; a dry run of the runner lists every scenario for the id.
+on the host reproduces every expected digest; a dry run of the runner plans the id (its nine standard scenarios,
+R03-G08-10 A21), and the host suite asserts all 141.
 
 **Acceptance Scenarios**:
 
@@ -269,7 +272,7 @@ on the host reproduces every expected digest; a dry run of the runner lists ever
 2. **Given** each scenario, **When** it is replayed through the core from seed 0, **Then** it reaches its expected
    digest and outcome (`level-solved` for `completion` and `full-playthrough`, a typed refusal for `rejection`).
 3. **Given** the runner's dry run for `r03-g09.polar-waveglass`, **When** it plans, **Then** it finds the
-   registration, the manifest and every scenario, and the content audit finds no shortfall.
+   registration and the manifest and plans the experience, and the content audit finds no shortfall.
 
 ### User Story 3 - The package is accounted for by hash (Priority: P2)
 
@@ -507,9 +510,10 @@ The control panel (the shared `PuzzlePanelScaffold` with Polar Waveglass's rows,
 with their petals, amplitude and twist (fixed or adjustable), the gates with their windows, the shards and the move
 budget, a lens and dial picker, step buttons for the chosen dial, Undo, Redo, Restart, Check (commit), Hint, the level
 list, the guide and Watch; everything is reachable by touch alone and labelled for VoiceOver; text scales without
-clipping (E-12). Panel buttons are labelled buttons, never a segmented picker. The existing input view keeps its touch
-sweep, keys (Tab, C, G, S, arrows, ⌘Z, ⇧⌘Z, ⌘R, Space, 0) and accessibility elements (dials 100 + 10 i + d,
-crests 20 + c, gates 200 + g, shards 300 + s).
+clipping (E-12). Panel buttons are labelled buttons, never a segmented picker; their identifiers are fixed in
+contracts/api.md (`pw.choose-lens.<i>`, `pw.choose-dial.<dial>`, `pw.step-minus`, `pw.step-plus`, `pw.commit`). The
+existing input view keeps its touch sweep, keys (Tab, C, G, S, arrows, ⌘Z, ⇧⌘Z, ⌘R, Space, 0) and accessibility elements
+(dials 100 + 10 i + d, crests 20 + c, gates 200 + g, shards 300 + s).
 
 ### Limits
 
@@ -562,8 +566,8 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - **SC-R03G0910-002**: 141 of 141 scenarios reproduce their expected digests twice on the host; the regenerated
   manifest is byte-identical.
 - **SC-R03G0910-003**: The candidate's simulator runs on iOS 27.2 and 26.5 pass with zero live GL objects after
-  teardown, memory growth under 2 MiB over 12 open/close cycles, the isolated footprint within 16 MB, and the forced
-  fallback keeping the digest.
+  teardown and the forced fallback keeping the digest; on iOS 27.2 (the isolated memory part) memory growth stays
+  under 2 MiB over 12 open/close cycles and the footprint within 16 MB.
 - **SC-R03G0910-004**: The package manifest check passes on the committed tree and fails 3 of 3 planted differences
   (changed, missing, unlisted) by path.
 - **SC-R03G0910-005**: The device-row check passes with 8 rows and fails each planted defect by name; 6 of 6 open
