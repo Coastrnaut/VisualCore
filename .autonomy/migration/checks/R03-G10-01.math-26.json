@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/IntervalModesTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/IntervalModesTests",
+  "elapsed_seconds": 376.147,
+  "exit_code": 65,
+  "finished": "2026-12-22T21:17:37+00:00",
+  "gate": "R03-G10-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-01.math-26.log",
+  "log_sha256": "1250bdfc286e7f56ec691a65f3a1c9fa6f82e7a8b9301f1bb82b0e8068a6bdd3",
+  "name": "math-26",
+  "started": "2026-12-22T21:11:21+00:00",
+  "timed_out": false
+}

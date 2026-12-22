@@ -174,17 +174,17 @@
     StandingWaveGardenCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/IntervalModesTests`.
-- [ ] T-R03G1001-016 (lead) Add `StandingWaveGarden` to the round-three group `PhasePrism|PolarWaveglass` of the
+- [X] T-R03G1001-016 (lead) Add `StandingWaveGarden` to the round-three group `PhasePrism|PolarWaveglass` of the
   "ExperiencesRound03 host tests" matrix in `.github/workflows/ci.yml` (research G6) and run the covering command
   locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter
-  'PhasePrism|PolarWaveglass|StandingWaveGarden'` (split by suite if it would pass 540 s).
+  'PhasePrism|PolarWaveglass|StandingWaveGarden'` (split by suite if it would pass 540 s). — Verified 2026-12-22: ci.yml group c filter 'PhasePrism|PolarWaveglass|StandingWaveGarden'; check ci-mirror exit 0 in 236 s (every suite of the three games passed, no failure)
 - [X] T-R03G1001-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/StandingWaveGarden`. The shared helper's own `///` docs are proven by `api`. — Verified 2026-12-22: check documented-api exit 0 (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G1001-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).
-- [ ] T-R03G1001-019 Docs: update `docs/automatedtesting.md` (the new target, the shared helper and their commands)
-  and the README (the R03-G10 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1001-019 Docs: update `docs/automatedtesting.md` (the new target, the shared helper and their commands)
+  and the README (the R03-G10 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: README R03-G10 row and ExperiencesRound03 package row, docs/automatedtesting.md lesson and Last updated line; check docs exit 0
 - [ ] T-R03G1001-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`
   (split into the a/b/c parts if one run would pass 540 s).
 - [ ] T-R03G1001-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
