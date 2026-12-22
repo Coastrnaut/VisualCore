@@ -53,28 +53,28 @@
 
 ## Phase 2: Foundational (shared L1 and its adopter)
 
-- [ ] T-R03G0908-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreMathTests/RingTurnsHoldsTests.swift` (write
+- [X] T-R03G0908-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreMathTests/RingTurnsHoldsTests.swift` (write
   first): `RingTurns.holds(moves:sizes:distances:)` equals a breadth-first enumeration of exact-length ±1 walks on
   every product of up to 3 rings with sizes in {2, 3, 4, 5, 24} and moves 0 … 12 (each (position, moves) pair); no
   ring: true only for moves 0; false for moves < 0, counts that differ, a size below 2, a distance below 0 or above
   size / 2; the documented cases: ring 3 at distance 0 needs moves 0, 2, 3, 4, …(1 false); ring 4 at distance 1 needs
-  odd moves. Deterministic, no random source.
-- [ ] T-R03G0908-004 (lead) `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` per contracts/persistence.md:
+  odd moves. Deterministic, no random source. — Verified 2026-12-22: RingTurnsHoldsTests (4 tests, BFS over 54 ring lists, moves 0-12) pass in run-check l1-host-2 exit_code 0 (first attempt l1-host failed to compile: unqualified static members, fixed)
+- [X] T-R03G0908-004 (lead) `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` per contracts/persistence.md:
   `public static func holds(moves: Int, sizes: [Int], distances: [Int]) -> Bool` with `///` docs (range, cost O(rings),
-  the parity argument) and the file header updated (R03-G09-08 L1).
-- [ ] T-R03G0908-005 (lead) Install B; `--name l1-host` (`swift test --package-path Packages/VisualCore --filter
+  the parity argument) and the file header updated (R03-G09-08 L1). — Verified 2026-12-22: RingTurns.holds in VisualCoreMath with docs; l1-host-2 exit_code 0 (16 tests, 2 suites)
+- [X] T-R03G0908-005 (lead) Install B; `--name l1-host` (`swift test --package-path Packages/VisualCore --filter
   'RingTurns'`); `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented-math`
-  (`check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`).
-- [ ] T-R03G0908-006 (agent H) `PhasePrism/Core/PhasePrismPlay.swift`: the body of the private `reachable` becomes one
+  (`check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`). — Verified 2026-12-22: l1-host-2 exit_code 0; api-baseline exit_code 0 after --update (one added line); api-documented-math exit_code 0
+- [X] T-R03G0908-006 (agent H) `PhasePrism/Core/PhasePrismPlay.swift`: the body of the private `reachable` becomes one
   call of `RingTurns.holds` with the adjustable chambers (size 4, distance `RingTurns.distance(from: start, to: phase,
   count: 4)`) and adjustable packets (size |allowed|, distance between the start and saved harmonic indices); the packet
   distance over allowed-list indices as `dialSteps` measures it; the caller's `moves ≥ distance` check stays (holds
   re-checks it harmlessly); the no-variable behaviour unchanged; the `///` doc says it uses L1; nothing else in the file
-  changes.
-- [ ] T-R03G0908-007 (lead) Phase Prism unchanged: `--name adopter-prism` (`swift test --package-path
+  changes. — Verified 2026-12-22: PhasePrismPlay.reachable now one RingTurns.holds call (diff only in that body and its doc); adopter-prism exit_code 0
+- [X] T-R03G0908-007 (lead) Phase Prism unchanged: `--name adopter-prism` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PhasePrism(PlayRestore|Play|Save|ExperienceCore)Tests'`): every BFS proof,
   save fixture, pinned digest and refusal code as before, no test file changed; `check_package_manifest.py
-  --experience r03-g08.phase-prism --write` in the same commit, then `--name manifest-prism` (the check) exit 0.
+  --experience r03-g08.phase-prism --write` in the same commit, then `--name manifest-prism` (the check) exit 0. — Verified 2026-12-22: adopter-prism exit_code 0 (37 + 24 tests, no test file changed); manifest rewritten with --write, manifest-prism exit_code 0
 
 ## Phase 3: US1 — Come back to the same disk (P1) 🎯 MVP
 

@@ -449,20 +449,25 @@ extension PhasePrismPlay {
     /// The parity rule of the section comment, given `moves ≥ distance` and a setting whose values passed the range
     /// checks: (a) with no adjustable chamber and no adjustable packet only 0 moves; (b) an even excess
     /// `moves − distance`; (c) an odd excess only with an adjustable packet of 3 allowed harmonics whose ring distance
-    /// from its start harmonic is 1, or 0 with an excess of at least 3. Deterministic; cost O(chambers + packets ·
-    /// |allowed|).
+    /// from its start harmonic is 1, or 0 with an excess of at least 3. Decided by the shared `RingTurns.holds`
+    /// (R03-G09-08 L1) on one ring per adjustable variable: a chamber's ring of 4 phases and a packet's ring of
+    /// |allowed| harmonics, each at its `RingTurns.distance` from the start as `PhasePrismCrystal.dialSteps` measures
+    /// it, so `distance` (that sum, checked by the caller) is not read again. False when a harmonic is not in its
+    /// allowed list (the caller has already refused that). Deterministic; cost O(chambers + packets · |allowed|).
     private static func reachable(level: PhasePrismLevel, setting: PrismSetting, moves: Int,
                                   distance: Int) -> Bool {
-        let adjustable: Bool = level.chambers.contains { $0.adjustable } || level.packets.contains { $0.isAdjustable }
-        guard adjustable else { return moves == 0 }
-        let excess: Int = moves - distance
-        if excess % 2 == 0 { return true }
-        for (index, packet) in level.packets.enumerated() where packet.isAdjustable && packet.allowed.count == 3 {
-            guard let start = packet.allowed.firstIndex(of: packet.harmonic),
-                  let end = packet.allowed.firstIndex(of: setting.harmonics[index]) else { continue }
-            let ring: Int = RingTurns.distance(from: start, to: end, count: 3)
-            if ring == 1 || (ring == 0 && excess >= 3) { return true }
+        var sizes: [Int] = []
+        var distances: [Int] = []
+        for (index, chamber) in level.chambers.enumerated() where chamber.adjustable {
+            sizes.append(4)
+            distances.append(RingTurns.distance(from: chamber.phase, to: setting.phases[index], count: 4))
         }
-        return false
+        for (index, packet) in level.packets.enumerated() where packet.isAdjustable {
+            guard let start = packet.allowed.firstIndex(of: packet.harmonic),
+                  let end = packet.allowed.firstIndex(of: setting.harmonics[index]) else { return false }
+            sizes.append(packet.allowed.count)
+            distances.append(RingTurns.distance(from: start, to: end, count: packet.allowed.count))
+        }
+        return RingTurns.holds(moves: moves, sizes: sizes, distances: distances)
     }
 }

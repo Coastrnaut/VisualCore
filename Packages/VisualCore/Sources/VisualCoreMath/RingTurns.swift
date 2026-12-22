@@ -4,6 +4,10 @@
 // reuse ruling 2026-12-03): on a ring of `count` positions, the circular distance min(d, count − d) for
 // d = (to − from) mod count with a non-negative remainder, and the shorter-way plan of single ±1 turns, + on an exact
 // half and (+1, 0) when nothing moves. Exact integer arithmetic only; standard library only (no Foundation).
+//
+// R03-G09-08 T-R03G0908-004 (lift L1, specs/r03-g09-08-persistence-privacy-and-offline-pai/research.md D1):
+// ``holds(moves:sizes:distances:)``, the walk-parity rule that Phase Prism's restore check wrote privately and Polar
+// Waveglass's would copy — whether a product of independent rings is reached by an exact-length walk of ±1 turns.
 
 /// Shortest-way arithmetic on a ring of `count` positions 0 … count − 1, where a ±1 turn wraps modulo `count`.
 ///
@@ -116,5 +120,37 @@ extension RingTurns {
             for _ in 0..<turn.count { result.append((index: ring, delta: turn.delta)) }
         }
         return result
+    }
+
+    /// Whether independent rings of `sizes`, each at ring distance `distances[i]` from its start, are reached by a
+    /// walk of exactly `moves` single turns, each turn moving one ring by ±1 (wrapping).
+    ///
+    /// The rule: with no ring, only `moves` 0; otherwise, with d = Σ `distances`, `moves` ≥ d and the excess
+    /// `moves` − d either even, or odd with some ring of odd size c whose distance δ has c − 2δ ≤ excess. Why: a
+    /// walk of w turns on one ring of size c ends at distance δ ≤ w; on an even ring w − δ is always even (every
+    /// turn flips the position's parity), on an odd ring the long way round costs c − 2δ extra turns, which is odd;
+    /// any even excess is spent as +1/−1 pairs. Proven equal to a breadth-first walk enumeration by
+    /// `RingTurnsHoldsTests`.
+    ///
+    /// Range: `sizes` and `distances` of equal length, every size ≥ 2 and every distance in 0 … size / 2 (rounded
+    /// down); otherwise false, never a trap; a negative `moves` is false. Exact and deterministic; cost O(n) for n
+    /// rings, no allocation.
+    public static func holds(moves: Int, sizes: [Int], distances: [Int]) -> Bool {
+        guard moves >= 0, sizes.count == distances.count else { return false }
+        var total: Int = 0
+        for ring in 0..<sizes.count {
+            let size: Int = sizes[ring]
+            let distance: Int = distances[ring]
+            guard size >= 2, distance >= 0, distance <= size / 2 else { return false }
+            total += distance
+        }
+        if sizes.isEmpty { return moves == 0 }
+        guard moves >= total else { return false }
+        let excess: Int = moves - total
+        if excess % 2 == 0 { return true }
+        for ring in 0..<sizes.count where sizes[ring] % 2 == 1 && sizes[ring] - 2 * distances[ring] <= excess {
+            return true
+        }
+        return false
     }
 }
