@@ -530,29 +530,29 @@ with no content shortfall; the host suite replays all 141 twice.
   scripts/check_package_manifest.py --experience r03-g0N.<game>`) exit 0 with no rewrite, and `--name
   phase-prism-package` exit 0 as written in T-013. Assert: `git diff` of these eight manifests since T-002 touches
   only Phase Prism's two sha256 lines. Needs: T-013, T-014. — Verified 2026-12-22: helix-, ripple-, prism-, archipelago-, spires-, locksmith-, fountain- and phase-prism-package exit 0 with no rewrite (git status of docs/apps clean); git diff d4e13686f..HEAD of the eight manifests touches only Phase Prism's two sha256 lines (its two adopted scenario files)
-- [ ] T-R03G0910-044 (lead) `--name ci-local-a` (`R3 --filter
+- [X] T-R03G0910-044 (lead) `--name ci-local-a` (`R3 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`), `--name ci-local-b` (`R3 --filter
   'HarmonicHelix|PrismSymphony|RippleClockwork'`) and `--name ci-local-c` (`R3 --filter 'PhasePrism|PolarWaveglass'`)
   exit 0, each in its own foreground call; `--name vc-host-all` (`swift test --package-path Packages/VisualCore`)
   exit 0; `--name api-final` (`python3 scripts/check_public_api.py`) and `--name api-documented-final` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) exit 0 on the final tree (SC-R03G0910-007).
-  Needs: T-027, T-014, T-010.
-- [ ] T-R03G0910-045 (lead) VisualCore changed (D1 … D3): the seven-step reference regression in two chunks, `--name
+  Needs: T-027, T-014, T-010. — Verified 2026-12-22: ci-local-a, -b, -c exit 0 (each in its own run, Swift Testing all passed); vc-host-all exit 0; api-final and api-documented-final exit 0 on the final tree
+- [X] T-R03G0910-045 (lead) VisualCore changed (D1 … D3): the seven-step reference regression in two chunks, `--name
   reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`) and `--name reference-2` (`--only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`) exit 0. Needs: T-010.
+  projectm-reference-ios26`) exit 0. Needs: T-010. — Verified 2026-12-22: reference-1 (engine xcframework, projectM iOS sim build, clean) and reference-2 (ANGLE rendering iOS 27/26, projectM reference iOS 27/26) exit 0
 - [X] T-R03G0910-046 (lead) App rerun only if an app-linked source changed after T-034 (no rerun on an unchanged
   tree): `--name app-build-for-testing-2`, `app-unit-2`, `app-ui-2` as T-034 on sim-27.2 (iOS 26 app runs wait for
   X-R03-G09); otherwise record "unchanged since T-034" with the `git diff <commit>..HEAD -- Packages Apps
   project.yml` comparison in the tick. Needs: T-037. — Verified 2026-12-22: unchanged since T-034 — git diff 5e48511dd..HEAD -- Packages Apps project.yml is empty, and the working tree changes only Packages/VisualCore/README.md (documentation, not linked); no app rerun
-- [ ] T-R03G0910-047 (lead) Documents: `README.md` R03-G09 row and date (R03-G09-10: a registered premium candidate
+- [X] T-R03G0910-047 (lead) Documents: `README.md` R03-G09 row and date (R03-G09-10: a registered premium candidate
   until X-R03-G09, 141 scenarios, the package manifest with its file count and 19 pins, device rows PW-D1 … PW-D8
   pending; lifts D1 … D5); `Packages/VisualCore/README.md` (D1, D2, D3 and their adopters); `docs/automatedtesting.md`
   R03-G09-10 lesson (D1 … D5 and their byte-identical or name-identical adoption, the app-test-target helpers D4
   and D5, the synthetic candidate moved to `r03-g10.standing-wave-garden`, the script-test time) and its
   Last-updated line; `--name docs` (`python3 scripts/validate_docs.py`) and `--name docs-steering` (`python3
-  scripts/validate_autocreator.py`) exit 0 (FR-R03G0910-012). Needs: T-042 … T-045.
+  scripts/validate_autocreator.py`) exit 0 (FR-R03G0910-012). Needs: T-042 … T-045. — Verified 2026-12-22: README R03-G09 row (R03-G09-10 entry, packaging spec link) and totals (90 round-three game features); Packages/VisualCore/README.md D1 and D2/D3 with adopters; docs/automatedtesting.md R03-G09-10 lesson and Last-updated line; docs and docs-steering exit 0
 
 ## Phase 8: Device campaign (after ImplementationLock-100; not part of this gate's record)
 
