@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixScenario|RippleClockworkScenario|PrismSymphonyScenario|HarmonicArchipelagoScenario|ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario|PhasePrismScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixScenario|RippleClockworkScenario|PrismSymphonyScenario|HarmonicArchipelagoScenario|ColorAlchemySpiresScenario|GradientLocksmithScenario|BesselFountainScenario|PhasePrismScenario'",
+  "elapsed_seconds": 35.484,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:26:06+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.scenarios-before.log",
+  "log_sha256": "e4706a0199e1db866e2f4771e5298f682455cf1a9eef3f4524c483880cbef666",
+  "name": "scenarios-before",
+  "started": "2026-12-22T18:25:30+00:00",
+  "timed_out": false
+}

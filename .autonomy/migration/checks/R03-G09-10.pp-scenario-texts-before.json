@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "grep",
+    "-n",
+    "-E",
+    "@Test|#expect|Issue\\.record",
+    "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift"
+  ],
+  "command": "grep -n -E '@Test|#expect|Issue\\.record' Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift",
+  "elapsed_seconds": 0.003,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:26:06+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.pp-scenario-texts-before.log",
+  "log_sha256": "5b760a5371b396e1bf86c325d951a6f9a96eb552fc005aad40f0256dd2bb16e7",
+  "name": "pp-scenario-texts-before",
+  "started": "2026-12-22T18:26:06+00:00",
+  "timed_out": false
+}

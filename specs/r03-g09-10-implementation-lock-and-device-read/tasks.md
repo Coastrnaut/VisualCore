@@ -133,7 +133,7 @@
 
 ## Phase 1: Setup and baselines on the unchanged tree
 
-- [ ] T-R03G0910-001 (lead) Duplicate rule (spec "Rejecting this feature as a duplicate"): `git grep -n
+- [X] T-R03G0910-001 (lead) Duplicate rule (spec "Rejecting this feature as a duplicate"): `git grep -n
   polar-waveglass -- Catalog/registrations.json Apps/VisualCore/App project.yml` finds nothing and
   `ExperienceRegistry.candidates` is `[]`. `--name duplicate-check` (`test ! -e
   Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassPresenter.swift -a ! -e
@@ -145,13 +145,13 @@
   `QualityTierReading`) is declared with its contract signature; `--name api-before` (`python3
   scripts/check_public_api.py`) exit 0. Assert: the greps for the five new names are empty (on any hit stop and
   write the audit of the existing pieces instead); `python3 scripts/migration_ledger.py status` shows R03-G09-09
-  recorded pass. Fixture: none. Needs: nothing.
-- [ ] T-R03G0910-002 (lead) Host baseline and the D1 reference: `--name baseline` (the host build, `swift build
+  recorded pass. Fixture: none. Needs: nothing. — Verified 2026-12-22: duplicate-check and api-before exit_code 0; git grep of polar-waveglass in registrations, app and project.yml empty; the five lift names undeclared; candidates []; R03-G09-09 recorded pass
+- [X] T-R03G0910-002 (lead) Host baseline and the D1 reference: `--name baseline` (the host build, `swift build
   --build-tests --package-path Packages/ExperiencesRound03`) exit 0; `--name scenarios-before` (`R3 --filter EIGHT`,
   no write switch) exit 0 with the eight scenario suites passing and their test names listed in the log;
   `--name pp-manifest-before` (`shasum -a 256 Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`) exit 0,
   its digest kept as D1's byte-identity reference. Assert: `git status --short` is empty after the runs (no manifest
-  rewritten). Do not rerun on an unchanged commit. Fixture: the committed manifests. Needs: T-001.
+  rewritten). Do not rerun on an unchanged commit. Fixture: the committed manifests. Needs: T-001. — Verified 2026-12-22: baseline, scenarios-before (eight scenario suites passed), pp-manifest-before exit_code 0; git status showed no manifest change
 - [ ] T-R03G0910-003 (lead) D2 and D3 reference and Phase Prism's probes, while agents draft: `--name
   pp-scenario-texts-before` (`grep -n -E '@Test|#expect|Issue\.record'
   Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift`) exit 0, its output kept;

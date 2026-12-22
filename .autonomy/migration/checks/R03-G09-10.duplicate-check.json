@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "test",
+    "!",
+    "-e",
+    "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassPresenter.swift",
+    "-a",
+    "!",
+    "-e",
+    "Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json",
+    "-a",
+    "!",
+    "-e",
+    "docs/apps/polar-waveglass/package-manifest.json",
+    "-a",
+    "!",
+    "-e",
+    "docs/apps/polar-waveglass/device-rows.json"
+  ],
+  "command": "test '!' -e Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassPresenter.swift -a '!' -e Packages/ExperiencesRound03/PolarWaveglass/scenario-manifest.json -a '!' -e docs/apps/polar-waveglass/package-manifest.json -a '!' -e docs/apps/polar-waveglass/device-rows.json",
+  "elapsed_seconds": 0.006,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:24:30+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.duplicate-check.log",
+  "log_sha256": "4da554a54c766f7d5d52a2539f00254a18209e54aa6d7c7a40afddfd0a81dc02",
+  "name": "duplicate-check",
+  "started": "2026-12-22T18:24:30+00:00",
+  "timed_out": false
+}

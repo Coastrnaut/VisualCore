@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "shasum",
+    "-a",
+    "256",
+    "Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json"
+  ],
+  "command": "shasum -a 256 Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:26:06+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.pp-manifest-before.log",
+  "log_sha256": "e914804e74015c6e9a78bc21a24106e49edc379edb9788d9c63d54ef1f811355",
+  "name": "pp-manifest-before",
+  "started": "2026-12-22T18:26:06+00:00",
+  "timed_out": false
+}
