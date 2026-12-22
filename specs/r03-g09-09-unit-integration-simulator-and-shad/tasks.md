@@ -76,17 +76,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0909-001 (lead) Baseline: ExperiencesRound03 and VisualCore at R03-G09-08's recorded tests (record commit
+- [X] T-R03G0909-001 (lead) Baseline: ExperiencesRound03 and VisualCore at R03-G09-08's recorded tests (record commit
   b1fbbea08, last package change be24c78b0); do not rerun on an unchanged commit. Re-read research §0 and D11.
   Assert: `git diff b1fbbea08..HEAD -- Packages` is empty before the first edit. Check: none (read only). Needs:
-  nothing.
-- [ ] T-R03G0909-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassExperienceTests` gains
+  nothing. — Verified 2026-12-22: git diff b1fbbea08..HEAD -- Packages empty before the first edit.
+- [X] T-R03G0909-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PolarWaveglassExperienceTests` gains
   `resources: [.copy("Fixtures")]` (it has VisualCoreTestSupport and VisualCoreExperience already;
   `PolarWaveglassCore` already links VisualCoreExperience); seed `ExperienceTests/Fixtures/` with
   `golden-frames.json` and `session-transcript.json` at schema 1 and empty content (`{"frames": {}, "schema": 1}`,
   `{"checkpoints": [], "schema": 1}`) until generated. No other target changes. Expected: the package resolves and
   builds with tests. Assert: `git diff` of `Package.swift` touches only `PolarWaveglassExperienceTests`. Check:
-  `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0. Needs: T-001.
+  `--name host-build` (`swift build --build-tests --package-path Packages/ExperiencesRound03`) exit 0. Needs: T-001. — Verified 2026-12-22: host-build exit 0 (R03-G09-09.host-build); Package.swift diff touches only PolarWaveglassExperienceTests (resources Fixtures); fixtures seeded at schema 1.
 - [ ] T-R03G0909-003 (lead) Reuse check: every shared piece named in contracts/regression.md is declared with its
   R03-G02-09 … R03-G08-09 signature (`grep` in `Packages/VisualCore/Sources/VisualCoreExperience`,
   `VisualCoreTestSupport` and `Packages/VisualCoreRendering/Sources`), `ParityGrid.tierCases` and

@@ -158,7 +158,9 @@ let package = Package(
                                    // R03-G09-07: the shared guide pieces.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PolarWaveglass/ExperienceTests"),
+                    path: "PolarWaveglass/ExperienceTests",
+                    // R03-G09-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G08-01: Phase Prism's pure rule kernel on the shared quarter-turn optics.
         .target(name: "PhasePrismCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
