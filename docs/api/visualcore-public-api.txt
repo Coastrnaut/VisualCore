@@ -1962,6 +1962,7 @@ VisualCoreMath | enum | public enum BoundedStacks
 VisualCoreMath | enum | public enum ChordKind: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
+VisualCoreMath | enum | public enum CyclicOrder
 VisualCoreMath | enum | public enum CyclicProfile
 VisualCoreMath | enum | public enum DiskOverlap
 VisualCoreMath | enum | public enum DrumModes
@@ -2010,6 +2011,7 @@ VisualCoreMath | func | public func clipped(by h: HalfSpace) throws(PolytopeErro
 VisualCoreMath | func | public func column(of cell: Int) -> Int
 VisualCoreMath | func | public func columnCells(_ column: Int) -> [Int]
 VisualCoreMath | func | public func contains(_ cell: Int) -> Bool
+VisualCoreMath | func | public func contains(x: Int, y: Int) -> Bool
 VisualCoreMath | func | public func cross(_ b: Vec2) -> Double
 VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
 VisualCoreMath | func | public func denominator(layer: Int) -> Int
@@ -2039,6 +2041,7 @@ VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
 VisualCoreMath | func | public func meanAnomaly(at time: Double) -> Double
+VisualCoreMath | func | public func meetsSegment(from: (x: Int, y: Int), to: (x: Int, y: Int)) -> Bool?
 VisualCoreMath | func | public func minimumDistance(for camera: OrbitCamera) -> Double
 VisualCoreMath | func | public func minimumTurnRadius() -> Double
 VisualCoreMath | func | public func mix(_ b: Vec4, _ t: Double) -> Vec4
@@ -2047,6 +2050,7 @@ VisualCoreMath | func | public func numerator(layer: Int, lane: Int) -> Int
 VisualCoreMath | func | public func orbitCamera(at distance: Double, fovY: Double, near: Double, far: Double) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitBounds) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitViewBounds) -> OrbitCamera
+VisualCoreMath | func | public func overlaps(xRange: ClosedRange<Int>, yRange: ClosedRange<Int>) -> Bool
 VisualCoreMath | func | public func panned(by delta: Vec2) -> PlaneViewport
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: OrbitViewBounds) -> OrbitCamera
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: ViewBounds2D) -> Camera2D
@@ -2158,6 +2162,7 @@ VisualCoreMath | func | public static func hyperbolicAnomaly(meanAnomaly m: Doub
 VisualCoreMath | func | public static func kernelTick(sample k: Int, segments m: Int) -> Int64
 VisualCoreMath | func | public static func line(_ fields: [String]) -> String
 VisualCoreMath | func | public static func lookAt(eye: Vec3, target: Vec3, up: Vec3) -> Mat4
+VisualCoreMath | func | public static func match(count: Int, targets: Int, meets: (_ sample: Int, _ target: Int) -> Bool)
 VisualCoreMath | func | public static func meets(_ a: ClosedRange<Int>, _ b: ClosedRange<Int>) -> Bool
 VisualCoreMath | func | public static func minimal<Sample: Equatable>(_ samples: [Sample]) -> Int
 VisualCoreMath | func | public static func minimumPixelStep(mantissaBits: Int, magnitude: Double) -> Double
@@ -2248,6 +2253,7 @@ VisualCoreMath | init | public init(pitchLimit: Double, distanceRange: ClosedRan
 VisualCoreMath | init | public init(position: Vec3, direction: Vec3, right: Vec3, up: Vec3)
 VisualCoreMath | init | public init(segment: Int, capsule: Int)
 VisualCoreMath | init | public init(sourceAngularRadius: Double, occluderAngularRadius: Double, separation: Double,
+VisualCoreMath | init | public init(start: Int?, samples: [Int], best: Int)
 VisualCoreMath | init | public init(start: PlaneFraming, stops: [Stop], flightDuration: Double, reduceMotion: Bool)
 VisualCoreMath | init | public init(startTime: Double = 0, step: Double, tick: Int = 0) throws(OrbitError)
 VisualCoreMath | init | public init(target: Vec3 = .zero, distance: Double = 5, yaw: Double = 0, pitch: Double = 0,
@@ -2266,6 +2272,7 @@ VisualCoreMath | init | public init?(parents: [Int?], signs: [Int])
 VisualCoreMath | init | public init?(point: Vec3, normal: Vec3)
 VisualCoreMath | init | public init?(rows: Int, columns: Int)
 VisualCoreMath | init | public init?(semiMajorAxis: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
+VisualCoreMath | init | public init?(xLo: Int, xHi: Int, yLo: Int, yHi: Int)
 VisualCoreMath | let | public let a: GridPoint
 VisualCoreMath | let | public let a: Int32
 VisualCoreMath | let | public let a: Vec3
@@ -2277,6 +2284,7 @@ VisualCoreMath | let | public let ascendingNode: Double
 VisualCoreMath | let | public let b: GridPoint
 VisualCoreMath | let | public let b: Int32
 VisualCoreMath | let | public let b: Vec3
+VisualCoreMath | let | public let best: Int
 VisualCoreMath | let | public let c: Int32
 VisualCoreMath | let | public let capsule: Int
 VisualCoreMath | let | public let center: Vec2
@@ -2339,6 +2347,7 @@ VisualCoreMath | let | public let rawValue: Int
 VisualCoreMath | let | public let reduceMotion: Bool
 VisualCoreMath | let | public let right: Vec3
 VisualCoreMath | let | public let rows: Int
+VisualCoreMath | let | public let samples: [Int]
 VisualCoreMath | let | public let samplesPerSpan: Int
 VisualCoreMath | let | public let second: Int
 VisualCoreMath | let | public let segment: Int
@@ -2350,6 +2359,7 @@ VisualCoreMath | let | public let signs: [Int]
 VisualCoreMath | let | public let size: Vec2
 VisualCoreMath | let | public let sourceAngularRadius: Double
 VisualCoreMath | let | public let span: Double
+VisualCoreMath | let | public let start: Int?
 VisualCoreMath | let | public let start: PlaneFraming
 VisualCoreMath | let | public let startTime: Double
 VisualCoreMath | let | public let step: Double
@@ -2368,10 +2378,14 @@ VisualCoreMath | let | public let x: Int
 VisualCoreMath | let | public let x: Int128
 VisualCoreMath | let | public let x: Int64
 VisualCoreMath | let | public let x: [Harmonic]
+VisualCoreMath | let | public let xHi: Int
+VisualCoreMath | let | public let xLo: Int
 VisualCoreMath | let | public let y: Int
 VisualCoreMath | let | public let y: Int128
 VisualCoreMath | let | public let y: Int64
 VisualCoreMath | let | public let y: [Harmonic]
+VisualCoreMath | let | public let yHi: Int
+VisualCoreMath | let | public let yLo: Int
 VisualCoreMath | let | public let z: Int
 VisualCoreMath | let | public let z: Int128
 VisualCoreMath | let | public let z: Int64
@@ -2379,6 +2393,7 @@ VisualCoreMath | let | public let z: [Harmonic]
 VisualCoreMath | let | public static let all: [HueStep]
 VisualCoreMath | let | public static let amplitudeRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let coefficientLimit: Int64
+VisualCoreMath | let | public static let coordinateLimit: Int
 VisualCoreMath | let | public static let count: Int
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
 VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
@@ -2435,6 +2450,7 @@ VisualCoreMath | struct | public struct CourseCapsule: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseSphere: Sendable, Hashable
+VisualCoreMath | struct | public struct CyclicOrderMatch: Sendable, Hashable
 VisualCoreMath | struct | public struct DriveTree: Sendable, Hashable
 VisualCoreMath | struct | public struct DrumTerm: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct EclipseBody: Sendable, Equatable
@@ -2443,6 +2459,7 @@ VisualCoreMath | struct | public struct ExactPolytope: Sendable, Equatable
 VisualCoreMath | struct | public struct Face: Sendable, Equatable
 VisualCoreMath | struct | public struct FramingFlight: Sendable, Equatable
 VisualCoreMath | struct | public struct GaussianInt: Hashable, Sendable, Codable
+VisualCoreMath | struct | public struct GridBox2: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct GridPoint: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HalfSpace: Sendable, Equatable, Hashable
 VisualCoreMath | struct | public struct Harmonic: Sendable, Equatable

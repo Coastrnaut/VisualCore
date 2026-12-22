@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GridBox2Tests|CyclicOrderTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'GridBox2Tests|CyclicOrderTests'",
+  "elapsed_seconds": 26.434,
+  "exit_code": 0,
+  "finished": "2026-12-22T21:58:12+00:00",
+  "gate": "R03-G11-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-01.host-math.log",
+  "log_sha256": "281da4eba172a8ac54f6467360764dcd82fa4841987d554c4e90e672d2863d08",
+  "name": "host-math",
+  "started": "2026-12-22T21:57:46+00:00",
+  "timed_out": false
+}

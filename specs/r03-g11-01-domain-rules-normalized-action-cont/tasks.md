@@ -45,7 +45,7 @@
 
 ## Phase 2: Foundational — the shared box and cyclic order (blocks every story)
 
-- [ ] T-R03G1101-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/GridBox2Tests.swift`
+- [X] T-R03G1101-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/GridBox2Tests.swift`
   (agent A, Swift Testing):
   - `init?` refuses lo > hi on either axis and any value beyond ±2^30; `Codable` round-trips and refuses a bad box;
   - `contains` and `overlaps` are inclusive on every side, against brute force over a 9 × 9 grid;
@@ -53,20 +53,20 @@
     computed in the test with integer fractions) for every segment between two points of the grid −4 … 4 against
     6 fixed boxes (a point box, a line box, boxes touching the grid's edge); corner and edge touches meet; a
     degenerate segment equals `contains`; nil when an end is beyond ±2^30; 500 longer segments from the test's linear
-    congruential sequence (seed 1) within ±512 against the same reference.
-- [ ] T-R03G1101-004 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicOrderTests.swift`
+    congruential sequence (seed 1) within ±512 against the same reference. — Verified 2026-12-22: GridBox2Tests (10 tests: init refusals, Codable, contains/overlaps vs enumeration, meetsSegment vs exact Liang-Barsky reference over 6,561 segments x 6 boxes and 500 LCG segments) in R03-G11-01.host-math exit 0 (15 tests in 2 suites passed)
+- [X] T-R03G1101-004 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicOrderTests.swift`
   (agent A): for every count 1 … 8, every target count 0 … 4 and every predicate table from the linear congruential
   sequence (seed 1, 300 tables), `match` equals brute force over every start and every increasing choice of distinct
   samples (first start in sample order, its samples, the best count); targets 0 gives start 0 and best 0; targets >
-  count never succeeds; a reversed target list on a loop of 24 samples matches only when the samples run that way.
-- [ ] T-R03G1101-005 Write `Packages/VisualCore/Sources/VisualCoreMath/GridBox2.swift` and `CyclicOrder.swift`
+  count never succeeds; a reversed target list on a loop of 24 samples matches only when the samples run that way. — Verified 2026-12-22: CyclicOrderTests (5 tests: brute force over count 1-8, targets 0-4, 300 LCG tables; edge cases; reversed list on 24 samples) in R03-G11-01.host-math exit 0
+- [X] T-R03G1101-005 Write `Packages/VisualCore/Sources/VisualCoreMath/GridBox2.swift` and `CyclicOrder.swift`
   (agent A) following the contract, every declaration with `///` docs giving range, cost and determinism; integers
   only; no import beyond the module. Check first that the names `GridBox2`, `CyclicOrder` and `CyclicOrderMatch` are
   unused in VisualCore. Evidence: `--name host-math -- swift test --package-path Packages/VisualCore --filter
-  'GridBox2Tests|CyclicOrderTests'`.
-- [ ] T-R03G1101-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  'GridBox2Tests|CyclicOrderTests'`. — Verified 2026-12-22: R03-G11-01.host-math exit 0 (15 tests in 2 suites); integers only, no import, names unused before
+- [X] T-R03G1101-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `GridBox2`, `CyclicOrder` and `CyclicOrderMatch`
-  declarations) and add their rows and a paragraph to `Packages/VisualCore/README.md`.
+  declarations) and add their rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-22: baseline +17 lines, GridBox2, CyclicOrder and CyclicOrderMatch only; R03-G11-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned loop (P1) 🎯
 
