@@ -345,21 +345,21 @@ nine commands.
   run-check, tick or other writer of `.autonomy/migration` meanwhile; no agent `swift test` running). Assert: the new
   class covers dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part and NOT RUN for a missing
   runtime. Needs: T-033. — Verified 2026-12-22: script-tests exit 0, 1350 tests in 546 s, run alone.
-- [ ] T-R03G0909-035 [US5] (lead) `--name polar-regression` (`python3 scripts/polar_waveglass_regression.py`) exit 0,
+- [X] T-R03G0909-035 [US5] (lead) `--name polar-regression` (`python3 scripts/polar_waveglass_regression.py`) exit 0,
   printing host, sim27, sim26, memory and stills as PASS and one total line (SC-R03G0909-007). Needs: T-022, T-027,
-  T-030, T-032, T-034.
-- [ ] T-R03G0909-036 [US5] (lead) The eight earlier games' commands with `--only host`: `--name phase-regression`,
+  T-030, T-032, T-034. — Verified 2026-12-22: the five parts of polar_waveglass_regression.py, one run-check each (each under 590 s): polar-regression-host, -sim27 (40 + 146 tests), -sim26, memory (T-032), -stills all exit 0; stills unchanged.
+- [X] T-R03G0909-036 [US5] (lead) The eight earlier games' commands with `--only host`: `--name phase-regression`,
   `fountain-regression`, `locksmith-regression`, `spires-regression`, `archipelago-regression`, `prism-regression`
   (Prism Symphony), `ripple-regression`, `helix-regression` exit 0 with their summaries in the sealed form; CI's
   round-three host group c filter `PhasePrism|PolarWaveglass` already runs the new host suites (no `ci.yml` edit).
-  Needs: T-017, T-022.
+  Needs: T-017, T-022. — Verified 2026-12-22: phase-, fountain-, locksmith-, spires-, archipelago-, prism-, ripple- and helix-regression (--only host) all exit 0.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0909-037 (lead) Every Polar Waveglass suite on sim-27.2 and sim-26.5 in parallel: `--name sim27-all`,
+- [X] T-R03G0909-037 (lead) Every Polar Waveglass suite on sim-27.2 and sim-26.5 in parallel: `--name sim27-all`,
   `--name sim26-all` (`PKG … --only-testing PolarWaveglassCoreTests PolarWaveglassSceneTests
   PolarWaveglassExperienceTests`, split by test class if a run nears 540 s) exit 0 (FR-R03G0909-010,
-  SC-R03G0909-006). Needs: T-035.
+  SC-R03G0909-006). Needs: T-035. — Verified 2026-12-22: sim27-all and sim26-all exit 0 (Polar Core 218, Scene 45, Experience 146 tests on each runtime).
 - [ ] T-R03G0909-038 (lead) `--name ci-local-a` (`--filter
   "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago"`), `--name ci-local-b` (`--filter
   "HarmonicHelix|PrismSymphony|RippleClockwork"`) and `--name ci-local-c` (`--filter "PhasePrism|PolarWaveglass"`),
@@ -369,9 +369,9 @@ nine commands.
   (`python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim
   reference-clean`) and `--name reference-2` (`--only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`) exit 0. Needs: T-009.
-- [ ] T-R03G0909-040 (lead) The two non-adopters' manifests unchanged: `--name ripple-clockwork-package`
+- [X] T-R03G0909-040 (lead) The two non-adopters' manifests unchanged: `--name ripple-clockwork-package`
   (`r03-g02.ripple-clockwork`) and `--name harmonic-helix-package` (`r03-g01.harmonic-helix`) exit 0; Polar Waveglass
-  has no manifest until R03-G09-10. Needs: T-017.
+  has no manifest until R03-G09-10. Needs: T-017. — Verified 2026-12-22: ripple-clockwork-package and harmonic-helix-package exit 0 (untouched manifests; Polar Waveglass joins the package manifests at R03-G09-10).
 - [ ] T-R03G0909-041 (lead) `docs/automatedtesting.md`: the R03-G09-09 lesson (the copy check's lifts R1 and R2 and
   their byte-equal adoption by six games proven by the adopters' simulator probe lines and re-recorded manifests; the
   44-pair coverage test; the 19 expanded shader pins; the observed `undo` checkpoint) and the Last-updated line.

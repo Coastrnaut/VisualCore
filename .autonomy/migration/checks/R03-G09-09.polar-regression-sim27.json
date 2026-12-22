@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/polar_waveglass_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/polar_waveglass_regression.py --only sim27",
+  "elapsed_seconds": 342.698,
+  "exit_code": 0,
+  "finished": "2026-12-22T16:42:49+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.polar-regression-sim27.log",
+  "log_sha256": "6d169324cbc5c741ee18832a20485c7baae70d42514f9f632abd8677f751ad26",
+  "name": "polar-regression-sim27",
+  "started": "2026-12-22T16:37:06+00:00",
+  "timed_out": false
+}
