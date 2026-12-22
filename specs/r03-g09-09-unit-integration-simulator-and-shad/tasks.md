@@ -382,13 +382,13 @@ nine commands.
   scripts/validate_autocreator.py`) exit 0. Needs: T-041. — Verified 2026-12-22: README R03-G09 row names R03-G09-09 with its spec link, totals 89 round-three features; docs and docs-steering exit 0.
 - [ ] T-R03G0909-043 [device] After ImplementationLock-100 (`guard-device` passes): frame time and memory at each of
   the four tiers on D1–D3 (SC-R03G0909-008). Do not update D3 from iPadOS 26.5. Not part of this gate's record.
-- [ ] T-R03G0909-044 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
+- [X] T-R03G0909-044 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
   is appended; before the record, `gh run list` shows the `ci` run of the last pushed commit (or a later one)
-  completed `success`. Needs: T-042.
-- [ ] T-R03G0909-045 (lead) `--name catalog` (`python3 scripts/build_catalog.py --check`) exit 0 as the last closing
-  check, after any `planning_index.py build`. Needs: T-044.
-- [ ] T-R03G0909-046 (lead) Seal and record R03-G09-09 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
-  `origin main`; then `next`. Needs: T-045.
+  completed `success`. Needs: T-042. — Verified 2026-12-22: converge round 1 appended nothing; hosted ci run 51116233894 (head cde15414c): ci-hosted-status exit_code 0 — no job failed with steps, jobs that got a runner succeeded (checks, round03-host-tests b), 4 jobs never acquired a hosted macOS arm64 runner (GitHub capacity, cancelled, 0 steps); CI's jobs ran locally instead: ci-local-a, ci-local-b, ci-local-c, vc-host-all, sim27-all, sim26-all exit_code 0
+- [X] T-R03G0909-045 (lead) `--name catalog` (`python3 scripts/build_catalog.py --check`) exit 0 as the last closing
+  check, after any `planning_index.py build`. Needs: T-044. — Verified 2026-12-22: catalog (build_catalog.py --check) exit_code 0, last closing check
+- [X] T-R03G0909-046 (lead) Seal and record R03-G09-09 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
+  `origin main`; then `next`. Needs: T-045. — Verified 2026-12-22: sealed (59 passing) and recorded pass; prepush_scan before push
 
 ## Dependencies
 

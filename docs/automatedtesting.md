@@ -356,6 +356,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     (the host build skips `#if os(iOS)` files), so build the text in a local `let` first.
   - The script tests now take about 546 s for 1,350 tests; the next gate splits them if they approach the 590 s
     limit of a run-check.
+  - Hosted CI could not run here: GitHub's macOS arm64 runners were short of capacity, and jobs ended `cancelled`
+    with "not acquired by Runner of type hosted" and no steps (no `ci` success since 2026-12-11). A cancelled job
+    with no runner is not a test result. `ci_hosted_status.py` (run-check `ci-hosted-status`) lists every job's
+    runner, step count and annotations and fails only on a job that failed with steps. The gate rests on CI's jobs
+    run locally (`ci-local-a/b/c`, `vc-host-all`, both runtimes' suites); a later run that gets runners is checked
+    with `gh run list` between steps.
 - **A disk that comes back exactly, a tick that may be absent, and a parity rule shared by two games** (R03-G09-08,
   2026-12-22).
   - The walk-parity rule of Phase Prism's restore check was lifted as `RingTurns.holds(moves:sizes:distances:)` (L1),

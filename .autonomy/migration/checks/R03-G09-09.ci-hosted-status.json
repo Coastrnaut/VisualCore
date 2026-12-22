@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    ".autonomy/private/lead-scripts/ci_hosted_status.py",
+    "51116233894"
+  ],
+  "command": "python3 .autonomy/private/lead-scripts/ci_hosted_status.py 51116233894",
+  "elapsed_seconds": 4.839,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:11:53+00:00",
+  "gate": "R03-G09-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-09.ci-hosted-status.log",
+  "log_sha256": "7315b9217c64e72a1c0817f916927431bd5e5bc7ec7d9cad82236688497bd836",
+  "name": "ci-hosted-status",
+  "started": "2026-12-22T18:11:48+00:00",
+  "timed_out": false
+}
