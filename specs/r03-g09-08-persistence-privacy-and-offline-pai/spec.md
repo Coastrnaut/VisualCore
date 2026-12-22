@@ -122,7 +122,7 @@ Prism's R03-G08-08 decisions where the game does not differ):
   allowed list (so a one-value list keeps its only value); each twist in 0 … 23, and a twist that is not adjustable at
   its start value. Every such setting is reachable (each dial wraps on its own ring). Anything else is an invalid play.
   Rejected: accepting a setting the rules cannot reach. Impact: FR-002; counterexample 2.
-- **Valid moves (proposal; the exact closed form is the plan's, checked by an exhaustive search on small levels).**
+- **Valid moves (closed form: Session 2026-12-22, question 1).**
   0 ≤ moves ≤ budget and moves ≥ d = `dialSteps(start, setting)`. The excess moves − d is even, or it is odd and some
   adjustable dial with an odd ring (an allowed list of 3) can absorb it: going the long way round that dial costs its
   ring size minus twice its own distance more, so an odd excess needs moves ≥ d + min (c − 2δ) over such dials. With
@@ -144,12 +144,12 @@ Prism's R03-G08-08 decisions where the game does not differ):
   kept and screened by the shared `KeptSolutions`. Honest traces hold at most 14 steps + 1 commit = 15 actions in this
   catalog; a trace above the shared bound of 64 is dropped on restore. `moves` is the winning state's moves.
   Impact: FR-005, FR-006, FR-011.
-- **Save size limit (proposal, measured exactly by a test).** The shared default of 65,536 bytes holds Polar
-  Waveglass: the largest honest save keeps 100 solutions each spending its full budget with the longest control name
-  of its level (745 steps and 100 commits), 52,775 bytes of kept solutions by a count over the catalog, plus the
-  progress of 100 solved levels and one play, an estimated 57,000 bytes in all. Polar Waveglass declares no
-  `maxSaveBytes`. Rejected: a larger per-game limit (a larger limit only widens what a damaged file may hold; the
-  margin is about 8 KB). Impact: FR-011; SC-006.
+- **Save size limit (Session 2026-12-22, question 5; measured exactly by a test).** The shared default of 65,536 bytes
+  holds Polar Waveglass: the largest honest save keeps 100 solutions each spending its full budget with the longest
+  control name of its level (745 steps and 100 commits), 52,775 bytes of kept solutions by a count over the catalog,
+  plus the progress of 100 solved levels and one play, an estimated 57,000 bytes in all. Polar Waveglass declares no
+  `maxSaveBytes`. Rejected: a larger per-game limit (a larger limit only widens what a damaged file may hold; the margin
+  is about 8 KB). Impact: FR-011; SC-006.
 - **Aided flag.** The experience core owns the R03-G09-07 hint ladder: `hint.next` advances it (refused
   `r03-g09.watching` while watching); any accepted step, undo, redo or restart resets its level to 0; the play's aided
   flag is saved as `play.aided` and restored; opening a level starts a new, unaided play; a solve records the level
@@ -168,6 +168,60 @@ Prism's R03-G08-08 decisions where the game does not differ):
   `r03-g09.save.badSolution`; the reconciling decode, which the shell uses, drops and counts it, keeps the level solved
   and replays the survivors. Impact: FR-006; US3/AC4; counterexample 3.
 
+### Session 2026-12-22
+
+Answered autonomously under the owner's standing delegation (recommended option first, existing project patterns),
+each checked read-only in the committed code on 2026-12-22:
+
+- Q: In what exact form is "a setting, moves and last tick the rules can reach" checked on restore? → A: In closed form
+  against the level alone, in this order: each list's length = lens count; every petal count and amplitude in its
+  lens's allowed list; every twist in 0 … 23 (the saved value is not taken modulo 24) and a twist that is not
+  adjustable at its start; 0 ≤ moves ≤ budget; d = `PolarWaveglassRim.dialSteps(level, from: level.startSetting,
+  to: setting)` (non-nil by the checks before it) with moves ≥ d; with no adjustable dial, moves = 0; the excess
+  e = moves − d even, or odd with some adjustable dial whose allowed list has 3 values (the only odd rings: twist rings
+  have 24 and lists of 2 or 4 are even) and e ≥ 3 − 2δ (δ that dial's own distance, 0 or 1); the last tick `null`
+  only with 0 moves and `open`, otherwise ≥ moves − 1 for `open` and ≥ moves for any other outcome; then the outcome
+  check. Every snapshot a play holds is its start followed by exactly its moves of ±1 steps on independent rings, so
+  these checks pass exactly when some play reaches the saved state (the plan confirms it by an exhaustive search of
+  every reachable (setting, moves) on small catalog levels). Rejected: a reachability search at restore (needless
+  work for a closed form); Phase Prism's integer-only tick (a fresh Polar play has no tick). Impact: FR-002;
+  counterexamples 2 and 4; Edge Cases (twist, moves, parity, tick).
+- Q: What does the restored game show for the selection, a pending sweep, the camera, the hint ladder, the shimmer
+  and the celebration, and how are the two persistence stills drawn? → A: No selection, no pending step, the authored
+  first view of R03-G09-07 (the `PolarWaveglassInteraction` camera at the current aspect), hint ladder level 0 with
+  the saved aided flag, no celebration (factor 1), and the shimmer at the caller's frame time (presentation, kept out
+  of every digest by R03-G09-06). The stills are drawn by the R03-G09-05 lit drawing at 390 × 844 from that first
+  view, clues off, Reduce Motion and Reduce Flashing off, the highest quality tier, frame time 0, once from the state
+  before saving and once from the restored (or watched) state; the PNGs must be byte-equal within a runtime and within
+  2/255 per channel across runtimes, and are written with `SHA256SUMS` to
+  `docs/apps/polar-waveglass/stills-persistence/`. Rejected: saving the camera, selection, celebration or shimmer
+  phase (presentation in the save); comparing digests only (it would not prove the renderer draws the restored
+  truth). Impact: FR-001, FR-004; SC-R03G0908-008.
+- Q: Which step lists build the out-of-moves and failed-check states of US1, a stray crest included? → A: Named,
+  reproducible lists from catalog witnesses and catalog contrast moves: out of moves is pw-001 with lens 0 twist −1 six
+  times (twist 2 → 20; 6 of 6 moves, open); a missed gate is pw-001 with lens 0 twist −1 once, then a commit
+  (`failedCommit gateMissed:0`, pw-001's catalog contrast setting); a crest outside its window is pw-002's witness,
+  one more lens 0 amplitude +1, then a commit (`crestOutsideWindow:0,144`); a crossed shard is pw-022's witness, one
+  more lens 0 amplitude +1, then a commit (`shardCrossed:0,16,22`); a stray crest is the first `strayCrest` of
+  R03-G09-07's fixed scan (`PolarWaveglassFeedbackTests.firstStray`: the levels in curriculum order, from each
+  catalog target the single puzzle steps in control order), played as that level's witness, that one step, then a
+  commit; solved is pw-021's witness, then a commit. The host test asserts each outcome's kind before saving and
+  prints the stray case's level and judgement. Rejected: hand-written settings (they could show a state no play
+  reaches). Impact: US1; SC-R03G0908-001.
+- Q: Which experience snapshot schema does the game write, and where is its schema 1 example registered? → A: Schema 2
+  through `PuzzleSave` (the progress-only schema 1 migrates by the shared 1 → 2 step); the registered schema 1 example
+  that the app's migration check restores belongs to the integration packaging gate R03-G09-10, as Phase Prism's did
+  at R03-G08-10, and is not built here. Rejected: registering it now (the app registry does not link the experience
+  before X-R03-G09). Impact: FR-003; Exit gates.
+- Q: Does the shared 65,536-byte save limit hold Polar Waveglass, or does it need a per-game value? → A: It holds;
+  Polar Waveglass declares no `maxSaveBytes`. The largest honest save keeps 100 solutions spending every budget (745
+  steps and 100 commits, each step written with its level's longest control name, at most
+  `{"step":{"control":"lens3.amplitude","direction":-1,"tick":14}}`), 52,775 bytes of kept solutions by a count over
+  the catalog, plus the progress of 100 solved levels and one play; the host test measures the exact bytes and
+  asserts ≤ 65,536, and a result above it stops the feature for a plan decision instead of a silent raise. Rejected:
+  declaring 131,072 like Bessel Fountain (no need; a larger limit only widens what a damaged file may hold). Impact:
+  FR-011; SC-R03G0908-006; Edge Cases (size).
+
 ## Product meaning
 
 A player who paid once can leave Polar Waveglass at any moment (a call, a swipe home, the system ending the app) and
@@ -184,7 +238,7 @@ lens's petal count, amplitude and twist, the moves spent, the outcome and the un
 
 **Why this priority**: losing a half-tuned rim or a solved band is the worst thing a puzzle can do to its player.
 
-**Independent Test**: save the game in 13 states, each built from catalog witnesses, contrast moves and named wrong
+**Independent Test**: save the game in 14 states, each built from catalog witnesses, contrast moves and named wrong
 steps, restore each into a fresh game, and compare the state digests. The states are:
 
 - fresh (pw-001, no action yet);
@@ -199,6 +253,8 @@ steps, restore each into a fresh game, and compare the state digests. The states
   `failedCommit crestOutsideWindow:0,144`, its catalog contrast);
 - a failed check on a crossed shard (pw-022's witness, one more lens 0 amplitude +1, then a commit:
   `failedCommit shardCrossed:0,16,22`, its catalog contrast);
+- a failed check on a stray crest (the first stray crest of R03-G09-07's fixed scan: that level's witness, its one
+  catalog step, then a commit: `failedCommit strayCrest …`);
 - solved (pw-021's witness, then a commit);
 - all 100 solved;
 - aided by hint level 3;
@@ -408,8 +464,8 @@ undo, redo, restart, commit) are R03-G09-01's.
 
 ### Measurable Outcomes
 
-- **SC-R03G0908-001**: 13 of 13 saved states of US1 restore to the same digest, on the host and on both simulator
-  runtimes, and the digests of the 13 saves are equal across the three.
+- **SC-R03G0908-001**: 14 of 14 saved states of US1 restore to the same digest, on the host and on both simulator
+  runtimes, and the digests of the 14 saves are equal across the three.
 - **SC-R03G0908-002**: 6 of 6 schema 1 progress fixtures of R03-G09-07 migrate with every solved, unaided, card and
   tutorial fact kept.
 - **SC-R03G0908-003**: Each of at least 14 malformed saves (one per refusal reason and per check of FR-002, the parity
