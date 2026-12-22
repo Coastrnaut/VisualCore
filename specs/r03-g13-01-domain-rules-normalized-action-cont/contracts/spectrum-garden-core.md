@@ -106,6 +106,7 @@ public struct SpectrumGardenPuzzle: PuzzleRules {            // rulesID "r03-g13
     public typealias State = GardenSetting
     public typealias Move = DialTurn                         // the shared VisualCoreMath dial step
     public let level; public var start: GardenSetting
+    // moves(in:) is turns(level) in every state; the budget belongs to play (analyze amendment I2)
 }
 ```
 

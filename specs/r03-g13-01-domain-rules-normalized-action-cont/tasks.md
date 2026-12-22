@@ -60,7 +60,7 @@
 - [ ] T-R03G1301-004 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DialTurnTests.swift`
   (agent A): `DialTurn(control:direction:)` is non-nil exactly for directions +1 and −1 (0, 2, −2, `Int.min`,
   `Int.max` refused) and any control; equal values are equal and hash equal; a `JSONEncoder`/`JSONDecoder` round trip
-  keeps both fields; decoding `{"control":3,"direction":2}` throws.
+  keeps both fields; decoding `{"control":3,"direction":2}` throws `DecodingError.dataCorrupted`.
 - [ ] T-R03G1301-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CellGrid+Pairs.swift` and `DialTurn.swift`
   (agent A) following the contract, every declaration with `///` docs giving range, cost and determinism; integers
   only; no import beyond the module (`DialTurn` may import nothing but Swift). Check first that the names
@@ -141,7 +141,7 @@
     script's fingerprints, each followed by LF, is pinned ("RECORD" rule; FR-R03G1301-011 replay).
   - **Acceptance scenarios** US2 and US4 exactly as written (hue 11 + 1 is 0 and one move; pinned, unknown and bad
     direction refused; budget 9 spent refuses turns while undo works).
-  - **Commit outcomes:** solved after a 5-step witness; a failed commit that leaves play open with setting, moves and
+  - **Commit outcomes:** solved after the 5-step witness (r0c0 +1 ×3, r0c2 −1 ×2); a failed commit that leaves play open with setting, moves and
     history unchanged; a commit with the budget spent; a repeated commit with the same judgement; `impossible` on a
     `certifiedImpossible` level; a turn that closes a blooming flower is accepted (judged at commit only); a turn
     costs 1 move, the other actions none.
@@ -161,7 +161,8 @@
   - `apply` returns nil exactly where play refuses the turn;
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` gives `valid`, shortest 5 and one solved
-    setting on `r03-g13-fx-small` (SC-R03G1301-006), explored 1,728; on counterexample 3 it reports 12 solved states.
+    setting on `r03-g13-fx-small` (SC-R03G1301-006), explored 1,728, with the witness r0c0 +1 three times then
+    r0c2 −1 twice (analyze amendment U1); on counterexample 3 it reports 12 solved states.
 - [ ] T-R03G1301-015 [US5] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
   (agent C) with rulesID `r03-g13-spectrum-garden`, State `GardenSetting` and Move `DialTurn`. Evidence: `--name
   host-core-r4`.
@@ -208,6 +209,19 @@
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1301-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+
+## Analyze amendments (2026-12-22)
+
+- U1 (MEDIUM): `PuzzleLevel.init(rulesID:start:solution:uniqueness:…)` needs a witness; T-012 and T-014 now name it:
+  r0c0 +1 three times, then r0c2 −1 twice (one of the model's 10 shortest sequences, 5!/(3!·2!)).
+- I1 (LOW): T-004 names the decoding error of a bad direction (`DecodingError.dataCorrupted`).
+- I2 (LOW): the contract now states that `SpectrumGardenPuzzle.moves(in:)` is `turns(level)` in every state; the
+  budget belongs to play, as in Neon Mosaic Route.
+- C1 (LOW): requirement mapping — FR-001…004 → T-005…T-009; FR-005…007 → T-010, T-011; FR-008, 009 → T-012, T-013;
+  FR-010 → T-014, T-015; FR-011 → T-010, T-012, T-016, T-017; FR-012 → T-009…T-015, T-019; SC-001, 002 → T-008;
+  SC-003, 005 → T-012; SC-004 → T-010; SC-006 → T-014; SC-007 → T-016; SC-008 → T-010, T-016, T-017.
+- Stale assumptions to verify before implement: the names `DialTurn` and `pairs(between:and:)` unused; ci.yml group
+  c filter at line 301; `DevToolsSecurity -status` (simulator runs held while disabled).
 
 ## Dependencies and parallel work
 
