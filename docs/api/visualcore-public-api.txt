@@ -5752,6 +5752,7 @@ VisualCoreTestSupport | func | public func encode(to encoder: any Encoder) throw
 VisualCoreTestSupport | func | public func encoded() throws -> Data
 VisualCoreTestSupport | func | public func fractionWithin(_ tolerance: Int) -> Double
 VisualCoreTestSupport | func | public func logProbe(_ line: String)
+VisualCoreTestSupport | func | public func moves(fromOutput start: Int) -> [Move]
 VisualCoreTestSupport | func | public func probe(code: String) -> String
 VisualCoreTestSupport | func | public func snapshotPayload() throws -> Data
 VisualCoreTestSupport | func | public func writeDigest(into builder: inout DigestBuilder) throws(DigestError)
@@ -5798,6 +5799,7 @@ VisualCoreTestSupport | func | public static func digestAlterationProblems(diges
 VisualCoreTestSupport | func | public static func digestAlterationProblems<Catalog: RegressionCurriculum>(
 VisualCoreTestSupport | func | public static func distance(_ a: Double, _ b: Double) -> Double
 VisualCoreTestSupport | func | public static func distinctColors(_ rgba: [UInt8]) -> Int
+VisualCoreTestSupport | func | public static func drawingProblems(label: String, frame: GoldenFrame, state: GoldenDrawingState) -> [String]
 VisualCoreTestSupport | func | public static func drifts(_ readings: [Int], bound: Int) -> [String]
 VisualCoreTestSupport | func | public static func encodedLuminance(_ rgba: [UInt8], pixels: [Int]) -> Double
 VisualCoreTestSupport | func | public static func encoding(_ manifest: ScenarioManifest, limit: Int = ScenarioManifest.maxBytes) -> [String]
@@ -5922,6 +5924,7 @@ VisualCoreTestSupport | init | public init(levels: Int, failures: [RegressionFai
 VisualCoreTestSupport | init | public init(name: String, core: String, frame: String, accessibility: String)
 VisualCoreTestSupport | init | public init(name: String, kind: Kind)
 VisualCoreTestSupport | init | public init(names: [String], fixture: URL, writtenName: SessionTranscript.WrittenName, failAfterWriting: Bool,
+VisualCoreTestSupport | init | public init(sceneReason: String?, codeReason: String?, beat: Int, tier: Int, cluesOn: Bool, highlighted: Bool,
 VisualCoreTestSupport | init | public init(solved: Int, count: Int, problems: [String])
 VisualCoreTestSupport | init | public init(steps: Int, end: ActionResult?, refusalChangedDigest: Bool)
 VisualCoreTestSupport | let | public let control: String
@@ -5982,6 +5985,7 @@ VisualCoreTestSupport | protocol | public protocol RegressionCurriculum
 VisualCoreTestSupport | protocol | public protocol SampleFault: Sendable
 VisualCoreTestSupport | struct | public struct ArchivedScenarioReplay: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct CoreDriver<Core: ExperienceCore>: Sendable
+VisualCoreTestSupport | struct | public struct GoldenDrawingState: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct ImageDifference: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct PuzzleSessionTail: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct RegressionBand: Sendable, Equatable
@@ -6022,7 +6026,11 @@ VisualCoreTestSupport | var | public static var writingGoldens: Bool
 VisualCoreTestSupport | var | public static var writtenNote: String
 VisualCoreTestSupport | var | public var accessibility: String
 VisualCoreTestSupport | var | public var afterReset: String
+VisualCoreTestSupport | var | public var beat: Int
+VisualCoreTestSupport | var | public var celebrationFactor: Double?
 VisualCoreTestSupport | var | public var checkpoints: [SessionCheckpoint]
+VisualCoreTestSupport | var | public var cluesOn: Bool
+VisualCoreTestSupport | var | public var codeReason: String?
 VisualCoreTestSupport | var | public var core: Core
 VisualCoreTestSupport | var | public var core: String
 VisualCoreTestSupport | var | public var description: String
@@ -6032,6 +6040,8 @@ VisualCoreTestSupport | var | public var failAfterWriting: Bool
 VisualCoreTestSupport | var | public var final: String
 VisualCoreTestSupport | var | public var fixture: URL
 VisualCoreTestSupport | var | public var frame: String
+VisualCoreTestSupport | var | public var hasCamera: Bool
+VisualCoreTestSupport | var | public var highlighted: Bool
 VisualCoreTestSupport | var | public var initial: String
 VisualCoreTestSupport | var | public var loadFailure: SessionTranscript.LoadFailure
 VisualCoreTestSupport | var | public var maxWatchSteps: Int
@@ -6041,8 +6051,10 @@ VisualCoreTestSupport | var | public var outcome: ExperienceOutcome?
 VisualCoreTestSupport | var | public var outcome: String?
 VisualCoreTestSupport | var | public var probe: String
 VisualCoreTestSupport | var | public var results: [String]
+VisualCoreTestSupport | var | public var sceneReason: String?
 VisualCoreTestSupport | var | public var schema: Int
 VisualCoreTestSupport | var | public var tick: Int
+VisualCoreTestSupport | var | public var tier: Int
 VisualCoreTestSupport | var | public var watchLevel: Int
 VisualCoreTestSupport | var | public var writtenName: SessionTranscript.WrittenName
 VisualCoreUI | class | open class SceneInteractionView<Driver: SceneInteractionDriving>: UIView

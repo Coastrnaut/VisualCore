@@ -102,21 +102,21 @@
 
 **Purpose**: research D11. Blocks every Polar Waveglass file: D (T-023) is written on R2 and F (T-028) on R1.
 
-- [ ] T-R03G0909-004 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/PuzzleSessionMovesTests.swift`
+- [X] T-R03G0909-004 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/PuzzleSessionMovesTests.swift`
   (new; write first), Swift Testing, literal inputs: a minimal test host conforming to `PuzzleSessionTestHosting`
   (Move `Int`, Output `[Int]`, `recordedOutputs` `[[1, 2], [], [3], [4, 5]]`, `moves(of:)` returning the output, the
   other requirements trivial) gives `moves(fromOutput: 0) == [1, 2, 3, 4, 5]`, `moves(fromOutput: 2) == [3, 4, 5]`,
   `moves(fromOutput: 4) == []`, `moves(fromOutput: 9) == []` and `moves(fromOutput: -1) == [1, 2, 3, 4, 5]`; a host
   whose `moves(of:)` maps each element to its double proves the host's `moves(of:)` is called (not the raw output).
   Fails if the start is off by one, if the order changes or if an index past the end traps. Check: `vc-host`
-  (T-008). Needs: T-003.
-- [ ] T-R03G0909-005 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift`
+  (T-008). Needs: T-003. — Verified 2026-12-22: vc-host exit 0 (217 tests; suites PuzzleSessionTestHosting.moves(fromOutput:) and GoldenFrameSuite.drawingProblems(label:frame:state:) passed).
+- [X] T-R03G0909-005 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleSessionTestHost.swift`
   (R1 added): `extension PuzzleSessionTestHosting { public func moves(fromOutput start: Int) -> [Move] }` as the
   contract's R1 section (moves of `recordedOutputs[max(start, 0)...]` in order through `moves(of:)`; an index at or
   past the end gives `[]`); a header line naming R03-G09-09 T-R03G0909-005 (agent H), research D11 and the six
   adopters; `///` with cost and determinism; existing declarations unchanged. Expected: T-004 passes. Check:
-  `vc-host` (T-008). Needs: T-003.
-- [ ] T-R03G0909-006 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/GoldenDrawingChecksTests.swift`
+  `vc-host` (T-008). Needs: T-003. — Verified 2026-12-22: vc-host exit 0 (217 tests; suites PuzzleSessionTestHosting.moves(fromOutput:) and GoldenFrameSuite.drawingProblems(label:frame:state:) passed).
+- [X] T-R03G0909-006 [P] (agent H) `Packages/VisualCore/Tests/VisualCoreTestSupportTests/GoldenDrawingChecksTests.swift`
   (new; write first): a clean `GoldenDrawingState` (no reasons, beat equal to the frame's `tick`, tier equal to the
   frame's `tier`, clues off, nothing highlighted, celebration 1, no camera) gives `[]`; a state with every deviation
   gives exactly eight texts in the order `"<label>: scene <r>"`, `"<label>: <code>"`, `"<label>: beat <b>, not
@@ -124,23 +124,23 @@
   `"<label>: celebration factor <f>, not 1"`, `"<label>: a camera overrides the framing"` (byte-equal to the
   three identical game bodies, Phase Prism's lines 138-151); `celebrationFactor: nil` skips the celebration check
   (Color Alchemy Spires' form). Literal `GoldenFrame` values. Fails if a text or the order changes. Check: `vc-host`
-  (T-008). Needs: T-003.
-- [ ] T-R03G0909-007 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/GoldenDrawingChecks.swift` (new,
+  (T-008). Needs: T-003. — Verified 2026-12-22: vc-host exit 0 (217 tests; suites PuzzleSessionTestHosting.moves(fromOutput:) and GoldenFrameSuite.drawingProblems(label:frame:state:) passed).
+- [X] T-R03G0909-007 [P] (agent H) `Packages/VisualCore/Sources/VisualCoreTestSupport/GoldenDrawingChecks.swift` (new,
   R2): `public struct GoldenDrawingState: Sendable, Equatable` (`sceneReason: String?`, `codeReason: String?`,
   `beat: Int`, `tier: Int`, `cluesOn: Bool`, `highlighted: Bool`, `celebrationFactor: Double?` (nil: not checked),
   `hasCamera: Bool`; public memberwise initializer) and `extension GoldenFrameSuite { public static func
   drawingProblems(label: String, frame: GoldenFrame, state: GoldenDrawingState) -> [String] }` with the texts and
   order of T-006; header naming R03-G09-09 T-R03G0909-007 (agent H), research D11 and the adopters; `///` on every
   public declaration; pure, test-only, the same guards as `GoldenFrameSuite.swift`. Expected: T-006 passes. Check:
-  `vc-host` (T-008). Needs: T-003.
-- [ ] T-R03G0909-008 (lead) Install T-004 … T-007; `--name vc-host` (`swift test --package-path Packages/VisualCore
+  `vc-host` (T-008). Needs: T-003. — Verified 2026-12-22: vc-host exit 0 (217 tests; suites PuzzleSessionTestHosting.moves(fromOutput:) and GoldenFrameSuite.drawingProblems(label:frame:state:) passed).
+- [X] T-R03G0909-008 (lead) Install T-004 … T-007; `--name vc-host` (`swift test --package-path Packages/VisualCore
   --filter VisualCoreTestSupportTests`) exit 0 with `PuzzleSessionMovesTests` and `GoldenDrawingChecksTests` listed
-  among the passed tests. Needs: T-004 … T-007.
-- [ ] T-R03G0909-009 (lead) API baseline and docs of the lift: `python3 scripts/check_public_api.py --update`, then
+  among the passed tests. Needs: T-004 … T-007. — Verified 2026-12-22: vc-host exit 0 (217 tests; suites PuzzleSessionTestHosting.moves(fromOutput:) and GoldenFrameSuite.drawingProblems(label:frame:state:) passed).
+- [X] T-R03G0909-009 (lead) API baseline and docs of the lift: `python3 scripts/check_public_api.py --update`, then
   `--name api` (`python3 scripts/check_public_api.py`) exit 0 with only the R1 and R2 lines added to
   `docs/api/visualcore-public-api.txt`; `--name documented-api` (`python3 scripts/check_documented_api.py --sources
   Packages/VisualCore/Sources`) exit 0; `Packages/VisualCore/README.md` names R1 `moves(fromOutput:)` and R2
-  `GoldenDrawingState` / `drawingProblems(label:frame:state:)` with their adopters. Needs: T-008.
+  `GoldenDrawingState` / `drawingProblems(label:frame:state:)` with their adopters. Needs: T-008. — Verified 2026-12-22: API baseline +12 lines (moves(fromOutput:), GoldenDrawingState, drawingProblems(label:frame:state:)); api and documented-api exit 0; VisualCore README names R1/R2.
 - [ ] T-R03G0909-010 [P] (agent I) Phase Prism adopts R1 and R2: in `PhasePrism/ExperienceTests/
   PhasePrismSessionTests.swift` `actions(of:from:)` (371-379) is removed and its three call sites call
   `host.moves(fromOutput:)`; in `PhasePrismGoldenFrameTests.swift` `drawingProblems` (138-151) becomes one call of

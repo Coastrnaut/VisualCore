@@ -19,6 +19,9 @@
 // Independent of `PuzzleSessionHosting` (Harmonic Helix's core is not a puzzle core): a host conforming to both gets
 // its `act` and `checkpoint` witnesses from here. Platform-neutral and UIKit-free (the element identifier is passed
 // as a string). Main actor only. No clock, no random source, no file access.
+// R03-G09-09 T-R03G0909-005 (agent H) (research D11, lift R1): `moves(fromOutput:)`, the play actions of the
+// recorded outputs from an index on, for Phase Prism, Bessel Fountain, Gradient Locksmith, Color Alchemy Spires,
+// Harmonic Archipelago and Prism Symphony (their `actions(of:from:)`). Additive: existing declarations unchanged.
 import Foundation
 import VisualCoreExperience
 
@@ -140,5 +143,25 @@ extension PuzzleSessionTestHosting {
                                                               accessibility: accessibilityValue())
         logProbe(checkpoint.probe(code: lastCode))
         return checkpoint
+    }
+}
+
+@MainActor
+extension PuzzleSessionTestHosting {
+    /// The play actions of every recorded output from index `start` on, in output order, each output's actions
+    /// through the host's own `moves(of:)` (the games' `actions(of:from:)`). A negative `start` counts from 0; a
+    /// `start` at or past the end of `recordedOutputs` gives `[]`. Never traps. Drains nothing and changes no state.
+    ///
+    /// Cost: one `moves(of:)` call per output read; linear in the outputs read and the moves returned.
+    /// Deterministic when `moves(of:)` is.
+    public func moves(fromOutput start: Int) -> [Move] {
+        let outputs: [Output] = recordedOutputs
+        var result: [Move] = []
+        var index: Int = max(start, 0)
+        while index < outputs.count {
+            result.append(contentsOf: moves(of: outputs[index]))
+            index += 1
+        }
+        return result
     }
 }
