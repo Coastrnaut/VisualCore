@@ -204,6 +204,10 @@ cost O(1). Harmonic Helix, Ripple Clockwork (its dials) and Prism Symphony forwa
 every pin unchanged, and Harmonic Archipelago's solver uses it. `wrapped(_:count:)` (the non-negative remainder) and
 `stepped(_:direction:count:)` (one ±1 turn that wraps) were added for R03-G08-01, 2026-12-06; Phase Prism's phase
 dials and harmonic lists step through them, and its `dialSteps` sums `distance` over the dials.
+`holds(moves:sizes:distances:)` (R03-G09-08 L1, 2026-12-22) decides whether independent rings, each at its ring
+distance from the start, are reached by a walk of exactly `moves` ±1 turns (no ring: only 0; else moves ≥ Σ distances
+and an even excess, or an odd one through a ring of odd size c with excess ≥ c − 2·distance); Phase Prism's and Polar
+Waveglass's restore checks use it, and `RingTurnsHoldsTests` proves it against a breadth-first walk enumeration.
 The list forms `costRows(from:sizes:)` (row v holds `distance` from start v to every index of ring v) and
 `steps(from:to:sizes:)` (ring by ring, `plan`'s delta repeated its count) were lifted for R03-G09-02, 2026-12-11, from
 the copies in three earlier solvers; both return nil, never trap, on unequal lengths, a size below 1 or an index

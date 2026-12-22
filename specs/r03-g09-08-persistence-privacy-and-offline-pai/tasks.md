@@ -218,9 +218,9 @@
   privacy audit stays at 0 (SC-R03G0908-005).
 - [ ] T-R03G0908-025 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
-- [ ] T-R03G0908-026 Docs: VisualCore README (`RingTurns.holds`), `docs/automatedtesting.md` (Polar persistence
+- [X] T-R03G0908-026 Docs: VisualCore README (`RingTurns.holds`), `docs/automatedtesting.md` (Polar persistence
   suites, the optional-tick rule, the walk-parity lift and its enumeration proof, the largest save); then `--name docs`
-  (`validate_docs.py`).
+  (`validate_docs.py`). — Verified 2026-12-22: VisualCore README names RingTurns.holds; docs/automatedtesting.md R03-G09-08 lesson (L1 and its proof, null tick, stray fixture, largest save, suites); run-check docs exit_code 0
 - [ ] T-R03G0908-027 Run the script tests on their own: `--name script-tests`; then `--name autocreator`
   (`validate_autocreator.py`).
 - [ ] T-R03G0908-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the README
