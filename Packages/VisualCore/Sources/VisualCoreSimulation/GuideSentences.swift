@@ -33,4 +33,14 @@ public enum GuideSentences {
     public static func clueNotice(_ text: String, cluesOn: Bool, fallbackActive: Bool) -> String? {
         cluesOn && fallbackActive ? text : nil
     }
+
+    /// A count and its noun (R03-G09-07 T-R03G0907-003): "\(count) \(noun)" when `count` is 1, else
+    /// "\(count) \(plural ?? noun + "s")", so `counted(3, "step")` is "3 steps" and `counted(2, "child", plural:
+    /// "children")` is "2 children". The step count of a level-3 hint that seven puzzle games wrote inline.
+    ///
+    /// Range: any Int (zero and negative counts take the plural); the result is the count's decimal digits, one space
+    /// and the noun or the plural. Cost: O(n) in the result length. Deterministic: pure, no locale.
+    public static func counted(_ count: Int, _ noun: String, plural: String? = nil) -> String {
+        "\(count) \(count == 1 ? noun : (plural ?? noun + "s"))"
+    }
 }

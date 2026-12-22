@@ -23,4 +23,13 @@ import VisualCoreSimulation
             }
         }
     }
+
+    /// A count of one takes the noun, any other count the regular or the given plural (T-R03G0907-003).
+    @Test func countedPicksNounOrPlural() {
+        #expect(GuideSentences.counted(1, "step") == "1 step")
+        #expect(GuideSentences.counted(3, "step") == "3 steps")
+        #expect(GuideSentences.counted(2, "child", plural: "children") == "2 children")
+        #expect(GuideSentences.counted(0, "turn") == "0 turns")
+        #expect(GuideSentences.counted(1, "turn", plural: "turnz") == "1 turn")
+    }
 }

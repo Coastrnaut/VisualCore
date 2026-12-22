@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GuideSentences"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter GuideSentences",
+  "elapsed_seconds": 37.839,
+  "exit_code": 0,
+  "finished": "2026-12-22T14:11:10+00:00",
+  "gate": "R03-G09-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-07.n1-host.log",
+  "log_sha256": "b362e323f99763446281e233d3cf7910c701688caf3026ac14335abb52726c37",
+  "name": "n1-host",
+  "started": "2026-12-22T14:10:32+00:00",
+  "timed_out": false
+}

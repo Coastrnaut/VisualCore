@@ -61,13 +61,13 @@
 
 ## Phase 2: Foundational (shared VisualCore lift N1)
 
-- [ ] T-R03G0907-003 [P] (agent A) `GuideSentences.counted(_:_:plural:)` and its cases in `GuideSentencesTests.swift`
+- [X] T-R03G0907-003 [P] (agent A) `GuideSentences.counted(_:_:plural:)` and its cases in `GuideSentencesTests.swift`
   per contract §N1 and research D2, with `///` docs (range, cost, determinism): `counted(1, "step")` = "1 step",
   `counted(3, "step")` = "3 steps", `counted(2, "child", plural: "children")` = "2 children", `counted(0, "turn")` =
-  "0 turns", `counted(1, "turn", plural: "turnz")` = "1 turn"; the existing sentences and tests unchanged.
-- [ ] T-R03G0907-004 (lead) Install A; run `--name n1-host` (`swift test --package-path Packages/VisualCore --filter
+  "0 turns", `counted(1, "turn", plural: "turnz")` = "1 turn"; the existing sentences and tests unchanged. — Verified 2026-12-22: agent A draft installed; retested in n1-host
+- [X] T-R03G0907-004 (lead) Install A; run `--name n1-host` (`swift test --package-path Packages/VisualCore --filter
   GuideSentences`); update the API baseline (`scripts/check_public_api.py --update`) and run
-  `scripts/check_documented_api.py` on the file (`--name api-baseline`).
+  `scripts/check_documented_api.py` on the file (`--name api-baseline`). — Verified 2026-12-22: run-check n1-host exit 0 (3 tests); API baseline updated (+counted); api-baseline and api-documented-simulation exit 0
 - [ ] T-R03G0907-005 [P] (agent H) The seven adopters build the step count of their level-3 hint with
   `GuideSentences.counted` (Phase Prism's `stepCount(_:)` returns `"(" + GuideSentences.counted(steps, "step") + ")"`);
   no sentence text, case or pinned digest changes; no `== 1 ? "` count phrase is left in the seven files.
