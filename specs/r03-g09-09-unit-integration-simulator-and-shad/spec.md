@@ -104,9 +104,65 @@ Autonomous decisions (recorded rationale; the clarify step may refine them):
   lit stills, the existing shared set builder, short runs.
 - Alteration detection is a pure checker in Core on the shared `RegressionCheck` (parts witness, budget, fewest,
   moves, unique, target, digest), applied by the host tests to in-memory copies; files on disk are never mutated.
-- The integration session is the shared 12-checkpoint script in Polar Waveglass's terms on pw-001.
+- The integration session is the shared 12-checkpoint script in Polar Waveglass's terms on pw-001 (its checkpoints
+  are fixed by the clarify session below).
 - Memory: 12 cycles through the shared `PuzzleMemoryCycles` and `FootprintCycles` frame, as in the eight earlier
   games.
+
+### Session 2026-12-22 (clarify)
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Curriculum facts read: pw-001 has move budget 6, one lens with petals [1] and amplitude [2] fixed and twist 2
+adjustable on its ring of 24, one gate and no shard, target twist 0 and two certified moves (`lens0.twist` by −1
+twice, one changed variable); its stored contrast is `gateMissed:0`. The refusal codes read in the committed sources
+and tests: the play's `r03-g09.<reason>` (among them `r03-g09.staleTick` and `r03-g09.fixedDial`) and the session's
+`r03-g09.locked`; a refused action changes nothing. The shared `FootprintCycles.isolatedKey(game:)` maps
+`polar-waveglass` to `POLAR_WAVEGLASS_MEMORY_ISOLATED`.
+
+- Q: Which frames form the golden set, at what size? → A: as in Phase Prism: one level per band (pw-001, pw-021,
+  pw-041, pw-061, pw-081) at their stored target settings, each at tiers 0 … 3, plus the hero frame pw-100 at its
+  target, tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, clues off, no
+  highlight, no celebration, the R03-G09-05 framing; keys `<level>-t<tier>` and `hero`, in the shared manifest (schema
+  1, SHA-256 of the RGBA bytes). Rejected: every level (2,100 frames, slow); frames with the shared glow graph (a
+  shared post-process already pinned by its own tests); a later beat (the shimmer and the solved rim pulse are pinned
+  by the parity grids at fixed beats). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core on the
+  shared `RegressionCheck` returns the shared regression failures (`level <id> <part>`, parts witness, budget, fewest,
+  moves, unique, target, digest; `moves` compares the solver's move list with the stored one, since the stored moves
+  are what the replay plays; `fewest` compares the move count and the changed-variable count); the host test applies
+  each catalog alteration kind to an in-memory copy and expects exactly the named failure; save byte and kept solution
+  reuse the R03-G09-08 checked restore in a Scene host test. The 19 expanded shader sources (the two vertex stages and
+  the seventeen fragment programs, with the shared includes expanded) are pinned by SHA-256 through the shared shader
+  source pins. Rejected: mutating files on disk (unsafe in a shared tree); pinning unexpanded sources (a shared include
+  edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
+- Q: What does the integration session do? → A: the shared 12-checkpoint script in Polar Waveglass's terms on one
+  simulator host: (1) `fresh` prepare (pw-001); (2) `tutorial` step 1; (3) `stale`: a stale tick
+  (`r03-g09.staleTick`) and an open of a level the progress still locks (`r03-g09.locked`), the digest and the save
+  unchanged both times, the stale tick refused silently and the locked refusal's text shown and announced; (4) `drag`:
+  a step of lens 0's twist by +1 (to 3, against the solving direction) by a touch sweep through the input view;
+  (5) `voiceover`: a VoiceOver decrement of the twist dial element (id 100) back to 2 (the twist wraps on its ring of
+  24, so no limit refuses it); (6) `check`: a commit that does not hold the gate (the status names the first failure);
+  (7) `undo` (the commit enters no history, so the VoiceOver step is undone); (8) `solve`: restart, the two solving −1
+  steps and commit of pw-001; (9) `save`; (10) `restore` into a new core and view; (11) `watch-start`; (12)
+  `watch-end`: watch to the end and stop. Each checkpoint records its name, the core digest, the SHA-256 of a
+  128 × 128 lit frame (beat 0, tier 0) and the accessibility value (the status text, then the values of the twist
+  dial element 100 and the gate element 200) in `session-transcript.json` (schema 1), written only with
+  `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game only at X-R03-G09); random play
+  (not reproducible). Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G08-09 are used
+  unchanged; Polar Waveglass adds only its own settings and fixtures. The plan compares Polar Waveglass's planned
+  regression files read-only with the eight earlier games' (above all Phase Prism's Regression, Golden, GoldenFrame,
+  Session, Memory and LookParity files); any game-independent body a ninth game would copy is lifted into the shared
+  packages and adopted by every earlier game its types fit, with their committed fixtures, pins and outputs unchanged
+  byte for byte; game types and data stay game code. Rejected: a copy in Polar Waveglass (owner ruling 2026-12-03);
+  regenerating the earlier games' fixtures; a lift with one user. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Phase Prism: 12 cycles of open
+  (seed 0, pw-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close, through the shared
+  `FootprintCycles` loop; the lit and geometry drawings' `gpuParts` are 0 after each warning and close; the footprint
+  after each cycle stays within 16 MB of cycle 1 only when the suite runs in its own process
+  (`TEST_RUNNER_POLAR_WAVEGLASS_MEMORY_ISOLATED=1`, set by the regression command); the GPU object checks always
+  apply. Rejected: a fixed absolute bound (simulator noise); long soak cycles (owner rule: short tests). Impact:
+  FR-009; SC-005.
 
 ## Product meaning
 
