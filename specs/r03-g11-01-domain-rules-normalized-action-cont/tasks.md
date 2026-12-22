@@ -35,9 +35,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1101-001 Baseline: record the last VisualCore host-full run (`R03-G10-01.baseline-host`, exit 0, finished
+- [X] T-R03G1101-001 Baseline: record the last VisualCore host-full run (`R03-G10-01.baseline-host`, exit 0, finished
   21:29 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (482634f8f, before that
-  run); no baseline rerun on an unchanged source tree.
+  run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 482634f8f (20:38 UTC) before R03-G10-01.baseline-host exit 0 (21:29 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1101-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `SinewaveSculptorCore`, the target `SinewaveSculptorCore` (path `SinewaveSculptor/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `SinewaveSculptorCoreTests` (path `SinewaveSculptor/CoreTests`), with
