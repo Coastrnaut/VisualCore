@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g08.phase-prism",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScenarios.swift",
+    "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g08.phase-prism --since HEAD --allow Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScenarios.swift Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift",
+  "elapsed_seconds": 0.074,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:56:12+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.adopt-phase-prism-package-delta.log",
+  "log_sha256": "1f8961c183c61a2009f0f589381b8e5c93813092d3048d3579f5f3ccbef09e05",
+  "name": "adopt-phase-prism-package-delta",
+  "started": "2026-12-22T18:56:12+00:00",
+  "timed_out": false
+}

@@ -109,8 +109,8 @@
 // (`ArchivedScenarioMoving`); the tail's rejection rows are `refuseShared` blocks. The witness win is the S1 lift
 // (`ScenarioScript.playWitness`); the failure's pair is this feature's C5 lift (`firstUnsolvedPair`) over S2's
 // `sendAlternating`, the sweep the B2 lift (`sweepFirstPair`); the iOS-compatibility order is the C4 lift
-// (`stablySorted`) under the B3 lift (`orderedIfLegal`). The open-ended failure itself stays game code (only Phase
-// Prism ends a failed commit open).
+// (`stablySorted`) under the B3 lift (`orderedIfLegal`). The open-ended failure itself is the D1 lift
+// (`failOpenOnFirstUnsolvedPair`, R03-G09-10), with the pairs, judge, open test and budget code kept here.
 import Foundation
 import PhasePrismCore
 import VisualCoreExperience
@@ -474,34 +474,29 @@ extension ScenarioScript where Core == PhasePrismExperienceCore {
         }
     }
 
-    /// The open-ended Failure analog (Clarifications Q2; see the file header): requires the level at its start and
-    /// unsolved there; picks the first of ``PhasePrismScenarios/movePairs(_:)`` ((f, f⁻¹), then (f⁻¹, f)) whose move
-    /// applies from the start and leaves the crystal unsolved (the shared C5 `firstUnsolvedPair`; none marks the
-    /// script broken and sends nothing); alternates that pair over the whole remaining budget, the first after 1 step
-    /// and the others 1 step apart, each accepted (the shared S2 `sendAlternating`); then `play.commit`, which must be
-    /// accepted and leave the play open with a `failedCommit` and no outcome (the state the budget ends on, the start
-    /// for an even count or the moved setting for an odd one, is unsolved either way); then the pair's move once
-    /// more, which must be refused `r03-g08.budgetExhausted`. Never `level-failed`.
+    /// The open-ended Failure analog (Clarifications Q2; see the file header), the shared D1
+    /// `failOpenOnFirstUnsolvedPair` (R03-G09-10) over the game's parts: the level at its start and unsolved there;
+    /// the first of ``PhasePrismScenarios/movePairs(_:)`` ((f, f⁻¹), then (f⁻¹, f)) whose move applies from the start
+    /// and leaves the crystal unsolved (`PhasePrismPuzzle.apply` and `isSolved`; none marks the script broken and
+    /// sends nothing), alternated over the whole remaining budget, the first after 1 step and the others 1 step apart,
+    /// each accepted; then `play.commit`, which must be accepted and leave the play open with a `failedCommit` and no
+    /// outcome (the state the budget ends on, the start for an even count or the moved setting for an odd one, is
+    /// unsolved either way); then the pair's move once more, which must be refused `r03-g08.budgetExhausted`. Never
+    /// `level-failed`. The same entries as the body it replaced, so the manifest is byte-identical.
     mutating func fail() {
         let level: PhasePrismLevel = core.play.level
         let start: PrismSetting = core.playState.setting
         let puzzle: PhasePrismPuzzle = PhasePrismPuzzle(level: level)
-        require(atStart)
-        require(!puzzle.isSolved(start))
         let solvesAfter: (PrismMove) -> Bool? = { (move: PrismMove) -> Bool? in
             puzzle.apply(move, to: start).map { (moved: PrismSetting) -> Bool in puzzle.isSolved(moved) }
         }
-        guard let pair = Self.firstUnsolvedPair(Game.movePairs(self), solvesAfter: solvesAfter) else {
-            require(false)
-            return
+        let leftOpen: (PhasePrismExperienceCore) -> Bool = { (played: PhasePrismExperienceCore) -> Bool in
+            if case .failedCommit = played.playState.outcome { return true }
+            return false
         }
-        let move: PhasePrismScenarios.Command = Game.command(pair.move)
-        sendAlternating(move, Game.command(pair.back), count: movesLeft, firstSteps: 1)
-        send("play.commit", expect: .accepted)
-        require(core.outcome == nil)
-        if case .failedCommit = core.playState.outcome {} else { require(false) }
-        let refused: String = send(move.control, move.values, expect: .refused)
-        require(refused == PhasePrismScenarios.budgetExhaustedCode)
+        failOpenOnFirstUnsolvedPair(Game.movePairs(self), atStart: atStart, startSolved: puzzle.isSolved(start),
+                                    solvesAfter: solvesAfter, command: Game.command, remaining: movesLeft,
+                                    leftOpen: leftOpen, exhaustedCode: PhasePrismScenarios.budgetExhaustedCode)
     }
 
     /// The longest legal sweep of the open level: f and f⁻¹ alternated while the budget allows (the first after

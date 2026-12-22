@@ -85,25 +85,42 @@ App test support (not package API; not in the baseline):
         let scenarioCount: Int
         let state: State
         let checksCatalogFlags: Bool // false for Harmonic Helix only (its file has no flaggedAvailable check)
-        let example: () -> MigrationExample?
-        let freshDigest: (() async throws -> String)?   // nil: not checked (seven files today); PP and PW: checked
+        let example: Example
+        let freshDigest: (@Sendable () async throws -> String)?   // nil: not checked (seven files); PP, PW: checked
     }
+    enum Example {                   // Harmonic Helix: a snapshot example; the seven others: a migration example
+        case migration(@Sendable () -> MigrationExample?)
+        case snapshot(@Sendable () -> ExperienceSnapshot?)
+    }
+    enum Refusal { case session, model }   // the files' two refusal tests, each one call
+    nonisolated static func freshDigest<Core: ExperienceCore>(of core: Core.Type, rawID: String)
+        -> @Sendable () async throws -> String     // Phase Prism's prepare, DigestBuilder and hex steps
     static func registration(_ subject: Subject, in test: XCTestCase) async throws
     static func scenarioManifest(_ subject: Subject, in test: XCTestCase) throws      // DEBUG only
     static func catalog(_ subject: Subject, candidatesArgument: Bool, in test: XCTestCase) throws
-    static func refusedWithoutEntitlement(_ subject: Subject, in test: XCTestCase) async throws
+    static func refusedWithoutEntitlement(_ subject: Subject, by refusal: Refusal, in test: XCTestCase) async throws
     static func opensWithEntitlement(_ subject: Subject, in test: XCTestCase) async throws
 }
+// Implement amendment (2026-12-22, T-015): `example` is the `Example` enum, not `() -> MigrationExample?`, because
+// Harmonic Helix's file checks an `ExperienceSnapshot` (schema 1, its own id); `refusedWithoutEntitlement` takes a
+// `Refusal`, since the files have a session and a model refusal test; failures are reported at the helper's line
+// with the files' messages unchanged.
 // Each adopter passes exactly the assertions its file holds today (analyze A3): a nil `freshDigest` skips the
 // fresh-digest check (seven files), `checksCatalogFlags` false skips the catalog-flags check (Harmonic Helix);
 // messages are built from `displayName` and `gateCode` word for word.
 // Apps/VisualCore/Tests/UI/PuzzlePanelUI.swift (D5), VisualCoreUITests target.
 enum PuzzlePanelUI {                 // on AppUITestSupport.swift's `VC`, `waitFor`, `element`, `scrollCatalog`
-    struct Panel { let prefix: String; let tileID: String; let displayName: String; let statusName: String
-                   let messageName: String; let movesName: String; let pickedName: String; let guideTextID: String }
+    struct Panel { let prefix: String; let experienceID: String; var tileID: String { get }
+                   let displayName: String
+                   let naming: Naming; let statusName: String?; let messageName: String?; let movesName: String?
+                   let commitName: String; let guideTextID: String; var solvedWord: String
+                   let solvedSentence: String? }
+    enum Naming { case port, scaffold }   // Harmonic Helix's `prefix + name` lookup; the seven others' scaffold ids
+    // Implement amendment (2026-12-22, T-017): no `pickedName` (each press names the reading it watches); the
+    // optional names are nil where a file has no such element; `waitForFirstFrame` takes the panel (its id).
     // also: controlsList, reveal, statusText, messageText, guideText, wait (T-017's list)
     static func open(_ panel: Panel, arguments: [String], file: StaticString, line: UInt) -> XCUIApplication
-    static func waitForFirstFrame(_ app: XCUIApplication, file: StaticString, line: UInt)
+    static func waitForFirstFrame(_ app: XCUIApplication, _ panel: Panel, file: StaticString, line: UInt)
     static func button(_ app: XCUIApplication, _ panel: Panel, _ name: String, file: StaticString, line: UInt)
     static func commit(_ app: XCUIApplication, _ panel: Panel, file: StaticString, line: UInt) -> Bool
     static func summary(_ app: XCUIApplication) -> String

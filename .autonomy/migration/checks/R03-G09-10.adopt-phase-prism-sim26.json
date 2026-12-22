@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "g0910-adopt-phase-prism-sim26",
+    "--only-testing",
+    "PhasePrismExperienceTests/PhasePrismPresenterTests",
+    "PhasePrismExperienceTests/PhasePrismFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name g0910-adopt-phase-prism-sim26 --only-testing PhasePrismExperienceTests/PhasePrismPresenterTests PhasePrismExperienceTests/PhasePrismFaultTests",
+  "elapsed_seconds": 112.756,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:58:05+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.adopt-phase-prism-sim26.log",
+  "log_sha256": "b602001d97f4433c79ce8cae811e9ded3381ef34c8e5306c6a8efc53002b47b9",
+  "name": "adopt-phase-prism-sim26",
+  "started": "2026-12-22T18:56:12+00:00",
+  "timed_out": false
+}

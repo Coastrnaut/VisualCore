@@ -218,21 +218,21 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   `docs/api/visualcore-public-api.txt` (`git diff` adds lines only); `--name api-documented` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources`) exit 0; `--name vc-host` (`swift test
   --package-path Packages/VisualCore`) exit 0 in its own call. Commit the baseline with the lifts. Needs: T-009. — Verified 2026-12-22: check_public_api --update added 3 lines only (D1, D2, D3); api-baseline, api-documented and vc-host (full VisualCore package, every Swift Testing and XCTest run passed) exit 0
-- [ ] T-R03G0910-011 [P] (agent B) Phase Prism adopts D1: in `PhasePrism/Scene/PhasePrismScenarios.swift` the body
+- [X] T-R03G0910-011 [P] (agent B) Phase Prism adopts D1: in `PhasePrism/Scene/PhasePrismScenarios.swift` the body
   of `fail()` (485–505) becomes one `failOpenOnFirstUnsolvedPair` call with PP's pairs, `solvesAfter`, `command`,
   remaining count, `leftOpen` (`PrismPlayState.outcome` is `.failedCommit`) and
   `PhasePrismScenarios.budgetExhaustedCode`; the pair choice and the code stay game code. Assert (lead reads the
   diff): no other declaration changes; no Core, Save, shader or golden file changes. Fixture: the committed PP
-  manifest (T-002's digest). Check: T-013. Needs: T-006 (signature; drafted against the contract).
-- [ ] T-R03G0910-012 [P] (agent C) Phase Prism adopts D2 and D3: in `PhasePrismScenarioTests.swift`
+  manifest (T-002's digest). Check: T-013. Needs: T-006 (signature; drafted against the contract). — Verified 2026-12-22: fail() body is one failOpenOnFirstUnsolvedPair call (diff read: header lines 112-113, the doc comment and the body only); proved by T-013
+- [X] T-R03G0910-012 [P] (agent C) Phase Prism adopts D2 and D3: in `PhasePrismScenarioTests.swift`
   `theFailureRowsEndOpenWithTheBudgetSpent` (213–262) calls `openFailureRows(manifest, moveControls:
   ["prism.phase", "prism.harmonic"], exhaustedCode: "action.rule.r03-g08.budgetExhausted")` and keeps the pp-001
   end-move check and `#expect(rows == 7, …)`; `theInjectionsAreRefusedWithTheirCodes` (265–328) calls
   `injectionResults(manifest, counts: ["invalid zero tick": 1, "NaN input payload": 1, "negative parameter": 1,
   "excess object count": 3], judge:)` with PP's shapes and
   codes and keeps `#expect(cases == 8, …)`. Assert: every `@Test` name unchanged; every issue text byte-equal,
-  either in the file or in D2/D3 (T-013 compares). Check: T-013. Needs: T-008.
-- [ ] T-R03G0910-013 (lead) Install T-011 and T-012 alone. `--name adopt-phase-prism-host` (`R3 --filter
+  either in the file or in D2/D3 (T-013 compares). Check: T-013. Needs: T-008. — Verified 2026-12-22: both tests call openFailureRows/injectionResults; pp-scenario-texts-after exit 0 (14 @Test names and 13 issue templates all kept)
+- [X] T-R03G0910-013 (lead) Install T-011 and T-012 alone. `--name adopt-phase-prism-host` (`R3 --filter
   PhasePrism`) exit 0; `--name adopt-phase-prism-manifest-write` (`env UPDATE_SCENARIO_MANIFEST=1 R3 --filter
   PhasePrismScenario`) exit 0, then `--name adopt-phase-prism-manifest` (`git diff --exit-code --
   Packages/ExperiencesRound03/PhasePrism/scenario-manifest.json`) exit 0, then `--name pp-manifest-after` (T-002's
@@ -248,10 +248,10 @@ D5; Phase Prism adopts D1 … D3, the eight earlier games D4 and D5.
   `--name adopt-phase-prism-package-write` (`--write`), then `--name adopt-phase-prism-package` (the check) exit 0.
   Assert: 0 bytes differ in the PP manifest; the package manifest diff changes only the two files' sha256
   (curriculum digest, 20 pins and scenario-manifest hash unchanged). Commit the two files with the manifest.
-  Needs: T-002, T-003, T-010, T-011, T-012.
-- [ ] T-R03G0910-014 (lead) All eight earlier manifests: `--name earlier-manifests-write` (`env
+  Needs: T-002, T-003, T-010, T-011, T-012. — Verified 2026-12-22: adopt-phase-prism-host exit 0; manifest-write and adopt-phase-prism-manifest (git diff) exit 0; pp-manifest-after sha256 51850a7c... equal to before; pp-scenario-texts-after exit 0; adopt-phase-prism-sim27/sim26 exit 0, 29 tests and 4 sorted PROBE lines equal to T-003's; package-delta (2 allowed, pins unchanged), package-write and package exit 0, two sha256 changed
+- [X] T-R03G0910-014 (lead) All eight earlier manifests: `--name earlier-manifests-write` (`env
   UPDATE_SCENARIO_MANIFEST=1 R3 --filter EIGHT`) exit 0, then `--name earlier-manifests` (`git diff --exit-code --
-  EIGHT-M`) exit 0. Assert: 0 bytes differ (SC-R03G0910-006). Needs: T-013.
+  EIGHT-M`) exit 0. Assert: 0 bytes differ (SC-R03G0910-006). Needs: T-013. — Verified 2026-12-22: earlier-manifests-write and earlier-manifests (git diff --exit-code on the eight) exit 0, 0 bytes differ
 - [ ] T-R03G0910-015 [P] (agent G) `Apps/VisualCore/Tests/Unit/CandidateRegistrationChecks.swift` (new, D4):
   `@MainActor enum CandidateRegistrationChecks` with `State`, `Subject` and the five checks of contracts/api.md
   (registration, scenario manifest under `#if DEBUG`, catalog with and without `-vcCandidates`, refusal without

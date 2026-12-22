@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter PhasePrismScenario",
+  "elapsed_seconds": 10.994,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:55:56+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.adopt-phase-prism-manifest-write.log",
+  "log_sha256": "31d02e1cdb922e4c9021ab4d12134acf795451134ec07879f33fa277a242fa35",
+  "name": "adopt-phase-prism-manifest-write",
+  "started": "2026-12-22T18:55:45+00:00",
+  "timed_out": false
+}

@@ -256,7 +256,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScenarios.swift",
-      "sha256": "444b0b1e0a0ab1ee0b7a3b30eebd9b4560c7c68f62b11bff448eae0b495db3d4"
+      "sha256": "bf79ced8c80121b670737286f1b1537de3f551c2f51ba5484ee5fa7fdbfb3561"
     },
     {
       "path": "Packages/ExperiencesRound03/PhasePrism/Scene/PhasePrismScene.swift",
@@ -320,7 +320,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismScenarioTests.swift",
-      "sha256": "897e23084e9e9c4fff25df661174468f27d6b8690121ef0495a50af794431964"
+      "sha256": "efc241b643e3c1ea1e4d906c72ca71dfbc63af046e5deeca1a0dcf0e41918fc4"
     },
     {
       "path": "Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneProbeTests.swift",

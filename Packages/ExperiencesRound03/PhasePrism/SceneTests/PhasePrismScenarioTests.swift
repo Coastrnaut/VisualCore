@@ -4,6 +4,9 @@
 // run on `ArchivedScenarioChecks` (VisualCoreTestSupport), the iOS compatibility rows through C1
 // `compatibilityRows` and the rejection coverage through C2 `rejectionCarries`; only this game's values and its own
 // Failure-analog and injection checks are here.
+// Feature R03-G09-10 T-R03G0910-012 (agent C; research R2 lifts D2 and D3): the Failure-row and injection bodies run
+// on `ArchivedScenarioChecks.openFailureRows` and `injectionResults`, with the same issue texts; the pp-001 end move,
+// the injection shapes and codes and the counts stay here.
 // - The scenario manifest of Phase Prism: 141 scenarios with unique names, in order the nine standard scenarios,
 //   `full-playthrough`, `hero`, `acceptance-01` … `acceptance-80` and `fault-01` … `fault-50`; a valid round-three
 //   game (`ScenarioManifestValidator`, 80 acceptance and 50 fault scenarios), seed 0 everywhere, every action on one
@@ -212,120 +215,75 @@ private typealias RuleCode = PuzzleRuleCode<PrismCodes>
     /// move refused `r03-g08.budgetExhausted`.
     @Test func theFailureRowsEndOpenWithTheBudgetSpent() throws {
         let manifest: ScenarioManifest = try #require(builtManifest)
-        let exhausted: String = Self.playCode(.budgetExhausted)
-        var problems: [String] = []
-        var rows: Int = 0
+        let checked: (rows: Int, problems: [String]) = Checks.openFailureRows(
+            manifest, moveControls: Self.moveControls, exhaustedCode: Self.playCode(.budgetExhausted))
+        var problems: [String] = checked.problems
+        // pp-001: f = prism.phase [0, 1] solves, so the pair is (f⁻¹, f) and the refused move is f⁻¹.
         for row in 1...ArchivedScenarioPlan.acceptanceRows {
-            if ArchivedScenarioPlan.condition(row) != "Failure" { continue }
-            rows += 1
+            if ArchivedScenarioPlan.condition(row) != "Failure" || ArchivedScenarioPlan.analogLevel(row) != 1 {
+                continue
+            }
             let name: String = ArchivedScenarioPlan.acceptanceName(row)
-            guard let spec = Self.scenario(manifest, name) else {
-                problems.append("\(name) missing")
+            guard let spec = Self.scenario(manifest, name), let action = Self.actionEntries(spec).last?.action else {
                 continue
             }
-            if let outcome = spec.expect.outcome { problems.append("\(name) outcome \(outcome), expected none") }
-            let entries: [ScenarioStep] = Self.actionEntries(spec)
-            var commits: Int = 0
-            for (index, entry) in entries.enumerated() {
-                guard let action = entry.action else { continue }
-                let result: String = entry.result ?? "accepted"
-                if result.contains(PuzzleCoreParts.failedCode) { problems.append("\(name) expects level-failed") }
-                if index == entries.count - 1 { continue }
-                if action.control == "play.commit" {
-                    commits += 1
-                    if result != "accepted" { problems.append("\(name) commit refused: \(result)") }
-                }
-            }
-            if commits < 1 { problems.append("\(name) has no commit") }
-            guard let last = entries.last, let action = last.action else {
-                problems.append("\(name) has no action")
-                continue
-            }
-            if !Self.moveControls.contains(action.control) {
-                problems.append("\(name) ends on \(action.control), not a dial move")
-            }
-            let lastResult: String = last.result ?? "accepted"
-            if lastResult != exhausted { problems.append("\(name) last move \(lastResult), expected \(exhausted)") }
-            if entries.count >= 2, let before = entries[entries.count - 2].action, before.control != "play.commit" {
-                problems.append("\(name) refused move follows \(before.control), not play.commit")
-            }
-            // pp-001: f = prism.phase [0, 1] solves, so the pair is (f⁻¹, f) and the refused move is f⁻¹.
-            if ArchivedScenarioPlan.analogLevel(row) == 1
-                && (action.control != "prism.phase" || action.values != [0, -1]) {
+            if action.control != "prism.phase" || action.values != [0, -1] {
                 problems.append("\(name) on pp-001 ends on \(action.control) \(action.values), expected prism.phase "
                                 + "[0, -1]")
             }
         }
-        #expect(rows == 7, "rows 3, 15, 27, 39, 51, 63 and 75")
+        #expect(checked.rows == 7, "rows 3, 15, 27, 39, 51, 63 and 75")
         Self.expectNone(problems)
+    }
+
+    /// The shape and the expected code of injection `index` of a case of fault kind `kind` (research R3a): zero tick
+    /// `prism.phase [c, 2]` out of range; NaN payload `prism.phase [c, 0.5]` not whole; negative parameter
+    /// `prism.phase [−1, 1]` out of range; excess object count `prism.phase [24, 1]` out of range, `prism.phase
+    /// [n, 1]` unknown control and `prism.harmonic [m, 1]` unknown control (out of range when m = 3).
+    static func injection(_ kind: String, _ index: Int, _ action: ScriptedAction) -> (shape: Bool, expected: String) {
+        let outOfRange: String = "action.out-of-range"
+        let unknown: String = Self.playCode(.unknownControl)
+        let notWhole: String = Self.sessionCode(RuleCode.notWhole)
+        let values: [Double] = action.values
+        var expected: String = "?"
+        var shape: Bool = values.count == 2
+        switch kind {
+        case "invalid zero tick":
+            shape = shape && action.control == "prism.phase" && values[1] == 2
+            expected = outOfRange
+        case "NaN input payload":
+            shape = shape && action.control == "prism.phase" && values[1] == 0.5
+            expected = notWhole
+        case "negative parameter":
+            shape = shape && action.control == "prism.phase" && values == [-1, 1]
+            expected = outOfRange
+        default:   // excess object count: [24, 1], [n, 1], harmonic [m, 1]
+            if index == 0 {
+                shape = shape && action.control == "prism.phase" && values == [24, 1]
+                expected = outOfRange
+            } else if index == 1 {
+                shape = shape && action.control == "prism.phase" && values[1] == 1
+                    && values[0] >= 1 && values[0] <= 9
+                expected = unknown
+            } else {
+                shape = shape && action.control == "prism.harmonic" && values[1] == 1
+                    && values[0] >= 1 && values[0] <= 3
+                expected = shape && values[0] == 3 ? outOfRange : unknown
+            }
+        }
+        return (shape, expected)
     }
 
     /// The injections of the four injecting fault kinds are refused with their codes (research R3a); the digest
     /// stays unchanged (proved by the replays, which compare every entry's digest).
     @Test func theInjectionsAreRefusedWithTheirCodes() throws {
         let manifest: ScenarioManifest = try #require(builtManifest)
-        let outOfRange: String = "action.out-of-range"
-        let unknown: String = Self.playCode(.unknownControl)
-        let notWhole: String = Self.sessionCode(RuleCode.notWhole)
-        var problems: [String] = []
-        var cases: Int = 0
-        for number in 1...ArchivedScenarioPlan.faultCases {
-            let kind: String = ArchivedScenarioPlan.faultKind(number)
-            let count: Int
-            switch kind {
-            case "invalid zero tick", "NaN input payload", "negative parameter": count = 1
-            case "excess object count": count = 3
-            default: continue
-            }
-            cases += 1
-            let name: String = ArchivedScenarioPlan.faultName(number)
-            guard let spec = Self.scenario(manifest, name) else {
-                problems.append("\(name) missing")
-                continue
-            }
-            let entries: [ScenarioStep] = Self.actionEntries(spec)
-            if entries.count < count {
-                problems.append("\(name) has \(entries.count) actions, expected at least \(count)")
-                continue
-            }
-            let injected: [ScenarioStep] = Array(entries.suffix(count))
-            for (index, entry) in injected.enumerated() {
-                guard let action = entry.action else { continue }
-                let result: String = entry.result ?? "accepted"
-                let values: [Double] = action.values
-                var expected: String = "?"
-                var shape: Bool = values.count == 2
-                switch kind {
-                case "invalid zero tick":
-                    shape = shape && action.control == "prism.phase" && values[1] == 2
-                    expected = outOfRange
-                case "NaN input payload":
-                    shape = shape && action.control == "prism.phase" && values[1] == 0.5
-                    expected = notWhole
-                case "negative parameter":
-                    shape = shape && action.control == "prism.phase" && values == [-1, 1]
-                    expected = outOfRange
-                default:   // excess object count: [24, 1], [n, 1], harmonic [m, 1]
-                    if index == 0 {
-                        shape = shape && action.control == "prism.phase" && values == [24, 1]
-                        expected = outOfRange
-                    } else if index == 1 {
-                        shape = shape && action.control == "prism.phase" && values[1] == 1
-                            && values[0] >= 1 && values[0] <= 9
-                        expected = unknown
-                    } else {
-                        shape = shape && action.control == "prism.harmonic" && values[1] == 1
-                            && values[0] >= 1 && values[0] <= 3
-                        expected = shape && values[0] == 3 ? outOfRange : unknown
-                    }
-                }
-                if !shape { problems.append("\(name) injection \(index): \(action.control) \(values)") }
-                if result != expected { problems.append("\(name) injection \(index) \(result), expected \(expected)") }
-            }
-            if spec.expect.outcome != nil { problems.append("\(name) declares an outcome after its injections") }
-        }
-        #expect(cases == 8, "cases 3 … 6 and 28 … 31")
-        Self.expectNone(problems)
+        let counts: [String: Int] = ["invalid zero tick": 1, "NaN input payload": 1, "negative parameter": 1,
+                                     "excess object count": 3]
+        let checked: (cases: Int, problems: [String]) = Checks.injectionResults(
+            manifest, counts: counts, judge: Self.injection)
+        #expect(checked.cases == 8, "cases 3 … 6 and 28 … 31")
+        Self.expectNone(checked.problems)
     }
 
     /// Replays the scenarios of slice `slice` twice each and compares them with their expectations.

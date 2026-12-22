@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    ".autonomy/private/lead-scripts/pptexts0910.py",
+    "HEAD"
+  ],
+  "command": "python3 .autonomy/private/lead-scripts/pptexts0910.py HEAD",
+  "elapsed_seconds": 0.05,
+  "exit_code": 0,
+  "finished": "2026-12-22T18:56:03+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.pp-scenario-texts-after.log",
+  "log_sha256": "be34b6db9ee869c772e2b3a9bff3f09503e11d12d06dd1c0f0316e00c462732e",
+  "name": "pp-scenario-texts-after",
+  "started": "2026-12-22T18:56:03+00:00",
+  "timed_out": false
+}
