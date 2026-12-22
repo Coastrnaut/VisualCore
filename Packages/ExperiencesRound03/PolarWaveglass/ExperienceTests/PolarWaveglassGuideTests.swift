@@ -688,8 +688,11 @@ struct PolarClueGrid: Sendable {
 
         let look: WaveglassLook = try PolarWaveglassLitStillTests.look(0)
         let contrast = try Self.contrastCase(Self.contrastID, in: curriculum)
+        // R03-G09-07 T-R03G0907-031 (SC-005): pw-002 at its contrast setting brings the misplaced bead.
+        let misplaced = try Self.contrastCase("pw-002", in: curriculum)
         let started: PolarCurriculumEntry = try PolarWaveglassLitStillTests.entry(Self.startID, in: curriculum)
         let cases: [(entry: PolarCurriculumEntry, setting: PolarSetting)] = [
+            (entry: misplaced.entry, setting: misplaced.setting),
             (entry: contrast.entry, setting: contrast.setting),
             (entry: started, setting: started.level.startSetting),
         ]
@@ -716,7 +719,7 @@ struct PolarClueGrid: Sendable {
             }
         }
         #expect(programsSeen == Set(classes), "shards, gates and rim each have grids: \(programsSeen.sorted())")
-        #expect(kindsSeen.count >= 3, "beads, gates and shards give several marked kinds: \(kindsSeen)")
+        #expect(Set(kindsSeen) == Set(Self.allKinds), "the grids cover every clue kind (SC-005): \(kindsSeen)")
         var unsettled: Int = 0
         for kind in kindsSeen where kind != .beadHeld && kind != .gateHolds && kind != .shardClear { unsettled += 1 }
         #expect(unsettled > 0, "the contrast setting gives an unsettled kind: \(kindsSeen)")
