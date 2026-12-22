@@ -65,10 +65,11 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lifts.** The plan runs a copy check of the twelve round-three cores and VisualCore before any code; any helper a
-    second game would copy (for example a filter of `CellGrid.pairs` to the pairs between two cell sets, or a ring
-    power count) is lifted into VisualCore with `///` docs, tests and API baseline lines. The light mix itself stays in
-    the game.
+  - **Lifts (decided by the plan's copy check, research S1 and S2).** Two helpers a second game would copy are lifted
+    into `VisualCoreMath` with `///` docs, tests and API baseline lines: `CellGrid.pairs(between:and:)` (the neighbour
+    pairs with one cell in each of two sets, in `pairs` order; file `CellGrid+Pairs.swift`), which Color Alchemy
+    Spires already writes by hand for one set, and `DialTurn` (one ±1 step of an indexed dial; file `DialTurn.swift`),
+    the move four committed games each define for themselves. The light mix itself stays in the game.
 
 ## Product meaning
 
@@ -270,8 +271,8 @@ and all four wrong 111. The tests pin the start and solution fingerprints and re
 - With the budget spent, commit, undo, redo and restart still work; only turns are refused.
 - Restart at the start with no moves spent is still accepted as one undoable step (it changes nothing but the history
   and clears redo); a commit repeated without a change returns the same judgement.
-- No floating-point value exists in the kernel; a mix is at most 4 × (11 + 11) before the remainder, so integer
-  overflow is impossible.
+- No floating-point value exists in the kernel; a mix is built term by term with `HueStep.adding`, so every
+  intermediate stays in 0 … 11 and integer overflow is impossible.
 
 ## Requirements *(mandatory)*
 
@@ -310,8 +311,9 @@ and all four wrong 111. The tests pin the start and solution fingerprints and re
   restart to the level's start that resets the moves to 0, and a budget check before any turn only; every accepted
   turn and every restart clears the redo stack; a failed commit MUST leave play open, and a solved commit MUST end
   it.
-- **FR-R03G1301-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g13-spectrum-garden`, moves as the
-  turns the level allows (each turnable lamp in row-major order, +1 before −1), and the outcome of decision 5.
+- **FR-R03G1301-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g13-spectrum-garden`, moves (the
+  shared `DialTurn`, control = the lamp's bed) as the turns the level allows (each turnable lamp in row-major order,
+  +1 before −1), and the outcome of decision 5.
 - **FR-R03G1301-011**: A replay of an action list MUST reproduce the same state fingerprints on every platform; a
   readout hash and a judgement digest (the bounded reachable settings of `ReachableDigest`) MUST be pinned on the host
   and both simulator runtimes.
@@ -441,8 +443,9 @@ that make that impossible are:
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `SpectrumGarden`).
-- The VisualCore API baseline (only the lifted lines, if the plan lifts any) and documented-API checks pass.
+- CI runs the new target (round-three host group c gains `SpectrumGarden`).
+- The VisualCore API baseline (only the `CellGrid.pairs(between:and:)` and `DialTurn` lines added) and the
+  documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -458,9 +461,10 @@ that make that impossible are:
 - `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/` (level, light, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any lifted VisualCore piece, its tests and its API baseline lines in `docs/api/visualcore-public-api.txt` (decided at
-  plan).
-- `.github/workflows/ci.yml`: a round-three host group gains `SpectrumGarden`.
+- `Packages/VisualCore/Sources/VisualCoreMath/CellGrid+Pairs.swift` and `DialTurn.swift`, their tests
+  `CellGridPairsBetweenTests` and `DialTurnTests`, and their API baseline lines in
+  `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `SpectrumGarden`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
