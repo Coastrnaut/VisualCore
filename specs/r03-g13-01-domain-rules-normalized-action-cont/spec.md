@@ -94,7 +94,8 @@ renderer later draws the petals opening, the light tubes from lamps to flowers a
    mixing rules" is answered by one exact integer rule (counterexample 3 shows the wrap).
 2. **One pane per lamp–flower pair.** Every orthogonally adjacent lamp–flower pair has exactly one pane, stored in
    `CellGrid.pairs` order. Lamps and flowers never touch through soil or diagonally; two lamps or two flowers next to
-   each other share no pane.
+   each other share no pane. Only the sum of a flower's panes changes its mix (clarification 4); the panes stay
+   separate because each is drawn and read on its own.
 3. **The move is one dial step.** A move turns one unpinned lamp by +1 or −1 (wrapping 11 ↔ 0). Turning by more is a
    sequence of moves; there is no "set hue" action.
 4. **Exclusion is enforced.** An unmarked flower that blooms fails the level as surely as a marked flower that stays
@@ -110,6 +111,38 @@ renderer later draws the petals opening, the light tubes from lamps to flowers a
 8. **Bounds.** A level has at most 5 turnable lamps (12⁵ = 248,832 settings, inside the shared
    `FairnessBudget.maxNodes`); more are refused at load. A level whose start already solves is refused: it would need
    no move.
+
+## Clarifications
+
+### Session 2026-12-22
+
+Five questions, each resolved autonomously under the owner's standing delegation with the recommended option and
+checked against committed code or an enumeration of every setting (the independent model of the specify step).
+
+- Q: Must an unmarked flower stay closed, or is it a don't-care that may bloom or not? → A: It must stay closed
+  (decision 4; a blooming unmarked flower is `stray`). Rejected alternative: don't-care. On the fixture both rules give
+  the one solution, but counterexample 2 would then solve in 12 of its 144 settings instead of 0, and the source's
+  "unique-neighbour exclusion" and the closed-flower symbol of the readout would mean nothing.
+- Q: Is a flower's mix the sum of its incoming hues mod 12, their average, or a sum without wrapping? → A: The sum mod
+  12 (decision 1). Rejected alternatives: the average (rounded down) and the unwrapped sum. On counterexample 3 the
+  three rules solve 12, 19 and 5 of the 144 settings: the average makes 7 + 9 look like 8 and opens the flower for
+  settings whose ring sum is not 4, and the unwrapped sum leaves the hue ring for numbers up to 88 that no glyph shows.
+  Only the ring sum is an exact operation of `HueStep` and the source's "edge transfer" algebra.
+- Q: Does a move turn a lamp one hue step, or set it to any hue at once? → A: One step, +1 or −1 (decision 3). Rejected
+  alternative: set any hue in one move. The fixture's shortest witness would fall from 5 steps to 2 moves, the budget
+  would count lamps touched instead of light moved, and the dial (`RingTurns.stepped`) would become a picker; the
+  source's per-world solver depth caps (14 … 50 moves) assume a fine-grained move.
+- Q: Do the transfers sit on each lamp–flower pane, on each lamp (a lens) or on each flower? → A: On each pane, one per
+  adjacent lamp–flower pair (decision 2). Rejected alternatives: one lens per lamp (every flower it feeds gets the same
+  shift; on the fixture that gives other flower offsets but also one solution) and one offset per flower. The
+  per-flower form is algebraically the pane form summed: a flower's mix is the sum of its lamp hues plus the sum of its
+  panes (on the fixture 11, 3, 10 and 2 for r0c1, r1c0, r1c2 and r2c1), so the solver may use that constant, but the
+  panes are kept because each light tube is drawn and read with its own shift and the source names an edge transfer.
+- Q: Does light reach a flower diagonally, or across soil to a farther bed? → A: No: only through a pane between
+  orthogonal neighbours (decision 2). Rejected alternatives: diagonal light and light across soil. On the fixture and
+  all three counterexamples every diagonal neighbour of a flower is another flower, a lamp of a different flower or
+  soil with nothing beyond, so no count changes; but diagonal panes would double the pane list and make "adjacent" mean
+  something else than for the shared grid's pairs.
 
 ## User Scenarios & Testing *(mandatory)*
 
