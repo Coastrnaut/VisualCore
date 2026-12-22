@@ -131,6 +131,11 @@ until the implement step proves them.
   The host test builds the largest honest save (each witness, then +1/−1 pairs on an adjustable dial to fill the even
   part of the slack, an odd remainder through an odd ring when the level has one), measures it exactly, asserts
   ≤ 65,536, and measures save plus restore (asserted locally only).
+- **Measured (implement round 1, 2026-12-22; `PROBE worst-case-save`, run-check polar-host-pinned):** the honest padded
+  save keeps 825 actions (465 witness steps, the even slack as +1/−1 pairs, 20 of the 40 odd-slack levels spending the
+  odd step once round a 3-entry dial, 100 commits): 49,587 bytes of kept solutions, 51,747 bytes in all; the exact
+  kept-bound with real tick widths and array brackets is 52,776 bytes (the planning count 52,775 missed one bracket).
+  Save plus restore took 60.0 ms on the host. It fits the shared 65,536.
 
 ## D9 Privacy audit
 

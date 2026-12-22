@@ -1,0 +1,1970 @@
+{
+ "schema": 1,
+ "format": "saves: the 14 saved states of US1 (spec Session 2026-12-22 Q3; extra false) and five malformed-save bases (extra true), each built by driving PolarWaveglassExperienceCore with its own controls on the bundled catalog: steps start with run n (the core after the witnesses of pw-001 ... pw-n were played in order, each level opened, each witness move [\"lens<i>.<dial>\", d] sent as polar.<dial> [i, d], then play.commit; run 0 is prepare(seed: 0)), then open n (level.open n), witness n with count m (the first m witness moves of pw-n, all of them without count), stray (the step of the top-level stray entry, sent as polar.<dial> [i, d]) or control with values; level, outcome (canonical text), moves and solved (levels solved) are the expected facts. stray: the first strayCrest of R03-G09-07's PolarWaveglassFeedbackTests.firstStray scan (level, control lens<i>.<dial>, direction), stored as data here and checked against the scan by CoreTests/PolarWaveglassPlayRestoreTests (no copy of the scan in SceneTests). The pinned save and state digests live in the test sources (the placeholder PIN until the lead pins them after two agreeing host runs; every run prints PROBE save-digest and PROBE state-digest). migrations: the 6 R03-G09-07 progress fixtures (name, schema 1 canonical bytes and pinned SHA-256, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read). malformed: saves that PolarWaveglassSave.decode refuses; either raw bytes, or a base save (by name) whose encoded save is parsed, edited (set: path -> value, remove: path; an array index is a decimal string; a null value is JSON null), re-serialized with sorted keys and, with pad, filled with trailing spaces to that many bytes; refusal is the PolarSaveRefusal case and value its associated id (empty for none).",
+ "stray": {
+  "level": "pw-025",
+  "control": "lens0.petals",
+  "direction": -1
+ },
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare(seed: 0): pw-001 at its start (one lens: petals 1 of [1], amplitude 2 of [2], twist 2 adjustable; budget 6), no action yet (lastTick null), nothing solved, standard settings",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "level": "pw-001",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "mid-pw-081",
+   "description": "the witness run through pw-080, pw-081 opened and the first 3 steps of its witness (lens 0 twist +1 three times: 3 to 6)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "count": 3
+    }
+   ],
+   "level": "pw-081",
+   "outcome": "open",
+   "moves": 3,
+   "solved": 80
+  },
+  {
+   "name": "pw-021-petal",
+   "description": "the witness run through pw-020, pw-021 opened and its first witness step (lens 0 petals -1: 1 to 3 on the list [1, 2, 3])",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21,
+     "count": 1
+    }
+   ],
+   "level": "pw-021",
+   "outcome": "open",
+   "moves": 1,
+   "solved": 20
+  },
+  {
+   "name": "pw-002-amplitude",
+   "description": "pw-001 solved, pw-002 opened and its first witness step (lens 0 amplitude +1: 1 to 2 on the list [1, 2, 3, 4])",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2,
+     "count": 1
+    }
+   ],
+   "level": "pw-002",
+   "outcome": "open",
+   "moves": 1,
+   "solved": 1
+  },
+  {
+   "name": "mid-pw-090",
+   "description": "the witness run through pw-089, pw-090 opened and the first 4 steps of its witness (lens 2 twist -1 four times; 4 lenses, 6 gates, 6 shards)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 89
+    },
+    {
+     "open": 90
+    },
+    {
+     "witness": 90,
+     "count": 4
+    }
+   ],
+   "level": "pw-090",
+   "outcome": "open",
+   "moves": 4,
+   "solved": 89
+  },
+  {
+   "name": "out-of-moves",
+   "description": "fresh, then lens 0 twist -1 six times (twist 2, 1, 0, 23, 22, 21, 20; 6 of 6 moves, open, not solving)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    }
+   ],
+   "level": "pw-001",
+   "outcome": "open",
+   "moves": 6,
+   "solved": 0
+  },
+  {
+   "name": "failed-gate",
+   "description": "fresh, lens 0 twist -1 once and a commit (twist 1: pw-001's catalog contrast setting)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "polar.twist",
+     "values": [
+      0,
+      -1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pw-001",
+   "outcome": "failedCommit gateMissed:0",
+   "moves": 1,
+   "solved": 0
+  },
+  {
+   "name": "failed-crest",
+   "description": "pw-001 solved, pw-002 opened, its witness (lens 0 amplitude +1 twice), one more lens 0 amplitude +1 (to 4) and a commit (pw-002's catalog contrast)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "witness": 2
+    },
+    {
+     "control": "polar.amplitude",
+     "values": [
+      0,
+      1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pw-002",
+   "outcome": "failedCommit crestOutsideWindow:0,144",
+   "moves": 3,
+   "solved": 1
+  },
+  {
+   "name": "failed-shard",
+   "description": "the witness run through pw-021, pw-022 opened, its witness (3 steps), one more lens 0 amplitude +1 (2 to 3) and a commit (pw-022's catalog contrast)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 21
+    },
+    {
+     "open": 22
+    },
+    {
+     "witness": 22
+    },
+    {
+     "control": "polar.amplitude",
+     "values": [
+      0,
+      1
+     ]
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pw-022",
+   "outcome": "failedCommit shardCrossed:0,16,22",
+   "moves": 4,
+   "solved": 21
+  },
+  {
+   "name": "failed-stray",
+   "description": "the witness run through pw-024, pw-025 opened, its witness (2 steps), the stray step of the top-level stray entry and a commit (the first strayCrest of R03-G09-07's firstStray scan)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 24
+    },
+    {
+     "open": 25
+    },
+    {
+     "witness": 25
+    },
+    {
+     "stray": true
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pw-025",
+   "outcome": "failedCommit strayCrest:1,135",
+   "moves": 3,
+   "solved": 24
+  },
+  {
+   "name": "solved",
+   "description": "the witness run through pw-020, pw-021 opened, its witness (3 steps) and a commit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21
+    },
+    {
+     "control": "play.commit"
+    }
+   ],
+   "level": "pw-021",
+   "outcome": "solved",
+   "moves": 3,
+   "solved": 21
+  },
+  {
+   "name": "all-100",
+   "description": "the 100 witnesses solved in order (each level opened, its steps, a commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "level": "pw-100",
+   "outcome": "solved",
+   "moves": 11,
+   "solved": 100
+  },
+  {
+   "name": "aided",
+   "description": "the witness run through pw-020, pw-021 opened, hint.next three times (hint level 3, aided), then its 3 witness steps (no commit)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "control": "hint.next"
+    },
+    {
+     "witness": 21
+    }
+   ],
+   "level": "pw-021",
+   "outcome": "open",
+   "moves": 3,
+   "solved": 20
+  },
+  {
+   "name": "settings-changed",
+   "description": "fresh, then settings.tutorial 0 and settings.clues 1 (tutorial off, clues on)",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "level": "pw-001",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 0
+  },
+  {
+   "name": "pw-001-solved",
+   "description": "a malformed-save base: pw-001 solved by its witness (one kept solution)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    }
+   ],
+   "level": "pw-001",
+   "outcome": "solved",
+   "moves": 2,
+   "solved": 1
+  },
+  {
+   "name": "pw-002-start",
+   "description": "a malformed-save base: pw-001 solved, pw-002 opened at its start (amplitude 1 of [1, 2, 3, 4], fixed twist 5; lastTick null)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "level": "pw-002",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 1
+  },
+  {
+   "name": "pw-021-start",
+   "description": "a malformed-save base: the witness run through pw-020, pw-021 opened at its start (petals 1 of [1, 2, 3], an odd ring; twist 22 adjustable; budget 6)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    }
+   ],
+   "level": "pw-021",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 20
+  },
+  {
+   "name": "pw-041-start",
+   "description": "a malformed-save and refusal base: the witness run through pw-040, pw-041 opened at its start (lens 0: petals [1], amplitude [2], twist 15 adjustable; lens 1: petals 3 of [2, 3], amplitude 1 of [1, 2], fixed twist 0; budget 7)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 40
+    },
+    {
+     "open": 41
+    }
+   ],
+   "level": "pw-041",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 40
+  },
+  {
+   "name": "pw-081-start",
+   "description": "a malformed-save base: the witness run through pw-080, pw-081 opened at its start (its target petals [1, 2, 3, 4], amplitudes [2, 2, 1, 1], twists [8, 0, 0, 0] lies 9 dial steps away; lens 1's amplitude list [1, 2, 3] is an odd ring at distance 1; budget 11)",
+   "extra": true,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    }
+   ],
+   "level": "pw-081",
+   "outcome": "open",
+   "moves": 0,
+   "solved": 80
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"pw-001\",\"schema\":1,\"solved\":[\"pw-001\"],\"tutorialStep\":2,\"unaided\":[\"pw-001\"]}",
+   "sha256": "f46c135c349fa66c8fa7247d59fa27b1574ecb23c39f8d22e58403e32b4e1afb"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"pw-006\",\"schema\":1,\"solved\":[\"pw-001\",\"pw-002\",\"pw-003\",\"pw-004\",\"pw-005\"],\"tutorialStep\":4,\"unaided\":[\"pw-002\",\"pw-004\"]}",
+   "sha256": "19ae8ca8b37fff8c836a99153806280607af2959bb9d4b2f1a21512295b5d984"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"pw-021\"],\"last\":\"pw-021\",\"schema\":1,\"solved\":[\"pw-001\",\"pw-002\",\"pw-003\",\"pw-004\",\"pw-005\",\"pw-006\",\"pw-007\",\"pw-008\",\"pw-009\",\"pw-010\",\"pw-021\"],\"tutorialStep\":4,\"unaided\":[\"pw-021\"]}",
+   "sha256": "7acb08da5f2b077e9296e49435f3381b38c846916054c2614cc334d580068aa1"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"pw-021\",\"pw-041\",\"pw-061\",\"pw-081\"],\"last\":\"pw-081\",\"schema\":1,\"solved\":[\"pw-001\",\"pw-002\",\"pw-003\",\"pw-004\",\"pw-005\",\"pw-006\",\"pw-007\",\"pw-008\",\"pw-009\",\"pw-010\",\"pw-021\",\"pw-022\",\"pw-023\",\"pw-024\",\"pw-025\",\"pw-026\",\"pw-027\",\"pw-028\",\"pw-029\",\"pw-030\",\"pw-041\",\"pw-042\",\"pw-043\",\"pw-044\",\"pw-045\",\"pw-046\",\"pw-047\",\"pw-048\",\"pw-049\",\"pw-050\",\"pw-061\",\"pw-062\",\"pw-063\",\"pw-064\",\"pw-065\",\"pw-066\",\"pw-067\",\"pw-068\",\"pw-069\",\"pw-070\",\"pw-081\"],\"tutorialStep\":4,\"unaided\":[\"pw-061\",\"pw-081\"]}",
+   "sha256": "7e8cfdb39ca7f49010e64eecfe9e5761adfc4de98e329915b5203c1d99d42aa1"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"pw-021\",\"pw-022\",\"pw-041\",\"pw-042\",\"pw-061\",\"pw-062\",\"pw-081\",\"pw-082\"],\"last\":\"pw-100\",\"schema\":1,\"solved\":[\"pw-001\",\"pw-002\",\"pw-003\",\"pw-004\",\"pw-005\",\"pw-006\",\"pw-007\",\"pw-008\",\"pw-009\",\"pw-010\",\"pw-011\",\"pw-012\",\"pw-013\",\"pw-014\",\"pw-015\",\"pw-016\",\"pw-017\",\"pw-018\",\"pw-019\",\"pw-020\",\"pw-021\",\"pw-022\",\"pw-023\",\"pw-024\",\"pw-025\",\"pw-026\",\"pw-027\",\"pw-028\",\"pw-029\",\"pw-030\",\"pw-031\",\"pw-032\",\"pw-033\",\"pw-034\",\"pw-035\",\"pw-036\",\"pw-037\",\"pw-038\",\"pw-039\",\"pw-040\",\"pw-041\",\"pw-042\",\"pw-043\",\"pw-044\",\"pw-045\",\"pw-046\",\"pw-047\",\"pw-048\",\"pw-049\",\"pw-050\",\"pw-051\",\"pw-052\",\"pw-053\",\"pw-054\",\"pw-055\",\"pw-056\",\"pw-057\",\"pw-058\",\"pw-059\",\"pw-060\",\"pw-061\",\"pw-062\",\"pw-063\",\"pw-064\",\"pw-065\",\"pw-066\",\"pw-067\",\"pw-068\",\"pw-069\",\"pw-070\",\"pw-071\",\"pw-072\",\"pw-073\",\"pw-074\",\"pw-075\",\"pw-076\",\"pw-077\",\"pw-078\",\"pw-079\",\"pw-080\",\"pw-081\",\"pw-082\",\"pw-083\",\"pw-084\",\"pw-085\",\"pw-086\",\"pw-087\",\"pw-088\",\"pw-089\",\"pw-090\",\"pw-091\",\"pw-092\",\"pw-093\",\"pw-094\",\"pw-095\",\"pw-096\",\"pw-097\",\"pw-098\",\"pw-099\",\"pw-100\"],\"tutorialStep\":4,\"unaided\":[\"pw-001\",\"pw-002\",\"pw-004\",\"pw-005\",\"pw-007\",\"pw-008\",\"pw-010\",\"pw-011\",\"pw-013\",\"pw-014\",\"pw-016\",\"pw-017\",\"pw-019\",\"pw-020\",\"pw-022\",\"pw-023\",\"pw-025\",\"pw-026\",\"pw-028\",\"pw-029\",\"pw-031\",\"pw-032\",\"pw-034\",\"pw-035\",\"pw-037\",\"pw-038\",\"pw-040\",\"pw-041\",\"pw-043\",\"pw-044\",\"pw-046\",\"pw-047\",\"pw-049\",\"pw-050\",\"pw-052\",\"pw-053\",\"pw-055\",\"pw-056\",\"pw-058\",\"pw-059\",\"pw-061\",\"pw-062\",\"pw-064\",\"pw-065\",\"pw-067\",\"pw-068\",\"pw-070\",\"pw-071\",\"pw-073\",\"pw-074\",\"pw-076\",\"pw-077\",\"pw-079\",\"pw-080\",\"pw-082\",\"pw-083\",\"pw-085\",\"pw-086\",\"pw-088\",\"pw-089\",\"pw-091\",\"pw-092\",\"pw-094\",\"pw-095\",\"pw-097\",\"pw-098\",\"pw-100\"]}",
+   "sha256": "065daa0cf7b572b599dd63c1d2b6faf8265ea7e58ddfb86b8e0971a5b099eed2"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "twists"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-last-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "lastTick"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key-setting",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "setting"
+     ],
+     "value": [
+      1
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "non-string-outcome",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": {
+      "0": 1
+     }
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-nested",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      1.5
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      true
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "petals-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals",
+      "0"
+     ],
+     "value": "1"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "amplitudes-string-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes",
+      "0"
+     ],
+     "value": "2"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "amplitudes-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "twists-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "twists-null-element",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists",
+      "0"
+     ],
+     "value": null
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-not-integer",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-string",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": true
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 0.5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "settings-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "volume"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pw-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "pw-101"
+  },
+  {
+   "name": "foreign-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pp-001"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "pp-001"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pw-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "pw-003"
+  },
+  {
+   "name": "bad-settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "bad-settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "unknown-outcome-text",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-capitalised",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "Solved"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-trailing-space",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "open "
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-bare-failed-commit",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-leading-zero",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit gateMissed:01"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-negative-stray",
+   "base": "failed-stray",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit strayCrest:-1,2"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-judgement-without-prefix",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "gateMissed:0"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "petal-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      1,
+      1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "amplitude-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": [
+      2,
+      2
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "twist-count",
+   "base": "pw-041-start",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "twists",
+      "1"
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "fixed-amplitude-changed",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": [
+      3
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "amplitude-off-list",
+   "base": "pw-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": [
+      5
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "twist-24",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      24
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "twist-minus-one",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      -1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "fixed-twist-turned-pw-002",
+   "base": "pw-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      6
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-fixed-twist-turned",
+   "base": "pw-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists",
+      "1"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-petal-off-list",
+   "base": "pw-041-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals",
+      "0"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-4-pw-081-target-one-move",
+   "base": "pw-081-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": [
+      2,
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      8,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "pw-081-target-eight-moves",
+   "base": "pw-081-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "petals"
+     ],
+     "value": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "amplitudes"
+     ],
+     "value": [
+      2,
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      8,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 8
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "parity-pw-001-twist-0-three-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      0
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "parity-pw-021-start-one-move",
+   "base": "pw-021-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 8
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-without-a-step",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "negative-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-null-with-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      1
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-null-with-failed-commit",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": null
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-null-solved",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": null
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "open-tick-below-moves-minus-one",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "twists"
+     ],
+     "value": [
+      0
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 0
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "failed-commit-tick-moves-minus-one",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 0
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-pw-002-solved",
+   "base": "pw-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "impossible"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "solved-at-a-missed-gate",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "gate-not-in-level",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit gateMissed:1"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "stray-at-a-missed-gate",
+   "base": "failed-gate",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit strayCrest:1,135"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-crest-radius",
+   "base": "failed-crest",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit crestOutsideWindow:0,145"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-shard-sweep",
+   "base": "failed-shard",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit shardCrossed:0,16,23"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-commit-at-the-solve",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit gateMissed:0"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "step": {
+          "control": "lens0.twist",
+          "direction": -1,
+          "tick": 1
+         }
+        },
+        {
+         "step": {
+          "control": "lens0.twist",
+          "direction": -1,
+          "tick": 2
+         }
+        },
+        {
+         "commit": {
+          "tick": 3
+         }
+        }
+       ],
+       "level": "pw-001",
+       "moves": 2
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pw-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pw-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "step": {
+        "control": "lens0.twist",
+        "direction": -1,
+        "tick": 1
+       }
+      },
+      {
+       "step": {
+        "control": "lens0.twist",
+        "direction": -1,
+        "tick": 2
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pw-001"
+  },
+  {
+   "name": "kept-wrong-direction",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "step": {
+        "control": "lens0.twist",
+        "direction": 1,
+        "tick": 1
+       }
+      },
+      {
+       "step": {
+        "control": "lens0.twist",
+        "direction": 1,
+        "tick": 2
+       }
+      },
+      {
+       "commit": {
+        "tick": 3
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pw-001"
+  },
+  {
+   "name": "kept-fixed-dial",
+   "base": "pw-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "step": {
+        "control": "lens0.amplitude",
+        "direction": 1,
+        "tick": 1
+       }
+      },
+      {
+       "step": {
+        "control": "lens0.amplitude",
+        "direction": 1,
+        "tick": 2
+       }
+      },
+      {
+       "commit": {
+        "tick": 3
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "pw-001"
+  },
+  {
+   "name": "too-large-65537-bytes",
+   "base": "fresh",
+   "pad": 65537,
+   "refusal": "tooLarge",
+   "value": ""
+  }
+ ]
+}

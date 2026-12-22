@@ -22,6 +22,10 @@
 // judgement. Every accepted action sets the last tick to its tick. The play is fingerprinted with
 // `CanonicalJSON.fingerprint` without the last tick (as in Phase Prism). Control ids are read by
 // `PolarVariable(controlID:)`. Integers only; no clock, no random source.
+// Feature R03-G09-08 T-R03G0908-009 (research D3; contracts/persistence.md): `PolarPlayState` (public memberwise
+// initializer, so a save can build a state to check) carries the fingerprint, which the play forwards to (same bytes);
+// at the end of the file `Outcome(canonicalText:)`, the exact inverse of `canonicalText`, and the restore check
+// `restoreCheck(level:state:)` (closed form through `RingTurns.holds`) with `init?(level:restoring:)`.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -120,6 +124,52 @@ public struct ActionRejected: Error, Sendable, Hashable {
     }
 }
 
+/// The state of a play. The fingerprint covers the level, the setting, the moves spent and the outcome, not
+/// `lastTick` (input bookkeeping), so undo and redo restore the exact earlier fingerprint at any later tick.
+public struct PolarPlayState: Hashable, Sendable {
+    /// The fingerprint of the level being played.
+    public let levelFingerprint: String
+    /// Every lens's petals, amplitude and twist.
+    public let setting: PolarSetting
+    /// The moves spent, 0 … the level's budget.
+    public let moves: Int
+    /// The tick of the last accepted action; nil before the first accepted action.
+    public let lastTick: Int?
+    /// The outcome.
+    public let outcome: PolarWaveglassPlay.Outcome
+
+    /// A state of the given values, unchecked: ``PolarWaveglassPlay`` makes only valid ones, and a state built
+    /// elsewhere (for example from a save) is checked by ``PolarWaveglassPlay/restoreCheck(level:state:)`` before a
+    /// play restores it. Exact; deterministic; cost O(1).
+    public init(levelFingerprint: String, setting: PolarSetting, moves: Int, lastTick: Int?,
+                outcome: PolarWaveglassPlay.Outcome) {
+        self.levelFingerprint = levelFingerprint
+        self.setting = setting
+        self.moves = moves
+        self.lastTick = lastTick
+        self.outcome = outcome
+    }
+
+    /// `CanonicalJSON.fingerprint` (SHA-256 hex, 64 lower-case digits, of the sorted JSON without whitespace) of the
+    /// level fingerprint, every lens's petals, amplitude and twist in lens order (keys `petals`, `amplitudes`,
+    /// `twists`), the moves spent and the outcome's ``PolarWaveglassPlay/Outcome/canonicalText``; `lastTick` is
+    /// excluded. The same bytes as the play's fingerprint since R03-G09-01. Deterministic on every platform; cost
+    /// O(lenses).
+    public var fingerprint: String {
+        struct Covered: Encodable {
+            let levelFingerprint: String
+            let petals: [Int]
+            let amplitudes: [Int]
+            let twists: [Int]
+            let moves: Int
+            let outcome: String
+        }
+        return CanonicalJSON.fingerprint(Covered(levelFingerprint: levelFingerprint, petals: setting.petals,
+                                                 amplitudes: setting.amplitudes, twists: setting.twists,
+                                                 moves: moves, outcome: outcome.canonicalText))
+    }
+}
+
 /// One play of a Polar Waveglass level (see the file header for the validation order and the rules). Deterministic;
 /// every action costs O(lenses), plus one judgement for a commit.
 public struct PolarWaveglassPlay: Sendable, Equatable {
@@ -162,16 +212,6 @@ public struct PolarWaveglassPlay: Sendable, Equatable {
         let moves: Int
     }
 
-    /// The part of the play its fingerprint covers (the last tick excluded).
-    private struct Covered: Encodable {
-        let levelFingerprint: String
-        let petals: [Int]
-        let amplitudes: [Int]
-        let twists: [Int]
-        let moves: Int
-        let outcome: String
-    }
-
     /// The level being played; never changed by the play.
     public let level: PolarWaveglassLevel
     /// Every lens's petals, amplitude and twist; at first the level's start setting.
@@ -203,15 +243,19 @@ public struct PolarWaveglassPlay: Sendable, Equatable {
     /// cost O(1).
     public var canRedo: Bool { history.canRedo }
 
+    /// The play's state: the level fingerprint, the setting, the moves spent, the last tick and the outcome (the undo
+    /// and redo lists are not part of it). Exact; cost O(lenses) to copy the setting.
+    public var state: PolarPlayState {
+        PolarPlayState(levelFingerprint: levelFingerprint, setting: setting, moves: moves, lastTick: tick,
+                       outcome: outcome)
+    }
+
     /// `CanonicalJSON.fingerprint` (SHA-256 hex, 64 lower-case digits) of the level fingerprint, every lens's petals,
     /// amplitude and twist in lens order, the moves spent and the outcome's ``Outcome/canonicalText``; the last tick
     /// and the undo and redo lists are excluded, so the same accepted actions on different ticks give the same
-    /// fingerprints and undo restores an earlier fingerprint exactly. Deterministic on every platform; cost O(lenses).
-    public var fingerprint: String {
-        CanonicalJSON.fingerprint(Covered(levelFingerprint: levelFingerprint, petals: setting.petals,
-                                          amplitudes: setting.amplitudes, twists: setting.twists, moves: moves,
-                                          outcome: outcome.canonicalText))
-    }
+    /// fingerprints and undo restores an earlier fingerprint exactly. Equal to ``PolarPlayState/fingerprint`` of
+    /// ``state`` (the bytes are unchanged since R03-G09-01). Deterministic on every platform; cost O(lenses).
+    public var fingerprint: String { state.fingerprint }
 
     /// Applies `action` and returns the new outcome, or refuses it without any change, in the validation order of
     /// spec §Invalid action: levelEnded, staleTick, unknownControl, badDirection, fixedDial, budgetExhausted (dial
@@ -258,8 +302,9 @@ public struct PolarWaveglassPlay: Sendable, Equatable {
         return .success(outcome)
     }
 
-    /// The outcome a commit gives at `setting`: ``PolarWaveglassRim/judge(_:_:)`` mapped as solved → `solved`,
-    /// impossible → `impossible`, any other → `failedCommit` of it. Deterministic; cost one judgement.
+    /// The outcome a commit gives at `setting` (shared by ``apply(_:)`` and ``restoreCheck(level:state:)``):
+    /// ``PolarWaveglassRim/judge(_:_:)`` mapped as solved → `solved`, impossible → `impossible`, any other →
+    /// `failedCommit` of it. Deterministic; cost one judgement.
     private static func committedOutcome(level: PolarWaveglassLevel, setting: PolarSetting) -> Outcome {
         let judgement: PolarJudgement = PolarWaveglassRim.judge(level, setting)
         switch judgement {
@@ -300,5 +345,123 @@ public struct PolarWaveglassPlay: Sendable, Equatable {
         moves = snapshot.moves
         self.outcome = outcome
         self.tick = tick
+    }
+}
+
+extension PolarWaveglassPlay.Outcome {
+    /// The outcome whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `open`, `solved`,
+    /// `impossible`, or `failedCommit ` (one space) followed by a judgement's text that the catalog's contrast parser
+    /// (`PolarCurriculum.judgement(text:)`: `gateMissed`, `crestOutsideWindow`, `strayCrest` or `shardCrossed` with
+    /// canonical decimals) reads. Exact inverse of ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let outcome: PolarWaveglassPlay.Outcome
+        switch canonicalText {
+        case "open": outcome = .open
+        case "solved": outcome = .solved
+        case "impossible": outcome = .impossible
+        default:
+            let prefix: String = "failedCommit "
+            guard canonicalText.hasPrefix(prefix),
+                  let judgement = PolarCurriculum.judgement(text: String(canonicalText.dropFirst(prefix.count))) else {
+                return nil
+            }
+            outcome = .failedCommit(judgement)
+        }
+        guard outcome.canonicalText == canonicalText else { return nil }
+        self = outcome
+    }
+}
+
+// MARK: - Restore (R03-G09-08)
+
+// Feature R03-G09-08 T-R03G0908-009 (research D3; spec Session 2026-12-22 Q1; contracts/persistence.md). A play is
+// restored from a stored state only when the state is one the play can hold. Every snapshot the play holds is the
+// start setting followed by exactly `moves` ±1 dial steps on adjustable dials (undo and redo restore such snapshots;
+// restart returns to the start with 0 moves; a commit changes neither). Each adjustable dial is an independent ring:
+// petals and amplitude on the ring of their sorted allowed lists (sizes 2 … 6 and 2 … 4), the twist on the ring of 24;
+// so the setting is held at m moves exactly when `RingTurns.holds(moves: m, sizes:, distances:)` holds over the
+// adjustable dials (no adjustable dial: m = 0; else m ≥ d = Σ ring distances and m − d even, or some odd ring of size c
+// with c − 2·distance ≤ m − d). A closed form; no search. Every accepted action has its own strictly increasing tick
+// ≥ 0, so the last tick is nil only before the first action (0 moves, `open`), ≥ m − 1 after m steps, and ≥ m when a
+// commit (a later action) gave the outcome. Then the outcome is `open` or exactly the outcome the play's own commit
+// rule (`committedOutcome(level:setting:)`, reused, not copied) gives at that setting (else `statusMismatch`). The
+// restored play's undo and redo lists start empty.
+
+extension PolarWaveglassPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PlayRestoreCheck/invalidPlay``), in order: the level fingerprint equals `level.fingerprint`; one petal
+    /// count, amplitude and twist per lens; every petal count in its lens's `allowedPetals` and every amplitude in its
+    /// `allowedAmplitudes` (a one-value dial thus at its start); every twist in 0 … 23 (not reduced modulo 24) and a
+    /// twist that is not adjustable at its start twist; 0 ≤ moves ≤ budget; the dial distance from the start setting
+    /// (``PolarWaveglassRim/dialSteps(_:from:to:)``) exists and `RingTurns.holds(moves:sizes:distances:)` holds over
+    /// the adjustable dials (see the section comment); the last tick nil only with 0 moves and `open`, otherwise
+    /// ≥ 0, ≥ moves − 1 when `open` and ≥ moves for any other outcome. Then the outcome
+    /// (``PlayRestoreCheck/statusMismatch`` otherwise): `open` is always valid; any other outcome must equal what a
+    /// commit gives at the stored setting. Deterministic; cost O(lenses · |allowed|) plus the level fingerprint, plus
+    /// one judgement for an outcome other than `open`.
+    public static func restoreCheck(level: PolarWaveglassLevel, state: PolarPlayState) -> PlayRestoreCheck {
+        let setting: PolarSetting = state.setting
+        let lensCount: Int = level.lenses.count
+        guard state.levelFingerprint == level.fingerprint, setting.petals.count == lensCount,
+              setting.amplitudes.count == lensCount, setting.twists.count == lensCount else { return .invalidPlay }
+        var sizes: [Int] = []
+        var distances: [Int] = []
+        sizes.reserveCapacity(3 * lensCount)
+        distances.reserveCapacity(3 * lensCount)
+        for (index, lens) in level.lenses.enumerated() {
+            guard let petalsStart = lens.allowedPetals.firstIndex(of: lens.petals),
+                  let petalsNow = lens.allowedPetals.firstIndex(of: setting.petals[index]),
+                  let amplitudeStart = lens.allowedAmplitudes.firstIndex(of: lens.amplitude),
+                  let amplitudeNow = lens.allowedAmplitudes.firstIndex(of: setting.amplitudes[index]) else {
+                return .invalidPlay
+            }
+            if lens.petalsAdjustable {
+                let count: Int = lens.allowedPetals.count
+                sizes.append(count)
+                distances.append(RingTurns.distance(from: petalsStart, to: petalsNow, count: count))
+            }
+            if lens.amplitudeAdjustable {
+                let count: Int = lens.allowedAmplitudes.count
+                sizes.append(count)
+                distances.append(RingTurns.distance(from: amplitudeStart, to: amplitudeNow, count: count))
+            }
+            let twist: Int = setting.twists[index]
+            guard twist >= 0 && twist < PolarWaveglassLevel.spokes else { return .invalidPlay }
+            if lens.twistAdjustable {
+                sizes.append(PolarWaveglassLevel.spokes)
+                distances.append(RingTurns.distance(from: lens.twist, to: twist, count: PolarWaveglassLevel.spokes))
+            } else if twist != lens.twist {
+                return .invalidPlay
+            }
+        }
+        let moves: Int = state.moves
+        guard moves >= 0, moves <= level.budget,
+              PolarWaveglassRim.dialSteps(level, from: level.startSetting, to: setting) != nil,
+              RingTurns.holds(moves: moves, sizes: sizes, distances: distances) else { return .invalidPlay }
+        if let lastTick = state.lastTick {
+            guard lastTick >= 0 else { return .invalidPlay }
+            let least: Int = state.outcome == .open ? moves - 1 : moves
+            if lastTick < least { return .invalidPlay }
+        } else if moves != 0 || state.outcome != .open {
+            return .invalidPlay
+        }
+        return PlayRestoreCheck.status(state.outcome, playing: .open) {
+            committedOutcome(level: level, setting: setting)
+        }
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PlayRestoreCheck/valid``. The setting, the moves, the last tick and the outcome are kept exactly as given, and
+    /// the undo and redo lists start empty (the history before the save is not kept), so an undo or redo right after a
+    /// restore is refused, a restart still returns to the level's start setting, and an action with a tick at or
+    /// below `state.lastTick` is refused as a stale tick, as in any play. Deterministic; cost as
+    /// ``restoreCheck(level:state:)``.
+    public init?(level: PolarWaveglassLevel, restoring state: PolarPlayState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.setting = state.setting
+        self.moves = state.moves
+        self.tick = state.lastTick
+        self.outcome = state.outcome
     }
 }

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglass(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PolarWaveglass(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 7.635,
+  "exit_code": 0,
+  "finished": "2026-12-22T15:30:49+00:00",
+  "gate": "R03-G09-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-08.polar-host-pinned.log",
+  "log_sha256": "1688ae6f6e0d7ef0ce0e9ebdbdc35fda6ca2ada786e27189ad14d4f07d1798ff",
+  "name": "polar-host-pinned",
+  "started": "2026-12-22T15:30:41+00:00",
+  "timed_out": false
+}

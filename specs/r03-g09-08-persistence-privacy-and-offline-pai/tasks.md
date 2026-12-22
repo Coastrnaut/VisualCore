@@ -80,7 +80,7 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 14 states round-trip.
 
-- [ ] T-R03G0908-008 [P] [US1] (agent E) `CoreTests/PolarWaveglassPlayRestoreTests.swift` (write first): the play
+- [X] T-R03G0908-008 [P] [US1] (agent E) `CoreTests/PolarWaveglassPlayRestoreTests.swift` (write first): the play
   restore accepts the play states of US1, built by the named step lists of spec Session 2026-12-22 Q3 with each outcome
   kind asserted first (pw-001 lens 0 twist −1 ×6 open at 6/6; pw-001 twist −1, commit `failedCommit gateMissed:0`;
   pw-002 witness, amplitude +1, commit `failedCommit crestOutsideWindow:0,144`; pw-022 witness, amplitude +1, commit
@@ -97,8 +97,8 @@
   `PolarWaveglassPlay.Outcome(canonicalText:)` inverts `canonicalText` for every catalog witness and contrast outcome
   and refuses "failedCommit gateMissed:01", "failedCommit strayCrest:-1,2", "Solved", "open " and "failedCommit"; a
   restored play's next action at a tick ≤ the stored tick is refused `staleTick`; undo right after a restore is refused
-  `nothingToUndo`; the stray step list in `SceneTests/Fixtures/save-fixtures.json` equals the scan's.
-- [ ] T-R03G0908-009 [P] [US1] (agent C) `Core/PolarWaveglassPlay.swift`: `public struct PolarPlayState` with a public
+  `nothingToUndo`; the stray step list in `SceneTests/Fixtures/save-fixtures.json` equals the scan's. — Verified 2026-12-22: PolarWaveglassPlayRestoreTests pass; closed form = BFS on 12 catalog levels and 2 synthetic; PROBE stray-case pw-025 strayCrest:1,135 lens0.petals -1; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-009 [P] [US1] (agent C) `Core/PolarWaveglassPlay.swift`: `public struct PolarPlayState` with a public
   memberwise initializer (`levelFingerprint`, `setting`, `moves`, `lastTick: Int?`, `outcome`) and `fingerprint`
   equal to the play's current bytes (the play's `fingerprint` forwards to it); `public var state`; `public static func
   restoreCheck(level:state:) -> PlayRestoreCheck` and `public init?(level:restoring:)` per research D3 (fingerprint;
@@ -108,22 +108,22 @@
   otherwise ≥ 0, ≥ moves − 1 when open, ≥ moves otherwise"; the outcome through `PlayRestoreCheck.status(_:playing:
   .open, committed:)` with the play's own commit judgement; `invalidPlay` before `statusMismatch`; an empty history);
   `public init?(canonicalText:)` on `PolarWaveglassPlay.Outcome` over `PolarCurriculum.judgement(text:)` with the
-  round-trip check. Every existing Play test stays green.
-- [ ] T-R03G0908-010 [P] [US1] (agent F) `SceneTests/PolarWaveglassSaveTests.swift` and
+  round-trip check. Every existing Play test stays green. — Verified 2026-12-22: PolarPlayState (public init, fingerprint bytes unchanged: polar-existing exit_code 0, 284 tests), restoreCheck over RingTurns.holds, init?(level:restoring:), Outcome(canonicalText:); polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-010 [P] [US1] (agent F) `SceneTests/PolarWaveglassSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first; sections `saves`, `migrations`, `malformed`): the 14 saved
   states encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly
   `aided`, `amplitudes`, `lastTick`, `moves`, `outcome`, `petals`, `twists`; integer arrays in lens order; the fresh
   state's `"lastTick":null`), decode equal and re-encode byte for byte; digests printed `PROBE save-digest <name>
-  <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0908-011 [P] [US1] (agent D) `Scene/PolarWaveglassSave.swift` per contract and data-model: `PolarCodes`
+  <hex>` and pinned after two agreeing runs. — Verified 2026-12-22: PolarWaveglassSaveTests with 14 save digests pinned; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-011 [P] [US1] (agent D) `Scene/PolarWaveglassSave.swift` per contract and data-model: `PolarCodes`
   ("r03-g09"), `PolarSaveRefusal`, `PolarCatalogCache` on `BundledCatalogCache`, `PolarWaveglassGame:
   PuzzleSessionGame` (no `maxSaveBytes`; play keys "aided, amplitudes, lastTick, moves, outcome, petals, twists";
   lists through `PuzzleSaveParts.integers`, else `damaged`; `lastTick` `NSNull` → nil or an integer, else `damaged`;
   a non-string outcome `damaged`, unknown text `invalidPlay`, then `restoreCheck` through `PuzzleSaveRefusal.check`;
   `perform` through the shared `PuzzleMoveResult(_:_:reason:solved:)` with the reason's raw value and `outcome ==
   .solved`; `end(of:)` `solved` for `solved`, `failed` for `impossible`, nil otherwise), `PolarWaveglassSave =
-  PuzzleSave<PolarWaveglassGame>`, `PolarWatching`.
-- [ ] T-R03G0908-012 [P] [US1] (agent F) `SceneTests/PolarWaveglassExperienceCoreTests.swift` (write first):
+  PuzzleSave<PolarWaveglassGame>`, `PolarWatching`. — Verified 2026-12-22: PolarWaveglassSave.swift (no maxSaveBytes, null lastTick, shared PuzzleMoveResult); polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-012 [P] [US1] (agent F) `SceneTests/PolarWaveglassExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 14 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-R03G0908-004); `level.open` of a locked
   level gives `r03-g09.locked`, 2.5 gives `r03-g09.not-whole`, digest unchanged (FR-R03G0908-008); `polar.amplitude`
@@ -132,65 +132,65 @@
   restore, solve → the level is not unaided; `hint.next` at level 3 accepted and capped; a restored solved save
   refuses every play action `r03-g09.levelEnded`; a restored out-of-moves save refuses a step
   `r03-g09.budgetExhausted`, judges a commit and accepts restart; `controls` lists the 14 ids of research D6 in
-  order.
-- [ ] T-R03G0908-013 [US1] (agent D) `Scene/PolarWaveglassExperienceCore.swift`: a `PuzzleExperienceCore` with
+  order. — Verified 2026-12-22: PolarWaveglassExperienceCoreTests with 14 state digests pinned, refusals and restored ended states; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-013 [US1] (agent D) `Scene/PolarWaveglassExperienceCore.swift`: a `PuzzleExperienceCore` with
   `digestDomain` "r03-g09.polar-waveglass.v2", `schemaVersion` 2, `gameControls` (`polar.petals`, `polar.amplitude`,
   `polar.twist`, each `[lens 0…3, direction -1…1]`), `playAction` building `.step(control: "lens<i>.<dial>",
   direction:tick:)`, `displayName` "Polar Waveglass", `firstLevelID` "pw-001", `qualityTiers` 4 with its own
-  `qualityTier` and `setQualityTier(_:)` (clamped).
+  `qualityTier` and `setQualityTier(_:)` (clamped). — Verified 2026-12-22: PolarWaveglassExperienceCore (14 controls, domain r03-g09.polar-waveglass.v2, 4 tiers); polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0908-014 [P] [US2] (agent F, in `SceneTests/PolarWaveglassSaveTests.swift`): the 6 R03-G09-07 progress
+- [X] T-R03G0908-014 [P] [US2] (agent F, in `SceneTests/PolarWaveglassSaveTests.swift`): the 6 R03-G09-07 progress
   fixtures (copied into `migrations`) migrate to schema 2 with every solved, unaided, card and tutorial fact kept,
   level = `last` or pw-001 at its start setting, `lastTick` null, unaided, default settings, no kept solutions; a
   damaged progress fails the step; a schema 3 save is refused as newer; ≥ 14 malformed saves (one per refusal case and
   per FR-002 check, plus 65,537 bytes, an extra key, a missing key, a locked level, bad settings, an unknown outcome
   text, a non-string outcome, `petals` not an array of integers, `lastTick` a string, the parity case) give their
-  refusals; a save of exactly 65,536 bytes is accepted.
-- [ ] T-R03G0908-015 [US2] (agent D, in `Scene/PolarWaveglassSave.swift`) the 1 → 2 step through the shared
+  refusals; a save of exactly 65,536 bytes is accepted. — Verified 2026-12-22: 6 migrations, 77 malformed cases, 65,536 accepted and 65,537 refused; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-015 [US2] (agent D, in `Scene/PolarWaveglassSave.swift`) the 1 → 2 step through the shared
   `PuzzleSave.migrateOneToTwo` per research D5 (no game code expected); a progress failing `PolarProgress.decode` fails
-  the step.
+  the step. — Verified 2026-12-22: the shared PuzzleSave 1 -> 2 step, no game code; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0908-016 [US4] (agent F, in `SceneTests/PolarWaveglassExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0908-016 [US4] (agent F, in `SceneTests/PolarWaveglassExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, each witness move `["lens<i>.<dial>", d]` as `polar.<dial> [i, d]`, then
   `play.commit`); 100 solved, 100 kept, reconcile drops 0, the final save round-trips; the largest honest save of
   research D8 is at most 65,536 bytes and round-trips; print `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and
   `PROBE worst-case-save bytes=<n> kept-bound=<b>` (SC-R03G0908-006: timing printed, never asserted on CI); the lead
-  records the measured numbers in research D8.
+  records the measured numbers in research D8. — Verified 2026-12-22: PROBE offline-completion 100/100 bytes=35893; PROBE worst-case-save bytes=51747 kept-bound=52776 (research D8 updated); polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0908-017 [P] [US5] (agent E) `CoreTests/PolarWaveglassPrivacyAuditTests.swift`: every `.swift` file under
+- [X] T-R03G0908-017 [P] [US5] (agent E) `CoreTests/PolarWaveglassPrivacyAuditTests.swift`: every `.swift` file under
   `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded string built
-  at run time gives its findings; print `PROBE privacy-audit files=<n> findings=0`.
+  at run time gives its findings; print `PROBE privacy-audit files=<n> findings=0`. — Verified 2026-12-22: PROBE privacy-audit files=30 findings=0, seeded source 2 findings; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0908-018 [P] [US3] (agent E) `CoreTests/PolarWaveglassSolutionsTests.swift` (write first): Polar's trace
+- [X] T-R03G0908-018 [P] [US3] (agent E) `CoreTests/PolarWaveglassSolutionsTests.swift` (write first): Polar's trace
   (step, undo, redo, restart and failed-commit cases; a failed commit then undo mirrors the play, since a commit is not
   in history) replays to a solve; the keep rule on pw-021 (a longer solve, then a shorter keeps the shorter; a later
   longer keeps it; a tie keeps the older); counterexample 3 (pw-002's witness kept for pw-001) dropped with count 1,
   the level stays solved; > 64 actions dropped; kept actions encode as the action's own JSON
   (`{"step":{"control":"lens0.twist","direction":1,"tick":1}}`, `{"commit":{"tick":2}}`); `commit(tick:)` gives
-  `.commit`; `commitEntersHistory` is false; 100 of 100 witnesses verify.
-- [ ] T-R03G0908-019 [P] [US3] (agent C) `Core/PolarWaveglassSolutions.swift` per contract and research D2:
+  `.commit`; `commitEntersHistory` is false; 100 of 100 witnesses verify. — Verified 2026-12-22: PolarWaveglassSolutionsTests pass (commitEntersHistory false, keep rule, counterexample 3, 64-action bound); PROBE kept-witnesses 100/100; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-019 [P] [US3] (agent C) `Core/PolarWaveglassSolutions.swift` per contract and research D2:
   `PolarWaveglassAction: TraceableAction` (step → move; `commitEntersHistory` false), `PolarKeptSolution`,
-  `PolarTrace`, `PolarSolutions` (`verifies` and `reconcile` through `KeptSolutions`).
-- [ ] T-R03G0908-020 [US3] (agent F, in `SceneTests/PolarWaveglassExperienceCoreTests.swift`): watching pw-001,
+  `PolarTrace`, `PolarSolutions` (`verifies` and `reconcile` through `KeptSolutions`). — Verified 2026-12-22: PolarWaveglassSolutions.swift; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
+- [X] T-R03G0908-020 [US3] (agent F, in `SceneTests/PolarWaveglassExperienceCoreTests.swift`): watching pw-001,
   pw-041, pw-090: `watchText` "Step p of n" each step, ends solved, `r03-g09.watch-end` past the end,
   `r03-g09.watching` for a play action and for `hint.next`, `r03-g09.no-solution` without one; stop restores the
-  digest exactly (SC-R03G0908-007).
+  digest exactly (SC-R03G0908-007). — Verified 2026-12-22: watching pw-001, pw-041, pw-090 with watch-end, watching and no-solution refusals; polar-host-pinned exit_code 0 (79 tests; 28 digests pinned after polar-host and polar-host-2 agreed)
 
 ## Phase 8: Simulator evidence and stills
 
