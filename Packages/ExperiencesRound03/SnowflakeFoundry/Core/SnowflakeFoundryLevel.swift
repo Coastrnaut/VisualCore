@@ -81,41 +81,10 @@ public struct SnowflakeFoundryError: Error, Sendable, Hashable, ReasonCodedError
     public var reasonCode: String { "r3-g24." + code.rawValue }
 }
 
-/// One cell of the axial hexagonal lattice: column `q` and row `r`.
-///
-/// Order (`<`) is row-major: by `r`, then by `q`. The initializer does not check; the mould never traps on cells
-/// outside it. Encodes as {"q": …, "r": …}. Cost: O(1). Deterministic.
-public struct SnowflakeFoundryCell: Sendable, Hashable, Codable, Comparable {
-    /// The axial column.
-    public let q: Int
-    /// The axial row.
-    public let r: Int
-
-    /// The cell (`q`, `r`), unchecked. Cost: O(1).
-    public init(q: Int, r: Int) {
-        self.q = q
-        self.r = r
-    }
-
-    /// The canonical text "<q>.<r>" (for example "1.-2"). Cost: O(1). Deterministic.
-    public var text: String {
-        String(q) + "." + String(r)
-    }
-
-    /// The cell turned 60° about 0.0: (−r, q + r) (1.0 → 0.1 → −1.1). Six turns give the cell back.
-    ///
-    /// Range: |q|, |r| far below `Int.max / 2` (cells of a level have |q|, |r| ≤ 6). Exact. Cost: O(1).
-    public func rotated() -> SnowflakeFoundryCell {
-        SnowflakeFoundryCell(q: -r, r: q + r)
-    }
-
-    /// Row-major order: `lhs` before `rhs` when its row is lower, or the rows are equal and its column is lower.
-    /// Cost: O(1).
-    public static func < (lhs: SnowflakeFoundryCell, rhs: SnowflakeFoundryCell) -> Bool {
-        if lhs.r != rhs.r { return lhs.r < rhs.r }
-        return lhs.q < rhs.q
-    }
-}
+/// One cell of the axial hexagonal lattice: the shared `HexCell` of VisualCoreMath (lifted at R03-G25-01, when Geode
+/// Locksmith became the second game on the lattice). `init(q:r:)`, `text` ("q.r"), `rotated()` (one sixth-turn
+/// (−r, q + r)) and the row-major `<` keep their meaning, so every pin of this game is unchanged.
+public typealias SnowflakeFoundryCell = HexCell
 
 /// The six dials of a level, the puzzle state: dial i (0 … 5) decides a cell with exactly i + 1 ice neighbours.
 ///

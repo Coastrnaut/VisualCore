@@ -63,10 +63,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2501-001 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G2501-001 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `GeodeLocksmithCore`, the target `GeodeLocksmithCore` (path `GeodeLocksmith/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `GeodeLocksmithCoreTests` (path `GeodeLocksmith/CoreTests`), with an
-  "R03-G25-01" comment. Proven by `host-core`.
+  "R03-G25-01" comment. Proven by `host-core`. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 2: Shared — the `HexCell` lift (blocks every game file)
 
@@ -82,18 +82,18 @@
 - [X] T-R03G2501-003 Write `Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift` (agent E) following contract
   §Shared, with `///` docs stating range (|q|, |r| ≤ `Int.max / 4`), exactness and cost on every public member; turns
   wrapped with `RingTurns.wrapped(_:count: 6)`. Evidence: `host-math`. — Verified 2026-12-23: R03-G25-01.host-math exit=0
-- [ ] T-R03G2501-004 (lead) Make `SnowflakeFoundryCell` an alias: in
+- [X] T-R03G2501-004 (lead) Make `SnowflakeFoundryCell` an alias: in
   `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift` replace the struct by
   `public typealias SnowflakeFoundryCell = HexCell` with a `///` comment naming the lift; nothing else changes.
   Evidence: `--name snowflake-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  SnowflakeFoundryCoreTests` (71 tests, all 22 pins unchanged).
+  SnowflakeFoundryCoreTests` (71 tests, all 22 pins unchanged). — Verified 2026-12-23: R03-G25-01.snowflake-core exit=0, 71 tests, all 22 Snowflake Foundry pins unchanged
 - [X] T-R03G2501-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`): only the `HexCell` declarations are added, nothing else changes (diff of
   `docs/api/visualcore-public-api.txt`). — Verified 2026-12-23: baseline gains only the 11 HexCell lines; R03-G25-01.api exit=0
 
 ## Phase 3: Foundational — the fixtures (blocks every story)
 
-- [ ] T-R03G2501-006 [P] Write
+- [X] T-R03G2501-006 [P] Write
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift` (agent A): the ten fixed
   levels of data-model.md §Fixed levels exactly (`enum GeodeLocksmithFixtures`, each
   `static func <name>() throws(GeodeLocksmithError) -> GeodeLocksmithLevel`; crystals and targets as literal cell
@@ -103,11 +103,11 @@
   independent plain evaluation (its own literal normal table, its own turn arithmetic ((q, r) → (−r, q + r) applied
   t times), its own inequality n·(q, r) ≤ d and its own row-major judgement, not `HalfSpace`, `RingTurns`, `HexCell`
   methods or the kernel) of placed crystals, keys and the judgement; an enumeration of every state (free turns,
-  normal, offset) written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
+  normal, offset) written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 4: User Story 1 — an exact, versioned geode (P1) 🎯
 
-- [ ] T-R03G2501-007 [P] [US1] Write tests first in
+- [X] T-R03G2501-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift` (agent A):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); the fixture's canonical bytes equal contract §Texts exactly; the fingerprints equal pinned constants
@@ -124,8 +124,8 @@
   - `crystals` (row-major), `crystals(ring:)` (ring 0 `0.-1 1.-1`, ring 1 `2.-2 2.0 -2.1` for the fixture, [] for
     ring 2 and −1), `target`, `freeRings` ([0, 1] for the fixture, [1] for `solo`, [0] for `locked`),
     `startState.line` (`51/1/1`; `20/5/-1` for `solo`; `315/5/0` for `deep`) and `GeodeLocksmithError.reasonCode`
-    (`r3-g25.<code>`).
-- [ ] T-R03G2501-008 [US1] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift`
+    (`r3-g25.<code>`). — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2501-008 [US1] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift`
   (agent A) following the contract and the data model ("rings R, 2 or 3; crystalQ, crystalR equal lengths, 1 … 36
   entries; every crystal at distance 1 … R, strictly increasing row-major (distinct), every ring 1 … R holding at
   least one; turns R entries, each 0 … 5; cutNormal 0 … 5; cutOffset −R … R; locked sorted, distinct, each
@@ -134,11 +134,11 @@
   order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`, `GeodeLocksmithError`
   conforming to `ReasonCodedError`, the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`, and
   `GeodeLocksmithState`, `GeodeLocksmithEdit` with their texts. Evidence: `--name host-core -- swift test
-  --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`.
+  --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 5: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2501-009 [P] [US3] Write tests first in
+- [X] T-R03G2501-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift` (agent C):
   - **Ids:** `ringID` / `ring(id:rings:)` round-trip ring indices 0 … R − 1 (`g1` … `gR`) for R 2 and 3; `g0`, `g3`
     on R = 2, `g4` on R = 3, `g01`, `G1`, `g`, `g-1`, `x` refused; `ringID(R)` and `ringID(-1)` nil.
@@ -174,14 +174,14 @@
     level are pinned by the "RECORD" rule (research S7: all thirteen predicted).
   - **Texts:** `describe(cell:)`, `describe(ring:)` and `describeCut` name cells, rings, turns, crystals, the cut's
     side, key and target membership and lock state with numbers, never a colour word alone (whole-word comparison);
-    "" for the core, a cell farther than R or a ring outside 0 … R − 1.
-- [ ] T-R03G2501-010 [US3] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift`
+    "" for the core, a cell farther than R or a ring outside 0 … R − 1. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2501-010 [US3] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift`
   (agent A) using `HexCell`, `HalfSpace` (`init(a:b:c:d:)`, `isStrictlyInside`), `GridPoint`, `ReachableDigest` and
-  `StableHash`, with the constraint form and the texts of the contract. Evidence: `host-core`.
+  `StableHash`, with the constraint form and the texts of the contract. Evidence: `host-core`. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 6: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2501-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2501-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g25-solo`: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -198,14 +198,14 @@
     the same judgement; `impossible` on a `certifiedImpossible` level; an edit costs 1, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks
-    give the same fingerprints.
-- [ ] T-R03G2501-012 [US2] [US4] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift`
+    give the same fingerprints. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2501-012 [US2] [US4] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift`
   (agent B) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
-  through `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
+  through `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 7: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2501-013 [P] [US5] Write tests first in
+- [X] T-R03G2501-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift` (agent D):
   - moves in fixed order: `GeodeLocksmithGeode.moves(level, state)`;
   - `apply` returns nil exactly where play refuses the edit;
@@ -214,11 +214,11 @@
     4-edit witness gives `valid` and shortest 4 on `r03-g25-fx-small` (SC-R03G2501-006), with 1 solved state and 2
     paths (saturated); with uniqueness `.solution` it gives `notUnique` (12 shortest sequences); explored is read from
     the first run and compared with the model's 260 states within 4 edits (research S5; a difference is traced, not
-    pinned blindly).
-- [ ] T-R03G2501-014 [US5] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift`
+    pinned blindly). — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2501-014 [US5] Write `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift`
   (agent B) with rulesID `r03-g25-geode-locksmith`, State `GeodeLocksmithState` and Move `GeodeLocksmithEdit`.
-  Evidence: `host-core`.
-- [ ] T-R03G2501-015 [P] [US3] [US5] Write
+  Evidence: `host-core`. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2501-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift` (agent D):
   - `r03-g25-fx-small`: the start is `missing:2.-1` with 8 moves; 1,080 reachable states, the farthest 12 edits away,
     9 / 40 / 118 / 260 / 457 within 1 … 5 edits (cumulative, the start included); 1,071 missing, 8 excess (all
@@ -236,7 +236,7 @@
     has offset ≥ 0 and holds a ring-1 crystal; 0 solutions by `ProductSearch`; the variant with the single target
     `2.-2` and start `01/0/0` (`missing:2.-2`) has 24 solving states, the nearest `00/2/-2`, 5 edits away by 30
     sequences;
-  - each count equal to the independent evaluation of `GeodeLocksmithTestFixtures.swift`.
+  - each count equal to the independent evaluation of `GeodeLocksmithTestFixtures.swift`. — Verified 2026-12-23: host-core (first build: only the 29 RECORD pins failed; all 10 fingerprints, 3 readout hashes and 10 digests equal to research S7, explored 260 equal to the model) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 8: Platforms, CI and close
 

@@ -87,12 +87,25 @@ let package = Package(
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
         // R03-G24-01: Snowflake Foundry's rule kernel (integrated at X-R03-G24).
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
+        // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
+        .library(name: "GeodeLocksmithCore", targets: ["GeodeLocksmithCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G25-01: Geode Locksmith's pure rule kernel on the shared hexagonal cell, half-space query, puzzle
+        // contract and product search.
+        .target(name: "GeodeLocksmithCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "GeodeLocksmith/Core"),
+        .testTarget(name: "GeodeLocksmithCoreTests",
+                    dependencies: ["GeodeLocksmithCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "GeodeLocksmith/CoreTests"),
         // R03-G24-01: Snowflake Foundry's pure rule kernel on the shared half-space query, puzzle contract and product
         // search.
         .target(name: "SnowflakeFoundryCore",
