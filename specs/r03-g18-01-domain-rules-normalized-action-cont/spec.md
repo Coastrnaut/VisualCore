@@ -164,11 +164,11 @@ invalid levels and compare reason codes.
 
 1. **Given** a valid level, **When** it is encoded and decoded, **Then** the bytes are identical and the fingerprint
    matches its pinned value on the host and both simulator runtimes.
-2. **Given** a lattice side 0 or 5, a lattice of one cell or 64 + 16 = 80 ([4, 4, 5] is refused by its side), a
-   wavelength 5, no source or five, a source phase 12, two sources on one cell, a source on a rock, an anchor or lock
-   index out of range or repeated, no target or nine, a target on a rock, a cell both target and forbidden, nine
-   forbidden cells, seventeen rocks, a cell outside the lattice, a budget 0 or 61, or a start that already weaves the
-   contour, **When** it is loaded, **Then** it is refused with the matching reason code and nothing is half-built.
+2. **Given** a lattice side 0 or 5 (so [4, 4, 5] is refused), a lattice of one cell ([1, 1, 1]), a wavelength 5, no
+   source or five, a source phase 12, two sources on one cell, a source on a rock, an anchor or lock index out of range
+   or repeated, no target or nine, a target on a rock, a cell both target and forbidden, nine forbidden cells, seventeen
+   rocks, a cell outside the lattice, a budget 0 or 61, or a start that already weaves the contour, **When** it is
+   loaded, **Then** it is refused with the matching reason code and nothing is half-built.
 
 ---
 
@@ -279,8 +279,9 @@ constraint form lets `ProductSearch` and `RefutationChecker` prove a level impos
 - A phase dial wraps both ways (0 − 1 = 11, 11 + 1 = 0).
 - An anchored source refuses moves (`anchoredSource`), a locked dial refuses turns (`lockedPhase`); a source may be
   both anchored and locked only if another source is free, since at least one control must exist.
-- With even λ, two face-adjacent cells can never both be nodes (their distances to any source differ by 1, so the
-  indices differ by 12 / λ, an odd multiple of 6 when λ = 2); counterexample 1 is that case.
+- Two face-adjacent cells can never both be nodes, at any wavelength: their distances to any source differ by
+  exactly 1, so the source's arrivals there differ by 12 / λ (6, 4, 3, 2 or 1), never 0 modulo 12. Counterexample 1
+  is that case at λ = 2.
 - A level whose start already weaves the contour is refused (`startSolved`).
 - Every readout is a pure function of the state; no floating point, wall clock or random source decides anything.
 
@@ -298,7 +299,8 @@ constraint form lets `ProductSearch` and `RefutationChecker` prove a level impos
   reason code `r3-g18.<code>`, checked in this order: version, id, size, wavelength, sources, anchored, locked, rocks,
   targets, forbidden, cells, budget, startSolved.
 - **FR-R03G1801-004**: Every cell MUST be a shared `GridPoint`, every distance the shared `manhattanDistance`, every
-  move one `stepped(along:)` of a `LatticeAxis` tested with `isInside(size:)`, every intensity the shared
+  move one `stepped(along:)` of a `LatticeAxis` tested with `isInside(size:)`, every arrival index the shared
+  `CyclicProfile.travelIndex` (lifted by this feature) wrapped by `RingTurns`, every intensity the shared
   `weightedSum` over the shared cosine table (12 steps, scale 8), and every dial step the shared `RingTurns`.
 - **FR-R03G1801-005**: A cell MUST be a node exactly when every source's arrival index ((12 / λ) · d + φ) mod 12 is 0,
   equivalently when its intensity equals 8 · sources (decision 3).
@@ -395,12 +397,11 @@ constraint form lets `ProductSearch` and `RefutationChecker` prove a level impos
 All three were checked by an independent enumeration of every reachable state on 2026-12-23; the tests repeat that
 check.
 
-1. **Neighbours cannot both peak at an even wavelength (impossibility certificate).** `r03-g18-cx-parity`: a lattice
-   of 3 × 1 × 1, λ = 2 (6 twelfths per cell); source 0 at (0, 0, 0), phase 0, movable and tunable; targets (1, 0, 0)
-   and (2, 0, 0); budget 10. The two targets' distances to the source always differ by 1, so their indices differ by
-   6 and at most one of them is a node. All 36 reachable states fail; the start reports
-   `unwoven(missing: [0], burning: [])` (only (2, 0, 0) peaks); the level must carry `certifiedImpossible: true`, and an
-   exhaustive search finds 0 solutions.
+1. **Neighbours cannot both peak (impossibility certificate).** `r03-g18-cx-parity`: a lattice of 3 × 1 × 1, λ = 2 (6
+   twelfths per cell); source 0 at (0, 0, 0), phase 0, movable and tunable; targets (1, 0, 0) and (2, 0, 0); budget 10.
+   The two targets' distances to the source always differ by 1, so their indices differ by 6 and at most one of them is
+   a node. All 36 reachable states fail; the start reports `unwoven(missing: [0], burning: [])` (only (2, 0, 0) peaks);
+   the level must carry `certifiedImpossible: true`, and an exhaustive search finds 0 solutions.
 2. **Peak interference is exact coherence, not a bright threshold (unique puzzle).** `r03-g18-cx-coherence`: a
    lattice of 3 × 1 × 1, λ = 12 (1 twelfth per cell); source 0 at (0, 0, 0), phase 11; source 1 at (2, 0, 0), phase 0;
    both anchored, both tunable; target (1, 0, 0); budget 10. At the start the target receives indices 0 and 1 and
@@ -427,8 +428,9 @@ the goal an exact set of coherent nodes in a 3D lattice):
 - **Harmonic Helix, Ripple Clockwork, Harmonic Archipelago, Sinewave Sculptor (R03-G01, G02, G04, G11):** a sampled
   curve or path must pass ordered targets and avoid forbidden shapes; here there is no curve or order, only the set of
   cells where every wave agrees.
-- **Standing Wave Garden and Bessel Fountain (R03-G10, G07):** standing modes in beds or rings lift seeds or a
-  fountain to height windows; no sources are placed and nothing propagates through a lattice.
+- **Standing Wave Garden and Bessel Fountain (R03-G10, G07):** movable walls split a garden into beds whose standing
+  modes lift seeds to exact heights, and radial drum modes chosen by dials sum into a fountain of rings; no wave
+  source is placed and nothing propagates through a lattice.
 - **Polar Waveglass and Surface Sonata (R03-G09, G14):** harmonics summed into a closed rim or membrane of 24
   samples; no lattice or placement.
 - **Photon Orchard (R03-G17):** beams routed through a 3D lattice by turning prisms; a beam follows one route and

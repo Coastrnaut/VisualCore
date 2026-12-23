@@ -57,7 +57,8 @@ public struct CellReadout: Sendable, Hashable {
     public let intensity: Int                                  // weightedSum over the cosine table, −32 … 32
     public let isNode: Bool                                    // every arrival 0
 }
-public enum MarkState: Sendable, Hashable { case lit, dark, burning, quiet }  // target lit/dark, forbidden burning/quiet
+public enum MarkState: Sendable, Hashable { case lit, dark, burning, quiet }   // targets lit/dark;
+                                                                             // forbidden burning/quiet
 public struct WavefrontReadout: Sendable, Equatable {
     public let cells: [CellReadout]                            // in level.cells order
     public let targets: [MarkState]; public let forbidden: [MarkState]
