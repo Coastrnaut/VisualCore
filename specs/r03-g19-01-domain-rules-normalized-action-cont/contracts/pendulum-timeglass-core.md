@@ -56,7 +56,8 @@ public struct PendulumTimeglassError: Error, ReasonCodedError { public let code:
 public struct TimeglassSchedule: Sendable, Hashable, Codable {
     public let holds: [[Int]]                                  // one sorted, distinct list per slot
     public init(holds: [[Int]])
-    public func isHeld(_ pendulum: Int, atTick tick: Int) -> Bool   // in holds[RingTurns.wrapped(tick, count)]
+    public func isHeld(_ pendulum: Int, atTick tick: Int, loop: Int) -> Bool
+        // pendulum in holds[RingTurns.wrapped(tick, count: loop)]; false for a missing slot or loop < 1
     public var line: String                                    // slots joined by "|", "-" for an empty slot,
                                                                // pendulums joined by "," (e.g. "-|-|2|1,2")
 }

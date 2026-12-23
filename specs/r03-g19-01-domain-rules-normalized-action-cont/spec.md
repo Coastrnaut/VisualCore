@@ -286,8 +286,8 @@ empty start schedule.
 - **FR-R03G1901-002**: A level's canonical encoding MUST be deterministic (sorted keys, LF, integers only) and its
   fingerprint the SHA-256 of that encoding; decoding MUST accept only the canonical bytes.
 - **FR-R03G1901-003**: Loading MUST refuse invalid data with a typed error conforming to `ReasonCodedError`, one stable
-  `r3-g19.*` code per rule, checked in a fixed order (data model), including a start run that is already
-  synchronized.
+  `r3-g19.*` code per rule, checked in a fixed order (data model), including a start run with two bobs on one
+  position at tick 0 (`startContact`) and a start run that is already synchronized (`startSolved`).
 - **FR-R03G1901-004**: The run MUST step every unheld bob one position per tick by decision 1, hold every pendulum of
   slot (t mod L) at tick t by decision 2, and give every bob's position at every tick 0 … horizon exactly.
 - **FR-R03G1901-005**: Contacts MUST follow decision 3 (a shared position at a tick, or a swap between two ticks) and
@@ -338,7 +338,8 @@ empty start schedule.
 
 - **SC-R03G1901-001**: 10 fixed levels round-trip byte for byte. Their fingerprints match pinned values on the host
   and on both simulator runtimes.
-- **SC-R03G1901-002**: At least 15 invalid-level cases are each refused with their reason code, one or more per code.
+- **SC-R03G1901-002**: At least 17 invalid-level cases are each refused with their reason code, one or more per code
+  (17 codes).
 - **SC-R03G1901-003**: A fixed script of at least 40 actions gives exactly the expected states and rejections, and
   every rejection leaves the fingerprint unchanged.
 - **SC-R03G1901-004**: The readouts and judgements of at least 8 fixed schedules equal an independent evaluation

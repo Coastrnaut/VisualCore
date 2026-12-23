@@ -238,6 +238,19 @@
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-016 and reference-2 wait).
 
+## Analyze amendments (2026-12-23)
+
+- I1: SC-R03G1901-002 raised from 15 to 17 invalid cases (one per code of data-model.md), matching T-007.
+- I2: FR-R03G1901-003 names both start-run refusals (`startContact`, `startSolved`).
+- I3: `TimeglassSchedule.isHeld` takes `loop:` (the level's loop), so a schedule with missing slots reads them as
+  empty exactly as the run does (contract §Malformed schedules).
+- Signatures checked against committed code: `RingTurns.wrapped(_:count:)`, `PuzzleRules`, `FairnessBudget(minLength:
+  maxLength:maxBranching: 64 …)` (fixture branching 12, `wide` 24), `ReachableDigest` (nil only above `limit`),
+  `SnapshotHistory`, `CanonicalJSON.fingerprint`, `CurriculumText.isSlug(_:maxLength:)`, `ReasonCodedError`.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open
+  (`DevToolsSecurity -status`); the ci.yml group c filter still ending `|WavefrontWeaver`; `ShuttleStep` and
+  `BodyContact` still unused names.
+
 ## Dependencies and parallel work
 
 - Phase 1 → Phase 2 (agent A's lifts) → Phases 3 … 6; T-016 … T-022 after every source task.
