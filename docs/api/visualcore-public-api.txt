@@ -2084,6 +2084,7 @@ VisualCoreMath | func | public func scaled(by s: Vec2) -> Vec2
 VisualCoreMath | func | public func screen(fromPlane p: Vec2) -> Vec2
 VisualCoreMath | func | public func sign(of node: Int) -> Int
 VisualCoreMath | func | public func signedDistance(_ p: Vec3) -> Double
+VisualCoreMath | func | public func slack(at point: GridPoint) -> Int128
 VisualCoreMath | func | public func slerp(_ to: Quat, _ t: Double) -> Quat
 VisualCoreMath | func | public func state(at time: Double) -> OrbitState
 VisualCoreMath | func | public func state(at time: Double) -> State
@@ -2164,6 +2165,7 @@ VisualCoreMath | func | public static func finite(_ x: Double, or fallback: Doub
 VisualCoreMath | func | public static func first(previous: [Int]?, current: [Int]) -> BodyContact?
 VisualCoreMath | func | public static func firstClose(_ a: [Segment3], _ b: [Segment3], clearance: Int,
 VisualCoreMath | func | public static func firstContact(_ capsules: [CourseCapsule], segments: [Segment3]) -> CourseContact?
+VisualCoreMath | func | public static func firstExits(from point: GridPoint, along direction: GridPoint, planes: [HalfSpace]) -> [Int]
 VisualCoreMath | func | public static func firstNonFinite(_ fields: [(String, Double)]) -> (field: String, value: Double)?
 VisualCoreMath | func | public static func firstOutOfRange(_ fields: [(String, Double, ClosedRange<Double>)])
 VisualCoreMath | func | public static func firstRefusal(_ fields: [(String, Double, ClosedRange<Double>)])
@@ -2174,6 +2176,7 @@ VisualCoreMath | func | public static func hash21(_ x: Float, _ y: Float) -> Flo
 VisualCoreMath | func | public static func hash22(_ x: Float, _ y: Float) -> (Float, Float)
 VisualCoreMath | func | public static func holds(moves: Int, sizes: [Int], distances: [Int]) -> Bool
 VisualCoreMath | func | public static func hyperbolicAnomaly(meanAnomaly m: Double, eccentricity e: Double) -> Double
+VisualCoreMath | func | public static func isStrictlyInside(_ point: GridPoint, planes: [HalfSpace]) -> Bool
 VisualCoreMath | func | public static func kernelTick(sample k: Int, segments m: Int) -> Int64
 VisualCoreMath | func | public static func line(_ fields: [String]) -> String
 VisualCoreMath | func | public static func lookAt(eye: Vec3, target: Vec3, up: Vec3) -> Mat4
@@ -2448,6 +2451,8 @@ VisualCoreMath | let | public static let parabolicBand
 VisualCoreMath | let | public static let phaseRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let phaseUnits: Int64
 VisualCoreMath | let | public static let pitchLimit
+VisualCoreMath | let | public static let rayDirectionLimit: Int
+VisualCoreMath | let | public static let rayPointLimit: Int
 VisualCoreMath | let | public static let reducedMotion
 VisualCoreMath | let | public static let ringCounts: [Int]
 VisualCoreMath | let | public static let scale: Int

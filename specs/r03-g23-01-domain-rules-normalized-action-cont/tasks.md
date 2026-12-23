@@ -59,9 +59,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2301-001 Baseline: record the last VisualCore host-full run (`R03-G19-01.baseline-host`, exit 0) against
+- [X] T-R03G2301-001 Baseline: record the last VisualCore host-full run (`R03-G19-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` (`git log`: the R03-G19-01 lift, 12e3f4652); no baseline rerun on the
-  unchanged tree before this feature's lift.
+  unchanged tree before this feature's lift. — Verified 2026-12-23: the last change of Packages/VisualCore is 12e3f4652 (R03-G19-01 lift) and R03-G19-01.baseline-host exited 0 on it; no rerun before this feature's lift
 - [ ] T-R03G2301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `AuroraGeodeCore`, the target `AuroraGeodeCore` (path `AuroraGeode/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `AuroraGeodeCoreTests` (path `AuroraGeode/CoreTests`), with an
@@ -69,7 +69,7 @@
 
 ## Phase 2: Foundational — the shared ray query and the fixtures (blocks every story)
 
-- [ ] T-R03G2301-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HalfSpaceRayTests.swift`
+- [X] T-R03G2301-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HalfSpaceRayTests.swift`
   (agent A), with `import VisualCoreMath` and Swift Testing:
   - `slack(at:)`: positive inside, 0 on the plane, negative outside for `HalfSpace(a: 1, b: 0, c: 0, d: 5)` at x = 3,
     5, 7; a 3D plane (1, 1, 1, 3) at (1, 1, 1) gives 0; exact at a point with coordinates near ±2⁶² (no trap).
@@ -81,16 +81,16 @@
     plane → [].
   - Brute force: the octagon x ≤ 6, y ≤ 6, −x ≤ 0, −y ≤ 0, x + y ≤ 10, −x + y ≤ 4, −x − y ≤ −2, x − y ≤ 4; for every
     lattice point 0 … 6 × 0 … 6 and the 8 compass directions, `firstExits` equals a minimum over hand-written
-    fraction pairs (numerator, denominator) compared by cross-multiplication in `Int` in the test.
-- [ ] T-R03G2301-004 Write `Packages/VisualCore/Sources/VisualCoreMath/HalfSpace+Ray.swift` (agent A) exactly as
+    fraction pairs (numerator, denominator) compared by cross-multiplication in `Int` in the test. — Verified 2026-12-23: HalfSpaceRayTests, 10 tests incl. the 392-case octagon brute force, pass (R03-G23-01.host-math exit=0)
+- [X] T-R03G2301-004 Write `Packages/VisualCore/Sources/VisualCoreMath/HalfSpace+Ray.swift` (agent A) exactly as
   contract §Shared: `rayPointLimit` 2³¹, `rayDirectionLimit` 2¹⁵, `slack(at:) -> Int128`, `isStrictlyInside(_:planes:)`
   and `firstExits(from:along:planes:) -> [Int]` (least t by s₁·k₂ < s₂·k₁ in `Int128`, all ties, ascending; fail
   closed), every member with `///` docs stating range, exactness and cost, and a header comment with the feature and
   the overflow bound (below 2⁸⁴). Evidence: `--name host-math -- swift test --package-path Packages/VisualCore
-  --filter HalfSpaceRayTests`.
-- [ ] T-R03G2301-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --filter HalfSpaceRayTests`. — Verified 2026-12-23: HalfSpace+Ray.swift installed; host-math exit=0 (10 tests)
+- [X] T-R03G2301-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`): exactly the two limits and three members are added, nothing else changes
-  (diff of `docs/api/visualcore-public-api.txt`).
+  (diff of `docs/api/visualcore-public-api.txt`). — Verified 2026-12-23: baseline gains exactly the two limits and three members (6421 declarations, 0 undocumented); R03-G23-01.api exit=0
 - [ ] T-R03G2301-006 [P] Write `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift`
   (agent B): the ten fixed levels of data-model.md §Fixed levels exactly (`enum AuroraGeodeFixtures`, each
   `static func <name>() throws(AuroraGeodeError) -> AuroraGeodeLevel`; the three `cx` levels with

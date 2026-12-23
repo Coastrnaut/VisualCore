@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HalfSpaceRayTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter HalfSpaceRayTests",
+  "elapsed_seconds": 22.698,
+  "exit_code": 0,
+  "finished": "2026-12-23T07:59:42+00:00",
+  "gate": "R03-G23-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-01.host-math.log",
+  "log_sha256": "1cc9070c020d6b97ce9359585fdbfbbdeebc68dfe6d8c7a1a88630063753878a",
+  "name": "host-math",
+  "started": "2026-12-23T07:59:19+00:00",
+  "timed_out": false
+}
