@@ -239,3 +239,11 @@
   -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|TimeLockLabyrinth`;
   `PhaseGarden`, `GustLoop`, `GustEdit`, `BloomJudgement`, `BloomReadout` and `BloomTick` still unused names
   (checked by grep on 2026-12-23: none is used).
+
+## Phase 8: Convergence
+
+- [ ] T-R03G2101-019 Correct the `PhaseGardenRun.moves` doc bound in
+  `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift` to "at most 8 · 4 = 32" (a level may leave all
+  8 slots free; `r03-g21-wide` has 32 start moves, as `PhaseGardenPuzzle.moves` already says) and assert in
+  `PhaseGardenRunTests.swift` that `wide`'s start has exactly 32 moves; evidence `--name host-core-r3` per
+  FR-R03G2101-010 (contradicts)
