@@ -102,6 +102,30 @@ the seeds and the walls, which clip the growth.
    surely ice. A full assignment is exact (no unknown), so it violates nothing exactly when it solves. A prefix that
    is too long or holds a value outside its domain violates nothing.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation and
+checked by the independent Python model where it changes counts.
+
+- Q: Is growth synchronous (every cell reads the ice before the step) or does it update cells in place row by row?
+  → A: Synchronous (decision 4). In place, the order of cells decides the outcome: in counterexample 1's regular
+  mould, 202 of the 729 rules then grow a form that is not six-fold symmetric, so the dials would no longer be
+  "symmetric branching rules", and the fixture would have no solving rule at all.
+- Q: Are seeds permanent ice, or may a thaw dial melt them? → A: Permanent (decision 3). With thawing seeds the
+  fixture has no solving rule (its solution `112021` thaws three-neighbour cells, which would melt the seeds), and a
+  form could vanish entirely, leaving nothing to grow from.
+- Q: Do cells outside the mould count as empty or as ice for their neighbours? → A: As empty (decision 4). Counting
+  walls as ice nearly doubles the fixture's distinct forms (122 to 250) but leaves its target with no solving rule,
+  and makes the walls grow ice of their own; empty walls clip the growth, which is what the mould is for.
+- Q: Does each dial have three values (inert, freeze, thaw) or two (inert, freeze)? → A: Three (decision 5). With two
+  values the fixture's 64 rules grow only 16 distinct forms and its target none; with three, 729 rules grow 122
+  forms, 57 of them by exactly one rule, which gives certifiable unique solutions.
+- Q: When a rule both misses a target cell and grows an extra one, which is reported, missing or excess? → A:
+  Missing, then excess (decision 7). 377 of the fixture's rules do both; missing first names the cell the player
+  still has to reach (706 missing, 22 excess), while excess first would report 399 excess and only 329 missing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned mould that loads the same everywhere (Priority: P1)
@@ -222,7 +246,9 @@ free, start `100220`; target the 12 cells `1.-3`, `-1.-2`, `1.-2`, `-1.-1`, `0.0
   in the same step.
 - Setting a dial to its current value is refused as `unchanged`, never charged.
 - A rule may freeze and thaw the same cell repeatedly; only the ice after the last tick is judged.
-- When a rule both misses a target cell and grows an extra one, it reads `missing` (decision 7).
+- When a rule both misses a target cell and grows an extra one, it reads `missing` (decision 7; 377 of the
+  fixture's rules do both).
+- A seed with a thaw dial at its count stays ice (clarification 2); only non-seed cells thaw.
 - In a regular mould with one central seed every rule grows a six-fold symmetric form (counterexample 1).
 
 ## Requirements *(mandatory)*
