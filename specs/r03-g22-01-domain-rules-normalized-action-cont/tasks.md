@@ -53,17 +53,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2201-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
+- [X] T-R03G2201-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
   host-full run (`R03-G19-01.baseline-host`, exit 0) and that this feature changes nothing there; no baseline rerun
-  and no reference regression (plan §Summary).
-- [ ] T-R03G2201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+  and no reference regression (plan §Summary). — Verified 2026-12-23: git log shows Packages/VisualCore last changed at 12e3f4652 (R03-G19-01, covered by R03-G19-01.baseline-host exit 0); git status shows no change there
+- [X] T-R03G2201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `MoireObservatoryCore`, the target `MoireObservatoryCore` (path `MoireObservatory/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `MoireObservatoryCoreTests` (path `MoireObservatory/CoreTests`), with
-  an "R03-G22-01" comment. Proven by `host-core`.
+  an "R03-G22-01" comment. Proven by `host-core`. — Verified 2026-12-23: Package.swift adds MoireObservatoryCore and MoireObservatoryCoreTests; host-core-r3 exit 0 builds them
 
 ## Phase 2: Foundational — fixtures (blocks every story)
 
-- [ ] T-R03G2201-003 [P] Write
+- [X] T-R03G2201-003 [P] Write
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryTestFixtures.swift` (agent A): the ten fixed
   levels of data-model.md §Fixed levels exactly (`enum MoireObservatoryFixtures`, each
   `static func <name>() throws(MoireObservatoryError) -> MoireObservatoryLevel`; the three `cx` levels with
@@ -71,11 +71,11 @@
   none); the linear congruential sequence (seed 1); an independent plain evaluation (a literal table of the 8 normals,
   `((v % p) + p) % p` written in the test, not `RingTurns` or the kernel) of lit points, stars, strays and the
   judgement; an enumeration of every setting written in the test; and `checkPin(_:_:_:)` that records an Issue while
-  a pin is "RECORD".
+  a pin is "RECORD". — Verified 2026-12-23: MoireObservatoryTestFixtures.swift (agent A) installed; the ten levels' fingerprints equal research S7 (host-core, host-core-r2, host-core-r3 exit 0)
 
 ## Phase 3: User Story 1 — an exact, versioned sky (P1) 🎯
 
-- [ ] T-R03G2201-004 [P] [US1] Write tests first in
+- [X] T-R03G2201-004 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryLevelTests.swift` (agent A):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree; predicted in research
@@ -89,8 +89,8 @@
     budget 0 and 41 (`budget`); the fixture with its solving dials `2/1,0/1,2/1` as start (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `layerCount`, `freeLayers` ([1, 2] for the fixture, [1, 3] for `r03-g22-quad`, [0, 1, 2, 3] for `wide`),
-    `targets`, `forbidden` and `startSetting` (line `2/1,7/0,5/3` for the fixture).
-- [ ] T-R03G2201-005 [US1] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift`
+    `targets`, `forbidden` and `startSetting` (line `2/1,7/0,5/3` for the fixture). — Verified 2026-12-23: MoireObservatoryLevelTests green in host-core-r3 (exit 0, 69 tests)
+- [X] T-R03G2201-005 [US1] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift`
   (agent A) following the contract and the data model ("width, height each 2 … 12; periods 2 … 4 entries, rotations
   and offsets of the same length; each period 2 … 6; each rotation 0 … 7; each offset 0 … period − 1; locked sorted,
   distinct, every layer 0 ..< n, at most n − 1 entries; targetX, targetY equal lengths, 1 … 8 points inside the sky,
@@ -99,11 +99,11 @@
   with `CurriculumText.isSlug(id, maxLength: 32)`, `MoireObservatoryError` conforming to `ReasonCodedError`
   (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`, and `MoirePoint`,
   `MoireSetting` with their texts. Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`.
+  Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`. — Verified 2026-12-23: MoireObservatoryLevel.swift; host-core-r3 exit 0; documented-api exit 0
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2201-006 [P] [US3] Write tests first in
+- [X] T-R03G2201-006 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySkyTests.swift` (agent C):
   - **Ids:** `layerID` / `layer(id:)` round-trip every layer of 3 levels; `l0` … `l2` accepted on the fixture; `l3`,
     `l01`, `l-1`, `l+1`, `L1`, `l`, `x` refused.
@@ -118,7 +118,7 @@
     `solved:2` (the fixture's `2/1,0/1,2/1`, stars 2.1, 5.2, 2.5, 5.6, strays 2.1, 5.6); `missing:5.2` (the fixture's
     start); `forbidden:6.5` (the fixture's `2/1,4/1,2/1`); `strays:3` (the fixture's `2/1,1/0,2/1`); `missing:2.2`
     (`cx-parity`'s start); `forbidden:0.1` (`cx-forbidden`'s start); `strays:1` (`cx-strays`'s start);
-    `r03-g22-tight`'s `1/0,2/3` `solved:0`, `1/0,4/0` `forbidden:0.0`, `1/0,1/2` `strays:1`; `impossible` on a
+    `r03-g22-tight`'s `1/0,2/3` `solved:0`, `1/0,4/0` `forbidden:0.0`, `1/0,1/2` `strays:2`; `impossible` on a
     certified level while `physicalJudge` evaluates the sky.
   - **Constraint form:** `domainSizes` is [8, 3, 8, 4] for the fixture, [8, 2] for each counterexample, [8, 5] for
     `r03-g22-locked` and [8, 2, 8, 3, 8, 4, 8, 5] for `wide`; for every full assignment of the fixture, the
@@ -136,14 +136,14 @@
     `r03-g22-wide` are pinned by the "RECORD" rule; `judgementDigest` of `wide` (491,520 settings) is nil.
   - **Texts:** `describe(layer:)` and `describe(point:)` name periods, rotations with normals, offsets, lock state,
     targets, stars and strays with numbers, never a colour word alone (whole-word comparison); "" for an index
-    outside.
-- [ ] T-R03G2201-007 [US3] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift`
+    outside. — Verified 2026-12-23: MoireObservatorySkyTests green in host-core-r3 (exit 0); tight 1/0,1/2 corrected to strays:2 from the model before the build
+- [X] T-R03G2201-007 [US3] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift`
   (agent A) using `RingTurns.wrapped`, `ReachableDigest` and `StableHash`, with the constraint form of the contract.
-  Evidence: `--name host-core-r2`.
+  Evidence: `--name host-core-r2`. — Verified 2026-12-23: MoireObservatorySky.swift; readout hashes and nine digests equal research S7 (host-core, host-core-r2); host-core-r3 exit 0
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2201-008 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2201-008 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g22-locked`: exact settings and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -161,15 +161,15 @@
     costs 1, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G2201-009 [US2] [US4] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift`
+    the same fingerprints. — Verified 2026-12-23: MoireObservatoryPlayTests green in host-core-r3 (exit 0); play chain pinned after two agreeing runs
+- [X] T-R03G2201-009 [US2] [US4] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift`
   (agent B) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and
   redo through `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-23: MoireObservatoryPlay.swift; host-core-r3 exit 0; documented-api exit 0
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2201-010 [P] [US5] Write tests first in
+- [X] T-R03G2201-010 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPuzzleTests.swift` (agent D):
   - moves in fixed order: `MoireObservatorySky.moves(level, setting)`;
   - `apply` returns nil exactly where play refuses the edit;
@@ -178,11 +178,11 @@
     4-edit witness gives `valid`, shortest 4 and one solved state on `r03-g22-fx-small` (SC-R03G2201-006); with
     maxLength 6 it is `valid` too; explored is read from the first run and compared with the model's 768 settings
     within 4 edits (research S5; a difference is traced, not pinned blindly); the reported path count is 2
-    (saturated) and the test counts the 24 shortest sequences itself.
-- [ ] T-R03G2201-011 [US5] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift`
+    (saturated) and the test counts the 24 shortest sequences itself. — Verified 2026-12-23: MoireObservatoryPuzzleTests green in host-core-r3 (exit 0); explored 768 at maxLength 4 and 6, as predicted
+- [X] T-R03G2201-011 [US5] Write `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift`
   (agent B) with rulesID `r03-g22-moire-observatory`, State `MoireSetting` and Move `MoireDialEdit`. Evidence:
-  `--name host-core-r4`.
-- [ ] T-R03G2201-012 [P] [US3] [US5] Write
+  `--name host-core-r4`. — Verified 2026-12-23: MoireObservatoryPuzzle.swift; host-core-r3 exit 0
+- [X] T-R03G2201-012 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCounterexampleTests.swift` (agent D):
   - `r03-g22-fx-small`: the start is `missing:5.2` with 19 moves; 768 reachable settings, the farthest 4 edits away,
     20 / 145 / 474 within 1 / 2 / 3 edits; 760 missing, 1 forbidden, 6 strays and exactly one solving setting
@@ -196,7 +196,7 @@
     point removed and allowance 8, 8 solve; with strays judged before forbidden (a variant rule written in the test)
     the 8 forbidden ones read `strays`;
   - counterexample 3 (`r03-g22-cx-strays`): 8 settings `strays` and 8 `missing:3.1`; every setting that lights (3, 1)
-    lights (1, 1); with allowance 1, 6 solve.
+    lights (1, 1); with allowance 1, 6 solve. — Verified 2026-12-23: MoireObservatoryCounterexampleTests green in host-core-r3 (exit 0); its violates check now reads every failing constraint (contract), fixed after host-core
 
 ## Phase 7: Platforms, CI and close
 
@@ -205,17 +205,17 @@
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5: `--name core-27` and `--name core-26`:
   `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing MoireObservatoryCoreTests`.
-- [ ] T-R03G2201-014 (lead) Add `MoireObservatory` to round-three group c (the filter in ci.yml ending in
+- [X] T-R03G2201-014 (lead) Add `MoireObservatory` to round-three group c (the filter in ci.yml ending in
   `|TimeLockLabyrinth|PhaseGarden`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the covering
   command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that
-  filter plus `|MoireObservatory` (split by suite if it would pass 540 s).
-- [ ] T-R03G2201-015 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  filter plus `|MoireObservatory` (split by suite if it would pass 540 s). — Verified 2026-12-23: ci.yml group c ends |PhaseGarden|MoireObservatory; ci-mirror exit 0
+- [X] T-R03G2201-015 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/MoireObservatory`; and `--name api -- python3 scripts/check_public_api.py`
-  (unchanged baseline).
-- [ ] T-R03G2201-016 Docs: update `docs/automatedtesting.md` (the new target and its command) and the README (the
-  R03-G22 row, the package row). Then `--name docs -- python3 scripts/validate_docs.py`.
-- [ ] T-R03G2201-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
-  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
+  (unchanged baseline). — Verified 2026-12-23: documented-api exit 0; api exit 0 (baseline unchanged)
+- [X] T-R03G2201-016 Docs: update `docs/automatedtesting.md` (the new target and its command) and the README (the
+  R03-G22 row, the package row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README R03-G22 row and docs/automatedtesting.md entry; docs exit 0
+- [X] T-R03G2201-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
+  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: script-tests-a, -b and -c exit 0, run on their own
 - [ ] T-R03G2201-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-013's simulator checks wait).

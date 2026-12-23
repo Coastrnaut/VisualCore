@@ -394,6 +394,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twenty-second core target on the shared pieces alone, 23 of 24 pins equal to the predictions on the first build**
+  (R03-G22-01, 2026-12-23).
+  - The copy check found nothing a second game would copy (no other core lights points by a linear congruence), so
+    VisualCore is unchanged and no baseline or reference run was repeated; the kernel reads `RingTurns`,
+    `ReachableDigest`, `ProductSearch` and the puzzle contract from VisualCore.
+  - Four agents drafted the kernel and its tests (one writer per file), each checking its literals against the lead's
+    Python model. One agent found a wrong literal in the brief and the data model (the tight level's `1/0,1/2` reads
+    `strays:2`, not `strays:1`), corrected before the first build; another found that the model's constraint 2
+    counted stars minus targets instead of the contract's strays, so the model was aligned with the contract.
+  - The first build compiled; besides the deliberate "RECORD" pins its one failure was a counterexample test that
+    expected a full prefix to violate only its first failing constraint, while the contract says every failing one.
+    The test now reads each condition from the independent stars. Every printed value (10 fingerprints, two readout
+    hashes, nine judgement digests, the validator's 768 explored settings) equalled the prediction; the replay chain
+    and the fixture search's work (353) were read from the run.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` (69 tests); CI runs the
+    target in round-three group c.
 - **A twenty-first core target on the shared pieces alone, all 21 pins equal to the predictions on the first build**
   (R03-G21-01, 2026-12-23).
   - The copy check found nothing a second game would copy (Spectrum Garden's blooms are static), so VisualCore is

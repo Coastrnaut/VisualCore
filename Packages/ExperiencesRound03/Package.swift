@@ -81,12 +81,24 @@ let package = Package(
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
         // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
+        // R03-G22-01: Moire Observatory's rule kernel (integrated at X-R03-G22).
+        .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G22-01: Moire Observatory's pure rule kernel on the shared ring turns, puzzle contract and product search.
+        .target(name: "MoireObservatoryCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "MoireObservatory/Core"),
+        .testTarget(name: "MoireObservatoryCoreTests",
+                    dependencies: ["MoireObservatoryCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "MoireObservatory/CoreTests"),
         // R03-G21-01: Phase Garden's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "PhaseGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

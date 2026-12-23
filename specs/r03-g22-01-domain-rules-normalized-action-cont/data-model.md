@@ -93,5 +93,5 @@ passes validation in the model; no start is solved.
   (4, 24 each; `solved:0`); quad `5/0,0/2,0/0,3/0` and `5/0,0/2,0/0,5/0` (3, 6 each; `solved:2`); locked
   `4/2,5/0,0/1` (1, 1; `solved:0`); tight `1/0,2/3` (1, 1) and `1/0,6/1` (2, 2; both `solved:0`).
 - `r03-g22-tight` shows every judgement kind: `1/0,2/3` `solved:0`; the start `1/0,2/2` `missing:1.0`; `1/0,4/0`
-  `forbidden:0.0`; `1/0,1/2` `strays:1`.
+  `forbidden:0.0`; `1/0,1/2` `strays:2`.
 - `r03-g22-wide` has no judgement digest (491,520 settings).

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "MoireObservatoryCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+  "elapsed_seconds": 15.948,
+  "exit_code": 1,
+  "finished": "2026-12-23T07:06:01+00:00",
+  "gate": "R03-G22-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-01.host-core.log",
+  "log_sha256": "37fbb1e1f3b5cc316c77bfbc990b8f6d3ec47b7b166f029b85144540b99f639a",
+  "name": "host-core",
+  "started": "2026-12-23T07:05:45+00:00",
+  "timed_out": false
+}
