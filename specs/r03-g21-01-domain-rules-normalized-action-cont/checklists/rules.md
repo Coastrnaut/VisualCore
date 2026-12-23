@@ -79,7 +79,7 @@ command in quickstart.md and its run-check record.
 
 ## Determinism and numeric robustness
 - [x] CHK026 Are random sources, wall clocks and floating-point truth excluded? [FR-R03G2101-012]
-- [x] CHK027 Are all values integers with stated bounds (phases below 50 within a tick, ticks ≤ 120)?
+- [x] CHK027 Are all values integers with stated bounds (phases at most 22 within a tick, ticks ≤ 120)?
   [plan §Fail-closed paths; data-model]
 - [x] CHK028 Is the behaviour on malformed loops defined (a missing slot or out-of-range value calm, extras ignored,
   no trap)? [contract §Malformed loops]

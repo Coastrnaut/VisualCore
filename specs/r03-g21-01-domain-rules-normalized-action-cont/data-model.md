@@ -36,7 +36,7 @@ Tick 0: the start phases, no bloom, lone counts 0. For t = 0 … horizon − 1: 
 takes blooms in bloom order, and for each, its links in stored order whose target has not bloomed this tick add the
 nudge to the target, which blooms (and joins the end of the order) when it reaches its period; every bloomed flower
 resets to 0; when fewer than n flowers bloomed, each bloomed flower's lone count + 1. Bounds: 120 ticks of 4 growth
-steps, at most 4 blooms and 4 · 12 pushes per tick.
+steps, at most 4 blooms and 12 pushes per tick.
 
 ## Judgement (decisions 5 and 6)
 

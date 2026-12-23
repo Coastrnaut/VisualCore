@@ -220,3 +220,18 @@
   `host-core`.
 - T-013 … T-017 follow the first green host run; T-018 closes.
 - MVP: User Story 1 (T-003 … T-005), then US3, US2/US4 and US5.
+
+## Analyze amendments (2026-12-23)
+
+- I1: a tick has at most 12 pushes, not 4 · 12: each link fires at most once per tick because its source blooms at
+  most once. Corrected in plan §Fail-closed paths and data-model §Run (spec §Limits already said 12).
+- I2: the phase bound within a tick is 11 + 2 + 3 · 3 = 22 (at most 3 incoming links per flower), not 50. Corrected
+  in plan §Fail-closed paths and checklist CHK027.
+- Signatures checked against committed code: `RingTurns.wrapped(_:count:)`, `CurriculumText.isSlug(_:maxLength:)`,
+  `FairnessBudget(minLength: 1, maxLength:, maxBranching: 64 …)` (fixture branching 18, `wide` 32),
+  `PuzzleValidator.certify(_:rules:)`, `ProductSearch.run(domainSizes:budget:keepLimit:…)`,
+  `RefutationChecker.verify`, `ReachableDigest` (nil only above `limit`), `SnapshotHistory`,
+  `CanonicalJSON.fingerprint`, `ReasonCodedError`.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|TimeLockLabyrinth`;
+  `PhaseGarden`, `GustLoop`, `GardenEdit`, `GardenJudgement` and `GardenTick` still unused names.

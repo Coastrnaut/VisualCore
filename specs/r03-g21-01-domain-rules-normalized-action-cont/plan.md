@@ -127,10 +127,11 @@ Interfaces: [contracts/phase-garden-core.md](contracts/phase-garden-core.md). Da
 - **Validation order:** version, id, flowers, periods, phases, stamina, links, loop, gusts, locked, hold, horizon,
   budget, startSolved (data-model.md). The first bad value throws `PhaseGardenError` with an `r3-g21.*` reason code;
   decoding adds `encoding` for unreadable or non-canonical bytes.
-- **Arithmetic:** a phase stays below 12 + 2 + 12 · 3 = 50 within a tick before its reset; ticks stay in 0 … 120;
+- **Arithmetic:** a phase stays at most 11 + 2 + 3 · 3 = 22 within a tick before its reset (a flower has at most
+  3 incoming links); ticks stay in 0 … 120;
   lone counts stay at most 120. No float exists.
 - **Termination:** every run is 120 ticks at most; a cascade blooms each flower at most once per tick, so it takes at
-  most 4 · 12 pushes; the digest and every search are bounded by 4,096 loops or the given budget.
+  most 12 pushes (each link fires at most once, its source blooming at most once); the digest and every search are bounded by 4,096 loops or the given budget.
 - **Constraint soundness:** the run up to the first tick t* whose transition uses an undecided slot is identical in
   every completion; a wilt there persists, a sync there too late persists, and with no sync by t* any sync comes at
   T ≥ t* + 1 (research S4; checked by the model on every prefix of nine levels, repeated by brute force in the tests).
