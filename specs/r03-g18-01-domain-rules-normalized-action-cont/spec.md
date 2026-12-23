@@ -73,8 +73,10 @@ Canonical overrides:
   - **Encoding, hashing and history:** `CanonicalJSON` (sorted keys, LF, integers only) and its `fingerprint`,
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable states), `SnapshotHistory` (undo and
     redo), `CurriculumText.isSlug` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - **No lift is expected.** The coherence test (decision 3) is this game's own rule; the plan's copy check of the
-    seventeen round-three cores decides whether any helper a second game would copy is lifted first.
+  - **One lift (decided at plan, research S1).** The coherence test (decision 3) is this game's own rule. The plan's
+    copy check of the seventeen round-three cores found one helper a second game would copy: the overflow-checked
+    travel index k · d + o, private in Interference Orchard. It is lifted as
+    `CyclicProfile.travelIndex(waveNumber:distance:offset:)` before the kernel uses it (proposal).
 
 ## Product meaning
 
@@ -441,7 +443,7 @@ the goal an exact set of coherent nodes in a 3D lattice):
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
 - CI runs the new target (round-three host group c gains `WavefrontWeaver`).
-- The VisualCore API baseline (unchanged unless the plan lifts a piece) and the documented-API checks pass.
+- The VisualCore API baseline (only the `CyclicProfile.travelIndex` line added) and the documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -457,6 +459,8 @@ the goal an exact set of coherent nodes in a 3D lattice):
 - `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/` (level, field, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
+- `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Travel.swift`, with `CyclicProfileTravelTests.swift` in
+  `Packages/VisualCore/Tests/VisualCoreMathTests/` and its line in `docs/api/visualcore-public-api.txt`.
 - `.github/workflows/ci.yml`: round-three host group c gains `WavefrontWeaver`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
