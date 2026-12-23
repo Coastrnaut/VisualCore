@@ -2,7 +2,7 @@
  "schema": 1,
  "name": "VisualCore unified-app migration ledger (ADR-0009)",
  "created": "2026-11-12T02:54:10+00:00",
- "updated": "2026-12-23T04:49:21+00:00",
+ "updated": "2026-12-23T05:43:38+00:00",
  "rules": [
   "Only scripts/migration_ledger.py writes this file.",
   "The legacy ledger .autonomy/state.json is never reset or rewritten by the migration; its passed gates stay passed.",
@@ -648,7 +648,7 @@
   {"id":"R03-G19-09","kind":"game-feature","title":"Pendulum Timeglass: Unit, integration, simulator and shader regression","depends":["R03-G19-08"],"status":"pending","attempts":[],"experience":"R03-G19","spec_dir":"specs/r03-g19-09-unit-integration-simulator-and-shad"},
   {"id":"R03-G19-10","kind":"game-feature","title":"Pendulum Timeglass: Implementation lock and device-ready production packaging","depends":["R03-G19-09"],"status":"pending","attempts":[],"experience":"R03-G19","spec_dir":"specs/r03-g19-10-implementation-lock-and-device-read"},
   {"id":"X-R03-G19","kind":"experience","title":"Pendulum Timeglass complete in the unified app (simulator-verified)","depends":["R03-G19-10","UA-F05","UA-F06","UA-F09","UA-F08"],"status":"pending","attempts":[],"experience":"r03-g19.pendulum-timeglass","tier":"premium"},
-  {"id":"R03-G20-01","kind":"game-feature","title":"Time-Lock Labyrinth: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"pending","attempts":[],"experience":"R03-G20","spec_dir":"specs/r03-g20-01-domain-rules-normalized-action-cont"},
+  {"id":"R03-G20-01","kind":"game-feature","title":"Time-Lock Labyrinth: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"blocked","attempts":[{"at":"2026-12-23T05:43:38+00:00","result":"blocked","reason":"BLOCKED_OWNER_ACTION: host scope converged (65 tests, 20 pins equal the Python predictions, ci-mirror, api, docs, script tests green); T-013 core-27/core-26 simulator runs need Developer Tools access on this Mac (DevToolsSecurity -status: disabled). Owner steps: docs/release/owner-devtools-blocked-2026-12-22.md"}],"experience":"R03-G20","spec_dir":"specs/r03-g20-01-domain-rules-normalized-action-cont"},
   {"id":"R03-G20-02","kind":"game-feature","title":"Time-Lock Labyrinth: Deterministic solver, proof and replay","depends":["R03-G20-01"],"status":"pending","attempts":[],"experience":"R03-G20","spec_dir":"specs/r03-g20-02-deterministic-solver-proof-and-repl"},
   {"id":"R03-G20-03","kind":"game-feature","title":"Time-Lock Labyrinth: Procedural level compiler and authored curriculum","depends":["R03-G20-02"],"status":"pending","attempts":[],"experience":"R03-G20","spec_dir":"specs/r03-g20-03-procedural-level-compiler-and-autho"},
   {"id":"R03-G20-04","kind":"game-feature","title":"Time-Lock Labyrinth: Procedural geometry scene compiler","depends":["R03-G20-03"],"status":"pending","attempts":[],"experience":"R03-G20","spec_dir":"specs/r03-g20-04-procedural-geometry-scene-compiler"},
