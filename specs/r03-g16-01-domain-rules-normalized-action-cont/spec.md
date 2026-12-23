@@ -71,10 +71,12 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lifts (decided by the plan's copy check, proposal).** No shared function tests whether a hue lies on an arc of
-    the ring (a gate's absorbed band), and no shared function lists the neighbour pairs of a tree (parent and child,
-    siblings). The plan checks the fifteen round-three cores and VisualCore for copies of either and lifts what a
-    second game would copy, each with `///` docs, its own tests and its lines in the API baseline.
+  - **Lifts (decided at plan, research S1 and S2; proposal until built).** No shared function tests whether a hue lies
+    on an arc of the ring (a gate's absorbed band), and no shared function lists the neighbour pairs of a tree (parent
+    and child, siblings). The plan's copy check of the fifteen round-three cores and VisualCore found no copy of
+    either; both are lifted as `HueStep.isOnArc(from:width:)` (`VisualCoreMath/HueStep+Arc.swift`) and
+    `DriveTree.adjacentPairs()` (`VisualCoreMath/DriveTree+Adjacency.swift`), each with `///` docs, its own tests and
+    its lines in the API baseline.
 
 ## Product meaning
 
@@ -472,8 +474,8 @@ subtractive filter darken every chamber behind it):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `ColorVaults`).
-- The VisualCore API baseline (only the lines of the lifts the plan decides) and the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `ColorVaults`).
+- The VisualCore API baseline (only the `isOnArc` and `adjacentPairs` lines added) and the documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -489,9 +491,10 @@ subtractive filter darken every chamber behind it):
 - `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/ColorVaults/CoreTests/` (level, field, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any lift the plan's copy check decides, in `Packages/VisualCore/Sources/VisualCoreMath/`, with its tests and its
-  lines in `docs/api/visualcore-public-api.txt`.
-- `.github/workflows/ci.yml`: a round-three host group gains `ColorVaults`.
+- `Packages/VisualCore/Sources/VisualCoreMath/HueStep+Arc.swift` and `DriveTree+Adjacency.swift`, with their tests
+  `HueStepArcTests.swift` and `DriveTreeAdjacencyTests.swift` in `Packages/VisualCore/Tests/VisualCoreMathTests/` and
+  their lines in `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `ColorVaults`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
