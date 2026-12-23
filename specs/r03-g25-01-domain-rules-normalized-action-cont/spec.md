@@ -59,9 +59,11 @@ Canonical overrides:
   - **Encoding, hashing and history:** `CanonicalJSON` (sorted keys, LF, integers only) and its `fingerprint`,
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable states), `SnapshotHistory` (undo
     and redo), `CurriculumText.isSlug` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - **Copy check (plan).** Snowflake Foundry (R03-G24-01) also works on axial hexagonal cells; whether the shared
-    cell arithmetic (ring, rotation, distance, row-major order) is lifted into VisualCore now that a second game needs
-    it is decided by the plan.
+  - **One lift (plan research S1).** Snowflake Foundry (R03-G24-01) already holds an axial cell with its text,
+    row-major order and sixth-turn (`SnowflakeFoundryCell`) and the six directions; this game needs the same plus the
+    distance and the rings. The cell is lifted into VisualCoreMath as `HexCell`, Snowflake Foundry's cell becomes an
+    alias of it with unchanged behaviour (its 71 host tests and 22 pins re-run), and this kernel uses it directly. So
+    the API baseline is updated and the VisualCore host tests and the seven-step reference regression run.
 
 ## Product meaning
 
@@ -256,9 +258,9 @@ refutes counterexample 1 with 0 solutions.
 ### Functional Requirements
 
 - **FR-R03G2501-001**: A level MUST be versioned, integer-only data holding the ring count R (2 or 3), the crystal
-  cells (each at distance 1 … R, distinct, row-major sorted, every ring holding at least one), the R start turns
+  cells (1 … 36, each at distance 1 … R, distinct, row-major sorted, every ring holding at least one), the R start turns
   (0 … 5), the start cut (normal 0 … 5, offset −R … R), the locked rings (sorted, distinct, 0 … R − 1, at most R),
-  the target cells (each at distance 1 … R, distinct, row-major sorted, at least one), the edit budget (1 … 40) and
+  the target cells (1 … 36, each at distance 1 … R, distinct, row-major sorted), the edit budget (1 … 40) and
   `certifiedImpossible`.
 - **FR-R03G2501-002**: A level's canonical encoding MUST be deterministic (sorted keys, LF, integers only) and its
   fingerprint the SHA-256 of that encoding; decoding MUST accept only canonical bytes.
@@ -291,12 +293,12 @@ refutes counterexample 1 with 0 solutions.
 | `version` | schema version, 1 |
 | `id` | slug of at most 32 characters |
 | `rings` | ring count R, 2 or 3 |
-| `crystalQ`, `crystalR` | crystal cells at turn 0 (equal lengths): distance 1 … R, distinct, row-major sorted, every ring at least one |
+| `crystalQ`, `crystalR` | crystal cells at turn 0 (equal lengths, 1 … 36): distance 1 … R, distinct, row-major sorted, every ring at least one |
 | `turns` | R start turns, each 0 … 5 |
 | `cutNormal` | start normal index, 0 … 5 |
 | `cutOffset` | start offset, −R … R |
 | `locked` | sorted distinct ring indices 0 … R − 1 that never turn |
-| `targetQ`, `targetR` | the hidden key (equal lengths, at least one): distance 1 … R, distinct, row-major sorted |
+| `targetQ`, `targetR` | the hidden key (equal lengths, 1 … 36): distance 1 … R, distinct, row-major sorted |
 | `budget` | edit budget, 1 … 40 |
 | `certifiedImpossible` | true when no state solves |
 
@@ -357,7 +359,7 @@ All three were checked by an independent enumeration of every state on 2026-12-2
 is a certified impossibility whose reason is the geometry of turns and cuts.
 
 1. **Mass (a ring cannot give more crystals than it holds).** `r03-g25-cx-mass`: the fixture's rings with target
-   `1.0`, `0.1`, `-1.1`, three ring-1 cells, while ring 1 holds two crystals; budget 4. All 1,080 states fail: 864
+   `1.0`, `-1.1`, `0.1`, three ring-1 cells, while ring 1 holds two crystals; budget 4. All 1,080 states fail: 864
    read `missing(1.0)` and 216 `missing(-1.1)`; the level must carry `certifiedImpossible: true`.
 2. **Shape (a turn keeps distances).** `r03-g25-cx-shape`: ring 1 holds `1.0`, ring 2 holds the adjacent pair
    `2.-2`, `2.-1`; target `2.-2`, `0.2`, two ring-2 cells four apart; start `00/0/0`; budget 4. No turn moves the pair
@@ -391,13 +393,20 @@ laid open by one lattice half-plane matched to a hidden key):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `GeodeLocksmith`).
-- If the plan lifts a shared piece into VisualCore, its API baseline, documented-API check, VisualCore host run and
-  reference regression pass; otherwise the documented-API checks pass on the game's sources.
+- CI runs the new target (round-three host group c gains `GeodeLocksmith`).
+- The `HexCell` lift: the API baseline gains only its declarations, its host tests and the documented-API check
+  pass, Snowflake Foundry's host tests pass unchanged on the alias, and the VisualCore host run and the reference
+  regression (two chunks; the simulator chunk after the owner step) pass; the documented-API check passes on the
+  game's sources.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
 
+- `Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift` and
+  `Packages/VisualCore/Tests/VisualCoreMathTests/HexCellTests.swift`: the lifted axial cell and its tests;
+  `docs/api/visualcore-public-api.txt` gains its declarations.
+- `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift`: `SnowflakeFoundryCell` becomes an
+  alias of `HexCell`.
 - `Packages/ExperiencesRound03/Package.swift`: targets `GeodeLocksmithCore` and `GeodeLocksmithCoreTests` added.
 - `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift`: the level, its encoding, validation
   and errors.
@@ -408,7 +417,7 @@ laid open by one lattice half-plane matched to a hidden key):
 - `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/` (level, geode, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host group gains `GeodeLocksmith`.
+- `.github/workflows/ci.yml`: round-three host group c gains `GeodeLocksmith`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
