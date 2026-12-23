@@ -58,8 +58,9 @@ Canonical overrides:
   - **Encoding, hashing and history:** `CanonicalJSON` (sorted keys, LF, integers only) and its `fingerprint`,
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable settings), `SnapshotHistory` (undo
     and redo), `CurriculumText.isSlug` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - Whether any further piece (the hexagonal neighbour ring, the three-valued growth of decision 9) is lifted into
-    VisualCore is decided by the plan's copy check against the crystal games that follow.
+  - **No lift (plan research S1).** VisualCore has no exact hexagonal lattice, but no other launch experience uses
+    one (the catalog's only other hexagonal design is the backlog's Magnetic Snow, R08-G14); the six-direction ring
+    and the three-valued growth of decision 9 stay in the kernel, and VisualCore is not changed.
 
 ## Product meaning
 
@@ -372,11 +373,13 @@ It is also rejected if the plan finds that its levels can be expressed unchanged
 differences that make that impossible are (only here does a count-only rule grow ice on a hexagonal lattice inside a
 half-plane mould to an exact target form):
 
-- **Simulation Lab (A-series creative tool, `ExperiencesCreative/SimulationLab`):** free-play Life-like automata on a
-  square grid with birth and survival sets; no target, no budget, no mould, no judgement.
+- **Simulation Lab (A16, `ExperiencesCreative/SimulationLab`, `AutomatonRule`):** free-play Life-like automata on a
+  square grid (eight neighbours, wrapping edges) with birth and survival sets; no target, no budget, no mould, no
+  judgement.
 - **Aurora Geode (R03-G23):** rays leaving a crystal through the first facet they meet. Nothing grows; no lattice
   neighbours are counted.
-- **Phase Garden (R03-G21):** pulse-coupled bloom cycles on a small graph. No lattice, no counts, no mould.
+- **Phase Garden (R03-G21):** 2 … 4 flowers' bloom cycles pushed along fixed pollen links by a loop of gusts; growth
+  there is a phase count per flower. No lattice, no neighbour counts, no mould, no target form.
 - **Round two:** no game grows a form by a neighbour-count rule.
 
 `SnowflakeFoundryCore` imports no type of another game.
@@ -386,10 +389,9 @@ half-plane mould to an exact target form):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `SnowflakeFoundry`, chosen by the plan).
-- Any VisualCore change the plan decides comes with its API baseline update, the VisualCore host tests and the
-  seven-step reference regression in two chunks (the simulator chunk waits on the owner step); the documented-API
-  checks pass.
+- CI runs the new target (round-three host group c gains `SnowflakeFoundry`).
+- VisualCore is not changed, so no API baseline update and no reference regression are due; the documented-API checks
+  pass on the game's sources.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
@@ -404,7 +406,7 @@ half-plane mould to an exact target form):
 - `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/` (level, mould, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host group gains `SnowflakeFoundry`.
+- `.github/workflows/ci.yml`: round-three host group c gains `SnowflakeFoundry`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
