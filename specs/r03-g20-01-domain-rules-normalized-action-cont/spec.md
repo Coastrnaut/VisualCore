@@ -67,7 +67,8 @@ Canonical overrides:
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable states; the source's "cycle
     memoization" is its visited set), `SnapshotHistory` (undo and redo), `CurriculumText.isSlug` (ids) and
     `ReasonCodedError` (typed errors with a stable reason code).
-  - Whether any further helper is lifted is decided by the plan's copy check (proposal: none needed).
+  - No further helper is lifted: the plan's copy check of VisualCore and the nineteen round-three cores found none
+    that a second game would copy (research S1), so VisualCore is unchanged.
 
 ## Product meaning
 
@@ -250,7 +251,7 @@ product search.
 **Acceptance Scenarios**:
 
 1. **Given** the fixture, **When** `PuzzleValidator.certify` runs with the three-edit witness, **Then** it is `valid`
-   with shortest 3.
+   with shortest 3 (maxLength 3, the only escaping pattern within 3 edits).
 2. **Given** counterexample 1, **When** an exhaustive `ProductSearch` runs over its constraint form, **Then** it
    finds no solution and `RefutationChecker` accepts the refutation.
 
@@ -441,8 +442,8 @@ that pace a single traveler through a labyrinth past patrols it cannot change):
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
 - CI runs the new target (round-three host group c gains `TimeLockLabyrinth`).
-- The VisualCore API baseline (unchanged unless the plan lifts a helper) and the documented-API checks pass.
-- The reference regression in two chunks passes when VisualCore changes.
+- The VisualCore API baseline is unchanged (no lift, research S1) and the documented-API checks pass.
+- No reference regression is needed: VisualCore does not change.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
