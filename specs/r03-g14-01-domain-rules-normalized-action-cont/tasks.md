@@ -194,7 +194,7 @@
     test would solve one setting (frequency 2 phase 10, 5 steps away);
   - counterexample 2: 48 settings, none solves; 5 collide inside both cradles at sample 22; the search finds 0
     solutions (43 dead ends on constraint 1, 5 on 2); a judgement ignoring collisions, written in the test, would
-    solve those 5, the nearest (frequency 1 phase 1) 3 steps away;
+    solve those 5, the nearest (frequency 1 phase 8) 2 steps away (implement note);
   - counterexample 3: exactly one of 48 settings solves (frequency 4 phase 9, 4 steps away); the search finds one
     solution [45] (47 dead ends on constraint 1); a first-lower (left) rule written in the test solves none.
 

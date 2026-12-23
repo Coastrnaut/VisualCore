@@ -422,7 +422,7 @@ Each has one turnable patch (patch 0, 48 settings) and one pinned patch (patch 1
    amplitude 4, frequency 1, phase 7; beads on samples 3 and 16 with cradles 22 … 23 and 21 … 22. In 5 of the 48
    settings both beads roll into sample 22, inside both cradles, and collide (`unsettled(teetering: [], outside: [],
    colliding: [0, 1])`); no setting solves. A check that ignored collisions would call those 5 solved (the nearest,
-   frequency 1 phase 1, is 3 steps from the start).
+   frequency 1 phase 8, is 2 steps from the start; corrected at implement, 2026-12-22).
 3. **The steeper side decides (unique puzzle).** `r03-g14-cx-steep`: patch 0 amplitude 2, frequency 4, phase 1;
    patch 1 amplitude 3, frequency 2, phase 5; one bead on sample 2 with cradle 4 … 5. Exactly one setting solves:
    frequency 4 phase 9 (4 phase steps from the start, wrapping 1 → 0 → 11 → 10 → 9). There the bead's neighbours are
