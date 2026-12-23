@@ -394,6 +394,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A seventeenth core target on two lifted pieces, all 15 predicted pins matched on the first build** (R03-G17-01,
+  2026-12-23).
+  - The copy check found no integer six-axis direction type and no one-cell step inside a three-dimensional box (only
+    scene vectors and two-dimensional grids), so `LatticeAxis` and `GridPoint.stepped(along:)`/`isInside(size:)` were
+    lifted into VisualCoreMath with 11 tests: every dial turn −13 … 13 against its own modulo, 2,058 steps and the
+    overflow cases, 74,088 box tests against a plain comparison and 100 seeded walks.
+  - Four agents drafted the kernel and its tests against the contract (one writer per file) and checked every count
+    with the independent Python model first. The first build compiled; besides the 16 deliberate "RECORD" pins it
+    found one real fault (a beam description read "final hue hue 3"), fixed in the source. Every predicted value
+    (10 level fingerprints, two readout hashes, the 216- and 1,296-setting judgement digests and the validator's 216
+    explored settings at maxLength 10) equalled the prediction; the 91-action replay chain, which had no prediction,
+    was pinned once a second run reproduced it.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests` (66 tests) and
+    `swift test --package-path Packages/VisualCore --filter 'LatticeAxisTests|GridPointLatticeTests'`; CI runs the
+    target in round-three group c.
 - **A sixteenth core target on two lifted pieces, all 13 predicted pins matched on the first build** (R03-G16-01,
   2026-12-23).
   - The copy check found no arc test on the hue ring and no neighbour pairs of a tree, so
