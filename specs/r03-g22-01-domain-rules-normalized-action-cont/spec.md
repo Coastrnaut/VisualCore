@@ -96,7 +96,28 @@ copies fall outside the sky, on other targets, or within the stray allowance.
 
 ## Clarifications
 
-(None yet; the clarify step records its session here.)
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation and
+checked by the independent Python model where it changes counts.
+
+- Q: Is changing a layer's rotation and changing its offset two separate edits, or one combined edit? → A: Two
+  separate edits, each costing one (decision 7). A combined edit would cut the fixture's shortest solution from 4
+  edits to 2 and raise its start moves from 19 to 54, flattening the budget; separate dials match the archived
+  "tune harmonics and phase" controls.
+- Q: Does the direction ring hold 8 primitive normals (a half-turn in 8 steps) or only the 4 axis and diagonal
+  normals? → A: 8 normals (decision 2). The 4-normal ring would drop the slopes 2:1 and 1:2 that make the richer
+  moiré patterns; the fixture would keep its one solution among 192 settings instead of 768.
+- Q: When several failures apply, is the order missing, forbidden, strays, or strays before forbidden? → A: Missing,
+  then forbidden, then strays (decision 6). With strays first, counterexample 2's 8 forbidden settings would report
+  `strays` instead (its allowance is 0), hiding the alias the level teaches; the fixture's counts (760 / 1 / 6) are
+  the same either way.
+- Q: Does turning a layer keep its offset, or reset the offset to 0? → A: It keeps the offset; the two dials are
+  independent (decision 7). Resetting would make a rotation edit change two values and break the one-dial-one-edit
+  rule; on the fixture both give shortest 4 and 768 reachable settings, so the choice is about clarity, not counts.
+- Q: Do stars outside the sky (aliases beyond the edge) count as strays? → A: No; only sky points are judged
+  (decisions 1 and 4). Every star has aliases outside a finite sky, so counting them (here over a window three times
+  the sky) would leave no setting of the fixture solvable.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -221,6 +242,8 @@ layer `l1` with period 3, rotation 7, offset 0; layer `l2` with period 4, rotati
 - Turning a dial to its current value is refused as `unchanged`, never charged.
 - A level with no forbidden point judges only targets and strays; an allowance of 8 lets every surplus star pass on a
   small sky.
+- Aliases of a star that fall outside the sky are not stars and never count as strays (clarification 5).
+- Turning a layer keeps its offset; the rotation and offset dials are independent edits (clarifications 1 and 4).
 
 ## Requirements *(mandatory)*
 
