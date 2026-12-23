@@ -99,21 +99,21 @@
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
   - at least 12 refusals, one or more per `r3-g15.*` code of data-model.md: version 2 (`version`); an id that is not a
     slug or longer than 32 (`id`); width 0 or 9, height 0 or 9 (`grid`); no emitter, five emitters, unequal lists, a
-    cell outside the grid or not a pair (`emitters`); power −1 and 4 (`power`); phase −1 and 12 (`phase`); pinned
-    unsorted, repeated, outside, every emitter pinned, four turnable emitters (`pinned`); no spot, 13 spots, unequal
-    lists, a cell outside, no growth spot, two pieces on one cell (`spots`); wave number 0 and 7 (`waveNumber`);
-    threshold 0, T above S, S 193 (`thresholds`); budget 0 and 61 (`budget`); a start that already solves
-    (`startSolved`);
+    cell outside the grid or not a pair, two emitters on one cell (`emitters`); power −1 and 4 (`power`); phase −1 and
+    12 (`phase`); pinned unsorted, repeated, outside, every emitter pinned, four turnable emitters (`pinned`); no spot,
+    13 spots, unequal lists, a cell outside, no growth spot, two spots on one cell, a spot on an emitter (`spots`); wave
+    number 0 and 7 (`waveNumber`); threshold 0, T above S, S 193 (`thresholds`); budget 0 and 61 (`budget`); a start
+    that already solves (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `turnableEmitters` ([0, 1] for the fixture), `startSetting`, `settingCount` (2,304 for the fixture, 48 for each
     counterexample), `emitterPoint` and `spotPoint` (z 0).
 - [ ] T-R03G1501-009 [US1] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardLevel.swift` (agent B) following the
-  contract and the data model ("width, height each 1 … 8; 1 … 4 emitters, equal lengths, every cell a pair inside the
+  contract and the data model ("width, height each 1 … 8; 1 … 4 emitters, equal lengths, cells distinct pairs inside the
   grid; power 0 … 3; phase 0 … 11; pinned sorted, distinct emitter indices, 1 … 3 emitters not pinned; 1 … 12 spots,
-  equal lengths, cells pairs inside the grid, at least one growth spot, every emitter and spot cell pairwise distinct;
-  waveNumber 1 … 6; 1 ≤ lightThreshold ≤ scorchCap ≤ 192; budget 1 … 60; the start does not solve"), validating in
-  that order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`,
+  equal lengths, cells pairs inside the grid, at least one growth spot, spot cells distinct from each other and from
+  every emitter; waveNumber 1 … 6; 1 ≤ lightThreshold ≤ scorchCap ≤ 192; budget 1 … 60; the start does not solve"),
+  validating in that order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`,
   `InterferenceOrchardError` conforming to `ReasonCodedError` (exposing `reasonCode`), the fingerprint as
   `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test --package-path
   Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests`.
@@ -242,6 +242,20 @@
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1501-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+
+## Analyze amendments (2026-12-22)
+
+- I1 (MEDIUM): two emitters on one cell were caught only by the later `spots` check. Emitter cells are now distinct
+  under `emitters`; spot cells distinct from each other and from every emitter under `spots` (data-model, plan,
+  T-008, T-009).
+- U1 (LOW): the contract states that a readout cell is `GridPoint(x:y:z: 0)` of the stored pair.
+- Checked against committed source: `DialTurn.init?(control:direction:)`, `ProductSearch.run(domainSizes:budget:
+  keepLimit:…)`, `RefutationChecker.verify`, `FairnessBudget(minLength:maxLength:maxBranching:…)` (maxNodes
+  1,000,000), `CanonicalJSON.data` / `fingerprint`, `GridPoint(x:y:z:)`; the names `weightedSum` and
+  `manhattanDistance` are unused.
+- Stale assumptions to verify before implement: `CanonicalJSON` bytes for nested integer arrays match the model's
+  prediction; `PuzzleValidator`'s explored count at maxLength 8; ci.yml group c filter at line 303;
+  `DevToolsSecurity -status` (simulator runs held while disabled).
 
 ## Dependencies and parallel work
 

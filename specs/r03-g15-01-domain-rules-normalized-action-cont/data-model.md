@@ -10,12 +10,12 @@ Cells are integer pairs (x, y) with 0 ≤ x < width and 0 ≤ y < height; inside
 | `version` | 1 (`version`) |
 | `id` | `CurriculumText.isSlug(id, maxLength: 32)` (`id`) |
 | `width`, `height` | each 1 … 8 (`grid`) |
-| `emitterCells`, `powers`, `phases` | 1 … 4 emitters; equal lengths; every cell a pair inside the grid (`emitters`) |
+| `emitterCells`, `powers`, `phases` | 1 … 4 emitters; equal lengths; distinct cells inside the grid (`emitters`) |
 | `powers` | each 0 … 3 (`power`) |
 | `phases` | each 0 … 11 (`phase`) |
 | `pinned` | sorted, distinct emitter indices; 1 … 3 emitters not pinned (`pinned`) |
 | `spotCells`, `growth` | 1 … 12 spots; equal lengths; cells pairs inside the grid; at least one growth spot; |
-| | every emitter and spot cell pairwise distinct (`spots`) |
+| | spot cells distinct from each other and from every emitter cell (`spots`) |
 | `waveNumber` | 1 … 6 (`waveNumber`) |
 | `lightThreshold`, `scorchCap` | 1 ≤ lightThreshold ≤ scorchCap ≤ 192 (`thresholds`) |
 | `budget` | 1 … 60 (`budget`) |

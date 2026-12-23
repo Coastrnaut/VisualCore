@@ -154,13 +154,13 @@ Interfaces: [contracts/interference-orchard-core.md](contracts/interference-orch
 
 ## Fail-closed paths and numeric stability
 
-- **Validation order:** version, id, grid (1 … 8 each side), emitters (1 … 4; `emitterCells`, `powers` and `phases`
-  of equal length; every cell a pair inside the grid), power (0 … 3), phase (0 … 11), pinned (sorted, distinct
-  emitter indices; 1 … 3 emitters turnable), spots (1 … 12; `spotCells` and `growth` of equal length; cells pairs
-  inside the grid; at least one growth spot; every emitter and spot cell distinct), waveNumber (1 … 6), thresholds
-  (1 ≤ T ≤ S ≤ 192), budget (1 … 60), startSolved (the start setting does not solve). The first bad value throws
-  `InterferenceOrchardError` with an `r3-g15.*` reason code; decoding adds `encoding` for unreadable or non-canonical
-  bytes.
+- **Validation order:** version, id, grid (1 … 8 each side), emitters (1 … 4; `emitterCells`, `powers` and `phases` of
+  equal length; every cell a pair inside the grid; emitter cells distinct), power (0 … 3), phase (0 … 11), pinned
+  (sorted, distinct emitter indices; 1 … 3 emitters turnable), spots (1 … 12; `spotCells` and `growth` of equal length;
+  cells pairs inside the grid; at least one growth spot; spot cells distinct from each other and from every emitter),
+  waveNumber (1 … 6), thresholds (1 ≤ T ≤ S ≤ 192), budget (1 … 60), startSolved (the start setting does not solve). The
+  first bad value throws `InterferenceOrchardError` with an `r3-g15.*` reason code; decoding adds `encoding` for
+  unreadable or non-canonical bytes.
 - **Arithmetic:** a distance is at most 14 on an 8 × 8 grid, so an index k · d + 2φ is at most 6 · 14 + 22 = 106; an
   intensity is |Σ p · C[…]| ≤ 4 · 3 · 16 = 192. `weightedSum` and `manhattanDistance` check every operation and return
   nil on overflow, which no checked level reaches (the bounds above); the field falls back to 0 there, and a test

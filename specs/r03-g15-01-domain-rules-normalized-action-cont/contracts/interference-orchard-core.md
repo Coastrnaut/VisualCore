@@ -44,6 +44,7 @@ public struct InterferenceOrchardError: Error, ReasonCodedError { public let cod
 
 public struct OrchardSetting: Sendable, Hashable, Codable { powers: [Int]; phases: [Int]; var line: String }
 public struct OrchardEmitterReadout: Sendable, Hashable { cell: GridPoint; power; phase; isPinned }
+// a readout cell is GridPoint(x: pair[0], y: pair[1], z: 0) of the stored pair
 public enum OrchardSpotState: String, Sendable, Hashable { case scorched, lit, dark }
 public struct OrchardSpotReadout: Sendable, Hashable { cell: GridPoint; isGrowth; distances: [Int];
                                                        contributions: [Int]; intensity; state }
