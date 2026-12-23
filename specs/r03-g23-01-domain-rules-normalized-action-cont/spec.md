@@ -57,10 +57,11 @@ Canonical overrides:
   - **Encoding, hashing and history:** `CanonicalJSON` (sorted keys, LF, integers only) and its `fingerprint`,
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable settings), `SnapshotHistory` (undo
     and redo), `CurriculumText.isSlug` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - **Lift candidate.** The two crystal games that follow (Snowflake Foundry R03-G24, Geode Locksmith R03-G25) share
-    the state model n·x ≤ d. The exact first exit of a ray from an interior lattice point through integer half-planes
-    (decision 5) and the compass ring are candidates for VisualCore; the plan's copy check decides whether they are
-    lifted (with an API baseline update and the reference regression) or stay in the kernel.
+  - **One lift (plan research S1).** The crystal games that follow (Snowflake Foundry R03-G24, Geode Locksmith
+    R03-G25, Icy Polyhedron R04-G01, Crystal Phase Shift R04-G02) share the state model n·x ≤ d. The existing exact
+    `HalfSpace` of `VisualCoreMath` (R03-F03) gains a lattice-point slack, a strict-inside test and the exact first
+    exit of an integer ray (decisions 3 and 5) in a new file `HalfSpace+Ray.swift`, with an API baseline update and
+    the seven-step reference regression in two chunks. The compass ring stays in the kernel.
 
 ## Product meaning
 
@@ -378,10 +379,10 @@ geometry of first exits.
 ## Rejection as a duplicate
 
 This feature is rejected if an existing experience module already provides Aurora Geode rules. None exists. It never
-adds a second ring arithmetic, puzzle contract, product search, canonical encoding or fingerprint. It is also rejected
-if the plan finds that its levels can be expressed unchanged as levels of an existing game; the differences that make
-that impossible are (only here does light leave a convex crystal through the half-plane its ray meets first, with
-corners spilling onto two facets):
+adds a second ring arithmetic, half-space, puzzle contract, product search, canonical encoding or fingerprint. It is
+also rejected if the plan finds that its levels can be expressed unchanged as levels of an existing game; the
+differences that make that impossible are (only here does light leave a convex crystal through the half-plane its ray
+meets first, with corners spilling onto two facets):
 
 - **Photon Orchard (R03-G17):** axis beams on a 3D lattice redirected by prisms with hue shifts. Here light never
   bounces, turns or changes hue; each band's fate is a single first-exit comparison against the crystal's facets.
@@ -397,9 +398,11 @@ corners spilling onto two facets):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `AuroraGeode`, chosen by the plan).
-- The VisualCore API baseline is unchanged unless the plan lifts a helper, in which case the baseline is updated and
-  the seven-step reference regression runs in two chunks; the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `AuroraGeode`); the shared tests run in the VisualCore
+  host job.
+- The VisualCore API baseline is updated for the three `HalfSpace` members and two limits, the VisualCore host tests
+  pass once on the changed sources and the seven-step reference regression runs in two chunks (the simulator chunk
+  waits on the owner step); the documented-API checks pass.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
@@ -414,10 +417,11 @@ corners spilling onto two facets):
 - `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/AuroraGeode/CoreTests/` (level, crystal, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host group gains `AuroraGeode`.
+- `.github/workflows/ci.yml`: round-three host group c gains `AuroraGeode`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
-- Only if the plan lifts a helper: one new file in `Packages/VisualCore/Sources/VisualCoreMath/` with its tests and
-  the API baseline update.
+- `Packages/VisualCore/Sources/VisualCoreMath/HalfSpace+Ray.swift` and
+  `Packages/VisualCore/Tests/VisualCoreMathTests/HalfSpaceRayTests.swift`, with the API baseline update
+  (`docs/api/visualcore-public-api.txt`).
 
 ## Assumptions
 
