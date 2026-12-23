@@ -48,10 +48,10 @@
 - [X] T-R03G1401-001 Baseline: record the last VisualCore host-full run (`R03-G13-01.baseline-host`, exit 0, finished
   23:44 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (89b180210, 23:26 UTC,
   before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 89b180210 (23:26 UTC) before R03-G13-01.baseline-host exit 0 (23:44 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1401-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1401-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `SurfaceSonataCore`, the target `SurfaceSonataCore` (path `SurfaceSonata/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `SurfaceSonataCoreTests` (path `SurfaceSonata/CoreTests`), with an
-  "R03-G14-01" comment. Proven by `host-core`.
+  "R03-G14-01" comment. Proven by `host-core`. — Verified 2026-12-22: SurfaceSonataCore product/target and SurfaceSonataCoreTests in Package.swift; R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
 
 ## Phase 2: Foundational — the shared summed profile and descent (blocks every story)
 
@@ -82,14 +82,14 @@
 
 ## Phase 3: User Story 1 — an exact, versioned membrane (P1) 🎯
 
-- [ ] T-R03G1401-007 [P] [US1] Write
+- [X] T-R03G1401-007 [P] [US1] Write
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataTestFixtures.swift` (agent B): 10 fixed levels
   (1 … 4 patches; 1 … 3 turnable; 1 … 4 beads; a wrapping cradle; among them `r03-g14-fx-small` and the three
   counterexamples exactly as spec §Certified fixture and §Counterexamples write them), the linear congruential
   sequence (seed 1), an independent plain-loop height and roll and judgement (their own cosine literal list, modulo
   and walk, not `CyclicProfile` or `RingTurns`), every setting of a level, and `checkPin(_:_:)` that records an Issue
-  while a pin is "RECORD".
-- [ ] T-R03G1401-008 [P] [US1] Write tests first in
+  while a pin is "RECORD". — Verified 2026-12-22: SurfaceSonataTestFixtures.swift (ten levels, plain evaluation, checkPin, LCG seed 1) used by all five suites; R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
+- [X] T-R03G1401-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -101,19 +101,19 @@
     that already solves (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `turnablePatches` ([0, 1] for the fixture), `startSetting`, `settingCount` (2,304 for the fixture, 48 for each
-    counterexample) and `inCradle` for a wrapping cradle (start 22, length 4 holds 22, 23, 0, 1 and not 2 or 21).
-- [ ] T-R03G1401-009 [US1] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataLevel.swift` (agent B)
+    counterexample) and `inCradle` for a wrapping cradle (start 22, length 4 holds 22, 23, 0, 1 and not 2 or 21). — Verified 2026-12-22: SurfaceSonataLevelTests (37 refusals, all 11 codes, order, ten-level byte round trip with pinned fingerprints); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
+- [X] T-R03G1401-009 [US1] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataLevel.swift` (agent B)
   following the contract and the data model ("1 … 4 patches; the three lists of equal length; amplitude 1 … 4;
   frequency 1 … 4; phase 0 … 11; pinned sorted, distinct patch indices, 1 … 3 patches not pinned; 1 … 4 beads,
   distinct, each 0 … 23; one cradle per bead, start 0 … 23, length 1 … 6; budget 1 … 60; the start does not solve"),
   validating in that order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`,
   `SurfaceSonataError` conforming to `ReasonCodedError` (exposing `reasonCode`), the fingerprint as
   `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter SurfaceSonataCoreTests`.
+  Packages/ExperiencesRound03 --filter SurfaceSonataCoreTests`. — Verified 2026-12-22: SurfaceSonataLevel.swift; R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing); documented-api-2 exit 0
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1401-010 [P] [US3] Write tests first in
+- [X] T-R03G1401-010 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataMembraneTests.swift` (agent B):
   - **Dial ids:** `dialID` / `control(id:)` round-trip every dial of 3 levels; `f0`, `p3` accepted on a four-patch
     level; `f00`, `f-1`, `f+1`, `F0`, `f`, `q0`, `p4` on a four-patch level refused.
@@ -137,14 +137,14 @@
     or 4 (the fixture's start: 6 turns, patch 0 at frequency 4 has no frequency +1, patch 1 at frequency 1 no −1);
     `turned` is nil for a pinned patch, an outside control and a stop, and wraps phase 11 → 0 and 0 → 11.
   - **Hashes:** `readoutHash` of a fixed membrane and `judgementDigest` of `r03-g14-fx-small` (2,304 settings) are
-    pinned by the "RECORD" rule; the digest is nil above 4,096 settings (a three-turnable level).
-- [ ] T-R03G1401-011 [US3] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataMembrane.swift`
+    pinned by the "RECORD" rule; the digest is nil above 4,096 settings (a three-turnable level). — Verified 2026-12-22: SurfaceSonataMembraneTests (fixture heights and rolls, 6 start turns, 200 LCG settings per fixture vs plain evaluation, pinned readout hash and judgement digest); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
+- [X] T-R03G1401-011 [US3] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataMembrane.swift`
   (agent B) using `CyclicProfile.cosineTable`, `CyclicProfile.harmonicSum`, `CyclicProfile.descent`,
-  `RingTurns.stepped`, `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+  `RingTurns.stepped`, `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-22: SurfaceSonataMembrane.swift (heights via CyclicProfile.harmonicSum, rolls via CyclicProfile.descent, RingTurns); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing); documented-api-2 exit 0
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1401-012 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1401-012 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -161,26 +161,26 @@
     (judged at commit only); a turn costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new turn and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1401-013 [US2] [US4] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPlay.swift`
+    the same fingerprints. — Verified 2026-12-22: SurfaceSonataPlayTests (82-action script, 49 refusals over all 9 reasons, undo/redo/restart, pinned chain); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
+- [X] T-R03G1401-013 [US2] [US4] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-22: SurfaceSonataPlay.swift; R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing); documented-api-2 exit 0
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1401-014 [P] [US5] Write tests first in
+- [X] T-R03G1401-014 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataPuzzleTests.swift` (agent C):
   - moves in fixed order: `turns(level, state)`;
   - `apply` returns nil exactly where play refuses the turn;
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal`, `FairnessBudget(maxLength: 8)` and the
     witness (control 1 −1, control 2 +1 twice, control 3 −1) gives `valid`, shortest 4 and one solved setting on
-    `r03-g14-fx-small` (SC-R03G1401-006), explored 2,304; the reported path count
-    is 2 (saturated) and the test counts the 12 shortest sequences itself.
-- [ ] T-R03G1401-015 [US5] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift` (agent C)
-  with rulesID `r03-g14-surface-sonata`, State `SonataSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1401-016 [P] [US3] [US5] Write
+    `r03-g14-fx-small` (SC-R03G1401-006), explored 1,004 (the settings within 8 steps; 2,304 at maxLength 18,
+    implement note); the reported path count is 2 (saturated) and the test counts the 12 shortest sequences itself. — Verified 2026-12-22: SurfaceSonataPuzzleTests (moves on all 2,304 states, certify valid shortest 4 explored 1,004 at maxLength 8 and 2,304 at 18, notUnique, illegalMove, notSolved); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
+- [X] T-R03G1401-015 [US5] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift` (agent C)
+  with rulesID `r03-g14-surface-sonata`, State `SonataSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`. — Verified 2026-12-22: SurfaceSonataPuzzle.swift (rulesID r03-g14-surface-sonata); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing); documented-api-2 exit 0
+- [X] T-R03G1401-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataCounterexampleTests.swift` (agent D):
   - `r03-g14-fx-small`: the start is `unsettled(teetering: [], outside: [0], colliding: [])`; all 2,304 settings
     reachable; exactly one solves (patch 0 frequency 4 phase 1, patch 1 frequency 3 phase 2); outcome counts solved 1,
@@ -196,7 +196,7 @@
     solutions (43 dead ends on constraint 1, 5 on 2); a judgement ignoring collisions, written in the test, would
     solve those 5, the nearest (frequency 1 phase 8) 2 steps away (implement note);
   - counterexample 3: exactly one of 48 settings solves (frequency 4 phase 9, 4 steps away); the search finds one
-    solution [45] (47 dead ends on constraint 1); a first-lower (left) rule written in the test solves none.
+    solution [45] (47 dead ends on constraint 1); a first-lower (left) rule written in the test solves none. — Verified 2026-12-22: SurfaceSonataCounterexampleTests (fixture counts, three counterexamples, alternative rules, ProductSearch + RefutationChecker; cx-clash nearest frequency 1 phase 8 at 2 steps); R03-G14-01.host-core-2 exit 0 (64 tests in 5 suites; pins from host-core exit 1 on RECORD only, values equal to the Python predictions, agreeing)
 
 ## Phase 7: Platforms, CI, regression and close
 
@@ -214,8 +214,8 @@
   -- swift test --package-path Packages/ExperiencesRound03 --filter
   'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata'`
   (split by suite if it would pass 540 s).
-- [ ] T-R03G1401-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/SurfaceSonata`. The shared pieces' own `///` docs are proven by `api`.
+- [X] T-R03G1401-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/SurfaceSonata`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-22: R03-G14-01.documented-api-2 exit 0 on Packages/ExperiencesRound03/SurfaceSonata
 - [ ] T-R03G1401-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
@@ -231,7 +231,8 @@
 - I1 (MEDIUM): T-010 counted 7 turns at the fixture's start; the frequency stops leave 6 (patch 0 at frequency 4:
   frequency −1, phase ±1; patch 1 at frequency 1: frequency +1, phase ±1). Corrected.
 - U1 (LOW): T-014 names the fairness budget, `FairnessBudget(maxLength: 8)` (committed defaults maxBranching 64,
-  nodeBudget 100,000; the fixture needs length 4, branching at most 8 and 2,304 states).
+  nodeBudget 100,000; the fixture needs length 4 and branching at most 8; maxLength 8 explores the 1,004 settings
+  within 8 steps, corrected at implement).
 - Stale assumptions to verify before implement: the names `harmonicSum`, `descent` and `CyclicDescent` unused
   (checked 2026-12-22); ci.yml group c filter at line 302; `DevToolsSecurity -status` (simulator runs held while
   disabled).

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SurfaceSonataCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter SurfaceSonataCoreTests",
+  "elapsed_seconds": 8.144,
+  "exit_code": 0,
+  "finished": "2026-12-23T00:23:39+00:00",
+  "gate": "R03-G14-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-01.host-core-2.log",
+  "log_sha256": "ca92db00c75c9d910bd3a1de2546d120846c20501131535fd56e34d10dade98d",
+  "name": "host-core-2",
+  "started": "2026-12-23T00:23:30+00:00",
+  "timed_out": false
+}

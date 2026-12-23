@@ -65,12 +65,24 @@ let package = Package(
         .library(name: "NeonMosaicRouteCore", targets: ["NeonMosaicRouteCore"]),
         // R03-G13-01: Spectrum Garden's rule kernel (integrated at X-R03-G13).
         .library(name: "SpectrumGardenCore", targets: ["SpectrumGardenCore"]),
+        // R03-G14-01: Surface Sonata's rule kernel (integrated at X-R03-G14).
+        .library(name: "SurfaceSonataCore", targets: ["SurfaceSonataCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G14-01: Surface Sonata's pure rule kernel on the shared cosine table, summed profile and descent.
+        .target(name: "SurfaceSonataCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "SurfaceSonata/Core"),
+        .testTarget(name: "SurfaceSonataCoreTests",
+                    dependencies: ["SurfaceSonataCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "SurfaceSonata/CoreTests"),
         // R03-G13-01: Spectrum Garden's pure rule kernel on the shared cell grid, hue ring and dial step.
         .target(name: "SpectrumGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

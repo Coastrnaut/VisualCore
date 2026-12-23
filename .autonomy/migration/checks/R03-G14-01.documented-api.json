@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/SurfaceSonata/Core"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SurfaceSonata/Core",
+  "elapsed_seconds": 0.814,
+  "exit_code": 0,
+  "finished": "2026-12-23T00:23:53+00:00",
+  "gate": "R03-G14-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-01.documented-api.log",
+  "log_sha256": "80a81220a49085bef7c8483c5e616e8a3e9776e5f8c645183a84dcc15d2506b9",
+  "name": "documented-api",
+  "started": "2026-12-23T00:23:53+00:00",
+  "timed_out": false
+}
