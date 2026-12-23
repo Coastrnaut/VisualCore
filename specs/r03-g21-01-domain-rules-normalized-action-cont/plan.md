@@ -15,7 +15,7 @@ This feature adds Phase Garden's pure rule kernel `PhaseGardenCore`, the twenty-
   judgement (`synced`, `wilted`, `unsynced`, `impossible`) and its prefix-sound constraint form over the free slots;
 - the gust edits (the moves), normalized actions with typed rejections and cues, play with undo, redo and an undoable
   restart;
-- a `PuzzleRules` conformance (Move = `GardenEdit`), the readout hash and the judgement digest over reachable loops
+- a `PuzzleRules` conformance (Move = `GustEdit`), the readout hash and the judgement digest over reachable loops
   (`ReachableDigest`).
 
 No VisualCore change: the copy check finds nothing a second game would copy (research S1). So there is no API-baseline
@@ -77,7 +77,7 @@ VisualCoreSimulation (existing): CanonicalJSON, CurriculumText, SnapshotHistory,
 PhaseGardenCore
   PhaseGardenLevel (schema 1) ── CanonicalJSON encode/decode, fingerprint, flowerCount, freeSlots, startGusts
       ── validate → PhaseGardenError
-  GustLoop (one value per slot: 0 calm, k a gust on flower k − 1), GardenEdit (slot, value)
+  GustLoop (one value per slot: 0 calm, k a gust on flower k − 1), GustEdit (slot, value)
   PhaseGardenRun
       ticks(level, gusts)              t → t + 1: every phase + 1, gusted flower + 1 (slot RingTurns.wrapped(t, L));
                                        blooms in index order; cascade in bloom order, links in stored order;
@@ -91,7 +91,7 @@ PhaseGardenCore
       slotID / slot(id:), flowerID / flower(id:)             s<k>, f<k> and calm; canonical only
       describe(level, gusts, flower:/tick:)
   PhaseGardenPlay (gusts, edits, SnapshotHistory) ── apply(action) → Result<Outcome, ActionRejected>
-  PhaseGardenPuzzle: PuzzleRules (State = GustLoop, Move = GardenEdit)
+  PhaseGardenPuzzle: PuzzleRules (State = GustLoop, Move = GustEdit)
 ```
 
 Package dependency graph: `PhaseGardenCore` → VisualCoreMath, VisualCoreSimulation (no other game). The app links
@@ -131,7 +131,8 @@ Interfaces: [contracts/phase-garden-core.md](contracts/phase-garden-core.md). Da
   3 incoming links); ticks stay in 0 … 120;
   lone counts stay at most 120. No float exists.
 - **Termination:** every run is 120 ticks at most; a cascade blooms each flower at most once per tick, so it takes at
-  most 12 pushes (each link fires at most once, its source blooming at most once); the digest and every search are bounded by 4,096 loops or the given budget.
+  most 12 pushes (each link fires at most once, its source blooming at most once); the digest and every search are
+  bounded by 4,096 loops or the given budget.
 - **Constraint soundness:** the run up to the first tick t* whose transition uses an undecided slot is identical in
   every completion; a wilt there persists, a sync there too late persists, and with no sync by t* any sync comes at
   T ≥ t* + 1 (research S4; checked by the model on every prefix of nine levels, repeated by brute force in the tests).

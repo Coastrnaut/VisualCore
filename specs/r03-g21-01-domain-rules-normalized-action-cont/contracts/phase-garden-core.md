@@ -31,34 +31,34 @@ public struct GustLoop: Sendable, Hashable, Codable {
                                                                // 0 for an empty loop
     public var line: String                                    // the values as digits, e.g. "020202"
 }
-public struct GardenEdit: Sendable, Hashable, Codable {        // the puzzle's move
+public struct GustEdit: Sendable, Hashable, Codable {        // the puzzle's move
     public let slot: Int, value: Int
     public init(slot: Int, value: Int)
 }
-public struct GardenTick: Sendable, Hashable {
+public struct BloomTick: Sendable, Hashable {
     public let tick: Int
     public let phases: [Int]                                   // after the tick's resets
     public let bloomed: [Int]                                  // in bloom (cascade) order; [] at tick 0
     public let lone: [Int]                                     // lone counts after the tick
 }
-public enum GardenJudgement: Sendable, Hashable {
+public enum BloomJudgement: Sendable, Hashable {
     case synced(tick: Int), wilted(tick: Int, flower: Int), unsynced, impossible
     public var canonicalText: String                           // synced:8, wilted:8:2, unsynced, impossible
 }
-public struct GardenReadout: Sendable, Equatable {
-    public let ticks: [GardenTick]                             // 0 … horizon, always the whole run
-    public let judgement: GardenJudgement                      // the physical judgement
+public struct BloomReadout: Sendable, Equatable {
+    public let ticks: [BloomTick]                             // 0 … horizon, always the whole run
+    public let judgement: BloomJudgement                      // the physical judgement
 }
 public enum PhaseGardenRun {
-    public static func ticks(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> [GardenTick]
-    public static func readout(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> GardenReadout
-    public static func judge(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> GardenJudgement
+    public static func ticks(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> [BloomTick]
+    public static func readout(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> BloomReadout
+    public static func judge(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> BloomJudgement
                                                                // impossible on a certified level, before the run
-    public static func physicalJudge(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> GardenJudgement
-    public static func moves(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> [GardenEdit]
+    public static func physicalJudge(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> BloomJudgement
+    public static func moves(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> [GustEdit]
         // every free slot in order, each value 0 … n in order, the current value skipped
     public static func applied(_ level: PhaseGardenLevel, _ gusts: GustLoop,
-                               _ edit: GardenEdit) -> GustLoop?          // nil for an edit not in moves
+                               _ edit: GustEdit) -> GustLoop?          // nil for an edit not in moves
     public static func constraintCount(_ level: PhaseGardenLevel) -> Int // 2
     public static func domainSizes(_ level: PhaseGardenLevel) -> [Int]   // n + 1 per free slot
     public static func gusts(_ level: PhaseGardenLevel, values: [Int]) -> GustLoop?
@@ -88,12 +88,12 @@ public struct PhaseGardenPlay: Sendable, Equatable {
     public let level
     public var gusts, edits, outcome, canUndo, canRedo, fingerprint
     public var tick: Int?                                      // nil before the first accepted action
-    public enum Outcome { open, failedCommit(GardenJudgement), solved, impossible; hasEnded, canonicalText }
+    public enum Outcome { open, failedCommit(BloomJudgement), solved, impossible; hasEnded, canonicalText }
     public mutating func apply(_ action: PhaseGardenAction) -> Result<PhaseGardenPlay.Outcome, ActionRejected>
 }
 public struct PhaseGardenPuzzle: PuzzleRules {                 // rulesID "r03-g21-phase-garden"
     public typealias State = GustLoop
-    public typealias Move = GardenEdit
+    public typealias Move = GustEdit
     public let level; public var start: GustLoop
     // moves(in:) is PhaseGardenRun.moves; apply is applied; isSolved is physicalJudge is synced;
     // the budget belongs to play
@@ -134,7 +134,7 @@ the puzzle only ever build well-formed loops (locked slots as stored).
 
 ## Texts
 
-- `GardenJudgement.canonicalText`: `synced:<T>`, `wilted:<t>:<flower>`, `unsynced`, `impossible`.
+- `BloomJudgement.canonicalText`: `synced:<T>`, `wilted:<t>:<flower>`, `unsynced`, `impossible`.
 - `Outcome.canonicalText`: `open`, `failedCommit:<judgement canonicalText>`, `solved`, `impossible`.
 - `describe(flower:)` names the flower, its cycle, start phase and stamina, its outgoing links with nudges and the
   slots that gust it; `describe(tick:)` names the tick, every flower's phase, the blooms in order, whether the bloom

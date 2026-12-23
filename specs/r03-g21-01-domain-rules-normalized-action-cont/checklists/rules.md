@@ -49,8 +49,8 @@ command in quickstart.md and its run-check record.
 - [x] CHK014 Do the fixture numbers agree across spec, data model, research and quickstart (4,096 loops, 68 syncing,
   4,028 wilted, the nearest 3 edits away by 6 sequences, 694 within 3 edits)? [Spec §Certified fixture; research S5;
   quickstart]
-- [x] CHK015 Do the names agree across spec, plan, data model and contract (`GustLoop`, `GardenEdit`,
-  `GardenJudgement`, `PhaseGardenRun`, `s<k>`, `f<k>`, `calm`)? [contract; plan §Architecture]
+- [x] CHK015 Do the names agree across spec, plan, data model and contract (`GustLoop`, `GustEdit`,
+  `BloomJudgement`, `PhaseGardenRun`, `s<k>`, `f<k>`, `calm`)? [contract; plan §Architecture]
 - [x] CHK016 Does the spec's account of shared pieces match the plan's copy check (no lift, no API or reference
   change)? [Spec §Canonical overrides, §Exit gates; plan §Summary; research S1]
 - [x] CHK017 Do the certification claims agree (shortest 3 with `.goal` only up to maxLength 3)? [US5/AC1;

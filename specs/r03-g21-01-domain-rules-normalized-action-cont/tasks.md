@@ -62,7 +62,7 @@
 ## Phase 2: Foundational — fixtures (blocks every story)
 
 - [ ] T-R03G2101-003 [P] Write `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift`
-  (agent A): the ten fixed levels of data-model.md §Fixed levels exactly (`enum GardenFixtures`, each
+  (agent A): the ten fixed levels of data-model.md §Fixed levels exactly (`enum PhaseGardenFixtures`, each
   `static func <name>() throws(PhaseGardenError) -> PhaseGardenLevel`; `r03-g21-cx-wilt` and `r03-g21-cx-late` with
   `certifiedImpossible: true`; `r03-g21-locked` with slots 1 and 3 locked); the linear congruential sequence (seed 1);
   an independent plain evaluation (phases advanced with `t % loop`, blooms by a literal fixed-point closure: repeat
@@ -174,7 +174,7 @@
     not pinned blindly); the reported path count is 2 (saturated) and the test counts the 6 shortest sequences
     itself.
 - [ ] T-R03G2101-011 [US5] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift` (agent B)
-  with rulesID `r03-g21-phase-garden`, State `GustLoop` and Move `GardenEdit`. Evidence: `--name host-core-r4`.
+  with rulesID `r03-g21-phase-garden`, State `GustLoop` and Move `GustEdit`. Evidence: `--name host-core-r4`.
 - [ ] T-R03G2101-012 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenCounterexampleTests.swift` (agent D):
   - `r03-g21-fx-small`: the start is `wilted(8, 2)` with 18 moves; 4,096 reachable loops, the farthest 6 edits away,
@@ -232,6 +232,10 @@
   `PuzzleValidator.certify(_:rules:)`, `ProductSearch.run(domainSizes:budget:keepLimit:…)`,
   `RefutationChecker.verify`, `ReachableDigest` (nil only above `limit`), `SnapshotHistory`,
   `CanonicalJSON.fingerprint`, `ReasonCodedError`.
+- A3 (HIGH, found by the stale-name check): `GardenJudgement` and `GardenReadout` are already public types of
+  `SpectrumGardenCore`. The contract's types are renamed `BloomJudgement`, `BloomReadout`, `BloomTick` and `GustEdit`
+  (and the test fixtures `PhaseGardenFixtures`) in every artifact, so no two round-three cores share a public name.
 - Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
   -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|TimeLockLabyrinth`;
-  `PhaseGarden`, `GustLoop`, `GardenEdit`, `GardenJudgement` and `GardenTick` still unused names.
+  `PhaseGarden`, `GustLoop`, `GustEdit`, `BloomJudgement`, `BloomReadout` and `BloomTick` still unused names
+  (checked by grep on 2026-12-23: none is used).
