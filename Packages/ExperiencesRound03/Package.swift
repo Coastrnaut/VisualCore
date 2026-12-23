@@ -83,12 +83,24 @@ let package = Package(
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
         // R03-G22-01: Moire Observatory's rule kernel (integrated at X-R03-G22).
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
+        // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
+        .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G23-01: Aurora Geode's pure rule kernel on the shared half-space ray query, puzzle contract and product search.
+        .target(name: "AuroraGeodeCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "AuroraGeode/Core"),
+        .testTarget(name: "AuroraGeodeCoreTests",
+                    dependencies: ["AuroraGeodeCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "AuroraGeode/CoreTests"),
         // R03-G22-01: Moire Observatory's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "MoireObservatoryCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

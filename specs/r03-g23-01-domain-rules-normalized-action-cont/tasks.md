@@ -62,10 +62,10 @@
 - [X] T-R03G2301-001 Baseline: record the last VisualCore host-full run (`R03-G19-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` (`git log`: the R03-G19-01 lift, 12e3f4652); no baseline rerun on the
   unchanged tree before this feature's lift. — Verified 2026-12-23: the last change of Packages/VisualCore is 12e3f4652 (R03-G19-01 lift) and R03-G19-01.baseline-host exited 0 on it; no rerun before this feature's lift
-- [ ] T-R03G2301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G2301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `AuroraGeodeCore`, the target `AuroraGeodeCore` (path `AuroraGeode/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `AuroraGeodeCoreTests` (path `AuroraGeode/CoreTests`), with an
-  "R03-G23-01" comment. Proven by `host-core`.
+  "R03-G23-01" comment. Proven by `host-core`. — Verified 2026-12-23: AuroraGeodeCore and AuroraGeodeCoreTests build; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 2: Foundational — the shared ray query and the fixtures (blocks every story)
 
@@ -91,7 +91,7 @@
 - [X] T-R03G2301-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`): exactly the two limits and three members are added, nothing else changes
   (diff of `docs/api/visualcore-public-api.txt`). — Verified 2026-12-23: baseline gains exactly the two limits and three members (6421 declarations, 0 undocumented); R03-G23-01.api exit=0
-- [ ] T-R03G2301-006 [P] Write `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift`
+- [X] T-R03G2301-006 [P] Write `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift`
   (agent B): the ten fixed levels of data-model.md §Fixed levels exactly (`enum AuroraGeodeFixtures`, each
   `static func <name>() throws(AuroraGeodeError) -> AuroraGeodeLevel`; the three `cx` levels with
   `certifiedImpossible: true`; `r03-g23-locked` with source 0 locked; no other level locks); a
@@ -100,11 +100,11 @@
   compass table, the facet planes as literal (a, b, d) triples, a ray march comparing hand-written fractions, the
   three-band fan with a hand-written `((v % 8) + 8) % 8`, not `RingTurns`, `HalfSpace` or the kernel) of interior
   points, exits, auroras and the judgement; an enumeration of every setting of a level with one or two free sources
-  written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
+  written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: AuroraGeodeLevelTests (14 tests, ten fingerprints pinned equal to research S7) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 3: User Story 1 — an exact, versioned crystal (P1) 🎯
 
-- [ ] T-R03G2301-007 [P] [US1] Write tests first in
+- [X] T-R03G2301-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree; predicted in research
@@ -120,8 +120,8 @@
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `sourceCount`, `freeSources` ([0, 1] for the fixture, [1] for `r03-g23-locked`, [0, 1, 2, 3] for `wide`),
     `startSetting.line` (`3.3/2,3.1/5` for the fixture), `AuroraGeodeSource.text` and `AuroraGeodeError.reasonCode`
-    (`r3-g23.<code>`).
-- [ ] T-R03G2301-008 [US1] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeLevel.swift` (agent B)
+    (`r3-g23.<code>`). — Verified 2026-12-23: AuroraGeodeLevelTests (14 tests, ten fingerprints pinned equal to research S7) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2301-008 [US1] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeLevel.swift` (agent B)
   following the contract and the data model ("width, height each 4 … 10; cuts 4 entries (NE, NW, SW, SE), each
   0 … min(W, H) − 2, and every side of positive length: W − NW − NE ≥ 1, W − SW − SE ≥ 1, H − NW − SW ≥ 1,
   H − NE − SE ≥ 1; sourceX, sourceY, aims equal lengths, 1 … 4 entries; each aim 0 … 7; every point strictly inside
@@ -131,11 +131,11 @@
   `CurriculumText.isSlug(id, maxLength: 32)`, `AuroraGeodeError` conforming to `ReasonCodedError` (exposing
   `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`, and `AuroraGeodeSource`,
   `AuroraGeodeSetting` with their texts. Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`.
+  Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`. — Verified 2026-12-23: AuroraGeodeLevelTests (14 tests, ten fingerprints pinned equal to research S7) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2301-009 [P] [US3] Write tests first in
+- [X] T-R03G2301-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCrystalTests.swift` (agent D):
   - **Ids:** `sourceID` / `source(id:)` round-trip every source of 3 levels; `s0`, `s1` accepted on the fixture; `s2`,
     `s01`, `s-1`, `s+1`, `S1`, `s`, `x` refused.
@@ -170,14 +170,14 @@
     `wide` are pinned by the "RECORD" rule; `judgementDigest` of `wide` is nil.
   - **Texts:** `describe(source:)` and `describe(facet:)` name points, aims with compass names, lock state, exits
     (with "corner" for a spill), targets and received bands with numbers, never a colour word alone (whole-word
-    comparison); "" for an index out of range.
-- [ ] T-R03G2301-010 [US3] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCrystal.swift` (agent B)
+    comparison); "" for an index out of range. — Verified 2026-12-23: AuroraGeodeCrystalTests (18 tests, two readout hashes and nine digests equal to research S7) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2301-010 [US3] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCrystal.swift` (agent B)
   using `HalfSpace` (`init(a:b:c:d:)`, `isStrictlyInside`, `firstExits`), `GridPoint`, `RingTurns.wrapped`,
-  `ReachableDigest` and `StableHash`, with the constraint form and the texts of the contract.
+  `ReachableDigest` and `StableHash`, with the constraint form and the texts of the contract. — Verified 2026-12-23: AuroraGeodeCrystalTests (18 tests, two readout hashes and nine digests equal to research S7) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2301-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2301-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g23-locked`: exact settings and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -195,14 +195,14 @@
     other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks
-    give the same fingerprints.
-- [ ] T-R03G2301-012 [US2] [US4] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePlay.swift` (agent C)
+    give the same fingerprints. — Verified 2026-12-23: AuroraGeodePlayTests (19 tests, 90-action script, chain affc51d7… read from run 1 and confirmed by run 2) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2301-012 [US2] [US4] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePlay.swift` (agent C)
   following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo through
-  `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
+  `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. — Verified 2026-12-23: AuroraGeodePlayTests (19 tests, 90-action script, chain affc51d7… read from run 1 and confirmed by run 2) green; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2301-013 [P] [US5] Write tests first in
+- [X] T-R03G2301-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePuzzleTests.swift` (agent E):
   - moves in fixed order: `AuroraGeodeCrystal.moves(level, setting)`;
   - `apply` returns nil exactly where play refuses the edit;
@@ -211,10 +211,10 @@
     4-edit witness gives `valid` and shortest 4 on `r03-g23-fx-small` (SC-R03G2301-006), with 2 solved states and 2
     paths (both saturated); with uniqueness `.goal` it gives `notUnique` (the mirror solution); explored is read from
     the first run and compared with the model's 2,764 settings within 4 edits (research S5; a difference is traced,
-    not pinned blindly).
-- [ ] T-R03G2301-014 [US5] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift` (agent C) with
-  rulesID `r03-g23-aurora-geode`, State `AuroraGeodeSetting` and Move `AuroraGeodeEdit`. Evidence: `host-core`.
-- [ ] T-R03G2301-015 [P] [US3] [US5] Write
+    not pinned blindly). — Verified 2026-12-23: AuroraGeodePuzzleTests green; certify .none valid shortest 4, .goal notUnique, explored 2,764 equal to the model; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2301-014 [US5] Write `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift` (agent C) with
+  rulesID `r03-g23-aurora-geode`, State `AuroraGeodeSetting` and Move `AuroraGeodeEdit`. Evidence: `host-core`. — Verified 2026-12-23: AuroraGeodePuzzleTests green; certify .none valid shortest 4, .goal notUnique, explored 2,764 equal to the model; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
+- [X] T-R03G2301-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCounterexampleTests.swift` (agent E):
   - `r03-g23-fx-small`: the start is `dark:4.1` with 23 moves; 5,760 reachable settings, the farthest 6 edits away,
     24 / 223 / 1,038 / 2,764 / 4,878 within 1 … 5 edits; 5,736 dark, 22 stray and exactly two solving settings
@@ -230,7 +230,7 @@
   - counterexample 3 (`r03-g23-cx-collide`): all 5,760 reachable settings dark; 0 solutions by `ProductSearch` (the
     collision constraint 0 refutes the only fitting assignment); `physicalJudge` of the setting `2.1/0,2.1/2` (both
     sources on one point, built directly, never reachable in play) is `solved`;
-  - each count equal to the independent evaluation of `AuroraGeodeTestFixtures.swift`.
+  - each count equal to the independent evaluation of `AuroraGeodeTestFixtures.swift`. — Verified 2026-12-23: AuroraGeodeCounterexampleTests green; three refutations accepted, search work fx 793, cx 89/89/1937 read from run 1 and confirmed by run 2; host-core (first build, only the 27 RECORD pins failed, every printed value equal to the Python prediction) and host-core-2 exit=0, 70 tests in 5 suites
 
 ## Phase 7: Platforms, CI and close
 

@@ -394,6 +394,23 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twenty-third core target and one lift, all 21 predicted pins equal on the first build** (R03-G23-01,
+  2026-12-23).
+  - The copy check found that the crystal games that follow (Snowflake Foundry, Geode Locksmith and two more) share
+    the state model n·x ≤ d, so the exact ray query was lifted into VisualCoreMath as an extension of the existing
+    `HalfSpace`: `slack(at:)` in `Int128`, `isStrictlyInside(_:planes:)` and `firstExits(from:along:planes:)`, which
+    compares the exit fractions by cross-multiplication and reports every plane of a tie (a corner). Its 10 tests
+    include a 392-case brute force against hand-written fractions on an octagon; the VisualCore host run and the
+    reference chunk 1 passed on the changed sources.
+  - Five agents drafted the lift and the kernel's files (one writer per file) against the contract, every literal
+    printed by the lead's Python model. The first build compiled and its only 27 issues were the deliberate "RECORD"
+    pins; all 21 predicted values (10 fingerprints, two readout hashes, nine judgement digests) and the validator's
+    2,764 explored settings equalled the predictions, and the replay chain and four search work counts were read from
+    the run and confirmed by a second.
+  - The fixture has two mirror solutions, so it is certified with uniqueness `.none`; `.goal` reports `notUnique`.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests` (70 tests) and
+    `swift test --package-path Packages/VisualCore --filter HalfSpaceRayTests`; CI runs the target in round-three
+    group c.
 - **A twenty-second core target on the shared pieces alone, 23 of 24 pins equal to the predictions on the first build**
   (R03-G22-01, 2026-12-23).
   - The copy check found nothing a second game would copy (no other core lights points by a linear congruence), so
