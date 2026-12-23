@@ -87,7 +87,8 @@ The decisions below fix the rules; the clarify step may revisit any of them.
    bloomed; each pushes the target of each of its links (in stored order) forward by the nudge unless that target has
    already bloomed in this tick; a pushed flower whose phase reaches its cycle blooms too and joins the end of the
    order. Each flower blooms at most once per tick. Every flower that bloomed restarts at phase 0 (excess growth is
-   lost).
+   lost). The set of flowers that bloom, and every phase after the tick, do not depend on that order (pushes only add,
+   and a bloomed flower resets whatever it received); the order only fixes the bloom list of the readout.
 5. **Lone blooms and wilting.** A bloom at a tick in which not every flower blooms is a lone bloom. A flower's lone
    blooms are counted over the run; the first lone bloom beyond its stamina wilts it, and the run ends as
    `wilted(tick, flower)` (the lowest index when several wilt at one tick).
@@ -104,6 +105,34 @@ The decisions below fix the rules; the clarify step may revisit any of them.
    undecided slot. Constraint 1: the run wilts at a tick ≤ t*. Constraint 0: the run is already decided `unsynced` by
    t* (a sync too late for the hold). On a full assignment the first violated constraint is nil exactly when the run
    is `synced`.
+
+## Clarifications
+
+### Session 2026-12-23
+
+Resolved autonomously under the owner's standing delegation with the recommended option; each was checked against an
+independent enumeration of every loop of the fixture and the three counterexamples (the counts below).
+
+- Q: Does a flower pushed over its cycle by pollen bloom in the same tick, or only in the next? → A: In the same tick
+  (cascade, decision 4). Rejected: blooming in the next tick, which would make pollen a slow nudge and remove the
+  "same instant" chains the pitch names; without the cascade the fixture keeps 42 of its 68 syncing loops and
+  counterexample 1 has none.
+- Q: Does a bloom shared by every flower count as a lone bloom, including during the hold? → A: No; only a bloom in a
+  tick in which not every flower blooms is lone (decisions 5 and 6). Rejected: counting a shared bloom in the hold,
+  which would punish a garden for staying in sync. The counts are equal on all four levels (68, 1, 0, 0); the rule
+  is fixed so that later levels with long holds cannot differ silently.
+- Q: Does a gust's or a push's extra growth carry past a bloom into the next cycle, or is it lost at the reset? → A:
+  Lost: every bloomed flower restarts at phase 0 (decision 4). Rejected: carrying the excess, which makes a cycle
+  shorter after a gust and gives counterexample 1 a second syncing loop (2 instead of 1), breaking its uniqueness.
+- Q: When the first common bloom comes too late for the hold to end by the horizon, does the run end at once as
+  `unsynced`, or keep looking for a later common bloom? → A: It ends at once (decision 6); a later common bloom
+  would end even later. Rejected: continuing, which never changes a judgement (a later sync is later still) but makes
+  the prefix-sound constraint form harder to state. The counts are equal (68, 1, 0, 0).
+- Q: In what order is the cascade processed, and does the order matter? → A: Bloom order, links in stored (sorted)
+  order (decision 4); the judgement is order-independent, and only the readout's bloom list follows the order.
+  Checked by reversing the link order on all four levels: equal counts (68, 1, 0, 0).
+- Rendering, persistence, the level catalog, camera, gestures, fallback paths and device resource caps belong to
+  R03-G21-03 … R03-G21-08; this feature has no GPU, file or device surface, so none of them is open here.
 
 ## User Scenarios & Testing *(mandatory)*
 
