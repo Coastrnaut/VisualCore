@@ -61,10 +61,11 @@ Canonical overrides:
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable states; the source's "cycle
     memoization" is its visited set), `SnapshotHistory` (undo and redo), `CurriculumText.isSlug` (ids) and
     `ReasonCodedError` (typed errors with a stable reason code).
-  - **Copy check at plan.** The bounded back-and-forth step of a bob (a triangle wave between −A and +A) and the
-    pairwise contact test (a shared position or a swap between two ticks) are this game's own rules unless the plan's
-    copy check of the eighteen round-three cores and VisualCore finds a helper a second game would copy; any such
-    helper is lifted before the kernel uses it.
+  - **Two lifts (decided at plan, research S1).** The plan's copy check of the eighteen round-three cores and
+    VisualCore found neither an integer back-and-forth step nor a contact test between moving bodies; Time-Lock
+    Labyrinth (R03-G20) has the same fixed-step timeline and contact failure and would copy both. They are lifted as
+    `ShuttleStep` (the exact triangle wave of decision 1) and `BodyContact.first(previous:current:)` (decision 3) in
+    `VisualCoreMath` before the kernel uses them (proposal).
 
 ## Product meaning
 
@@ -425,7 +426,8 @@ bodies collide with each other):
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
 - CI runs the new target (round-three host group c gains `PendulumTimeglass`).
-- The VisualCore API baseline (changed only if the plan lifts a helper) and the documented-API checks pass.
+- The VisualCore API baseline (only the `ShuttleStep` and `BodyContact` lines added) and the documented-API checks
+  pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -443,8 +445,9 @@ bodies collide with each other):
   conformance.
 - Tests in `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/` (level, run, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any helper the plan's copy check lifts, with its tests in `Packages/VisualCore` and its line in
-  `docs/api/visualcore-public-api.txt`.
+- `Packages/VisualCore/Sources/VisualCoreMath/ShuttleStep.swift` and `BodyContact.swift`, with
+  `ShuttleStepTests.swift` and `BodyContactTests.swift` in `Packages/VisualCore/Tests/VisualCoreMathTests/` and
+  their lines in `docs/api/visualcore-public-api.txt`.
 - `.github/workflows/ci.yml`: round-three host group c gains `PendulumTimeglass`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
