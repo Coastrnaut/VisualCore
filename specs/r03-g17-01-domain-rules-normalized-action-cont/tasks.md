@@ -67,10 +67,10 @@
 - [X] T-R03G1701-001 Baseline: record the last VisualCore host-full run (`R03-G16-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G16-01 lifts, committed before that run); no
   baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 388b05c88 (01:36:40 UTC) before R03-G16-01.baseline-host exit 0 (started 02:05:02 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PhotonOrchardCore`, the target `PhotonOrchardCore` (path `PhotonOrchard/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PhotonOrchardCoreTests` (path `PhotonOrchard/CoreTests`), with an
-  "R03-G17-01" comment. Proven by `host-core`.
+  "R03-G17-01" comment. Proven by `host-core`. — Verified 2026-12-23: PhotonOrchardCore and PhotonOrchardCoreTests build and run in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites)
 
 ## Phase 2: Foundational — the shared axis type and lattice step (blocks every story)
 
@@ -99,7 +99,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned orchard (P1) 🎯
 
-- [ ] T-R03G1701-007 [P] [US1] Write
+- [X] T-R03G1701-007 [P] [US1] Write
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardTestFixtures.swift` (agent B): 10 fixed levels
   (`enum OrchardFixtures`, each `static func <name>() throws(PhotonOrchardError) -> PhotonOrchardLevel`; within
   data-model.md: sides 1 … 5, 2 … 64 cells, 1 … 4 emitters, 1 … 8 prisms with 1 … 4 turnable, 1 … 6 fruits, 0 … 16
@@ -125,8 +125,8 @@
   - a tenth: `r03-g17-line` with budget 60 and id `r03-g17-line-long` (the budget's maximum).
   Also the linear congruential sequence (seed 1); an independent plain-loop trace and judgement (its own offset
   triples, box test, modulo 12 and loop set; not `LatticeAxis`, `GridPoint.stepped`, `HueStep` or the kernel); every
-  setting of a level; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
-- [ ] T-R03G1701-008 [P] [US1] Write tests first in
+  setting of a level; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: 10 fixed levels, LCG seed 1, independent plain trace/judgement and checkPin in PhotonOrchardTestFixtures.swift; used by every suite of R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites)
+- [X] T-R03G1701-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -140,8 +140,8 @@
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `latticeSize`, `turnablePrisms` ([0, 1, 2] for the fixture), `startSetting` (3, 0, 0, 3), `settingCount` (216
     for the fixture, 6 for each counterexample, 1,296 for the cube) and `object(at:)` for every object of the fixture
-    and nil for an empty cell.
-- [ ] T-R03G1701-009 [US1] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardLevel.swift` (agent B)
+    and nil for an empty cell. — Verified 2026-12-23: PhotonOrchardLevelTests pass in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites); the 10 fingerprints first printed by R03-G17-01.host-core (exit 1 on the RECORD pins and one describe text) equal the Python predictions and are pinned
+- [X] T-R03G1701-009 [US1] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardLevel.swift` (agent B)
   following the contract and the data model ("size 3 entries, each 1 … 5, product 2 … 64; emitters 1 … 4 each, one
   length, directions 0 … 5, hues 0 … 11; prisms 1 … 8 each, one length, shifts 0 … 11, directions 0 … 5; pinned
   sorted, distinct prism indices, 1 … 4 prisms not pinned; fruits 1 … 6 entries each, one length, hues 0 … 11;
@@ -149,11 +149,11 @@
   start does not solve"), validating in that order, encoding with `CanonicalJSON`, the id with
   `CurriculumText.isSlug(id, maxLength: 32)`, `PhotonOrchardError` conforming to `ReasonCodedError` (exposing
   `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core --
-  swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`.
+  swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`. — Verified 2026-12-23: PhotonOrchardLevel.swift installed; R03-G17-01.host-core compiled first time; level suite green in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1701-010 [P] [US3] Write tests first in
+- [X] T-R03G1701-010 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardFieldTests.swift` (agent B):
   - **Prism ids:** `prismID` / `control(id:)` round-trip every prism of 3 levels; `p0` … `p3` accepted on the fixture;
     `p4`, `p01`, `p-1`, `p+1`, `P2`, `p`, `q2` refused.
@@ -184,15 +184,15 @@
   - **Hashes:** `readoutHash` of the fixture's start and solution and `judgementDigest` of `r03-g17-fx-small` (216
     settings) and of the cube (1,296) are pinned by the "RECORD" rule.
   - **Texts:** `describe(fruit:)`, `describe(prism:)` and `describe(beam:)` name hue numbers, glyph names and axis
-    names, never a colour word alone.
-- [ ] T-R03G1701-011 [US3] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardField.swift` (agent B)
+    names, never a colour word alone. — Verified 2026-12-23: PhotonOrchardFieldTests pass in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites); readout hashes (start, solution) and judgement digests (fx 216, cube 1,296) equal the Python predictions; describe(beam:) fixed (doubled 'hue') after host-core
+- [X] T-R03G1701-011 [US3] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardField.swift` (agent B)
   using `GridPoint.stepped(along:)`, `GridPoint.isInside(size:)`, `LatticeAxis`, `HueStep.adding`, `HueStep.glyph`,
   `HueStep.name`, `DialTurn`, `ReachableDigest` and `StableHash`; the loop key is (prism, direction, hue) in a set per
-  beam; a nil step is `out`. Evidence: `--name host-core-r2`.
+  beam; a nil step is `out`. Evidence: `--name host-core-r2`. — Verified 2026-12-23: PhotonOrchardField.swift installed (lattice step, LatticeAxis, HueStep.adding, loop key per beam); field suite green in R03-G17-01.host-core-r2 exit 0
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1701-012 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1701-012 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -209,15 +209,15 @@
     (judged at commit only); a turn costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new turn and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1701-013 [US2] [US4] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPlay.swift`
+    the same fingerprints. — Verified 2026-12-23: PhotonOrchardPlayTests (91-action script over 3 levels, 43 rejections, all 8 reasons) pass in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites); replay chain printed by host-core equals the pin checked in host-core-r2
+- [X] T-R03G1701-013 [US2] [US4] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-23: PhotonOrchardPlay.swift installed; play suite green in R03-G17-01.host-core-r3 exit 0
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1701-014 [P] [US5] Write tests first in
+- [X] T-R03G1701-014 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardPuzzleTests.swift` (agent C):
   - moves in fixed order: `turns(level, state)`;
   - `apply` returns nil exactly where play refuses the turn;
@@ -226,10 +226,10 @@
     witness (control 0 −1 twice, control 1 +1 twice, control 2 −1 once) gives `valid`, shortest 5 and one solved
     setting on `r03-g17-fx-small` (SC-R03G1701-006); explored is read from the first run and compared with the model's
     216 settings within 10 steps (research S5; a difference is traced, not pinned blindly); the reported path count
-    is 2 (saturated) and the test counts the 30 shortest sequences itself.
-- [ ] T-R03G1701-015 [US5] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPuzzle.swift` (agent C)
-  with rulesID `r03-g17-photon-orchard`, State `PhotonSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1701-016 [P] [US3] [US5] Write
+    is 2 (saturated) and the test counts the 30 shortest sequences itself. — Verified 2026-12-23: PhotonOrchardPuzzleTests pass in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites): certify valid, shortest 5, 30 shortest sequences counted, explored 216 equal to the model
+- [X] T-R03G1701-015 [US5] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPuzzle.swift` (agent C)
+  with rulesID `r03-g17-photon-orchard`, State `PhotonSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`. — Verified 2026-12-23: PhotonOrchardPuzzle.swift installed; puzzle suite green in R03-G17-01.host-core-r4 exit 0
+- [X] T-R03G1701-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardCounterexampleTests.swift` (agent D):
   - `r03-g17-fx-small`: the start is `unripe(dark: [1], bruised: [0], lost: [0])` with 6 turns; all 216 settings
     reachable; exactly one solves (directions 1, 2, 5 for prisms 0, 1, 2); outcome counts solved 1, bruised only 1,
@@ -249,7 +249,7 @@
   - counterexample 3 (`r03-g17-cx-loop`): the start reports `unripe(dark: [], bruised: [], lost: [0])`; exactly one
     setting solves (dir 0, 2 steps away by one sequence); at dir 1 beam 0 ends `loop`; the search does 7 units and
     finds one solution [0] (5 dead ends on constraint 0); a judgement that ignores loops, written in the test, solves
-    2 settings (dir 0 and dir 1).
+    2 settings (dir 0 and dir 1). — Verified 2026-12-23: PhotonOrchardCounterexampleTests (13 tests: fixture tallies, ProductSearch 19/13/2, cx-twin refutation, cx-stop, cx-loop, four variant judgements) pass in R03-G17-01.host-core-r2/-r3/-r4 exit 0 (66 tests in 5 suites)
 
 ## Phase 7: Platforms, CI, regression and close
 
