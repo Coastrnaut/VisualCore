@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/renderer_requirements_round4.py",
+    "--check"
+  ],
+  "command": "python3 scripts/renderer_requirements_round4.py --check",
+  "elapsed_seconds": 0.044,
+  "exit_code": 0,
+  "finished": "2026-12-23T14:11:32+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.table.log",
+  "log_sha256": "14eb6c8e61155d2f5e82c19e632ae980a2413e43bb8ff9d4ec9b7357649795ec",
+  "name": "table",
+  "started": "2026-12-23T14:11:32+00:00",
+  "timed_out": false
+}

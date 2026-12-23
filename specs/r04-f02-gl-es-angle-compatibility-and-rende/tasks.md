@@ -26,18 +26,18 @@
 
 ## Phase 2: Foundational (the table)
 
-- [ ] T-R04F02-002 [P] Agent B writes the tests first, in `scripts/tests/test_renderer_requirements_round4.py`.
+- [X] T-R04F02-002 [P] Agent B writes the tests first, in `scripts/tests/test_renderer_requirements_round4.py`.
   Fixture: a five-game mini-catalog with Round 4 ids. The tests assert:
   - the rules produce the expected entries (base four per family; glow pair; stencil, instancing, depth texture);
   - a clarified id missing from the catalog exits 2;
   - an id whose design lacks the feature's word exits 2;
   - `--check` passes on an equal file and fails with a `DIFF` line on an altered minimum;
-  - on the real catalog the output has 48 entries, and families and games equal the clarifications' lists.
-- [ ] T-R04F02-003 Agent B writes `scripts/renderer_requirements_round4.py`, per contracts/audit.md and data-model.md:
+  - on the real catalog the output has 48 entries, and families and games equal the clarifications' lists. — Verified 2026-12-23: R04-F02.table-tests exit=0 (16 tests: mini-catalog rules, exit 2 cases, --check DIFF, real catalog 48 entries)
+- [X] T-R04F02-003 Agent B writes `scripts/renderer_requirements_round4.py`, per contracts/audit.md and data-model.md:
   - "`minimum` whole ≥ 0";
   - no `fallback`;
   - families in catalog order of first appearance;
-  - games sorted by id.
+  - games sorted by id. — Verified 2026-12-23: --write gave 48 entries; R04-F02.table exit=0; tests are collected by scripts/test_scripts.py's _collect_tool_tests, so no TOOLS entry is needed (TOOLS lists governance tools only)
 
   Then the lead runs `--write`, adds the tool to `scripts/test_scripts.py` TOOLS, and runs
   `--name table -- python3 scripts/renderer_requirements_round4.py --check` and `--name table-tests -- python3 -m

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_renderer_requirements_round4.py"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p test_renderer_requirements_round4.py",
+  "elapsed_seconds": 0.102,
+  "exit_code": 0,
+  "finished": "2026-12-23T14:11:32+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.table-tests.log",
+  "log_sha256": "a1d23507da887bc322836c49719b0d309ee148235a7de072ac0638f20e9a7d0d",
+  "name": "table-tests",
+  "started": "2026-12-23T14:11:32+00:00",
+  "timed_out": false
+}

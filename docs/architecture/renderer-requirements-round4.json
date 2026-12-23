@@ -1,0 +1,585 @@
+{
+  "schema": 1,
+  "round": 4,
+  "source": "docs/catalog/experience-catalog.json (family, design); feature R04-F02",
+  "families": [
+    "Crystal solids",
+    "Wave mathematics",
+    "Temporal puzzles",
+    "Chromatic logic",
+    "Shadow construction",
+    "Spatial puzzles",
+    "Wave optics",
+    "Acoustic geometry"
+  ],
+  "entries": [
+    {
+      "family": "Crystal solids",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g02.crystal-phase-shift",
+        "r04-g03.diamond-pulse",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom",
+        "r04-g20.glass-knot-studio",
+        "r04-g25.prism-terrace"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g02.crystal-phase-shift",
+        "r04-g03.diamond-pulse",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom",
+        "r04-g20.glass-knot-studio",
+        "r04-g25.prism-terrace"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g02.crystal-phase-shift",
+        "r04-g03.diamond-pulse",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom",
+        "r04-g20.glass-knot-studio",
+        "r04-g25.prism-terrace"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g02.crystal-phase-shift",
+        "r04-g03.diamond-pulse",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom",
+        "r04-g20.glass-knot-studio",
+        "r04-g25.prism-terrace"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "instancedDraw",
+      "minimum": 1,
+      "games": [
+        "r04-g01.icy-polyhedron",
+        "r04-g02.crystal-phase-shift",
+        "r04-g03.diamond-pulse",
+        "r04-g04.octahedral-orchard",
+        "r04-g19.lattice-bloom",
+        "r04-g20.glass-knot-studio",
+        "r04-g25.prism-terrace"
+      ],
+      "reason": "repeated lattice cells, facets and line meshes are drawn in one instanced call",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g05.echo-harmonics"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone",
+        "r04-g08.hourglass-gravity",
+        "r04-g15.clockwave-harbor",
+        "r04-g21.time-ribbon-relay"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone",
+        "r04-g08.hourglass-gravity",
+        "r04-g15.clockwave-harbor",
+        "r04-g21.time-ribbon-relay"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone",
+        "r04-g08.hourglass-gravity",
+        "r04-g15.clockwave-harbor",
+        "r04-g21.time-ribbon-relay"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone",
+        "r04-g08.hourglass-gravity",
+        "r04-g15.clockwave-harbor",
+        "r04-g21.time-ribbon-relay"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g06.memory-marble",
+        "r04-g07.echoes-of-stone"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "depthTexture",
+      "minimum": 1,
+      "games": [
+        "r04-g07.echoes-of-stone"
+      ],
+      "reason": "the shadow map is a depth texture sampled by the lit pass",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g09.color-vortex",
+        "r04-g13.lumen-sudoku",
+        "r04-g18.iridescent-channels"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Shadow construction",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g10.candle-geometry",
+        "r04-g11.umbra-rings",
+        "r04-g12.nightfall-sculptor",
+        "r04-g14.eclipse-lantern",
+        "r04-g17.longlight-labyrinth"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Shadow construction",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g10.candle-geometry",
+        "r04-g11.umbra-rings",
+        "r04-g12.nightfall-sculptor",
+        "r04-g14.eclipse-lantern",
+        "r04-g17.longlight-labyrinth"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Shadow construction",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g10.candle-geometry",
+        "r04-g11.umbra-rings",
+        "r04-g12.nightfall-sculptor",
+        "r04-g14.eclipse-lantern",
+        "r04-g17.longlight-labyrinth"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Shadow construction",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g10.candle-geometry",
+        "r04-g11.umbra-rings",
+        "r04-g12.nightfall-sculptor",
+        "r04-g14.eclipse-lantern",
+        "r04-g17.longlight-labyrinth"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Shadow construction",
+      "feature": "stencilBits",
+      "minimum": 8,
+      "games": [
+        "r04-g10.candle-geometry",
+        "r04-g11.umbra-rings",
+        "r04-g12.nightfall-sculptor",
+        "r04-g14.eclipse-lantern",
+        "r04-g17.longlight-labyrinth"
+      ],
+      "reason": "shadow volumes and light masks are counted in the stencil buffer",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Spatial puzzles",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g16.prism-pathways"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Wave optics",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g22.gemstone-telegraph",
+        "r04-g24.refraction-foundry"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Wave optics",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g22.gemstone-telegraph",
+        "r04-g24.refraction-foundry"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Wave optics",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g22.gemstone-telegraph",
+        "r04-g24.refraction-foundry"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Wave optics",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g22.gemstone-telegraph",
+        "r04-g24.refraction-foundry"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Acoustic geometry",
+      "feature": "instancedDraw",
+      "minimum": 1,
+      "games": [
+        "r04-g23.soundglass-observatory"
+      ],
+      "reason": "repeated lattice cells, facets and line meshes are drawn in one instanced call",
+      "fallback": null
+    }
+  ]
+}
