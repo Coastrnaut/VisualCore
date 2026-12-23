@@ -56,14 +56,62 @@ Canonical overrides:
   - `CVisualCoreGL`, which loads the stencil entry points (`glStencilFunc`, `glStencilOp`, `glStencilMask`,
     `glClearStencil`). No framework target carries a stencil buffer today, and no framework target is a depth texture.
   - The tools of R03-F02 named above.
-  - The pins: ANGLE `29d1823`, ProjectM `d93edd1`, Xcode 27.2 (27B52), simulator runtimes iOS 27.2 (24B8117) and
-    iOS 26.5 (23F77).
+  - The Round 3 pins: ANGLE `29d1823`, ProjectM `d93edd1`, Xcode 27.2 (27B52), simulator runtimes iOS 27.2
+    (24B8117) and iOS 26.5 (23F77). Xcode is now 27.3 (27C47) on this Mac (2026-12-23).
 - **Round 4 GPU needs not covered by R03-F02's table** (proposals, from the catalog `design` fields):
   - **Stencil:** Shadow construction names a "CPU-projected analytic soft shadow stencil".
   - **Instanced drawing:** Crystal solids name "instanced lattices"; Acoustic geometry names "instanced line meshes".
   - **Depth texture:** Echoes of Stone (R04-G07) names "temporal shadow maps", which would sample a depth texture.
   - **Transparency:** Crystal solids, Wave optics and Chromatic logic name translucent or transparent layers; this is
     the existing blending, without new GPU features.
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Which Round 4 games need which GPU features beyond R03-F02's six keys? → A: Decided per game from the catalog
+  `design` text (scan of 2026-12-23):
+  - every family keeps `depthTarget` 1, `additiveBlend` 1, `fragmentHighp` 23 and `textureSize` 2048 for all its games;
+  - `halfFloatTarget` 1 and `drawBuffers` 2 for the 11 games whose design names glow, emission or bloom: R04-G01,
+    G04, G05, G06, G07, G09, G13, G16, G18, G19 and G23 (six families; not Shadow construction or Wave optics);
+  - `stencilBits` 8 for the 5 Shadow construction games R04-G10, G11, G12, G14 and G17;
+  - `instancedDraw` 1 for the 7 Crystal solids games and Soundglass Observatory R04-G23 (Acoustic geometry);
+  - `depthTexture` 1 for Echoes of Stone R04-G07 alone (Temporal puzzles).
+
+  The table thus holds 48 entries: 32 base entries, 12 glow entries, 1 stencil, 2 instancing and 1 depth-texture.
+  Rejected: giving a family's need to all its games (it would demand stencil or two draw buffers from games whose
+  design does not use them), and a depth texture for every shadow game (only R04-G07 names shadow maps; the Shadow
+  construction games name a CPU-projected stencil).
+- Q: Do the stencil, instancing and depth-texture probes use raw GL calls in the test, or a framework change? → A: Raw
+  GL calls through `CVisualCoreGL` inside the test, as R03-F02 drew two draw buffers. The entry points are already
+  loaded: `vcglRenderbufferStorage` with `GL_DEPTH24_STENCIL8`, `vcglFramebufferRenderbuffer` with
+  `GL_DEPTH_STENCIL_ATTACHMENT`, `vcglGetFramebufferAttachmentParameteriv` with
+  `GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE` (the reported stencil bits), the `vcglStencil*` calls,
+  `vcglVertexAttribDivisor` with `vcglDrawArraysInstanced`, and `vcglTexImage2D` with `GL_DEPTH_COMPONENT24` plus
+  `vcglFramebufferTexture2D`. That no framework target carries a stencil buffer or is a depth texture is recorded as a
+  framework finding, closed by a named fallback for now: the game feature that first draws it (the Shadow construction
+  renderer, R04-G07's renderer) adds the additive framework change with its own API baseline update. Rejected: a
+  framework change here, which no Round 4 game has built against yet and which the reuse disposition does not allow
+  without a failing test.
+- Q: How many probe frames does each runtime produce (SC-R04F02-003)? → A: 32 per runtime, 64 `PROBE` lines in all:
+  `depth` and `additive` for each of the 8 families (16); `halfFloat` and `twoDrawBuffers` for the 6 families with a
+  glow game (12); `stencil` for Shadow construction (1); `instancing` for Crystal solids and Acoustic geometry (2);
+  `depthTexture` for Temporal puzzles (1). Each new probe's pixel properties: stencil, the outside of the masked
+  rectangle stays at the clear colour and the inside takes the draw colour; instancing, 4 instances land in 4 distinct
+  quadrants; depth texture, a second pass sampling the depth texture reads the nearer of two drawn depths. Rejected:
+  one probe set for the whole round (it would not show which family a frame proves).
+- Q: Which toolchain does the Round 4 pin record name, given that Xcode changed after Round 3? → A: The installed one,
+  read on 2026-12-23: Xcode 27.3 (27C47), runtimes iOS 27.2 (24B8117) and iOS 26.5 (23F77), ANGLE `29d1823` and
+  ProjectM `d93edd1` unchanged. The Round 3 record and audit stay as they are (sealed evidence); its check now fails on
+  the Xcode item against this machine, which is counterexample 3 observed for real and is recorded in the audit, not
+  repaired. Rejected: editing the Round 3 record.
+- Q: Is the Round 3 test generalised for Round 4, or does a Round 4 test reuse it? → A: A new
+  `Round4RendererAuditTests` reuses the internal static helpers of `Round3RendererAuditTests` (same test target:
+  `draw`, `begin`, `resetState`, `withRetry`, the depth, additive, half-float and two-draw-buffer probes, `sha256`,
+  `frame`) and adds its own family list, table decoder (round prefix `r04-`, the three new feature keys) and the three
+  new probes. Round 3's test file is not changed, so its run stays byte-for-byte the evidence it was. Rejected:
+  parameterising the Round 3 test by round (it would change a sealed test). The simulator runs of this feature wait,
+  like R03-G10-01 … R03-G25-01, on the owner's Developer Tools step.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -222,12 +270,12 @@ Impossible states, each refused (FR-R04F02-009):
 
 ## Success Criteria *(mandatory)*
 
-- **SC-R04F02-001**: On both runtimes, 100% of the Round 4 table's entries (8 families) pass or are closed with a named
-  fallback.
+- **SC-R04F02-001**: On both runtimes, 100% of the Round 4 table's 48 entries (8 families) pass or are closed with
+  a named fallback.
 - **SC-R04F02-002**: The pin check passes with the Round 4 record and fails in each of 4 altered cases (ANGLE commit,
   ProjectM commit, Xcode version, runtime), naming the item.
-- **SC-R04F02-003**: Every probe part of every family draws on each runtime and passes its pixel properties. The exact
-  count per family is fixed at clarification. Every part has one frame and one `PROBE` line per runtime.
+- **SC-R04F02-003**: Every probe part of every family draws on each runtime and passes its pixel properties: 32 parts
+  per runtime (see Clarifications), each with one frame and one `PROBE` line per runtime, 64 lines in all.
 - **SC-R04F02-004**: A forced-unavailable feature gives 1 reported unavailability and 0 frames in its test.
 - **SC-R04F02-005**: The shader library's compile tests pass on 2 of 2 runtimes.
 - **SC-R04F02-006**: Each of at least 5 invalid-table cases is refused before a report is read.
