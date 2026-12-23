@@ -64,22 +64,22 @@
 
 ## Phase 2: Foundational — the shared travel index (blocks every story)
 
-- [ ] T-R03G1801-003 [P] Write tests first in
+- [X] T-R03G1801-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileTravelTests.swift` (agent A, Swift Testing):
   `travelIndex(waveNumber:distance:offset:)` equals k · d + o computed in the test for every k in −13 … 13, d in
   −2 … 20 and o in −13 … 13; it is nil for (Int.max, 2, 0), (2, Int.max, 0), (Int.min, 2, 0), (1, Int.max, 1) and
   (1, Int.min, −1) and equals Int.max for (1, Int.max, 0) and Int.min for (1, Int.min, 0); 1,000 triples from the
   linear congruential sequence (seed 1) in −10⁶ … 10⁶ agree with the plain product and sum; the result wrapped by
   `RingTurns.wrapped(_, count: 12)` read in `cosineTable(steps: 12, scale: 8)` equals the literal table
-  [8, 7, 4, 0, −4, −7, −8, −7, −4, 0, 4, 7] at that index.
-- [ ] T-R03G1801-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Travel.swift` (agent A)
+  [8, 7, 4, 0, −4, −7, −8, −7, −4, 0, 4, 7] at that index. — Verified 2026-12-23: host-math exit 0, 4 tests (16,767-triple sweep, overflow cases, 1,000 LCG triples, cosine table)
+- [X] T-R03G1801-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Travel.swift` (agent A)
   following the contract, with `///` docs giving range, cost and determinism; integers only, through
   `multipliedReportingOverflow` and `addingReportingOverflow`; no import beyond the module. Check first that the
   name `travelIndex` is unused in VisualCore. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter CyclicProfileTravelTests`.
-- [ ] T-R03G1801-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/VisualCore --filter CyclicProfileTravelTests`. — Verified 2026-12-23: host-math exit 0; travelIndex unused before
+- [X] T-R03G1801-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `CyclicProfile.travelIndex`) and add its row and a
-  sentence to `Packages/VisualCore/README.md`.
+  sentence to `Packages/VisualCore/README.md`. — Verified 2026-12-23: api exit 0 (6,408 declarations, 0 undocumented; diff only travelIndex); README row and paragraph
 
 ## Phase 3: User Story 1 — an exact, versioned lattice (P1) 🎯
 

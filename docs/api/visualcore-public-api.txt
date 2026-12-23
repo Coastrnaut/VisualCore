@@ -2221,6 +2221,7 @@ VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: In
 VisualCoreMath | func | public static func sweep(_ values: [Int], segment: Int) -> ClosedRange<Int>?
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
+VisualCoreMath | func | public static func travelIndex(waveNumber: Int, distance: Int, offset: Int) -> Int?
 VisualCoreMath | func | public static func trs(_ t: Vec2, _ r: Double, _ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func trueAnomaly(eccentricAnomaly bigE: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func trueAnomaly(hyperbolicAnomaly h: Double, eccentricity e: Double) -> Double
