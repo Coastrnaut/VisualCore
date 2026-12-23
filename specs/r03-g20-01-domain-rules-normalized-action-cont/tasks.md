@@ -122,8 +122,8 @@
     a swap contact (counterexample 1's start, `caught(3, 0)`, traveler 2 → 3 and sentinel 3 → 2); a contact after the
     hold that does not count (counterexample 3's `001`, `escaped(7)`, the sentinel on the exit at tick 10);
     `stranded` (the fixture's start); a contact before the arrival (counterexample 2's `10`, `caught(4, 0)`);
-    `impossible` on a certified level while `physicalJudge` runs; `canonicalText` `escaped:15`, `caught:10:1`, `stranded`,
-    `impossible`.
+    `impossible` on a certified level while `physicalJudge` runs; `canonicalText` `escaped:15`, `caught:10:1`,
+    `stranded`, `impossible`.
   - **Constraint form:** `domainSizes` is twelve 2s for the fixture, two, two and three 2s for the counterexamples,
     six for `r03-g20-locked`; for every full assignment of the fixture, the counterexamples and `r03-g20-locked`
     `firstViolation` is nil exactly when the pattern set escapes, and equals a brute-force check written in the test
