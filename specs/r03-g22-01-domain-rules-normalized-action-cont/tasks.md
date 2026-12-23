@@ -248,9 +248,9 @@
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G2201-019 In `MoireObservatoryCounterexampleTests.swift`, build the three counterexample variants through
+- [X] T-R03G2201-019 In `MoireObservatoryCounterexampleTests.swift`, build the three counterexample variants through
   `MoireObservatoryFixtures.variant(_:targets:forbidden:allowance:start:)` with a start that does not solve (the first
   non-solving setting by the model), and count the kernel's `physicalJudge` solves over every setting: cx-parity with
   target (1, 2) and allowance 8 → 8, cx-forbidden without its forbidden point and allowance 8 → 8, cx-strays with
   allowance 1 → 6; the same counts as the rule written in the test; `--name host-core-r4` per SC-R03G2201 counterexamples
-  (partial)
+  (partial) — Verified 2026-12-23: the three variants built with non-solving starts 2/1,0/0, 2/1,0/1, 6/0,0/0 (from the model) give kernel tallies 8, 8, 6 solving; host-core-r4 exit 0, 69 tests

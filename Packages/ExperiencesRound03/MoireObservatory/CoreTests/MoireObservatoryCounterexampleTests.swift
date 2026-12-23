@@ -613,6 +613,9 @@ import VisualCoreSimulation
         #expect(texts.count == 16)
         let expected: [String: Int] = ["missing:1.2": 8, "solved:3": 6, "solved:7": 2]
         #expect(Self.tally(texts) == expected)
+        // T-R03G2201-019: the same copy from the non-solving start 2/1,0/0 (missing:1.2), judged by the kernel.
+        Self.expectKernelTally(level, targets: moved, forbidden: nil, allowance: 8, start: "2/1,0/0",
+                               expected: expected)
         // With the target moved but allowance 1 the copy is valid; it still never solves (6 `strays:3`, 2 `strays:7`).
         guard let strict = Fixture.variant(level, targets: moved) else {
             Issue.record("the variant with the target at (1, 2) was refused")
@@ -663,6 +666,9 @@ import VisualCoreSimulation
         #expect(texts.count == 16)
         let expected: [String: Int] = ["missing:2.3": 8, "solved:3": 6, "solved:7": 2]
         #expect(Self.tally(texts) == expected)
+        // T-R03G2201-019: the same copy from the non-solving start 2/1,0/1 (missing:2.3), judged by the kernel.
+        Self.expectKernelTally(level, targets: nil, forbidden: [], allowance: 8, start: "2/1,0/1",
+                               expected: expected)
     }
 
     @Test func straysJudgedBeforeForbiddenWouldHideTheAlias() throws {
@@ -742,11 +748,34 @@ import VisualCoreSimulation
         #expect(texts.count == 16)
         let expected: [String: Int] = ["missing:3.1": 8, "solved:1": 6, "strays:5": 2]
         #expect(Self.tally(texts) == expected)
+        // T-R03G2201-019: the same copy from the non-solving start 6/0,0/0 (missing:3.1), judged by the kernel.
+        Self.expectKernelTally(level, targets: nil, forbidden: nil, allowance: 1, start: "6/0,0/0",
+                               expected: expected)
     }
 
     /// The point of text "x.y" (the form `MoirePoint.text` writes).
     private static func point(_ text: String) -> MoirePoint {
         let parts: [Substring] = text.split(separator: ".")
         return MoirePoint(x: Int(parts[0]) ?? -1, y: Int(parts[1]) ?? -1)
+    }
+
+    /// T-R03G2201-019: builds the variant of `level` through ``MoireObservatoryFixtures/variant`` with the non-solving
+    /// start `start`, judges every setting of it with the kernel's `physicalJudge` and expects the tally `expected`
+    /// (the same counts as the rule written in this file).
+    static func expectKernelTally(_ level: Level, targets: [MoirePoint]?, forbidden: [MoirePoint]?, allowance: Int,
+                                  start: String, expected: [String: Int],
+                                  sourceLocation: SourceLocation = #_sourceLocation) {
+        let setting: MoireSetting = IndependentSky.setting(start)
+        guard let copy = Fixture.variant(level, targets: targets, forbidden: forbidden, allowance: allowance,
+                                         start: setting) else {
+            Issue.record("the variant of \(level.id) from \(start) was refused", sourceLocation: sourceLocation)
+            return
+        }
+        var texts: [String] = []
+        for state in IndependentSky.allSettings(copy) {
+            texts.append(Sky.physicalJudge(copy, state).canonicalText)
+        }
+        #expect(texts.count == 16, sourceLocation: sourceLocation)
+        #expect(tally(texts) == expected, "\(level.id) kernel tally", sourceLocation: sourceLocation)
     }
 }
