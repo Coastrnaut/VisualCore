@@ -33,8 +33,9 @@
   - `ProductSearch.run` asks `violated` at the root and counts a full prefix with no violation as a solution, so the
     constraint form must report a failing full assignment as constraint 0 or 1 and be nil only when it solves.
   - The cut's side comes only from `HalfSpace.isStrictlyInside` on the plane (a, b, c, d) = (n, 0, offset + 1), so
-    n·(q, r) < offset + 1, that is n·(q, r) ≤ offset; no local inequality in the kernel (the tests' independent evaluation writes its own on purpose, with a literal normal table, literal
-    inequalities and its own turn arithmetic).
+    n·(q, r) < offset + 1, that is n·(q, r) ≤ offset; no local inequality in the kernel (the tests' independent
+    evaluation writes its own on purpose, with a literal normal table, literal inequalities and its own turn
+    arithmetic).
   - `applied` refuses exactly what play refuses on the state (a ring outside 0 … R − 1, a locked ring, a step other
     than ±1, an offset past the rim), so the puzzle's moves and play agree.
   - `PuzzleValidator` saturates its path and solved-state counts at 2, and its explored count is the states within
