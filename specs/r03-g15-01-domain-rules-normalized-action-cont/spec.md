@@ -71,10 +71,12 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lifts (decided by the plan's copy check).** The plan decides, with a copy check of the fourteen round-three cores
-    and VisualCore, whether the Manhattan distance between two cells and the sum of table terms at arbitrary indices
-    (the interference sum of decision 1) join VisualCoreMath with their tests and API baseline lines. Any helper a
-    second game would copy is lifted (proposal).
+  - **Lifts (named at checklist, as the plan's copy check decided).**
+    `CyclicProfile.weightedSum(table:weights:indices:)` (`VisualCoreMath/CyclicProfile+WeightedSum.swift`), the sum
+    of table terms at arbitrary indices that `CyclicProfile.harmonicSum` and Sinewave Sculptor already write by hand,
+    and `GridPoint.manhattanDistance(to:)`
+    (`VisualCoreMath/GridPoint+Distance.swift`), the distance `GridGraph` keeps internal and Chrono Constellator writes
+    by hand; each with `///` docs, its own tests and its lines in the API baseline (proposal).
 
 ## Product meaning
 
@@ -473,8 +475,9 @@ travels):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `InterferenceOrchard`).
-- The VisualCore API baseline (only the lines of the plan's lifts added, if any) and the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `InterferenceOrchard`).
+- The VisualCore API baseline (only the `weightedSum` and `manhattanDistance` lines added) and the documented-API
+  checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -492,9 +495,9 @@ travels):
   conformance.
 - Tests in `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/` (level, field, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any VisualCoreMath lift the plan's copy check decides, with its tests and its lines in
-  `docs/api/visualcore-public-api.txt`.
-- `.github/workflows/ci.yml`: a round-three host group gains `InterferenceOrchard`.
+- `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+WeightedSum.swift` and `GridPoint+Distance.swift`, with
+  `CyclicProfileWeightedSumTests` and `GridPointDistanceTests` and their lines in `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `InterferenceOrchard`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
