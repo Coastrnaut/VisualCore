@@ -67,7 +67,7 @@ command in quickstart.md and its run-check record.
   that is not yet a loop, an emitter pointing out of the lattice, a fruit hit by its hue and another, two beams of its
   hue, a solved start, stale ticks, ended levels, a spent budget, restart at the start and overflow? [§Edge Cases;
   clarifications; counterexamples 1 … 3]
-- [x] CHK020 Is every impossible stored state refused at load with a code, including a side 0 or 6, 1 or 65 cells,
+- [x] CHK020 Is every impossible stored state refused at load with a code, including a side 0 or 6, 1 or 75 cells,
   an object outside the lattice or two in one cell, 0 or 5 emitters, direction 6, hue 12, 0 or 9 prisms, shift 12,
   every prism pinned or five turnable, 0 or 7 fruits, 17 leaves, budget 0 and a solved start? [§Input schema;
   FR-R03G1701-003; US1 scenario 2; data-model]

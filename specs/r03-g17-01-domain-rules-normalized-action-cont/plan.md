@@ -96,7 +96,7 @@ VisualCoreSimulation: CanonicalJSON, CurriculumText, SnapshotHistory, PuzzleRule
 PhotonOrchardCore
   PhotonOrchardLevel (schema 1) ── CanonicalJSON encode/decode, fingerprint, object(at:) cell map
       ── validate → PhotonOrchardError
-  OrchardSetting (a raw direction per prism)
+  PhotonSetting (a raw direction per prism)
   PhotonOrchardField
       trace(level, setting, emitter:) → BeamReadout
           cell = cell.stepped(along: dir); !isInside → out; leaf/emitter → lost; fruit → arrives;
@@ -104,12 +104,12 @@ PhotonOrchardCore
       readout / judge / physicalJudge          solved | unripe(dark:bruised:lost:) | impossible
       firstViolation(level, prefix:) → Int?    decided beams only: 0 lost, 1 wrong hue, 2 dark when all decided
       variables(level), domainSize 6           turnable prisms in order; value the raw direction
-      turns(level, setting) / turned(level, setting, turn) → OrchardSetting?   LatticeAxis.turned(by: ±1)
+      turns(level, setting) / turned(level, setting, turn) → PhotonSetting?   LatticeAxis.turned(by: ±1)
       readoutHash(level, setting), judgementDigest(level)   ReachableDigest, nil above 4,096 settings
       prismID(level, control:) / control(level, id:)  p<k>, canonical only
       describe(level, setting, fruit:/prism:/beam:)
   PhotonOrchardPlay (state, SnapshotHistory) ── apply(PhotonOrchardAction) → Result<Outcome, ActionRejected>
-  PhotonOrchardPuzzle: PuzzleRules (State = OrchardSetting, Move = DialTurn)
+  PhotonOrchardPuzzle: PuzzleRules (State = PhotonSetting, Move = DialTurn)
 ```
 
 Package dependency graph: `PhotonOrchardCore` → VisualCoreMath, VisualCoreSimulation (no other game). The app links
@@ -208,7 +208,7 @@ Revert the commits. The game target, `LatticeAxis` and the lattice step are addi
 - **The lead:** Package.swift, ci.yml, API baseline, READMEs, documents, installation, runs, ticks and commits. Agents
   draft in a scratchpad copy and never build or commit. Nothing is installed while an evidence chain runs.
 
-Memory budget: a level holds at most 30 objects (cells of three integers each); a readout holds at most 4 beam paths of
+Memory budget: a level holds at most 34 objects (cells of three integers each); a readout holds at most 4 beam paths of
 2,885 cells (about 280 KB at 24 bytes a cell), 6 fruits and 8 prisms; a judgement digest holds at most 1,296 settings
 of at most 8 integers (under 1 MB).
 

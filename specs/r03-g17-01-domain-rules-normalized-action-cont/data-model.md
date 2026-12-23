@@ -25,12 +25,12 @@ The eleven codes are those of FR-R03G1701-003; this table fixes their order (`ce
 length is known). Decoding refuses bytes that are not the canonical encoding of a valid level (`encoding`,
 decode-only; not one of the eleven load codes).
 
-## OrchardSetting
+## PhotonSetting
 
 `directions: [Int]`, one raw direction per prism in stored order (pinned prisms keep the level's values). `line` is
 its canonical text: the directions joined by `,`.
 
-## OrchardReadout
+## PhotonReadout
 
 - `beams`: per emitter its path (the cells entered, in order, ending with the cell where it ends; empty when it leaves
   the lattice at once), its hues (the hue after each prism entered, in order), its final hue and its end
@@ -39,7 +39,7 @@ its canonical text: the directions joined by `,`.
   bruised).
 - `prisms`: per prism its direction (`LatticeAxis`), shift and pinned flag.
 
-## OrchardJudgement
+## PhotonJudgement
 
 `solved`, `unripe(dark: [Int], bruised: [Int], lost: [Int])` (fruit and emitter indices, ascending) or `impossible`.
 

@@ -50,6 +50,18 @@
     before any pin is written (R03-G16-01: 14 values printed by two agreeing runs, all equal to the model).
 - **No device or owner tasks** in this feature ([device] and [owner] items: none).
 
+## Analyze amendments (2026-12-23)
+
+- I1 (HIGH): `OrchardSetting`, `OrchardReadout` and `OrchardJudgement` are already public in `InterferenceOrchardCore`;
+  the kernel's types are renamed `PhotonSetting`, `PhotonReadout`, `PhotonJudgement` and `PhotonObject` in the
+  contract, data model, plan, research, quickstart and tasks.
+- C1 (MEDIUM): spec US1 scenario 2 and checklist CHK020 named a 65-cell lattice, which sides ≤ 5 cannot express; now
+  75 cells ([5, 5, 3]), as T-R03G1701-008 tests.
+- C2 (LOW): a new spec edge case states that a 2-cell lattice passes `size` but no valid level fits it (`cells`).
+- I2 (LOW): the plan's memory budget counts 34 objects (4 + 8 + 6 + 16), not 30.
+- Stale assumptions to check at implement: `CanonicalJSON` bytes of nested cell arrays; `PuzzleValidator` explored at
+  maxLength 10; `ProductSearch` asks the root; `DevToolsSecurity -status` still disabled.
+
 ## Phase 1: Setup
 
 - [ ] T-R03G1701-001 Baseline: record the last VisualCore host-full run (`R03-G16-01.baseline-host`, exit 0) against
@@ -216,7 +228,7 @@
     216 settings within 10 steps (research S5; a difference is traced, not pinned blindly); the reported path count
     is 2 (saturated) and the test counts the 30 shortest sequences itself.
 - [ ] T-R03G1701-015 [US5] Write `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPuzzle.swift` (agent C)
-  with rulesID `r03-g17-photon-orchard`, State `OrchardSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
+  with rulesID `r03-g17-photon-orchard`, State `PhotonSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
 - [ ] T-R03G1701-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardCounterexampleTests.swift` (agent D):
   - `r03-g17-fx-small`: the start is `unripe(dark: [1], bruised: [0], lost: [0])` with 6 turns; all 216 settings

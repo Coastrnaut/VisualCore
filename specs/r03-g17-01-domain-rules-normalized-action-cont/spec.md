@@ -177,11 +177,11 @@ feed invalid levels and read the reason codes.
 
 1. **Given** a valid level, **When** it is encoded and decoded, **Then** the bytes are identical and the fingerprint
    matches its pinned value on the host and both simulator runtimes.
-2. **Given** a lattice side 0 or 6, a lattice of one cell or 65, an object outside the lattice or two objects in one
-   cell, no emitter or five, an emitter direction 6 or hue 12, no prism or nine, a prism shift 12 or direction −1,
-   every prism pinned or five turnable, no fruit or seven, a fruit hue 12, seventeen leaves, a budget 0 or a start
-   that already solves, **When** it is loaded, **Then** it is refused with the matching reason code and nothing is
-   half-built.
+2. **Given** a lattice side 0 or 6, a lattice of one cell or 75 ([5, 5, 3]), an object outside the lattice or two
+   objects in one cell, no emitter or five, an emitter direction 6 or hue 12, no prism or nine, a prism shift 12 or
+   direction −1, every prism pinned or five turnable, no fruit or seven, a fruit hue 12, seventeen leaves, a budget 0 or
+   a start that already solves, **When** it is loaded, **Then** it is refused with the matching reason code and nothing
+   is half-built.
 
 ### User Story 2 - Player input becomes a normalized action, and illegal actions change nothing (Priority: P1)
 
@@ -297,6 +297,8 @@ no setting solved. The tests pin the start and solution fingerprints and repeat 
   its hue is ripe.
 - A beam passes through empty cells only; it never passes through a fruit, leaf, emitter or prism without its rule
   applying.
+- A lattice of 2 cells passes the size rule but can hold no valid level (an emitter, a prism and a fruit need 3
+  cells); such data is refused by `cells`, so the smallest valid lattice has 3 cells.
 - A level whose start already solves is refused (`startSolved`).
 - A level whose every setting fails must carry `certifiedImpossible: true`; committing then reports `impossible`.
 - An action with a non-increasing tick, on an ended level, with nothing to undo or nothing to redo is refused with

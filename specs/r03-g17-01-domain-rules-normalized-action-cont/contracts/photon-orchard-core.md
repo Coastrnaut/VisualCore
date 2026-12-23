@@ -35,16 +35,16 @@ public struct PhotonOrchardLevel: Codable, Sendable, Hashable {
     public var fingerprint: String                             // StableHash.sha256Hex of canonicalData()
     public var latticeSize: GridPoint
     public var turnablePrisms: [Int]                           // prisms not pinned, in order
-    public var startSetting: OrchardSetting
+    public var startSetting: PhotonSetting
     public var settingCount: Int                               // 6^turnablePrisms.count
-    public func object(at cell: GridPoint) -> OrchardObject?   // .emitter(i) .prism(i) .fruit(i) .leaf(i)
+    public func object(at cell: GridPoint) -> PhotonObject?   // .emitter(i) .prism(i) .fruit(i) .leaf(i)
 }
 public struct PhotonOrchardError: Error, ReasonCodedError { public let code: Code; public let detail: String }
 // Code: version id size emitters prisms pinned fruits leaves cells budget startSolved, and encoding (decode-only);
 //       reasonCode = "r3-g17.<code>"
 
-public enum OrchardObject: Sendable, Hashable { case emitter(Int), prism(Int), fruit(Int), leaf(Int) }
-public struct OrchardSetting: Sendable, Hashable, Codable { directions: [Int]; var line: String }
+public enum PhotonObject: Sendable, Hashable { case emitter(Int), prism(Int), fruit(Int), leaf(Int) }
+public struct PhotonSetting: Sendable, Hashable, Codable { directions: [Int]; var line: String }
 public enum BeamEnd: Sendable, Hashable { case fruit(Int), out, leaf, emitter, loop; var isLost: Bool }
 public struct BeamReadout: Sendable, Hashable { emitter; path: [GridPoint]; hues: [HueStep]; finalHue: HueStep;
                                                 end: BeamEnd }
@@ -52,32 +52,32 @@ public enum FruitState: Sendable, Hashable { case ripe, dark, bruised }
 public struct FruitReadout: Sendable, Hashable { target: HueStep; glyph: HueGlyph; arrivals: [HueStep];
                                                  state: FruitState }
 public struct PrismReadout: Sendable, Hashable { direction: LatticeAxis; shift: Int; isPinned: Bool }
-public struct OrchardReadout: Sendable, Equatable { beams; fruits; prisms }
-public enum OrchardJudgement: Sendable, Hashable { solved, unripe(dark: [Int], bruised: [Int], lost: [Int]),
+public struct PhotonReadout: Sendable, Equatable { beams; fruits; prisms }
+public enum PhotonJudgement: Sendable, Hashable { solved, unripe(dark: [Int], bruised: [Int], lost: [Int]),
                                                    impossible; canonicalText }
 public enum PhotonOrchardField {
-    public static func trace(_ level: PhotonOrchardLevel, _ setting: OrchardSetting, emitter: Int) -> BeamReadout
-    public static func readout(_ level: PhotonOrchardLevel, _ setting: OrchardSetting) -> OrchardReadout
-    public static func judge(_ level: PhotonOrchardLevel, _ setting: OrchardSetting) -> OrchardJudgement
+    public static func trace(_ level: PhotonOrchardLevel, _ setting: PhotonSetting, emitter: Int) -> BeamReadout
+    public static func readout(_ level: PhotonOrchardLevel, _ setting: PhotonSetting) -> PhotonReadout
+    public static func judge(_ level: PhotonOrchardLevel, _ setting: PhotonSetting) -> PhotonJudgement
                                                                // impossible on a certified level, before the field
-    public static func physicalJudge(_ level: PhotonOrchardLevel, _ setting: OrchardSetting) -> OrchardJudgement
-    public static func turns(_ level: PhotonOrchardLevel, _ setting: OrchardSetting) -> [DialTurn]
+    public static func physicalJudge(_ level: PhotonOrchardLevel, _ setting: PhotonSetting) -> PhotonJudgement
+    public static func turns(_ level: PhotonOrchardLevel, _ setting: PhotonSetting) -> [DialTurn]
                                                                // per turnable prism k in order: (k, +1), (k, −1)
-    public static func turned(_ level: PhotonOrchardLevel, _ setting: OrchardSetting,
-                              _ turn: DialTurn) -> OrchardSetting?   // nil for a pinned or unknown prism
+    public static func turned(_ level: PhotonOrchardLevel, _ setting: PhotonSetting,
+                              _ turn: DialTurn) -> PhotonSetting?   // nil for a pinned or unknown prism
     public static func constraintCount(_ level: PhotonOrchardLevel) -> Int     // 3
     public static func variables(_ level: PhotonOrchardLevel) -> [Int]         // turnable prisms, in order
     public static let domainSize: Int                                          // 6: the prism's direction
-    public static func setting(_ level: PhotonOrchardLevel, values: [Int]) -> OrchardSetting?
+    public static func setting(_ level: PhotonOrchardLevel, values: [Int]) -> PhotonSetting?
     public static func firstViolation(_ level: PhotonOrchardLevel, prefix: [Int]) -> Int?
     public static func violates(_ level: PhotonOrchardLevel, prefix: [Int], constraint: Int) -> Bool
     public static func prismID(_ level: PhotonOrchardLevel, control: Int) -> String?  // p<k> for a prism 0 … n − 1
     public static func control(_ level: PhotonOrchardLevel, id: String) -> Int?       // canonical ids only
-    public static func readoutHash(_ level: PhotonOrchardLevel, _ setting: OrchardSetting) -> String
+    public static func readoutHash(_ level: PhotonOrchardLevel, _ setting: PhotonSetting) -> String
     public static func judgementDigest(_ level: PhotonOrchardLevel) -> String?  // nil above 4,096 settings
-    public static func describe(_ level: PhotonOrchardLevel, _ setting: OrchardSetting, fruit: Int) -> String
-    public static func describe(_ level: PhotonOrchardLevel, _ setting: OrchardSetting, prism: Int) -> String
-    public static func describe(_ level: PhotonOrchardLevel, _ setting: OrchardSetting, beam: Int) -> String
+    public static func describe(_ level: PhotonOrchardLevel, _ setting: PhotonSetting, fruit: Int) -> String
+    public static func describe(_ level: PhotonOrchardLevel, _ setting: PhotonSetting, prism: Int) -> String
+    public static func describe(_ level: PhotonOrchardLevel, _ setting: PhotonSetting, beam: Int) -> String
 }
 
 public enum PhotonOrchardAction: Sendable, Hashable, Codable {
@@ -94,13 +94,13 @@ public struct PhotonOrchardPlay: Sendable, Equatable {
     public let level
     public var setting, moves, outcome, canUndo, canRedo, fingerprint
     public var tick: Int?                                      // nil before the first accepted action
-    public enum Outcome { open, failedCommit(OrchardJudgement), solved, impossible; hasEnded, canonicalText }
+    public enum Outcome { open, failedCommit(PhotonJudgement), solved, impossible; hasEnded, canonicalText }
     public mutating func apply(_ action: PhotonOrchardAction) -> Result<PhotonOrchardPlay.Outcome, ActionRejected>
 }
 public struct PhotonOrchardPuzzle: PuzzleRules {               // rulesID "r03-g17-photon-orchard"
-    public typealias State = OrchardSetting
+    public typealias State = PhotonSetting
     public typealias Move = DialTurn                           // control = the prism index
-    public let level; public var start: OrchardSetting
+    public let level; public var start: PhotonSetting
     // moves(in:) is turns(level, state); the budget belongs to play
 }
 ```
@@ -117,7 +117,7 @@ the decided beams violate. `certifiedImpossible` is not a constraint.
 
 ## Texts
 
-- `OrchardJudgement.canonicalText`: `solved`, `impossible` or `unripe:<dark>:<bruised>:<lost>`, index lists joined by
+- `PhotonJudgement.canonicalText`: `solved`, `impossible` or `unripe:<dark>:<bruised>:<lost>`, index lists joined by
   `,` (e.g. `unripe:1:0:0`).
 - `Outcome.canonicalText`: `open`, `failedCommit:<judgement canonicalText>`, `solved`, `impossible`.
 - `BeamEnd` text: `f<i>` for a fruit, else `out`, `leaf`, `emitter`, `loop`.
