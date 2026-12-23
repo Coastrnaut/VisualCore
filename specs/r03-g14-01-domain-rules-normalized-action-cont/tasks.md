@@ -134,7 +134,7 @@
     `variables` are the turnable patches and `domainSize` 48; `setting(values:)` maps 12 · (f − 1) + φ and refuses
     48 and −1.
   - **Turns:** `turns` lists, per turnable patch, frequency +1, −1, phase +1, −1, leaving out a frequency turn past 1
-    or 4 (the fixture's start: 7 turns, patch 0 at frequency 4 has no frequency +1, patch 1 at frequency 1 no −1);
+    or 4 (the fixture's start: 6 turns, patch 0 at frequency 4 has no frequency +1, patch 1 at frequency 1 no −1);
     `turned` is nil for a pinned patch, an outside control and a stop, and wraps phase 11 → 0 and 0 → 11.
   - **Hashes:** `readoutHash` of a fixed membrane and `judgementDigest` of `r03-g14-fx-small` (2,304 settings) are
     pinned by the "RECORD" rule; the digest is nil above 4,096 settings (a three-turnable level).
@@ -174,9 +174,9 @@
   - moves in fixed order: `turns(level, state)`;
   - `apply` returns nil exactly where play refuses the turn;
   - `isSolved` equals the judgement on every reachable state of the fixture;
-  - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal` and the witness (control 1 −1, control 2 +1
-    twice, control 3 −1) gives `valid`, shortest 4 and one solved setting on `r03-g14-fx-small` (SC-R03G1401-006),
-    explored 2,304; the reported path count is 2 (saturated) and the test counts the 12 shortest sequences itself.
+  - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal`, `FairnessBudget(maxLength: 8)` and the
+    witness (control 1 −1, control 2 +1 twice, control 3 −1) gives `valid`, shortest 4 and one solved setting on
+    `r03-g14-fx-small` (SC-R03G1401-006), explored 2,304; the reported path count is 2 (saturated) and the test counts the 12 shortest sequences itself.
 - [ ] T-R03G1401-015 [US5] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift` (agent C)
   with rulesID `r03-g14-surface-sonata`, State `SonataSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
 - [ ] T-R03G1401-016 [P] [US3] [US5] Write
@@ -224,6 +224,16 @@
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1401-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+
+## Analyze amendments (2026-12-22)
+
+- I1 (MEDIUM): T-010 counted 7 turns at the fixture's start; the frequency stops leave 6 (patch 0 at frequency 4:
+  frequency −1, phase ±1; patch 1 at frequency 1: frequency +1, phase ±1). Corrected.
+- U1 (LOW): T-014 names the fairness budget, `FairnessBudget(maxLength: 8)` (committed defaults maxBranching 64,
+  nodeBudget 100,000; the fixture needs length 4, branching at most 8 and 2,304 states).
+- Stale assumptions to verify before implement: the names `harmonicSum`, `descent` and `CyclicDescent` unused
+  (checked 2026-12-22); ci.yml group c filter at line 302; `DevToolsSecurity -status` (simulator runs held while
+  disabled).
 
 ## Dependencies and parallel work
 
