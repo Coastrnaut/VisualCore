@@ -75,12 +75,24 @@ let package = Package(
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
         // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
         .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
+        // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
+        .library(name: "PendulumTimeglassCore", targets: ["PendulumTimeglassCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G19-01: Pendulum Timeglass's pure rule kernel on the shared shuttle step and body contact.
+        .target(name: "PendulumTimeglassCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PendulumTimeglass/Core"),
+        .testTarget(name: "PendulumTimeglassCoreTests",
+                    dependencies: ["PendulumTimeglassCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PendulumTimeglass/CoreTests"),
         // R03-G18-01: Wavefront Weaver's pure rule kernel on the shared lattice, cosine table and travel index.
         .target(name: "WavefrontWeaverCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

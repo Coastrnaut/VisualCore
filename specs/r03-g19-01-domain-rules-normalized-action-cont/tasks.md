@@ -57,10 +57,10 @@
 - [X] T-R03G1901-001 Baseline: record the last VisualCore host-full run (`R03-G18-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G18-01 lift, 6c5ad1dfe); no baseline rerun on an
   unchanged source tree. — Verified 2026-12-23: last VisualCore host-full run R03-G18-01.baseline-host exit 0 (finished 2026-12-23T03:47Z) is later than the last Packages/VisualCore change 6c5ad1dfe; no rerun on the unchanged tree
-- [ ] T-R03G1901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PendulumTimeglassCore`, the target `PendulumTimeglassCore` (path `PendulumTimeglass/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `PendulumTimeglassCoreTests` (path
-  `PendulumTimeglass/CoreTests`), with an "R03-G19-01" comment. Proven by `host-core`.
+  `PendulumTimeglass/CoreTests`), with an "R03-G19-01" comment. Proven by `host-core`. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 2: Foundational — the shared shuttle and contact (blocks every story)
 
@@ -84,7 +84,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned timeglass (P1) 🎯
 
-- [ ] T-R03G1901-006 [P] [US1] Write
+- [X] T-R03G1901-006 [P] [US1] Write
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassTestFixtures.swift` (agent B): the ten
   fixed levels of data-model.md §Fixed levels exactly (`enum TimeglassFixtures`, each
   `static func <name>() throws(PendulumTimeglassError) -> PendulumTimeglassLevel`; `r03-g19-cx-swap` and
@@ -92,8 +92,8 @@
   [1]); the linear congruential sequence (seed 1); an independent plain evaluation (offsets stepped with literal
   end reversal, slot by `t % loop`, pairwise position and swap comparison; not `ShuttleStep`, `BodyContact`,
   `RingTurns` or the kernel) of positions, contacts and the judgement; an enumeration of every schedule written in the
-  test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
-- [ ] T-R03G1901-007 [P] [US1] Write tests first in
+  test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -108,8 +108,8 @@
     (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `pendulumCount`, `freePendulums` ([0, 1, 2] for the fixture, [0, 2] for `r03-g19-locked`), `startSchedule` and
-    `startShuttle` (nil outside the pendulums).
-- [ ] T-R03G1901-008 [US1] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassLevel.swift`
+    `startShuttle` (nil outside the pendulums). — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-008 [US1] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassLevel.swift`
   (agent B) following the contract and the data model ("width 2 … 24; 1 … 4 pendulums, the five lists of equal
   length; amplitude 1 … 4; pivot − A ≥ 0 and pivot + A ≤ width − 1; offset −A … +A; direction ±1, inward at an end;
   marks distinct, |mark − pivot| ≤ A; loop 2 … 8; startHolds exactly loop lists, sorted, distinct, indices
@@ -117,17 +117,18 @@
   budget 1 … 40; no start contact; the start not synced"), validating in that order, encoding with `CanonicalJSON`,
   the id with `CurriculumText.isSlug(id, maxLength: 32)`, `PendulumTimeglassError` conforming to `ReasonCodedError`
   (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name
-  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests`.
+  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests`. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1901-009 [P] [US3] Write tests first in
+- [X] T-R03G1901-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassRunTests.swift` (agent B):
   - **Pendulum ids:** `pendulumID` / `pendulum(id:)` round-trip every pendulum of 3 levels; `p0` … `p2` accepted on
     the fixture; `p3`, `p01`, `p-1`, `p+1`, `P1`, `p`, `s1` refused.
   - **Runs:** on every schedule of the fixture and the three counterexamples, and on 200 schedules of `r03-g19-wide`
     from the linear congruential sequence (seed 1), `positions`, every tick's held flags and contact, and the judgement
-    equal the independent evaluation; the fixture's start run equals the model's (tick 6: 5, 4, 8).
+    equal the independent evaluation; the fixture's start run equals the model's (tick 6: 5, 5, 10; implement
+    amendment: 5, 4, 8 is the solution's tick 6).
   - **Judgements:** at least 8 fixed schedules, each equal to the independent evaluation: `synced(11)` (the fixture's
     solution, positions 8, 4, 10 at tick 11, with the swap of bobs 0 and 1 between ticks 13 and 14 after it); a
     shared-position contact (the fixture's start, `contact(6, 0, 1)`); a swap contact (counterexample 1's start,
@@ -149,14 +150,14 @@
     schedules), `r03-g19-cx-swap` and `r03-g19-cx-after` (16 each) are pinned by the "RECORD" rule;
     `judgementDigest` of `r03-g19-quad` (2¹⁶ schedules) and `r03-g19-wide` (2²⁴) is nil.
   - **Texts:** `describe(pendulum:)` and `describe(tick:)` name positions, marks, holds and contacts with numbers,
-    never a colour word alone (whole-word comparison); "" for an index outside.
-- [ ] T-R03G1901-010 [US3] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassRun.swift`
+    never a colour word alone (whole-word comparison); "" for an index outside. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-010 [US3] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassRun.swift`
   (agent B) using `ShuttleStep`, `BodyContact`, `RingTurns.wrapped`, `ReachableDigest` and `StableHash`. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1901-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1901-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g19-locked`: exact schedules and rejections;
     every rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid
@@ -172,15 +173,15 @@
     the same judgement; `impossible` on a `certifiedImpossible` level; a toggle costs 1 edit, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1901-012 [US2] [US4] Write
+    the same fingerprints. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-012 [US2] [US4] Write
   `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassPlay.swift` (agent C) following the contract's
   action rules and the check order of spec §Replay, invalid actions; undo and redo through `SnapshotHistory`; the
-  fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`.
+  fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1901-013 [P] [US5] Write tests first in
+- [X] T-R03G1901-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassPuzzleTests.swift` (agent C):
   - moves in fixed order: `PendulumTimeglassRun.moves(level, schedule)`;
   - `apply` returns nil exactly where play refuses the toggle;
@@ -189,11 +190,11 @@
     witness (p2 slot 2, p1 slot 3, p2 slot 3) gives `valid`, shortest 3 and one solved state on `r03-g19-fx-small`
     (SC-R03G1901-006); explored is read from the first run and compared with the model's 2,510 schedules within 6
     edits (research S5; a difference is traced, not pinned blindly); the reported path count is 2 (saturated) and the
-    test counts the 6 shortest sequences itself.
-- [ ] T-R03G1901-014 [US5] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassPuzzle.swift`
+    test counts the 6 shortest sequences itself. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-014 [US5] Write `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassPuzzle.swift`
   (agent C) with rulesID `r03-g19-pendulum-timeglass`, State `TimeglassSchedule` and Move `TimeglassToggle`.
-  Evidence: `--name host-core-r4`.
-- [ ] T-R03G1901-015 [P] [US3] [US5] Write
+  Evidence: `--name host-core-r4`. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
+- [X] T-R03G1901-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassCounterexampleTests.swift` (agent D):
   - `r03-g19-fx-small`: the start is `contact(6, 0, 1)` with 12 moves; 4,096 reachable schedules; exactly one synced
     (`-|-|2|1,2`, `synced(11)`); 3,775 contacts and 320 unsynced; fewest edits 3 with exactly 6 shortest sequences;
@@ -209,7 +210,7 @@
     at tick 5; a first-pass-only hold rule, written in the test, synchronizes 2;
   - counterexample 3 (`r03-g19-cx-after`): the start reports `unsynced`; exactly one of 16 schedules synced (`p1` in
     slot 0 and `p0` in slot 1, `synced(3)`, 2 edits away by 2 sequences; 8 contacts, 7 unsynced); its run has a
-    contact after tick 3; the whole-horizon judgement synchronizes none.
+    contact after tick 3; the whole-horizon judgement synchronizes none. — Verified 2026-12-23: R03-G19-01.host-core-r3 exit 0, 65 tests in 5 suites; 17 pins equal the Python predictions after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 7: Platforms, CI, regression and close
 

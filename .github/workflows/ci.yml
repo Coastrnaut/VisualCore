@@ -298,12 +298,13 @@ jobs:
           # R03-G15-01: InterferenceOrchard (core only) joins group c too.
           # R03-G16-01: ColorVaults (core only) joins group c too.
           # R03-G17-01: PhotonOrchard (core only) joins group c too.
+          # R03-G19-01: PendulumTimeglass (core only) joins group c too.
           # R03-G09-04 (2026-12-11): half b took 32 of the 45 minutes (run 48792850447) before Polar Waveglass's scene
           # suites; locally its runs went past one 560 s limit, so it is split into b and c like the local runs.
           - group: b
             filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
           - group: c
-            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver'
+            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
