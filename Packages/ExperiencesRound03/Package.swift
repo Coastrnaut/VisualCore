@@ -85,12 +85,25 @@ let package = Package(
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
+        // R03-G24-01: Snowflake Foundry's rule kernel (integrated at X-R03-G24).
+        .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G24-01: Snowflake Foundry's pure rule kernel on the shared half-space query, puzzle contract and product
+        // search.
+        .target(name: "SnowflakeFoundryCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "SnowflakeFoundry/Core"),
+        .testTarget(name: "SnowflakeFoundryCoreTests",
+                    dependencies: ["SnowflakeFoundryCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "SnowflakeFoundry/CoreTests"),
         // R03-G23-01: Aurora Geode's pure rule kernel on the shared half-space ray query, puzzle contract and product search.
         .target(name: "AuroraGeodeCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

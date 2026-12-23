@@ -60,14 +60,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2401-001 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G2401-001 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `SnowflakeFoundryCore`, the target `SnowflakeFoundryCore` (path `SnowflakeFoundry/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `SnowflakeFoundryCoreTests` (path `SnowflakeFoundry/CoreTests`), with
-  an "R03-G24-01" comment. Proven by `host-core`.
+  an "R03-G24-01" comment. Proven by `host-core`. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 2: Foundational — the fixtures (blocks every story)
 
-- [ ] T-R03G2401-002 [P] Write
+- [X] T-R03G2401-002 [P] Write
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryTestFixtures.swift` (agent A): the ten fixed levels of data-model.md §Fixed levels exactly (`enum SnowflakeFoundryFixtures`, each
   `static func <name>() throws(SnowflakeFoundryError) -> SnowflakeFoundryLevel`; the three `cx` levels with
   `certifiedImpossible: true`; `r03-g24-locked` with dials 0 and 1 locked; no other level locks; the targets of
@@ -77,11 +77,11 @@
   (seed 1); an independent plain evaluation (a literal ring table, the six facet inequalities written out, a
   dictionary of cells, its own synchronous growth and its own row-major judgement, not `HalfSpace`, `RingTurns` or
   the kernel) of mould cells, frames and the judgement; an enumeration of all 3^n rules over the free dials written
-  in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
+  in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 3: User Story 1 — an exact, versioned mould (P1) 🎯
 
-- [ ] T-R03G2401-003 [P] [US1] Write tests first in
+- [X] T-R03G2401-003 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryLevelTests.swift` (agent A):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree; predicted in research
@@ -97,8 +97,8 @@
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `seeds`, `target` (row-major), `freeDials` ([0, 1, 2, 3, 4, 5] for the fixture, [2, 3, 4, 5] for
     `r03-g24-locked`), `startRule.line` (`100220` for the fixture), `SnowflakeFoundryCell.text` (`1.-2`), `<` row-major,
-    `rotated()` (1.0 → 0.1 → −1.1) and `SnowflakeFoundryError.reasonCode` (`r3-g24.<code>`).
-- [ ] T-R03G2401-004 [US1] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift`
+    `rotated()` (1.0 → 0.1 → −1.1) and `SnowflakeFoundryError.reasonCode` (`r3-g24.<code>`). — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
+- [X] T-R03G2401-004 [US1] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift`
   (agent A) following the contract and the data model ("mould 6 entries d0 … d5, each 1 … 6, and every facet touches
   a mould cell; seedQ, seedR equal lengths, 1 … 3 entries; every seed in the mould, strictly increasing row-major;
   ticks 1 … 8; dials 6 entries, each 0 … 2; locked sorted, distinct, each 0 … 5, at most 5 entries; targetQ, targetR
@@ -107,11 +107,11 @@
   `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`, `SnowflakeFoundryError` conforming to
   `ReasonCodedError` (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`, and
   `SnowflakeFoundryCell`, `SnowflakeFoundryRule` with their texts. Evidence: `--name host-core -- swift test
-  --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`.
+  --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2401-005 [P] [US3] Write tests first in
+- [X] T-R03G2401-005 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryMouldTests.swift` (agent C):
   - **Ids:** `dialID` / `dial(id:)` round-trip dials 0 … 5 (`k1` … `k6`); `k0`, `k7`, `k01`, `K1`, `k`, `k-1`, `x`
     refused; `dialID(6)` and `dialID(-1)` nil.
@@ -147,14 +147,14 @@
     pinned by the "RECORD" rule (research S7: all twelve predicted).
   - **Texts:** `describe(cell:)` and `describe(dial:)` name cells, seeds, targets, ice ticks, counts, values with
     their meaning and lock state with numbers, never a colour word alone (whole-word comparison); "" for a cell
-    outside the mould or a dial outside 0 … 5.
-- [ ] T-R03G2401-006 [US3] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift`
+    outside the mould or a dial outside 0 … 5. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
+- [X] T-R03G2401-006 [US3] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift`
   (agent A) using `HalfSpace` (`init(a:b:c:d:)`, `isStrictlyInside`), `GridPoint`, `ReachableDigest` and
-  `StableHash`, with the three-valued constraint form and the texts of the contract.
+  `StableHash`, with the three-valued constraint form and the texts of the contract. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2401-007 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2401-007 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g24-locked`: exact rules and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -171,14 +171,14 @@
     the same judgement; `impossible` on a `certifiedImpossible` level; an edit costs 1, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks
-    give the same fingerprints.
-- [ ] T-R03G2401-008 [US2] [US4] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift`
+    give the same fingerprints. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
+- [X] T-R03G2401-008 [US2] [US4] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift`
   (agent B) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
-  through `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
+  through `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2401-009 [P] [US5] Write tests first in
+- [X] T-R03G2401-009 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPuzzleTests.swift` (agent D):
   - moves in fixed order: `SnowflakeFoundryMould.moves(level, rule)`;
   - `apply` returns nil exactly where play refuses the edit;
@@ -187,11 +187,11 @@
     4-edit witness gives `valid` and shortest 4 on `r03-g24-fx-small` (SC-R03G2401-006), with 1 solved state and 2
     paths (saturated); with uniqueness `.solution` it gives `notUnique` (24 shortest sequences); explored is read from
     the first run and compared with the model's 473 rules within 4 edits (research S5; a difference is traced, not
-    pinned blindly).
-- [ ] T-R03G2401-010 [US5] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift`
+    pinned blindly). — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
+- [X] T-R03G2401-010 [US5] Write `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift`
   (agent B) with rulesID `r03-g24-snowflake-foundry`, State `SnowflakeFoundryRule` and Move `SnowflakeFoundryEdit`.
-  Evidence: `host-core`.
-- [ ] T-R03G2401-011 [P] [US3] [US5] Write
+  Evidence: `host-core`. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
+- [X] T-R03G2401-011 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryCounterexampleTests.swift` (agent D):
   - `r03-g24-fx-small`: the start is `missing:1.-2` with 12 moves; 729 reachable rules, the farthest 6 edits away,
     13 / 73 / 233 / 473 / 665 within 1 … 5 edits (cumulative, the start included); 706 missing, 22 excess and exactly
@@ -209,7 +209,7 @@
     all under all 729 rules; 0 solutions by `ProductSearch`; the variant with the 15-cell target `0.-3 1.-3 -1.-2 1.-2
     -1.-1 0.-1 2.-1 -1.0 0.0 1.1 2.1 -2.2 1.2 -1.3 0.3` (both twins) and start `100220` has exactly one solving rule
     `120211`;
-  - each count equal to the independent evaluation of `SnowflakeFoundryTestFixtures.swift`.
+  - each count equal to the independent evaluation of `SnowflakeFoundryTestFixtures.swift`. — Verified 2026-12-23: host-core (first build: only the 28 RECORD pins failed, all 22 predicted hashes and explored 473 equal to research S7, search work equal to the model) and host-core-2 exit=0, 71 tests in 5 suites
 
 ## Phase 7: Platforms, CI and close
 
