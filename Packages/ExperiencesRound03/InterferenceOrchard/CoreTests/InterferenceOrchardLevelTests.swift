@@ -325,6 +325,13 @@ import VisualCoreSimulation
         add("no growth spot", .spots) { () throws(E) -> Level in
             try Self.base(growth: [false, false, false, false])
         }
+        // T-R03G1501-024: a 1 × 1 grid can never hold an emitter and a spot on distinct cells, so the smallest
+        // grid is refused by `spots` (the 1 × 2 strip is the smallest valid grid).
+        add("a 1 × 1 grid", .spots) { () throws(E) -> Level in
+            try Level(id: "r03-g15-dot", width: 1, height: 1, emitterCells: [[0, 0]], powers: [2], phases: [0],
+                      pinned: [], spotCells: [[0, 0]], growth: [true], waveNumber: 3, lightThreshold: 17,
+                      scorchCap: 28, budget: 4)
+        }
         add("two spots on one cell", .spots) { () throws(E) -> Level in
             try Self.base(spotCells: [[0, 0], [2, 0], [4, 5], [0, 0]])
         }

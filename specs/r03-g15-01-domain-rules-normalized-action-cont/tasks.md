@@ -273,3 +273,11 @@
 
 MVP: Phase 2 and US1 (a loading, encoded orchard on the shared pieces); then US3 (the exact field and judgement),
 which the solver of R03-G15-02 needs; then play and the puzzle contract. Every phase ends with a host run-check.
+
+## Phase 8: Convergence
+
+- [X] T-R03G1501-024 Add a refusal case to `layoutRefusals()` in
+  `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardLevelTests.swift`: a 1 × 1 level
+  (emitter and spot both on [0, 0]) is refused with `spots`, since a 1 × 1 grid can never hold an emitter and a spot
+  on distinct cells; the 1 × 2 strip stays the smallest valid grid. Run with `--name host-core-r2` per FR-R03G1501-001
+  and T-R03G1501-007 (partial) — Verified 2026-12-23: the 1 × 1 grid is refused with spots in everyReasonCodeIsRefused; R03-G15-01.host-core-r2 exit 0 (70 tests in 5 suites)
