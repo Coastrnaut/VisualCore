@@ -48,8 +48,8 @@ quickstart.md and its run-check record.
   [Clarifications Q2]
 - [x] CHK016 Is the replay rule stated (fixed geometry, no time input, hashes compared per runtime only)? [Spec
   §Replay]
-- [x] CHK017 Are memory and time bounded (64 × 64 targets within the 256 × 256 limit, ≤ 16 MiB per probe, ≤ 64 instances, < 60 s per
-  runtime)? [Spec §Limits]
+- [x] CHK017 Are memory and time bounded (64 × 64 targets within the 256 × 256 limit, ≤ 16 MiB per probe,
+  ≤ 64 instances, < 60 s per runtime)? [Spec §Limits]
 
 ## Licensing, originality, paid content, privacy, no-ads
 - [x] CHK018 Is it stated that frames are drawn by code with no image assets? [Spec §FR-R04F02-006]

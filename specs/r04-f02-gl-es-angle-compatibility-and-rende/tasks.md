@@ -1,0 +1,163 @@
+# Tasks: R04-F02 — GL ES / ANGLE compatibility and renderer API audit (Round 4)
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/audit.md](contracts/audit.md), [quickstart.md](quickstart.md)
+
+## Ground rules
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R04-F02 --name <check> -- <command>`. Commit after
+  each task with its record (no trailers).
+- **Order:** tests come before the code they prove.
+- **Agents** draft only their own files, in the scratchpad:
+  - A owns `Round4RendererAuditTests.swift`;
+  - B owns `scripts/renderer_requirements_round4.py` and its test;
+  - C owns the `--probes-per-runtime` change in `scripts/check_renderer_pins.py` and its test.
+- **The lead** owns the table, the pin record, the audit document, `scripts/test_scripts.py` and the docs, and does
+  every run and commit.
+- **Determinism:** probes use fixed geometry and clear colours, with no time and no random input. A seed does not
+  apply; the generator reads the fixed catalog.
+- **Held runs:** the simulator runs (audit-27/26, rendering-27/26) and reference-2 wait on the owner's Developer Tools
+  step (docs/release/owner-devtools-blocked-2026-12-22.md); their tasks stay open until they ran.
+
+## Phase 1: Setup
+
+- [ ] T-R04F02-001 Baseline before changes: `--name baseline-public-api -- python3 scripts/check_public_api.py`.
+  Research §0 is re-read: the pins and the helper names of `Round3RendererAuditTests`.
+
+## Phase 2: Foundational (the table)
+
+- [ ] T-R04F02-002 [P] Agent B writes the tests first, in `scripts/tests/test_renderer_requirements_round4.py`.
+  Fixture: a five-game mini-catalog with Round 4 ids. The tests assert:
+  - the rules produce the expected entries (base four per family; glow pair; stencil, instancing, depth texture);
+  - a clarified id missing from the catalog exits 2;
+  - an id whose design lacks the feature's word exits 2;
+  - `--check` passes on an equal file and fails with a `DIFF` line on an altered minimum;
+  - on the real catalog the output has 48 entries, and families and games equal the clarifications' lists.
+- [ ] T-R04F02-003 Agent B writes `scripts/renderer_requirements_round4.py`, per contracts/audit.md and data-model.md:
+  - "`minimum` whole ≥ 0";
+  - no `fallback`;
+  - families in catalog order of first appearance;
+  - games sorted by id.
+
+  Then the lead runs `--write`, adds the tool to `scripts/test_scripts.py` TOOLS, and runs
+  `--name table -- python3 scripts/renderer_requirements_round4.py --check` and `--name table-tests -- python3 -m
+  unittest discover -s scripts/tests -p test_renderer_requirements_round4.py`.
+
+## Phase 3: User Story 1 — Each Round 4 family knows its GPU features are offered (P1) 🎯
+
+- [ ] T-R04F02-004 [P] [US1] Agent A writes the tests first, in
+  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4RendererAuditTests.swift`, as pure cases with no
+  GL host:
+  - The decoder refuses each of these before any host exists (≥ 5 needed by SC-R04F02-006): an unknown schema, an
+    unknown family, an unknown feature, a negative minimum, a duplicate (family, feature), a foreign or `r03-` game, a
+    game under the wrong family, and a fallback on a passing entry.
+  - The tracked table decodes with 48 entries and lists all 25 Round 4 ids under their catalog families.
+  - The check maps `stencilBits`, `instancedDraw` and `depthTexture` from probe results: passed, failed(0), and
+    unanswered when unavailable.
+  - The Round 3 keys are mapped by reusing `Round3RendererAuditTests.check`.
+- [ ] T-R04F02-005 [US1] In the same file (agent A), on a fresh `RenderHost`:
+  - every entry is checked;
+  - each failure is printed with its family, feature, minimum and reported value;
+  - the test fails on any failed or unanswered entry (FR-R04F02-002, 003).
+- [ ] T-R04F02-006 [US1] Integration acceptance, held: `--name audit-27` and `--name audit-26`, each running
+  `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
+  --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/Round4RendererAuditTests
+  --only-testing VisualCoreRenderingTests/Round3RendererAuditTests`. Pass criteria:
+  - 48 of 48 entries on each runtime;
+  - Round 3 unchanged (SC-R04F02-001, 006, 007);
+  - each run-check record under 60 s for the class.
+
+## Phase 4: User Story 2 — The pinned toolchain is still the one the audits verified (P1)
+
+- [ ] T-R04F02-007 [P] [US2] Agent C writes the tests first, in `scripts/tests/test_check_renderer_pins.py` (existing
+  tests kept):
+  - without the option, an audit with 14 lines per runtime passes as before;
+  - `--probes-per-runtime 32` passes for 32 lines and fails for 31, naming the runtime and both counts;
+  - `--probes-per-runtime 0` exits 2.
+- [ ] T-R04F02-008 [US2] Agent C adds `--probes-per-runtime N` (default 14) to `scripts/check_renderer_pins.py`, with
+  its messages otherwise unchanged. The lead writes `docs/architecture/renderer-pins-round4.json` from research §0 and
+  runs:
+  - `--name pins -- python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json`
+    (0 differences);
+  - `--name pins-round3 -- python3 scripts/check_renderer_pins.py --pins
+    docs/architecture/renderer-pins-round3.json`, expected exit 1 with only the Xcode `DIFF`. This counterexample 3 is
+    recorded with its exit code read, not ticked as a pass;
+  - `--name pins-tests -- python3 -m unittest discover -s scripts/tests -p test_check_renderer_pins.py`
+    (SC-R04F02-002).
+
+## Phase 5: User Story 3 — Real GL frames prove the Round 4 features draw (P1)
+
+- [ ] T-R04F02-009 [US3] Agent A writes, in `Round4RendererAuditTests.swift`, the three raw-GL probes per
+  contracts/audit.md and plan "Numeric stability":
+  - `stencil` uses `GL_DEPTH24_STENCIL8`. The inside of the mask must be the draw colour and the outside the clear
+    colour; `GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE` must be ≥ 8.
+  - `instancing` draws 4 instances with divisor 1. The 4 quadrant centres must be the draw colour and the target
+    centre the clear colour.
+  - `depthTexture` uses `GL_DEPTH_COMPONENT24` with a second sampling pass. The centre's red byte must be 64 ± 2.
+
+  Common rules:
+  - GL objects are deleted in `defer`.
+  - Every probe is wrapped in Round 3's `withRetry`.
+  - The test runs the 32 probe parts by family (Round 3's four probes plus these three).
+  - Each passed part attaches its frame and prints its `PROBE` line through Round 3's `frame`.
+- [ ] T-R04F02-010 [US3] A forced-unavailable case: the stencil probe gets a stub report of 0 stencil bits. It reports
+  unavailable, writes no frame and prints no `PROBE` line (FR-R04F02-007, SC-R04F02-004).
+- [ ] T-R04F02-011 [US3] Integration acceptance, held: the audit-27 and audit-26 logs show 32 `PROBE` lines each
+  (SC-R04F02-003).
+
+## Phase 6: User Story 4 — Every shader the round starts from compiles on both runtimes (P2)
+
+- [ ] T-R04F02-012 [US4] Held: `--name rendering-27` and `--name rendering-26` run the full VisualCoreRendering package
+  tests, the shader compile tests included. The audit lists their counts (SC-R04F02-005).
+
+## Phase 7: User Story 5 — API compatible, the audit is the single record (P2)
+
+- [ ] T-R04F02-013 [US5] The lead writes `docs/architecture/renderer-audit-round4.md` (FR-R04F02-010). It holds:
+  - the pins and the table summary;
+  - per-runtime results and the `PROBE` lines copied from the logs;
+  - the shader test counts;
+  - the Round 3 Xcode difference;
+  - the framework findings with their fallbacks and the gap verdict;
+  - links to R03-F02 and R02-F02.
+
+  Then `--name audit-doc -- python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json
+  --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32` (SC-R04F02-008). The document is held
+  until the simulator logs exist.
+- [ ] T-R04F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` must show no baseline change
+  (SC-R04F02-007).
+
+## Phase 8: Regression, documentation and close
+
+- [ ] T-R04F02-015 Reference regression chunk 1 (`--name reference-1`).
+- [ ] T-R04F02-016 Reference regression chunk 2 (`--name reference-2`), held by the owner's Developer Tools step.
+- [ ] T-R04F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [ ] T-R04F02-018 Docs: an R04-F02 entry in `docs/automatedtesting.md` and README; then
+  `--name docs -- python3 scripts/validate_autocreator.py`.
+- [ ] T-R04F02-019 {device} After ImplementationLock-100: the requirement check and the probes on D1, D2 and D3. Their
+  device values go into the device campaign (evidence ids: the DEV1/DEV2/DEV3 rows of the round).
+- [ ] T-R04F02-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run catalog, and
+  seal and record the gate, or block it on the owner's Developer Tools step while simulator tasks stay open.
+
+## Dependencies and parallel work
+
+- **Order:** 001 → {002 (B), 004 (A), 007 (C)} → 003, 005, 008 → 009 → 010 → {006, 011, 012 held} → 013 →
+  014 … 018 → 020. Task 019 stays open.
+- **Parallel:** agents A, B and C touch disjoint files.
+- **MVP:** US1, US2 and US3.
+
+Coverage of the requirements:
+
+| Requirement | Tasks |
+|---|---|
+| FR-R04F02-001 | 002, 003 |
+| FR-R04F02-002 | 004, 005 |
+| FR-R04F02-003 | 005, 006 |
+| FR-R04F02-004 | 007, 008 |
+| FR-R04F02-005 | 009, 011 |
+| FR-R04F02-006 | 009 |
+| FR-R04F02-007 | 010 |
+| FR-R04F02-008 | 012 |
+| FR-R04F02-009 | 004 |
+| FR-R04F02-010 | 013 |
+| FR-R04F02-011 | 013 |
+| FR-R04F02-012 | 014, 015, 016 |
