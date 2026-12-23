@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests",
+  "elapsed_seconds": 6.169,
+  "exit_code": 0,
+  "finished": "2026-12-23T02:51:11+00:00",
+  "gate": "R03-G17-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-01.host-core-r3.log",
+  "log_sha256": "42ac3f3c75ba999d8e86e28877b3a9cf6ac806a0a5676dcfbcdc382efffcbddf",
+  "name": "host-core-r3",
+  "started": "2026-12-23T02:51:05+00:00",
+  "timed_out": false
+}

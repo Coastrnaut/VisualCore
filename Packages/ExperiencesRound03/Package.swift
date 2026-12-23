@@ -71,12 +71,24 @@ let package = Package(
         .library(name: "InterferenceOrchardCore", targets: ["InterferenceOrchardCore"]),
         // R03-G16-01: Color Vaults' rule kernel (integrated at X-R03-G16).
         .library(name: "ColorVaultsCore", targets: ["ColorVaultsCore"]),
+        // R03-G17-01: Photon Orchard's rule kernel (integrated at X-R03-G17).
+        .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G17-01: Photon Orchard's pure rule kernel on the shared hue ring, lattice axes and lattice step.
+        .target(name: "PhotonOrchardCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PhotonOrchard/Core"),
+        .testTarget(name: "PhotonOrchardCoreTests",
+                    dependencies: ["PhotonOrchardCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PhotonOrchard/CoreTests"),
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
