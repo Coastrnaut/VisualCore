@@ -88,8 +88,9 @@ The decisions below fix the rules; the clarify step may revisit any of them.
    1) of the one before; its first cell is the entry and its last the exit.
 2. **Gates repeat a loop.** The level has loop length L (2 … 8). A gate stands on route index k (1 … last; at most 6
    gates, distinct, in route order) and has a pattern of L slots, each open (1) or closed (0). The traveler at route
-   index i at tick t moves to i + 1 at tick t + 1 unless a gate stands on index i + 1 and its slot (t mod L) is
-   closed; then it waits at i. At the exit it stays. The pattern repeats for the whole run.
+   index i at tick t moves to i + 1 at tick t + 1 unless a gate stands on index i + 1 and its slot (t mod L), the
+   slot of the departure tick, is closed; then it waits at i. At the exit it stays. The pattern repeats for the whole
+   run.
 3. **Sentinels shuttle.** 1 … 3 sentinels each patrol a straight corridor: a pivot cell, an axis (0: along the row,
    1: along the column), an amplitude A (1 … 4), a start offset in −A … +A and a start direction ±1, inward at an end;
    every tick it steps by the shared triangle wave (`ShuttleStep`). Its whole corridor lies in the grid, and no two
@@ -112,6 +113,37 @@ The decisions below fix the rules; the clarify step may revisit any of them.
    traveler cannot arrive and finish the hold by the horizon. Constraint 1: the traveler is caught on the part of the
    run that is already fixed. On a full assignment the first violated constraint is nil exactly when the run is
    `escaped`.
+
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation; the
+counts were checked by the independent model of every pattern. Rendering, persistence, catalog, camera and gesture
+questions belong to R03-G20-03 … 08.
+
+- Q: Is a swap of the traveler and a sentinel between two ticks a contact, or only a shared cell at a tick? → A: Both
+  are contacts (decision 4, the shared `BodyContact.first` rule). A traveler and a sentinel on neighbouring cells that
+  step toward each other pass through each other without ever sharing a cell; a light cannot slip through a patrol.
+  Rejected: shared cells only, under which counterexample 1 would gain 2 escaping patterns; on the fixture it changes
+  nothing (4 escape either way).
+- Q: Does a contact during the hold catch the traveler, and one after the hold fail the run? → A: A contact up to and
+  including tick a + hold catches; a contact after it does not count, because the run ends `escaped` at that tick
+  (decision 5). Rejected: no hold (hold 0), under which counterexample 2 would gain 1 escaping pattern and the fixture
+  1,383; contacts over the whole horizon, under which counterexample 3 would have no solution.
+- Q: Which slot of a gate decides the move from tick t to tick t + 1: slot (t mod L) or slot ((t + 1) mod L)? → A:
+  Slot (t mod L), the slot of the tick the traveler departs from (decision 2), as Pendulum Timeglass reads its holds.
+  The other reading only rotates every pattern by one slot: the counts are equal on the fixture and all three
+  counterexamples, but every witness differs (the fixture's gate 0 would open in slot 0 instead of slot 3), so the
+  rule is fixed here and pinned by the tests.
+- Q: Do the gate patterns repeat for the whole run, or act only on the loop's first pass? → A: For the whole run
+  (decision 2): the loop is the clockwork the pitch names ("repeating gates"), and slot s acts at ticks s, s + L,
+  s + 2L, …. Rejected: first pass only, under which the fixture would have no escaping pattern (2,048 caught,
+  2,048 stranded).
+- Q: May a sentinel's corridor cover the entry or the exit cell? → A: Yes. Only a traveler and a sentinel on one cell
+  at tick 0 is refused (`startContact`); a corridor through the exit is the hold's whole challenge (the fixture's
+  sentinel 1 and counterexamples 2 and 3 patrol the exit), and a corridor through the entry catches a traveler that
+  waits there too long. Rejected: forbidding corridors on the entry and exit, which would remove the hold's meaning.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -253,6 +285,7 @@ Facts:
 - A sentinel whose corridor never touches the route, nor a cell next to the traveler's path, can never catch it.
 - A level with hold 0 is escaped at the arrival tick itself.
 - A gate on the exit delays the arrival like any other gate.
+- A sentinel corridor may cover the entry or the exit; only a shared cell at tick 0 is refused (`startContact`).
 
 ## Requirements *(mandatory)*
 
