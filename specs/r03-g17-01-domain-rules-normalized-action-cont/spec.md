@@ -71,12 +71,12 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lift candidates (decided at plan; proposal until built).** No shared type names the six axis directions of the
-    integer lattice (a unit step, its opposite, a fixed order), and no shared function steps a `GridPoint` one cell
-    along such a direction or tests it against a three-dimensional box of cells (`GridBox2` is two-dimensional,
-    `GridGraph` two-dimensional with four or eight neighbours). The plan's copy check of the sixteen round-three cores
-    and VisualCore decides whether these are lifted into VisualCoreMath, each with `///` docs, its own tests and its
-    lines in the API baseline.
+  - **Lifts (decided by the plan's copy check of 2026-12-23; proposal until built).** No shared type names the six
+    axis directions of the integer lattice, and no shared function steps a `GridPoint` one cell along such a
+    direction or tests it against a three-dimensional box of cells (`GridBox2` and `GridGraph` are two-dimensional).
+    Lifted into VisualCoreMath, each with `///` docs, its own tests and its lines in the API baseline:
+    `LatticeAxis` (`LatticeAxis.swift`: +x, +y, +z, −x, −y, −z with `unit`, `opposite`, `turned(by:)` and `name`)
+    and `GridPoint.stepped(along:)` with `GridPoint.isInside(size:)` (`GridPoint+Lattice.swift`).
 
 ## Product meaning
 
@@ -318,13 +318,14 @@ no setting solved. The tests pin the start and solution fingerprints and repeat 
   every object lies inside the lattice in a cell of its own.
 - **FR-R03G1701-002**: A level's canonical encoding MUST be deterministic (sorted keys, LF, integers only) through
   `CanonicalJSON`, and its fingerprint MUST be the `StableHash` SHA-256 of that encoding.
-- **FR-R03G1701-003**: Loading MUST refuse invalid data with a typed error conforming to `ReasonCodedError` and a
-  stable reason code `r3-g17.<code>` per case: `version`, `id`, `size`, `cells`, `emitters`, `prisms`, `pinned`,
-  `fruits`, `leaves`, `budget` and `startSolved` (11 codes; the plan's data model gives the rule of each). The id
-  check MUST use `CurriculumText.isSlug`.
+- **FR-R03G1701-003**: Loading MUST refuse invalid data with a typed error conforming to `ReasonCodedError` and a stable
+  reason code `r3-g17.<code>` per case, checked in this order: `version`, `id`, `size`, `emitters`, `prisms`, `pinned`,
+  `fruits`, `leaves`, `cells`, `budget` and `startSolved` (11 codes; the plan's data model gives the rule of each). The
+  id check MUST use `CurriculumText.isSlug`.
 - **FR-R03G1701-004**: Every hue MUST be a shared `HueStep` and every transfer its `adding(_:)`; every cell MUST be a
-  shared `GridPoint`; every prism turn MUST use the shared `RingTurns` on 6 steps; no second hue ring or ring
-  arithmetic is written, and any lattice helper a second game would copy is lifted into VisualCoreMath (plan).
+  shared `GridPoint`, stepped with the lifted `GridPoint.stepped(along:)` and bounded by `isInside(size:)`; every
+  direction MUST be the lifted `LatticeAxis` and every prism turn its `turned(by:)` (the shared `RingTurns` on 6
+  steps); no second hue ring, ring arithmetic or axis table is written.
 - **FR-R03G1701-005**: The orchard MUST follow decisions 1 … 4 exactly: a beam starts at its emitter's cell along its
   direction; it moves one cell at a time; at a prism its hue becomes (h + δ) mod 12 and its direction the prism's;
   it ends at the first fruit (arriving with its hue), or is lost on leaving the lattice, at a leaf, at an emitter or
@@ -479,6 +480,8 @@ must every beam end in a fruit of its hue):
   ring, no routing.
 - **Spectrum Garden (R03-G13):** lamps shine hues through panes to adjacent flowers, summed mod 12; here nothing is
   summed and each beam follows one route.
+- **Gradient Locksmith and Phase Prism (R03-G06, R03-G08):** wheels of painted sectors turned by spokes, and
+  phase dials of chambers; neither has a beam that travels, turns or ends in a fruit.
 - **Prism Symphony (R03-G03):** three hue waveforms combined into a target chord; no lattice or beams.
 - **Neon Mosaic Route (R03-G12):** one colour wave through every square, built by swapping tiles; no prism turns a
   beam.
@@ -492,8 +495,9 @@ must every beam end in a fruit of its hue):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `PhotonOrchard`).
-- The VisualCore API baseline (only lines of any lift the plan decides) and the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `PhotonOrchard`).
+- The VisualCore API baseline (only the `LatticeAxis` and `GridPoint` lattice lines added) and the documented-API
+  checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -509,9 +513,10 @@ must every beam end in a fruit of its hue):
 - `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/` (level, field, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any lift the plan decides in `Packages/VisualCore/Sources/VisualCoreMath/`, with its tests in
-  `Packages/VisualCore/Tests/VisualCoreMathTests/` and its lines in `docs/api/visualcore-public-api.txt`.
-- `.github/workflows/ci.yml`: a round-three host group gains `PhotonOrchard`.
+- `Packages/VisualCore/Sources/VisualCoreMath/LatticeAxis.swift` and `GridPoint+Lattice.swift`, with
+  `LatticeAxisTests.swift` and `GridPointLatticeTests.swift` in `Packages/VisualCore/Tests/VisualCoreMathTests/` and
+  their lines in `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `PhotonOrchard`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
