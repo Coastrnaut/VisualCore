@@ -45,23 +45,23 @@ public struct WavefrontWeaverError: Error, ReasonCodedError { public let code: C
 //       encoding (decode-only); reasonCode = "r3-g18.<code>"
 
 public struct WeaveState: Sendable, Hashable, Codable {
-    public let cells: [GridPoint]                              // one per source
+    public let positions: [GridPoint]                          // one per source
     public let phases: [Int]                                   // one per source, 0 … 11
-    public init(cells: [GridPoint], phases: [Int])
+    public init(positions: [GridPoint], phases: [Int])
     public var line: String                                    // "<x>,<y>,<z>p<φ>" per source joined by ";"
 }
-public struct CellReadout: Sendable, Hashable {
+public struct WeaveCellReadout: Sendable, Hashable {
     public let cell: GridPoint
     public let distances: [Int]                                // per source, manhattanDistance
     public let arrivals: [Int]                                 // per source, (waveNumber · d + φ) mod 12
     public let intensity: Int                                  // weightedSum over the cosine table, −32 … 32
     public let isNode: Bool                                    // every arrival 0
 }
-public enum MarkState: Sendable, Hashable { case lit, dark, burning, quiet }   // targets lit/dark;
+public enum WeaveMarkState: Sendable, Hashable { case lit, dark, burning, quiet }   // targets lit/dark;
                                                                              // forbidden burning/quiet
 public struct WavefrontReadout: Sendable, Equatable {
-    public let cells: [CellReadout]                            // in level.cells order
-    public let targets: [MarkState]; public let forbidden: [MarkState]
+    public let cells: [WeaveCellReadout]                       // in level.cells order
+    public let targets: [WeaveMarkState]; public let forbidden: [WeaveMarkState]
     public var nodes: [GridPoint]                              // node cells in cells order
 }
 public enum WeaveJudgement: Sendable, Hashable {
@@ -74,7 +74,7 @@ public enum WeaveMove: Sendable, Hashable, Codable {
 }
 public enum WavefrontWeaverField {
     public static let cosineTable: [Int]                       // CyclicProfile.cosineTable(steps: 12, scale: 8)!
-    public static func cell(_ level: WavefrontWeaverLevel, _ state: WeaveState, at cell: GridPoint) -> CellReadout
+    public static func cell(_ level: WavefrontWeaverLevel, _ state: WeaveState, at cell: GridPoint) -> WeaveCellReadout
     public static func readout(_ level: WavefrontWeaverLevel, _ state: WeaveState) -> WavefrontReadout
     public static func judge(_ level: WavefrontWeaverLevel, _ state: WeaveState) -> WeaveJudgement
                                                                // impossible on a certified level, before the field
@@ -155,7 +155,7 @@ phase is wrapped modulo 12 (`RingTurns.wrapped`), so −1 reads as 11. A distanc
 - `WeaveJudgement.canonicalText`: `woven`, `impossible` or `unwoven:<missing>:<burning>`, index lists joined by `,`
   (e.g. `unwoven:0,1,2:`).
 - `Outcome.canonicalText`: `open`, `failedCommit:<judgement canonicalText>`, `solved`, `impossible`.
-- `MarkState` text: `l`, `d`, `b`, `q`.
+- `WeaveMarkState` text: `l`, `d`, `b`, `q`.
 - `describe(target:)` names the target, its cell, whether it is a bright node and each source's arrival in twelfths;
   `describe(forbidden:)` likewise with "burning" or "quiet"; `describe(source:)` names the source, its cell, its phase
   in twelfths and whether it is anchored or locked. Colour is never needed.

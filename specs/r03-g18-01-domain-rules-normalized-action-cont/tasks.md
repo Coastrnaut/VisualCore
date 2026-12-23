@@ -263,6 +263,16 @@
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-016 and reference-2 wait).
 
+## Analyze amendments (2026-12-23)
+
+- I1: the generic public names `CellReadout` and `MarkState` became `WeaveCellReadout` and `WeaveMarkState` (contract,
+  plan, data model), as R03-G17-01's analyze prefixed generic names; `ActionRejected` stays per module as in five cores.
+- I2: `WeaveState.cells` became `WeaveState.positions`, so `cells` means only the level's lattice cells.
+- I3: FR-R03G1801-010 now says "free axis moves in `LatticeAxis` order", matching the contract's `moves`.
+- Stale assumptions to verify before execution: `travelIndex` is unused in VisualCore (T-004); the round-three group c
+  filter still ends in `|ColorVaults|PhotonOrchard` (T-017); Developer Tools still disabled (T-016); the shader
+  signature (expanding shells converging into nodes) is specified at R03-G18-04/05, not here.
+
 ## Dependencies and parallel work
 
 - Phase 1 → Phase 2 (agent A's lift) → Phases 3 … 6; T-016 … T-022 after every source task.

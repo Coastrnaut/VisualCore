@@ -31,8 +31,8 @@ decode-only; not one of the thirteen load codes).
 
 ## WeaveState
 
-`cells: [GridPoint]` and `phases: [Int]`, one each per source in stored order (anchored sources keep their start cell,
-locked sources their start phase). `line` is its canonical text: per source `<x>,<y>,<z>p<φ>` joined by `;`.
+`positions: [GridPoint]` and `phases: [Int]`, one each per source in stored order (anchored sources keep their
+start cell, locked sources their start phase). `line` is its canonical text: per source `<x>,<y>,<z>p<φ>` joined by `;`.
 
 ## WavefrontReadout
 

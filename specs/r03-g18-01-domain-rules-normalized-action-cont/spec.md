@@ -315,7 +315,8 @@ constraint form lets `ProductSearch` and `RefutationChecker` prove a level impos
 - **FR-R03G1801-009**: Play MUST provide undo and redo by snapshot (every source's cell and phase and the steps spent),
   and restart to the level's start, all restoring exact fingerprints.
 - **FR-R03G1801-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g18-wavefront-weaver`, moves (each
-  source's six axis moves, then its two turns, in source order) equal to the actions play accepts.
+  source's free axis moves in `LatticeAxis` order, then its two turns, in source order) equal to the actions play
+  accepts.
 - **FR-R03G1801-011**: A replay of an action list MUST reproduce the same state fingerprints on every platform; a
   SHA-256 over a fixed script's fingerprints MUST be pinned.
 - **FR-R03G1801-012**: The kernel MUST have no random source, wall clock, floating-point truth, UIKit, GL or shader

@@ -98,7 +98,7 @@ WavefrontWeaverCore
       ── validate → WavefrontWeaverError
   WeaveState (a cell and a phase per source)
   WavefrontWeaverField
-      cell(level, state, at:) → CellReadout
+      cell(level, state, at:) → WeaveCellReadout
           d = source.manhattanDistance(to: cell); a = wrapped(travelIndex(12/λ, d, φ), 12)
           intensity = weightedSum(cosineTable, 1s, arrivals); node = every a == 0
       readout / judge / physicalJudge        woven | unwoven(missing:burning:) | impossible
