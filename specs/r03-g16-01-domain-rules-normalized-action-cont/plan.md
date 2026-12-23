@@ -73,7 +73,7 @@ S8).
 | IV Host-testable, test-first | Arc, pairs and independent field tests come first. | PASS |
 | V Implementation before devices | No device items. | PASS |
 | VI Evidence over assertion | Pins on 3 platforms; every counterexample re-enumerated in the tests. | PASS |
-| VII Native, accessible UI | No UI; every chamber and gate is text-describable with glyphs, never colour alone. | PASS |
+| VII Native, accessible UI | No UI; every chamber and gate is text-describable, glyphs not colour. | PASS |
 | VIII Public APIs, privacy | Pure Swift. | PASS |
 | IX Bounded untrusted input | Every limit validated on load; the field sees only checked levels. | PASS |
 | X Licensing and provenance | Original rules from the archived design. | PASS |
