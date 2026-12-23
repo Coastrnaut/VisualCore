@@ -50,9 +50,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1601-001 Baseline: record the last VisualCore host-full run (`R03-G15-01.baseline-host`, exit 0, started
+- [X] T-R03G1601-001 Baseline: record the last VisualCore host-full run (`R03-G15-01.baseline-host`, exit 0, started
   01:08:40 UTC on 2026-12-23) against the last change of `Packages/VisualCore` with `git log` (362ffcbe7, 00:53:00 UTC,
-  before that run); no baseline rerun on an unchanged source tree.
+  before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 362ffcbe7 (00:53:00 UTC) before R03-G15-01.baseline-host exit 0 (started 01:08:40 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `ColorVaultsCore`, the target `ColorVaultsCore` (path `ColorVaults/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `ColorVaultsCoreTests` (path `ColorVaults/CoreTests`), with an
