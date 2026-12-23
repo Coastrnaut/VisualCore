@@ -2,7 +2,7 @@
  "schema": 1,
  "name": "VisualCore unified-app migration ledger (ADR-0009)",
  "created": "2026-11-12T02:54:10+00:00",
- "updated": "2026-12-23T09:50:33+00:00",
+ "updated": "2026-12-23T14:37:09+00:00",
  "rules": [
   "Only scripts/migration_ledger.py writes this file.",
   "The legacy ledger .autonomy/state.json is never reset or rewritten by the migration; its passed gates stay passed.",
@@ -715,7 +715,7 @@
   {"id":"R03-G25-10","kind":"game-feature","title":"Geode Locksmith: Implementation lock and device-ready production packaging","depends":["R03-G25-09"],"status":"pending","attempts":[],"experience":"R03-G25","spec_dir":"specs/r03-g25-10-implementation-lock-and-device-read"},
   {"id":"X-R03-G25","kind":"experience","title":"Geode Locksmith complete in the unified app (simulator-verified)","depends":["R03-G25-10","UA-F05","UA-F06","UA-F09","UA-F08"],"status":"pending","attempts":[],"experience":"r03-g25.geode-locksmith","tier":"premium"},
   {"id":"R04-F01","kind":"shared-round-feature","title":"Round boundary preflight, source provenance and prior-device exit","depends":["UA-F02","UA-F08"],"status":"superseded","attempts":[],"spec_dir":"specs/r04-f01-round-boundary-preflight-source-pro","superseded_by":["UA-F00"]},
-  {"id":"R04-F02","kind":"shared-round-feature","title":"GL ES / ANGLE compatibility and renderer API audit","depends":["UA-F02","UA-F08","R04-F01"],"status":"pending","attempts":[],"spec_dir":"specs/r04-f02-gl-es-angle-compatibility-and-rende"},
+  {"id":"R04-F02","kind":"shared-round-feature","title":"GL ES / ANGLE compatibility and renderer API audit","depends":["UA-F02","UA-F08","R04-F01"],"status":"blocked","attempts":[{"at":"2026-12-23T14:37:09+00:00","result":"blocked","reason":"BLOCKED_OWNER_ACTION: Developer Tools access is disabled on this Mac (DevToolsSecurity -status: disabled, 2026-12-23); the host part is converged (48-entry table generated from the catalog with 16 tests, Round 4 pins 0 differences on Xcode 27.3, Round 3 record's Xcode difference recorded via --expect-diff, pin-check tests 27, Round4RendererAuditTests compiles for the iOS Simulator, public API unchanged, reference-1, script tests, docs, catalog green) and the iOS 27.2/26.5 simulator runs (T-R04F02-004/005/006/009/010/011/012), the audit document (T-013) and reference-2 (T-016) wait. Owner steps: docs/release/owner-devtools-blocked-2026-12-22.md"}],"spec_dir":"specs/r04-f02-gl-es-angle-compatibility-and-rende"},
   {"id":"R04-F03","kind":"shared-round-feature","title":"Mathematical kernels and bounded numeric solvers","depends":["UA-F02","UA-F08","R04-F02"],"status":"pending","attempts":[],"spec_dir":"specs/r04-f03-mathematical-kernels-and-bounded-nu"},
   {"id":"R04-F04","kind":"shared-round-feature","title":"Procedural surface, ribbon and shape compiler improvements","depends":["UA-F02","UA-F08","R04-F03"],"status":"pending","attempts":[],"spec_dir":"specs/r04-f04-procedural-surface-ribbon-and-shape"},
   {"id":"R04-F05","kind":"shared-round-feature","title":"Shader variant compilation and emissive pass","depends":["UA-F02","UA-F08","R04-F04"],"status":"pending","attempts":[],"spec_dir":"specs/r04-f05-shader-variant-compilation-and-emis"},
