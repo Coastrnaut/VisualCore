@@ -74,28 +74,28 @@
 
 ## Phase 2: Foundational — the shared axis type and lattice step (blocks every story)
 
-- [ ] T-R03G1701-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeAxisTests.swift`
+- [X] T-R03G1701-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeAxisTests.swift`
   (agent A, Swift Testing): the six cases have raw values 0 … 5 in the order +x, +y, +z, −x, −y, −z; `unit` equals the
   literal triples (1,0,0) (0,1,0) (0,0,1) (−1,0,0) (0,−1,0) (0,0,−1); `opposite` is (r + 3) mod 6 and its unit the
   negated unit; `opposite.opposite` is the axis; `turned(by: +1)` of −z is +x and `turned(by: −1)` of +x is −z;
   `turned(by: d)` equals ((r + d) mod 6 + 6) mod 6 computed in the test for every axis and d in −13 … 13; `name` is
-  `+x` `+y` `+z` `-x` `-y` `-z`; `Codable` encodes the raw value.
-- [ ] T-R03G1701-004 [P] Write tests first in
+  `+x` `+y` `+z` `-x` `-y` `-z`; `Codable` encodes the raw value. — Verified 2026-12-23: LatticeAxisTests (raw values, units, opposite, turned for d −13…13 by its own modulo, names, Codable) pass in R03-G17-01.host-math exit 0 (11 tests in 2 suites)
+- [X] T-R03G1701-004 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/GridPointLatticeTests.swift` (agent A): `stepped(along:)` equals the
   point plus the axis unit for every point of −1 … 5 cubed and every axis; it is nil for (Int.max, 0, 0) along +x,
   (0, Int.min, 0) along −y and (0, 0, Int.max) along +z and not nil the other way; `isInside(size:)` equals
   0 ≤ x < sx ∧ 0 ≤ y < sy ∧ 0 ≤ z < sz computed in the test for every point of −1 … 5 cubed and sizes 0 … 5 cubed
   (false for every size with a side ≤ 0); 100 seeded walks of 20 steps (linear congruential sequence, seed 1) inside a
-  5 × 5 × 5 box agree with the plain evaluation.
-- [ ] T-R03G1701-005 Write `Packages/VisualCore/Sources/VisualCoreMath/LatticeAxis.swift` and
+  5 × 5 × 5 box agree with the plain evaluation. — Verified 2026-12-23: GridPointLatticeTests (2,058 steps, overflow nil cases, 74,088 box tests, 100 seeded walks of 20 steps) pass in R03-G17-01.host-math exit 0
+- [X] T-R03G1701-005 Write `Packages/VisualCore/Sources/VisualCoreMath/LatticeAxis.swift` and
   `GridPoint+Lattice.swift` (agent A) following the contract, every declaration with `///` docs giving range, cost and
   determinism; integers only; `turned(by:)` through `RingTurns.stepped(_:direction:count: 6)`; `stepped(along:)`
   through `addingReportingOverflow`; no import beyond the module. Check first that the names `LatticeAxis`,
   `stepped(along:)` and `isInside(size:)` are unused in VisualCore. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter 'LatticeAxisTests|GridPointLatticeTests'`.
-- [ ] T-R03G1701-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --package-path Packages/VisualCore --filter 'LatticeAxisTests|GridPointLatticeTests'`. — Verified 2026-12-23: LatticeAxis.swift and GridPoint+Lattice.swift installed (names unused before; turned through RingTurns.stepped, step through addingReportingOverflow); R03-G17-01.host-math exit 0
+- [X] T-R03G1701-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `LatticeAxis` and the two `GridPoint` functions) and add
-  their rows and a paragraph to `Packages/VisualCore/README.md`.
+  their rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-23: API baseline +6 lines (LatticeAxis and its members, GridPoint.stepped(along:), isInside(size:)); R03-G17-01.api exit 0; Packages/VisualCore/README.md row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned orchard (P1) 🎯
 

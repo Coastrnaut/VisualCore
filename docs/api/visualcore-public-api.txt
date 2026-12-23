@@ -1976,6 +1976,7 @@ VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum IntervalModes
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
+VisualCoreMath | enum | public enum LatticeAxis: Int, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
 VisualCoreMath | enum | public enum LookConstant: Sendable, Equatable
 VisualCoreMath | enum | public enum LookEncoding
@@ -2042,6 +2043,7 @@ VisualCoreMath | func | public func intersect(triangle a: Vec3, _ b: Vec3, _ c: 
 VisualCoreMath | func | public func isConnected(_ cells: Set<Int>) -> Bool
 VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
+VisualCoreMath | func | public func isInside(size: GridPoint) -> Bool
 VisualCoreMath | func | public func isOnArc(from start: HueStep, width: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
 VisualCoreMath | func | public func manhattanDistance(to other: GridPoint) -> Int?
@@ -2085,12 +2087,14 @@ VisualCoreMath | func | public func signedDistance(_ p: Vec3) -> Double
 VisualCoreMath | func | public func slerp(_ to: Quat, _ t: Double) -> Quat
 VisualCoreMath | func | public func state(at time: Double) -> OrbitState
 VisualCoreMath | func | public func state(at time: Double) -> State
+VisualCoreMath | func | public func stepped(along axis: LatticeAxis) -> GridPoint?
 VisualCoreMath | func | public func steps(root: HueStep) -> [HueStep]
 VisualCoreMath | func | public func sway(limits: ComfortLimits) -> Double
 VisualCoreMath | func | public func terms(tick: Int, drift: Int) -> [Harmonic]
 VisualCoreMath | func | public func time(atTick k: Int) -> Double
 VisualCoreMath | func | public func timesI(power: Int) -> GaussianInt
 VisualCoreMath | func | public func turned(_ offsets: [Int], node: Int, by turns: Int, moduli: [Int]) -> [Int]
+VisualCoreMath | func | public func turned(by direction: Int) -> LatticeAxis
 VisualCoreMath | func | public func view() -> Mat4
 VisualCoreMath | func | public func viewProjection(aspect: Double) -> Mat4
 VisualCoreMath | func | public func viewport(size: Vec2) -> PlaneViewport
@@ -2570,6 +2574,7 @@ VisualCoreMath | var | public var normSquared: Int
 VisualCoreMath | var | public var normalized: Quat
 VisualCoreMath | var | public var normalized: Vec2
 VisualCoreMath | var | public var normalized: Vec3
+VisualCoreMath | var | public var opposite: LatticeAxis
 VisualCoreMath | var | public var orbit: OrbitBounds
 VisualCoreMath | var | public var order: Int
 VisualCoreMath | var | public var origin: Vec3
@@ -2597,6 +2602,7 @@ VisualCoreMath | var | public var targetRadius: Double
 VisualCoreMath | var | public var targetSpeed: Double
 VisualCoreMath | var | public var text: String
 VisualCoreMath | var | public var time: Double
+VisualCoreMath | var | public var unit: GridPoint
 VisualCoreMath | var | public var up: Vec3
 VisualCoreMath | var | public var vector: Vec3
 VisualCoreMath | var | public var vertices: [RationalPoint]
