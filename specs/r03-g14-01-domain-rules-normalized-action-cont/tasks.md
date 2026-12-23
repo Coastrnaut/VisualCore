@@ -221,8 +221,8 @@
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
 - [X] T-R03G1401-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
   and the README (the R03-G14 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: docs/automatedtesting.md entry (fourteenth core target), README row R03-G14 and package list, VisualCore README paragraph; docs check below
-- [ ] T-R03G1401-022 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
-  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
+- [X] T-R03G1401-022 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
+  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-22: R03-G14-01.script-tests-a, -b and -c exit 0, run alone
 - [ ] T-R03G1401-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
 
