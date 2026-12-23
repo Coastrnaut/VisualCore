@@ -59,29 +59,29 @@
 
 ## Phase 2: Foundational — the shared weighted sum and Manhattan distance (blocks every story)
 
-- [ ] T-R03G1501-003 [P] Write tests first in
+- [X] T-R03G1501-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileWeightedSumTests.swift` (agent A, Swift Testing):
   `CyclicProfile.weightedSum(table:weights:indices:)` equals a plain loop written in the test (its own
   `((i % n) + n) % n`, not `RingTurns`) for the 24-step scale-16 table at the fixture's start (spot 0: weights 1, 3, 2,
   indices 2 · 5 + 6, 2 · 7 + 8, 2 · 3 + 16 = 16, 22, 22 give 62), for negative indices and indices beyond n, and for 200
   term lists of 0 … 4 terms from the linear congruential sequence (seed 1) over tables of 1 … 48 entries; no terms give
   0; an empty table, lists of unequal length and an `Int.max` weight times 2 (overflow) give nil; the result equals
-  `CyclicProfile.harmonicSum`'s sample x when the indices are fᵢ · x + oᵢ (the two shared functions agree).
-- [ ] T-R03G1501-004 [P] Write tests first in
+  `CyclicProfile.harmonicSum`'s sample x when the indices are fᵢ · x + oᵢ (the two shared functions agree). — Verified 2026-12-23: R03-G15-01.host-math exit 0 (CyclicProfileWeightedSumTests and GridPointDistanceTests)
+- [X] T-R03G1501-004 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/GridPointDistanceTests.swift` (agent A): `manhattanDistance(to:)`
   equals |Δx| + |Δy| + |Δz| computed in the test for fixed points (the fixture's 12 emitter-spot pairs: 5, 7, 3; 3, 5,
   3; 6, 2, 6; 2, 4, 4) and 300 pairs from the linear congruential sequence (seed 1) in −10⁶ … 10⁶; it is symmetric,
   0 exactly for equal points and obeys the triangle inequality on those pairs; points `Int.min` and `Int.max` apart on
-  one axis give nil.
-- [ ] T-R03G1501-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+WeightedSum.swift` and
+  one axis give nil. — Verified 2026-12-23: R03-G15-01.host-math exit 0 (CyclicProfileWeightedSumTests and GridPointDistanceTests)
+- [X] T-R03G1501-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+WeightedSum.swift` and
   `GridPoint+Distance.swift` (agent A) following the contract, every declaration with `///` docs giving range, cost
   and determinism; integers only; overflow through `multipliedReportingOverflow`, `addingReportingOverflow` and
   `subtractingReportingOverflow`; indices through `RingTurns.wrapped`; no import beyond the module. Check first that
   the names `weightedSum` and `manhattanDistance` are unused in VisualCore. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter 'CyclicProfileWeightedSumTests|GridPointDistanceTests'`.
-- [ ] T-R03G1501-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --package-path Packages/VisualCore --filter 'CyclicProfileWeightedSumTests|GridPointDistanceTests'`. — Verified 2026-12-23: R03-G15-01.host-math exit 0 (CyclicProfileWeightedSumTests and GridPointDistanceTests)
+- [X] T-R03G1501-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `weightedSum` and `manhattanDistance`) and add their
-  rows and a paragraph to `Packages/VisualCore/README.md`.
+  rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-23: baseline +2 lines (weightedSum, manhattanDistance) only; R03-G15-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned orchard (P1) 🎯
 

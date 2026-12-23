@@ -2042,6 +2042,7 @@ VisualCoreMath | func | public func isConnected(_ cells: Set<Int>) -> Bool
 VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
+VisualCoreMath | func | public func manhattanDistance(to other: GridPoint) -> Int?
 VisualCoreMath | func | public func meanAnomaly(at time: Double) -> Double
 VisualCoreMath | func | public func meetsSegment(from: (x: Int, y: Int), to: (x: Int, y: Int)) -> Bool?
 VisualCoreMath | func | public func minimumDistance(for camera: OrbitCamera) -> Double
@@ -2219,6 +2220,7 @@ VisualCoreMath | func | public static func trueAnomaly(eccentricAnomaly bigE: Do
 VisualCoreMath | func | public static func trueAnomaly(hyperbolicAnomaly h: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func vector(_ value: SIMD3<Double>) -> String
 VisualCoreMath | func | public static func verdict(distanceSquared: Double, radius: Double,
+VisualCoreMath | func | public static func weightedSum(table: [Int], weights: [Int], indices: [Int]) -> Int?
 VisualCoreMath | func | public static func wrapped(_ value: Int, count: Int) -> Int
 VisualCoreMath | func | public static func wrapped(_ x: Double, modulus: Double) throws(NumericError) -> Double
 VisualCoreMath | init | public init(_ a: Vec2, _ b: Vec2)
