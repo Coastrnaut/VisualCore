@@ -54,9 +54,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1901-001 Baseline: record the last VisualCore host-full run (`R03-G18-01.baseline-host`, exit 0) against
+- [X] T-R03G1901-001 Baseline: record the last VisualCore host-full run (`R03-G18-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G18-01 lift, 6c5ad1dfe); no baseline rerun on an
-  unchanged source tree.
+  unchanged source tree. — Verified 2026-12-23: last VisualCore host-full run R03-G18-01.baseline-host exit 0 (finished 2026-12-23T03:47Z) is later than the last Packages/VisualCore change 6c5ad1dfe; no rerun on the unchanged tree
 - [ ] T-R03G1901-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PendulumTimeglassCore`, the target `PendulumTimeglassCore` (path `PendulumTimeglass/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `PendulumTimeglassCoreTests` (path
