@@ -55,30 +55,30 @@
 
 ## Phase 2: Foundational — the shared summed profile and descent (blocks every story)
 
-- [ ] T-R03G1401-003 [P] Write tests first in
+- [X] T-R03G1401-003 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileHarmonicSumTests.swift` (agent A, Swift Testing):
   `CyclicProfile.harmonicSum(table:amplitudes:frequencies:offsets:)` equals a plain loop written in the test (its own
   `((i % n) + n) % n`, not `RingTurns`) for the 24-step scale-16 table with the fixture's start patches (heights 72,
   12, −40, −59, −54, −47, −56, −63, −46, 5, 64, 92, 72, 20, −24, −37, −26, −17, −24, −33, −18, 27, 80, 100), for
   negative offsets (Polar Waveglass's −twist form) and for 200 term lists of 1 … 4 terms from the linear congruential
   sequence (seed 1) over tables of 3 … 48 entries; no terms give n zeros; an empty table, lists of unequal length and
-  an `Int.max` amplitude (overflow) give nil.
-- [ ] T-R03G1401-004 [P] Write tests first in
+  an `Int.max` amplitude (overflow) give nil. — Verified 2026-12-22: CyclicProfileHarmonicSumTests (fixture heights, negative offsets, 200 LCG term lists vs a plain loop, nil cases) in R03-G14-01.host-math exit 0 (14 tests in 2 suites passed)
+- [X] T-R03G1401-004 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileDescentTests.swift` (agent A): `CyclicProfile.descent`
   equals a brute-force walk written in the test on fixed profiles and 300 profiles of 3 … 48 values from the linear
   congruential sequence (seed 1), every start: a flat or higher pair of neighbours rests at once (path = [start]); one
   lower and one equal neighbour moves to the lower; two lower neighbours by different amounts take the lower; equal
   drops stop with `teeters` true; a descent wraps past index 0 and past n − 1; every step strictly lowers the value and
-  the path has at most n entries; `rest == path.last`; fewer than 3 values or a start of −1 or n give nil.
-- [ ] T-R03G1401-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Harmonics.swift` and
+  the path has at most n entries; `rest == path.last`; fewer than 3 values or a start of −1 or n give nil. — Verified 2026-12-22: CyclicProfileDescentTests (every rule, wraps, extremes, both Surface Sonata cases, 300 LCG profiles at every start vs brute force) in R03-G14-01.host-math exit 0
+- [X] T-R03G1401-005 Write `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Harmonics.swift` and
   `CyclicProfile+Descent.swift` (agent A) following the contract, every declaration with `///` docs giving range,
   cost and determinism; integers only; overflow through `multipliedReportingOverflow` and `addingReportingOverflow`;
   indices through `RingTurns.wrapped`; no import beyond the module. Check first that the names `harmonicSum`,
   `descent` and `CyclicDescent` are unused in VisualCore. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter 'CyclicProfileHarmonicSumTests|CyclicProfileDescentTests'`.
-- [ ] T-R03G1401-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/VisualCore --filter 'CyclicProfileHarmonicSumTests|CyclicProfileDescentTests'`. — Verified 2026-12-22: R03-G14-01.host-math exit 0 (14 tests in 2 suites); names unused before; overflow-reporting arithmetic, RingTurns.wrapped, no import beyond the module
+- [X] T-R03G1401-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `harmonicSum`, `descent`, `CyclicDescent` and its
-  members) and add their rows and a paragraph to `Packages/VisualCore/README.md`.
+  members) and add their rows and a paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-22: baseline +6 lines (harmonicSum, descent, CyclicDescent and its members) only; R03-G14-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned membrane (P1) 🎯
 

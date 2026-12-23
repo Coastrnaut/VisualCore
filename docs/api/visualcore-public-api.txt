@@ -2143,6 +2143,7 @@ VisualCoreMath | func | public static func couple(_ a: GaussianInt, _ b: Gaussia
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func crests(_ values: [Int]) -> [Int]
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
+VisualCoreMath | func | public static func descent(_ values: [Int], from start: Int) -> CyclicDescent?
 VisualCoreMath | func | public static func digest(_ lines: [String]) -> String
 VisualCoreMath | func | public static func distance(from: Int, to: Int, count: Int) -> Int
 VisualCoreMath | func | public static func distance(from: [Int], to: [Int]) -> Int
@@ -2158,6 +2159,7 @@ VisualCoreMath | func | public static func firstNonFinite(_ fields: [(String, Do
 VisualCoreMath | func | public static func firstOutOfRange(_ fields: [(String, Double, ClosedRange<Double>)])
 VisualCoreMath | func | public static func firstRefusal(_ fields: [(String, Double, ClosedRange<Double>)])
 VisualCoreMath | func | public static func framing(width: Double, center: Vec2, size: Vec2) -> PlaneViewport
+VisualCoreMath | func | public static func harmonicSum(table: [Int], amplitudes: [Int], frequencies: [Int], offsets: [Int]) -> [Int]?
 VisualCoreMath | func | public static func hash11(_ p: Float) -> Float
 VisualCoreMath | func | public static func hash21(_ x: Float, _ y: Float) -> Float
 VisualCoreMath | func | public static func hash22(_ x: Float, _ y: Float) -> (Float, Float)
@@ -2339,6 +2341,7 @@ VisualCoreMath | let | public let occluderAngularRadius: Double
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
 VisualCoreMath | let | public let parents: [Int?]
+VisualCoreMath | let | public let path: [Int]
 VisualCoreMath | let | public let periapsisDistance: Double
 VisualCoreMath | let | public let phase: Int
 VisualCoreMath | let | public let phase: Int32
@@ -2372,6 +2375,7 @@ VisualCoreMath | let | public let startTime: Double
 VisualCoreMath | let | public let step: Double
 VisualCoreMath | let | public let stopIndex: Int
 VisualCoreMath | let | public let stops: [Stop]
+VisualCoreMath | let | public let teeters: Bool
 VisualCoreMath | let | public let tick: Int64
 VisualCoreMath | let | public let time: Double
 VisualCoreMath | let | public let timeOfPeriapsis: Double
@@ -2457,6 +2461,7 @@ VisualCoreMath | struct | public struct CourseCapsule: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseSphere: Sendable, Hashable
+VisualCoreMath | struct | public struct CyclicDescent: Sendable, Hashable
 VisualCoreMath | struct | public struct CyclicOrderMatch: Sendable, Hashable
 VisualCoreMath | struct | public struct DialTurn: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct DriveTree: Sendable, Hashable
@@ -2575,6 +2580,7 @@ VisualCoreMath | var | public var pointGroupImages: Int
 VisualCoreMath | var | public var radius: Double
 VisualCoreMath | var | public var re: Int
 VisualCoreMath | var | public var reasonCode: String
+VisualCoreMath | var | public var rest: Int
 VisualCoreMath | var | public var right: Vec3
 VisualCoreMath | var | public var rotation: Double
 VisualCoreMath | var | public var semiMajorAxis: Double?

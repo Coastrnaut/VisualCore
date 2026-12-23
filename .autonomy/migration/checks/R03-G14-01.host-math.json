@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CyclicProfileHarmonicSumTests|CyclicProfileDescentTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CyclicProfileHarmonicSumTests|CyclicProfileDescentTests'",
+  "elapsed_seconds": 17.405,
+  "exit_code": 0,
+  "finished": "2026-12-23T00:11:56+00:00",
+  "gate": "R03-G14-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-01.host-math.log",
+  "log_sha256": "73b753ce31561a5d95034294fba5f8208f772cd3d98b7793d47a1d3ef044e43e",
+  "name": "host-math",
+  "started": "2026-12-23T00:11:39+00:00",
+  "timed_out": false
+}
