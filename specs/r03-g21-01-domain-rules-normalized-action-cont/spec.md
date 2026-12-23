@@ -61,8 +61,8 @@ Canonical overrides:
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable states; the source's "cycle
     memoization" is its visited set), `SnapshotHistory` (undo and redo), `CurriculumText.isSlug` and
     `canonicalInteger` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - Whether a further helper is lifted is decided by the plan's copy check of VisualCore and the twenty round-three
-    cores (proposal: none, so VisualCore is unchanged).
+  - No further helper is lifted: the plan's copy check of VisualCore and the twenty round-three cores found none that
+    a second game would copy (research S1), so VisualCore is unchanged.
 
 ## Product meaning
 
@@ -279,8 +279,9 @@ link from flower 1 to flower 2 with nudge 1; loop 6 with the start loop `0,1,0,1
 - **FR-R03G2101-004**: The run MUST grow every flower by decision 3 and process blooms and pollen by decision 4, with
   the slot of each transition by decision 2.
 - **FR-R03G2101-005**: Lone blooms and wilting MUST follow decision 5, and the sync and hold decision 6.
-- **FR-R03G2101-006**: The readout MUST give, per tick, every flower's phase, the flowers that bloomed (in bloom
-  order) and every flower's lone-bloom count, and the judgement, with a stable hash of that readout.
+- **FR-R03G2101-006**: The readout MUST give, for every tick 0 … horizon whatever the judgement, every flower's
+  phase, the flowers that bloomed (in bloom order) and every flower's lone-bloom count, and the judgement, with a
+  stable hash of that readout.
 - **FR-R03G2101-007**: The win predicate MUST be `synced(T)` exactly by decision 6; the failure judgements MUST be
   `wilted(tick, flower)`, `unsynced` and, on a certified level at commit, `impossible`.
 - **FR-R03G2101-008**: Actions MUST be normalized into `PhaseGardenAction` (set gust, undo, redo, restart, commit)
@@ -331,7 +332,7 @@ link from flower 1 to flower 2 with nudge 1; loop 6 with the start loop `0,1,0,1
   its chain of fingerprints is pinned.
 - **SC-R03G2101-004**: The readouts and judgements of at least 8 fixed loops equal an independent evaluation written
   in the tests, covering every judgement kind (synced, wilted by a lone bloom, wilted during the hold, unsynced by a
-  late sync, unsynced by the horizon, impossible).
+  late sync, unsynced by the horizon, impossible; the fixed level `r03-g21-tight` shows the first five).
 - **SC-R03G2101-005**: Undo and restart restore the exact earlier fingerprints in 100% of a fixed set of at least 10
   cases.
 - **SC-R03G2101-006**: `PuzzleValidator.certify` reports `valid` with shortest 3 on the fixture.
@@ -412,9 +413,9 @@ in one instant):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `PhaseGarden`).
-- The VisualCore API baseline is unchanged unless the plan lifts a helper, and the documented-API checks pass.
-- A reference regression is needed only if VisualCore changes.
+- CI runs the new target (round-three host group c gains `PhaseGarden`).
+- The VisualCore API baseline is unchanged (no lift, research S1) and the documented-API checks pass.
+- No reference regression is needed: VisualCore does not change.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
@@ -429,7 +430,7 @@ in one instant):
 - `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/PhaseGarden/CoreTests/` (level, run, play, puzzle, the three counterexamples,
   the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host group gains `PhaseGarden`.
+- `.github/workflows/ci.yml`: round-three host group c gains `PhaseGarden`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions

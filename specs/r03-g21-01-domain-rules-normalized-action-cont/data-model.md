@@ -77,7 +77,7 @@ level passes validation in the model; no start syncs.
 | `r03-g21-quad` | 12,7,9,6 | 4,2,1,4 | 1,2,0,1 | (0,1,1) (0,2,2) |
 | `r03-g21-locked` | 7,8,5 | 5,6,3 | 0,0,0 | (0,2,3) (2,0,3) |
 | `r03-g21-wide` | 12,11,10,9 | 0,3,6,8 | 6,6,6,6 | (0,1,1) (1,2,2) (2,3,3) (3,0,1) |
-| `r03-g21-tight` | 8,9 | 0,7 | 0,2 | (1,0,1) |
+| `r03-g21-tight` | 7,6 | 0,2 | 1,1 | (1,0,1) |
 
 | Id | Loop | Start | Locked | Hold | Horizon | Budget | Loops / syncing | Start judgement |
 |---|---|---|---|---|---|---|---|---|
@@ -90,9 +90,12 @@ level passes validation in the model; no start syncs.
 | `r03-g21-quad` | 4 | 1103 | — | 2 | 48 | 8 | 625 / 9 | wilted:5:2 |
 | `r03-g21-locked` | 5 | 22102 | 1, 3 | 2 | 40 | 6 | 64 / 16 | wilted:1:1 |
 | `r03-g21-wide` | 8 | 00000000 | — | 6 | 120 | 40 | 390,625 | wilted:43:3 |
-| `r03-g21-tight` | 2 | 01 | — | 0 | 12 | 1 | 9 / 2 | wilted:5:0 |
+| `r03-g21-tight` | 3 | 102 | — | 4 | 9 | 1 | 27 / 5 | wilted:8:1 |
 
 - Nearest syncing loops: fx-small `020202` (3 edits, 6 sequences); cx-cascade `22` (2, 2); pair `220` and `222`
   (2 each); trio `1110` (2, 2 sequences); quad `0202`, `2002`, `2200` (3 each, 6 sequences); locked `02102` (1 edit);
-  tight `20` (synced:7) and `22` (synced:6), both 2 edits away, beyond its budget of 1.
+  tight `100` and `101` (synced:4, 1 edit each).
+- `r03-g21-tight` shows every judgement kind: `100` synced:4; `002` wilted before any sync; `222` syncs at tick 5
+  and wilts in the hold (wilted:8:1); `112` syncs at tick 8, too late for the hold of 4 (unsynced); `000` never
+  syncs by the horizon (unsynced).
 - `r03-g21-wide` has no judgement digest (390,625 loops).

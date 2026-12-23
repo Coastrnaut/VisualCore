@@ -48,7 +48,7 @@ same day (S7). Decisions follow the spec's decisions 1 … 8 and its five clarif
 - **Rationale:** the run up to t* is the same in every completion; any later sync comes at T ≥ t* + 1. The model
   checked agreement with brute force on every full assignment and soundness on every prefix of nine levels (all but
   `r03-g21-wide`): the fixture (6 variables, 68 solutions), the counterexamples (2, 2 and 2 variables; 1, 0 and 0
-  solutions), pair (2), trio (3), quad (9), locked (16) and tight (2). The `ProductSearch` work counts are read from
+  solutions), pair (2), trio (3), quad (9), locked (16) and tight (5). The `ProductSearch` work counts are read from
   the first host run, not predicted.
 
 ## S5. Certification
@@ -86,7 +86,7 @@ canonical bytes, readout, digest, constraint form, BFS). Predicted before the fi
 | fingerprint `r03-g21-quad` | `3c8dae8f433ec6e8abdcf4171ebe1592a3e1d75d044fac1c37fb9488ac61b46d` |
 | fingerprint `r03-g21-locked` | `4d26fd02a9b4046773ce1f8dac1a31d1424af097e675268c2815f01782e27528` |
 | fingerprint `r03-g21-wide` | `6f6ae05f656a0433e286defb2282ea1a7b9ee9fe0cc7efd5029a1eadccba46c5` |
-| fingerprint `r03-g21-tight` | `6d53cf9d4ad0e3a9e03c78909b6d262bc48e8c3cb95e45eb040a6486565274b8` |
+| fingerprint `r03-g21-tight` | `008f7edf6618079d886ce028a3c9553e8042c0842613e9a1830b7de6b6133289` |
 | readout hash, fixture start | `790d7c7bd9155716261786055abadc0422a1288e6d7fe50ab5f49ecaf00a6d0a` |
 | readout hash, fixture solution `020202` | `4630d7a12429fb287c5a5f999e27176b63e3907ca46e24dfd52dfb8702897398` |
 | judgement digest, `r03-g21-fx-small` | `f2d1ba1f7bb3dc1f52f3d1883e7e9bdfdde269f4f10292376c5f47c5d8b9a775` |
@@ -97,7 +97,7 @@ canonical bytes, readout, digest, constraint form, BFS). Predicted before the fi
 | judgement digest, `r03-g21-trio` | `0d600de46db75c30823c061c81b6b7ba1ffb006f31f3a86cc9f238c83bc98b5a` |
 | judgement digest, `r03-g21-quad` | `f094d22b73d103aa8ef8898eb9070c54e1fd30870f159b1fedcc36f910f6cc5a` |
 | judgement digest, `r03-g21-locked` | `214c6b4a61a57d98c9cf273b60319d05eae04c22687a5f2236ecda0aa5494c5f` |
-| judgement digest, `r03-g21-tight` | `379ca2f39ccca344e261c3138b52573a52514f0e048c4fea61498c3e986078e7` |
+| judgement digest, `r03-g21-tight` | `37ed3c9f2ccc19adb078d70d7f8a60eecba8c9efde9af4aaab393a44098aa0d3` |
 
 The judgement digest of `r03-g21-wide` is nil (8 free slots of 5 values, 390,625 loops). The digests of `cx-wilt` and
 `cx-late` are equal: both have 9 loops of the same shape and every line reads `impossible`. The play chain hash is
