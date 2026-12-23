@@ -161,3 +161,29 @@ Coverage of the requirements:
 | FR-R04F02-010 | 013 |
 | FR-R04F02-011 | 013 |
 | FR-R04F02-012 | 014, 015, 016 |
+
+## Analyze amendments (2026-12-23)
+
+These five amendments bind the tasks above.
+
+- **A1 (T-009):** `Round3RendererAuditTests.frame` takes Round 3's four-case `Probe` enum. Round 4 therefore defines:
+  - its own `Part` enum, with the 7 parts;
+  - a `frame4(family:part:runtime:outcome:)` that builds the same attachment and `PROBE` line format from Round 3's
+    `familyKey`, `sha256` and `size`.
+- **A2 (T-004):** `Round3RendererAuditTests.check` is bound to Round 3's `Entry` and `Feature`. Round 4 has its own
+  `check` with the same mapping for the six Round 3 keys plus the three new ones. It reuses `CheckResult` and
+  `probeValue`.
+- **A3 (plan):** `runProbes` and `probesNeeded` are bound to Round 3's table. Round 4 has its own runner. It reuses
+  the four probe bodies (`depthProbe`, `additiveProbe`, `halfFloatProbe`, `twoDrawBuffersProbe`), `withRetry` and the
+  `vertex`, `fragment` and `twoOutputs` shader sources.
+- **A4 (T-008):** the Round 3 record exits 1 against this machine by design: the tool prints `DIFF xcode.version`
+  and `DIFF xcode.build`. The run is recorded as a passing run-check through a small checker that the lead adds to
+  `scripts/check_renderer_pins.py` as an option, `--expect-diff ITEM` (repeatable). With the option, the tool exits 0
+  exactly when the differences are the named items. Agent C writes it with T-008, with tests: the named items give
+  exit 0; one more or one fewer gives exit 1.
+
+  The run is `--name pins-round3 -- python3 scripts/check_renderer_pins.py --pins
+  docs/architecture/renderer-pins-round3.json --expect-diff xcode.version --expect-diff xcode.build`.
+- **A5 (T-010):** the stencil probe takes an injectable stencil-size reader (the default reads
+  `GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE`). A reader returning 0 makes the probe unavailable, with no frame and no
+  `PROBE` line.
