@@ -582,13 +582,13 @@ results only in the device campaign, never in this gate.
 
 ## Phase 9: Convergence and record
 
-- [ ] T-R03G0910-057 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
+- [X] T-R03G0910-057 (lead) `/speckit-converge`, then `/speckit-implement` on what it appended, again until nothing
   is appended; before the record, `gh run list` shows the `ci` run of the last pushed commit (or a later one)
-  completed `success` (fix any failure first). Needs: T-040, T-046, T-047.
-- [ ] T-R03G0910-058 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
-  closing check, after any `planning_index.py build`. Needs: T-057.
-- [ ] T-R03G0910-059 (lead) Seal and record R03-G09-10 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
-  `origin main`; then `next`. Needs: T-058.
+  completed `success` (fix any failure first). Needs: T-040, T-046, T-047. — Verified 2026-12-23: /speckit-converge appended nothing (manifest R03-G09-10.converge-manifest-2 and device rows converge-device-rows-2 exit=0; no app or Polar source change since T-047); hosted ci run 51358063848 on 2f02d8d40 completed success (ci-hosted-status-2) after reruns of jobs not acquired by a macOS runner
+- [X] T-R03G0910-058 (lead) `--name catalog-check` (`python3 scripts/build_catalog.py --check`) exit 0 as the last
+  closing check, after any `planning_index.py build`. Needs: T-057. — Verified 2026-12-23: R03-G09-10.catalog-check exit=0, the last closing check
+- [X] T-R03G0910-059 (lead) Seal and record R03-G09-10 (`migration_ledger.py`), commit, `prepush_scan.py`, push to
+  `origin main`; then `next`. Needs: T-058. — Verified 2026-12-23: R03-G09-10 sealed (107 passing checks) and recorded pass
 
 ## Dependencies
 

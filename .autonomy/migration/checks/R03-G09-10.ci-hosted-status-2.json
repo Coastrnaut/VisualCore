@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "gh",
+    "run",
+    "view",
+    "51358063848",
+    "--json",
+    "conclusion,headSha",
+    "-q",
+    "\"\\(.conclusion) \\(.headSha)\""
+  ],
+  "command": "gh run view 51358063848 --json conclusion,headSha -q '\"\\(.conclusion) \\(.headSha)\"'",
+  "elapsed_seconds": 0.526,
+  "exit_code": 0,
+  "finished": "2026-12-23T19:16:25+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.ci-hosted-status-2.log",
+  "log_sha256": "98735c32cb6c39afc0de857240874d3e69eae6419c1fff782d615e4f0067dbf9",
+  "name": "ci-hosted-status-2",
+  "started": "2026-12-23T19:16:24+00:00",
+  "timed_out": false
+}

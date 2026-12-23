@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g09.polar-waveglass"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g09.polar-waveglass",
+  "elapsed_seconds": 0.071,
+  "exit_code": 0,
+  "finished": "2026-12-23T19:16:11+00:00",
+  "gate": "R03-G09-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G09-10.converge-device-rows-2.log",
+  "log_sha256": "8042fb339a23220d5a769527425cf1051c5ff15960a3123a98a975f350408f08",
+  "name": "converge-device-rows-2",
+  "started": "2026-12-23T19:16:11+00:00",
+  "timed_out": false
+}
