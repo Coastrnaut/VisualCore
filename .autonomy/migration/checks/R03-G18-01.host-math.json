@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CyclicProfileTravelTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CyclicProfileTravelTests",
+  "elapsed_seconds": 17.099,
+  "exit_code": 0,
+  "finished": "2026-12-23T03:29:02+00:00",
+  "gate": "R03-G18-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-01.host-math.log",
+  "log_sha256": "e3fb3a0073dfadc161e443efa1e14f96c29a4c9bbe0a0639063f92d188e51760",
+  "name": "host-math",
+  "started": "2026-12-23T03:28:45+00:00",
+  "timed_out": false
+}
