@@ -55,7 +55,7 @@
 
 - [X] T-R03G2001-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
   host-full run (`R03-G19-01.baseline-host`, exit 0) and that this feature changes nothing there; no baseline rerun
-  and no reference regression (plan §Summary). — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+  and no reference regression (plan §Summary). — Verified 2026-12-23: last Packages/VisualCore change 12e3f4652 (04:24Z) precedes R03-G19-01.baseline-host exit 0 (finished 04:39Z); this feature's diff touches only Packages/ExperiencesRound03, the specs, ci.yml and docs
 - [X] T-R03G2001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `TimeLockLabyrinthCore`, the target `TimeLockLabyrinthCore` (path `TimeLockLabyrinth/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `TimeLockLabyrinthCoreTests` (path
