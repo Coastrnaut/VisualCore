@@ -73,12 +73,24 @@ let package = Package(
         .library(name: "ColorVaultsCore", targets: ["ColorVaultsCore"]),
         // R03-G17-01: Photon Orchard's rule kernel (integrated at X-R03-G17).
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
+        // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
+        .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G18-01: Wavefront Weaver's pure rule kernel on the shared lattice, cosine table and travel index.
+        .target(name: "WavefrontWeaverCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "WavefrontWeaver/Core"),
+        .testTarget(name: "WavefrontWeaverCoreTests",
+                    dependencies: ["WavefrontWeaverCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "WavefrontWeaver/CoreTests"),
         // R03-G17-01: Photon Orchard's pure rule kernel on the shared hue ring, lattice axes and lattice step.
         .target(name: "PhotonOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

@@ -54,9 +54,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1801-001 Baseline: record the last VisualCore host-full run (`R03-G17-01.baseline-host`, exit 0) against
+- [X] T-R03G1801-001 Baseline: record the last VisualCore host-full run (`R03-G17-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G17-01 lifts); no baseline rerun on an unchanged
-  source tree.
+  source tree. — Verified 2026-12-23: R03-G17-01.baseline-host exit 0 at 02:56 after the last Packages/VisualCore change a9febd5df; no rerun
 - [ ] T-R03G1801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `WavefrontWeaverCore`, the target `WavefrontWeaverCore` (path `WavefrontWeaver/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `WavefrontWeaverCoreTests` (path `WavefrontWeaver/CoreTests`), with an
