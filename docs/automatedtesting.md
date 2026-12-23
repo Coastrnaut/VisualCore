@@ -394,6 +394,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twentieth core target on the shared pieces alone, all 20 pins equal to the predictions on the first build**
+  (R03-G20-01, 2026-12-23).
+  - The copy check found nothing a second game would copy, so VisualCore is unchanged and no baseline or reference
+    run was repeated; the kernel reads `ShuttleStep`, `BodyContact`, `CellGrid` and `RingTurns` from VisualCoreMath.
+  - Four agents drafted the kernel and its tests against the contract (one writer per file); a binding-points message
+    from the lead settled the questions the drafts raised (row shape of `steps`, gate ids of locked gates, the
+    constraint form when no decision tick exists). The first build compiled; its only 20 issues were the deliberate
+    "RECORD" pins, and every printed value (10 level fingerprints, two readout hashes, three judgement digests, the
+    80-action replay chain and the validator's 299 and 2,510 explored pattern sets) equalled the prediction. The
+    fixture search's work count differed from an agent's replica built on an older bound; it was traced (the kernel
+    also refutes prefixes already stranded) and read from the run, not pinned blindly.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests` (65 tests); CI runs
+    the target in round-three group c.
 - **A nineteenth core target on two lifted types, all 17 pins equal to the predictions on the first build**
   (R03-G19-01, 2026-12-23).
   - The copy check found no integer triangle-wave shuttle and no pairwise contact scan among moving bodies, and
