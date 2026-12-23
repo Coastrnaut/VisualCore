@@ -131,7 +131,9 @@
     `DriveTree.turned(old hues, node: k, by: ±1, moduli: [12, …])` of the hues before (FR-R03G1601-004).
   - **Judgements:** at least 8 fixed vaults, each equal to the independent evaluation: solved (the fixture at gates 2,
     3, 4 = 3, 8, 8); the fixture's start `unmatched(astray: [2, 3, 4, 6], leaks: [5], clashes: [])`; a clash with the
-    outer vault (counterexample 1 at shift 0: `unmatched(astray: [], leaks: [], clashes: [[0, 3]])`); a sibling clash;
+    outer vault (counterexample 1 at shift 0: `unmatched(astray: [], leaks: [], clashes: [[0, 3]])`); a sibling clash
+    (the fixture at gates 2, 3, 4 = 1, 1, 1: hues 9, 6, 10, 7, 8, 6, 8, all lit, `unmatched(astray: [2, 3, 4, 6],
+    leaks: [5], clashes: [[4, 6]])`);
     a subtree darkened by an outer filter (counterexample 2 solved); a hue target on a dark chamber astray; two dark
     chambers of equal hue not clashing; `impossible` on a certified level while `physicalJudge` reports the field's
     judgement; `canonicalText` `unmatched:2,3,4,6:5:` and `unmatched:::0-3`.
@@ -237,6 +239,21 @@
 - [ ] T-R03G1601-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-017 and reference-2 wait).
+
+## Analyze amendments (2026-12-23)
+
+- U1 (LOW): the readout-hash marks are spelled out in the contract (target `-`, `h<n>`, `x`; holds `+`, `!` or
+  empty).
+- U2 (LOW): T-010's sibling clash names its fixture setting (gates 1, 1, 1; clash 4–6), predicted by the model.
+- U3 (LOW): the contract notes that `adjacentPairs()` tuples are mapped to `[[Int]]` in tests.
+- Checked against committed source: `DriveTree.init?(parents:signs:)` (parent before its node, signs ±1, roots +1),
+  `DialTurn.init?(control:direction:)`, `RingTurns.stepped(_:direction:count:)`,
+  `ReachableDigest.sha256(from:limit:line:successors:)` (nil above the limit), `FairnessBudget(minLength:maxLength:…)`
+  (maxLength ≤ 4,096), `PuzzleRules` (`rulesID`, `moves`, `apply`, `isSolved`); `isOnArc` and `adjacentPairs` unused.
+- Not applicable here: GLES version, texture and mesh memory, thread affinity (no GL until R03-G16-04/05); the shader
+  signature is decided at R03-G16-05, the unique mechanic is spec §Rejection as a duplicate.
+- Stale assumptions to verify before implement: `CanonicalJSON` bytes match the model; `PuzzleValidator`'s explored
+  count at maxLength 10; ci.yml group c at line 304; `DevToolsSecurity -status` (simulator runs held while disabled).
 
 ## Dependencies and parallel work
 
