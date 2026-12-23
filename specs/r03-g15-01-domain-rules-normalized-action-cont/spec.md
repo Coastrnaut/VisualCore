@@ -125,6 +125,34 @@ the ground and the glowing trees.
    `FairnessBudget.maxNodes`), and 1 … 12 spots with at least one growth spot; more are refused at load. A level whose
    start already solves is refused: it would need no move.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Resolved autonomously under the owner's standing delegation with the recommended option; each count below was
+checked by the independent model of the fixture (2,304 settings).
+
+- Q: Is a wave's travel distance the Manhattan distance, the Chebyshev distance or the squared Euclidean distance
+  between the two cells? → A: Manhattan (|Δx| + |Δy|), decision 2. It is the grid's own step count and stays at most
+  14, so k · d never needs more than 84 table steps. Rejected: Chebyshev (the fixture would have 2 solving settings,
+  so it would not be unique) and squared Euclidean (210 solving settings; squared distances up to 98 alias the delay
+  heavily and do not match the straight beams the renderer draws).
+- Q: Are the light threshold and the scorch cap inclusive (lit at exactly T and at exactly S) or strict? → A:
+  Inclusive, decision 3. The fixture's solution sits on both bounds (40 = S, 24 = T); a strict light threshold would
+  leave it with no solving setting. Dormant spots are dark strictly below T, so one integer T separates lit from dark
+  with no gap.
+- Q: Does the scorch cap apply to every spot, or only to growth spots? → A: Every spot, decision 4; a dormant spot
+  above S is reported as scorched, not as woken. The solving set is the same either way (1 on the fixture), but 1,110
+  fixture settings put a dormant spot above S, and one rule per intensity range (dark, lit, scorched) keeps the
+  readout and the glyphs the same for both kinds of spot.
+- Q: Does the power dial stop at 0 and 3, or wrap from 3 to 0? → A: It stops (`powerStop`), like the frequency dial
+  of R03-G14. A wrap would put full power one step from off, a jump no single step of light shows; on the fixture it
+  would shorten the farthest setting from 17 to 16 steps and leave the witness (4 steps, 12 sequences) unchanged.
+- Q: Do an off emitter's 12 phases count as 12 distinct settings, or as one? → A: As 12 settings, decision 7. The
+  product search keeps one variable of 48 values per turnable emitter and the play's fingerprint covers the phase the
+  player set; 1,008 of the fixture's settings have a turnable emitter off, and merging them would leave 1,369 classes
+  that no shared search enumerates. Counterexample 3 shows the consequence, which the compiler must avoid.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned orchard that loads the same everywhere (Priority: P1)
