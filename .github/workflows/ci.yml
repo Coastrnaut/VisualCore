@@ -303,7 +303,7 @@ jobs:
           - group: b
             filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
           - group: c
-            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard'
+            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain

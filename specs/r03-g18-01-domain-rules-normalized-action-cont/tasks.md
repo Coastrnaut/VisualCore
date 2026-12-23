@@ -246,12 +246,12 @@
     WavefrontWeaverCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/CyclicProfileTravelTests`.
-- [ ] T-R03G1801-017 (lead) Add `WavefrontWeaver` to round-three group c (the filter in ci.yml ending in
+- [X] T-R03G1801-017 (lead) Add `WavefrontWeaver` to round-three group c (the filter in ci.yml ending in
   `|ColorVaults|PhotonOrchard`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the covering
   command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that
-  filter plus `|WavefrontWeaver` (split by suite if it would pass 540 s).
-- [ ] T-R03G1801-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/WavefrontWeaver`. The shared function's own `///` docs are proven by `api`.
+  filter plus `|WavefrontWeaver` (split by suite if it would pass 540 s). — Verified 2026-12-23: ci-mirror exit 0 in 238 s (group c filter plus |WavefrontWeaver)
+- [X] T-R03G1801-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/WavefrontWeaver`. The shared function's own `///` docs are proven by `api`. — Verified 2026-12-23: documented-api exit 0
 - [ ] T-R03G1801-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-016).
