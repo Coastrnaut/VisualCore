@@ -242,8 +242,8 @@
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G2101-019 Correct the `PhaseGardenRun.moves` doc bound in
+- [X] T-R03G2101-019 Correct the `PhaseGardenRun.moves` doc bound in
   `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift` to "at most 8 · 4 = 32" (a level may leave all
   8 slots free; `r03-g21-wide` has 32 start moves, as `PhaseGardenPuzzle.moves` already says) and assert in
   `PhaseGardenRunTests.swift` that `wide`'s start has exactly 32 moves; evidence `--name host-core-r3` per
-  FR-R03G2101-010 (contradicts)
+  FR-R03G2101-010 (contradicts) — Verified 2026-12-23: doc bound 32; wide start asserts 32 moves; host-core-r3 exit 0 (.autonomy/migration/checks/R03-G21-01.host-core-r3.json), 67 tests in 5 suites

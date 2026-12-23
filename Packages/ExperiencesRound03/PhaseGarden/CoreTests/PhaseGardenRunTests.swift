@@ -626,6 +626,9 @@ import VisualCoreSimulation
         var lockedSlots: [Int] = []
         for move in lockedMoves where !lockedSlots.contains(move.slot) { lockedSlots.append(move.slot) }
         #expect(lockedSlots == [0, 2, 4], "the locked slots 1 and 3 have no edit")
+        let wide: Level = try F.wide()
+        let wideMoves: Int = Run.moves(wide, wide.startGusts).count
+        #expect(wideMoves == 32, "wide: 8 free slots · 4 values, the largest move set a level allows")
         #expect(Run.applied(small, start, GustEdit(slot: 6, value: 1)) == nil, "slot 6")
         #expect(Run.applied(small, start, GustEdit(slot: -1, value: 1)) == nil, "slot −1")
         #expect(Run.applied(small, start, GustEdit(slot: 0, value: 4)) == nil, "value 4")

@@ -165,7 +165,8 @@ public enum PhaseGardenRun {
     }
 
     /// The moves the level allows at `gusts`: every free slot in order, each value 0 … n in order, the slot's current
-    /// (normalized) value skipped (free slots · n edits, at most 7 · 4 = 28).
+    /// (normalized) value skipped (free slots · n edits, at most 8 · 4 = 32: a
+    /// level may leave every slot free).
     ///
     /// Cost: O(loop · (locked + flowers)). Deterministic; never traps.
     public static func moves(_ level: PhaseGardenLevel, _ gusts: GustLoop) -> [GustEdit] {
