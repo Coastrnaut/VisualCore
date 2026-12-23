@@ -79,12 +79,24 @@ let package = Package(
         .library(name: "PendulumTimeglassCore", targets: ["PendulumTimeglassCore"]),
         // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
+        // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
+        .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G21-01: Phase Garden's pure rule kernel on the shared ring turns, puzzle contract and product search.
+        .target(name: "PhaseGardenCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PhaseGarden/Core"),
+        .testTarget(name: "PhaseGardenCoreTests",
+                    dependencies: ["PhaseGardenCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PhaseGarden/CoreTests"),
         // R03-G20-01: Time-Lock Labyrinth's pure rule kernel on the shared shuttle step, body contact and cell grid.
         .target(name: "TimeLockLabyrinthCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

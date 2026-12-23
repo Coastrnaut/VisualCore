@@ -51,28 +51,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2101-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
+- [X] T-R03G2101-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
   host-full run (`R03-G19-01.baseline-host`, exit 0) and that this feature changes nothing there; no baseline rerun
-  and no reference regression (plan §Summary).
-- [ ] T-R03G2101-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+  and no reference regression (plan §Summary). — Verified 2026-12-23: git log shows Packages/VisualCore last changed before R03-G19-01.baseline-host (exit 0, 04:39Z); this feature changes nothing there
+- [X] T-R03G2101-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PhaseGardenCore`, the target `PhaseGardenCore` (path `PhaseGarden/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PhaseGardenCoreTests` (path `PhaseGarden/CoreTests`), with an
-  "R03-G21-01" comment. Proven by `host-core`.
+  "R03-G21-01" comment. Proven by `host-core`. — Verified 2026-12-23: PhaseGardenCore and PhaseGardenCoreTests build and run; host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites
 
 ## Phase 2: Foundational — fixtures (blocks every story)
 
-- [ ] T-R03G2101-003 [P] Write `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift`
+- [X] T-R03G2101-003 [P] Write `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift`
   (agent A): the ten fixed levels of data-model.md §Fixed levels exactly (`enum PhaseGardenFixtures`, each
   `static func <name>() throws(PhaseGardenError) -> PhaseGardenLevel`; `r03-g21-cx-wilt` and `r03-g21-cx-late` with
   `certifiedImpossible: true`; `r03-g21-locked` with slots 1 and 3 locked); the linear congruential sequence (seed 1);
   an independent plain evaluation (phases advanced with `t % loop`, blooms by a literal fixed-point closure: repeat
   until no change, any unbloomed target of a bloomed source receives that link's nudge once; resets, lone counts, the
   sync, hold and wilt rules; not `RingTurns` or the kernel) of ticks and the judgement; an enumeration of every loop
-  written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
+  written in the test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
 
 ## Phase 3: User Story 1 — an exact, versioned garden (P1) 🎯
 
-- [ ] T-R03G2101-004 [P] [US1] Write tests first in
+- [X] T-R03G2101-004 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenLevelTests.swift` (agent A):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree; predicted in research
@@ -86,8 +86,8 @@
     the fixture with `020202` as its start loop (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `flowerCount`, `linkCount`, `freeSlots` ([0 … 5] for the fixture, [0, 2, 4] for `r03-g21-locked`) and
-    `startGusts`.
-- [ ] T-R03G2101-005 [US1] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenLevel.swift` (agent A)
+    `startGusts`. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
+- [X] T-R03G2101-005 [US1] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenLevel.swift` (agent A)
   following the contract and the data model ("periods 2 … 4 entries, each 3 … 12; phases one per flower, each
   0 … period − 1; stamina one per flower, each 0 … 6; 0 … 12 links, equal lengths, from ≠ to, nudge 1 … 3, sorted by
   (from, to, nudge), no (from, to) pair twice; loop 2 … 8; gusts exactly loop values, each 0 … n; locked sorted,
@@ -95,11 +95,11 @@
   loop not synced"), validating in that order, encoding with `CanonicalJSON`, the id with
   `CurriculumText.isSlug(id, maxLength: 32)`, `PhaseGardenError` conforming to `ReasonCodedError` (exposing
   `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core --
-  swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`.
+  swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2101-006 [P] [US3] Write tests first in
+- [X] T-R03G2101-006 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenRunTests.swift` (agent C):
   - **Ids:** `slotID` / `slot(id:)` round-trip every slot of 3 levels; `s0` … `s5` accepted on the fixture; `s6`,
     `s01`, `s-1`, `s+1`, `S1`, `s`, `x` refused; `flowerID` / `value(flowerID:)` give `calm` for 0 and `f0` … `f2`
@@ -131,14 +131,14 @@
   - **Hashes:** `readoutHash` of the fixture's start and `020202` and `judgementDigest` of every fixed level but
     `r03-g21-wide` are pinned by the "RECORD" rule; `judgementDigest` of `r03-g21-wide` (390,625 loops) is nil.
   - **Texts:** `describe(flower:)` and `describe(tick:)` name cycles, phases, stamina, links, blooms and lone counts
-    with numbers, never a colour word alone (whole-word comparison); "" for an index outside.
-- [ ] T-R03G2101-007 [US3] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift` (agent A) using
+    with numbers, never a colour word alone (whole-word comparison); "" for an index outside. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
+- [X] T-R03G2101-007 [US3] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift` (agent A) using
   `RingTurns.wrapped`, `ReachableDigest` and `StableHash`, with the constraint form of the contract. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2101-008 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2101-008 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g21-locked`: exact loops and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -154,15 +154,15 @@
     judgement; `impossible` on a `certifiedImpossible` level; an edit costs 1, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G2101-009 [US2] [US4] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPlay.swift` (agent B)
+    the same fingerprints. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
+- [X] T-R03G2101-009 [US2] [US4] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPlay.swift` (agent B)
   following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo through
   `SnapshotHistory`; the fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2101-010 [P] [US5] Write tests first in
+- [X] T-R03G2101-010 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPuzzleTests.swift` (agent D):
   - moves in fixed order: `PhaseGardenRun.moves(level, gusts)`;
   - `apply` returns nil exactly where play refuses the edit;
@@ -172,10 +172,10 @@
     (SC-R03G2101-006); with uniqueness `.none` and maxLength 6 it is `valid` too; explored is read from the first run
     and compared with the model's 694 loops within 3 edits and 4,096 within 6 (research S5; a difference is traced,
     not pinned blindly); the reported path count is 2 (saturated) and the test counts the 6 shortest sequences
-    itself.
-- [ ] T-R03G2101-011 [US5] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift` (agent B)
-  with rulesID `r03-g21-phase-garden`, State `GustLoop` and Move `GustEdit`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G2101-012 [P] [US3] [US5] Write
+    itself. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
+- [X] T-R03G2101-011 [US5] Write `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift` (agent B)
+  with rulesID `r03-g21-phase-garden`, State `GustLoop` and Move `GustEdit`. Evidence: `--name host-core-r4`. — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
+- [X] T-R03G2101-012 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenCounterexampleTests.swift` (agent D):
   - `r03-g21-fx-small`: the start is `wilted(8, 2)` with 18 moves; 4,096 reachable loops, the farthest 6 edits away,
     19 / 154 / 694 / 1,909 within 1 / 2 / 3 / 4 edits; exactly 68 sync, all at tick 7 or 8 (46 and 22), and 4,028
@@ -188,7 +188,7 @@
     solutions and `RefutationChecker` accepts the refutation (SC-R03G2101-007); commit with `certifiedImpossible`
     reports `impossible`; with stamina [2, 1], written in the test, `00` syncs at 3 and `12` at 2;
   - counterexample 3 (`r03-g21-cx-late`): 9 loops, none syncs (3 `unsynced` by a late sync: `00`, `12`, `21`; 6
-    wilted); the start is `unsynced`; with hold 0 those 3 sync (`00` at 6, `12` and `21` at 4).
+    wilted); the start is `unsynced`; with hold 0 those 3 sync (`00` at 6, `12` and `21` at 4). — Verified: host-core-r2 exit 0 on 2026-12-23 (.autonomy/migration/checks/R03-G21-01.host-core-r2.json): 67 tests in 5 suites; 21 pins equal to the Python predictions (host-core printed them; host-core-r2 confirmed them pinned)
 
 ## Phase 7: Platforms, CI and close
 
