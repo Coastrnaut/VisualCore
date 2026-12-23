@@ -217,8 +217,8 @@
   (unchanged baseline). — Verified 2026-12-23: R03-G20-01.documented-api exit 0; R03-G20-01.api exit 0 (6,416 public declarations, 0 undocumented, baseline unchanged)
 - [X] T-R03G2001-016 Docs: update `docs/automatedtesting.md` (the new target and its command) and the README (the
   R03-G20 row, the package row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README row R03-G20 and package row, docs/automatedtesting.md section; R03-G20-01.docs exit 0 (581 dossiers, 0 problems)
-- [ ] T-R03G2001-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
-  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
+- [X] T-R03G2001-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
+  `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: R03-G20-01.script-tests-a/b/c exit 0 (557, 508 and 325 tests OK)
 - [ ] T-R03G2001-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-013's simulator checks wait).
