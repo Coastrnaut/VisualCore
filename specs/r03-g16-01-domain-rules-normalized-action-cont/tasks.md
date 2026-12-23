@@ -53,10 +53,10 @@
 - [X] T-R03G1601-001 Baseline: record the last VisualCore host-full run (`R03-G15-01.baseline-host`, exit 0, started
   01:08:40 UTC on 2026-12-23) against the last change of `Packages/VisualCore` with `git log` (362ffcbe7, 00:53:00 UTC,
   before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 362ffcbe7 (00:53:00 UTC) before R03-G15-01.baseline-host exit 0 (started 01:08:40 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `ColorVaultsCore`, the target `ColorVaultsCore` (path `ColorVaults/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `ColorVaultsCoreTests` (path `ColorVaults/CoreTests`), with an
-  "R03-G16-01" comment. Proven by `host-core`.
+  "R03-G16-01" comment. Proven by `host-core`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
 
 ## Phase 2: Foundational — the shared arc test and wall pairs (blocks every story)
 
@@ -83,7 +83,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned vault (P1) 🎯
 
-- [ ] T-R03G1601-007 [P] [US1] Write `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsTestFixtures.swift`
+- [X] T-R03G1601-007 [P] [US1] Write `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsTestFixtures.swift`
   (agent B): 10 fixed levels (`enum VaultFixtures`, each `static func <name>() throws(ColorVaultsError) ->
   ColorVaultsLevel`; within data-model.md: 2 … 12 chambers, depth ≤ 3, ≤ 3 children, 1 … 4 turnable gates, at least
   one target, start not solved). Among them `r03-g16-fx-small` and the three counterexamples exactly as spec §Certified
@@ -91,8 +91,8 @@
   with 3 children holding 3, 3 and 2: depth 2) and a level with 4 turnable gates (20,736 settings). Also the linear
   congruential sequence (seed 1), an independent plain-loop hue, arc, light, wall and judgement evaluation (its own
   modulo and sibling loop, not `HueStep`, `DriveTree` or `RingTurns`), every setting of a level, and
-  `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
-- [ ] T-R03G1601-008 [P] [US1] Write tests first in
+  `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -104,8 +104,8 @@
     no target (`targets`); budget 0 and 61 (`budget`); a start that already solves (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `turnableGates` ([2, 3, 4] for the fixture), `startSetting`, `settingCount` (1,728 for the fixture, 12 for each
-    counterexample, 20,736 for the four-gate level), `tree` (fixture depths 0, 1, 1, 2, 3, 3, 3) and `target(of:)`.
-- [ ] T-R03G1601-009 [US1] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsLevel.swift` (agent B)
+    counterexample, 20,736 for the four-gate level), `tree` (fixture depths 0, 1, 1, 2, 3, 3, 3) and `target(of:)`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-009 [US1] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsLevel.swift` (agent B)
   following the contract and the data model ("2 … 12 entries each, all of one length; entry 0 is −1; entry k (k ≥ 1)
   is 0 … k − 1; depth at most 3; at most 3 children per chamber; source 0 … 11; shifts each 0 … 11, entry 0 is 0;
   starts 0 … 11, widths 0 … 6, both 0 for chamber 0; pinned sorted, distinct chambers 1 … n − 1, 1 … 4 gates not
@@ -114,11 +114,11 @@
   32)`, `ColorVaultsError` conforming to `ReasonCodedError` (exposing `reasonCode`), the fingerprint as
   `StableHash.sha256Hex(Array(canonicalData()))`, `tree` through `DriveTree(parents:signs:)` with every sign +1.
   Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  ColorVaultsCoreTests`.
+  ColorVaultsCoreTests`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1601-010 [P] [US3] Write tests first in
+- [X] T-R03G1601-010 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsFieldTests.swift` (agent B):
   - **Gate ids:** `gateID` / `control(id:)` round-trip every gate of 3 levels; `g1` … `g6` accepted on the fixture;
     `g0`, `g7`, `g01`, `g-1`, `g+1`, `G2`, `g`, `h2` refused.
@@ -146,14 +146,14 @@
     is nil for a pinned gate, chamber 0 and an outside control, and wraps 11 → 0 and 0 → 11.
   - **Hashes:** `readoutHash` of a fixed vault and `judgementDigest` of `r03-g16-fx-small` (1,728 settings) are
     pinned by the "RECORD" rule; the digest is nil above 4,096 settings (the four-gate level).
-  - **Texts:** `describe(chamber:)` and `describe(gate:)` name hue numbers and glyph names, never a colour word alone.
-- [ ] T-R03G1601-011 [US3] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsField.swift` (agent B) using
+  - **Texts:** `describe(chamber:)` and `describe(gate:)` name hue numbers and glyph names, never a colour word alone. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-011 [US3] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsField.swift` (agent B) using
   `HueStep.adding`, `HueStep.isOnArc`, `HueStep.glyph`, `HueStep.name`, `DriveTree.adjacentPairs`,
-  `RingTurns.stepped`, `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+  `RingTurns.stepped`, `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1601-012 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1601-012 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -171,15 +171,15 @@
     5); a turn costs 1 move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new turn and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1601-013 [US2] [US4] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPlay.swift` (agent C)
+    the same fingerprints. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-013 [US2] [US4] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPlay.swift` (agent C)
   following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo through
   `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1601-014 [P] [US5] Write tests first in
+- [X] T-R03G1601-014 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsPuzzleTests.swift` (agent C):
   - moves in fixed order: `turns(level, state)`;
   - `apply` returns nil exactly where play refuses the turn;
@@ -188,10 +188,10 @@
     witness (control 2 −1 twice, control 3 −1 three times) gives `valid`, shortest 5 and one solved setting on
     `r03-g16-fx-small` (SC-R03G1601-006); explored is read from the first run and compared with the model's 1,174
     settings within 10 steps (research S5; a difference is traced, not pinned blindly); the reported path count is 2
-    (saturated) and the test counts the 10 shortest sequences itself.
-- [ ] T-R03G1601-015 [US5] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPuzzle.swift` (agent C) with
-  rulesID `r03-g16-color-vaults`, State `VaultSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1601-016 [P] [US3] [US5] Write
+    (saturated) and the test counts the 10 shortest sequences itself. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-015 [US5] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPuzzle.swift` (agent C) with
+  rulesID `r03-g16-color-vaults`, State `VaultSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
+- [X] T-R03G1601-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsCounterexampleTests.swift` (agent D):
   - `r03-g16-fx-small`: the start is `unmatched(astray: [2, 3, 4, 6], leaks: [5], clashes: [])`; all 1,728 settings
     reachable; exactly one solves (gates 2, 3, 4 = 3, 8, 8); outcome counts solved 1, astray only 209, astray and
@@ -211,7 +211,7 @@
   - counterexample 3 (`r03-g16-cx-nest`): the start reports `unmatched(astray: [2, 3], leaks: [], clashes: [])` with
     chambers 2 and 3 dark; exactly one setting solves (gate 2 shift 1, 5 steps away by one sequence, chambers 2 and 3
     lit with hues 10 and 11); the search finds one solution [1] (11 dead ends on constraint 0); a judgement that
-    applies each shift to the source hue alone, written in the test, solves none.
+    applies each shift to the source hue alone, written in the test, solves none. — Verified 2026-12-23: R03-G16-01.host-core exit 0 (68 tests in 5 suites; first runs host-core-r0 and host-core-r0b printed the same 14 pin values, 13 equal to the Python predictions)
 
 ## Phase 7: Platforms, CI, regression and close
 
@@ -227,13 +227,13 @@
   `|SurfaceSonata|InterferenceOrchard`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the
   covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that filter plus
   `|ColorVaults` (split by suite if it would pass 540 s).
-- [ ] T-R03G1601-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/ColorVaults`. The shared pieces' own `///` docs are proven by `api`.
+- [X] T-R03G1601-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/ColorVaults`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-23: R03-G16-01.documented-api exit 0
 - [ ] T-R03G1601-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
-- [ ] T-R03G1601-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
-  and the README (the R03-G16 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1601-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
+  and the README (the R03-G16 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README R03-G16 row and package row, docs/automatedtesting.md entry; R03-G16-01.docs exit 0
 - [ ] T-R03G1601-022 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1601-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then

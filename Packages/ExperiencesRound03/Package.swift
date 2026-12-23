@@ -69,12 +69,24 @@ let package = Package(
         .library(name: "SurfaceSonataCore", targets: ["SurfaceSonataCore"]),
         // R03-G15-01: Interference Orchard's rule kernel (integrated at X-R03-G15).
         .library(name: "InterferenceOrchardCore", targets: ["InterferenceOrchardCore"]),
+        // R03-G16-01: Color Vaults' rule kernel (integrated at X-R03-G16).
+        .library(name: "ColorVaultsCore", targets: ["ColorVaultsCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
+        .target(name: "ColorVaultsCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "ColorVaults/Core"),
+        .testTarget(name: "ColorVaultsCoreTests",
+                    dependencies: ["ColorVaultsCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "ColorVaults/CoreTests"),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

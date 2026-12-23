@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorVaults"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults",
+  "elapsed_seconds": 2.027,
+  "exit_code": 0,
+  "finished": "2026-12-23T01:52:45+00:00",
+  "gate": "R03-G16-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-01.documented-api.log",
+  "log_sha256": "cbc6e64145af0790743a724af5946d913a9d6b298bfb326a6e1c214bcc07ac3a",
+  "name": "documented-api",
+  "started": "2026-12-23T01:52:43+00:00",
+  "timed_out": false
+}
