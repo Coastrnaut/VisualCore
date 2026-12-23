@@ -133,6 +133,34 @@ only; the renderer later draws the glass, the fruits flaring as they ripen and t
    turn (6⁴ = 1,296 settings, inside the shared `FairnessBudget.maxNodes`), 1 … 6 fruits and 0 … 16 leaves, every
    object in its own cell of the lattice. A level whose start already solves is refused: it would need no move.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Resolved autonomously under the owner's standing delegation with the recommended option. Each answer was checked by
+the independent model over every setting of the fixture (216) and the three counterexamples (6 each); the rejected
+alternatives are recorded with what they would break. Rendering, persistence, catalog, camera and gesture questions
+belong to R03-G17-03 … 08 and are not asked here.
+
+- Q: Is a fruit reached by one beam of its hue and one beam of another hue ripe? → A: No, it is bruised (decision 3,
+  FR-R03G1701-005). Rejected: ripe when any one arriving beam carries its hue; counterexample 1 would then be solved at
+  its start (prism 0 +x) and lose its impossibility certificate.
+- Q: Does a fruit absorb a beam, or does the beam pass through it to whatever lies behind? → A: It absorbs it; a beam
+  ends at the first fruit it reaches (FR-R03G1701-005). Rejected: pass-through; counterexample 2 and counterexample 3
+  would then have no solving setting (0 instead of 1 each), while the fixture keeps its one.
+- Q: Is a beam that would circle between prisms forever lost? → A: Yes, it is lost at the second exit of one prism
+  along one direction with one hue (FR-R03G1701-005). Rejected: ignoring loops; counterexample 3 would then have
+  2 solving settings (+x and +y), so its unique puzzle would not be unique.
+- Q: Does a lost beam fail the orchard even when every fruit is ripe? → A: Yes; solved needs every fruit ripe and no
+  beam lost (decision 4, FR-R03G1701-007). Rejected: ignoring lost beams; counterexample 1 would then have 5 solving
+  settings instead of 0, counterexample 3 would have 6 instead of 1, and 212 of the fixture's 216 judgement texts would
+  change (its one solution stays).
+- Q: May a prism send a beam straight back along the direction it came from? → A: Yes; it is an ordinary route,
+  judged like any other (decision 2, edge cases). Rejected: refusing such a setting or losing the beam at the prism;
+  both would add a special case without changing any count (all 216 + 18 judgements are equal under the "lost at the
+  prism" variant, because each such beam here already ends lost), and refusing settings would break the 6^m setting
+  count of decision 7.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned orchard that loads the same everywhere (Priority: P1)
