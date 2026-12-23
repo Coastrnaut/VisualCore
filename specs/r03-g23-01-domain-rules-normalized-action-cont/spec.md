@@ -227,7 +227,8 @@ refutes counterexample 1 with 0 solutions.
 **Acceptance Scenarios**:
 
 1. **Given** the fixture and a 4-edit witness (`s1` steps west, `s0` steps south twice, `s0` turns to aim 3), **When**
-   it is certified with uniqueness `.goal` and maxLength 4, **Then** the certificate is `valid` with shortest 4.
+   it is certified with uniqueness `.none` and maxLength 4, **Then** the certificate is `valid` with shortest 4 (the
+   two mirror-image solutions make `.goal` impossible by design; plan research S5).
 2. **Given** counterexample 1, **When** an exhaustive product search runs, **Then** it reports 0 solutions and the
    refutation is accepted by `RefutationChecker`.
 
