@@ -304,7 +304,7 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G2501-023 Finish the lift in Snowflake Foundry: `SnowflakeFoundryMould.neighbours(_:)` returns
+- [X] T-R03G2501-023 Finish the lift in Snowflake Foundry: `SnowflakeFoundryMould.neighbours(_:)` returns
   `cell.neighbours()` and `SnowflakeFoundryMould.ring` is built from `HexCell.directions` (same order, same public
   tuple type), so no game keeps its own copy of the hexagonal neighbour table; evidence `--name snowflake-core-2`
-  (71 tests, every pin unchanged) and `documented-api-snow-2` per plan: HexCell lift, research S1 (partial)
+  (71 tests, every pin unchanged) and `documented-api-snow-2` per plan: HexCell lift, research S1 (partial) — Verified 2026-12-23: R03-G25-01.snowflake-core-2 exit=0 (71 tests, every pin unchanged) and documented-api-snow-2 exit=0

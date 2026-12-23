@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundryCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests",
+  "elapsed_seconds": 22.831,
+  "exit_code": 0,
+  "finished": "2026-12-23T09:50:07+00:00",
+  "gate": "R03-G25-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-01.snowflake-core-2.log",
+  "log_sha256": "f8980b6623476e0be239dbe2ae0574fc925f354e1e6d228c930b50c9987fbf33",
+  "name": "snowflake-core-2",
+  "started": "2026-12-23T09:49:45+00:00",
+  "timed_out": false
+}

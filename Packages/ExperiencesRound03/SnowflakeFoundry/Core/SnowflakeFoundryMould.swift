@@ -79,10 +79,9 @@ public enum SnowflakeFoundryMould {
     /// The number of constraints of the constraint form: 0 no missing target cell, 1 no excess cell.
     static let constraints: Int = 2
 
-    /// The neighbour ring, index 0 … 5: (1, 0) (0, 1) (−1, 1) (−1, 0) (0, −1) (1, −1), 60° steps. Tuples: compare
-    /// pair by pair.
-    public static let ring: [(dq: Int, dr: Int)] = [(dq: 1, dr: 0), (dq: 0, dr: 1), (dq: -1, dr: 1), (dq: -1, dr: 0),
-                                                    (dq: 0, dr: -1), (dq: 1, dr: -1)]
+    /// The neighbour ring, index 0 … 5: (1, 0) (0, 1) (−1, 1) (−1, 0) (0, −1) (1, −1), 60° steps, taken from the
+    /// shared `HexCell.directions`. Tuples: compare pair by pair.
+    public static let ring: [(dq: Int, dr: Int)] = HexCell.directions.map { (dq: $0.q, dr: $0.r) }
 
     /// The outward facet normals in ring order, index i bounding with d_i: (1, 0) (1, 1) (0, 1) (−1, 0) (−1, −1)
     /// (0, −1), that is q ≤ d0, q + r ≤ d1, r ≤ d2, −q ≤ d3, −q − r ≤ d4, −r ≤ d5.
@@ -120,9 +119,7 @@ public enum SnowflakeFoundryMould {
     ///
     /// Range: |q|, |r| far below `Int.max`. Cost: O(6). Deterministic.
     public static func neighbours(_ cell: SnowflakeFoundryCell) -> [SnowflakeFoundryCell] {
-        var result: [SnowflakeFoundryCell] = []
-        for step in ring { result.append(SnowflakeFoundryCell(q: cell.q + step.dq, r: cell.r + step.dr)) }
-        return result
+        cell.neighbours()
     }
 
     /// The ice after ticks 0 … T under `rule`, each frame row-major; frame 0 is the seeds (see the file header).
