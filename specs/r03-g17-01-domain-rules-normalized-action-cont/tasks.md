@@ -292,3 +292,13 @@
 MVP is US1 plus the shared lifts (a level that loads, round-trips and refuses bad data). Each later phase adds one
 file pair with its tests; pins are recorded only after two agreeing host runs; the gate is blocked, not failed, while
 the simulator checks wait on the owner's Developer Tools step.
+
+## Phase 8: Convergence
+
+- [ ] T-R03G1701-024 Add a test to `PhotonOrchardFieldTests.swift`: `trace`, `readout` and `judge` on a setting that
+  is too short (missing entries take the level's start direction), too long (extra entries dropped) or holds
+  directions −1, 6 and 13 (wrapped modulo 6) equal the same calls on the normalized setting and never trap; an
+  emitter index −1 or 4 gives an empty `out` beam; state the same rule in the contract's Field section per
+  FR-R03G1701-006 (partial)
+- [ ] T-R03G1701-025 State in the contract's readout-hash text that `<cells entered>` is the number of cells the beam
+  entered (the count the code and the pinned hashes use), per FR-R03G1701-006 (partial)
