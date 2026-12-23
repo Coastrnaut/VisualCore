@@ -2,7 +2,7 @@
  "schema": 1,
  "name": "VisualCore unified-app migration ledger (ADR-0009)",
  "created": "2026-11-12T02:54:10+00:00",
- "updated": "2026-12-23T02:13:44+00:00",
+ "updated": "2026-12-23T03:06:46+00:00",
  "rules": [
   "Only scripts/migration_ledger.py writes this file.",
   "The legacy ledger .autonomy/state.json is never reset or rewritten by the migration; its passed gates stay passed.",
@@ -615,7 +615,7 @@
   {"id":"R03-G16-09","kind":"game-feature","title":"Color Vaults: Unit, integration, simulator and shader regression","depends":["R03-G16-08"],"status":"pending","attempts":[],"experience":"R03-G16","spec_dir":"specs/r03-g16-09-unit-integration-simulator-and-shad"},
   {"id":"R03-G16-10","kind":"game-feature","title":"Color Vaults: Implementation lock and device-ready production packaging","depends":["R03-G16-09"],"status":"pending","attempts":[],"experience":"R03-G16","spec_dir":"specs/r03-g16-10-implementation-lock-and-device-read"},
   {"id":"X-R03-G16","kind":"experience","title":"Color Vaults complete in the unified app (simulator-verified)","depends":["R03-G16-10","UA-F05","UA-F06","UA-F09","UA-F08"],"status":"pending","attempts":[],"experience":"r03-g16.color-vaults","tier":"premium"},
-  {"id":"R03-G17-01","kind":"game-feature","title":"Photon Orchard: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"pending","attempts":[],"experience":"R03-G17","spec_dir":"specs/r03-g17-01-domain-rules-normalized-action-cont"},
+  {"id":"R03-G17-01","kind":"game-feature","title":"Photon Orchard: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"blocked","attempts":[{"at":"2026-12-23T03:06:46+00:00","result":"blocked","reason":"BLOCKED_OWNER_ACTION: host scope converged (67+11 tests; all 16 pins agreed by two host runs, 15 equal to Python predictions; converge round 1 appended 2 tasks, done; round 2 appended nothing); T-017 simulator runs (core-27, core-26, math-27, math-26) and T-020 reference-2 need Developer Tools access: owner runs 'sudo DevToolsSecurity -enable' (docs/release/owner-devtools-blocked-2026-12-22.md); then unblock, run them, converge, catalog, seal, record"}],"experience":"R03-G17","spec_dir":"specs/r03-g17-01-domain-rules-normalized-action-cont"},
   {"id":"R03-G17-02","kind":"game-feature","title":"Photon Orchard: Deterministic solver, proof and replay","depends":["R03-G17-01"],"status":"pending","attempts":[],"experience":"R03-G17","spec_dir":"specs/r03-g17-02-deterministic-solver-proof-and-repl"},
   {"id":"R03-G17-03","kind":"game-feature","title":"Photon Orchard: Procedural level compiler and authored curriculum","depends":["R03-G17-02"],"status":"pending","attempts":[],"experience":"R03-G17","spec_dir":"specs/r03-g17-03-procedural-level-compiler-and-autho"},
   {"id":"R03-G17-04","kind":"game-feature","title":"Photon Orchard: Procedural geometry scene compiler","depends":["R03-G17-03"],"status":"pending","attempts":[],"experience":"R03-G17","spec_dir":"specs/r03-g17-04-procedural-geometry-scene-compiler"},
