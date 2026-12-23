@@ -16,6 +16,7 @@ extension DriveTree {                                         // DriveTree+Adjac
     /// lower then higher. Roots are never paired with each other. Deterministic; cost O(count²) at most.
     public func adjacentPairs() -> [(lower: Int, higher: Int)]
 }
+// Arrays of tuples are not Equatable: tests map the pairs to [[lower, higher]] before comparing.
 ```
 
 ## ColorVaultsCore
@@ -123,7 +124,8 @@ setting solves. `violates(_:prefix:constraint:)` is true for every constraint th
   holds; `describe(gate:)` names the gate, its shift, its filter arc and whether it is pinned. Colour is never needed.
 - **Readout hash:** SHA-256 (`StableHash.sha256Hex`) of the UTF-8 text
   `vault n<n> s<source>\n` +
-  `chambers ` + per chamber `<i>:<parent or ->h<hue><l|d><target: -|h<hue>|x><holds: +|!|nothing>` joined by `;` +
+  `chambers ` + per chamber `<i>:<parent or ->h<hue><l|d><target><holds>` joined by `;` (target `-` none, `h<n>`
+  a hue, `x` dark; holds `+` or `!`, empty when there is no target) +
   `\n` + `gates ` + per gate `<k>:s<shift>f<start>w<width>` (+ `#` when pinned) joined by `;` + `\n` +
   `clashes ` + pairs `<lower>-<higher>` joined by `,` + `\n` + `judgement <physicalJudge canonicalText>\n`.
 - **Judgement digest:** `ReachableDigest.sha256(from: start, limit: 4096)`, one line per setting
