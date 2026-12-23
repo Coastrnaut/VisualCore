@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard'",
+  "elapsed_seconds": 237.725,
+  "exit_code": 0,
+  "finished": "2026-12-23T01:08:26+00:00",
+  "gate": "R03-G15-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-01.ci-mirror.log",
+  "log_sha256": "cc2cb578ab9bf569c01718478432c43ab0a39ff432d9510949378cd54aa7d548",
+  "name": "ci-mirror",
+  "started": "2026-12-23T01:04:29+00:00",
+  "timed_out": false
+}
