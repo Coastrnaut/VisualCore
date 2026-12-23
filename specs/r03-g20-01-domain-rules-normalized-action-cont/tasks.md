@@ -53,17 +53,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2001-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
+- [X] T-R03G2001-001 Baseline: confirm with `git log` that `Packages/VisualCore` is unchanged since the last VisualCore
   host-full run (`R03-G19-01.baseline-host`, exit 0) and that this feature changes nothing there; no baseline rerun
-  and no reference regression (plan §Summary).
-- [ ] T-R03G2001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+  and no reference regression (plan §Summary). — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `TimeLockLabyrinthCore`, the target `TimeLockLabyrinthCore` (path `TimeLockLabyrinth/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `TimeLockLabyrinthCoreTests` (path
-  `TimeLockLabyrinth/CoreTests`), with an "R03-G20-01" comment. Proven by `host-core`.
+  `TimeLockLabyrinth/CoreTests`), with an "R03-G20-01" comment. Proven by `host-core`. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 2: Foundational — fixtures (blocks every story)
 
-- [ ] T-R03G2001-003 [P] Write
+- [X] T-R03G2001-003 [P] Write
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthTestFixtures.swift` (agent A): the ten
   fixed levels of data-model.md §Fixed levels exactly (`enum LabyrinthFixtures`, each
   `static func <name>() throws(TimeLockLabyrinthError) -> TimeLockLabyrinthLevel`; `r03-g20-cx-swap` and
@@ -72,11 +72,11 @@
   a gate whose `t % loop` slot is 0, sentinel offsets stepped with literal end reversal, cells by `row * columns +
   column`, traveler-to-sentinel shared-cell and swap comparison; not `ShuttleStep`, `BodyContact`, `CellGrid`,
   `RingTurns` or the kernel) of cells, contacts and the judgement; an enumeration of every pattern set written in the
-  test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
+  test; and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 3: User Story 1 — an exact, versioned labyrinth (P1) 🎯
 
-- [ ] T-R03G2001-004 [P] [US1] Write tests first in
+- [X] T-R03G2001-004 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthLevelTests.swift` (agent A):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree; predicted in research
@@ -94,8 +94,8 @@
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `gateCount`, `sentinelCount`, `freeGates` ([0, 1, 2] for the fixture, [0, 2] for `r03-g20-locked`),
     `startPatterns`, `grid`, `corridor` ([3, 9, 15, 21, 27] for the fixture's sentinel 0, [] outside),
-    `sentinelCell` and `startShuttle` (nil outside the sentinels).
-- [ ] T-R03G2001-005 [US1] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthLevel.swift`
+    `sentinelCell` and `startShuttle` (nil outside the sentinels). — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-005 [US1] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthLevel.swift`
   (agent A) following the contract and the data model ("columns 2 … 12; rows 2 … 12; route 2 … 32 cells, each in the
   grid, each a neighbour of the one before, no cell twice; loop 2 … 8; 1 … 6 gate indices, sorted, distinct, each
   1 … route.count − 1; one pattern per gate of exactly loop values 0 or 1; locked sorted, distinct, at most gate
@@ -104,11 +104,11 @@
   1 … 40; no start contact; the start not escaped"), validating in that order, encoding with `CanonicalJSON`, the id
   with `CurriculumText.isSlug(id, maxLength: 32)`, `TimeLockLabyrinthError` conforming to `ReasonCodedError`
   (exposing `reasonCode`), the fingerprint as `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name
-  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`.
+  host-core -- swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G2001-006 [P] [US3] Write tests first in
+- [X] T-R03G2001-006 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthRunTests.swift` (agent C):
   - **Gate ids:** `gateID` / `gate(id:)` round-trip every gate of 3 levels; `g0` … `g2` accepted on the fixture;
     `g3`, `g01`, `g-1`, `g+1`, `G1`, `g`, `p1` refused.
@@ -138,14 +138,14 @@
     pattern sets), `r03-g20-cx-swap` (4) and `r03-g20-cx-after` (8) are pinned by the "RECORD" rule;
     `judgementDigest` of `r03-g20-wide` (2⁴⁸) is nil.
   - **Texts:** `describe(gate:)` and `describe(tick:)` name route indices, cells, open slots, waits and contacts with
-    numbers, never a colour word alone (whole-word comparison); "" for an index outside.
-- [ ] T-R03G2001-007 [US3] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthRun.swift`
+    numbers, never a colour word alone (whole-word comparison); "" for an index outside. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-007 [US3] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthRun.swift`
   (agent A) using `ShuttleStep`, `BodyContact`, `CellGrid`, `RingTurns.wrapped`, `ReachableDigest` and `StableHash`,
-  with the constraint form of the contract. Evidence: `--name host-core-r2`.
+  with the constraint form of the contract. Evidence: `--name host-core-r2`. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G2001-008 [P] [US2] [US4] Write tests first in
+- [X] T-R03G2001-008 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions on the fixture and `r03-g20-locked`: exact patterns and rejections;
     every rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid
@@ -162,15 +162,15 @@
     actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G2001-009 [US2] [US4] Write
+    the same fingerprints. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-009 [US2] [US4] Write
   `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthPlay.swift` (agent B) following the contract's
   action rules and the check order of spec §Replay, invalid actions; undo and redo through `SnapshotHistory`; the
-  fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`.
+  fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence: `--name host-core-r3`. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G2001-010 [P] [US5] Write tests first in
+- [X] T-R03G2001-010 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthPuzzleTests.swift` (agent D):
   - moves in fixed order: `TimeLockLabyrinthRun.moves(level, patterns)`;
   - `apply` returns nil exactly where play refuses the toggle;
@@ -180,11 +180,11 @@
     (SC-R03G2001-006); with uniqueness `.none` and maxLength 6 it is `valid` too; explored is read from the first run
     and compared with the model's 299 pattern sets within 3 edits and 2,510 within 6 (research S5; a difference is
     traced, not pinned blindly); the reported path count is 2 (saturated) and the test counts the 6 shortest
-    sequences itself.
-- [ ] T-R03G2001-011 [US5] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthPuzzle.swift`
+    sequences itself. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-011 [US5] Write `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthPuzzle.swift`
   (agent B) with rulesID `r03-g20-time-lock-labyrinth`, State `LabyrinthPatterns` and Move `LabyrinthToggle`.
-  Evidence: `--name host-core-r4`.
-- [ ] T-R03G2001-012 [P] [US3] [US5] Write
+  Evidence: `--name host-core-r4`. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
+- [X] T-R03G2001-012 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthCounterexampleTests.swift` (agent D):
   - `r03-g20-fx-small`: the start is `stranded` with 12 moves; 4,096 reachable pattern sets; exactly 4 escape, all
     `escaped(15)` (`0001|1000|0010` at 3 edits by 6 shortest sequences, then 4, 4 and 5 edits: gate 2's slots 0 and 3
@@ -199,7 +199,7 @@
     `stranded`; the same rule with hold 0 escapes 1 (`01`, `escaped(5)`);
   - counterexample 3 (`r03-g20-cx-after`): the start reports `stranded`; exactly one of 8 pattern sets escapes (`001`,
     `escaped(7)`, 1 edit away by 1 sequence; 6 caught, 1 stranded); its run has the sentinel on the exit at tick 10,
-    after the hold; a whole-horizon judgement, written in the test, escapes none.
+    after the hold; a whole-horizon judgement, written in the test, escapes none. — Verified 2026-12-23: host-core-r2 exit 0, 65 tests in 5 suites, 2026-12-23
 
 ## Phase 7: Platforms, CI and close
 
@@ -237,6 +237,16 @@
 - Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
   -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|PendulumTimeglass`;
   `TimeLockLabyrinth`, `LabyrinthPatterns`, `LabyrinthToggle` and `LabyrinthJudgement` still unused names.
+
+## Implement round 1 notes (2026-12-23)
+
+- All 15 predicted pins (research S7) equal the first host run; explored 299 (maxLength 3) and 2,510 (maxLength 6)
+  equal the model; the play chain equals agent B's model (844b818c…).
+- The fixture `ProductSearch` work (6,151 units; dead ends 19 on constraint 0 and 3,053 on constraint 1) is read from
+  the run as T-012 says. It differs from a replica built on the plan-time `cons.py` bound (7,111; 499 on constraint
+  0) because the kernel also refutes a prefix whose run is already stranded before the next undecided gate (the rule
+  "no decision tick: the full run decides", binding point 4 of the lead's brief); both forms are prefix-sound, and
+  the kernel's form equals the brute-force check of `TimeLockLabyrinthRunTests` on all 8,191 fixture prefixes.
 
 ## Dependencies and parallel work
 

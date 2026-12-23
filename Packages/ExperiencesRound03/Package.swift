@@ -77,12 +77,24 @@ let package = Package(
         .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
         // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
         .library(name: "PendulumTimeglassCore", targets: ["PendulumTimeglassCore"]),
+        // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
+        .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G20-01: Time-Lock Labyrinth's pure rule kernel on the shared shuttle step, body contact and cell grid.
+        .target(name: "TimeLockLabyrinthCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "TimeLockLabyrinth/Core"),
+        .testTarget(name: "TimeLockLabyrinthCoreTests",
+                    dependencies: ["TimeLockLabyrinthCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "TimeLockLabyrinth/CoreTests"),
         // R03-G19-01: Pendulum Timeglass's pure rule kernel on the shared shuttle step and body contact.
         .target(name: "PendulumTimeglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
