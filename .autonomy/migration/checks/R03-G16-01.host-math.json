@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HueStepArcTests|DriveTreeAdjacencyTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'HueStepArcTests|DriveTreeAdjacencyTests'",
+  "elapsed_seconds": 28.241,
+  "exit_code": 0,
+  "finished": "2026-12-23T01:36:24+00:00",
+  "gate": "R03-G16-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-01.host-math.log",
+  "log_sha256": "6c020bfc44bd0e4ad4a609e88f0a46f79a72e0c2a9140677a48944acf62eaf54",
+  "name": "host-math",
+  "started": "2026-12-23T01:35:55+00:00",
+  "timed_out": false
+}
