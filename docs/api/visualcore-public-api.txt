@@ -2052,6 +2052,7 @@ VisualCoreMath | func | public func meetsSegment(from: (x: Int, y: Int), to: (x:
 VisualCoreMath | func | public func minimumDistance(for camera: OrbitCamera) -> Double
 VisualCoreMath | func | public func minimumTurnRadius() -> Double
 VisualCoreMath | func | public func mix(_ b: Vec4, _ t: Double) -> Vec4
+VisualCoreMath | func | public func neighbours() -> [HexCell]
 VisualCoreMath | func | public func neighbours(of cell: Int) -> [Int]
 VisualCoreMath | func | public func numerator(layer: Int, lane: Int) -> Int
 VisualCoreMath | func | public func orbitCamera(at distance: Double, fovY: Double, near: Double, far: Double) -> OrbitCamera
@@ -2075,6 +2076,7 @@ VisualCoreMath | func | public func resized(to newSize: Vec2) -> PlaneViewport
 VisualCoreMath | func | public func root(of node: Int) -> Int
 VisualCoreMath | func | public func roots(sounding steps: [HueStep]) -> [HueStep]
 VisualCoreMath | func | public func rotate(_ v: Vec3) -> Vec3
+VisualCoreMath | func | public func rotated(by turns: Int = 1) -> HexCell
 VisualCoreMath | func | public func row(_ i: Int) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec4
 VisualCoreMath | func | public func row(of cell: Int) -> Int
@@ -2136,6 +2138,7 @@ VisualCoreMath | func | public static func - (lhs: GaussianInt, rhs: GaussianInt
 VisualCoreMath | func | public static func -= (a: inout Vec2, b: Vec2)
 VisualCoreMath | func | public static func / (a: Vec2, s: Double) -> Vec2
 VisualCoreMath | func | public static func / (a: Vec3, s: Double) -> Vec3
+VisualCoreMath | func | public static func < (lhs: HexCell, rhs: HexCell) -> Bool
 VisualCoreMath | func | public static func < (lhs: HueStep, rhs: HueStep) -> Bool
 VisualCoreMath | func | public static func == (lhs: ExactPolytope, rhs: ExactPolytope) -> Bool
 VisualCoreMath | func | public static func area(radiusA: Double, radiusB: Double, distance: Double) throws(OrbitError) -> Double
@@ -2203,6 +2206,7 @@ VisualCoreMath | func | public static func propagate(lanes: Int, source: Int, la
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
 VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?
+VisualCoreMath | func | public static func ring(_ radius: Int) -> [HexCell]
 VisualCoreMath | func | public static func rotation(_ a: Double) -> Mat3
 VisualCoreMath | func | public static func rotation(_ q: Quat) -> Mat4
 VisualCoreMath | func | public static func roundedQuotient(_ value: Int64, _ divisor: Int64) -> Int64
@@ -2272,6 +2276,7 @@ VisualCoreMath | init | public init(origin: Vec3 = .zero)
 VisualCoreMath | init | public init(periapsisDistance: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
 VisualCoreMath | init | public init(pitchLimit: Double, distanceRange: ClosedRange<Double>)
 VisualCoreMath | init | public init(position: Vec3, direction: Vec3, right: Vec3, up: Vec3)
+VisualCoreMath | init | public init(q: Int, r: Int)
 VisualCoreMath | init | public init(segment: Int, capsule: Int)
 VisualCoreMath | init | public init(sourceAngularRadius: Double, occluderAngularRadius: Double, separation: Double,
 VisualCoreMath | init | public init(start: Int?, samples: [Int], best: Int)
@@ -2368,6 +2373,8 @@ VisualCoreMath | let | public let point: Vec2
 VisualCoreMath | let | public let point: Vec3
 VisualCoreMath | let | public let position: Vec3
 VisualCoreMath | let | public let priority: Int
+VisualCoreMath | let | public let q: Int
+VisualCoreMath | let | public let r: Int
 VisualCoreMath | let | public let radius: Double
 VisualCoreMath | let | public let radius: Int
 VisualCoreMath | let | public let rawValue: Int
@@ -2424,6 +2431,7 @@ VisualCoreMath | let | public static let amplitudeRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let coefficientLimit: Int64
 VisualCoreMath | let | public static let coordinateLimit: Int
 VisualCoreMath | let | public static let count: Int
+VisualCoreMath | let | public static let directions: [HexCell]
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
 VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let identity
@@ -2447,6 +2455,7 @@ VisualCoreMath | let | public static let offsetLimit: Int64
 VisualCoreMath | let | public static let one: GaussianInt
 VisualCoreMath | let | public static let one: Int64
 VisualCoreMath | let | public static let orderRange: ClosedRange<Int>
+VisualCoreMath | let | public static let origin: HexCell
 VisualCoreMath | let | public static let parabolicBand
 VisualCoreMath | let | public static let phaseRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let phaseUnits: Int64
@@ -2499,6 +2508,7 @@ VisualCoreMath | struct | public struct HalfSpace: Sendable, Equatable, Hashable
 VisualCoreMath | struct | public struct Harmonic: Sendable, Equatable
 VisualCoreMath | struct | public struct HarmonicPath: Sendable, Equatable
 VisualCoreMath | struct | public struct HarmonicSample: Sendable, Equatable
+VisualCoreMath | struct | public struct HexCell: Sendable, Hashable, Codable, Comparable
 VisualCoreMath | struct | public struct HueGlyph: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HueStep: Sendable, Hashable, Codable, Comparable
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
@@ -2552,6 +2562,7 @@ VisualCoreMath | var | public var conjugate: Quat
 VisualCoreMath | var | public var count: Int
 VisualCoreMath | var | public var determinant: Double
 VisualCoreMath | var | public var distance: Double
+VisualCoreMath | var | public var distance: Int
 VisualCoreMath | var | public var distanceRange: ClosedRange<Double>
 VisualCoreMath | var | public var duration: Double
 VisualCoreMath | var | public var extent: Double

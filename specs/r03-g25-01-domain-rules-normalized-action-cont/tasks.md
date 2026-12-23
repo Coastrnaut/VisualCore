@@ -70,7 +70,7 @@
 
 ## Phase 2: Shared — the `HexCell` lift (blocks every game file)
 
-- [ ] T-R03G2501-002 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HexCellTests.swift`
+- [X] T-R03G2501-002 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HexCellTests.swift`
   (agent E): `text` (`1.-2`, `0.0`); `<` row-major (r, then q) on a shuffled list from the linear congruential
   sequence (seed 1); `rotated()` of 2.-1 gives 1.1, then -1.2, -2.1, -1.-1, 1.-2 and back to 2.-1; `rotated(by:)` for
   turns −7 … 13 equals that many single turns modulo 6; `distance` (0 at 0.0, 2 at 2.-1, 3 at -3.3); `directions`
@@ -78,18 +78,18 @@
   [0.0], `ring(1)` is `0.-1 1.-1 -1.0 1.0 -1.1 0.1`, `ring(2)` is `0.-2 1.-2 2.-2 -1.-1 2.-1 -2.0 2.0 -2.1 1.1 -2.2
   -1.2 0.2`, `ring(3)` has 18 cells all at distance 3 in row-major order, `ring(-1)` is empty; every ring cell turned
   keeps its distance; `Codable` keys `q` and `r`. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter HexCellTests`.
-- [ ] T-R03G2501-003 Write `Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift` (agent E) following contract
+  Packages/VisualCore --filter HexCellTests`. — Verified 2026-12-23: R03-G25-01.host-math exit=0, 9 tests in HexCellTests
+- [X] T-R03G2501-003 Write `Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift` (agent E) following contract
   §Shared, with `///` docs stating range (|q|, |r| ≤ `Int.max / 4`), exactness and cost on every public member; turns
-  wrapped with `RingTurns.wrapped(_:count: 6)`. Evidence: `host-math`.
+  wrapped with `RingTurns.wrapped(_:count: 6)`. Evidence: `host-math`. — Verified 2026-12-23: R03-G25-01.host-math exit=0
 - [ ] T-R03G2501-004 (lead) Make `SnowflakeFoundryCell` an alias: in
   `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift` replace the struct by
   `public typealias SnowflakeFoundryCell = HexCell` with a `///` comment naming the lift; nothing else changes.
   Evidence: `--name snowflake-core -- swift test --package-path Packages/ExperiencesRound03 --filter
   SnowflakeFoundryCoreTests` (71 tests, all 22 pins unchanged).
-- [ ] T-R03G2501-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+- [X] T-R03G2501-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`): only the `HexCell` declarations are added, nothing else changes (diff of
-  `docs/api/visualcore-public-api.txt`).
+  `docs/api/visualcore-public-api.txt`). — Verified 2026-12-23: baseline gains only the 11 HexCell lines; R03-G25-01.api exit=0
 
 ## Phase 3: Foundational — the fixtures (blocks every story)
 
