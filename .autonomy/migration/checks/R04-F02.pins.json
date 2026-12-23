@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_renderer_pins.py",
+    "--pins",
+    "docs/architecture/renderer-pins-round4.json"
+  ],
+  "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json",
+  "elapsed_seconds": 0.441,
+  "exit_code": 0,
+  "finished": "2026-12-23T14:10:39+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.pins.log",
+  "log_sha256": "3b0247880193948cc2951eb9adacb7de93ca6c6305a5981a4571ad8735a693eb",
+  "name": "pins",
+  "started": "2026-12-23T14:10:38+00:00",
+  "timed_out": false
+}

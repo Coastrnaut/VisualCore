@@ -69,12 +69,12 @@
 
 ## Phase 4: User Story 2 — The pinned toolchain is still the one the audits verified (P1)
 
-- [ ] T-R04F02-007 [P] [US2] Agent C writes the tests first, in `scripts/tests/test_check_renderer_pins.py` (existing
+- [X] T-R04F02-007 [P] [US2] Agent C writes the tests first, in `scripts/tests/test_check_renderer_pins.py` (existing
   tests kept):
   - without the option, an audit with 14 lines per runtime passes as before;
   - `--probes-per-runtime 32` passes for 32 lines and fails for 31, naming the runtime and both counts;
-  - `--probes-per-runtime 0` exits 2.
-- [ ] T-R04F02-008 [US2] Agent C adds `--probes-per-runtime N` (default 14) to `scripts/check_renderer_pins.py`, with
+  - `--probes-per-runtime 0` exits 2. — Verified 2026-12-23: R04-F02.pins-tests exit=0 (27 tests: 16 kept, 11 new for --probes-per-runtime and --expect-diff)
+- [X] T-R04F02-008 [US2] Agent C adds `--probes-per-runtime N` (default 14) to `scripts/check_renderer_pins.py`, with
   its messages otherwise unchanged. The lead writes `docs/architecture/renderer-pins-round4.json` from research §0 and
   runs:
   - `--name pins -- python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json`
@@ -83,7 +83,7 @@
     docs/architecture/renderer-pins-round3.json`, expected exit 1 with only the Xcode `DIFF`. This counterexample 3 is
     recorded with its exit code read, not ticked as a pass;
   - `--name pins-tests -- python3 -m unittest discover -s scripts/tests -p test_check_renderer_pins.py`
-    (SC-R04F02-002).
+    (SC-R04F02-002). — Verified 2026-12-23: R04-F02.pins exit=0 (0 differences on Xcode 27.3 27C47); R04-F02.pins-round3 exit=0 (expected DIFF xcode.version and xcode.build only); pins-tests exit=0
 
 ## Phase 5: User Story 3 — Real GL frames prove the Round 4 features draw (P1)
 

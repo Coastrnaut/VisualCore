@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Renderer pin check (feature R03-F02, tasks T-R03F02-007 and T-R03F02-013; specs/r03-f02-gl-es-angle-compatibility-
-and-rende, contracts/audit.md "Pin check CLI").
+and-rende, contracts/audit.md "Pin check CLI"; extended by R04-F02, task T-R04F02-008 and analyze amendment A4,
+specs/r04-f02-gl-es-angle-compatibility-and-rende, contracts/audit.md "Pin check option").
 
-The Round 3 renderer audit is valid only for the toolchain it ran on. The pin record
-(docs/architecture/renderer-pins-round3.json, schema 1) names that toolchain: the ANGLE commit of the build record,
-the External/projectm-ios submodule commit, the Xcode version and build, and the build of each simulator runtime.
+A Round 3 or Round 4 renderer audit is valid only for the toolchain it ran on. A pin record
+(docs/architecture/renderer-pins-round3.json or renderer-pins-round4.json, schema 1) names that toolchain: the ANGLE
+commit of the build record, the External/projectm-ios submodule commit, the Xcode version and build, and the build of
+each simulator runtime.
 This tool compares the record with what the machine and the repository report now:
 
   read_angle_commit(root, record)   "angleCommit" of the ANGLE build record named by the pin record
@@ -15,11 +17,18 @@ This tool compares the record with what the machine and the repository report no
 Each reader is a module-level function, replaceable in tests (or passed in through `readers` to check()).
 
 CLI: python3 scripts/check_renderer_pins.py --pins <record> [--audit <md>] [--root <repo>]
+         [--probes-per-runtime N] [--expect-diff ITEM ...]
   exit 0 "PASS: renderer pins, 0 differences"
   exit 1 one "DIFF <item>: recorded <a>, found <b>" line per difference; with --audit, also the first difference of
-         the audit document as "DIFF audit: <problem>" (it must name every recorded pin and hold 14 PROBE lines per
-         runtime)
-  exit 2 an unreadable or malformed record (bad JSON, missing field, schema other than 1)
+         the audit document as "DIFF audit: <problem>" (it must name every recorded pin and hold N PROBE lines per
+         runtime, N from --probes-per-runtime, default 14)
+  exit 2 an unreadable or malformed record (bad JSON, missing field, schema other than 1), or N < 1
+
+--expect-diff ITEM (repeatable) names a pin item that is expected to differ (the <item> of a DIFF line, for example
+xcode.version). With it the tool prints the DIFF lines and exits 0 with "PASS: renderer pins, expected differences
+<items>" exactly when the differing items are the named ones; otherwise it exits 1 and a "FAIL:" line names the
+unexpected and the missing items. An audit difference is never expected: it always exits 1.
+Without the two options the behaviour and the messages are those of Round 3.
 
 Standard library only.
 """
@@ -157,9 +166,9 @@ def differences(record: dict, root: Path, readers: dict | None = None) -> list[s
     return diffs
 
 
-def audit_difference(record: dict, text: str) -> str | None:
+def audit_difference(record: dict, text: str, probes_per_runtime: int = PROBES_PER_RUNTIME) -> str | None:
     """The first way the audit document disagrees with the record, or None when it names every pin and holds
-    exactly 14 PROBE lines per runtime."""
+    exactly `probes_per_runtime` (default 14) PROBE lines per runtime."""
     for field in ("angleCommit", "projectmCommit"):
         commit = record[field]
         if commit not in text and commit[:7] not in text:
@@ -176,30 +185,60 @@ def audit_difference(record: dict, text: str) -> str | None:
         if match:
             counts[match.group(1)] += 1
     for version in RUNTIMES:
-        if counts[version] != PROBES_PER_RUNTIME:
-            return f"runtime {version} has {counts[version]} PROBE lines, expected {PROBES_PER_RUNTIME}"
+        if counts[version] != probes_per_runtime:
+            return f"runtime {version} has {counts[version]} PROBE lines, expected {probes_per_runtime}"
     return None
 
 
+def diff_item(line: str) -> str:
+    """The <item> of a "DIFF <item>: recorded <a>, found <b>" line."""
+    return line[len("DIFF "):].split(":", 1)[0]
+
+
 def check(pins: Path, audit: Path | None = None, root: Path = ROOT, readers: dict | None = None,
-          out=None) -> int:
-    """Run the check and print its lines; the exit code (0 pass, 1 differences, 2 malformed record)."""
+          out=None, probes_per_runtime: int = PROBES_PER_RUNTIME, expect_diff: list[str] | None = None) -> int:
+    """Run the check and print its lines; the exit code (0 pass, 1 differences, 2 malformed record or N < 1).
+
+    `probes_per_runtime` is the PROBE line count per runtime the audit document must hold. `expect_diff` names the
+    pin items expected to differ: with it the check passes exactly when the differing items are those names and
+    the audit document (if any) has no difference."""
     out = out or sys.stdout
+    if probes_per_runtime < 1:
+        print(f"ERROR: --probes-per-runtime must be at least 1, got {probes_per_runtime}", file=out)
+        return 2
     try:
         record = load_record(pins)
     except RecordError as error:
         print(f"ERROR: pin record {error}", file=out)
         return 2
     lines = differences(record, Path(root), readers)
+    pin_lines = list(lines)
     if audit is not None:
         try:
-            problem = audit_difference(record, Path(audit).read_text(encoding="utf-8"))
+            problem = audit_difference(record, Path(audit).read_text(encoding="utf-8"), probes_per_runtime)
         except OSError as error:
             problem = f"{audit} unreadable ({error.strerror or error})"
         if problem:
             lines.append(f"DIFF audit: {problem}")
     for line in lines:
         print(line, file=out)
+    if expect_diff:
+        expected = list(dict.fromkeys(expect_diff))
+        found = [diff_item(line) for line in pin_lines]
+        unexpected = [item for item in found if item not in expected]
+        missing = [item for item in expected if item not in found]
+        problems = []
+        if unexpected:
+            problems.append(f"unexpected differences {', '.join(unexpected)}")
+        if missing:
+            problems.append(f"expected differences not found {', '.join(missing)}")
+        if len(lines) > len(pin_lines):
+            problems.append("an audit difference is never expected")
+        if problems:
+            print(f"FAIL: renderer pins, {'; '.join(problems)}", file=out)
+            return 1
+        print(f"PASS: renderer pins, expected differences {', '.join(expected)}", file=out)
+        return 0
     if lines:
         return 1
     print("PASS: renderer pins, 0 differences", file=out)
@@ -207,13 +246,20 @@ def check(pins: Path, audit: Path | None = None, root: Path = ROOT, readers: dic
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare the Round 3 renderer pin record with the toolchain.")
+    parser = argparse.ArgumentParser(
+        description="Compare a Round 3 or Round 4 renderer pin record with the toolchain.")
     parser.add_argument("--pins", required=True, type=Path, help="pin record (schema 1)")
     parser.add_argument("--audit", type=Path, help="audit document that must name the pins and hold the PROBE lines")
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root (default: this repository)")
+    parser.add_argument("--probes-per-runtime", type=int, default=PROBES_PER_RUNTIME, metavar="N",
+                        help=f"PROBE lines per runtime the audit must hold (default {PROBES_PER_RUNTIME}, at least 1)")
+    parser.add_argument("--expect-diff", action="append", default=[], metavar="ITEM",
+                        help="pin item expected to differ, e.g. xcode.version (repeatable; exit 0 only when the "
+                             "differences are exactly these items)")
     args = parser.parse_args(argv)
     pins = args.pins if args.pins.is_absolute() else Path.cwd() / args.pins
-    return check(pins, args.audit, args.root)
+    return check(pins, args.audit, args.root, probes_per_runtime=args.probes_per_runtime,
+                 expect_diff=args.expect_diff)
 
 
 if __name__ == "__main__":

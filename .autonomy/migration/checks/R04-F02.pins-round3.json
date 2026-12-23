@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_renderer_pins.py",
+    "--pins",
+    "docs/architecture/renderer-pins-round3.json",
+    "--expect-diff",
+    "xcode.version",
+    "--expect-diff",
+    "xcode.build"
+  ],
+  "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round3.json --expect-diff xcode.version --expect-diff xcode.build",
+  "elapsed_seconds": 0.265,
+  "exit_code": 0,
+  "finished": "2026-12-23T14:10:39+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.pins-round3.log",
+  "log_sha256": "0071089251c3ec86b21b0bcf30a9a225e52c60d9d5d7debf132b5d465be22bcb",
+  "name": "pins-round3",
+  "started": "2026-12-23T14:10:39+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_check_renderer_pins.py"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p test_check_renderer_pins.py",
+  "elapsed_seconds": 0.094,
+  "exit_code": 0,
+  "finished": "2026-12-23T14:10:38+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.pins-tests.log",
+  "log_sha256": "5f8f926b6bcb284e9e6b9ef854e9acb1242d98477e40c3477acb722830ed0c0d",
+  "name": "pins-tests",
+  "started": "2026-12-23T14:10:38+00:00",
+  "timed_out": false
+}

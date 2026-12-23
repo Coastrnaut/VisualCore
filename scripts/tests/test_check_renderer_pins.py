@@ -1,4 +1,5 @@
-"""Tests for scripts/check_renderer_pins.py (R03-F02 T-R03F02-006): pin comparison, malformed records, audit document.
+"""Tests for scripts/check_renderer_pins.py (R03-F02 T-R03F02-006): pin comparison, malformed records, audit document;
+R04-F02 T-R04F02-007 and analyze amendment A4: --probes-per-runtime and --expect-diff.
 
 Every reader is injected, so nothing here calls git, xcodebuild or simctl; records and documents live in temporary
 folders.
@@ -82,10 +83,15 @@ class PinCheckTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_check(self, pins=None, audit=None, **reader_args):
+    def run_check(self, pins=None, audit=None, options=None, **reader_args):
         out = io.StringIO()
-        code = crp.check(pins or self.pins, audit, self.dir, readers(**reader_args), out=out)
+        code = crp.check(pins or self.pins, audit, self.dir, readers(**reader_args), out=out, **(options or {}))
         return code, out.getvalue().splitlines()
+
+    def write_audit(self, **audit_args) -> Path:
+        audit = self.dir / "audit.md"
+        audit.write_text(audit_text(**audit_args), encoding="utf-8")
+        return audit
 
     def test_recorded_pins_pass(self):
         code, lines = self.run_check()
@@ -175,6 +181,85 @@ class PinCheckTests(unittest.TestCase):
             code = crp.main(["--pins", str(self.pins), "--root", str(self.dir)])
         self.assertEqual(code, 2)
         self.assertIn("schema 2", out.getvalue())
+
+
+class PinCheckOptionTests(unittest.TestCase):
+    """R04-F02: --probes-per-runtime N and --expect-diff ITEM; without them nothing changes."""
+
+    # The fixture and helpers of PinCheckTests, shared without running its tests twice.
+    setUp = PinCheckTests.setUp
+    tearDown = PinCheckTests.tearDown
+    run_check = PinCheckTests.run_check
+    write_audit = PinCheckTests.write_audit
+    NEW_XCODE = {"version": "27.3", "build": "27C40"}
+
+    def test_default_count_14_still_passes(self):
+        code, lines = self.run_check(audit=self.write_audit())
+        self.assertEqual((code, lines), (0, ["PASS: renderer pins, 0 differences"]))
+
+    def test_32_per_runtime_passes(self):
+        audit = self.write_audit(per_runtime={"27.2": 32, "26.5": 32})
+        code, lines = self.run_check(audit=audit, options={"probes_per_runtime": 32})
+        self.assertEqual((code, lines), (0, ["PASS: renderer pins, 0 differences"]))
+
+    def test_32_per_runtime_fails_for_31(self):
+        audit = self.write_audit(per_runtime={"27.2": 31, "26.5": 32})
+        code, lines = self.run_check(audit=audit, options={"probes_per_runtime": 32})
+        self.assertEqual((code, lines), (1, ["DIFF audit: runtime 27.2 has 31 PROBE lines, expected 32"]))
+
+    def test_default_count_fails_for_32(self):
+        code, lines = self.run_check(audit=self.write_audit(per_runtime={"27.2": 32, "26.5": 32}))
+        self.assertEqual((code, lines), (1, ["DIFF audit: runtime 27.2 has 32 PROBE lines, expected 14"]))
+
+    def test_probes_per_runtime_0_exits_2(self):
+        code, lines = self.run_check(audit=self.write_audit(), options={"probes_per_runtime": 0})
+        self.assertEqual((code, lines), (2, ["ERROR: --probes-per-runtime must be at least 1, got 0"]))
+
+    def test_cli_probes_per_runtime(self):
+        audit = self.write_audit(per_runtime={"27.2": 32, "26.5": 32})
+        fake = readers()
+        for value, expected in (("32", 0), ("31", 1), ("0", 2)):
+            out = io.StringIO()
+            with mock.patch.object(crp, "default_readers", lambda: fake), mock.patch.object(sys, "stdout", out):
+                code = crp.main(["--pins", str(self.pins), "--root", str(self.dir), "--audit", str(audit),
+                                 "--probes-per-runtime", value])
+            self.assertEqual(code, expected, f"N={value}: {out.getvalue()}")
+
+    def test_expected_xcode_differences_pass(self):
+        code, lines = self.run_check(options={"expect_diff": ["xcode.version", "xcode.build"]}, xcode=self.NEW_XCODE)
+        self.assertEqual((code, lines), (0, ["DIFF xcode.version: recorded 27.2, found 27.3",
+                                             "DIFF xcode.build: recorded 27B52, found 27C40",
+                                             "PASS: renderer pins, expected differences xcode.version, xcode.build"]))
+
+    def test_one_fewer_expected_item_fails(self):
+        code, lines = self.run_check(options={"expect_diff": ["xcode.version"]}, xcode=self.NEW_XCODE)
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[-1], "FAIL: renderer pins, unexpected differences xcode.build")
+
+    def test_one_more_expected_item_fails(self):
+        code, lines = self.run_check(options={"expect_diff": ["xcode.version", "xcode.build", "runtime 26.5"]},
+                                     xcode=self.NEW_XCODE)
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[-1], "FAIL: renderer pins, expected differences not found runtime 26.5")
+
+    def test_audit_difference_is_not_expectable(self):
+        audit = self.write_audit(per_runtime={"27.2": 14, "26.5": 13})
+        code, lines = self.run_check(audit=audit, options={"expect_diff": ["angleCommit"]}, angle=OTHER)
+        self.assertEqual(code, 1)
+        self.assertIn("DIFF audit: runtime 26.5 has 13 PROBE lines, expected 14", lines)
+        self.assertEqual(lines[-1], "FAIL: renderer pins, an audit difference is never expected")
+
+    def test_cli_expect_diff(self):
+        fake = readers(xcode=self.NEW_XCODE)
+        for items, expected in ((["xcode.version", "xcode.build"], 0), (["xcode.build"], 1),
+                                (["xcode.version", "xcode.build", "projectmCommit"], 1)):
+            argv = ["--pins", str(self.pins), "--root", str(self.dir)]
+            for item in items:
+                argv += ["--expect-diff", item]
+            out = io.StringIO()
+            with mock.patch.object(crp, "default_readers", lambda: fake), mock.patch.object(sys, "stdout", out):
+                code = crp.main(argv)
+            self.assertEqual(code, expected, f"{items}: {out.getvalue()}")
 
 
 if __name__ == "__main__":
