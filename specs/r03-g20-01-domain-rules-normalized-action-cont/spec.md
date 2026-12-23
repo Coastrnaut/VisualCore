@@ -292,7 +292,7 @@ Facts:
 ### Functional Requirements
 
 - **FR-R03G2001-001**: A level MUST be versioned, integer-only data holding the grid size (2 … 12 columns and rows),
-  the route (2 … 32 cells), the gates (0 … 6, route index and pattern), the loop length (2 … 8), the locked gates, the
+  the route (2 … 32 cells), the gates (1 … 6, route index and pattern), the loop length (2 … 8), the locked gates, the
   sentinels (1 … 3: pivot cell, axis, amplitude 1 … 4, start offset, start direction), the hold (0 … 6), the horizon
   (1 … 120), the edit budget (1 … 40) and `certifiedImpossible`.
 - **FR-R03G2001-002**: A level's canonical encoding MUST be deterministic (sorted keys, LF, integers only) and its
@@ -329,7 +329,7 @@ Facts:
 | `id` | slug of at most 32 characters |
 | `columns`, `rows` | grid size, each 2 … 12 |
 | `route` | 2 … 32 distinct cell indices, each a neighbour of the one before |
-| `gateIndices` | sorted distinct route indices 1 … last, at most 6 |
+| `gateIndices` | sorted distinct route indices 1 … last, 1 … 6 of them |
 | `gatePatterns` | one list of `loop` slots (0 closed, 1 open) per gate |
 | `loop` | loop length, 2 … 8 |
 | `locked` | sorted distinct gate indices whose patterns are fixed; at least one gate stays unlocked |
@@ -397,7 +397,7 @@ Facts:
 
 All three were checked by an independent enumeration of every pattern on 2026-12-23; the tests repeat that check.
 
-1. **A swap is a contact (impossibility certificate).** `r03-g20-cx-swap`: a corridor of 6 columns × 1 row, route
+1. **A swap is a contact (impossibility certificate).** `r03-g20-cx-swap`: 6 columns × 2 rows, the route along row 0,
    cells 0 … 5 (entry 0, exit 5), loop 2, one gate on route index 4, hold 2, horizon 11, budget 4; one sentinel at
    pivot 3 along the row, amplitude 2, offset +2 (at 5), direction −1. The start run is `caught(3, 0)`: the traveler
    stands on 2 and the sentinel on 3 at tick 2, then on 3 and 2 at tick 3, passing through each other without sharing
