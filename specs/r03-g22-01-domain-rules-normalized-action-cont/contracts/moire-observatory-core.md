@@ -53,6 +53,7 @@ public struct MoireReadout: Sendable, Equatable {
 }
 public enum MoireObservatorySky {
     public static let normals: [(a: Int, b: Int)]              // (1,0) (2,1) (1,1) (1,2) (0,1) (−1,2) (−1,1) (−2,1)
+                                                               // tuples: compared pair by pair
     public static func lights(_ level: MoireObservatoryLevel, _ setting: MoireSetting, layer: Int,
                               point: MoirePoint) -> Bool
     public static func lit(_ level: MoireObservatoryLevel, _ setting: MoireSetting, layer: Int) -> [MoirePoint]
@@ -65,6 +66,7 @@ public enum MoireObservatorySky {
         // every free layer in order: rotations 0 … 7, then offsets 0 … p − 1, the current value skipped
     public static func applied(_ level: MoireObservatoryLevel, _ setting: MoireSetting,
                                _ edit: MoireDialEdit) -> MoireSetting?    // nil for an edit not in moves
+                                                               // a rotation edit keeps the offset
     public static func constraintCount(_ level: MoireObservatoryLevel) -> Int   // 3
     public static func domainSizes(_ level: MoireObservatoryLevel) -> [Int]     // 8, p per free layer
     public static func setting(_ level: MoireObservatoryLevel, values: [Int]) -> MoireSetting?

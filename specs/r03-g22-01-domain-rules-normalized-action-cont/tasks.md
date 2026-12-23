@@ -228,3 +228,20 @@
   `host-core`.
 - T-013 … T-017 follow the first green host run; T-018 closes.
 - MVP: User Story 1 (T-003 … T-005), then US3, US2/US4 and US5.
+
+## Analyze amendments (2026-12-23)
+
+- A1 (LOW): `MoireObservatorySky.normals` is an array of tuples, which is not `Equatable`; the contract now says the
+  tests compare it pair by pair (T-006).
+- A2 (LOW): the contract's `applied` now states that a rotation edit keeps the offset (clarification 4; T-006 asserts
+  it).
+- Signatures checked against committed code: `RingTurns.wrapped(_:count:)`, `CurriculumText.isSlug(_:maxLength:)`,
+  `PuzzleValidator.certify(_:rules:)`, `ProductSearch.run(domainSizes:budget:keepLimit:…)`,
+  `RefutationChecker.verify`, `ReachableDigest.sha256(from:limit:line:…)` (nil only above `limit`),
+  `StableHash.sha256Hex`, `SnapshotHistory`, `CanonicalJSON.fingerprint`, `ReasonCodedError`;
+  `FairnessBudget(maxBranching: 64)` holds (fixture branching 19, at most 48).
+- Game identity: one mechanic (moiré nodes of integer line gratings) and, from R03-G22-05, one shader signature
+  (grating fringes through lit lattice points); no other core lights points by a linear congruence (research S1).
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|PhaseGarden`; the `Moire`
+  names still unused (checked by grep on 2026-12-23: none is used).
