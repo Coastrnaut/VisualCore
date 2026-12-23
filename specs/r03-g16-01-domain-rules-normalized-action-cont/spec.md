@@ -415,8 +415,8 @@ proven by the solver and compiler (R03-G16-02, 03).
   procedural art (no image, model or generated asset). Every chamber also shows its hue by its glyph and number and
   its target and light by symbols, so colour is never required (the source's "near-similar hues" risk).
 - **Limits:** at most 12 chambers, depth 3, 3 chambers inside any chamber, 4 turnable gates (20,736 settings), budget
-  60. One judgement walks at most 12 chambers and 66 wall pairs. The judgement digest is defined only for levels of at
-  most 4,096 reachable settings (at most 3 turnable gates).
+  60. One judgement walks at most 12 chambers and 21 wall pairs (11 parent–child, at most 10 sibling). The judgement
+  digest is defined only for levels of at most 4,096 reachable settings (at most 3 turnable gates).
 
 ## Counterexamples (real cases the rules must catch)
 
