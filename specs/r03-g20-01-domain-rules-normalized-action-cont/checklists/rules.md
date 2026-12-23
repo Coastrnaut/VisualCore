@@ -85,7 +85,7 @@ command in quickstart.md and its run-check record.
   [contract §Malformed patterns]
 
 ## Memory and performance
-- [x] CHK029 Is the run bounded (120 traveler moves, 360 shuttle steps, 3 · 121 contact tests) and the digest
+- [x] CHK029 Is the run bounded (120 traveler moves, 360 shuttle steps, 726 pair tests) and the digest
   limited to 4,096 patterns? [Spec §Limits; plan §Technical Context]
 - [x] CHK030 Is a memory budget stated for readouts and digests? [plan §Parallel work]
 - [x] CHK031 Is it stated that host timing is measured, not asserted, and no hardware claim is made?

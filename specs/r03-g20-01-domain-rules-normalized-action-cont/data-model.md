@@ -45,7 +45,7 @@ pattern is the stored one and never changes.
 Tick 0: the traveler at route index 0, every sentinel at its start offset. For t = 0 … horizon − 1: the traveler at
 i < last moves to i + 1 unless a gate stands on route index i + 1 and its slot `RingTurns.wrapped(t, count: loop)` is
 0 (then it waits); at the exit it stays. Every sentinel takes one `ShuttleStep.stepped()`. Bounds: 120 traveler
-moves, 360 shuttle steps and 3 · 121 contact tests per run.
+moves, 360 shuttle steps and 6 · 121 = 726 pair tests per run.
 
 ## Judgement (decision 5)
 

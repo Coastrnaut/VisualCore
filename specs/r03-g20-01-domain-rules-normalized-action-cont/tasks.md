@@ -223,6 +223,21 @@
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
   T-013's simulator checks wait).
 
+## Analyze amendments (2026-12-23)
+
+- I1: the run bound is 6 · 121 = 726 pair tests, not 3 · 121: `BodyContact.first` scans every pair of the four
+  bodies (sentinel pairs never touch, their corridors being disjoint). Corrected in spec §Limits, plan §Technical
+  Context, data-model §Run and checklist CHK029.
+- Signatures checked against committed code: `CellGrid.init?(rows:columns:)`, `RingTurns.wrapped(_:count:)`,
+  `ShuttleStep.init?(amplitude:offset:direction:)`, `BodyContact.first(previous:current:)`, `PuzzleRules`,
+  `FairnessBudget(minLength: 1, maxLength:, maxBranching: 64 …)` (fixture branching 12, `wide` 48),
+  `PuzzleValidator.certify(_:rules:)`, `ProductSearch.run(domainSizes:budget:keepLimit:…)`,
+  `RefutationChecker.verify`, `ReachableDigest` (nil only above `limit`), `SnapshotHistory`,
+  `CanonicalJSON.fingerprint`, `CurriculumText.isSlug(_:maxLength:)`, `ReasonCodedError`.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|PendulumTimeglass`;
+  `TimeLockLabyrinth`, `LabyrinthPatterns`, `LabyrinthToggle` and `LabyrinthJudgement` still unused names.
+
 ## Dependencies and parallel work
 
 - Phase 1 → Phase 2 (agent A's fixtures) → Phases 3 … 6; T-013 … T-018 after every source task.

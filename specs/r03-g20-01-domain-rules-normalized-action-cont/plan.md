@@ -45,7 +45,7 @@ both runtimes once the owner's Developer Tools step is done. `TimeLockLabyrinth`
     TimeLockLabyrinthCoreTests`. They need the owner's Developer Tools step of 2026-12-22
     (docs/release/owner-devtools-blocked-2026-12-22.md); until then they are held, not failed.
 - **Target Platform:** iOS 26+, macOS 15 host.
-- **Performance Goals:** one run takes at most 120 traveler moves, 360 shuttle steps and 3 · 121 contact tests; the
+- **Performance Goals:** one run takes at most 120 traveler moves, 360 shuttle steps and 726 pair tests; the
   digest visits at most 4,096 patterns (exactly 4,096 for the fixture), each judged by one run. Measured on the host,
   not asserted; each test class under 30 s.
 - **Constraints:** integers only; Foundation only for `Data`; no rendering dependency.
