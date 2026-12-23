@@ -391,8 +391,9 @@ Facts:
   symbol and every tick by a number, so colour is never required.
 - **Limits:** a grid of at most 12 × 12 cells, a route of 32 cells, 6 gates, a loop of 8 slots, 3 sentinels, a hold
   of 6, a horizon of 120 ticks, a budget of 40. A run computes at most 120 traveler moves, 3 · 120 = 360 sentinel
-  steps and 6 · 121 = 726 pair tests (sentinel pairs never touch: their corridors are disjoint); the patterns have at most 6 · 8 = 48 slot bits, so the judgement digest
-  is defined only for levels of at most 4,096 reachable patterns (the fixture has exactly 4,096).
+  steps and 6 · 121 = 726 pair tests (sentinel pairs never touch: their corridors are disjoint); the patterns
+  have at most 6 · 8 = 48 slot bits, so the judgement digest is defined only for levels of at most 4,096 reachable
+  patterns (the fixture has exactly 4,096).
 
 ## Counterexamples (real cases the rules must catch)
 
