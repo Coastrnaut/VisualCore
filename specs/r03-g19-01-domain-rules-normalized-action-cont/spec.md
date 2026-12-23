@@ -108,6 +108,35 @@ The decisions below fix the rules; the clarify step may revisit any of them.
    on their marks with no contact among them at that tick or before. On a full assignment the first violated
    constraint is nil exactly when the run is `synced`.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation; the
+counts were checked by the independent model of every schedule. Rendering, persistence, catalog, camera and gesture
+questions belong to R03-G19-03 … 08.
+
+- Q: Is a swap of two bobs between two ticks a contact, or only a shared position at a tick? → A: Both are contacts
+  (decision 3). Two bobs on neighbouring positions that move toward each other pass through each other without ever
+  sharing an integer position; a physical pendulum cannot. Rejected: shared positions only, under which
+  counterexample 1 would gain 2 solutions; on the fixture it changes nothing (1 solution either way).
+- Q: Does a contact after the synchronization tick fail the run? → A: No. The run is judged tick by tick and ends at
+  the first contact or the first synchronized tick in the window (decision 4); the alignment is the goal and the
+  machine may touch afterwards. Rejected: contacts over the whole horizon, under which the fixture (its bobs 0 and 1
+  swap between ticks 13 and 14) and counterexample 3 would have no solution.
+- Q: Do the holds in the loop act at every tick of their slot for the whole run, or only on the loop's first pass? →
+  A: For the whole run (decision 2): the loop is the timeglass the pitch names ("Edit events in a short loop"), and
+  a hold in slot s acts at s, s + L, s + 2L, …. Rejected: first pass only, under which counterexample 2 would gain 2
+  solutions and the fixture would have none.
+- Q: Does a held bob keep or change its direction? → A: It keeps its offset and its direction (decision 1). An end
+  sets the direction inward when it is reached, so a bob held at an end leaves inward when released; reversing on a
+  hold would point it off its track. Stepping then reversing at an end equals reversing before a step from an end on
+  every schedule of the fixture (checked on 500 schedules), so the rule has one reading.
+- Q: Does the archived "held for 5 fixed ticks" apply to bobs that move every tick? → A: No (canonical override). A
+  bob that is not held leaves its mark on the next tick, so requiring every bob on its mark for 5 or even 2
+  consecutive ticks leaves the fixture with no solution; synchronization is one tick, the "same integer tick" of the
+  archived win predicate.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned timeglass that loads the same everywhere (Priority: P1)
