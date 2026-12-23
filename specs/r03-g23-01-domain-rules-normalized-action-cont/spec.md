@@ -105,6 +105,30 @@ sometimes the stray that spoils a solution.
    this is sound). A full assignment also violates constraint 1 when some facet misses a target band. A solved
    assignment violates nothing; a prefix that is too long or holds a value outside its domain violates nothing.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation and
+checked by the independent Python model where it changes counts.
+
+- Q: When a band leaves exactly through a corner, does it spill onto both meeting facets or fail the setting as a
+  glint? → A: It spills onto both (decision 5). As a failure, 5,354 of the fixture's 5,760 settings would fail on a
+  corner alone, so most of the puzzle would be avoiding corners; spilling makes corners a tool (both fixture
+  solutions need two spills) and a trap (counterexample 2).
+- Q: Does a source cast a fan of three adjacent bands or a single beam? → A: Three bands, aim − 1, aim and aim + 1
+  (decision 5), the source's faux dispersion. A single beam reduces every facet's aurora to one bit; the fixture's
+  target (which asks for several bands on N and SW) would have no solving setting at all.
+- Q: May a source stand on a facet, or only strictly inside the crystal? → A: Only strictly inside (decision 3). On a
+  facet a band can leave at t = 0, which has no direction; allowing the boundary would also raise the fixture's
+  reachable settings from 5,760 to 35,328 and its solutions from 2 to 4.
+- Q: When several failures apply, is the order dark then stray, or stray first? → A: Dark, then stray (decision 7).
+  Stray first would make 5,706 of the fixture's settings read `stray` and only 52 `dark`, hiding which target band is
+  still missing; dark first names the band the player still has to bring.
+- Q: Does a source step along all 8 compass directions or only the 4 axes? → A: All 8 (decision 8), the same ring as
+  the aim. Axis-only steps keep the fixture's 5,760 reachable settings but cut its start moves from 23 to 19 and push
+  one of the two solutions from 4 edits to 5, so the two mirror-image solutions would no longer be equally near.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned crystal that loads the same everywhere (Priority: P1)
@@ -227,6 +251,8 @@ SW {0, 1, 2}, S {2}, every other facet empty; budget 6.
 - A step onto another source's point is refused (`occupied`); sources never share a point.
 - Turning a source to its current aim is refused as `unchanged`, never charged.
 - A facet absent from the crystal (an uncut corner) can never show a band; a target on it is refused at load.
+- A source on a facet is never allowed, so no band leaves at distance 0 (clarification 3).
+- When a setting both misses a target band and shows a stray band, it reads `dark` (clarification 4).
 - A crystal with no cuts is a rectangle with 4 facets; a diagonal band whose ray passes exactly through a corner
   spills onto both sides that meet there.
 
