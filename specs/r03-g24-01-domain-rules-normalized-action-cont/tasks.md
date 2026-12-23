@@ -241,3 +241,23 @@
 - T-012 … T-016 follow the first green host run; T-017 closes.
 - Story order and MVP: User Story 1 (T-002 … T-004), then US3 (T-005, T-006), US2/US4 (T-007, T-008) and US5
   (T-009 … T-011); each story's tests are written before its source file.
+
+## Analyze amendments (2026-12-23)
+
+- A1 (LOW): traceability by id: FR-001 … 003 → T-002 … T-004; FR-004 … 007 → T-005, T-006; FR-008, 009 → T-007,
+  T-008; FR-010 → T-009, T-010; FR-011 → T-007; FR-012 → T-004, T-006, T-014; SC-001, 002 → T-003; SC-003, 005 →
+  T-007; SC-004 → T-005; SC-006 → T-009; SC-007 → T-011; SC-008 → T-005, T-012.
+- A2 (LOW): the twins coupling of T-011 is a property of the final ice (the model checks the final ice of all 729
+  rules).
+- A3 (LOW): `cx-symmetry`'s start `100000` reads `excess:0.-2`, one of its 117 excess rules; the 612 others read
+  `missing:1.0` (model re-run 2026-12-23).
+- Signatures checked against committed code: `PuzzleUniqueness.goal` (exactly one solved state within maxLength) and
+  `.solution` (the only shortest solution), `FairnessBudget(minLength:maxLength:maxBranching: 64, nodeBudget:)`
+  (maxLength ≤ 4,096), `ReachableDigest.sha256(from:limit:line:successors:)` (nil only past the limit; every level
+  has at most 729 rules), `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)`,
+  `RefutationChecker.verify(_:violates:solves:)`, `HalfSpace.isStrictlyInside`.
+- Every literal typed in this file was printed by the Python model on 2026-12-23.
+- Game identity: one mechanic (count-only six-fold growth in a convex hexagonal mould judged against a target form);
+  the shader signature belongs to R03-G24-05.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status`); the ci.yml group c filter still ending `|AuroraGeode`; the `SnowflakeFoundry` names still unused.
