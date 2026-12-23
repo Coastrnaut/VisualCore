@@ -66,8 +66,11 @@ Canonical overrides:
     (`VisualCoreSimulation/KeptSolutions.swift`), `PuzzleSession`, `PuzzleSessionGame`, `PuzzleMoveResult` and
     `PuzzleEnd` (`VisualCoreExperience/PuzzleSession.swift`) and `PuzzleExperienceCore`
     (`VisualCoreExperience/PuzzleExperienceCore.swift`).
-  - **Lifts.** The plan's copy check decides whether a helper a second game would copy is lifted into VisualCore
-    (proposal: the descent of a marker on a cyclic integer profile, if no committed code already does it).
+  - **Lifts (decided by the plan's copy check, research S1 and S2).** Two game-free pieces join `CyclicProfile` in
+    `VisualCoreMath`, each in its own file with its tests: `CyclicProfile.harmonicSum(table:amplitudes:frequencies:
+    offsets:)` (`CyclicProfile+Harmonics.swift`), the summed table profile Polar Waveglass and Sinewave Sculptor each
+    write by hand, and `CyclicProfile.descent(_:from:)` with `CyclicDescent` (`CyclicProfile+Descent.swift`), the
+    steepest strict descent of a marker on a closed integer profile (decisions 2 and 3), which no committed code does.
 
 ## Product meaning
 
@@ -453,8 +456,9 @@ differences that make that impossible are (only here do pieces move by descent o
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `SurfaceSonata`).
-- The VisualCore API baseline (only the lines of a lift the plan decides, if any) and the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `SurfaceSonata`).
+- The VisualCore API baseline (only the `harmonicSum`, `descent` and `CyclicDescent` lines added) and the
+  documented-API checks pass.
 - The reference regression in two chunks passes when VisualCore changes.
 - The gate is sealed and recorded.
 
@@ -470,8 +474,10 @@ differences that make that impossible are (only here do pieces move by descent o
 - `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/` (level, membrane, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- Any VisualCore lift the plan decides, with its tests and API baseline lines in `docs/api/visualcore-public-api.txt`.
-- `.github/workflows/ci.yml`: a round-three host group gains `SurfaceSonata`.
+- `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Harmonics.swift` and `CyclicProfile+Descent.swift` with
+  `CyclicProfileHarmonicSumTests` and `CyclicProfileDescentTests`, and their lines in
+  `docs/api/visualcore-public-api.txt`.
+- `.github/workflows/ci.yml`: round-three host group c gains `SurfaceSonata`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
