@@ -83,7 +83,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned lattice (P1) 🎯
 
-- [ ] T-R03G1801-006 [P] [US1] Write
+- [X] T-R03G1801-006 [P] [US1] Write
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverTestFixtures.swift` (agent B): 10 fixed levels
   (`enum WeaverFixtures`, each `static func <name>() throws(WavefrontWeaverError) -> WavefrontWeaverLevel`). Cells as
   [x, y, z]:
@@ -110,8 +110,8 @@
   literal cosine values, `((k · d + φ) % 12 + 12) % 12`; not `manhattanDistance`, `travelIndex`, `weightedSum` or the
   kernel) of distances, arrivals, intensities, nodes and the judgement; a breadth-first search over states written in
   the test (its own six offset triples and free-cell test); and `checkPin(_:_:_:)` that records an Issue while a pin is
-  "RECORD".
-- [ ] T-R03G1801-007 [P] [US1] Write tests first in
+  "RECORD". — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -125,8 +125,8 @@
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `latticeSize`, `waveNumber` (4 for λ 3), `cells` (18 for the fixture, x fastest: index 9 is (0,0,1)),
     `cellIndex` (inverse of `cells`, nil outside), `movableSources` ([0, 1] for the fixture), `tunableSources` ([1]),
-    `startState` and `isRock` for every cell of the fixture.
-- [ ] T-R03G1801-008 [US1] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverLevel.swift`
+    `startState` and `isRock` for every cell of the fixture. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-008 [US1] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverLevel.swift`
   (agent B) following the contract and the data model ("size 3 entries, each 1 … 4, product 2 … 64; wavelength one of
   2, 3, 4, 6, 12; sources 1 … 4 entries each, one length, phases 0 … 11; anchored sorted, distinct source indices;
   locked sorted, distinct source indices, some source in at most one of anchored and locked; rocks 0 … 16; targets
@@ -135,11 +135,11 @@
   order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`,
   `WavefrontWeaverError` conforming to `ReasonCodedError` (exposing `reasonCode`), the fingerprint as
   `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`.
+  Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1801-009 [P] [US3] Write tests first in
+- [X] T-R03G1801-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverFieldTests.swift` (agent B):
   - **Source ids:** `sourceID` / `source(id:)` round-trip every source of 3 levels; `s0`, `s1` accepted on the
     fixture; `s2`, `s01`, `s-1`, `s+1`, `S1`, `s`, `p1` refused.
@@ -169,15 +169,15 @@
     states) and `r03-g18-cx-coherence` (144) are pinned by the "RECORD" rule; `judgementDigest` of `duo` and `cube` is
     nil.
   - **Texts:** `describe(target:)`, `describe(forbidden:)` and `describe(source:)` name cells, twelfths and states,
-    never a colour word alone; "" for an index outside.
-- [ ] T-R03G1801-010 [US3] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverField.swift`
+    never a colour word alone; "" for an index outside. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-010 [US3] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverField.swift`
   (agent B) using `GridPoint.manhattanDistance`, `stepped(along:)`, `isInside(size:)`, `LatticeAxis`,
   `CyclicProfile.travelIndex`, `cosineTable`, `weightedSum`, `RingTurns.wrapped`, `DialTurn`, `ReachableDigest` and
-  `StableHash`. Evidence: `--name host-core-r2`.
+  `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1801-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1801-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -195,15 +195,15 @@
     (judged at commit only); a move or turn costs 1 step, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new action and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1801-012 [US2] [US4] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPlay.swift`
+    the same fingerprints. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-012 [US2] [US4] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPlay.swift`
   (agent C) following the contract's action rules and the check order of spec §Replay, invalid actions; undo and redo
   through `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1801-013 [P] [US5] Write tests first in
+- [X] T-R03G1801-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverPuzzleTests.swift` (agent C):
   - moves in fixed order: `WavefrontWeaverField.moves(level, state)`;
   - `apply` returns nil exactly where play refuses the move or turn;
@@ -212,11 +212,11 @@
     witness (s1 +y, s1 +y, s1 turn +1, s1 turn +1) gives `valid`, shortest 4 and one solved state on
     `r03-g18-fx-small` (SC-R03G1801-006); explored is read from the first run and compared with the model's 2,680
     states within 10 steps (research S5; a difference is traced, not pinned blindly); the reported path count is 2
-    (saturated) and the test counts the 6 shortest sequences itself.
-- [ ] T-R03G1801-014 [US5] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift`
+    (saturated) and the test counts the 6 shortest sequences itself. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-014 [US5] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift`
   (agent C) with rulesID `r03-g18-wavefront-weaver`, State `WeaveState` and Move `WeaveMove`. Evidence: `--name
-  host-core-r4`.
-- [ ] T-R03G1801-015 [P] [US3] [US5] Write
+  host-core-r4`. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
+- [X] T-R03G1801-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverCounterexampleTests.swift` (agent D):
   - `r03-g18-fx-small`: the start is `unwoven(missing: [0, 1, 2], burning: [])` with 7 moves; 3,264 reachable states;
     exactly one woven (source 0 at (0,0,1) phase 4, source 1 at (2,2,0) phase 0); outcome counts by (number missing,
@@ -234,7 +234,7 @@
     [11, 11] (22 dead ends on constraint 1); the threshold judgement calls the start woven;
   - counterexample 3 (`r03-g18-cx-wrap`): the start reports `unwoven(missing: [0], burning: [])`; exactly one of 12
     states woven (phase 11, one step away by turn −1); the search does 13 units and finds [11] (11 dead ends on
-    constraint 1); a dial that stops at its ends, written in the test, needs 11 steps, beyond the budget of 5.
+    constraint 1); a dial that stops at its ends, written in the test, needs 11 steps, beyond the budget of 5. — Verified 2026-12-23: host-core-d exit 0 (67 tests, 5 suites; 16 pins equal to the Python predictions, host-core-b and -c agreeing)
 
 ## Phase 7: Platforms, CI, regression and close
 
