@@ -95,7 +95,7 @@ is an integer computed on the CPU only; the renderer later draws the membrane, t
    24-step table (the source's "quantize ω_i ratios and phases"). The surface does not change with time in the truth:
    the shimmer is presentation only.
 2. **The steepest strictly lower neighbour.** A bead moves only to a strictly lower sample, and to the lower of the two
-   when both are lower. A flat neighbour (equal height) does not move it.
+   when both are lower. A flat neighbour (equal height) does not move it, so every roll ends within 23 steps.
 3. **A teeter fails.** A bead whose two neighbours are lower by the same amount teeters; the judgement reports it and
    the level is not solved. No tie-break (left, right, earlier) is invented (counterexample 1).
 4. **Distinct rests.** Two beads that rest on the same sample collide (the source's "invalid component collisions");
@@ -114,6 +114,38 @@ is an integer computed on the CPU only; the renderer later draws the membrane, t
 8. **Bounds.** A level has 1 … 4 patches, 1 … 3 of them turnable (48³ = 110,592 settings, inside the shared
    `FairnessBudget.maxNodes`), and 1 … 4 beads; more are refused at load. A level whose start already solves is
    refused: it would need no move.
+
+## Clarifications
+
+### Session 2026-12-22
+
+Five questions, each resolved autonomously under the owner's standing delegation with the recommended option and
+checked against committed code or an enumeration of every setting (the independent model of the specify step).
+
+- Q: Does an equal-height (flat) neighbour stop a bead, or may the bead slide onto it? → A: It stops the bead: only a
+  strictly lower neighbour moves it (decision 2). Rejected alternative: sliding onto equal neighbours. A bead between
+  two equal samples would then slide back and forth for ever, so the roll would need an invented step limit or
+  direction memory; on the fixture 338 of the 2,304 settings have a bead meeting an equal neighbour on its way, so the
+  rule is not a corner case. With strict descent every roll ends within 23 steps.
+- Q: When a bead's two neighbours are lower by the same amount, does it fail (teeter) or break the tie to one side? →
+  A: It teeters and the level is not solved (decision 3). Rejected alternatives: roll right, roll left, roll toward
+  the lower-numbered sample. Any tie-break is a hidden rule the membrane cannot show; on counterexample 1 the
+  roll-right rule would solve one setting of 48 where the rule here proves the level impossible. On the fixture both
+  give the same one solution, so the choice costs no fixture.
+- Q: May two beads rest on the same sample, or does that count as a collision? → A: It is a collision and the level
+  is not solved (decision 4; the source's "invalid component collisions"). Rejected alternative: beads may share a
+  rest. On counterexample 2 sharing would solve 5 of 48 settings instead of 0; on the fixture both rules give the one
+  solution.
+- Q: Does the frequency dial stop at 1 and 4, or wrap from 4 back to 1? → A: It stops, and a turn past a stop is
+  refused (`frequencyStop`). Rejected alternative: wrapping. A frequency is a count of waves around the ring, not an
+  angle: wrapping 4 → 1 would jump the membrane from its busiest shape to its calmest in one step. On the fixture the
+  shortest witness stays 4 steps either way, and the farthest setting is 18 steps with stops (16 with wrapping). The
+  phase dial wraps because a phase is an angle (`RingTurns.stepped`).
+- Q: Do beads roll independently, or does a resting bead block the beads that roll after it? → A: Independently: each
+  bead's descent depends only on the membrane, and beads are compared only where they rest (decision 4). Rejected
+  alternative: blocking in bead order (a bead stops before a sample where an earlier bead rests). Blocking makes the
+  result depend on the order beads are listed, which the player cannot see; on the fixture it would let 12 of 2,304
+  settings solve (no longer unique) and on counterexample 2 it would solve 6 of 48.
 
 ## User Scenarios & Testing *(mandatory)*
 
