@@ -12,14 +12,15 @@ same day (S7). Decisions follow the spec's decisions 1 … 9 and its five clarif
   meets first, all of them on a tie, compared exactly by cross-multiplication). Its own tests, API-baseline lines and
   README row come with it. The compass ring stays in the kernel.
 - **Rationale:** `grep` for HalfSpace, half-plane, firstExit, exit, ray and facet in `Packages/VisualCore/Sources` and
-  the twenty-two `Packages/ExperiencesRound03/*/Core` directories finds `HalfSpace` and `ExactPolytope` (cutting a
-  box into a polytope, used by Faceted Forge in round two) and the float `Ray2`/`RayIntersection` (segments, render
-  geometry), but no exact point-in-half-spaces test and no exact ray exit; no round-three core lights or walks a
-  convex region. The next four crystal games (Snowflake Foundry R03-G24, Geode Locksmith R03-G25, Icy Polyhedron
-  R04-G01 and Crystal Phase Shift R04-G02) all carry the archived state model "vertex planes n·x ≤ d; polytope
-  clipping" and the controls "Rotate/cut/exchange crystal solids" (`docs/catalog/experience-catalog.json`), so a
-  lattice point inside half-spaces and a ray leaving them would be copied there (owner ruling 2026-12-03). The names
-  `slack`, `isStrictlyInside` and `firstExits` are unused on `HalfSpace` (grep, 2026-12-23).
+  the twenty-two `Packages/ExperiencesRound03/*/Core` directories finds `HalfSpace` and `ExactPolytope` (cutting a box
+  into a polytope, used by `VisualCoreScenes` PolytopeMeshes; Faceted Forge keeps its own `FacetedForgeHalfSpace`) and
+  the float `Ray2`/`RayIntersection` (segments, render geometry), but no exact point-in-half-spaces test and no exact
+  ray exit; no round-three core lights or walks a convex region. The next four crystal games (Snowflake Foundry R03-G24,
+  Geode Locksmith R03-G25, Icy Polyhedron R04-G01 and Crystal Phase Shift R04-G02) all carry the archived state model
+  "vertex planes n·x ≤ d; polytope clipping" and the controls "Rotate/cut/exchange crystal solids"
+  (`docs/catalog/experience-catalog.json`), so a lattice point inside half-spaces and a ray leaving them would be copied
+  there (owner ruling 2026-12-03). The names `slack`, `isStrictlyInside` and `firstExits` are unused on `HalfSpace`
+  (grep, 2026-12-23).
 - **Alternatives:** keep the exit private (rejected: a likely second copy at R03-G24); a 2D-only half-plane type
   (rejected: `HalfSpace` already exists and a plane with c = 0 is a half-plane; a second type would duplicate it); a
   shared compass ring (rejected: 8 constants, and Snowflake Foundry's six-fold symmetry would not use it).

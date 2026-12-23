@@ -270,3 +270,22 @@
 - T-016 … T-021 follow the first green host run; T-022 closes.
 - Story order and MVP: User Story 1 (T-006 … T-008), then US3 (T-009, T-010), US2/US4 (T-011, T-012) and US5
   (T-013 … T-015); each story's tests are written before its source file.
+
+## Analyze amendments (2026-12-23)
+
+- A1 (LOW): research S1 said `HalfSpace` is used by Faceted Forge; committed code shows Faceted Forge keeps its own
+  `FacetedForgeHalfSpace` and `HalfSpace` is used by `VisualCoreScenes` PolytopeMeshes. Research S1 corrected.
+- A2 (LOW): the reachable counts of T-013 and T-015 (24 / 223 / 1,038 / 2,764 / 4,878) are cumulative and include
+  the start (the start plus its 23 moves is 24).
+- A3 (LOW): `slack(at:)` has no point limit (exact in `Int128` for any `GridPoint`); only `isStrictlyInside` and
+  `firstExits` fail closed beyond `rayPointLimit` and `rayDirectionLimit`, as the contract states (T-003).
+- Signatures checked against committed code: `HalfSpace(a:b:c:d:) throws(PolytopeError)`, `GridPoint(x:y:z:)`,
+  `PuzzleLevel(rulesID:start:solution:uniqueness:…)`, `PuzzleVerdict.notUnique` (returned by `.goal` when the solved
+  states are not 1), `FairnessBudget(maxLength:maxBranching: 64)` (fixture branching at most 26), `Int128` already
+  used by `ExactPolytope` on iOS 26 and macOS 15.
+- Every literal typed in this file was re-run through the Python model on 2026-12-23 and matched.
+- Game identity: one mechanic (the first half-plane exit of a three-band fan from inside a bevelled crystal); the
+  shader signature belongs to R03-G23-05.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status`); the ci.yml group c filter still ending `|MoireObservatory`; the `AuroraGeode` names and the three
+  `HalfSpace` members still unused.
