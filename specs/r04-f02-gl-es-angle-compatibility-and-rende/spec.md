@@ -333,7 +333,10 @@ second audit test framework or a renderer abstraction.
 - `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4RendererAuditTests.swift`: the Round 4 check,
   the new probes and the invalid-table cases, reusing R03-F02's helpers. Whether the helpers are shared or extended is
   decided at plan.
-- Changes to `scripts/check_renderer_pins.py` and its tests only if it cannot already take a record path.
+- `scripts/renderer_requirements_round4.py` and `scripts/tests/test_renderer_requirements_round4.py`: the table
+  generator and its `--check` (plan D1).
+- `scripts/check_renderer_pins.py` and its tests: it already takes a record path; it gains only the additive
+  `--probes-per-runtime` option (default 14), because its audit check counts Round 3's 14 lines.
 
 ## Assumptions
 
