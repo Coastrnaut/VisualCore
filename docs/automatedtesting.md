@@ -394,6 +394,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A fourteenth core target on two lifted pieces, model corrections found before the build** (R03-G14-01,
+  2026-12-22).
+  - The copy check found the summed table profile written by hand in Polar Waveglass and Sinewave Sculptor and no
+    descent on a ring (only ErosionMask's 8-neighbour grid), so `CyclicProfile.harmonicSum` and
+    `CyclicProfile.descent` (`CyclicDescent`) were lifted into VisualCoreMath with 14 tests: the sum against a plain
+    loop on 200 drawn term lists with every overflow refused, the descent against an independent drop walk on 300
+    drawn profiles at every start (a teeter only at the start, since a moved bead always has a higher neighbour).
+  - Four agents drafted the kernel and its tests against the contract (one writer per file); their Python models
+    corrected two plan values before the build: the nearest collision-free setting of cx-clash is 2 steps away, not 3,
+    and `FairnessBudget(maxLength: 8)` explores the 1,004 settings within 8 steps, not all 2,304 (maxLength is the
+    validator's search depth). The only issues of the first build were the 13 deliberate "RECORD" pins, every printed
+    value (10 level fingerprints, the readout hash, the 2,304-setting judgement digest, the 82-action replay chain)
+    equal to the prediction where one was made; the second run passed with all pins.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter SurfaceSonataCoreTests` (64 tests) and
+    `swift test --package-path Packages/VisualCore --filter 'CyclicProfileHarmonicSumTests|CyclicProfileDescentTests'`;
+    CI runs the target in round-three group c.
 - **A twelfth core target on two lifted pieces, 13 pins predicted by two agents** (R03-G12-01, 2026-12-22).
   - A copy check of the eleven round-three cores and VisualCore found no multiset arrangement count and no
     connectivity test of a cell subset, so `TileArrangements.count(of:limit:)` and `CellGrid.isConnected(_:)` were

@@ -208,19 +208,19 @@
     SurfaceSonataCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/CyclicProfileHarmonicSumTests --only-testing VisualCoreMathTests/CyclicProfileDescentTests`.
-- [ ] T-R03G1401-018 (lead) Add `SurfaceSonata` to round-three group c
+- [X] T-R03G1401-018 (lead) Add `SurfaceSonata` to round-three group c
   (`PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden`, ci.yml line 302)
   of the "ExperiencesRound03 host tests" matrix (research S7) and run the covering command locally: `--name ci-mirror
   -- swift test --package-path Packages/ExperiencesRound03 --filter
   'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata'`
-  (split by suite if it would pass 540 s).
+  (split by suite if it would pass 540 s). — Verified 2026-12-22: ci.yml group c filter gains SurfaceSonata with a comment; R03-G14-01.ci-mirror exit 0 (9 test bundles passed, SurfaceSonata's 5 suites among them)
 - [X] T-R03G1401-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/SurfaceSonata`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-22: R03-G14-01.documented-api-2 exit 0 on Packages/ExperiencesRound03/SurfaceSonata
 - [ ] T-R03G1401-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
-- [ ] T-R03G1401-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
-  and the README (the R03-G14 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1401-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
+  and the README (the R03-G14 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: docs/automatedtesting.md entry (fourteenth core target), README row R03-G14 and package list, VisualCore README paragraph; docs check below
 - [ ] T-R03G1401-022 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1401-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
