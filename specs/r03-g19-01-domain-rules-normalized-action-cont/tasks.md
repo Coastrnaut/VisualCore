@@ -231,8 +231,8 @@
 - [ ] T-R03G1901-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-016).
-- [ ] T-R03G1901-020 Docs: update `docs/automatedtesting.md` (the new target, the shared types and their commands)
-  and the README (the R03-G19 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1901-020 Docs: update `docs/automatedtesting.md` (the new target, the shared types and their commands)
+  and the README (the R03-G19 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README R03-G19 row and package row, docs/automatedtesting.md entry; R03-G19-01.docs exit 0
 - [ ] T-R03G1901-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G1901-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then

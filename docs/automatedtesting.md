@@ -394,6 +394,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A nineteenth core target on two lifted types, all 17 pins equal to the predictions on the first build**
+  (R03-G19-01, 2026-12-23).
+  - The copy check found no integer triangle-wave shuttle and no pairwise contact scan among moving bodies, and
+    Time-Lock Labyrinth (R03-G20) would copy both, so `ShuttleStep` and `BodyContact.first(previous:current:)` were
+    lifted into VisualCoreMath with 14 tests: every start for amplitude 1 … 6 against a triangle wave written in the
+    test, the refusals and `Int.max`/`Int.min` cases, JSON round trips, pair order and shared-before-swap, and 1,000
+    seeded position pairs against a plain scan.
+  - Four agents drafted the kernel and its tests against the contract (one writer per file) and recomputed every count
+    with the independent Python model first, including the 79-action replay chain and a Python port of the
+    validator. The first build compiled; its only 17 issues were the deliberate "RECORD" pins, and every printed value
+    (10 level fingerprints, two readout hashes, three judgement digests, the replay chain and the validator's 2,510
+    explored schedules at maxLength 6) equalled the prediction and was pinned after two agreeing runs.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` (65 tests) and
+    `swift test --package-path Packages/VisualCore --filter 'ShuttleStepTests|BodyContactTests'`; CI runs the target
+    in round-three group c.
 - **An eighteenth core target on one lifted function, all 16 predicted pins matched on the first build** (R03-G18-01,
   2026-12-23).
   - The copy check found Interference Orchard's private table index k · d + 2 · phase, the arithmetic a second wave
