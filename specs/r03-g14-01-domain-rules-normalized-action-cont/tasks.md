@@ -176,7 +176,8 @@
   - `isSolved` equals the judgement on every reachable state of the fixture;
   - `PuzzleValidator.certify` of a `PuzzleLevel` with uniqueness `.goal`, `FairnessBudget(maxLength: 8)` and the
     witness (control 1 −1, control 2 +1 twice, control 3 −1) gives `valid`, shortest 4 and one solved setting on
-    `r03-g14-fx-small` (SC-R03G1401-006), explored 2,304; the reported path count is 2 (saturated) and the test counts the 12 shortest sequences itself.
+    `r03-g14-fx-small` (SC-R03G1401-006), explored 2,304; the reported path count
+    is 2 (saturated) and the test counts the 12 shortest sequences itself.
 - [ ] T-R03G1401-015 [US5] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift` (agent C)
   with rulesID `r03-g14-surface-sonata`, State `SonataSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
 - [ ] T-R03G1401-016 [P] [US3] [US5] Write
