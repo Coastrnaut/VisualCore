@@ -64,7 +64,7 @@
 
 ## Phase 2: Foundational — the shared shuttle and contact (blocks every story)
 
-- [ ] T-R03G1901-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/ShuttleStepTests.swift`
+- [X] T-R03G1901-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/ShuttleStepTests.swift`
   and `BodyContactTests.swift` (agent A, Swift Testing):
   - `ShuttleStep.init?` accepts every (A, o, d) with A in 1 … 6, |o| ≤ A, d ±1, inward at the ends, and refuses
     A ≤ 0, |o| > A, d ∉ {−1, +1}, (A, +A, +1) and (A, −A, −1); for every accepted start, 8A steps equal a triangle
@@ -73,14 +73,14 @@
   - `BodyContact.first`: no contact for distinct positions; a shared position (first, second, false); a swap
     (true) only with `previous` of the same count; pair order (0, 1) before (0, 2) before (1, 2); at one pair the
     shared test before the swap; `previous` of another count ignored; an empty or one-body list gives nil; 1,000
-    position pairs from the linear congruential sequence (seed 1) agree with a plain scan written in the test.
-- [ ] T-R03G1901-004 Write `Packages/VisualCore/Sources/VisualCoreMath/ShuttleStep.swift` and `BodyContact.swift`
+    position pairs from the linear congruential sequence (seed 1) agree with a plain scan written in the test. — Verified 2026-12-23: R03-G19-01.host-math exit 0, 14 tests in ShuttleStepTests and BodyContactTests
+- [X] T-R03G1901-004 Write `Packages/VisualCore/Sources/VisualCoreMath/ShuttleStep.swift` and `BodyContact.swift`
   (agent A) following the contract, with `///` docs giving range, cost and determinism; integers only; no import
   beyond the module. Check first that the names are unused in VisualCore. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter 'ShuttleStepTests|BodyContactTests'`.
-- [ ] T-R03G1901-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  --package-path Packages/VisualCore --filter 'ShuttleStepTests|BodyContactTests'`. — Verified 2026-12-23: R03-G19-01.host-math exit 0; names unused before (grep)
+- [X] T-R03G1901-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `ShuttleStep` and `BodyContact`) and add their rows and
-  a sentence to `Packages/VisualCore/README.md`.
+  a sentence to `Packages/VisualCore/README.md`. — Verified 2026-12-23: R03-G19-01.api exit 0, baseline diff only ShuttleStep and BodyContact lines; VisualCore README row and section
 
 ## Phase 3: User Story 1 — an exact, versioned timeglass (P1) 🎯
 

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ShuttleStepTests|BodyContactTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'ShuttleStepTests|BodyContactTests'",
+  "elapsed_seconds": 21.329,
+  "exit_code": 0,
+  "finished": "2026-12-23T04:23:07+00:00",
+  "gate": "R03-G19-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-01.host-math.log",
+  "log_sha256": "d8d30f2961b06155154fb95cfe6fd936283cae08542bffe3c08175a836d761ef",
+  "name": "host-math",
+  "started": "2026-12-23T04:22:45+00:00",
+  "timed_out": false
+}

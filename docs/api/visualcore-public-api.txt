@@ -2087,6 +2087,7 @@ VisualCoreMath | func | public func signedDistance(_ p: Vec3) -> Double
 VisualCoreMath | func | public func slerp(_ to: Quat, _ t: Double) -> Quat
 VisualCoreMath | func | public func state(at time: Double) -> OrbitState
 VisualCoreMath | func | public func state(at time: Double) -> State
+VisualCoreMath | func | public func stepped() -> ShuttleStep
 VisualCoreMath | func | public func stepped(along axis: LatticeAxis) -> GridPoint?
 VisualCoreMath | func | public func steps(root: HueStep) -> [HueStep]
 VisualCoreMath | func | public func sway(limits: ComfortLimits) -> Double
@@ -2160,6 +2161,7 @@ VisualCoreMath | func | public static func entries(_ spheres: [CourseSphere],
 VisualCoreMath | func | public static func entry(_ sphere: CourseSphere, segments: [Segment3]) -> Int?
 VisualCoreMath | func | public static func errorBound(_ harmonics: [Harmonic]) -> Int64
 VisualCoreMath | func | public static func finite(_ x: Double, or fallback: Double) -> Double
+VisualCoreMath | func | public static func first(previous: [Int]?, current: [Int]) -> BodyContact?
 VisualCoreMath | func | public static func firstClose(_ a: [Segment3], _ b: [Segment3], clearance: Int,
 VisualCoreMath | func | public static func firstContact(_ capsules: [CourseCapsule], segments: [Segment3]) -> CourseContact?
 VisualCoreMath | func | public static func firstNonFinite(_ fields: [(String, Double)]) -> (field: String, value: Double)?
@@ -2253,6 +2255,7 @@ VisualCoreMath | init | public init(center: Vec3, radius: Double)
 VisualCoreMath | init | public init(centre: GridPoint, radius: Int)
 VisualCoreMath | init | public init(distance: Double = 0, speed: Double = 0, targetSpeed: Double = 0, paused: Bool = false)
 VisualCoreMath | init | public init(first: Int, second: Int)
+VisualCoreMath | init | public init(first: Int, second: Int, swapped: Bool)
 VisualCoreMath | init | public init(framing: PlaneFraming, hold: Double)
 VisualCoreMath | init | public init(from decoder: any Decoder) throws
 VisualCoreMath | init | public init(from: PlaneFraming, to: PlaneFraming)
@@ -2279,6 +2282,7 @@ VisualCoreMath | init | public init(x: Int, y: Int, z: Int)
 VisualCoreMath | init | public init(x: [Harmonic], y: [Harmonic], z: [Harmonic]) throws(HarmonicError)
 VisualCoreMath | init | public init(zoomRange: ClosedRange<Double>, extent: Double)
 VisualCoreMath | init | public init?(_ rawValue: Int)
+VisualCoreMath | init | public init?(amplitude: Int, offset: Int, direction: Int)
 VisualCoreMath | init | public init?(control: Int, direction: Int)
 VisualCoreMath | init | public init?(controlPoints: [Vec3], samplesPerSpan: Int = 64)
 VisualCoreMath | init | public init?(mode: Int, amplitude: Int, phase: Int)
@@ -2347,6 +2351,7 @@ VisualCoreMath | let | public let normal: Vec2
 VisualCoreMath | let | public let normal: Vec3
 VisualCoreMath | let | public let numerators: [[Int]]
 VisualCoreMath | let | public let occluderAngularRadius: Double
+VisualCoreMath | let | public let offset: Int
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
 VisualCoreMath | let | public let parents: [Int?]
@@ -2384,6 +2389,7 @@ VisualCoreMath | let | public let startTime: Double
 VisualCoreMath | let | public let step: Double
 VisualCoreMath | let | public let stopIndex: Int
 VisualCoreMath | let | public let stops: [Stop]
+VisualCoreMath | let | public let swapped: Bool
 VisualCoreMath | let | public let teeters: Bool
 VisualCoreMath | let | public let tick: Int64
 VisualCoreMath | let | public let time: Double
@@ -2458,6 +2464,7 @@ VisualCoreMath | let | public static let zero
 VisualCoreMath | let | public static let zero: GaussianInt
 VisualCoreMath | let | public static let zeros: [Double]
 VisualCoreMath | let | public static let zoomRange: ClosedRange<Double>
+VisualCoreMath | struct | public struct BodyContact: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct Camera2D: Sendable, Equatable
 VisualCoreMath | struct | public struct CameraRail: Sendable, Equatable
 VisualCoreMath | struct | public struct Candidate: Equatable, Sendable
@@ -2514,6 +2521,7 @@ VisualCoreMath | struct | public struct RayHit2: Sendable, Equatable
 VisualCoreMath | struct | public struct RayHit3: Sendable, Equatable
 VisualCoreMath | struct | public struct Segment2: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | struct | public struct Segment3: Sendable, Equatable
+VisualCoreMath | struct | public struct ShuttleStep: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct StandingMode: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct State: Sendable, Equatable
 VisualCoreMath | struct | public struct Status: Sendable, Equatable
