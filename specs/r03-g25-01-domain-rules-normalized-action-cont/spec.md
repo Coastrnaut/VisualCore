@@ -97,6 +97,33 @@ every key cell holds a crystal, and no other crystal lies on the cut's side. The
    cut's side outside the target. A prefix that leaves the cut open violates nothing. A full assignment violates
    nothing exactly when it solves. A prefix that is too long or holds a value outside its domain violates nothing.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation and
+checked by the independent Python model where it changes counts.
+
+- Q: Does the cut's offset stop at −R and R, or wrap from one end to the other? → A: It stops (decisions 4 and 8;
+  a shift beyond is refused as `cutOutOfRange`). Wrapping would let one edit jump from laying open the whole geode
+  to laying open a single corner row, which no physical cut does; on the fixture it changes little (the farthest
+  state drops from 12 to 11 edits, the solution stays 4 edits away by 12 sequences), so the plainer rule is kept.
+- Q: Does an edit step a ring, the normal or the offset by ±1, or set it to any value at once? → A: By ±1
+  (decision 8). With free setting the fixture's start has 19 moves instead of 8, every state lies within 4 edits
+  instead of 12, and 155 of the 1,080 states lie within 2 edits; the solution drops to 3 edits by 6 sequences, so
+  the budget would no longer measure the search the puzzle asks for.
+- Q: When a key both misses a target cell and holds an extra one, which is reported, missing or excess? → A:
+  Missing, then excess (decision 7). 958 of the fixture's 1,080 states do both; missing first names the cell the
+  player still has to lay open (1,071 missing, 8 excess), while excess first would report 966 excess and only 113
+  missing, hiding which key cell is still absent.
+- Q: Does the cut turn as its own control, or does the whole geode turn under a fixed cut? → A: The cut turns
+  (decision 4). Turning the cut's normal by +1 lays open exactly the cells that turning every ring by −1 would, seen
+  one sixth-turn round (checked on the fixture's start), so a whole-geode turn adds no new key; keeping the geode
+  fixed keeps the hidden key in one frame, so a target cell always names the same place.
+- Q: May the core `0.0` hold a crystal? → A: No (decision 2). A core crystal never moves under any turn and lies on
+  the cut's side exactly when d ≥ 0, so it would only add a fixed condition on the offset; excluding it keeps every
+  crystal on a ring, every key cell a ring cell, and the target's cells at distance 1 … R.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned geode that loads the same everywhere (Priority: P1)
