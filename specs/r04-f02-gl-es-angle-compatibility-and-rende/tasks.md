@@ -21,8 +21,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R04F02-001 Baseline before changes: `--name baseline-public-api -- python3 scripts/check_public_api.py`.
-  Research §0 is re-read: the pins and the helper names of `Round3RendererAuditTests`.
+- [X] T-R04F02-001 Baseline before changes: `--name baseline-public-api -- python3 scripts/check_public_api.py`.
+  Research §0 is re-read: the pins and the helper names of `Round3RendererAuditTests`. — Verified 2026-12-23: R04-F02.baseline-public-api exit=0; research §0 re-read (ANGLE 29d1823, projectm d93edd1, Xcode 27.3 27C47, Round 3 helper names)
 
 ## Phase 2: Foundational (the table)
 
