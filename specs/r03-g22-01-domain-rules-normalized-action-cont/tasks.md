@@ -245,3 +245,12 @@
 - Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
   -status` reported "disabled" on 2026-12-23); the ci.yml group c filter still ending `|PhaseGarden`; the `Moire`
   names still unused (checked by grep on 2026-12-23: none is used).
+
+## Phase 8: Convergence
+
+- [ ] T-R03G2201-019 In `MoireObservatoryCounterexampleTests.swift`, build the three counterexample variants through
+  `MoireObservatoryFixtures.variant(_:targets:forbidden:allowance:start:)` with a start that does not solve (the first
+  non-solving setting by the model), and count the kernel's `physicalJudge` solves over every setting: cx-parity with
+  target (1, 2) and allowance 8 → 8, cx-forbidden without its forbidden point and allowance 8 → 8, cx-strays with
+  allowance 1 → 6; the same counts as the rule written in the test; `--name host-core-r4` per SC-R03G2201 counterexamples
+  (partial)
