@@ -245,20 +245,20 @@
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5: `--name core-27` and `--name core-26`:
   `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing GeodeLocksmithCoreTests`.
-- [ ] T-R03G2501-017 (lead) Add `GeodeLocksmith` to round-three group c (the filter in ci.yml ending in
+- [X] T-R03G2501-017 (lead) Add `GeodeLocksmith` to round-three group c (the filter in ci.yml ending in
   `|AuroraGeode|SnowflakeFoundry`) of the "ExperiencesRound03 host tests" matrix with a comment line (research S8)
   and run the covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
-  --filter` with that filter plus `|GeodeLocksmith` (split by suite if it would pass 540 s).
-- [ ] T-R03G2501-018 (lead) Documented-API check, one source tree per run: `--name documented-api -- python3
+  --filter` with that filter plus `|GeodeLocksmith` (split by suite if it would pass 540 s). — Verified 2026-12-23: GeodeLocksmith added to group c with a comment line; R03-G25-01.ci-mirror exit=0 (the whole group c filter)
+- [X] T-R03G2501-018 (lead) Documented-API check, one source tree per run: `--name documented-api -- python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` and `--name
-  documented-api-snow` with `--sources Packages/ExperiencesRound03/SnowflakeFoundry` (HexCell's other consumer).
+  documented-api-snow` with `--sources Packages/ExperiencesRound03/SnowflakeFoundry` (HexCell's other consumer). — Verified 2026-12-23: R03-G25-01.documented-api and documented-api-snow exit=0
 - [ ] T-R03G2501-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2` with `reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
   projectm-reference-ios27 projectm-reference-ios26` is a simulator run and waits on the owner step like T-016).
-- [ ] T-R03G2501-020 Docs: update `docs/automatedtesting.md` (the new target, the shared cell and their commands) and
-  the README (the R03-G25 row, the VisualCoreMath row). Then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G2501-020 Docs: update `docs/automatedtesting.md` (the new target, the shared cell and their commands) and
+  the README (the R03-G25 row, the VisualCoreMath row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: automatedtesting.md entry and README R03-G25 row added; R03-G25-01.docs exit=0
 - [ ] T-R03G2501-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`).
 - [ ] T-R03G2501-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then

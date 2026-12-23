@@ -394,6 +394,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twenty-fifth core target and the hexagonal cell lifted, all 23 predicted pins equal on the first build**
+  (R03-G25-01, 2026-12-23).
+  - Geode Locksmith turns nested hexagonal rings of crystals about a core and cuts them with one lattice half-plane;
+    the key (the crystals on the cut's side) must equal a hidden target exactly. The cut is decided only by
+    `HalfSpace.isStrictlyInside`. Geode Locksmith is the second game on the axial lattice, so Snowflake Foundry's
+    cell was lifted into VisualCoreMath as `HexCell` (text, distance, sixth-turns, neighbours, rings, row-major
+    order); `SnowflakeFoundryCell` is now an alias and its 71 tests and 22 pins are unchanged.
+  - Five agents drafted the shared cell, the kernel and their tests (one writer per file) against a binding brief,
+    every literal printed by the lead's Python model. The first build compiled and its only 29 issues were the
+    deliberate "RECORD" pins: 10 fingerprints, 3 readout hashes and 10 judgement digests equal to research S7, the
+    validator's 260 explored states equal to the model, and the replay chain and four search work counts read from
+    the run; a second run confirmed them all.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` (70 tests) and
+    `swift test --package-path Packages/VisualCore --filter HexCellTests` (9 tests); CI runs the game target in
+    round-three group c and the cell in the VisualCore job.
 - **A twenty-fourth core target on the shared pieces alone, all 22 predicted pins equal on the first build**
   (R03-G24-01, 2026-12-23).
   - Snowflake Foundry grows ice on a hexagonal lattice inside a six-sided mould; the mould is decided only by the
