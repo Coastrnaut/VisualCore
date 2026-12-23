@@ -49,9 +49,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1501-001 Baseline: record the last VisualCore host-full run (`R03-G14-01.baseline-host`, exit 0, started
+- [X] T-R03G1501-001 Baseline: record the last VisualCore host-full run (`R03-G14-01.baseline-host`, exit 0, started
   00:12:20 UTC on 2026-12-23) against the last change of `Packages/VisualCore` with `git log` (58c6c2c0a, 00:12:16 UTC,
-  before that run); no baseline rerun on an unchanged source tree.
+  before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 58c6c2c0a (00:12:16 UTC) before R03-G14-01.baseline-host exit 0 (started 00:12:20 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `InterferenceOrchardCore`, the target `InterferenceOrchardCore` (path `InterferenceOrchard/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `InterferenceOrchardCoreTests` (path
