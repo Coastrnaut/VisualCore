@@ -2,7 +2,7 @@
  "schema": 1,
  "name": "VisualCore unified-app migration ledger (ADR-0009)",
  "created": "2026-11-12T02:54:10+00:00",
- "updated": "2026-12-23T09:04:47+00:00",
+ "updated": "2026-12-23T09:50:33+00:00",
  "rules": [
   "Only scripts/migration_ledger.py writes this file.",
   "The legacy ledger .autonomy/state.json is never reset or rewritten by the migration; its passed gates stay passed.",
@@ -703,7 +703,7 @@
   {"id":"R03-G24-09","kind":"game-feature","title":"Snowflake Foundry: Unit, integration, simulator and shader regression","depends":["R03-G24-08"],"status":"pending","attempts":[],"experience":"R03-G24","spec_dir":"specs/r03-g24-09-unit-integration-simulator-and-shad"},
   {"id":"R03-G24-10","kind":"game-feature","title":"Snowflake Foundry: Implementation lock and device-ready production packaging","depends":["R03-G24-09"],"status":"pending","attempts":[],"experience":"R03-G24","spec_dir":"specs/r03-g24-10-implementation-lock-and-device-read"},
   {"id":"X-R03-G24","kind":"experience","title":"Snowflake Foundry complete in the unified app (simulator-verified)","depends":["R03-G24-10","UA-F05","UA-F06","UA-F09","UA-F08"],"status":"pending","attempts":[],"experience":"r03-g24.snowflake-foundry","tier":"premium"},
-  {"id":"R03-G25-01","kind":"game-feature","title":"Geode Locksmith: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"pending","attempts":[],"experience":"R03-G25","spec_dir":"specs/r03-g25-01-domain-rules-normalized-action-cont"},
+  {"id":"R03-G25-01","kind":"game-feature","title":"Geode Locksmith: Domain rules & normalized action contract","depends":["UA-F03","R03-F02","R03-F03","R03-F04","R03-F05","R03-F06","R03-F07","R03-F08"],"status":"blocked","attempts":[{"at":"2026-12-23T09:50:33+00:00","result":"blocked","reason":"BLOCKED_OWNER_ACTION: Developer Tools access is disabled on this Mac (DevToolsSecurity -status: disabled, 2026-12-23); the host part is converged (HexCell lifted into VisualCoreMath with host-math, api and baseline-host green and reference-1 green; host-core-2 70 tests with all 23 predicted pins; Snowflake Foundry 71 tests unchanged on the shared cell; ci-mirror, documented-api, docs, script tests, catalog green) and T-R03G2501-016's iOS 27.2/26.5 simulator runs and T-019's reference-2 wait. Owner steps: docs/release/owner-devtools-blocked-2026-12-22.md"}],"experience":"R03-G25","spec_dir":"specs/r03-g25-01-domain-rules-normalized-action-cont"},
   {"id":"R03-G25-02","kind":"game-feature","title":"Geode Locksmith: Deterministic solver, proof and replay","depends":["R03-G25-01"],"status":"pending","attempts":[],"experience":"R03-G25","spec_dir":"specs/r03-g25-02-deterministic-solver-proof-and-repl"},
   {"id":"R03-G25-03","kind":"game-feature","title":"Geode Locksmith: Procedural level compiler and authored curriculum","depends":["R03-G25-02"],"status":"pending","attempts":[],"experience":"R03-G25","spec_dir":"specs/r03-g25-03-procedural-level-compiler-and-autho"},
   {"id":"R03-G25-04","kind":"game-feature","title":"Geode Locksmith: Procedural geometry scene compiler","depends":["R03-G25-03"],"status":"pending","attempts":[],"experience":"R03-G25","spec_dir":"specs/r03-g25-04-procedural-geometry-scene-compiler"},
