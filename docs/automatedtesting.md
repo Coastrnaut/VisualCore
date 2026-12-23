@@ -394,6 +394,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twenty-fourth core target on the shared pieces alone, all 22 predicted pins equal on the first build**
+  (R03-G24-01, 2026-12-23).
+  - Snowflake Foundry grows ice on a hexagonal lattice inside a six-sided mould; the mould is decided only by the
+    `HalfSpace.isStrictlyInside` query lifted at R03-G23-01, so VisualCore is unchanged and no API, baseline or
+    reference run was due.
+  - Four agents drafted the kernel and its tests (one writer per file) against a binding brief of fixture signatures,
+    every literal printed by the lead's Python model. The first build compiled and its only 28 issues were the
+    deliberate "RECORD" pins: 10 fingerprints, two readout hashes and ten judgement digests equal to research S7, the
+    validator's 473 explored rules equal to the model, the four search work counts equal to the agents' model, and
+    the replay chain read from the run; a second run confirmed them all.
+  - The fixture has one solving rule reached by 24 shortest sequences, so it is certified with uniqueness `.goal`;
+    `.solution` reports `notUnique`. The constraint form runs a three-valued growth (ice, empty, unknown) over the
+    free dials and is checked for soundness on every prefix by brute force in the tests.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` (71 tests); CI runs
+    the target in round-three group c.
 - **A twenty-third core target and one lift, all 21 predicted pins equal on the first build** (R03-G23-01,
   2026-12-23).
   - The copy check found that the crystal games that follow (Snowflake Foundry, Geode Locksmith and two more) share
