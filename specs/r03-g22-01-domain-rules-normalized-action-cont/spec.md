@@ -56,8 +56,9 @@ Canonical overrides:
   - **Encoding, hashing and history:** `CanonicalJSON` (sorted keys, LF, integers only) and its `fingerprint`,
     `StableHash` (SHA-256), `ReachableDigest` (a breadth-first digest of reachable settings), `SnapshotHistory` (undo
     and redo), `CurriculumText.isSlug` (ids) and `ReasonCodedError` (typed errors with a stable reason code).
-  - Whether any further helper (for example a fixed ring of primitive directions) is lifted is decided by the plan's
-    copy check of VisualCore and the twenty-one round-three cores (proposal: none).
+  - The plan's copy check of VisualCore and the twenty-one round-three cores found no helper a second game would copy
+    (research S1, including the fixed ring of 8 primitive normals), so VisualCore is unchanged and no reference
+    regression is needed.
 
 ## Product meaning
 
@@ -391,9 +392,9 @@ the aliasing their periods force):
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core (fingerprints, readout hash and judgement
   digest on both runtimes), each with run-check evidence.
-- CI runs the new target (a round-three host group gains `MoireObservatory`).
-- The VisualCore API baseline is unchanged unless the plan lifts a helper (then the baseline, its tests and the
-  reference regression follow), and the documented-API checks pass.
+- CI runs the new target (round-three host group c gains `MoireObservatory`).
+- The VisualCore API baseline is unchanged (no lift, research S1) and the documented-API checks pass.
+- No reference regression is needed: VisualCore does not change.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
@@ -408,7 +409,7 @@ the aliasing their periods force):
 - `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/MoireObservatory/CoreTests/` (level, sky, play, puzzle, the three
   counterexamples, the certified fixture, replay and digests).
-- `.github/workflows/ci.yml`: a round-three host group gains `MoireObservatory`.
+- `.github/workflows/ci.yml`: round-three host group c gains `MoireObservatory`.
 - `README.md` and `docs/automatedtesting.md`: the new target and its tests, updated with the gate record.
 
 ## Assumptions
