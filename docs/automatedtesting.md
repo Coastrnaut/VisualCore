@@ -406,7 +406,7 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     (10 level fingerprints, two readout hashes, the 216- and 1,296-setting judgement digests and the validator's 216
     explored settings at maxLength 10) equalled the prediction; the 91-action replay chain, which had no prediction,
     was pinned once a second run reproduced it.
-  - `swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests` (66 tests) and
+  - `swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests` (67 tests) and
     `swift test --package-path Packages/VisualCore --filter 'LatticeAxisTests|GridPointLatticeTests'`; CI runs the
     target in round-three group c.
 - **A sixteenth core target on two lifted pieces, all 13 predicted pins matched on the first build** (R03-G16-01,

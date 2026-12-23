@@ -698,4 +698,30 @@ import VisualCoreSimulation
             }
         }
     }
+
+    // MARK: Malformed settings (T-R03G1701-024)
+
+    /// A setting of the wrong length or with directions outside 0 … 5 is read as the normalized setting (missing
+    /// entries take the start direction, extra entries are dropped, directions wrap modulo 6), and an emitter index
+    /// outside the level gives an empty `out` beam; nothing traps.
+    @Test func malformedSettingsReadAsTheirNormalizedSetting() throws {
+        let small: Level = try F.fxSmall()
+        let cases: [([Int], [Int])] = [([3, 0], [3, 0, 0, 3]), ([], [3, 0, 0, 3]),
+                                       ([1, 2, 5, 3, 9, 9], [1, 2, 5, 3]), ([-1, 6, 13, 3], [5, 0, 1, 3])]
+        for (raw, normal) in cases {
+            let odd: PhotonSetting = PhotonSetting(directions: raw)
+            let even: PhotonSetting = PhotonSetting(directions: normal)
+            #expect(Field.readout(small, odd) == Field.readout(small, even), "readout of \(raw)")
+            #expect(Field.judge(small, odd) == Field.judge(small, even), "judgement of \(raw)")
+            for emitter in 0..<2 {
+                #expect(Field.trace(small, odd, emitter: emitter) == Field.trace(small, even, emitter: emitter))
+            }
+        }
+        #expect(Field.judge(small, PhotonSetting(directions: [1, 2, 5, 3, 9, 9])) == .solved)
+        for emitter in [-1, 4] {
+            let beam: BeamReadout = Field.trace(small, small.startSetting, emitter: emitter)
+            #expect(beam.path.isEmpty, "emitter \(emitter): no cells")
+            #expect(beam.end == .out, "emitter \(emitter): out")
+        }
+    }
 }

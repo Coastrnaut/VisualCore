@@ -115,6 +115,13 @@ with another hue than its target; 2: a dark fruit once every beam is decided), n
 full prefix it is nil exactly when the setting solves. `violates(_:prefix:constraint:)` is true for every constraint
 the decided beams violate. `certifiedImpossible` is not a constraint.
 
+## Malformed settings
+
+`trace`, `readout`, `judge`, `physicalJudge`, `readoutHash` and the `describe` functions never trap: a setting with
+fewer directions than prisms takes the level's start direction for the missing ones, extra entries are dropped, and
+every direction is wrapped modulo 6 (`RingTurns.wrapped`), so −1 reads as −z (5) and 13 as +y (1). An emitter index
+outside the level gives an empty beam that ends `out`. Play and the puzzle only ever build well-formed settings.
+
 ## Texts
 
 - `PhotonJudgement.canonicalText`: `solved`, `impossible` or `unripe:<dark>:<bruised>:<lost>`, index lists joined by
@@ -126,7 +133,7 @@ the decided beams violate. `certifiedImpossible` is not a constraint.
   `describe(beam:)` names the emitter, its end and its final hue. Colour is never needed.
 - **Readout hash:** SHA-256 (`StableHash.sha256Hex`) of the UTF-8 text
   `orchard <sx>,<sy>,<sz>\n` +
-  `beams ` + per beam `<e>:<cells entered>><end text>h<final hue>` joined by `;` + `\n` +
+  `beams ` + per beam `<e>:<number of cells entered>><end text>h<final hue>` joined by `;` + `\n` +
   `fruits ` + per fruit `<i>:h<target><r|d|b>[<arriving hues joined by ,>]` joined by `;` + `\n` +
   `prisms ` + per prism `<i>:d<direction>s<shift>` (+ `#` when pinned) joined by `;` + `\n` +
   `judgement <physicalJudge canonicalText>\n`.

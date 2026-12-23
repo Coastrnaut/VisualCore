@@ -295,10 +295,10 @@ the simulator checks wait on the owner's Developer Tools step.
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G1701-024 Add a test to `PhotonOrchardFieldTests.swift`: `trace`, `readout` and `judge` on a setting that
+- [X] T-R03G1701-024 Add a test to `PhotonOrchardFieldTests.swift`: `trace`, `readout` and `judge` on a setting that
   is too short (missing entries take the level's start direction), too long (extra entries dropped) or holds
   directions −1, 6 and 13 (wrapped modulo 6) equal the same calls on the normalized setting and never trap; an
   emitter index −1 or 4 gives an empty `out` beam; state the same rule in the contract's Field section per
-  FR-R03G1701-006 (partial)
-- [ ] T-R03G1701-025 State in the contract's readout-hash text that `<cells entered>` is the number of cells the beam
-  entered (the count the code and the pinned hashes use), per FR-R03G1701-006 (partial)
+  FR-R03G1701-006 (partial) — Verified 2026-12-23: malformedSettingsReadAsTheirNormalizedSetting (short, empty, long, out-of-range settings; emitters −1 and 4) passes in R03-G17-01.host-core-r5 exit 0 (67 tests); contract §Malformed settings added
+- [X] T-R03G1701-025 State in the contract's readout-hash text that `<cells entered>` is the number of cells the beam
+  entered (the count the code and the pinned hashes use), per FR-R03G1701-006 (partial) — Verified 2026-12-23: contract readout-hash text now reads <number of cells entered>, the count the pinned hashes (green in R03-G17-01.host-core-r5) use
