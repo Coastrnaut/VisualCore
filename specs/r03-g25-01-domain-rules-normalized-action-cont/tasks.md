@@ -32,8 +32,8 @@
 - **Lessons of R03-G10-01 … R03-G24-01 carried up front:**
   - `ProductSearch.run` asks `violated` at the root and counts a full prefix with no violation as a solution, so the
     constraint form must report a failing full assignment as constraint 0 or 1 and be nil only when it solves.
-  - The cut's side comes only from `HalfSpace.isStrictlyInside` on the plane n·(q, r) ≤ d + 1; no local inequality
-    in the kernel (the tests' independent evaluation writes its own on purpose, with a literal normal table, literal
+  - The cut's side comes only from `HalfSpace.isStrictlyInside` on the plane (a, b, c, d) = (n, 0, offset + 1), so
+    n·(q, r) < offset + 1, that is n·(q, r) ≤ offset; no local inequality in the kernel (the tests' independent evaluation writes its own on purpose, with a literal normal table, literal
     inequalities and its own turn arithmetic).
   - `applied` refuses exactly what play refuses on the state (a ring outside 0 … R − 1, a locked ring, a step other
     than ±1, an offset past the rim), so the puzzle's moves and play agree.
@@ -233,7 +233,7 @@
     sequence each, `00/1/1` by 2);
   - counterexample 3 (`r03-g25-cx-cleave`): 960 missing and 120 excess; every state whose cut holds both target cells
     has offset ≥ 0 and holds a ring-1 crystal; 0 solutions by `ProductSearch`; the variant with the single target
-    `2.-2` and start `00/0/0` (`missing:2.-2`) has 24 solving states, the nearest `00/2/-2`, 5 edits away by 30
+    `2.-2` and start `01/0/0` (`missing:2.-2`) has 24 solving states, the nearest `00/2/-2`, 5 edits away by 30
     sequences;
   - each count equal to the independent evaluation of `GeodeLocksmithTestFixtures.swift`.
 
@@ -248,8 +248,9 @@
   `|AuroraGeode|SnowflakeFoundry`) of the "ExperiencesRound03 host tests" matrix with a comment line (research S8)
   and run the covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
   --filter` with that filter plus `|GeodeLocksmith` (split by suite if it would pass 540 s).
-- [ ] T-R03G2501-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/GeodeLocksmith Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift`.
+- [ ] T-R03G2501-018 (lead) Documented-API check, one source tree per run: `--name documented-api -- python3
+  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` and `--name
+  documented-api-snow` with `--sources Packages/ExperiencesRound03/SnowflakeFoundry` (HexCell's other consumer).
 - [ ] T-R03G2501-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
@@ -274,3 +275,28 @@
 - T-016 … T-021 follow the first green host run; T-022 closes.
 - Story order and MVP: the shared phase, then User Story 1 (T-006 … T-008), then US3 (T-009, T-010), US2/US4 (T-011,
   T-012) and US5 (T-013 … T-015); each story's tests are written before its source file.
+
+## Analyze amendments (2026-12-23)
+
+- A1 (HIGH, I1): T-015's cx-cleave variant keeps the level's stored start `01/0/0` (not `00/0/0`); its 24 solving
+  states and the nearest `00/2/-2` (5 edits, 30 sequences) were computed from it (model re-run 2026-12-23).
+- A2 (MEDIUM, I2): `check_documented_api.py` takes one `--sources` path, so T-018 runs twice (GeodeLocksmith and
+  SnowflakeFoundry); `HexCell`'s own `///` docs are proven by `api` and `host-math`.
+- A3 (MEDIUM, A1): the cut lesson keeps the rule's offset apart from the plane's d (d = offset + 1, c = 0, strict).
+- A4 (LOW, U1): re-checked by the model: no prefix of length 0 or 1 is refuted on any of the ten levels; `cx-shape`'s
+  ring-2 crystals `2.-2 2.-1` are neighbours under all six turns; `cx-cleave` has 120 states holding both target cells,
+  all with offset ≥ 0 and a ring-1 crystal in the key (they are its 120 excess states).
+- A5 (LOW, C1): traceability by id: FR-001 … 003 → T-006 … T-008; FR-004 … 007 → T-009, T-010; FR-008, 009 → T-011,
+  T-012; FR-010 → T-013, T-014; FR-011 → T-011; FR-012 → T-003 … T-005, T-008, T-010, T-018; SC-001, 002 → T-007;
+  SC-003, 005 → T-011; SC-004 → T-009; SC-006 → T-013; SC-007 → T-015; SC-008 → T-009, T-016.
+- Signatures checked against committed code: `HalfSpace.isStrictlyInside(_:planes:)` (HalfSpace+Ray.swift),
+  `RingTurns.wrapped(_:count:)`, `PuzzleUniqueness.goal` / `.solution`, `FairnessBudget(maxLength:)`,
+  `ReachableDigest.sha256(from:limit:line:successors:)` (nil only past the limit; every level has at most 9,072
+  states), `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)`, `RefutationChecker.verify`.
+  `SnowflakeFoundryCell`'s members (q, r, init, text, `rotated()`, `<`, Codable keys q and r) are all kept by
+  `HexCell`; no `HexCell` exists in Packages; Snowflake Foundry has no package manifest.
+- Game identity: one mechanic (nested rings turned about a core and one lattice half-plane cut, judged as an exact
+  key); the shader signature belongs to R03-G25-05.
+- Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
+  -status`); the ci.yml group c filter still ending `|SnowflakeFoundry`; `HexCell` and the `GeodeLocksmith` names
+  still unused.
