@@ -11,7 +11,7 @@ Emitters, prisms, fruits and leaves are indexed in stored order. Directions are 
 | `version` | 1 (`version`) |
 | `id` | `CurriculumText.isSlug(id, maxLength: 32)` (`id`) |
 | `size` | 3 entries, each 1 … 5, product 2 … 64 (`size`) |
-| `emitterCells`, `emitterDirections`, `emitterHues` | 1 … 4 each, one length; directions 0 … 5, hues 0 … 11 (`emitters`) |
+| `emitterCells`, `emitterDirections`, `emitterHues` | 1 … 4 each, equal; directions 0 … 5, hues 0 … 11 (`emitters`) |
 | `prismCells`, `prismShifts`, `prismDirections` | 1 … 8 each, one length; shifts 0 … 11, directions 0 … 5 (`prisms`) |
 | `pinned` | sorted, distinct prism indices; 1 … 4 prisms not pinned (`pinned`) |
 | `fruitCells`, `fruitHues` | 1 … 6 entries each, one length; hues 0 … 11 (`fruits`) |

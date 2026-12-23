@@ -73,7 +73,7 @@ both runtimes once the owner's Developer Tools step is done. `PhotonOrchard` joi
 | IV Host-testable, test-first | Axis, step and independent trace tests come first. | PASS |
 | V Implementation before devices | No device items. | PASS |
 | VI Evidence over assertion | Pins on 3 platforms; every counterexample re-enumerated in the tests. | PASS |
-| VII Native, accessible UI | No UI; every fruit, prism and beam is text-describable, glyphs and arrows not colour. | PASS |
+| VII Native, accessible UI | No UI; fruits, prisms and beams are described by glyph and arrow, not colour. | PASS |
 | VIII Public APIs, privacy | Pure Swift. | PASS |
 | IX Bounded untrusted input | Every limit validated on load; every trace bounded by its loop key. | PASS |
 | X Licensing and provenance | Original rules from the archived design. | PASS |
