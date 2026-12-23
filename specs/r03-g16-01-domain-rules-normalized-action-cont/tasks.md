@@ -223,10 +223,10 @@
     ColorVaultsCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/HueStepArcTests --only-testing VisualCoreMathTests/DriveTreeAdjacencyTests`.
-- [ ] T-R03G1601-018 (lead) Add `ColorVaults` to round-three group c (the filter at ci.yml line 304, ending in
+- [X] T-R03G1601-018 (lead) Add `ColorVaults` to round-three group c (the filter at ci.yml line 304, ending in
   `|SurfaceSonata|InterferenceOrchard`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the
-  covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that filter plus
-  `|ColorVaults` (split by suite if it would pass 540 s).
+  covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
+  --filter` with that filter plus `|ColorVaults` (split by suite if it would pass 540 s). — Verified 2026-12-23: ci.yml group c filter ends in |InterferenceOrchard|ColorVaults; R03-G16-01.ci-mirror exit 0 (all nine games of group c, 4 min)
 - [X] T-R03G1601-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/ColorVaults`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-23: R03-G16-01.documented-api exit 0
 - [ ] T-R03G1601-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
