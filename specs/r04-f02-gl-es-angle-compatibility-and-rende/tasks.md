@@ -128,7 +128,7 @@
 
 ## Phase 8: Regression, documentation and close
 
-- [ ] T-R04F02-015 Reference regression chunk 1 (`--name reference-1`).
+- [X] T-R04F02-015 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-23: R04-F02.reference-1 exit=0
 - [ ] T-R04F02-016 Reference regression chunk 2 (`--name reference-2`), held by the owner's Developer Tools step.
 - [ ] T-R04F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R04F02-018 Docs: an R04-F02 entry in `docs/automatedtesting.md` and README; then
