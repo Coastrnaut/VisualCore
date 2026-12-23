@@ -83,7 +83,7 @@ def main() -> int:
     ap.add_argument("--package", required=True)
     ap.add_argument("--scheme", required=True)
     ap.add_argument("--destination", required=True)
-    ap.add_argument("--action", choices=["build", "test"], default="build")
+    ap.add_argument("--action", choices=["build", "build-for-testing", "test"], default="build")
     ap.add_argument("--result-name", help="xcresult bundle name (test only)")
     ap.add_argument("--test-language", help="ISO 639-1 language to run the tests in (test only; xcodebuild -testLanguage)")
     ap.add_argument("--test-region", help="ISO 3166-1 region to run the tests in (test only; xcodebuild -testRegion)")

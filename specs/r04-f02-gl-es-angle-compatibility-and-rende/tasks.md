@@ -123,16 +123,16 @@
   Then `--name audit-doc -- python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json
   --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32` (SC-R04F02-008). The document is held
   until the simulator logs exist.
-- [ ] T-R04F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` must show no baseline change
-  (SC-R04F02-007).
+- [X] T-R04F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` must show no baseline change
+  (SC-R04F02-007). — Verified 2026-12-23: R04-F02.public-api exit=0 (baseline unchanged)
 
 ## Phase 8: Regression, documentation and close
 
 - [X] T-R04F02-015 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-23: R04-F02.reference-1 exit=0
 - [ ] T-R04F02-016 Reference regression chunk 2 (`--name reference-2`), held by the owner's Developer Tools step.
-- [ ] T-R04F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R04F02-018 Docs: an R04-F02 entry in `docs/automatedtesting.md` and README; then
-  `--name docs -- python3 scripts/validate_autocreator.py`.
+- [X] T-R04F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-23: R04-F02.script-tests-a, -b, -c exit=0 (one combined run timed out at the 540 s limit and was split like R03-G25-01)
+- [X] T-R04F02-018 Docs: an R04-F02 entry in `docs/automatedtesting.md` and README; then
+  `--name docs -- python3 scripts/validate_autocreator.py`. — Verified 2026-12-23: docs/automatedtesting.md R04-F02 entry and README row; R04-F02.docs-2 exit=0
 - [ ] T-R04F02-019 {device} After ImplementationLock-100: the requirement check and the probes on D1, D2 and D3. Their
   device values go into the device campaign (evidence ids: the DEV1/DEV2/DEV3 rows of the round).
 - [ ] T-R04F02-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run catalog, and

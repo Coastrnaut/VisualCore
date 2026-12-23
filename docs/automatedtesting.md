@@ -1654,6 +1654,18 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   `--audit` it also checks the audit document's pins and probe lines. It runs locally (CI has another Xcode); its tests
   use injected readers.
 
+- **Round 4 re-audit (R04-F02, 2026-12-23).**
+  - **A generated table.** `scripts/renderer_requirements_round4.py` derives the 48 entries from the catalog's design
+    text, and `--check` keeps the tracked table equal to the catalog.
+  - **A test beside Round 3's.** `Round4RendererAuditTests` sits next to `Round3RendererAuditTests` and reuses its
+    probes, so the sealed Round 3 test is never edited. It adds raw-GL stencil, instancing and depth-texture probes:
+    32 frames per runtime.
+  - **Pin-check options.** The pin check gains `--probes-per-runtime` and `--expect-diff`. With them, an old record's
+    known toolchain difference (Xcode 27.2 → 27.3) is recorded as expected evidence, not edited away.
+  - **Compile without a simulator run.** `scripts/xcodebuild_package.py --action build-for-testing` compiles a
+    package's test target for the iOS Simulator. A test file can then be proven to build while the runs wait (the
+    ANGLE libraries have no macOS slice, so `swift build --build-tests` cannot compile VisualCoreRendering's tests).
+
 ### Exact and integer math (R03-F03, 2026-12-01)
 
 - **Predict a golden hash before recording it.** The harmonic path and the 64-cut polytope hashes were first computed by
