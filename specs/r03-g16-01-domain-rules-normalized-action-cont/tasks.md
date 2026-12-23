@@ -60,26 +60,26 @@
 
 ## Phase 2: Foundational — the shared arc test and wall pairs (blocks every story)
 
-- [ ] T-R03G1601-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HueStepArcTests.swift`
+- [X] T-R03G1601-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HueStepArcTests.swift`
   (agent A, Swift Testing): `HueStep.isOnArc(from:width:)` equals ((h − a) mod 12 + 12) mod 12 < w computed in the
   test for every hue h, start a and width w in −1 … 13 (2,160 cases), false for every width ≤ 0 and true for every
   width ≥ 12; the fixture's filters at the solution (chamber 5: hue 1 on arc 1 … 2 → true; chamber 6: hue 3 off arc
-  4 … 7 → false; chamber 4: hue 10 off arc 5 … 6 → false); `Int.min` and `Int.max` widths give false and true.
-- [ ] T-R03G1601-004 [P] Write tests first in
+  4 … 7 → false; chamber 4: hue 10 off arc 5 … 6 → false); `Int.min` and `Int.max` widths give false and true. — Verified 2026-12-23: R03-G16-01.host-math exit 0 (8 tests in 2 suites: HueStepArcTests, DriveTreeAdjacencyTests)
+- [X] T-R03G1601-004 [P] Write tests first in
   `Packages/VisualCore/Tests/VisualCoreMathTests/DriveTreeAdjacencyTests.swift` (agent A): `adjacentPairs()` equals a
   plain enumeration in the test (every parent–child pair, every pair with the same non-nil parent, lower first, sorted)
   for the fixture's tree (parents nil, 0, 0, 1, 3, 3, 3 → (0,1) (0,2) (1,2) (1,3) (3,4) (3,5) (3,6) (4,5) (4,6) (5,6)),
   a single node (none), a chain of 4 (3 pairs), a 12-node tree with children 3, 3, 3, 2 (21 pairs), a forest of two
   roots (no root pair) and 100 random forests of 1 … 20 nodes from the linear congruential sequence (seed 1); signs
-  do not change the pairs.
-- [ ] T-R03G1601-005 Write `Packages/VisualCore/Sources/VisualCoreMath/HueStep+Arc.swift` and
+  do not change the pairs. — Verified 2026-12-23: R03-G16-01.host-math exit 0 (8 tests in 2 suites: HueStepArcTests, DriveTreeAdjacencyTests)
+- [X] T-R03G1601-005 Write `Packages/VisualCore/Sources/VisualCoreMath/HueStep+Arc.swift` and
   `DriveTree+Adjacency.swift` (agent A) following the contract, every declaration with `///` docs giving range, cost
   and determinism; integers only; no import beyond the module. Check first that the names `isOnArc` and
   `adjacentPairs` are unused in VisualCore. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter 'HueStepArcTests|DriveTreeAdjacencyTests'`.
-- [ ] T-R03G1601-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/VisualCore --filter 'HueStepArcTests|DriveTreeAdjacencyTests'`. — Verified 2026-12-23: R03-G16-01.host-math exit 0 (8 tests in 2 suites: HueStepArcTests, DriveTreeAdjacencyTests)
+- [X] T-R03G1601-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `isOnArc` and `adjacentPairs`) and add their rows and a
-  paragraph to `Packages/VisualCore/README.md`.
+  paragraph to `Packages/VisualCore/README.md`. — Verified 2026-12-23: baseline +2 lines (isOnArc, adjacentPairs) only; R03-G16-01.api exit 0; VisualCore README row and paragraph added
 
 ## Phase 3: User Story 1 — an exact, versioned vault (P1) 🎯
 

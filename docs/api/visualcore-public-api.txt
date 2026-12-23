@@ -2000,6 +2000,7 @@ VisualCoreMath | enum | public enum StableHash
 VisualCoreMath | enum | public enum TileArrangements
 VisualCoreMath | enum | public enum WallpaperLattice: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | func | public func adding(_ transfer: Int) -> HueStep
+VisualCoreMath | func | public func adjacentPairs() -> [(lower: Int, higher: Int)]
 VisualCoreMath | func | public func apply(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func applyPoint(_ p: Vec3) -> Vec3
 VisualCoreMath | func | public func applyVector(_ v: Vec2) -> Vec2
@@ -2041,6 +2042,7 @@ VisualCoreMath | func | public func intersect(triangle a: Vec3, _ b: Vec3, _ c: 
 VisualCoreMath | func | public func isConnected(_ cells: Set<Int>) -> Bool
 VisualCoreMath | func | public func isDark(layer: Int, lane: Int) -> Bool
 VisualCoreMath | func | public func isFull(layer: Int, lane: Int) -> Bool
+VisualCoreMath | func | public func isOnArc(from start: HueStep, width: Int) -> Bool
 VisualCoreMath | func | public func local(_ p: Vec3) -> SIMD3<Float>
 VisualCoreMath | func | public func manhattanDistance(to other: GridPoint) -> Int?
 VisualCoreMath | func | public func meanAnomaly(at time: Double) -> Double
