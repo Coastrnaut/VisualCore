@@ -127,6 +127,33 @@ draws the glass rooms, the pools and the light tubes between them.
    `FairnessBudget.maxNodes`) and at least one target; the outer vault carries none. A level whose start already
    solves is refused: it would need no move.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Five questions resolved autonomously under the owner's delegation with the recommended option, each checked by the
+independent enumeration of every setting of the fixture (1,728) and the three counterexamples (12 each).
+
+- Q: Do two dark neighbours of equal hue clash under the unique-neighbour exclusion? → A: No; only lit chambers
+  clash (decision 4). Rejected: every pair of equal hue clashes. Check: on the fixture the alternative changes the
+  reported clashes of 120 settings but no verdict; dark chambers show no hue to the player, so a clash between them
+  could not be seen or fixed.
+- Q: Does the outer vault count as a neighbour of the chambers inside it? → A: Yes, it is always lit and shares a wall
+  with each of its children. Rejected: exclusion among inner chambers only. Check: without it counterexample 1 would
+  be solved at shift 0, 1 step from the start; with it every setting fails and the level is certified impossible.
+- Q: Do two chambers inside the same parent share a wall, or only a chamber and its parent? → A: Siblings share a wall
+  too (the source's unique-neighbour exclusion covers every adjacent pair). Rejected: parent and child only. Check: on
+  the fixture the alternative changes the reported clashes of 320 settings and no verdict; the fixture's 1–2 and 4–5,
+  4–6, 5–6 pairs are sibling walls the tests judge.
+- Q: Does a gate's filter test the hue after the gate's own shift or the hue arriving from the parent? → A: After the
+  shift: a chamber is dark when its own hue lies on its filter's arc (decision 3, FR-R03G1601-005). Rejected: the
+  arriving hue. Check: under the alternative counterexample 2 has 0 solving settings instead of 1, and a turn of a
+  gate could never light or darken its own chamber, so the dial would do nothing to the light it controls.
+- Q: May the player turn a gate whose chamber is dark? → A: Yes; the turn is accepted, costs one move and recolours
+  the hidden hues of the subtree, and the chamber lights when its hue leaves the arc. Rejected: refusing such turns
+  (a `darkGate` rejection). Check: under the alternative counterexample 3 (start chamber dark) reaches 1 of its 12
+  settings and its only solution becomes unreachable; on the fixture all 1,728 settings stay reachable either way.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned vault that loads the same everywhere (Priority: P1)
@@ -252,12 +279,14 @@ pin the start and solution fingerprints and repeat the enumeration.
 
 - A turn of +1 on shift 11 gives 0, and −1 on shift 0 gives 11 (`RingTurns.stepped`); no gate dial stops.
 - A turn of a gate whose chamber is dark is accepted, costs a move and recolours the hidden hues of its subtree; the
-  chamber may light up after the turn when its new hue leaves the filter's arc.
+  chamber may light up after the turn when its new hue leaves the filter's arc (no `darkGate` rejection exists;
+  Clarifications 2026-12-23).
 - A filter of width 0 is clear glass; a filter of width 6 absorbs half the ring. A width above 6 is refused, so a
   filter never absorbs more hues than it passes.
 - A hue target on a dark chamber is astray, never "matched in the dark".
 - Two lit siblings of equal hue clash even when neither carries a target; a lit chamber whose shift is 0 shows its
   parent's hue and clashes with it.
+- Two dark chambers, or a dark and a lit chamber, never clash, whatever their hues.
 - The outer vault never turns, is always lit, carries no target and takes part in the exclusion with its children.
 - A level whose start already solves is refused (`startSolved`).
 - A level whose every setting fails must carry `certifiedImpossible: true`; committing then reports `impossible`.
