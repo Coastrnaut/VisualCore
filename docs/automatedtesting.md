@@ -394,6 +394,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - `swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests` (57 tests) and
     `swift test --package-path Packages/VisualCore --filter 'CellGridPairsBetweenTests|DialTurnTests'`; CI runs the
     target in round-three group c.
+- **A twenty-first core target on the shared pieces alone, all 21 pins equal to the predictions on the first build**
+  (R03-G21-01, 2026-12-23).
+  - The copy check found nothing a second game would copy (Spectrum Garden's blooms are static), so VisualCore is
+    unchanged and no baseline or reference run was repeated; the kernel reads `RingTurns`, `ReachableDigest`,
+    `ProductSearch` and the puzzle contract from VisualCore.
+  - The analyze step's name check found that `GardenJudgement` and `GardenReadout` were already public types of
+    Spectrum Garden, so the contract's result types were renamed (`BloomJudgement`, `BloomReadout`, `BloomTick`,
+    `GustEdit`) before any code was drafted: grep new public names against every core before drafting.
+  - Four agents drafted the kernel and its tests (one writer per file), each checking its counts with its own Python
+    replica of the data model. The first build compiled; besides the deliberate "RECORD" pins its one failure was a
+    hand-written breadth-first order in a test, traced and corrected (the kernel's digest equalled the model's). Every
+    printed value (10 fingerprints, two readout hashes, nine judgement digests, the validator's 694 and 4,096 explored
+    loops) equalled the prediction; the replay chain and the fixture search's work (5,033) were read from the run.
+  - `swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests` (67 tests); CI runs the
+    target in round-three group c.
 - **A twentieth core target on the shared pieces alone, all 20 pins equal to the predictions on the first build**
   (R03-G20-01, 2026-12-23).
   - The copy check found nothing a second game would copy, so VisualCore is unchanged and no baseline or reference
