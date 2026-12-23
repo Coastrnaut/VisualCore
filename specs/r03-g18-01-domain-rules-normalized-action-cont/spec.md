@@ -97,7 +97,8 @@ The decisions below fix the rules; the clarify step may revisit any of them.
 3. **A node is exact coherence at the reference tick.** Source s with phase φₛ (twelfths, 0 … 11) arrives at cell c
    with index iₛ(c) = ((12 / λ) · dₛ(c) + φₛ) mod 12. The cell's intensity is I(c) = Σₛ table[iₛ(c)] on the pinned
    cosine table (scale 8). The cell is a bright node exactly when every iₛ(c) is 0, which is exactly when
-   I(c) = 8 · (number of sources): no threshold, no tolerance. A cell may be a node while a source sits on it.
+   I(c) = 8 · (number of sources): no threshold, no tolerance. Equal arrivals at another index are not a node.
+   A cell may be a node while a source sits on it.
 4. **The contour and the forbidden cells.** The level lists 1 … 8 target cells and 0 … 8 forbidden cells (disjoint,
    never a rock). The orchard of nodes is **woven** (solved) when every target cell is a node and no forbidden cell
    is; otherwise it is **unwoven**, listing the target cells that are not nodes and the forbidden cells that are.
@@ -118,7 +119,29 @@ The decisions below fix the rules; the clarify step may revisit any of them.
 
 ## Clarifications
 
-(none yet; the clarify step records them here)
+### Session 2026-12-23
+
+Five questions, each resolved autonomously with the recommended option under the owner's standing delegation; the
+counts were checked by the independent enumeration of every reachable state.
+
+- Q: Is a cell a node only when every source arrives at index 0, or whenever all sources arrive at the same index?
+  → A: Only at index 0 (decision 3). The bright nodes are the peaks of the field at the reference tick that the
+  renderer freezes; equal arrivals at another index peak at another instant. Rejected "equal arrivals": with one
+  source every cell would be a node, the fixture would have 10 woven states instead of 1, and counterexamples 1 and 3
+  would be woven at their starts (36 of 36 and 12 of 12 states).
+- Q: Can the cell a source stands on be a node? → A: Yes; the source's own arrival there has distance 0 and index φ
+  (Edge Cases). Rejected "never a node under a source": the fixture's only solution has source 1 on target 0, so the
+  fixture would have no solution, and the rule would add a second notion of blocking that the readout must explain.
+- Q: Do target and forbidden cells block a source's move? → A: No; only rocks, other sources and the lattice edge
+  block (decision 5). Rejected "marked cells block": the fixture's reachable states fall from 3,264 to 1,872 and its
+  solution becomes unreachable, and a target could never carry a source.
+- Q: Does the source's hold of "8 fixed ticks" apply? → A: No. The field is a pure function of the placement and
+  phases; it does not change between actions, so a held judgement equals the instant judgement. The commit asks for
+  it once (decision 6). Rejected "hold 8 ticks": it adds a timer with no observable effect.
+- Q: Is travel distance taxicab or rounded Euclidean? → A: Taxicab, the shared `manhattanDistance` (decision 2): it
+  is exact in integers, the lattice's steps are axis moves, and its parity rule makes counterexample 1 provable.
+  Rejected rounded Euclidean: it needs a rounding rule on square roots, and the fixture would have 2 woven states at
+  7 steps instead of 1 at 4 (not unique).
 
 ## User Scenarios & Testing *(mandatory)*
 
