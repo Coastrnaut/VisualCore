@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CyclicProfileWeightedSumTests|GridPointDistanceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CyclicProfileWeightedSumTests|GridPointDistanceTests'",
+  "elapsed_seconds": 17.731,
+  "exit_code": 0,
+  "finished": "2026-12-23T00:52:42+00:00",
+  "gate": "R03-G15-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-01.host-math.log",
+  "log_sha256": "f7b42f3f68bb607c961a1422367c5050c2fc3a63752d617e6edc19b72afa33d6",
+  "name": "host-math",
+  "started": "2026-12-23T00:52:24+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "InterferenceOrchardCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests",
+  "elapsed_seconds": 8.232,
+  "exit_code": 0,
+  "finished": "2026-12-23T01:04:04+00:00",
+  "gate": "R03-G15-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-01.host-core-pinned.log",
+  "log_sha256": "dad79b5c4cb5aee0afdfcb65c31c6b8bf2cd2d2a9d1477a3a2b897569331e726",
+  "name": "host-core-pinned",
+  "started": "2026-12-23T01:03:56+00:00",
+  "timed_out": false
+}

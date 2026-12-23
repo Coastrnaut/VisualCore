@@ -52,10 +52,10 @@
 - [X] T-R03G1501-001 Baseline: record the last VisualCore host-full run (`R03-G14-01.baseline-host`, exit 0, started
   00:12:20 UTC on 2026-12-23) against the last change of `Packages/VisualCore` with `git log` (58c6c2c0a, 00:12:16 UTC,
   before that run); no baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 58c6c2c0a (00:12:16 UTC) before R03-G14-01.baseline-host exit 0 (started 00:12:20 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `InterferenceOrchardCore`, the target `InterferenceOrchardCore` (path `InterferenceOrchard/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `InterferenceOrchardCoreTests` (path
-  `InterferenceOrchard/CoreTests`), with an "R03-G15-01" comment. Proven by `host-core`.
+  `InterferenceOrchard/CoreTests`), with an "R03-G15-01" comment. Proven by `host-core`. — Verified 2026-12-23: InterferenceOrchardCore and InterferenceOrchardCoreTests build and run in R03-G15-01.host-core-pinned exit 0
 
 ## Phase 2: Foundational — the shared weighted sum and Manhattan distance (blocks every story)
 
@@ -85,15 +85,15 @@
 
 ## Phase 3: User Story 1 — an exact, versioned orchard (P1) 🎯
 
-- [ ] T-R03G1501-007 [P] [US1] Write
+- [X] T-R03G1501-007 [P] [US1] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardTestFixtures.swift` (agent B): 10
   fixed levels (`enum OrchardFixtures`, each `static func <name>() throws(InterferenceOrchardError) ->
   InterferenceOrchardLevel`; 1 … 4 emitters; 1 … 3 turnable; 1 … 12 spots; grids from 1 × 1 to 8 × 8; among them
   `r03-g15-fx-small` and the three counterexamples exactly as spec §Certified fixture and §Counterexamples write
   them), the linear congruential sequence (seed 1), an independent plain-loop distance, intensity and judgement (their
   own cosine literal list, absolute values and modulo, not `CyclicProfile`, `GridPoint` or `RingTurns`), every setting
-  of a level, and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD".
-- [ ] T-R03G1501-008 [P] [US1] Write tests first in
+  of a level, and `checkPin(_:_:_:)` that records an Issue while a pin is "RECORD". — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-008 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardLevelTests.swift` (agent B):
   - the 10 fixed levels round-trip byte for byte (`CanonicalJSON`) and decode only canonical bytes (`encoding`
     otherwise); their fingerprints equal pinned constants ("RECORD" until two host runs agree);
@@ -106,8 +106,8 @@
     that already solves (`startSolved`);
   - the validation order of data-model.md (a level with two faults reports the earlier);
   - `turnableEmitters` ([0, 1] for the fixture), `startSetting`, `settingCount` (2,304 for the fixture, 48 for each
-    counterexample), `emitterPoint` and `spotPoint` (z 0).
-- [ ] T-R03G1501-009 [US1] Write
+    counterexample), `emitterPoint` and `spotPoint` (z 0). — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-009 [US1] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardLevel.swift` (agent B) following the
   contract and the data model ("width, height each 1 … 8; 1 … 4 emitters, equal lengths, cells distinct pairs inside the
   grid; power 0 … 3; phase 0 … 11; pinned sorted, distinct emitter indices, 1 … 3 emitters not pinned; 1 … 12 spots,
@@ -116,11 +116,11 @@
   validating in that order, encoding with `CanonicalJSON`, the id with `CurriculumText.isSlug(id, maxLength: 32)`,
   `InterferenceOrchardError` conforming to `ReasonCodedError` (exposing `reasonCode`), the fingerprint as
   `StableHash.sha256Hex(Array(canonicalData()))`. Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests`.
+  Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests`. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G1501-010 [P] [US3] Write tests first in
+- [X] T-R03G1501-010 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardFieldTests.swift` (agent B):
   - **Dial ids:** `dialID` / `control(id:)` round-trip every dial of 3 levels; `a0`, `p3` accepted on a four-emitter
     level; `a00`, `a-1`, `a+1`, `A0`, `a`, `f0`, `p4` on a four-emitter level refused.
@@ -146,15 +146,15 @@
   - **Hashes:** `readoutHash` of a fixed orchard and `judgementDigest` of `r03-g15-fx-small` (2,304 settings) are
     pinned by the "RECORD" rule; the digest is nil above 4,096 settings (a three-turnable level).
   - **Bounds:** the largest orchard the bounds allow (8 × 8, 4 emitters at power 3, 12 spots, wave number 6) never
-    reaches the overflow fallback (every intensity equals the independent evaluation).
-- [ ] T-R03G1501-011 [US3] Write
+    reaches the overflow fallback (every intensity equals the independent evaluation). — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-011 [US3] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardField.swift` (agent B) using
   `CyclicProfile.cosineTable`, `CyclicProfile.weightedSum`, `GridPoint.manhattanDistance`, `RingTurns.stepped`,
-  `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`.
+  `DialTurn`, `ReachableDigest` and `StableHash`. Evidence: `--name host-core-r2`. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G1501-012 [P] [US2] [US4] Write tests first in
+- [X] T-R03G1501-012 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions on the fixture and a second level: exact states and rejections; every
     rejection leaves the fingerprint unchanged and carries its reason and the cue of spec §Replay, invalid actions, in
@@ -172,16 +172,16 @@
     move, the other actions none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including an undone restart, a restart
     at the start, and redo cleared by a new turn and by a restart; the same accepted actions on different ticks give
-    the same fingerprints.
-- [ ] T-R03G1501-013 [US2] [US4] Write
+    the same fingerprints. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-013 [US2] [US4] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardPlay.swift` (agent C) following the
   contract's action rules and the check order of spec §Replay, invalid actions; undo and redo through
   `SnapshotHistory`; the state fingerprint through `CanonicalJSON.fingerprint`, excluding the last tick. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G1501-014 [P] [US5] Write tests first in
+- [X] T-R03G1501-014 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardPuzzleTests.swift` (agent C):
   - moves in fixed order: `turns(level, state)`;
   - `apply` returns nil exactly where play refuses the turn;
@@ -190,11 +190,11 @@
     witness (control 0 +1, control 2 −1, control 3 +1 twice) gives `valid`, shortest 4 and one solved setting on
     `r03-g15-fx-small` (SC-R03G1501-006); explored is read from the first run and compared with the model's 1,152
     settings within 8 steps (research S4; a difference is traced, not pinned blindly); the reported path count is 2
-    (saturated) and the test counts the 12 shortest sequences itself.
-- [ ] T-R03G1501-015 [US5] Write
+    (saturated) and the test counts the 12 shortest sequences itself. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-015 [US5] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardPuzzle.swift` (agent C) with rulesID
-  `r03-g15-interference-orchard`, State `OrchardSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G1501-016 [P] [US3] [US5] Write
+  `r03-g15-interference-orchard`, State `OrchardSetting` and Move `DialTurn`. Evidence: `--name host-core-r4`. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
+- [X] T-R03G1501-016 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardCounterexampleTests.swift` (agent D):
   - `r03-g15-fx-small`: the start is `unripe(scorched: [0], unlit: [1], woken: [])`; all 2,304 settings reachable;
     exactly one solves (emitter 0 power 2 phase 3, emitter 1 power 2 phase 6); outcome counts solved 1, scorched only
@@ -214,7 +214,7 @@
     judgement without travel delay, written in the test, solves none;
   - counterexample 3 (`r03-g15-cx-off`): the start scorches all three spots (40, 64, 42); exactly the 12 settings at
     power 0 solve (intensities 16, 16, 0), the nearest (value 8) 3 steps away; the search finds twelve solutions
-    [0] … [11] (19 dead ends on constraint 0, 17 on 1) and the level is not unique.
+    [0] … [11] (19 dead ends on constraint 0, 17 on 1) and the level is not unique. — Verified 2026-12-23: R03-G15-01.host-core-pinned exit 0 (70 tests in 5 suites, every pin set; the pins equal agent B's Python predictions and the first run R03-G15-01.host-core, explored 1,152 as the model)
 
 ## Phase 7: Platforms, CI, regression and close
 
@@ -231,8 +231,8 @@
   ci.yml line 303) of the "ExperiencesRound03 host tests" matrix (research S7) and run the covering command locally:
   `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that filter plus
   `|InterferenceOrchard` (split by suite if it would pass 540 s).
-- [ ] T-R03G1501-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/InterferenceOrchard`. The shared pieces' own `///` docs are proven by `api`.
+- [X] T-R03G1501-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/InterferenceOrchard`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-23: R03-G15-01.documented-api exit 0
 - [ ] T-R03G1501-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
