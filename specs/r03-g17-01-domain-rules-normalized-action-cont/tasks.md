@@ -64,9 +64,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1701-001 Baseline: record the last VisualCore host-full run (`R03-G16-01.baseline-host`, exit 0) against
+- [X] T-R03G1701-001 Baseline: record the last VisualCore host-full run (`R03-G16-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G16-01 lifts, committed before that run); no
-  baseline rerun on an unchanged source tree.
+  baseline rerun on an unchanged source tree. — Verified 2026-12-23: Packages/VisualCore last changed at 388b05c88 (01:36:40 UTC) before R03-G16-01.baseline-host exit 0 (started 02:05:02 UTC) ran on its unchanged sources; no baseline rerun
 - [ ] T-R03G1701-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PhotonOrchardCore`, the target `PhotonOrchardCore` (path `PhotonOrchard/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PhotonOrchardCoreTests` (path `PhotonOrchard/CoreTests`), with an
