@@ -136,4 +136,29 @@ the target hues):
 | 4 | 340 / 340 | 5 | 5–8 | 60,621 | 4,302 | 51,961 / 51,961 |
 | 5 | 474 / 632 | 8 | 7–10 | 71,561 | 20,784 | 62,616 / 51,961 |
 
-Swift probe, resource size, host times and pins: filled in at implement.
+Swift probe (`probe-r2`, host debug build, 2026-12-25; 30 acceptances per band, no duplicate check):
+
+| Band | Attempts | Rejections | Swaps (median) | Search nodes (median / max) | States max | Certificate max |
+|---|---|---|---|---|---|---|
+| 1 | 36 | noRoute 6 | 1–3 (2) | 63 / 165 | 20 | 124 |
+| 2 | 61 | movable 13, outOfBand 11, noRoute 4, ambiguous 2, trivial 1 | 2–5 (3) | 165 / 1,031 | 107 | 825 |
+| 3 | 97 | outOfBand 49, movable 7, noRoute 5, ambiguous 2, trivial 2, untaught 2 | 4–6 (4) | 928 / 7,423 | 489 | 6,186 |
+| 4 | 93 | outOfBand 34, movable 23, noRoute 5, ambiguous 1 | 5–8 (5) | 1,843 / 47,811 | 1,922 | 40,981 |
+| 5 | 161 | outOfBand 86, uncertified 21, noRoute 10, movable 8, ambiguous 6 | 7–10 (8) | 22,710 / 70,625 | 12,840 | 61,797 |
+
+The first probe run (`probe`) was stopped by its 540 s limit: a sample showed every search node of the solver
+recomputing the level's open squares, variables, domain and movable hues. The internal `MosaicSearchContext`
+(R03-G12-03) computes them once per level for the solver's search and the certificate check; results are unchanged
+(the R03-G12-01/02 suites re-run), and the probe then took 29 s.
+
+Full compile (standard manifest, 2026-12-25): every band fills with no tuning; generated swap medians 2, 3.5, 4, 6.5
+and 7.5 (ranges 1–3, 2–5, 4–6, 5–8, 7–10); largest search nodes per band 165, 1,031, 7,423, 60,621 and 73,102;
+rejections over the whole catalog: outOfBand 128, movable 37, uncertified 26, noRoute 21, duplicate 5, ambiguous 2,
+trivial 2, untaught 1. Resource 63,779 bytes; digest
+`182963610db3781490345efd45470fba7c8785070f5cf57c8acae05300f4811e` (the writing run and two host runs agree). Host
+debug times: the band compiles 0.5, 0.4, 1.0, 3.8 and 32.2 s; `NeonMosaicRouteCurriculumTests` about 42 s, above the
+plan's 30 s aim only because band 5 is compiled once per suite (one test case); the whole Neon Mosaic Route suite
+(151 tests) 38 s.
+
+Type-check scan (2026-12-25): the new test files of both packages built with `-warn-long-expression-type-checking=100`
+report nothing.

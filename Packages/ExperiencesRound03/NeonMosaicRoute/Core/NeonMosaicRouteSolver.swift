@@ -187,15 +187,16 @@ public enum NeonMosaicRouteSolver {
         let puzzle: NeonMosaicRoutePuzzle = NeonMosaicRoutePuzzle(level: level)
         guard puzzle.isBoard(origin) else { throw .start("board") }
 
-        let variableCount: Int = NeonMosaicRouteWave.variables(level).count
-        let sizes: [Int] = Array(repeating: NeonMosaicRouteWave.domain(level).count, count: variableCount)
+        let context: MosaicSearchContext = MosaicSearchContext(level)
+        let variableCount: Int = context.variables.count
+        let sizes: [Int] = Array(repeating: context.options.count, count: variableCount)
         let search: ProductSearchOutcome
         do {
             search = try ProductSearch.run(
                 domainSizes: sizes, budget: budget, keepLimit: certificateLimit,
                 violated: { (prefix: [Int]) -> Int? in
                     if checkAtFullDepth && prefix.count < variableCount { return nil }
-                    return NeonMosaicRouteWave.firstViolation(level, prefix: prefix)
+                    return NeonMosaicRouteWave.firstViolation(context, prefix: prefix)
                 },
                 onSolution: { (_: [Int]) -> Void in })
         } catch {

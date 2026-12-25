@@ -55,11 +55,11 @@
 
 - [X] T-R03G1203-001 (lead) Baseline: VisualCore sources, `docs/api` and `NM/Core` are unchanged since 6cf54fb3d;
   record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G12-03.baseline.json)
-- [ ] T-R03G1203-002 (lead) Resource bootstrap: `NM/Core/Resources/NeonMosaicRouteCurriculum.json` holds `{}` in the
-  working tree only; replaced by T-R03G1203-027 and committed only then. Evidence: `host-core-r2`.
-- [ ] T-R03G1203-003 (lead) `R3/Package.swift`: `NeonMosaicRouteCore` gains `resources:
+- [X] T-R03G1203-002 (lead) Resource bootstrap: `NM/Core/Resources/NeonMosaicRouteCurriculum.json` holds `{}` in the
+  working tree only; replaced by T-R03G1203-027 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: resource generated (63,779 B) and committed with T-027
+- [X] T-R03G1203-003 (lead) `R3/Package.swift`: `NeonMosaicRouteCore` gains `resources:
   [.copy("Resources/NeonMosaicRouteCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1203-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1203-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: load() from Bundle.module passes in host-core and host-core-r2
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
@@ -85,7 +85,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 mosaics (P1) 🎯 MVP
 
-- [ ] T-R03G1203-009 [P] [US1] Write tests first in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift` (agent C):
+- [X] T-R03G1203-009 [P] [US1] Write tests first in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift` (agent C):
   - **Construction.** For at least 5 fixed recipes (one per band, one with walls, one with δ 5),
     `level(from:id:budget:)` gives rows, columns, walls, δ, source, pins and the start hues exactly and ignores the
     target.
@@ -103,8 +103,8 @@
     swaps + slack.
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `nm-001` …; levels rebuilt with id and budget swapCount + slack.
-  - Check: `--name host-core`.
-- [ ] T-R03G1203-010 [US1] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-010 [US1] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
   and research D2: `workBudget`, `level(from:id:budget:)`, `route` (fork-aware randomized DFS, at most 2,000
   expansions), `generate` (draw order of D2; rejections `noRoute`, `movable`, `space`, `targetFails`), `walked`
   through `PuzzleWalk.walk` over `NeonMosaicRoutePuzzle(level:)` (adjacent, unpinned, different-hue swaps) and
@@ -115,47 +115,47 @@
   `untaught`, `duplicate`; bands through `CurriculumBandAssembly.assemble`, seeds from the shared filler;
   `finalEntries` with ids `CurriculumText.levelID(prefix: "nm", index:)`, world index / 10 + 1, tier = world, palette
   and variety from `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)` (scope "r03-g12");
-  `compile` through `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1203-011 [P] [US1] Write tests first in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, catalog part
+  `compile` through `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-011 [P] [US1] Write tests first in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, catalog part
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `nm-001` … `nm-100`,
   world and tier (SC-R03G1203-001); every witness verifies with `NeonMosaicRouteReplay.verify` and its
   `NeonMosaicRouteReplay.actions(for:level:)` applied to a `NeonMosaicRoutePlay` followed by `.commit` give
   `solved` with swapCount = swaps.count ≤ budget ≤ 60; palette and variety equal
-  `planCurriculum` for the standard seed (FR-R03G1203-011). Check: `--name host-core`.
-- [ ] T-R03G1203-012 [US1] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 1 (agent D): `MosaicIdea`,
+  `planCurriculum` for the standard seed (FR-R03G1203-011). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-012 [US1] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 1 (agent D): `MosaicIdea`,
   `MosaicRecipe`, `MosaicBoardSize`, `MosaicBandShape`, `MosaicCurriculumManifest` (constants `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `neon-mosaic-route`,
   seed 0x0000c20858c7204b, the spec's band table with names "first-light", "walls-and-strides", "echoes",
   "big-boards", "mazes" and attempts 2,000, `standardAuthored`), `MosaicCurriculumEntry`, `MosaicCurriculumError`
   (reason code `r3-g12.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`), `NeonMosaicRouteCurriculum`
-  init. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1203-013 (lead) Probe: `NM/CoreTests/NeonMosaicRouteProbeTests.swift` runs the candidate step (generate,
+  init. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-013 (lead) Probe: `NM/CoreTests/NeonMosaicRouteProbeTests.swift` runs the candidate step (generate,
   repair, walk, accept, idea check; no duplicate check) per standard shape until 30 acceptances or the shape's
   attempts, and prints one `PROBE <band>` line (attempts, acceptances, rejections by reason, repairs, swap range and
   median, largest search nodes, states and certificate); expects at least one acceptance per band; no wall-clock
   assertion. Figures go to research §Tuning beside the model's (D8); a band that does not fill is narrowed by the
-  fallback order of clarify Q3 and recorded in the spec table. Check: `--name probe`.
+  fallback order of clarify Q3 and recorded in the spec table. Check: `--name probe`. — Verified 2026-12-25: probe-r2 exit 0, all 5 bands accept 30, medians 2/3/4/5/8 (research Tuning); first probe stopped at 540 s, fixed by MosaicSearchContext
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1203-014 [P] [US2] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, resource part
+- [X] T-R03G1203-014 [P] [US2] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, resource part
   (agent D): digest of `load()` equals a pinned constant ("RECORD" until two host runs agree, printing
   `PROBE curriculum-digest <value>`); per band (5 cases) the shared static encodes equal to the resource's entries
   (`VC_WRITE_CURRICULUM` writes the fresh full catalog instead); `decode(encoded())` round trip; stored rejection
   totals equal the per-band sum; LF ending and sorted keys; a changed seed changes a generated band-1 level and none of
-  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`.
-- [ ] T-R03G1203-015 [US2] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 2 (agent D): `digest` through
+  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-015 [US2] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 2 (agent D): `digest` through
   `CurriculumText.catalogDigest` (line `<fingerprint> <swapCount> <target.line>`); `encoded()` through
   `CurriculumDocument` with `CanonicalJSON.encoder` and a final LF; stored fields per clarify Q4 (swap and contrast
   rows as square ids `r<row>c<column>` via `NeonMosaicRouteWave.squareID`); `decode` through
   `CurriculumDocument.decodeCatalog` (levels canonical, rows parsed with `square(_:id:)` and checked as allowed swaps,
   reason text a failing judgement's `canonicalText`, world, tier, swapCount, target a board of the level, every witness
-  verified); `load()` through `CurriculumText.resourceData(bundle: .module, name:)`. Check: `--name host-core`.
+  verified); `load()` through `CurriculumText.resourceData(bundle: .module, name:)`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
 
 ## Phase 5: User Story 3 — each mosaic unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1203-016 [P] [US3] Write tests in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift`, proof part (agent C),
+- [X] T-R03G1203-016 [P] [US3] Write tests in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift`, proof part (agent C),
   with the spec's numbers:
   - **Counterexample 1.** The δ-6 snake on 3 × 3 forks (square 0 beside 1 and 3 with the wanted hue); `route` with
     δ 6 never returns a route with a refused adjacency.
@@ -171,68 +171,68 @@
     for levels differing only in id, budget or start; different for a moved wall and a moved pin.
   - **Brute force.** On every accepted level of the small manifest, enumeration with `physicalJudge` agrees with the
     solver's count.
-  - Check: `--name host-core`.
-- [ ] T-R03G1203-017 [US3] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 2 (agent C), per research D3 and D4:
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-017 [US3] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 2 (agent C), per research D3 and D4:
   `repair`, `repaired` through `CurriculumRepair.repaired` (8 rounds; competitor through `CurriculumDraw.competitor`
   over the certificate's solution entries; the first differing movable square in `variables` order pinned; nil below
   the movable minimum; authored recipes never repaired), `domainVector` through `CurriculumDraw.indices`, `images`
   (at most 192, the key level first, built through `CellGrid.image(of:under:)`), `geometryKey` through
-  `CanonicalJSON.leastFingerprint` over the target hues. No second copy of any shared step. Check: `--name host-core`.
-- [ ] T-R03G1203-018 [P] [US3] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, uniqueness part
+  `CanonicalJSON.leastFingerprint` over the target hues. No second copy of any shared step. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-018 [P] [US3] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, uniqueness part
   (agent D): all 100 certificates re-check to 1 with `NeonMosaicRouteReplay.verifyCertificate`; every solve `solved`
   with a contrast and swaps in its band's range (generated) or 1 … 60 (authored); brute force with `physicalJudge` and
   `PuzzleValidator.certify` agree with count 1 on every level of bands 1 … 4; 0 duplicate fingerprints and keys; a
   quarter-turned copy of a square-board level and a half-turned, reflected, hue-shifted and negated copy of a catalog
-  level are each refused `duplicate` (SC-R03G1203-002, 003). Check: `--name host-core`.
+  level are each refused `duplicate` (SC-R03G1203-002, 003). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1203-019 [P] [US4] Write `NM/Core/NeonMosaicRouteCurriculum+Authored.swift` (agent E): the internal
+- [X] T-R03G1203-019 [P] [US4] Write `NM/Core/NeonMosaicRouteCurriculum+Authored.swift` (agent E): the internal
   static `MosaicCurriculumManifest.standardAuthored`, 10 recipes in band order with ideas `swap`, `pin`, `wall`,
   `stride`, `echo`, `backward`, `bigBoard`, `crowd`, `maze`, `practice` (research D6), each using only its band's ideas
   or earlier ones, at most 40,320 arrangements, a start that is not the target, slack 0 … 10, an English note of
   1 … 80 characters with no e-mail- or identifier-shaped text, and no level copied from another game. Each first
   checked on the lead's Python model: one solving arrangement, a contrast, swaps 1 … 60. Evidence: `checkAuthored`
-  accepts all 10. Check: `--name host-core`.
-- [ ] T-R03G1203-020 [P] [US4] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, teaching part
+  accepts all 10. Check: `--name host-core`. — Verified 2026-12-25: 10 recipes checked on the model (check_output 10 OK); checkAuthored accepts all 10 in host-core
+- [X] T-R03G1203-020 [P] [US4] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, teaching part
   (agent D): the first 2 entries of each band are the authored recipes in order with idea and note; no entry uses an
   idea introduced in a later band; `practice` never returned by `ideas`; generated swap counts non-decreasing within
-  each band; medians of the 18 generated levels strictly rising (SC-R03G1203-005, 006). Check: `--name host-core`.
-- [ ] T-R03G1203-021 [US4] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 3 (agent C): `ideas(_:)` per the spec's
+  each band; medians of the 18 generated levels strictly rising (SC-R03G1203-005, 006). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-021 [US4] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 3 (agent C): `ideas(_:)` per the spec's
   use rules, `introduction(of:)`, the idea gate through `CurriculumIdeas.isTaught` (`untaught`), `checkAuthored`
   (moves 1 … 60, own slack, no repair, its band's ideas, the seen check; a failure throws `.recipe(index:reason:)`).
   Unit test in the compiler file: `ideas` for one level per idea; a 4 × 4 board without walls is `bigBoard`. Check:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1203-022 [P] [US5] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, refusal part
+- [X] T-R03G1203-022 [P] [US5] Write tests in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, refusal part
   (agent D); every refusal carries `r3-g12.curriculum` (SC-R03G1203-007): manifest refusals in check order (not a slug;
   4 shapes; 9 recipes; attempts 10,001; moves 0 … 3; slack 11; `practice` in a shape's ideas; a recipe the level
   refuses with its reason code, for example a pinned list without the source → `r3-g12.pinned`; a target that does not
   solve; start = target; missing idea; note of 81 characters), each naming the first bad value; exhaustion with
   attempts 1 throws `.exhausted(band:level:rejections:)` and returns no partial catalog; decode refusals (schema 2,
   tampered digest, noncanonical level, bad swap row, bad reason text, wrong world, tier or swapCount). Check:
-  `--name host-core`.
-- [ ] T-R03G1203-023 [US5] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 3 (agent D): the manifest
+  `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-023 [US5] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 3 (agent D): the manifest
   initializer's checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate` and
-  `CurriculumText.isWithin`; recipe checks with id "nm-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G1203-024 [P] [US5] Write tests in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift`, report part (agent
+  `CurriculumText.isWithin`; recipe checks with id "nm-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
+- [X] T-R03G1203-024 [P] [US5] Write tests in `NM/CoreTests/NeonMosaicRouteCompilerTests.swift`, report part (agent
   C): a failing authored recipe throws `.recipe(index:reason:)`; a geometry key repeated across bands of the small
-  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (151 tests, 10 suites, incl. compiler 19); documented-api-core exit 0
 
 ## Phase 8: Integration — install, full compile, tuning, resource and pins
 
-- [ ] T-R03G1203-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
+- [X] T-R03G1203-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
   absolute paths; `swift test --package-path R3 --filter NeonMosaicRouteCompilerTests` until green; run the probe
-  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`.
-- [ ] T-R03G1203-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
+  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`. — Verified 2026-12-25: drafts C/D/E installed, literal scan clean, compiler suite green (19 tests), probe recorded
+- [X] T-R03G1203-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
   rise, tune only attempt limits (never above 10,000) or authored recipes, or narrow a band by clarify Q3's fallback
   order (never the checks, never wider), recording each change in research §Tuning and the spec table. Then the
-  type-check scan of the new test files with `-warn-long-expression-type-checking=100`; result in research §Tuning.
-- [ ] T-R03G1203-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  type-check scan of the new test files with `-warn-long-expression-type-checking=100`; result in research §Tuning. — Verified 2026-12-25: full compile fills all bands without tuning, medians 2/3.5/4/6.5/7.5; type-check scan clean (research Tuning)
+- [X] T-R03G1203-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
   digest, record the byte count in research §Tuning (under 1 MB), then `--name host-core` and `--name host-core-r2`.
-  Commit the resource with T-002/003.
+  Commit the resource with T-002/003. — Verified 2026-12-25: resource 63,779 B, digest 18296361 pinned after the writing run and two agreeing host runs (host-core, host-core-r2)
 
 ## Phase 9: Platforms
 

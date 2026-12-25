@@ -110,14 +110,15 @@ public enum NeonMosaicRouteReplay {
             throw .size("domain sizes \(certificate.domainSizes) differ from the level's \(sizes)")
         }
         let variables: Int = sizes.count
+        let context: MosaicSearchContext = MosaicSearchContext(level)
         let violates: (_ prefix: [Int], _ constraint: Int) -> Bool = { prefix, constraint in
             guard prefix.count <= variables else { return false }
-            return NeonMosaicRouteWave.violates(level, prefix: prefix, constraint: constraint)
+            return NeonMosaicRouteWave.violates(context, prefix: prefix, constraint: constraint)
         }
         let solves: (_ values: [Int]) -> Bool = { values in
             guard values.count == variables else { return false }
             guard NeonMosaicRouteWave.arrangement(level, values: values) != nil else { return false }
-            return NeonMosaicRouteWave.firstViolation(level, prefix: values) == nil
+            return NeonMosaicRouteWave.firstViolation(context, prefix: values) == nil
         }
         return try RefutationChecker.verify(certificate, violates: violates, solves: solves)
     }

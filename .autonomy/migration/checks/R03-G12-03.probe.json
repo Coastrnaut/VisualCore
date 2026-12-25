@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "NeonMosaicRouteProbeTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteProbeTests",
+  "elapsed_seconds": 540.023,
+  "exit_code": 124,
+  "finished": "2026-12-25T11:49:33+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.probe.log",
+  "log_sha256": "17554a5bbb5197b568c10e606c1041617a623711da7fc697354b1438902c2530",
+  "name": "probe",
+  "started": "2026-12-25T11:40:33+00:00",
+  "timed_out": false
+}

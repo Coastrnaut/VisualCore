@@ -341,9 +341,15 @@ public enum NeonMosaicRouteWave {
     ///
     /// Cost: O(squares · walls). Deterministic; never traps.
     public static func firstViolation(_ level: NeonMosaicRouteLevel, prefix: [Int]) -> Int? {
-        let partial: [Int?] = partialBoard(level, prefix: prefix)
-        if exceedsMultiset(level, partial) { return 0 }
-        if waveRefutes(level, partial) { return 1 }
+        firstViolation(MosaicSearchContext(level), prefix: prefix)
+    }
+
+    /// ``firstViolation(_:prefix:)`` over a context computed once per level (the solver's search calls this at every
+    /// node). Same result for the context of the same level. Cost: O(squares). Deterministic; never traps.
+    static func firstViolation(_ context: MosaicSearchContext, prefix: [Int]) -> Int? {
+        let partial: [Int?] = partialBoard(context, prefix: prefix)
+        if exceedsMultiset(context, partial) { return 0 }
+        if waveRefutes(context, partial) { return 1 }
         return nil
     }
 
@@ -353,9 +359,15 @@ public enum NeonMosaicRouteWave {
     ///
     /// Cost: O(squares · walls). Deterministic; never traps.
     public static func violates(_ level: NeonMosaicRouteLevel, prefix: [Int], constraint: Int) -> Bool {
+        violates(MosaicSearchContext(level), prefix: prefix, constraint: constraint)
+    }
+
+    /// ``violates(_:prefix:constraint:)`` over a context computed once per level (the certificate check calls this
+    /// for every entry). Same result for the context of the same level. Cost: O(squares). Deterministic.
+    static func violates(_ context: MosaicSearchContext, prefix: [Int], constraint: Int) -> Bool {
         switch constraint {
-        case 0: return exceedsMultiset(level, partialBoard(level, prefix: prefix))
-        case 1: return waveRefutes(level, partialBoard(level, prefix: prefix))
+        case 0: return exceedsMultiset(context, partialBoard(context, prefix: prefix))
+        case 1: return waveRefutes(context, partialBoard(context, prefix: prefix))
         default: return false
         }
     }
@@ -478,13 +490,11 @@ public enum NeonMosaicRouteWave {
     }
 
     /// The board of a search prefix: pinned squares at their level hue, decided movable squares at their domain hue,
-    /// undecided movable squares and walls nil. Walls are told apart by ``NeonMosaicRouteLevel/openIndex(of:)``.
-    private static func partialBoard(_ level: NeonMosaicRouteLevel, prefix: [Int]) -> [Int?] {
-        var board: [Int?] = Array(repeating: nil, count: level.rows * level.columns)
-        let open: [Int] = level.openSquares
-        for index in 0..<open.count where level.pinned.contains(open[index]) { board[open[index]] = level.hues[index] }
-        let squares: [Int] = variables(level)
-        let options: [Int] = domain(level)
+    /// undecided movable squares and walls nil. Walls are told apart by the context's open flags.
+    private static func partialBoard(_ context: MosaicSearchContext, prefix: [Int]) -> [Int?] {
+        var board: [Int?] = context.base
+        let squares: [Int] = context.variables
+        let options: [Int] = context.options
         for position in 0..<min(prefix.count, squares.count)
             where prefix[position] >= 0 && prefix[position] < options.count {
             board[squares[position]] = options[prefix[position]]
@@ -493,37 +503,88 @@ public enum NeonMosaicRouteWave {
     }
 
     /// Constraint 0: whether a hue is decided on more movable squares than the movable tiles hold it.
-    private static func exceedsMultiset(_ level: NeonMosaicRouteLevel, _ partial: [Int?]) -> Bool {
-        var remaining: [Int: Int] = [:]
-        for value in level.movableHues { remaining[value, default: 0] += 1 }
-        for square in variables(level) {
-            guard let value = partial[square] else { continue }
-            let left: Int = remaining[value, default: 0] - 1
-            if left < 0 { return true }
-            remaining[value] = left
+    private static func exceedsMultiset(_ context: MosaicSearchContext, _ partial: [Int?]) -> Bool {
+        var remaining: [Int] = context.counts
+        for square in context.variables {
+            guard let value = partial[square], value >= 0, value < remaining.count else { continue }
+            remaining[value] -= 1
+            if remaining[value] < 0 { return true }
         }
         return false
     }
 
     /// Constraint 1: whether the wave, followed while every unlit open neighbour of the current square is decided,
     /// forks or stops with squares unlit (see the file header).
-    private static func waveRefutes(_ level: NeonMosaicRouteLevel, _ partial: [Int?]) -> Bool {
-        let grid: CellGrid = level.grid
-        let openCount: Int = level.hues.count
-        var lit: Set<Int> = [level.source]
-        var current: Int = level.source
+    private static func waveRefutes(_ context: MosaicSearchContext, _ partial: [Int?]) -> Bool {
+        var lit: [Bool] = Array(repeating: false, count: context.isOpen.count)
+        lit[context.source] = true
+        var litCount: Int = 1
+        var current: Int = context.source
         while true {
-            let want: Int = next(partial[current] ?? 0, level)
-            var candidates: [Int] = []
-            for neighbour in grid.neighbours(of: current) where !lit.contains(neighbour) {
-                guard level.openIndex(of: neighbour) != nil else { continue }
+            let want: Int = HueStep(wrapping: partial[current] ?? 0).adding(context.delta).rawValue
+            var found: Int = -1
+            var candidates: Int = 0
+            for neighbour in context.neighbours[current] where !lit[neighbour] {
+                guard context.isOpen[neighbour] else { continue }
                 guard let value = partial[neighbour] else { return false }
-                if value == want { candidates.append(neighbour) }
+                if value == want {
+                    candidates += 1
+                    if found < 0 { found = neighbour }
+                }
             }
-            if candidates.count >= 2 { return true }
-            guard let step = candidates.first else { return lit.count < openCount }
-            lit.insert(step)
-            current = step
+            if candidates >= 2 { return true }
+            guard found >= 0 else { return litCount < context.openCount }
+            lit[found] = true
+            litCount += 1
+            current = found
         }
+    }
+}
+
+/// Everything the search constraints read from a level, computed once per level (R03-G12-03: the solver used to
+/// recompute the open squares, variables and domain at every search node). Internal; results equal the level's.
+struct MosaicSearchContext: Sendable {
+    /// The board with the pinned squares at their level hue and every other square nil, row-major.
+    let base: [Int?]
+    /// Whether each square is open (not a wall), row-major.
+    let isOpen: [Bool]
+    /// The search variables (``NeonMosaicRouteWave/variables(_:)``).
+    let variables: [Int]
+    /// The domain (``NeonMosaicRouteWave/domain(_:)``).
+    let options: [Int]
+    /// How often each hue 0 … 11 is held by the movable tiles.
+    let counts: [Int]
+    /// The grid neighbours of each square in the grid's order.
+    let neighbours: [[Int]]
+    /// The source square.
+    let source: Int
+    /// The hue step δ.
+    let delta: Int
+    /// The number of open squares.
+    let openCount: Int
+
+    /// The context of `level`. Cost: O(squares). Deterministic.
+    init(_ level: NeonMosaicRouteLevel) {
+        let grid: CellGrid = level.grid
+        let open: [Int] = level.openSquares
+        var base: [Int?] = Array(repeating: nil, count: level.rows * level.columns)
+        var isOpen: [Bool] = Array(repeating: false, count: level.rows * level.columns)
+        for index in 0..<open.count {
+            isOpen[open[index]] = true
+            if level.pinned.contains(open[index]) { base[open[index]] = level.hues[index] }
+        }
+        var counts: [Int] = Array(repeating: 0, count: 12)
+        for value in level.movableHues where value >= 0 && value < 12 { counts[value] += 1 }
+        var neighbours: [[Int]] = []
+        for square in 0..<(level.rows * level.columns) { neighbours.append(grid.neighbours(of: square)) }
+        self.base = base
+        self.isOpen = isOpen
+        self.variables = NeonMosaicRouteWave.variables(level)
+        self.options = NeonMosaicRouteWave.domain(level)
+        self.counts = counts
+        self.neighbours = neighbours
+        self.source = level.source
+        self.delta = level.delta
+        self.openCount = open.count
     }
 }

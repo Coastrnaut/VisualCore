@@ -234,7 +234,9 @@ let package = Package(
         .target(name: "NeonMosaicRouteCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "NeonMosaicRoute/Core"),
+                path: "NeonMosaicRoute/Core",
+                // R03-G12-03: the stored curriculum of 100 levels.
+                resources: [.copy("Resources/NeonMosaicRouteCurriculum.json")]),
         .testTarget(name: "NeonMosaicRouteCoreTests",
                     dependencies: ["NeonMosaicRouteCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
