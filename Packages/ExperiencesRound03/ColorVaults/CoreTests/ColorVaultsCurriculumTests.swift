@@ -22,8 +22,9 @@
 // `FairnessBudget(maxLength: 24)`) is valid with one solved state and shortest = moveCount; 100 distinct "cv-key"
 // fingerprints, level fingerprints and geometry keys. Authored 6 and its hue-rotated, hue-reflected, relabelled and
 // all-three copies (the recipes of the lead's model, `cx.json`) share one geometry key, have five "cv-key"
-// fingerprints, 1 solution and 8 moves each, and each copy is refused `duplicate` by `Compiler.checkAuthored` with a
-// seen set holding authored 6's keys (SC-R03G1603-003).
+// fingerprints, 1 solution and 8 moves each; with a seen set holding authored 6's keys `Compiler.checkAuthored` refuses
+// the hue-rotated and hue-reflected copies `duplicate` and the relabelled and all-three copies `untaught` (the idea
+// gate comes first, amendment I1), their geometry key held (SC-R03G1603-003).
 //
 // Teaching: the first 2 entries of each band are the authored recipes in order with idea and note, moves 3, 4, 5, 5,
 // 9, 8, 11, 8, 12, 14, budgets 7, 8, 9, 9, 12, 11, 14, 11, 14, 16, work 13 ×4, 25 ×4, 37 ×2, certificates 12 ×4,
@@ -517,6 +518,19 @@ import VisualCoreSimulation
                 let count: Int = Self.targetCount(level)
                 #expect(count >= shape.targets && count <= shape.mostTargets, "\(level.id) targets \(count)")
                 if !shape.dark { #expect(!level.targets.contains(Level.darkTarget), "\(level.id)") }
+                // `turnsMismatch` cannot fire: for a level with one solution the witness length is the ring distance
+                // n′ the start was drawn at (T-R03G1603-036).
+                let recipe: VaultRecipe = Compiler.recipe(of: entry)
+                if let goal = Compiler.goal(recipe), let start = Compiler.indices(recipe, recipe.start),
+                   goal.count == start.count {
+                    var distance: Int = 0
+                    for gate in 0..<goal.count {
+                        distance += RingTurns.distance(from: start[gate], to: goal[gate], count: 12)
+                    }
+                    #expect(entry.moveCount == distance, "\(level.id) moves \(entry.moveCount) distance \(distance)")
+                } else {
+                    Issue.record("\(level.id): no turnable goal or start")
+                }
             }
         }
         // Every generated slot 2 … 19 of a band appears exactly once.
@@ -1278,6 +1292,7 @@ import VisualCoreSimulation
         var total: Int = 0
         for (_, count) in rejections { total += count }
         #expect(total == 1, "rejections \(rejections)")
+        #expect(rejections == ["noCandidate": 1], "no start lies 20 … 24 turns away (T-R03G1603-035)")
         print("PROBE curriculum-exhausted \(rejections)")
         // No partial catalog: the whole compilation refuses with the same error (band index 0 is compiled first).
         let whole: Failure? = Self.refusal { () throws(Failure) in

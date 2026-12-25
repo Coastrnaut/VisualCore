@@ -174,7 +174,7 @@ Rules:
 - Candidate: generate, offset `int(0 … n − 2)`, repaired (probe = target check + screen, at most `maxRepairs` rounds,
   rounds counted for `repairs`), n′ `int(shape.moves)` and `CurriculumDraw.start` (sizes 12, half widths 6, 64 tries,
   distance Σ `RingTurns.distance(from:to:count: 12)`, solves = refused with `startSolved`; nil `noCandidate`), build
-  (`invalidLevel`), accept, moves == n′ (`turnsMismatch`), ideas (`untaught`), seen (`duplicate`); order =
+  (`invalidLevel`), accept, moves == n′ (`turnsMismatch`, a guard that cannot fire for a unique level), ideas (`untaught`), seen (`duplicate`); order =
   moveCount, fingerprint = the "cv-key" level's at budget 60, key = `geometryKey`.
 - Authored (`checkAuthored`): twin (`twin`), the "cv-key" level at budget 60 (its reason code), the repair loop with 0
   rounds (target fails: `targetFails`; a second solving setting: `ambiguous`), acceptance with moves 1 … 24 and the
@@ -223,6 +223,8 @@ Rules:
   only (band 1 only); seeds 0 and `UInt64.max`; at least 6 manifest refusals; one exhausted band; authored cx-still
   refused `twin`; decode refusals (each of clarify Q4's, entry count, position and band included); authored 6
   hue-rotated, hue-reflected, relabelled and all three: `geometryKey` and "cv-key" `fingerprint` equalities checked
-  directly, and each copy refused `duplicate` by `checkAuthored` with a seen set holding authored 6's keys
-  (`seenKeys(of:)`) (SC-R03G1603-003).
+  directly; with a seen set holding authored 6's keys (`seenKeys(of:)`) `checkAuthored` refuses the hue-rotated and
+  hue-reflected copies `duplicate` and the relabelled and all-three copies `untaught` (the idea gate comes first,
+  amendment I1), their geometry key held (SC-R03G1603-003); every generated entry has moves = its ring distance n′,
+  which is why `turnsMismatch` cannot fire for a level with one solution (T-R03G1603-036).
 - `ColorVaultsProbeTests` (lead): research §Tuning; the write switch `VC_WRITE_CURRICULUM`.

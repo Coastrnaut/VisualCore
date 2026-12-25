@@ -969,6 +969,8 @@ import VisualCoreSimulation
                 "ambiguous")
         // "trivial" and "unsolvable" need a level whose start solves or whose target does not: the level refuses the
         // first and the pre-solve "targetFails" check catches the second, so no real candidate reaches them.
+        // "turnsMismatch" cannot fire either: a level with one solution has a witness as long as the ring distance n′
+        // its start was drawn at; `ColorVaultsCurriculumTests` checks moves = distance on every generated entry.
         #expect(Compiler.targetRejection(Self.retagged(source, target: source.start, idea: nil, note: nil)) ==
                 CurriculumRejection(reason: "targetFails"))
         #expect(Compiler.targetRejection(source) == nil)

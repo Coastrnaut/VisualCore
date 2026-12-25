@@ -436,20 +436,26 @@ platforms, CI, reference, documents and the close.
 
 ## Phase 13: Convergence
 
-- [ ] T-R03G1603-035 Assert the rejection reason in `oneAttemptBandIsExhausted`
+- [X] T-R03G1603-035 Assert the rejection reason in `oneAttemptBandIsExhausted`
   (`ColorVaultsCurriculumTests.swift`): the single attempt's rejections equal `["noCandidate": 1]`, so a `twin` on
   that attempt no longer passes. Check: `--name host-core-r5 -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter ColorVaults` (exit 0). Per spec clarification 2 step 5, T-R03G1603-018 (partial)
-- [ ] T-R03G1603-036 Record next to `everyAcceptanceVerdictFromARealLevel` (`ColorVaultsCompilerTests.swift`) and in
+  Packages/ExperiencesRound03 --filter ColorVaults` (exit 0). Per spec clarification 2 step 5, T-R03G1603-018 (partial) — Verified 2026-12-25: oneAttemptBandIsExhausted asserts rejections == ["noCandidate": 1]; host-core-r5 exit=0 (161 tests in 10 suites)
+- [X] T-R03G1603-036 Record next to `everyAcceptanceVerdictFromARealLevel` (`ColorVaultsCompilerTests.swift`) and in
   contracts/curriculum.md that `turnsMismatch` cannot fire for a unique level (the witness length equals the drawn
   ring distance), and assert it on every catalog entry (witness move count equals its drawn distance n′). Check:
-  `host-core-r5`. Per spec Edge cases (`turnsMismatch`) (missing)
-- [ ] T-R03G1603-037 Correct the text that still says every authored-6 copy is refused `duplicate`
+  `host-core-r5`. Per spec Edge cases (`turnsMismatch`) (missing) — Verified 2026-12-25: every generated catalog entry has moves = Σ ring distance start→goal (new check in the catalog loop); unreachability recorded beside everyAcceptanceVerdictFromARealLevel and in the contract; host-core-r5 exit=0
+- [X] T-R03G1603-037 Correct the text that still says every authored-6 copy is refused `duplicate`
   (contracts/curriculum.md §Tests, the `ColorVaultsCurriculumTests.swift` header): after I1 the hue-rotated and
   hue-reflected copies are `duplicate`, the relabelled and all-three copies `untaught` with their key held; add a
   "Converge notes" paragraph to this file for T-013 (I1), T-026 (16 `*CurriculumTests` suites, not 10) and T-025
   (`VC_WRITE_CURRICULUM=1` set in the environment outside the recorded argv, proven by the `PROBE compile` line).
-  Check: `--name docs-r2 -- python3 scripts/validate_docs.py`. Per I1, SC-R03G1603-003, T-R03G1603-033 (partial)
-- [ ] T-R03G1603-038 Record in research §Tuning which fields the probe prints (attempts, rejections, moves, repairs,
+  Check: `--name docs-r2 -- python3 scripts/validate_docs.py`. Per I1, SC-R03G1603-003, T-R03G1603-033 (partial) — Verified 2026-12-25: contract §Tests and the curriculum test header state the I1 outcomes; converge notes for T-013, T-026, T-025 appended; docs-r2 exit=0
+- [X] T-R03G1603-038 Record in research §Tuning which fields the probe prints (attempts, rejections, moves, repairs,
   work, largest certificate, seconds) and that targets after repair and per-stage counts and seconds of T-008 were
-  not printed; none of them was needed for tuning (no tuning was made). Check: `docs-r2`. Per T-R03G1603-008 (partial)
+  not printed; none of them was needed for tuning (no tuning was made). Check: `docs-r2`. Per T-R03G1603-008 (partial) — Verified 2026-12-25: research §Tuning 'Probe fields' paragraph; docs-r2 exit=0
+
+Converge notes (2026-12-25): T-R03G1603-013's text says each authored-6 copy is refused `duplicate`; after amendment
+I1 the hue-rotated and hue-reflected copies are `duplicate` and the relabelled and all-three copies `untaught`, their
+geometry key held. T-R03G1603-026's "10 curriculum suites" is 16 `*CurriculumTests` suites in its log (exit 0).
+T-R03G1603-025's `resource-write` set `VC_WRITE_CURRICULUM=1` in the environment, outside the recorded argv; the
+`PROBE compile … entries=100` line, printed only when it is set, proves the write ran.

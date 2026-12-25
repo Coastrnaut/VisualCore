@@ -164,3 +164,7 @@ so no shape or attempt limit changed (T-R03G1603-023: nothing to narrow). The fu
 (`resource-write`, `VC_WRITE_CURRICULUM=1`) took 1.38 s, wrote 100 entries in 66,954 bytes (under 1 MB) and printed
 digest `933083ea729d12b33b6a0353efe9b30479f7d4c5d5dffe13f7ce35da78a03498`. The whole ColorVaults host run with the
 bootstrap resource (`host-bootstrap`, curriculum suite skipped) took 6.8 s for 134 tests.
+
+Probe fields (converge, T-R03G1603-038): the probe prints attempts, rejections by reason, moves, repairs, work, the
+largest certificate and seconds per band. Targets after repair and the per-stage counts and seconds (twin tests,
+screens, solves) that T-R03G1603-008 listed were not printed; no tuning was made, so none of them was needed.
