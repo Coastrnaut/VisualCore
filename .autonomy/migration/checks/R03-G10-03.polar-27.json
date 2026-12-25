@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PolarWaveglassCoreTests",
+    "--result-name",
+    "r03g1003-polar-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassCoreTests --result-name r03g1003-polar-27",
+  "elapsed_seconds": 17.072,
+  "exit_code": 0,
+  "finished": "2026-12-25T05:12:30+00:00",
+  "gate": "R03-G10-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-03.polar-27.log",
+  "log_sha256": "b3d9e768cfb22cfdecc7fcb03dcd77d83f2e8b477fe468a806cdca9f6f40f35e",
+  "name": "polar-27",
+  "started": "2026-12-25T05:12:13+00:00",
+  "timed_out": false
+}
