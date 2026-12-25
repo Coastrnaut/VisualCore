@@ -201,7 +201,8 @@ modulo its size) and `competitor(goal:solutions:)`; `CurriculumBandFiller.fillOn
     target phase `int(0 … 11)`; T as the distinct positive free-cell intensities ascending, `[int(0 … count − 1)]`
     (none: `dark`); S likewise among the distinct free-cell intensities at least T; the first spot from the lit free
     cells in row order, `[int(…)]`; each further spot from the remaining lit cells and, where the band allows, dark
-    cells, in row order, `[int(…)]` (too few: `crowded`); the spots are then stored in row order. The repair offset is
+    cells, in row order, `[int(…)]` (too few: `crowded`); the spots are then stored in row order. Row order is
+    y ascending, then x ascending, everywhere in this spec. The repair offset is
     drawn `int(0 … free cells − 1)` once per candidate after the draft; n `int(moves)` after the repair.
   - **Probe:** the target must solve (`targetFails` otherwise; read as R03-G14-03 does: the level built at the target is
     refused with `startSolved` exactly when `physicalJudge` solves it; any other refusal is `invalidLevel`); then an
