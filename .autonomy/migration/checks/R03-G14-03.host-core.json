@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SurfaceSonata",
+    "--skip",
+    "SurfaceSonataProbeTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SurfaceSonata --skip SurfaceSonataProbeTests",
+  "elapsed_seconds": 66.268,
+  "exit_code": 0,
+  "finished": "2026-12-25T16:13:29+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.host-core.log",
+  "log_sha256": "7700bb83625448d3decff573f8068f05737bf5d8a380c5de17099db0e585725f",
+  "name": "host-core",
+  "started": "2026-12-25T16:12:23+00:00",
+  "timed_out": false
+}

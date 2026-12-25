@@ -70,5 +70,47 @@ after the probe (§Tuning), never the shapes' ranges.
 
 ## Tuning
 
-Filled after the probe test (T-R03G1403-0xx): per band attempts, rejections, screen and solver counts, wall time
-(host debug build), repairs, medians, resource size and the band-5 slot case times.
+Probe test (T-R03G1403-013, check `probe`, 2026-12-25, host debug build): the compiler's own candidate step per
+standard shape until 20 acceptances, empty seen set.
+
+| Band | Attempts | Rejections | Moves (median) | Repairs median/max | Work max | Certificate max | Seconds |
+|---|---|---|---|---|---|---|---|
+| single-voice | 31 | ambiguous 5, untaught 6 | 2–4 (3) | 1/1 | 53 | 48 | 0.04 |
+| held-note | 69 | ambiguous 43, crowded 5, untaught 1 | 3–6 (5) | 0/0 | 53 | 48 | 0.05 |
+| duet | 320 | ambiguous 264, crowded 12, untaught 24 | 5–9 (8) | 1/2 | 2,549 | 2,304 | 4.05 |
+| wide-chord | 939 | ambiguous 660, crowded 188, untaught 71 | 7–12 (10) | 1/3 | 2,549 | 2,304 | 9.35 |
+| full-sonata | 1,696 | ambiguous 1,376, crowded 300 | 10–16 (13) | 1/1 | 122,357 | 110,592 | 168.99 |
+
+- Every band fills inside its 2,000 attempts with room to spare, so no shape is narrowed.
+- The model predicted medians 3, 5, 7, 9, 13 and about 57 band-5 attempts per level; the Swift probe draws from
+  another seed (manifest seed ^ band constant) and finds 3, 5, 8, 10, 13 and about 85. The figures are statistics of
+  different draws, not a contradiction; the stored catalog is the compiler's own.
+- Band 5 costs about 8.5 s per accepted level in the debug build (the three-patch solve and certificate of every
+  screened draft dominate), so one band-5 slot case is about 8.5 s on average; the slot split keeps each case well
+  under the 540 s run limit.
+
+Stored catalog (T-R03G1403-028, check `resource-write`, 2026-12-25): `SurfaceSonataCompiler.compile` of the standard
+manifest took 197 s in the host debug build and wrote 100 entries, 66,384 bytes (under 1 MB), digest
+`d05ff991deb2755fad34597d01aeb3efead7a09fabb889579a9ed2b188601147` (pinned in the curriculum tests).
+
+| Band | Generated attempts (Σ / max per slot) | Moves (median) | Repairs max |
+|---|---|---|---|
+| single-voice | 13 / 4 | 2–4 (3) | 1 |
+| held-note | 70 / 22 | 3–6 (5) | 0 |
+| duet | 531 / 88 | 5–9 (7) | 2 |
+| wide-chord | 1,002 / 259 | 7–12 (8) | 2 |
+| full-sonata | 1,895 / 381 | 10–15 (12) | 1 |
+
+- Stored rejection totals: ambiguous 2,787, crowded 604, untaught 119, noCandidate 1 (Σ 3,511 = Σ attempts).
+- The generated medians rise strictly (3, 5, 7, 8, 12); no band was exhausted, so no limit was tuned and no band
+  narrowed.
+- `host-core-r2`: 152 tests in 9 suites, 63 s; the slowest band-5 slot case (slot 12, attempt 381) took 36.0 s under
+  parallel load, over the 30 s case limit. No attempt limit or band change helps a slot that accepts at attempt 381,
+  so the screen was made cheaper instead (the checks unchanged): it keeps prefix sums of the pinned and outer
+  turnable patches and recomputes only from the lowest changed odometer position. `probe-r2` gives the same
+  acceptances and figures with band 5 in 76.44 s instead of 168.99 s.
+- `host-core-r3` (same pinned digest): 152 tests, 37 s; slowest slot cases 23.7 s (slot 12), 19.2 s (slot 15),
+  18.7 s (slot 17), all under 30 s with the 18 cases running in parallel.
+- Type-check scan (`type-check-scan`, `-warn-long-expression-type-checking=100`, every ExperiencesRound03 target and
+  test): no expression of the new compiler, curriculum, authored or test files exceeds 100 ms; the only warning is
+  the existing `VisualCoreMath/Matrix.swift:125` (684 ms), outside this feature.

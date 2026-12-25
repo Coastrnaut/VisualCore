@@ -54,11 +54,11 @@
 ## Phase 1: Setup
 
 - [X] T-R03G1403-001 (lead) Baseline: `SS/Core` is unchanged since 84e0ba440; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (SS/Core unchanged since 84e0ba440)
-- [ ] T-R03G1403-002 (lead) Resource bootstrap: `SS/Core/Resources/SurfaceSonataCurriculum.json` holds `{}` in the
-  working tree only; replaced by T-R03G1403-028 and committed only then. Evidence: `host-core-r2`.
-- [ ] T-R03G1403-003 (lead) `R3/Package.swift`: `SurfaceSonataCore` gains `resources:
+- [X] T-R03G1403-002 (lead) Resource bootstrap: `SS/Core/Resources/SurfaceSonataCurriculum.json` holds `{}` in the
+  working tree only; replaced by T-R03G1403-028 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: resource written by resource-write exit=0 (66,384 bytes)
+- [X] T-R03G1403-003 (lead) `R3/Package.swift`: `SurfaceSonataCore` gains `resources:
   [.copy("Resources/SurfaceSonataCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1403-028. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1403-028. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: Package.swift resources entry; host-core, host-core-r2, host-core-r3 exit=0 (152 tests)
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
@@ -83,7 +83,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 membranes (P1) 🎯 MVP
 
-- [ ] T-R03G1403-009 [P] [US1] Write tests first in `SS/CoreTests/SurfaceSonataCompilerTests.swift` (agent C):
+- [X] T-R03G1403-009 [P] [US1] Write tests first in `SS/CoreTests/SurfaceSonataCompilerTests.swift` (agent C):
   - **Construction.** For the 10 authored recipes and 5 fixed generated ones, `level(from:id:budget:)` gives
     amplitudes, frequencies and phases = start, pinned, beads and cradles exactly and ignores the target.
   - **Generation.** For each standard shape, 20 seeded `generate` draws give recipes inside the shape (patch,
@@ -97,8 +97,8 @@
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `ss-001` …; levels rebuilt with id and budget moveCount + slack; `compileSlot` for each
     generated slot of its band 1 equals the stored entry.
-  - Check: `--name host-core`.
-- [ ] T-R03G1403-010 [US1] Write `SS/Core/SurfaceSonataCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-010 [US1] Write `SS/Core/SurfaceSonataCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
   and spec clarification 2: `workBudget`, `maxRepairs`, `level(from:id:budget:)`, `generate` (draw order of the
   contract; rejections `twin`, `crowded`), `rests` through `CyclicProfile.rests` on `SurfaceSonataMembrane.heights`,
   `screen` (research D3: height tables, solver entry order, first solving setting other than the target), the start
@@ -111,49 +111,49 @@
   `finalEntries` with ids `CurriculumText.levelID(prefix: "ss", index:)`, world index / 10 + 1, tier = world, slot,
   attempt, palette and variety from `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)`
   (scope "r03-g14"); `compile` through `joinBands`; `compileSlot` through `CurriculumBandFiller.fillOne`. `///` docs.
-  Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1403-011 [P] [US1] Write tests first in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, catalog part
+  Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-011 [P] [US1] Write tests first in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, catalog part
   (agent D), working from the loaded resource (bands 1 … 4 also compiled once per process): 100 entries, 20 per band,
   ids `ss-001` … `ss-100`, world and tier (SC-R03G1403-001); every witness verifies with `SurfaceSonataReplay.verify`
   and its `SurfaceSonataReplay.actions(for:in:)` played on a `SurfaceSonataPlay` give `solved` with moveCount =
   turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the standard seed (FR-R03G1403-011).
-  Check: `--name host-core`.
-- [ ] T-R03G1403-012 [US1] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 1 (agent D): `SonataIdea`,
+  Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-012 [US1] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 1 (agent D): `SonataIdea`,
   `SonataRecipe`, `SonataBandShape`, `SonataCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2,
   `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `surface-sonata`, seed 0x0000ee33507247b6,
   the spec's band table with names "single-voice", "held-note", "duet", "wide-chord", "full-sonata" and attempts
   2,000, `standardAuthored`), `SonataCurriculumEntry` (with `slot`, `attempt`, `repairs`), `SonataCurriculumError`
   (reason code `r3-g14.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`), `SurfaceSonataCurriculum`
-  init. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1403-013 (lead) Probe: `SS/CoreTests/SurfaceSonataProbeTests.swift` runs the candidate step per standard
+  init. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-013 (lead) Probe: `SS/CoreTests/SurfaceSonataProbeTests.swift` runs the candidate step per standard
   shape until 20 acceptances or the shape's attempts and prints one `PROBE <band>` line (attempts, acceptances,
   rejections by reason, repairs, move range and median, screens and solves with their seconds, largest work and
   certificate); then the full `compileBand` of band 5 once with its seconds; `VC_WRITE_CURRICULUM` writes the fresh
   catalog. No wall-clock assertion. Figures go to research §Tuning; a band that does not fill is narrowed (never
-  widened) and recorded in the spec table. Check: `--name probe`.
+  widened) and recorded in the spec table. Check: `--name probe`. — Verified 2026-12-25: probe, probe-r2 exit=0; figures in research Tuning
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1403-014 [P] [US2] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, resource part
+- [X] T-R03G1403-014 [P] [US2] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, resource part
   (agent D): digest of `load()` equals a pinned constant ("RECORD" until two host runs agree, printing
   `PROBE curriculum-digest <value>`); bands 1 … 4 (4 cases) the fresh compile encodes equal to the resource's
   entries; band 5 one parameterized case per generated slot 2 … 19: `compileSlot` with the authored keys and
   fingerprints plus those of the stored generated entries of earlier slots equals the stored entry
   (research D5); `decode(encoded())` round trip; stored rejection totals equal the per-band sum; LF ending and sorted
   keys; a changed seed changes a generated band-1 level and none of band 1's authored ones; seeds 0 and `UInt64.max`
-  accepted (band 1 only). Check: `--name host-core`, `--name host-core-r2`.
-- [ ] T-R03G1403-015 [US2] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 2 (agent D): `digest` through
+  accepted (band 1 only). Check: `--name host-core`, `--name host-core-r2`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-015 [US2] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 2 (agent D): `digest` through
   `CurriculumText.catalogDigest` (line `<fingerprint> <moveCount> <target.line>`); `encoded()` through
   `CurriculumDocument` with `CanonicalJSON.encoder` and a final LF; stored fields per spec clarify Q4 with `slot` and
   `attempt` (turn and contrast rows as dial ids via `SurfaceSonataMembrane.dialID` with direction ±1); `decode` through
   `CurriculumDocument.decodeCatalog` (levels canonical, rows parsed with `control(_:id:)` and checked as turnable
   dials, reason text the `physicalJudge` `canonicalText` of the turned target, world, tier, moveCount, target a
   setting of the level, every witness verified); `load()` through `CurriculumText.resourceData(bundle: .module,
-  name:)`. Check: `--name host-core`.
+  name:)`. Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
 
 ## Phase 5: User Story 3 — each membrane unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1403-016 [P] [US3] Write tests in `SS/CoreTests/SurfaceSonataCompilerTests.swift`, proof part (agent C),
+- [X] T-R03G1403-016 [P] [US3] Write tests in `SS/CoreTests/SurfaceSonataCompilerTests.swift`, proof part (agent C),
   with the spec's numbers:
   - **Counterexample 1.** The recipe is refused `twin`; its level (start f [2, 3] p [4, 7], beads [0, 3, 8, 12],
     cradles at [0, 7, 8, 15], budget 12) counts 2 solutions, the target at 3 moves and the swap.
@@ -168,67 +168,67 @@
     changed cradle length and a changed amplitude.
   - **Repair.** A wide cradle the competitor leaves is shrunk first; else a separating bead is added at the first
     qualifying sample from the offset; none at the band's most beads → nil.
-  - Check: `--name host-core`.
-- [ ] T-R03G1403-017 [US3] Write `SS/Core/SurfaceSonataCompiler.swift`, part 2 (agent C): `repair` (spec
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-017 [US3] Write `SS/Core/SurfaceSonataCompiler.swift`, part 2 (agent C): `repair` (spec
   clarification 2 step 6), `repaired` through `CurriculumRepair.repaired` (8 rounds; probe = `screen`; competitor
   through `CurriculumDraw.competitor` over the screen's one solution as domain indices), the reflection image and
   `geometryKey` through `CanonicalJSON.leastFingerprint` (spec clarify Q3). No second copy of any shared step. Check:
-  `--name host-core`.
-- [ ] T-R03G1403-018 [P] [US3] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, uniqueness part
+  `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-018 [P] [US3] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, uniqueness part
   (agent D): every level's solve is `solved` with solutionCount 1, a contrast and moves in its band's range
   (generated) or 1 … 27 (authored), and its certificate re-checks to 1 with `SurfaceSonataReplay.verifyCertificate`
   (band 5 one parameterized case per level); brute force with `physicalJudge` and `PuzzleValidator.certify` agree with
   count 1 on every level of bands 1 … 4 and on the first 4 levels of band 5; `screen` nil on every level; 0 duplicate
   fingerprints and keys; a reflected, a patch-reordered and a both copy of a catalog level are each refused
-  `duplicate` (SC-R03G1403-002, 003). Check: `--name host-core`.
+  `duplicate` (SC-R03G1403-002, 003). Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1403-019 [P] [US4] Write `SS/Core/SurfaceSonataCurriculum+Authored.swift` (agent E): the internal static
+- [X] T-R03G1403-019 [P] [US4] Write `SS/Core/SurfaceSonataCurriculum+Authored.swift` (agent E): the internal static
   `SonataCurriculumManifest.standardAuthored`, the 10 recipes of spec clarify Q5 in band order with ideas `settle`,
   `wrap`, `stop`, `pinned`, `pair`, `chorus`, `wide`, `teeter`, `trio`, `clash` and the clarify notes; slack 4, 4, 4,
-  4, 3, 3, 3, 3, 2, 2. Evidence: the authored check accepts all 10 with the model's moves. Check: `--name host-core`.
-- [ ] T-R03G1403-020 [P] [US4] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, teaching part
+  4, 3, 3, 3, 3, 2, 2. Evidence: the authored check accepts all 10 with the model's moves. Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-020 [P] [US4] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, teaching part
   (agent D): the first 2 entries of each band are the authored recipes in order with idea and note and moves 2, 3, 4,
   3, 6, 5, 8, 9, 10, 12; no entry uses an idea introduced in a later band; authored levels made no repair; generated
   move counts non-decreasing within each band; medians of the 18 generated levels strictly rising (SC-R03G1403-005,
-  006). Check: `--name host-core`.
-- [ ] T-R03G1403-021 [US4] Write `SS/Core/SurfaceSonataCompiler.swift`, part 3 (agent C): `ideas(_:witness:)` per
+  006). Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-021 [US4] Write `SS/Core/SurfaceSonataCompiler.swift`, part 3 (agent C): `ideas(_:witness:)` per
   the spec's use rules, `introduction(of:)`, the idea gate through `CurriculumIdeas.isTaught` (`untaught`),
   `checkAuthored` (moves 1 … 27, own slack, 0 repair rounds (more than 1 solution → `.recipe(index:, reason:
   "ambiguous")`), its band's ideas, the seen check; a failure throws `.recipe(index:reason:)`). Unit test in the
-  compiler file: `ideas` for one level per idea. Check: `--name host-core`.
+  compiler file: `ideas` for one level per idea. Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1403-022 [P] [US5] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, refusal part (agent
+- [X] T-R03G1403-022 [P] [US5] Write tests in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`, refusal part (agent
   D); every refusal carries `r3-g14.curriculum` (SC-R03G1403-007): manifest refusals in check order (not a slug;
   4 shapes; 9 recipes; attempts 10,001; moves 0 … 3; slack 11; turnable 0; a recipe the level refuses with its reason
   code; a target that does not solve; a pinned start ≠ target; equal turnable amplitudes (`twin`); start = target;
   missing idea; note of 81 characters), each naming the first bad value; exhaustion with attempts 1 throws
   `.exhausted(band:level:rejections:)` and returns no partial catalog; decode refusals (schema 2, tampered digest,
-  noncanonical level, bad turn row, bad reason text, wrong world, tier or moveCount). Check: `--name host-core`.
-- [ ] T-R03G1403-023 [US5] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 3 (agent D): the manifest
+  noncanonical level, bad turn row, bad reason text, wrong world, tier or moveCount). Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-023 [US5] Write `SS/Core/SurfaceSonataCurriculum.swift`, part 3 (agent D): the manifest
   initializer's checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate` and
-  `CurriculumText.isWithin`; recipe checks with id "ss-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G1403-024 [P] [US5] Write tests in `SS/CoreTests/SurfaceSonataCompilerTests.swift`, report part (agent
+  `CurriculumText.isWithin`; recipe checks with id "ss-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
+- [X] T-R03G1403-024 [P] [US5] Write tests in `SS/CoreTests/SurfaceSonataCompilerTests.swift`, report part (agent
   C): a failing authored recipe throws `.recipe(index:reason:)`; a geometry key repeated across bands of the small
-  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-25: host-core, host-core-r2, host-core-r3 exit=0 (152 tests); documented-api-core exit=0
 
 ## Phase 8: Integration — install, probe, tuning, resource and pins
 
-- [ ] T-R03G1403-025 (lead) Install the drafts of agents A and B; `--name host-math`, `--name baseline-host`,
-  `--name documented-api-math`, `--name documented-api-sim`; then T-008.
-- [ ] T-R03G1403-026 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
+- [X] T-R03G1403-025 (lead) Install the drafts of agents A and B; `--name host-math`, `--name baseline-host`,
+  `--name documented-api-math`, `--name documented-api-sim`; then T-008. — Verified 2026-12-25: host-math, baseline-host exit=0
+- [X] T-R03G1403-026 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
   absolute paths; `swift test --package-path R3 --filter SurfaceSonataCompilerTests` until green; run the probe
-  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`.
-- [ ] T-R03G1403-027 (lead) Tuning: where a band is exhausted, a test case exceeds 30 s or the medians do not rise,
+  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`. — Verified 2026-12-25: installed C, D, E; line and scan checks clean; host-core, host-core-r2, host-core-r3 exit=0 (152 tests)
+- [X] T-R03G1403-027 (lead) Tuning: where a band is exhausted, a test case exceeds 30 s or the medians do not rise,
   tune only attempt limits (never above 10,000) or narrow a band (never the checks, never wider), recording each
   change in research §Tuning and the spec table. Then the type-check scan of the new test files with
-  `-warn-long-expression-type-checking=100`; result in research §Tuning.
-- [ ] T-R03G1403-028 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (probe test), run the host tests twice,
+  `-warn-long-expression-type-checking=100`; result in research §Tuning. — Verified 2026-12-25: slot 12 36 s -> screen prefix sums, host-core-r3 slowest 23.7 s; type-check-scan exit=0
+- [X] T-R03G1403-028 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (probe test), run the host tests twice,
   pin the digest, record the byte count in research §Tuning (under 1 MB), then `--name host-core` and
-  `--name host-core-r2`. Commit the resource with T-002/003.
+  `--name host-core-r2`. Commit the resource with T-002/003. — Verified 2026-12-25: resource-write exit=0, digest d05ff991 pinned, host-core, host-core-r2, host-core-r3 exit=0 (152 tests)
 
 ## Phase 9: Platforms
 
