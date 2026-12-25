@@ -30,9 +30,9 @@ Canonical overrides:
 - **Maximal reuse (owner ruling, 2026-12-03).** The base lighting, the glass and thin-film terms, the per-vertex part
   code, the travelling-wave gain, the radial backdrop, the look encoding, the frame-time governor, the checked glow
   setting, the keyed lit part drawing with its lifecycle and effect slot, the flash counter and the still probes are
-  used as they are. A piece this game would otherwise write that a second game would copy (for example the look
-  scaffolding Polar Waveglass's look repeats) is proposed as shared VisualCore API, decided by a copy check at plan;
-  nothing game-specific moves.
+  used as they are. A piece this game would otherwise write that a second game would copy is shared VisualCore API,
+  decided by the copy check at plan (research D0): the zero-filled uniform array (`ShaderProgram.padded`) and the
+  variety-scaled glow (`GlowSetting.scaled`) move to VisualCore; nothing game-specific moves.
 - **Device-only items:** frame time, thermal behaviour and the look on D1–D3 (after ImplementationLock-100).
   **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -404,7 +404,7 @@ of one piece built with the compiler's own call and detail row; the decode is th
   |height| is brighter than near its walls wherever the two heights differ.
 - **SC-R03G1005-003**: The crest gain and the film thickness equal the look's functions of the core's heights at 100 %
   of the cells over the 200 scenes of the curriculum (100 levels × start and target settings), and the part code of a
-  vertex equals its seed, socket, thorn or membrane piece at 100 % of the coded vertices of those scenes.
+  vertex equals its seed, socket, thorn, membrane or frame piece at 100 % of the coded vertices of those scenes.
 - **SC-R03G1005-004**: Seed, socket, thorn and solved states equal the snapshot's records and judgement in 100 % of the
   200 curriculum scenes; every seed is placed, no thorn is snagged and the judgement is "solved" at every target
   setting; seeds outside their sockets stay at luminance ≤ 0.25 and snagged thorns below the glow's soft start in the
@@ -434,9 +434,9 @@ of one piece built with the compiler's own call and detail row; the decode is th
   the shared effect quota; four tiers; one part code per vertex of the coded copies (at most the scene's vertex budget
   of R03-G10-04).
 - **Memory**: beside the R03-G10-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
-  14 MB), an owned colour and depth target (about 29 MB), the coded copies of the seeds, sockets, thorns and membrane
-  meshes (under 1 MB for the rules maximum of 22,459 vertices at 32 bytes each) and, at tier 0, two half-size blur
-  targets (about 14 MB). All are released on a memory warning.
+  14 MB), an owned colour and depth target (about 29 MB), the coded copies of the frame, seeds, sockets, thorns and
+  membrane meshes (under 1 MB for the rules maximum of 22,459 vertices at 32 bytes each) and, at tier 0, two
+  half-size blur targets (about 14 MB). All are released on a memory warning.
 - **Determinism**: the look, shading, crest glow, states, backdrop and governor use no time, randomness or noise; the
   beat is the only animation input.
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; Reduce Motion holds the beat; seed state
@@ -482,8 +482,8 @@ a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and the 
 ## Exit gates
 
 Host tests of the look table, twin, crest glow, film, part codes and states; parity, stills, safety, fallback and leak
-tests on iOS 27.2 and 26.5; CI command locally; docs check; script tests; converge clean; seal and record. If the copy
-check moves a piece to VisualCore: its VisualCore tests, the public API baseline and the reference regression in two
+tests on iOS 27.2 and 26.5; CI command locally; docs check; script tests; converge clean; seal and record. For the two
+shared pieces of the copy check: their VisualCore tests, the public API baseline and the reference regression in two
 chunks.
 
 ## Proposed files (not yet built)
@@ -500,8 +500,10 @@ chunks.
 - `Packages/ExperiencesRound03/StandingWaveGarden/ExperienceTests/StandingWaveGardenLookParityTests.swift` and
   `StandingWaveGardenLitStillTests.swift` — simulator parity, stills, safety, fallback and leaks.
 - `docs/apps/standing-wave-garden/stills-lit/ios27/` and `.../ios26/` — five lit PNGs each.
-- Shared pieces only if the copy check at plan finds them (for example look scaffolding repeated across games), in
-  `Packages/VisualCore` or `Packages/VisualCoreRendering` with their tests.
+- The two shared pieces of the copy check (research D0): `GlowSetting.scaled(by:softStartAbove:)` in
+  `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` with `GlowSettingScaledTests.swift`, and
+  `ShaderProgram.padded(_:count:)` in `Packages/VisualCoreRendering/Sources/VisualCoreRendering/ShaderProgram.swift`
+  with `ShaderProgramPaddedTests.swift`; the API baseline under `docs/api/`.
 
 ## Assumptions
 

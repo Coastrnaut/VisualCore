@@ -2,7 +2,7 @@
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `GardenLook` | tier, light (`LitLight`), crestColours[5] (palette order), crestBase, crestSpan, solvedGain, seedCore, socketCore, warnTint, filmMin, filmMax, filmIndex, filmShare, markCore, pulseAmplitude, beatPeriod, backdrops ([RadialGradient] 5, palette order), glow (`GlowSetting?`) | ranges of the spec's input schema; refusals `GardenLookError` with reason code `r3-g10.look`; filmMin < filmMax; pulseAmplitude 0 … 0.5 (at most 0.575 after the ripple variety) |
+| `GardenLook` | tier, light (`LitLight`), crestColours[5] (palette order), crestBase, crestSpan, solvedGain, seedCore, socketCore, warnTint, filmMin, filmMax, filmIndex, filmShare, markCore, pulseAmplitude, beatPeriod, backdrops ([RadialGradient] 5, palette order), glow (`GlowSetting?`) | ranges of the spec's input schema; refusals `GardenLookError` with reason code `r3-g10.look`; filmMin < filmMax; pulseAmplitude 0 … 0.5 and pulseAmplitude · 1.15 (the largest ripple) ≤ 0.5 (spec §Limits) |
 | `GardenLookTable` | looks[4] | tiers 0 … 3 in order; tier 3 glow nil, pulse 0, film share 0; `digest` = SHA-256 of `LookEncoding` lines |
 | `GardenPalette` | meadow, tidewater, dusk, coral, frost | `init(name:)` gives meadow for an unknown name |
 | `GardenVariety` | ripple, glow, seedSize | 0.85 … 1.15, 0.8 … 1.2, 0.9 … 1.1 (refusals `variety.ripple`, `variety.glow`, `variety.seedSize`); `.neutral` = (1, 1, 1) for a level outside the curriculum; `init(entry:)` does not throw (a missing or out-of-range value gives `.neutral`); scaled glow intensity ≤ 1.5 through the shared `GlowSetting.scaled(by:softStartAbove:)` |
