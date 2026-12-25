@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G14-02: Surface Sonata solver over a frequency line and a phase ring, proof and replay).
+Last updated: 2026-12-25 (R03-G15-02: Interference Orchard solver over a power line and a phase ring, proof and replay).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1142,6 +1142,14 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The resource (66,384 bytes, digest `d05ff991…`) was written by a `VC_WRITE_CURRICULUM=1` run of the probe test
     (`SurfaceSonataProbeTests/writeCurriculum`) and pinned after agreeing host runs. The authored recipes and the three
     counterexamples were checked first on the lead's Python model.
+- **A second line-and-ring solver, ported in one pass** (R03-G15-02, 2026-12-25).
+  - `InterferenceOrchardSolver` runs `CheapestDialSearch.run` over a power line of 4 (`wraps` false, power 0 an off
+    emitter) and a phase ring of 12 per turnable emitter; no VisualCore line changed. Two agents ported Surface
+    Sonata's solver and replay with their tests; `InterferenceOrchardCoreTests` is 115 tests in 7 suites, about 3 s.
+  - An independent Python model predicted every value of 36 levels; all matched on the first run, so the only open
+    issue was the RECORD pin, pinned after two agreeing host runs.
+  - Lesson: when a game's search space has the same shape as an earlier game's, port its solver, replay and tests
+    file by file and keep the fixture helper names; the replay agent then needed no reconciliation.
 - **Modular rank and transposing grid maps lifted; a thirteenth stored curriculum** (R03-G13-03, 2026-12-25).
   - `ModularRank` (`rank(_:modulo:)`, `columnsIndependent(_:modulo:)`; `ModularRankTests`, 9 tests) and
     `CellGrid.transposed` with `transposedImage(of:under:)` (`CellGridTransposeTests`, 5 tests) in VisualCoreMath were

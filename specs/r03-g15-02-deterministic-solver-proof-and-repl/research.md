@@ -91,4 +91,14 @@ entries. Seven are unsolvable, eight have several solutions and five are unique;
 
 ## Tuning
 
-Filled in at implement (host timings and the pinned replay digest).
+Implement round 1 (2026-12-25):
+
+- `InterferenceOrchardCoreTests` grows from 70 to 115 tests in 7 suites (24 solver tests, 21 replay tests) and runs in
+  about 2.9 s on the host (`host-core-r3`) and 3.7 s on each simulator (`core-27`, `core-26`); `grove` (110,592
+  settings, 122,357 nodes, 980 solutions) is solved once per process.
+- Every model value matched on the first host run (`host-core`: only the RECORD pin open): the work counts 53, 2,549
+  and 122,357 and the certificate sizes 48, 2,304 and 110,592 (analyze U1 confirmed), every target, turn list,
+  contrast and dead-end split of the 10 fixed levels, the six model levels and the 20 seeded levels.
+- The replay digest of the 20-action script on `r03-g15-fx-small` is
+  `61bae5a5eb6a226ccd2c63bedda1af9a9c54c5886c79621d337f0b855aa06583`, printed identically by `host-core` and
+  `host-core-r2` and pinned; both simulators reproduce it.

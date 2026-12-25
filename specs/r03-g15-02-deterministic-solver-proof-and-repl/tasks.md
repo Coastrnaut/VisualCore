@@ -126,14 +126,14 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G1502-008 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+- [X] T-R03G1502-008 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing InterferenceOrchardCoreTests`; the digest pin holds on
-  both.
-- [ ] T-R03G1502-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  both. — Verified 2026-12-25: core-27 (sim-27.2) and core-26 (sim-26.5) exit 0 in parallel, 115 tests in 7 suites each, pinned digest reproduced
+- [X] T-R03G1502-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/InterferenceOrchard`, confirm the CI round-three group filter names
   `InterferenceOrchard` (group c), run the CI mirror of that group (`--name ci-mirror-c`), and `--name api -- python3
-  scripts/check_public_api.py` (no baseline change).
+  scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit 0; api exit 0 (6486 declarations, no baseline change); CI group c filter names InterferenceOrchard; ci-mirror-c exit 0 in 383 s (under 540 s, analyze U2: no split needed)
 - [ ] T-R03G1502-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
 - [ ] T-R03G1502-011 Docs: the Interference Orchard solver's lessons and commands in `docs/automatedtesting.md`,
