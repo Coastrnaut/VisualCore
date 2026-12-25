@@ -449,9 +449,9 @@
   --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1703-po-api.txt --update`; `--name
   documented-api -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard/Core`.
   Refs: FR-R03G1703-012. — Verified 2026-12-25: documented-decls exit=0 (226 public declarations of PhotonOrchard, 0 UNDOCUMENTED); documented-api exit=0
-- [ ] T-R03G1703-032 (lead) Every earlier curriculum digest unchanged by the new resources entry and files. Check:
+- [X] T-R03G1703-032 (lead) Every earlier curriculum digest unchanged by the new resources entry and files. Check:
   `--name round03-curricula -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  CurriculumTests`. Refs: FR-R03G1703-012, SC-R03G1703-008.
+  CurriculumTests`. Refs: FR-R03G1703-012, SC-R03G1703-008. — Verified 2026-12-25: round03-curricula exit=0 (every curriculum suite, each digest pin unchanged)
 - [X] T-R03G1703-033 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule), run on
   the working tree before commit 2 (analyze F13). Check: `--name type-check-scan -- timeout 540 swift build
   --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
@@ -472,7 +472,7 @@
 
 ## Phase 12: CI
 
-- [ ] T-R03G1703-036 (lead) Group-c mirror with the new suites; each new suite at most 60 s ("Suite … passed after") and
+- [X] T-R03G1703-036 (lead) Group-c mirror with the new suites; each new suite at most 60 s ("Suite … passed after") and
   no case at 30 s. The filter is copied verbatim from `.github/workflows/ci.yml` (`round03-host-tests`, group c) at run
   time; today it names 15 games, `ColorVaults` and `PhotonOrchard` among them (plan table). Rerun `ci-mirror-c` first,
   before judging; a group-d move is plausible (analyze F27). `ci.yml` own hunk only (analyze F3). Check: `--name
@@ -480,7 +480,7 @@
   exceeds 459 s or a case reaches 30 s, the lead removes `PhotonOrchard` from group c's filter and appends it to group
   d's with a dated `ci.yml` comment naming the seconds (a concurrent Color Vaults move is a separate commit), then
   records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2` (group c's new filter), each exit 0
-  under `timeout 540`. Refs: SC-R03G1703-008.
+  under `timeout 540`. Refs: SC-R03G1703-008. — Verified 2026-12-25: ci-mirror-c exit=0 in 314.1 s with the filter read from ci.yml (Polar Waveglass already in group d); PhotonOrchardCompilerTests 13.9 s and PhotonOrchardCurriculumTests 5.6 s, under 60 s, no case near 30 s; no move
 - [ ] T-R03G1703-037 (lead) After pushing commit 1 and commit 2, read their `ci` runs with `gh run list` (`gh run
   watch` only for a run already `in_progress`, never a queued one; never wait for CI); record each outcome and the
   group duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
