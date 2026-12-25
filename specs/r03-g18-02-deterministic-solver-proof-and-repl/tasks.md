@@ -128,10 +128,10 @@
 - [X] T-R03G1802-008 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing WavefrontWeaverCoreTests`; the digest pin holds on both. — Verified 2026-12-25: core-27 and core-26 exit=0 (109 tests each, incl. the pinned digest)
-- [ ] T-R03G1802-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+- [X] T-R03G1802-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/WavefrontWeaver`, confirm the CI round-three group filter names `WavefrontWeaver` (group
   c), run the CI mirror of that group (`--name ci-mirror-c`, under 540 s), and `--name api -- python3
-  scripts/check_public_api.py` (no baseline change).
+  scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit=0, CI filter group c names WavefrontWeaver, ci-mirror-c exit=0, api exit=0 (no baseline change)
 - [ ] T-R03G1802-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
 - [X] T-R03G1802-011 Docs: the Wavefront Weaver solver's lessons and commands in `docs/automatedtesting.md`, research
