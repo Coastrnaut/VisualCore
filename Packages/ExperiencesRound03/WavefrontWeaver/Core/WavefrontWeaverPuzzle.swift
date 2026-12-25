@@ -10,6 +10,7 @@
 // solved exactly when `WavefrontWeaverField.physicalJudge` says `woven` (the physical field; `certifiedImpossible` is
 // a claim the search must confirm, not a rule). The rules carry no budget, ticks, outcome, undo or redo: those belong
 // to the play, and a move here is exactly a play move or turn. Integers only; no clock, no random source.
+// R03-G18-02 T-R03G1802-002 (lead) adds the board rule `isBoard` (clarify Q4), additively in an extension.
 import VisualCoreMath
 import VisualCoreSimulation
 
@@ -55,5 +56,27 @@ public struct WavefrontWeaverPuzzle: PuzzleRules {
     /// arrivals each).
     public func isSolved(_ state: WeaveState) -> Bool {
         WavefrontWeaverField.physicalJudge(level, state) == .woven
+    }
+}
+
+extension WavefrontWeaverPuzzle {
+    /// Whether `state` is a board of the level, a state the solver may start from: one position and one phase per
+    /// source, every position inside the lattice, on no rock and distinct from the others, every phase 0 … 11, every
+    /// anchored source on its start cell and every locked source at its start phase. Every state reachable from the
+    /// start by ``apply(_:to:)`` is a board. Exact; cost O(sources² + sources · rocks). Never traps.
+    public func isBoard(_ state: WeaveState) -> Bool {
+        let count: Int = level.sourceCells.count
+        guard state.positions.count == count, state.phases.count == count else { return false }
+        let start: WeaveState = level.startState
+        for source in 0..<count {
+            let cell: GridPoint = state.positions[source]
+            guard level.cellIndex(cell) != nil, !level.isRock(cell) else { return false }
+            for other in 0..<source where state.positions[other] == cell { return false }
+            let phase: Int = state.phases[source]
+            guard phase >= 0, phase < WavefrontWeaverLevel.steps else { return false }
+            if level.anchored.contains(source), cell != start.positions[source] { return false }
+            if level.locked.contains(source), phase != start.phases[source] { return false }
+        }
+        return true
     }
 }
