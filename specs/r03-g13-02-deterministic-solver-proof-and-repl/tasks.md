@@ -123,8 +123,8 @@
 - [X] T-R03G1302-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/SpectrumGarden`, confirm CI group c's filter names `SpectrumGarden`, run the CI mirror of
   group c (`--name ci-mirror-c`), and `--name api -- python3 scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit 0; api exit 0 (no baseline change); CI group c filter names SpectrumGarden; ci-mirror-c exit 0 (SpectrumGardenCoreTests 103 tests among the group's runs)
-- [ ] T-R03G1302-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
+- [X] T-R03G1302-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a, -b, -c exit 0 (each run alone)
 - [X] T-R03G1302-011 Docs: the Spectrum Garden solver's lessons and commands in `docs/automatedtesting.md` and the
   R03-G13 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G13-02 entry and Last updated line, README R03-G13 row; docs exit 0
 - [ ] T-R03G1302-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
