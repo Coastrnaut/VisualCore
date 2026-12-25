@@ -1,0 +1,543 @@
+# Tasks: R03-G17-03 — Photon Orchard: procedural level compiler and authored curriculum
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/curriculum.md](contracts/curriculum.md), [quickstart.md](quickstart.md),
+[checklists/curriculum.md](checklists/curriculum.md)
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G17-03 --name <check> -- <command>`, with
+  relative paths only (never an absolute or scratchpad path in an argv) and a new name for every run; the names and
+  commands are plan.md's "Tests and commands" table. Every run stays under 540 s; a run that nears it is split by
+  `--filter` into `<check>-a` and `<check>-b` (whole test classes). Each task names its checks after "Check:".
+- **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
+  after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
+  `exit=0`.
+- **Commits:** commit after each task with explicit paths (never `git commit -a`; `tick_task` is given the task's
+  paths, since it otherwise commits the whole tree, where `.build-typecheck/` and other gates' checks may sit) and
+  no trailers. Push in batches (every gate or about 30 minutes, the owner's CI-capacity rule) after
+  `python3 scripts/prepush_scan.py` passes. Two code commits:
+  - **Commit 1, the lift** (T-R03G1703-002 … 005): `LatticeSymmetry.swift`, `LatticeSymmetryTests.swift`,
+    `docs/api/visualcore-public-api.txt` and the ticks, before any game file or the bootstrap resource exists in the
+    working tree. The baseline update rides with the source (CI's API check).
+  - **Commit 2, the curriculum** (T-R03G1703-006 … 030, R03-G16-03 analyze A6/M1): the sources and tests of agents A
+    and B, the probe test, the generated resource, the `Package.swift` entry, the digest pin and the ticks, in one
+    commit (as 8e5e58387 did for R03-G15-03); nothing of it is committed or pushed in between.
+- **Order:** write the tests before the code they prove; the lift before the compiler (the geometry key calls it).
+- **Ownership (one writer per file; shared files with the lead only):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `PO/CoreTests/PhotonOrchardProbeTests.swift`, the
+    generated resource `PO/Core/Resources/PhotonOrchardCurriculum.json`, `docs/api/visualcore-public-api.txt`,
+    `.github/workflows/ci.yml` (only for a group-d move), tuning of `PhotonCurriculumManifest.standard`'s attempt
+    limits, the digest pin (one line of agent B's test file, edited only after installation), `README.md`,
+    `docs/automatedtesting.md`, the spec documents, every run, pin, tick and commit.
+  - Agent A drafts `PO/Core/PhotonOrchardCompiler.swift` and `PO/CoreTests/PhotonOrchardCompilerTests.swift`.
+  - Agent B drafts `PO/Core/PhotonOrchardCurriculum.swift`, `PO/Core/PhotonOrchardCurriculum+Authored.swift`
+    (`standardAuthored`, the 10 recipes of the spec's "Authored recipes" table with its notes) and
+    `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, against the compiler contract.
+  - Agent C drafts `VC/Sources/VisualCoreMath/LatticeSymmetry.swift` and
+    `VC/Tests/VisualCoreMathTests/LatticeSymmetryTests.swift`.
+  - Every agent drafts in a scratchpad copy and never builds, tests, commits or pushes; the lead installs, retests
+    every draft and fixes compile errors in place before a task is ticked. The interface between agents is the
+    contract: C's `LatticeSymmetry` for A's key; B's types for A's compiler; A's internal helpers (`recipe(of:)`,
+    `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `traceLevel`) for B's tests.
+- **Fixtures:** recipes in code by plain initializer calls with typed array literals (no nested-closure literals);
+  the standard seed 0x000035b065212463 (never changed after the pin); seeded draws from `SeededRandom` with seeds
+  derived by `SeedDerivation` from the fixed test constant 0x5EED1703 or from the standard seed; the committed
+  R03-G17-02 counterexample levels `r03-g17-cx-spare` (`PhotonSolverFixtures.cxSpare()`), `r03-g17-cx-still`
+  (`.cxStill()`), `r03-g17-cx-flag` (`.cxFlag()`) and `r03-g17-cx-tight` (`.cxTight()`) plus their recipe forms
+  (cx-spare with hidden target [3, 3, 2]; cx-still with hidden target +y, directions [1, 0, 4, 0, 2]); the brute force
+  `PhotonSolverFixtures.brute(_:start:)` (PhotonOrchardSolverTests.swift:367), which judges every setting of
+  `OrchardFixtures.allSettings` (PhotonOrchardTestFixtures.swift:374) with the independent plain judgement
+  `OrchardFixtures.plainJudge` (line 317) only, plus `PhotonOrchardField.physicalJudge` equal to `.solved` on the
+  target; the test-only small manifest of research D9 (id "po-small-test", the 10 standard authored recipes, which
+  the authored check never compares with the shape; five shapes with 1 turnable prism, moves 1 … 3, slack 4,
+  attempts 300, the cumulative standard ideas, one (lattice size, emitter count) class per band that no other band
+  and no authored recipe of another band has: band index 0 4 × 4 × 1 with 1 emitter, 1 5 × 3 × 1 with 1, 2
+  4 × 4 × 1 with 2, 3 3 × 3 × 2 with 1, 4 4 × 4 × 2 with 2; bands 0 … 2 flat; band 1 with shifts and decoys 0 … 1;
+  bands 2 … 4 foliage 0 … 1 and most 2; the other fields inside the shape bounds, written in the test file's header);
+  the exhausted shape of research D9 (turnable 2, emitters 1 … 1, bends 1 … 1, attempts 5). No placeholder levels.
+  Expected numbers come from the spec's model tables; generated expectations are read from the stored resource,
+  never re-derived from the model. Pins follow the RECORD rule (spec Q9: pin after the writing run and two agreeing
+  host runs; never seal with "RECORD").
+- **Paths:** `PO` is `Packages/ExperiencesRound03/PhotonOrchard`; `VC` is `Packages/VisualCore`.
+- **Test time:** each test case under 30 s on the host and each new suite at most 60 s in the `ci-mirror-c` log
+  (measured, never asserted on CI); each band recompiles in one parameterized case through `compileBand` and one
+  generated slot per band through `compileSlot` (research D6); the full `compile` only in the probe test's write
+  path; no soak or long replay run; generation always bounded (8 repair rounds, 64 start tries, at most 216 settings
+  per trace level, twin test or screen in the standard shapes, at most 1,152 key images, the shape's attempts). Test
+  runs go in their own call (`run_in_background` when long), never with a trailing `&`.
+- **Device and owner items:** none ([device] and [owner] tags are not used). This feature is pure logic; any later
+  device check of these levels belongs to the campaign after ImplementationLock-100.
+- **Rules for every file:** Swift 6 strict concurrency, `Sendable` values; `///` docs with range, cost and
+  determinism on every public declaration; a plain `catch` (never `catch let … as T`) around typed-throws calls;
+  loops, not nested literals, for test tables; no e-mail- or UUID-shaped literal, absolute path or denylisted
+  ProjectM name; lines at most 120 characters; LF.
+
+## Lessons carried from R03-G16-03 and R03-G15-03 (applied up front)
+
+- **Compile once per process:** a shared static per band; `compile` = concatenation proven on the small manifest.
+- **Authored recipes** are checked against moves 1 … 12, their own slack and their band's ideas, never the band shape.
+- **Resource bootstrap:** `{}` in the working tree only until the first compile; the `Package.swift` entry is
+  committed together with the generated file (A6/M1: one commit, T-006 … T-030).
+- **Manifest check order** (A1, A2, A9): "start" before the level build (else `startSolved` hides it), "target" by
+  length, range and `physicalJudge` without `isBoard` (so "pinned" stays reachable), "idea" before "note".
+- **Small manifest and cross-band duplicate** (A3, M2, M4): key-disjoint (size, emitter count) classes; the copy goes
+  through `joinBands` (key `geometryKey`, position (band, index)); rejection counts compared with `attempt` values.
+- **Uniqueness proof** (A4, A13): plain-judgement brute force plus `physicalJudge` plus `certify` with an explicit
+  `FairnessBudget` (plan §References) on all 100.
+- **Pin path** (A5): the digest test prints `PROBE curriculum-digest <value>` and passes while "RECORD", never
+  `OrchardFixtures.checkPin` (PhotonOrchardTestFixtures.swift:49), which records an Issue on "RECORD".
+- **Copies** (A7): `geometryKey` and "po-key" `fingerprint` compared directly, plus `checkAuthored` with a seen set of
+  `seenKeys(of:)` refusing each copy "duplicate".
+- **Key unwrap** (A11): `leastFingerprint`'s `String?` unwrapped with `?? CanonicalJSON.fingerprint(image 0)`.
+- **Indices** (A15): band indices 0 … 4 in code, the stored `band` field and the idea introduction; prose bands 1 … 5.
+- **Commands** (A10, A18, A20): `round03-curricula`, `type-check-scan` and the diagnostic `host-bootstrap` exactly as
+  the plan table; `swift test --skip` verified on the toolchain at R03-G16-03 analyze round 2 (M3).
+- **API** (A17): `PhotonOrchardCore` is outside the VisualCore API baseline; only the 7 `LatticeSymmetry` lines change.
+- **CI group time** (A8): Interference Orchard's tests pushed the group-c mirror to 458 s and it moved to group d;
+  group c was 382.0 s at R03-G18-02 and Color Vaults' curriculum (R03-G16-03) shares its headroom, so the new suites
+  are budgeted at 60 s each and the move procedure is ready (T-R03G1703-036).
+- **CI:** loops, not nested literals; no `catch let … as` on a typed-throws call; pushes batched.
+- **Text equals code before close** (T-R03G1703-041).
+
+## Phase 1: Setup
+
+- [ ] T-R03G1703-001 (lead) Baseline: `PO/`, `VisualCoreMath`, `VisualCoreSimulation` and the round-three
+  `Package.swift` are unchanged since the checklist commit 582b8f44c (the plan's 6df995f81 … 794b16b35 range plus the
+  specify, clarify, plan and checklist commits, which touched only `specs/`). Expected: exit 0, empty stat. Check:
+  `--name baseline -- git diff --exit-code --stat 582b8f44c -- Packages/ExperiencesRound03/PhotonOrchard
+  Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation
+  Packages/ExperiencesRound03/Package.swift`. Refs: FR-R03G1703-012, SC-R03G1703-008.
+
+## Phase 2: Foundational — the `LatticeSymmetry` lift (blocks the geometry key)
+
+- [ ] T-R03G1703-002 [P] (agent C) Write tests first in `VC/Tests/VisualCoreMathTests/LatticeSymmetryTests.swift`:
+  the oracle of spec clarify Q1 on the 14 sizes (4 × 3 × 1, 5 × 4 × 1, 4 × 3 × 2, 5 × 4 × 3; 3 × 3 × 1, 4 × 4 × 1,
+  5 × 5 × 1, 3 × 3 × 2, 4 × 4 × 2, 4 × 4 × 3, 2 × 3 × 2, 1 × 5 × 1; 3 × 3 × 3, 1 × 1 × 1), one parameterized case
+  per property: count 8, 16 or 48; `identity` first, fixing every cell and axis; the (permutation, mask) order
+  (3 × 3 × 3 element 8 is (021, 0); 2 × 3 × 2 element 8 is (210, 0)); a bijection on the box's cells; nil for a
+  point outside the box and for an element of another box's list that does not keep this box (102 on 4 × 3 × 1);
+  adjacency kept (image(c stepped along a) = image(c) stepped along image(a) wherever the step stays inside);
+  `image(of: a.opposite) == image(of: a).opposite`; the 6 axis images pairwise distinct; closure of every ordered
+  pair (on every cell and every axis) within the list; distinct cell maps 8 of 16 on 3 × 3 × 1, 4 × 4 × 1 and
+  5 × 5 × 1, 4 of 8 on 4 × 3 × 1 and 5 × 4 × 1. Expectations computed by plain loops in the test, never by the type.
+  Fixture: the 14 sizes; no random source. Check: `--name host-vc -- timeout 540 swift test --package-path
+  Packages/VisualCore --filter LatticeSymmetry`. Refs: FR-R03G1703-013, SC-R03G1703-009.
+- [ ] T-R03G1703-003 (agent C) Write `VC/Sources/VisualCoreMath/LatticeSymmetry.swift` per the contract: `public
+  struct LatticeSymmetry: Sendable, Hashable` with `permutation`, `reversals`, a private `init(permutation:reversals:)`
+  (no public initializer, no `Codable`), `identity`, `symmetries(of:)` (permutations 012, 021, 102, 120, 201, 210
+  that keep the box, each with masks m = 4 · rx + 2 · ry + rz, 0 … 7 ascending), `image(of:in:)` (nil outside the
+  box or for a size the symmetry does not keep) and `image(of:)` (raw value j + 3 when s XOR `reversals[j]`); exact
+  integer arithmetic, O(1) maps, O(48) list; `///` docs on every public declaration, file header as
+  `GridSymmetry.swift`. Expected: T-002's cases pass. Check: `--name host-vc` (T-004). Refs: FR-R03G1703-013.
+- [ ] T-R03G1703-004 (lead) Install agent C's two drafts; scan them for e-mail- or UUID-shaped literals and absolute
+  paths; run the lift's host tests and the documentation check; fix compile errors in place (recorded in the task
+  line). Expected: every `LatticeSymmetryTests` case passes; no undocumented public declaration. Check: `--name
+  host-vc -- timeout 540 swift test --package-path Packages/VisualCore --filter LatticeSymmetry`; `--name
+  documented-api-math -- python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`.
+  Refs: FR-R03G1703-013, SC-R03G1703-009. (The plan table's `host-vc` is the whole package; the lift is one additive
+  file, so the gate runs the filter and CI's `host-tests` job runs the whole package on the lift push.)
+- [ ] T-R03G1703-005 (lead) API baseline: `python3 scripts/check_public_api.py --update`; the diff of
+  `docs/api/visualcore-public-api.txt` is exactly the contract's 7 `LatticeSymmetry` lines (any other line stops the
+  task). Then commit 1 (T-002 … T-005: the two lift files, the baseline, the ticks) and push with the next batch.
+  The seven-step reference regression for this VisualCore change runs at the close (T-R03G1703-038). Check: `--name
+  api -- python3 scripts/check_public_api.py`. Refs: FR-R03G1703-013, SC-R03G1703-008.
+
+## Phase 3: Resource bootstrap (lead, working tree only)
+
+- [ ] T-R03G1703-006 (lead) Resource bootstrap: `PO/Core/Resources/PhotonOrchardCurriculum.json` holds `{}` in the
+  working tree only, created after commit 1; replaced by T-R03G1703-029 and committed only in commit 2. Expected:
+  the package resolves and builds with the entry of T-007. Check: `--name host-core-r3` (T-030). Refs:
+  FR-R03G1703-010.
+- [ ] T-R03G1703-007 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhotonOrchardCore` (line 184) gains
+  `resources: [.copy("Resources/PhotonOrchardCurriculum.json")]` as `InterferenceOrchardCore` has; no product, target
+  or test target added. Committed in commit 2. Expected: `load()` from `Bundle.module` passes on the host and both
+  simulators. Check: `--name host-core-r3`, `--name core-27`, `--name core-26`. Refs: FR-R03G1703-010,
+  SC-R03G1703-004.
+
+## Phase 4: User Story 1 — a complete, ordered catalog of 100 orchards (P1) 🎯 MVP
+
+- [ ] T-R03G1703-008 [P] [US1] (agent A) Write tests first in `PO/CoreTests/PhotonOrchardCompilerTests.swift`,
+  part 1:
+  - **Construction.** For the 10 authored recipes and 5 fixed generated ones, `level(from:id:budget:)` gives the
+    size, emitters, prisms (cells, shifts, start directions), pinned list, fruits and leaves exactly and ignores the
+    hidden target; a recipe whose start solves throws `r3-g17.startSolved`; the internal `build(_:setting:id:budget:)`
+    builds at any full setting.
+  - **Walk = trace.** For each standard shape, 20 seeded `draft` draws (seeds from 0x5EED1703): every beam's walked
+    cells, hues, final hue and fruit equal `PhotonOrchardField.trace(level at the hidden target, target, emitter:)`'s
+    `path`, `hues`, `finalHue` and `end = .fruit(k)`; no decoy or leaf cell on any path; `physicalJudge` of the
+    target `.solved` (SC-R03G1703-009).
+  - **Generation.** The drafts lie inside the shape (size from its list, emitter, bend, decoy and foliage counts,
+    turnable count, shift 0 without shifts, no ±z draw in a flat lattice), pinned start = target, turnable prisms
+    among the beam prisms, `start = target` and the shape's slack; same seed, same recipe; `blocked`, `clash` and
+    `sparse` each reached by a named seeded or fixed draft.
+  - **Trace level, twin and screen.** On 20 seeded drafts per band, `traceLevel` exists and is refused nowhere;
+    `screen` is nil exactly when the solver counts 1 solution; `twin` is nil on every draft that passed generation.
+  - **Acceptance.** `accept` with a target that does not solve gives `targetFails`; an over-large slack passed
+    directly gives `overBudget`; an accepted level's witness target equals the hidden target and replays with
+    `PhotonOrchardReplay.verify` at budget moves + slack.
+  - **Compile.** On the small manifest, `compile` equals the concatenation of its 5 `compileBand` calls with summed
+    rejections; ids `po-001` …; levels rebuilt with id and budget moveCount + slack; worlds and slots; `compileSlot`
+    for each generated slot (2 … 19) of band index 0 equals the compiled entry after `placed` (except index, id,
+    world, tier, palette, variety); a slot outside 2 … 19 throws `.shape(band:reason: "position")`.
+  Check: `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  PhotonOrchardCoreTests`. Refs: FR-R03G1703-001, -002, -004, -005, SC-R03G1703-009.
+- [ ] T-R03G1703-009 [US1] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 1, per the contract and spec
+  clarify Q2 (the single source of the draw order, not restated in code comments beyond a reference): `workBudget`,
+  `maxRepairs`, `level(from:id:budget:)`, internal `build`, `draft` (steps 1 … 4 with the walk record per beam:
+  emitter, cells, hues, final hue, fruit; rejections `blocked`, `loop`, `clash`, `sparse`), `generate` (step 5's
+  target check `targetFails`/`invalidLevel` and `twin`), `traceLevel` (spec clarify Q3: first turnable prism
+  outermost, directions 0 … 5, pinned at their target), `twin` (`CurriculumIdeas.firstTwin`, key
+  `PhotonOrchardField.readout(traceLevel, setting).beams`; no trace level → the first turnable setting other than
+  the target), `screen` (research D3), the start through `CurriculumDraw.start` (sizes 6, half widths 3, moves
+  n′ … n′, 64 tries, distance Σ `RingTurns.distance(from:to:count: 6)`, solves = refused with `startSolved`;
+  `noCandidate`), `accept` through `CurriculumAcceptance.accept` (summary of spec Q4, `largestBudget` 60, a thrown
+  `PhotonSolverError` → `invalidLevel`, `replays` on the level rebudgeted to moves + slack with the flag kept),
+  `candidate` with the reasons in spec clarify Q2's order, bands through `CurriculumBandAssembly.assemble`,
+  `finalEntries` with ids `CurriculumText.levelID(prefix: "po", index:)`, world index / 10 + 1, tier = world, slot,
+  attempt, palette and variety from `LevelVarietyPlanner.planCurriculum` (scope "r03-g17", bands 5, perBand 20; the
+  contract's palettes and ranges), `compile` through `joinBands` (key `geometryKey`, position (band, index)),
+  `compileBand`, `compileSlot` through `CurriculumBandFiller.fillOne`, `placed`, `varieties`. `///` docs and a file
+  header as R03-G15-03's. Expected: T-008 passes. Check: `--name host-core-r3` (argv as T-008; `///` docs proven by
+  T-031). Refs: FR-R03G1703-002, -004, -005, -009, -010, -012.
+- [ ] T-R03G1703-010 [P] [US1] (agent B) Write tests first in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`,
+  catalog part, working from the loaded resource (bands also compiled once per process): 100 entries, 20 per band,
+  band = index / 20, ids `po-001` … `po-100`, world index / 10 + 1, tier = world (SC-R03G1703-001); every witness
+  verifies with `PhotonOrchardReplay.verify`, and its `actions(for:in:)` applied to a `PhotonOrchardPlay` (ending
+  with the commit action) give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal
+  `planCurriculum` for the standard seed (FR-R03G1703-011). Fixture: the stored resource, standard seed. Check:
+  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-001, -005, -011, SC-R03G1703-001.
+- [ ] T-R03G1703-011 [US1] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 1: `PhotonIdea`,
+  `PhotonRecipe`, `PhotonBandShape`, `PhotonCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2,
+  `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id "photon-orchard", seed
+  0x0000_35b0_6521_2463, the spec's band table with names "first-beam", "tinted-glass", "hedgerow", "canopy",
+  "full-orchard" and attempts 2,000, `standardAuthored`), the internal `keyID` "po-key", `keyBudget` 60,
+  `standardSeed`, `standardIdeas`, `standardShapes`, `digestLine`, `world(of:)`, `moveBounds` 1 … 12, `slackBounds`
+  0 … 10; `PhotonCurriculumEntry` (with `slot`, `attempt`, `repairs`), `PhotonCurriculumError` (reason code
+  `r3-g17.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`), `PhotonOrchardCurriculum` init, `schema`
+  1, `resourceName`. `///` docs. Expected: T-010 passes. Check: `--name host-core-r3` (argv as T-008; docs by T-031).
+  Refs: FR-R03G1703-001, -003, -011.
+- [ ] T-R03G1703-012 (lead) Probe: `PO/CoreTests/PhotonOrchardProbeTests.swift` runs the candidate step per standard
+  shape until 20 acceptances or the shape's attempts and prints one `PROBE <band>` line (attempts, acceptances,
+  rejections by reason, repair rounds, leaves after repair, move range and median, solver work and certificate
+  sizes, trace-level builds, key images and key time, seconds); every draft that reaches the trace level is checked
+  walk = trace (four equalities per beam, no decoy or leaf cell on any path, `physicalJudge` of the hidden target
+  `.solved`); asserts only that every band accepts at least one candidate; `writeCurriculum` compiles the standard
+  manifest and writes `PO/Core/Resources/PhotonOrchardCurriculum.json` when `VC_WRITE_CURRICULUM` is set ("1" names
+  the module resource, as `InterferenceOrchardProbeTests.swift`), else does nothing. No wall-clock assertion. Seeds:
+  the standard seed through the shared filler. Check: `--name probe -- timeout 540 swift test --package-path
+  Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003, -004, SC-R03G1703-009.
+
+## Phase 5: User Story 2 — the same catalog everywhere (P1)
+
+- [ ] T-R03G1703-013 [P] [US2] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, resource
+  part: the digest of `load()` equals a pinned constant; while the pin reads "RECORD" a non-failing path prints
+  `PROBE curriculum-digest <value>` and passes (as InterferenceOrchardCurriculumTests.swift:794; not
+  `OrchardFixtures.checkPin`); the model's authored digest lines (po-001 begins `db83e4f68c9cafe60196` and ends
+  " 1 3"; po-082 ends " 7 3,2,5"); authored 1's "po-key" level (budget 60) fingerprint begins `090cc5f4917a1b90`;
+  band indices 0 … 4 (one parameterized case each): the fresh `compileBand` encodes equal to the resource's entries;
+  one fixed generated slot per band: `compileSlot` with the band's authored keys and the stored earlier slots'
+  geometry keys and "po-key" fingerprints as the seen set equals the stored entry field by field after `placed`
+  (except index, id, world, tier, palette, variety); `encoded()` → `decode` round trip byte-equal; compiling band
+  index 0 twice gives equal bytes; band index 0 of a manifest with seed + 1 changes at least one of its 18 generated
+  levels and keeps its 2 authored ones (SC-R03G1703-004, US2 scenario 2). Check: `--name host-core-r3` (argv as
+  T-008). Refs: FR-R03G1703-002, -010, SC-R03G1703-004.
+- [ ] T-R03G1703-014 [US2] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 2: `digest` through
+  `CurriculumText.catalogDigest` over id "photon-orchard" and lines `<fingerprint> <moveCount> <target.line>`;
+  `encoded()` and `decode` through `CurriculumDocument` (schema 1, the entry keys of spec Q8, seed as 16 lowercase
+  hex digits, `CanonicalJSON.encoder` plus one LF); `load()` from `Bundle.module` through
+  `CurriculumText.resourceData` and `decodeCatalog`; every decode refusal of spec clarify Q4 in its order
+  (`resource`, `schema(n)`, per entry checks 1 … 9 with the five Photon Orchard additions: level id other than
+  `levelID(prefix: "po", index:)`, a turn row naming a pinned prism (`level.pinned`), a turnable prism no beam's
+  `path` enters in `readout(level, target)`, a solution count other than 1, the `authored` flag and idea/note
+  presence; `isBoard` as the instance method `PhotonOrchardPuzzle(level:).isBoard(_:)`), then the entry count 100,
+  positions, bands, last `digest`. Expected: T-013 and T-022's decode cases pass. Check: `--name host-core-r3` (argv
+  as T-008; docs by T-031). Refs: FR-R03G1703-010.
+
+## Phase 6: User Story 3 — each orchard unique, reachable, proven and fair (P1)
+
+- [ ] T-R03G1703-015 [P] [US3] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, proof part:
+  - Counterexample 1 (`cxSpare`): `solved` with 6 solutions, target [3, 3] two turns away (p1 −1 twice), work 43,
+    certificate 36, contrast p1 +1 `unripe:0::0`; as a recipe with hidden target [3, 3, 2], `twin` gives [0, 3, 2]
+    and `generate`/`candidate` refuse `twin` before any start; carried on, `screen` gives [0, 3, 2], `repair`
+    returns nil and acceptance is `ambiguous`; with prism 1 also pinned, no trace level exists and the reason is
+    `twin`.
+  - Counterexample 2 (`cxStill`): 3 solutions, target +y two turns away (p0 −1 twice), work 7, certificate 6,
+    contrast p0 +1 `unripe:0::0`; as a recipe with hidden target +y the twin test passes, `screen` gives +x, `repair`
+    returns nil (every cell of the competitor's beam holds an object) and the candidate is `ambiguous` in every
+    band index 0 … 4.
+  - Counterexample 3 (`cxFlag`): solved, 1 solution, target −y, 3 turns p0 +1, work 7, certificate 6, contrast
+    p0 +1 `unripe:1::1`, `contradictsFlag`; acceptance `unverified`; the same level without the flag accepted with
+    moves 1 … 12 and slack 3 and `outOfBand` with band index 0's moves 1 … 2; `cxTight` at budget 2 `unverified`.
+  - `repair`'s nil paths: a competitor that is not a setting, no trace level, leaves already at `mostLeaves`, no free
+    unentered cell (cx-still); on a seeded draft whose screen returns a competitor (if the 20 per band hold one), the
+    appended leaf lies on the competitor's traced beam and the target's beams are unchanged.
+  - Key: every key image of authored 8 (3 × 3 × 3, 48 symmetries × 24 hue maps) built as a level keeps 1 solution;
+    `geometryKey` equal under a hue rotation, a hue reflection, a mirror, an axis swap and a relisting of objects of
+    5 catalog-like recipes; a change of one cell, shift, pinned flag or target direction changes it.
+  Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-004, -005, -006, -007, SC-R03G1703-003, -007.
+- [ ] T-R03G1703-016 [US3] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 2: `repair` (research D4:
+  first cell, walking the competitor's beams by `trace` on the trace level in emitter and path order, holding no
+  object and entered by no beam at the hidden target; cap `mostLeaves`), the repair loop through
+  `CurriculumRepair.repaired` with `maxRepairs` and the probe (target check: built → `targetFails`, other refusal →
+  `invalidLevel`; then `screen` → `settled` or `ambiguous(goal:solutions:)`), the competitor through
+  `CurriculumDraw.competitor`, `geometryKey` (spec clarify Q5, research D5: `CanonicalJSON.leastFingerprint` over
+  every (symmetry, s, r) image of {emitters, fruits, leaves, prisms, size} with rows sorted, cells through
+  `image(of:in:)`, directions through `image(of:)`, shifts s · δ mod 12; unwrapped with `??
+  CanonicalJSON.fingerprint(image 0)`, no force unwrap), the seen check on geometry key and "po-key" fingerprint at
+  budget 60, `checkAuthored` (twin, repaired with 0 rounds, the "po-key" level, acceptance with moves 1 … 12 and the
+  recipe's slack, idea, seen; refusals `recipe(index:reason:)`), `recipe(of:)`, `seenKeys(of:)`. Expected: T-015,
+  T-017 pass. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-007, -012.
+- [ ] T-R03G1703-017 [P] [US3] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`,
+  uniqueness part (one parameterized case per band): every level's solver result is `solved` with solution count 1,
+  a certificate that `PhotonOrchardReplay.verifyCertificate` re-checks to 1, a contrast and moves in its band's range
+  (authored: 1 … 12); `PhotonSolverFixtures.brute` (plain judgement over `OrchardFixtures.allSettings`) finds exactly
+  the stored target, which `physicalJudge` alone solves among the same settings; `PuzzleValidator.certify` of a
+  `PuzzleLevel<PhotonOrchardPuzzle>` with the stored turns, uniqueness `.goal` and `FairnessBudget(minLength: 1,
+  maxLength: max(moveCount, 3 · turnable + 4), maxBranching: 2 · turnable, nodeBudget: FairnessBudget.maxNodes)` is
+  `.valid` with `solvedStates == 1`, `shortest == moveCount` and `explored == settingCount`; `screen` and `twin` are
+  nil; the stored level's trace at its target ends every beam on a fruit holding its hue; 100 distinct "po-key"
+  fingerprints and geometry keys; authored 8 and its hue-rotated, hue-reflected, mirrored, axis-swapped, relisted and
+  all-five copies: one `geometryKey`, 7 pairwise different "po-key" `fingerprint`s, 1 solution and 6 moves each, and
+  each copy refused `.recipe(index:reason: "duplicate")` by `checkAuthored` with a seen set holding authored 8's keys
+  (`seenKeys(of:)`) (SC-R03G1703-003). Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-005, -006,
+  -007, SC-R03G1703-002, -003.
+
+## Phase 7: User Story 4 — an authored teaching sequence (P2)
+
+- [ ] T-R03G1703-018 [P] [US4] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, teaching
+  part: the first 2 entries of each band are the authored recipes in order with their ideas (`aim`, `wrap`, `tint`,
+  `pinned`, `pair`, `leaf`, `lift`, `bruise`, `trio`, `grove`) and the spec's notes verbatim; each authored entry's
+  moves (1, 2, 3, 3, 5, 5, 5, 6, 7, 7), budgets (5, 6, 7, 7, 8, 8, 8, 9, 9, 9), contrast (p0 +1 `unripe:0::0` except
+  authored 8 p1 +1 `unripe:0:1:` and authored 9 p1 +1 `unripe:0::0`), work (7 ×4, 13 ×3, 19 ×3) and certificate
+  size (6 ×4, 11 ×3, 16 ×3) equal the spec; for every level each idea it uses was introduced at or before its band
+  (SC-R03G1703-005); within each band the generated moves never decrease and the medians of the 18 generated levels
+  rise strictly from band index 0 to 4 (SC-R03G1703-006). Check: `--name host-core-r3` (argv as T-008). Refs:
+  FR-R03G1703-008, SC-R03G1703-005, -006.
+- [ ] T-R03G1703-019 [P] [US4] (agent B) Write `PO/Core/PhotonOrchardCurriculum+Authored.swift`: the internal static
+  `PhotonCurriculumManifest.standardAuthored` with the 10 recipes of the spec table in order (size; emitters as cell,
+  direction raw value, hue; prisms as cell, shift, target direction, pinned list; fruits; leaves; target and start
+  as `PhotonSetting`; slack = budget − moves: 4, 4, 4, 4, 3, 3, 3, 3, 2, 2), ideas in table order and the spec's 10
+  notes verbatim (each at most 80 characters); explicit types and plain initializer calls (no nested-closure
+  literals). `///` docs. Expected: T-018 passes and `checkAuthored` accepts all 10 with 0 repair rounds. Check:
+  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-008.
+- [ ] T-R03G1703-020 [P] [US4] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, ideas
+  part: one fixed level per idea gives exactly the ideas of spec §Ideas, the expected sets written out in the test
+  (`wrap` replayed from the level's start: authored 2; `tint` read at `witness.target`; `lift` only for a beam whose
+  cells change z: authored 7; `bruise` read from the contrast judgement: authored 8's `unripe:0:1:`; `trio` at 3
+  turnable prisms; `grove` at 3 emitters: authored 10); authored 8 (`bruise`) checked as band index 1's first
+  authored recipe is refused `.recipe(index: 2, reason: "untaught")` by `checkAuthored`. Check: `--name host-core-r3`
+  (argv as T-008). Refs: FR-R03G1703-008.
+- [ ] T-R03G1703-021 [US4] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 3: `ideas(_:witness:)` per spec
+  §Ideas and the contract; the `untaught` gate through `CurriculumIdeas.isTaught` with the introduction band indices
+  0, 0, 1, 1, 2, 2, 3, 3, 4, 4. Expected: T-020 passes. Check: `--name host-core-r3` (argv as T-008). Refs:
+  FR-R03G1703-008.
+
+## Phase 8: User Story 5 — refusals and reports (P2)
+
+- [ ] T-R03G1703-022 [P] [US5] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, refusal
+  part, each with reason code `r3-g17.curriculum` and the first bad value: manifest `id` not a slug, 4 shapes
+  (`shapes`), 9 recipes (`authored`), one shape per field (`name`, `sizes`, `emitters`, `bends`, `decoys`, `foliage`,
+  `turnable`, `mostLeaves`, `moves`, `slack`, `attempts`), and the recipe reasons with the contract's inputs:
+  authored 1 with start [3] → "start"; a leaf on a fruit's cell → "r3-g17.cells"; the cx-still recipe with start +x
+  and target +y → "r3-g17.startSolved"; authored 3 with a 3-entry target and with target [3, 0, 0, 5] → "target";
+  authored 3 with start [1, 1, 0, 5] → "pinned"; authored 1 with slack 11 → "slack"; idea nil → "idea"; a note of 81
+  characters → "note". The manifest whose authored index 0 is the cx-spare recipe compiles to `recipe(index: 0,
+  reason: "twin")` before any solve; the exhausted shape (Fixtures) at band index 0 of the standard manifest throws
+  `.exhausted(band: 0, level: 2, rejections:)` and returns no partial catalog; decode refusals: schema 2
+  (`schema(2)`), a changed digest (`digest`), an unknown idea, a turn row naming a pinned prism, direction 2, 99
+  entries, an entry out of position, a band other than index / 20, an `authored` flag out of place, a note on a
+  generated entry, a level id other than po-NNN, a turnable prism off every beam, a solution count 2, the cx-tight
+  level stored at budget 2, a flagged level, a world other than index / 10 + 1 (each a tampered copy with its digest
+  recomputed, `resource`); seeds 0 and `UInt64.max` compile band index 0. Check: `--name host-core-r3` (argv as
+  T-008). Refs: FR-R03G1703-003, -009, -012, SC-R03G1703-007.
+- [ ] T-R03G1703-023 [US5] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 3: the manifest
+  initializer's checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem` with the
+  11 single-field tests, `recipeProblem` with start, level, target, pinned, slack, idea, note). Expected: T-022's
+  manifest cases pass. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-003, -012.
+- [ ] T-R03G1703-024 [P] [US5] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, report
+  part: the rejection counts of a small-manifest band sum to the generated entries' `attempt` values; every key is
+  one of the named reasons of spec clarify Q2; the exhausted small band (Fixtures)
+  `compileBand` throws `.exhausted(band: 0, level: 2, rejections:)` with counts summing to 5 and keys within
+  {`blocked`, `sparse`}; the cross-band duplicate (research D9): an x-mirrored, hue-rotated (r = 5) copy of
+  authored index 2 with idea `trio` and its own note replaces authored index 8 in the small manifest; its
+  `geometryKey` equals the source's, its "po-key" fingerprint differs, it passes `checkAuthored` in band index 4
+  with 3 moves, and `compile` throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])` from `joinBands`
+  (mirroring InterferenceOrchardCompilerTests.swift's cross-band case). Check: `--name host-core-r3` (argv as
+  T-008). Refs: FR-R03G1703-007, -009, SC-R03G1703-007.
+
+## Phase 9: Integration — install, probe, tuning, resource and pin
+
+- [ ] T-R03G1703-025 (lead) Install the drafts of agents A and B beside the probe test; scan them for e-mail- or
+  UUID-shaped literals, absolute paths and denylisted names; build; fix compile errors in place (recorded in the task
+  line). Expected: exit 0. Check: `--name build -- timeout 540 swift build --package-path Packages/ExperiencesRound03
+  --build-tests`. Refs: FR-R03G1703-012.
+- [ ] T-R03G1703-026 (lead) Run the probe (T-012); record the per-band figures in research §Tuning. Expected: every
+  band accepts candidates; walk = trace on every draft. Check: `--name probe -- timeout 540 swift test
+  --package-path Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003,
+  SC-R03G1703-009.
+- [ ] T-R03G1703-027 (lead) Tuning: where a band is exhausted, a test case nears 30 s or the medians do not rise,
+  narrow the shape or change the attempt limit (never widen a range), update the spec band table and §Tuning, rerun
+  as `probe-r2`. Expected: no change needed, or each change recorded with its figure. Check: `--name probe-r2` (only
+  after a change; argv as T-026). Refs: FR-R03G1703-001, -003, SC-R03G1703-006.
+- [ ] T-R03G1703-028 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Photon Orchard test but
+  the suite that reads the resource passes. Check: `--name host-bootstrap -- timeout 540 swift test --package-path
+  Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests --skip PhotonOrchardCurriculumTests`. Refs:
+  FR-R03G1703-012.
+- [ ] T-R03G1703-029 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same
+  `PROBE curriculum-digest <value>` line (compared from the two logs) and exit 0; record the byte count (under 1 MB)
+  and the compile seconds in §Tuning. Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1 timeout 540 swift
+  test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests/writeCurriculum`; `--name
+  host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`;
+  `--name host-core-r2` (same argv). Refs: FR-R03G1703-002, -010, SC-R03G1703-004.
+- [ ] T-R03G1703-030 (lead) Pin the agreed digest in `PhotonOrchardCurriculumTests.swift` (replacing "RECORD"); run
+  `host-core-r3`; tick T-006 … T-030 on it (each tick read against `exit=0`); then commit 2: the resource,
+  `Package.swift`, the three source files, the three test files of the agents, the probe test, research §Tuning,
+  spec table changes (if any) and tasks.md, with explicit paths; push with the next batch. Check: `--name
+  host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`.
+  Refs: FR-R03G1703-010, SC-R03G1703-004.
+
+## Phase 10: Checks on the committed tree
+
+- [ ] T-R03G1703-031 (lead) Documentation of every public declaration of the game files (the `///` part of T-009,
+  T-011, T-014, T-016, T-019, T-021, T-023). Check: `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/PhotonOrchard/Core`. Refs: FR-R03G1703-012.
+- [ ] T-R03G1703-032 (lead) Every earlier curriculum digest unchanged by the new resources entry and files. Check:
+  `--name round03-curricula -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  CurriculumTests`. Refs: FR-R03G1703-012, SC-R03G1703-008.
+- [ ] T-R03G1703-033 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule).
+  Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
+  --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`
+  (`.build-typecheck/` is never committed). Refs: SC-R03G1703-008.
+
+## Phase 11: Platforms
+
+- [ ] T-R03G1703-034 Run the Photon Orchard package tests on both runtimes in parallel; the loaded digest equals the
+  pin on both. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+  --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardCoreTests
+  --result-name r03g1703-core-27`; `--name core-26` (`sim-26.5`, `r03g1703-core-26`). Refs: SC-R03G1703-004, -008.
+- [ ] T-R03G1703-035 Run the lift's tests on both runtimes in parallel (plan keeps them; precedent R03-G14-03).
+  Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme
+  VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/LatticeSymmetryTests
+  --result-name r03g1703-vc-27`; `--name vc-26` (`sim-26.5`, `r03g1703-vc-26`). Refs: FR-R03G1703-013,
+  SC-R03G1703-008.
+
+## Phase 12: CI
+
+- [ ] T-R03G1703-036 (lead) Group-c mirror with the new suites; each new suite at most 60 s ("Suite … passed after")
+  and no case at 30 s. The filter is copied verbatim from `.github/workflows/ci.yml` (`round03-host-tests`, group c)
+  at run time; today it names 15 games, `ColorVaults` and `PhotonOrchard` among them (plan table). Check: `--name
+  ci-mirror-c -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter>'`. If
+  it exceeds 459 s or a case reaches 30 s, the lead removes `PhotonOrchard` from group c's filter and appends it to
+  group d's with a dated `ci.yml` comment naming the seconds (a concurrent Color Vaults move is a separate commit),
+  then records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2` (group c's new filter), each
+  exit 0 under `timeout 540`. Refs: SC-R03G1703-008.
+- [ ] T-R03G1703-037 (lead) After pushing commit 1 and commit 2, read their `ci` runs with `gh run list` (`gh run
+  watch` only for a run already `in_progress`, never a queued one; never wait for CI); record each outcome and the
+  group duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
+  SC-R03G1703-008.
+
+## Phase 13: Reference regression and script tests
+
+- [ ] T-R03G1703-038 Run the seven-step reference regression for the VisualCore change in two chunks. Check: `--name
+  reference-1 -- python3 scripts/release_check.py --only reference-engine-xcframework
+  reference-build-projectm-ios-sim reference-clean`; `--name reference-2 -- python3 scripts/release_check.py --only
+  reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
+  projectm-reference-ios26`. Refs: SC-R03G1703-008.
+- [ ] T-R03G1703-039 Run the script tests alone in three parts (no other run-check, tick or agent write meanwhile).
+  Check: `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --
+  python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py
+  -k 'tool_tests_*'`. Refs: SC-R03G1703-008.
+
+## Phase 14: Documents
+
+- [ ] T-R03G1703-040 (lead) `docs/automatedtesting.md` (the Photon Orchard curriculum entry, the `LatticeSymmetry`
+  oracle and the lessons), `README.md` R03-G17 row, `Packages/` row and its date, research §Tuning complete. Check:
+  `--name docs -- python3 scripts/validate_docs.py`. Refs: SC-R03G1703-008.
+- [ ] T-R03G1703-041 (lead) Reconcile the text with the installed code: contract (every public declaration, the 7
+  baseline lines), data model, plan file table and research §Tuning match the sources; amendments recorded in this
+  file. Check: `--name documented-api-r2` (argv as T-031, only after a source change). Refs: FR-R03G1703-012.
+
+## Phase 15: Close
+
+- [ ] T-R03G1703-042 Run `/speckit-converge` and `/speckit-implement` (each through its skill) until nothing is
+  appended; every appended task is ticked only on an exit-0 run. Check: the checks the appended tasks name.
+- [ ] T-R03G1703-043 (lead) The catalog check last, then `seal --gate R03-G17-03` (never with a "RECORD" pin) and
+  `record --gate R03-G17-03 --result pass`, README totals. Check: `--name catalog -- python3
+  scripts/build_catalog.py --check`. Refs: SC-R03G1703-008.
+
+## Analyze amendments
+
+None yet; the analyze step records its findings here (A1 …), with the files each one changed.
+
+### Stale assumptions to verify before execution
+
+- The plan reads the sources at 6df995f81 (unchanged through 794b16b35); T-001 extends that to 582b8f44c over
+  `PhotonOrchard/`, `VisualCoreMath`, `VisualCoreSimulation` and `Package.swift` (checked 2026-12-25 at tasks time:
+  exit 0).
+- Line references checked at tasks time: `PhotonSolverFixtures.brute` (PhotonOrchardSolverTests.swift:367),
+  `OrchardFixtures.plainJudge` (PhotonOrchardTestFixtures.swift:317), `allSettings` (line 374), `checkPin` (line 49),
+  the RECORD print (InterferenceOrchardCurriculumTests.swift:794), `PhotonOrchardCore` in `Package.swift` (line 184).
+- The 382.0 s group-c figure is from R03-G18-02; Color Vaults' curriculum (R03-G16-03) and later gates may have
+  added group-c tests or moved a game: rerun `ci-mirror-c` before judging the move, and reread group c's filter.
+- The five small shapes fill within 300 attempts each, and band index 1 (5 × 3 × 1, one emitter, decoys 0 … 1) is
+  not short of keys; if one does not fill, change only the test manifest and keep the (size, emitter count) classes
+  disjoint.
+- The x-mirrored, hue-rotated copy of authored index 2 keeps 1 solution and 3 moves, passes `checkAuthored` in band
+  index 4, and `joinBands` reports `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`.
+- The key's 1,152 images per 3 × 3 × 3 level fit the 30 s case limit when every catalog level is keyed in one case;
+  if not, images are fingerprinted one at a time (research D5) before any split.
+- `certify` with `maxLength` max(moveCount, 3 · turnable + 4) explores exactly `settingCount` states within the
+  30 s case limit on all 100 levels.
+- Authored 8's six copies each have 6 moves (spec model); an axis swap on the ring of 6 may change move counts of
+  other levels, which the tests never compare.
+- `tick_task` commits the whole tree: T-006 … T-030 are ticked with explicit paths inside commit 2 (as 8e5e58387
+  carried tasks.md); `git status` is read before every tick.
+
+## Dependencies
+
+- T-001 → every agent brief. Agent C: T-002 → T-003 → T-004 → T-005 (commit 1) → T-006, T-007 → every A/B install.
+- Agent A: T-008 → T-009; T-015 → T-016; T-020 → T-021; T-024. Agent B: T-010 → T-011; T-013 → T-014; T-017;
+  T-018 → T-019; T-022 → T-023. A and B start after T-001 against the contract (C's API is fixed there).
+- T-009, T-011, T-012, T-014, T-016, T-019, T-021, T-023 → T-025 → T-026 → T-027 → T-028 → T-029 → T-030 (commit 2) →
+  T-031 … T-041 → T-042 → T-043.
+- Script tests run alone; the catalog check is the last command before seal.
+
+## Parallel execution
+
+- Agents A, B and C draft at the same time (disjoint files; up to three agents, one writer per file); the lead
+  writes the probe test once commit 1 is in.
+- `core-27`/`core-26` and `vc-27`/`vc-26` run as parallel pairs; `round03-curricula`, `type-check-scan` and
+  `ci-mirror-c` one at a time; the reference chunks and the script tests alone.
+- The next gate's Spec Kit steps may start while the platform and reference runs of this gate run.
+
+## Implementation strategy
+
+MVP: the lift (commit 1), then US1 (a compiled catalog of 100 orchards whose witnesses replay) once T-009, T-011
+and T-019 pass `host-core`; US3's proofs ride on the same compile; then the stored resource and pin (US2), teaching
+and refusals (US4, US5) in commit 2, platforms, CI, reference, documents and the close.
+
+## Requirement map
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G1703-001 | 008, 010, 011, 027 |
+| FR-R03G1703-002 | 008, 009, 013, 029 |
+| FR-R03G1703-003 | 011, 012, 022, 023, 026, 027 |
+| FR-R03G1703-004 | 008, 009, 012, 015 |
+| FR-R03G1703-005 | 008, 009, 010, 015, 017 |
+| FR-R03G1703-006 | 015, 017 |
+| FR-R03G1703-007 | 015, 016, 017, 024 |
+| FR-R03G1703-008 | 018, 019, 020, 021 |
+| FR-R03G1703-009 | 009, 022, 024 |
+| FR-R03G1703-010 | 006, 007, 009, 013, 014, 029, 030 |
+| FR-R03G1703-011 | 010, 011 |
+| FR-R03G1703-012 | 001, 009, 016, 022, 023, 025, 028, 031, 032, 041 |
+| FR-R03G1703-013 | 002, 003, 004, 005, 035 |
+| SC-R03G1703-001 | 010 |
+| SC-R03G1703-002 | 017 |
+| SC-R03G1703-003 | 015, 017 |
+| SC-R03G1703-004 | 007, 013, 029, 030, 034 |
+| SC-R03G1703-005 | 018 |
+| SC-R03G1703-006 | 018, 027 |
+| SC-R03G1703-007 | 015, 022, 024 |
+| SC-R03G1703-008 | 001, 005, 032, 033, 034, 035, 036, 037, 038, 039, 040, 043 |
+| SC-R03G1703-009 | 002, 004, 008, 012, 026 |
