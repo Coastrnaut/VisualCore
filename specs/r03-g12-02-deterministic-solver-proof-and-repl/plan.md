@@ -44,9 +44,10 @@ packed state code for memory (research S3).
   judgement.
 - **Memory budget:** the backtracking search holds one prefix (at most 35 Int) and the certificate (at most 65,536
   entries of at most 35 Int, about 18 MiB in the worst case, kilobytes at fixture sizes). The breadth-first step holds
-  per discovered state one dictionary entry (a 24-byte packed code and its index), one parent index and one move
-  index; at the legal limit of 1,000,000 states this is below 128 MB (clarify session), measured once on the host
-  over `nm-tall`'s 900,900 reachable states (research S4).
+  per discovered state the 24-byte packed code once, its 8-byte hash, two to four 4-byte slots of an open-addressing
+  table of indexes into the state list, an `Int32` parent and an `Int32` move index (amended at convergence: the
+  first draft's `[State: Int]` dictionary measured +233 MB). Measured once on the host over `nm-tall`'s 900,900
+  reachable states: +87.5 MB, about 97 MB at the legal limit of 1,000,000, below 128 MB (research S4, §Tuning).
 - **Constraints:** deterministic, no clock, no random source; no existing behaviour or pin changes.
 - **Scale/Scope:** 1 shared file with 1 test file and baseline lines, 2 game source files, 1 additive puzzle edit,
   2 game test files; README, the VisualCore README and the testing doc.

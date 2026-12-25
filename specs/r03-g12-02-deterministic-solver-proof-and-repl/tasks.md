@@ -222,3 +222,9 @@ Coverage:
 | SC-R03G1202-004, 005 | 008, 009 |
 | SC-R03G1202-006 | 010, 012 |
 | SC-R03G1202-009 | 003, 004 |
+
+## Phase 7: Convergence
+
+- [X] T-R03G1202-018 Amend plan.md §Technical context "Memory budget" to the built step (an `Int32` open-addressing
+  table of indexes into the state list with the stored hashes, `Int32` parents and move indexes; measured +87.5 MB
+  at 900,900 states, research §Tuning) per plan: memory budget (contradicts) — Verified 2026-12-25: plan.md Memory budget bullet now describes the built table and the measured +87.5 MB (memory-r2)
