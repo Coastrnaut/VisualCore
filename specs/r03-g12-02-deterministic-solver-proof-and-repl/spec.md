@@ -98,8 +98,8 @@ every platform.
   second copy is not written: the step goes into VisualCoreSimulation with `///` docs, API baseline lines and tests.
   Amethyst Escape keeps its sealed solver; its adoption is recorded for its next convergence gate, not done here.
 - Q: What are the results? → A: In this order: the backtracking search runs first over all arrangements. No solving
-  arrangement gives `unsolvable(work:certificate:)`. Otherwise the start's physical judgement is read: a solving
-  start gives `trivial` with 0 swaps. Otherwise the breadth-first search runs: a goal gives `solved`; an exhausted
+  arrangement gives `unsolvable(work:certificate:)`. Otherwise the breadth-first search runs; its first goal test is
+  the start, and a solving start gives `trivial` with 0 swaps. Otherwise a goal gives `solved`; an exhausted
   reachable set gives `stranded` (solutions exist but none is reachable by swaps, as on `nm-snake`), with the solution
   count, the reachable count, the work and the certificate. A budget that runs out in either search gives
   `undecided(work:)`, never a verdict on partial evidence.
@@ -142,6 +142,80 @@ every platform.
   level catalog, renderer fallback paths and D3 resource caps belong to R03-G12-03 … 08 and the device campaign; this
   feature is pure CPU logic with no stored state. Its resource bounds are the work budget, the certificate limit and
   the breadth-first search's memory (fixed at plan, measured on the host).
+
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` (`work`, `finished`, `solutionCount`, `refutation`;
+`maxVariables` 64), `RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`,
+`PuzzleContrast.first(_:from:reason:) -> (move:, reason:)?`, `PuzzleReplay.digest(from:actions:apply:fingerprint:)`
+and `replayed(_:moves:from:)`, `PuzzleValidator.certify(_:rules:) -> PuzzleCertificate` (counts only, no move list),
+`PuzzleRules` (`State: Hashable & Codable & Sendable`, `moves(in:)`, `apply(_:to:)`, `isSolved(_:)`) and
+`LevelWitness` (VisualCoreSimulation); and in `NeonMosaicRouteCore`: `NeonMosaicRouteWave.variables`, `domain`,
+`arrangement(_:values:) -> MosaicArrangement?`, `constraintCount`, `firstViolation(_:prefix:) -> Int?`,
+`violates(_:prefix:constraint:) -> Bool`, `physicalJudge(_:_:) -> MosaicJudgement` (`solved`, `forked(at:squares:)`,
+`stalled(at:covered:)`; `judge` adds `impossible` for a flagged level), `squareID(_:square:)`,
+`NeonMosaicRoutePuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)` through `judge`), `NeonMosaicRoutePlay(level:)`,
+`apply(_:) -> Result<Outcome, ActionRejected>` and `fingerprint`, and `NeonMosaicRouteAction.swap(first:second:tick:)`,
+`.undo`, `.redo`, `.restart`, `.commit`.
+
+- Q: What exactly is the lifted breadth-first step? → A: `PuzzleShortestPath.search(_ rules: R, from start:
+  R.State, budget: Int, isGoal: (R.State) -> Bool) throws(ShortestPathError) -> ShortestPathOutcome<R>` in
+  VisualCoreSimulation (names are proposals for the plan). The start is discovered and tested first; then states are
+  expanded in discovery order, each state's moves in `rules.moves(in:)` order, `apply` results that are nil or already
+  discovered are skipped, and every newly discovered state is tested at once (goal test on discovery). The outcome is
+  `found(moves:target:explored:)`, `exhausted(explored:)` (no goal in the reachable set) or `unfinished(explored:)`
+  (discovering one more state would exceed `budget`); `explored` counts discovered states, the start included. A
+  budget below 1 throws `.budget(n)` (reason code `vc.shortest.budget`). It holds no game rule and no judgement of its
+  own; `PuzzleValidator` and Amethyst Escape are unchanged.
+  - Rejected: extending `PuzzleValidator.certify` (sealed shape, counts by design, and its goal is `isSolved`, which
+    a flagged level never meets); a goal test on dequeue (same witness, more work: 163 instead of 93 states on the
+    fixture).
+- Q: How much memory may the breadth-first search use, and how are states kept? → A: The solver runs the lifted step
+  over an internal adapter puzzle whose state is a packed code of the arrangement (4 bits per open square, at most
+  36 squares, so three 64-bit words), with the same moves and `apply` as `NeonMosaicRoutePuzzle` delegated to the
+  wave's `swaps` and `swapped`; witness moves are the same `CellPair`s. Bound: the step keeps one dictionary entry
+  and one parent record per discovered state, so the largest legal search (1,000,000 states) stays below 128 MB; the
+  plan measures a full search of `nm-tall`'s 900,900 reachable states once on the host and records the figure
+  (measured, not asserted on CI).
+  - Rejected: `[Int]` arrangements as keys (about 300 bytes each, several hundred MB at the limit); a dense rank over
+    the multiset (a second lift into VisualCoreMath for no gain at these sizes).
+- Q: How does the solver call the shared search and checker? → A: `ProductSearch.run(domainSizes: Array(repeating:
+  domain(level).count, count: variables(level).count), budget: budget, keepLimit: 65_536, violated: { prefix in
+  firstViolation(level, prefix: prefix) }, onSolution: { _ in })`; the solution count is the outcome's
+  `solutionCount`. The checker passes `violates(level, prefix:, constraint:)` and `solves = arrangement(level, values:)
+  != nil && firstViolation(level, prefix: values) == nil`; a certificate whose domain sizes differ from the level's is
+  refused before any check. Movable squares are at most 35 (a 6 × 6 board less the pinned source), inside
+  `maxVariables` 64.
+- Q: How is the budget split between the two searches, and how is a trivial start found? → A: The backtracking search
+  gets the whole budget; the breadth-first step gets what is left (`budget − search work`). An unfinished first
+  search gives `undecided(work:)` with its work; an unfinished second gives `undecided` with the sum. The second
+  search always runs when solutions exist, and its first goal test is on the start, so a solving start gives
+  `trivial` with 0 swaps and 1 state (this is the "start's physical judgement" of the result order). Work in every
+  result is search nodes plus states.
+- Q: What are the public names and errors? → A: Mirroring R03-G11-02 (proposal): `NeonMosaicRouteSolver.solve(_:start:
+  budget:) throws(MosaicSolverError) -> MosaicSolverResult` with `defaultBudget` 4,000,000, `maxBudget` 100,000,000
+  and `certificateLimit` 65,536; `MosaicSolverError.budget(Int)` and `.start(String)`, reason code `r3-g12.solver`,
+  budget checked first; `MosaicSolverResult`: `solved(MosaicWitness)`, `trivial(MosaicWitness)`,
+  `stranded(solutionCount:reachable:work:certificate:)`, `unsolvable(work:certificate:)`, `undecided(work:)`;
+  `MosaicWitness` (`target`, `swaps`, `solutionCount`, `searchWork`, `states`, `contrast`, `certificate`,
+  `contradictsFlag`, with computed `swapCount`, `work` and `isUnique` = solution count 1) and
+  `MosaicContrast(swap: CellPair, judgement: MosaicJudgement)`; `NeonMosaicRouteReplay`: `digest(_:actions:)`,
+  `actions(for:)`, `verify(_:witness:)`, `verifyCertificate(_:_:) -> Int?` and `pipelineParts(_:)`.
+  `NeonMosaicRoutePuzzle.isBoard(_:)` holds exactly when the arrangement has one hue per open square, every pinned
+  square at its level hue, and the movable hues in `variables` order map into `domain` and give back the same
+  arrangement through `arrangement(level, values:)`.
+- Q: How is the replay digest formed, and which 20 actions are pinned? → A: `PuzzleReplay.digest(from:
+  NeonMosaicRoutePlay(level:), actions:, apply: { play, action in _ = play.apply(action) }, fingerprint: { $0
+  .fingerprint })`, SHA-256 lowercase hex. The pinned list on `r03-g12-fx-small` (budget 8, all nine hues distinct,
+  so `sameHue` is covered by the play's own tests): 1 swap r2c0–r2c1 (tick 1, accepted), 2 swap r0c0–r0c1 (pinned),
+  3 swap r0c2–r2c2 (not adjacent), 4 swap r9c9–r0c2 (unknown square), 5 swap r2c1–r2c2 at tick 4 (stale tick),
+  6 undo, 7 redo, 8 commit (failed, stalled), 9 restart, 10 swap r1c0–r2c0 (accepted), 11 undo, 12 … 15 the four
+  witness swaps, 16 undo, 17 redo, 18 commit (solved), 19 swap r2c0–r2c1 (level ended), 20 undo (level ended); ticks
+  rise by one per action except action 5. The digest is printed on the first run, pinned, and must agree on the
+  second run and both simulators.
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G12-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -279,7 +353,9 @@ and both simulators, and one changed action gives a different digest.
 - **FR-R03G1202-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
   `PuzzleValidator.certify` MUST agree with it on small unflagged levels (valid, shortest equal to the swap count).
 - **FR-R03G1202-013**: The breadth-first step MUST be the lifted, game-free VisualCoreSimulation step of decision 4
-  (proposal), with a goal predicate, a budget in discovered states and first-discovery parents.
+  (`PuzzleShortestPath`, clarify session; proposal), with a goal predicate, a budget in discovered states, goal test
+  on discovery and first-discovery parents, and the solver MUST keep its states as packed codes within the clarify
+  session's memory bound.
 
 ### Input schema (proposal)
 
