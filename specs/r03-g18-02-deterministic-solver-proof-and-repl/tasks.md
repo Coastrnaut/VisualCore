@@ -137,8 +137,8 @@
 - [X] T-R03G1802-011 Docs: the Wavefront Weaver solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning (including the measured host memory of the largest walk) and the R03-G18 row of `README.md`; then `--name
   docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: testing doc lesson, research Tuning (walk memory by arithmetic: 3,512 states, about 140 KB) and the README R03-G18 row written; docs exit=0
-- [ ] T-R03G1802-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1802-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-25: converge round 1 appended nothing (tasks.md unchanged); catalog exit=0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G18 is scheduled in the D1 → D3 campaign after the round lock.
