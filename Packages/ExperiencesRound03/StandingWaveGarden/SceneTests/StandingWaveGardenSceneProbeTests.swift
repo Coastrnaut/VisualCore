@@ -124,13 +124,6 @@ struct StandingWaveGardenSceneProbeTests {
         }
     }
 
-    /// An inline copy of research D0's span widened about its middle, used until `MinimumSpan` lands (T-004).
-    static func widened(low: Double, high: Double, minimumLength: Double) -> ClosedRange<Double> {
-        let c: Double = (low + high) / 2
-        let h: Double = max((high - low) / 2, minimumLength / 2)
-        return (c - h)...(c + h)
-    }
-
     static func expectClosed(_ mesh: Mesh, _ name: String) {
         let report: MeshReport = mesh.validate(requireClosed: true)
         #expect(report.problems.isEmpty && report.summary.isClosed, "\(name): \(report)")
@@ -158,10 +151,10 @@ struct StandingWaveGardenSceneProbeTests {
             let h: Double = Double(s % 2 == 0 ? 30 - s : -20 + s) / 32
             seeds.append(try Mesh.sphere(centre: Vec3(x, h, 0.30), radius: 0.05, segments: 6))
             seeds.append(try Mesh.capsule(from: Vec3(x, 0, 0.30), to: Vec3(x, h, 0.30), radius: 0.015, segments: 4))
-            let span: ClosedRange<Double> = Self.widened(low: 13.0 / 32, high: 13.0 / 32, minimumLength: 0.08)
+            let span: ClosedRange<Double> = MinimumSpan.widened(low: 13.0 / 32, high: 13.0 / 32, minimumLength: 0.08)
             sockets.append(try Mesh.capsule(from: Vec3(x, span.lowerBound, -0.30), to: Vec3(x, span.upperBound, -0.30),
                                             radius: 0.03, segments: 4))
-            let band: ClosedRange<Double> = Self.widened(low: 19.0 / 32, high: 26.0 / 32, minimumLength: 0.06)
+            let band: ClosedRange<Double> = MinimumSpan.widened(low: 19.0 / 32, high: 26.0 / 32, minimumLength: 0.06)
             let box: Mesh = try Mesh.bevelledBox(size: Vec3(0.12, band.upperBound - band.lowerBound, 0.06),
                                                  radius: 0.015, segments: 3)
             thorns.append(box.translated(by: Vec3(x, (band.lowerBound + band.upperBound) / 2,

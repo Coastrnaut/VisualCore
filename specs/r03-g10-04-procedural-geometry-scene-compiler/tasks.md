@@ -291,3 +291,9 @@ determinism, and US5 proves the picture through the GL path.
 - [X] T-R03G1004-030 Replace plan.md's "the 800-scene sweep inside the 30 s class limit" with the measured bound
   (host-scene, host-scene-a2, host-scene-r2: 38.7–40.0 s for the class on the host; 51–56 s on the simulators; CI
   group c 328 s locally, inside the 540 s run limit) per plan: test budget (contradicts) — Verified 2026-12-25: plan.md states the measured sweep time (host-scene 38.7 s, host-scene-a2 39.9 s, host-scene-r2 40.0 s; sim-27 56 s, sim-26 51 s) and the 540 s bound; docs-r3 exit 0
+
+## Phase 11: Convergence
+
+- [X] T-R03G1004-031 Replace the inline `widened` copy in
+  `StandingWaveGarden/SceneTests/StandingWaveGardenSceneProbeTests.swift` with `MinimumSpan.widened` (the probe was
+  written before the lift); its four PROBE rows must print unchanged per CLAUDE.md rule 13 and plan: reuse (unrequested) — Verified 2026-12-25: inline copy removed; probe-r2 exit 0, its 9 PROBE lines equal to probe's
