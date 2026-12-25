@@ -135,8 +135,8 @@
   `--name docs -- python3 scripts/validate_autocreator.py`. — Verified 2026-12-23: docs/automatedtesting.md R04-F02 entry and README row; R04-F02.docs-2 exit=0
 - [ ] T-R04F02-019 {device} After ImplementationLock-100: the requirement check and the probes on D1, D2 and D3. Their
   device values go into the device campaign (evidence ids: the DEV1/DEV2/DEV3 rows of the round).
-- [ ] T-R04F02-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run catalog, and
-  seal and record the gate, or block it on the owner's Developer Tools step while simulator tasks stay open.
+- [X] T-R04F02-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run catalog, and
+  seal and record the gate, or block it on the owner's Developer Tools step while simulator tasks stay open. — Verified 2026-12-24: converge found no gaps (nothing appended; T-019 stays a device task); catalog-2 exit 0 last
 
 ## Dependencies and parallel work
 
