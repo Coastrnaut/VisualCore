@@ -94,8 +94,9 @@ facts were checked read-only:
   - **Detail rows** (strip sides, sphere segments, capsule segments, bevel segments): tier 0: 12, 6, 4, 3; tier 1:
     10, 5, 3, 2; tier 2: 8, 4, 3, 2; tier 3: 6, 3, 2, 1.
   - **Estimate** for the largest level the rules allow (width 96, 4 adjustable walls of 8 allowed positions, 5 beds
-    of mode 6 adjustable, 12 seeds, 12 thorns) at tier 0: about 5,400 (wall marks) + 5,100 (mode marks) + 3,100
-    (seeds) + 2,400 (thorns) + 1,500 (membranes) + 1,100 (sockets) + 900 (end posts, ground line, walls) ≈ 19,500
+    at mode 6, three of them adjustable, inside the 1,000,000-setting cap; 12 seeds, 12 thorns) at tier 0: about
+    5,400 (wall marks) + 5,100 (mode marks) + 3,100 (seeds) + 2,400 (thorns) + 1,500 (membranes) + 1,100 (sockets) +
+    900 (end posts, ground line, walls) ≈ 19,500
     vertices, below tier 3's 52,428. The planning probe measures the curriculum's largest scene; the step-down exists
     for safety and is tested with a reduced budget.
 - Q: What exactly is recorded, and what is the digest? → A: the frame: width; per bed: bed, left, right, mode,
