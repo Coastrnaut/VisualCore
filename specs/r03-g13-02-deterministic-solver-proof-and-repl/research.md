@@ -15,7 +15,7 @@ Committed signatures read (no NEEDS CLARIFICATION remains in the plan):
 - SpectrumGardenCore (R03-G13-01): `SpectrumGardenLevel` (`lamps`, `lampHues`, `pinned`, `turnableLamps`,
   `startSetting`, `budget`, `certifiedImpossible`, `maxTurnable` 5; the initializer refuses a level with no turnable
   lamp, `arrangements`, and one whose start solves, `startSolved`); `SpectrumGardenLight.variables`, `domainSize` 12,
-  `setting(_:values:)`, `constraintCount` (internal, 2), `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)`,
+  `setting(_:values:)`, `constraintCount` (public, 2), `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)`,
   `judge`, `physicalJudge`, `turns`, `turned`, `bedID`, `bed(_:id:)`; `SpectrumGardenPuzzle(level:)` with `start`,
   `moves(in:)` (each turnable lamp +1 then −1), `apply` (nil for a non-lamp or pinned control), `isSolved` (on
   `judge`); `SpectrumGardenPlay(level:)`, `apply(_:) -> Result<Outcome, ActionRejected>` (levelEnded, staleTick,
