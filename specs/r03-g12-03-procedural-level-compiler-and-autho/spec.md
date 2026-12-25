@@ -381,8 +381,8 @@ the rejection counts; test the two shared steps on their own with game-free rule
   physical reading may still solve; the solver's own `trivial` covers it).
 - **A start the solver finds stranded, unsolvable or undecided:** rejected as `unsolvable` or `undecided` (only by a
   generator fault: the walk is a path back to the target).
-- **A solver target other than the hidden target:** rejected as `targetMismatch` through the shared summary
-  (impossible after the repair, which leaves one solution).
+- **A solver target other than the hidden target:** rejected as `targetFails`, the shared verdict's reason for a
+  summary whose target does not match (impossible after the repair, which leaves one solution).
 - **A swap count outside the band's range:** `outOfBand`; swaps plus slack above 60: `overBudget`.
 - **A candidate with no contrast:** rejected as `noContrast`.
 - **A candidate equal to an earlier level (fingerprint, or geometry key under every board symmetry, hue shift and
@@ -497,8 +497,8 @@ authored levels or earlier ones, except `bigBoard` on a 4 × 4 board without wal
 - **Manifest:** `id` (lowercase slug, "neon-mosaic-route"), `seed` (UInt64; the standard manifest uses
   0x0000c20858c7204b), `bands` (5 entries), `authored` (10 recipes).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), board sizes, wall counts, δ set, movable
-  range, extra-pin range, largest arrangement count, walk range, `swaps` (a range within 1 … 50, the archive's deepest
-  cap) and `slack` (0 … 10); the values are the table above.
+  range, extra-pin range, largest arrangement count, walk range, `moves` (the swap range, within 1 … 50, the
+  archive's deepest cap) and `slack` (0 … 10); the values are the table above.
 - **Authored level:** a fixed recipe (size, walls, δ, source, target hues, pins, start hues), an `idea` tag and a
   `note`.
 - **Catalog entry:** index, band, world, tier, authored flag, level, witness (target hues, swaps as pairs of square

@@ -179,5 +179,6 @@ itself first.
   digest pinned ("RECORD" first); resource equals a fresh compile per band (`VC_WRITE_CURRICULUM` writes it); another
   seed changes generated levels only; at least 6 manifest refusals; one exhausted band (attempts 1) with its index and
   counts; decode refusals (schema 2, digest, noncanonical level, bad swap row, bad world); seeds 0 and `UInt64.max`
-  accepted; a half-turned, reflected, hue-shifted and negated copy of a catalog level refused as `duplicate`.
+  accepted; a quarter-turned copy of a square-board catalog level and a half-turned, reflected, hue-shifted and
+  negated copy of a catalog level refused as `duplicate` (SC-R03G1203-003).
 - `NeonMosaicRouteProbeTests` (lead): research D8.
