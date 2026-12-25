@@ -134,10 +134,10 @@
   Packages/ExperiencesRound03/InterferenceOrchard`, confirm the CI round-three group filter names
   `InterferenceOrchard` (group c), run the CI mirror of that group (`--name ci-mirror-c`), and `--name api -- python3
   scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit 0; api exit 0 (6486 declarations, no baseline change); CI group c filter names InterferenceOrchard; ci-mirror-c exit 0 in 383 s (under 540 s, analyze U2: no split needed)
-- [ ] T-R03G1502-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1502-011 Docs: the Interference Orchard solver's lessons and commands in `docs/automatedtesting.md`,
-  research §Tuning and the R03-G15 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1502-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a-r2, -b-r2, -c-r2 exit 0 (the first a/b/c attempt used a wrong command, exit 5, no tests ran)
+- [X] T-R03G1502-011 Docs: the Interference Orchard solver's lessons and commands in `docs/automatedtesting.md`,
+  research §Tuning and the R03-G15 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md entry and Last updated line, research Tuning (timings, U1 confirmed, pinned digest), README R03-G15 row; docs check exit 0, validate_autocreator PASS
 - [ ] T-R03G1502-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 

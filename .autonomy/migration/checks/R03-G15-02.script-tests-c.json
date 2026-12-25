@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_*.py",
+    "-k",
+    "tool_tests_*"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p 'test_*.py' -k 'tool_tests_*'",
+  "elapsed_seconds": 0.072,
+  "exit_code": 5,
+  "finished": "2026-12-25T17:26:19+00:00",
+  "gate": "R03-G15-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-02.script-tests-c.log",
+  "log_sha256": "7199b56d1c3261f2070bf32ab61e652422871fd24f0b9f045cb198ddb04fb687",
+  "name": "script-tests-c",
+  "started": "2026-12-25T17:26:19+00:00",
+  "timed_out": false
+}
