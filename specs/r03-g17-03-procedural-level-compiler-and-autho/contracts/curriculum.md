@@ -6,7 +6,8 @@ characters. Everything here is a proposal until built; names of internal helpers
 without an analyze note. `LatticeSymmetry` is VisualCore API: `check_public_api.py --update` adds exactly the 7 lines
 listed below to `docs/api/visualcore-public-api.txt`. The game module `PhotonOrchardCore` is outside the VisualCore
 API baseline (`scripts/check_public_api.py` skips `Packages/Experiences*`), so its public declarations change no
-baseline; `documented-api` checks their `///` docs. Model files: `GridSymmetry.swift` (R03-G12-03) for the lift;
+baseline; `documented-decls` (`check_public_api.py --packages …/PhotonOrchard --update`) checks their `///` docs and
+`documented-api` their naming (analyze F2). Model files: `GridSymmetry.swift` (R03-G12-03) for the lift;
 `InterferenceOrchardCompiler.swift`, `InterferenceOrchardCurriculum.swift`,
 `InterferenceOrchardCurriculum+Authored.swift`, `InterferenceOrchardProbeTests.swift` and their tests (R03-G15-03) for
 the game files.
@@ -382,7 +383,10 @@ Rules:
   `lift`, `bruise`; `trio`, `grove`.
 - Internal, used by agent B's tests through `@testable`: `recipe(of:)` (a recipe from a stored entry: the level's
   lists, `target`, start = the level's directions, its idea, note and slack = budget − moveCount), `seenKeys(of:)`
-  (key and "po-key" fingerprint), `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `traceLevel`.
+  (key and "po-key" fingerprint), `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `traceLevel`,
+  `repaired(_:mostLeaves:)` (the recipe after the repair rounds through `CurriculumRepair.repaired` with `maxRepairs`
+  and the rounds made) and `probe` (one round's target check and screen: `settled` or `ambiguous(goal:solutions:)`),
+  as InterferenceOrchardCompiler.swift's `repaired` and `probe` (analyze F17).
 
 ## Tests
 

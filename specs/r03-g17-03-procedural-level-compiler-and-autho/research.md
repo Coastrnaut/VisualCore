@@ -3,7 +3,8 @@
 All facts were checked read-only at commit 6df995f81 (unchanged through 794b16b35 for the files this feature reads)
 and on the specify-time exact model of the committed R03-G17-01 rules and R03-G17-02 solver (lead scratchpad
 `g1703/`: `pobase.py`, `compiler.py`, `probe.py`, `rare.py`, `untaught.py`, `authored.py`, `catalog.py`, `cx.py`,
-`validate.py`, `clarify_probe.py`, `clarify_walk.py`; the rule model is `lead-scripts/g1702/model.py` and
+`validate.py`; `clarify_probe.py`, `clarify_walk.py` and their `.json` were clarify-step model runs whose files were not
+kept, so their figures are model output only (analyze F20); the rule model is `lead-scripts/g1702/model.py` and
 `solver.py`). Model figures are labelled as model; the Swift figures are recorded in §Tuning after the probe test runs.
 
 ## D1 — One shared lift: `LatticeSymmetry`

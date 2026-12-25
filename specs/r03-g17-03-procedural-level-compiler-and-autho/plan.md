@@ -184,8 +184,8 @@ VisualCoreMath ◄── VisualCoreMathTests (+ LatticeSymmetryTests)
 
 `Package.swift` gains `resources: [.copy("Resources/PhotonOrchardCurriculum.json")]` for `PhotonOrchardCore`
 (`Packages/ExperiencesRound03/Package.swift:184-187` declares the target with `path: "PhotonOrchard/Core"` and no
-resources today), as `InterferenceOrchardCore` at line 208. No product, target or test target is added;
-`PhotonOrchardCore` already depends on both VisualCore products. `LatticeSymmetryTests` join the existing
+resources today), as `InterferenceOrchardCore`'s `resources` line 209 (analyze F19). No product, target or test target
+is added; `PhotonOrchardCore` already depends on both VisualCore products. `LatticeSymmetryTests` join the existing
 `VisualCoreMathTests` target (`Packages/VisualCore/Tests/VisualCoreMathTests/`).
 
 ### XcodeGen
@@ -229,9 +229,11 @@ specs/r03-g17-03-procedural-level-compiler-and-autho/
 | `.github/workflows/ci.yml` | none expected; only the group-d move of spec clarify Q5 | lead |
 
 The interface between agents A, B and C is the contract ([contracts/curriculum.md](contracts/curriculum.md)): C's
-`LatticeSymmetry` is what A's geometry key calls; B's types (`PhotonRecipe`, `PhotonBandShape`, the manifest, the
-entry, the error, the catalog) are what A's compiler reads and returns; A's internal helpers that B's tests call
-through `@testable` (`recipe(of:)`, `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `walk`) are named there.
+`LatticeSymmetry` is what A's geometry key calls; B's types (`PhotonRecipe`, `PhotonBandShape`, the manifest, the entry,
+the error, the catalog) are what A's compiler reads and returns; A's internal helpers that B's tests call through
+`@testable` (`recipe(of:)`, `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `traceLevel`,
+`repaired`, `probe`; analyze F17, F18) are named there; A's test-side `PhotonCompilerFixtures` (small manifest,
+exhausted shape, cx recipe forms) is what B's tests reference (analyze F9).
 
 ## Fail-closed paths and numeric stability
 
@@ -275,15 +277,20 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 
 | Check | Command |
 |---|---|
-| `baseline` | `git diff --exit-code --stat 6df995f81 -- Packages/ExperiencesRound03/PhotonOrchard/Core Packages/VisualCore/Sources/VisualCoreMath` (before agents install) |
-| `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore` (the CI `host-tests` package, `LatticeSymmetryTests` included) |
-| `documented-api-math` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` |
-| `api` | `python3 scripts/check_public_api.py` (after `python3 scripts/check_public_api.py --update`; the diff of `docs/api/visualcore-public-api.txt` is the 7 `LatticeSymmetry` lines only) |
+| `baseline` | `git diff --exit-code --stat 582b8f44c -- Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation` (before agents install; 582b8f44c is equivalent to 6df995f81 for these paths, analyze F1/F14) |
+| `baseline-package` | `git diff --exit-code --stat a00a91376 -- Packages/ExperiencesRound03/Package.swift` (its only change since 582b8f44c is Color Vaults' `resources` hunk; analyze F1) |
+| `host-math` | optional diagnostic before `host-vc`: `timeout 540 swift test --package-path Packages/VisualCore --filter LatticeSymmetry` (analyze F12) |
+| `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore` (the CI `host-tests` package, `LatticeSymmetryTests` included; the tick evidence, analyze F12) |
+| `documented-api-math` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` (name check: public names used are named in a package README or feature contract; not `///`) |
+| `api` | `python3 scripts/check_public_api.py` (after `python3 scripts/check_public_api.py --update`; the diff of `docs/api/visualcore-public-api.txt` is the 7 `LatticeSymmetry` lines only; exits 1 on any `UNDOCUMENTED` line, so it proves the lift's `///` docs, analyze F2) |
+| `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (after installing agents A and B; analyze F11) |
 | `host-bootstrap` | diagnostic only, never sealing: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests --skip PhotonOrchardCurriculumTests` with the bootstrap `{}` resource |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests` |
+| `probe-r2` | argv as `probe`, only after a tuning change (analyze F11) |
 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests/writeCurriculum` |
-| `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests` (r1, r2 with the "RECORD" pin print the digest; r3 after pinning) |
-| `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard/Core` |
+| `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests` (r1, r2 with the "RECORD" pin print the digest; r3 after pinning; a failed run takes the next free `-rN`, analyze F6) |
+| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1703-po-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before commit 2; analyze F2, F13) |
+| `documented-api`, `documented-api-r2` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard/Core` (name check; `-r2` only after a source change at T-041; analyze F11) |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardCoreTests --result-name r03g1703-core-27` (then `sim-26.5`, `r03g1703-core-26`) |
 | `vc-27`, `vc-26` | precedent R03-G14-03: `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/LatticeSymmetryTests --result-name r03g1703-vc-27` (then `sim-26.5`, `r03g1703-vc-26`) |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged) |
@@ -296,12 +303,13 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `docs` | `python3 scripts/validate_docs.py` |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, before seal and record) |
 
-- **Order.** `baseline`; agent C's lift installed → `host-vc`, `documented-api-math`, `api` → commit 1 (lift, tests,
-  baseline). Agents A and B installed with the bootstrap `{}` resource and the `Package.swift` entry →
-  `host-bootstrap` (diagnostic) → `probe` → `resource-write` → `host-core`, `host-core-r2` (equal printed digests) →
-  pin → `host-core-r3` → `documented-api`, `type-check-scan` → commit 2 (sources, tests, resource, `Package.swift`,
-  pin) → `core-27`/`core-26` and `vc-27`/`vc-26` (parallel pairs) → `round03-curricula`, `ci-mirror-c` → reference
-  chunks and script tests alone → `docs` → `catalog` last.
+- **Order.** `baseline`, `baseline-package`; agent C's lift installed → (`host-math`) → `host-vc`,
+  `documented-api-math`, `api` → commit 1 (lift, tests, baseline). Agents A and B installed with the bootstrap `{}`
+  resource and the `Package.swift` entry → `build` → `host-bootstrap` (diagnostic) → `probe` → `resource-write` →
+  `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` → `documented-decls`, `documented-api`,
+  `type-check-scan` (working tree) → commit 2 (sources, tests, resource, `Package.swift`, pin) → `core-27`/`core-26` and
+  `vc-27`/`vc-26` (parallel pairs) → `round03-curricula`, `ci-mirror-c` → reference chunks and script tests alone →
+  `docs` → `catalog` last.
 - **CI group c (spec clarify Q5):** `PhotonOrchard` is in `round03-host-tests` group c, whose local mirror took 380.2 s
   at R03-G17-02 and 382.0 s at R03-G18-02 (`.autonomy/migration/checks/R03-G18-02.ci-mirror-c.json`, the latest);
   headroom 158 s under 540 s, shared with Color Vaults' curriculum (R03-G16-03, group c, not yet measured). Budget:

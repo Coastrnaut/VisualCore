@@ -284,7 +284,8 @@ pinned, fruits, leaves, cells, budget, `startSolved`, then `encoding` for noncan
 `CurriculumIdeas.firstTwin(_:target:key:)`; `CurriculumDocument.decodeCatalog(_:schema:as:build:digest:)`;
 `InterferenceOrchardCurriculum.decode` with its per-entry `StoredEntry.entry()`; and `.github/workflows/ci.yml`
 (`round03-host-tests` groups a … d). The specify-time model was rerun on a copy (`clarify_probe.py`, `clarify_walk.py`
-beside it; Python's generator seeded from 0x1703 ^ band, 300 attempts per band).
+beside it; `clarify_*` names here are model output with no file kept, analyze F20; Python's generator seeded from
+0x1703 ^ band, 300 attempts per band).
 
 - Q: What is the exact `LatticeSymmetry` API, its element order, its count per box and its test oracle? → A: A value
   type built only by the library, ordered by permutation then reversal mask.
