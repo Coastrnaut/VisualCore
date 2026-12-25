@@ -509,22 +509,22 @@
   Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
   --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`
   (`.build-typecheck/` is never committed). Refs: SC-R03G1803-008. — Verified 2026-12-25: type-check-scan exit=0, 0 expressions over 100 ms
-- [ ] T-R03G1803-030 (lead) Every earlier curriculum digest unchanged by the new resources entry and files; the new
+- [X] T-R03G1803-030 (lead) Every earlier curriculum digest unchanged by the new resources entry and files; the new
   suite included. Check: `--name round03-curricula -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter CurriculumTests`. Refs: FR-R03G1803-012, SC-R03G1803-008.
+  Packages/ExperiencesRound03 --filter CurriculumTests`. Refs: FR-R03G1803-012, SC-R03G1803-008. — Verified 2026-12-25: round03-curricula exit=0 (every curriculum suite passes with its pinned digest unchanged; Wavefront Weaver's 29 tests)
 
 ## Phase 10: Platforms
 
-- [ ] T-R03G1803-031 Run the Wavefront Weaver package tests on both runtimes in parallel; the loaded digest equals the
+- [X] T-R03G1803-031 Run the Wavefront Weaver package tests on both runtimes in parallel; the loaded digest equals the
   pin on both. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverCoreTests
   --result-name r03g1803-core-27`; `--name core-26` (`sim-26.5`, `r03g1803-core-26`). Before the tick, confirm a
   non-zero `WavefrontWeaverCurriculumTests` count in each log (a filter that matched no test also exits 0). Refs:
-  SC-R03G1803-004, -008.
+  SC-R03G1803-004, -008. — Verified 2026-12-25: core-27 and core-26 exit=0 (168 tests in 10 suites each; the loaded digest equals the pin)
 
 ## Phase 11: CI
 
-- [ ] T-R03G1803-032 (lead) Group-c mirror with the new suites; each new suite at most 60 s ("Suite … passed after")
+- [X] T-R03G1803-032 (lead) Group-c mirror with the new suites; each new suite at most 60 s ("Suite … passed after")
   and no case at 30 s. The filter is copied verbatim from `.github/workflows/ci.yml` (`round03-host-tests`, group c)
   at run time; today it names 14 games, `PhotonOrchard` and `WavefrontWeaver` among them (plan table). Rerun
   `ci-mirror-c` before judging. `ci.yml` own hunk only. Check: `--name ci-mirror-c -- timeout 540 swift test
@@ -533,7 +533,7 @@
   removes `WavefrontWeaver` from group c's filter and appends it to group d's (today `'SpectrumGarden|SurfaceSonata|
   InterferenceOrchard|PolarWaveglass'`) with a dated `ci.yml` comment naming the seconds (a concurrent Photon Orchard
   move is a separate commit), then records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2`
-  (group c's new filter), each exit 0 under `timeout 540`. Refs: SC-R03G1803-008.
+  (group c's new filter), each exit 0 under `timeout 540`. Refs: SC-R03G1803-008. — Verified 2026-12-25: ci-mirror-c exit=0 in 357.4 s (< 459 s; filter read from ci.yml); Wavefront Weaver suites at most 11.0 s (probe 11.0, curriculum and compiler below); no group move
 - [ ] T-R03G1803-033 (lead) After pushing the curriculum commit, read its `ci` run with `gh run list` (`gh run watch`
   only for a run already `in_progress`, never a queued one; never wait for CI); record the outcome and the group
   duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
