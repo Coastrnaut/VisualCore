@@ -57,10 +57,10 @@
 - [X] T-R03G1801-001 Baseline: record the last VisualCore host-full run (`R03-G17-01.baseline-host`, exit 0) against
   the last change of `Packages/VisualCore` with `git log` (the R03-G17-01 lifts); no baseline rerun on an unchanged
   source tree. — Verified 2026-12-23: R03-G17-01.baseline-host exit 0 at 02:56 after the last Packages/VisualCore change a9febd5df; no rerun
-- [ ] T-R03G1801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1801-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `WavefrontWeaverCore`, the target `WavefrontWeaverCore` (path `WavefrontWeaver/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `WavefrontWeaverCoreTests` (path `WavefrontWeaver/CoreTests`), with an
-  "R03-G18-01" comment. Proven by `host-core`.
+  "R03-G18-01" comment. Proven by `host-core`. — Verified 2026-12-24: Package.swift declares the WavefrontWeaverCore product (:76-77) and the Core and CoreTests targets (:170-179); host-core-r3 and core-27-r2/core-26-r2 built and ran them
 
 ## Phase 2: Foundational — the shared travel index (blocks every story)
 
@@ -287,3 +287,12 @@
 MVP is US1 plus the shared lift (a level that loads, round-trips and refuses bad data). Each later phase adds one file
 pair with its tests; pins are recorded only after two agreeing host runs; the gate is blocked, not failed, while the
 simulator checks wait on the owner's Developer Tools step.
+
+## Phase 8: Convergence
+
+- [X] T-R03G1801-023 Add a "locked repeated" case (`locked: [0, 0]`, refused with `.locked`) to the shape refusals in
+  `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverLevelTests.swift`, then run the host tests and
+  the core tests on iOS 27.2 and 26.5, per US1 AS2 and SC-R03G1801-002 (partial) — Verified 2026-12-24: 'locked repeated' case added to the shape refusals; host-core-r3, core-27-r2 (sim-27.2) and core-26-r2 (sim-26.5) exit 0, 67 tests in 5 suites each
+- [X] T-R03G1801-024 Tick T-R03G1801-002 on the evidence of `Packages/ExperiencesRound03/Package.swift` (product
+  `WavefrontWeaverCore` at :76-77, targets at :170-179) and the green host and simulator builds, per tasks: T-002
+  (partial) — Verified 2026-12-24: T-002 ticked on the Package.swift evidence

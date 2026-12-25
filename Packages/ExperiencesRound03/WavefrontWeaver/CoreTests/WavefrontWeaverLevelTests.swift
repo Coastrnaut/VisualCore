@@ -280,6 +280,7 @@ import VisualCoreSimulation
         add("anchored out of range", .anchored) { () throws(E) -> Level in try Self.base(anchored: [2]) }
         add("locked out of range", .locked) { () throws(E) -> Level in try Self.base(locked: [0, 2]) }
         add("locked unsorted", .locked) { () throws(E) -> Level in try Self.base(locked: [1, 0]) }
+        add("locked repeated", .locked) { () throws(E) -> Level in try Self.base(locked: [0, 0]) }
         add("every source anchored and locked", .locked) { () throws(E) -> Level in
             try Self.base(anchored: [0, 1], locked: [0, 1])
         }
