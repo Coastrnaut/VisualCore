@@ -51,7 +51,8 @@ Wave Garden, pass 2026-12-24). No change to the R03-G12-01/02 files.
 - **Project Type:** a pure-logic module inside the shared experience package of the one app (ADR-0009).
 - **Performance Goals:** measured, not asserted on CI. On the model (research §Tuning) the largest accepted level
   needed 71,561 search nodes and 20,784 states, and band 5 took 632 attempts; the Swift figures come from the probe
-  test. Each test class stays under 30 s by compiling one band per test case; loading the resource well under 1 s.
+  test. One band per test case; band 5 alone compiles in about 32 s on the host (debug), so the curriculum class takes
+  about 42 s (research §Tuning); loading the resource well under 1 s.
 - **Constraints:** deterministic; no clock, no system random source, no file input to the compiler; integers only;
   no change to existing behaviour (the R03-G12-01/02 pins and every earlier curriculum unchanged).
 - **Scale/Scope:** 2 new shared source files and 2 new shared test files; 3 new game source files (compiler,

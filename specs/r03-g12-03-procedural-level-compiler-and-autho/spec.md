@@ -576,7 +576,8 @@ Swift solver.
 1. **A route the wave cannot follow.** A 3 × 3 board without walls, δ 6, source 0, the snake route 0, 1, 2, 5, 4, 3,
    6, 7, 8, so the hues by square are 0, 6, 0, 6, 0, 6, 0, 6, 0 (every square pinned). The physical judgement is
    `forked` at square 0 between squares 1 and 3: both are unlit neighbours of hue 6 (route indices 1 and 5, period
-   2). A generator without the route rule would produce such targets; the rule refuses square 5 of the route.
+   2). A generator without the route rule would produce such targets; the rule refuses square 3 of the route (route
+   index 5), and already square 4 (route index 4: the snake also forks at square 1, between squares 2 and 4).
 2. **A target with two solutions that one pin repairs.** A 3 × 3 board without walls, δ 11, source 6, hues 2, 1, 8,
    3, 0, 9, 4, 11, 10, pinned squares 2 and 6. The search counts 2 solving arrangements (enumeration and the
    certificate check agree): the target and the competitor with hues 10, 9, 8, 11, 0, 1, 4, 3, 2. The first movable

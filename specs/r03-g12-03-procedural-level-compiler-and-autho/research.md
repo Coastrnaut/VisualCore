@@ -79,6 +79,10 @@
 - **Draw details are a proposal:** the Swift draws differ from Python's; the probe test measures the Swift attempts
   and medians (§Tuning) and may narrow the shapes in the order of clarify Q3.
 
+- **As built (2026-12-25):** a wall-count range above rows · columns − 2 is clamped; an empty range gives `noRoute`
+  without a draw; a route of length 1 is the source alone without a draw; a target the level initializer refuses is
+  `targetFails`.
+
 ## D3 — Uniqueness repair
 
 - **Decision:** `CurriculumRepair.repaired(recipe, maxRounds: 8, probe:, repair:)`. Probe: build the level with the
@@ -90,6 +94,10 @@
   target; on the model every repair needed one pin (counterexample 2: 2 solutions to 1, search nodes 30,745 to
   3,847).
 
+- **As built:** the repair keeps the start (the compiler repairs while start = target, before the walk); a `trivial`
+  probe without a certificate is `uncertified` even at count 1. Counterexample 2 pins square 0 as the spec says
+  (analyze F3 and F5 verified by `NeonMosaicRouteCompilerTests`).
+
 ## D4 — Geometry key
 
 - **Decision:** `CanonicalJSON.leastFingerprint` over the images of the key level (the level rebuilt with id
@@ -99,6 +107,8 @@
   8 · 12 · 2 = 192 images; the level itself is the first.
 - **Rationale:** the solving set is invariant under each map (spec clarification, exact symmetries); a key over the
   target makes levels that differ only by start one level (the second probe counted 176 band-1 duplicates).
+
+- **As built:** image k is symmetry k / 24, shift (k / 2) mod 12, negated when k is odd; image 0 is the key level.
 
 ## D5 — Seeds
 

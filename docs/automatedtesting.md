@@ -1103,6 +1103,23 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Lesson: a success criterion on the move medians across bands depends on the seed. The first seed tied bands 1
     and 2; trying a fixed family of seeds in order and keeping the first that passes (the rule written in research
     §Tuning) fixed it without touching a check. Choose the seed before the digest is pinned, never after.
+- **Board symmetries and a puzzle walk lifted; a twelfth stored curriculum** (R03-G12-03, 2026-12-25).
+  - `GridSymmetry` with `CellGrid.symmetries` and `CellGrid.image(of:under:)` (VisualCoreMath; `GridSymmetryTests`, 7
+    tests, `host-math`) and `PuzzleWalk.walk` (VisualCoreSimulation; `PuzzleWalkTests`, 8 tests, `host-walk`) were
+    written test-first by two agents; baseline +5 lines. A forced line (moves ±1) cannot test "never steps back":
+    once the step back is dropped each state has one move left, so the walk test runs on a ring of 5 instead.
+  - Neon Mosaic Route's compiler, curriculum, 10 authored recipes and probe: `NeonMosaicRouteCoreTests` grows to 151
+    tests in 10 suites, 38–63 s on the host (`host-core`, `host-core-r2`). The authored recipes were checked first on
+    the lead's Python model (one solving arrangement, the breadth-first distance, the certificate size).
+  - Sample before guessing: the first probe was stopped by its 540 s limit with no line printed (`print` is buffered
+    when the output is a pipe, so finished bands show nothing until the end). `sample` on the test helper showed every
+    search node recomputing the level's open squares, variables, domain and movable hues; an internal context built
+    once per solve (`MosaicSearchContext`) brought the probe to 29 s with every R03-G12-01/02 pin unchanged.
+  - `timeout` around `swift test` kills `swift-test` but not its `swiftpm-testing-helper`, which keeps a core busy as
+    an orphan: check `pgrep -fl swiftpm-testing-helper` after a stopped run and stop the helpers you started.
+  - The whole catalog compiles in about 38 s on the host, 32 s of them band 5 (mazes on 5 × 5 and 5 × 6 boards with up
+    to 73,102 search nodes), compiled once per suite; the resource (63,779 bytes, digest `18296361…`) was written by a
+    `VC_WRITE_CURRICULUM=<absolute path>` run and pinned after two agreeing host runs.
 - **The idea gate and twin search lifted; an eleventh stored curriculum** (R03-G11-03, 2026-12-25).
   - `CurriculumIdeas.isTaught` (the gate six compilers copied) and `CurriculumIdeas.firstTwin` (the first other
     setting with the target's observable key) moved into VisualCoreSimulation, test-first (`CurriculumIdeasTests`,

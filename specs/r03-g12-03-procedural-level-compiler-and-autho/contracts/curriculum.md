@@ -28,7 +28,7 @@ public struct MosaicBandShape: Sendable, Equatable {
     public let name: String                       // 1 … 32 characters
     public let sizes: [MosaicBoardSize]           // 1 … 4 sizes, each 2 … 6
     public let walls: ClosedRange<Int>            // within 0 … 34
-    public let deltas: [Int]                      // 1 … 11 values within 1 … 11, ascending
+    public let deltas: [Int]                      // 1 … 11 values within 1 … 11, strictly ascending
     public let movable: ClosedRange<Int>          // within 2 … 34
     public let extraPins: ClosedRange<Int>        // within 0 … 34
     public let arrangements: Int                  // 1 … 1,000,000
@@ -90,7 +90,9 @@ start other than the target ("start"), slack 0 … 10 ("slack"), an idea ("idea"
 ("note").
 
 Digest line: `<final level fingerprint> <swapCount> <target.line>`. Decode (`CurriculumDocument.decodeCatalog`):
-unreadable → `resource`, schema → `schema(n)`, malformed field or seed → `resource`; per entry a level that the
+A stored contrast row must be a swap the puzzle allows at the target, and its reason must equal the
+`physicalJudge` `canonicalText` of the swapped target (there is no judgement parser).
+Unreadable → `resource`, schema → `schema(n)`, malformed field or seed → `resource`; per entry a level that the
 Codable initializer refuses (noncanonical included), an unknown idea, a swap or contrast row that is not two square
 ids of the level (`NeonMosaicRouteWave.square(_:id:)`) forming an allowed swap, a contrast reason that is not a
 failing judgement's `canonicalText`, a swap count other than the rows' count, a target that is not a board of the
@@ -125,10 +127,22 @@ public enum NeonMosaicRouteCompiler {
 }
 ```
 
-Internal statics (tests use them through `@testable import`): `maxRepairs` 8, `routeSteps` 2,000, `keyID` "nm-key",
-`idPrefix` "nm", `solveBudget` 60, `repaired(_:shape:)` `-> Result<MosaicRecipe, CurriculumRejection>` (through
-`CurriculumRepair.repaired`), `domainVector(_:_:) -> [Int]?` (through `CurriculumDraw.indices`), `candidate`,
-`checkAuthored`, `compileDetailed`, `introduction(of:) -> Int`, `varietySpec`.
+Internal statics (tests use them through `@testable import`), as built: `maxRepairs` 8, `routeSteps` 2,000, `keyID`
+"nm-key", `idPrefix` "nm", `solveBudget` 60, `hueCount` 12; `keyLevel` (the recipe's or a level's target as the
+"nm-key" level); route helpers `period`, `refuses`, `shuffledNeighbours`, `drawRegion`; `repaired(_:shape:maxRounds:)`
+`-> Result<MosaicRecipe, CurriculumRejection>` (through `CurriculumRepair.repaired`), `probe`, `probeAnswer` (count 1
+with a certificate is settled, more is ambiguous, no certificate `uncertified`, `solved` from a target start
+`targetFails`, `stranded` and `unsolvable` `unsolvable`), `domainVector(_:_:) -> [Int]?` (through
+`CurriculumDraw.indices`); `accept(_:target:moves:slack:budget:)`; `image(_:symmetry:shift:negated:)` and `keyText`;
+`introduction(of:) -> Int`, `isTaught`; `Accepted` (recipe and witness), `candidate`, `checkAuthored`,
+`compileDetailed`, `finalEntries`, `rebudgeted`, `varietySpec` (scope "r03-g12").
+
+As built: `images` lists image k as symmetry k / 24 of `grid.symmetries`, shift (k / 2) mod 12, negated when k is
+odd (image 0 the key level). A route expansion is one square joining the path (the source included); neighbours are
+shuffled when a square joins. An entry's `work` is the witness's `searchWork` and `states` its `states`; the final
+level is not solved again (the solver reads neither id nor budget). `noContrast` cannot occur for an accepted
+candidate (one solution, a start other than the target: some swap from the target fails), and `uncertified` needs a
+certificate over 65,536 entries, so both are tested through `probeAnswer` and fixed solver results.
 
 Rules:
 
