@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G10-05: three more lifts proved by a program-source digest taken before adoption).
+Last updated: 2026-12-25 (R03-G12-02: a lifted breadth-first step, measured memory and a physical-goal solver).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1120,6 +1120,26 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     package directory, not the repository), then pinned after two agreeing host runs (`2a4f0f8a…`, 106,919 bytes).
   - One test was corrected after the first run: its hand-made image copies re-sorted the voids, while
     `SinewaveSculptorCompiler.images` maps voids in order; the geometry key agreed, only the fingerprint check failed.
+- **A fewest-swaps solver on a lifted breadth-first step** (R03-G12-02, 2026-12-25).
+  - Fewest swaps do not split by variable, so Neon Mosaic Route's solver runs `ProductSearch` over the movable tiles
+    (count and certificate) and then `PuzzleShortestPath.search`, a breadth-first step lifted into VisualCoreSimulation
+    (baseline +4 lines): the start tested first, the goal tested on discovery, the first shortest list in move order.
+    `PuzzleShortestPathTests` (8 tests, 0.02 s, `host-shortest`) compares it with a layer-by-layer reference on 200
+    graphs from a fixed generator at budget 1,000 and every budget 1 … 8, and enumerates every move list on small
+    graphs for the move order.
+  - Measure memory, do not assume it: the first draft kept a `[State: Int]` dictionary and an optional move per state,
+    and the opt-in run (`VC_MEASURE_MEMORY=1`, 50 s) over nm-tall's 900,900 arrangements raised the peak resident size
+    by 233 MB, over the 128 MB bound. An open-addressing table of `Int32` indexes into the state list, `Int32` parents
+    and move indexes, and moves re-listed from `moves(in:)` for the found path only brought it to +87.5 MB (about
+    97 bytes per state) with every outcome unchanged.
+  - The goal is the physical judgement, not `isSolved`: a level flagged impossible is never solved in play, so a
+    solver using the play judgement would hide a wrong flag. A solution that exists but cannot be reached by swaps is
+    its own verdict (`stranded`).
+  - `NeonMosaicRouteSolverTests` and `NeonMosaicRouteReplayTests` add 47 tests (`NeonMosaicRouteCoreTests`: 106 tests
+    in 7 suites, about 13 s). The 24 small `sx-*` levels, four counterexamples and every node count, certificate size,
+    state count and contrast came from a Python model before the first build, and all matched. The first run failed
+    only the RECORD pin and one test branch that assumed an unsolved play whenever the witness and the contrast exceed
+    the budget (a witness spending exactly the budget leaves the contrast refused and the commit solves).
 - **A loop solver on a lifted search-and-keep step** (R03-G11-02, 2026-12-25).
   - Seven round-three solvers composed the same body by hand: cost rows, `CheapestSolution`, `ProductSearch.run`
     recording each solution, then the steps of the best vector. It moved into VisualCoreSimulation as

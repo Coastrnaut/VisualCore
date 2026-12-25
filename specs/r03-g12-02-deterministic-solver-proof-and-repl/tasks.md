@@ -178,11 +178,11 @@
   confirm CI group c's filter already names `NeonMosaicRoute`, run the CI mirror of group c (`--name ci-mirror-c`). — Verified 2026-12-25: documented-api-mosaic and documented-api-sim exit 0; CI group c filter names NeonMosaicRoute; ci-mirror-c exit 0
 - [X] T-R03G1202-014 (lead) Run the VisualCore host baseline (`--name baseline-host -- swift test --package-path
   Packages/VisualCore`), never while another host chunk runs. — Verified 2026-12-25: baseline-host exit 0 (swift test --package-path Packages/VisualCore, run alone)
-- [ ] T-R03G1202-015 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1202-016 Docs: the Neon Mosaic Route solver and the lifted step's lessons and commands in
+- [X] T-R03G1202-015 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a, -b, -c exit 0 (each run alone)
+- [X] T-R03G1202-016 Docs: the Neon Mosaic Route solver and the lifted step's lessons and commands in
   `docs/automatedtesting.md`, the step in `Packages/VisualCore/README.md`, and the R03-G12 row of `README.md`; then
-  `--name docs -- python3 scripts/validate_docs.py`.
+  `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G12-02 entry and Last updated line, Packages/VisualCore/README.md PuzzleShortestPath, README R03-G12 row; docs exit 0
 - [ ] T-R03G1202-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
