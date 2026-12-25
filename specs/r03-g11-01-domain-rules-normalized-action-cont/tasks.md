@@ -38,10 +38,10 @@
 - [X] T-R03G1101-001 Baseline: record the last VisualCore host-full run (`R03-G10-01.baseline-host`, exit 0, finished
   21:29 UTC on 2026-12-22) against the last change of `Packages/VisualCore` with `git log` (482634f8f, before that
   run); no baseline rerun on an unchanged source tree. — Verified 2026-12-22: Packages/VisualCore last changed at 482634f8f (20:38 UTC) before R03-G10-01.baseline-host exit 0 (21:29 UTC) ran on its unchanged sources; no baseline rerun
-- [ ] T-R03G1101-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G1101-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `SinewaveSculptorCore`, the target `SinewaveSculptorCore` (path `SinewaveSculptor/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `SinewaveSculptorCoreTests` (path `SinewaveSculptor/CoreTests`), with
-  an "R03-G11-01" comment. Proven by `host-core`.
+  an "R03-G11-01" comment. Proven by `host-core`. — Verified 2026-12-24: Package.swift holds the SinewaveSculptorCore library product, target and test target (R03-G11-01 comment); host-core and host-core-2 exit 0
 
 ## Phase 2: Foundational — the shared box and cyclic order (blocks every story)
 
@@ -175,23 +175,23 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G1101-016 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
+- [X] T-R03G1101-016 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
   agreeing host runs, each equal to the Python prediction. Then, once `DevToolsSecurity -status` reports Developer
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
     SinewaveSculptorCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreMathTests/GridBox2Tests --only-testing VisualCoreMathTests/CyclicOrderTests`.
+    VisualCoreMathTests/GridBox2Tests --only-testing VisualCoreMathTests/CyclicOrderTests`. — Verified 2026-12-24: pins agree in host-core and host-core-2 (exit 0, no RECORD left); core-27, core-26, math-27, math-26 exit 0 (GridBox2Tests and CyclicOrderTests both ran)
 - [X] T-R03G1101-017 (lead) Add `SinewaveSculptor` to round-three group c (`PhasePrism|PolarWaveglass|
   StandingWaveGarden`) of the "ExperiencesRound03 host tests" matrix in `.github/workflows/ci.yml` (research S7) and
   run the covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
   --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor'` (split by suite if it would pass 540 s). — Verified 2026-12-22: ci.yml group c filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor'; R03-G11-01.ci-mirror exit 0 (210 tests in 17 suites passed in 28 s)
 - [X] T-R03G1101-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/SinewaveSculptor`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-22: R03-G11-01.documented-api exit 0 (every VisualCore API the consumer uses is documented)
-- [ ] T-R03G1101-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G1101-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`; reference-2 is a simulator run and waits on the owner step like T-016).
+  reference-2`; reference-2 is a simulator run and waits on the owner step like T-016). — Verified 2026-12-24: baseline-host exit 0; reference-1 exit 0; reference-2 exit 0 (4 steps)
 - [X] T-R03G1101-020 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
   and the README (the R03-G11 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: docs/automatedtesting.md entry and Last updated line, README R03-G11 row and package row; R03-G11-01.docs exit 0
 - [X] T-R03G1101-021 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`
