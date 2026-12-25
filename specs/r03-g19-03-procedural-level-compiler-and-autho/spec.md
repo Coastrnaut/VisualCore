@@ -254,8 +254,9 @@ adds no rule and no second search.
     follows Q2's draw order to the letter it predicts every line: pt-001's line is "98291b89a05141fc915f… 2 0|0",
     pt-003's (the first generated) "b8f4ddb3c1330a48f809… 1 0|0|0", pt-100's "202196f965333be243ad… 9
     1,2|0,1,2|1,2|0,1,2|1,2", and the catalog digest is
-    4ae3d2076839f49bfd51286c8ac67f273e3f31f5f0d1ad816d6248bbadfa6bc3 (model). A Swift digest that differs is a finding
-    for planning (a draw-order or model difference to trace), not a reason to change the catalog.
+    1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b (model, with band 3's "Most L" 0 of the clarify
+    session; 4ae3d207… at specify). A Swift digest that differs is a finding for planning (a draw-order or model
+    difference to trace, by the probe write path of the clarify session), not a reason to change the catalog.
   - RECORD rule: the digest pin reads "RECORD" until the `resource-write` run writes the resource and two host runs
     agree on its digest; while it reads "RECORD" a curriculum-test helper prints `PROBE curriculum-digest <value>` and
     does not fail (the shared `TimeglassFixtures.checkPin` records an Issue on "RECORD", so the digest does not use it);
@@ -263,6 +264,153 @@ adds no rule and no second search.
     feature is a model value from the start and goes through `TimeglassFixtures.checkPin`.
   - **Rejected:** pinning the model's digest before the Swift compiler runs; a digest over the stored bytes (the
     variety's JSON numbers would enter it).
+
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Five questions, each answered with the recommended option under the owner's standing delegation. The facts were read
+from the committed code at commit 1bc82161f (no Pendulum Timeglass, VisualCoreSimulation or `ci.yml` change since
+66b76c12f): `SeededRandom` (`Equatable`; `int(_ r: ClosedRange<Int>) -> Int` mutating, span = upper − lower + 1,
+limit = UInt64.max − UInt64.max % span, `next()` repeated while the value is at least the limit, result lower +
+value % span), `SeedDerivation.derive(_:index:)`, `PuzzleWalk.walk(_:from:steps:random:)` (per step the listed moves
+whose `apply` is non-nil and whose result is not the state before the last move, one `int(0 … count − 1)` per step,
+nil when a step keeps none), `CurriculumBandFiller.fillOne`, `CurriculumDocument.decoded(_:schema:)` and
+`decodeCatalog` (the document, then the game's build, then the digest), `PhotonOrchardCurriculum.decode` with its
+`StoredEntry.entry()` (the stored level object re-encoded with `CanonicalJSON` and read by the level's own decoder)
+and `checkPositions`, `PendulumTimeglassLevel.decode` (refuses bytes other than its canonical form),
+`PendulumTimeglassRun.moves` and `domainSizes`, and `.github/workflows/ci.yml` (`PendulumTimeglass` in
+`round03-host-tests` group c). The model was rerun beside the specify scripts: `clarify_seeds.py`,
+`clarify_band3.py`, `clarify_budget.py` and `clarify_draws.py` (outputs in the model directory). One answer changes
+generation (band 3's "Most L" 1 → 0, the second question); the model's `compiler.py` carries it, and `catalog.py`,
+`probe.py`, `validate.py`, `certify.py`, `firstdrafts.py`, `dup.py` and `cx.py` were rerun: the model digest is now
+1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b (specify: 4ae3d207…, its outputs kept as
+`specify-*` files); the authored recipes, first drafts, duplicate copies and counterexamples are unchanged.
+
+- Q: Is band 5's acceptance of about 3 % enough for 2,000 attempts per level, or must band 5 be reshaped or the
+  bound raised? → A: Kept: band 5's shape and 2,000 attempts per level in every band stay as specified; the margin
+  below is recorded, and the CI budget and its move procedure are unchanged.
+  - **Acceptance and tail.** The 1,000-attempt probe accepts 32 in band 5 (3.2 %); the catalog fills band 5's 18
+    slots in 354 attempts (5.1 %). A slot exhausts 2,000 attempts with probability (1 − p)^2,000: about 10^−28 in
+    band 5, about 10^−38 in band 3 (p = 4.3 % after the next answer) and below 10^−97 in bands 1, 2 and 4.
+  - **Worst slot.** The standard manifest needs at most 5, 33, 93, 31 and 51 attempts for any generated slot of
+    bands 1 … 5. Over 60 alternative manifest seeds `derive(S, index: 5000 + j)` the worst slot needs 16, 37, 138, 66
+    and 206 attempts, the whole catalog at most 1,833 (band 5 300 … 1,092) and 1.0 s on the model, and every seed
+    fills every band (`clarify_seeds.py`): the bound is 9.7 times the worst slot seen.
+  - **Time** (model × 13, the Photon Orchard factor of R03-G18-03's clarify; `clarify_budget.py`): the full compile
+    0.43 s → about 6 s (band 5 0.31 s → about 4 s, band 3 0.06 s → about 1 s); the CI probe test, each band from
+    `derive(0x1903 ^ band, k)` until 20 accepted (56, 128, 539, 213 and 546 attempts), 0.62 s → about 8 s (band 5
+    about 6 s); the whole-catalog proof about 10 s; with the compiler and decoder cases about 27 s of new tests. The
+    group-c mirror: 314.1 s (`R03-G17-03.ci-mirror-c`) + Wavefront Weaver's about 21 s + these about 27 s ≈ 362 s,
+    97 s under 459 s. A band-5 slot that used all 2,000 attempts would take about 22 s in Swift (0.83 s per 1,000
+    model attempts), still under the 30 s case limit; the standard manifest's worst takes 51.
+  - **Rejected:** raising the bound (no slot comes near it; FR-R03G1903-009's ceiling of 10,000 stays the shape
+    check); reshaping band 5 (narrower ticks, loops or amplitudes would change every band-5 line and the digest with
+    no failure seen; amplitudes 3 … 4 and loops above 5 were mostly `blocked`); lowering the bound (a manifest with
+    another seed would lose margin, and an unused bound costs nothing).
+- Q: Band 3 ("two-hands") ends 10 of its 18 generated levels with one free pendulum after a lock repair; keep that
+  with honest wording, or require two free pendulums after the repair? → A: Require two: band 3's "Most L" is 0
+  (specify: 1), so no band-3 repair locks a pendulum, and a competitor with the hidden synchronizing tick is
+  `ambiguous` there. This narrows the shape (allowed after specify) and changes generation and the model digest.
+  - **Why.** With "Most L" 1 a band-3 level with a lock has a band-2 shape (one free and one locked pendulum):
+    10 of 18 lacked `duet`, pt-048 used no band-3 idea at all (hold, lock), and under 1 of 60 alternative manifest
+    seeds (`derive(S, index: 5024)`) a band-3 lock repair reproduced a band-2 level's geometry key (pt-040 and
+    pt-045), so `joinBands` refused the whole compilation (`clarify_seeds-v1.json`). With "Most L" 0 every band-3
+    level has two free pendulums (`duet` on 18 of 18, `window` on 13), the keys of bands 2 and 3 differ by their
+    locked flags, and 0 of 60 seeds fail.
+  - **Cost** (`clarify_band3.py`, `probe.py`, `catalog.py`): band-3 probe acceptance 120 → 43 in 1,000 (12.0 % →
+    4.3 %; ambiguous 604, clash 329, outOfBand 24; moves 3: 29, 4: 9, 5: 5; repair rounds 0: 25, 1: 17, 2: 1;
+    attempts to 20: 162 → 539); the catalog's band 3 needs 427 attempts (specify: 147); 13 of the 100 digest lines
+    change (pt-044, pt-045, pt-047 … pt-051, pt-053, pt-054, pt-056 … pt-059; the 8 band-3 levels that had two free
+    pendulums are kept); bands 1, 2, 4 and 5 are unchanged; digest 4ae3d207… → 1a6bfd92…; `validate.py` 100 of 100,
+    `certify.py` 100 of 100 (explored states at most 7, 16, 163, 382 and 27,824, unchanged).
+  - Bands 4 and 5 keep their lock repairs: their pendulums stay three or four (the "three shadows" of band 4 count
+    pendulums, not free ones). A band-4/5 key collision stays possible in principle (band 5's three-pendulum levels
+    at loop 4); none occurred in 61 manifests, and `joinBands` still refuses one.
+  - **Rejected:** keeping "Most L" 1 with honest wording (truthful, but band 3 would teach band-2 levels under a
+    band-3 name, and one manifest in 60 fails to compile); a lock only when two free pendulums remain (band 3 has two
+    pendulums, so it equals "Most L" 0); a seen set across bands in the filler (a change to the shared
+    `CurriculumBandFiller`, and the band-2-shaped levels would remain).
+- Q: Which success criteria still name test oracles, reason codes or runtimes, and how do they read as outcomes?
+  → A: SC-R03G1903-003, 007, 008 and 009 are restated as outcomes a player or curriculum author observes, their
+  counts kept; every oracle, reason code, tool and runtime moves to "Evidence oracles" beside the criteria (SC-001,
+  002, 004, 005 and 006 already read as outcomes).
+  - SC-003: no level is a mirrored or relisted copy of another, and authored 7's three copies are refused as
+    repeats in its own band and as teaching too early in band 3. SC-007: every bad manifest, authored recipe,
+    unfillable band and tampered stored catalog fails closed with a report naming the first bad value or the band
+    and its rejection counts. SC-008: the curriculum changes no earlier behaviour (rules, solver, replays, shared
+    API, reference images) and its checks run on every change within the CI time budget. SC-009: the positions the
+    compiler drafts are the positions the game runs, and every accepted level still synchronizes at its drafted
+    tick and is reached from its start by the witness.
+  - **Terminology** (archive wording against the committed rules; used in the criteria and in "Assumptions"):
+    "held for 5 fixed ticks" is not a rule: a timeglass synchronizes at the first tick inside its window at which
+    every bob stands on its mark (R03-G19-01). "Three shadows" names band 4 and authored 7 (`trio`: three or more
+    pendulums), not every level: band 1 has one pendulum, bands 2 and 3 two, band 4 three, band 5 three or four.
+    "Snapshot every 120 ticks" is the horizon of at most 120 ticks, whose whole run one `readoutHash` covers; there
+    is no periodic snapshot (the catalog's horizons are at most 12).
+  - **Rejected:** keeping the oracle names in the criteria (the checklist item "technology-agnostic" would be
+    ticked on a reading, not on the text); dropping the counts (the criteria would no longer be measurable).
+- Q: Which exact draw order does the catalog digest depend on, and how is the Swift port checked against the
+  model? → A: The sequence below is normative for Q2; the port is checked by the five first-draft pins with their
+  draw counts, and the resource-write run compares its digest and every digest line with the model's.
+  - **Draws of one attempt**, each one `SeededRandom.int(_:)` call, one draw even when the range or list holds one
+    value (from `compiler.py` `draft` and `finish`):
+    1. the pattern index `int(0 … patterns − 1)`; 2. the loop index `int(0 … loops − 1)`; 3. T `int(ticks)`;
+    4. per pendulum k in index order: A `int(amplitudes)`; for k = 0 the margin `int(margin)`, else the overlap
+       `int(overlap)`; the offset index `int(0 … offsets − 1)` (`blocked` before this draw when the list is empty);
+       the direction index `int(0 … directions − 1)` (one or two entries);
+    5. the right margin `int(margin)` (`blocked` after it when the width exceeds 24);
+    6. per pendulum in index order: a locked one `int(0 … 1)` per slot ascending, a free one its class `int(0 … 3)`;
+    7. no draw for the clash test and the marks (`clash` ends the attempt here);
+    8. `int(before)`, then `int(after)` (bands 1 and 2 draw them from 0 … 0);
+    9. no draw in the probe and the repair, every round included;
+    10. the walk length `int(walk)`, then one `int(0 … kept − 1)` per walk step (`PuzzleWalk.walk`);
+    11. no draw in the level build, the solve, acceptance, the idea gate, the key or the duplicate check.
+    A full draft takes 3 + 4 · pendulums + 1 + (free pendulums + loop · locked pendulums) + 2 draws (a `clash` 2
+    fewer), and an attempt that reaches the walk adds 1 + the walk length (model: band 1 11 and 13, band 5 30 and
+    40; `clarify_draws.json` lists every draw's range and value for the five first drafts).
+  - **Orders read without drawing:** domain vectors and certificate solutions in `PendulumTimeglassRun.domainSizes`
+    order (free pendulums ascending, slots ascending, 0 unheld before 1 held; odometer order, the last slot
+    fastest), the competitor the first solution other than the hidden vector; walk moves in
+    `PendulumTimeglassRun.moves` order (free pendulums ascending, slots ascending); seeds the filler's (level seed
+    `derive(S, index: 20 · band + position)`, band 0-based; attempt k `SeededRandom(seed: derive(levelSeed, index:
+    k))`); generated levels sorted by (moves, "pt-key" fingerprint at budget 40 as lowercase hex text).
+  - **Draw counts are `next()` counts.** Every `int` call of the 5,000 probe attempts consumed exactly one `next()`
+    (100,426 of 100,426, `clarify_draws.py`; the spans are at most 12, so a repeat has probability below 2^−60). The
+    compiler tests check a draft's draw count n by comparing its generator with a fresh `SeededRandom` of the same
+    seed advanced n `next()` calls (`SeededRandom` is `Equatable`).
+  - **Port check.** The five first-draft pins ("Model predictions": draft draws 11, 16, 16, 21 and 30, attempt
+    draws 13, 16, 16, 21 and 40, verdicts accepted, clash, ambiguous, clash and accepted) depend only on
+    `SeededRandom` and the steps above; a mismatch is traced to its first differing draw and the port or the model
+    is corrected by the spec text, never re-pinned untraced.
+  - **Probe write path.** Under `VC_WRITE_CURRICULUM=1` the `writeCurriculum` case of `PendulumTimeglassProbeTests`
+    compiles the whole catalog, writes the resource and prints `PROBE curriculum-digest <value>`, then `PROBE
+    curriculum-model-digest equal` or `PROBE curriculum-model-digest differ` (against the model digest 1a6bfd92…, a
+    constant of the test file labelled a model expectation; never a pin, never failing), then one `PROBE
+    curriculum-line <index> <line>` per entry (index 0 … 99; the line exactly "<fingerprint> <moveCount> <target
+    line>" of Q9). On `differ` the lead runs, in the model directory, `grep '^PROBE curriculum-line ' <log> | cut
+    -d' ' -f4- | diff - <(tail -n +2 digest-lines.txt)` (the file's first line is the catalog id); the first
+    differing line names the entry (band index / 20, its stored slot and attempt), and the first-draft pins and
+    `clarify_draws.json` locate the draw. A difference is a planning finding, not a reason to change the catalog;
+    the stored pin follows the RECORD rule of Q9. Without the variable the case returns at once.
+  - **Rejected:** counting draws through a wrapper generator (a second random source beside `SeededRandom`);
+    leaving the draw-free steps unstated (a port could add a draw in the probe or the repair and shift every later
+    attempt); pinning the model digest as the stored digest before the Swift run (the RECORD rule).
+- Q: Which refusals does the stored-catalog decoder make, in which order, and which tamper reaches each? → A:
+  Seventeen refusals D1 … D17 in the order of "Stored catalog refusals" (the Photon Orchard order with the six
+  Pendulum Timeglass checks P1 … P6 inside it), each a `TimeglassCurriculumError` with reason code
+  `r3-g19.curriculum`, `resource` except D2 `schema(n)` and D17 `digest`; the first failing check decides. Each has
+  at least one named tamper of a copy of the stored catalog (30 in all) with its digest recomputed (D17 excepted),
+  and the decoder tests expect its case; P1 … P6 are among them, as SC-R03G1903-007 requires.
+  - Document (D1 … D4): unreadable bytes, another schema, a missing or mistyped field (P6: `contrast`), a
+    noncanonical seed. Per entry in stored order (D5 … D13): the level and its id, the idea, the move rows (P1), the
+    move count, board and synchronizing target (P2), the rows as the exact difference (P3), the contrast (P4), the
+    counts (P5), the witness replay within the budget, the world and tier. Catalog (D14 … D17): the entry count, the
+    index and band, the authored flag with idea and note, the digest.
+  - Correction of the specify text: the stored level object is re-encoded with `CanonicalJSON` before
+    `PendulumTimeglassLevel.decode` reads it, so spacing or key order in the file never reaches the level decoder;
+    its "noncanonical" refusal is reached by an extra key in the level object.
+  - **Rejected:** re-solving or re-certifying at load (solver work at launch; the tests do it); checking the digest
+    before the entries (a tampered entry whose digest was recomputed must still be refused by its own check); an
+    optional contrast (acceptance refuses `noContrast`, so every compiled entry has one).
 
 ### Lessons applied up front (from R03-G14-03 … R03-G18-03)
 
@@ -281,12 +429,12 @@ adds no rule and no second search.
 - **The probe prints what tasks promise.** The probe test prints per band attempts, accepted, rejections by reason,
   moves, repair rounds, work and certificate maxima, and seconds (`PROBE …` lines), never asserting a time.
 - **CI group c budget.** `PendulumTimeglass` is in `round03-host-tests` group c; the latest local group-c mirror took
-  314.1 s (`R03-G17-03.ci-mirror-c`, Pendulum Timeglass's 108 rule and solver tests included, its slowest suite 18.4
-  s), before Wavefront Weaver's curriculum suites (R03-G18-03, about 21 s estimated) are counted. Pendulum Timeglass
-  stays in group c (about 25 s of new tests estimated, the mirror about 360 s). Each new suite stays at most 60 s in
-  the mirror log; only the probe's write path compiles the whole catalog; each band is recompiled once per process;
-  the CI probe test stops each band at 20 accepted; no test case reaches 30 s; past 459 s the game moves to group d by
-  the R03-G17-03 procedure.
+  314.1 s (`R03-G17-03.ci-mirror-c`, Pendulum Timeglass's 108 rule and solver tests included, its slowest suite 18.4 s),
+  before Wavefront Weaver's curriculum suites (R03-G18-03, about 21 s estimated) are counted. Pendulum Timeglass stays
+  in group c (clarify: about 27 s of new tests estimated, the mirror about 362 s). Each new suite stays at most 60 s in
+  the mirror log; only the probe's write path compiles the whole catalog; each band is recompiled once per process; the
+  CI probe test stops each band at 20 accepted; no test case reaches 30 s; past 459 s the game moves to group d by the
+  R03-G17-03 procedure.
 - **No wall-clock assertions** (CI runners are about 3 times slower); time is printed (`PROBE …`), never asserted.
 - **Type checking.** Test data built by loops or typed array literals, never nested-closure literals; plain `catch` on
   typed throws (a `catch let e as T` crashed CI's compiler).
@@ -461,7 +609,7 @@ the rejection counts.
 ### Edge Cases
 
 - **A walk that returns to a synchronizing schedule** (the hidden one or another): the level refuses its start
-  (`startSolved`), counted as `invalidLevel` (model: 11 in the catalog compilation, 63 in 5,000 probe attempts; the
+  (`startSolved`), counted as `invalidLevel` (model: 9 in the catalog compilation, 46 in 5,000 probe attempts; the
   first in the catalog sequence is level index 31, attempt 1, a 4-step walk p1 s2, p1 s1, p1 s2, p1 s1).
 - **A walk that toggles one entry twice** (the walk excludes only the schedule before the last toggle): fewer moves
   than steps; below the band's range it is `outOfBand` (counterexample 3).
@@ -476,7 +624,7 @@ the rejection counts.
 - **Synchronizing schedules exist but none is reachable:** impossible (fact "Reachability is by construction"); the
   solver has no `stranded` result.
 - **A competitor with the same synchronizing tick and no free pendulum left to lock** (counterexample 1), or a band
-  whose "Most locked" is reached: rejected as `ambiguous`.
+  whose "Most locked" is reached (band 3 at once: its "Most L" is 0): rejected as `ambiguous`.
 - **A candidate whose certificate would exceed 65,536 entries:** cannot occur (at most 15 binary variables: 3 free
   pendulums on a loop of 5, so at most 65,535 refutation entries; the model catalog's largest has 404);
   `uncertified` stays a guarded reason, and uniqueness is never accepted without a certificate.
@@ -577,15 +725,18 @@ Patterns: one letter per pendulum, `f` free, `l` locked. "T" is the synchronizin
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | first-swing | f | 2, 3 | 1–2 | — | 0–2 | 3–10 | 0 | 0 | 1–2 | 1–2 | 4 | 0 | 4–8 | hold, release |
 | 2 | held-neighbour | fl, lf | 3, 4 | 1–2 | 1–2 | 0–1 | 4–12 | 0 | 0 | 2–4 | 2–4 | 4 | 1 | 8–16 | + lock, dodge |
-| 3 | two-hands | ff | 3, 4 | 1–2 | 1–2 | 0–1 | 4–10 | 0–1 | 0–1 | 3–5 | 3–5 | 3 | 1 | 8–256 | + duet, window |
+| 3 | two-hands | ff | 3, 4 | 1–2 | 1–2 | 0–1 | 4–10 | 0–1 | 0–1 | 3–5 | 3–5 | 3 | 0 | 64–256 | + duet, window |
 | 4 | three-shadows | fff, ffl, flf, lff | 3, 4 | 2–3 | 1–2 | 0–1 | 4–10 | 0–1 | 0–1 | 4–7 | 4–7 | 3 | 2 | 8–4,096 | + trio, reach |
 | 5 | full-timeglass | fff, fffl, fflf, flff, lfff | 4, 5 | 2–3 | 1–2 | 0–1 | 5–9 | 0–1 | 0–1 | 6–9 | 6–9 | 2 | 2 | 256–32,768 | + quartet, cycle |
 
 Attempts: 2,000 per level in every band of the standard manifest (within the bound 1 … 10,000; the lead may change
-them after the `probe` check, never the ranges above). Every T is at least the largest loop of its band, so every
-slot acts before the synchronizing tick.
+them after the `probe` check, never the ranges above). Margin (clarify): the worst generated slot needs 51 attempts
+in the standard manifest and 206 over 60 alternative manifest seeds, and a band-5 slot exhausts 2,000 with
+probability about 10^−28. Every T is at least the largest loop of its band, so every slot acts before the
+synchronizing tick. Band 3's "Most L" is 0 (clarify; specify: 1): its repairs only narrow the window, so every
+band-3 level keeps two free pendulums.
 
-Grounding (specify-time probe on the exact model, `probe.py`, 1,000 attempts per band from
+Grounding (probe on the exact model, rerun at clarify with band 3's "Most L" 0, `probe.py`, 1,000 attempts per band from
 `SeededRandom(derive(0x1903 ^ band, k))`, no seen set; implement's `probe` check repeats it on the Swift compiler
 under `VC_PROBE_FULL=1`):
 
@@ -593,29 +744,30 @@ under `VC_PROBE_FULL=1`):
 |---|---|---|---|---|---|---|---|
 | 1 | 404 | ambiguous 596 | 1: 201, 2: 203 | 0: 404 | 15 | 8 | 56 |
 | 2 | 135 | ambiguous 469, clash 360, outOfBand 25, invalidLevel 11 | 2: 90, 3: 41, 4: 4 | 0: 135 | 31 | 16 | 128 |
-| 3 | 120 | ambiguous 354, clash 329, outOfBand 180, invalidLevel 17 | 3: 100, 4: 15, 5: 5 | 0: 25, 1: 65, 2: 30 | 271 | 136 | 162 |
+| 3 | 43 | ambiguous 604, clash 329, outOfBand 24 | 3: 29, 4: 9, 5: 5 | 0: 25, 1: 17, 2: 1 | 271 | 136 | 539 |
 | 4 | 106 | outOfBand 375, clash 246, ambiguous 241, invalidLevel 32 | 4: 65, 5: 32, 6: 6, 7: 3 | 0: 59, 1: 40, 2: 7 | 271 | 136 | 213 |
 | 5 | 32 | ambiguous 420, clash 345, outOfBand 165, blocked 35, invalidLevel 3 | 6: 23, 7: 8, 9: 1 | 0: 9, 1: 19, 2: 4 | 435 | 218 | 546 |
 
 The construction's own rejections (`ambiguous`, `clash`, `outOfBand` from a walk that folds back or a lock that
 leaves too few free holds, `invalidLevel` from a walk back to a synchronizing schedule, `blocked` in band 5) are the
 cost; `walk`, `untaught`, `targetFails`, `trivial`, `unsolvable`, `undecided`, `uncertified`, `overBudget`,
-`noContrast` and `unverified` never occurred. The 5,000 attempts took 1.6 s on the model. Contrasts are always the
+`noContrast` and `unverified` never occurred. The 5,000 attempts took 1.4 s on the model. Contrasts are always the
 target's first listed toggle. Bands 1 and 2 never repair: their window is one tick and they have one free pendulum.
 
 A full model compilation (`catalog.py`, mirroring `CurriculumBandFiller` and `CurriculumBandAssembly` exactly: per
 band the 2 authored recipes first, then generated positions 2 … 19 with level seed `derive(S, 20 · band + position)`
-and attempt seeds `derive(levelSeed, k)`, a per-band seen set) filled every band in 47, 120, 147, 171 and 354
-attempts; rejections ambiguous 326, clash 255, outOfBand 147, invalidLevel 11, blocked 9, duplicate 1; 100 distinct
+and attempt seeds `derive(levelSeed, k)`, a per-band seen set) filled every band in 47, 120, 427, 171 and 354
+attempts; rejections ambiguous 542, clash 345, outOfBand 123, invalidLevel 9, blocked 9, duplicate 1; 100 distinct
 keys and 100 distinct fingerprints; generated medians 1, 2, 3, 4 and 6; at most 2 repair rounds; solver work at most
 15, 31, 181, 151 and 807 and certificates at most 8, 16, 91, 76 and 404 per band; 20 levels with one pendulum, 40 with
 two, 24 with three and 16 with four. Every entry was re-checked independently (`validate.py`: the level rules, the
 `g1902` solver model, a plain enumeration of every schedule — at most 32,768 — with count 1 and fewest toggles = moves,
 the certificate re-checked to 1, the witness replayed within the budget, the contrast the first listed toggle, the
 digest recomputed: 100 of 100) and through the `certify` rule (`certify.py`: one solved state within depth = moves on
-100 of 100; at most 7, 16, 163, 382 and 27,824 explored states per band). Idea use over the 100 levels: hold 71, lock
-67, release 60, duet 49, trio 40, window 38, reach 37, dodge 21, quartet 16, cycle 13. The whole compilation took
-0.44 s on the model (band 5 0.33 s).
+100 of 100; at most 7, 16, 163, 382 and 27,824 explored states per band). Idea use over the 100 levels: hold 71,
+release 60, duet 59, lock 57, trio 40, window 38, reach 37, dodge 19, quartet 16, cycle 13. The whole compilation took
+0.44 s on the model (band 5 0.30 s). These figures are the clarify rerun; at specify (band 3's "Most L" 1) band 3
+took 147 attempts.
 
 ### Ideas
 
@@ -626,7 +778,8 @@ or more free pendulums; `window` by a window of 2 or more ticks; `trio` by 3 or 
 amplitude of 3 or more; `quartet` by 4 pendulums; `cycle` by a loop of 5 or more. An idea is introduced at the first
 level of the band whose authored levels carry its tag (the band's 2 authored levels introduce its ideas together). No
 band's shape can produce a later band's idea: band 1 has one pendulum, no lock and one window tick; band 2 one free
-pendulum and one window tick; bands 1 … 3 at most two pendulums and amplitude 2; only band 5 has four pendulums or a
+pendulum and one window tick; bands 1 … 3 at most two pendulums and amplitude 2 (band 3 always two free pendulums, so
+every band-3 level uses `duet`); only band 5 has four pendulums or a
 loop of 5. `untaught` therefore arises only for an authored recipe or a copy compiled in an earlier band. `cycle` is
 the rarest idea (13 levels); introduction before use is required, recurrence is not.
 
@@ -659,37 +812,64 @@ the rarest idea (13 levels); introduction before use is required, recurrence is 
 ### Stored catalog refusals
 
 Every refusal is a `TimeglassCurriculumError` with reason code `r3-g19.curriculum`; the case is `resource` unless
-named. The order is Photon Orchard's (`PhotonOrchardCurriculum.decode`, `StoredEntry.entry()`, `checkPositions`) with
-six Pendulum Timeglass checks P1 … P6. Decode order (`decodeCatalog`): unreadable bytes or a missing schema →
-`resource`; schema other than 1 → `schema(n)`; a missing or mistyped field (**P6:** `contrast` is a required field of
-every entry, unlike Photon Orchard's optional one, since acceptance refuses `noContrast`) or a noncanonical seed →
-`resource`. Then per entry, in this order:
+named, and the first failing check decides. The order is Photon Orchard's (`PhotonOrchardCurriculum.decode`,
+`StoredEntry.entry()`, `checkPositions`) with six Pendulum Timeglass checks P1 … P6 (clarify: numbered D1 … D17).
+Each refusal has at least one tamper of a copy of the stored catalog (30 in all), its digest recomputed except for
+D17; the decoder tests apply each and expect the stated case. The tampers name model entries: pt-001 (one free
+pendulum, loop 2, target "0|0", start "-|-", rows ["p0", 0], ["p0", 1], budget 6, contrast p0 s0 `unsynced`) and
+pt-023 (p0 locked, rows ["p1", 1], ["p1", 2]).
 
-1. a level that `PendulumTimeglassLevel.decode` refuses (its own order, noncanonical bytes included), or a level id
-   other than `CurriculumText.levelID(prefix: "pt", index:)` of the entry's index;
-2. an unknown idea;
-3. a move row that names no pendulum (`PendulumTimeglassRun.pendulum(_:id:)`) or a slot outside 0 ..< loop;
-   **P1:** a row of a locked pendulum;
-4. a move count other than the rows' count; a target that is not a board (`PendulumTimeglassPuzzle.isBoard`);
-   **P2:** a target that `physicalJudge` does not synchronize;
-5. **P3:** move rows that are not exactly the entries where the start and the target differ, in
-   `PendulumTimeglassRun.moves` order (the fewest toggles are the Hamming distance; any other list is longer or
-   unordered);
-6. a contrast whose row fails check 3 or whose reason is not the `canonicalText` of `physicalJudge` after the toggle;
-   **P4:** a contrast that is not the target's first listed toggle (`PendulumTimeglassPuzzle.moves(in:)`);
-7. a slot outside 0 ..< 20, a negative attempt, a negative repair count, **P5:** a repair count above 8, a solution
-   count other than 1;
-8. a witness that `PendulumTimeglassReplay.verify` refuses (a budget below the moves, `r03-g19-tight`; the
-   `certifiedImpossible` flag, `r03-g19-cx-flag`);
-9. a world other than index / 10 + 1 or a tier other than the world.
+Document (`decodeCatalog`):
 
-Then over the catalog: an entry count other than 100, an entry whose index is not its position or whose band
-(0-based) is not index / 20, an entry whose `authored` is not (index mod 20 < 2) or whose idea and note are not present
-exactly when authored → `resource`; last, a stored digest that differs from the recomputed one → `digest`. Cost per
-entry: one level decode, one judgement of the target, one judgement of the contrast and one replay; no solve. Not
-re-derived at load: `palette`, `variety`, `work`, `attempt` and `repairs` beyond the ranges above, and the uniqueness
-proof; the host tests' byte equality with a fresh compile covers them (FR-R03G1903-010). Each of P1 … P6 is tested by
-one tampered copy of the stored catalog with its digest recomputed (SC-R03G1903-007).
+- **D1** unreadable bytes or a missing schema (tamper: the file cut in half);
+- **D2** a schema other than 1 → `schema(n)` (tamper: `"schema": 2`);
+- **D3** a missing or mistyped field of the document or of an entry (tamper: pt-001's `moveCount` as the string
+  "2"); **P6:** a missing `contrast`, a required field of every entry, unlike Photon Orchard's optional one, since
+  acceptance refuses `noContrast` (tamper: pt-001 without `contrast`);
+- **D4** a seed text that is not 16 lowercase hex digits (tamper: the seed in upper case).
+
+Per entry, in stored order:
+
+- **D5** (check 1) a level that `PendulumTimeglassLevel.decode` refuses after the stored object is re-encoded with
+  `CanonicalJSON` (its own reasons in its own order; tampers: pt-001's width 25; an extra key in pt-001's level
+  object, "noncanonical"), or a level id other than `CurriculumText.levelID(prefix: "pt", index:)` of the entry's
+  index (tamper: pt-001's level id "pt-002");
+- **D6** (check 2) an unknown idea (tamper: pt-001's idea "swing");
+- **D7** (check 3) a move row that names no pendulum (`PendulumTimeglassRun.pendulum(_:id:)`) or a slot outside
+  0 ..< loop (tampers: ["p4", 0]; ["p0", 2] in pt-001); **P1:** a row of a locked pendulum (tamper: pt-023's
+  ["p1", 1] as ["p0", 1]);
+- **D8** (check 4) a move count other than the rows' count (tamper: pt-001's `moveCount` 3); a target that is not a
+  board (`PendulumTimeglassPuzzle.isBoard`; tamper: pt-001's target with three slots); **P2:** a target that
+  `physicalJudge` does not synchronize (tamper: pt-001's target "-|-");
+- **D9** (check 5) **P3:** move rows that are not exactly the entries where the start and the target differ, in
+  `PendulumTimeglassRun.moves` order (the fewest toggles are the Hamming distance; any other list is longer or
+  unordered; tamper: pt-001's two rows swapped);
+- **D10** (check 6) a contrast whose row fails D7 or whose reason is not the `canonicalText` of `physicalJudge`
+  after the toggle (tamper: pt-001's contrast reason "synced:10"); **P4:** a contrast that is not the target's first
+  listed toggle (`PendulumTimeglassPuzzle.moves(in:)`; tamper: pt-001's contrast row ["p0", 1] with its true reason
+  `unsynced`);
+- **D11** (check 7) a slot outside 0 ..< 20, a negative attempt or a negative repair count (tamper: pt-001's slot
+  20); **P5:** a repair count above 8 (tamper: pt-001's `repairs` 9); a solution count other than 1 (tamper:
+  pt-001's `solutionCount` 2);
+- **D12** (check 8) a witness that `PendulumTimeglassReplay.verify` refuses: a budget below the moves (tamper:
+  pt-001's budget 1, as `r03-g19-tight`) or the `certifiedImpossible` flag (tamper: pt-001 flagged, as
+  `r03-g19-cx-flag`);
+- **D13** (check 9) a world other than index / 10 + 1 or a tier other than the world (tamper: pt-001's world 2).
+
+Catalog (`checkPositions`), then the digest:
+
+- **D14** an entry count other than 100 (tamper: pt-100 removed);
+- **D15** an entry whose index is not its position or whose band (0-based) is not index / 20 (tampers: pt-001 and
+  pt-002 exchanged in the list; pt-001's band 1);
+- **D16** an entry whose `authored` is not (index mod 20 < 2), or whose idea and note are not present exactly when
+  authored (tampers: pt-003 marked authored; pt-001 without its note);
+- **D17** a stored digest that differs from the recomputed one → `digest` (tamper: one hex digit of the stored
+  digest changed, nothing recomputed).
+
+Cost per entry: one level decode, one judgement of the target, one judgement of the contrast and one replay; no
+solve. Not re-derived at load: `palette`, `variety`, `work`, `attempt` and `repairs` beyond the ranges above, and the
+uniqueness proof; the host tests' byte equality with a fresh compile covers them (FR-R03G1903-010). The rows and the
+contrast are not in the digest, the target line is (Q9).
 
 Impossible states, each refused or never produced:
 
@@ -710,9 +890,10 @@ Impossible states, each refused or never produced:
   shared `LevelVarietyPlanner`, kept out of the digest, Q9); no clock or system random source.
 - Each test case runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
 - **Compile cost.** The model's attempts need at most 807 work units each, the probe at most 9 solves per attempt
-  (8 repair rounds), a geometry key 2 images, and the whole catalog about 840 attempts; the model compiles it in
+  (8 repair rounds), a geometry key 2 images, and the whole catalog about 1,120 attempts; the model compiles it in
   0.44 s. Estimated Swift times (model × 13, the Photon Orchard factor of R03-G18-03's clarify): the full compile
-  about 6 s (band 5 about 4.3 s), the CI probe test (each band to 20 accepted) about 7 s (band 5 about 6 s), the
+  about 6 s (band 5 about 4 s, band 3 about 1 s), the CI probe test (each band to 20 accepted: 56, 128, 539, 213 and
+  546 attempts) about 8 s (band 5 about 6 s), the
   whole-catalog proof (solve, certificate re-check, plain count over at most 32,768 schedules, plain depth, `certify`
   over at most 27,824 states) about 10 s, split per band. The implement runs measure the Swift compile per band
   (research §Tuning) and split a band into per-slot cases only if one nears 30 s.
@@ -720,10 +901,10 @@ Impossible states, each refused or never produced:
   take 24,687 bytes, and Photon Orchard's resource of the same envelope takes 74,117 bytes; the generated file's byte
   count is recorded in the plan's Tuning).
 - **CI time:** the tests stay in `round03-host-tests` group c (local mirror 314.1 s at R03-G17-03; estimate with
-  Wavefront Weaver's and these suites about 360 s); each new Pendulum Timeglass suite at most 60 s in the mirror log
-  (a longer one is split or its probe trimmed, never its catalog proofs), each test case under 30 s, and the group-c
-  mirror at most 459 s, else `PendulumTimeglass` moves to group d with a dated `ci.yml` comment and `ci-mirror-d` and
-  `ci-mirror-c-r2` recorded.
+  Wavefront Weaver's and these suites about 362 s, clarify); each new Pendulum Timeglass suite at most 60 s in the
+  mirror log (a longer one is split or its probe trimmed, never its catalog proofs), each test case under 30 s, and the
+  group-c mirror at most 459 s, else `PendulumTimeglass` moves to group d with a dated `ci.yml` comment and
+  `ci-mirror-d` and `ci-mirror-c-r2` recorded.
 - **No ads, privacy, licensing, paid content.** No advertising, analytics or identifiers; the app reads only the
   bundled resource and stores or sends nothing. Every level is generated by this code from a fixed seed or written
   as a recipe found and checked on the lead's model; no external, copied or purchased puzzle content. R03-G19 is
@@ -752,32 +933,44 @@ Impossible states, each refused or never produced:
   independent breadth-first search from the start reaches it in exactly the stated number of toggles and finds no
   other synchronizing schedule within that depth (model: 100 of 100, at most 32,768 schedules and 27,824 explored
   states).
-- **SC-R03G1903-003**: 0 duplicate "pt-key" fingerprints and 0 duplicate geometry keys among the 100 levels; a
-  mirrored copy, a copy with its pendulums relisted in reverse order and a copy with both of authored 7 are each
-  refused `duplicate` in band 4 and `untaught` in band 3 (model: three new fingerprints, one key, one solution and 4
-  moves each).
+- **SC-R03G1903-003**: No two of the 100 levels are the same timeglass, even mirrored or with their pendulums
+  listed in another order (0 shared keys, 0 shared fingerprints); a mirrored copy, a relisted copy and a copy with
+  both of authored 7 are each refused as a repeat in its own band 4 and as teaching an idea too early in band 3
+  (model: three new fingerprints, one key, one solution and 4 moves each).
 - **SC-R03G1903-004**: Every platform the catalog runs on (the host and both supported iOS runtimes) loads the same
   catalog: its digest matches the pinned value on 3 of 3, and compiling twice gives identical bytes.
 - **SC-R03G1903-005**: The first 2 levels of each band are its authored levels in order; 0 levels use an idea before
   its introduction.
 - **SC-R03G1903-006**: Within each band the generated levels' move counts never decrease, and the median move count
   of each band's 18 generated levels rises strictly from band 1 to band 5 (model: 1, 2, 3, 4, 6).
-- **SC-R03G1903-007**: At least 6 invalid inputs are refused with `r3-g19.curriculum`, 1 unfillable band fails with
-  its index and rejection counts, and the 3 counterexamples below are each caught as stated; each of the six Pendulum
-  Timeglass decoder checks refuses one tampered copy of the stored catalog whose digest was recomputed.
-- **SC-R03G1903-008**: The host and simulator tests pass; the CI job runs them; the VisualCore API baseline is
-  unchanged and every R03-G19-01/02 pin is unchanged; the reference regression passes 7 of 7; the group-c mirror stays
-  at most 459 s or `PendulumTimeglass` is moved to group d by the procedure above.
-- **SC-R03G1903-009**: For 100% of the probe test's drafts the draft run helper equals `PendulumTimeglassRun.positions`
-  of the probe level over ticks 0 … T, and for 100% of accepted levels the repair left the hidden schedule
-  synchronized at its drafted tick and the walked start reaches it by the witness.
+- **SC-R03G1903-007**: Every bad input fails closed: at least 6 invalid manifests or authored recipes are refused
+  with a report naming the first bad value, 1 band that cannot be filled fails with its index and rejection counts
+  and yields no partial catalog, the 3 counterexamples below are each caught as stated, and 30 of 30 tampered copies
+  of the stored catalog (at least one per refusal of "Stored catalog refusals", the six Pendulum Timeglass checks
+  among them) are refused, so the app never loads one.
+- **SC-R03G1903-008**: Adding the curriculum changes no earlier behaviour: 100% of the rule, solver and replay
+  results pinned by R03-G19-01/02 and of the shared VisualCore declarations are unchanged, the reference images match
+  on 7 of 7 steps, and the curriculum's checks pass on every platform it runs on and run on every change within the
+  CI time budget (or the game moves to another CI group by the procedure above).
+- **SC-R03G1903-009**: The timeglasses the player sees are the ones the compiler drafted: for 100% of the probe
+  test's drafts every bob's drafted position over ticks 0 … T equals the game's own run of the level, and for 100%
+  of accepted levels the hidden schedule still synchronizes at its drafted tick after the repair and the stored start
+  reaches it by the witness.
 
-Evidence oracles (named here so the criteria stay outcomes): SC-R03G1903-002 by
+Evidence oracles (clarify; named here so the criteria stay outcomes): SC-R03G1903-002 by
 `PendulumTimeglassReplay.verifyCertificate`, `TimeglassSolverFixtures.plainCount` (every schedule judged by the plain
 `TimeglassFixtures.plainJudge`), `TimeglassSolverFixtures.plainNearestDepth` and `PuzzleValidator.certify` with the
-`.goal` promise and depth = moves (FR-R03G1903-006); SC-R03G1903-004 by the host run and the simulator runs on iOS
-27.2 and iOS 26.5 (exit gates); SC-R03G1903-009 by `TimeglassFixtures.plainPositions`, `physicalJudge` of the hidden
-schedule after the repair and `PendulumTimeglassReplay.verify` of the witness.
+`.goal` promise and depth = moves (FR-R03G1903-006); SC-R03G1903-003 by the geometry key
+(`CanonicalJSON.leastFingerprint` over two images), the "pt-key" fingerprint and the reasons `duplicate` (band 4)
+and `untaught` (band 3); SC-R03G1903-004 by the host run and the simulator runs on iOS 27.2 and iOS 26.5 (exit
+gates); SC-R03G1903-007 by `TimeglassCurriculumError` with reason code `r3-g19.curriculum` (`manifest`, `shape`,
+`recipe`, `exhausted(band:level:rejections:)`) and the 30 decoder tampers of D1 … D17 (P1 … P6 among them);
+SC-R03G1903-008 by `check_public_api.py` (VisualCore baseline unchanged), the R03-G19-01/02 pins through
+`TimeglassFixtures.checkPin`, the seven-step ProjectM reference regression in two chunks, the host and simulator test
+runs, the CI job `round03-host-tests` group c and its local mirror at most 459 s (else the group-d move);
+SC-R03G1903-009 by `draftPositions` against `TimeglassFixtures.plainPositions` and `PendulumTimeglassRun.positions` of
+the probe level, `physicalJudge` of the hidden schedule after the repair and `PendulumTimeglassReplay.verify` of the
+witness.
 
 ### Model predictions (for the tests; the Swift values are the evidence)
 
@@ -898,16 +1091,18 @@ on every probe-test draft and every catalog level.
   every schedule is reachable here, so the two coincide; the solver counts the whole space and certifies it.
 - The `probe` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band) measures solver work, attempts and
   compile time per band on the Swift compiler and may narrow the ranges (never widen them).
-- Synchronization is one tick inside the window, as decided at R03-G19-01; the archive's "held for 5 fixed ticks" is
-  not a rule of the committed code and is not reintroduced here. Three pendulums ("three moving pendulum shadows")
-  appear from band 4; bands 1 … 3 teach with one and two, and band 5 adds a fourth (the rules allow 1 … 4).
+- Terminology (clarify): synchronization is one tick inside the window, the first at which every bob stands on its
+  mark, as decided at R03-G19-01; the archive's "held for 5 fixed ticks" is not a rule of the committed code and is
+  not reintroduced here. "Three shadows" ("three moving pendulum shadows") names band 4 and authored 7: three
+  pendulums appear from band 4; bands 1 … 3 teach with one and two, and band 5 adds a fourth (the rules allow
+  1 … 4). "Snapshot every 120 ticks" is the horizon bound, not a periodic snapshot (next item).
 - Amplitude 4, loops above 5 and more than 3 free pendulums (allowed by R03-G19-01) are not used by the catalog: band
   5 keeps the archive's first-world cap of 3 controls (Q6), and on the model amplitudes 3 … 4 in band 5 were mostly
   `blocked` (the line exceeds 24; 342 of 400 drafts, `tune5c.py`). A later backlog band may use them.
-- The math foundation's "state[k+1]=F(state[k],actions[k])" is the committed R03-G19-01 run (one shared shuttle step
-  per unheld bob per tick); "snapshot every 120 ticks and hash canonical state" is the horizon of at most 120 ticks
-  and the readout hash; "bounded time-expanded search with cycle memoization" is the R03-G19-02 solver with its
-  whole-loop memo and certificate.
+- The math foundation's "state[k+1]=F(state[k],actions[k])" is the committed R03-G19-01 run (one shared shuttle step per
+  unheld bob per tick); "snapshot every 120 ticks and hash canonical state" is the horizon of at most 120 ticks, whose
+  whole run one `readoutHash` covers (the catalog's horizons are at most 12); "bounded time-expanded search with cycle
+  memoization" is the R03-G19-02 solver with its whole-loop memo and certificate.
 - Public type names carry the `Timeglass` prefix of the committed `TimeglassSchedule`, `TimeglassToggle` and
   `TimeglassWitness`; none of the proposed names occurs anywhere under `Packages/` or `Apps/` (checked 2026-12-25).
 - Source provenance: the product intent, the math foundation, the solver basis and the feature contract are quoted
