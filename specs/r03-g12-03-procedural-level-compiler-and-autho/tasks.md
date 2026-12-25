@@ -250,7 +250,7 @@
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G1203-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G1203-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 exit 0 (xcframework, ProjectM sim build, clean), reference-2 exit 0 (4/4: ANGLE rendering and ProjectM reference on iOS 27 and 26)
 
 ## Phase 12: Documents
 
