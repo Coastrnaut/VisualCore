@@ -37,6 +37,10 @@
 // count, a world other than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that differs
 // from the recomputed one → `digest`. Integers and fixed strings only; no clock, no random source. Modelled on Phase
 // Prism's curriculum (R03-G08-03).
+//
+// R03-G10-03 T-R03G1003-007 (research D1; contracts/curriculum-lifts.md "Polar Waveglass adoption"): `decode` is the
+// shared `CurriculumDocument.decodeCatalog` (document, then the entries below, then the digest last) and
+// `PolarCurriculumError` carries its refusals as a `CurriculumStoreFailure`; the order of the checks is unchanged.
 
 import Foundation
 import VisualCoreMath
@@ -199,6 +203,10 @@ public enum PolarCurriculumError: ReasonCodedError, Sendable, Equatable {
 /// The manifest problems of `CurriculumManifestCheck` and the band-fill failures, carried by the existing `manifest`,
 /// `shape`, `recipe` and `exhausted` cases.
 extension PolarCurriculumError: CurriculumFillFailure {}
+
+/// The stored-catalog refusals of `CurriculumDocument.decodeCatalog` (R03-G10-03), carried by the existing `resource`,
+/// `schema` and `digest` cases.
+extension PolarCurriculumError: CurriculumStoreFailure {}
 
 /// The curriculum manifest: id, seed, 5 band shapes and the 10 authored recipes (2 per band, band order).
 public struct PolarCurriculumManifest: Sendable, Equatable {
@@ -462,27 +470,24 @@ public struct PolarCurriculum: Sendable, Equatable {
         return document.encoded(using: CanonicalJSON.encoder)
     }
 
-    /// Decodes and checks a stored catalog. Order: the shared document (unreadable → `resource`; schema →
-    /// `schema(n)`; malformed fields or seed → `resource`); malformed entries or levels, a wrong world or tier →
-    /// `resource`; digest → `digest` (see the file header).
+    /// Decodes and checks a stored catalog through the shared `CurriculumDocument.decodeCatalog`. Order: the shared
+    /// document (unreadable → `resource`; schema → `schema(n)`; malformed fields or seed → `resource`); malformed
+    /// entries or levels, a wrong world or tier → `resource`; digest → `digest` (see the file header).
     ///
     /// Cost: O(size) plus one level decode per entry. Deterministic.
     /// - Throws: ``PolarCurriculumError/resource``, ``PolarCurriculumError/schema(_:)`` or
     ///   ``PolarCurriculumError/digest``.
     public static func decode(_ data: Data) throws(PolarCurriculumError) -> PolarCurriculum {
-        let document: CurriculumDocument<StoredEntry>
-        switch CurriculumDocument<StoredEntry>.decoded(data, schema: schema) {
-        case .success(let value): document = value
-        case .failure(.resource): throw .resource
-        case .failure(.schema(let found)): throw .schema(found)
-        }
-        var entries: [PolarCurriculumEntry] = []
-        entries.reserveCapacity(document.entries.count)
-        for stored in document.entries { entries.append(try stored.entry()) }
-        let catalog: PolarCurriculum = PolarCurriculum(id: document.id, seed: document.seedValue, entries: entries,
-                                                       rejections: document.rejections)
-        guard catalog.digest == document.digest else { throw .digest }
-        return catalog
+        try CurriculumDocument<StoredEntry>.decodeCatalog(
+            data, schema: schema, as: PolarCurriculumError.self,
+            build: { (document: CurriculumDocument<StoredEntry>) throws(PolarCurriculumError) -> PolarCurriculum in
+                var entries: [PolarCurriculumEntry] = []
+                entries.reserveCapacity(document.entries.count)
+                for stored in document.entries { entries.append(try stored.entry()) }
+                return PolarCurriculum(id: document.id, seed: document.seedValue, entries: entries,
+                                       rejections: document.rejections)
+            },
+            digest: { (catalog: PolarCurriculum) -> String in catalog.digest })
     }
 
     /// Loads and checks the bundled catalog `PolarWaveglassCurriculum.json` of the module.

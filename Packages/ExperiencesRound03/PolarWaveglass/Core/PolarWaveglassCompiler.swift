@@ -70,6 +70,12 @@
 // moves + slack; world index / 10 + 1 and tier equal to the world; variety from `LevelVarietyPlanner.planCurriculum`
 // over all levels of the manifest, so `compileBand` depends only on the manifest and the band index and `compile`
 // equals the concatenation of its bands. Integers only in the rules; no clock, no system random source, no file input.
+//
+// R03-G10-03 T-R03G1003-007 (research D1; contracts/curriculum-lifts.md "Polar Waveglass adoption"): the repair loop,
+// the domain vector, the witness acceptance, the least geometry key and the band join are the shared
+// `CurriculumRepair.repaired`, `CurriculumDraw.indices`, `CurriculumAcceptance.accept`,
+// `CanonicalJSON.leastFingerprint` and `CurriculumBandAssembly.joinBands`; checks, rejection keys, errors and draws are
+// unchanged, so the stored curriculum stays byte for byte.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -405,53 +411,60 @@ public enum PolarWaveglassCompiler {
     /// level or solve; "uncertified" for a solve with more than one solving setting and no certificate; "ambiguous"
     /// when no competitor, no separator or no round is left.
     ///
+    /// The loop is the shared `CurriculumRepair.repaired` (R03-G10-03, research D1) with `maxRounds` ``maxRepairs``:
+    /// its probe builds and solves the level of the current recipe and its repair converts the competitor's domain
+    /// indices to a setting of that level (``PolarWaveglassRim/setting(_:values:)``; nil is "ambiguous") before
+    /// ``repair(_:competitor:maxShards:)``.
+    ///
     /// Deterministic. Cost: at most ``maxRepairs`` + 1 level validations and solves within ``workBudget``.
     static func repaired(_ recipe: PolarRecipe, maxShards: Int) -> Result<PolarRecipe, CurriculumRejection> {
-        var current: PolarRecipe = recipe
-        var rounds: Int = 0
-        while true {
-            let level: PolarWaveglassLevel
-            do {
-                level = try Self.level(from: current, id: keyID, budget: solveBudget)
-            } catch {
-                return .failure(CurriculumRejection(reason: "invalidLevel"))
-            }
-            let result: PolarSolverResult
-            do {
-                result = try PolarWaveglassSolver.solve(level, start: nil, budget: workBudget)
-            } catch {
-                return .failure(CurriculumRejection(reason: "invalidLevel"))
-            }
-            guard case .solved(let witness) = result, witness.solutionCount > 1 else { return .success(current) }
-            guard let certificate = witness.certificate else {
-                return .failure(CurriculumRejection(reason: "uncertified"))
-            }
-            guard let goal = domainVector(level, current.target) else { return .success(current) }
-            guard rounds < maxRepairs,
-                  let rival = competitor(level, goal: goal, solutions: certificate.solutions),
-                  let next = repair(current, competitor: rival, maxShards: maxShards) else {
-                return .failure(CurriculumRejection(reason: "ambiguous"))
-            }
-            current = next
-            rounds += 1
-        }
+        // The level the last probe built; the repair of a round always follows the probe of the same recipe.
+        var probed: PolarWaveglassLevel? = nil
+        return CurriculumRepair.repaired(
+            recipe, maxRounds: maxRepairs,
+            probe: { (current: PolarRecipe) -> Result<CurriculumProbe, CurriculumRejection> in
+                let level: PolarWaveglassLevel
+                do throws(PolarWaveglassError) {
+                    level = try Self.level(from: current, id: Self.keyID, budget: Self.solveBudget)
+                } catch {
+                    return .failure(CurriculumRejection(reason: "invalidLevel"))
+                }
+                probed = level
+                let result: PolarSolverResult
+                do {
+                    result = try PolarWaveglassSolver.solve(level, start: nil, budget: Self.workBudget)
+                } catch {
+                    return .failure(CurriculumRejection(reason: "invalidLevel"))
+                }
+                guard case .solved(let witness) = result, witness.solutionCount > 1 else { return .success(.settled) }
+                guard let certificate = witness.certificate else {
+                    return .failure(CurriculumRejection(reason: "uncertified"))
+                }
+                guard let goal = Self.domainVector(level, current.target) else { return .success(.settled) }
+                return .success(.ambiguous(goal: goal, solutions: certificate.solutions))
+            },
+            repair: { (current: PolarRecipe, rival: [Int]) -> PolarRecipe? in
+                guard let level = probed, let setting = PolarWaveglassRim.setting(level, values: rival) else {
+                    return nil
+                }
+                return Self.repair(current, competitor: setting, maxShards: maxShards)
+            })
     }
 
-    /// The domain-index vector of `setting` over ``PolarWaveglassRim/variables(_:)``; nil when a value is not in its
-    /// variable's domain or `setting` does not hold one entry per lens in each list.
+    /// The domain-index vector of `setting` over ``PolarWaveglassRim/variables(_:)`` (the shared
+    /// `CurriculumDraw.indices` of its values and the variables' domains); nil when a value is not in its variable's
+    /// domain or `setting` does not hold one entry per lens in each list.
     static func domainVector(_ level: PolarWaveglassLevel, _ setting: PolarSetting) -> [Int]? {
         let lenses: Int = level.lenses.count
         guard setting.petals.count == lenses, setting.amplitudes.count == lenses,
               setting.twists.count == lenses else { return nil }
-        var vector: [Int] = []
+        var values: [Int] = []
+        var domains: [[Int]] = []
         for variable in PolarWaveglassRim.variables(level) {
-            let options: [Int] = PolarWaveglassRim.domain(level, variable)
-            guard let index = options.firstIndex(of: PolarWaveglassSolver.value(of: variable, in: setting)) else {
-                return nil
-            }
-            vector.append(index)
+            values.append(PolarWaveglassSolver.value(of: variable, in: setting))
+            domains.append(PolarWaveglassRim.domain(level, variable))
         }
-        return vector
+        return CurriculumDraw.indices(values: values, domains: domains)
     }
 
     /// The first of `solutions` (odometer order) other than `goal` (`CurriculumDraw.competitor`), as a setting
@@ -464,8 +477,9 @@ public enum PolarWaveglassCompiler {
 
     // MARK: Acceptance
 
-    /// The acceptance checks of a candidate level in order (see the file header): the accepted witness, or the
-    /// rejection with its key ("targetFails", "invalidLevel", "trivial", "unsolvable", "undecided", "uncertified",
+    /// The acceptance checks of a candidate level in order (see the file header; after the target and solve checks,
+    /// the shared `CurriculumAcceptance.accept` of the solver's witness): the accepted witness, or the rejection with
+    /// its key ("targetFails", "invalidLevel", "trivial", "unsolvable", "undecided", "uncertified",
     /// "ambiguous", "outOfBand", "overBudget", "noContrast" or "unverified"). The idea and duplicate checks need the
     /// band and the compilation's history and are made by the candidate step.
     ///
@@ -485,30 +499,35 @@ public enum PolarWaveglassCompiler {
         } catch {
             return .failure(CurriculumRejection(reason: "invalidLevel"))
         }
+        let found: PolarWitness?
         let kind: CurriculumSolveKind
         switch result {
         case .solved(let witness):
-            let summary: CurriculumSolveSummary = CurriculumSolveSummary(
-                kind: .solved, certified: witness.certificate != nil, unique: witness.solutionCount == 1,
-                targetMatches: witness.target == target, moveCount: witness.moveCount,
-                hasContrast: witness.contrast != nil)
-            let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
-                summary, moves: moves, slack: slack, largestBudget: solveBudget,
-                replays: { () -> Bool in
-                    guard let finalLevel = rebudgeted(level, budget: witness.moveCount + slack) else { return false }
-                    return PolarWaveglassReplay.verify(finalLevel, witness: witness)
-                })
-            if let rejection { return .failure(rejection) }
-            return .success(witness)
-        case .trivial: kind = .trivial
-        case .unsolvable: kind = .unsolvable
-        case .undecided: kind = .undecided
+            found = witness
+            kind = .solved
+        case .trivial:
+            found = nil
+            kind = .trivial
+        case .unsolvable:
+            found = nil
+            kind = .unsolvable
+        case .undecided:
+            found = nil
+            kind = .undecided
         }
-        let summary: CurriculumSolveSummary = CurriculumSolveSummary(
-            kind: kind, certified: nil, unique: false, targetMatches: nil, moveCount: 0, hasContrast: false)
-        let rejection: CurriculumRejection? = CurriculumAcceptance.verdict(
-            summary, moves: moves, slack: slack, largestBudget: solveBudget, replays: { () -> Bool in false })
-        return .failure(rejection ?? CurriculumRejection(reason: kind.rawValue))
+        return CurriculumAcceptance.accept(
+            found, kind: kind,
+            summary: { (witness: PolarWitness) -> CurriculumSolveSummary in
+                CurriculumSolveSummary(
+                    kind: .solved, certified: witness.certificate != nil, unique: witness.solutionCount == 1,
+                    targetMatches: witness.target == target, moveCount: witness.moveCount,
+                    hasContrast: witness.contrast != nil)
+            },
+            moves: moves, slack: slack, largestBudget: solveBudget,
+            replays: { (witness: PolarWitness) -> Bool in
+                guard let finalLevel = rebudgeted(level, budget: witness.moveCount + slack) else { return false }
+                return PolarWaveglassReplay.verify(finalLevel, witness: witness)
+            })
     }
 
     // MARK: Geometry key
@@ -519,17 +538,21 @@ public enum PolarWaveglassCompiler {
     /// Levels that differ only in id, budget, version or flag, that list the same lenses or shards in another order,
     /// or that are mirror images or admitted rotations of each other share it; a moved window or shard changes it.
     ///
+    /// The least of the images' fingerprints is the shared `CanonicalJSON.leastFingerprint` (R03-G10-03, research
+    /// D1). Rotation 0 is always admitted, so the images are never empty; the fallback (the unrotated, unreflected
+    /// image's fingerprint) is kept for safety.
+    ///
     /// Deterministic (64 lowercase hex characters). Cost: at most 48 images, each O(lenses log lenses + gates +
     /// shards log shards) plus one encoding and hash of at most 4 lenses, 12 gates and 24 shards.
     public static func geometryKey(_ level: PolarWaveglassLevel) -> String {
-        var best: String? = nil
+        var images: [KeyDisk] = []
         for rotation in 0..<PolarWaveglassLevel.spokes where admits(level.lenses, rotation: rotation) {
             for reflected in [false, true] {
-                let text: String = imageKey(level, rotation: rotation, reflected: reflected)
-                if best == nil || text < (best ?? text) { best = text }
+                images.append(image(level, rotation: rotation, reflected: reflected))
             }
         }
-        return best ?? imageKey(level, rotation: 0, reflected: false)
+        return CanonicalJSON.leastFingerprint(images)
+            ?? CanonicalJSON.fingerprint(image(level, rotation: 0, reflected: false))
     }
 
     /// Whether every lens admits the rotation by `rotation` spokes: petals · rotation mod 24 is the same for all its
@@ -554,9 +577,9 @@ public enum PolarWaveglassCompiler {
         let shards: [PolarWaveglassLevel.Shard]
     }
 
-    /// The fingerprint of the image of `level` under the rotation by `rotation` spokes, then the reflection when
-    /// `reflected` (see ``geometryKey(_:)``).
-    static func imageKey(_ level: PolarWaveglassLevel, rotation: Int, reflected: Bool) -> String {
+    /// The image of `level` under the rotation by `rotation` spokes, then the reflection when `reflected`, with its
+    /// items sorted (see ``geometryKey(_:)``).
+    static func image(_ level: PolarWaveglassLevel, rotation: Int, reflected: Bool) -> KeyDisk {
         let spokes: Int = PolarWaveglassLevel.spokes
         var lenses: [PolarWaveglassLevel.Lens] = []
         for lens in level.lenses {
@@ -579,12 +602,13 @@ public enum PolarWaveglassCompiler {
             if reflected { sector = RingTurns.wrapped(-sector - 1, count: spokes) }
             shards.append(PolarWaveglassLevel.Shard(sector: sector, lo: shard.lo, hi: shard.hi))
         }
-        return keyText(base: level.base, lenses: lenses, gates: gates, shards: shards)
+        return keyDisk(base: level.base, lenses: lenses, gates: gates, shards: shards)
     }
 
-    /// The fingerprint of one image of a disk with its items sorted (see ``geometryKey(_:)``).
-    static func keyText(base: Int, lenses: [PolarWaveglassLevel.Lens], gates: [PolarWaveglassLevel.Gate],
-                        shards: [PolarWaveglassLevel.Shard]) -> String {
+    /// One image of a disk with its items sorted (see ``geometryKey(_:)``): lenses by their canonical encoding, gates
+    /// by spoke, shards by (sector, lo, hi).
+    static func keyDisk(base: Int, lenses: [PolarWaveglassLevel.Lens], gates: [PolarWaveglassLevel.Gate],
+                        shards: [PolarWaveglassLevel.Shard]) -> KeyDisk {
         var texts: [String] = []
         for lens in lenses {
             let data: Data = (try? CanonicalJSON.data(lens)) ?? Data()
@@ -597,8 +621,7 @@ public enum PolarWaveglassCompiler {
                                                                        b: PolarWaveglassLevel.Gate) -> Bool in
             a.spoke < b.spoke
         }
-        return CanonicalJSON.fingerprint(KeyDisk(base: base, lenses: orderedLenses, gates: orderedGates,
-                                                 shards: shards.sorted(by: shardOrder)))
+        return KeyDisk(base: base, lenses: orderedLenses, gates: orderedGates, shards: shards.sorted(by: shardOrder))
     }
 
     // MARK: Ideas
@@ -655,28 +678,26 @@ public enum PolarWaveglassCompiler {
     }
 
     /// Compiles `manifest` into its curriculum: the concatenation of ``compileBand(_:band:)`` for every band, the
-    /// summed rejection counts, and a final check that no geometry key repeats across bands.
+    /// summed rejection counts, and a final check that no geometry key repeats across bands (the shared
+    /// `CurriculumBandAssembly.joinBands`, R03-G10-03).
     ///
     /// Deterministic: a pure function of the manifest (no clock, no system random source, no file input). Cost: the
     /// sum of the band compilations plus one key per level.
     /// - Throws: the first band's error (see ``compileBand(_:band:)``); a geometry key that repeats across bands gives
     ///   ``PolarCurriculumError/exhausted(band:level:rejections:)`` for the later level with `["duplicate": 1]`.
     public static func compile(_ manifest: PolarCurriculumManifest) throws(PolarCurriculumError) -> PolarCurriculum {
-        var entries: [PolarCurriculumEntry] = []
-        var totals: [String: Int] = [:]
-        for band in 0..<manifest.shapes.count {
-            let part: (entries: [PolarCurriculumEntry], rejections: [String: Int]) =
-                try compileDetailed(manifest, band: band)
-            entries.append(contentsOf: part.entries)
-            for (reason, count) in part.rejections { totals[reason, default: 0] += count }
-        }
-        var seen: Set<String> = []
-        for entry in entries {
-            guard seen.insert(geometryKey(entry.level)).inserted else {
-                throw .exhausted(band: entry.band, level: entry.index, rejections: ["duplicate": 1])
-            }
-        }
-        return PolarCurriculum(id: manifest.id, seed: manifest.seed, entries: entries, rejections: totals)
+        let joined: (entries: [PolarCurriculumEntry], rejections: [String: Int]) = try CurriculumBandAssembly.joinBands(
+            bandCount: manifest.shapes.count, as: PolarCurriculumError.self,
+            band: { (band: Int) throws(PolarCurriculumError) -> (entries: [PolarCurriculumEntry],
+                                                                 rejections: [String: Int]) in
+                try Self.compileDetailed(manifest, band: band)
+            },
+            key: { (entry: PolarCurriculumEntry) -> String in Self.geometryKey(entry.level) },
+            position: { (entry: PolarCurriculumEntry) -> (band: Int, level: Int) in
+                (band: entry.band, level: entry.index)
+            })
+        return PolarCurriculum(id: manifest.id, seed: manifest.seed, entries: joined.entries,
+                               rejections: joined.rejections)
     }
 
     /// Compiles band `band` of `manifest`: its 2 authored recipes, then its generated levels sorted by (moves,

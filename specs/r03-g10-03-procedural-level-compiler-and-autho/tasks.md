@@ -84,16 +84,16 @@
 - [X] T-R03G1003-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
   six steps' lines (and `CurriculumProbe`'s cases, `CurriculumStoreFailure`'s requirements) are new, nothing moves.
   VisualCore README rows in `Packages/VisualCore/README.md`. Pushed only with this baseline. — Verified 2026-12-24: api exit 0 with exactly nine new baseline lines (the six steps, CurriculumProbe, CurriculumRepair, CurriculumStoreFailure); VisualCore README paragraph
-- [ ] T-R03G1003-007 [US5] Polar Waveglass adoption (agent B, after T-005 is installed) in
+- [X] T-R03G1003-007 [US5] Polar Waveglass adoption (agent B, after T-005 is installed) in
   `PW/Core/PolarWaveglassCompiler.swift` and `PW/Core/PolarWaveglassCurriculum.swift` per contracts/curriculum-lifts.md
   §Polar Waveglass adoption: `repaired` through `CurriculumRepair.repaired`, `domainVector` through `indices`, `accept`
   through `CurriculumAcceptance.accept`, `geometryKey` through `leastFingerprint`, `compile` through `joinBands`,
   `decode` through `decodeCatalog` with `PolarCurriculumError: CurriculumStoreFailure`; the private copies deleted,
   signatures kept. Unit: `PolarWaveglassCompilerTests` and `PolarWaveglassCurriculumTests` unchanged. E2E: byte
-  equality per band, the digest pin and the probe hold. Check: `--name polar-unchanged` (SC-R03G1003-008).
-- [ ] T-R03G1003-008 (lead) In the same commit as T-007: `python3 scripts/check_package_manifest.py --experience
+  equality per band, the digest pin and the probe hold. Check: `--name polar-unchanged` (SC-R03G1003-008). — Verified 2026-12-24: polar-unchanged exit 0, 218 tests in 17 suites; digest c34251b0 and per-band byte equality hold; PROBE lines identical to X-R03-G09's; draft B installed and retested by the lead
+- [X] T-R03G1003-008 (lead) In the same commit as T-007: `python3 scripts/check_package_manifest.py --experience
   r03-g09.polar-waveglass --write`; the diff moves only the compiler's and curriculum's source hashes, never the
-  curriculum digest. Check: `--name manifest-polar`.
+  curriculum digest. Check: `--name manifest-polar`. — Verified 2026-12-24: manifest --write moved only PolarWaveglassCompiler.swift's and PolarWaveglassCurriculum.swift's hashes; manifest-polar exit 0
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
