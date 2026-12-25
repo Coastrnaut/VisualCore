@@ -236,10 +236,10 @@
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G1203-028 Run `--name core-27` and `--name core-26` (`NeonMosaicRouteCoreTests`; the loaded digest equals
+- [X] T-R03G1203-028 Run `--name core-27` and `--name core-26` (`NeonMosaicRouteCoreTests`; the loaded digest equals
   the pin), `--name math-27`, `--name math-26` (`VisualCoreMathTests` with `GridSymmetryTests`) and `--name sim-27`,
   `--name sim-26` (`VisualCoreSimulationTests` with `PuzzleWalkTests`) (SC-R03G1203-004, 008); iOS 27 and 26 in
-  parallel; each under 540 s.
+  parallel; each under 540 s. — Verified 2026-12-25: core-27 and core-26 exit 0 (151 tests, digest 18296361 loaded), math-27/-26 exit 0 (473 tests), sim-27/-26 exit 0 (689 tests)
 
 ## Phase 10: CI
 
