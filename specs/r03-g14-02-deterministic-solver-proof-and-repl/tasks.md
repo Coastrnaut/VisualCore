@@ -125,13 +125,13 @@
 - [X] T-R03G1402-008 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing SurfaceSonataCoreTests`; the digest pin holds on both. — Verified 2026-12-25: core-27 and core-26 exit 0 (SurfaceSonataCoreTests 109 tests in 7 suites each, the digest pin holds on both runtimes)
-- [ ] T-R03G1402-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+- [X] T-R03G1402-009 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/SurfaceSonata`, confirm CI group c's filter names `SurfaceSonata`, run the CI mirror of
-  group c (`--name ci-mirror-c`), and `--name api -- python3 scripts/check_public_api.py` (no baseline change).
+  group c (`--name ci-mirror-c`), and `--name api -- python3 scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit 0; api exit 0 (no baseline change); CI group c filter names SurfaceSonata; ci-mirror-c exit 0 (SurfaceSonataCoreTests 109 tests among the group's runs)
 - [ ] T-R03G1402-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1402-011 Docs: the Surface Sonata solver's lessons and commands in `docs/automatedtesting.md`, research
-  §Tuning and the R03-G14 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1402-011 Docs: the Surface Sonata solver's lessons and commands in `docs/automatedtesting.md`, research
+  §Tuning and the R03-G14 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G14-02 entry and Last updated line, research Tuning, README R03-G14 row; docs exit 0
 - [ ] T-R03G1402-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
