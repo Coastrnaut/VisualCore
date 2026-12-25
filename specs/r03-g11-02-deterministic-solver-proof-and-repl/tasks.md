@@ -172,8 +172,8 @@
 - [X] T-R03G1102-015 Docs: the Sinewave Sculptor solver and the lifted step's lessons and commands in
   `docs/automatedtesting.md`, the step in `Packages/VisualCore/README.md`, and the R03-G11 row of `README.md`; then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G11-02 entry and Last updated line, Packages/VisualCore/README.md CheapestDialSearch, README R03-G11 row; docs exit 0
-- [ ] T-R03G1102-016 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1102-016 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-25: converge round 1 found no gaps (nothing appended); catalog exit 0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G11 is scheduled in the D1 → D3 campaign after the round lock.

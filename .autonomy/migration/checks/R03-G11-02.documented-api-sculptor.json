@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/SinewaveSculptor"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SinewaveSculptor",
+  "elapsed_seconds": 3.795,
+  "exit_code": 0,
+  "finished": "2026-12-25T06:07:40+00:00",
+  "gate": "R03-G11-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-02.documented-api-sculptor.log",
+  "log_sha256": "885618b8cfb988cf914ac4fb19c9ba4c1caaf15d2289a1a0a2c12f3109654250",
+  "name": "documented-api-sculptor",
+  "started": "2026-12-25T06:07:36+00:00",
+  "timed_out": false
+}

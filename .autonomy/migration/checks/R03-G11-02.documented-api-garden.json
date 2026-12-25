@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/StandingWaveGarden"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/StandingWaveGarden",
+  "elapsed_seconds": 4.717,
+  "exit_code": 0,
+  "finished": "2026-12-25T06:07:44+00:00",
+  "gate": "R03-G11-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-02.documented-api-garden.log",
+  "log_sha256": "4ff963c4e8208ef08d333e504c86154667a779c554c91ca4fc0aeeccadee77c7",
+  "name": "documented-api-garden",
+  "started": "2026-12-25T06:07:40+00:00",
+  "timed_out": false
+}

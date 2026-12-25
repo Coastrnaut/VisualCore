@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "SinewaveSculptorCoreTests",
+    "--only-testing",
+    "StandingWaveGardenCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SinewaveSculptorCoreTests --only-testing StandingWaveGardenCoreTests",
+  "elapsed_seconds": 86.599,
+  "exit_code": 0,
+  "finished": "2026-12-25T06:07:14+00:00",
+  "gate": "R03-G11-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-02.core-26.log",
+  "log_sha256": "b953669d2474276d1881c2172d23c7b97b10943abb40d017b4460e3e1beeba76",
+  "name": "core-26",
+  "started": "2026-12-25T06:05:48+00:00",
+  "timed_out": false
+}
