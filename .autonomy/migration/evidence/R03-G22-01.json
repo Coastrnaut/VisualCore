@@ -1,0 +1,136 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g22-01-domain-rules-normalized-action-cont/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G22-01.host-core-r2.log",
+      "log_sha256": "ee1aa3dfa557c608740d50db25ad5ac4b74ad308214ca411a91c037d4aead9df",
+      "name": "host-core-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G22-01.host-core.log",
+      "log_sha256": "37fbb1e1f3b5cc316c77bfbc990b8f6d3ec47b7b166f029b85144540b99f639a",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G22-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:08:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.api.log",
+      "log_sha256": "690ee145244b1bb67b303f54d4d3490dbe4fd91a794301a688325aa2873da116",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:11:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.catalog-held.log",
+      "log_sha256": "4032134202565d1d8029ad67d4185061d078120e3128fef550ce377e71306512",
+      "name": "catalog-held"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:22:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.catalog.log",
+      "log_sha256": "89415074d6b285a18a45a03d69c48510683dc53faf1eccfc25a9161cfaf64cfa",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:13:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.ci-mirror.log",
+      "log_sha256": "edb074ec9bbcf32c879f287502b6c407a971e04764f0744abfc2efd5615c7243",
+      "name": "ci-mirror"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing MoireObservatoryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:36:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.core-26.log",
+      "log_sha256": "a4a24696103c204e8b75f90d3daa8ce59a060fffa6bc8f35fca842e8897b7bff",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:36:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.core-27.log",
+      "log_sha256": "5103de52937d37844256a29261f30cd7f3e80c711546049cb69e2f0def02a391",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:13:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.docs.log",
+      "log_sha256": "32ae79ba62948c8c45be4788aba01b324b03244a66c0c435d7d07b1e7a1747e0",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:08:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.documented-api.log",
+      "log_sha256": "b3e89168fa05ca542435f0e9e1fba4a951dbeef54596b7898d2d56944753ad64",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:08:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.host-core-r3.log",
+      "log_sha256": "e667409d0da516705646c74c1a3224e7beaf04732fa6b536daec3de73eab8fa2",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:22:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.host-core-r4.log",
+      "log_sha256": "4c6e2d359e0d7af1558ebba7d313a2819130b64c70615398380aa68dff59ef61",
+      "name": "host-core-r4"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:14:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.script-tests-a.log",
+      "log_sha256": "f893e24c43ac46829a4d148d8ada06acc7f8bc61f4d68ae58e3b3c46ffb5d479",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:14:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.script-tests-b.log",
+      "log_sha256": "fb54c159c2d52e2c53d87d21190c1914efd02a079bf678898ee7afe56649cd85",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T07:20:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-01.script-tests-c.log",
+      "log_sha256": "d8a913b379e3bd4756b0976dea94bb6ba800eaab23c14f91063e1290e5633692",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "2ba88851259faadfb39ddd6b2eea353a40e5b668",
+  "revision_number": 1,
+  "sealed": "2026-12-25T04:11:03+00:00"
+}
