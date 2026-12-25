@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "StandingWaveGardenCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing StandingWaveGardenCoreTests",
+  "elapsed_seconds": 107.499,
+  "exit_code": 0,
+  "finished": "2026-12-25T02:36:04+00:00",
+  "gate": "R03-G10-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-01.core-27-2.log",
+  "log_sha256": "2d5d733053d9c504d7be626fb02a62bd62aace455eb7bfaf3e193313739de7fe",
+  "name": "core-27-2",
+  "started": "2026-12-25T02:34:16+00:00",
+  "timed_out": false
+}
