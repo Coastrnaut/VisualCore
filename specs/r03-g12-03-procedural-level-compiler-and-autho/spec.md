@@ -198,10 +198,10 @@ a listed move list reaches; `SeededRandom.int(_:)` draws from a closed range; `N
     listed symmetry is a permutation of the cells that maps `pairs` onto `pairs`. O(1) per image.
   - `PuzzleWalk.walk<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, steps: Int, random: inout
     SeededRandom) -> [Rules.Move]?` (VisualCoreSimulation, new file `PuzzleWalk.swift`): for each step, the moves
-    of `moves(in:)` in their order whose result is not the state the previous step left (the start has none), one
-    drawn with `random.int(0 ... count − 1)`; nil when `steps` is negative, a step has no such move, or `apply`
-    refuses a listed move; 0 steps give an empty list. The reached state is `PuzzleReplay.replayed`. One draw per
-    step; O(steps · (moves(in:) + apply)).
+    of `moves(in:)` in their order whose `apply` result is non-nil and is not the state the walk was in just before
+    its last move (the first step keeps every move with a result), one drawn with `random.int(0 ... count − 1)`; nil
+    when `steps` is negative or a step has no such move; 0 steps give an empty list. The reached state is
+    `PuzzleReplay.replayed`. One draw per step; O(steps · (moves(in:) + count · apply)).
   - **Rejected:** symmetries as raw index tables per game; a walk that may undo its last move (it wastes steps); a
     walk that returns the reached state too (the replay already gives it).
 - Q: How does the compiler call the shared steps with `NeonMosaicRouteSolver`? → A: As follows, per attempt of the

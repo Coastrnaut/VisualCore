@@ -1972,6 +1972,7 @@ VisualCoreMath | enum | public enum EasingMode: String, CaseIterable, Sendable, 
 VisualCoreMath | enum | public enum EclipseClass: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum EclipseGeometry
 VisualCoreMath | enum | public enum FieldRangeCheck
+VisualCoreMath | enum | public enum GridSymmetry: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum HarmonicError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum IntervalModes
@@ -2034,6 +2035,7 @@ VisualCoreMath | func | public func followers(of node: Int) -> [Int]
 VisualCoreMath | func | public func framing(at t: Double, curve: EasingCurve = .sine) -> PlaneFraming
 VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
 VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
+VisualCoreMath | func | public func image(of cell: Int, under symmetry: GridSymmetry) -> Int?
 VisualCoreMath | func | public func images(of p: Vec2) -> [Vec2]
 VisualCoreMath | func | public func images(of p: Vec2, rings: Int) -> [Vec2]
 VisualCoreMath | func | public func index(row: Int, column: Int) -> Int?
@@ -2625,6 +2627,7 @@ VisualCoreMath | var | public var specificAngularMomentum: Double
 VisualCoreMath | var | public var specificEnergy: Double
 VisualCoreMath | var | public var speed: Double
 VisualCoreMath | var | public var swayAmplitude: Double
+VisualCoreMath | var | public var symmetries: [GridSymmetry]
 VisualCoreMath | var | public var target: Vec3
 VisualCoreMath | var | public var targetRadius: Double
 VisualCoreMath | var | public var targetSpeed: Double
@@ -4765,6 +4768,7 @@ VisualCoreSimulation | enum | public enum PuzzleShortestPath
 VisualCoreSimulation | enum | public enum PuzzleUniqueness: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum PuzzleValidator
 VisualCoreSimulation | enum | public enum PuzzleVerdict: Sendable, Equatable, Hashable, Codable
+VisualCoreSimulation | enum | public enum PuzzleWalk
 VisualCoreSimulation | enum | public enum RandomChoiceError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum RandomStateError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum RefutationChecker
@@ -5071,6 +5075,7 @@ VisualCoreSimulation | func | public static func verify(_ certificate: SolverCer
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, in graph: RouteGraph,
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, pattern: RouteGraph,
 VisualCoreSimulation | func | public static func verify(_ refutation: ProductRefutation,
+VisualCoreSimulation | func | public static func walk<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, steps: Int,
 VisualCoreSimulation | func | public static func weaknesses(_ outcomes: [AlterationOutcome]) -> [String]
 VisualCoreSimulation | init | public init()
 VisualCoreSimulation | init | public init(_ entries: [(step: Int, command: Command)] = [])

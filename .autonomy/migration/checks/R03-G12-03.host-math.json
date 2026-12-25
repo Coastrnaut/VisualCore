@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GridSymmetryTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter GridSymmetryTests",
+  "elapsed_seconds": 31.219,
+  "exit_code": 0,
+  "finished": "2026-12-25T11:24:05+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.host-math.log",
+  "log_sha256": "1da46c79449a81ee7478b66c149021debf208ca7e4492adabb4350ad6e06c22a",
+  "name": "host-math",
+  "started": "2026-12-25T11:23:34+00:00",
+  "timed_out": false
+}

@@ -63,25 +63,25 @@
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
-- [ ] T-R03G1203-004 [P] [US5] Write tests first in `MathTests/GridSymmetryTests.swift` (agent A), per
+- [X] T-R03G1203-004 [P] [US5] Write tests first in `MathTests/GridSymmetryTests.swift` (agent A), per
   contracts/grid-symmetry-walk.md (Swift Testing, loops): counts 8 on 3 × 3 and 4 on 3 × 4 in case order; every listed
   symmetry is a bijection on the cells and maps `pairs` onto `pairs`; the 8 images of cell 1 on 3 × 3 by hand; quarter
   turn applied four times is the identity, mirror twice is the identity; nil for `quarterTurn`, `transpose` on 3 × 4,
-  for cells −1 and `count`; 1 × 1 and 6 × 6 edges. Check: `--name host-math`.
-- [ ] T-R03G1203-005 [US5] Write `Math/GridSymmetry.swift` (agent A) exactly per the contract: `GridSymmetry` (8
+  for cells −1 and `count`; 1 × 1 and 6 × 6 edges. Check: `--name host-math`. — Verified 2026-12-25: host-math exit 0, 7 tests (GridSymmetryTests)
+- [X] T-R03G1203-005 [US5] Write `Math/GridSymmetry.swift` (agent A) exactly per the contract: `GridSymmetry` (8
   cases, `String`, `Sendable`, `Hashable`, `Codable`, `CaseIterable`), `CellGrid.symmetries`,
   `CellGrid.image(of:under:)`; `///` docs with range, cost and determinism. Check: `--name host-math`;
-  `--name documented-api-math`.
-- [ ] T-R03G1203-006 [P] [US5] Write tests first in `SimTests/PuzzleWalkTests.swift` (agent B) with game-free rules
+  `--name documented-api-math`. — Verified 2026-12-25: host-math exit 0; documented-api-math exit 0
+- [X] T-R03G1203-006 [P] [US5] Write tests first in `SimTests/PuzzleWalkTests.swift` (agent B) with game-free rules
   defined in the test file (a counter on a line 0 … 4 with moves ±1; a two-state toggle): steps −1 → nil; 0 → `[]`;
   same seed → same walk; no step returns to the state before the last move while another move exists; the toggle gives
   nil at step 2; `PuzzleReplay.replayed` of every result is non-nil; one draw per step (two seeds differing only after
-  the walk agree on the walk). Check: `--name host-walk`.
-- [ ] T-R03G1203-007 [US5] Write `Sim/PuzzleWalk.swift` (agent B) exactly per the contract: `PuzzleWalk.walk(_:from:
-  steps:random:)`; `///` docs. Check: `--name host-walk`; `--name documented-api-sim`.
-- [ ] T-R03G1203-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
+  the walk agree on the walk). Check: `--name host-walk`. — Verified 2026-12-25: host-walk exit 0, 8 tests (PuzzleWalkTests; a ring of 5 added for the 50-step walk, the line dead-ends)
+- [X] T-R03G1203-007 [US5] Write `Sim/PuzzleWalk.swift` (agent B) exactly per the contract: `PuzzleWalk.walk(_:from:
+  steps:random:)`; `///` docs. Check: `--name host-walk`; `--name documented-api-sim`. — Verified 2026-12-25: host-walk exit 0; documented-api-sim exit 0
+- [X] T-R03G1203-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
   two steps' lines are new, nothing moves. VisualCore README rows in `Packages/VisualCore/README.md`. Pushed only with
-  this baseline.
+  this baseline. — Verified 2026-12-25: API baseline +5 lines (6475); api exit 0; VisualCore README updated
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 mosaics (P1) 🎯 MVP
 

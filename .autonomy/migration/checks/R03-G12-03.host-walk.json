@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PuzzleWalkTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter PuzzleWalkTests",
+  "elapsed_seconds": 3.576,
+  "exit_code": 0,
+  "finished": "2026-12-25T11:24:13+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.host-walk.log",
+  "log_sha256": "dd722ba941ebd35e974538aeef69726c94ae560c05ce3f39e9e959b6f3f6f968",
+  "name": "host-walk",
+  "started": "2026-12-25T11:24:09+00:00",
+  "timed_out": false
+}
