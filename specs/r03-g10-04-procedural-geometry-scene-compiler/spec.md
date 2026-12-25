@@ -396,14 +396,17 @@ This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: 
 capsule (with its minimum length), box, merge, validation, bounds and batch-planning functions and the shared scene
 helpers (`SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`), not copy them. It
 is also rejected if it adds a private copy of the coverage mask or of the part drawing, reuses another game's scene
-types, or keeps a private helper another game would copy instead of lifting it to VisualCore (the plan's copy check
-names every candidate).
+types, or keeps a private helper another game would copy instead of lifting it to VisualCore: the span widened about
+its middle is lifted as `MinimumSpan.widened` and the sphere-or-locked-cube dial mark as `Mesh.dialMark`, both
+adopted by Polar Waveglass bit-identically, and the bed's cell heights come from the Core's new
+`StandingWaveGardenField.profile`, not a copy of the height rule (plan research D0, D1).
 
 ## Exit gates
 
-Host tests of the scene compiler (and of any lifted VisualCore piece); the same tests on iOS 27.2 and 26.5 with equal
-digests; the stills test on both simulators; the CI command locally; the API baseline (if VisualCore changes); the
-reference regression in two chunks (if VisualCore changes); docs check; script tests; converge clean; seal and record.
+Host tests of the scene compiler, of `MinimumSpan` and `Mesh.dialMark` and of the Core's `profile`; Polar Waveglass's
+tests unchanged with its package manifest refreshed; the same scene tests on iOS 27.2 and 26.5 with equal digests;
+the stills test on both simulators; the CI command locally; the API baseline (VisualCore changes); the reference
+regression in two chunks (VisualCore changes); docs check; script tests; converge clean; seal and record.
 
 ## Proposed files (not yet built)
 
@@ -416,9 +419,14 @@ reference regression in two chunks (if VisualCore changes); docs check; script t
   probe.
 - `Packages/ExperiencesRound03/StandingWaveGarden/Experience/StandingWaveGardenGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/StandingWaveGarden/ExperienceTests/StandingWaveGardenStillTests.swift` — stills.
+- `Packages/VisualCore/Sources/VisualCoreScenes/MinimumSpan.swift` and `MeshPlacement+DialMark.swift` — the shared
+  span and dial mark (plan research D0), with `Packages/VisualCore/Tests/VisualCoreScenesTests/MinimumSpanTests.swift`
+  and `MeshDialMarkTests.swift`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the new targets `StandingWaveGardenScene`,
-  `StandingWaveGardenExperience` and their test targets); the CI filter of round-three group c already matches
-  `StandingWaveGarden`.
+  `StandingWaveGardenExperience` and their test targets); `StandingWaveGardenField.swift` (`profile`) with a test in
+  `StandingWaveGardenFieldTests.swift`; `PolarWaveglassSceneCompiler.swift` (adopts the two shared helpers);
+  `docs/api/visualcore-public-api.txt`; `docs/apps/polar-waveglass/package-manifest.json`. The CI filter of
+  round-three group c already matches `StandingWaveGarden` and `PolarWaveglass`.
 
 ## Assumptions
 
