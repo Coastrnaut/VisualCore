@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "6cf54fb3d",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/NeonMosaicRoute/Core"
+  ],
+  "command": "git diff --exit-code --stat 6cf54fb3d -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/NeonMosaicRoute/Core",
+  "elapsed_seconds": 0.021,
+  "exit_code": 0,
+  "finished": "2026-12-25T11:20:47+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.baseline.log",
+  "log_sha256": "0549e22c5787335154b8d91eb3d8c0cd8b785ecec93347ecb2d653e4556f9bd7",
+  "name": "baseline",
+  "started": "2026-12-25T11:20:47+00:00",
+  "timed_out": false
+}

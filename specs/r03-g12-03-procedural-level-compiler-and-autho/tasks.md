@@ -53,8 +53,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1203-001 (lead) Baseline: VisualCore sources, `docs/api` and `NM/Core` are unchanged since 6cf54fb3d;
-  record `--name baseline` (plan table). Re-read research §0.
+- [X] T-R03G1203-001 (lead) Baseline: VisualCore sources, `docs/api` and `NM/Core` are unchanged since 6cf54fb3d;
+  record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G12-03.baseline.json)
 - [ ] T-R03G1203-002 (lead) Resource bootstrap: `NM/Core/Resources/NeonMosaicRouteCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1203-027 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1203-003 (lead) `R3/Package.swift`: `NeonMosaicRouteCore` gains `resources:
