@@ -22,6 +22,11 @@ No VisualCore change (research S1): the mould uses the `HalfSpace` ray query lif
 (`HalfSpace.isStrictlyInside`); the hexagonal ring is six constants and stays in the kernel because no other launch
 experience uses a hexagonal lattice. So no API baseline update and no reference regression are needed. Host tests run
 on macOS; simulator package tests prove the pins on both runtimes once the owner's Developer Tools step is done.
+
+Amendment 2026-12-24 (convergence T-R03G2401-019): R03-G25-01 later lifted the hexagonal ring into VisualCoreMath
+`HexCell` (6db368f10) and rewired this kernel to it (a59f998c5: `SnowflakeFoundryCell` is a typealias of `HexCell`;
+42c42e4b7: the ring comes from `HexCell.directions`); the kernel no longer calls `RingTurns`. This gate itself still
+changed no VisualCore file. host-core-r3 (71 tests) and documented-api-r2 reran green on the rewired tree.
 `SnowflakeFoundry` joins CI round-three host group c (research S8).
 
 ## Technical Context

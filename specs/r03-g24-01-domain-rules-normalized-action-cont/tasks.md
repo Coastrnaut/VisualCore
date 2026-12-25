@@ -261,3 +261,13 @@
   the shader signature belongs to R03-G24-05.
 - Stale assumptions to verify before execution: the owner's Developer Tools step still open (`DevToolsSecurity
   -status`); the ci.yml group c filter still ending `|AuroraGeode`; the `SnowflakeFoundry` names still unused.
+
+## Phase 8: Convergence
+
+- [X] T-R03G2401-018 Rerun `swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`
+  and `check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` on the current tree (after
+  R03-G25-01's HexCell rewiring, a59f998c5 and 42c42e4b7); require 71 passing tests with unchanged pins, per
+  SC-R03G2401-008 and FR-R03G2401-012 (partial) — Verified 2026-12-24: host-core-r3 exit 0 (71 tests in 5 suites, pins unchanged) and documented-api-r2 exit 0 on the current tree
+- [X] T-R03G2401-019 Add a dated amendment note to plan.md recording that R03-G25-01 later lifted the hexagonal
+  ring into VisualCoreMath `HexCell` and that the kernel now uses it instead of `RingTurns`, per plan: VisualCore
+  decision (contradicts) — Verified 2026-12-24: dated amendment note added to plan.md (HexCell lift, kernel rewiring, reruns)
