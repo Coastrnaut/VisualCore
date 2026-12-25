@@ -139,7 +139,9 @@ walk around rocks and sources); this feature adds no rule and no second search.
      none: `frozen`); every such move changes an arrival at every target (the R03-G18-02 contrast rule), so the probe
      start never weaves, and it changes only a free variable. The probe level is the recipe's level (id "ww-key",
      budget 60) at the probe start (a refusal: `invalidLevel`); the probe solves it from the hidden placement
-     (`solve(level, start: hidden)`): `trivial` with a certificate and one solution is `settled`; with more,
+     (`solve(level, start: hidden)`; a thrown `WeaveSolverError` is `invalidLevel`, unreachable for a draft: the
+     hidden placement is a board of the probe level): `trivial` with a certificate and one solution is `settled`;
+     with more,
      `ambiguous(goal: the hidden placement's domain vector, solutions: the certificate's solutions)`; no certificate:
      `uncertified`; `solved`: `targetFails`; `unsolvable` or `stranded`: `unsolvable`; `undecided`: `undecided`. The
      repair, against the competitor of `CurriculumDraw.competitor`, appends the first cell (index order) that is a
@@ -156,8 +158,11 @@ walk around rocks and sources); this feature adds no rule and no second search.
      came back to a woven state, is `invalidLevel`); `physicalJudge` of the hidden placement must weave
      (`targetFails`); the solver runs from the start with its `defaultBudget` (a thrown `WeaveSolverError` is
      `invalidLevel`) and acceptance follows Q4.
-  - **Reasons**, in the order they can arise: `blocked`, `twin`, `frozen`, `invalidLevel`, the probe's `uncertified`,
-    `targetFails`, `unsolvable`, `undecided`, the repair's `ambiguous`, `walk`, `invalidLevel` (the level at the
+  - **Reasons**, in the order they can arise: `blocked`, `twin`, `frozen`, `invalidLevel` (a refused probe level or
+    a thrown probe solve), the probe's `uncertified`, `targetFails`, `unsolvable`, `undecided` (one round's solve has
+    one result kind, `trivial` without a certificate, `solved`, `unsolvable` or `stranded`, or `undecided`, so these
+    four are mutually exclusive and their listed order is presentation only), the repair's `ambiguous`, `walk`,
+    `invalidLevel` (the level at the
     start), `targetFails`, `invalidLevel` (a thrown solver error), `stranded`, the shared acceptance verdicts
     (`trivial`, `unsolvable`, `undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`, `overBudget`,
     `noContrast`, `unverified`), `untaught`, `duplicate`. Every refusal of a manifest, band or stored catalog is a
@@ -198,6 +203,7 @@ walk around rocks and sources); this feature adds no rule and no second search.
     48 for a cube). An image is {"forbidden": rows [x, y, z], "rocks": rows [x, y, z], "size": [sx, sy, sz],
     "sources": rows [x, y, z, phase, anchored 0 or 1, locked 0 or 1], "targets": rows [x, y, z], "wavelength": λ},
     each row list sorted ascending (`lexicographicallyPrecedes`), which removes the object order; at most 48 images.
+    The element maps every cell (its image size equals the size); phases, roles and λ are copied unmapped.
     The start, budget, slack, id, idea and note are not keyed, so two starts of one recipe share the key.
   - The duplicate check compares the key and the fingerprint of the level rebuilt with id "ww-key" and budget 60
     (`WavefrontWeaverLevel.fingerprint`); the final fingerprints differ by id alone. Each band's seen set starts with
@@ -326,8 +332,10 @@ gives the same digest 83abe769…; no model value of the specify session changed
     traced to the first differing draw and the port or the model is corrected by the spec text, never re-pinned to
     the Swift value untraced. The catalog's slot-2 entries (attempts 0, 1, 3, 4 and 3 in bands 1 … 5) and the model
     digest 83abe769… are recorded expectations in the plan: the resource-write run prints `PROBE
-    curriculum-model-digest equal` or `differ <first differing line>`, and a difference is a planning finding, not a
-    reason to change the catalog; the stored pin follows the RECORD rule of Q9.
+    curriculum-model-digest equal` or `differ` and every Swift digest line (`PROBE curriculum-line <index> <line>`);
+    on `differ` the lead diffs those lines against the model's `catalog.json` for the first differing line, and a
+    difference is a planning finding, not a reason to change the catalog; the stored pin follows the RECORD rule of
+    Q9.
   - **Rejected:** an unchecked level initializer for the hidden placement (a change to R03-G18-01's committed public
     API and pins); building the probe level at a guessed non-weaving state (another draw-free rule to keep equal);
     pinning the model digest as the stored digest before the Swift run (the RECORD rule); skipping one-value draws
@@ -357,8 +365,8 @@ gives the same digest 83abe769…; no model value of the specify session changed
     `certify`; model 0.69 s with the full reachable count) → about 9 s; about 21 s in all (`clarify_budget.py`).
     The local group-c mirror was 297.5 s (`R03-G16-03.ci-mirror-c-r3`, after Polar Waveglass moved to group d;
     group d 324.0 s); with Photon Orchard's curriculum suites (about 14 s) and these about 333 s, 126 s under 459 s.
-  - The 1,000-attempt grounding table is a measurement the lead repeats once in planning on the Swift compiler (the
-    `probe` check), not a CI case; the CI probe test stops each band at 20 accepted.
+  - The 1,000-attempt grounding table is a measurement the lead repeats once on the Swift compiler during implement
+    (the `probe` check, under `VC_PROBE_FULL=1`), not a CI case; the CI probe test stops each band at 20 accepted.
   - **Move procedure** (unchanged from R03-G17-03): if the group-c mirror with the new tests exceeds 459 s or a test
     case reaches 30 s, the lead moves `WavefrontWeaver` from group c's filter to group d's with a dated `ci.yml`
     comment naming the measured time and records `ci-mirror-d` and `ci-mirror-c-r2`, each exit 0 under 540 s. A suite
@@ -685,7 +693,7 @@ the rejection counts.
   `CurriculumText` and the envelope the shared `CurriculumDocument` with `decodeCatalog`. The R03-G18-01 and R03-G18-02
   code keeps its behaviour and every pin; new game code goes into new files of `WavefrontWeaverCore`.
 
-### Band shapes (the planning probe may only narrow them)
+### Band shapes (the `probe` check may only narrow them)
 
 Every level keeps the ranges of R03-G18-01. Moves are the witness's move count; budget = moves + slack, at most 60.
 Roles: g glider (movable, locked), d dial (anchored, tunable), f free (movable, tunable), b beacon (anchored, locked).
@@ -700,8 +708,12 @@ the product of `domainSizes` (cells per movable source, 12 per tunable one).
 | 4 | deep-water | 3×3×2, 4×3×2, 4×4×2, 3×3×3 | 12 | gd, dg, gb, bg, gg, g | 0–2 | 1–3 | 0–2 | 7 | 5 | 5–9 | 5–7 | 3 | 18–1,024 | + depth, beacon |
 | 5 | full-chorus | 4×4×2, 4×3×3, 4×4×3 | 4, 6, 12 | gdb, dgb, gbd, gdd, dgd, ggb | 0–3 | 2–4 | 0–2 | 8 | 6 | 7–12 | 7–10 | 2 | 384–6,912 | + stride, trio |
 
+Attempts: 2,000 per level in every band of the standard manifest (research D11; within the bound 1 … 10,000; the lead
+may change them after the `probe` check, never the ranges above).
+
 Grounding (specify-time probe on the exact model, `probe.py`, 1,000 attempts per band from
-`SeededRandom(derive(0x1803 ^ band, k))`, no seen set; planning repeats it on the Swift compiler):
+`SeededRandom(derive(0x1803 ^ band, k))`, no seen set; implement's `probe` check repeats it on the Swift compiler
+under `VC_PROBE_FULL=1`):
 
 | Band | Accepted | Rejections | Moves (count) | Repair rounds | Work max | Cert. max |
 |---|---|---|---|---|---|---|
@@ -733,8 +745,9 @@ states). Idea use over the 100 levels: tune 52, slide 91, rock 65, detour 5, sha
 
 Two authored levels open each band: band 1 `tune`, `slide`; band 2 `rock`, `detour`; band 3 `shadow`, `duet`;
 band 4 `depth`, `beacon`; band 5 `trio`, `stride`. Idea use: `tune` by a witness turn; `slide` by a witness move;
-`rock` by a rock; `detour` by a source whose witness moves exceed the taxicab distance between its start and hidden
-cells; `shadow` by a forbidden cell; `duet` by 2 or more sources that are not beacons; `depth` by a lattice of 2 or
+`rock` by a rock; `detour` by a source whose witness steps (its "move" rows; turns not counted) exceed the taxicab
+distance between its start and hidden cells; `shadow` by a forbidden cell; `duet` by 2 or more sources that are not
+beacons; `depth` by a lattice of 2 or
 more layers; `beacon` by a beacon; `trio` by 3 or more sources; `stride` by a wavelength below 12. An idea is
 introduced at the first level of the band whose authored levels carry its tag (the band's 2 authored levels introduce
 its ideas together). No band's shape can produce a later band's idea: bands 1 and 2 have one source and no forbidden
@@ -759,8 +772,9 @@ ww-085 and ww-091; introduction before use is required, recurrence is not.
   `forbidden`, `mostTargets`, `mostForbidden`, `walk`, `moves`, `slack`, `attempts`); per recipe
   (`recipe(index:reason:)`): a start equal to the hidden placement ("start", checked before the level build, which
   would otherwise refuse it first as `startSolved`), the level at the start (id "ww-key", budget 60; the level's own
-  reason code), the hidden placement's length and range, a board of that level (`isBoard`) that `physicalJudge`
-  weaves ("target"), "slack", "idea", then "note". The twin test and the probe are not manifest checks: they run in
+  reason code), the hidden placement a board of that level (`isBoard`, which also checks its length, cells, phase
+  range, anchors and locks) that `physicalJudge` weaves (one reason, "target"), "slack", "idea", then "note".
+  The twin test and the probe are not manifest checks: they run in
   the compiler's authored check (`recipe(index:reason: "twin")`, `"frozen"`, `"ambiguous"`; US5 scenario 3).
 - **Authored level:** a fixed recipe (size, wavelength, hidden source cells and phases, anchored and locked sources,
   rocks, targets, forbidden cells, start cells and phases, slack), an `idea` tag and a `note`.
@@ -824,8 +838,8 @@ Impossible states, each refused or never produced:
   states), the probe at most 9 solves per attempt (8 repair rounds), a geometry key at most 48 images, and the whole
   catalog about 600 attempts; the model compiles it in 0.4 s. Estimated Swift times (model × 13, the Photon Orchard
   factor; clarify): the full compile about 5 s (band 5 about 3.4 s), the probe test about 7 s (band 5 about 5.2 s),
-  the whole-catalog proof about 9 s. Planning measures the Swift compile per band and splits a band into per-slot
-  cases only if one nears 30 s.
+  the whole-catalog proof about 9 s. The implement runs measure the Swift compile per band (research §Tuning) and
+  split a band into per-slot cases only if one nears 30 s.
 - The stored resource is decoded once and stays under 1 MB (proposal; the generated file's byte count is recorded in
   the plan's Tuning).
 - **CI time:** the tests stay in `round03-host-tests` group c (local mirror 297.5 s at R03-G16-03 after the Polar
@@ -896,7 +910,7 @@ placement after the repair and `WavefrontWeaverReplay.verify` of the witness.
   fingerprints of all 10 committed R03-G18-01 fixtures, so the tests may compare): authored 1 35eaada716dc60ffed7c…,
   authored 8 65a704ee12e564980658…; the stored ww-001 fingerprint 92ba12905b07cc131bc4….
 - Generated levels: for a Swift compiler that follows Q2 exactly, every line of the digest and the digest itself
-  (Q9); the tests pin the Swift values by the RECORD rule, and planning compares them with the model's. The catalog's
+  (Q9); the tests pin the Swift values by the RECORD rule, and the lead compares them with the model's. The catalog's
   first generated slot (position 2) is accepted at attempt 0, 1, 3, 4 and 3 in bands 1 … 5 (model).
 - First drafts (clarify; pinned by the compiler tests as model values): attempt 0 of position 2 in each band, from
   `SeededRandom(derive(derive(S, 20 · band + 2), 0))`, band 0-based; draws counted as `int` calls.
@@ -968,7 +982,10 @@ holds Field, Level, Play, Puzzle, Replay and Solver only, and `Package.swift` de
 `Packages/` or `Apps/`). It is also rejected if it would add a second solver, a second judgement, a second acceptance
 verdict, a second walk, a second symmetry enumeration or a second catalog format beside R03-F07's records, or copy any
 of the shared band assembly, filler, repair, manifest check, competitor pick, idea gate, twin search, key, curriculum
-text and envelope instead of calling them.
+text and envelope instead of calling them. The draft's internal node helper (`nodes(_:wavelength:state:)`, research
+D2) is not a second judgement: it is the field's node predicate over the same shared primitives, used where no level
+exists yet (the hidden placement weaves, so the initializer refuses it), and the tests require it equal to
+`WavefrontWeaverField.readout(probeLevel, state).nodes` on every probe-test draft and every catalog level.
 
 ## Exit gates
 
@@ -1010,8 +1027,8 @@ text and envelope instead of calling them.
 - Uniqueness means one weaving placement in the whole space of free cells and phases (not only among reachable
   states): the solver counts the whole space and certifies it, so the stronger property costs no extra search; that
   the placement is reachable is checked separately (the witness, the plain breadth-first depth).
-- A short probe in planning measures solver work, attempts and compile time per band on the Swift compiler and may
-  narrow the ranges (never widen them).
+- The `probe` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band) measures solver work, attempts and
+  compile time per band on the Swift compiler and may narrow the ranges (never widen them).
 - Four sources and λ 2 or 3 (allowed by R03-G18-01) are not used by the catalog (clarify): band 5 keeps the
   archive's first-world cap of 3 controls (Q6); at λ 2 a source's nodes depend only on the parity of its cell's
   coordinate sum, so every cell of that colour is a twin and no level is unique (model: 0 of 300 band-5 drafts); λ 3
