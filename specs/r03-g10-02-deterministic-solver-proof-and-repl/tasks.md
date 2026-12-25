@@ -30,12 +30,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1002-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 32933348e
+- [X] T-R03G1002-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 32933348e
   (X-R03-G09 follow-through, no VisualCore source change since R03-G10-01's attestations) and
   `Packages/ExperiencesRound03/StandingWaveGarden` at a9b62cbe1 (R03-G10-01, recorded ec280a55f), and which R03-G10-01
   attestations ran on those trees (`baseline-host`, `math-27-3`/`math-26-2`, `host-core-r2`, `core-27-2`/`core-26-2`,
   `ci-mirror`, `reference-1`, `reference-2b`). This feature edits `RingTurns`, so the full VisualCore host baseline is
-  rerun after T-003 (`baseline-host`, T-013); no other rerun on an unchanged tree.
+  rerun after T-003 (`baseline-host`, T-013); no other rerun on an unchanged tree. — Verified 2026-12-24: git log shows Packages/VisualCore last changed at 32933348e and StandingWaveGarden at a9b62cbe1 (recorded ec280a55f); R03-G10-01 attestations baseline-host, math-27-3/26-2, host-core-r2, core-27-2/26-2, ci-mirror, reference-1, reference-2b ran on those trees
 
 ## Phase 2: Foundational — the `wraps:` overloads and the board rule (block every story)
 
