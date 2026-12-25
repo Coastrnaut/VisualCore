@@ -34,6 +34,7 @@
 - Validated 2026-12-25 (one pass). As in every game feature of this project, the spec names the committed shared
   types it must reuse (the reuse ruling of 2026-12-03 and FR-R03G1203-012 require it); this is traceability to
   committed code, not a design choice, and is accepted for the content-quality items.
-- Open for planning, recorded in the spec: band 5 certificates on the model exceed the solver's 65,536-entry limit,
-  and the medians of bands 3 and 4 sit at their range minimum; the planning probe on the Swift compiler measures both
-  and may only narrow the band table.
+- Open for planning, recorded in the spec: the medians of bands 3 and 4 sit at their range minimum; the planning
+  probe on the Swift compiler measures them and may only narrow the band table.
+- Clarify 2026-12-25 (5 questions, all items still pass): the band-5 certificate question is resolved by the
+  re-probe with the solver's limit (no narrowing needed; fallback order recorded).

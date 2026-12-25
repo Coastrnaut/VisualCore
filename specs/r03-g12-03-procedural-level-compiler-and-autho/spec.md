@@ -175,6 +175,81 @@ they belong to R03-G12-04 and later. D3 resource caps do not arise beyond the re
   - **Rejected:** a generic compiler (each game's recipe, repair and witness differ); a private symmetry table or
     walk in `NeonMosaicRouteCore`.
 
+### Session 2026-12-25 (clarify; recommended option taken under the owner's delegation)
+
+Facts checked read-only at commit 244aedd06: `CellGrid` (VisualCoreMath) has `rows`, `columns`, `count`,
+`contains(_:)`, `index(row:column:)`, `row(of:)`, `column(of:)`, `neighbours(of:)` (east, south, west, north), `pairs`
+and no symmetry member, and VisualCore declares no `GridSymmetry` or `PuzzleWalk`; `PuzzleRules` has `State`, `Move`,
+`rulesID`, `moves(in:)`, `apply(_:to:)` and `isSolved(_:)`; `PuzzleReplay.replayed(_:moves:from:)` returns the state
+a listed move list reaches; `SeededRandom.int(_:)` draws from a closed range; `NeonMosaicRoutePuzzle` is a
+`PuzzleRules` with `State` `MosaicArrangement` and `Move` `CellPair`; `CurriculumSolveKind` has `solved`, `trivial`,
+`unsolvable` and `undecided`; `CurriculumAcceptance.accept(_:kind:summary:moves:slack:largestBudget:replays:)`;
+`CurriculumRepair.repaired(_:maxRounds:probe:repair:)`; `CurriculumDraw.indices(values:domains:)`;
+`CurriculumBandFiller.fill(band:perBand:authored:attempts:seed:seen:candidate:)`; Sinewave Sculptor's stored entry
+(`SculptorCurriculumEntry`) is the shape the earlier games share.
+
+- Q: What exact names and shapes do the two lifted steps take? → A: One new type in each package.
+  - `GridSymmetry` (VisualCoreMath, new file `GridSymmetry.swift`), an enum of the 8 symmetries of a square in this
+    order: `identity`, `quarterTurn`, `halfTurn`, `threeQuarterTurn` (clockwise turns), `mirrorRows` (top row to
+    bottom), `mirrorColumns` (left column to right), `transpose` (row r, column c to row c, column r) and
+    `antiTranspose`. On `CellGrid`: `symmetries: [GridSymmetry]`, all 8 in that order on a square grid, else
+    `identity`, `halfTurn`, `mirrorRows`, `mirrorColumns`; and `image(of cell: Int, under symmetry: GridSymmetry) ->
+    Int?`, the cell's image on the same grid, nil for a cell outside it or a symmetry not in `symmetries`. Every
+    listed symmetry is a permutation of the cells that maps `pairs` onto `pairs`. O(1) per image.
+  - `PuzzleWalk.walk<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, steps: Int, random: inout
+    SeededRandom) -> [Rules.Move]?` (VisualCoreSimulation, new file `PuzzleWalk.swift`): for each step, the moves
+    of `moves(in:)` in their order whose result is not the state the previous step left (the start has none), one
+    drawn with `random.int(0 ... count − 1)`; nil when `steps` is negative, a step has no such move, or `apply`
+    refuses a listed move; 0 steps give an empty list. The reached state is `PuzzleReplay.replayed`. One draw per
+    step; O(steps · (moves(in:) + apply)).
+  - **Rejected:** symmetries as raw index tables per game; a walk that may undo its last move (it wastes steps); a
+    walk that returns the reached state too (the replay already gives it).
+- Q: How does the compiler call the shared steps with `NeonMosaicRouteSolver`? → A: As follows, per attempt of the
+  shared `CurriculumBandFiller.fill`:
+  - **Repair:** `CurriculumRepair.repaired(recipe, maxRounds: 8, probe:, repair:)`. The probe builds the level with
+    the target as its start and solves it: a `trivial` witness with a certificate and solution count 1 is
+    `settled`; count above 1 is `ambiguous(goal:solutions:)` with the goal the target's `CurriculumDraw.indices`
+    over `NeonMosaicRouteWave.domain` and the solutions the certificate's `solution` entries in entry order; no
+    certificate is `uncertified`; a level the R03-G12-01 check refuses is `invalidLevel`. The repair pins the first
+    movable square (in `variables` order) whose hue differs in the competitor, or nil when that would leave fewer
+    movable tiles than the band's minimum.
+  - **Acceptance:** as clarification 4 of the specify session, with `stranded` passed as `unsolvable`.
+  - **Order of rejections:** the R03-G12-01 check, the repair, the walk, the solve and acceptance, then `untaught`,
+    then `duplicate`; the filler counts each reason.
+  - **Rejected:** a private repair loop; reading solutions from a second enumeration instead of the certificate.
+- Q: How does the compiler treat the solver's 65,536-entry certificate limit, which band 5 of the first probe
+  exceeded? → A: The solver and its limit stay unchanged; a candidate whose certificate is nil is rejected as
+  `uncertified` at the repair probe and at the final solve, and no band is narrowed.
+  - A second probe on the model with the limit applied (and the geometry key over the target hues) filled every band
+    without narrowing: band 5 took 632 attempts (99 `uncertified`), its largest certificate 62,616 entries (p90
+    51,961) and its largest search 71,561 nodes and 20,784 states. Bands 2 … 4 were unchanged; band 4's p90 is 51,961,
+    close to the limit, so band 4 is not widened.
+  - Fallback if the Swift probe of planning cannot fill band 5: narrow it in this order, re-probing after each step:
+    movable 7 only (at most 5,040 arrangements), then 5 × 5 boards only, then swaps 6 … 9; recorded in research and
+    in the band table.
+  - **Rejected:** raising the solver's limit (it changes R03-G12-02's committed behaviour and pins); accepting
+    uniqueness without a certificate (FR-R03G1203-006).
+- Q: What is the stored JSON schema? → A: Schema 1 of the shared `CurriculumDocument`, encoded with
+  `CanonicalJSON.encoder` (sorted keys, no whitespace) plus one LF, resource name `NeonMosaicRouteCurriculum`.
+  - Document keys: `digest`, `entries`, `id` ("neon-mosaic-route"), `rejections`, `schema`, `seed`.
+  - Entry keys: `authored`, `band`, `contrast` ({`swap`: [first id, second id], `reason`: the judgement's
+    `canonicalText`}; absent when nil), `idea` and `note` (absent when nil), `index`, `level` (the level's canonical
+    JSON object, so its fingerprint survives a round trip), `palette`, `solutionCount`, `states`, `swapCount`,
+    `swaps` (rows [first id, second id] with the square ids "r<row>c<column>"), `target` (the hue list), `tier`,
+    `variety`, `work` (search nodes) and `world`.
+  - Decode order through `CurriculumDocument.decodeCatalog`: unreadable or no schema → `r3-g12.curriculum`
+    (resource); schema other than 1 → schema error with the value found; a missing field or a noncanonical seed →
+    resource; then each level re-validated, each witness verified, and the digest recomputed and compared.
+  - **Rejected:** a binary format; storing only seeds and regenerating on device (solver work at launch); square
+    indices instead of square ids in swaps (ids match the play's actions).
+- Q: Which input, camera, geometry, persistence and D3 choices arise in this data-only feature? → A: Only
+  persistence of the catalog and a D3 size cap.
+  - Input model, camera and gesture timing, geometry, normals and shading: none (R03-G12-04 and later).
+  - Persistence: the stored catalog above; player progress is not touched (later features).
+  - D3 caps: the resource stays under 1 MB and is decoded once per app run; the route search, the repair, the walk,
+    the solves and the 192 key images per level run at compile time in the test target, never on device.
+  - **Rejected:** compiling or searching on device.
+
 ## Product meaning
 
 A player of Neon Mosaic Route meets 100 mosaics in a fixed order. Each mosaic is a board of glowing glass tiles; a
@@ -299,8 +374,8 @@ the rejection counts; test the two shared steps on their own with game-free rule
 - **More arrangements than the band allows:** rejected as `space`.
 - **A target with a second solving arrangement:** repaired by pinning; if 8 rounds do not settle it, or a pin would
   leave fewer movable tiles than the band's minimum, or the band's shape allows no further pin: `ambiguous`.
-- **A target level whose certificate would exceed 65,536 entries:** rejected as `uncertified`; uniqueness is never
-  accepted without a certificate.
+- **A target level whose certificate would exceed 65,536 entries:** rejected as `uncertified` (99 times in band 5 of
+  the model); uniqueness is never accepted without a certificate.
 - **A walk step with no swap other than the one just made:** rejected as `walk`.
 - **A walked start that already solves:** rejected as `trivial` (the start differs from the target, but another
   physical reading may still solve; the solver's own `trivial` covers it).
@@ -383,28 +458,27 @@ Band 2 allows no repeated hue: δ 2, 3 or 4 always repeats one on 7 or more squa
 values 2, 3, 6, 9 and 10 (hue period 6, 4, 2, 4, 6) are left out of every band: on the model the route rule almost
 never finds a route for them.
 
-Grounding (specify-time probe on the exact model, seeds 4000 + band, 100 acceptances per band, the tuned generator;
-planning repeats it on the Swift compiler):
+Grounding (probe on the exact model, seeds 4000 + band, 100 acceptances per band, the tuned generator with the
+solver's 65,536-entry certificate limit and the geometry key over the target hues; planning repeats it on the Swift
+compiler):
 
 | Band | Attempts | Repaired (pins) | Median swaps | Swaps | Largest arrangements | Search nodes | States | Certificate |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 147 | 7 (1) | 2 | 1–3 | 24 | 165 | 18 | 124 |
-| 2 | 153 | 4 (1) | 3 | 2–5 | 120 | 1,031 | 111 | 825 |
+| 1 | 363 | 7 (1) | 2 | 1–3 | 24 | 165 | 18 | 124 |
+| 2 | 158 | 4 (1) | 3 | 2–5 | 120 | 1,031 | 111 | 825 |
 | 3 | 339 | 2 (1) | 4 | 4–6 | 720 | 7,423 | 617 | 6,186 |
 | 4 | 340 | 0 | 5 | 5–8 | 5,040 | 60,621 | 4,302 | 51,961 |
-| 5 | 474 | 5 (1) | 8 | 7–10 | 40,320 | 554,249 | 33,938 | 484,968 |
+| 5 | 632 | 2 (1) | 8 | 7–10 | 40,320 | 71,561 | 20,784 | 62,616 |
 
-The largest rejection reasons were `outOfBand` (8, 152, 130 and 306 in bands 2 … 5), `movable` (27 … 73), `noRoute`
-(11 … 33), `ambiguous` (2 … 12), `duplicate` (15, band 1 only) and `untaught` (8, band 3). Every repair needed one
-pin. The largest work, 554,249 search nodes plus 33,938 states, is inside the 4,000,000 budget; the largest
-certificate, 484,968 entries, exceeds the solver's 65,536-entry limit, so band 5 as tuned would be rejected as
-`uncertified` far more often than the model (which kept full certificates) shows: planning measures the certificate
-sizes on the Swift solver and narrows band 5 (fewer movable tiles, or fewer arrangements) if it cannot fill. The
-medians rise strictly (2, 3, 4, 5, 8), but bands 3 and 4 sit at their range minimum (51 % and 53 % of their levels),
-so the order holds only while those medians stay near the lower bound; planning records the Swift medians. Every
-allowed idea appeared in its band. An independent re-check of the 500 levels (fresh search, certificate check,
+The largest rejection reasons were `duplicate` (176, band 1: δ 1 on small boards gives few distinct targets once
+symmetries and hue shifts are folded), `outOfBand` (8, 152, 130 and 343 in bands 2 … 5), `uncertified` (99, band 5
+only), `movable` (29 … 73), `noRoute` (11 … 66), `ambiguous` (2 … 16), `trivial` (4 … 8) and `untaught` (8, band 3).
+Every repair needed one pin. All work is far inside the 4,000,000 budget. The medians rise strictly (2, 3, 4, 5, 8),
+but bands 3 and 4 sit at their range minimum (51 % and 53 % of their levels), so the order holds only while those
+medians stay near the lower bound; planning records the Swift medians. Every allowed idea appeared in its band. An
+independent re-check of the 500 levels of the first probe (before the limit; fresh search, certificate check,
 enumeration up to 5,040 arrangements, full breadth-first distance, contrast, keys under every image) found no
-failure. The model's run time was 49.7 s (probe) and 84.5 s (re-check), wall clock, 5 processes.
+failure. The model's run time was 70.8 s (probe) and 84.5 s (re-check), wall clock, at most 5 processes.
 
 ### Ideas
 
