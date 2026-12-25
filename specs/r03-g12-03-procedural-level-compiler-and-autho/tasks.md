@@ -107,7 +107,8 @@
 - [ ] T-R03G1203-010 [US1] Write `NM/Core/NeonMosaicRouteCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
   and research D2: `workBudget`, `level(from:id:budget:)`, `route` (fork-aware randomized DFS, at most 2,000
   expansions), `generate` (draw order of D2; rejections `noRoute`, `movable`, `space`, `targetFails`), `walked`
-  through `PuzzleWalk.walk` and `PuzzleReplay.replayed` (`walk`), `accept` through `CurriculumAcceptance.accept`
+  through `PuzzleWalk.walk` over `NeonMosaicRoutePuzzle(level:)` (adjacent, unpinned, different-hue swaps) and
+  `PuzzleReplay.replayed` (`walk`), `accept` through `CurriculumAcceptance.accept`
   (`largestBudget` 60; `stranded` → `unsolvable`; a thrown `MosaicSolverError` → `invalidLevel`), the candidate step
   with rejection keys exactly `noRoute`, `movable`, `space`, `targetFails`, `ambiguous`, `uncertified`, `walk`,
   `invalidLevel`, `trivial`, `unsolvable`, `undecided`, `outOfBand`, `overBudget`, `noContrast`, `unverified`,
@@ -118,8 +119,8 @@
 - [ ] T-R03G1203-011 [P] [US1] Write tests first in `NM/CoreTests/NeonMosaicRouteCurriculumTests.swift`, catalog part
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `nm-001` … `nm-100`,
-  world and tier (SC-R03G1203-001); every witness verifies with `NeonMosaicRouteReplay.verify` and its actions through
-  the public play plus a commit give `solved` with swapCount = swaps.count ≤ budget ≤ 60; palette and variety equal
+  world and tier (SC-R03G1203-001); every witness verifies with `NeonMosaicRouteReplay.verify` and its
+  `NeonMosaicRouteReplay.actions(for:level:)` applied to a `NeonMosaicRoutePlay` followed by `.commit` give `solved` with swapCount = swaps.count ≤ budget ≤ 60; palette and variety equal
   `planCurriculum` for the standard seed (FR-R03G1203-011). Check: `--name host-core`.
 - [ ] T-R03G1203-012 [US1] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 1 (agent D): `MosaicIdea`,
   `MosaicRecipe`, `MosaicBoardSize`, `MosaicBandShape`, `MosaicCurriculumManifest` (constants `perBand` 20,
@@ -304,3 +305,20 @@ CI, reference, documents and the close. The lifts of US5 are foundational becaus
 | FR-R03G1203-011 | 011 |
 | FR-R03G1203-012 | 004 … 008, 022, 023 |
 | SC-R03G1203-001 … 008 | 011; 016, 018; 018; 014, 027, 028; 020; 020, 026; 022; 008, 028–031 |
+
+## Analyze amendments (2026-12-25)
+
+Report checked against the committed `CurriculumRepair.repaired`, `CurriculumProbe`, `CurriculumDraw.competitor` and
+`indices`, `ProductRefutation.solutions`, `PuzzleRules`, `PuzzleReplay.replayed`, `SeededRandom.int(_:)`,
+`LevelVarietyPlanner.planCurriculum`, `NeonMosaicRoutePuzzle(level:)`, `NeonMosaicRoutePlay` and the solver and replay;
+0 critical, 0 high, 0 medium, 5 low; coverage 100 %.
+
+- F1 (low): T-R03G1203-011 now names `NeonMosaicRouteReplay.actions(for:level:)` and `.commit` for the play check.
+- F2 (low): T-R03G1203-010 now says the walk runs over `NeonMosaicRoutePuzzle(level:)`, whose moves are adjacent,
+  unpinned, different-hue swaps.
+- F3 (stale assumption, verify at T-R03G1203-017): the repair's goal is the target's indices over the solver's
+  per-variable domains of the target-as-start level (`NeonMosaicRouteWave.domain`, the distinct movable hues).
+- F4 (low): the archived prompt's unique mechanic and shader signature are owned by R03-G12-01 (rules) and
+  R03-G12-04/05 (GLSL); this feature has no shader (checklist CHK023). No artifact change.
+- F5 (stale assumption, verify at T-R03G1203-016): counterexample 2's pin of square 0 assumes square 0 is the first
+  differing variable of the first listed competitor; the spec number is corrected if the built order differs.
