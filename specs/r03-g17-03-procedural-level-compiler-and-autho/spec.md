@@ -161,10 +161,10 @@ certificate; this feature adds no rule and no second search.
      `defaultBudget`, and acceptance follows Q4.
   - **Reasons**, in the order they can arise: `blocked`, `loop`, `clash`, `sparse`, then the trace level's
     (`targetFails`, `invalidLevel`), `twin` (no trace level, or a twin found), the repair's `ambiguous`,
-    `noCandidate`, `invalidLevel` (the level at the drawn start, or a thrown `PhotonSolverError`), `targetFails`
-    (`physicalJudge` of the target, before the solve), the shared acceptance verdicts (`trivial`, `unsolvable`,
-    `undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`, `overBudget`, `noContrast`, `unverified`),
-    `turnsMismatch`, `untaught`, `duplicate`.
+    `noCandidate`, `invalidLevel` (the level built at the drawn start), `targetFails` (`physicalJudge` of the target,
+    before the solve), `invalidLevel` (a thrown `PhotonSolverError` of the solve), the shared acceptance verdicts
+    (`trivial`, `unsolvable`, `undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`, `overBudget`,
+    `noContrast`, `unverified`), `turnsMismatch`, `untaught`, `duplicate`.
     Every refusal of a manifest, band or stored catalog is a `PhotonCurriculumError` with reason code
     `r3-g17.curriculum` (cases `manifest`, `shape`, `recipe`, `exhausted(band:level:rejections:)`, `schema`, `digest`,
     `resource`), as `OrchardCurriculumError` does for Interference Orchard.
@@ -505,8 +505,8 @@ another platform, gives the same bytes and the same digest.
 
 1. **Given** the stored catalog, **When** it is loaded on the host, iOS 27.2 and iOS 26.5, **Then** its digest equals
    the pinned value on all three.
-2. **Given** the manifest with a different seed, **When** compiled, **Then** the generated levels differ and the
-   authored ones do not.
+2. **Given** the manifest with a different seed, **When** band 1 is compiled, **Then** at least one of its 18
+   generated levels differs and its 2 authored levels are identical.
 
 ---
 
@@ -520,7 +520,8 @@ levels share a fingerprint or a geometry key.
 **Why this priority**: an ambiguous or trivial orchard breaks hints and teaching; duplicates waste the catalog.
 
 **Independent Test**: for every level, re-run the solver, re-check its certificate with
-`PhotonOrchardReplay.verifyCertificate` (count 1), and compare fingerprints and geometry keys pairwise.
+`PhotonOrchardReplay.verifyCertificate` (count 1), run the independent brute force and `PuzzleValidator.certify` of
+FR-R03G1703-006, and compare fingerprints and geometry keys pairwise.
 
 **Acceptance Scenarios**:
 
@@ -626,6 +627,18 @@ the rejection counts.
   fingerprint is unchanged (clarify Q1).
 - **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 12 with
   their own slack.
+- **Which reasons a test reaches.** Every reason is either reached by a named test input or stated here as a guard
+  with its argument. Reached: `blocked` and `sparse` (the exhausted band of research D9 and seeded drafts), `clash`
+  (a seeded draft), `twin` (counterexample 1, and with prism 1 pinned for the missing trace level), `ambiguous`
+  (counterexample 2), `unverified` (counterexample 3 and `r03-g17-cx-tight`), `outOfBand` (cx-flag unflagged against
+  band 1's moves), `targetFails` (`accept` with a target that does not solve), `untaught` (an authored recipe whose
+  idea its band has not introduced), `duplicate` (authored 8's copies; the cross-band copy through `joinBands`).
+  Guards: `loop` (never seen on the model), `trivial` (the drawn start never solves), `unsolvable` (the target solves
+  by construction), `undecided` (at most 1,555 nodes against 4,000,000), `uncertified` (at most 1,296 settings
+  against 2,048 entries), `overBudget` (at most 9 + 2 moves), `noContrast` (a unique level always has one),
+  `turnsMismatch` (the fewest turns to a unique target are the drawn ring distance n′), `invalidLevel` (every drawn
+  value is inside the R03-G17-01 ranges and the start draw skips solving starts) and `noCandidate` (seen on the
+  model in band 5; its Swift count goes to research §Tuning, not pinned).
 
 ## Requirements *(mandatory)*
 
@@ -637,7 +650,8 @@ the rejection counts.
   authored levels, with no clock, no system random source and no file input.
 - **FR-R03G1703-003**: Each band MUST state its shape: lattice sizes, emitter, bend, decoy and foliage ranges,
   turnable count, whether prisms shift hues, largest leaf count, the ideas it allows, move range and budget slack, as
-  in the band table and the rules of Q2.
+  in the band table and the rules of Q2, within the shape bounds of §Input schema; a manifest is checked in the order
+  stated there before any level is built.
 - **FR-R03G1703-004**: A generated level MUST be built from a hidden target setting: every beam walked from its
   emitter and ended on a fruit holding its hue, turnable prisms drawn among the prisms on beams, no twin, the leaf
   repair while another setting solves, and a start at a drawn move count in the band's range. The walk MUST agree
@@ -648,9 +662,12 @@ the rejection counts.
   moves equal to the drawn count, in the band's range and at most the level's budget, a contrast, and a stored witness
   that `PhotonOrchardReplay.verify` accepts.
 - **FR-R03G1703-006**: Every catalog level MUST have exactly one solving setting in the whole space, proven by the
-  solver's refutation certificate, which `PhotonOrchardReplay.verifyCertificate` re-checks to a count of 1;
-  `PuzzleValidator.certify` and a brute force with the public physical judgement (`PhotonOrchardField.physicalJudge`)
-  MUST agree on every level (at most 6³ = 216 settings each).
+  solver's refutation certificate, which `PhotonOrchardReplay.verifyCertificate` re-checks to a count of 1. The
+  independent brute force `PhotonSolverFixtures.brute`, which judges every setting of `OrchardFixtures.allSettings`
+  with the independent plain judgement `OrchardFixtures.plainJudge` only, MUST find exactly the stored target; the
+  public `PhotonOrchardField.physicalJudge` over the same settings MUST solve exactly that setting; and
+  `PuzzleValidator.certify` MUST agree (verdict `.valid`, one solved state, shortest = moves, explored = the setting
+  count) on every level (at most 6³ = 216 settings each).
 - **FR-R03G1703-007**: No two catalog levels MAY share a geometry key or the fingerprint of their level rebuilt with
   id "po-key" and budget 60 (Q5).
 - **FR-R03G1703-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
@@ -742,9 +759,21 @@ Band 1 has no shifts, decoys, foliage or second prism, bands 1 … 3 are flat, a
 
 - **Manifest:** `id` (lowercase slug, "photon-orchard"), `seed` (UInt64; the standard manifest uses
   0x000035b065212463), `bands` (5 entries), `authored` (10 recipes).
-- **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), lattice sizes (each valid for R03-G17-01),
-  emitter, bend, decoy and foliage ranges, the turnable count, whether prisms shift hues, the largest leaf count,
-  allowed ideas, `moves` (a range within 1 … 12) and `slack` (0 … 10); the values are the table above.
+- **Band:** `name` (1 … 32 characters), `count` (20), `authored` (2), `attempts` (1 … 10,000), lattice sizes
+  (non-empty, each valid for R03-G17-01), `emitters` within 1 … 4, `bends` within 1 … 8, `decoys` within 0 … 7 with
+  emitters.upper · bends.upper + decoys.upper ≤ 8 (no draft exceeds the level's 8 prisms), `foliage` within
+  0 … 16, `turnable` 1 … 4, whether prisms shift hues, `mostLeaves` within foliage.upper … 16, allowed ideas, `moves`
+  (a range within 1 … 12) and `slack` (0 … 10); the values are the table above (largest prism bound: band 5,
+  3 · 2 + 2 = 8).
+- **Manifest checks, in order** (each reason reachable; contract §Manifest checks): the id a lowercase slug of
+  1 … 64 (`manifest("id")`); 5 shapes and 10 recipes (`manifest("shapes")`, `manifest("authored")`); per shape in
+  band order the first field outside the bounds above (`shape(band:reason:)`: `name`, `sizes`, `emitters`, `bends`,
+  `decoys`, `foliage`, `turnable`, `mostLeaves`, `moves`, `slack`, `attempts`); per recipe
+  (`recipe(index:reason:)`): a start equal to the target ("start", checked before the level build, which would
+  otherwise refuse it first as `startSolved`), the level at the start (id "po-key", budget 60; the level's own reason
+  code), the target's length, range and `physicalJudge` ("target"; not `isBoard`, so "pinned" stays reachable), a
+  pinned prism whose start differs from its target ("pinned"), "slack", "idea", then "note". The twin test is not a
+  manifest check: it runs in the compiler's authored check (`recipe(index:reason: "twin")`, US5 scenario 3).
 - **Authored level:** a fixed recipe (size, emitters as cell, direction and hue, prisms as cell, shift and target
   direction, pinned prisms, fruits as cell and hue, leaves, start directions, slack), an `idea` tag and a `note`.
 - **Catalog entry** (Q8): `attempt`, `authored`, `band`, `contrast` ({reason, turn}), `idea` and `note` (authored
@@ -766,7 +795,8 @@ Impossible states, each refused or never produced:
 
 ### Nonfunctional guardrails
 
-- Pure logic, deterministic, `Sendable` values; integers only; no clock or system random source.
+- Pure logic, deterministic, `Sendable` values; integers only (the one `Double` field is the variety record of the
+  shared `LevelVarietyPlanner`, kept out of the digest, Q9); no clock or system random source.
 - Each test case runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
 - **Compile cost.** The largest catalog level has 216 settings (at most 259 nodes without pruning); the model's solves
   took 7 … 61 nodes, the twin test and the screen walk at most 216 settings per draft, and a geometry key at most
@@ -779,6 +809,11 @@ Impossible states, each refused or never produced:
   new Photon Orchard suite at most 60 s in the mirror log and the group-c mirror at most 459 s, else `PhotonOrchard`
   moves to group d (213.1 s at R03-G15-03) with a dated `ci.yml` comment and `ci-mirror-d` and `ci-mirror-c-r2`
   recorded.
+- **No ads, privacy, licensing, paid content.** No advertising, analytics or identifiers; the app reads only the
+  bundled resource and stores or sends nothing. Every level is generated by this code from a fixed seed or written
+  as a recipe found and checked on the lead's model; no external, copied or purchased puzzle content, and
+  `LatticeSymmetry` is original code. R03-G17 is premium through the shared purchase controller; this feature adds no
+  purchase path or gate.
 
 ### Key Entities
 
@@ -804,7 +839,9 @@ Impossible states, each refused or never produced:
 - **SC-R03G1703-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
 - **SC-R03G1703-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
-  count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on all 100 levels.
+  count of 1; on all 100 levels the brute force `PhotonSolverFixtures.brute` (the independent plain judgement
+  `OrchardFixtures.plainJudge` over `OrchardFixtures.allSettings`) finds exactly the stored target,
+  `physicalJudge` solves exactly that setting, and `PuzzleValidator.certify` agrees.
 - **SC-R03G1703-003**: 0 duplicate "po-key" fingerprints and 0 duplicate geometry keys among the 100 levels; a
   hue-rotated copy, a hue-reflected copy, a mirrored copy, an axis-swapped copy, a copy with its objects relisted and a
   copy with all five of a catalog level are each refused as duplicates (model: authored 8 and its six copies have
@@ -851,8 +888,9 @@ Impossible states, each refused or never produced:
 - **Replay strategy:** the catalog is a pure function of the manifest and authored levels; its digest is pinned on 3
   platforms. Each level's witness replays through `PhotonOrchardReplay`.
 - **Invalid input:** a bad manifest or authored level is refused with a typed error before any generation.
-- **UI behaviour:** none in this feature. R03-G17-04 and R03-G17-05 render levels; later features show the catalog,
-  teaching notes and progress.
+- **UI behaviour:** none in this feature, so UX clarity, accessibility and GLSL3 portability do not arise here (no
+  view, no shader). R03-G17-04 and R03-G17-05 render levels and own the GLSL checks; later features show the
+  catalog, teaching notes and progress and own their UX and accessibility checks.
 - **Limits:** 100 levels; at most 10,000 attempts per level; solver work budget 4,000,000 per candidate; certificates
   at most 2,048 entries; at most 8 repair rounds; at most 216 settings per catalog level (1,296 for any level); at most
   1,152 key images; levels within the ranges of R03-G17-01 (sides 1 … 5 and 2 … 64 cells, 1 … 4 emitters, 1 … 8
@@ -868,9 +906,10 @@ them with the Swift solver. All three are committed R03-G17-02 test levels (`Pho
    turnable; prism 2 at (1,0,0) shift 0 +z pinned; fruit (1,2,0) hue 7; leaf (3,1,0); budget 8) solves at the 6
    settings with prism 1 at −x, whatever prism 0 shows; the solver returns `solved` with solution count 6, target
    [3, 3] two turns away (p1 −1 twice), work 43, a certificate of 36 entries and the contrast p1 +1 `unripe:0::0`. As a
-   recipe with hidden target [3, 3, 2], `CurriculumIdeas.firstTwin` returns [0, 3] (prism 0 at +x: the same beam), so
-   it is refused as `twin` before any start is drawn; were it carried on, the screen's competitor is [0, 3], the leaf
-   repair finds no cell (the competitor's beam is the target's) and the acceptance verdict is `ambiguous`.
+   recipe with hidden target [3, 3, 2], `CurriculumIdeas.firstTwin` returns the full setting [0, 3, 2] (its turnable
+   part [0, 3]: prism 0 at +x, the same beam; pinned prism 2 at its target), so it is refused as `twin` before any
+   start is drawn; were it carried on, the screen's competitor is [0, 3, 2] (turnable part [0, 3]), the leaf repair
+   finds no cell (the competitor's beam is the target's) and the acceptance verdict is `ambiguous`.
 2. **A competitor no leaf can separate.** `r03-g17-cx-still` (3 × 3 × 2; emitter (0,1,1) +x hue 0; prism 0 at
    (1,1,1) turnable, start −x; four pinned prisms (1,2,1) +x, (2,2,1) −y, (1,1,0) +x, (2,1,0) +z, every shift 0; fruit
    (2,1,1) hue 0; budget 8) solves at prism 0's directions +x, +y and −z; from its start the solver returns `solved`
@@ -909,6 +948,11 @@ copies.
 - A hosted CI run of the resource commit passes (the new resource and the compilation time); the local group-c
   mirror (or group d after a move, clarify Q5) is recorded under 540 s.
 - The gate is sealed and recorded.
+- Evidence types: exact command exit (every check through `migration_ledger.py run-check`), independent replay
+  proof (certificate re-check, the plain-judgement brute force and `certify` on all 100 levels, witness replay, walk
+  = trace), source hash (the commit each check ran on, the pinned catalog digest) and simulator xcresult (iOS 27.2,
+  26.5). The final render screenshot belongs to R03-G17-04/05 and signed device samples to the device campaign after
+  ImplementationLock-100; no figure here is a device measurement, and no box is ticked on a Markdown checkbox alone.
 
 ## Proposed files (not yet built)
 
