@@ -81,4 +81,25 @@ Swift probe is the evidence.
 
 ## Tuning
 
-Recorded after the probe test (T-R03G1503 probe task) and the resource write run.
+Probe test (T-R03G1503-008/021, check `probe`, 2026-12-25, host debug build): the compiler's own candidate step per
+standard shape until 20 acceptances, empty seen set, seed manifest seed ^ band constant.
+
+| Band | Attempts | Rejections | Moves (median) | Repairs median/max | Work max | Certificate max | Seconds |
+|---|---|---|---|---|---|---|---|
+| first-light | 418 | ambiguous 208, dark 151, untaught 39 | 2–4 (3) | 0.5/2 | 53 | 48 | 0.06 |
+| pinned-grove | 97 | ambiguous 31, crowded 20, dark 17, untaught 9 | 3–6 (4) | 0/2 | 53 | 48 | 0.04 |
+| duet-grove | 285 | ambiguous 212, dark 19, untaught 34 | 5–9 (7) | 2/3 | 2,549 | 2,304 | 1.53 |
+| scorch-grove | 138 | ambiguous 111, dark 7 | 7–12 (9) | 2/2 | 2,549 | 2,304 | 0.76 |
+| full-orchard | 149 | ambiguous 124, dark 4, noCandidate 1 | 10–16 (12) | 4/6 | 122,357 | 110,592 | 45.36 |
+
+- Every band fills inside its 2,000 attempts, so no shape is narrowed; the medians rise strictly (3, 4, 7, 9, 12) as
+  in the model. The model drew about 19, 9, 10, 8 and 5 attempts per level; the Swift draws (another seed, power
+  shifts taken modulo 4, research D8) need about 21, 5, 14, 7 and 7. `silent`, `targetFails`, `turnsMismatch` and the
+  acceptance verdicts never occurred.
+- Band 5 costs about 2.3 s per accepted level in the debug build (the three-emitter solve and certificate of each
+  screened draft).
+
+Stored catalog (T-R03G1503-024, check `resource-write`, 2026-12-25): `InterferenceOrchardCompiler.compile` of the
+standard manifest took 46 s in the host debug build and wrote 100 entries, 73,705 bytes (under 1 MB), digest
+`37459da07785b0f613aa21397c75aaab27bbf0d5382737a6bb2c788fc9e6083c` (pinned in the curriculum tests). `host-core` and
+`host-core-r2`: 165 tests in 10 suites, 64 s and 70 s, the same digest; no single test case over 30 s.
