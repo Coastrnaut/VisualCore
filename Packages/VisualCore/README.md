@@ -211,7 +211,11 @@ Waveglass's restore checks use it, and `RingTurnsHoldsTests` proves it against a
 The list forms `costRows(from:sizes:)` (row v holds `distance` from start v to every index of ring v) and
 `steps(from:to:sizes:)` (ring by ring, `plan`'s delta repeated its count) were lifted for R03-G09-02, 2026-12-11, from
 the copies in three earlier solvers; both return nil, never trap, on unequal lengths, a size below 1 or an index
-outside its ring, and cost O(Σ sizes) and O(Σ distances). Polar Waveglass's solver uses them.
+outside its ring, and cost O(Σ sizes) and O(Σ distances). Polar Waveglass's solver uses them. Their `wraps:`
+overloads `costRows(from:sizes:wraps:)` and `steps(from:to:sizes:wraps:)` (R03-G10-02, 2026-12-24) mix rings and
+lines: an entry with `wraps[v]` false is a dial that stops at its ends, costing |i − start| and stepping all +1 or all
+−1, never past an end; with every entry wrapping they equal the ring forms (`RingTurnsLinesTests`). Standing Wave
+Garden's solver uses them, its bed modes wrapping and its walls not.
 
 **Quarter-turn optics** (`VisualCoreMath`, R03-G08-01, 2026-12-06): `QuarterTurnOptics.propagate(lanes:source:layers:)`
 sends unit light from a source lane through layers of couplers, each joining lanes l and l + 1 at a phase p (mod 4).

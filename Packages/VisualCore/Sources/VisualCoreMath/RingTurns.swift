@@ -154,3 +154,80 @@ extension RingTurns {
         return false
     }
 }
+
+// Lists of rings and lines — feature R03-G10-02 T-R03G1002-003 (clarification Q1, SC-R03G1002-009, contract
+// specs/r03-g10-02-deterministic-solver-proof-and-repl/contracts/standing-wave-garden-solver.md). The same cost rows
+// and step expansion where each entry is either a ring (a ±1 turn wraps) or a line (a ±1 move stops at its ends), so
+// a game whose dials mix wrapping and bounded ones shares them instead of writing its own. They check their inputs
+// and answer nil instead of trapping; a ring entry uses only distance(from:to:count:) and plan(from:to:count:).
+extension RingTurns {
+    /// The cost rows of a list of rings and lines: row v has `sizes[v]` entries, and entry i is
+    /// ``distance(from:to:count:)`` from `start[v]` to i on a ring of `sizes[v]` positions when `wraps[v]`, else the
+    /// line distance |i − start[v]|.
+    ///
+    /// Range: `start`, `sizes` and `wraps` of equal length (empty lists give an empty result), every size ≥ 1 and
+    /// every `start[v]` in 0 ..< sizes[v]; otherwise nil, never a trap. A ring entry lies in 0 … sizes[v] / 2
+    /// (rounded down), a line entry in 0 … sizes[v] − 1, and entry start[v] is 0. With every `wraps[v]` true the
+    /// result equals ``costRows(from:sizes:)``. Exact and deterministic; cost O(n + Σ sizes) time and memory for n
+    /// entries.
+    public static func costRows(from start: [Int], sizes: [Int], wraps: [Bool]) -> [[Int]]? {
+        guard start.count == sizes.count, wraps.count == sizes.count else { return nil }
+        for entry in 0..<sizes.count {
+            guard sizes[entry] >= 1, start[entry] >= 0, start[entry] < sizes[entry] else { return nil }
+        }
+        var rows: [[Int]] = []
+        rows.reserveCapacity(sizes.count)
+        for entry in 0..<sizes.count {
+            let size: Int = sizes[entry]
+            let origin: Int = start[entry]
+            var row: [Int] = []
+            row.reserveCapacity(size)
+            for position in 0..<size {
+                if wraps[entry] {
+                    row.append(distance(from: origin, to: position, count: size))
+                } else {
+                    row.append(position >= origin ? position - origin : origin - position)
+                }
+            }
+            rows.append(row)
+        }
+        return rows
+    }
+
+    /// The single moves from `start` to `target` on a list of rings and lines: entry by entry in index order, each
+    /// move tagged with its entry's index. A ring entry (`wraps[v]` true) adds ``plan(from:to:count:)``'s delta
+    /// repeated its count, so a tie at exactly half a ring turns +1; a line entry adds +1 repeated
+    /// target[v] − start[v] times when the target lies above the start, −1 repeated start[v] − target[v] times when
+    /// it lies below, so the index never leaves 0 ..< sizes[v]. An entry whose start equals its target adds nothing,
+    /// so equal lists give an empty result.
+    ///
+    /// Range: `start`, `target`, `sizes` and `wraps` of equal length, every size ≥ 1 and every `start[v]` and
+    /// `target[v]` in 0 ..< sizes[v]; otherwise nil, never a trap. Every delta is +1 or −1; the result has as many
+    /// entries as the matching ``costRows(from:sizes:wraps:)`` entries sum to, and applying them (wrapping on a ring)
+    /// takes `start` onto `target`. With every `wraps[v]` true the result equals ``steps(from:to:sizes:)``. Exact
+    /// and deterministic; cost O(n + Σ steps) for n entries.
+    public static func steps(
+        from start: [Int], to target: [Int], sizes: [Int], wraps: [Bool]
+    ) -> [(index: Int, delta: Int)]? {
+        guard start.count == sizes.count, target.count == sizes.count, wraps.count == sizes.count else { return nil }
+        for entry in 0..<sizes.count {
+            let size: Int = sizes[entry]
+            guard size >= 1, start[entry] >= 0, start[entry] < size, target[entry] >= 0, target[entry] < size else {
+                return nil
+            }
+        }
+        var result: [(index: Int, delta: Int)] = []
+        for entry in 0..<sizes.count {
+            let move: (delta: Int, count: Int)
+            if wraps[entry] {
+                move = plan(from: start[entry], to: target[entry], count: sizes[entry])
+            } else if target[entry] >= start[entry] {
+                move = (delta: 1, count: target[entry] - start[entry])
+            } else {
+                move = (delta: -1, count: start[entry] - target[entry])
+            }
+            for _ in 0..<move.count { result.append((index: entry, delta: move.delta)) }
+        }
+        return result
+    }
+}

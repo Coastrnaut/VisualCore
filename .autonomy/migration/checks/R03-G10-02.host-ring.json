@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "RingTurns"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter RingTurns",
+  "elapsed_seconds": 19.758,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:40:36+00:00",
+  "gate": "R03-G10-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-02.host-ring.log",
+  "log_sha256": "a671e951e599cfde803f34c46bfb6eb759c25af5224d3ff0caa01c571e0c2275",
+  "name": "host-ring",
+  "started": "2026-12-25T03:40:16+00:00",
+  "timed_out": false
+}

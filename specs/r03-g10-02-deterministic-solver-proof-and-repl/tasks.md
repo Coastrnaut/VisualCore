@@ -39,19 +39,19 @@
 
 ## Phase 2: Foundational — the `wraps:` overloads and the board rule (block every story)
 
-- [ ] T-R03G1002-002 [P] Write the tests first (agent D) in the new
+- [X] T-R03G1002-002 [P] Write the tests first (agent D) in the new
   `Packages/VisualCore/Tests/VisualCoreMathTests/RingTurnsLinesTests.swift` (SC-R03G1002-009): with every `wraps`
   true, `RingTurns.costRows(from:sizes:wraps:)` and `steps(from:to:sizes:wraps:)` equal `costRows(from:sizes:)` and
   `steps(from:to:sizes:)` on every start and target of sizes 1 … 6 in lists of 1 entry; with `wraps` false they equal a
   hand-written line loop (entry i = |i − start|; steps all +1 or all −1, |target − start| of them, never outside
   0 ..< size); on lists of 2 and 3 entries over sizes 1 … 4 with every mix of wraps they agree entry by entry with the
   per-entry forms; nil for unequal lengths (any of the lists), a size of 0 or −1, and an index of −1 or equal to its
-  size. The existing `RingTurnsTests.swift` is not touched.
-- [ ] T-R03G1002-003 Add the two overloads to `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (agent D)
+  size. The existing `RingTurnsTests.swift` is not touched. — Verified 2026-12-24: RingTurnsLinesTests (4 tests: ring equality, line loop with applied steps, every wraps mix of 2 and 3 entries, nil cases); existing RingTurnsTests unchanged; host-ring exit 0 (20 tests in 3 suites)
+- [X] T-R03G1002-003 Add the two overloads to `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (agent D)
   per the contract and research W1, additively in an extension with `///` docs (range, cost, determinism), never
   trapping; every existing function stays byte-identical. Lead: `python3 scripts/check_public_api.py --update`, then
   the VisualCore README's `RingTurns` mention extended. Evidence: `--name host-ring -- swift test --package-path
-  Packages/VisualCore --filter RingTurns`; `--name api -- python3 scripts/check_public_api.py`.
+  Packages/VisualCore --filter RingTurns`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-24: wraps: overloads of costRows and steps added in an extension of RingTurns.swift (lines 1-156 unchanged, never trap); baseline +2 lines; VisualCore README extended; host-ring exit 0; api exit 0
 - [ ] T-R03G1002-004 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenPuzzle.swift` (agent A), additively in an
   extension, per research W10 and clarification 8: true exactly when `StandingWaveGardenField.dialSteps(level, from:
