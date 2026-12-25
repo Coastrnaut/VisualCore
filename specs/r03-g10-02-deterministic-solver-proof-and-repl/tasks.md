@@ -156,8 +156,8 @@
 - [X] T-R03G1002-014 Docs: add the Standing Wave Garden solver and `wraps:` overload lessons and commands to
   `docs/automatedtesting.md`, the overloads to `Packages/VisualCore/README.md`, and update the R03-G10 row of
   `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-24: docs/automatedtesting.md entry, Packages/VisualCore/README.md overloads, README R03-G10 row; docs exit 0
-- [ ] T-R03G1002-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1002-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-24: converge found no gaps (nothing appended); catalog exit 0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G10 is scheduled in the D1 → D3 campaign after the round lock.
