@@ -556,7 +556,7 @@ Impossible states, each refused or never produced:
 ### Nonfunctional guardrails
 
 - Pure logic, deterministic, `Sendable` values; integers only; no clock or system random source.
-- Each test class runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
+- Each test case runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
 - **Band-5 compile cost.** A band-5 solve enumerates 110,592 settings (122,357 nodes; Surface Sonata's equal-sized
   solve took about 2.5 s in the debug test build), and the probe needed about 5 attempts per level, mostly
   `ambiguous`, with up to 6 repair rounds. As in R03-G14-03, the repair's probe is an exact screen that only steers

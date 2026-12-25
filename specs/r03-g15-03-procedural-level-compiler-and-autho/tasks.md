@@ -25,7 +25,7 @@
   manifest of 5 small shapes (sides 2 … 4, 1 … 2 emitters, 1 turnable, 1 … 2 spots, attempts 300) for `compile` =
   concatenation, the cross-band duplicate and refusals; one of attempts 1 for exhaustion; the three spec
   counterexamples as fixed recipes and levels with the spec's numbers (counterexample 1 is the committed
-  `r03-g15-cx-off` level of `OrchardSolverFixtures`). Every random draw comes from `SeededRandom` with a seed derived
+  `r03-g15-cx-off` level of `OrchardFixtures.cxOff()`). Every random draw comes from `SeededRandom` with a seed derived
   by `SeedDerivation` from a fixed test constant (0x5EED1503). No placeholder levels. Pins follow the "RECORD" rule
   (pin after the writing run and two agreeing host runs).
 - **Paths:** `R3` is `Packages/ExperiencesRound03`; `IO` is `Packages/ExperiencesRound03/InterferenceOrchard`.
@@ -97,8 +97,8 @@
 - [ ] T-R03G1503-006 [P] [US1] Write tests first in `IO/CoreTests/InterferenceOrchardCurriculumTests.swift`, catalog
   part (agent D), working from the loaded resource (bands 1 … 4 also compiled once per process): 100 entries, 20 per
   band, ids `io-001` … `io-100`, world and tier (SC-R03G1503-001); every witness verifies with
-  `InterferenceOrchardReplay.verify` and its `actions(for:in:)` played on an `InterferenceOrchardPlay` then committed
-  give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the
+  `InterferenceOrchardReplay.verify` and its `actions(for:in:)` applied to an `InterferenceOrchardPlay` (`apply(_:)`,
+  ending with `.commit(tick:)`) give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the
   standard seed (FR-R03G1503-011). Check: `--name host-core`.
 - [ ] T-R03G1503-007 [US1] Write `IO/Core/InterferenceOrchardCurriculum.swift`, part 1 (agent D): `OrchardIdea`,
   `OrchardRecipe`, `OrchardBandShape`, `OrchardCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2,
@@ -231,6 +231,14 @@
 
 - [ ] T-R03G1503-033 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then the catalog
   check (`--name catalog`, last), `seal --gate R03-G15-03`, `record --gate R03-G15-03 --result pass`, README totals.
+
+## Analyze amendments (2026-12-25)
+
+- I1: the cx-off fixture is `OrchardFixtures.cxOff()` (CoreTests), not `OrchardSolverFixtures`; fixtures line fixed.
+- I2: T-006 names the play API (`apply(_:)` with `.turn(dial:direction:tick:)`, ending with `.commit(tick:)`).
+- A1: spec guardrail "each test class" changed to "each test case" (the band-5 split relies on cases).
+- S1 (stale assumption to verify before execution): the probe clamped power shifts, the Swift code wraps them modulo
+  4 (research D8); T-R03G1503-021 records the Swift figures.
 
 ## Dependencies
 
