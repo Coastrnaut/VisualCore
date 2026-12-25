@@ -49,7 +49,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1503-001 (lead) Baseline: `IO/Core` is unchanged since 1402d5494; record `--name baseline` (plan table).
+- [X] T-R03G1503-001 (lead) Baseline: `IO/Core` is unchanged since 1402d5494; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (IO/Core unchanged since 1402d5494)
 - [ ] T-R03G1503-002 (lead) Resource bootstrap: `IO/Core/Resources/InterferenceOrchardCurriculum.json` holds `{}` in
   the working tree only; replaced by T-R03G1503-024 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1503-003 (lead) `R3/Package.swift`: `InterferenceOrchardCore` gains `resources:

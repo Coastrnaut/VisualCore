@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "1402d5494",
+    "--",
+    "Packages/ExperiencesRound03/InterferenceOrchard/Core"
+  ],
+  "command": "git diff --exit-code --stat 1402d5494 -- Packages/ExperiencesRound03/InterferenceOrchard/Core",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-25T17:49:05+00:00",
+  "gate": "R03-G15-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-03.baseline.log",
+  "log_sha256": "13862ca83cb04b206cea9bb7742c5337767ad59238bbe8e442785d63a1353db5",
+  "name": "baseline",
+  "started": "2026-12-25T17:49:05+00:00",
+  "timed_out": false
+}
