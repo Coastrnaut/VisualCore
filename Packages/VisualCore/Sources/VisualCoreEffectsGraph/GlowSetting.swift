@@ -93,6 +93,23 @@ public struct GlowSetting: Sendable, Equatable {
         self.quality = quality
     }
 
+    /// This glow with its intensity scaled by `factor` and capped at `intensityCap` (R03-G10-05, research D0: the
+    /// variety-scaled glow of round-three looks). Threshold, knee, radius and quality are kept, so the soft start is
+    /// unchanged; the result is rebuilt and checked against `softStartAbove`.
+    ///
+    /// Range: a factor that is not finite or not above 0, or a rebuild the checked initializer refuses, returns this
+    /// setting unchanged. Cost: O(1). Deterministic.
+    public func scaled(by factor: Double, softStartAbove: Double) -> GlowSetting {
+        guard factor.isFinite, factor > 0 else { return self }
+        let intensity: Double = min(self.intensity * factor, Self.intensityCap)
+        do throws(GlowSettingError) {
+            return try GlowSetting(threshold: threshold, knee: knee, intensity: intensity, radius: radius,
+                                   quality: quality, softStartAbove: softStartAbove)
+        } catch {
+            return self
+        }
+    }
+
     /// The shared effect graph of this glow: one `emissive` pass "glow" from the scene to "out" (scale 1, exposure 0,
     /// tone map 0). With Reduce Flashing the intensity is halved and the shared `flashLimit` pass "flashLimit"
     /// (limit `FlashLimiterModel().limitPerSecond`, linear 1) reads "out" and writes "limited", the graph output.

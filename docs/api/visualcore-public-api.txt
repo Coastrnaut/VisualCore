@@ -569,6 +569,7 @@ VisualCoreEffectsGraph | enum | public enum PassSchemas
 VisualCoreEffectsGraph | enum | public enum ToneMapOperator: Int, Sendable, CaseIterable
 VisualCoreEffectsGraph | func | public func graph(reduceFlashing: Bool) -> EffectGraphDescription
 VisualCoreEffectsGraph | func | public func prefixed(_ prefix: String = GlowSettingError.lookPrefix) -> (field: String, value: Double)
+VisualCoreEffectsGraph | func | public func scaled(by factor: Double, softStartAbove: Double) -> GlowSetting
 VisualCoreEffectsGraph | func | public mutating func reset()
 VisualCoreEffectsGraph | func | public mutating func step(measured: Double, dt: Double) -> (displayed: Double, gain: Double, bias: Double)
 VisualCoreEffectsGraph | func | public static func composite(base: SIMD3<Double>, glow: SIMD3<Double>, intensity: Double, exposure: Double,
@@ -4551,6 +4552,7 @@ VisualCoreShaderSource | enum | public enum ShaderStage: String, Sendable, Codab
 VisualCoreShaderSource | enum | public enum ShaderStageKind: String, Sendable, CaseIterable
 VisualCoreShaderSource | enum | public enum SurfaceShading
 VisualCoreShaderSource | enum | public enum SurfaceShadingError: Error, Sendable, Equatable
+VisualCoreShaderSource | enum | public enum UniformArrayPadding
 VisualCoreShaderSource | enum | public enum UniformLayoutError: Error, Equatable, Sendable
 VisualCoreShaderSource | enum | public enum UniformType: Equatable, Hashable, Sendable
 VisualCoreShaderSource | enum | public enum VariantError: Error, Equatable, Sendable
@@ -4574,6 +4576,7 @@ VisualCoreShaderSource | func | public static func float(_ value: Double) -> Str
 VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: Double, curve: Double) throws(SurfaceShadingError) -> Double
 VisualCoreShaderSource | func | public static func luminance(_ c: SIMD3<Double>) -> Double
 VisualCoreShaderSource | func | public static func make(vertex: ExpandedShader, fragment: ExpandedShader) -> String
+VisualCoreShaderSource | func | public static func padded(_ values: [Float], count: Int) -> [Float]
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
 VisualCoreShaderSource | func | public static func refusal(_ error: LitShadingError, keyLight: SIMD3<Double>, ambientSky: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func rim(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "UniformArrayPadding"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter UniformArrayPadding",
+  "elapsed_seconds": 2.534,
+  "exit_code": 0,
+  "finished": "2026-12-25T07:37:32+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.host-padded.log",
+  "log_sha256": "d7f4b7a32dd912d27b401159172386b784027ddac3cdee1f56f7f3dd56cc6df2",
+  "name": "host-padded",
+  "started": "2026-12-25T07:37:29+00:00",
+  "timed_out": false
+}

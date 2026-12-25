@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreEffectsGraph"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreEffectsGraph",
+  "elapsed_seconds": 0.705,
+  "exit_code": 0,
+  "finished": "2026-12-25T07:37:44+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.documented-api-VisualCoreEffectsGraph.log",
+  "log_sha256": "5cc31c22c3b29c97e2d34ff051ebefb1840026dc5edec9c0022e354ef59db139",
+  "name": "documented-api-VisualCoreEffectsGraph",
+  "started": "2026-12-25T07:37:43+00:00",
+  "timed_out": false
+}

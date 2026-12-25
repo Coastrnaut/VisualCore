@@ -14,26 +14,26 @@ with `Packages/` or `docs/`.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1005-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G10-04
+- [X] T-R03G1005-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G10-04
   record (git diff of their sources since 6e28ccc17 is empty); that gate's host, simulator and ci-mirror checks passed;
-  no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
-- [ ] T-R03G1005-002 (lead) Shared lift 1, test first:
+  no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-25: run-check baseline exit 0 (git diff 6e28ccc17..HEAD of the three packages' sources empty); R03-G10-04 record checks reused, no rerun.
+- [X] T-R03G1005-002 (lead) Shared lift 1, test first:
   `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/GlowSettingScaledTests.swift` (factor 1 returns an equal
   setting; factor 1.2 on intensity 1.0 gives 1.2 with threshold, knee, radius and quality kept; factor 2 on 1.0 gives
   the cap 1.5; factors 0, −1, NaN and +∞ return the setting unchanged; a rebuilt setting whose soft start is not above
   `softStartAbove` returns the setting unchanged); then `GlowSetting.scaled(by:softStartAbove:)` in
   `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` with `///` docs (range, cost, determinism).
-  Run `--name host-glow-scaled -- swift test --package-path Packages/VisualCore --filter GlowSettingScaled`.
-- [ ] T-R03G1005-003 (lead) Shared lift 2, test first:
+  Run `--name host-glow-scaled -- swift test --package-path Packages/VisualCore --filter GlowSettingScaled`. — Verified 2026-12-25: run-check host-glow-scaled exit 0 (5 GlowSettingScaled tests passed).
+- [X] T-R03G1005-003 (lead) Shared lift 2, test first:
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/UniformArrayPaddingTests.swift` (count 4 from 2 values
   → 2 values then 0, 0; count 2 from 4 values → the first 2; count 0 and −3 → empty; NaN and ±∞ → 0; values kept
   bit-exact otherwise); then `public enum UniformArrayPadding` with `static func padded(_ values: [Float], count:
   Int) -> [Float]` in `Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift` with `///` docs.
-  Run `--name host-padded -- swift test --package-path Packages/VisualCore --filter UniformArrayPadding`.
-- [ ] T-R03G1005-004 (lead) API baseline under `docs/api/` for the two new declarations (`check_public_api.py` shows
+  Run `--name host-padded -- swift test --package-path Packages/VisualCore --filter UniformArrayPadding`. — Verified 2026-12-25: run-check host-padded exit 0 (5 UniformArrayPadding tests passed on the host).
+- [X] T-R03G1005-004 (lead) API baseline under `docs/api/` for the two new declarations (`check_public_api.py` shows
   exactly them), `check_documented_api.py` once per `--sources` path, and the seven-step ProjectM reference regression
-  in two chunks (`--name reference-1`, `--name reference-2`). Runs `api`, `documented-api-vc`, `documented-api-vcr`.
-- [ ] T-R03G1005-005 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  in two chunks (`--name reference-1`, `--name reference-2`). Runs `api`, `documented-api-vc`, `documented-api-vcr`. — Verified 2026-12-25: baseline updated (3 added declarations); run-checks api, documented-api-VisualCoreEffectsGraph, documented-api-VisualCoreShaderSource, reference-1 (3/3) and reference-2 (4/4) exit 0.
+- [X] T-R03G1005-005 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `StandingWaveGardenScene` and its tests
   (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) and the same pure products for
   `StandingWaveGardenExperience` and its tests (plus VisualCoreTestSupport); then
@@ -50,7 +50,7 @@ with `Packages/` or `docs/`.
   sockets exceed 0.55 face-on; film colours differ pairwise ≥ 0.05; otherwise adjust only albedos, cores, caps,
   crestBase, crestSpan, solvedGain, palettes and film range and rerun. Record run lengths and constants in plan
   §Implementation decisions and research D3. Run `--name probe` (`swift test --package-path
-  Packages/ExperiencesRound03 --filter StandingWaveGardenLookProbeTests`).
+  Packages/ExperiencesRound03 --filter StandingWaveGardenLookProbeTests`). — Verified 2026-12-25: run-check probe exit 0 (2 tests; every check passed on run 1, constants unchanged); run lengths and luminances in plan §Implementation decisions and research D3.
 
 ## Phase 2: Foundational (the look)
 

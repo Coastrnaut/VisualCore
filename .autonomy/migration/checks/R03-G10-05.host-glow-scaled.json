@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GlowSettingScaled|UniformArrayPadding"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'GlowSettingScaled|UniformArrayPadding'",
+  "elapsed_seconds": 7.882,
+  "exit_code": 0,
+  "finished": "2026-12-25T07:37:26+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.host-glow-scaled.log",
+  "log_sha256": "f2c3d0d1432a8c0afe2f9c4610c19e07ae8b7db3dca81152272fc3639cf0a730",
+  "name": "host-glow-scaled",
+  "started": "2026-12-25T07:37:18+00:00",
+  "timed_out": false
+}

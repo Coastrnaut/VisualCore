@@ -94,6 +94,9 @@ seedCore and socketCore together so that the SC-002 order holds at the proposed 
 the solved membrane's mean (η averaged over the bed) above a lit socket's mean, and the unsolved membrane's whole
 face-on colour (lit + specular + emission at the largest pulse) below the 0.55 threshold.
 
+**Probe T-005 (2026-12-25):** the proposal passed on run 1 and stands unchanged; measured luminances are in plan.md
+§Implementation decisions.
+
 ### D4 — The height rule η(x)
 
 - Decision: X = 8 · x; n = e − a (the bed's length); k = clamp(⌊X − a⌋, 0, n − 1); t = clamp(X − a − k, 0, 1);
