@@ -147,6 +147,61 @@ platform.
   campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget and the
   certificate limit, both fixed above.
 
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:
+violated:) throws(ProductSearchError) -> CheapestDialOutcome?` (`search`, `best`, `bestCost`, `bestChanged`, `steps`);
+`RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`; `PuzzleContrast.first(_:from:reason:)`;
+`PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)`; the model `SurfaceSonataSolver`
+and `SurfaceSonataReplay` (R03-G14-02: `digest(_:actions:)`, `actions(for:in:)`, `verify(_:witness:)`,
+`verifyCertificate(_:_:)`, `pipelineParts(_:)`, and `SurfaceSonataPuzzle.isBoard(_:)`); and in
+`InterferenceOrchardCore`: `InterferenceOrchardField.variables`, `domainSize` (48), `setting(_:values:) ->
+OrchardSetting?` (power `values[i] / 12`, phase `values[i] % 12`), `firstViolation(_:prefix:) -> Int?`,
+`violates(_:prefix:constraint:) -> Bool`, `physicalJudge`, `turns`, `turned`, `dialID(_:control:) -> String?`, the
+internal `normalized` (a setting shorter than the emitter list is filled from the level) and `stepsPower` (a power
+step outside 0 … 3 is nil), `InterferenceOrchardPuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)`; no board rule
+yet), `InterferenceOrchardAction.turn(dial:direction:tick:)`, `.undo`, `.redo`, `.restart`, `.commit`,
+`InterferenceOrchardPlay(level:)`, `apply(_:)` (validation order levelEnded, staleTick, unknownDial, badDirection,
+pinnedEmitter, powerStop, budgetExhausted, then nothingToUndo / nothingToRedo; `Outcome.failedCommit(OrchardJudgement)`)
+and `fingerprint`.
+
+- Q: Does any shared piece change? → A: No. `CheapestDialSearch.run` already takes a `wraps` entry per dial, and
+  Surface Sonata's solver calls it with the same sizes (4, 12 per turnable dial pair), so one call with `wraps` false,
+  true computes the line and ring cost rows and steps. Rejected: a private composition (the reuse rule), lifting the
+  Surface Sonata adapter into VisualCore now (the two adapters differ in the level, setting and judgement types and in
+  the line offset, power 0 … 3 against frequency 1 … 4; the lift is reconsidered only if a third game repeats the
+  shape), and a combined 48-value dial.
+- Q: How does the search call the field, and how is a start turned into entry indices? → A: `violated(prefix)` is nil
+  while `prefix.count` is below the entry count; on a full prefix it builds `values[i] = 12 · prefix[2i] +
+  prefix[2i + 1]` and returns `InterferenceOrchardField.firstViolation(level, prefix: values)`. The start indices of
+  turnable emitter k are `start.powers[k]` (no offset: the power range starts at 0) and `start.phases[k]`, read
+  directly from a board, so no lookup can fail. A nil from `run` (impossible for a board) is answered `undecided(work:
+  0)`.
+- Q: What does the certificate checker judge? → A: `violates(prefix, c)` is false for a prefix shorter than the entry
+  count and otherwise `InterferenceOrchardField.violates(level, prefix: values, constraint: c)` of the converted vector;
+  `solves(entries)` holds exactly when the count equals the entry count, every entry lies in its domain, the converted
+  `setting(level, values:)` exists and `firstViolation` of it is nil. A certificate whose domain sizes differ from
+  4, 12 repeated once per turnable emitter is refused before any check. Rejected: a second, solver-private judgement.
+- Q: What is a board, and in which order is a start refused? → A: `InterferenceOrchardPuzzle.isBoard(_ setting:) ->
+  Bool` (proposal): exactly one power and one phase per emitter (both counts equal the emitter count), every power
+  0 … 3, every phase 0 … 11, and every pinned emitter at its level power and phase. The budget is checked first
+  (`.budget(n)`), then `isBoard` (`.start("board")`). Before a witness is built the kept setting is judged again by
+  `firstViolation` and by `physicalJudge`; a disagreement is answered `undecided`, never a wrong witness. Rejected:
+  accepting a short setting that the field's `normalized` would fill from the level, or a phase it would read on the
+  ring (a start must be a setting the play can hold).
+- Q: How is the replay digest formed, which actions are pinned, and which level shows "no contrast"? → A:
+  `PuzzleReplay.digest(from: InterferenceOrchardPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling
+  `InterferenceOrchardPlay.apply` and ignoring its result, and `fingerprint` the play's `fingerprint`; SHA-256
+  lowercase hex (64 characters). The pinned list is the 20 actions of §Model predictions on `r03-g15-fx-small`, which
+  reach every refusal reason of the play (nine), a failed commit, the solving commit and `levelEnded`. The digest is
+  printed on the first run, pinned, and must agree on the second run and both simulators; action 7 with +1 changes it.
+  `pipelineParts(_:)` returns the witness moves, the move count and the work (the R03-F07 `LevelWitness` parts). The
+  no-contrast level is `r03-g15-cx-still` of §Counterexamples, solved from its solving start power 2 phase 11 (single
+  emitter, so no pinned emitter is needed to light the growth spot; power 0 never lights it, since every intensity is
+  then 0 and the light threshold is at least 1).
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G15-03 … 08 and the device campaign).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
