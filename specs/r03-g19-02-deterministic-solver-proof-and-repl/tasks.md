@@ -61,13 +61,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1902-001 Baseline (lead): confirm the Core is unchanged since the clarify commit with
+- [X] T-R03G1902-001 Baseline (lead): confirm the Core is unchanged since the clarify commit with
   `git diff --exit-code --stat 4e99f9e2c -- Packages/ExperiencesRound03/PendulumTimeglass/Core`, and record from
   `git log` that `Packages/ExperiencesRound03/PendulumTimeglass` last changed at 3498bf203 (R03-G19-01). This feature
   changes no VisualCore file, so `baseline-host` is not rerun on an unchanged tree. Expected: exit 0, empty stat.
   Check: `--name baseline -- git diff --exit-code --stat 4e99f9e2c --
   Packages/ExperiencesRound03/PendulumTimeglass/Core`.
-  Refs: SC-R03G1902-008.
+  Refs: SC-R03G1902-008. — Verified 2026-12-25: baseline exit=0 (empty stat vs 4e99f9e2c); PendulumTimeglass last changed at 3498bf203 (R03-G19-01)
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
