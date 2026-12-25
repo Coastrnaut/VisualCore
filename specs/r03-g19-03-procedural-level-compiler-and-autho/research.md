@@ -96,7 +96,8 @@ were made with scripts kept beside the model (`plan_stages.py`, `plan_stages2.py
   120 hold for the standard shapes (T ≥ 3, before ≤ 1; T ≤ 12, after ≤ 1), but **not for every shape the spec's
   bounds allow** (ticks lower bound ≥ largest loop ≥ 2 with before up to 4 gives T − before = −2; ticks up to 120
   with after up to 4 gives a horizon of 124). **Adopted in the spec at the checklist step (2026-12-25):** the shape
-  check refuses `before` with `before.upperBound > ticks.lowerBound` and `after` with `ticks.upperBound + after.upperBound > 120`
+  check refuses `before` with `before.upperBound > ticks.lowerBound` and `after` with
+  `ticks.upperBound + after.upperBound > 120`
   (both inside the existing reasons and order; the standard and test shapes pass). With it the argument holds for
   every valid manifest; without it the claim is limited to `standardShapes` (the outcome stays fail-closed either
   way: such a draft is `invalidLevel`, never accepted). The solve cannot throw: budget 4,000,000 is in range and the
