@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhotonOrchardCoreTests",
+    "--result-name",
+    "r03-g17-02-core-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhotonOrchardCoreTests --result-name r03-g17-02-core-26",
+  "elapsed_seconds": 13.352,
+  "exit_code": 0,
+  "finished": "2026-12-25T19:16:41+00:00",
+  "gate": "R03-G17-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-02.core-26.log",
+  "log_sha256": "63587fc4817e309b2b36342e7494e0780d3cb9ffcc58e81b8dff939a9e8037c0",
+  "name": "core-26",
+  "started": "2026-12-25T19:16:28+00:00",
+  "timed_out": false
+}
