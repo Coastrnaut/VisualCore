@@ -168,16 +168,16 @@
 - [X] T-R03G1202-011 Lead: run the opt-in memory measurement once on the host (`VC_MEASURE_MEMORY=1`; env only, not in
   the evidence argv beyond the variable name) and record the explored count and peak resident size in research.md
   §Tuning and measurements; the figure must be under 128 MB (clarify Q2). — Verified 2026-12-25: memory exit 0 showed +233 MB with the first step draft; the step was compacted; memory-r2 exit 0: 900,900 states +87.5 MB (about 97 MB at 1,000,000, under 128 MB), recorded in research.md
-- [ ] T-R03G1202-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+- [X] T-R03G1202-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing NeonMosaicRouteCoreTests`; the digest pin holds on both.
   Then `sim-27` and `sim-26` for `Packages/VisualCore` (`VisualCore-Package`) with `--only-testing
-  VisualCoreSimulationTests`.
-- [ ] T-R03G1202-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  VisualCoreSimulationTests`. — Verified 2026-12-25: core-27 and core-26 exit 0 (NeonMosaicRouteCoreTests 106 tests in 7 suites with the digest pin, each runtime); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests 681 tests in 73 suites)
+- [X] T-R03G1202-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/NeonMosaicRoute/Core` (and for `Packages/VisualCore/Sources/VisualCoreSimulation`),
-  confirm CI group c's filter already names `NeonMosaicRoute`, run the CI mirror of group c (`--name ci-mirror-c`).
-- [ ] T-R03G1202-014 (lead) Run the VisualCore host baseline (`--name baseline-host -- swift test --package-path
-  Packages/VisualCore`), never while another host chunk runs.
+  confirm CI group c's filter already names `NeonMosaicRoute`, run the CI mirror of group c (`--name ci-mirror-c`). — Verified 2026-12-25: documented-api-mosaic and documented-api-sim exit 0; CI group c filter names NeonMosaicRoute; ci-mirror-c exit 0
+- [X] T-R03G1202-014 (lead) Run the VisualCore host baseline (`--name baseline-host -- swift test --package-path
+  Packages/VisualCore`), never while another host chunk runs. — Verified 2026-12-25: baseline-host exit 0 (swift test --package-path Packages/VisualCore, run alone)
 - [ ] T-R03G1202-015 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
 - [ ] T-R03G1202-016 Docs: the Neon Mosaic Route solver and the lifted step's lessons and commands in
