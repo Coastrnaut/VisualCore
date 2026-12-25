@@ -233,10 +233,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `--name host-visualcore-scenes` (`swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`);
   `--name compile-time` (`swift test -c release … --filter
   StandingWaveGardenSceneTests.probeCompileTimeOfTheLargestLevel`; SC-008 under 50 ms, printed). — Verified 2026-12-25: ci-mirror-c exit 0 (328 s); host-visualcore-scenes exit 0 (815 tests); compile-time without -DVISUALCORE_AUTOMATION failed on a DEBUG-only test kit, compile-time-r2 exit 0, swg-100 19.4 ms in release
-- [ ] T-R03G1004-023 Reference regression (VisualCore changed): `--name reference-1` (`python3 scripts/release_check.py
+- [X] T-R03G1004-023 Reference regression (VisualCore changed): `--name reference-1` (`python3 scripts/release_check.py
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`) and `--name reference-2`
   (`… --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`).
+  projectm-reference-ios26`). — Verified 2026-12-25: reference-1 exit 0, reference-2 exit 0 (4/4 steps)
 - [X] T-R03G1004-024 Docs: the README R03-G10 row, the ExperiencesRound03 package row and the VisualCore row; a
   `docs/automatedtesting.md` entry; `--name docs` (`validate_docs.py`). — Verified 2026-12-25: README R03-G10 row and package row; VisualCore README note (T-007); testing doc entry; run-check docs exit 0
 - [ ] T-R03G1004-025 `--name script-tests-a`, `-b`, `-c` (`test_scripts.py` in its three parts), run alone.
