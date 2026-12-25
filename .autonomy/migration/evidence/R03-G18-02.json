@@ -1,0 +1,138 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    ".build-typecheck/",
+    "specs/r03-g16-03-procedural-level-compiler-and-autho/plan.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G18-02.host-core-r2.log",
+      "log_sha256": "b576a18b822e129bf3912aca9ce2b2fe447d0aa58a360cb92259ffe744b1959a",
+      "name": "host-core-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G18-02.host-core.log",
+      "log_sha256": "0238cedb5a2f19cb22af3fd7279f2209224e870a6d663b2a2d3868d625d0186c",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G18-02",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:43:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.api.log",
+      "log_sha256": "1cb9d147513880cda6059803b9e5baba3baa66b376c8a33be4c7b55b861f42ea",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T20:04:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.catalog.log",
+      "log_sha256": "01752de571b3097074a2b4600bb614579aa11f99d804f45e47d3077960544d4b",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:50:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.ci-mirror-c.log",
+      "log_sha256": "4634327d7dbe239a8494ded4c0080ab2119493161e0feb2892342f9cb29bc575",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing WavefrontWeaverCoreTests --result-name r03-g18-02-core-26",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:43:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.core-26.log",
+      "log_sha256": "543de046540bf65066f0684d25e65147350644cffc07d4ff91b4bcf4e7320f61",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverCoreTests --result-name r03-g18-02-core-27",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:43:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.core-27.log",
+      "log_sha256": "6025ed27f237da7be92fc796baf1cbaba09cd0063582a425064ea49740311215",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:43:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.docs.log",
+      "log_sha256": "286677c0a689fab24b210eba7cb2165a8bd46c64ae61ac384e031413ad659719",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/WavefrontWeaver",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:43:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.documented-api.log",
+      "log_sha256": "6e79873743a348b69abf0a2ded734d4d6bcdec38950ce90bf1daeb784b73ba78",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:42:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.host-core-r3.log",
+      "log_sha256": "cbc6491aee382a12a6d76bde1fe4bea7d63484436b0ea227a01cfe97055a743b",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:50:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.reference-1.log",
+      "log_sha256": "f42954d50713b13a6de4cf3063f809d4c5f97bb54377d85fac3ac775818eb0d9",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:51:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.reference-2.log",
+      "log_sha256": "0c63e25f20c479e2a13afc0c1031823860a25b4f524f0f208156b2e283ecdbb5",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:56:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.script-tests-a.log",
+      "log_sha256": "ee6a6a64c9c45ab9f5da3afe64f4970a8e677e9c9ef6ff59cd49c7d2175fefa1",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:56:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.script-tests-b.log",
+      "log_sha256": "97b17e16306d9dff99d6eabe71b2e6a5b9304153a73ca7553a903d4ee74fb24e",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T20:01:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-02.script-tests-c.log",
+      "log_sha256": "a0f734d37dc966f74c77aa9947bd2c7c7c53f8b89959fb63c454d8cc9cc19fc7",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "00e56555538d382fa5aae0dcf04ddc2635b7ad13",
+  "revision_number": 1,
+  "sealed": "2026-12-25T20:04:17+00:00"
+}
