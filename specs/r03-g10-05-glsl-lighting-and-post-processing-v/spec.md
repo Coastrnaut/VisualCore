@@ -30,9 +30,9 @@ Canonical overrides:
 - **Maximal reuse (owner ruling, 2026-12-03).** The base lighting, the glass and thin-film terms, the per-vertex part
   code, the travelling-wave gain, the radial backdrop, the look encoding, the frame-time governor, the checked glow
   setting, the keyed lit part drawing with its lifecycle and effect slot, the flash counter and the still probes are
-  used as they are. A piece this game would otherwise write that a second game would copy (for example a standing,
-  in-place pulse beside the shared travelling wave, or the look scaffolding Polar Waveglass's look repeats) is
-  proposed as shared VisualCore API, decided by a copy check at plan; nothing game-specific moves.
+  used as they are. A piece this game would otherwise write that a second game would copy (for example the look
+  scaffolding Polar Waveglass's look repeats) is proposed as shared VisualCore API, decided by a copy check at plan;
+  nothing game-specific moves.
 - **Device-only items:** frame time, thermal behaviour and the look on D1–D3 (after ImplementationLock-100).
   **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -56,6 +56,65 @@ Canonical overrides:
   R03-F05 `vc_rimEmission` with its CPU twin `SurfaceShading`; R02-F07 emissive pass and `flashLimit`;
   `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's `StandingWaveGardenField` (`readout`, `judge`)
   through the snapshot's records.
+
+## Clarifications
+
+### Session 2026-12-25
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `VertexCode.coded(_:runs:scale:)` with `VertexCodeRun` and
+`code(uvx:scale:)` (VisualCoreScenes); `GlassShading` and `LitShading` (VisualCoreShaderSource); `RadialGradient`
+(VisualCoreParameters); `GlowSetting` (VisualCoreEffectsGraph); `LookEncoding` (VisualCoreMath); `FrameTimeGovernor`
+(VisualCoreDiagnostics); `FlashCounter` (VisualCoreTestSupport); `LitPartDrawing` and `LitDrawingLifecycle`
+(VisualCoreRendering, `LitPartRenderScene.swift`); `TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`
+= core · (1 + wave · sin(2π · wavePhase) + rhythm · sin(2π · b ÷ P)) and `maxStep`, `reducedBeat`; Polar Waveglass's
+`u_radii` array pattern in `PolarWaveglassShaders.swift`. The R03-G10-04 layouts (verified from
+`StandingWaveGardenSceneCompiler`): a membrane part merges the strip through the bed's cell points, then `mode` mode
+marks through `Mesh.dialMark`; a wall part is one capsule or one lock box; the seeds part merges per seed in level
+order a bead sphere, then its rise capsule when h ≠ 0; the sockets part one capsule per seed in level order; the thorns
+part one bevelled box per thorn in level order. Camera, gesture, persistence and level-catalog questions belong to
+R03-G10-06 … 08 and R03-G10-03 and are not applicable here.
+
+- Q: How does a seed, socket, thorn or membrane vertex tell the shader which piece it belongs to? → A: by the
+  R03-G10-04 merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one
+  piece built with the compiler's own call and detail row; a seed's run is its bead's count plus its rise's count, or
+  the bead's alone when h = 0): seeds code s + 1 (scale 16), sockets code s + 1 (scale 16), thorns code t + 1 (scale
+  16), membrane code 0 strip and 1 mode marks (scale 4); frame and walls stay uncoded. Totals that do not match are the
+  edge case "part codes cannot be built". Rejected: codes from vertex positions (a bead and its rise meet) and one part
+  per seed (up to 24 more draw calls).
+- Q: How do the exact heights and the states reach the shader? → A: per membrane draw a uniform array of at most 97
+  floats `u_heights[k]` = profile[k] of the bed (integers −64 … 64, exact in 32-bit floats) and `u_left` = a; the
+  shader takes X = 8 · x of the world position, k = clamp(⌊X − a⌋, 0, e − a − 1), t = X − a − k and
+  η = clamp(|(1 − t) h(k) + t h(k + 1)| ÷ 64, 0, 1), so η equals the core's exact height at every cell point; per draw
+  `u_placed[12]` (1 placed) for seeds and sockets, `u_snagged[12]` (1 snagged) for thorns and the solved flag. The CPU
+  twin reads the same records and the same rule. Rejected: the height read from the vertex's y (the strip's tube ring
+  is offset by its thickness) and recomputing the heights from the dials on the GPU (shaders only portray truth).
+- Q: Which parts glow, and in which colours? → A: each membrane emits its palette's crest colour times crestBase +
+  crestSpan · η · p (p the standing pulse), times `solvedGain` when solved (unsolved below the glow threshold); placed
+  seeds emit gold (1.0, 0.80, 0.35) times `seedCore` times the seedSize variety; lit sockets emit pale green
+  (0.55, 0.95, 0.70) times `socketCore`; seeds outside their sockets are dim amber capped at linear luminance 0.25;
+  snagged thorns red (1.0, 0.20, 0.15) by `warnTint`, below the glow's soft start; dark sockets, end posts, locks,
+  fixed marks and the frame lit metal; unswept thorns dark frosted glass; the membrane strips glass through
+  `GlassShading` with the film of η; adjustable walls and mode marks pale glass; wall marks soft white times
+  `markCore`. Only the solved membranes, placed seeds and lit sockets reach the glow. Rejected: glowing warnings (a
+  snagged thorn would bloom like a goal) and colour-only states (states also differ in brightness).
+- Q: At which settings are the lit stills drawn? → A: the five curriculum levels (swg-001, swg-021, swg-041, swg-061,
+  swg-081) at their target settings (every seed placed, no thorn snagged, solved), tier 0, beat 0, 256 × 256, stored
+  per runtime under `docs/apps/standing-wave-garden/stills-lit/<runtime>/`, each runtime's PNGs within 2/255 per
+  channel of the other's; the seed-outside check uses the first of the five whose start setting has a seed outside its
+  socket, and the snagged-thorn check the first curriculum entry, in curriculum order, whose start setting snags a
+  thorn, both drawn but not stored (if none exists, that check runs in the CPU twin only and the reason is recorded).
+  Rejected: start settings for the stored stills (the solved blaze would not show) and byte equality across runtimes
+  (the blur's float rounding is not guaranteed equal).
+- Q: What, if anything, moves to VisualCore? → A: nothing expected for the pulse: the standing pulse is the shared
+  `TravellingWave.gain` with wave 0 and rhythm = pulseAmplitude (core · (1 + rhythm · sin(2π · b ÷ P)), the same
+  factor at every position), and its GPU twin `vc_travellingGain`; the coding, film, gradient, glow, look encoding and
+  lit drawing pieces are shared already, and the crest glow by height, the seed, socket and thorn states and the
+  palettes are Standing Wave Garden's own. The copy check at plan confirms it against the round-three look files
+  (including whether the look-table scaffolding that Polar Waveglass's look also writes is a lift candidate); a piece
+  a second game would copy goes to VisualCore with tests, an API baseline update and the reference regression.
+  Rejected: a new shared standing-wave gain (it equals the travelling gain at wave 0) and a Standing Wave Garden copy
+  of any shared piece (owner ruling 2026-12-03).
 
 ## Product meaning
 
@@ -205,9 +264,9 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   thickness on every beat (the pulse scales only the height-driven part).
 - A height above 64 or below −64 cannot occur (amplitude ≤ 4 times the table's scale 16, R03-G10-01); η is still
   clamped to 0 … 1 so no gain leaves its range.
-- A membrane vertex lies off the cell points (the strip's tube ring at ±0.20 in z and ±0.02 in thickness): its height
-  comes from its own world y (h = 32 · y), which equals the linear rule between cells within the strip's thickness;
-  the crest gain uses the centre-line height of the tube (y minus the ring's offset), proposal checked at plan.
+- A membrane vertex lies off the cell points (the strip's tube ring at ±0.20 in z and ±0.02 in thickness): its η
+  comes from its world x through the bed's height array (clarification 2), not from its y, so the ring's offset does
+  not change the glow; at a cell point η is the exact height ÷ 64.
 - A fixed wall (a lock instead of a capsule) and fixed mode marks (cubes instead of spheres): locks and cubes are lit
   metal, the adjustable pieces pale glass, so fixed and adjustable stay distinguishable without colour.
 - A setting at start where nothing is placed: nothing blazes; the frame keeps its lit parts and backdrop.
@@ -233,13 +292,14 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
 - **FR-R03G1005-002**: Each membrane strip MUST be shaded as glass with an emissive crest line in the level palette's
   crest colour times a gain that is a monotone function of η = |h| ÷ 64, with h the exact cell height of the
-  snapshot's bed record (`StandingWaveGardenField.profile`) joined linearly between cells (the strip's rule); the gain
+  snapshot's bed record (`StandingWaveGardenField.profile`) joined linearly between cells (the strip's rule) and
+  passed as a uniform array of at most 97 values with the bed's left wall; the gain
   MUST be raised by the look's solved gain when the judgement is "solved" and, unsolved, MUST keep the membrane below
   the glow threshold.
 - **FR-R03G1005-003**: The pulse MUST be a standing gain that scales the height-driven part of the crest glow in place
   (the same factor at every point of a bed on a given beat, no crest moving along a bed), from an integer beat (frame
-  index modulo the beat period) and never from wall-clock time; Reduce Motion holds the beat at 0. The copy check at
-  plan decides whether it is the shared `TravellingWave` at zero wave number or a new shared standing gain.
+  index modulo the beat period) and never from wall-clock time; Reduce Motion holds the beat at 0. It MUST be the
+  shared `TravellingWave` gain with wave 0 (clarification 5), whose GPU twin is `vc_travellingGain`.
 - **FR-R03G1005-004**: Seed states (placed or not), socket states (lit or not), thorn states (snagged or not) and the
   solved state MUST be derived from the snapshot's seed and thorn records and its judgement text only, and MUST reach
   the shader as uniforms (no mesh rebuild on a state change alone); the vertices of seed s's bead and stem MUST carry
@@ -308,9 +368,10 @@ intensity is at most 1.0 · 1.2 = 1.2 ≤ 1.5, the pulse amplitude at most 0.25 
 most seedCore · 1.1.
 
 **Crest glow (proposal).** With η = clamp(|h| ÷ 64, 0, 1), the membrane's gain is crestBase + crestSpan · η · p, with
-p = 1 + pulseAmplitude · sin(2π · beat ÷ beatPeriod) the standing pulse, times `solvedGain` when the judgement is
-"solved"; the membrane's emission is the palette's crest colour times that gain. The film thickness at the point is
-filmMin + (filmMax − filmMin) · η.
+p = `TravellingWave.gain(core: 1, wave: 0, length: 1, rhythm: pulseAmplitude, position: 0, beat:, period:
+beatPeriod)` = 1 + pulseAmplitude · sin(2π · b ÷ beatPeriod) the standing pulse, times `solvedGain` when the
+judgement is "solved"; the membrane's emission is the palette's crest colour times that gain. The film thickness at
+the point is filmMin + (filmMax − filmMin) · η.
 
 **Part codes (proposal).** Seeds part: code s + 1 for the bead and stem of seed s in level order (scale 16; at most 12
 seeds by the rules); sockets part: code s + 1 per socket post (scale 16); thorns part: code t + 1 per thorn band
@@ -323,8 +384,9 @@ compiler's own call and detail row; the decode is the shared one.
 - **GardenLook / GardenLookTable**: the look settings of one tier (above); the four tiers and their digest.
 - **GardenPartCodes**: the coding rules of the seeds, sockets, thorns and membrane parts (runs by merge order and exact
   vertex counts).
-- **GardenStateUniforms**: per seed its placed flag (which also lights its socket), per thorn its snagged flag, the
-  solved flag, the palette index and the variety values (drawing inputs from the curriculum entry, not level fields).
+- **GardenStateUniforms**: per membrane its cell heights and left wall, per seed its placed flag (which also lights
+  its socket), per thorn its snagged flag, the solved flag, the palette index and the variety values (drawing inputs
+  from the curriculum entry, not level fields).
 - **GardenShading (CPU twin)**: the colour of a part class from the shared base terms plus its tint, film, glow and
   emission rules, and the backdrop colour.
 - **StandingWaveGardenLitDrawing** (iOS): draws a scene snapshot lit, with part codes, state uniforms, beat and
@@ -381,8 +443,8 @@ compiler's own call and detail row; the decode is the shared one.
   by shape (R03-G10-04), a seed's height by its position as well as its glow. Touch, focus and spoken descriptions
   belong to R03-G10-06 and R03-G10-07.
 - **Portability**: GLSL ES 3.0 through the shared expansion; no extension beyond those R03-F02 proved on both runtimes;
-  at most 12 + 12 = 24 float array uniforms (24 vectors at worst packing) beyond the shared ones per draw, inside the
-  ES 3.0 minimum of 224 fragment uniform vectors.
+  at most 97 + 12 + 12 = 121 float array uniforms (121 vectors at worst packing) beyond the shared ones per draw,
+  inside the ES 3.0 minimum of 224 fragment uniform vectors.
 - **Originality and licensing**: shaders and look are written in code from the shared library; no asset, texture,
   font or third-party shader.
 - **Paid content, privacy, no ads**: no network, purchase, tracking or advertising code.
@@ -437,8 +499,8 @@ chunks.
 - `Packages/ExperiencesRound03/StandingWaveGarden/ExperienceTests/StandingWaveGardenLookParityTests.swift` and
   `StandingWaveGardenLitStillTests.swift` — simulator parity, stills, safety, fallback and leaks.
 - `docs/apps/standing-wave-garden/stills-lit/ios27/` and `.../ios26/` — five lit PNGs each.
-- Shared pieces only if the copy check at plan finds them (a standing pulse gain with its GLSL and twin, or look
-  scaffolding repeated across games), in `Packages/VisualCore` or `Packages/VisualCoreRendering` with their tests.
+- Shared pieces only if the copy check at plan finds them (for example look scaffolding repeated across games), in
+  `Packages/VisualCore` or `Packages/VisualCoreRendering` with their tests.
 
 ## Assumptions
 
