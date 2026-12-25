@@ -55,8 +55,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1003-001 (lead) Baseline: VisualCore sources, `docs/api`, `SWG/Core` and `PW/Core` are unchanged since
-  0c0366c07; record `--name baseline` (plan table). Re-read research §0.
+- [X] T-R03G1003-001 (lead) Baseline: VisualCore sources, `docs/api`, `SWG/Core` and `PW/Core` are unchanged since
+  0c0366c07; record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-24: baseline exit 0 (.autonomy/migration/checks/R03-G10-03.baseline.json)
 - [ ] T-R03G1003-002 (lead) Resource bootstrap: `SWG/Core/Resources/StandingWaveGardenCurriculum.json` holds `{}` in
   the working tree only; replaced by T-R03G1003-027 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1003-003 (lead) `R3/Package.swift`: `StandingWaveGardenCore` gains `resources:
