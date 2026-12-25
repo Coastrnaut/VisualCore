@@ -132,12 +132,12 @@ every platform.
 - Q: When does a witness contradict the flag? → A: `contradictsFlag` is true exactly for a `solved` or `trivial`
   result on a `certifiedImpossible` level: a reachable arrangement solves, which R03-G12-01 defines the flag to deny.
   A `stranded` or `unsolvable` result on a flagged level confirms the flag.
-- Q: How are witness swaps played? → A: `NeonMosaicRouteReplay.actions(for:)` (proposal) turns swap i (0-based) into
-  `.swap(first: squareID(first), second: squareID(second), tick: i + 1)`, then `.commit(tick: n + 1)`. The play ends
-  `solved` exactly when n ≤ the level budget and the level is not `certifiedImpossible`; past the budget the play
-  refuses swap n + 1 with `budgetExhausted`, and a flagged level ends its commit `impossible`. The checker returns
-  false in both cases, while the puzzle check of the swaps (`PuzzleReplay.replayed` reaching the target,
-  `physicalJudge` solved) still runs.
+- Q: How are witness swaps played? → A: `NeonMosaicRouteReplay.actions(for:level:)` (proposal) turns swap i (0-based)
+  into `.swap(first: squareID(first), second: squareID(second), tick: i + 1)`, then `.commit(tick: n + 1)`. The play
+  ends `solved` exactly when n ≤ the level budget and the level is not `certifiedImpossible`; past the budget the play
+  refuses swap n + 1 with `budgetExhausted`, and a flagged level ends its commit `impossible`. The checker returns false
+  in both cases, while the puzzle check of the swaps (`PuzzleReplay.replayed` reaching the target, `physicalJudge`
+  solved) still runs.
 - Q: Which categories of the prompt do not apply? → A: Camera and gesture timing, geometry, shading, persistence, the
   level catalog, renderer fallback paths and D3 resource caps belong to R03-G12-03 … 08 and the device campaign; this
   feature is pure CPU logic with no stored state. Its resource bounds are the work budget, the certificate limit and
@@ -201,19 +201,19 @@ and `replayed(_:moves:from:)`, `PuzzleValidator.certify(_:rules:) -> PuzzleCerti
   `MosaicWitness` (`target`, `swaps`, `solutionCount`, `searchWork`, `states`, `contrast`, `certificate`,
   `contradictsFlag`, with computed `swapCount`, `work` and `isUnique` = solution count 1) and
   `MosaicContrast(swap: CellPair, judgement: MosaicJudgement)`; `NeonMosaicRouteReplay`: `digest(_:actions:)`,
-  `actions(for:)`, `verify(_:witness:)`, `verifyCertificate(_:_:) -> Int?` and `pipelineParts(_:)`.
+  `actions(for:level:)`, `verify(_:witness:)`, `verifyCertificate(_:_:) -> Int?` and `pipelineParts(_:)`.
   `NeonMosaicRoutePuzzle.isBoard(_:)` holds exactly when the arrangement has one hue per open square, every pinned
   square at its level hue, and the movable hues in `variables` order map into `domain` and give back the same
   arrangement through `arrangement(level, values:)`.
 - Q: How is the replay digest formed, and which 20 actions are pinned? → A: `PuzzleReplay.digest(from:
   NeonMosaicRoutePlay(level:), actions:, apply: { play, action in _ = play.apply(action) }, fingerprint: { $0
   .fingerprint })`, SHA-256 lowercase hex. The pinned list on `r03-g12-fx-small` (budget 8, all nine hues distinct,
-  so `sameHue` is covered by the play's own tests): 1 swap r2c0–r2c1 (tick 1, accepted), 2 swap r0c0–r0c1 (pinned),
-  3 swap r0c2–r2c2 (not adjacent), 4 swap r9c9–r0c2 (unknown square), 5 swap r2c1–r2c2 at tick 4 (stale tick),
-  6 undo, 7 redo, 8 commit (failed, stalled), 9 restart, 10 swap r1c0–r2c0 (accepted), 11 undo, 12 … 15 the four
-  witness swaps, 16 undo, 17 redo, 18 commit (solved), 19 swap r2c0–r2c1 (level ended), 20 undo (level ended); ticks
-  rise by one per action except action 5. The digest is printed on the first run, pinned, and must agree on the
-  second run and both simulators.
+  so `sameHue` is covered by the play's own tests): 1 swap r0c0–r0c1 (pinned), 2 swap r0c2–r2c2 (not adjacent),
+  3 swap r9c9–r0c2 (unknown square), 4 swap r2c0–r2c1 (accepted), 5 swap r2c1–r2c2 at tick 4 (stale tick), 6 undo,
+  7 redo, 8 commit (failed), 9 restart, 10 swap r1c0–r2c0 (accepted), 11 undo, 12 … 15 the four witness swaps,
+  16 undo, 17 redo, 18 commit (solved), 19 swap r2c0–r2c1 (level ended), 20 undo (level ended); ticks rise by one
+  per action except action 5. The digest is printed on the first run, pinned, and must agree on the second run and both
+  simulators.
 - Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
   level catalog, renderer fallback paths and D3 resource caps (R03-G12-03 … 08 and the device campaign).
 
