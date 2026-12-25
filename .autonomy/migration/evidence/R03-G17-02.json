@@ -1,0 +1,139 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift",
+    "README.md",
+    "specs/r03-g17-02-deterministic-solver-proof-and-repl/tasks.md",
+    ".build-typecheck/"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G17-02.host-core-r2.log",
+      "log_sha256": "934ad129f25fc436e497cc8b626d2841c0e7b3235871a7a570bdad87b44f0093",
+      "name": "host-core-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G17-02.host-core.log",
+      "log_sha256": "1c7a759829c8f65fe50e5ceb929096f35d583e3f0c5bd205f679eef14ea09eaf",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G17-02",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:17:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.api.log",
+      "log_sha256": "f2dc32ea9da30d999d9df3303d5af38f599a173128f00f2cf7fa9e4770f508c9",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:34:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.catalog.log",
+      "log_sha256": "13ba51dab345ee1973e9bfad21d4e57a26498ff33ed37c1856612725bc3adc53",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:23:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.ci-mirror-c.log",
+      "log_sha256": "31ce5f9052b79857f974879ebaede8fa1c77beabf993127062a8482003181a1c",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhotonOrchardCoreTests --result-name r03-g17-02-core-26",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:16:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.core-26.log",
+      "log_sha256": "63587fc4817e309b2b36342e7494e0780d3cb9ffcc58e81b8dff939a9e8037c0",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardCoreTests --result-name r03-g17-02-core-27",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:16:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.core-27.log",
+      "log_sha256": "bb1f7c81e3ebdd789d7e6c69b57deecf7cfd4e19d6ef20b4fc33b012286eb2e7",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:17:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.docs.log",
+      "log_sha256": "52525e247ab1e192a1ee81fda160392876f84193d13f62f007756e8181f47939",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:16:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.documented-api.log",
+      "log_sha256": "6e5fb0efc9f1832bf58804cefd9133552aa230e14da10d380e9d3cb2495f5686",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:16:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.host-core-r3.log",
+      "log_sha256": "71c4023279e0da2e1c4bfa5972a7ed85132cb242829e10fa39d3ffd984db221c",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:23:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.reference-1.log",
+      "log_sha256": "a22372e04b33ab6afcec0960638f90a024d5a6261a2818b52a03ec02fab6f00d",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:24:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.reference-2.log",
+      "log_sha256": "63abc48f968ebb53e5898bda0e8009622bc7eabeee6c7fa83d0584851283f3e8",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:25:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.script-tests-a.log",
+      "log_sha256": "9453d55bac12f65580c8d5629a77ec7cb566f9896502d72509f4782d34537c3b",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:25:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.script-tests-b.log",
+      "log_sha256": "2062cbf053157f08e17d25bad850a8bf78a2d74cbd78e00b6a73a3fa763ebecc",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T19:31:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G17-02.script-tests-c.log",
+      "log_sha256": "e7ae9c5d1de94ddc1b8bd80a86da2ee727aa5ef68580a40648d5944baaf18491",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "e0a9403bad4ffc06563fffadb12ad185e8a365d9",
+  "revision_number": 1,
+  "sealed": "2026-12-25T19:34:39+00:00"
+}
