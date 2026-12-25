@@ -246,17 +246,17 @@
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G1403-032 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G1403-032 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 exit=0, reference-2 exit=0
 
 ## Phase 12: Documents
 
-- [ ] T-R03G1403-033 (lead) `docs/automatedtesting.md` (the two shared steps, the screen, the slot-split
+- [X] T-R03G1403-033 (lead) `docs/automatedtesting.md` (the two shared steps, the screen, the slot-split
   recompilation, the probe, the resource and its `VC_WRITE_CURRICULUM` rewrite) and README (R03-G14 row: R03-G14-03
   pass and the shared steps; the ExperiencesRound03 row; the date). Then `--name script-tests` in its three parts,
-  alone.
-- [ ] T-R03G1403-034 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
+  alone. — Verified 2026-12-25: automatedtesting.md and README R03-G14 row; script-tests-a/b/c exit=0
+- [X] T-R03G1403-034 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
   statics as built), research D2/D3/D5 (every rejection path as built), the spec's band table (any narrowing),
-  data-model.md; then `--name docs`.
+  data-model.md; then `--name docs`. — Verified 2026-12-25: contract (screen prefix sums, compileSlot index, internal helpers) and research Tuning reconciled; docs exit=0; documented-api-core-r2 exit=0
 
 ## Phase 13: Close
 

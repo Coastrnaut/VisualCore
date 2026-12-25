@@ -319,8 +319,9 @@ public enum SurfaceSonataCompiler {
     /// Judged exactly as `physicalJudge`: no bead teeters, every rest lies in its cradle and no two beads share a
     /// rest; the target itself is not judged. Range: any recipe (an amplitude, target frequency or target phase
     /// outside its level range gives nil). Deterministic (no random source). Cost: 48 · m
-    /// height tables of 24 values, then at most 48^m settings (at most 110,592), each 24 · (m + 1) additions and at
-    /// most one descent per bead (exit at the first failing bead).
+    /// height tables of 24 values, then at most 48^m settings (at most 110,592); prefix sums of the pinned and outer
+    /// turnable patches are recomputed only from the lowest changed position, so a setting costs 24 additions (24 · k
+    /// when k positions changed) and at most one descent per bead (exit at the first failing bead).
     public static func screen(_ recipe: SonataRecipe) -> SonataSetting? {
         let patchCount: Int = recipe.amplitudes.count
         guard fits(recipe, recipe.target), recipe.cradleStarts.count == recipe.beads.count,
