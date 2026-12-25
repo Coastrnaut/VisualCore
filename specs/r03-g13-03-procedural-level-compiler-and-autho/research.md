@@ -35,6 +35,9 @@ Order of one attempt: size, m, p, F → placement → pins → transfers (0 in b
 twin test → k and spine → blooms (marked = target mix, unmarked drawn from the 11 other hues) → repair → n and start →
 level → solve and accept → idea gate → duplicate.
 
+As built: a spine that needs more than `shape.marked.upperBound` flowers is rejected as `twin`, and counts that do
+not fit the board (lamps, pins and flowers above the bed count) as `isolated`; the fixed key list has nothing closer.
+
 ## D3 — The repair probe
 
 - **Decision:** the probe stores the first one-turn neighbour of the target that does not solve (turnable lamps in

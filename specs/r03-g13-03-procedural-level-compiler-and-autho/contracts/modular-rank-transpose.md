@@ -14,8 +14,9 @@ public enum ModularRank {
 ```
 
 Tests: rank against brute-force span counting on random matrices up to 4 × 4 modulo 2, 3, 5, 7; negative and large
-entries reduced; nil cases; `columnsIndependent` against a walk of every Z₁₂ⁿ vector (n ≤ 4) on random 0/1 tables of
-up to 6 rows, and against `CurriculumIdeas.firstTwin`'s notion (a dependent pair of equal columns); deterministic.
+entries reduced; nil cases; `columnsIndependent` against a walk of every Z₁₂ⁿ vector (n ≤ 3, as built) on random 0/1
+tables of up to 6 rows, and against `CurriculumIdeas.firstTwin`'s notion (a dependent pair of equal columns);
+deterministic.
 
 ## `VisualCoreMath/CellGrid+Transpose.swift`
 
@@ -33,3 +34,12 @@ extension CellGrid {
 
 Tests: every size 2 … 6 × 2 … 6: a bijection onto `transposed`, 4-adjacency kept, the documented formulas, equality
 with `image(of:under:)` on squares, nil cases.
+
+## As built (T-R03G1303-033)
+
+- Both functions also return nil for a modulus above 46,340 (products of two reduced entries then stay below 2³¹, and
+  trial division of n stays cheap); the limit is a private constant, so no public declaration was added.
+- No rows means no columns: `rank` gives 0 and `columnsIndependent` gives true.
+- `transposedImage(of:under:)` uses the same four formulas as `image(of:under:)`; only the target index changes to
+  row′ · R + column′ (the transposed grid has R columns). `transposed` swaps the sizes of a valid grid and never
+  fails.

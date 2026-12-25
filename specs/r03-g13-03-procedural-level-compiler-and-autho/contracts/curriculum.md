@@ -149,3 +149,18 @@ Rules:
   band; decode refusals; seeds 0 and `UInt64.max`; rotated, mirrored, gauged and negated copies refused as
   `duplicate` (SC-R03G1303-003).
 - `SpectrumGardenProbeTests` (lead): research §Tuning.
+
+## As built (T-R03G1303-033)
+
+- Every public declaration above exists with these names and shapes (`SpectrumGardenCurriculum` also has a memberwise
+  `init(id:seed:entries:rejections:)`, `GardenCurriculumEntry` a memberwise init).
+- Internal statics as built: `SpectrumGardenCompiler.candidate`, `repaired`, `started`, `checkAuthored`,
+  `compileDetailed`, `finalEntries`, `varietySpec` (scope "r03-g13"; palettes meadow, dawn, dusk, aurora, moonlight;
+  ranges petalGlow, paneTint, lightPace) and `Accepted`; `GardenCurriculumManifest.standardAuthored`.
+- Recipe checks in the order above; two of them cannot fire on their own: an unmarked bloom equal to its target mix
+  makes the target fail first ("target"), and a start equal to the target is refused by the level itself
+  (`r3-g13.startSolved`). Both guards stay; the refusal tests expect the reasons that fire first.
+- Band 5's generated ideas exclude `aimed` (only authored level 9 teaches it, with its one repair round); generated
+  levels need no repair (research §Tuning).
+- `VC_WRITE_CURRICULUM=1` writes `Core/Resources/SpectrumGardenCurriculum.json` found from `#filePath`; any other value
+  is the output path.
