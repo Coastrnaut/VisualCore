@@ -281,8 +281,8 @@
 
 ## Phase 10: Reference regression and script tests
 
-- [ ] T-R03G1603-030 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G1603-031 Run the script tests alone in three parts: `--name script-tests-a`, `-b`, `-c`.
+- [X] T-R03G1603-030 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 and reference-2 exit=0
+- [X] T-R03G1603-031 Run the script tests alone in three parts: `--name script-tests-a`, `-b`, `-c`. — Verified 2026-12-25: script-tests-a, -b, -c exit=0 (run alone)
 
 ## Phase 11: Documents
 

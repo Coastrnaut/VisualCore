@@ -250,14 +250,14 @@
   is coordinated with the R03-G16-03 and R03-G17-03 gates, which may move a game in the same file. Check:
   `documented-api`, `api`, `ci-mirror-c`.
   Refs: SC-R03G1902-008; spec §Exit gates.
-- [ ] T-R03G1902-011 Regression (lead): the reference regression in two chunks, `--name reference-1 -- python3
+- [X] T-R03G1902-011 Regression (lead): the reference regression in two chunks, `--name reference-1 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` and
   `--name reference-2 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`; then the script tests on
   their own in three parts, `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`,
   `script-tests-b` with `'__main__.[M-Z]*'` and `script-tests-c` with `'tool_tests_*'` (no run-check, tick or
   ledger write while they run). Check: `reference-1`, `reference-2`, `script-tests-a`, `script-tests-b`,
-  `script-tests-c`. Refs: spec §Exit gates.
+  `script-tests-c`. Refs: spec §Exit gates. — Verified 2026-12-25: reference-1 and reference-2 exit=0; script-tests-a, -b, -c exit=0 (run alone)
 - [ ] T-R03G1902-012 Docs (lead): the Pendulum Timeglass solver's commands, the memo run counts and the lessons in
   `docs/automatedtesting.md`; research §Tuning (which model values held on the first run, the pinned digest and
   whether it equals the model's `325b0a4e…`, the measured host duration of each new test class, the memo counts
