@@ -126,8 +126,8 @@
   Packages/ExperiencesRound03/ColorVaults`, confirm the CI round-three group filter names `ColorVaults` (group c),
   run the CI mirror of that group (`--name ci-mirror-c`, under 540 s), and `--name api -- python3
   scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit=0, CI filter group c names ColorVaults, ci-mirror-c exit=0 (ColorVaults 110 tests), api exit=0 (no baseline change)
-- [ ] T-R03G1602-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
+- [X] T-R03G1602-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit=0; script-tests-a, -b and -c exit=0
 - [X] T-R03G1602-011 Docs: the Color Vaults solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning and the R03-G16 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: testing doc lesson, research §Tuning and the README R03-G16 row written; docs exit=0
 - [ ] T-R03G1602-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
