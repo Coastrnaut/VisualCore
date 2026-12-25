@@ -209,9 +209,9 @@
   baseline line); confirm the group c filter of `round03-host-tests` in `.github/workflows/ci.yml` names
   `PendulumTimeglass`, then the CI mirror in its own call (exact command, plan row 8):
 
-  | Check | Command |
-  |---|---|
-  | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|PolarWaveglass\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
+| Check | Command |
+|---|---|
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|PolarWaveglass\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
 
   Past 432 s (80 % of 540 s) the heaviest stored-curriculum game of group c moves to group d (plan
   §CI group timing) rather than a test being shortened. Check: `documented-api`, `api`, `ci-mirror-c`.
