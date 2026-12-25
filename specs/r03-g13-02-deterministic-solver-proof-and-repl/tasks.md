@@ -30,10 +30,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1302-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/SpectrumGarden` last
+- [X] T-R03G1302-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/SpectrumGarden` last
   changed at 95ffe5c5e (R03-G13-01) and `Packages/VisualCore` at b517b676e (R03-G12-03 lifts), and which attestations
   ran on those trees (R03-G13-01's host and simulator runs; R03-G12-03's `baseline-host`). This feature changes no
-  VisualCore file, so `baseline-host` is not rerun on an unchanged tree unless the tree moves.
+  VisualCore file, so `baseline-host` is not rerun on an unchanged tree unless the tree moves. — Verified 2026-12-25: git log shows Packages/ExperiencesRound03/SpectrumGarden last changed at 95ffe5c5e (R03-G13-01) and Packages/VisualCore at b517b676e (R03-G12-03, whose baseline-host ran on that tree); no VisualCore change in this feature
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
