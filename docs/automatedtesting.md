@@ -1157,6 +1157,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The resource (66,384 bytes, digest `d05ff991…`) was written by a `VC_WRITE_CURRICULUM=1` run of the probe test
     (`SurfaceSonataProbeTests/writeCurriculum`) and pinned after agreeing host runs. The authored recipes and the three
     counterexamples were checked first on the lead's Python model.
+- **Enumeration then a breadth-first walk, over a packed state** (R03-G18-02, 2026-12-25).
+  - `WavefrontWeaverSolver` counts weaving placements with `ProductSearch.run` (refutation certificate) and walks the
+    play's own moves with `PuzzleShortestPath.search` over an internal packed puzzle (10 bits per source in a
+    `UInt64`), so `stranded` (placements exist, none reachable) stays apart from `unsolvable`; no VisualCore line
+    changed. `WavefrontWeaverCoreTests` is 109 tests in 7 suites, under 3 s, on the host and on the iOS 27.2 and 26.5
+    simulators (`host-core-r3`, `core-27`, `core-26`).
+  - An independent Python model predicted every value of 33 levels (10 fixtures, 3 counterexamples, 20 seeded with
+    seed 1802); all matched on the first run except the RECORD pin of the replay digest.
+  - Lesson: a plain oracle must judge what the field judges; the analyze step found that the kernel fixtures'
+    `plainJudge` ignores sources on rocks and shared cells, so the plain placement count checks legality first.
 - **A fourth ring solver, on a ring of six, ported in one pass** (R03-G17-02, 2026-12-25).
   - `PhotonOrchardSolver` runs `CheapestDialSearch.run` over one ring of 6 directions per turnable prism (`wraps`
     true; the tie at distance 3 goes +1) and prunes with the field's decided-beam `firstViolation`; no VisualCore line

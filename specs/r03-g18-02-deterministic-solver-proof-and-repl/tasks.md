@@ -134,9 +134,9 @@
   scripts/check_public_api.py` (no baseline change).
 - [ ] T-R03G1802-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1802-011 Docs: the Wavefront Weaver solver's lessons and commands in `docs/automatedtesting.md`, research
+- [X] T-R03G1802-011 Docs: the Wavefront Weaver solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning (including the measured host memory of the largest walk) and the R03-G18 row of `README.md`; then `--name
-  docs -- python3 scripts/validate_docs.py`.
+  docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: testing doc lesson, research Tuning (walk memory by arithmetic: 3,512 states, about 140 KB) and the README R03-G18 row written; docs exit=0
 - [ ] T-R03G1802-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 

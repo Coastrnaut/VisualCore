@@ -75,4 +75,10 @@ Totals: 8 unsolvable, 5 unique (sf-12, 17, 18, 19, 20), 7 with several placement
 
 ## Tuning
 
-Filled in after implement round 1.
+Filled in after implement round 1 (2026-12-25): nothing was tuned. Every value the model predicted held on the first
+host run (`host-core`: 108 of 109 tests; the 109th was the RECORD pin of the replay digest, printed alike by
+`host-core-r2` and pinned, then `host-core-r3` 109 of 109). The stale assumptions of the analyze step held: the
+fx-small budget boundary is 479 / 480 with 227 discovered states (`explored` counts the start), and all 20 seeded
+levels load through the Swift initializer. The whole suite takes under 3 s on the host. The largest walk of the
+fixtures (`r03-g18-duo`) discovers 3,512 states; at about 40 bytes each that is about 140 KB, far inside the plan's
+bound of about 160 MB at the default budget, so no memory measurement beyond this arithmetic was needed.
