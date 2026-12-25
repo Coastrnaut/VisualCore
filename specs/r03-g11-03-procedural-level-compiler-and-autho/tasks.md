@@ -77,7 +77,7 @@
 - [ ] T-R03G1103-007 [US5] Standing Wave Garden adoption (agent B, after T-005 is installed) in
   `SWG/Core/StandingWaveGardenCompiler.swift`: `isTaught(_:band:)` calls `CurriculumIdeas.isTaught` with
   `introduction(of:)`; `firstTwin(_:target:heights:)` calls `CurriculumIdeas.firstTwin` over the height rows with the
-  row's heights as key; private bodies replaced, signatures kept. Unit: `StandingWaveGardenCompilerTests` unchanged.
+  row's heights as key (`HeightRow` gains `Equatable`, analyze F1); private bodies replaced, signatures kept. Unit: `StandingWaveGardenCompilerTests` unchanged.
   E2E: byte equality per band, the digest pin and the probe hold. Check: `--name garden-unchanged`
   (SC-R03G1103-008).
 
@@ -304,3 +304,21 @@ CI, reference, documents and the close. The lift of US5 is foundational because 
 | FR-R03G1103-011 | 010 |
 | FR-R03G1103-012 | 004 … 007, 021, 022 |
 | SC-R03G1103-001 … 008 | 010; 015, 017; 017; 013, 027, 028; 019; 019, 025; 021; 007, 028–031 |
+
+## Analyze amendments (2026-12-25)
+
+Report checked against the committed `CurriculumDraw.start`, `CurriculumText`, `CurriculumCandidate`,
+`SeededRandom+Choice`, `SinewaveSculptorPuzzle.Move`, `LoopDial.controlID`/`init?(controlID:)`, `LoopSetting.line` and
+Standing Wave Garden's `HeightRow`, `isTaught` and `firstTwin`; 0 critical, 1 medium, 4 low; coverage 100 %.
+
+- F1 (medium): `CurriculumIdeas.firstTwin` needs an `Equatable` setting of the target's type; the garden's private
+  `HeightRow` is not `Equatable`. contracts/curriculum-ideas.md and T-R03G1103-007 now give it the synthesized
+  conformance and call `firstTwin(table, target: HeightRow(setting: target, heights: heights), key: \.heights)`.
+- F2 (low): the shared `CurriculumDraw.start` takes a move range; research D2 now draws the count first and passes
+  `want...want`.
+- F3 (low): stored rows are parsed with the committed `LoopDial(controlID:)` and checked against the level's
+  `variables` (contract curriculum §decode).
+- F4 (low): the archived prompt's unique mechanic and shader signature are owned by R03-G11-01 (rules) and
+  R03-G11-04/05 (GLSL); this feature has no shader (checklist CHK023). No artifact change.
+- F5 (stale assumption, verify at T-R03G1103-007): the garden's two `isTaught` call sites (compiler lines 835, 877)
+  use only `isTaught(ideas(level), band:)`.

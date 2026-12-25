@@ -68,8 +68,9 @@
   (contiguous, holding the target; amplitude lists within 0 … 8, 0 only when the band allows silence; phase lists a
   contiguous run on the ring); `draft` when reach > 16 or space > 4,096; the twin rule through
   `CurriculumIdeas.firstTwin` over every setting in odometer order with key the lexicographically least rotation of
-  the 24 samples (`twin` when one exists); windows; aimed voids; the start through `CurriculumDraw.start` with a drawn
-  move count (`noCandidate` when none of 64 draws matches).
+  the 24 samples (`twin` when one exists); windows; aimed voids; the start through `CurriculumDraw.start` with a move
+  count `want` drawn from the band's range first and passed as `moves: want...want` (`noCandidate` when none of 64
+  draws matches; analyze F2).
 - **Rationale:** counterexamples 1 and 2; the specify probe (100 acceptances per band) shows strictly rising medians
   2, 3, 4, 6, 8 with the aimed move count, against 2, 2, 4, 5, 6 without.
 - **Alternatives:** a twin check per dial (rejected: twins appear from two dials together); repair alone (rejected:

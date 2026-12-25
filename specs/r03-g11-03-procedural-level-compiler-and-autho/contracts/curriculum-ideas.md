@@ -25,8 +25,8 @@ Rules:
 
 Adoption (agent B): `StandingWaveGardenCompiler.isTaught(_:band:)` becomes `CurriculumIdeas.isTaught(ideas, band:
 band, introduction: introduction(of:))`; `firstTwin(_:target:heights:)` becomes `CurriculumIdeas.firstTwin(table,
-...)` over its height rows with the row's heights as key (mapping the found row to its setting), keeping the private
-signatures so callers are unchanged. Proof: the garden's per-band byte equality, pinned digest and probe tests pass
+target: HeightRow(setting: target, heights: heights), key: \.heights)?.setting`, with the private `HeightRow` given
+the synthesized `Equatable` conformance (analyze F1), keeping the private signatures so callers are unchanged. Proof: the garden's per-band byte equality, pinned digest and probe tests pass
 unchanged.
 
 Tests (`CurriculumIdeasTests.swift`, Swift Testing): `isTaught` on the empty set, an idea exactly at the band, one
