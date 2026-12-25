@@ -19,7 +19,7 @@
     and every commit.
 - **Fixtures:** the R03-G10-01 fixtures (`GardenFixtures` in `StandingWaveGardenLevelTests.swift`: `fxSmall()`,
   `cxOneMode()`, `cxOneModeTuned()`, `cxThorn()`, `still()`, `trough()`, `narrow()`, `three()`, `rest()`, `four()`,
-  the builders `wall`, `bed`, `seed`, `thorn` and the settings `fxSolution`, `tunedSolution`; internal and read-only)
+  the builders `wall`, `bed`, `seed`, `thorn`, `base(...)`, the list `ids` and the settings `fxSolution`, `tunedSolution`; internal and read-only)
   and small levels written in Swift in the new test files, at most 4,096 settings each (`four()`, 118,098 settings,
   only in verdict and budget tests).
   - There is no random source: every "seed" is a fixed literal level.
@@ -81,8 +81,9 @@
     times, wall1.position −1, bed2.mode +1);
   - pruning equals plain enumeration (`checkAtFullDepth: true`) on every small level (SC-002);
   - budget cases (SC-003): an over-budget level gives `undecided(work: budget)` for budgets 1 … 16, and with an ample
-    budget its result; `swg-still` gives `trivial` with 0 moves; a level failing at the root gives `unsolvable` after 1
-    node;
+    budget its result; `swg-still` gives `trivial` with 0 moves; a level failing at the root (built with
+    `GardenFixtures.base(...)`: a fixed-mode bed between fixed walls whose seed lies outside its socket) gives
+    `unsolvable` after 1 node;
   - at least 4 refusals carry `r3-g10.solver` (FR-011): budget 0, budget 100,000,001, a start with the wrong count of
     walls and a start that is not a board (budget checked first when both are wrong);
   - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
@@ -133,7 +134,7 @@
   - one changed action changes the digest;
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
-    count on at least 5 small unique levels (SC-007);
+    count on every small unique level, at least 5 (SC-007);
   - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
 
 ## Phase 6: Platforms, CI, regression and close
@@ -159,6 +160,12 @@
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G10 is scheduled in the D1 → D3 campaign after the round lock.
+
+## Analyze amendments
+
+- 2026-12-24 analyze round 1 (lead, owner delegation): A1 — T-009 covers every small unique level (SC-007);
+  A2 — T-005 names the root-failure level's builder; A3 — the fixture list names `base(...)` and `ids`. A4 needed no
+  change.
 
 ## Dependencies and parallel work
 
