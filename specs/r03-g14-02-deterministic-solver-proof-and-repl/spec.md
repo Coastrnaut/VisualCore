@@ -124,7 +124,7 @@ every platform.
   - `SonataWitness` (`target`, `moves`, `changedEntries`, `solutionCount`, `work`, `contrast`, `certificate`,
     `contradictsFlag`, plus the computed `moveCount` and `isUnique`) and `SonataContrast(move:reason:)`, with
     `contrast` nil when there is none;
-  - `SurfaceSonataReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`, `verifyCertificate(_:_:)` and
+  - `SurfaceSonataReplay`: `digest(_:actions:)`, `actions(for:in:)`, `verify(_:witness:)`, `verifyCertificate(_:_:)` and
     `pipelineParts(_:)`.
 - Q: How are witness turns played, given the move budget and the impossibility flag? → A:
   `SurfaceSonataReplay.actions(for:)` turns move i (0-based) into `.turn(dial: dialID(level, control: move.control),

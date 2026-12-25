@@ -138,6 +138,14 @@
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G14 is scheduled in the D1 → D3 campaign after the round lock.
 
+## Analyze amendments
+
+- 2026-12-25 analyze round 1 (lead, owner delegation): I1 — spec.md now names `actions(for:in:)` as the contract
+  does (the level is needed for the dial ids); U1 — the model's predicted work counts and the certificate memory
+  estimate are stale assumptions to check at the first host run (T-004): a difference is investigated in the model and
+  the code before any value is pinned; U2 — CI group c's filter line is re-read before `ci-mirror-c` (T-009). No
+  blocker remains.
+
 ## Dependencies and parallel work
 
 001 → 002 (A) → {003 → 004 (C, A); 005 → 006 → 007 (B)} → 008 … 012.
