@@ -193,12 +193,18 @@ are the levels after the model's repair rounds, so the compiler's authored check
 | 9 | trio | 7×7, 5, 86/86 | (2,3), (0,5), (1,0) | [3, 3, 1] / [5, 7, 1] | — | (0,3)g, (5,3)d, (0,4)d, (2,0)g | [3, 3, 2] / [2, 3, 10] | 11 | 13 | a0−1 `unripe::0,3:` |
 | 10 | crowd | 6×8, 3, 18/20 | (5,1), (4,2), (0,2), (1,7) | [2, 1, 2, 2] / [11, 8, 10, 10] | 3 | (1,4)g, (3,4)d, (1,2)d, (4,3)d, (2,5)d, (0,7)d, (0,1)d, (5,3)g, (0,6)g | [3, 0, 3, 2] / [1, 2, 5, 10] | 16 | 18 | a0+1 `unripe:0,7,8::` |
 
-Notes (at most 80 characters each): 1 "Turn the phase until the tree's spot lights up."; 2 "Phases wrap: turning past 11
-comes back to 0."; 3 "Power stops at 0 and 3; turn it up to reach the far tree."; 4 "A pinned emitter cannot be
-turned; tune the other around it."; 5 "Two free emitters: their waves add at every tree."; 6 "A dormant tree must stay dark
-while the others light."; 7 "Too much light scorches a tree; hold the sum under the cap."; 8 "Light that wakes a
-dormant tree is light in the wrong place."; 9 "Three free emitters, one orchard."; 10 "A crowded orchard: every tree must be
-just right.".
+Notes (at most 80 characters each):
+
+1. "Turn the phase until the tree's spot lights up."
+2. "Phases wrap: turning past 11 comes back to 0."
+3. "Power stops at 0 and 3; turn it up to reach the far tree."
+4. "A pinned emitter cannot be turned; tune the other around it."
+5. "Two free emitters: their waves add at every tree."
+6. "A dormant tree must stay dark while the others light."
+7. "Too much light scorches a tree; hold the sum under the cap."
+8. "Light that wakes a dormant tree is light in the wrong place."
+9. "Three free emitters, one orchard."
+10. "A crowded orchard: every tree must be just right."
 
 - Authored 7's and 10's contrasts scorch spots and authored 8's wakes a dormant spot, so each contrast idea is shown by
   the band that introduces it. The tests rebuild all 10 and require these moves, unique solutions, contrasts and ideas.
