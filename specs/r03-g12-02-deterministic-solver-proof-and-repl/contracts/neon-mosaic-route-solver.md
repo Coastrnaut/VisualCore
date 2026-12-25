@@ -84,7 +84,8 @@ public enum NeonMosaicRouteReplay {
 - **`digest`** is `PuzzleReplay.digest` from `NeonMosaicRoutePlay(level:)` with the play's `apply` (result ignored)
   and the play's `fingerprint`.
 - **`actions`** makes `.swap(first: squareID(level, swap.first), second: squareID(level, swap.second), tick: i + 1)`
-  for swap i and `.commit(tick: n + 1)` (the level is needed for the square ids).
+  for swap i and `.commit(tick: n + 1)` (the level is needed for the square ids). Witness swaps lie on open squares,
+  so both ids exist; a swap whose id is nil is never emitted, and `verify` is false for such a witness.
 - **`verify`** is true exactly when the target is a board, `PuzzleReplay.replayed(NeonMosaicRoutePuzzle(level:),
   moves: swaps, from: level.startArrangement)` is the target, `physicalJudge(target)` is `solved`, and the actions on
   a fresh play are all accepted with a commit ending `solved` (false past the budget or on a flagged level).

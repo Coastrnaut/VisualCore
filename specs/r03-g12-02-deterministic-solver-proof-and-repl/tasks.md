@@ -157,7 +157,8 @@
     accept or refusal kind equals the plan's table (FR-010);
   - one changed action changes the digest;
   - the digest equals `FingerprintChain` over the fingerprints collected by hand;
-  - `PuzzleValidator.certify`, given the start and the witness swaps, reports `valid` with shortest equal to the swap
+  - `PuzzleValidator.certify` (a `FairnessBudget` with `maxLength` = the level budget), given the start and the
+    witness swaps, reports `valid` with shortest equal to the swap
     count on every small unflagged level with a unique shortest list it reaches within its budget, at least 5
     (SC-007, FR-012);
   - `pipelineParts` gives (swaps, swapCount, work). Evidence: `--name host-core-r3`.
@@ -187,6 +188,15 @@
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G12 is scheduled in the D1 → D3 campaign after the round lock.
+
+## Analyze amendments
+
+- 2026-12-25 analyze round 1 (lead, owner delegation): U1 — `squareID` returns an optional; the contract now says a
+  witness swap's ids always exist and a nil id makes `verify` false. U2 — T-010's validator agreement uses
+  `maxLength` = the level budget (the model's fx-small run: explored 461, shortest 4). I1 and A1 needed no change.
+  Stale assumptions to verify before execution: the model's state counts include the start; its certificate entry
+  counts equal the kept `ProductRefutation`; an unflagged level with one movable tile and no swap passes R03-G12-01's
+  level rule. No blocker remains.
 
 ## Dependencies and parallel work
 
