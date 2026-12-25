@@ -136,9 +136,8 @@ The committed R03-G12-01 test files and their pins are not touched; the new test
 - **Request validation:** a budget outside 1 … 100,000,000 → `MosaicSolverError.budget` (`r3-g12.solver`) before any
   work; then a start that is not a board (`NeonMosaicRoutePuzzle.isBoard`) → `.start("board")`.
 - **Shared step:** a budget below 1 throws `ShortestPathError.budget(n)` (`vc.shortest.budget`) before any work; a
-  move whose `apply` is nil is skipped; the step never traps. The solver passes at least 1 (a finished first search
-  with work w ≤ budget − 1 leaves at least 1, and a first search that used the whole budget is unfinished, so the
-  second never runs).
+  move whose `apply` is nil is skipped; the step never traps. The solver never passes 0: when the first search
+  finishes with its work equal to the budget, the result is `undecided(work: budget)` without calling the step.
 - **Shared validation:** `ProductSearchError` and `RefutationError` keep their codes. A level has at most 35
   variables (below the 64-variable limit). A refusal of the search other than its budget refusal maps to
   `.undecided(work: 0)`; a budget refusal throws `MosaicSolverError.budget(budget)` (the R03-G09-02 convergence

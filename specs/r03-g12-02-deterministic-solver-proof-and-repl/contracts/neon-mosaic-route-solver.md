@@ -63,7 +63,8 @@ extension NeonMosaicRouteSolver {
 Order: budget, board, `ProductSearch.run` (unfinished → `undecided`; no solution → `unsolvable`), then
 `PuzzleShortestPath.search(PackedMosaicPuzzle(level), from: code(start), budget: budget − searchWork, isGoal:
 physicalJudge == .solved)`: `found` with no moves → `trivial`, `found` → `solved`, `exhausted` → `stranded` (reachable
-= explored), `unfinished` → `undecided(work: searchWork + explored)`. The target is re-judged (`firstViolation` of its
+= explored), `unfinished` → `undecided(work: searchWork + explored)`; a remaining budget of 0 gives
+`undecided(work: searchWork)` without calling the step. The target is re-judged (`firstViolation` of its
 value vector nil and `physicalJudge` solved); a disagreement gives `undecided`. A refusal of the search other than its
 budget refusal maps to `.undecided(work: 0)`; a budget refusal throws `.budget(budget)`.
 
