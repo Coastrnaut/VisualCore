@@ -1103,6 +1103,23 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Lesson: a success criterion on the move medians across bands depends on the seed. The first seed tied bands 1
     and 2; trying a fixed family of seeds in order and keeping the first that passes (the rule written in research
     §Tuning) fixed it without touching a check. Choose the seed before the digest is pinned, never after.
+- **The idea gate and twin search lifted; an eleventh stored curriculum** (R03-G11-03, 2026-12-25).
+  - `CurriculumIdeas.isTaught` (the gate six compilers copied) and `CurriculumIdeas.firstTwin` (the first other
+    setting with the target's observable key) moved into VisualCoreSimulation, test-first (`CurriculumIdeasTests`,
+    13 tests, `host-ideas`; baseline +3 lines), with a counting key closure proving the target's key is read once and
+    a copy of the target never.
+  - Standing Wave Garden adopts both (its private `HeightRow` became `Equatable`); proof is `garden-unchanged`: 163
+    tests, the stored curriculum byte for byte per band, the digest pin and the probe lines.
+  - Sinewave Sculptor's compiler, curriculum, 10 authored recipes and probe: `SinewaveSculptorCoreTests` grows to 163
+    tests in 10 suites, 19–23 s on the host (`host-core`, `host-core-r2`); the catalog compiles in about 6 s. The
+    authored recipes were checked first on the lead's Python model and every compiler fixture (the three spec
+    counterexamples, the repair rounds, the uncertifiable level) was predicted by it before the first build.
+  - The probe (`probe`) filled every band in at most 83 attempts; the medians of the generated levels rise 1, 3, 3.5,
+    6, 7.5 at the archive's seed, so no seed or limit was tuned.
+  - The resource was written by a `VC_WRITE_CURRICULUM=<absolute path>` run (a relative path resolves against the
+    package directory, not the repository), then pinned after two agreeing host runs (`2a4f0f8a…`, 106,919 bytes).
+  - One test was corrected after the first run: its hand-made image copies re-sorted the voids, while
+    `SinewaveSculptorCompiler.images` maps voids in order; the geometry key agreed, only the fingerprint check failed.
 - **A loop solver on a lifted search-and-keep step** (R03-G11-02, 2026-12-25).
   - Seven round-three solvers composed the same body by hand: cost rows, `CheapestSolution`, `ProductSearch.run`
     recording each solution, then the steps of the best vector. It moved into VisualCoreSimulation as

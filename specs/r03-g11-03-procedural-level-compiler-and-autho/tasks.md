@@ -234,16 +234,16 @@
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G1103-028 Run `--name core-27` and `--name core-26` (`SinewaveSculptorCoreTests`; the loaded digest equals
+- [X] T-R03G1103-028 Run `--name core-27` and `--name core-26` (`SinewaveSculptorCoreTests`; the loaded digest equals
   the pin), `--name garden-27` (`StandingWaveGardenCoreTests` after the adoption), and `--name sim-27`, `--name sim-26`
   (`VisualCoreSimulationTests` including `CurriculumIdeasTests`) (SC-R03G1103-004, 008); iOS 27 and 26 in parallel;
-  each under 540 s.
+  each under 540 s. — Verified 2026-12-25: core-27 and core-26 exit 0 (163 tests, digest 2a4f0f8a loaded), garden-27 exit 0 (163), sim-27 and sim-26 exit 0 (673 tests, 72 suites)
 
 ## Phase 10: CI
 
-- [ ] T-R03G1103-029 (lead) `--name ci-mirror-c` (group c already names `SinewaveSculptor` and `StandingWaveGarden`; no
+- [X] T-R03G1103-029 (lead) `--name ci-mirror-c` (group c already names `SinewaveSculptor` and `StandingWaveGarden`; no
   workflow change; split into `-a`/`-b` by whole classes if it nears 540 s), `--name baseline-host` and
-  `--name manifests` (the 9 package manifests still pass).
+  `--name manifests` (the 9 package manifests still pass). — Verified 2026-12-25: ci-mirror-c exit 0 (18 bundles, e.g. 163 SinewaveSculptor, 163 StandingWaveGarden), baseline-host exit 0, manifests exit 0 for all 9 (manifests-<game>)
 - [ ] T-R03G1103-030 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded.
 
