@@ -162,7 +162,8 @@
   twin 0); counterexample 2 (`deep`: 1 solution [2, 11, 2] in 9 turns, work 25, certificate 23, contrast g1 +1
   `unmatched:2,3::`; at budget 8 the replay fails (`unverified`); with band index 2's moves 5 … 9 and slack 3
   accepted at budget 12; with band index 0's moves 2 … 5 `outOfBand`); counterexample 3 (`cxFlag`: solved,
-  1 solution, target shift 2, 5 turns g1 −1, work 13, certificate 12, contrast g1 +1 `unmatched:3::`, `contradictsFlag`; acceptance `unverified`;
+  1 solution, target shift 2, 5 turns g1 −1, work 13, certificate 12, contrast g1 +1 `unmatched:3::`,
+  `contradictsFlag`; acceptance `unverified`;
   the same level without the flag accepted); both key images of 10 catalog-like recipes keep the solution count and
   moves; hue rotation and chamber relabelling keep the key; authored 6 and its hue-rotated, hue-reflected,
   relabelled and all-three copies have one key, five fingerprints, 1 solution and 8 moves each (`geometryKey` and the
@@ -238,7 +239,8 @@
   `--name host-core`.
 - [ ] T-R03G1603-020 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, report part (agent A):
   the rejection counts of a small band sum to the generated entries' `attempt` values; every key is one of the 18
-  named reasons; the cross-band duplicate: a hue-reflected copy of authored index 2 (band index 1's first), retagged `trio` with its own note,
+  named reasons; the cross-band duplicate: a hue-reflected copy of authored index 2 (band index 1's first),
+  retagged `trio` with its own note,
   replaces authored index 8 (band index 4's first) in the small manifest; its `geometryKey` equals the source's and
   its "cv-key" fingerprint differs; `compile` throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`
   from `joinBands` (mirroring InterferenceOrchardCompilerTests.swift lines 1040 … 1072). Check: `--name host-core`.
