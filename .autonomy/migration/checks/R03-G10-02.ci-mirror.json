@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "StandingWaveGarden"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter StandingWaveGarden",
+  "elapsed_seconds": 10.45,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:51:21+00:00",
+  "gate": "R03-G10-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-02.ci-mirror.log",
+  "log_sha256": "dd6ca7468cba9cb725642a5171840470cbb1ec7df0f13cbb5e82e33dd9aa5604",
+  "name": "ci-mirror",
+  "started": "2026-12-25T03:51:10+00:00",
+  "timed_out": false
+}
