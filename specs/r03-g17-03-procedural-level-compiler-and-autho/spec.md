@@ -141,7 +141,7 @@ certificate; this feature adds no rule and no second search.
   5. **Trace level and twin test:** the recipe's level (id "po-key", budget 60) built at the hidden target must be
      refused with `startSolved` (built: `targetFails`; another refusal: `invalidLevel`). The trace level is that level
      built at the first turnable setting, in the solver's entry order (the first turnable prism outermost, directions
-     0 … 5 ascending, pinned prisms at their target), that the initializer does not refuse (none: `ambiguous`).
+     0 … 5 ascending, pinned prisms at their target), that the initializer does not refuse (none: `twin`; clarify Q3).
      `CurriculumIdeas.firstTwin` over the turnable settings in that order, the key `PhotonOrchardField.readout` of the
      trace level at the setting, its `beams` (every beam's cells, hues, final hue and end), must find no twin (`twin`).
   6. **Screen and leaf repair** (the shared `CurriculumRepair.repaired`, `maxRounds` 8): the screen walks the turnable
@@ -160,17 +160,18 @@ certificate; this feature adds no rule and no second search.
   8. **Solve and accept:** the level is built (a refusal is `invalidLevel`), the solver runs from the start with its
      `defaultBudget`, and acceptance follows Q4.
   - **Reasons**, in the order they can arise: `blocked`, `loop`, `clash`, `sparse`, then the trace level's
-    (`targetFails`, `invalidLevel`, `ambiguous`), `twin`, the repair's `ambiguous`, `noCandidate`, `invalidLevel` (the
-    level at the drawn start, or a thrown `PhotonSolverError`), `targetFails` (`physicalJudge` of the target, before the
-    solve), the shared acceptance verdicts (`trivial`, `unsolvable`, `undecided`, `uncertified`, `ambiguous`,
-    `targetFails`, `outOfBand`, `overBudget`, `noContrast`, `unverified`), `turnsMismatch`, `untaught`, `duplicate`.
+    (`targetFails`, `invalidLevel`), `twin` (no trace level, or a twin found), the repair's `ambiguous`,
+    `noCandidate`, `invalidLevel` (the level at the drawn start, or a thrown `PhotonSolverError`), `targetFails`
+    (`physicalJudge` of the target, before the solve), the shared acceptance verdicts (`trivial`, `unsolvable`,
+    `undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`, `overBudget`, `noContrast`, `unverified`),
+    `turnsMismatch`, `untaught`, `duplicate`.
     Every refusal of a manifest, band or stored catalog is a `PhotonCurriculumError` with reason code
     `r3-g17.curriculum` (cases `manifest`, `shape`, `recipe`, `exhausted(band:level:rejections:)`, `schema`, `digest`,
     `resource`), as `OrchardCurriculumError` does for Interference Orchard.
   - **Construction walk.** A draft's beams are needed before any level exists (a level needs a start that does not
     solve), so step 2 walks them itself with `GridPoint.stepped(along:)`, `GridPoint.isInside(size:)` and
     `HueStep.adding`; the tests pin that `PhotonOrchardField.trace` of every finished draft at its hidden target
-    enters exactly the walked cells and ends at the placed fruit with its hue. Whether a setting solves is always the
+    gives each beam's walked cells, hues, final hue and fruit (clarify Q2). Whether a setting solves is always the
     field's own `physicalJudge`, read through the level initializer.
   - **Rejected:** random placement with fruit hues read off the beams (the R03-G17-02 seeded fixtures: 5 of 20 were
     unsolvable and 6 had several solutions); a repair by fruit hues (a fruit's hue is fixed by its arriving beams);
@@ -229,7 +230,7 @@ certificate; this feature adds no rule and no second search.
   lattice of size `GridPoint` (an axis permutation among equal sides with a reversal flag per axis), with
   `symmetries(of:)` (identity first, then the others in a fixed order), `image(of: GridPoint, in:)` (nil
   outside the box) and `image(of: LatticeAxis)`, each map a bijection that keeps lattice adjacency; `///` docs, an API
-  baseline update, tests and the reference regression come with it.
+  baseline update, tests and the reference regression come with it. Its exact shape, order and oracle: clarify Q1.
   - Every other game-free step is committed and reused unchanged: the repair loop and its probe answer, the free
     rejection reason (so `blocked`, `loop`, `clash`, `sparse`, `twin` and `turnsMismatch` need no shared change), the
     start draw, the competitor pick, the band filler with `fillOne`, the band assembly with `joinBands`, the
@@ -248,16 +249,8 @@ certificate; this feature adds no rule and no second search.
     object as a `StoredJSONValue`), `moveCount`, `palette`, `repairs`, `slot`, `solutionCount`, `target`
     ({"directions": […]}), `tier`, `turns` (rows [prism id, direction]), `variety`, `work` and `world`. The changed
     entries are recomputed; no certificate is stored.
-  - Decode order (`decodeCatalog`): unreadable bytes or a missing schema → `resource`; schema other than 1 →
-    `schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`; then per entry a level that
-    `PhotonOrchardLevel.decode` refuses, an unknown idea, a row that does not name a turnable prism
-    (`PhotonOrchardField.control(_:id:)` on a prism not pinned) with direction ±1, a move count other than the rows'
-    count, a target that is not a board (`PhotonOrchardPuzzle.isBoard`), a contrast whose reason is not the
-    `canonicalText` of the failing `physicalJudge` of the turned target, a witness that `PhotonOrchardReplay.verify`
-    refuses (counterexample 3's flag; `r03-g17-cx-tight`'s budget), a slot outside 0 ..< 20, a negative attempt or
-    repair count, a world other than index / 10 + 1 or a tier other than the world, an entry count other than 100, or
-    an entry whose index is not its position or whose band (0-based) is not index / 20 → `resource`; a stored digest
-    that differs from the recomputed one → `digest`.
+  - Decode order and refusals: clarify Q4 (the Interference Orchard order with the entry count and positions of
+    R03-G16-03, plus five Photon Orchard checks); every refusal is `resource` except `schema(n)` and `digest`.
   - **Rejected:** storing the certificate (the tests recompute it); storing only the recipes (the app would solve at
     launch to show a hint); trusting the entry count to the tests alone (a short catalog with a matching digest would
     load).
@@ -273,6 +266,148 @@ certificate; this feature adds no rule and no second search.
     the lead pins it before the simulator runs, and the gate is not sealed with a "RECORD" pin.
   - **Rejected:** pinning the model's digest (other draws); a digest over the stored bytes (the variety's JSON numbers
     would enter it).
+
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Five questions, each answered with the recommended option under the owner's standing delegation. The facts were read
+from the committed code at commit 655486a66 (no Photon Orchard, VisualCoreMath or `ci.yml` change since the specify
+commit 25746c483): `GridPoint` (x, y, z; `stepped(along:)`, `isInside(size:)`), `LatticeAxis` (raw values 0 … 5 as +x,
++y, +z, −x, −y, −z; `unit`, `opposite`), `GridSymmetry` with `CellGrid.symmetries` and `image(of:under:)` (the 2D
+pattern: identity first, a fixed order, nil outside the grid or for a symmetry the shape does not admit);
+`PhotonOrchardField.trace(_:_:emitter:)` and `readout(_:_:)` (a `BeamReadout` holds `emitter`, `path` (every entered
+cell in order, the end cell included, the emitter's own cell not), `hues` (one per prism entry), `finalHue` and `end`
+(`fruit(k)`, `out`, `leaf`, `emitter` or `loop`); given one direction per prism, both read only that setting and the
+level's objects, never its start), `physicalJudge`, `prismID` and `control(_:id:)` (which returns pinned prisms too);
+`PhotonOrchardPuzzle.isBoard`; `PhotonOrchardLevel.decode` (validation order version, id, size, emitters, prisms,
+pinned, fruits, leaves, cells, budget, `startSolved`, then `encoding` for noncanonical bytes);
+`PhotonOrchardReplay.verify` (board, solved target, ring distance, replay, play);
+`CurriculumIdeas.firstTwin(_:target:key:)`; `CurriculumDocument.decodeCatalog(_:schema:as:build:digest:)`;
+`InterferenceOrchardCurriculum.decode` with its per-entry `StoredEntry.entry()`; and `.github/workflows/ci.yml`
+(`round03-host-tests` groups a … d). The specify-time model was rerun on a copy (`clarify_probe.py`, `clarify_walk.py`
+beside it; Python's generator seeded from 0x1703 ^ band, 300 attempts per band).
+
+- Q: What is the exact `LatticeSymmetry` API, its element order, its count per box and its test oracle? → A: A value
+  type built only by the library, ordered by permutation then reversal mask.
+  - **Shape:** `public struct LatticeSymmetry: Sendable, Hashable` with `permutation: [Int]` (a permutation of
+    [0, 1, 2]: image axis j reads source axis `permutation[j]`; 0 x, 1 y, 2 z) and `reversals: [Bool]` (3 flags:
+    image axis j counts from the far side). No public initializer: the only values are `identity` and the elements of
+    `symmetries(of:)`, so a non-permutation cannot exist.
+  - **Maps:** `image(of point: GridPoint, in size: GridPoint) -> GridPoint?` gives p′ with p′[j] =
+    size[j] − 1 − p[π(j)] when `reversals[j]`, else p[π(j)]; nil when `point.isInside(size:)` is false or the
+    symmetry does not map the box onto itself (size[π(j)] ≠ size[j] for some j). `image(of axis: LatticeAxis) ->
+    LatticeAxis`: for raw value r with i = r mod 3 and sign s = (r ≥ 3), the image axis is j with π(j) = i, negative
+    exactly when s XOR `reversals[j]` (raw value j + 3 when negative, else j). Exact integer arithmetic, O(1).
+  - **Order of `symmetries(of size: GridPoint)`:** the permutations in lexicographic order (012, 021, 102, 120, 201,
+    210) that keep the box (size[π(j)] = size[j] for j = 0, 1, 2), each followed by its 8 reversal masks m = 0 … 7
+    ascending, m = 4 · rx + 2 · ry + rz for the reversal flags of x, y and z. The identity (012, mask 0) is always
+    first. Any size is accepted (an empty box gives no cell image). This is the model's `symmetries` order
+    (`itertools.permutations`, then `itertools.product((0, 1), repeat=3)`).
+  - **Count:** 8 × the kept permutations: 8 for three different sides (4 × 3 × 1, 5 × 4 × 1, 4 × 3 × 2, 5 × 4 × 3), 16
+    for exactly two equal sides (3 × 3 × 1, 4 × 4 × 1, 5 × 5 × 1, 3 × 3 × 2, 4 × 4 × 2, 4 × 4 × 3, 2 × 3 × 2,
+    1 × 5 × 1), 48 for a cube (3 × 3 × 3, 1 × 1 × 1). On a one-layer box the z reversal moves no cell, so 3 × 3 × 1
+    has 16 elements but 8 distinct cell maps (4 × 3 × 1: 4); the elements stay distinct on `LatticeAxis`, and a
+    repeated image only repeats a key candidate (`leastFingerprint` takes the least).
+  - **Oracle** (`LatticeSymmetryTests`, all 14 sizes above, each property held on the model, `clarify_probe.json`):
+    the count; `identity` first and fixing every cell and axis; the order pinned as the (permutation, mask) list of the
+    rule above (3 × 3 × 3: element 8 is (021, 0); 2 × 3 × 2: element 8 is (210, 0)); a bijection on the box's cells;
+    nil for a point outside the box and for an element of another box's list that does not keep this box (102 on
+    4 × 3 × 1); adjacency kept: for every cell c and axis a with c stepped along a inside, image(c stepped along a) =
+    image(c) stepped along image(a); `image(of: a.opposite)` = `image(of: a).opposite`; the axis maps pairwise distinct;
+    closure: for every ordered pair the composite (one after the other, on every cell and every axis) is the map of an
+    element of the same list. `///` docs, the API baseline update and the reference regression come with it.
+  - **Rejected:** `Codable` (a symmetry is never stored: the key stores images; a synthesized decoder would admit a
+    non-permutation); a public failable initializer (no caller needs one); a 48-case enum (most cases are illegal for
+    most boxes, unlike the 8 of `GridSymmetry`); a composition or inverse member (the tests compose the maps; no game
+    needs it yet).
+- Q: Where must the compiler's construction walk and `PhotonOrchardField.trace` agree, and what do the tests pin? →
+  A: Beam for beam at the hidden target: the same cells, hues, final hue and fruit.
+  - The walk records, per beam in emitter order, the cells it entered (every run cell up to the chosen one, the prism
+    cells, the end fruit's cell; never the emitter's own cell), the hue after each prism and the fruit it ended on
+    (new or shared). For every finished draft, `trace(level, target, emitter: e)` of the recipe's level built at the
+    hidden target gives `path` equal to beam e's cells, `hues` equal to its hues, `finalHue` equal to the hue of the
+    fruit it ended on and `end` equal to `fruit(k)` of that fruit.
+  - They agree because every object placed after a beam (a later emitter, a later beam's prism or fruit, a decoy, a
+    leaf, a repair leaf) goes on a cell no beam entered at the hidden target, and the walk rejects a repeated
+    (prism, direction, hue) as `loop`, so no draft's trace ends in `loop`. The walk keeps no second judgement: whether
+    a setting solves is still read through the level initializer (`startSolved`).
+  - **Tests pin** (internal walk record through `@testable import`, as the R03-G17 tests already do): in the probe
+    test, per band, every draft that reaches the trace level — the four equalities per beam, no decoy or leaf cell on
+    any path, and `physicalJudge` of the hidden target `solved`; for every catalog entry, the stored level's trace at
+    its target ends every beam on a fruit holding its hue. Model: 1,113 drafts, 1,648 beams, every path equal to the
+    walk and every end a fruit of the beam's hue (`clarify_walk.json`).
+  - **Rejected:** building each draft's beams with `trace` alone (a level needs a start that does not solve, which is
+    drawn only after the repair); a shared beam-walk helper (how a beam is built is a game rule; the stepping is
+    already the shared `GridPoint.stepped(along:)`).
+- Q: What exactly is the trace level, when can it not exist, and what does finding it cost? → A: The recipe's level
+  (id "po-key", budget 60) built at the first turnable setting in the solver's entry order that the initializer does
+  not refuse; none means `twin`.
+  - Entry order: the first turnable prism outermost, directions 0 … 5 ascending, pinned prisms at their target; the
+    target itself is tried in its place (it is always refused, `startSolved`). Since the recipe's level at the target
+    passed every check but `startSolved`, and a setting changes only the start, the initializer refuses a setting
+    exactly when it solves; the trace level is the first non-solving setting. `trace` and `readout` never read the
+    level's start, so which setting is found changes no key or path; it is only a valid level to read through.
+  - **None:** every turnable setting solves. That happens exactly when no turnable prism lies on a beam at the hidden
+    target: otherwise, for the first turnable prism p on some beam, the setting that points p back along its arrival
+    sends that beam into the emitter or into the pinned prism before p, which returns it to p, and the beam loops, so
+    that setting does not solve. Every setting then shows the target's beams, so all 6^m are twins: the reason is
+    `twin` (counted with the twin test's own). The construction draws turnable prisms among the beam prisms, so a
+    generated draft never meets it; a recipe with every turnable prism off the beams (counterexample 1 with prism 1
+    pinned) does (model: all 6 settings solve, `clarify_cx1.py`).
+  - **Cost:** at most 6^m level builds, each one `physicalJudge` (at most 11,540 steps): 216 for the catalog's
+    shapes, 1,296 for any legal level. On the model the 100 catalog recipes needed 1 build (91) or 2 (9), and 1,113
+    drafts 1 (963) or 2 (150) (`clarify_probe.json`); the twin test then reads at most 6^m readouts.
+  - **Rejected:** building the trace level at the drawn start (drawn later, after the repair); a hand-made "beams only"
+    level type (a second level form beside the committed one); a separate reason for the missing trace level (it is a
+    twin by the argument above).
+- Q: Which decoder refusals does Photon Orchard add to the shared ones? → A: Five checks beyond the Interference
+  Orchard order, all reported as `resource`, plus the count and position checks G16-03 added.
+  - Decode order (`decodeCatalog`): unreadable bytes or a missing schema → `resource`; schema other than 1 →
+    `schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`. Then per entry, in this order:
+    1. a level that `PhotonOrchardLevel.decode` refuses (its own order: the leaf count, every cell inside the box, no
+       two objects in one cell, leaves included, the pinned list leaving 1 … 4 turnable, the budget, `startSolved`,
+       noncanonical bytes); **added:** a level id other than `CurriculumText.levelID(prefix: "po", index:)` of the
+       entry's index;
+    2. an unknown idea;
+    3. a turn row that does not name a prism (`PhotonOrchardField.control(_:id:)`) with direction +1 or −1;
+       **added:** a row naming a pinned prism (`control` returns pinned prisms, so the decoder checks `level.pinned`);
+    4. a move count other than the rows' count; a target that is not a board (`isBoard`: one direction 0 … 5 per prism,
+       every pinned prism at its level direction);
+    5. **added:** a turnable prism whose cell no beam's `path` enters in `readout(level, target)` (a decoy must be
+       pinned; such a prism is a twin, counterexample 1);
+    6. a contrast whose row fails check 3 (pinned included) or whose reason is not the `canonicalText` of the failing
+       `physicalJudge` of the turned target;
+    7. a slot outside 0 ..< 20, a negative attempt or repair count; **added:** a solution count other than 1;
+    8. a witness that `PhotonOrchardReplay.verify` refuses (a budget below the moves, `r03-g17-cx-tight`; the
+       `certifiedImpossible` flag, counterexample 3);
+    9. a world other than index / 10 + 1 or a tier other than the world.
+  - Then over the catalog: an entry count other than 100, an entry whose index is not its position or whose band
+    (0-based) is not index / 20, **added:** an entry whose `authored` is not (index mod 20 < 2) or whose idea and note
+    are not present exactly when authored → `resource`; last, a stored digest that differs from the recomputed one →
+    `digest`.
+  - Cost per entry: one level decode, one readout (check 5), one judgement (the contrast) and one replay; no solve.
+  - Not re-derived at load: `palette`, `variety`, `work`, `attempt` and `repairs` beyond the ranges above, and the
+    uniqueness proof; the host tests' byte equality with a fresh compile covers them (FR-R03G1703-010).
+  - **Rejected:** a slot equal to index mod 20 (a generated slot is its filler position before the sort by moves);
+    leaf counts against the band's "Most" (band shapes are compiler input; byte equality covers them); re-solving or
+    re-certifying at load (solver work at launch; the tests do it); trusting `control(_:id:)` alone for turnability.
+- Q: Which CI group runs these tests, what may they cost, and when do they move? → A: Group c, a budget of 60 s for
+  the new suites, and a move to group d past 459 s.
+  - `PhotonOrchard` is in `round03-host-tests` group c (joined at R03-G17-01). The local mirror of group c (`swift
+    test` with group c's filter under `timeout 540`) took 380.2 s at R03-G17-02 and 382.0 s at R03-G18-02 (the latest,
+    `R03-G18-02.ci-mirror-c`); group d took 213.1 s at R03-G15-03. Headroom under 540 s: 158 s, shared with Color
+    Vaults' curriculum (R03-G16-03, also group c, not yet measured).
+  - **Budget:** each new Photon Orchard suite at most 60 s as reported in the mirror log ("Suite … passed after"),
+    each test case under 30 s (the guardrail), and the group-c mirror at most 459 s (85 % of 540; R03-G15-03 moved
+    Interference Orchard at 458 s). The model compiles the whole catalog in 0.3 s; the Swift key images are the
+    largest unknown (planning measures them).
+  - **Move procedure:** if `ci-mirror-c` with the new tests exceeds 459 s, or any test case reaches 30 s, the lead
+    removes `PhotonOrchard` from group c's filter and appends it to group d's, with a dated `ci.yml` comment naming
+    the measured time (as R03-G14-03 and R03-G15-03 did), then records `ci-mirror-d` and `ci-mirror-c-r2`, each exit
+    0 under 540 s. The lead alone edits `ci.yml`; a concurrent Color Vaults move is a separate commit.
+  - `LatticeSymmetryTests` run in the VisualCore `host-tests` job (`swift test --package-path Packages/VisualCore`);
+    their cost is a few thousand map evaluations.
+  - **Rejected:** moving to group d in advance (group c has room); a fifth group (the runner capacity notes favour
+    fewer jobs); a wall-clock assertion in a test (CI runners are about 3 times slower).
 
 ### Authored recipes (proposal; found on the exact model)
 
@@ -449,6 +584,8 @@ the rejection counts.
 - **Fewer prisms on beams than the band's turnable count:** `sparse` (a band-3 orchard of one beam with one bend).
 - **A twin draft** (a turnable prism no beam enters at the hidden target; counterexample 1): no leaf separates the
   twins; rejected as `twin` before any start is drawn.
+- **No trace level** (every turnable setting solves, which happens exactly when no turnable prism lies on a beam at
+  the hidden target; clarify Q3): rejected as `twin`; a generated draft never meets it, an authored recipe can.
 - **A competitor no leaf separates** (its beams enter only objects or cells the target's beams enter; counterexample 2),
   or a band whose largest leaf count is reached (bands 1 and 2 allow none): rejected as `ambiguous`.
 - **A candidate whose certificate would exceed 2,048 entries:** cannot occur (at most 1,296 settings in any level, 216
@@ -482,6 +619,11 @@ the rejection counts.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
 - **A stored catalog with another schema, entry count or digest:** refused (`schema(n)`, `resource`, `digest`; Q8);
   the app never loads a partial or tampered catalog.
+- **A stored entry that turns a pinned prism, holds a turnable prism off every beam at its target, carries another
+  level id, a solution count other than 1, or an authored flag, idea or note out of place:** refused (`resource`;
+  clarify Q4), even when its digest was recomputed to match.
+- **A one-layer lattice and the key:** the z reversal moves no cell, so half of its symmetry images repeat; the least
+  fingerprint is unchanged (clarify Q1).
 - **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 12 with
   their own slack.
 
@@ -498,7 +640,9 @@ the rejection counts.
   in the band table and the rules of Q2.
 - **FR-R03G1703-004**: A generated level MUST be built from a hidden target setting: every beam walked from its
   emitter and ended on a fruit holding its hue, turnable prisms drawn among the prisms on beams, no twin, the leaf
-  repair while another setting solves, and a start at a drawn move count in the band's range.
+  repair while another setting solves, and a start at a drawn move count in the band's range. The walk MUST agree
+  with `PhotonOrchardField.trace` of the built level at the hidden target beam for beam (cells, hues, final hue,
+  fruit), and the twin test MUST read the trace level of clarify Q3 (none: `twin`).
 - **FR-R03G1703-005**: Every catalog level MUST be accepted only through the shared `CurriculumAcceptance` with every
   check, after the R03-G17-02 solver returns `solved` within its work budget, with the hidden target as its target,
   moves equal to the drawn count, in the band's range and at most the level's budget, a contrast, and a stored witness
@@ -518,7 +662,8 @@ the rejection counts.
   count, target line), pinned in tests. The catalog is stored as a JSON resource (schema 1) through the shared
   `CurriculumDocument` that host tests recompile byte for byte (each band in one test case, and one generated slot per
   band through `CurriculumBandFiller.fillOne` from the stored earlier slots); the app loads only a resource whose
-  schema, entries and digest check (resource `PhotonOrchardCurriculum.json`, the fields and refusals of Q8).
+  schema, entries and digest check (resource `PhotonOrchardCurriculum.json`, the fields of Q8, the decode order and
+  refusals of clarify Q4).
 - **FR-R03G1703-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` and its archived
   world and tier, so the scene can vary its look without changing the rules.
 - **FR-R03G1703-012**: Invalid manifests and authored levels MUST be refused with a typed error
@@ -530,6 +675,9 @@ the rejection counts.
   `LatticeSymmetry` (Q7), the text helpers the shared `CurriculumText` and the envelope the shared
   `CurriculumDocument` with `decodeCatalog`. The R03-G17-01 and R03-G17-02 code keeps its behaviour; new game code goes
   into new files of `PhotonOrchardCore`.
+- **FR-R03G1703-013**: `LatticeSymmetry` MUST have the shape, maps, element order and counts of clarify Q1 (8, 16 or
+  48 elements, identity first) and MUST pass its oracle on the 14 listed box sizes: bijection, adjacency and opposite
+  kept, distinct axis maps, closure under composition.
 
 ### Band shapes (the planning probe may only narrow them)
 
@@ -627,6 +775,10 @@ Impossible states, each refused or never produced:
   (the key's images are the largest unknown) and splits only if a case nears 30 s.
 - The stored resource is decoded once and stays under 1 MB (proposal; the generated file's byte count is recorded in
   the plan's Tuning).
+- **CI time** (clarify Q5): the tests run in `round03-host-tests` group c (local mirror 382.0 s at R03-G18-02); each
+  new Photon Orchard suite at most 60 s in the mirror log and the group-c mirror at most 459 s, else `PhotonOrchard`
+  moves to group d (213.1 s at R03-G15-03) with a dated `ci.yml` comment and `ci-mirror-d` and `ci-mirror-c-r2`
+  recorded.
 
 ### Key Entities
 
@@ -639,8 +791,13 @@ Impossible states, each refused or never produced:
   repair rounds, slot, attempt, idea and note, palette, variety.
 - **Curriculum error:** `PhotonCurriculumError` (`manifest`, `shape`, `recipe`, `exhausted`, `schema`, `digest`,
   `resource`), reason code `r3-g17.curriculum`.
-- **Lattice symmetry** (shared, VisualCoreMath): an axis permutation and reversal flags that map a box lattice onto
-  itself, acting on cells and axis directions.
+- **Lattice symmetry** (shared, VisualCoreMath): `LatticeSymmetry`, a permutation of the three axes and three
+  reversal flags that map a box lattice onto itself, acting on cells (`image(of:in:)`) and on `LatticeAxis`
+  (`image(of:)`); built only as `identity` or by `symmetries(of:)` (clarify Q1).
+- **Construction walk** (internal): per beam the cells entered, the hue after each prism and the fruit reached, equal to
+  the field's trace at the hidden target (clarify Q2).
+- **Trace level** (internal): the recipe's level at the first non-solving turnable setting in the solver's entry
+  order, read for the twin key and the repair (clarify Q3).
 
 ## Success Criteria *(mandatory)*
 
@@ -659,9 +816,14 @@ Impossible states, each refused or never produced:
 - **SC-R03G1703-006**: Within each band the generated levels' move counts never decrease, and the median move count
   of each band's 18 generated levels rises strictly from band 1 to band 5.
 - **SC-R03G1703-007**: At least 6 invalid inputs are refused with `r3-g17.curriculum`, 1 unfillable band fails with
-  its index and rejection counts, and the 3 counterexamples below are each caught as stated.
+  its index and rejection counts, and the 3 counterexamples below are each caught as stated; each of the five Photon
+  Orchard decoder checks of clarify Q4 refuses one tampered copy of the stored catalog whose digest was recomputed.
 - **SC-R03G1703-008**: The host and simulator tests pass; the CI job runs them; the API baseline changes by the
-  `LatticeSymmetry` declarations only; the reference regression passes 7 of 7.
+  `LatticeSymmetry` declarations only; the reference regression passes 7 of 7; the group-c mirror stays at most 459 s
+  or `PhotonOrchard` is moved to group d by the procedure of clarify Q5.
+- **SC-R03G1703-009**: For 100% of the probe test's drafts that reach the trace level, the walk equals the field's
+  trace beam for beam (model: 1,648 of 1,648 beams over 1,113 drafts); `LatticeSymmetry` passes every oracle check on
+  14 of 14 box sizes.
 
 ### Model predictions (for the tests; the Swift values are the evidence)
 
@@ -679,7 +841,10 @@ Impossible states, each refused or never produced:
   (authored 1 at id "po-key", budget 60: 090cc5f4917a1b90…).
 - `LatticeSymmetry.symmetries(of:)`: 8 elements for 4 × 3 × 2 and 5 × 4 × 3, 16 for 4 × 4 × 2, 4 × 4 × 3, 3 × 3 × 1
   and 5 × 5 × 1, 48 for 3 × 3 × 3 (the model's `symmetries`); every image of a catalog level is a valid level with one
-  solution.
+  solution. Distinct cell maps: 8 of 16 on 3 × 3 × 1, 4 × 4 × 1 and 5 × 5 × 1, 4 of 8 on 4 × 3 × 1 and 5 × 4 × 1;
+  closure, bijection and adjacency hold on all 14 oracle sizes (clarify Q1).
+- Trace level: 1 build for 91 of the model's 100 catalog recipes and 2 for 9; 1 for 963 and 2 for 150 of 1,113
+  drafts (clarify Q3); not pinned for generated levels (Python's draws).
 
 ## Replay, invalid actions, UI and limits
 
@@ -741,13 +906,14 @@ copies.
 - The host tests pass; the simulator tests pass with the pinned catalog digest on both runtimes.
 - The API baseline changes by the `LatticeSymmetry` declarations only (`check_public_api.py`).
 - The reference regression in two chunks passes.
-- A hosted CI run of the resource commit passes (the new resource and the compilation time).
+- A hosted CI run of the resource commit passes (the new resource and the compilation time); the local group-c
+  mirror (or group d after a move, clarify Q5) is recorded under 540 s.
 - The gate is sealed and recorded.
 
 ## Proposed files (not yet built)
 
-- `Packages/VisualCore/Sources/VisualCoreMath/LatticeSymmetry.swift`: the box-lattice symmetries (Q7), with tests in
-  the VisualCoreMath test target and the API baseline update.
+- `Packages/VisualCore/Sources/VisualCoreMath/LatticeSymmetry.swift`: the box-lattice symmetries (Q7, clarify Q1),
+  with `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeSymmetryTests.swift` and the API baseline update.
 - `Packages/ExperiencesRound03/PhotonOrchard/Core/PhotonOrchardCompiler.swift`: band shapes, the seeded beam
   construction, the twin test, the screen and leaf repair call, the start draw, the geometry key and the acceptance
   call.
@@ -759,6 +925,7 @@ copies.
 - `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardCompilerTests.swift`,
   `PhotonOrchardCurriculumTests.swift` and a probe test that runs the compiler's generator per band.
 - `Packages/ExperiencesRound03/Package.swift`: modify (the resource of `PhotonOrchardCore`).
+- `.github/workflows/ci.yml`: no change expected; modified only by the group-d move of clarify Q5.
 
 ## Assumptions
 
@@ -789,4 +956,7 @@ copies.
   clarifications.
 - Teaching notes are short English strings; localization follows the app's shared string handling later.
 - The compiler's construction walk is the generator's own (Q2); whether a setting solves is always the field's
-  `physicalJudge`, and every observed beam of the twin test and the repair is the field's `readout` and `trace`.
+  `physicalJudge`, and every observed beam of the twin test and the repair is the field's `readout` and `trace` on the
+  trace level (clarify Q2, Q3).
+- Color Vaults' curriculum (R03-G16-03) shares group c's headroom; whichever gate's mirror first passes 459 s moves its
+  own game (clarify Q5).

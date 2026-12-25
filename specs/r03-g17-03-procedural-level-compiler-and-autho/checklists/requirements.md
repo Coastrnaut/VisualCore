@@ -42,12 +42,14 @@
 - The catalog digest is the one value the model cannot give (Python's generator stands in for `SeededRandom`); the
   spec says so and leaves it to the Swift compiler's resource run, the tests and the gate record.
 - The clarify-level decisions (draw order, rejection reasons and order, geometry key, stored catalog and decoder
-  refusals, digest lines and RECORD pin) are taken in the specify session as Q1 … Q9; the clarify step may still
-  revise them.
+  refusals, digest lines and RECORD pin) are taken in the specify session as Q1 … Q9. The clarify session
+  (2026-12-25, five questions) fixed the `LatticeSymmetry` API, order and oracle, the walk–trace agreement, the trace
+  level (none: `twin`, which replaces the specify session's `ambiguous`), five Photon Orchard decoder checks and the
+  CI group budget; every item was re-checked after it and stays ticked.
 - One shared lift is decided (Q7: `LatticeSymmetry` in VisualCoreMath, because Wavefront Weaver is a second lattice
   game); SC-R03G1703-008 and the exit gates name the API baseline change it brings.
-- Each of the 16 items was checked against the spec text: 5 user stories with acceptance scenarios, 12 functional
-  requirements, 8 success criteria, the input schema and impossible states, nonfunctional guardrails, replay, invalid
+- Each of the 16 items was checked against the spec text: 5 user stories with acceptance scenarios, 13 functional
+  requirements, 9 success criteria, the input schema and impossible states, nonfunctional guardrails, replay, invalid
   input, UI and limits, 3 counterexamples with exact expected outputs, code-only art acceptance assigned to
   R03-G17-04/05, provenance, exit gates, traceability to R03-G17-01/02, proposed files and the duplicate rejection
   condition.
