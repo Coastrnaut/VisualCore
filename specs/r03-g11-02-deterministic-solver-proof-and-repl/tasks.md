@@ -162,11 +162,11 @@
   --destination sim-27.2|sim-26.5 --action test --only-testing SinewaveSculptorCoreTests --only-testing
   StandingWaveGardenCoreTests`; the digest pin holds on both. Then `sim-27` and `sim-26` for `Packages/VisualCore`
   (`VisualCore-Package`) with `--only-testing VisualCoreSimulationTests`. — Verified 2026-12-25: core-27 and core-26 exit 0 (SinewaveSculptorCoreTests 116 tests in 7 suites with the digest pin, StandingWaveGardenCoreTests 162 tests in 10 suites, each runtime); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests 660 tests in 71 suites, CheapestDialSearchTests included)
-- [ ] T-R03G1102-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+- [X] T-R03G1102-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/SinewaveSculptor` (and for `Packages/VisualCore/Sources/VisualCoreSimulation`), confirm CI
   group c's filter already names `SinewaveSculptor` and `StandingWaveGarden`, run the CI mirror of group c
   (`--name ci-mirror-c`) and the VisualCore host baseline (`--name baseline-host -- swift test --package-path
-  Packages/VisualCore`), never while another host chunk runs.
+  Packages/VisualCore`), never while another host chunk runs. — Verified 2026-12-25: documented-api-sculptor, -garden and -sim exit 0; CI group c filter names SinewaveSculptor and StandingWaveGarden; ci-mirror-c exit 0 (20 test runs incl. 116 and 162); baseline-host exit 0 (swift test --package-path Packages/VisualCore)
 - [ ] T-R03G1102-014 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
 - [ ] T-R03G1102-015 Docs: the Sinewave Sculptor solver and the lifted step's lessons and commands in
