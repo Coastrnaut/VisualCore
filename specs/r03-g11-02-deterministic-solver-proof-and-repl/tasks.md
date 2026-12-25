@@ -167,11 +167,11 @@
   group c's filter already names `SinewaveSculptor` and `StandingWaveGarden`, run the CI mirror of group c
   (`--name ci-mirror-c`) and the VisualCore host baseline (`--name baseline-host -- swift test --package-path
   Packages/VisualCore`), never while another host chunk runs. — Verified 2026-12-25: documented-api-sculptor, -garden and -sim exit 0; CI group c filter names SinewaveSculptor and StandingWaveGarden; ci-mirror-c exit 0 (20 test runs incl. 116 and 162); baseline-host exit 0 (swift test --package-path Packages/VisualCore)
-- [ ] T-R03G1102-014 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1102-015 Docs: the Sinewave Sculptor solver and the lifted step's lessons and commands in
+- [X] T-R03G1102-014 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a, -b, -c exit 0 (each run alone)
+- [X] T-R03G1102-015 Docs: the Sinewave Sculptor solver and the lifted step's lessons and commands in
   `docs/automatedtesting.md`, the step in `Packages/VisualCore/README.md`, and the R03-G11 row of `README.md`; then
-  `--name docs -- python3 scripts/validate_docs.py`.
+  `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G11-02 entry and Last updated line, Packages/VisualCore/README.md CheapestDialSearch, README R03-G11 row; docs exit 0
 - [ ] T-R03G1102-016 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
