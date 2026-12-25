@@ -272,3 +272,25 @@ glow, safety, tiers and stored stills. Each phase ends green on its own run-chec
 - I3: SC-R03G1005-002 amended: membranes and lit sockets form one tier of the order (FR-R03G1005-005 holds the
   sockets' peak above the glow threshold); the lit still test compares every other pair of classes.
 
+
+## Phase 9: Convergence
+
+- [ ] T-R03G1005-028 Lift the cached program-source table into VisualCoreRendering: a shared
+  `LitProgramSource.table(parts:vertex:vertexName:fragment:fragmentName:backdropProgram:backdropVertex:
+  backdropVertexName:backdropFragment:backdropFragmentName:)` and a lookup with the `#error unknown program class`
+  fallback, `///` docs, tests in VisualCoreRenderingTests; Standing Wave Garden adopts it (its seven sources byte-equal
+  before and after); the other eight copies stay as they are and are named in research D0 per FR-R03G1005-012 (partial)
+- [ ] T-R03G1005-029 Lift the radial backdrop fragment `main` (`vc_radialBackdropQ` on `u_centre`, `u_halfDiagonal`,
+  then the game's backdrop call) into `RadialBackdropFrame` as a shared fragment-source builder with tests; Standing Wave
+  Garden adopts it (backdrop source byte-equal, backdrop parity unchanged) per FR-R03G1005-012 (partial)
+- [ ] T-R03G1005-030 Add a shared GLSL function in a new include `vc/glassfilm.glsl` (shared glass colour, then the thin
+  film at edge factor 1 when the share is above 0) so no existing includer's pin moves; Standing Wave Garden calls it and
+  drops its dead `filmEdgePower` branches; parity grids within 2/255 and the stills unchanged per FR-R03G1005-012,
+  FR-R03G1005-006 (partial)
+- [ ] T-R03G1005-031 Extend `partClassesFollowTheStates` to membrane code 1 by bed index and walls by wall index against
+  `modeAdjustable`/`wallAdjustable` over the 200 scenes, and add a parity grid that draws an adjustable and a locked
+  wall and a turning and a fixed mode mark through the GLSL `u_adjustable` decoding per FR-R03G1005-004,
+  FR-R03G1005-006 (partial)
+- [ ] T-R03G1005-032 For T-028 … T-030: API baseline update, `check_documented_api.py` per source path, the seven-step
+  reference regression in two chunks, VisualCoreRendering tests on both runtimes, the garden suites on host, iOS 27.2 and
+  iOS 26.5, `compare_stills.py`, docs and the testing doc per Constitution / CLAUDE.md rule 13 (partial)
