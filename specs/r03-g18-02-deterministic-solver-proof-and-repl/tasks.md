@@ -40,15 +40,15 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1802-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift`
+- [X] T-R03G1802-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverPuzzle.swift`
   (lead), additively in an extension, per clarify Q4: true exactly when `positions.count` and `phases.count` equal the
   source count, every position is inside the lattice, on no rock and distinct from the others, every phase lies in
   0 … 11, every anchored source stands on its start cell and every locked source holds its start phase. The puzzle
-  body, the field and every R03-G18-01 pin stay unchanged (FR-R03G1802-007).
+  body, the field and every R03-G18-01 pin stay unchanged (FR-R03G1802-007). — Verified 2026-12-25: isBoard added additively (70d2807fe); boardRuleAcceptsEveryReachableStateOfFxSmall and boardRuleRefusesEveryBrokenRule pass in host-core-r3 (109/109)
 
 ## Phase 3: User Stories 1 and 2 — shortest witness, counts and budget (P1) 🎯
 
-- [ ] T-R03G1802-003 [P] [US1] [US2] Write the tests first (agent A) in
+- [X] T-R03G1802-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverSolverTests.swift`, with one internal
   `WeaveSolverFixtures` (the `sf-*` and counterexample levels; a plain enumeration `plainCount(_:)` over every
   placement of `domainSizes` counting the full vectors whose `state(_:values:)` exists with no source on a rock,
@@ -73,8 +73,8 @@
     state;
   - at least 4 refusals carry `r3-g18.solver` (FR-011): budget 0, budget 100,000,001, a start with a wrong list
     length and a start with a moved anchored source (budget checked first when both are wrong);
-  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`.
-- [ ] T-R03G1802-004 [US1] [US2] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverSolver.swift`
+  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`. — Verified 2026-12-25: WavefrontWeaverSolverTests (22 tests, 33 levels against the plain count, plain breadth-first depth and the model) pass in host-core-r3
+- [X] T-R03G1802-004 [US1] [US2] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverSolver.swift`
   (agent A) per the contract and research S1, S2, S4, S5, S6:
   - `ProductSearch.run` over `WavefrontWeaverField.domainSizes(level)` with `firstViolation` on every prefix, keep
     limit 65,536 (else certificate nil); unfinished → `undecided(work)`; 0 solutions → `unsolvable`;
@@ -86,11 +86,11 @@
   - default budget 4,000,000, maximum 100,000,000; a non-budget refusal of a shared step maps to `undecided`;
   - `WeaveWitness` and `WeaveContrast` with public memberwise initializers (contract). Evidence: `--name host-core --
     swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`; the R03-G18-01 pins hold
-    in the same run.
+    in the same run. — Verified 2026-12-25: WavefrontWeaverSolver installed; host-core and -r2 108/109 (only the RECORD pin), host-core-r3 109/109
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1802-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1802-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverReplayTests.swift`, using
   `WeaveSolverFixtures` and `WeaverFixtures` (no own plain enumeration):
   - every certificate of the small levels (and of `cube` and `cx-strand`) is accepted by `verifyCertificate`, which
@@ -102,17 +102,17 @@
     the contrast as one action and a commit give exactly a failed commit with that reason (SC-005); on fx-small the
     contrast is s0 +x with `unwoven:0,1,2:`, on `cx-coherence` s0 +1 with `unwoven:0:`;
   - `verify` is true for every witness within budget, and false for a dropped move, a target one phase off, a witness
-    over the budget (`cx-tight`) and a flagged level (`cx-flag`) (FR-009).
-- [ ] T-R03G1802-006 [US3] [US4] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverReplay.swift`
+    over the budget (`cx-tight`) and a flagged level (`cx-flag`) (FR-009). — Verified 2026-12-25: certificate, tamper, contrast and verify tests of WavefrontWeaverReplayTests pass in host-core-r3
+- [X] T-R03G1802-006 [US3] [US4] Write `Packages/ExperiencesRound03/WavefrontWeaver/Core/WavefrontWeaverReplay.swift`
   (agent B) per the contract: `actions(for:in:)` (move i → `.move(source: sourceID, axis: axis.rawValue, tick: i)` or
   `.turn(source: sourceID, direction: ±1, tick: i)`, then `.commit(tick: n + 1)`), `verify` (board, puzzle replay,
   physical judgement, move count and play replay) and `verifyCertificate` through `RefutationChecker.verify` with
   `WavefrontWeaverField.violates` per named constraint and `state(_:values:)` plus `firstViolation` for solutions,
-  never the solver. Evidence: `--name host-core-r2`.
+  never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-25: WavefrontWeaverReplay installed; host-core-r2 and -r3
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1802-007 [US5] Add the replay-digest and pipeline tests to `WavefrontWeaverReplayTests.swift` (agent B),
+- [X] T-R03G1802-007 [US5] Add the replay-digest and pipeline tests to `WavefrontWeaverReplayTests.swift` (agent B),
   and `digest` and `pipelineParts` to `WavefrontWeaverReplay.swift`:
   - the digest of the spec's 23-action list on `r03-g18-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind, state and step count equal the list (FR-010);
@@ -121,7 +121,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on every small solvable level with a unique placement that is not flagged, at least 5 (SC-007);
-  - `pipelineParts` gives (moves, move count, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (moves, move count, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: the 23-action digest printed alike by host-core and host-core-r2 (42cbc6ae…), pinned; anchoredSource on line; host-core-r3 109/109
 
 ## Phase 6: Platforms, CI, regression and close
 
