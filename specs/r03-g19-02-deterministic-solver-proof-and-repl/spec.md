@@ -457,8 +457,8 @@ fingerprints are already pinned.
   solver (valid, shortest equal to the toggle count, one solved state) on every small unique level whose witness fits
   its budget and that is not flagged: `r03-g19-fx-small`, `r03-g19-cx-after`, `r03-g19-sf-01` and `r03-g19-sf-07`.
 - **SC-R03G1902-008**: The three counterexamples are reported exactly as written, every R03-G19-01 pin (ten level
-  fingerprints, two readout hashes, three judgement digests and the play-script chain) is unchanged, and the API
-  baseline gains no VisualCore line.
+  fingerprints, two readout hashes, three judgement digests and the play-script chain: 16 hash pins plus the explored
+  count, 17 `checkPin` calls) is unchanged, and the API baseline gains no VisualCore line.
 - **SC-R03G1902-009**: With the whole-loop judgement memo (clarify Q2) the result, work and certificate equal those
   of the plain closure (`firstViolation` at every node) on fx-small, locked and quad, and the timeline runs are
   exactly fx-small 721 and quad 7,841.
@@ -467,12 +467,13 @@ fingerprints are already pinned.
 
 An independent Python model was built in the scratchpad on 2026-12-25 on top of the committed R03-G19-01 model
 (`.autonomy/private/lead-scripts/g1901`). Before use it was checked against the Swift tests: it reproduces all 16
-pinned values of `PendulumTimeglassCoreTests` (the ten level fingerprints, both readout hashes, the three judgement
-digests and the 79-action play-script chain `4a37b57b…`). The solver model transcribes `ProductSearch.run` (the budget
-checked, the work counted and the prefix judged on every node, the root included), `CheapestSolution`'s keep rule,
-the contrast order and `RefutationChecker.verify`; its counts agree with a plain enumeration of every schedule and
-with a breadth-first walk on all 31 small levels, and its certificates prove their counts. Toggles are written
-`p<k> s<slot>`; dead ends by constraint (0 never on the mark, 1 contact or no alignment); targets per pendulum.
+hash pins of `PendulumTimeglassCoreTests` (the ten level fingerprints, both readout hashes, the three judgement
+digests and the 79-action play-script chain `4a37b57b…`; with the explored count, 17 `checkPin` calls). The solver
+model transcribes `ProductSearch.run` (the budget checked, the work counted and the prefix judged on every node,
+the root included), `CheapestSolution`'s keep rule, the contrast order and `RefutationChecker.verify`; its counts
+agree with a plain enumeration of every schedule and with a breadth-first walk on all 31 small levels, and its
+certificates prove their counts. Toggles are written `p<k> s<slot>`; dead ends by constraint (0 never on the mark, 1
+contact or no alignment); targets per pendulum.
 
 | Level | Verdict | Toggles / budget | Solutions | Work | Certificate entries (dead ends) | Target holds (judgement) | Witness toggles | Contrast |
 |---|---|---|---|---|---|---|---|---|

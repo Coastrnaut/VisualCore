@@ -76,6 +76,7 @@ public enum PendulumTimeglassReplay {
 struct TimeglassJudgementMemo {                 // inside PendulumTimeglassSolver.swift
     init(level: PendulumTimeglassLevel)
     private(set) var runs: Int                  // firstViolation calls so far
+    var keptCount: Int { get }                  // kept judgements, at most F (free pendulums); read by the tests
     mutating func judge(_ prefix: [Int]) -> Int?  // == PendulumTimeglassRun.firstViolation(level, prefix: prefix)
 }
 
@@ -168,3 +169,36 @@ PendulumTimeglassPuzzle(level:): start, moves(in:), apply(_:to:), isSolved(_:)
   constraint:)`, and `solves` = a full vector of 0s and 1s whose `schedule(level, values:)` exists and whose
   `physicalJudge` is `synced` (never `firstViolation`, never `judge`).
 - `pipelineParts`: `(witness.moves, witness.moveCount, witness.work)`, the R03-F07 shape.
+
+## Tests: shared fixture API (agent A, used by agent B)
+
+Internal, in `CoreTests/PendulumTimeglassSolverTests.swift`, in the style of `WeaveSolverFixtures` (R03-G18-02) and
+`TimeglassFixtures` (R03-G19-01: levels as `static func … throws(PendulumTimeglassError) -> PendulumTimeglassLevel`
+through the level initializer). The replay tests call these names and no others of agent A.
+
+```swift
+struct TimeglassModelRow: Sendable {            // file scope; one row of spec §Model predictions
+    let id: String
+    let kind: String                            // "solved", "trivial", "unsolvable"
+    let toggles: [String]                       // "p<k> s<slot>", entry order; empty without a witness
+    let solutions: Int
+    let work: Int
+    let entries: Int                            // certificate entries
+    let deadEnds: [Int]?                        // per constraint; nil except on the nine fixed levels
+    let target: String?                         // physicalJudge text; nil except on the nine fixed levels
+    let contrast: String?                       // "p<k> s<slot> <judgement>"; nil for none
+}
+
+enum TimeglassSolverFixtures {
+    typealias E = PendulumTimeglassError
+    static func cxFlag() throws(PendulumTimeglassError) -> PendulumTimeglassLevel
+    static func cxStill() throws(PendulumTimeglassError) -> PendulumTimeglassLevel
+    static func sf(_ n: Int) throws(PendulumTimeglassError) -> PendulumTimeglassLevel   // n in 1 … 20
+    static func smallLevels() throws(PendulumTimeglassError) -> [PendulumTimeglassLevel] // the 31, table order
+    static func plainCount(_ level: PendulumTimeglassLevel) -> Int   // plainJudge "synced:…" over plainAllSchedules
+    static func rows() -> [TimeglassModelRow]                        // the 31 rows, built in a loop
+}
+```
+
+Pins: the R03-G19-01 suite has 16 hash pins plus the explored count (17 `checkPin` calls); this feature adds one
+(the replay digest). The action-5 digest is a `!=` check against the main digest plus a print, never `checkPin`.

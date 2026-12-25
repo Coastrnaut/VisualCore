@@ -3,9 +3,11 @@
 Every expected value below is a model prediction from spec §Model predictions; the tests that pin them are the only
 evidence, and a value still reading "RECORD" prints and records an issue until two host runs agree.
 
-1. Host: `swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` — every
-   R03-G19-01 test passes unchanged (ten level fingerprints, two readout hashes, three judgement digests, the
-   play-script chain); the solver and replay suites pass with every value of spec §Model predictions.
+1. Host: `swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` — every test
+   passes except the RECORD digest pin (exit 1 on that pin only): every R03-G19-01 test passes unchanged (16 hash
+   pins — ten level fingerprints, two readout hashes, three judgement digests, the play-script chain — plus the
+   explored count: 17 `checkPin` calls); the solver and replay suites pass with every value of spec §Model
+   predictions.
 2. Second and third host runs (`host-core-r2`, `host-core-r3`): the replay digest printed by the first two runs
    agrees (model `325b0a4e…`) and is pinned; then every test passes.
 3. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
