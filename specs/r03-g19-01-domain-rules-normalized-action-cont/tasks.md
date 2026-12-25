@@ -235,9 +235,9 @@
   and the README (the R03-G19 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README R03-G19 row and package row, docs/automatedtesting.md entry; R03-G19-01.docs exit 0
 - [X] T-R03G1901-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: R03-G19-01.script-tests-a, -b, -c exit 0
-- [ ] T-R03G1901-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+- [X] T-R03G1901-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
-  T-016 and reference-2 wait).
+  T-016 and reference-2 wait). — Verified 2026-12-24: converge audit traced every FR/SC and acceptance scenario to source and to tests that passed in core-27 and core-26 (65 tests each; math ShuttleStep/BodyContact passed); nothing appended; catalog-held exit 0 last
 
 ## Analyze amendments (2026-12-23)
 
