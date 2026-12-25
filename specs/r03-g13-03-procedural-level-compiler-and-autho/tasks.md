@@ -115,7 +115,8 @@
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `sg-001` … `sg-100`,
   world and tier (SC-R03G1303-001); every witness verifies with `SpectrumGardenReplay.verify` and its
-  `SpectrumGardenReplay.actions(for:in:)` applied to a `SpectrumGardenPlay` followed by `.commit` give `solved` with
+  `SpectrumGardenReplay.actions(for:in:)` (ending in their own `commit(tick:)`) played on a `SpectrumGardenPlay` give
+  `solved` with
   moveCount = turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the standard seed
   (FR-R03G1303-011). Check: `--name host-core`.
 - [ ] T-R03G1303-012 [US1] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 1 (agent D): `GardenIdea`,
@@ -299,3 +300,18 @@ platforms, CI, reference, documents and the close. The lifts of US5 are foundati
 | FR-R03G1303-011 | 011 |
 | FR-R03G1303-012 | 004 … 008, 022, 023 |
 | SC-R03G1303-001 … 008 | 011; 016, 018; 018; 014, 027, 028; 020; 020, 026; 022; 008, 028–031 |
+
+## Analyze amendments (2026-12-25)
+
+Report checked against the committed `CurriculumText` (`catalogDigest`, `levelID`, `isWithin`, `resourceData`),
+`LevelVarietyPlanner.planCurriculum`, `ProductRefutation.solutions`, `CurriculumRepair`, `CurriculumProbe`,
+`CurriculumDraw`, `GridSymmetry` and the Spectrum Garden level, light, solver, replay and play; 0 critical, 0 high,
+0 medium, 4 low; coverage 100 %.
+
+- I1 (low): T-R03G1303-011 now plays the replay actions as listed; they end in their own `commit(tick:)`.
+- U1 (stale assumption, verify at T-R03G1303-016): `solve(level, start: target)` returns `trivial` with the full
+  witness, certificate included (`outcome.bestCost == 0`), which the repair probe of research D3 relies on.
+- U2 (stale assumption, verify at T-R03G1303-017): the certificate's solution entries are hue values (domain index =
+  hue, sizes 12, R03-G13-02), so the competitor converts to a `GardenSetting` without a domain table.
+- C1 (low): the archived prompt's unique mechanic and shader signature are owned by R03-G13-01 (rules) and
+  R03-G13-04/05 (GLSL); this feature has no shader. No artifact change.
