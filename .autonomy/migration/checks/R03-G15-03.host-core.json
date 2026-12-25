@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "InterferenceOrchardCoreTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests",
+  "elapsed_seconds": 71.201,
+  "exit_code": 0,
+  "finished": "2026-12-25T18:05:25+00:00",
+  "gate": "R03-G15-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-03.host-core.log",
+  "log_sha256": "c543c82b89a5cc07241dddacb465a9fa2f952db96490c9b718f7e81c2ae1d3e0",
+  "name": "host-core",
+  "started": "2026-12-25T18:04:13+00:00",
+  "timed_out": false
+}

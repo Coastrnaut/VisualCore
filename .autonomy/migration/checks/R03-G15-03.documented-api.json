@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/InterferenceOrchard/Core"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/InterferenceOrchard/Core",
+  "elapsed_seconds": 1.471,
+  "exit_code": 0,
+  "finished": "2026-12-25T18:07:07+00:00",
+  "gate": "R03-G15-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G15-03.documented-api.log",
+  "log_sha256": "15bfc5447ed2b9af2d4a0ab6bb63f7f3c5af0dc285ac3e1758da6591ca63e336",
+  "name": "documented-api",
+  "started": "2026-12-25T18:07:06+00:00",
+  "timed_out": false
+}
