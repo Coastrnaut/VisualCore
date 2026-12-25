@@ -691,7 +691,10 @@ Impossible states, each refused or never produced:
   hue-rotated copy, a hue-reflected copy, a copy with its chambers relabelled and a copy with all three of a catalog
   level are each refused as duplicates (model: authored 6 and its four copies have five fingerprints, one key, one
   solution each and 8 moves each). Tests: the `geometryKey` and "cv-key" `fingerprint` equalities directly, and
-  `checkAuthored` with a seen set holding authored 6's keys (`seenKeys(of:)`) refuses each copy `duplicate`.
+  `checkAuthored` with a seen set holding authored 6's keys (`seenKeys(of:)`) refuses the hue-rotated and
+  hue-reflected copies `duplicate`; the relabelled and all-three copies put the eight turns on other gates, teach
+  another idea set and stop at the idea gate, which comes first (`untaught`), while their geometry key is held
+  (implement round 1, host run of 2026-12-25).
 - **SC-R03G1603-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
 - **SC-R03G1603-005**: The first 2 levels of each band are its authored levels in order; 0 levels use an idea before

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsProbeTests/writeCurriculum"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsProbeTests/writeCurriculum",
+  "elapsed_seconds": 9.284,
+  "exit_code": 0,
+  "finished": "2026-12-25T20:54:13+00:00",
+  "gate": "R03-G16-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-03.resource-write.log",
+  "log_sha256": "f063bbc0bbf585ae7daf55f7f7b99c1f637205aa4d42a9a9ff7c4d09174170ae",
+  "name": "resource-write",
+  "started": "2026-12-25T20:54:04+00:00",
+  "timed_out": false
+}

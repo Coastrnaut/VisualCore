@@ -148,4 +148,19 @@ duplicate 2 (band 1), crowded 1, noCandidate 1; 100 distinct keys and fingerprin
 
 ## Tuning
 
-Filled in after implement round 1.
+Swift probe of 2026-12-25 (check `probe`, `ColorVaultsProbeTests`, 20 acceptances wanted per band, empty seen set;
+repeated inside `host-bootstrap` with the same figures):
+
+| Band | Attempts | Accepted | Rejections | Moves (median) | Repairs median / max | Work median / max | Largest certificate | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| first-light | 21 | 20 | twin 1 | 2–5 (4.0) | 0 / 0 | 13 / 13 | 12 | 0.02 |
+| nested-glass | 42 | 20 | crowded 2, twin 12, untaught 8 | 3–6 (4.0) | 0 / 1 | 13 / 13 | 12 | 0.04 |
+| twin-gates | 40 | 20 | twin 13, untaught 7 | 5–9 (7.0) | 0 / 1 | 25 / 25 | 23 | 0.14 |
+| clash-vaults | 44 | 20 | noCandidate 1, twin 23 | 7–11 (9.5) | 1 / 2 | 25 / 25 | 23 | 0.14 |
+| grand-vault | 68 | 20 | noCandidate 2, twin 46 | 10–16 (13.5) | 1 / 3 | 37 / 49 | 45 | 1.22 |
+
+Every band fills far inside its 2,000 attempts, the move medians rise band by band, and no test case approaches 30 s,
+so no shape or attempt limit changed (T-R03G1603-023: nothing to narrow). The full standard compile
+(`resource-write`, `VC_WRITE_CURRICULUM=1`) took 1.38 s, wrote 100 entries in 66,954 bytes (under 1 MB) and printed
+digest `933083ea729d12b33b6a0353efe9b30479f7d4c5d5dffe13f7ce35da78a03498`. The whole ColorVaults host run with the
+bootstrap resource (`host-bootstrap`, curriculum suite skipped) took 6.8 s for 134 tests.

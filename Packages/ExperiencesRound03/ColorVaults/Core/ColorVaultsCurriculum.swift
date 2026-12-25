@@ -1,0 +1,751 @@
+// ColorVaultsCurriculum — feature R03-G16-03 T-R03G1603-007, 010, 019 (agent B) (FR-R03G1603-001 … 003, 008 … 012;
+// SC-R03G1603-001, 004, 005, 007; spec clarifications and clarify Q2 … Q5; research D5, D6; data-model.md;
+// contracts/curriculum.md). The curriculum of Color Vaults: the teaching ideas, the recipes (authored and generated
+// levels are both built from a recipe by `ColorVaultsCompiler`), the five band shapes, the manifest (id, seed, shapes,
+// 10 authored recipes), the compiled catalog of 100 entries, its digest and its stored JSON resource. Tests:
+// T-R03G1603-006, 009, 013, 014, 018 (`ColorVaultsCurriculumTests`). Modelled on Interference Orchard's curriculum
+// (R03-G15-03).
+//
+// Manifest checks (in this order; the first bad value throws): id a lowercase slug [a-z0-9-] of 1 … 64 characters
+// (`manifest("id")`, `CurriculumText.isSlug`); then the shared `CurriculumManifestCheck` with 5 bands and 2 authored
+// recipes per band: exactly 5 shapes (`manifest("shapes")`), exactly 10 authored recipes (`manifest("authored")`); per
+// shape, in band order (`shape(band:reason:)`, reason the field name): name 1 … 32 characters, chambers within
+// 2 … 12, turnable 1 … 4 and at most chambers.lowerBound − 1, widths within 0 … 6, targets 1 … 11, mostTargets
+// targets … 11, moves within 1 … 24, slack 0 … 10, attempts 1 … 10,000 (ranges through `CurriculumText.isWithin`;
+// `dark` and `ideas` take any value); per authored recipe, in order (`recipe(index:reason:)`): the level initializer's
+// checks through `ColorVaultsCompiler.level(from:id:budget:)` with id "cv-key" and budget 60 (reason the refused
+// field's reason code, for example "r3-g16.startSolved"); a target of one shift 0 … 11 per chamber with entry 0 equal
+// to 0 ("target"; deliberately not `ColorVaultsPuzzle.isBoard`, which would refuse a pinned mismatch as "target" and
+// leave "pinned" unreachable); a target that `ColorVaultsField.physicalJudge` does not solve on that level
+// ("target"); a pinned gate whose start shift differs from its target shift ("pinned"); a start equal to the target
+// ("start"); slack 0 … 10 ("slack"); an idea ("idea"); a note of 1 … 80 characters ("note"). A start equal to a
+// solving target already fails the level's own `startSolved` rule, so the "start" check stays as the contract's
+// guard. Whether an authored level is fair (no twin, one solving setting as written, a certificate, a contrast, a
+// verifying witness, its ideas taught, no repeated key) is the compiler's authored check (`compileBand` refuses the
+// whole band with `recipe(index:reason:)`).
+//
+// Stored form (schema 1, clarify Q4, research D5): the shared `CurriculumDocument` encoded with `CanonicalJSON.encoder`
+// (`.sortedKeys`, no whitespace) plus one LF; keys `digest`, `entries`, `id`, `rejections`, `schema`, `seed` (16
+// lowercase hex digits). An entry holds `attempt`, `authored`, `band`, `contrast` ({reason, turn}: the turn as the
+// row [gate id, direction] with the gate id of `ColorVaultsField.gateID` ("g<k>") and direction +1 or −1, the reason
+// as the judgement's `canonicalText`; absent when nil), `idea` and `note` (absent when nil), `index`, `level` (the
+// level's own canonical JSON object as a `StoredJSONValue`, so its fingerprint survives a round trip), `moveCount`,
+// `palette`, `repairs`, `slot`, `solutionCount`, `target` ({"shifts": […]}), `tier`, `turns` (rows [gate id,
+// direction]), `variety` (JSON numbers), `work` (the solver's visited nodes) and `world`. No certificate is stored;
+// the changed entries are recomputed. The digest is `CurriculumText.catalogDigest` (SHA-256 hex of "<id>\n" then one
+// line per entry) with the lines "<fingerprint> <moveCount> <target line>", the target's `VaultSetting.line`.
+//
+// Decode order (`CurriculumDocument.decodeCatalog`): the document (unreadable bytes or no schema → `resource`; schema
+// other than 1 → `schema(n)`; a missing or mistyped field or a seed that is not the canonical 16 hex digits →
+// `resource`); then per entry a level that `ColorVaultsLevel.decode` refuses (noncanonical included), an unknown idea,
+// a turn or contrast row that does not name a turnable gate of the level (`ColorVaultsField.control(_:id:)`, the exact
+// inverse of `gateID`, on a gate that is not pinned) with direction +1 or −1, a move count other than the rows' count,
+// a target that is not a board of the level (`ColorVaultsPuzzle(level:).isBoard(_:)`), a contrast whose reason is not
+// the `canonicalText` of the failing `physicalJudge` judgement of the turned target, a witness that
+// `ColorVaultsReplay.verify` refuses (which also refuses turns past the budget and a level marked
+// `certifiedImpossible`), a slot outside 0 ..< 20, a negative attempt or repair count, a world other than
+// index / 10 + 1 or a tier other than the world → `resource`; then an entry count other than 100, an entry whose index
+// is not its position or whose band is not index / 20 → `resource`; a stored digest that differs from the recomputed
+// one → `digest`. Integers and fixed strings only; no clock, no random source.
+
+import Foundation
+import VisualCoreMath
+import VisualCoreSimulation
+
+/// A teaching idea of the curriculum (spec "Ideas"), introduced in this order (band index 0 … 4): `hue`, `wrap` 0;
+/// `nest`, `pinned` 1; `pair`, `shade` 2; `clash`, `leak` 3; `trio`, `crowd` 4.
+///
+/// Range: the ten cases. Stored as the raw value. Cost: O(1). Deterministic.
+public enum VaultIdea: String, Sendable, Codable, CaseIterable {
+    /// Turning gates until every marked chamber shows its hue (used by every level).
+    case hue
+    /// A witness turn that crosses shift 0 on the ring (11 + 1 → 0 or 0 − 1 → 11).
+    case wrap
+    /// A target on a chamber nested strictly inside the chamber of a turnable gate (other than the outer vault).
+    case nest
+    /// A pinned gate.
+    case pinned
+    /// 2 or more turnable gates.
+    case pair
+    /// A dark target.
+    case shade
+    /// A contrast whose judgement lists a clashing wall.
+    case clash
+    /// A contrast whose judgement lists a leaking dark target.
+    case leak
+    /// 3 turnable gates.
+    case trio
+    /// 6 or more targets.
+    case crowd
+}
+
+/// The recipe of a level: everything but its id and budget, which the compiler sets (spec clarification 2, research
+/// D6).
+///
+/// Ranges: `parents` 2 … 12 chambers, entry 0 −1 and every other entry an earlier chamber; `source` 0 … 11;
+/// `filterStarts` 0 … 11 and `filterWidths` 0 … 6, one per chamber (0 and 0 for chamber 0, start 0 for width 0);
+/// `pinned` sorted gates whose start equals their target; `target` the hidden solving setting, one shift 0 … 11 per
+/// chamber with entry 0 equal to 0; `targets` one per chamber: −1 none, 0 … 11 a hue, 12 dark (−1 for chamber 0);
+/// `start` the level's shifts; `slack` 0 … 10; `note` 1 … 80 characters. Checked by
+/// ``VaultCurriculumManifest/init(id:seed:shapes:authored:)`` for authored recipes and by the level initializer when
+/// the compiler builds it. Cost: O(1) to create. Deterministic.
+public struct VaultRecipe: Sendable, Equatable {
+    /// The parent of every chamber: −1 for chamber 0 (the outer vault), an earlier chamber for every other one.
+    public let parents: [Int]
+    /// The source hue, 0 … 11.
+    public let source: Int
+    /// The filter start of every chamber's gate, 0 … 11 (0 for chamber 0 and for width 0).
+    public let filterStarts: [Int]
+    /// The filter width of every chamber's gate, 0 … 6 (0 for chamber 0).
+    public let filterWidths: [Int]
+    /// The pinned gates, sorted ascending; their start equals their target.
+    public let pinned: [Int]
+    /// The hidden solving setting: one shift per chamber, entry 0 equal to 0.
+    public let target: VaultSetting
+    /// The target of every chamber: −1 none, 0 … 11 a hue, 12 dark (−1 for chamber 0).
+    public let targets: [Int]
+    /// The level's start setting (its shifts); pinned gates equal to the target.
+    public let start: VaultSetting
+    /// The extra turns of the budget: budget = turns + slack (at most 60), slack 0 … 10.
+    public let slack: Int
+    /// The idea an authored level teaches; nil for generated recipes.
+    public let idea: VaultIdea?
+    /// The one-line teaching note of an authored level (1 … 80 characters); nil for generated recipes.
+    public let note: String?
+
+    /// The recipe of the given values, unchecked. Cost: O(1). Deterministic.
+    public init(parents: [Int], source: Int, filterStarts: [Int], filterWidths: [Int], pinned: [Int],
+                target: VaultSetting, targets: [Int], start: VaultSetting, slack: Int, idea: VaultIdea? = nil,
+                note: String? = nil) {
+        self.parents = parents
+        self.source = source
+        self.filterStarts = filterStarts
+        self.filterWidths = filterWidths
+        self.pinned = pinned
+        self.target = target
+        self.targets = targets
+        self.start = start
+        self.slack = slack
+        self.idea = idea
+        self.note = note
+    }
+}
+
+/// The shape of a difficulty band: what its generated levels may contain (spec "Band shapes", clarification 2).
+///
+/// Ranges (checked by the manifest): see the file header. Cost: O(1) to create. Deterministic.
+public struct VaultBandShape: Sendable, Equatable {
+    /// The band's name, 1 … 32 characters.
+    public let name: String
+    /// The chamber count range, within 2 … 12.
+    public let chambers: ClosedRange<Int>
+    /// The turnable gate count, 1 … 4 and at most `chambers.lowerBound` − 1 (the other gates are pinned).
+    public let turnable: Int
+    /// The filter width range of every gate, within 0 … 6.
+    public let widths: ClosedRange<Int>
+    /// The drawn target count, 1 … 11.
+    public let targets: Int
+    /// The most targets after the repair, `targets` … 11.
+    public let mostTargets: Int
+    /// Whether dark targets may be drawn or added by the repair.
+    public let dark: Bool
+    /// The turn range of generated levels (the solver's fewest turns), within 1 … 24.
+    public let moves: ClosedRange<Int>
+    /// The extra turns of each level's budget, 0 … 10.
+    public let slack: Int
+    /// The ideas the band's generated levels may use.
+    public let ideas: Set<VaultIdea>
+    /// The attempts per generated level, 1 … 10,000.
+    public let attempts: Int
+
+    /// The shape of the given values, unchecked (the manifest checks it). Cost: O(|ideas|). Deterministic.
+    public init(name: String, chambers: ClosedRange<Int>, turnable: Int, widths: ClosedRange<Int>, targets: Int,
+                mostTargets: Int, dark: Bool, moves: ClosedRange<Int>, slack: Int, ideas: Set<VaultIdea>,
+                attempts: Int) {
+        self.name = name
+        self.chambers = chambers
+        self.turnable = turnable
+        self.widths = widths
+        self.targets = targets
+        self.mostTargets = mostTargets
+        self.dark = dark
+        self.moves = moves
+        self.slack = slack
+        self.ideas = ideas
+        self.attempts = attempts
+    }
+}
+
+/// Why a manifest, a compilation or a stored catalog was refused. Reason code `r3-g16.curriculum`.
+///
+/// Range: the seven cases. Cost: O(1). Deterministic.
+public enum VaultCurriculumError: ReasonCodedError, Sendable, Equatable {
+    /// The manifest itself: "id", "shapes" (not 5) or "authored" (not 10).
+    case manifest(String)
+    /// A band shape (band index 0 … 4) and the field name that is out of range ("band" for a band outside the
+    /// manifest).
+    case shape(band: Int, reason: String)
+    /// An authored recipe (0-based index in `authored`) and the field or check that refused it.
+    case recipe(index: Int, reason: String)
+    /// A generated level (0-based catalog index) found no accepted candidate within its band's attempts; the
+    /// rejection counts of that level by reason (`["duplicate": 1]` for a geometry key repeated across bands).
+    case exhausted(band: Int, level: Int, rejections: [String: Int])
+    /// A stored catalog with another schema (the value found).
+    case schema(Int)
+    /// A stored catalog whose digest differs from the digest of its entries.
+    case digest
+    /// A missing, unreadable or malformed stored catalog.
+    case resource
+
+    /// The stable reason code of every refusal: "r3-g16.curriculum". Cost: O(1). Deterministic.
+    public var reasonCode: String { "r3-g16.curriculum" }
+}
+
+/// The manifest problems of `CurriculumManifestCheck` and the band-fill failures, carried by the existing `manifest`,
+/// `shape`, `recipe` and `exhausted` cases.
+extension VaultCurriculumError: CurriculumFillFailure {}
+
+/// The stored-catalog refusals of `CurriculumDocument.decodeCatalog`, carried by the existing `resource`,
+/// `schema(_:)` and `digest` cases.
+extension VaultCurriculumError: CurriculumStoreFailure {}
+
+/// The curriculum manifest: id, seed, 5 band shapes and the 10 authored recipes (2 per band, band order).
+///
+/// Range: only checked values (see the file header). Cost: O(1) to read. Deterministic.
+public struct VaultCurriculumManifest: Sendable, Equatable {
+    /// Levels per band: 20.
+    public static let perBand: Int = 20
+    /// Authored levels at the start of each band: 2.
+    public static let authoredPerBand: Int = 2
+    /// The number of bands: 5.
+    public static let bandCount: Int = 5
+    /// The longest teaching note: 80 characters.
+    public static let maxNoteLength: Int = 80
+    /// The longest manifest id: 64 characters.
+    public static let maxIDLength: Int = 64
+    /// The id an authored recipe is checked with: "cv-key".
+    static let keyID: String = "cv-key"
+    /// The budget an authored recipe is checked with: 60 (`ColorVaultsLevel.maxBudget`).
+    static let keyBudget: Int = ColorVaultsLevel.maxBudget
+    /// The longest band name: 32 characters.
+    static let maxNameLength: Int = 32
+    /// The bounds of a band's chamber count: 2 … 12 (`ColorVaultsLevel.minChambers` … `maxChambers`).
+    static let chamberBounds: ClosedRange<Int> = ColorVaultsLevel.minChambers...ColorVaultsLevel.maxChambers
+    /// The bounds of a band's turnable count: 1 … 4 (`ColorVaultsLevel.maxTurnable`).
+    static let turnableBounds: ClosedRange<Int> = 1...ColorVaultsLevel.maxTurnable
+    /// The bounds of a band's filter widths: 0 … 6 (`ColorVaultsLevel.maxFilterWidth`).
+    static let widthBounds: ClosedRange<Int> = 0...ColorVaultsLevel.maxFilterWidth
+    /// The bounds of a band's target counts: 1 … 11 (one per inner chamber of the largest vault).
+    static let targetBounds: ClosedRange<Int> = 1...(ColorVaultsLevel.maxChambers - 1)
+    /// The bounds of a band's turn range: 1 … 24 (at most 6 turns per turnable gate, 4 gates).
+    static let moveBounds: ClosedRange<Int> = 1...24
+    /// The bounds of a slack: 0 … 10.
+    static let slackBounds: ClosedRange<Int> = 0...10
+    /// The bounds of a band's attempts per level: 1 … 10,000.
+    static let attemptBounds: ClosedRange<Int> = 1...10_000
+    /// The shifts of a gate: 0 … 11.
+    static let shiftRange: ClosedRange<Int> = 0...(ColorVaultsField.domainSize - 1)
+
+    /// The catalog id, a lowercase slug of 1 … 64 characters.
+    public let id: String
+    /// The seed every generated level derives from (any 64-bit value).
+    public let seed: UInt64
+    /// The 5 band shapes in band order.
+    public let shapes: [VaultBandShape]
+    /// The 10 authored recipes: `authored[2b]` and `authored[2b + 1]` open band b.
+    public let authored: [VaultRecipe]
+
+    /// A checked manifest (see the file header for the ranges and order).
+    ///
+    /// Range: any values; seeds 0 … `UInt64.max` are all valid. Cost: O(shapes + recipes · level checks), each a
+    /// level build and one judgement. Deterministic.
+    /// - Throws: the first ``VaultCurriculumError`` (`manifest`, `shape` or `recipe`) in the validation order.
+    public init(id: String, seed: UInt64, shapes: [VaultBandShape],
+                authored: [VaultRecipe]) throws(VaultCurriculumError) {
+        guard CurriculumText.isSlug(id, maxLength: Self.maxIDLength) else { throw .manifest("id") }
+        try CurriculumManifestCheck.validate(
+            shapes: shapes, authored: authored, bandCount: Self.bandCount, authoredPerBand: Self.authoredPerBand,
+            as: VaultCurriculumError.self, shapeProblem: Self.shapeProblem, recipeProblem: Self.recipeProblem)
+        self.id = id
+        self.seed = seed
+        self.shapes = shapes
+        self.authored = authored
+    }
+
+    // MARK: Validation
+
+    /// The first out-of-range field of `shape` in the order of the file header, or nil.
+    static func shapeProblem(_ shape: VaultBandShape) -> String? {
+        if shape.name.isEmpty || shape.name.count > maxNameLength { return "name" }
+        if !CurriculumText.isWithin(shape.chambers, chamberBounds) { return "chambers" }
+        if !turnableBounds.contains(shape.turnable) || shape.turnable > shape.chambers.lowerBound - 1 {
+            return "turnable"
+        }
+        if !CurriculumText.isWithin(shape.widths, widthBounds) { return "widths" }
+        if !targetBounds.contains(shape.targets) { return "targets" }
+        if shape.mostTargets < shape.targets || shape.mostTargets > targetBounds.upperBound { return "mostTargets" }
+        if !CurriculumText.isWithin(shape.moves, moveBounds) { return "moves" }
+        if !slackBounds.contains(shape.slack) { return "slack" }
+        if !attemptBounds.contains(shape.attempts) { return "attempts" }
+        return nil
+    }
+
+    /// The first refused part of an authored recipe in the order of the file header, or nil.
+    static func recipeProblem(_ recipe: VaultRecipe) -> String? {
+        let level: ColorVaultsLevel
+        do throws(ColorVaultsError) {
+            level = try ColorVaultsCompiler.level(from: recipe, id: keyID, budget: keyBudget)
+        } catch {
+            return error.reasonCode
+        }
+        let target: VaultSetting = recipe.target
+        guard target.shifts.count == level.chamberCount, target.shifts.first == 0 else { return "target" }
+        for shift in target.shifts where !shiftRange.contains(shift) { return "target" }
+        if ColorVaultsField.physicalJudge(level, target) != .solved { return "target" }
+        for gate in level.pinned {
+            guard gate >= 0, gate < level.chamberCount, level.shifts[gate] == target.shifts[gate] else {
+                return "pinned"
+            }
+        }
+        if recipe.start == target { return "start" }
+        if !slackBounds.contains(recipe.slack) { return "slack" }
+        if recipe.idea == nil { return "idea" }
+        guard let note = recipe.note, !note.isEmpty, note.count <= maxNoteLength else { return "note" }
+        return nil
+    }
+}
+
+// MARK: - The standard manifest
+
+extension VaultCurriculumManifest {
+    /// The standard seed: 0x0000_cbcc_b57a_181b, the archive's first-row seed `cbccb57a181b` read as a UInt64 (spec
+    /// clarification 6).
+    static let standardSeed: UInt64 = 0x0000_cbcc_b57a_181b
+
+    /// The standard curriculum: id "color-vaults", seed ``standardSeed``, the band table of the spec (2,000 attempts
+    /// per generated level) and the 10 authored teaching recipes (`standardAuthored`, in
+    /// `ColorVaultsCurriculum+Authored.swift`).
+    ///
+    /// Range: one fixed value. Built once per process; a refusal would be a programming error (the manifest tests
+    /// prove it valid). Cost: the manifest checks once. Deterministic.
+    public static let standard: VaultCurriculumManifest = {
+        do {
+            return try VaultCurriculumManifest(id: "color-vaults", seed: standardSeed, shapes: standardShapes,
+                                               authored: standardAuthored)
+        } catch {
+            preconditionFailure("the standard manifest is valid: \(error)")
+        }
+    }()
+
+    /// The ideas each band's generated levels may use, cumulative (spec band table, column "Allowed"): band index 0
+    /// `hue`, `wrap`; 1 adds `nest`, `pinned`; 2 `pair`, `shade`; 3 `clash`, `leak`; 4 `trio`, `crowd`.
+    static let standardIdeas: [Set<VaultIdea>] = {
+        var added: [[VaultIdea]] = []
+        added.append([.hue, .wrap])
+        added.append([.nest, .pinned])
+        added.append([.pair, .shade])
+        added.append([.clash, .leak])
+        added.append([.trio, .crowd])
+        var result: [Set<VaultIdea>] = []
+        var current: Set<VaultIdea> = []
+        for ideas in added {
+            for idea in ideas { current.insert(idea) }
+            result.append(current)
+        }
+        return result
+    }()
+
+    /// The 5 band shapes of the spec table, 2,000 attempts per generated level (the planning probe may only narrow
+    /// them, never above 10,000 attempts).
+    static let standardShapes: [VaultBandShape] = {
+        var shapes: [VaultBandShape] = []
+        shapes.append(VaultBandShape(
+            name: "first-light", chambers: 2...2, turnable: 1, widths: 0...3, targets: 1, mostTargets: 1,
+            dark: false, moves: 2...5, slack: 4, ideas: standardIdeas[0], attempts: 2_000))
+        shapes.append(VaultBandShape(
+            name: "nested-glass", chambers: 3...5, turnable: 1, widths: 0...3, targets: 2, mostTargets: 4,
+            dark: false, moves: 3...6, slack: 4, ideas: standardIdeas[1], attempts: 2_000))
+        shapes.append(VaultBandShape(
+            name: "twin-gates", chambers: 4...7, turnable: 2, widths: 0...4, targets: 2, mostTargets: 5,
+            dark: true, moves: 5...9, slack: 3, ideas: standardIdeas[2], attempts: 2_000))
+        shapes.append(VaultBandShape(
+            name: "clash-vaults", chambers: 5...9, turnable: 2, widths: 0...5, targets: 3, mostTargets: 6,
+            dark: true, moves: 7...12, slack: 3, ideas: standardIdeas[3], attempts: 2_000))
+        shapes.append(VaultBandShape(
+            name: "grand-vault", chambers: 7...12, turnable: 3, widths: 0...6, targets: 4, mostTargets: 8,
+            dark: true, moves: 10...16, slack: 2, ideas: standardIdeas[4], attempts: 2_000))
+        return shapes
+    }()
+}
+
+// MARK: - Catalog
+
+/// One catalog level: its place, the checked level, its fewest-turn witness, contrast, teaching tag and variety.
+///
+/// Invariants of a compiled entry: `moveCount == turns.count`, `solutionCount == 1`, the witness verifies on `level`,
+/// `moveCount ≤ level.budget`, `band == index / 20`, `world == index / 10 + 1` and `tier == world`; a generated
+/// entry's `slot` is its filler position 2 … 19 in its band and `attempt` its accepted attempt; an authored entry's
+/// `slot` is its position 0 or 1 and `attempt` 0. Cost: O(1) to create. Deterministic.
+public struct VaultCurriculumEntry: Sendable, Equatable {
+    /// The catalog index, 0 … 99 (the id is "cv-" and index + 1 in three digits).
+    public let index: Int
+    /// The band index, 0 … 4.
+    public let band: Int
+    /// The archive world, 1 … 10: index / 10 + 1.
+    public let world: Int
+    /// The complexity tier, equal to the world.
+    public let tier: Int
+    /// The generation position in the band, 0 … 19 (authored: its position 0 or 1).
+    public let slot: Int
+    /// The 0-based accepted attempt of the slot, 0 … attempts − 1 (authored: 0); equals the slot's rejections.
+    public let attempt: Int
+    /// Whether the level is one of the band's authored recipes.
+    public let authored: Bool
+    /// The checked level (its shifts are the start setting).
+    public let level: ColorVaultsLevel
+    /// The one solving setting (one shift per chamber).
+    public let target: VaultSetting
+    /// The turns from the start to the target in the solver's order.
+    public let turns: [DialTurn]
+    /// The fewest turn count, `turns.count`.
+    public let moveCount: Int
+    /// The number of solving settings in the whole space (1 for every catalog level).
+    public let solutionCount: Int
+    /// The solver's visited search nodes for this level.
+    public let work: Int
+    /// The repair rounds the level's construction made, 0 … 8 (0 for authored levels).
+    public let repairs: Int
+    /// The turn from the target after which the vault does not solve, and the judgement it earns.
+    public let contrast: VaultContrast?
+    /// The idea an authored level teaches; nil for generated levels.
+    public let idea: VaultIdea?
+    /// The teaching note of an authored level; nil for generated levels.
+    public let note: String?
+    /// The palette id from `LevelVarietyPlanner`.
+    public let palette: String
+    /// The variety values by name from `LevelVarietyPlanner`.
+    public let variety: [String: Double]
+
+    /// The entry of the given values, unchecked. Cost: O(1). Deterministic.
+    public init(index: Int, band: Int, world: Int, tier: Int, slot: Int, attempt: Int, authored: Bool,
+                level: ColorVaultsLevel, target: VaultSetting, turns: [DialTurn], moveCount: Int, solutionCount: Int,
+                work: Int, repairs: Int, contrast: VaultContrast?, idea: VaultIdea?, note: String?, palette: String,
+                variety: [String: Double]) {
+        self.index = index
+        self.band = band
+        self.world = world
+        self.tier = tier
+        self.slot = slot
+        self.attempt = attempt
+        self.authored = authored
+        self.level = level
+        self.target = target
+        self.turns = turns
+        self.moveCount = moveCount
+        self.solutionCount = solutionCount
+        self.work = work
+        self.repairs = repairs
+        self.contrast = contrast
+        self.idea = idea
+        self.note = note
+        self.palette = palette
+        self.variety = variety
+    }
+}
+
+/// The compiled catalog: id, seed, entries in catalog order and the rejection totals of the compilation.
+///
+/// Range: any values (``decode(_:)`` and the compiler produce checked ones). Cost: O(1) to create. Deterministic.
+public struct ColorVaultsCurriculum: Sendable, Equatable {
+    /// The stored-form schema: 1.
+    public static let schema: Int = 1
+    /// The resource name in the module bundle: "ColorVaultsCurriculum" with extension "json".
+    public static let resourceName: String = "ColorVaultsCurriculum"
+
+    /// The catalog id (the manifest's id).
+    public let id: String
+    /// The manifest's seed.
+    public let seed: UInt64
+    /// The entries in catalog order.
+    public let entries: [VaultCurriculumEntry]
+    /// The rejected generated candidates by reason, summed over the compilation.
+    public let rejections: [String: Int]
+
+    /// The catalog of the given values, unchecked. Cost: O(1). Deterministic.
+    public init(id: String, seed: UInt64, entries: [VaultCurriculumEntry], rejections: [String: Int]) {
+        self.id = id
+        self.seed = seed
+        self.entries = entries
+        self.rejections = rejections
+    }
+
+    /// `CurriculumText.catalogDigest` of the id and, per entry in order, "<level fingerprint> <moveCount> <target
+    /// line>" (clarify Q5; see the file header): 64 lowercase hex characters.
+    ///
+    /// Range: any catalog (an empty one hashes its id alone). Deterministic on every platform.
+    /// Cost: O(entries · level size).
+    public var digest: String {
+        CurriculumText.catalogDigest(id: id, entries: entries, line: Self.digestLine)
+    }
+
+    /// The world of catalog index `index`: index / 10 + 1. Cost: O(1).
+    static func world(of index: Int) -> Int {
+        index / 10 + 1
+    }
+
+    /// The band index of catalog index `index`: index / 20. Cost: O(1).
+    static func band(of index: Int) -> Int {
+        index / VaultCurriculumManifest.perBand
+    }
+
+    /// The digest line of `entry` (without its LF), for example "<fingerprint> 3 3".
+    static func digestLine(_ entry: VaultCurriculumEntry) -> String {
+        entry.level.fingerprint + " " + String(entry.moveCount) + " " + entry.target.line
+    }
+
+    /// The number of turnable gates of `level` whose shift at `target` differs from the start (the witness's
+    /// `changedEntries`); a gate missing from `target` counts as changed.
+    static func changedEntries(_ level: ColorVaultsLevel, target: VaultSetting) -> Int {
+        var changed: Int = 0
+        for gate in level.turnableGates {
+            if gate >= target.shifts.count || target.shifts[gate] != level.shifts[gate] { changed += 1 }
+        }
+        return changed
+    }
+
+    /// The witness stored in `entry`, as `ColorVaultsReplay.verify` takes it: target, turns, changed entries,
+    /// solution count, work and contrast; no certificate (the stored form keeps none).
+    static func witness(_ entry: VaultCurriculumEntry) -> VaultWitness {
+        VaultWitness(target: entry.target, moves: entry.turns,
+                     changedEntries: changedEntries(entry.level, target: entry.target),
+                     solutionCount: entry.solutionCount, work: entry.work, contrast: entry.contrast,
+                     certificate: nil, contradictsFlag: false)
+    }
+
+    /// The stored form: a `CurriculumDocument` of schema 1 encoded by `CanonicalJSON.encoder` (sorted keys, no
+    /// whitespace), then one LF (see the file header).
+    ///
+    /// Range: any catalog. Deterministic and identical on every platform. Cost: O(size).
+    public func encoded() -> Data {
+        var stored: [StoredEntry] = []
+        stored.reserveCapacity(entries.count)
+        for entry in entries { stored.append(StoredEntry(entry)) }
+        let document: CurriculumDocument<StoredEntry> = CurriculumDocument<StoredEntry>(
+            schema: Self.schema, id: id, seed: seed, entries: stored, rejections: rejections, digest: digest)
+        return document.encoded(using: CanonicalJSON.encoder)
+    }
+
+    /// Decodes and checks a stored catalog through `CurriculumDocument.decodeCatalog`. Order: the shared document
+    /// (unreadable → `resource`; schema → `schema(n)`; malformed fields or seed → `resource`); malformed entries or
+    /// levels, rows that name no turnable gate, a wrong move count, a target that is not a board of the level, a
+    /// contrast reason other than the judgement the level gives, a witness that does not verify, a slot, attempt or
+    /// repair count out of range, a wrong world or tier → `resource`; an entry count other than 100, an index other
+    /// than the position or a band other than index / 20 → `resource`; digest → `digest` (see the file header).
+    ///
+    /// Range: any bytes. Cost: O(size) plus, per entry, one level decode, one board check, one judgement and one
+    /// witness verification (a replay through the puzzle and the play). Deterministic.
+    /// - Throws: ``VaultCurriculumError/resource``, ``VaultCurriculumError/schema(_:)`` or
+    ///   ``VaultCurriculumError/digest``.
+    public static func decode(_ data: Data) throws(VaultCurriculumError) -> ColorVaultsCurriculum {
+        try CurriculumDocument<StoredEntry>.decodeCatalog(
+            data, schema: schema, as: VaultCurriculumError.self,
+            build: { (document: CurriculumDocument<StoredEntry>) throws(VaultCurriculumError)
+                -> ColorVaultsCurriculum in
+                var entries: [VaultCurriculumEntry] = []
+                entries.reserveCapacity(document.entries.count)
+                for stored in document.entries { entries.append(try stored.entry()) }
+                try ColorVaultsCurriculum.checkPositions(entries)
+                return ColorVaultsCurriculum(id: document.id, seed: document.seedValue, entries: entries,
+                                             rejections: document.rejections)
+            },
+            digest: { (catalog: ColorVaultsCurriculum) -> String in catalog.digest })
+    }
+
+    /// Loads and checks the bundled catalog `ColorVaultsCurriculum.json` of the module.
+    ///
+    /// Range: the bundled resource. Cost: one file read (`CurriculumText.resourceData`) and ``decode(_:)``.
+    /// Deterministic for a given resource.
+    /// - Throws: ``VaultCurriculumError/resource`` when the resource is missing or unreadable, else `decode`'s
+    ///   error.
+    public static func load() throws(VaultCurriculumError) -> ColorVaultsCurriculum {
+        try decode(try resourceBytes())
+    }
+
+    /// The raw bytes of the bundled resource (internal: the tests compare them with a canonical re-encoding).
+    static func resourceBytes() throws(VaultCurriculumError) -> Data {
+        guard let data = CurriculumText.resourceData(bundle: .module, name: resourceName) else { throw .resource }
+        return data
+    }
+
+    /// The catalog-level checks after the entries: exactly 5 × 20 entries, each at its own index, in band
+    /// index / 20; else `resource`.
+    static func checkPositions(_ entries: [VaultCurriculumEntry]) throws(VaultCurriculumError) {
+        let expected: Int = VaultCurriculumManifest.bandCount * VaultCurriculumManifest.perBand
+        guard entries.count == expected else { throw .resource }
+        for position in 0..<entries.count {
+            let entry: VaultCurriculumEntry = entries[position]
+            guard entry.index == position, entry.band == band(of: position) else { throw .resource }
+        }
+    }
+
+    // MARK: Stored text
+
+    /// The turn of a stored row, or nil unless `id` names a gate of `level` (`ColorVaultsField.control(_:id:)`, the
+    /// exact inverse of `gateID`) that is not pinned, and `direction` is +1 or −1.
+    static func turn(id: String, direction: Int, level: ColorVaultsLevel) -> DialTurn? {
+        guard let control = ColorVaultsField.control(level, id: id), !level.pinned.contains(control) else {
+            return nil
+        }
+        return DialTurn(control: control, direction: direction)
+    }
+
+    /// The contrast of a stored turn and reason at `target`, or nil unless the field turns the gate at the target
+    /// and `reason` is the `canonicalText` of `physicalJudge` of the turned setting, which does not solve.
+    static func contrast(turn: DialTurn, reason: String, target: VaultSetting,
+                         level: ColorVaultsLevel) -> VaultContrast? {
+        guard let moved = ColorVaultsField.turned(level, target, turn) else { return nil }
+        let judgement: VaultJudgement = ColorVaultsField.physicalJudge(level, moved)
+        guard judgement != .solved, judgement.canonicalText == reason else { return nil }
+        return VaultContrast(move: turn, reason: judgement)
+    }
+
+    // MARK: Stored form
+
+    /// A stored turn row `[gate id, direction]` (a string and an integer).
+    struct StoredTurn: Codable, Sendable, Equatable {
+        let gate: String
+        let direction: Int
+
+        /// The row of `turn` on `level`; a control without a gate id (never in a compiled entry) is stored as "".
+        init(_ turn: DialTurn, level: ColorVaultsLevel) {
+            gate = ColorVaultsField.gateID(level, control: turn.control) ?? ""
+            direction = turn.direction
+        }
+
+        init(from decoder: any Decoder) throws {
+            var row: any UnkeyedDecodingContainer = try decoder.unkeyedContainer()
+            gate = try row.decode(String.self)
+            direction = try row.decode(Int.self)
+            guard row.isAtEnd else {
+                throw DecodingError.dataCorrupted(
+                    DecodingError.Context(codingPath: decoder.codingPath,
+                                          debugDescription: "a turn row has a gate id and a direction"))
+            }
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var row: any UnkeyedEncodingContainer = encoder.unkeyedContainer()
+            try row.encode(gate)
+            try row.encode(direction)
+        }
+
+        /// The checked turn on `level`, or nil (see ``ColorVaultsCurriculum/turn(id:direction:level:)``).
+        func value(level: ColorVaultsLevel) -> DialTurn? {
+            ColorVaultsCurriculum.turn(id: gate, direction: direction, level: level)
+        }
+    }
+
+    /// The stored contrast: the turn row and the judgement's `canonicalText`.
+    private struct StoredContrast: Codable, Sendable {
+        let turn: StoredTurn
+        let reason: String
+    }
+
+    /// The stored entry; `level` is the level's own canonical JSON object and `target` the setting object.
+    private struct StoredEntry: Codable, Sendable {
+        let index: Int
+        let band: Int
+        let world: Int
+        let tier: Int
+        let slot: Int
+        let attempt: Int
+        let authored: Bool
+        let level: StoredJSONValue
+        let target: VaultSetting
+        let turns: [StoredTurn]
+        let moveCount: Int
+        let solutionCount: Int
+        let work: Int
+        let repairs: Int
+        let contrast: StoredContrast?
+        let idea: String?
+        let note: String?
+        let palette: String
+        let variety: [String: Double]
+
+        init(_ entry: VaultCurriculumEntry) {
+            index = entry.index
+            band = entry.band
+            world = entry.world
+            tier = entry.tier
+            slot = entry.slot
+            attempt = entry.attempt
+            authored = entry.authored
+            level = StoredJSONValue(trustedJSON: entry.level.canonicalData())
+            target = entry.target
+            var rows: [StoredTurn] = []
+            rows.reserveCapacity(entry.turns.count)
+            for turn in entry.turns { rows.append(StoredTurn(turn, level: entry.level)) }
+            turns = rows
+            moveCount = entry.moveCount
+            solutionCount = entry.solutionCount
+            work = entry.work
+            repairs = entry.repairs
+            if let contrast = entry.contrast {
+                self.contrast = StoredContrast(turn: StoredTurn(contrast.move, level: entry.level),
+                                               reason: contrast.reason.canonicalText)
+            } else {
+                self.contrast = nil
+            }
+            idea = entry.idea?.rawValue
+            note = entry.note
+            palette = entry.palette
+            variety = entry.variety
+        }
+
+        /// The entry, re-checking the level through its own decoder (its canonical bytes), the idea, the rows against
+        /// the level, the move count, the target, the contrast, the witness (`ColorVaultsReplay.verify`), the slot,
+        /// attempt and repair ranges, the world and the tier.
+        func entry() throws(VaultCurriculumError) -> VaultCurriculumEntry {
+            let levelData: Data
+            do { levelData = try CanonicalJSON.data(level) } catch { throw .resource }
+            let decoded: ColorVaultsLevel
+            do { decoded = try ColorVaultsLevel.decode(levelData) } catch { throw .resource }
+            var tag: VaultIdea? = nil
+            if let idea {
+                guard let known = VaultIdea(rawValue: idea) else { throw .resource }
+                tag = known
+            }
+            var list: [DialTurn] = []
+            list.reserveCapacity(turns.count)
+            for row in turns {
+                guard let turn = row.value(level: decoded) else { throw .resource }
+                list.append(turn)
+            }
+            guard moveCount == list.count else { throw .resource }
+            guard ColorVaultsPuzzle(level: decoded).isBoard(target) else { throw .resource }
+            var breaking: VaultContrast? = nil
+            if let contrast {
+                guard let turn = contrast.turn.value(level: decoded),
+                      let found = ColorVaultsCurriculum.contrast(turn: turn, reason: contrast.reason,
+                                                                 target: target, level: decoded) else {
+                    throw .resource
+                }
+                breaking = found
+            }
+            let entry: VaultCurriculumEntry = VaultCurriculumEntry(
+                index: index, band: band, world: world, tier: tier, slot: slot, attempt: attempt,
+                authored: authored, level: decoded, target: target, turns: list, moveCount: moveCount,
+                solutionCount: solutionCount, work: work, repairs: repairs, contrast: breaking, idea: tag,
+                note: note, palette: palette, variety: variety)
+            guard ColorVaultsReplay.verify(decoded, witness: ColorVaultsCurriculum.witness(entry)) else {
+                throw .resource
+            }
+            guard slot >= 0, slot < VaultCurriculumManifest.perBand, attempt >= 0, repairs >= 0 else {
+                throw .resource
+            }
+            guard world == ColorVaultsCurriculum.world(of: index), tier == world else { throw .resource }
+            return entry
+        }
+    }
+}

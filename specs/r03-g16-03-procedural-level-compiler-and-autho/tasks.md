@@ -63,15 +63,15 @@
 ## Phase 1: Setup
 
 - [X] T-R03G1603-001 (lead) Baseline: `CV/Core` is unchanged since 8501d00bf; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (ColorVaults/Core unchanged since 8501d00bf)
-- [ ] T-R03G1603-002 (lead) Resource bootstrap: `CV/Core/Resources/ColorVaultsCurriculum.json` holds `{}` in the
-  working tree only; replaced by T-R03G1603-025 and committed only then. Evidence: `host-core-r2`.
+- [X] T-R03G1603-002 (lead) Resource bootstrap: `CV/Core/Resources/ColorVaultsCurriculum.json` holds `{}` in the
+  working tree only; replaced by T-R03G1603-025 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…); resource replaced by the 100-entry write
 - [ ] T-R03G1603-003 (lead) `R3/Package.swift`: `ColorVaultsCore` gains `resources:
   [.copy("Resources/ColorVaultsCurriculum.json")]` (no product, target or test target added). Committed with
   T-R03G1603-025. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
 
 ## Phase 2: User Story 1 — a complete, ordered catalog of 100 vaults (P1) 🎯 MVP
 
-- [ ] T-R03G1603-004 [P] [US1] Write tests first in `CV/CoreTests/ColorVaultsCompilerTests.swift`, part 1 (agent A):
+- [X] T-R03G1603-004 [P] [US1] Write tests first in `CV/CoreTests/ColorVaultsCompilerTests.swift`, part 1 (agent A):
   - **Construction.** For the 10 authored recipes and 5 fixed generated ones, `level(from:id:budget:)` gives parents,
     source, shifts = start, filter starts and widths, pinned gates and chamber targets exactly and ignores the hidden
     target; a recipe whose start solves throws `startSolved`.
@@ -93,8 +93,8 @@
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `cv-001` …; levels rebuilt with id and budget moveCount + slack; `compileSlot` for each
     generated slot of its band index 0 equals the compiled entry (except index, id, world, tier, palette, variety).
-  - Check: `--name host-core`.
-- [ ] T-R03G1603-005 [US1] Write `CV/Core/ColorVaultsCompiler.swift`, part 1 (agent A), per contracts/curriculum.md
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-005 [US1] Write `CV/Core/ColorVaultsCompiler.swift`, part 1 (agent A), per contracts/curriculum.md
   and spec clarify Q2: `workBudget`, `maxRepairs`, `level(from:id:budget:)`, `shown` (`HueStep(wrapping:)`,
   `adding`, `isOnArc(from:width:)`), `twin` (`CurriculumIdeas.firstTwin` over the turnable settings in the solver's
   entry order, key `shown(…).dropFirst()`), `generate` (the draw order of spec clarify Q2; rejections `twin`, `dark`,
@@ -109,14 +109,14 @@
   `CurriculumText.levelID(prefix: "cv", index:)`, world index / 10 + 1, tier = world, slot, attempt, palette and
   variety from `LevelVarietyPlanner.planCurriculum` (scope "r03-g16", bands 5, perBand 20; the contract's palettes and
   ranges); `compile` through `joinBands`; `compileSlot` through `CurriculumBandFiller.fillOne` and `placed`. `///`
-  docs and a file header as R03-G15-03's. Check: `--name host-core`; `--name documented-api`.
-- [ ] T-R03G1603-006 [P] [US1] Write tests first in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, catalog part
+  docs and a file header as R03-G15-03's. Check: `--name host-core`; `--name documented-api`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-006 [P] [US1] Write tests first in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, catalog part
   (agent B), working from the loaded resource (bands also compiled once per process): 100 entries, 20 per band, band
   index / 20, ids `cv-001` … `cv-100`, world and tier (SC-R03G1603-001); every witness verifies with
   `ColorVaultsReplay.verify` and its `actions(for:in:)` applied to a `ColorVaultsPlay` (`apply(_:)`, ending with the
   commit action) give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal
-  `planCurriculum` for the standard seed (FR-R03G1603-011). Check: `--name host-core`.
-- [ ] T-R03G1603-007 [US1] Write `CV/Core/ColorVaultsCurriculum.swift`, part 1 (agent B): `VaultIdea`, `VaultRecipe`,
+  `planCurriculum` for the standard seed (FR-R03G1603-011). Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-007 [US1] Write `CV/Core/ColorVaultsCurriculum.swift`, part 1 (agent B): `VaultIdea`, `VaultRecipe`,
   `VaultBandShape`, `VaultCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2, `bandCount` 5,
   `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `color-vaults`, seed 0x0000cbccb57a181b, the spec's band
   table with names "first-light", "nested-glass", "twin-gates", "clash-vaults", "grand-vault" and attempts 2,000,
@@ -124,18 +124,18 @@
   `standardShapes`, `digestLine`, `world(of:)`; `VaultCurriculumEntry` (with `slot`, `attempt`, `repairs`),
   `VaultCurriculumError` (reason code `r3-g16.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`),
   `ColorVaultsCurriculum` init, `schema` 1, `resourceName`. `///` docs. Check: `--name host-core`;
-  `--name documented-api`.
-- [ ] T-R03G1603-008 (lead) Probe: `CV/CoreTests/ColorVaultsProbeTests.swift` runs the candidate step per standard
+  `--name documented-api`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-008 (lead) Probe: `CV/CoreTests/ColorVaultsProbeTests.swift` runs the candidate step per standard
   shape until 20 acceptances or the shape's attempts and prints one `PROBE <band>` line (attempts, acceptances,
   rejections by reason, repair rounds, targets after repair, move range and median, twin tests, screens and solves
   with their seconds, largest work and certificate); then the full `compile` once with its seconds;
   `VC_WRITE_CURRICULUM` writes the fresh catalog to `CV/Core/Resources/ColorVaultsCurriculum.json`. No wall-clock
   assertion. Figures go to research §Tuning; a band that does not fill is narrowed (never widened) and recorded in the
-  spec table. Check: `--name probe`.
+  spec table. Check: `--name probe`. — Verified 2026-12-25: probe exit=0, five PROBE band lines; figures in research §Tuning
 
 ## Phase 3: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1603-009 [P] [US2] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, resource part (agent B):
+- [X] T-R03G1603-009 [P] [US2] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, resource part (agent B):
   digest of `load()` equals a pinned constant; while the pin reads "RECORD" (until two host runs agree) a non-failing
   path prints `PROBE curriculum-digest <value>` and passes (not `VaultFixtures.checkPin`, which fails on "RECORD"); the
   model's authored digest lines (cv-001 begins `fe5eb271c82c0a18254a` and ends " 3 3", cv-082 ends
@@ -144,18 +144,18 @@
   earlier slots' geometry keys and "cv-key" fingerprints as the seen set equals the stored entry field by field (except
   index, id, world, tier, palette, variety); `encoded()` → `decode` round trip byte-equal; compiling band index 0 twice
   gives equal bytes; band index 0 of a manifest with seed + 1 changes at least one of its 18 generated levels and keeps
-  its 2 authored ones (SC-R03G1603-004). Check: `--name host-core`.
-- [ ] T-R03G1603-010 [US2] Write `CV/Core/ColorVaultsCurriculum.swift`, part 2 (agent B): `digest` through
+  its 2 authored ones (SC-R03G1603-004). Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-010 [US2] Write `CV/Core/ColorVaultsCurriculum.swift`, part 2 (agent B): `digest` through
   `CurriculumText.catalogDigest` over id "color-vaults" and lines `<fingerprint> <moveCount> <target.line>`;
   `encoded()` and `decode` through `CurriculumDocument` (schema 1, keys of spec clarify Q4, seed as 16 lowercase hex
   digits); `load()` from `Bundle.module` through `CurriculumText.resourceData` and `decodeCatalog`; every decode
   refusal of the contract in its order (`resource`, `schema(n)`, `digest`), including an entry count other than 100,
   an index other than its position and a band other than index / 20. Check: `--name host-core`;
-  `--name documented-api`.
+  `--name documented-api`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
 
 ## Phase 4: User Story 3 — each vault unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1603-011 [P] [US3] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, proof part (agent A):
+- [X] T-R03G1603-011 [P] [US3] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, proof part (agent A):
   counterexample 1 (`cxStill`: solved with 6 solutions, cheapest shift 0 two turns away g1 +1, g1 +1, work 13,
   certificate 12, contrast g1 −1 `unmatched::1:`; as a recipe with hidden target 3, `twin` and `screen` give shift 0,
   `repair` returns nil and acceptance is `ambiguous`; the width-2 variant with hidden target 1 has 2 solutions and
@@ -170,8 +170,8 @@
   "cv-key" `fingerprint` compared directly); `repair` adds exactly
   one target at the first allowed chamber from the offset (wrapping), its hue where lit and 12 where dark, never dark
   without `dark`, returns nil at `mostTargets`, for a competitor that is not a setting and when no chamber separates,
-  and the competitor then fails. Check: `--name host-core`.
-- [ ] T-R03G1603-012 [US3] Write `CV/Core/ColorVaultsCompiler.swift`, part 2 (agent A): `repair` (spec clarify Q2, the
+  and the competitor then fails. Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-012 [US3] Write `CV/Core/ColorVaultsCompiler.swift`, part 2 (agent A): `repair` (spec clarify Q2, the
   offset drawn once per candidate, cap `mostTargets`), the repair loop through `CurriculumRepair.repaired` with
   `maxRepairs` and the probe (target check: built → `targetFails`, other refusal → `invalidLevel`; then `screen` →
   `settled` or `ambiguous(goal:solutions:)`), the competitor through `CurriculumDraw.competitor`, `geometryKey` (spec
@@ -180,8 +180,8 @@
   transform; the `String?` unwrapped with `?? CanonicalJSON.fingerprint(image 0)`), the seen check on geometry key and
   "cv-key" fingerprint at budget 60, `checkAuthored` (twin, level, repair with 0 rounds, acceptance with moves 1 … 24
   and the recipe's slack, idea, seen; refusals `recipe(index:reason:)`), `recipe(of:)`, `seenKeys(of:)`. Check:
-  `--name host-core`.
-- [ ] T-R03G1603-013 [P] [US3] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, uniqueness part
+  `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-013 [P] [US3] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, uniqueness part
   (agent B): every level's solver result is `solved` with solution count 1, a certificate that
   `ColorVaultsReplay.verifyCertificate` re-checks to 1 (one parameterized case per band), a contrast and moves in its
   band's range (authored: 1 … 24); `PuzzleValidator.certify` and `VaultSolverFixtures.brute` agree on all 100 levels:
@@ -192,37 +192,37 @@
   hue-rotated, a hue-reflected, a relabelled and an all-three copy of authored 6: their `geometryKey` and "cv-key"
   `fingerprint` equalities checked directly, and each copy refused `.recipe(index:reason: "duplicate")` by
   `checkAuthored` with a seen set holding authored 6's keys (`seenKeys(of:)`) (SC-R03G1603-003). Check:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
 
 ## Phase 5: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1603-014 [P] [US4] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, teaching part
+- [X] T-R03G1603-014 [P] [US4] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, teaching part
   (agent B): the first 2 entries of each band are the authored recipes in order with their ideas and the spec's notes
   verbatim; each authored entry's moves (3, 4, 5, 5, 9, 8, 11, 8, 12, 14), budgets (7, 8, 9, 9, 12, 11, 14, 11, 14,
   16), contrast (gate id, direction, judgement text of the spec table), work (13 ×4, 25 ×4, 37 ×2) and certificate
   size (12 ×4, 23 ×4, 34 ×2) equal the spec; for every level each idea it uses was introduced at or before its band
   (SC-R03G1603-005); within each band the generated moves never decrease and the medians of the 18 generated levels
-  rise strictly from band 1 to band 5 (SC-R03G1603-006). Check: `--name host-core`.
-- [ ] T-R03G1603-015 [P] [US4] Write `CV/Core/ColorVaultsCurriculum+Authored.swift` (agent B): the internal static
+  rise strictly from band 1 to band 5 (SC-R03G1603-006). Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-015 [P] [US4] Write `CV/Core/ColorVaultsCurriculum+Authored.swift` (agent B): the internal static
   `VaultCurriculumManifest.standardAuthored` with the 10 recipes of the spec table in order (parents with −1 first,
   source, filter starts and widths with 0/0 on chamber 0, pinned gates, hidden target with entry 0 = 0, chamber
   targets −1/hue/12, start, slack = budget − moves: 4, 4, 4, 4, 3, 3, 3, 3, 2, 2), ideas `hue`, `wrap`, `nest`,
   `pinned`, `pair`, `shade`, `clash`, `leak`, `trio`, `crowd`, and the spec's 10 notes verbatim (each at most 80
   characters); explicit types and plain initializer calls (no nested-closure literals). `///` docs. Check:
-  `--name host-core`.
-- [ ] T-R03G1603-016 [P] [US4] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, ideas part (agent A):
+  `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-016 [P] [US4] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, ideas part (agent A):
   one fixed level per idea gives exactly the ideas of spec §Ideas (`wrap` replayed from the level's start, `nest` only
   strictly inside a turnable gate's chamber, `clash` and `leak` read from the contrast's judgement, `crowd` at 6
   targets); a band-1 (index 0) candidate with a clashing contrast and a band-4 (index 3) candidate with 6 targets are
   refused `untaught`.
-  Check: `--name host-core`.
-- [ ] T-R03G1603-017 [US4] Write `CV/Core/ColorVaultsCompiler.swift`, part 3 (agent A): `ideas(_:witness:)` per spec
+  Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-017 [US4] Write `CV/Core/ColorVaultsCompiler.swift`, part 3 (agent A): `ideas(_:witness:)` per spec
   §Ideas and the contract; the `untaught` gate through `CurriculumIdeas.isTaught` with the introduction bands 0 … 4.
-  Check: `--name host-core`.
+  Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
 
 ## Phase 6: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1603-018 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, refusal part (agent B):
+- [X] T-R03G1603-018 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCurriculumTests.swift`, refusal part (agent B):
   at least 6 manifest refusals with reason code `r3-g16.curriculum` and the first bad value (id not a slug, 4 shapes, 9
   recipes, a shape with turnable above its least chamber count − 1, a recipe whose start solves (`r3-g16.startSolved`),
   a target of another length or with entry 0 ≠ 0 (`target`), a pinned gate whose start differs from its target
@@ -233,32 +233,32 @@
   with counts and returns no partial catalog; a manifest whose authored recipe is the cx-still recipe compiles to
   `recipe(index:reason: "twin")` before any solve; decode refusals (schema 2, a changed digest, an unknown idea, a turn
   row naming a pinned gate, direction 2, 99 entries, an entry out of position, a band other than index / 20, the `deep`
-  level stored at budget 8, a flagged level); seeds 0 and `UInt64.max` compile band index 0. Check: `--name host-core`.
-- [ ] T-R03G1603-019 [US5] Write `CV/Core/ColorVaultsCurriculum.swift`, part 3 (agent B): the manifest initializer's
+  level stored at budget 8, a flagged level); seeds 0 and `UInt64.max` compile band index 0. Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-019 [US5] Write `CV/Core/ColorVaultsCurriculum.swift`, part 3 (agent B): the manifest initializer's
   checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem`, `recipeProblem`). Check:
-  `--name host-core`.
-- [ ] T-R03G1603-020 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, report part (agent A):
+  `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
+- [X] T-R03G1603-020 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, report part (agent A):
   the rejection counts of a small band sum to the generated entries' `attempt` values; every key is one of the 18
   named reasons; the cross-band duplicate: a hue-reflected copy of authored index 2 (band index 1's first),
   retagged `trio` with its own note,
   replaces authored index 8 (band index 4's first) in the small manifest; its `geometryKey` equals the source's and
   its "cv-key" fingerprint differs; `compile` throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`
-  from `joinBands` (mirroring InterferenceOrchardCompilerTests.swift lines 1040 … 1072). Check: `--name host-core`.
+  from `joinBands` (mirroring InterferenceOrchardCompilerTests.swift lines 1040 … 1072). Check: `--name host-core`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…)
 
 ## Phase 7: Integration — install, probe, tuning, resource and pins
 
-- [ ] T-R03G1603-021 (lead) Install the drafts of agents A and B; scan them for e-mail- or UUID-shaped literals and
-  absolute paths; `swift build` of `ColorVaultsCore`; fix compile errors in place (recorded in the task line).
-- [ ] T-R03G1603-022 (lead) Run `--name probe` (T-R03G1603-008); record the figures in research §Tuning.
-- [ ] T-R03G1603-023 (lead) Tuning: where a band is exhausted, a test case exceeds 30 s or the medians do not rise,
-  narrow the shape or change the attempt limit (never widen a range), update the spec table and §Tuning, rerun.
-- [ ] T-R03G1603-024 (lead) `--name host-bootstrap` (plan table; a non-sealing diagnostic run with the bootstrap
-  resource that skips `ColorVaultsCurriculumTests`, the suite that reads it): every other ColorVaults test passes.
-- [ ] T-R03G1603-025 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (`--name resource-write`); the second
+- [X] T-R03G1603-021 (lead) Install the drafts of agents A and B; scan them for e-mail- or UUID-shaped literals and
+  absolute paths; `swift build` of `ColorVaultsCore`; fix compile errors in place (recorded in the task line). — Verified 2026-12-25: installed; swift build --build-tests exit 0; host-bootstrap exit=0
+- [X] T-R03G1603-022 (lead) Run `--name probe` (T-R03G1603-008); record the figures in research §Tuning. — Verified 2026-12-25: probe exit=0; research §Tuning table
+- [X] T-R03G1603-023 (lead) Tuning: where a band is exhausted, a test case exceeds 30 s or the medians do not rise,
+  narrow the shape or change the attempt limit (never widen a range), update the spec table and §Tuning, rerun. — Verified 2026-12-25: every band fills in at most 68 of 2,000 attempts, medians rise, no case near 30 s; nothing narrowed (research §Tuning)
+- [X] T-R03G1603-024 (lead) `--name host-bootstrap` (plan table; a non-sealing diagnostic run with the bootstrap
+  resource that skips `ColorVaultsCurriculumTests`, the suite that reads it): every other ColorVaults test passes. — Verified 2026-12-25: host-bootstrap exit=0 (134 tests, curriculum suite skipped)
+- [X] T-R03G1603-025 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (`--name resource-write`); the second
   host run `--name host-core-r2` prints the same `PROBE curriculum-digest` value (two agreeing runs); pin the digest;
   `--name host-core-r3` passes with the pin; commit the resource, the `Package.swift` entry, the pin and the sources
   and tests of T-004 … T-024 together in one commit (A6), then push;
-  record byte count (under 1 MB) and time in §Tuning.
+  record byte count (under 1 MB) and time in §Tuning. — Verified 2026-12-25: resource-write exit=0 (100 entries, 66,954 bytes, 1.38 s); host-core and host-core-r2 print the same digest 933083ea… (both exit 1 only on authoredSixCopies, fixed in the test: contract order untaught before duplicate); pinned; host-core-r3 caught a precedence slip; host-core-r4 exit=0
 - [ ] T-R03G1603-026 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
   (`timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`; every earlier
   curriculum digest unchanged), `--name type-check-scan` (plan table's `swift build … --scratch-path .build-typecheck`
@@ -361,6 +361,13 @@ Analyze round 2 (2026-12-25, after 655486a66): A1–A20 hold against the code; n
 - M4: T-020 compares the rejection counts with the generated entries' `attempt` values. Changed: T-020.
 - M5: spec Input schema names the manifest field `shapes`. Changed: spec.
 - M6: T-011 names band indices 2 and 0. Changed: T-011.
+
+### Implement round 1 (2026-12-25)
+
+- I1: the first host runs refused the relabelled and all-three copies of authored 6 `untaught`, not `duplicate`:
+  their eight turns sit on other gates, so their idea set does not teach band 2, and the idea gate precedes the
+  duplicate check (contract order). The code follows the contract; SC-R03G1603-003 and
+  `authoredSixCopiesShareTheKeyAndAreRefused` now state this, and the test asserts the held geometry key instead.
 
 ### Stale assumptions to verify before execution
 
