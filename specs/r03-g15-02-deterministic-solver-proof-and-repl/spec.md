@@ -295,7 +295,9 @@ and both simulators, and one changed action gives a different digest.
   certificate proves the flag honest; a witness on such a level proves the flag false, and the result carries it, so
   that R03-G15-03 refuses the level.
 - **A witness longer than the level budget:** the solver reports the true minimum; the play refuses the turn after the
-  budget with `budgetExhausted`, so the witness checker returns false.
+  budget with `budgetExhausted`, so the witness checker returns false. Model level `r03-g15-cx-tight` (proposal): the
+  data of `r03-g15-cx-delay` with budget 4; the solver returns `solved` in 5 turns (p0 −1 five times, 1 solution),
+  the puzzle check of the moves passes, the play refuses the fifth turn with `budgetExhausted` and `verify` is false.
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused. The default is 4,000,000 nodes,
   which covers every legal level: with 3 turnable emitters the enumeration visits 1 + 4 + 48 + 192 + 2,304 + 9,216 +
   110,592 = 122,357 nodes.
