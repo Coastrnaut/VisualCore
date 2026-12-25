@@ -58,13 +58,13 @@
   cost, determinism), no rule of its own. Lead: `python3 scripts/check_public_api.py --update`, the VisualCore README's
   VisualCoreSimulation list extended. Evidence: `--name host-search -- swift test --package-path Packages/VisualCore
   --filter CheapestDialSearch`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-25: CheapestDialSearch.swift installed; host-search exit 0; baseline +8 lines; api exit 0; VisualCore README extended
-- [ ] T-R03G1102-004 Adopt the step in
+- [X] T-R03G1102-004 Adopt the step in
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenSolver.swift` (agent E, after T-003 is
   installed): the body from the cost rows to the step list becomes one `CheapestDialSearch.run` call (nil →
   `.start("board")`, unfinished → `.undecided(work:)`, no best → `.unsolvable(work:certificate:)`, steps → moves);
   public declarations unchanged; no garden test touched. Evidence: `--name garden-unchanged -- swift test --package-path
   Packages/ExperiencesRound03 --filter StandingWaveGardenCoreTests`: 162 tests pass, the curriculum digest `1f954616…`
-  loads and the PROBE lines equal R03-G10-03's `core-27` log.
+  loads and the PROBE lines equal R03-G10-03's `core-27` log. — Verified 2026-12-25: StandingWaveGardenSolver adopts CheapestDialSearch.run (20+/21-); garden-unchanged exit 0 (162 tests in 10 suites, digest 1f954616 loaded); the host run prints the 35 PROBE lines and all 30 non-timing lines equal R03-G10-03 host-core-r2 (only the 5 compile-seconds lines differ)
 - [ ] T-R03G1102-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPuzzle.swift` (agent B), additively in an
   extension, per research S10 and clarification 8: true exactly when `SinewaveSculptorLoop.dialSteps(level, from:

@@ -5,7 +5,9 @@
 // count of solving settings, a refutation certificate over the shared `ProductSearch` and one contrasting puzzle move
 // with the judgement it earns. Modelled on Polar Waveglass's solver (R03-G09-02), with the mixed ring and line cost
 // rows and steps of the shared `RingTurns.costRows(from:sizes:wraps:)` and `RingTurns.steps(from:to:sizes:wraps:)`
-// (research W1): a bed's mode wraps on the ring of its allowed modes, a wall's position stops at both ends.
+// (research W1): a bed's mode wraps on the ring of its allowed modes, a wall's position stops at both ends. The
+// search-and-keep step (cost rows, `ProductSearch`, `CheapestSolution`, steps) is the shared `CheapestDialSearch`
+// (R03-G11-02 adoption, T-R03G1102-004); the solver keeps its validation, re-judgement, moves and witness.
 //
 // Validation order: budget (1 … 100,000,000), then start (default the level's `startSetting`), which must be a board of
 // the level (`StandingWaveGardenPuzzle.isBoard`, "board"); the first refusal throws `GardenSolverError` (reason code
@@ -22,10 +24,11 @@
 //
 // Work: one visited node of `ProductSearch` (the root and every single assignment); when the search would visit node
 // budget + 1 the result is `undecided(work:)` with the counted nodes, never a verdict. Choice (clarification 3,
-// research W4): the shared `CheapestSolution` over `RingTurns.costRows(from:sizes:wraps:)` from the start indices
-// (`wraps` true for a mode, false for a wall), so Σ costs is `StandingWaveGardenField.dialSteps`; solutions arrive in
-// odometer order, so the keeper's strict improvements of (cost, changed) keep the lexicographically least value vector
-// among ties. Steps (clarification 4): `RingTurns.steps(from:to:sizes:wraps:)` on domain indices, variable by variable
+// research W4): `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)`, whose `CheapestSolution` over
+// `RingTurns.costRows(from:sizes:wraps:)` from the start indices (`wraps` true for a mode, false for a wall) makes
+// Σ costs `StandingWaveGardenField.dialSteps`; solutions arrive in odometer order, so the keeper's strict improvements
+// of (cost, changed) keep the lexicographically least value vector among ties. Steps (clarification 4): the step's
+// `RingTurns.steps(from:to:sizes:wraps:)` on domain indices, variable by variable
 // in `variables` order (a mode by its ring plan, +1 on a tie; a wall all +1 or all −1), each (index, delta) mapped to
 // the move of that dial (research W5). Every step is legal (a mode wraps, a wall step toward a target inside its list
 // never passes an end, walls never meet) and steps commute, so the puzzle accepts each one and the step count equals
@@ -39,7 +42,6 @@
 // solves. The contrast judgements are not counted as work. `contradictsFlag` (research W12) is the level's
 // `certifiedImpossible` on a solved or trivial result. A refusal of the shared search other than its budget refusal
 // gives `undecided(work: 0)` (research W13). Never traps; integers only; no clock, no random source.
-import VisualCoreMath
 import VisualCoreSimulation
 
 /// A refused solve request; nothing was computed.
@@ -193,22 +195,17 @@ public enum StandingWaveGardenSolver {
             startValues.append(startIndex)
             wraps.append(wrapsAround(variable))
         }
-        // Lengths agree, sizes are ≥ 1 and every start index lies in its domain, so the rows exist.
-        guard let costs = RingTurns.costRows(from: startValues, sizes: sizes, wraps: wraps) else {
-            throw .start("board")
-        }
-
-        var keeper: CheapestSolution = CheapestSolution(start: startValues, costs: costs)
+        // The shared search-and-keep step (R03-G11-02 adoption). Lengths agree, sizes are ≥ 1 and every start index
+        // lies in its domain, so the cost rows exist and the step does not answer nil.
         let variableCount: Int = variables.count
-        let outcome: ProductSearchOutcome
+        let found: CheapestDialOutcome?
         do {
-            outcome = try ProductSearch.run(
-                domainSizes: sizes, budget: budget, keepLimit: certificateLimit,
+            found = try CheapestDialSearch.run(
+                sizes: sizes, start: startValues, wraps: wraps, budget: budget, keepLimit: certificateLimit,
                 violated: { (prefix: [Int]) -> Int? in
                     if checkAtFullDepth && prefix.count < variableCount { return nil }
                     return StandingWaveGardenField.firstViolation(level, prefix: prefix)
-                },
-                onSolution: { (values: [Int]) -> Void in _ = keeper.record(values) })
+                })
         } catch {
             // Domains hold 2 … 93 values, at most 9 variables, and budget and keep limit are in range, so only a
             // budget the shared search refuses is expected here; any other refusal gives no verdict (never a trap).
@@ -217,14 +214,16 @@ public enum StandingWaveGardenSolver {
             default: return .undecided(work: 0)
             }
         }
+        guard let found else { throw .start("board") }
+        let outcome: ProductSearchOutcome = found.search
         if !outcome.finished { return .undecided(work: outcome.work) }
-        guard let best = keeper.best else {
+        guard let best = found.best else {
             return .unsolvable(work: outcome.work, certificate: outcome.refutation)
         }
         guard StandingWaveGardenField.firstViolation(level, prefix: best) == nil,
               let target = StandingWaveGardenField.setting(level, values: best),
               StandingWaveGardenField.physicalJudge(level, target) == .solved,
-              let steps = RingTurns.steps(from: startValues, to: best, sizes: sizes, wraps: wraps) else {
+              let steps = found.steps else {
             return .undecided(work: outcome.work)
         }
         var moves: [StandingWaveGardenPuzzle.Move] = []
@@ -233,10 +232,10 @@ public enum StandingWaveGardenSolver {
             moves.append(StandingWaveGardenPuzzle.Move(dial: variables[step.index], direction: step.delta))
         }
         let witness: GardenWitness = GardenWitness(
-            target: target, moves: moves, changedVariables: keeper.bestChanged,
+            target: target, moves: moves, changedVariables: found.bestChanged,
             solutionCount: outcome.solutionCount, work: outcome.work, contrast: contrast(level, target: target),
             certificate: outcome.refutation, contradictsFlag: level.certifiedImpossible)
-        return keeper.bestCost == 0 ? .trivial(witness) : .solved(witness)
+        return found.bestCost == 0 ? .trivial(witness) : .solved(witness)
     }
 
     // MARK: - Witness parts
