@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "NeonMosaicRouteCoreTests",
+    "--result-name",
+    "r03g1203-core-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing NeonMosaicRouteCoreTests --result-name r03g1203-core-26",
+  "elapsed_seconds": 175.619,
+  "exit_code": 0,
+  "finished": "2026-12-25T12:07:24+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.core-26.log",
+  "log_sha256": "914d4eba52bced393d2b923208381a86f4baf3f4ac5fc0fb4af7b75634bdba7b",
+  "name": "core-26",
+  "started": "2026-12-25T12:04:29+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "NeonMosaicRouteCoreTests",
+    "--result-name",
+    "r03g1203-core-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing NeonMosaicRouteCoreTests --result-name r03g1203-core-27",
+  "elapsed_seconds": 155.786,
+  "exit_code": 0,
+  "finished": "2026-12-25T12:07:04+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.core-27.log",
+  "log_sha256": "20b8f505d0e8c32573b7235796a4143a2845b3d9e38c24a06a8bea2adccdb7e7",
+  "name": "core-27",
+  "started": "2026-12-25T12:04:29+00:00",
+  "timed_out": false
+}
