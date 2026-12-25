@@ -264,8 +264,8 @@
 
 ## Phase 13: Close
 
-- [ ] T-R03G1003-035 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then the catalog
-  check last (`--name catalog`), seal and record.
+- [X] T-R03G1003-035 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then the catalog
+  check last (`--name catalog`), seal and record. — Verified 2026-12-25: /speckit-converge round 1 appended nothing (0 findings); catalog exit 0 (.autonomy/migration/checks/R03-G10-03.catalog.json); record after the completed ci run
 
 ## Dependencies
 
