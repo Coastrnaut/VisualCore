@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "StandingWaveGardenSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter StandingWaveGardenSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 174.165,
+  "exit_code": 0,
+  "finished": "2026-12-25T07:06:35+00:00",
+  "gate": "R03-G10-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-04.compile-time-r2.log",
+  "log_sha256": "9732df6feeddf55d8af997f6cacf0a4471de495c9934862d16890969da09c610",
+  "name": "compile-time-r2",
+  "started": "2026-12-25T07:03:41+00:00",
+  "timed_out": false
+}
