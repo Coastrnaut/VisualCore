@@ -132,8 +132,8 @@
   Packages/ExperiencesRound03/PhotonOrchard`, confirm the CI round-three group filter names `PhotonOrchard` (group
   c), run the CI mirror of that group (`--name ci-mirror-c`, under 540 s), and `--name api -- python3
   scripts/check_public_api.py` (no baseline change). — Verified 2026-12-25: documented-api exit=0, CI filter group c names PhotonOrchard, ci-mirror-c exit=0 (PhotonOrchard 110 tests), api exit=0 (no baseline change)
-- [ ] T-R03G1702-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
-  their own in three parts (`script-tests-a/b/c`).
+- [X] T-R03G1702-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
+  their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit=0; script-tests-a, -b, -c exit=0 (run alone)
 - [X] T-R03G1702-011 Docs: the Photon Orchard solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning and the R03-G17 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: testing doc lesson, research §Tuning and the README R03-G17 row written; docs exit=0
 - [ ] T-R03G1702-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
