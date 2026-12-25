@@ -98,8 +98,8 @@
   part (agent D), working from the loaded resource (bands 1 … 4 also compiled once per process): 100 entries, 20 per
   band, ids `io-001` … `io-100`, world and tier (SC-R03G1503-001); every witness verifies with
   `InterferenceOrchardReplay.verify` and its `actions(for:in:)` applied to an `InterferenceOrchardPlay` (`apply(_:)`,
-  ending with `.commit(tick:)`) give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the
-  standard seed (FR-R03G1503-011). Check: `--name host-core`.
+  ending with `.commit(tick:)`) give `solved` with moveCount = turns.count ≤ budget ≤ 60; palette and variety equal
+  `planCurriculum` for the standard seed (FR-R03G1503-011). Check: `--name host-core`.
 - [ ] T-R03G1503-007 [US1] Write `IO/Core/InterferenceOrchardCurriculum.swift`, part 1 (agent D): `OrchardIdea`,
   `OrchardRecipe`, `OrchardBandShape`, `OrchardCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2,
   `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `interference-orchard`, seed
