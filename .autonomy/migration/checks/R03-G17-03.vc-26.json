@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--action",
+    "test",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--only-testing",
+    "VisualCoreMathTests/LatticeSymmetryTests",
+    "--result-name",
+    "r03g1703-vc-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --action test --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --only-testing VisualCoreMathTests/LatticeSymmetryTests --result-name r03g1703-vc-26",
+  "elapsed_seconds": 33.648,
+  "exit_code": 0,
+  "finished": "2026-12-25T21:48:42+00:00",
+  "gate": "R03-G17-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-03.vc-26.log",
+  "log_sha256": "0d4221d05ab0ea5238eaa6433d573c2ead89f83a72cea6716ffb64d2d052bb1e",
+  "name": "vc-26",
+  "started": "2026-12-25T21:48:09+00:00",
+  "timed_out": false
+}

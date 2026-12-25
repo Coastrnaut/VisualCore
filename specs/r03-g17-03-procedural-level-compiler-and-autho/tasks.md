@@ -459,16 +459,16 @@
 
 ## Phase 11: Platforms
 
-- [ ] T-R03G1703-034 Run the Photon Orchard package tests on both runtimes in parallel; the loaded digest equals the
+- [X] T-R03G1703-034 Run the Photon Orchard package tests on both runtimes in parallel; the loaded digest equals the
   pin on both. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardCoreTests
-  --result-name r03g1703-core-27`; `--name core-26` (`sim-26.5`, `r03g1703-core-26`). Refs: SC-R03G1703-004, -008.
-- [ ] T-R03G1703-035 Run the lift's tests on both runtimes in parallel (plan keeps them; precedent R03-G14-03).
+  --result-name r03g1703-core-27`; `--name core-26` (`sim-26.5`, `r03g1703-core-26`). Refs: SC-R03G1703-004, -008. — Verified 2026-12-25: core-27 and core-26 exit=0, PhotonOrchardCoreTests 159 tests in 10 suites each; the loaded resource's digest equals the pin
+- [X] T-R03G1703-035 Run the lift's tests on both runtimes in parallel (plan keeps them; precedent R03-G14-03).
   Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme
   VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/LatticeSymmetryTests
   --result-name r03g1703-vc-27`; `--name vc-26` (`sim-26.5`, `r03g1703-vc-26`). The pair stays parallel; before the
   tick, confirm a non-zero `LatticeSymmetryTests` count in each run's xcresult or log (a filter that matched no test
-  also exits 0; analyze F15). Refs: FR-R03G1703-013, SC-R03G1703-008.
+  also exits 0; analyze F15). Refs: FR-R03G1703-013, SC-R03G1703-008. — Verified 2026-12-25: vc-27 and vc-26 exit=0, each log shows 13 LatticeSymmetryTests tests in 1 suite (non-zero count, analyze F15)
 
 ## Phase 12: CI
 
