@@ -243,8 +243,8 @@
 
 ## Phase 10: CI
 
-- [ ] T-R03G1203-029 (lead) `--name ci-mirror-c` (group c already names `NeonMosaicRoute`; no workflow change; split
-  into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`.
+- [X] T-R03G1203-029 (lead) `--name ci-mirror-c` (group c already names `NeonMosaicRoute`; no workflow change; split
+  into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`. — Verified 2026-12-25: ci-mirror-c exit 0 (21 bundles, NeonMosaicRoute 151 tests, 64 s), baseline-host exit 0 (VisualCoreMath 473, VisualCoreSimulation 689: +7 and +8), manifests exit 0 for all 9 (manifests-<game>)
 - [ ] T-R03G1203-030 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded.
 

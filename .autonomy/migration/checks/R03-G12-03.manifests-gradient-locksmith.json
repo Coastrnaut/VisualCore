@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g06.gradient-locksmith"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith",
+  "elapsed_seconds": 0.073,
+  "exit_code": 0,
+  "finished": "2026-12-25T12:19:45+00:00",
+  "gate": "R03-G12-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-03.manifests-gradient-locksmith.log",
+  "log_sha256": "71fecb27c00acccc9958ac7c703f789572894d25e73981f41eeac201bc4911fb",
+  "name": "manifests-gradient-locksmith",
+  "started": "2026-12-25T12:19:44+00:00",
+  "timed_out": false
+}
