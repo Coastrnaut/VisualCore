@@ -51,8 +51,8 @@
 - [ ] T-R03G1802-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverSolverTests.swift`, with one internal
   `WeaveSolverFixtures` (the `sf-*` and counterexample levels; a plain enumeration `plainCount(_:)` over every
-  placement of `domainSizes` judged with `WeaverFixtures.plainJudge` only, on small levels — at most 65,536
-  placements; the independent breadth-first depth from `WeaverFixtures.plainDepths`) that the replay tests reuse:
+  placement of `domainSizes` counting the full vectors whose `state(_:values:)` exists with no source on a rock,
+  all cells distinct and `WeaverFixtures.plainJudge` equal to `woven`, on small levels — at most 65,536 placements; the independent breadth-first depth from `WeaverFixtures.plainDepths`) that the replay tests reuse:
   - `isBoard` accepts the start, the target and every state of `plainReachable` on fx-small, and refuses a wrong list
     length, a cell outside the lattice, a cell on a rock, two sources on one cell, phase −1 or 12, a moved anchored
     source and a turned locked phase;
@@ -163,3 +163,22 @@ Coverage:
 | SC-R03G1802-001 … 003, 008 | 003, 004, 009 |
 | SC-R03G1802-004, 005 | 005, 006 |
 | SC-R03G1802-006, 007 | 007, 008 |
+
+## Analyze amendments (2026-12-25)
+
+- **U4 (MEDIUM, resolved):** `WeaverFixtures.plainJudge` judges targets and forbidden cells only, not constraint 0 (a
+  source on a rock or two sources on one cell); T-R03G1802-003's plain count now also requires a legal placement.
+- **U5 (MEDIUM, resolved):** `WavefrontWeaverField.sourceID` returns `String?`; the contract now says
+  `actions(for:in:)` gives an empty list for an unknown source (never on a board), so `verify` is false.
+- **A2 (LOW, resolved):** the contract now states that a `WeaveMove.turn(DialTurn)` maps to the action's source by
+  `DialTurn.control` (the source index) and to its direction by `DialTurn.direction`.
+- **S1 (stale assumption, verify at the first host run):** the budget boundary (fx-small `undecided` at 479, `solved`
+  at 480) and the 227 states assume `PuzzleShortestPath`'s `explored` counts the discovered states, the start
+  included, as in R03-G12-02.
+- **S2 (stale assumption, verify at the first host run):** the 20 seeded levels were drawn by the model without the
+  Swift loader; agent A builds each through `WavefrontWeaverLevel`'s initializer, and a refused level is investigated
+  and replaced from the model with seed 1802, never skipped silently.
+- **S3 (stale assumption, measure in T-R03G1802-011):** the ≈ 40 bytes per discovered state is arithmetic only.
+- Checked against the committed code: no public-name collision for `Weave*` or `WavefrontWeaverSolver`/`Replay`; CI
+  round-three group c already filters `WavefrontWeaver`; the shared signatures match the plan. No blocker;
+  constitution principles I–XIII pass; requirement coverage 100%.

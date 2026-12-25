@@ -61,6 +61,9 @@ public enum WavefrontWeaverReplay {
 - `solve`: budget, then board, both before work; enumeration, then the walk (spec clarifications 1 … 6).
 - `actions(for:in:)`: move i (1 … n) → `.move(source: sourceID, axis: axis.rawValue, tick: i)` or
   `.turn(source: sourceID, direction: ±1, tick: i)`; then `.commit(tick: n + 1)`.
+  A `.turn(DialTurn)` move takes its source from `DialTurn.control` (the source index) and its direction from
+  `DialTurn.direction`; the source id is `WavefrontWeaverField.sourceID(level, source:)`, and an unknown source (never
+  on a board) gives an empty list, so `verify` is false.
 - `verify`: the target is a board; `PuzzleReplay.replayed` of the moves from the level's start reaches it;
   `physicalJudge` of it is `woven`; the move count equals `moves.count`; the play over `actions(for:in:)` accepts every
   move and its commit is `solved` (so a witness over the budget or on a flagged level is false).
