@@ -2,7 +2,9 @@
 
 Every public declaration has `///` documentation giving its range, cost and determinism. Errors use typed throws or
 `Result`; no `catch let … as` pattern on a typed-throws call. Lines at most 120 characters. Everything here is a
-proposal until built; names of internal helpers may change, public names may not without an analyze note. Model
+proposal until built; names of internal helpers may change, public names may not without an analyze note. The game
+module `ColorVaultsCore` is outside the VisualCore API baseline (as `InterferenceOrchardCore`), so these public
+declarations change no baseline; `documented-api` checks their `///` docs. Model
 files: `InterferenceOrchardCompiler.swift`, `InterferenceOrchardCurriculum.swift`,
 `InterferenceOrchardCurriculum+Authored.swift`, `InterferenceOrchardProbeTests.swift` and their tests (R03-G15-03).
 
@@ -91,24 +93,29 @@ lead from the probe), `shapeProblem`, `recipeProblem`, `digestLine`, `world(of:)
 `VaultCurriculumManifest.standardAuthored` lives in `ColorVaultsCurriculum+Authored.swift` (agent B), written from the
 spec's table with explicit types and plain initializer calls (no nested-closure literals).
 
-Manifest checks in order: id slug of 1 … 64; `CurriculumManifestCheck.validate` with 5 shapes and 10 recipes; per
-shape the first field out of range as reason (name, chambers, turnable, widths, targets, mostTargets, moves, slack,
-attempts); per recipe: the level at `start` (id "cv-key", budget 60; reason the level's reason code, for example
-"r3-g16.startSolved"), `target` not a board of that level ("target"), a target that `physicalJudge` does not solve
-on the built level ("target"), a pinned gate whose start differs from its target ("pinned"), start equal to target
-("start"), slack ("slack"), note ("note"). The twin test is not a manifest check: it runs in the compiler's authored
-check (`.recipe(index:reason: "twin")`), so a counterexample manifest can be built and compiled.
+Manifest checks in order: id slug of 1 … 64; `CurriculumManifestCheck.validate` with 5 shapes and 10 recipes; per shape
+the first field out of range as reason (name, chambers, turnable, widths, targets, mostTargets, moves, slack, attempts);
+per recipe: the level at `start` (id "cv-key", budget 60; reason the level's reason code, for example
+"r3-g16.startSolved"); `target` of another length than the level's chambers, an entry outside 0 … 11 or entry 0 not 0
+("target"; deliberately not `isBoard`, which would refuse a pinned mismatch as "target" and leave "pinned" unreachable,
+as `InterferenceOrchardCurriculum.recipeProblem`); a target that `physicalJudge` does not solve on the built level
+("target"); a pinned gate whose start differs from its target ("pinned"); start equal to target ("start"); slack
+("slack"); idea nil ("idea"); note nil, empty or over 80 characters ("note"). The "start" check is unreachable for a
+recipe whose target solves: such a start solves too, so the level refuses it first with "r3-g16.startSolved" (the tests
+expect that code, as `InterferenceOrchardCurriculumTests` does for r3-g15). The twin test is not a manifest check: it
+runs in the compiler's authored check (`.recipe(index:reason: "twin")`), so a counterexample manifest can be built and
+compiled.
 
-Stored form: spec clarify Q4. Digest line: `<final level fingerprint> <moveCount> <target.line>` over id
-"color-vaults". Decode refusals, in order (`decodeCatalog`): unreadable bytes or a missing schema → `resource`;
-schema other than 1 → `schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`; per entry a level
-that `ColorVaultsLevel.decode` refuses, an unknown idea, a row that is not [gate id of a turnable gate
+Stored form: spec clarify Q4. Digest line: `<final level fingerprint> <moveCount> <target.line>` over id "color-vaults".
+Decode refusals, in order (`decodeCatalog`): unreadable bytes or a missing schema → `resource`; schema other than 1 →
+`schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`; per entry a level that
+`ColorVaultsLevel.decode` refuses, an unknown idea, a row that is not [gate id of a turnable gate
 (`ColorVaultsField.control(_:id:)` not pinned), ±1], a move count other than the rows' count, a target that is not a
-board (`ColorVaultsPuzzle.isBoard`), a contrast reason other than the `canonicalText` of the failing `physicalJudge`
-of the turned target, a witness that `ColorVaultsReplay.verify` refuses, a slot outside 0 ..< 20, a negative attempt
-or repair count, a world other than index / 10 + 1 or a tier other than the world → `resource`; an entry count other
-than 100, an index other than the position or a band other than index / 20 → `resource`; a stored digest that differs
-→ `digest`.
+board (`ColorVaultsPuzzle(level:).isBoard(_:)`, an instance method), a contrast reason other than the `canonicalText` of
+the failing `physicalJudge` of the turned target, a witness that `ColorVaultsReplay.verify` refuses, a slot outside
+0 ..< 20, a negative attempt or repair count, a world other than index / 10 + 1 or a tier other than the world →
+`resource`; an entry count other than 100, an index other than the position or a band other than index / 20 →
+`resource`; a stored digest that differs → `digest`.
 
 ## ColorVaultsCompiler.swift (agent A)
 
@@ -149,9 +156,9 @@ Rules:
   equal to `ColorVaultsField.hues` and `lit` on every built level of the fixtures, the catalog and the probe drafts.
 - `twin` is `CurriculumIdeas.firstTwin` over the turnable settings in the solver's entry order (pinned gates at their
   target), key `shown(…).dropFirst()`; nil when the target has no twin or the recipe is malformed (lengths differ).
-- `generate` follows clarify Q2's draw order and returns the draft with `start = target` and the shape's slack (the
-  start is drawn after the repair), or the first rejection: `twin`, `dark`, `crowded`; `invalidLevel` only for a
-  shape the manifest check would refuse (turnable above chambers − 1).
+- `generate` follows clarify Q2's draw order (the single source; not restated here) and returns the draft with
+  `start = target` and the shape's slack (the start is drawn after the repair), or the first rejection: `twin`, `dark`,
+  `crowded`; `invalidLevel` only for a shape the manifest check would refuse (turnable above chambers − 1).
 - `screen` (research D3): the first turnable setting other than the target, in the solver's entry order, whose level
   the initializer refuses with `startSolved`; nil when none. The probe calls it only after the target check
   (`targetFails`, `invalidLevel`), so a nil from a malformed recipe never settles it.
@@ -173,7 +180,9 @@ Rules:
   rounds (target fails: `targetFails`; a second solving setting: `ambiguous`), acceptance with moves 1 … 24 and the
   recipe's slack, the idea check against its band, the seen check; refused with `recipe(index:reason:)`; never
   checked against the band shape.
-- `geometryKey` (clarify Q3; research D5): least fingerprint over the as-drawn and hue-reflected canonical trees.
+- `geometryKey` (clarify Q3; research D5): least fingerprint over the as-drawn and hue-reflected canonical trees; a
+  gate of width 0 keys filter start 0 in both images after the transform. `CanonicalJSON.leastFingerprint` returns
+  `String?`; it is unwrapped with `?? CanonicalJSON.fingerprint(image 0)` (never nil for 2 images; no force unwrap).
 - Assembly as in R03-G15-03: `CurriculumBandAssembly.assemble` per band, `finalEntries` with ids
   `CurriculumText.levelID(prefix: "cv", index:)`, budget moves + slack, world, tier, palette and variety
   (`LevelVarietyPlanner.planCurriculum`, scope "r03-g16"; proposal: palettes "prism", "amber", "glacier", "orchid",
@@ -202,12 +211,17 @@ Rules:
   generation determinism; `twin`, `dark` and `crowded`; `repair`'s nil paths; `accept`'s checks; `ideas` for one
   level per idea.
 - `ColorVaultsCurriculumTests` (agent B): 100 levels in band order; witnesses verify within budget and replay through
-  the public play with a commit; certificates re-check to 1 and brute force and `certify` agree on all 100;
-  fingerprints and keys distinct; authored first with ideas, notes, moves, work and certificates of the spec;
-  ideas in order; moves non-decreasing per band and medians strictly rising; world and tier; digest pinned ("RECORD"
-  first) and the two authored digest lines of the model; resource equals a fresh compile (each band one case, one
-  slot per band through `compileSlot`); another seed changes generated levels only (band 1 only); seeds 0 and
-  `UInt64.max`; at least 6 manifest refusals; one exhausted band; authored cx-still refused `twin`; decode refusals
-  (each of clarify Q4's, entry count, position and band included); authored 6 hue-rotated, hue-reflected, relabelled
-  and all three refused as `duplicate` (SC-R03G1603-003).
+  the public play with a commit; certificates re-check to 1 and brute force and `certify` agree on all 100 (brute force:
+  `VaultSolverFixtures.brute` over the plain judgement `VaultFixtures.plainJudge` finds exactly the stored target, which
+  `physicalJudge` solves; `certify`: uniqueness `.goal`, `FairnessBudget(maxLength: 24)`, `.valid`, one solved state,
+  shortest equal to the stored move count); fingerprints and keys distinct; authored first with ideas, notes, moves,
+  work and certificates of the spec; ideas in order; moves non-decreasing per band and medians strictly rising; world
+  and tier; digest pinned ("RECORD" first, through a non-failing path that prints `PROBE curriculum-digest <value>`, not
+  `VaultFixtures.checkPin`, which fails on "RECORD") and the two authored digest lines of the model; resource equals a
+  fresh compile (each band one case, one slot per band through `compileSlot`); another seed changes generated levels
+  only (band 1 only); seeds 0 and `UInt64.max`; at least 6 manifest refusals; one exhausted band; authored cx-still
+  refused `twin`; decode refusals (each of clarify Q4's, entry count, position and band included); authored 6
+  hue-rotated, hue-reflected, relabelled and all three: `geometryKey` and "cv-key" `fingerprint` equalities checked
+  directly, and each copy refused `duplicate` by `checkAuthored` with a seen set holding authored 6's keys
+  (`seenKeys(of:)`) (SC-R03G1603-003).
 - `ColorVaultsProbeTests` (lead): research §Tuning; the write switch `VC_WRITE_CURRICULUM`.

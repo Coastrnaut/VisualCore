@@ -111,7 +111,8 @@ certificate; this feature adds no rule and no second search.
     resource.
   - **Rejected:** compiling at launch (cheap here, but the catalog must be the verified, digest-pinned one on every
     device, as in every earlier curriculum); levels as Swift literals (slow type checking on CI).
-- Q: How is a level generated? → A: From a hidden target setting, in this order, within the "Band shapes" table:
+- Q: How is a level generated? → A: From a hidden target setting, in this order, within the "Band shapes" table
+  (a summary; the exact draws are clarify Q2's draw order, the single source of the draw order):
   1. **Shape:** the chamber count n is drawn from the band's range. Chamber k (1 … n − 1, in order) hangs inside a
      chamber drawn from the earlier chambers, in index order, that lie at depth 2 or less and hold fewer than 3
      chambers. The band fixes the turnable count m; the turnable gates are a Fisher–Yates prefix of length m of the
@@ -269,9 +270,12 @@ and `resourceData`; `CanonicalJSON.fingerprint` (sorted keys, unescaped slashes,
   (0 for width 0), filter width, target (−1, 12 or a hue)], "inner": the child nodes} rooted at chamber 0 ([0, 0, 0,
   0, −1]), every hue relative to the source.
   - As drawn: a filter start a gives a − source and a hue target t gives t − source (mod 12). Reflected: the shift δ
-    gives −δ, the filter start a of width w gives −(a − source) − w + 1 and a hue target t gives −(t − source) (mod
-    12); dark and none stay 12 and −1. A node's children are sorted ascending by their `CanonicalJSON.fingerprint`,
-    which removes the sibling order. The start, budget, slack, id, idea and note are not keyed.
+    gives −δ, the filter start a of width w gives −(a − source) − w + 1 and a hue target t gives −(t − source) (mod 12);
+    dark and none stay 12 and −1. A gate of width 0 keys filter start 0 in both images, after the transform (clear glass
+    has no arc to move). `leastFingerprint` returns `String?` (nil only for no images); with 2 images `geometryKey`
+    unwraps it with `?? CanonicalJSON.fingerprint(image 0)`, as Interference Orchard's. A node's children are sorted
+    ascending by their `CanonicalJSON.fingerprint`, which removes the sibling order. The start, budget, slack, id, idea
+    and note are not keyed.
   - The duplicate check compares the key and the fingerprint of the level rebuilt with id "cv-key" and budget 60
     (`ColorVaultsLevel.fingerprint`), as the model's `keyfp` does; the final fingerprints differ by id alone. Each
     band's seen set starts with its authored keys and fingerprints; `joinBands` refuses a key repeated across bands.
@@ -294,7 +298,7 @@ and `resourceData`; `CanonicalJSON.fingerprint` (sorted keys, unescaped slashes,
     `schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`; then per entry a level that
     `ColorVaultsLevel.decode` refuses, an unknown idea, a row that does not name a turnable gate
     (`ColorVaultsField.control(_:id:)` on a gate not pinned) with direction ±1, a move count other than the rows'
-    count, a target that is not a board (`ColorVaultsPuzzle.isBoard`), a contrast whose reason is not the
+    count, a target that is not a board (`ColorVaultsPuzzle(level:).isBoard(_:)`), a contrast whose reason is not the
     `canonicalText` of the failing `physicalJudge` of the turned target, a witness that `ColorVaultsReplay.verify`
     refuses (counterexample 2's budget; counterexample 3's flag), a slot outside 0 ..< 20, a negative attempt or
     repair count, a world other than index / 10 + 1 or a tier other than the world → `resource`; added to that
@@ -536,8 +540,12 @@ the rejection counts.
   that `ColorVaultsReplay.verify` accepts.
 - **FR-R03G1603-006**: Every catalog level MUST have exactly one solving setting in the whole space, proven by the
   solver's refutation certificate, which `ColorVaultsReplay.verifyCertificate` re-checks to a count of 1;
-  `PuzzleValidator.certify` and a brute force with the public physical judgement (`ColorVaultsField.physicalJudge`)
-  MUST agree on every level (at most 12³ = 1,728 settings each).
+  `PuzzleValidator.certify` and a brute force MUST agree on every level: the brute force is
+  `VaultSolverFixtures.brute`, which judges every setting (at most 12³ = 1,728) with the independent plain judgement
+  `VaultFixtures.plainJudge` and must find exactly one solving setting, equal to the solver's target, which the public
+  `ColorVaultsField.physicalJudge` also judges `solved`; `certify` (a `PuzzleLevel` with uniqueness `.goal` and
+  `FairnessBudget(maxLength: 24)`) must be `.valid` with one solved state and a shortest length equal to the solver's
+  move count.
 - **FR-R03G1603-007**: No two catalog levels MAY share a geometry key or the fingerprint of their level rebuilt with
   id "cv-key" and budget 60 (clarification 5, clarify Q3).
 - **FR-R03G1603-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
@@ -611,7 +619,9 @@ or from shift 0 by −1 (replayed from the level's start); `nest` by a target on
 chamber of a turnable gate; `pinned` by a pinned gate; `pair` by 2 or more turnable gates; `shade` by a dark target;
 `clash` by a contrast whose judgement lists a clashing wall; `leak` by a contrast whose judgement lists a leaking dark
 target; `trio` by 3 turnable gates; `crowd` by 6 or more targets. An idea is introduced at the first level of the band
-whose authored levels carry its tag (the band's 2 authored levels introduce its ideas together). Every idea a band's
+whose authored levels carry its tag (the band's 2 authored levels introduce its ideas together). Bands are numbered
+1 … 5 in prose; every band index in code, the stored `band` field and the introduction indices are 0 … 4 (band 1 is
+index 0). Every idea a band's
 shape can produce is introduced by that band's authored levels or earlier ones, except the two contrast ideas (a
 clash from band 1, a leak from band 3) and `crowd` (band 4 can reach 6 targets after repairs), which are rejected as
 `untaught` before their band.
@@ -620,9 +630,10 @@ clash from band 1, a leak from band 3) and `crowd` (band 4 can reach 6 targets a
 
 - **Manifest:** `id` (lowercase slug, "color-vaults"), `seed` (UInt64; the standard manifest uses
   0x0000cbccb57a181b), `bands` (5 entries), `authored` (10 recipes).
-- **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), chamber, filter-width, target and
-  most-target ranges, the turnable count, whether dark targets are allowed, allowed ideas, `moves` (a range within
-  1 … 24) and `slack` (0 … 10); the values are the table above.
+- **Band:** the fields of `VaultBandShape` (contracts/curriculum.md): `name`, `chambers`, `turnable`, `widths`,
+  `targets`, `mostTargets`, `dark`, `moves` (a range within 1 … 24), `slack` (0 … 10), `ideas` and `attempts`
+  (1 … 10,000); the values are the table above. The level count per band (20) and the authored count per band (2)
+  are manifest constants (`perBand`, `authoredPerBand`), not band fields.
 - **Authored level:** a fixed recipe (parents, source, filter starts and widths, pinned gates, hidden target shifts,
   chamber targets, start shifts, slack), an `idea` tag and a `note`.
 - **Catalog entry** (clarify Q4): `attempt`, `authored`, `band`, `contrast` ({reason, turn}), `idea` and `note`
@@ -674,11 +685,13 @@ Impossible states, each refused or never produced:
 - **SC-R03G1603-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
 - **SC-R03G1603-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
-  count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on all 100 levels.
+  count of 1; `PuzzleValidator.certify` and the brute force of FR-R03G1603-006 (`VaultSolverFixtures.brute` with the
+  plain judgement, `physicalJudge` solving the target) agree on all 100 levels.
 - **SC-R03G1603-003**: 0 duplicate "cv-key" fingerprints and 0 duplicate geometry keys among the 100 levels; a
   hue-rotated copy, a hue-reflected copy, a copy with its chambers relabelled and a copy with all three of a catalog
   level are each refused as duplicates (model: authored 6 and its four copies have five fingerprints, one key, one
-  solution each and 8 moves each).
+  solution each and 8 moves each). Tests: the `geometryKey` and "cv-key" `fingerprint` equalities directly, and
+  `checkAuthored` with a seen set holding authored 6's keys (`seenKeys(of:)`) refuses each copy `duplicate`.
 - **SC-R03G1603-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
 - **SC-R03G1603-005**: The first 2 levels of each band are its authored levels in order; 0 levels use an idea before

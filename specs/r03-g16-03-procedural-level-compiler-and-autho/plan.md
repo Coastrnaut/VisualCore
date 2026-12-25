@@ -134,6 +134,7 @@ accept: physicalJudge(target) == .solved? (targetFails) → ColorVaultsSolver.so
           replays: ColorVaultsReplay.verify on the level rebuilt with budget moves + slack, flag kept)
 ```
 
+The sketch names the steps only; the draws and their order are spec clarify Q2's (the single source).
 The screen walks the turnable settings in the solver's entry order (the first turnable gate outermost, shifts 0 … 11
 ascending, the target skipped) and stops at the first setting whose level the initializer refuses with
 `startSolved`, i.e. the first one `ColorVaultsField.physicalJudge` solves. It only steers the repair: a level is
@@ -255,21 +256,25 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `baseline` | `git diff --exit-code --stat 8501d00bf -- Packages/ExperiencesRound03/ColorVaults/Core` (before agents install) |
 | `probe` | `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsProbeTests` |
 | `resource-write` | `VC_WRITE_CURRICULUM=1 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsProbeTests` |
+| `host-bootstrap` | diagnostic only, never sealing: `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCoreTests --skip ColorVaultsCurriculumTests` (the suite that reads the resource) with the bootstrap `{}` resource |
 | `host-core`, `host-core-r2` | `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCoreTests` |
 | `api` | `python3 scripts/check_public_api.py` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Core` |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2` (then `sim-26.5`) `--action test --only-testing ColorVaultsCoreTests --result-name r03g1603-core-27` (`-26`) |
 | `ci-mirror-c` | `swift test --package-path Packages/ExperiencesRound03 --filter` with group c's filter from `ci.yml` (`'PhasePrism\|PolarWaveglass\|…\|ColorVaults\|…\|GeodeLocksmith'`) |
-| `round03-curricula` | `swift test --package-path Packages/ExperiencesRound03 --filter 'Curriculum'` (earlier digests unchanged) |
-| `type-check-scan` | the new files with `-warn-long-expression-type-checking=100` |
+| `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged) |
+| `type-check-scan` | `swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` (no warning in a new file) |
 | `reference-1`, `reference-2` | the reference regression in two chunks (`release_check.py --only …`) |
 | `script-tests-a`, `-b`, `-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'` (alone) |
 | `docs` | `python3 scripts/validate_docs.py` |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, before seal and record) |
 
-- **CI group c:** ColorVaults stays in `round03-host-tests` group c. The `ci-mirror-c` check measures the local
-  mirror; if it nears 540 s, ColorVaults moves to group d with a dated `ci.yml` comment, as R03-G14-03 and R03-G15-03
-  did (not expected: the model compiles the whole catalog in under a second).
+- **CI group c:** ColorVaults is in `round03-host-tests` group c, whose local mirror already took 403 s at R03-G16-02
+  (`.autonomy/migration/checks/R03-G16-02.ci-mirror-c.json`), against the 540 s limit. The new ColorVaults tests are
+  budgeted under 100 s in all (the sum of the new suites' times in `host-core`), so a move to group d is likely.
+  Procedure, as R03-G14-03 and R03-G15-03: run `ci-mirror-c`; if it exceeds about 450 s (or the new suites exceed
+  100 s), move `ColorVaults` from group c's filter to group d's in `.github/workflows/ci.yml` with a dated comment
+  naming the measured seconds, then record `ci-mirror-d` (group d's filter) and `ci-mirror-c-r2`, each under 540 s.
 - **Fixtures:** recipes in code; the standard seed; a test-only small manifest for refusals and exhaustion; the three
   spec counterexamples are the committed levels `r03-g16-cx-still` (`VaultSolverFixtures.cxStill`), `r03-g16-deep`
   (`VaultFixtures.deep`) and `r03-g16-cx-flag` (`VaultSolverFixtures.cxFlag`), plus their recipe forms (cx-still
@@ -280,12 +285,15 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
   initializer calls with typed array literals (no nested-closure literals: CI type-check rule); expected numbers come
   from the spec's model tables; generated expectations are read from the stored resource, never re-derived from the
   model.
-- **References:** the solver and an independent certificate re-check on all 100 levels; `PuzzleValidator.certify` and
-  an in-test brute force (`VaultSolverFixtures.brute`, `physicalJudge` over every setting, at most 1,728) on all 100
-  levels; the screen against the solver's count; resource byte equality with a fresh compile (each band in one case
-  through `compileBand`, one generated slot per band through `compileSlot`).
+- **References:** the solver and an independent certificate re-check on all 100 levels; `PuzzleValidator.certify`
+  (uniqueness `.goal`, `FairnessBudget(maxLength: 24)`: `.valid`, one solved state, shortest = the solver's moves) and
+  an in-test brute force (`VaultSolverFixtures.brute`, the independent plain judgement `VaultFixtures.plainJudge` over
+  every setting, at most 1,728; exactly the target, which `physicalJudge` also solves) on all 100 levels; the screen
+  against the solver's count; resource byte equality with a fresh compile (each band in one case through `compileBand`,
+  one generated slot per band through `compileSlot`).
 - **Resource bootstrap:** until the first compile the resource holds `{}` in the working tree only; the
-  `Package.swift` entry is committed together with the generated file.
+  `Package.swift` entry is committed together with the generated file, in one commit with the sources and tests of
+  T-005 … T-025 (as 8e5e58387 for R03-G15-03); nothing is pushed in between.
 - **Simulator matrix:** `sim-27.2` and `sim-26.5` by runtime name, package tests only (`ColorVaultsCoreTests`).
 - **Device automation prepared but disabled:** none for this feature (pure logic; Rule 5 and constitution V). No
   `VC_RUN_AUDITS`, no device destination, nothing to enable after ImplementationLock-100.

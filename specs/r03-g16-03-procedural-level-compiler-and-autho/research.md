@@ -20,15 +20,11 @@ Swift figures are recorded in §Tuning after the probe test runs.
 
 ## D2 — The generator
 
-As spec clarification 2 and clarify Q2, every draw through `SeededRandom.int(_:)` in this order: n; parents from the
-open chambers (index order, depth ≤ 2, fewer than 3 inner chambers); the turnable gates as a Fisher–Yates prefix of
-[1 … n − 1] (position i swapped with `int(i … n − 2)`), both lists sorted; the source; per gate its width, then its
-start for a width above 0 (else 0); per gate its target shift from the clash-free shifts ascending; the twin test (no
-draw); the first target from the lit inner chambers; the pool (other lit chambers, and dark ones where allowed)
-ascending, `remove(at: int(…))` per further target; then (in the candidate step) the repair offset `int(0 … n − 2)`,
-n′ `int(moves)` and the shared start draw. Model effects (spec grounding): the twin test rejects 5, 7, 28, 61 and 81
-drafts per 40, 40, 40, 40 and 20 acceptances; `dark` and `crowded` are rare (crowded 3 in band 2); without a twin the
-aimed repair always succeeds where dark targets are allowed (`ambiguous` never occurred).
+Every draw through `SeededRandom.int(_:)` in the draw order of spec clarify Q2, the single source of the draw order (not
+restated here): the tree, turnable gates, source, filters, clash-free target, twin test, targets, then in the candidate
+step the repair offset, n′ and the shared start draw. Model effects (spec grounding): the twin test rejects 5, 7, 28, 61
+and 81 drafts per 40, 40, 40, 40 and 20 acceptances; `dark` and `crowded` are rare (crowded 3 in band 2); without a twin
+the aimed repair always succeeds where dark targets are allowed (`ambiguous` never occurred).
 
 ## D3 — The screen as the repair probe
 
@@ -67,11 +63,13 @@ aimed repair always succeeds where dark targets are allowed (`ambiguous` never o
 
 As spec clarify Q3: `CanonicalJSON.leastFingerprint` over 2 images (as drawn and hue-reflected) of the canonical tree,
 each node `{"gate": [pinned 0/1, target shift, filter start (0 for width 0), width, target], "inner": [children]}`,
-rooted at chamber 0 with `[0, 0, 0, 0, −1]`, hues relative to the source; reflected: shift −δ, start −(a − source) −
-w + 1, hue target −(t − source), all mod 12; dark 12 and none −1 unchanged; children sorted ascending by their
-`CanonicalJSON.fingerprint`. Exact because the rules read hues only through differences (rotation) and the reflection
-maps every arc onto the reflected arc; relabelling keeps the tree. The model's key values differ from Swift's (its
-own text); only the equalities carry over (100 distinct keys; authored 6 and its four copies share one key).
+rooted at chamber 0 with `[0, 0, 0, 0, −1]`, hues relative to the source; reflected: shift −δ, start −(a − source) − w +
+1, hue target −(t − source), all mod 12; a gate of width 0 keys start 0 in both images after the transform; dark 12 and
+none −1 unchanged; children sorted ascending by their `CanonicalJSON.fingerprint`. `leastFingerprint` returns `String?`;
+`geometryKey` unwraps it with `?? CanonicalJSON.fingerprint(image 0)` (never nil for 2 images), as Interference
+Orchard's. Exact because the rules read hues only through differences (rotation) and the reflection maps every arc onto
+the reflected arc; relabelling keeps the tree. The model's key values differ from Swift's (its own text); only the
+equalities carry over (100 distinct keys; authored 6 and its four copies share one key).
 
 ## D6 — Recompilation in the tests
 
@@ -114,8 +112,10 @@ entry; it is pinned by the RECORD rule.
 
 ## D11 — CI
 
-ColorVaults stays in `round03-host-tests` group c (it joined at R03-G16-01). The `ci-mirror-c` check measures the
-local mirror with the new tests; a move to group d is made only if it nears the 540 s limit.
+ColorVaults is in `round03-host-tests` group c (it joined at R03-G16-01). The local group-c mirror took 403 s at
+R03-G16-02 (`.autonomy/migration/checks/R03-G16-02.ci-mirror-c.json`), so the new tests are budgeted under 100 s and
+a move to group d is likely; the procedure is plan.md's "CI group c" bullet (dated `ci.yml` comment, `ci-mirror-d`,
+`ci-mirror-c-r2`), as R03-G15-03 did at 458 s.
 
 ## Band table and probe numbers (spec, model)
 
