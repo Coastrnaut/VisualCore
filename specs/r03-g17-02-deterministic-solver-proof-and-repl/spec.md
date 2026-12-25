@@ -281,7 +281,8 @@ and both simulators, and one changed action gives a different digest.
   returns the witness with `contradictsFlag` true (counterexample 2).
 - **A witness longer than the level budget:** the solver reports the true minimum; the play refuses the turn after the
   budget with `budgetExhausted`, so the witness checker returns false and R03-G17-03 must give such a level a larger
-  budget or refuse it. No R03-G17-01 fixed level is such a level (every witness fits).
+  budget or refuse it. No R03-G17-01 fixed level is such a level, so the tests name one: `r03-g17-cx-tight`
+  (proposal), the data of `r03-g17-cx-stop` with budget 2, whose 3-turn witness the play refuses at turn 3.
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused. The default is 4,000,000 nodes,
   which covers every legal level: with 4 turnable prisms the search visits at most 1 + 6 + 36 + 216 + 1,296 = 1,555
   nodes.
