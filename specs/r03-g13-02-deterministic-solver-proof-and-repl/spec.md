@@ -99,7 +99,7 @@ platform.
   puzzle's fixed move order (each turnable lamp row-major, +1 then −1) whose setting does not solve, with that
   judgement (`mismatched(closed:, stray:)`). Every turn of a turnable lamp is applied (a dial never stops), so the
   first move is the contrast unless it still solves. The result says there is no contrast when every move from the
-  target still solves (possible only when every turn changes only unmarked flowers that stay closed).
+  target still solves (possible only when every turn changes only unmarked flowers that stay closed; clarify session).
 - Q: Which existing levels show an impossibility proof? → A: counterexamples 1 and 2 of R03-G13-01
   (`r03-g13-cx-twins`, `r03-g13-cx-shadow`): none of their 144 settings solves and both carry `certifiedImpossible`.
   The solver must return `unsolvable` with a certificate the checker accepts with count 0, which proves each flag
@@ -130,6 +130,66 @@ platform.
   persistence, the level catalog, renderer fallback paths and D3 resource caps belong to R03-G13-03 … 08 and the
   device campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget
   and the certificate limit, both fixed above.
+
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:
+violated:) throws(ProductSearchError) -> CheapestDialOutcome?` with `CheapestDialOutcome` (`search:
+ProductSearchOutcome`, `best: [Int]?`, `bestCost`, `bestChanged`, `steps: [(index: Int, delta: Int)]?`);
+`RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`; `PuzzleContrast.first(_:from:reason:)
+-> (move:, reason:)?`, which skips a move whose `apply` is nil; `PuzzleReplay.digest(from:actions:apply:fingerprint:)
+-> String` and `replayed(_:moves:from:) -> State?` (VisualCoreSimulation); the model `SinewaveSculptorSolver` and
+`SinewaveSculptorReplay` (R03-G11-02); and in `SpectrumGardenCore`: `SpectrumGardenLight.variables`, `domainSize`,
+`setting(_:values:) -> GardenSetting?`, `firstViolation(_:prefix:) -> Int?`, `violates(_:prefix:constraint:) -> Bool`,
+`physicalJudge`, `turns`, `turned`, `bedID(_:bed:) -> String?`, `SpectrumGardenPuzzle` (`moves(in:)`, `apply(_:to:)`,
+`isSolved(_:)`, `Move` = `DialTurn`), `SpectrumGardenAction.turn(lamp:direction:tick:)`, `.undo`, `.redo`,
+`.restart`, `.commit`, `SpectrumGardenPlay(level:)`, `apply(_:) -> Result<Outcome, ActionRejected>` (validation order
+levelEnded, staleTick, unknownLamp, badDirection, pinnedLamp, budgetExhausted, then nothingToUndo / nothingToRedo) and
+`fingerprint`.
+
+- Q: Does any shared piece change? → A: No. `CheapestDialSearch.run` already is the whole search-and-keep body; with
+  every size 12 and every `wraps` entry true it computes the ring cost rows and steps. Rejected: a private
+  composition (the reuse rule; R03-G11-02 lifted it so that no ninth copy is written) and a new board or turn helper in
+  VisualCore (the board rule depends on the level's pins).
+- Q: How does the search call the light, and how is a start hue turned into an index? → A: `violated(prefix)` is
+  `SpectrumGardenLight.firstViolation(level, prefix: prefix)` directly: its prefix is a list of hues in `variables`
+  order and reads no start value, so only the costs depend on the start. The start index of variable i is the hue of
+  that lamp in the start setting (the domain index is the hue), so no lookup can fail on a board. Sizes are
+  `domainSize` (12) per variable. A nil from `run` (impossible for a board) is answered `undecided(work: 0)`.
+- Q: What does the certificate checker judge? → A: `violates(prefix, c)` is `SpectrumGardenLight.violates(level,
+  prefix:, constraint: c)` for a prefix no longer than the variable count; `solves(values)` holds exactly when
+  `values.count` equals the variable count, `setting(level, values:)` exists and `firstViolation(level, prefix:
+  values)` is nil. A certificate whose domain sizes differ from the level's (count or any size other than 12) is
+  refused before any check. Rejected: a second, solver-private judgement.
+- Q: What is a board, and in which order is a start refused? → A: `SpectrumGardenPuzzle.isBoard(_ setting:) -> Bool`
+  (proposal): exactly one hue per lamp (`hues.count == lamps.count`), every hue 0 … 11, and every pinned lamp at its
+  level hue. The budget is checked first (`.budget(n)`), then `isBoard` (`.start("board")`). Before a witness is built
+  the kept setting is judged again by `firstViolation` on the full vector and by `physicalJudge`; a disagreement is
+  answered `undecided`, never a wrong witness. Rejected: refusing out-of-range hues by reducing them mod 12 (the light
+  reads them so, but a start must be a setting the play can hold).
+- Q: What if every turn from the target still solves? → A: `contrast` is nil. Every turn of a turnable lamp is
+  applied (a dial wraps), so `PuzzleContrast.first` returns the first move whose turned setting does not solve; nil
+  is possible only when every turnable lamp lights only unmarked flowers that stay closed after either turn. The model
+  level `r03-g13-cx-still` (proposal; 2 × 3, lamps r0c0 hue 6 and r0c2 hue 0 pinned, flowers r0c1, r1c0, r1c2 with
+  blooms 7, 6, 0, only r1c2 marked, four panes of transfer 0, budget 6) pins it: from its start the solver returns
+  `solved` in 1 turn (r0c0 −1, hue 5; 10 solutions, work 13, 12 entries) with contrast r0c0 +1, `mismatched::3`; from
+  the solving start hues 0, 0 it returns `trivial` with 0 turns and no contrast (hues 11 and 1 also solve).
+- Q: How is the replay digest formed, and which 20 actions are pinned? → A: `PuzzleReplay.digest(from:
+  SpectrumGardenPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling `SpectrumGardenPlay.apply` and
+  ignoring its result, and `fingerprint` the play's `fingerprint`; SHA-256 lowercase hex (64 characters). The pinned
+  list on `r03-g13-fx-small` (budget 9; turnable r0c0, r0c2, r2c0; pinned r1c1, r2c2), with each action's expected
+  kind:
+  1. undo t1 → nothingToUndo; 2. turn r0c0 +1 t2 → accepted; 3. turn r1c1 +1 t3 → pinnedLamp; 4. turn r0c1 +1 t4 →
+  unknownLamp (a flower); 5. turn r0c2 +2 t5 → badDirection; 6. turn r0c2 −1 t2 → staleTick; 7. commit t6 →
+  failedCommit (open play); 8. undo t7 → accepted (start); 9. redo t8 → accepted; 10. redo t9 → nothingToRedo;
+  11. restart t10 → accepted; 12–16. the witness r0c0 +1 ×3, r0c2 −1 ×2 at t11 … t15 → accepted; 17. turn r2c0 +1
+  t16 → accepted; 18. undo t17 → accepted (back to the witness target); 19. commit t18 → solved; 20. turn r0c0 +1
+  t19 → levelEnded.
+  The digest is printed on the first run, pinned, and must agree on the second run and both simulators; one changed
+  action (action 17 with −1) changes it. `pipelineParts(_:)` returns the witness moves, the move count and the work
+  (the R03-F07 `LevelWitness` parts).
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G13-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -208,8 +268,9 @@ and both simulators, and one changed action gives a different digest.
 
 ### Edge Cases
 
-- **The start already solves:** R03-G13-01 does not refuse such a level at load. The result is then `trivial`, with 0
-  turns and a contrast when one exists. Refusing trivial levels is a curriculum rule (R03-G13-03).
+- **The start already solves:** R03-G13-01 refuses such a level at load (`r3-g13.startSolved`), so `trivial` arises
+  only when the solver is given another start (a hint query from a solving board). The result then has 0 turns and a
+  contrast when one exists.
 - **Ties:** clarification 3 decides them: turn count, then changed variables, then odometer order.
 - **A lamp half way round** (distance 6): `RingTurns.plan` turns +1, so the witness is fixed.
 - **Wrap-around:** a lamp's cheapest way from hue 1 to hue 11 is −1 twice through 0, never +1 ten times; a solver
