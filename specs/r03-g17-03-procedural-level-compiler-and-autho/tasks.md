@@ -695,3 +695,9 @@ and refusals (US4, US5) in commit 2, platforms, CI, reference, documents and the
 - [ ] T-R03G1703-050 After T-044 … T-049 rerun the suite and the scans: `--name host-core-r4 -- timeout 540 swift
   test --package-path Packages/ExperiencesRound03 --filter PhotonOrchard`, `type-check-scan-r2`, and `core-27-r2` /
   `core-26-r2` (`--only-testing PhotonOrchardCoreTests`), all exit 0, digest pin unchanged. Per SC-R03G1703-006 (partial)
+
+Converge notes (2026-12-25): T-R03G1703-031's count is 225 public declarations ("public declarations: 225" in the
+`documented-decls` log; the surface file's 226 lines include a header). T-R03G1703-015's "`generate`/`candidate`
+refuse `twin`" is proven on the authored path (`checkAuthored`, `compileBand`); generated drafts never have a twin, so
+the generate branch is a guard (contract updated). T-R03G1703-041's "research §Tuning matches the probe" now also
+covers the stored catalog's rejection totals (T-R03G1703-045).

@@ -400,8 +400,10 @@ Rules:
   5 × 5 × 1, 4 of 8 on 4 × 3 × 1 and 5 × 4 × 1. Expectations computed by plain loops in the test, never by the type.
 - `PhotonOrchardCompilerTests` (agent A): the three spec counterexamples with the spec's numbers (1: cx-spare 6
   solutions, target [3, 3] two turns away (p1 −1 twice), work 43, certificate 36, contrast p1 +1 `unripe:0::0`; as a
-  recipe with hidden target [3, 3, 2], `twin` [0, 3, 2], refused `twin` before any start; carried on: screen [0, 3,
-  2], `repair` nil, acceptance `ambiguous`; with prism 1 pinned, no trace level → `twin`; 2: cx-still 3 solutions,
+  recipe with hidden target [3, 3, 2], `twin` [0, 3, 2], refused `twin` before any start on the authored path
+  (`checkAuthored`, `compileBand`; generated drafts never have a twin, so `generate`'s twin branch is a guard);
+  carried on: screen [0, 3, 2], `repair` nil, acceptance `ambiguous`; with prism 1 pinned, no trace level → `twin`;
+  2: cx-still 3 solutions,
   target +y two turns away (p0 −1 twice), work 7, certificate 6, contrast p0 +1 `unripe:0::0`; as a recipe with hidden
   target +y the twin test passes, screen +x, `repair` nil, `ambiguous` in every band; 3: cx-flag solved, 1 solution,
   target −y, 3 turns p0 +1, work 7, certificate 6, contrast p0 +1 `unripe:1::1`, `contradictsFlag`, `unverified`;
