@@ -72,4 +72,15 @@ Committed signatures read (no NEEDS CLARIFICATION remains in the plan):
 
 ## Tuning (implementation)
 
-To be filled by the implement step with measured figures (host runs, digest pin, garden adoption, type check).
+Measured on 2026-12-25 (implement round 1):
+
+- **Shared step:** `CheapestDialSearchTests` 8 tests in under 2 s on the host (`host-search`); the four-entry sweep
+  narrowed to 6,784 cases (tasks.md implement amendment). API baseline +8 lines.
+- **Adoption:** `garden-unchanged`: 162 tests in 10 suites, curriculum digest `1f954616…` loaded, the 30 non-timing
+  `PROBE` lines equal R03-G10-03's `host-core-r2` (the host run prints them, so analyze U2's fallback was not needed).
+- **Game:** `SinewaveSculptorCoreTests` 116 tests in 7 suites in under 2 s (`host-core-r4`). Every value predicted by
+  the model held on the first build (the 10-level table, the 19 `sf-*` notes, the counterexamples); the first run's
+  only failure was the RECORD pin.
+- **Replay digest:** `26d25e6e7fdbf9b623ca067aadf56a9222867622a584522cc474ab47b2cd8403`, printed identically by
+  `host-core-r2` and `host-core-r3`, pinned, and equal on iOS 27.2 and 26.5 (`core-27`, `core-26`).
+- **CI:** the round-three group c mirror passes locally (`ci-mirror-c`); both games are already in its filter.
