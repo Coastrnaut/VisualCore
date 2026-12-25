@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "NeonMosaicRouteCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+  "elapsed_seconds": 20.943,
+  "exit_code": 1,
+  "finished": "2026-12-25T10:19:38+00:00",
+  "gate": "R03-G12-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-02.host-core-r2.log",
+  "log_sha256": "c80e8ae4d18d0e7c815d782bbf9eb6f0b64877db546be5f69c9a663d7e2b9358",
+  "name": "host-core-r2",
+  "started": "2026-12-25T10:19:17+00:00",
+  "timed_out": false
+}

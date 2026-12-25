@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "VC_MEASURE_MEMORY=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "memoryOfTheFullBreadthFirstSearch"
+  ],
+  "command": "env VC_MEASURE_MEMORY=1 swift test --package-path Packages/ExperiencesRound03 --filter memoryOfTheFullBreadthFirstSearch",
+  "elapsed_seconds": 68.352,
+  "exit_code": 0,
+  "finished": "2026-12-25T10:23:59+00:00",
+  "gate": "R03-G12-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-02.memory-r2.log",
+  "log_sha256": "4512fd70673a08b55a73282ca4cee5ac88a7493830906da3af74d455a63994e4",
+  "name": "memory-r2",
+  "started": "2026-12-25T10:22:50+00:00",
+  "timed_out": false
+}

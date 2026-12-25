@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PuzzleShortestPath"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter PuzzleShortestPath",
+  "elapsed_seconds": 7.939,
+  "exit_code": 0,
+  "finished": "2026-12-25T10:22:47+00:00",
+  "gate": "R03-G12-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G12-02.host-shortest-r2.log",
+  "log_sha256": "46958ca290b8e54da4880307f672103d86a9ca0ed9a1db4b540906428c865a49",
+  "name": "host-shortest-r2",
+  "started": "2026-12-25T10:22:39+00:00",
+  "timed_out": false
+}
