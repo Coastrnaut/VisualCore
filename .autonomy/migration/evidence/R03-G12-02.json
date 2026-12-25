@@ -1,0 +1,216 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G12-02.host-core-r2.log",
+      "log_sha256": "c80e8ae4d18d0e7c815d782bbf9eb6f0b64877db546be5f69c9a663d7e2b9358",
+      "name": "host-core-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G12-02.host-core-r3.log",
+      "log_sha256": "9e7e0b148babc12134da05e33e829b10c70da7f8a4e78fcbf68455d61c5969e7",
+      "name": "host-core-r3",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G12-02.host-core.log",
+      "log_sha256": "3e40791c41cbd0328824728b4e3a60774cd067736f1dfcaa12259dcc6d9955cc",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G12-02",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:11:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.api.log",
+      "log_sha256": "9f748558dd3788c385ae5a8b9e7d0e7491e8561b727d58ef29e4adcc42b34998",
+      "name": "api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:36:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.baseline-host.log",
+      "log_sha256": "447f1f51ea45a70d70e6be4fac49503a4cbd106148d42b9a310ba8ff3299be67",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:50:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.catalog.log",
+      "log_sha256": "b056e0fe0174a613b7647ec9fa092e835998df587bec696ca9603522ba9f19fd",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:35:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.ci-mirror-c.log",
+      "log_sha256": "68f2117bbf8d35cc6c6ccf31b4cff71e1345bd9b2eff41115144c7b1f4ea98eb",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing NeonMosaicRouteCoreTests --result-name r03g1202-core-26",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:26:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.core-26.log",
+      "log_sha256": "318dbf6dde0823e7ff1d1052273db8d973d3e576f3f2c23bfa080aa0e88aa69e",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing NeonMosaicRouteCoreTests --result-name r03g1202-core-27",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:26:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.core-27.log",
+      "log_sha256": "df6cc7cf7e6a1c60862378b0c3ac3224cd6f6f208eeb0c12957384b188ece316",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:49:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.docs.log",
+      "log_sha256": "3b8fff3f55cb7bbeb3594137d32261bcf95a5f94e98e49a935b9e6e580c51f94",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/NeonMosaicRoute",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:27:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.documented-api-mosaic.log",
+      "log_sha256": "b820c29e9d5d5ccd66cf36a62f471f5aae033688de20b55a429ee38ed37a6d2f",
+      "name": "documented-api-mosaic"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:27:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.documented-api-sim.log",
+      "log_sha256": "56dca71084cc64319e354aa216432bd900b26c61aded67543c4adecf1bab37bd",
+      "name": "documented-api-sim"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:20:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.host-core-r4.log",
+      "log_sha256": "e6282187e9ea43bcb57a19ac2a994aacba035c03083d47c92009fa1d9729dcb4",
+      "name": "host-core-r4"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:24:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.host-core-r5.log",
+      "log_sha256": "2cb0d61051e4eeff9c604b119c2ec0993217215764d471c351e3ff52abfd501f",
+      "name": "host-core-r5"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter PuzzleShortestPath",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:22:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.host-shortest-r2.log",
+      "log_sha256": "46958ca290b8e54da4880307f672103d86a9ca0ed9a1db4b540906428c865a49",
+      "name": "host-shortest-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter PuzzleShortestPath",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:10:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.host-shortest.log",
+      "log_sha256": "e7f10787e6282e176ea4f28abf9e1e16790544dcd248289e7f99ebf2f7e7772b",
+      "name": "host-shortest"
+    },
+    {
+      "command": "env VC_MEASURE_MEMORY=1 swift test --package-path Packages/ExperiencesRound03 --filter memoryOfTheFullBreadthFirstSearch",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:23:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.memory-r2.log",
+      "log_sha256": "4512fd70673a08b55a73282ca4cee5ac88a7493830906da3af74d455a63994e4",
+      "name": "memory-r2"
+    },
+    {
+      "command": "env VC_MEASURE_MEMORY=1 swift test --package-path Packages/ExperiencesRound03 --filter memoryOfTheFullBreadthFirstSearch",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:21:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.memory.log",
+      "log_sha256": "5079839ea8a58a029b1a48a8a5b5463552c8490d9cf2df4d503a7995ee38402d",
+      "name": "memory"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:37:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.reference-1.log",
+      "log_sha256": "f6ba1458de6280b94c3916451df12b232372425c7cecded41d89d8557ce59d52",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:38:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.reference-2.log",
+      "log_sha256": "ce5ff875d7ec0df2e812618926d6c4e88451c1bb4adb3d9a2c95200d86bff54e",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:39:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.script-tests-a.log",
+      "log_sha256": "ea276e4d0c3067b0181c0f6d0d85d1029dadf98da37291ac14008fbce8dd5ceb",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:40:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.script-tests-b.log",
+      "log_sha256": "dc76d2dafc9100e49421250d5be0f09e665e4962a3c1149310f13161c7058dff",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:49:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.script-tests-c.log",
+      "log_sha256": "8682f1eb3ce729af0b42dab38a0a83e4c7f2573469d0438a3326d3ceb18bbfc3",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreSimulationTests --result-name r03g1202-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:28:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.sim-26.log",
+      "log_sha256": "56bec8307aec066e5bfbe0bf7f8474e8b924fc7889b296c89bbf4779199132f3",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03g1202-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-25T10:28:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G12-02.sim-27.log",
+      "log_sha256": "fdcfd4f05c9504d79d22950de81c3f86dc5c7915c8ed0f6751ac3712121f3355",
+      "name": "sim-27"
+    }
+  ],
+  "revision": "a4181eb8099697a53bd82cdbcdffbb556b27e26e",
+  "revision_number": 1,
+  "sealed": "2026-12-25T10:50:55+00:00"
+}
