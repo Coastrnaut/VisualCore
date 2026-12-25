@@ -79,9 +79,10 @@ R03-G10-06 … 08 and R03-G10-03 and are not applicable here.
   R03-G10-04 merge order and exact counts, in a coded copy through the shared `VertexCode` (run lengths taken from one
   piece built with the compiler's own call and detail row; a seed's run is its bead's count plus its rise's count, or
   the bead's alone when h = 0): seeds code s + 1 (scale 16), sockets code s + 1 (scale 16), thorns code t + 1 (scale
-  16), membrane code 0 strip and 1 mode marks (scale 4); frame and walls stay uncoded. Totals that do not match are the
-  edge case "part codes cannot be built". Rejected: codes from vertex positions (a bead and its rise meet) and one part
-  per seed (up to 24 more draw calls).
+  16), membrane code 0 strip and 1 mode marks (scale 4), frame code 0 end posts and ground line and 1 wall marks
+  (scale 4; the frame merges the adjustable walls' position marks, checked at plan); walls stay uncoded. Totals that
+  do not match are the edge case "part codes cannot be built". Rejected: codes from vertex positions (a bead and its
+  rise meet) and one part per seed (up to 24 more draw calls).
 - Q: How do the exact heights and the states reach the shader? → A: per membrane draw a uniform array of at most 97
   floats `u_heights[k]` = profile[k] of the bed (integers −64 … 64, exact in 32-bit floats) and `u_left` = a; the
   shader takes X = 8 · x of the world position, k = clamp(⌊X − a⌋, 0, e − a − 1), t = X − a − k and
@@ -376,8 +377,8 @@ the point is filmMin + (filmMax − filmMin) · η.
 **Part codes (proposal).** Seeds part: code s + 1 for the bead and stem of seed s in level order (scale 16; at most 12
 seeds by the rules); sockets part: code s + 1 per socket post (scale 16); thorns part: code t + 1 per thorn band
 (scale 16; at most 12 thorns); membrane part: code 0 strip, 1 mode marks (scale 4); wall part: one class each, no
-code. Frame is one class and carries no code. Run lengths are the exact vertex counts of one piece built with the
-compiler's own call and detail row; the decode is the shared one.
+code. Frame part: code 0 end posts and ground line, 1 wall marks (scale 4). Run lengths are the exact vertex counts
+of one piece built with the compiler's own call and detail row; the decode is the shared one.
 
 ### Key Entities
 
