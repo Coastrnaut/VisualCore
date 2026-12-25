@@ -400,6 +400,8 @@ the rejection counts; run the lifted steps' tests against brute-force oracles.
   −6 … 6, so the drawn distance is the ring distance.
 - **An authored level that fails any check:** compilation is refused; authored levels are never skipped.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
+- **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 56
+  with their own slack (checklist CHK020).
 
 ## Requirements *(mandatory)*
 
@@ -423,7 +425,8 @@ the rejection counts; run the lifted steps' tests against brute-force oracles.
 - **FR-R03G1303-006**: Every catalog level MUST have exactly one solving setting in the whole space, proven by the
   solver's refutation certificate, which `SpectrumGardenReplay.verifyCertificate` re-checks to a count of 1;
   `PuzzleValidator.certify` and a brute force with the public physical judgement (`SpectrumGardenLight.physicalJudge`)
-  MUST agree on every level (at most 12⁵ = 248,832 settings).
+  MUST agree on every level of bands 1 … 4 (at most 12⁴ = 20,736 settings) and on 4 levels of band 5 (248,832 each;
+  checklist CHK014: a brute force of all 20 band-5 levels would cost about 5 million judgements per test run).
 - **FR-R03G1303-007**: No two catalog levels MAY share a fingerprint or a geometry key (clarification 5).
 - **FR-R03G1303-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
   tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it; idea use is
@@ -532,7 +535,8 @@ Impossible states, each refused or never produced:
 - **SC-R03G1303-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
 - **SC-R03G1303-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
-  count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on every level.
+  count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on every level of bands 1 … 4
+  and on 4 levels of band 5.
 - **SC-R03G1303-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels; a rotated copy, a
   mirrored copy, a lamp-gauged copy, a flower-gauged copy and a negated copy of a catalog level are each refused as
   duplicates.
@@ -606,8 +610,8 @@ VisualCoreSimulation; `GridSymmetry.image(of:under:)` returns nil for row–colu
 
 - `Packages/VisualCore/Sources/VisualCoreMath/ModularRank.swift`: the modular independence
   test, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/ModularRankTests.swift`.
-- `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Transpose.swift`: the transposing
-  maps, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/GridSymmetryTransposeTests.swift`.
+- `Packages/VisualCore/Sources/VisualCoreMath/CellGrid+Transpose.swift` (renamed at plan, research D1): the
+  transposing maps, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/CellGridTransposeTests.swift`.
 - `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenCompiler.swift`: band shapes, the seeded generator,
   placement, pins, twin test, spine pattern, the repair call, the geometry key and the acceptance call.
 - `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenCurriculum.swift`: the manifest and the catalog with
