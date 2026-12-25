@@ -500,14 +500,14 @@
 
 ## Phase 14: Documents
 
-- [ ] T-R03G1703-040 (lead) `docs/automatedtesting.md` (the Photon Orchard curriculum entry, the `LatticeSymmetry`
+- [X] T-R03G1703-040 (lead) `docs/automatedtesting.md` (the Photon Orchard curriculum entry, the `LatticeSymmetry`
   oracle and the lessons), `README.md` R03-G17 row, `Packages/` row and its date, research §Tuning complete; both shared
   files staged by own hunks only (analyze F3; at analyze time `README.md` held an uncommitted foreign change). Check:
-  `--name docs -- python3 scripts/validate_docs.py`. Refs: SC-R03G1703-008.
-- [ ] T-R03G1703-041 (lead) Reconcile the text with the installed code: contract (every public declaration, the 7
+  `--name docs -- python3 scripts/validate_docs.py`. Refs: SC-R03G1703-008. — Verified 2026-12-25: docs/automatedtesting.md Photon Orchard and LatticeSymmetry entries with lessons; README R03-G17 row (own hunk staged alone); the Packages section lists modules only, VisualCoreMath already named, date 2026-12-25; research §Tuning complete; docs exit=0
+- [X] T-R03G1703-041 (lead) Reconcile the text with the installed code: contract (every public declaration, the 7
   baseline lines), data model, plan file table and research §Tuning match the sources; amendments recorded in this
   file. Check: `--name documented-decls-r2` and `--name documented-api-r2` (argvs as T-031's `documented-decls` and
-  `documented-api`, only after a source change; analyze F2). Refs: FR-R03G1703-012.
+  `documented-api`, only after a source change; analyze F2). Refs: FR-R03G1703-012. — Verified 2026-12-25: contract names all 80 public declarations of the compiler and curriculum files; plan file table names every installed file and the resource; research §Tuning matches the probe; no source change after documented-decls/documented-api, so the -r2 checks are not due
 
 ## Phase 15: Close
 
