@@ -1,0 +1,213 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/Round4RendererAuditTests --only-testing VisualCoreRenderingTests/Round3RendererAuditTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:43:10+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-26.log",
+      "log_sha256": "c9c21269299a7e4527107bbb69414e5c88f775bf004e3bbc285beafef248efd0",
+      "name": "audit-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/Round4RendererAuditTests --only-testing VisualCoreRenderingTests/Round3RendererAuditTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:42:38+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-27.log",
+      "log_sha256": "484bcb493879eabf25cbf26692289badf19c75c7d972d3983d21d386ba346610",
+      "name": "audit-27"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:47:10+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-doc-2.log",
+      "log_sha256": "9dbc66281cc763a39e6bd0de2a903adcde51a08fd94e334dc1a5ff08be23a6a2",
+      "name": "audit-doc-2"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:47:15+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-doc-3.log",
+      "log_sha256": "de981d8d2deb78283b88332ad9f1567a3b4ca8d407f2f0e4abb4e36b2326deb9",
+      "name": "audit-doc-3"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:47:21+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-doc-4.log",
+      "log_sha256": "7bf700ee7705b20992a111615f070041ab92cbcd684caacba3080fb15b9c62cf",
+      "name": "audit-doc-4"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:47:02+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.audit-doc.log",
+      "log_sha256": "3d3a593bb6dbe288e0bb507e87d4da1c0884cc8e7ce2b7127937e6c64b63e723",
+      "name": "audit-doc"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:08:24+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.baseline-public-api.log",
+      "log_sha256": "2a13c4f200f49b39be257ba7696c88552a5088319b8d51266b3b1ba2ec5a9d58",
+      "name": "baseline-public-api"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:02:36+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.catalog-2.log",
+      "log_sha256": "02c23c581ce171a1c15b5d56c8c5daf8f9cbc62e603505e044a10d4e038eda84",
+      "name": "catalog-2"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:37:09+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.catalog.log",
+      "log_sha256": "ba85779922c3509c118a64e471b86c02055cc15c4436240c565e44fc52ae1ece",
+      "name": "catalog"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:36:47+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.docs-2.log",
+      "log_sha256": "5b36a7fae3083d5398dbd27c125d67e3e01e07ba4fd6f0568b70a887b75decfa",
+      "name": "docs-2"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:15:27+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.docs.log",
+      "log_sha256": "b00c11371afdf14f5284a5973870987d792400f43d7d3a6f3ac3b33f151df6a6",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round3.json --expect-diff xcode.version --expect-diff xcode.build",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:10:39+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.pins-round3.log",
+      "log_sha256": "0071089251c3ec86b21b0bcf30a9a225e52c60d9d5d7debf132b5d465be22bcb",
+      "name": "pins-round3"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_check_renderer_pins.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:10:38+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.pins-tests.log",
+      "log_sha256": "5f8f926b6bcb284e9e6b9ef854e9acb1242d98477e40c3477acb722830ed0c0d",
+      "name": "pins-tests"
+    },
+    {
+      "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:10:39+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.pins.log",
+      "log_sha256": "3b0247880193948cc2951eb9adacb7de93ca6c6305a5981a4571ad8735a693eb",
+      "name": "pins"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:15:25+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.public-api.log",
+      "log_sha256": "cb36b2aa57e6897787c63156846952cdbc0ab472972bc32ac67e0860ec0e36b9",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:10:11+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.reference-1.log",
+      "log_sha256": "dfccc3c26be1af5e4d1fcfd4beb0fa1ab2abfdcdbc9665d57b49cf1bb7bb9f84",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:53:15+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.reference-2.log",
+      "log_sha256": "78f78c5ed8147f6b03e3d44740cc5c7d5c8a8602def7b229c5f1cf341695d118",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r04f02-rendering-26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:45:26+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.rendering-26.log",
+      "log_sha256": "d5d2374e535f59efb17cdaa8b10e0dd1fb0dc0100373a3fd0d2c37cb7d22a55f",
+      "name": "rendering-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f02-rendering-27",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:44:16+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.rendering-27.log",
+      "log_sha256": "96a11cc041a9fd454d06240efb45df12fe5a839da6f1ce8feac6d5646c788c59",
+      "name": "rendering-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:27:15+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.script-tests-a.log",
+      "log_sha256": "3697ad17809bf71c9c0db6ae99e8b9a42db76b32f25feedffab5df3bf3613626",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:27:59+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.script-tests-b.log",
+      "log_sha256": "bfc70fb737374e885ce5b4b38db68c9042589e76592060a32bfee4708bca0735",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:36:33+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.script-tests-c.log",
+      "log_sha256": "86de4cb7bfa5f4a6566d286a524638c42ddcd6b06959ae1c299e0c1cd81a138b",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_renderer_requirements_round4.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:11:32+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.table-tests.log",
+      "log_sha256": "a1d23507da887bc322836c49719b0d309ee148235a7de072ac0638f20e9a7d0d",
+      "name": "table-tests"
+    },
+    {
+      "command": "python3 scripts/renderer_requirements_round4.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:11:32+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.table.log",
+      "log_sha256": "14eb6c8e61155d2f5e82c19e632ae980a2413e43bb8ff9d4ec9b7357649795ec",
+      "name": "table"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-23T14:15:14+00:00",
+      "log": ".autonomy/logs/migration/R04-F02.test-compile-ios-3.log",
+      "log_sha256": "aee534ded8ff3e0283ce6a17be819750d54f5db3289daa8962cfa8d83836047f",
+      "name": "test-compile-ios-3"
+    }
+  ],
+  "revision": "e25faa2131daa7d3bd12d3d9f857dcc1b5be5185",
+  "revision_number": 1,
+  "sealed": "2026-12-25T04:04:04+00:00"
+}
