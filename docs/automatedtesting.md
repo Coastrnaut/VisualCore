@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G12-02: a lifted breadth-first step, measured memory and a physical-goal solver).
+Last updated: 2026-12-25 (R03-G13-02: a hue-ring solver on the shared search-and-keep step).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1103,6 +1103,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Lesson: a success criterion on the move medians across bands depends on the seed. The first seed tied bands 1
     and 2; trying a fixed family of seeds in order and keeping the first that passes (the rule written in research
     §Tuning) fixed it without touching a check. Choose the seed before the digest is pinned, never after.
+- **A hue-ring solver with no shared change** (R03-G13-02, 2026-12-25).
+  - `SpectrumGardenSolver` is the first solver written straight onto `CheapestDialSearch.run` (sizes all 12, every
+    dial a ring), so no VisualCore line changed. `SpectrumGardenSolverTests` (24 tests) and
+    `SpectrumGardenReplayTests` (22 tests) bring `SpectrumGardenCoreTests` to 103 tests in 7 suites, about 16 s on the
+    host (`host-core-r3`); almost all of it is the brute force of the two 248,832-setting fixtures, computed once.
+  - An independent Python model predicted every node count, certificate size and contrast of the 10 fixed levels, the
+    three counterexamples, `r03-g13-cx-still` and 20 small levels; all matched on the first run.
+  - Lesson: a test that adds the contrast turn after the witness must expect a `budgetExhausted` refusal when the
+    witness already spends the level budget, not merely "not solved"; the first run failed exactly there.
+  - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
 - **Board symmetries and a puzzle walk lifted; a twelfth stored curriculum** (R03-G12-03, 2026-12-25).
   - `GridSymmetry` with `CellGrid.symmetries` and `CellGrid.image(of:under:)` (VisualCoreMath; `GridSymmetryTests`, 7
     tests, `host-math`) and `PuzzleWalk.walk` (VisualCoreSimulation; `PuzzleWalkTests`, 8 tests, `host-walk`) were

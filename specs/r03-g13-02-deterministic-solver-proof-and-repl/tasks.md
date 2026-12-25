@@ -125,8 +125,8 @@
   group c (`--name ci-mirror-c`), and `--name api -- python3 scripts/check_public_api.py` (no baseline change).
 - [ ] T-R03G1302-010 Run the reference regression in two chunks (`reference-1`, `reference-2`) and the script tests on
   their own in three parts (`script-tests-a/b/c`).
-- [ ] T-R03G1302-011 Docs: the Spectrum Garden solver's lessons and commands in `docs/automatedtesting.md` and the
-  R03-G13 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G1302-011 Docs: the Spectrum Garden solver's lessons and commands in `docs/automatedtesting.md` and the
+  R03-G13 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G13-02 entry and Last updated line, README R03-G13 row; docs exit 0
 - [ ] T-R03G1302-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
