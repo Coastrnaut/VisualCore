@@ -259,9 +259,9 @@
   and the README (the R03-G18 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: docs exit 0; README R03-G18 row and package row, docs/automatedtesting.md entry
 - [X] T-R03G1801-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: script-tests-a/b/c exit 0 (557 + 508 + 325 = 1,390 tests)
-- [ ] T-R03G1801-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+- [X] T-R03G1801-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
-  T-016 and reference-2 wait).
+  T-016 and reference-2 wait). — Verified 2026-12-24: converge round 1 appended T-023/T-024 (locked-repeated test, T-002 bookkeeping), both done with host-core-r3, core-27-r2 and core-26-r2 exit 0 (67 tests each); round 2 appended nothing; catalog-held exit 0 last
 
 ## Analyze amendments (2026-12-23)
 
