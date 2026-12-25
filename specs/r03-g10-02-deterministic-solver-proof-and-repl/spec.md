@@ -39,7 +39,7 @@ Canonical overrides:
   no private keeper and no private contrast loop is written. Unlike Polar Waveglass, a wall dial does not wrap: it
   moves along its sorted allowed positions and stops at both ends (R03-G10-01 decision 5). The cost rows and the step
   expansion therefore mix a ring (modes) and a line (walls). `RingTurns.costRows` and `steps` cover only rings; the
-  game-free line form is a candidate for a lift into VisualCoreMath beside them (decided at clarify).
+  game-free line form is lifted into VisualCoreMath beside them as `wraps:` overloads (clarify session).
 - **Model:** R03-G09-02 (Polar Waveglass's solver, pass 2026-12-11) supplies the result shape: a witness of fewest
   moves, a refutation certificate as the uniqueness proof, a contrast and a replay digest. In the source's words the
   solver is a "bounded integer-frequency enumeration": the variables are the adjustable beds' whole modes (the
@@ -129,6 +129,57 @@ platform.
   persistence, the level catalog, renderer fallback paths and D3 resource caps belong to R03-G10-03 … 08 and the
   device campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget
   and the certificate limit, both fixed above.
+
+### Session 2026-12-24 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `RingTurns.distance`, `plan`, `costRows(from:sizes:) ->
+[[Int]]?` and `steps(from:to:sizes:) -> [(index: Int, delta: Int)]?` (VisualCoreMath); `ProductSearch.run`,
+`RefutationChecker.verify`, `CheapestSolution(start:costs:)`, `PuzzleContrast.first(_:from:reason:)`,
+`PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)` (VisualCoreSimulation); the model
+`PolarWaveglassSolver` and `PolarWaveglassReplay` (R03-G09-02); and in `StandingWaveGardenCore`:
+`StandingWaveGardenField.variables`, `domain`, `setting(_:values:) -> GardenSetting?`, `constraintCount`,
+`firstViolation(_:prefix:) -> Int?`, `violates(_:prefix:constraint:) -> Bool`, `physicalJudge`, `dialSteps(_:from:to:)
+-> Int?`, `StandingWaveGardenPuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)`, `Move(dial:direction:)`),
+`GardenDial.controlID` and `init?(controlID:)`, `StandingWaveGardenAction.step(control:direction:tick:)`,
+`.commit(tick:)`, `StandingWaveGardenPlay(level:)`, `apply(_:) -> Result<Outcome, ActionRejected>` and `fingerprint`.
+
+- Q: How are the mixed ring and line costs and steps shared, given that `RingTurns.costRows` and `steps` wrap every
+  dial? → A: The non-wrapping form is game-free (any dial that stops at its ends: a wall here, offsets and sliders in
+  later games), so by the owner's reuse rule it is lifted into VisualCoreMath as overloads beside the ring forms
+  (proposal): `RingTurns.costRows(from:sizes:wraps:) -> [[Int]]?` and `RingTurns.steps(from:to:sizes:wraps:) ->
+  [(index: Int, delta: Int)]?`. Entry v with `wraps[v]` true behaves exactly as the ring form; with `wraps[v]` false
+  the cost is |i − start[v]| and the steps are all +1 or all −1, never past an end. Both return nil, never trap, when
+  the lists differ in length, a size is below 1 or an index lies outside its range. With every `wraps` true they
+  equal the existing forms on every input of the tests. `///` docs, API baseline lines and tests come with them. This
+  solver passes `wraps[v]` true for a mode and false for a wall.
+  - Rejected: a solver-private line loop (the reuse rule); a separate `LineSteps` type (the solver would merge two row
+    lists by hand, a private loop again); changing the existing ring forms (completed work stays completed).
+- Q: How does the search call the field, and what does the certificate checker judge? → A: The search's
+  `violated(prefix)` is `StandingWaveGardenField.firstViolation(level, prefix: prefix)` directly: its prefix is
+  already a list of domain indices in `variables` order, and it reads no start value on a partial prefix, so the search
+  does not depend on the start; only the costs do. The domain sizes are `domain(level, v).count` per variable. The
+  checker's `violates(prefix, c)` is `violates(level, prefix:, constraint: c)` for a prefix no longer than the variable
+  count, and `solves(values)` holds exactly when `values.count` equals the variable count, `setting(level, values:)`
+  exists and `firstViolation(level, prefix: values)` is nil; a certificate whose domain sizes differ from the level's
+  is refused before any check.
+  - Rejected: a second, solver-private judgement.
+- Q: How is the start given and refused, and how is a start value turned into an index? → A: `start: GardenSetting? =
+  nil` (nil means the level's start). The budget is checked first (`.budget(n)`), then `isBoard` (`.start("board")`),
+  then each variable's start value is looked up in its domain; for a board every lookup succeeds. A test-only internal
+  entry judges only full settings (the plain enumeration of SC-R03G1002-002).
+- Q: How does the result say there is no contrast, and how is a wall stop skipped? → A: `contrast: GardenContrast?` is
+  nil exactly when every move of the puzzle's move list that `apply` accepts from the target still solves.
+  `PuzzleContrast.first` already skips a move whose `apply` is nil, so a wall step past an end is never a contrast and
+  no extra rule is written. Before a witness is built, the kept setting is judged again by `firstViolation` and
+  `physicalJudge`; a disagreement would be reported `undecided`, never as a wrong witness.
+- Q: How is the replay digest formed, and what are the pipeline parts? → A: `PuzzleReplay.digest(from:
+  StandingWaveGardenPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling `StandingWaveGardenPlay.apply`
+  and ignoring its result, and `fingerprint` the play's `fingerprint`; the digest is SHA-256 lowercase hex (64
+  characters). `pipelineParts(_:)` returns the witness moves, the move count and the work, the R03-F07 `LevelWitness`
+  parts. The pinned 20-action list on `r03-g10-fx-small` mixes accepted steps, a refused fixed-dial or wall-stop step,
+  a stale tick, undo, redo, restart and commits.
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G10-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -316,6 +367,10 @@ and both simulators, and one changed action gives a different digest.
   every small solvable level with a unique solution, and the step count equals a breadth-first move count.
 - **SC-R03G1002-008**: The three counterexamples below are reported exactly as written, and every R03-G10-01 pin is
   unchanged.
+- **SC-R03G1002-009**: The `wraps:` overloads equal the ring forms with every `wraps` true, and with `wraps` false
+  equal a hand-written line loop, on every start and target of sizes 1 … 6 in lists of 1 entry and on lists of 2 and
+  3 entries over sizes 1 … 4 with every mix of wraps; they return nil on each of the 3 bad shapes, and every existing
+  `RingTurns` test still passes.
 
 ## Replay, invalid actions, UI and limits
 
@@ -357,8 +412,8 @@ The feature is rejected in any of these cases:
   or ring arithmetic beside the shared pieces;
 - it would add a second prefix judgement, board check or dial distance beside the field's `firstViolation`,
   `violates` and `dialSteps`;
-- a lifted line helper would duplicate an existing shared function (none exists on 2026-12-24: `RingTurns` holds
-  `distance`, `plan`, `wrapped`, `stepped`, `costRows`, `steps` and `holds`, all for rings).
+- the lifted `wraps:` overloads would duplicate an existing shared function (none exists on 2026-12-24: `RingTurns`
+  holds `distance`, `plan`, `wrapped`, `stepped`, `costRows`, `steps` and `holds`, all for rings).
 
 None of these holds (checked 2026-12-24: `StandingWaveGardenCore` holds the level, field, play and puzzle only).
 
@@ -376,7 +431,8 @@ None of these holds (checked 2026-12-24: `StandingWaveGardenCore` holds the leve
 - `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenReplay.swift`: the replay digest, the witness
   actions, the witness and certificate checkers, and the R03-F07 parts.
 - Edit: `StandingWaveGardenPuzzle.swift` gets `isBoard(_:)` (FR-R03G1002-007).
-- Possible edit (decided at clarify): a line form of the cost rows and step expansion in VisualCoreMath, with tests and
+- Edit: `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (or a `RingTurns+Lines.swift` beside it) gets
+  the `wraps:` overloads of the clarify session, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/` and
   lines in `docs/api/visualcore-public-api.txt`.
 - Tests: `StandingWaveGardenSolverTests.swift` and `StandingWaveGardenReplayTests.swift` in
   `StandingWaveGarden/CoreTests/`.
