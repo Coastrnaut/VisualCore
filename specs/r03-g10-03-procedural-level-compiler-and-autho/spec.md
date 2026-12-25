@@ -184,6 +184,74 @@ they belong to R03-G10-04 and later. D3 resource caps do not arise.
   - **Rejected:** a generic compiler (each game's recipe, twin rule, repair and witness differ); a tenth copy of these
     steps in `StandingWaveGardenCore`.
 
+### Session 2026-12-24 (clarify; resolved autonomously from the committed code)
+
+- Q: What exactly are the six lifted steps, named and shaped against the committed shared signatures? → A: Six
+  additions to VisualCoreSimulation, each with `///` docs, tests and baseline lines (proposal; plan fixes the files):
+  - `CurriculumRepair.repaired<Recipe>(_ recipe: Recipe, maxRounds: Int, probe: (Recipe) ->
+    Result<CurriculumProbe, CurriculumRejection>, repair: (Recipe, _ competitor: [Int]) -> Recipe?) ->
+    Result<Recipe, CurriculumRejection>` with `enum CurriculumProbe { case settled; case ambiguous(goal: [Int],
+    solutions: [[Int]]) }`. Each round calls `probe` (a failure, such as "invalidLevel" or "uncertified", is returned
+    as is; `settled` returns the recipe); for `ambiguous`, the round limit, `CurriculumDraw.competitor(goal:solutions:)`
+    and `repair` each give "ambiguous" when they fail. This is Polar Waveglass's `repaired` (compiler :409-438) with
+    the game's level build, solve, domain vector and repair moved into the closures, so its results are unchanged.
+  - `CurriculumDraw.indices(values: [Int], domains: [[Int]]) -> [Int]?`: the index of each value in its domain list;
+    nil when the counts differ or a value is missing (Polar Waveglass's `domainVector` :442-455 after it reads the
+    values of its variables).
+  - `CurriculumAcceptance.accept<Witness>(_ witness: Witness?, kind: CurriculumSolveKind, summary: (Witness) ->
+    CurriculumSolveSummary, moves: ClosedRange<Int>, slack: Int, largestBudget: Int, replays: (Witness) -> Bool) ->
+    Result<Witness, CurriculumRejection>`: for `solved` with a witness, the committed `verdict` over
+    `summary(witness)` and `replays(witness)`, giving the witness on acceptance; otherwise the not-solved summary
+    (certified nil, not unique, target nil, 0 moves, no contrast) through `verdict`, falling back to the kind's raw
+    value (Polar Waveglass's `accept` :476-512 after its target and solve checks, which stay in the game).
+  - `CanonicalJSON.leastFingerprint<Value: Encodable>(_ images: [Value]) -> String?`: the smallest
+    `fingerprint` of the images as strings; nil for none (Polar Waveglass's `geometryKey` :524-533 over its images).
+  - `CurriculumBandAssembly.joinBands<Entry, Failure: CurriculumFillFailure>(bandCount: Int, as: Failure.Type,
+    band: (Int) throws(Failure) -> (entries: [Entry], rejections: [String: Int]), key: (Entry) -> String,
+    position: (Entry) -> (band: Int, level: Int)) throws(Failure) -> (entries: [Entry], rejections: [String: Int])`:
+    bands in order, entries joined, rejections summed, a key repeated across the catalog thrown as
+    `Failure.exhausted(band:level:rejections: ["duplicate": 1])` for the later entry (Polar Waveglass's `compile`
+    :664-680).
+  - `protocol CurriculumStoreFailure: Error { static var resource: Self; static func schema(_ found: Int) -> Self;
+    static var digest: Self }` and `CurriculumDocument.decodeCatalog<Catalog, Failure: CurriculumStoreFailure>(_ data:
+    Data, schema: Int, as: Failure.Type, build: (CurriculumDocument<Entry>) throws(Failure) -> Catalog,
+    digest: (Catalog) -> String) throws(Failure) -> Catalog`: the committed `decoded(_:schema:)`, its two errors
+    mapped, the catalog built by the game, and `.digest` when `digest(catalog)` differs from the stored digest
+    (Polar Waveglass's `decode` :472-486; the game's error enum conforms through its existing `resource`,
+    `schema(_:)` and `digest` cases).
+  - Polar Waveglass's compiler and curriculum call all six; its stored curriculum, digest and every test stay
+    unchanged, which proves the behaviour. Rejected: protocols over game settings (each game's setting differs);
+    lifting the authored check, the candidate pipeline or the entry placement in this feature (each is mostly game
+    glue; the audit rated them partial and they stay optional work admitted only by analyze).
+- Q: Exactly how does the compiler call the shared acceptance with `StandingWaveGardenSolver`? → A: After two game
+  checks (the target is a board of the level and `StandingWaveGardenField.judge` gives `solved`, else "targetFails";
+  a thrown level or solver error gives "invalidLevel"), `StandingWaveGardenSolver.solve(level, start: nil, budget:
+  4_000_000)` and the lifted `accept`: the witness of `.solved`, nil for `.trivial`, `.unsolvable` and `.undecided`;
+  `summary` with `certified` = the witness's certificate is not nil, `unique` = `solutionCount == 1`,
+  `targetMatches` = witness target equals the hidden target, `moveCount` = witness moves, `hasContrast` = contrast
+  is not nil; `largestBudget` = 60; `replays` rebuilds the level with budget `moveCount + slack` and returns
+  `StandingWaveGardenReplay.verify`. Rejected: a garden-only acceptance list (it would copy the shared order and keys).
+- Q: Where do generation seeds come from? → A: The manifest seed (UInt64) through the committed shared
+  `CurriculumBandFiller` (FR-R03G1003-012): `SeedDerivation.derive(seed, index:)` by the global level index
+  (band · 20 + position), then `derive(_:index:)` per attempt, feeding `SeededRandom(seed:)`
+  (`CurriculumBandFiller.swift:107-111`); the archived per-level seeds are provenance only. Rejected: system random,
+  the clock, one stored seed per level.
+- Q: What is the stored JSON schema? → A: The committed generic `CurriculumDocument<Entry>` (schema 1, `id`, `seed` as
+  16 lowercase hex digits through `CurriculumText.seedHex`, `entries`, `digest`, `rejections`) encoded with
+  `CanonicalJSON.encoder` like Polar Waveglass's resource, at
+  `Packages/ExperiencesRound03/StandingWaveGarden/Core/Resources/StandingWaveGardenCurriculum.json` and copied as a
+  target resource; an entry holds the band, index, authored flag, idea, note, world and tier, the level in its
+  committed Codable form (which carries the start), the witness (target line, steps, move count, changed variables,
+  solution count, work) and the contrast (its step and judgement text). Decoding uses the lifted `decodeCatalog`; a
+  schema other than 1 or a digest mismatch is refused with `r3-g10.curriculum`. Rejected: a garden-only document type.
+- Q: Which input, camera, gesture, geometry, shading, persistence and D3 questions apply here, and how is the twin
+  rule computed? → A: None of the former. The compiler is pure CPU logic; geometry and normals belong to R03-G10-04,
+  shading to R03-G10-05, input, camera and gesture timing to R03-G10-06, persistence to R03-G10-08 and device
+  resource caps to the D1–D3 campaign after ImplementationLock-100. The twin rule and the exact-mirror check read
+  `StandingWaveGardenField.readout(level, setting).heights` for every setting of the level's adjustable dials (at
+  most 3,072 by the band table, each O(seeds)); the only other memory bound is the solver's (65,536 certificate
+  entries). Rejected: a second height function in the compiler (the field is the one truth).
+
 ## Product meaning
 
 A player of Standing Wave Garden meets 100 gardens in a fixed order. Each garden is a row of membrane beds between
