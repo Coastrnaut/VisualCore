@@ -83,7 +83,8 @@
     1 … 3); `negativeMinimumCountsAsZero`; `polarGateExpressionIsReproduced` (for lo, hi in 0 … 255 with lo ≤ hi
     step 17: the result equals Polar Waveglass's `centre ± max((hi − lo) ÷ 128, 0.06)` bit for bit);
   - `MeshDialMarkTests`: `adjustableIsASphere` (vertex count (2s + 1)² for s = 6, bounds centre at `centre` within
-    1e-12, radius 0.04; mesh digest equal to `Mesh.sphere(centre:radius:segments:)`'s); `fixedIsACube` (equal to `Mesh.bevelledBox` of edge 0.07, bevel 0.015 translated to `centre`,
+    1e-12, radius 0.04; mesh digest equal to `Mesh.sphere(centre:radius:segments:)`'s); `fixedIsACube` (equal to
+    `Mesh.bevelledBox` of edge 0.07, bevel 0.015 translated to `centre`,
     mesh digests equal); `bothValidateClosed`; `refusals` (radius 0, NaN centre, sphere segments 0 each throw
     `.invalidInput`).
   Run `--name host-shared`.
@@ -197,7 +198,8 @@ compile; refusals.
   - `impossibleLevelDigestsApart`: the `certifiedImpossible` fixture and the same level with
     `certifiedImpossible: false` give equal parts but different digests and judgements;
   - `refusals`: tier −1, tier 4, a short walls list, a short modes list, a wall position outside its allowed list, a
-    mode outside its allowed list, a moved fixed wall ("wall <i>") and a moved fixed mode ("mode <b>") each throw with "r3-g10.scene" in the
+    mode outside its allowed list, a moved fixed wall ("wall <i>") and a moved fixed mode ("mode <b>") each throw
+    with "r3-g10.scene" in the
     order of research D6 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the probe's largest curriculum scene,
     tier 0 (SC-008; printed only).
