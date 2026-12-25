@@ -165,20 +165,20 @@
 
 ## Phase 3: Resource bootstrap (lead, working tree only)
 
-- [ ] T-R03G1703-006 (lead) Resource bootstrap: `PO/Core/Resources/PhotonOrchardCurriculum.json` holds `{}` in the
+- [X] T-R03G1703-006 (lead) Resource bootstrap: `PO/Core/Resources/PhotonOrchardCurriculum.json` holds `{}` in the
   working tree only, created after commit 1; replaced by T-R03G1703-029 and committed only in commit 2. Expected:
   the package resolves and builds with the entry of T-007. Check: `--name host-core-r3` (T-030). Refs:
-  FR-R03G1703-010.
-- [ ] T-R03G1703-007 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhotonOrchardCore` (line 184) gains
+  FR-R03G1703-010. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; bootstrap {} replaced by the 100-entry resource-write output)
+- [X] T-R03G1703-007 (lead) `Packages/ExperiencesRound03/Package.swift`: `PhotonOrchardCore` (line 184) gains
   `resources: [.copy("Resources/PhotonOrchardCurriculum.json")]` as `InterferenceOrchardCore` has; no product, target
   or test target added; the model entry is `InterferenceOrchardCore`'s `resources` line (`Package.swift` line 209,
   analyze F19). Committed in commit 2, own hunk only (analyze F3). Expected: `load()` from `Bundle.module` passes on
   the host. Check: `--name host-core-r3` only (tick evidence, analyze F5); `core-27` and `core-26` are T-034's
-  evidence. Refs: FR-R03G1703-010, SC-R03G1703-004.
+  evidence. Refs: FR-R03G1703-010, SC-R03G1703-004. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; load() from Bundle.module passes)
 
 ## Phase 4: User Story 1 — a complete, ordered catalog of 100 orchards (P1) 🎯 MVP
 
-- [ ] T-R03G1703-008 [P] [US1] (agent A) Write tests first in `PO/CoreTests/PhotonOrchardCompilerTests.swift`,
+- [X] T-R03G1703-008 [P] [US1] (agent A) Write tests first in `PO/CoreTests/PhotonOrchardCompilerTests.swift`,
   part 1:
   - **Construction.** For the 10 authored recipes and 5 fixed generated ones, `level(from:id:budget:)` gives the
     size, emitters, prisms (cells, shifts, start directions), pinned list, fruits and leaves exactly and ignores the
@@ -204,8 +204,8 @@
     (except index, id, world, tier, palette, variety); a slot outside 2 … 19 throws `.shape(band:reason:
     "position")`.
   Check: `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PhotonOrchardCoreTests`. Refs: FR-R03G1703-001, -002, -004, -005, SC-R03G1703-009.
-- [ ] T-R03G1703-009 [US1] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 1, per the contract and spec
+  PhotonOrchardCoreTests`. Refs: FR-R03G1703-001, -002, -004, -005, SC-R03G1703-009. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
+- [X] T-R03G1703-009 [US1] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 1, per the contract and spec
   clarify Q2 (the single source of the draw order, not restated in code comments beyond a reference): `workBudget`,
   `maxRepairs`, `level(from:id:budget:)`, internal `build`, `draft` (steps 1 … 4 with the walk record per beam:
   emitter, cells, hues, final hue, fruit; rejections `blocked`, `loop`, `clash`, `sparse`), `generate` (step 5's
@@ -222,16 +222,16 @@
   contract's palettes and ranges), `compile` through `joinBands` (key `geometryKey`, position (band, index)),
   `compileBand`, `compileSlot` through `CurriculumBandFiller.fillOne`, `placed`, `varieties`. `///` docs and a file
   header as R03-G15-03's. Expected: T-008 passes. Check: `--name host-core-r3` (argv as T-008; `///` docs proven by
-  `documented-decls`, T-031). Refs: FR-R03G1703-002, -004, -005, -009, -010, -012.
-- [ ] T-R03G1703-010 [P] [US1] (agent B) Write tests first in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`,
+  `documented-decls`, T-031). Refs: FR-R03G1703-002, -004, -005, -009, -010, -012. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
+- [X] T-R03G1703-010 [P] [US1] (agent B) Write tests first in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`,
   catalog part, working from the loaded resource (bands also compiled once per process): 100 entries, 20 per band,
   band = index / 20, ids `po-001` … `po-100`, world index / 10 + 1, tier = world (SC-R03G1703-001); every witness
   verifies with `PhotonOrchardReplay.verify`, and its `actions(for:in:)` (which already end with the commit action; no
   second commit is appended, analyze F24) applied to a `PhotonOrchardPlay` give `solved` with moveCount = turns.count ≤
   budget ≤ 60; palette and variety equal `planCurriculum` for the standard seed (FR-R03G1703-011). Fixture: the stored
   resource, standard seed. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-001, -005, -011,
-  SC-R03G1703-001.
-- [ ] T-R03G1703-011 [US1] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 1: `PhotonIdea`,
+  SC-R03G1703-001. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-011 [US1] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 1: `PhotonIdea`,
   `PhotonRecipe`, `PhotonBandShape`, `PhotonCurriculumManifest` (constants `perBand` 20, `authoredPerBand` 2,
   `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id "photon-orchard", seed
   0x0000_35b0_6521_2463, the spec's band table with names "first-beam", "tinted-glass", "hedgerow", "canopy",
@@ -240,8 +240,8 @@
   0 … 10; `PhotonCurriculumEntry` (with `slot`, `attempt`, `repairs`), `PhotonCurriculumError` (reason code
   `r3-g17.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`), `PhotonOrchardCurriculum` init, `schema`
   1, `resourceName`. `///` docs. Expected: T-010 passes. Check: `--name host-core-r3` (argv as T-008; `///` docs
-  by `documented-decls`, T-031). Refs: FR-R03G1703-001, -003, -011.
-- [ ] T-R03G1703-012 (lead) Probe: `PO/CoreTests/PhotonOrchardProbeTests.swift` runs the candidate step per standard
+  by `documented-decls`, T-031). Refs: FR-R03G1703-001, -003, -011. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-012 (lead) Probe: `PO/CoreTests/PhotonOrchardProbeTests.swift` runs the candidate step per standard
   shape until 20 acceptances or the shape's attempts and prints one `PROBE <band>` line (attempts, acceptances,
   rejections by reason, repair rounds, leaves after repair, move range and median, solver work and certificate
   sizes, trace-level builds, key images and key time, seconds); every draft that reaches the trace level is checked
@@ -250,11 +250,11 @@
   manifest and writes `PO/Core/Resources/PhotonOrchardCurriculum.json` when `VC_WRITE_CURRICULUM` is set ("1" names
   the module resource, as `InterferenceOrchardProbeTests.swift`), else does nothing. No wall-clock assertion. Seeds:
   the standard seed through the shared filler. Check: `--name probe -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003, -004, SC-R03G1703-009.
+  Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003, -004, SC-R03G1703-009. — Verified 2026-12-25: probe exit=0, every band accepts 20 candidates and walk = trace on every drafted level (73 drafts)
 
 ## Phase 5: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1703-013 [P] [US2] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, resource
+- [X] T-R03G1703-013 [P] [US2] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, resource
   part: the digest of `load()` equals a pinned constant; while the pin reads "RECORD" a non-failing path prints
   `PROBE curriculum-digest <value>` and passes (as InterferenceOrchardCurriculumTests.swift:794; not
   `OrchardFixtures.checkPin`); the model's authored digest lines (po-001 begins `db83e4f68c9cafe60196` and ends
@@ -265,8 +265,8 @@
   (except index, id, world, tier, palette, variety); `encoded()` → `decode` round trip byte-equal; compiling band
   index 0 twice gives equal bytes; band index 0 of a manifest with seed + 1 changes at least one of its 18 generated
   levels and keeps its 2 authored ones (SC-R03G1703-004, US2 scenario 2). Check: `--name host-core-r3` (argv as
-  T-008). Refs: FR-R03G1703-002, -010, SC-R03G1703-004.
-- [ ] T-R03G1703-014 [US2] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 2: `digest` through
+  T-008). Refs: FR-R03G1703-002, -010, SC-R03G1703-004. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-014 [US2] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` over id "photon-orchard" and lines `<fingerprint> <moveCount> <target.line>`;
   `encoded()` and `decode` through `CurriculumDocument` (schema 1, the entry keys of spec Q8, seed as 16 lowercase
   hex digits, `CanonicalJSON.encoder` plus one LF); `load()` from `Bundle.module` through
@@ -276,11 +276,11 @@
   `path` enters in `readout(level, target)`, a solution count other than 1, the `authored` flag and idea/note
   presence; `isBoard` as the instance method `PhotonOrchardPuzzle(level:).isBoard(_:)`), then the entry count 100,
   positions, bands, last `digest`. Expected: T-013 and T-022's decode cases pass. Check: `--name host-core-r3` (argv
-  as T-008; `///` docs by `documented-decls`, T-031). Refs: FR-R03G1703-010.
+  as T-008; `///` docs by `documented-decls`, T-031). Refs: FR-R03G1703-010. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
 
 ## Phase 6: User Story 3 — each orchard unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1703-015 [P] [US3] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, proof part:
+- [X] T-R03G1703-015 [P] [US3] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, proof part:
   - Counterexample 1 (`cxSpare`): `solved` with 6 solutions, target [3, 3] two turns away (p1 −1 twice), work 43,
     certificate 36, contrast p1 +1 `unripe:0::0`; as a recipe with hidden target [3, 3, 2], `twin` gives [0, 3, 2]
     and `generate`/`candidate` refuse `twin` before any start; carried on, `screen` gives [0, 3, 2], `repair`
@@ -301,8 +301,8 @@
   - Key: every key image of authored 8 (3 × 3 × 3, 48 symmetries × 24 hue maps) built as a level keeps 1 solution;
     `geometryKey` equal under a hue rotation, a hue reflection, a mirror, an axis swap and a relisting of objects of
     5 catalog-like recipes; a change of one cell, shift, pinned flag or target direction changes it.
-  Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-004, -005, -006, -007, SC-R03G1703-003, -007.
-- [ ] T-R03G1703-016 [US3] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 2: `repair` (research D4: first
+  Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-004, -005, -006, -007, SC-R03G1703-003, -007. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
+- [X] T-R03G1703-016 [US3] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 2: `repair` (research D4: first
   cell, walking the competitor's beams by `trace` on the trace level in emitter and path order, holding no object and
   entered by no beam at the hidden target; cap `mostLeaves`), the internal `repaired(_:mostLeaves:)` through
   `CurriculumRepair.repaired` with `maxRepairs` and the internal `probe` (as InterferenceOrchardCompiler.swift's
@@ -314,8 +314,8 @@
   check on geometry key and "po-key" fingerprint at budget 60, `checkAuthored` (twin, repaired with 0 rounds, the
   "po-key" level, acceptance with moves 1 … 12 and the recipe's slack, idea, seen; refusals `recipe(index:reason:)`),
   `recipe(of:)`, `seenKeys(of:)`. Expected: T-015, T-017 pass. Check: `--name host-core-r3` (argv as T-008). Refs:
-  FR-R03G1703-007, -012.
-- [ ] T-R03G1703-017 [P] [US3] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, uniqueness
+  FR-R03G1703-007, -012. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
+- [X] T-R03G1703-017 [P] [US3] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, uniqueness
   part (one parameterized case per band): every level's solver result is `solved` with solution count 1, a certificate
   that `PhotonOrchardReplay.verifyCertificate` re-checks to 1, a contrast and moves in its band's range (authored: 1 …
   12); `PhotonSolverFixtures.brute(level)` (plain judgement over `OrchardFixtures.allSettings`) has `solutions ==
@@ -329,11 +329,11 @@
   reversal), relisted and all-five copies (as `lead-scripts/g1703/cx.py`; analyze F16): one `geometryKey`, 7 pairwise
   different "po-key" `fingerprint`s, 1 solution and 6 moves each, and each copy refused `.recipe(index:reason:
   "duplicate")` by `checkAuthored` with a seen set holding authored 8's keys (`seenKeys(of:)`) (SC-R03G1703-003). Check:
-  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-005, -006, -007, SC-R03G1703-002, -003.
+  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-005, -006, -007, SC-R03G1703-002, -003. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
 
 ## Phase 7: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1703-018 [P] [US4] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, teaching
+- [X] T-R03G1703-018 [P] [US4] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, teaching
   part: the first 2 entries of each band are the authored recipes in order with their ideas (`aim`, `wrap`, `tint`,
   `pinned`, `pair`, `leaf`, `lift`, `bruise`, `trio`, `grove`) and the spec's notes verbatim; each authored entry's
   moves (1, 2, 3, 3, 5, 5, 5, 6, 7, 7), budgets (5, 6, 7, 7, 8, 8, 8, 9, 9, 9), contrast (p0 +1 `unripe:0::0` except
@@ -341,29 +341,29 @@
   size (6 ×4, 11 ×3, 16 ×3) equal the spec; for every level each idea it uses was introduced at or before its band
   (SC-R03G1703-005); within each band the generated moves never decrease and the medians of the 18 generated levels
   rise strictly from band index 0 to 4 (SC-R03G1703-006). Check: `--name host-core-r3` (argv as T-008). Refs:
-  FR-R03G1703-008, SC-R03G1703-005, -006.
-- [ ] T-R03G1703-019 [P] [US4] (agent B) Write `PO/Core/PhotonOrchardCurriculum+Authored.swift`: the internal static
+  FR-R03G1703-008, SC-R03G1703-005, -006. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-019 [P] [US4] (agent B) Write `PO/Core/PhotonOrchardCurriculum+Authored.swift`: the internal static
   `PhotonCurriculumManifest.standardAuthored` with the 10 recipes of the spec table in order (size; emitters as cell,
   direction raw value, hue; prisms as cell, shift, target direction, pinned list; fruits; leaves; target and start
   as `PhotonSetting`; slack = budget − moves: 4, 4, 4, 4, 3, 3, 3, 3, 2, 2), ideas in table order and the spec's 10
   notes verbatim (each at most 80 characters); explicit types and plain initializer calls (no nested-closure
   literals). `///` docs. Expected: T-018 passes and `checkAuthored` accepts all 10 with 0 repair rounds. Check:
-  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-008.
-- [ ] T-R03G1703-020 [P] [US4] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, ideas
+  `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-008. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-020 [P] [US4] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, ideas
   part: one fixed level per idea gives exactly the ideas of spec §Ideas, the expected sets written out in the test
   (`wrap` replayed from the level's start: authored 2; `tint` read at `witness.target`; `lift` only for a beam whose
   cells change z: authored 7; `bruise` read from the contrast judgement: authored 8's `unripe:0:1:`; `trio` at 3
   turnable prisms; `grove` at 3 emitters: authored 10); authored 8 (`bruise`) checked as band index 1's first
   authored recipe is refused `.recipe(index: 2, reason: "untaught")` by `checkAuthored`. Check: `--name host-core-r3`
-  (argv as T-008). Refs: FR-R03G1703-008.
-- [ ] T-R03G1703-021 [US4] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 3: `ideas(_:witness:)` per spec
+  (argv as T-008). Refs: FR-R03G1703-008. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
+- [X] T-R03G1703-021 [US4] (agent A) Write `PO/Core/PhotonOrchardCompiler.swift`, part 3: `ideas(_:witness:)` per spec
   §Ideas and the contract; the `untaught` gate through `CurriculumIdeas.isTaught` with the introduction band indices
   0, 0, 1, 1, 2, 2, 3, 3, 4, 4. Expected: T-020 passes. Check: `--name host-core-r3` (argv as T-008). Refs:
-  FR-R03G1703-008.
+  FR-R03G1703-008. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
 
 ## Phase 8: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1703-022 [P] [US5] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, refusal part,
+- [X] T-R03G1703-022 [P] [US5] (agent B) Write tests in `PO/CoreTests/PhotonOrchardCurriculumTests.swift`, refusal part,
   each with reason code `r3-g17.curriculum` and the first bad value: manifest `id` not a slug, 4 shapes (`shapes`), 9
   recipes (`authored`), one shape per field (`name`, `sizes`, `emitters`, `bends`, `decoys`, `foliage`, `turnable`,
   `mostLeaves`, `moves`, `slack`, `attempts`), and the recipe reasons with the contract's inputs: authored 1 with start
@@ -380,12 +380,12 @@
   its digest recomputed, `resource`; each copy differs from the stored bytes only in the intended field and the digest,
   and its untampered sibling, rebuilt by the same path without the edit, decodes; analyze F8); seeds 0 and `UInt64.max`
   compile band index 0. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-003, -009, -012,
-  SC-R03G1703-007.
-- [ ] T-R03G1703-023 [US5] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 3: the manifest
+  SC-R03G1703-007. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-023 [US5] (agent B) Write `PO/Core/PhotonOrchardCurriculum.swift`, part 3: the manifest
   initializer's checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem` with the
   11 single-field tests, `recipeProblem` with start, level, target, pinned, slack, idea, note). Expected: T-022's
-  manifest cases pass. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-003, -012.
-- [ ] T-R03G1703-024 [P] [US5] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, report
+  manifest cases pass. Check: `--name host-core-r3` (argv as T-008). Refs: FR-R03G1703-003, -012. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent B's draft installed unchanged, fixture names matched agent A's; built first time (build exit=0))
+- [X] T-R03G1703-024 [P] [US5] (agent A) Write tests in `PO/CoreTests/PhotonOrchardCompilerTests.swift`, report
   part: the rejection counts of a small-manifest band sum to the generated entries' `attempt` values; every key is
   one of the named reasons of spec clarify Q2; the exhausted small band (Fixtures)
   `compileBand` throws `.exhausted(band: 0, level: 2, rejections:)` with counts summing to 5 and keys within
@@ -395,48 +395,48 @@
   `geometryKey` equals the source's, its "po-key" fingerprint differs, it passes `checkAuthored` in band index 4
   with 3 moves, and `compile` throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])` from `joinBands`
   (mirroring InterferenceOrchardCompilerTests.swift's cross-band case). Check: `--name host-core-r3` (argv as
-  T-008). Refs: FR-R03G1703-007, -009, SC-R03G1703-007.
+  T-008). Refs: FR-R03G1703-007, -009, SC-R03G1703-007. — Verified 2026-12-25: host-core-r3 exit=0 (159 PhotonOrchardCoreTests in 10 suites after the pin; agent A's draft installed unchanged, built first time (build exit=0); host-bootstrap exit=0 with 131 tests)
 
 ## Phase 9: Integration — install, probe, tuning, resource and pin
 
-- [ ] T-R03G1703-025 (lead) Install the drafts of agents A and B beside the probe test; scan them for e-mail- or
+- [X] T-R03G1703-025 (lead) Install the drafts of agents A and B beside the probe test; scan them for e-mail- or
   UUID-shaped literals, absolute paths and denylisted names; build; fix compile errors in place (recorded in the task
   line). Read `git status --short Packages/ExperiencesRound03` first: other gates' uncommitted sources there are
   compiled too, and must build before any cited run (analyze F3). Expected: exit 0. Check: `--name build -- timeout
-  540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G1703-012.
-- [ ] T-R03G1703-026 (lead) Run the probe (T-012); record the per-band figures in research §Tuning, and read the
+  540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G1703-012. — Verified 2026-12-25: drafts scanned (no e-mail, UUID or absolute-path literal); build exit=0 with no compile fix and no Photon Orchard warning
+- [X] T-R03G1703-026 (lead) Run the probe (T-012); record the per-band figures in research §Tuning, and read the
   generated move medians of band indices 0 and 1 from its `PROBE` lines before `resource-write` (SC-R03G1703-006 tie
   risk: model medians 1.5 and 2.5; analyze F7). Expected: every band accepts candidates; walk = trace on every draft;
   median 0 < median 1. Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03
-  --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003, SC-R03G1703-009.
-- [ ] T-R03G1703-027 (lead) Tuning: where a band is exhausted, a test case nears 30 s or the medians do not rise, narrow
+  --filter PhotonOrchardProbeTests`. Refs: FR-R03G1703-003, SC-R03G1703-009. — Verified 2026-12-25: probe exit=0; figures in research §Tuning; medians 1.0 < 3.0 for band indices 0 and 1, rising to 7.0
+- [X] T-R03G1703-027 (lead) Tuning: where a band is exhausted, a test case nears 30 s or the medians do not rise, narrow
   the shape or change the attempt limit (never widen a range), update the spec band table and §Tuning, rerun as
   `probe-r2`. Pre-decided (analyze F7): if band index 0's generated median is not below band index 1's, band index 0 is
   narrowed to moves 1 … 1, nothing else. Expected: no change needed, or each change recorded with its figure. Check:
-  `--name probe-r2` (only after a change; argv as T-026). Refs: FR-R03G1703-001, -003, SC-R03G1703-006.
-- [ ] T-R03G1703-028 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Photon Orchard test but
+  `--name probe-r2` (only after a change; argv as T-026). Refs: FR-R03G1703-001, -003, SC-R03G1703-006. — Verified 2026-12-25: no change needed (bands fill in 20 to 33 attempts, medians rise, longest suite 14.3 s); probe-r2 not run
+- [X] T-R03G1703-028 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Photon Orchard test but
   the suite that reads the resource passes (after the probe, unlike the plan's order; harmless, since the probe neither
   reads nor writes the resource without `VC_WRITE_CURRICULUM`; analyze F26). Check: `--name host-bootstrap -- timeout
   540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests --skip
-  PhotonOrchardCurriculumTests`. Refs: FR-R03G1703-012.
-- [ ] T-R03G1703-029 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
+  PhotonOrchardCurriculumTests`. Refs: FR-R03G1703-012. — Verified 2026-12-25: host-bootstrap exit=0, 131 tests in 9 suites with the {} resource and the curriculum suite skipped
+- [X] T-R03G1703-029 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
   curriculum-digest <value>` line (compared from the two logs) and exit 0 (a failed run keeps its record and the next
   run takes the next free `-rN`; the pair is the first two exit-0 runs with equal digests; analyze F6); record the byte
   count (under 1 MB) and the compile seconds in §Tuning. Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardProbeTests/writeCurriculum`;
   `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PhotonOrchardCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1703-002, -010, SC-R03G1703-004.
-- [ ] T-R03G1703-030 (lead) Pin the agreed digest in `PhotonOrchardCurriculumTests.swift` (replacing "RECORD"); run
+  PhotonOrchardCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1703-002, -010, SC-R03G1703-004. — Verified 2026-12-25: resource-write exit=0 (3.81 s, 100 entries, 74,117 bytes); host-core and host-core-r2 exit=0 both printing digest 135b76fe…
+- [X] T-R03G1703-030 (lead) Pin the agreed digest in `PhotonOrchardCurriculumTests.swift` (replacing "RECORD"); run
   `host-core-r3` (the next free `-rN` if earlier runs failed); tick T-006 … T-030 on the first exit-0 run after the pin
   (each tick read against `exit=0`; analyze F6); run T-031 and T-033 on the working tree (analyze F13); then commit 2
   (`Package.swift` own hunk only, analyze F3): the resource, `Package.swift`, the three source files, the three test
   files of the agents, the probe test, research §Tuning, spec table changes (if any) and tasks.md, with explicit paths;
   push with the next batch. Check: `--name host-core-r3 -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`. Refs: FR-R03G1703-010, SC-R03G1703-004.
+  Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`. Refs: FR-R03G1703-010, SC-R03G1703-004. — Verified 2026-12-25: pinned 135b76fe8991144d9f1a79bb2c0c9ba6922f19849fca347c530d4ab92cfa92e6; host-core-r3 exit=0, 159 tests
 
 ## Phase 10: Checks (T-031 and T-033 on the working tree before commit 2; T-032 after)
 
-- [ ] T-R03G1703-031 (lead) Documentation of every public declaration of the game files (the `///` part of T-009,
+- [X] T-R03G1703-031 (lead) Documentation of every public declaration of the game files (the `///` part of T-009,
   T-011, T-014, T-016, T-019, T-021, T-023), run on the working tree before commit 2 (analyze F13). `///` is proven
   by `documented-decls` (analyze F2): `check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard`
   scans every `.swift` file under that directory (`Core` and `CoreTests`: the `Experiences*` skip tests only the
@@ -448,14 +448,14 @@
   a package README or feature contract). Check: `--name documented-decls -- python3 scripts/check_public_api.py
   --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1703-po-api.txt --update`; `--name
   documented-api -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard/Core`.
-  Refs: FR-R03G1703-012.
+  Refs: FR-R03G1703-012. — Verified 2026-12-25: documented-decls exit=0 (226 public declarations of PhotonOrchard, 0 UNDOCUMENTED); documented-api exit=0
 - [ ] T-R03G1703-032 (lead) Every earlier curriculum digest unchanged by the new resources entry and files. Check:
   `--name round03-curricula -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   CurriculumTests`. Refs: FR-R03G1703-012, SC-R03G1703-008.
-- [ ] T-R03G1703-033 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule), run on
+- [X] T-R03G1703-033 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule), run on
   the working tree before commit 2 (analyze F13). Check: `--name type-check-scan -- timeout 540 swift build
   --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
-  -warn-long-expression-type-checking=100` (`.build-typecheck/` is never committed). Refs: SC-R03G1703-008.
+  -warn-long-expression-type-checking=100` (`.build-typecheck/` is never committed). Refs: SC-R03G1703-008. — Verified 2026-12-25: type-check-scan exit=0, no expression over 100 ms
 
 ## Phase 11: Platforms
 

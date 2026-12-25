@@ -187,7 +187,25 @@ and 7; no repair round; solver work at most 7, 7, 13, 19 and 61 and certificates
 
 ## Tuning
 
-Filled in after implement round 1: per band the Swift attempts, acceptances, rejections by reason, repair rounds, move
-range and median, solver work and certificate sizes, trace-level builds, key images and key time, seconds per band
-(probe log); the full compile's seconds (`resource-write`); the resource's byte count; each new suite's time in the
-`ci-mirror-c` log; any change of the standard attempts.
+Swift probe of 2026-12-25 (check `probe`, `PhotonOrchardProbeTests`, 20 acceptances wanted per band, empty seen set;
+every draft that reached the trace level was also checked walk = trace by `PhotonOrchardCompilerTests.confirmWalk`):
+
+| Band index | Shape | Attempts | Accepted | Rejections | Moves (median) | Repairs max | Leaves max | Work median / max | Largest certificate | Walks checked | Seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | first-beam | 20 | 20 | none | 1–2 (1.0) | 0 | 0 | 7 / 7 | 6 | 20 | 0.35 |
+| 1 | tinted-glass | 20 | 20 | none | 2–3 (3.0) | 0 | 0 | 7 / 7 | 6 | 19 | 0.44 |
+| 2 | hedgerow | 33 | 20 | blocked 2, clash 1, sparse 10 | 3–5 (4.0) | 0 | 2 | 13 / 13 | 11 | 12 | 0.52 |
+| 3 | canopy | 31 | 20 | blocked 5, clash 6 | 4–6 (4.5) | 0 | 3 | 13 / 19 | 16 | 12 | 0.82 |
+| 4 | full-orchard | 30 | 20 | blocked 3, clash 5, sparse 2 | 6–9 (7.0) | 0 | 4 | 19 / 61 | 51 | 10 | 0.72 |
+
+- The generated move medians rise band by band (1.0, 3.0, 4.0, 4.5, 7.0); band index 0's median is below band index
+  1's (the model predicted 1.5 and 2.5), so the pre-decided narrowing of analyze F7 was not needed and no shape or
+  attempt limit changed (T-R03G1703-027: nothing to narrow). Every band fills far inside its attempts.
+- The probe saw no `twin`, `ambiguous` or repair round in the standard shapes; the twin and repair paths are proven
+  by the counterexamples and the fork fixture of `PhotonOrchardCompilerTests`.
+- The full standard compile (`resource-write`, `VC_WRITE_CURRICULUM=1`) took 3.81 s and wrote 100 entries in 74,117
+  bytes (under 1 MB) with digest `135b76fe8991144d9f1a79bb2c0c9ba6922f19849fca347c530d4ab92cfa92e6`, printed equal
+  by `host-core` and `host-core-r2` and pinned; `host-core-r3` passed with the pin.
+- Host times (`host-core-r3`, suites in parallel): `PhotonOrchardCoreTests` 159 tests in 10 suites, 14.3 s;
+  `PhotonOrchardCompilerTests` 14.3 s, `PhotonOrchardCurriculumTests` 6.0 s; with the bootstrap resource
+  (`host-bootstrap`, curriculum suite skipped) 131 tests in 12.0 s. The group c mirror time is in T-R03G1703-036.

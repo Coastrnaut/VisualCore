@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PhotonOrchard/Core"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhotonOrchard/Core",
+  "elapsed_seconds": 1.561,
+  "exit_code": 0,
+  "finished": "2026-12-25T21:44:27+00:00",
+  "gate": "R03-G17-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-03.documented-api.log",
+  "log_sha256": "6bf6f35bb136a63b6035e7630f75c71bee218464b904aecc2e0718ca4980adfa",
+  "name": "documented-api",
+  "started": "2026-12-25T21:44:25+00:00",
+  "timed_out": false
+}
