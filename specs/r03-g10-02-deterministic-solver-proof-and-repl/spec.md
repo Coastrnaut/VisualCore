@@ -274,6 +274,9 @@ and both simulators, and one changed action gives a different digest.
 - **`certifiedImpossible` levels** are searched on the physical judgement like any level. `unsolvable` with a
   certificate proves the flag honest; a witness on such a level proves the flag false, and the result carries it, so
   that R03-G10-03 refuses the level.
+- **A level that fails at the root:** a seed resting on a fixed wall (height 0) whose socket excludes 0, or a seed in
+  a bed with a fixed mode and fixed walls outside its socket, is judged before any variable is chosen; the result is
+  `unsolvable` after 1 node, with a one-entry certificate.
 - **A level with no adjustable dial** has one setting and no variables: the result is `trivial` or `unsolvable` after
   one node.
 - **A witness longer than the level budget:** the solver reports the true minimum; the play refuses the step after the
