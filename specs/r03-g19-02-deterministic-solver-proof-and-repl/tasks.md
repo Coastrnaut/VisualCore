@@ -384,11 +384,11 @@ the round lock.
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G1902-014 Route the replay digest pin through the shared `TimeglassFixtures.checkPin("replay-digest", …)`
+- [X] T-R03G1902-014 Route the replay digest pin through the shared `TimeglassFixtures.checkPin("replay-digest", …)`
   in `PendulumTimeglassReplayTests.digestMatchesPinnedValue`, delete the private `checkReplayPin` and fix the file
   header, so a pin reset to "RECORD" records an issue again (18 `checkPin` calls in the suite). Check: `--name
   host-core-r4 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass`
-  (exit 0, 108 tests). Per spec clarify Q5, SC-R03G1902-006, contract Pins (contradicts)
-- [ ] T-R03G1902-015 Name in research §Tuning the two of the five non-board starts that the model's `is_board`
+  (exit 0, 108 tests). Per spec clarify Q5, SC-R03G1902-006, contract Pins (contradicts) — Verified 2026-12-25: digestMatchesPinnedValue calls TimeglassFixtures.checkPin("replay-digest", …); private checkReplayPin removed; host-core-r4 exit=0 (108 tests in 7 suites, 18.3 s)
+- [X] T-R03G1902-015 Name in research §Tuning the two of the five non-board starts that the model's `is_board`
   checked exactly (the other three rest on the rule text). Check: `--name docs-r2 -- python3 scripts/validate_docs.py`.
-  Per tasks "Stale assumptions" and T-R03G1902-002 (missing)
+  Per tasks "Stale assumptions" and T-R03G1902-002 (missing) — Verified 2026-12-25: research §Tuning 'Non-board starts' records that the model's is_board, run by the lead on all five starts, refuses all five; docs-r2 exit=0

@@ -27,9 +27,9 @@
 //   equal to the toggle count and one solved state on fx-small, cx-after, sf-01 and sf-07; `pipelineParts` gives
 //   (moves, move count, work), fx-small (3 toggles, 3, 1,351).
 //
-// Pinning (lead's brief): while `pinnedDigest` is "RECORD" the digest test prints `PROBE replay-digest <value>` and
-// records no issue (``PendulumTimeglassReplayTests/checkReplayPin(_:_:)``); once the lead writes the value of two
-// agreeing host runs in, the value must equal it (the model's digest is `325b0a4e…`, spec §Model predictions).
+// Pinning: the digest goes through the shared `TimeglassFixtures.checkPin("replay-digest", …)`, so a pin reading
+// "RECORD" prints the value and records an issue; the pinned value came from two agreeing host runs and equals the
+// model's digest `325b0a4e…` (spec §Model predictions).
 //
 // No level and no plain enumeration is defined here: the R03-G19-01 levels are `TimeglassFixtures`', the
 // counterexamples, the seeded levels, the model table and the plain count are the solver suite's
@@ -102,16 +102,6 @@ private enum ReplayLevels {
     static let pinnedDigest: String = "325b0a4eaa27f334105ddf5c79f319c5863fc86955eb0f51849468dcae2c86c3"
 
     // MARK: - Helpers
-
-    /// Compares the replay digest with `pinned`; a pin still reading "RECORD" prints `PROBE replay-digest <value>` and
-    /// records no issue (the lead's RECORD path for this pin); any other pin must equal the value.
-    static func checkReplayPin(_ actual: String, _ pinned: String) {
-        if pinned == "RECORD" {
-            print("PROBE replay-digest \(actual)")
-        } else {
-            #expect(actual == pinned, "pinned replay digest")
-        }
-    }
 
     /// The solver's result at the default budget from the level's start, its witness (solved or trivial, else nil)
     /// and its certificate (of the witness or of an unsolvable result); all nil after an issue.
@@ -724,7 +714,7 @@ private enum ReplayLevels {
         let hash: String = Replay.digest(small, actions: Self.script())
         #expect(hash.count == 64)
         #expect(hash == Replay.digest(small, actions: Self.script()), "the same list gives the same digest")
-        Self.checkReplayPin(hash, Self.pinnedDigest)
+        TimeglassFixtures.checkPin("replay-digest", hash, Self.pinnedDigest)
     }
 
     @Test func digestEqualsTheChainOfCollectedFingerprints() {

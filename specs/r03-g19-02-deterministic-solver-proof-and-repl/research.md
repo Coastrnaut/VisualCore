@@ -91,6 +91,10 @@ Filled in on 2026-12-25 from `host-core` … `host-core-r3`, `core-27`, `core-26
   witnesses, refutation sizes, the three counterexamples and the memo's run counts (fx-small 721, locked 41,
   quad 7,841, asserted in `PendulumTimeglassSolverTests`). The only RECORD value was the replay digest; agent B's
   helper printed it without failing, so `host-core` and `host-core-r2` exited 0 with the same value.
+- **Non-board starts.** The analyze note (F9) expected the model's `is_board` to check two of the five non-board
+  starts exactly. Run by the lead on 2026-12-25 on all five (fx-small with 3 slots, slot 3 `[2, 1]`, slot 3 `[1, 1]`,
+  slot 0 `[4]`, and `r03-g19-locked` with slot 0 empty), it refuses all five, as the Swift `isBoard` does; none
+  rests on the rule text alone.
 - **Pinned digest.** `325b0a4eaa27f334105ddf5c79f319c5863fc86955eb0f51849468dcae2c86c3`, equal to the model's
   `325b0a4e…`; it holds in `host-core-r3`, `core-27` and `core-26`.
 - **Durations on the host** (`host-core-r3`, suites run in parallel, 29.6 s in all with the build check): Solver
