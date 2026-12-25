@@ -41,3 +41,5 @@
   strategy, invalid actions, UI behaviour, limits, 3 counterexamples with exact expected outputs, code-only art
   acceptance, source provenance, exit gates, traceability, proposed files and duplicate-rejection conditions.
 - Validated in one pass on 2026-12-25; no item failed.
+- Re-evaluated after the clarify session of 2026-12-25 (five answers from the committed code): every item still
+  holds; no marker changed.

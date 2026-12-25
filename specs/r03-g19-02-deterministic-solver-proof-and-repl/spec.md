@@ -49,8 +49,9 @@ Canonical overrides:
   timeline, ticks 0 … horizon (at most 120, one snapshot window of the source's state model). "Cycle memoization":
   the search does not branch per tick; it branches per slot of the loop (the cycle every hold repeats with, tick mod
   loop), so a schedule is one loop of hold bits, and a pendulum is judged once its whole cycle is decided. The
-  judgement of a prefix therefore changes only at whole loops, and the solver keeps one judgement per completed loop
-  (at most four) instead of re-running the timeline at every node (proposal; the work count does not change).
+  judgement of a prefix therefore changes only at whole loops, and the solver keeps one judgement per whole-loop depth
+  0 … F − 1 (at most four) instead of re-running the timeline at every node (clarify Q2; the work count does not
+  change).
   "Bounded": one work budget counted in visited search nodes.
 - **Why not a breadth-first walk.** A toggle flips one hold bit, toggles commute, and every schedule is reachable from
   every other (R03-G19-01: all 4,096 schedules of the fixture are reachable). The fewest toggles from the start to a
@@ -100,8 +101,8 @@ every platform.
 - Q: What is the proof? → A: The shared `ProductRefutation` of the search over the entry domains (2 per entry). The
   checker's judgements come from the run's public rules only: "does this prefix violate constraint c" is
   `violates(level, prefix:, constraint: c)`; "is this full vector solved" is `schedule(level, values:)` existing and
-  `firstViolation` nil. The certificate is kept up to 65,536 entries; past that the result keeps its verdict and
-  counts, and `certificate: nil` says the proof was not kept (`r03-g19-wide` needs 4,464,541 entries).
+  `physicalJudge` `synced` (clarify Q3). The certificate is kept up to 65,536 entries; past that the result keeps its
+  verdict and counts, and `certificate: nil` says the proof was not kept (`r03-g19-wide` needs 4,464,541 entries).
 - Q: Which wrong toggle is the rejection case? → A: `PuzzleContrast.first(PendulumTimeglassPuzzle(level:), from:
   target, reason:)` with the reason the physical judgement of the toggled schedule when it is not `synced`: the first
   toggle of the puzzle's fixed order (free pendulums ascending, slots ascending) whose schedule does not synchronize,
@@ -151,6 +152,90 @@ every platform.
   feature is pure CPU logic with no stored state. Its only resource bounds are the work budget and the certificate
   limit, both fixed above. The 120-tick snapshot of the source needs no snapshot here: a run is recomputed from the
   level and the schedule in at most 120 ticks (R03-G19-01).
+
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Read first (read-only, at commit `79afe08b8`): `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)
+throws(ProductSearchError) -> CheapestDialOutcome?` (fields `search`, `best`, `bestCost`, `bestChanged`, `steps`), which
+builds `RingTurns.costRows(from:sizes:wraps:)`, keeps solutions with `CheapestSolution(start:costs:)` and `record(_:)`,
+runs `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)` (`violated` called once per visited node,
+the root included) and returns `RingTurns.steps(from:to:sizes:wraps:)`; `RefutationChecker.verify(_:violates:solves:)
+throws(RefutationError) -> Int` (passes: sizes, tiling, judgements); `PuzzleContrast.first(_:from:reason:)`;
+`PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)`; `FingerprintChain` (each
+fingerprint's UTF-8 bytes then LF, SHA-256 lowercase hex); `PuzzleValidator.certify(_:rules:) -> PuzzleCertificate`
+(`verdict`, `explored`, `shortest`, `solvedStates`); `LevelWitness` (`solution`, `shortest`, `explored`) and
+`LevelPipeline`. In `PendulumTimeglassCore`: `PendulumTimeglassRun.domainSizes(_:)` (2 per free pendulum per slot),
+`schedule(_:values:)`, `constraintCount(_:)` (2), `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)` (false
+outside 0 ..< 2), `judge(_:_:)`, `physicalJudge(_:_:)`, `moves(_:_:)`, `applied(_:_:_:)`, `pendulumID(_:pendulum:)` and
+`pendulum(_:id:)`; the level limits `maxPendulums` 4, `minLoop` 2, `maxLoop` 8, `maxHorizon` 120, `maxBudget` 40 and the
+loader rule that fewer pendulums are locked than exist (so 1 … 4 free pendulums and at most 32 entries);
+`PendulumTimeglassPlay(level:)`, `apply(_:) -> Result<Outcome, ActionRejected>` and `fingerprint` (level fingerprint,
+schedule line, edits, outcome; no tick); `ActionRejected.Reason` with eight cases; `PendulumTimeglassPuzzle` with
+`start`, `moves(in:)`, `apply(_:to:)`, `isSolved(_:)` and no board rule. The model values below were recomputed on the
+copied model scripts on 2026-12-25.
+
+- Q: Does any shared VisualCore piece change for this solver? → A: No.
+  - Every piece named in the overrides exists with the signature listed above and is used unchanged; the API baseline
+    gains no VisualCore line. The only edit outside the two new files is the game-local `isBoard(_:)` (Q4).
+  - The whole-loop memo (Q2) lives inside the solver's `violated` closure, which `CheapestDialSearch.run` already takes
+    as a non-escaping parameter; no shared signature needs a new argument.
+  - **Rejected:** a "judge by blocks" parameter on `ProductSearch` or `CheapestDialSearch` (one user so far; it is
+    lifted when a second game needs it, owner rule 2026-12-03); a private copy of the search-and-keep step.
+- Q: How do whole-loop pruning and the judgement memo work, and what do they cost? → A: The run decides a free
+  pendulum only when all `loop` of its entries are in the prefix, so the judgement of a prefix of length m equals that
+  of its first c · loop entries, c = m / loop (rounded down).
+  - The memo keeps one judgement per whole-loop depth c = 0 … F − 1 (F free pendulums): the key is the first c · loop
+    entries, the value `firstViolation` of that key. A node of depth c reuses the kept value when its key matches and
+    otherwise computes and replaces it; a full vector (c = F) is judged once and not kept, as no node descends from it.
+  - Bound from the code limits: F ≤ 4 and loop ≤ 8, so at most 4 kept judgements with keys of at most 3 · 8 = 24
+    entries; no state set. The timeline runs once per visited node whose length is a multiple of the loop.
+  - Model counts (nodes / timeline runs): fx-small 1,351 / 721, locked 71 / 41, quad 14,701 / 7,841, wide (model
+    only, not a test) 8,929,081 / 4,482,049. Work, results and certificates are those of the plain closure; only the
+    run count falls. The plan decides how a test observes the run count (fx-small 721, quad 7,841).
+  - **Rejected:** calling `firstViolation` at every node (1,351 runs on fx-small for the same answer); a table of
+    trajectories per (pendulum, loop-hold pattern), up to 4 · 2⁸ = 1,024 of 121 positions each, which would need a
+    second contact and alignment test beside `firstViolation` (a duplicate under §Rejection as a duplicate); an
+    unbounded dictionary of every whole-loop prefix (4,482,049 keys on wide).
+- Q: What does the certificate checker judge? → A: `PendulumTimeglassReplay.verifyCertificate(_:_:)
+  throws(RefutationError) -> Int` through `RefutationChecker.verify`, from the level alone; it never calls the solver.
+  - The domain sizes must equal `PendulumTimeglassRun.domainSizes(level)`, else `.size` before any entry.
+  - A dead end must satisfy `violates(level, prefix:, constraint:)` for its named constraint (prefix at most the entry
+    count long). A solution must be a full vector of 0s and 1s whose `schedule(level, values:)` exists and whose
+    `physicalJudge` is `synced` (the run itself, not the constraint form the search used; `certifiedImpossible`
+    ignored). The model shows both forms agree on every full vector of fx-small, locked, cx-swap and cx-after.
+  - Tampered fx-small certificates (676 entries; entry 0 dead end p0 0000, p1 0000 by constraint 1; entry 1 the full
+    vector p0 0000, p1 0001, p2 0000 by constraint 1; entry 4 the solution): entry 5 removed → `gap(entry: 5)`; entry 1
+    relabelled a solution → `notSolved(entry: 1)`; entry 4 relabelled a dead end of constraint 1 →
+    `notViolated(entry: 4)`. Both flagged fixtures prove count 0.
+  - **Rejected:** `firstViolation` nil as the solution test (the same judgement the search used to accept the leaf,
+    so it would not cross-check the constraint form); trusting `certifiedImpossible` or `judge`.
+- Q: What exactly is a board, and in which order is a start refused? → A: `PendulumTimeglassPuzzle.isBoard(_:)`
+  (proposal) is true exactly when all hold:
+  - exactly `loop` hold lists;
+  - each list strictly ascending (sorted, no repeat), the loader's rule for start holds;
+  - every index a pendulum 0 … n − 1;
+  - every locked pendulum listed in slot s exactly when the level's start holds list it there.
+  - Free pendulums' holds are unconstrained, so a level has 2^(F · loop) boards, every one reachable by toggles. Cost
+    O(loop · pendulums). The solver checks the budget (1 … 100,000,000, `.budget(n)`) first and the board
+    (`.start("board")`) second, both before any node. Tests refuse five starts: fx-small with 3 slots, with slot 3
+    `[2, 1]`, with slot 3 `[1, 1]`, with slot 0 `[4]`, and `r03-g19-locked` with slot 0 empty (its locked p1 moved);
+    `1|0|2` on `r03-g19-locked` is a board. Budget 0 with a non-board start throws `.budget(0)`.
+  - **Rejected:** normalising any schedule into a board (it would silently drop slots or move a locked hold); the
+    board check before the budget (R03-G17-02 and R03-G18-02 check the budget first).
+- Q: How is the replay digest formed, which actions are pinned, and where is `lockedPendulum` shown? → A:
+  `PuzzleReplay.digest(from: PendulumTimeglassPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling
+  `play.apply(action)` and ignoring its result, and `fingerprint` the play's `fingerprint`.
+  - The chain holds actions + 1 fingerprints (the start's, then one after each action, refused ones included), each
+    followed by LF; the digest is their SHA-256 in lowercase hex. Ticks are not in the fingerprint.
+  - The pinned list is the 21 actions of §Model predictions on `r03-g19-fx-small`: 7 of the 8 refusal reasons
+    (`nothingToUndo`, `nothingToRedo`, `unknownPendulum`, `badSlot`, `staleTick`, `budgetExhausted`, `levelEnded`).
+    The model digest is `325b0a4e…`; action 5 with slot 2 gives `30b24eed…`.
+  - `lockedPendulum` is shown by a separate check on `r03-g19-locked` (toggle p1 slot 0 at tick 0 is refused with cue
+    `lockPendulum`, the fingerprint unchanged), outside the pinned digest.
+  - RECORD rule (R03-G19-01's `checkPin`): a pin still reading "RECORD" prints the computed value and records an
+    issue, so it cannot pass; the lead writes the value in after two host runs agree, and both simulators must match.
+  - **Rejected:** one digest across two levels (`PuzzleReplay.digest` starts from one play); ticks in the digest (the
+    play's fingerprint excludes them by design); pinning the model's value before a host run.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -281,7 +366,8 @@ fingerprints are already pinned.
   ascending order (odometer order), through the shared `CheapestDialSearch.run` (and so `ProductSearch`), with sizes
   2 and `wraps` false for every entry.
 - **FR-R03G1902-002**: The search MUST be exact and sound: it ends a branch only where `firstViolation` of the prefix
-  reports a decided failure, judges every full entry vector it reaches, and counts every synchronizing schedule.
+  reports a decided failure, judges every full entry vector it reaches, and counts every synchronizing schedule. It
+  MAY reuse a judgement only within one whole-loop depth, keeping at most one per depth 0 … F − 1 (clarify Q2).
 - **FR-R03G1902-003**: The witness MUST minimise the toggle count from the start (the number of hold bits that
   differ), with ties broken by the first entry vector in odometer order.
 - **FR-R03G1902-004**: The witness MUST list its toggles as puzzle moves in entry order (free pendulum ascending, slot
@@ -291,8 +377,9 @@ fingerprints are already pinned.
 - **FR-R03G1902-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
   `undecided(work:)`; the witness carries the target, toggles, changed entries, solution count, work, contrast,
   certificate and `contradictsFlag`, and the target is judged again by `physicalJudge` before it is returned.
-- **FR-R03G1902-007**: The puzzle MUST expose the board rule of the clarifications (`PendulumTimeglassPuzzle.isBoard`),
-  and the solver MUST refuse a start that is not a board before any work, after the budget check.
+- **FR-R03G1902-007**: The puzzle MUST expose the board rule of clarify Q4 (`PendulumTimeglassPuzzle.isBoard`):
+  exactly `loop` hold lists, each strictly ascending, every index a pendulum, and every locked pendulum held exactly in
+  its start slots; the solver MUST refuse a start that is not a board before any work, after the budget check.
 - **FR-R03G1902-008**: For a solved or trivial witness the solver MUST report the contrast through the shared
   `PuzzleContrast` (the first toggle whose schedule does not synchronize, with its physical judgement), or nil when
   every toggle still synchronizes.
@@ -301,7 +388,8 @@ fingerprints are already pinned.
   over the witness actions plus a commit ends `solved` exactly when the toggles fit the level budget and the level is
   not `certifiedImpossible`.
 - **FR-R03G1902-010**: A replay digest MUST hash the play's fingerprint before the first action and after each action
-  through the shared `PuzzleReplay` and `FingerprintChain`, refused actions included (their state is unchanged).
+  through the shared `PuzzleReplay` and `FingerprintChain`, refused actions included (their state is unchanged), so
+  a list of n actions chains n + 1 fingerprints (clarify Q5).
 - **FR-R03G1902-011**: Every input MUST be validated before any work: a work budget outside 1 … 100,000,000 or a start
   that is not a board is refused with a typed `ReasonCodedError` (reason code `r3-g19.solver`).
 - **FR-R03G1902-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
@@ -323,8 +411,8 @@ fingerprints are already pinned.
 - Integers only; no random source, no wall clock, no floating point; the solver is a pure function of level, start and
   budget, and the same inputs give the same result and the same certificate on every platform.
 - Every public declaration carries `///` documentation with its cost; the VisualCore API baseline gains no line.
-- Memory: one prefix of at most 32 entries, at most four kept judgements, the kept solution and at most 65,536
-  certificate entries; no state set is stored.
+- Memory: one prefix of at most 32 entries, at most four kept judgements with keys of at most 24 entries (clarify Q2),
+  the kept solution and at most 65,536 certificate entries; no state set is stored.
 - Every test class runs in under 30 seconds locally (measured, not asserted on CI); `r03-g19-wide` is searched in the
   tests only with a budget of 100,000.
 
@@ -333,7 +421,9 @@ fingerprints are already pinned.
 - **Witness**: the target schedule, the toggles, the changed entries, the solution count, the work, the contrast, the
   certificate and the flag contradiction.
 - **Contrast**: one puzzle toggle from the target and the judgement it earns.
-- **Certificate**: the shared refutation over the hold-bit domains (2 per free pendulum per slot).
+- **Certificate**: the shared refutation over the hold-bit domains (2 per free pendulum per slot); its checker
+  judges dead ends by `violates` and solutions by `physicalJudge` (clarify Q3).
+- **Judgement memo**: at most one kept judgement per whole-loop depth 0 … F − 1, inside the search's closure.
 - **Replay digest**: the fingerprint chain over a play.
 
 ## Success Criteria *(mandatory)*
@@ -345,14 +435,16 @@ fingerprints are already pinned.
 - **SC-R03G1902-002**: The search's solution count equals a plain enumeration of every schedule on 100% of those
   levels.
 - **SC-R03G1902-003**: The budget is honoured at the boundaries of User Story 2, with the reported work equal to the
-  counted nodes; budgets 0 and 100,000,001 and 4 non-board starts are refused.
+  counted nodes; budgets 0 and 100,000,001 and the 5 non-board starts of clarify Q4 are refused (budget first).
 - **SC-R03G1902-004**: Every certificate of those levels is accepted and proves the model's count; 3 tampered
-  certificates are refused.
+  certificates are refused with `gap(entry: 5)`, `notSolved(entry: 1)` and `notViolated(entry: 4)`, and a certificate
+  whose domain sizes differ from the level's is refused with `.size`.
 - **SC-R03G1902-005**: Every reported contrast's reason equals the physical judgement of the contrast schedule; on
   every eligible fixture the play commit after the contrast reports exactly that reason; `r03-g19-cx-still` solved
   from `0|0` has no contrast (nil).
 - **SC-R03G1902-006**: The replay digest of the fixed 21-action list matches a pinned value on 3 of 3 platforms (host,
-  iOS 27.2 and 26.5 simulators), and one changed action changes it.
+  iOS 27.2 and 26.5 simulators), written in only after two host runs agree (RECORD rule, clarify Q5), and one changed
+  action changes it.
 - **SC-R03G1902-007**: `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget) agrees with the
   solver (valid, shortest equal to the toggle count, one solved state) on every small unique level whose witness fits
   its budget and that is not flagged: `r03-g19-fx-small`, `r03-g19-cx-after`, `r03-g19-sf-01` and `r03-g19-sf-07`.
@@ -388,7 +480,8 @@ Every witness within its budget replays through the play to `solved`; `r03-g19-t
 (`budgetExhausted`). On every fixture with witness + 1 ≤ budget the play's commit after the contrast reports the
 contrast's reason. Both flagged fixtures are proven honest (count 0). The pruning is the source's cycle memoization at
 work: fx-small is decided in 1,351 nodes against the 8,191 of a plain enumeration (2¹³ − 1), quad in 14,701 against
-131,071. With one kept judgement per whole loop, fx-small runs the timeline 721 times and quad 7,841 times.
+131,071. With one kept judgement per whole-loop depth (clarify Q2), the timeline runs once per node whose length
+is a multiple of the loop: fx-small 721 times, locked 41, quad 7,841.
 
 `r03-g19-wide`, decided by the model once (not a test): 8,929,081 nodes (undecided at 8,929,080), 650,349 solutions,
 4,464,541 certificate entries (so `certificate: nil`), witness 5 toggles (p1 s0, s5, s6, s7 and p2 s0; target
@@ -542,8 +635,8 @@ type named `PendulumTimeglassSolver`, `TimeglassSolverError`, `TimeglassSolverRe
 
 ## Assumptions
 
-- The search keeps one judgement per whole loop of the prefix (at most four) inside its `violated` closure; this
-  changes the cost, never the work count or the result (the plan measures it on the host).
+- The search keeps one judgement per whole-loop depth (at most four, clarify Q2) inside its `violated` closure;
+  this changes the cost, never the work count or the result (the plan measures the time on the host).
 - Curriculum caps, such as the toggle bands per world and the budget slack, are R03-G19-03's rules, not solver limits.
 - The model values above are predictions; the tests that pin them are written in this feature and are the only
   evidence. A value pinned "RECORD" prints and records an issue until two host runs agree.
