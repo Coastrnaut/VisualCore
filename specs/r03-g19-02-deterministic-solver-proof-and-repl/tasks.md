@@ -258,11 +258,11 @@
   `script-tests-b` with `'__main__.[M-Z]*'` and `script-tests-c` with `'tool_tests_*'` (no run-check, tick or
   ledger write while they run). Check: `reference-1`, `reference-2`, `script-tests-a`, `script-tests-b`,
   `script-tests-c`. Refs: spec §Exit gates. — Verified 2026-12-25: reference-1 and reference-2 exit=0; script-tests-a, -b, -c exit=0 (run alone)
-- [ ] T-R03G1902-012 Docs (lead): the Pendulum Timeglass solver's commands, the memo run counts and the lessons in
+- [X] T-R03G1902-012 Docs (lead): the Pendulum Timeglass solver's commands, the memo run counts and the lessons in
   `docs/automatedtesting.md`; research §Tuning (which model values held on the first run, the pinned digest and
   whether it equals the model's `325b0a4e…`, the measured host duration of each new test class, the memo counts
   721 / 41 / 7,841, and the certificate memory by arithmetic); the R03-G19 row and the date of `README.md`; then
-  `--name docs -- python3 scripts/validate_docs.py`. Check: `docs`. Refs: spec §Nonfunctional guardrails.
+  `--name docs -- python3 scripts/validate_docs.py`. Check: `docs`. Refs: spec §Nonfunctional guardrails. — Verified 2026-12-25: docs/automatedtesting.md (solver entry, RECORD-helper and documented-decls lessons), research §Tuning (model values held, digest 325b0a4e… equal to the model, durations, memo counts 721/41/7,841, certificate memory by arithmetic), README R03-G19 row; docs exit=0
 - [ ] T-R03G1902-013 Close (lead): run `/speckit-converge`, implement what it appends with `/speckit-implement`, and
   converge again until nothing is appended; then `--name catalog -- python3 scripts/build_catalog.py --check` last
   (after any `planning_index.py build`), seal and record the gate; push after `prepush_scan.py` passes. Check:

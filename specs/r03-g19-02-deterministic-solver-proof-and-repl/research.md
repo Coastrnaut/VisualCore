@@ -85,6 +85,18 @@
 
 ## Tuning
 
-To be filled in after the first host run (`host-core`): which model values held on the first run, which RECORD
-values were printed and pinned after `host-core-r2`, the measured duration of each new test class on the host, and
-whether the memo's run counts (fx-small 721, quad 7,841) held. Nothing is tuned before that run.
+Filled in on 2026-12-25 from `host-core` … `host-core-r3`, `core-27`, `core-26` and `ci-mirror-c`. Nothing was tuned.
+
+- **Model values.** Every model-predicted value held on the first run (`host-core`, exit 0): solutions, costs,
+  witnesses, refutation sizes, the three counterexamples and the memo's run counts (fx-small 721, locked 41,
+  quad 7,841, asserted in `PendulumTimeglassSolverTests`). The only RECORD value was the replay digest; agent B's
+  helper printed it without failing, so `host-core` and `host-core-r2` exited 0 with the same value.
+- **Pinned digest.** `325b0a4eaa27f334105ddf5c79f319c5863fc86955eb0f51849468dcae2c86c3`, equal to the model's
+  `325b0a4e…`; it holds in `host-core-r3`, `core-27` and `core-26`.
+- **Durations on the host** (`host-core-r3`, suites run in parallel, 29.6 s in all with the build check): Solver
+  20.0 s (the slowest case, the quad, cx-swap and wide budget boundaries, 19.3 s), Replay 10.9 s, Counterexample
+  5.9 s, Run 5.6 s, Puzzle 4.2 s, Play and Level 2.8 s each. `PendulumTimeglassCoreTests` is 108 tests in 7 suites;
+  21.6 s on the iOS 27.2 simulator and 23.6 s on 26.5; 18.1 s inside the group c mirror (404.7 s in all).
+- **Certificate memory, by arithmetic.** The largest certificate of the tests is quad's 7,351 entries; at about 300
+  bytes per entry with overhead that is about 2.2 MB, and the bound of the spec's nonfunctional guardrails keeps the
+  worst case under about 20 MB. Device memory waits for the device campaign.

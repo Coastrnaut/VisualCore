@@ -286,10 +286,10 @@
 
 ## Phase 11: Documents
 
-- [ ] T-R03G1603-032 (lead) `docs/automatedtesting.md` (the Color Vaults curriculum entry and lessons), `README.md`
-  R03-G16 row, research §Tuning complete; `--name docs`.
-- [ ] T-R03G1603-033 (lead) Reconcile the text with the installed code: contracts (every public declaration), data
-  model, plan file table and research §Tuning match the sources; amendments recorded in this file.
+- [X] T-R03G1603-032 (lead) `docs/automatedtesting.md` (the Color Vaults curriculum entry and lessons), `README.md`
+  R03-G16 row, research §Tuning complete; `--name docs`. — Verified 2026-12-25: docs/automatedtesting.md (Color Vaults curriculum entry, the idea-gate and precedence lessons, the group-d move), README R03-G16 row, research §Tuning complete; docs exit=0 (607 dossiers, 0 problems)
+- [X] T-R03G1603-033 (lead) Reconcile the text with the installed code: contracts (every public declaration), data
+  model, plan file table and research §Tuning match the sources; amendments recorded in this file. — Verified 2026-12-25: contract names all 74 public declarations of the compiler and curriculum files; plan file table names every installed file and the resource; research §Tuning filled; amendments A1… and I1 recorded here
 
 ## Phase 12: Close
 

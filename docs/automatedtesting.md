@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G15-03: Interference Orchard compiler and a fifteenth stored curriculum).
+Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02 solver; Polar Waveglass in CI group d).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1125,6 +1125,46 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A seventeenth stored curriculum and a box-lattice symmetry lift, green on the first run** (R03-G17-03, 2026-12-25).
+  - `LatticeSymmetry` (VisualCoreMath): the 8, 16 or 48 symmetries of a box lattice in lexicographic order, with cell
+    and axis maps; 13 tests over 14 boxes (140 cases), checked against the test's own formulas (`host-math`,
+    `host-vc`, `vc-27`, `vc-26`); API baseline +7 lines. Photon Orchard's geometry key reads it.
+  - Photon Orchard's compiler, curriculum, 10 authored recipes and probe, drafted by three agents from the committed
+    Color Vaults files after two analyze rounds that applied the Color Vaults lessons up front: installed unchanged,
+    they built and passed on the first run. `PhotonOrchardCoreTests` grows to 159 tests in 10 suites, 14 s on the host
+    and about 19 s on the iOS 27.2 and 26.5 simulators (`host-core-r3`, `core-27`, `core-26`).
+  - The bands fill in 20 to 33 attempts with medians rising 1.0, 3.0, 4.0, 4.5, 7.0; the full compile takes 3.81 s; the
+    resource (74,117 bytes, digest `135b76fe…`) was pinned after two agreeing host runs.
+  - The probe also drafts 20 recipes per band and checks every beam's walk against the field's trace and an independent
+    plain trace (`confirmWalk`), so generation and play cannot disagree on a path.
+  - Lesson: the probe prints its bands as they finish, not in band order; read the shape names before judging medians.
+- **A sixteenth stored curriculum; the idea gate before the duplicate check** (R03-G16-03, 2026-12-25).
+  - Color Vaults' compiler, curriculum, 10 authored recipes and probe, drafted by two agents from Interference
+    Orchard's files with no VisualCore change: `ColorVaultsCoreTests` grows to 161 tests in 10 suites, 7 s on the host
+    and 8.5 s on the iOS 27.2 and 26.5 simulators (`host-core-r4`, `core-27`, `core-26`). The bands fill in 21 to 68
+    attempts; the full compile takes 1.38 s and the resource (66,954 bytes, digest `933083ea…`) was pinned after two
+    agreeing host runs.
+  - Lesson: a relabelled or wholly changed copy of an authored level can teach fewer ideas than the band needs, and the
+    contract's order refuses it `untaught` before the duplicate check is reached; only the rotated and reflected copies
+    are refused `duplicate`. The first two host runs failed on this; tests now read the taught ideas first.
+  - Lesson: in Swift `==` binds tighter than `&&`, so `taught == !a && b` compared the wrong things (`host-core-r3`).
+  - CI: with Color Vaults and Pendulum Timeglass the local group c mirror reached 472 s, over the 450 s move line.
+    Its heaviest game was Polar Waveglass (scene, look and interaction suites, about 105 s), not a curriculum, so
+    Polar Waveglass moved to group d (`ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s locally).
+- **A time-expanded search with cycle memo, ported from a Python model** (R03-G19-02, 2026-12-25).
+  - `PendulumTimeglassSolver` searches hold schedules loop slot by loop slot with a memo of kept judgements per
+    prefix, proves a level impossible with a refutation certificate, and `PendulumTimeglassReplay` pins a replay
+    digest; `PendulumTimeglassPuzzle.isBoard` was added so the shared search refuses non-board states. No VisualCore
+    line changed. Two agents drafted the solver and the replay with their tests; `PendulumTimeglassCoreTests` is
+    108 tests in 7 suites, about 30 s on the host and 22–24 s on the iOS 27.2 and 26.5 simulators (`host-core-r3`,
+    `core-27`, `core-26`); the slowest case (budget boundaries of quad, cx-swap and wide) takes 19 s.
+  - Every model value held on the first run, including the memo's run counts (721, 41, 7,841); the pinned replay
+    digest `325b0a4e…` equals the model's.
+  - Lesson: a RECORD helper that never fails makes the two recording runs exit 0, so the task text must not expect
+    exit 1 from them; the tick cites the first exit-0 run after the pin.
+  - Lesson: `check_documented_api.py` proves that public names appear in a README or contract, not that they carry
+    `///` docs. The `///` proof is `check_public_api.py --packages <game> --baseline .build/<file> --update`, which
+    exits 1 on an `UNDOCUMENTED` declaration and writes only to the ignored `.build/` (`documented-decls`).
 - **A fifteenth stored curriculum, drafted in one pass** (R03-G15-03, 2026-12-25).
   - Interference Orchard's compiler, curriculum, 10 authored recipes and probe, drafted by three agents from Surface
     Sonata's files with no VisualCore change; installed unchanged, they built and passed on the first run.
