@@ -1,0 +1,144 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g21-01-domain-rules-normalized-action-cont/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-01.docs.log",
+      "log_sha256": "6674c312adbabc0a290db74c5e4c9b6eafa4a265ffe86c9de40927390a551a93",
+      "name": "docs",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-01.host-core.log",
+      "log_sha256": "fff83fba33f87bb3b704e56cdaeab462e1f5379821e87c0cb20a0ed2c25fb08a",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G21-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:30:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.api.log",
+      "log_sha256": "2a092bdbd1a511e2a421a46f0025dbfd72d710239ab055f5ac51c911e254cfce",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:10:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.catalog-held.log",
+      "log_sha256": "dc485e35426cd9b7f4c2fdc59741732a7ae5c77476a52054882aaef62575deda",
+      "name": "catalog-held"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:40:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.catalog.log",
+      "log_sha256": "54c392ef64691f6c2a5d35bc91d73f7373fc046a5c8726f3dc2537f3c3176144",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'MicroscopicAurora|MushroomWeather|BinaryGardens|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors\nPhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden'",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:32:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.ci-mirror.log",
+      "log_sha256": "ab5daea3057c18eac77a5b5beae1c16069075f728d5b93acfa9f0d39e034f045",
+      "name": "ci-mirror"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:36:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.core-26.log",
+      "log_sha256": "7770eab9e9fc81500207d67d8d23d98ab0947c21110e808969cf2124fb82ef02",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:36:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.core-27.log",
+      "log_sha256": "5aae573d3b7def74ddfa5912fdc5943535a3033b71a7bcde5876a5e44711d494",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:31:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.docs-r2.log",
+      "log_sha256": "6682b8d4a56dcfb81103704dfb6e73377adc3e1667a40c26af06a9ca9a6cd38b",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:40:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.documented-api-r2.log",
+      "log_sha256": "ed44e12a4dc480b382a7c18eb90c01e429c23de5336060fcaf66bcf2f006dd08",
+      "name": "documented-api-r2"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:30:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.documented-api.log",
+      "log_sha256": "8c8c470c9790c0018c97236546dcc7b70da1f9765f00312dd65ab8839bc37d61",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:30:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.host-core-r2.log",
+      "log_sha256": "a2727b55d7a445763b28cf6c4d751e87388ffc3920aa96fe025b6a19027b9c39",
+      "name": "host-core-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:40:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.host-core-r3.log",
+      "log_sha256": "3ba08dd5008ff990031b44ff232bd6fbe61f3ce3255c9a9d892d900062faf02a",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:33:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.script-tests-a.log",
+      "log_sha256": "c805af68f8bbf8ea14418714f589db1374de6ea6112ee128a7410fc23cc801d1",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:34:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.script-tests-b.log",
+      "log_sha256": "71acca6d83b16fc9c9d0aba59c28152e5267b37640202dc7d77f7de22bb0f4ad",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T06:39:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-01.script-tests-c.log",
+      "log_sha256": "8c919d1ceed296e2c11e9239822eb3608c5ba941274bf8f0b03531b756ff7a8d",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "a318bc856babc0672588b5127a2f6c179bec6d9e",
+  "revision_number": 1,
+  "sealed": "2026-12-25T04:10:33+00:00"
+}

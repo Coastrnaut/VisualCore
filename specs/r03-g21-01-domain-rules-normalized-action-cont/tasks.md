@@ -208,9 +208,9 @@
   R03-G21 row, the package row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README R03-G21 row and docs/automatedtesting.md entry; docs-r2 exit 0 (.autonomy/migration/checks/R03-G21-01.docs-r2.json)
 - [X] T-R03G2101-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: script-tests-a, -b and -c exit 0 (.autonomy/migration/checks/R03-G21-01.script-tests-{a,b,c}.json)
-- [ ] T-R03G2101-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+- [X] T-R03G2101-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
-  T-013's simulator checks wait).
+  T-013's simulator checks wait). — Verified 2026-12-24: converge audit traced every FR/SC and acceptance scenario to source and to tests that passed in core-27 and core-26 (67 tests each); nothing appended; catalog-held exit 0 last
 
 ## Dependencies and parallel work
 
