@@ -140,7 +140,8 @@ they belong to R03-G10-04 and later. D3 resource caps do not arise.
   the ideas of the "Ideas" section below.
   - An authored level is a fixed recipe (width, walls with start positions and allowed lists, beds with start modes,
     allowed lists and amplitudes, seeds with sockets, thorns, the target) and a note of at most 80 characters.
-    Authored levels pass every check; a failing one refuses the whole compilation.
+    Authored levels pass every check and have at most 3,072 settings, like the band table (so the brute force of
+    FR-R03G1003-006 covers them); a failing one refuses the whole compilation.
   - **Rejected:** generated levels only (ideas would appear at random); more than 2 authored levels per band.
 - Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
   levels come first in their written order, then the 18 generated levels sorted by moves, then fingerprint. Level ids
@@ -149,9 +150,11 @@ they belong to R03-G10-04 and later. D3 resource caps do not arise.
     `<fingerprint> <moves> <target line>`, the target's `GardenSetting.line` ("w=…;m=…").
   - The geometry key is the `CanonicalJSON` fingerprint of the level without id and budget, thorns sorted by
     (seed, lo, hi), taken as the smallest over the level and its mirror image (X → W − X; walls, seeds and allowed
-    positions mirrored, beds and their lists reversed, windows and thorns kept for odd modes and negated for even
-    ones), **the mirror counted only when it is an exact isomorphism**: every setting of the level and its image gives
-    the same height vector (all mirrored), which the key checks by enumeration (at most 3,072 settings). Listing thorns
+    positions mirrored, beds and their lists reversed; windows and thorns kept when every allowed mode of the level
+    is odd and negated, lo … hi becoming −hi … −lo, when every one is even; a level with modes of both parities has
+    no mirror image), **the mirror counted only when it is an exact isomorphism**: every setting of the level and its
+    image gives the same height vector (seeds in mirrored order, heights negated for even modes), which the key
+    checks by enumeration (at most 3,072 settings). Listing thorns
     in another order is the same puzzle too. Walls and seeds are ordered by position and have no other freedom.
     **Rejected:** a mirror counted unconditionally (counterexample 3 merges a solvable level with an unsolvable one).
   - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
