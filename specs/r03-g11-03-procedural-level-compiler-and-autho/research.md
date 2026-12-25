@@ -80,8 +80,10 @@
 
 - **Decision:** per drawn void: the settings the windows alone accept other than the target (from the enumeration of
   D2, judged without voids), the first in odometer order after a drawn offset; its first sample whose point meets no
-  target edge; a box of drawn half-width 0 … 3 around it, narrowed by one per side until it meets no target edge; no
-  setting or sample skips the void. Voids are stored sorted by (xLo, xHi, yLo, yHi).
+  target edge; a box of drawn half-width 0 … 3 around it, clamped to −512 … 512 and narrowed by one per side until
+  it meets no target edge. As built, only settings no earlier void already refutes are aimed at (two voids never
+  spend themselves on one setting); with none left the void is skipped without a draw, and a box equal to an earlier
+  one is skipped. Voids are stored sorted by (xLo, xHi, yLo, yHi).
 - **Rationale:** with windows only, bands 3–5 of a first probe placed no void at all; aimed voids gave 28, 29, 35 and
   50 levels with voids in bands 2–5 of 100.
 
@@ -90,6 +92,10 @@
 - **Decision:** `CurriculumRepair.repaired` with at most 16 rounds; the probe solves the candidate level; the repair
   adds a point void at the competitor's first sample that meets no target edge (sorted into the voids); more than 8
   voids, a band without voids, or no such sample is `ambiguous`.
+- **As built:** every round adds one void, so the 8-void cap binds before the 16-round limit (`widened(70)` in the
+  compiler tests ends `ambiguous` with 8 voids). Two acceptance verdicts cannot occur for a generated candidate and
+  are left to the shared step's own tests: `unsolvable` (the target is judged solved before the solve) and
+  `noContrast` (a unique solution with an adjustable list of two or more always has a failing single step).
 - **Rationale:** the model needed at most 4 rounds; a point void meets only the competitor's own sample point.
 
 ## D5 — Seeds, ordering, ids and digest

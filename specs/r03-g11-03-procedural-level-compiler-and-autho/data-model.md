@@ -6,7 +6,7 @@
 | CurriculumIdeas.firstTwin (shared) | settings, target, key | the target's key computed once; the first other setting with an equal key; nil for none |
 | SculptorIdea | amplitudeDial, phaseDial, void, twoDials, counterRotation, silence, threeDials, windowChain, fourHarmonics, practice | introduced in bands 1, 1, 2, 2, 3, 3, 4, 4, 5; `practice` a tag only |
 | SculptorRecipe | harmonics (frequencies, start amplitudes and phases, allowed lists), windows, voids, target, slack, idea?, note? | the level initializer validates; target a setting that solves; start ≠ target; note 1 … 80 characters |
-| SculptorBandShape | name, harmonics, negative, silence, dials, amplitudeList, phaseList, windows, voids, halfWidth, ideas, moves, slack, attempts | spec band table; attempts 1 … 10,000; moves within 1 … 32; slack 0 … 10 |
+| SculptorBandShape | name, harmonics, negative, silence, dials, amplitudeList, phaseList, windows, voids, halfWidth, ideas, moves, slack, attempts | spec band table; as built the manifest bounds are harmonics within 2 … 6, dials 1 … 12, amplitudeList 2 … 9, phaseList 2 … 8, windows 1 … 8, voids 0 … 8, halfWidth 0 … 64, moves within 1 … 32, slack 0 … 10, attempts 1 … 10,000 (`negative` and `silence` are flags, unchecked) |
 | SculptorCurriculumManifest | id, seed, shapes (5), authored (10) | slug id of 1 … 64; perBand 20; 2 authored per band |
 | SculptorCurriculumEntry | index, band, world, tier, authored, level, target, moves, moveCount, changedVariables, solutionCount, work, contrast?, idea?, note?, palette, variety | solutionCount 1; moveCount = moves.count ≤ budget; world = index / 10 + 1; tier = world |
 | SinewaveSculptorCurriculum | id, seed, entries (100), rejections | digest per spec clarification 4; schema 1 resource |

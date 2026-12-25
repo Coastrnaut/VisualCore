@@ -93,9 +93,10 @@ Digest line: `<final level fingerprint> <moveCount> <target.line>`. Decode (`Cur
 unreadable → `resource`, schema → `schema(n)`, malformed field or seed → `resource`; per entry a level that the Codable
 initializer refuses (noncanonical included), an unknown idea, a move or contrast row that is not [a control id that
 `LoopDial(controlID:)` parses to a dial of `SinewaveSculptorLoop.variables(level)`, ±1], a reason text that does not
-parse as a judgement `canonicalText` with canonical integers, a move count other than the rows' count, a witness that
-does not verify, a world other than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that
-differs → `digest`.
+parse as a failing judgement's `canonicalText` with canonical integers (`missedWindow:<n>` or `voidTouched:<n>,<n>`;
+"solved" and "impossible" are refused, a contrast being neither), a move count other than the rows' count, a witness
+that does not verify, a world other than index / 10 + 1 or a tier other than the world → `resource`; a stored digest
+that differs → `digest`.
 
 ## SinewaveSculptorCompiler.swift (agent C)
 
@@ -121,8 +122,9 @@ public enum SinewaveSculptorCompiler {
 ```
 
 Internal statics (tests use them through `@testable import`): `maxRepairs` 16, `maxVoids` 8, `keyID` "ss-key",
-`idPrefix` "ss", `solveBudget` 60, `drawTries` 64, `startTries` 64, `enumerationLimit` 4,096, `repaired(_:band:) ->
-Result<SculptorRecipe, CurriculumRejection>` (through `CurriculumRepair.repaired`), `domainVector(_:_:) -> [Int]?`
+`idPrefix` "ss", `solveBudget` 60, `drawTries` 64, `startTries` 64, `enumerationLimit` 4,096, `repaired(_:band:)` (the
+band's `SculptorBandShape`, since a shape tells whether voids are allowed) `-> Result<SculptorRecipe,
+CurriculumRejection>` (through `CurriculumRepair.repaired`), `domainVector(_:_:) -> [Int]?`
 (through `CurriculumDraw.indices`), `settings(_:) -> [LoopSetting]` (odometer order), `meetsTarget(_:_:_:) -> Bool`
 (a box against the target's 24 closed edges), `candidate`, `checkAuthored`, `compileDetailed`, `introduction(of:) ->
 Int`, `varietySpec`.
