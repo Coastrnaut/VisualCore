@@ -19,7 +19,8 @@
     and every commit.
 - **Fixtures:** the R03-G10-01 fixtures (`GardenFixtures` in `StandingWaveGardenLevelTests.swift`: `fxSmall()`,
   `cxOneMode()`, `cxOneModeTuned()`, `cxThorn()`, `still()`, `trough()`, `narrow()`, `three()`, `rest()`, `four()`,
-  the builders `wall`, `bed`, `seed`, `thorn`, `base(...)`, the list `ids` and the settings `fxSolution`, `tunedSolution`; internal and read-only)
+  the builders `wall`, `bed`, `seed`, `thorn`, `base(...)`, the list `ids` and the settings `fxSolution`,
+  `tunedSolution`; internal and read-only)
   and small levels written in Swift in the new test files, at most 4,096 settings each (`four()`, 118,098 settings,
   only in verdict and budget tests).
   - There is no random source: every "seed" is a fixed literal level.
