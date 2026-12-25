@@ -93,4 +93,9 @@ six have several solutions and nine are unique; every witness fits its budget.
 
 ## Tuning
 
-Filled in after implement round 1.
+Filled in after implement round 1 (2026-12-25): nothing was tuned. Every value the model predicted held on the first
+host run (`host-core`: 109 of 110 tests; the 110th was the RECORD pin of the replay digest, printed alike by
+`host-core-r2` and pinned, then `host-core-r3` 110 of 110). The two stale assumptions of the analyze step held: the
+fx-small budget boundary is 18 / 19 (and sf-07's 1,554 / 1,555), and all 20 seeded levels load through the Swift
+initializer. The whole suite takes under 0.4 s on the host; the default budget of 4,000,000 has no practical bound
+(at most 1,555 nodes), and the certificate limit of 2,048 is never reached (at most 1,296 settings).

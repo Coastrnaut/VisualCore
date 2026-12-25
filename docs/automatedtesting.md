@@ -1157,6 +1157,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The resource (66,384 bytes, digest `d05ff991…`) was written by a `VC_WRITE_CURRICULUM=1` run of the probe test
     (`SurfaceSonataProbeTests/writeCurriculum`) and pinned after agreeing host runs. The authored recipes and the three
     counterexamples were checked first on the lead's Python model.
+- **A fourth ring solver, on a ring of six, ported in one pass** (R03-G17-02, 2026-12-25).
+  - `PhotonOrchardSolver` runs `CheapestDialSearch.run` over one ring of 6 directions per turnable prism (`wraps`
+    true; the tie at distance 3 goes +1) and prunes with the field's decided-beam `firstViolation`; no VisualCore line
+    changed. Two agents ported the Color Vaults files the same day; `PhotonOrchardCoreTests` is 110 tests in 7
+    suites, under 0.4 s, on the host and on the iOS 27.2 and 26.5 simulators (`host-core-r3`, `core-27`, `core-26`).
+  - An independent Python model predicted every value of 34 small levels (10 fixtures, 4 counterexamples, 20 seeded
+    with seed 1702); all matched on the first run except the RECORD pin of the replay digest.
+  - Lesson: the analyze step caught a public-name collision (`OrchardWitness` and three more were already public in
+    Interference Orchard's module, which the app imports alongside); grep every proposed public type name across
+    `Packages/` before the agents start.
 - **A third ring solver, with prefix pruning, ported in one pass** (R03-G16-02, 2026-12-25).
   - `ColorVaultsSolver` runs `CheapestDialSearch.run` over one ring of 12 shifts per turnable gate (`wraps` true) and
     prunes with the field's decided-chamber `firstViolation`; no VisualCore line changed. Two agents ported the
