@@ -56,7 +56,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1004-001 (lead) Baseline: VisualCore, VisualCoreRendering, ExperiencesRound03 and `docs/api` are unchanged
+- [X] T-R03G1004-001 (lead) Baseline: VisualCore, VisualCoreRendering, ExperiencesRound03 and `docs/api` are unchanged
   since the R03-G10-03 record apart from spec documents (run `--name baseline` with `git diff --exit-code --stat
   3f8d0dc38 -- Packages docs/api`); no baseline rerun on an unchanged commit. Then
   `Packages/ExperiencesRound03/Package.swift`: add the products and targets `StandingWaveGardenScene` (path
@@ -65,7 +65,7 @@
   StandingWaveGardenCore, VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus
   `StandingWaveGardenSceneTests` (path `StandingWaveGarden/SceneTests`) and `StandingWaveGardenExperienceTests` (path
   `StandingWaveGarden/ExperienceTests`), in the shape of the Polar Waveglass targets of R03-G09-04. The targets are
-  added with their first real sources. Proof: the empty diff, then a build exit 0.
+  added with their first real sources. Proof: the empty diff, then a build exit 0. — Verified 2026-12-25: run-check baseline exit 0 (empty diff since 3f8d0dc38); 4 targets added with their sources (probe test target first, per U1); package builds (probe, host-scene, sim-27, sim-26 exit 0)
 - [X] T-R03G1004-002 (lead) Probe first (research D5): `SceneTests/StandingWaveGardenSceneProbeTests.swift` builds,
   from the shared shapes with the sizes of spec clarification 2 (membranes through `Mesh.strip` over an inline copy of
   the rule height, replaced by `StandingWaveGardenField.profile` once T-005 lands), the rules-maximum scene and every
@@ -212,14 +212,14 @@ compile; refusals.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G1004-018 [P] [US5] (agent C) `ExperienceTests/StandingWaveGardenStillTests.swift` (iOS only):
+- [X] T-R03G1004-018 [P] [US5] (agent C) `ExperienceTests/StandingWaveGardenStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the five ids at target settings, 256 × 256 through `RenderHost.renderOffscreen`; the
   reference `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95, stray ≤ 0.02;
   `PROBE still <id> <runtime> sha256=<hex>`; PNGs only under `VC_WRITE_STILLS`) (SC-006); `releaseAndRebuild`
-  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`.
-- [ ] T-R03G1004-019 [US5] (agent C) `Experience/StandingWaveGardenGeometryDrawing.swift`, a `RenderScene` per the
+  (release, memory warning, `RenderHost.recreateContext()`); `failureDrawsNothingPartial`. — Verified 2026-12-25: sim-27 and sim-26 exit 0 (3 still tests; drawn 1.0, stray 0.0)
+- [X] T-R03G1004-019 [US5] (agent C) `Experience/StandingWaveGardenGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<GardenPartKey>` with the colour roles of spec clarification 5; clear black; memory
-  warning observed from `setup` to `teardown`; failure seams internal.
+  warning observed from `setup` to `teardown`; failure seams internal. — Verified 2026-12-25: sim-27 and sim-26 exit 0 (drawing used by the 3 still tests)
 - [ ] T-R03G1004-020 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing StandingWaveGardenSceneTests
   StandingWaveGardenExperienceTests`). Expected: digests equal to the host, stills pass. Then `stills-27`, `stills-26`
   with `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under
