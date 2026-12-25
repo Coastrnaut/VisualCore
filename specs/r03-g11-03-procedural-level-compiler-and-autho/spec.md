@@ -427,8 +427,9 @@ digest with its stored resource.
 
 Every level keeps the ranges of R03-G11-01. Moves are the witness's step count; budget = moves + slack, at most 60.
 "Dials" counts adjustable dials (amplitude or phase); "Amp list" and "Phase list" are the allowed list sizes of an
-adjustable dial; "Half-width" is the drawn widening of each window on both axes; "Allowed" names the ideas a band may
-use beyond `amplitudeDial` and `phaseDial`.
+adjustable dial; "Voids" counts the aimed voids drawn (the uniqueness repair may add point voids beyond it, at most 8
+voids in all, none in band 1); "Half-width" is the drawn widening of each window on both axes; "Allowed" names the
+ideas a band may use beyond `amplitudeDial` and `phaseDial`.
 
 | Band | Harmonics | Frequencies | Dials | Amp list | Phase list | Windows | Voids | Half-width | Moves | Slack | Largest space | Allowed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
