@@ -259,6 +259,12 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "StandingWaveGarden/CoreTests"),
+        // R03-G10-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
+        .testTarget(name: "StandingWaveGardenSceneTests",
+                    dependencies: ["StandingWaveGardenCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "StandingWaveGarden/SceneTests"),
         // R03-G09-01: Polar Waveglass's pure rule kernel on the shared cyclic profile.
         .target(name: "PolarWaveglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

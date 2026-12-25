@@ -88,6 +88,11 @@ Rows (strip sides, sphere segments, capsule segments, bevel segments): 0: 12, 6,
 curriculum scene's vertex count per tier, the largest and a rules-maximum fixture's before the rows are fixed.
 `SceneRowPlan.firstFitting` from the requested tier; past row 3 `.budget(tier:vertices:)`.
 
+Probe result (T-R03G1004-002, run-check `probe`, 2026-12-25): rules maximum 22,459 / 14,271 / 11,817 / 6,101
+vertices by row (the estimate of 19,500 was low by 15 %: the wall marks' spheres are larger than counted); the largest
+curriculum scene is swg-100 with 14,544 / 9,288 / 7,754 / 4,058. Row 0 lies below tier 3's 52,428 and the counts fall
+strictly, so the rows stand.
+
 ## D6 — Validation order
 
 Tier (0 … 3, `.tier`); then the setting: `StandingWaveGardenPuzzle(level:).isBoard(setting)` false is refused as

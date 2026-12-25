@@ -66,13 +66,13 @@
   `StandingWaveGardenSceneTests` (path `StandingWaveGarden/SceneTests`) and `StandingWaveGardenExperienceTests` (path
   `StandingWaveGarden/ExperienceTests`), in the shape of the Polar Waveglass targets of R03-G09-04. The targets are
   added with their first real sources. Proof: the empty diff, then a build exit 0.
-- [ ] T-R03G1004-002 (lead) Probe first (research D5): `SceneTests/StandingWaveGardenSceneProbeTests.swift` builds,
+- [X] T-R03G1004-002 (lead) Probe first (research D5): `SceneTests/StandingWaveGardenSceneProbeTests.swift` builds,
   from the shared shapes with the sizes of spec clarification 2 (membranes through `Mesh.strip` over an inline copy of
   the rule height, replaced by `StandingWaveGardenField.profile` once T-005 lands), the rules-maximum scene and every
   curriculum scene at its target with each detail row and prints `PROBE vertices <id> tier <t> <count>` for the rules
   maximum and the largest curriculum scene, and `PROBE largest <id>`; it validates every membrane, wall, the seeds,
   sockets and thorns of the rules maximum closed after merging. Expected: rules-maximum row 0 below 52,428 (tier 3's
-  budget), counts strictly falling by row; otherwise lower the rows and record it in research D5. Run `--name probe`.
+  budget), counts strictly falling by row; otherwise lower the rows and record it in research D5. Run `--name probe`. — Verified 2026-12-25: run-check probe exit 0: rules maximum 22,459/14,271/11,817/6,101 by row; largest curriculum scene swg-100 14,544 at row 0; parts closed; rows of clarification 3 stand
 
 ## Phase 2: Foundational (shared span and dial mark, Core profile, adoption, types)
 
