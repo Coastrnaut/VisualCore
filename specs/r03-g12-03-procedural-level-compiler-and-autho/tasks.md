@@ -120,7 +120,8 @@
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `nm-001` … `nm-100`,
   world and tier (SC-R03G1203-001); every witness verifies with `NeonMosaicRouteReplay.verify` and its
-  `NeonMosaicRouteReplay.actions(for:level:)` applied to a `NeonMosaicRoutePlay` followed by `.commit` give `solved` with swapCount = swaps.count ≤ budget ≤ 60; palette and variety equal
+  `NeonMosaicRouteReplay.actions(for:level:)` applied to a `NeonMosaicRoutePlay` followed by `.commit` give
+  `solved` with swapCount = swaps.count ≤ budget ≤ 60; palette and variety equal
   `planCurriculum` for the standard seed (FR-R03G1203-011). Check: `--name host-core`.
 - [ ] T-R03G1203-012 [US1] Write `NM/Core/NeonMosaicRouteCurriculum.swift`, part 1 (agent D): `MosaicIdea`,
   `MosaicRecipe`, `MosaicBoardSize`, `MosaicBandShape`, `MosaicCurriculumManifest` (constants `perBand` 20,
