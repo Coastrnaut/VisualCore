@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G13-03: modular rank and transposing grid maps lifted; a thirteenth stored curriculum).
+Last updated: 2026-12-25 (R03-G14-02: Surface Sonata solver over a frequency line and a phase ring, proof and replay).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1112,6 +1112,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     three counterexamples, `r03-g13-cx-still` and 20 small levels; all matched on the first run.
   - Lesson: a test that adds the contrast turn after the witness must expect a `budgetExhausted` refusal when the
     witness already spends the level budget, not merely "not solved"; the first run failed exactly there.
+  - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A line-and-ring solver with no shared change** (R03-G14-02, 2026-12-25).
+  - `SurfaceSonataSolver` runs `CheapestDialSearch.run` over two entries per turnable patch: a frequency line of 4
+    (`wraps` false, the first solver to use a non-wrapping entry) and a phase ring of 12; the membrane judges only full
+    vectors, converted as 12 · e₂ᵢ + e₂ᵢ₊₁. No VisualCore line changed. `SurfaceSonataSolverTests` (24 tests) and
+    `SurfaceSonataReplayTests` (21 tests) bring `SurfaceSonataCoreTests` to 109 tests in 7 suites, about 3 s on the
+    host (`host-core-r3`); the three-patch `trio` (110,592 settings, 122,357 nodes) is solved once in about 2.5 s.
+  - An independent Python model predicted every node count, certificate size, dead-end split, target, turn list and
+    contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
+    `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
 - **Modular rank and transposing grid maps lifted; a thirteenth stored curriculum** (R03-G13-03, 2026-12-25).
   - `ModularRank` (`rank(_:modulo:)`, `columnsIndependent(_:modulo:)`; `ModularRankTests`, 9 tests) and

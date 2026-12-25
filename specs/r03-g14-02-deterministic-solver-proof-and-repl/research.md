@@ -84,4 +84,8 @@ work, certificate entries. Eight are unsolvable, eight have several solutions, f
 
 ## Tuning
 
-To be filled from implement round 1 (host test times, the trio solve time and the pinned replay digest).
+Implement round 1 (2026-12-25): `SurfaceSonataCoreTests` 109 tests in 7 suites pass in about 2.6 s on the host
+(`host-core-r3`); the `trio` solve with its 110,592-entry certificate takes about 2.5 s of that. Every model value held
+on the first run (work 53 / 2,549 / 122,357). The replay digest of the 20-action list on `r03-g14-fx-small` is
+`88d1dc0e1acbe697730d1b6e5160e57e6960a4c239b08ba319d379d24da8aaf6`, printed identically by `host-core` and
+`host-core-r2` and pinned before `host-core-r3`.
