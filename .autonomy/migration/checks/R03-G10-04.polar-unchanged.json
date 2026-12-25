@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglass"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglass",
+  "elapsed_seconds": 130.013,
+  "exit_code": 0,
+  "finished": "2026-12-25T06:42:39+00:00",
+  "gate": "R03-G10-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-04.polar-unchanged.log",
+  "log_sha256": "f7f5a765fe215d1fe54b0689c24a7723fdb2d5e8b976042b9f07872fa76256c7",
+  "name": "polar-unchanged",
+  "started": "2026-12-25T06:40:29+00:00",
+  "timed_out": false
+}

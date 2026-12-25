@@ -290,12 +290,10 @@ public enum PolarWaveglassSceneCompiler {
     ///
     /// Cost: O(sphere segments² or bevel segments²). Deterministic. - Throws: `MeshError`.
     static func mark(at centre: Vec3, adjustable: Bool, detail: PolarSceneDetail) throws(MeshError) -> Mesh {
-        if adjustable {
-            return try Mesh.sphere(centre: centre, radius: markRadius, segments: detail.sphereSegments)
-        }
-        let cube: Mesh = try Mesh.bevelledBox(size: Vec3(markSize, markSize, markSize), radius: markBevel,
-                                              segments: detail.bevelSegments)
-        return cube.translated(by: centre)
+        // R03-G10-04: the shared dial mark (bit-identical with the former sphere-or-translated-cube body).
+        try Mesh.dialMark(at: centre, adjustable: adjustable, radius: markRadius, cubeSize: markSize,
+                          cubeBevel: markBevel, sphereSegments: detail.sphereSegments,
+                          bevelSegments: detail.bevelSegments)
     }
 
     /// The mesh of lens `index` showing (`petals`, `amplitude`, `twist`): centre or lock, pointer, petal marks,
@@ -343,10 +341,12 @@ public enum PolarWaveglassSceneCompiler {
         var posts: [Mesh] = []
         posts.reserveCapacity(level.gates.count)
         for gate in level.gates {
-            let centre: Double = Double(gate.lo + gate.hi) / (2 * unitsPerWorld)
-            let half: Double = max(Double(gate.hi - gate.lo) / (2 * unitsPerWorld), postMinimumHalf)
-            posts.append(try Mesh.capsule(from: onSpoke(gate.spoke, distance: centre - half, z: postZ),
-                                          to: onSpoke(gate.spoke, distance: centre + half, z: postZ),
+            // R03-G10-04: the shared span (bit-identical: lo ÷ 64 and hi ÷ 64 are exact, and so is every halving).
+            let span: ClosedRange<Double> = MinimumSpan.widened(low: Double(gate.lo) / unitsPerWorld,
+                                                                high: Double(gate.hi) / unitsPerWorld,
+                                                                minimumLength: 2 * postMinimumHalf)
+            posts.append(try Mesh.capsule(from: onSpoke(gate.spoke, distance: span.lowerBound, z: postZ),
+                                          to: onSpoke(gate.spoke, distance: span.upperBound, z: postZ),
                                           radius: postRadius, segments: detail.capsuleSegments))
         }
         return try Mesh.merged(posts)
@@ -360,11 +360,13 @@ public enum PolarWaveglassSceneCompiler {
         var bands: [Mesh] = []
         bands.reserveCapacity(level.shards.count)
         for (index, shard) in level.shards.enumerated() {
-            let centre: Double = Double(shard.lo + shard.hi) / (2 * unitsPerWorld)
-            let half: Double = max(Double(shard.hi - shard.lo) / (2 * unitsPerWorld), bandMinimumHalf)
+            // R03-G10-04: the shared span, as for the gates.
+            let span: ClosedRange<Double> = MinimumSpan.widened(low: Double(shard.lo) / unitsPerWorld,
+                                                                high: Double(shard.hi) / unitsPerWorld,
+                                                                minimumLength: 2 * bandMinimumHalf)
             let from: Double = 2 * Double.pi * Double(shard.sector) / Double(spokes)
             let to: Double = 2 * Double.pi * Double(shard.sector + 1) / Double(spokes)
-            let points: [Vec2] = try MeshOutline.annularSector(inner: max(centre - half, 0), outer: centre + half,
+            let points: [Vec2] = try MeshOutline.annularSector(inner: max(span.lowerBound, 0), outer: span.upperBound,
                                                                from: from, to: to, steps: detail.samples)
             let band: Mesh = try Mesh.extrusion(outline: points, depth: bandDepth, caps: true)
             bands.append(band.translated(by: Vec3(0, 0, bandZ + bandZStep * Double(index))))

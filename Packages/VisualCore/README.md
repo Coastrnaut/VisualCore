@@ -804,6 +804,10 @@ and the five earlier round-three scene compilers forward their private copies to
 one radius per equally spaced spoke plus a turn and `samples` points per spoke whose radius moves linearly in angle;
 the spoke points are exact. Polar Waveglass's disk and rim use it, and Harmonic Archipelago's crown adopts it with one
 sample per vertex, bit for bit.
+`MinimumSpan.widened(low:high:minimumLength:)` (R03-G10-04, `MinimumSpan.swift`) widens an interval about its middle
+to a minimum length, and `Mesh.dialMark(at:adjustable:…)` (`MeshPlacement+DialMark.swift`) is a dial mark: a sphere
+when the dial is adjustable, a bevelled cube when it is fixed. Standing Wave Garden's sockets, thorn bands and mode
+marks use them, and Polar Waveglass's gate posts, shard bands and dial marks adopt them bit for bit.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for

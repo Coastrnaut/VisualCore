@@ -3509,6 +3509,7 @@ VisualCoreScenes | enum | public enum MeshBounds: Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshHeightRamp
 VisualCoreScenes | enum | public enum MeshOutline
+VisualCoreScenes | enum | public enum MinimumSpan
 VisualCoreScenes | enum | public enum Mode: String, Sendable, Codable
 VisualCoreScenes | enum | public enum Outcome: Sendable, Equatable
 VisualCoreScenes | enum | public enum Outcome: String, Sendable
@@ -3750,6 +3751,7 @@ VisualCoreScenes | func | public static func decode(_ data: Data) throws(Spatial
 VisualCoreScenes | func | public static func decode(_ data: Data) throws(TerrainError) -> TerrainSettings
 VisualCoreScenes | func | public static func depth(_ layers: [ProjectedCoverage]) -> [Int]
 VisualCoreScenes | func | public static func derive(_ grammar: PlantGrammar) throws(PlantError) -> String
+VisualCoreScenes | func | public static func dialMark(at centre: Vec3, adjustable: Bool, radius: Double, cubeSize: Double,
 VisualCoreScenes | func | public static func direction(of vector: Vec3, at point: Vec3, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func directional(towards d: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func distanceToSegment(point: Vec3, a: Vec3, b: Vec3) -> Double
@@ -3858,6 +3860,7 @@ VisualCoreScenes | func | public static func uvSphere(segments: Int = 32, rings:
 VisualCoreScenes | func | public static func validated(_ node: Node) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func value(code: Int, scale: Int) -> Double
 VisualCoreScenes | func | public static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4
+VisualCoreScenes | func | public static func widened(low: Double, high: Double, minimumLength: Double) -> ClosedRange<Double>
 VisualCoreScenes | func | public static func wrap(_ value: Int, places: Int) -> Int
 VisualCoreScenes | init | public init()
 VisualCoreScenes | init | public init(_ a: CoverageMask, _ b: CoverageMask) throws(ShadowError)

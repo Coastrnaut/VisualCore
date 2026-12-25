@@ -76,7 +76,7 @@
 
 ## Phase 2: Foundational (shared span and dial mark, Core profile, adoption, types)
 
-- [ ] T-R03G1004-003 [P] (agent D) Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/
+- [X] T-R03G1004-003 [P] (agent D) Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/
   MinimumSpanTests.swift` and `MeshDialMarkTests.swift`:
   - `MinimumSpanTests`: `longSpanIsUnchanged` (low 1, high 3, minimum 0.5 → 1 … 3 exactly); `shortSpanIsWidened`
     (13 ÷ 32 … 13 ÷ 32, minimum 0.08 → centre 13 ÷ 32, length 0.08 within 1e-15); `reversedPairIsSwapped` (3, 1 →
@@ -87,28 +87,28 @@
     `Mesh.bevelledBox` of edge 0.07, bevel 0.015 translated to `centre`,
     mesh digests equal); `bothValidateClosed`; `refusals` (radius 0, NaN centre, sphere segments 0 each throw
     `.invalidInput`).
-  Run `--name host-shared`.
-- [ ] T-R03G1004-004 (agent D) `Packages/VisualCore/Sources/VisualCoreScenes/MinimumSpan.swift` and
+  Run `--name host-shared`. — Verified 2026-12-25: host-shared exit 1 on a vertex-count assumption (U2), replaced by the digest comparison; host-shared-r2 exit 0 (10 tests)
+- [X] T-R03G1004-004 (agent D) `Packages/VisualCore/Sources/VisualCoreScenes/MinimumSpan.swift` and
   `MeshPlacement+DialMark.swift`: `MinimumSpan.widened(low:high:minimumLength:)` and `Mesh.dialMark(at:adjustable:
   radius:cubeSize:cubeBevel:sphereSegments:bevelSegments:)` exactly per research D0 and the contract, with `///` docs
   giving range, cost and determinism. Run `--name host-shared` with T-003, then `--name documented-api` (`python3
-  scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`).
+  scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`). — Verified 2026-12-25: host-shared-r2 exit 0; documented-api exit 0
 - [X] T-R03G1004-005 (lead) Core profile (research D1): `Core/StandingWaveGardenField.swift` gains `public static func
   profile(_ bed: GardenBed) -> [Int]` ("bed.length + 1 heights for positions bed.left … bed.right; 0 at both ends");
   `CoreTests/StandingWaveGardenFieldTests.swift` gains `profileEqualsTheRule` (for every bed of every curriculum level
   at start and target: count = length + 1, ends 0, and at every seed position inside the bed the profile value equals
   the readout's seed height). Run `--name host-core` (`swift test --package-path Packages/ExperiencesRound03 --filter
   StandingWaveGardenCoreTests`). — Verified 2026-12-25: run-check host-core exit 0 (163 tests in 10 suites incl. profileEqualsTheRule)
-- [ ] T-R03G1004-006 (lead) Adoption: `PolarWaveglass/Scene/PolarWaveglassSceneCompiler.swift` `mark(at:adjustable:
+- [X] T-R03G1004-006 (lead) Adoption: `PolarWaveglass/Scene/PolarWaveglassSceneCompiler.swift` `mark(at:adjustable:
   detail:)` returns `Mesh.dialMark(at:adjustable:radius: markRadius, cubeSize: markSize, cubeBevel: markBevel,
   sphereSegments:bevelSegments:)`; its gates use `MinimumSpan.widened(low: lo ÷ 64, high: hi ÷ 64, minimumLength:
   0.12)` and its shards `…(minimumLength: 0.06)` with `max(lowerBound, 0)` as the inner radius. Proof:
   `--name polar-unchanged` (`swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglass`, exit 0
   with its pinned scene digests unchanged), then `check_package_manifest.py --experience r03-g09.polar-waveglass
-  --write` and `--name manifest-polar` (the check, exit 0; only the compiler's hash moved).
-- [ ] T-R03G1004-007 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MinimumSpan` and
+  --write` and `--name manifest-polar` (the check, exit 0; only the compiler's hash moved). — Verified 2026-12-25: polar-unchanged exit 0 (164 + 218 tests incl. pinned scene digests); manifest-polar exit 0 (only the compiler hash moved)
+- [X] T-R03G1004-007 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MinimumSpan` and
   `Mesh.dialMark` lines as the tool writes them; `--name api` (`python3 scripts/check_public_api.py`); the VisualCore
-  README's VisualCoreScenes row names `MinimumSpan` and `Mesh.dialMark`.
+  README's VisualCoreScenes row names `MinimumSpan` and `Mesh.dialMark`. — Verified 2026-12-25: baseline +3 lines (MinimumSpan, widened, dialMark); run-check api exit 0; VisualCore README note
 - [ ] T-R03G1004-008 [P] (agent A) `Scene/StandingWaveGardenScene.swift`: `GardenPartKind` (frame, membrane, wall,
   seeds, sockets, thorns), `GardenColorRole`, `GardenBedRecord` {bed, left, right, mode, amplitude, modeAdjustable},
   `GardenWallRecord` {wall, position, adjustable}, `GardenSeedRecord` {seed, position, place, height, lo, hi,
