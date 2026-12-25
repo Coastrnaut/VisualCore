@@ -57,3 +57,30 @@ public struct PendulumTimeglassPuzzle: PuzzleRules {
         return false
     }
 }
+
+// R03-G19-02 T-R03G1902-002 (FR-R03G1902-007; clarify Q4): the board rule the solver checks before any search.
+extension PendulumTimeglassPuzzle {
+    /// Whether `state` is a schedule of this level's board: exactly `loop` slots, each hold list strictly ascending
+    /// with every index in 0 ..< `pendulumCount`, and every locked pendulum held in exactly the slots of the level's
+    /// start holds. The start and every schedule reached by ``apply(_:to:)`` from it are boards; free pendulums may be
+    /// held anywhere. Exact; cost O(loop · pendulums).
+    public func isBoard(_ state: TimeglassSchedule) -> Bool {
+        let holds: [[Int]] = state.holds
+        guard holds.count == level.loop else { return false }
+        let count: Int = level.pendulumCount
+        for slot in holds {
+            var previous: Int = -1
+            for index in slot {
+                if index <= previous || index >= count { return false }
+                previous = index
+            }
+        }
+        for pendulum in level.locked {
+            for slot in 0 ..< level.loop
+            where holds[slot].contains(pendulum) != level.startHolds[slot].contains(pendulum) {
+                return false
+            }
+        }
+        return true
+    }
+}

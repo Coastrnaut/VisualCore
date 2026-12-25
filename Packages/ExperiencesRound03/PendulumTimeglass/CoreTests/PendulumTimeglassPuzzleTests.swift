@@ -466,3 +466,31 @@ import VisualCoreSimulation
         #expect(PuzzleValidator.certify(refuted, rules: swap).verdict == .notSolved)
     }
 }
+
+// R03-G19-02 T-R03G1902-002 (FR-R03G1902-007, SC-R03G1902-003; clarify Q4): the board rule. No seed.
+extension PendulumTimeglassPuzzleTests {
+    @Test func boardRuleAcceptsEveryReachableSchedule() throws {
+        let small: Level = try Fixture.fxSmall()
+        let puzzle: Puzzle = Puzzle(level: small)
+        #expect(puzzle.isBoard(puzzle.start))
+        #expect(puzzle.isBoard(Fixture.fxSolution))
+        let reachable: [TimeglassSchedule] = try #require(Fixture.plainReachable(small, limit: 4_096))
+        #expect(reachable.count == 4_096)
+        var refused: Int = 0
+        for schedule in reachable where !puzzle.isBoard(schedule) { refused += 1 }
+        #expect(refused == 0)
+        let locked: Puzzle = Puzzle(level: try Fixture.locked())
+        #expect(locked.isBoard(locked.start))
+        #expect(locked.isBoard(Fixture.schedule([[1], [0], [2]])))
+    }
+
+    @Test func boardRuleRefusesTheFiveNonBoards() throws {
+        let puzzle: Puzzle = Puzzle(level: try Fixture.fxSmall())
+        #expect(!puzzle.isBoard(Fixture.schedule([[], [], []])))
+        #expect(!puzzle.isBoard(Fixture.schedule([[], [], [], [2, 1]])))
+        #expect(!puzzle.isBoard(Fixture.schedule([[], [], [], [1, 1]])))
+        #expect(!puzzle.isBoard(Fixture.schedule([[4], [], [], []])))
+        let locked: Puzzle = Puzzle(level: try Fixture.locked())
+        #expect(!locked.isBoard(Fixture.schedule([[], [], []])))
+    }
+}

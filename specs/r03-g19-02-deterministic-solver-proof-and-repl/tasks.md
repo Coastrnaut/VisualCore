@@ -71,7 +71,7 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1902-002 Board rule, test first (lead):
+- [X] T-R03G1902-002 Board rule, test first (lead):
   - First add `boardRule…` tests to
     `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassPuzzleTests.swift`:
     `isBoard` accepts the start, `fxSolution` and every schedule of `TimeglassFixtures.plainReachable(fxSmall, limit:
@@ -87,11 +87,11 @@
     O(loop · pendulums). The puzzle body, the run and every R03-G19-01 pin stay unchanged.
   - Check: installed with T-R03G1902-008; tick evidence `host-core-r3` (exit 0), where the 65 R03-G19-01 tests
     pass in the same run.
-  - Refs: FR-R03G1902-007, SC-R03G1902-003, SC-R03G1902-008.
+  - Refs: FR-R03G1902-007, SC-R03G1902-003, SC-R03G1902-008. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, counts and budget (P1) 🎯 MVP
 
-- [ ] T-R03G1902-003 [P] [US1] [US2] Write the tests first (agent A) in
+- [X] T-R03G1902-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassSolverTests.swift`, with one internal
   `TimeglassSolverFixtures` (the `cxFlag()`, `cxStill()` and `sf(_:)` levels as literals; the model table of spec
   §Model predictions as data built in a loop; `plainCount(_:)`, a plain enumeration over every schedule of
@@ -138,8 +138,8 @@
     every call.
   - Fixtures: as above; deterministic literals, no seed at run time. Check: tick evidence `host-core-r3` (exit 0;
     T-R03G1902-008).
-  - Refs: FR-R03G1902-001 … 008, 011; SC-R03G1902-001, 002, 003, 005 (solver side), 008, 009.
-- [ ] T-R03G1902-004 [US1] [US2] Write
+  - Refs: FR-R03G1902-001 … 008, 011; SC-R03G1902-001, 002, 003, 005 (solver side), 008, 009. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
+- [X] T-R03G1902-004 [US1] [US2] Write
   `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift` (agent A) per contracts/solver.md
   and research S1, S2, S4, S5, S6, S10:
   - public `TimeglassSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g19.solver`),
@@ -161,11 +161,11 @@
     `contrast(_:target:)` through `PuzzleContrast.first` with `physicalJudge` when not `synced` (not counted as work);
   - no breadth-first walk, no second judge, keeper or contrast loop (spec §Rejection as a duplicate).
   - Check: tick evidence `host-core-r3` (exit 0; T-R03G1902-008); the R03-G19-01 pins hold in the same run.
-  - Refs: FR-R03G1902-001 … 008, 011; SC-R03G1902-001, 002, 003, 008, 009.
+  - Refs: FR-R03G1902-001 … 008, 011; SC-R03G1902-001, 002, 003, 008, 009. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1902-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1902-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassReplayTests.swift`, using
   `TimeglassSolverFixtures` and `TimeglassFixtures` (no own plain enumeration):
   - every certificate of the 31 levels (`TimeglassSolverFixtures.smallLevels()`) is accepted by `verifyCertificate`
@@ -183,8 +183,8 @@
     toggle, a target one toggle off, tight (the play refuses toggle 2 with `budgetExhausted`) and cx-flag (the commit
     ends `impossible`), while `PuzzleReplay.replayed` still reaches cx-flag's target.
   - Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (exit 0; T-R03G1902-008).
-  - Refs: FR-R03G1902-008, 009; SC-R03G1902-004, 005; US3, US4.
-- [ ] T-R03G1902-006 [US3] [US4] Write
+  - Refs: FR-R03G1902-008, 009; SC-R03G1902-004, 005; US3, US4. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
+- [X] T-R03G1902-006 [US3] [US4] Write
   `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassReplay.swift` (agent B) per the contract: public
   `PendulumTimeglassReplay` with `actions(for:in:)` (a nil `pendulumID` → `[]`),
   `verify(_:witness:)` (board, `PuzzleReplay.replayed` from `level.startSchedule` to the target, `physicalJudge`
@@ -193,11 +193,11 @@
   differ; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends of a prefix at
   most the entry count long, and for solutions a full 0/1 vector whose `schedule(level, values:)` exists and whose
   `physicalJudge` is `synced`; never the solver, never `firstViolation` or `judge`). `///` docs with costs.
-  Check: tick evidence `host-core-r3` (exit 0; T-R03G1902-008). Refs: FR-R03G1902-009; SC-R03G1902-004, 005.
+  Check: tick evidence `host-core-r3` (exit 0; T-R03G1902-008). Refs: FR-R03G1902-009; SC-R03G1902-004, 005. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1902-007 [US5] Add the replay-digest, validator and pipeline tests to `PendulumTimeglassReplayTests.swift`
+- [X] T-R03G1902-007 [US5] Add the replay-digest, validator and pipeline tests to `PendulumTimeglassReplayTests.swift`
   (agent B), then `digest(_:actions:)` and `pipelineParts(_:)` to `PendulumTimeglassReplay.swift`:
   - the 21-action list of spec §Model predictions on `r03-g19-fx-small` (built in a loop from a literal table):
     each action's acceptance or refusal reason, schedule line, edits and outcome equal the table (7 refusal
@@ -216,11 +216,11 @@
   - Fixtures: fx-small, locked, cx-after, `TimeglassSolverFixtures.sf(1)`, `.sf(7)`; no seed. Check: `host-core`
     and `host-core-r2` are the RECORD print runs (exit 1 on the digest pin only); tick evidence `host-core-r3`
     (exit 0) after the pin (T-R03G1902-008).
-  - Refs: FR-R03G1902-010, 012; SC-R03G1902-006, 007; US5.
+  - Refs: FR-R03G1902-010, 012; SC-R03G1902-006, 007; US5. — Verified 2026-12-25: host-core-r3 exit=0 (108 PendulumTimeglass tests in 7 suites, the 65 R03-G19-01 tests and 17 checkPin calls included; replay digest pinned 325b0a4e…, equal to the model)
 
 ## Phase 6: Runs, platforms, CI, regression and close (lead)
 
-- [ ] T-R03G1902-008 Host runs and the pin (lead): install the agent files in the order board rule, A, B (scan each
+- [X] T-R03G1902-008 Host runs and the pin (lead): install the agent files in the order board rule, A, B (scan each
   for e-mail strings, absolute paths and UUIDs first); run `--name host-core -- swift test --package-path
   Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` and `--name host-core-r2` (same command) in their
   own calls; these are the RECORD print runs: every test passes but the RECORD digest pin, so each is expected to
@@ -228,7 +228,7 @@
   passes every test (exit 0), the 65 R03-G19-01 tests and their 16 hash pins plus the explored count (17 `checkPin`
   calls) included. `host-core-r3` is the tick evidence of T-R03G1902-002 … 007. A model value that fails is traced
   to its cause in the model or the code, never re-pinned to the Swift output without a reason recorded in research
-  §Tuning. Check: `host-core`, `host-core-r2`, `host-core-r3`. Refs: all FR; SC-R03G1902-001 … 009 (host side).
+  §Tuning. Check: `host-core`, `host-core-r2`, `host-core-r3`. Refs: all FR; SC-R03G1902-001 … 009 (host side). — Verified 2026-12-25: files scanned clean; host-core and host-core-r2 exit=0 (agent B's RECORD helper prints without failing, so neither ends exit 1) and both print replay digest 325b0a4e…, the model's value; pinned; host-core-r3 exit=0. The filter PendulumTimeglass selects the same 7 suites as the module name
 - [ ] T-R03G1902-009 Simulators, as a parallel pair (SC-006): `--name core-27 -- python3 scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
   --only-testing PendulumTimeglassCoreTests --result-name r03-g19-02-core-27` and `--name core-26` with `--destination
