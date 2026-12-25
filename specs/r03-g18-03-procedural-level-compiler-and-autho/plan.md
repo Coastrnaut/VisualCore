@@ -236,9 +236,9 @@ The interface between agents A and B is the contract ([contracts/curriculum.md](
 (`WeaveRole`, `WeaveIdea`, `WeaveRecipe`, `WeaveBandShape`, the manifest, the entry, the error, the catalog) are what
 A's compiler reads and returns; A's internal helpers that B's tests call through `@testable` (`recipe(of:)`,
 `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `nodes`, `firstMove`, `probeStart`,
-`probeLevel`, `probe`, `repaired`, `pairSwaps`) are named there; A's test-side `enum WeaveCompilerFixtures` (the small
-key-disjoint manifest, the exhausted shape, the counterexample recipe forms, the five first-draft fixtures, the
-every-permutation twin helper `relabelTwinAny`) is what B's tests and the lead's probe reference. B's
+`probeLevel`, `probe`, `repaired`, `pairSwaps`, `started`) are named there; A's test-side `enum WeaveCompilerFixtures`
+(the small key-disjoint manifest, the exhausted shape, the counterexample recipe forms, the five first-draft fixtures,
+the every-permutation twin helper `relabelTwinAny`) is what B's tests and the lead's probe reference. B's
 `WeaveCurriculumManifest.standardShapes` and `keyID`/`keyBudget` constants are what A's compiler and tests read.
 
 ## Fail-closed paths and numeric stability
@@ -298,7 +298,8 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 
 | Check | Command |
 |---|---|
-| `baseline` | `git diff --exit-code --stat 62cfe12b2 -- Packages/ExperiencesRound03/WavefrontWeaver Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation` (before agents install; 62cfe12b2 is the spec's read commit and equals HEAD 0b36abcc3 for these paths) |
+| `baseline` | `git diff --exit-code --stat 62cfe12b2 -- Packages/ExperiencesRound03/WavefrontWeaver Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation` (before agents install; 62cfe12b2 is the spec's read commit and equals HEAD 0b36abcc3 for these paths; the working-tree form ignores untracked files, so it runs before T-002 creates the bootstrap resource) |
+| `baseline-head` | `git diff --exit-code --stat 62cfe12b2 HEAD -- <the same three paths>` (HEAD equality; before T-002) |
 | `baseline-package` | `git diff --exit-code --stat 752f488a5 -- Packages/ExperiencesRound03/Package.swift` (its last change, Photon Orchard's `resources` hunk; if another gate commits a hunk first, the then-last commit is named and the reason noted) |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (after installing agents A and B with the bootstrap `{}` resource and the `Package.swift` entry) |
 | `host-bootstrap` | diagnostic only, never sealing: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests --skip WavefrontWeaverCurriculumTests` with the bootstrap `{}` resource |
@@ -306,7 +307,7 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `probe-r2` | argv as `probe`, only after a tuning change |
 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests/writeCurriculum` |
 | `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests` (r1, r2 with the "RECORD" pin print the digest; r3 after pinning; a failed run keeps its record and the next run takes the next free `-rN`) |
-| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1803-ww-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; 148 public declarations and 0 undocumented today) |
+| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1803-ww-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; 147 public declarations (the log's "public declarations: 147"; the surface file has 148 lines with its header) and 0 undocumented today) |
 | `documented-api`, `documented-api-r2` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/WavefrontWeaver/Core` (name check; `-r2` only after a later source change) |
 | `api` | `python3 scripts/check_public_api.py` (no `--update`: the VisualCore baseline must be unchanged, no lift; exit 0) |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged; the new suite included) |
@@ -320,17 +321,17 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `docs` | `python3 scripts/validate_docs.py` |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, before seal and record) |
 
-- **Order.** `baseline`, `baseline-package`; agents A and B installed with the bootstrap `{}` resource and the
-  `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe` → `resource-write` →
+- **Order.** `baseline`, `baseline-head`, `baseline-package`; agents A and B installed with the bootstrap `{}` resource
+  and the `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe` → `resource-write` →
   `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` → `documented-decls`, `documented-api`,
   `api`, `type-check-scan` (working tree) → one commit (sources, tests, resource, `Package.swift` hunk, pin) →
-  `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference chunks and script tests
-  alone → `docs` → `catalog` last.
+  `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference chunks and script tests alone →
+  `docs` → `catalog` last.
 - **Shared files.** `Package.swift`, `README.md`, `docs/automatedtesting.md` and `ci.yml` are staged by own hunks only,
   after reading `git diff -- <file>` (other gates may hold hunks: `git diff -U0` cut + `git apply --cached
   --unidiff-zero`); other gates' uncommitted round-three sources are compiled into host runs, so `build` passes first.
-  `.build-typecheck/` is not git-ignored (it shows as untracked today): it is never staged, and no whole-tree commit
-  runs while it exists unstaged.
+  `.build-typecheck/` is git-ignored (`.gitignore:68`) and is never staged; no whole-tree commit runs while it
+  exists.
 - **One commit.** Sources, tests, the generated resource and the `Package.swift` entry are committed together (the
   bootstrap `{}` exists in the working tree only); nothing is pushed in between. `tick_task` commits the whole tree,
   so the tasks of that commit are ticked inside it with explicit paths.

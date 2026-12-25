@@ -164,7 +164,8 @@ fingerprints of all 10 committed R03-G18-01 fixtures).
   sources: every pair swap is legal, so every draft is a twin), no rock, targets 1 … 1, forbidden 0 … 0 and attempts
   5: `compileBand` throws `.exhausted(band: 0, level: 2, rejections: ["twin": 5])` (plan-time model: twin 5 of 5).
 - **Cross-band duplicate:** an x-mirrored copy (permutation (0, 1, 2), reversals (1, 0, 0)) of authored index 2
-  (authored 3, 4 × 3 × 1; hidden (2, 1, 0) p11, rock (3, 2, 0), targets (2, 2, 0), (2, 0, 0), start (0, 2, 0) p11),
+  (authored 3, 4 × 3 × 1, hidden (1, 1, 0) p11, rock (0, 2, 0), targets (1, 2, 0), (1, 0, 0), start (3, 2, 0) p11;
+  the copy: hidden (2, 1, 0) p11, rock (3, 2, 0), targets (2, 2, 0), (2, 0, 0), start (0, 2, 0) p11),
   tagged `trio` with its own note, placed at authored index 8, passes `checkAuthored` in band index 4 (3 moves, ideas
   rock and slide; plan-time model: key equal to authored 3's, fingerprint different, probe `settled`), and `compile`
   throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])` from `joinBands`.
@@ -210,12 +211,14 @@ to the first differing draw (clarify), not re-pinned.
 
 ## D16 — The probe test's two modes
 
-Attempt k of band b from `SeededRandom(seed: SeedDerivation.derive(0x1803 ^ UInt64(b), index: UInt64(k)))` (the
-spec's grounding seeds), empty seen set. Default (CI): stop at 20 accepted or 1,000 attempts; model 28, 73, 78, 165,
-545 attempts. `VC_PROBE_FULL=1`: exactly 1,000 attempts per band; model accepted 537, 372, 333, 127, 45. Per band it
-prints, as the band finishes, `PROBE band <b> <name> attempts=… accepted=… rejected=[…] moves=… repairsMax=…
-workMax=… certificateMax=… drafts=… twinChecked=… nodesChecked=… seconds=…` and the model's figure beside it; it
-asserts only that every band accepts and that the pair rule, the node helper and `firstMove` agree with their oracles.
+Attempt k of band b from `SeededRandom(seed: SeedDerivation.derive(0x1803 ^ UInt64(b), index: UInt64(k)))` (the spec's
+grounding seeds), empty seen set. Default (CI): stop at 20 accepted or 1,000 attempts; model 28, 73, 78, 165, 545
+attempts. `VC_PROBE_FULL=1`: exactly 1,000 attempts per band; model accepted 537, 372, 333, 127, 45. Per band it prints,
+as the band finishes, `PROBE band <b> <name> attempts=… accepted=… rejected=[<reason>:<n> …] moves=[<n>:<count> …]
+median=… repairs=[<n>:<count> …] repairsMax=… workMedian=… workMax=… certificateMax=… drafts=… twinChecked=…
+nodesChecked=… firstMoveChecked=… walkChecked=… keyImages=… keySeconds=… seconds=…` (T-R03G1803-008's field list) and
+the model's figure beside it; it asserts only that every band accepts and that the pair rule, the node helper and
+`firstMove` agree with their oracles.
 
 ## Band table and probe numbers (spec, model)
 

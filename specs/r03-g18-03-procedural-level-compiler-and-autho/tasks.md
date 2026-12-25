@@ -26,7 +26,7 @@
     -- <file>` cut to the own hunks, then `git apply --cached --unidiff-zero`); never `git add <file>` whole when a
     foreign hunk is present. Other gates' uncommitted sources in `Packages/ExperiencesRound03` are compiled into
     every host run: confirm the package builds (`build`) before a run whose result a tick cites. `.build-typecheck/`
-    is not git-ignored: it is never staged.
+    is git-ignored (`.gitignore:68`) and is never staged.
 - **Order:** write the tests before the code they prove; the bootstrap resource and the `Package.swift` entry before
   any install (the curriculum file reads `Bundle.module`).
 - **Ownership (one writer per file; shared files with the lead only):**
@@ -38,7 +38,8 @@
   - Agent A drafts `WW/Core/WavefrontWeaverCompiler.swift` and `WW/CoreTests/WavefrontWeaverCompilerTests.swift`,
     with the test-side `enum WeaveCompilerFixtures` in that file: `smallManifest(shapes:authored:)` and `smallShapes`
     (the key-disjoint small manifest of research D11), `exhaustedShape` (3 × 3 × 1, pattern "ff", attempts 5),
-    `crossBandManifest` (the cross-band duplicate of D11), the counterexample recipe forms `cxPairRecipe`,
+    `crossBandManifest` (`smallManifest` with authored index 8 replaced by the x-mirrored copy of authored index 2,
+    tagged `trio` with its own note; research D11), the counterexample recipe forms `cxPairRecipe`,
     `cxCornerRecipe`, `cxStrandRecipe`, `firstDrafts` (the five first-draft rows of spec "Model predictions"),
     `relabelTwinAny(_:)` (every source permutation allowed by anchors and locks, key the node list) and
     `advanced(seed:draws:)` (a fresh generator after n `next()` calls).
@@ -114,7 +115,8 @@
   tampered copy (T-018), with the sibling and digest discipline below.
 - **Moves equal distances** (R03-G16-03 T-036): the walk length bounds the move count from above, so there is no
   `turnsMismatch`; instead every catalog entry asserts per source turns = ring distance of its phases and steps ≥
-  taxicab distance of its cells, with equality exactly when the source does not detour (T-013).
+  taxicab distance of its cells, and `detour ∈ ideas(level, witness)` exactly when some source's steps exceed it
+  (T-013).
 - **Text equals code before close** (T-037); README rows say "implemented, close pending" until `record` (T-036).
 - **Indices:** band indices 0 … 4 in code, the stored `band` field and the idea introduction; prose bands 1 … 5.
 - **CI group time:** group c was 297.5 s locally at R03-G16-03 (`ci-mirror-c-r3`) before Photon Orchard's
@@ -129,8 +131,10 @@
   another gate commits a hunk first, the then-last commit is named and the reason noted). Expected: exit 0, empty
   stat, for each. Check: `--name baseline -- git diff --exit-code --stat 62cfe12b2 --
   Packages/ExperiencesRound03/WavefrontWeaver Packages/VisualCore/Sources/VisualCoreMath
-  Packages/VisualCore/Sources/VisualCoreSimulation`; `--name baseline-package -- git diff --exit-code --stat
-  752f488a5 -- Packages/ExperiencesRound03/Package.swift`. Refs: FR-R03G1803-012, SC-R03G1803-008.
+  Packages/VisualCore/Sources/VisualCoreSimulation`; `--name baseline-head -- git diff --exit-code --stat 62cfe12b2
+  HEAD -- <same paths>` (HEAD equality; the working-tree form ignores untracked files); `--name baseline-package --
+  git diff --exit-code --stat 752f488a5 -- Packages/ExperiencesRound03/Package.swift`. All three run before T-002
+  creates the untracked bootstrap resource. Refs: FR-R03G1803-012, SC-R03G1803-008.
 
 ## Phase 2: Foundational — resource bootstrap (lead, working tree only; blocks every install)
 
@@ -160,15 +164,18 @@
     the verdict through `candidate` (band index 0 accepted with 2 moves, 0 repairs, line "3,1,0p10"; then
     `outOfBand`, `ambiguous`, `ambiguous`, `ambiguous`). A mismatch is traced to the first differing draw, never
     re-pinned.
-  - **Node helper and first move.** On 20 seeded `draft` draws per standard shape (seeds from 0x5EED1803): `nodes(size,
+  - **Node helper and first move.** On 20 seeded `draft` draws per standard shape (draft i of shape b from
+    `SeededRandom(seed: derive(derive(0x5EED_1803, index: UInt64(1 + b)), index: UInt64(i)))`, i 0 … 19): `nodes(size,
     wavelength:state:)` equals `WavefrontWeaverField.readout(probeLevel, s).nodes` for the hidden placement (and the
     competitor when the probe is ambiguous); `firstMove(recipe)` equals `WavefrontWeaverField.moves(probeLevel,
-    hidden).first`; the hidden placement is a board of the probe level and `physicalJudge` weaves it.
+    hidden).first`; the hidden placement is a board of the probe level and `physicalJudge` weaves it; drafts without a
+    first move assert `firstMove` and `probeStart` nil and are counted apart.
   - **Generation.** The drafts lie inside the shape (size, λ and pattern from its lists; rock, target and forbidden
     counts within the ranges or stopped short; every target a node and every forbidden cell a non-node of the hidden
     placement; no source, target or forbidden cell on a rock), start = target and the shape's slack; same seed, same
     recipe; `blocked` reached by a 2 × 1 × 1 test shape with pattern "gg" and rocks 1 … 1; `walk` reached by a glider
-    in a 2 × 1 × 1 recipe walked 2 … 2 (the second step keeps only the way back).
+    in a 2 × 1 × 1 recipe walked 2 … 2 (the second step keeps no move (its only move is the way back), so `walk` is
+    nil → `walk`).
   - **Walk and acceptance.** `started` draws the walk length then one draw per step and replays to the start;
     `accept` with a hidden placement that does not weave gives `targetFails`; slack 60 passed directly gives
     `overBudget`; an accepted level's witness target equals the hidden placement and replays with
@@ -283,18 +290,19 @@
     certificate 192, contrast s0 X `unwoven:0:`; as a recipe `twin` is nil, `probe` counts 16, the competitor is
     (1,0,0) p7 with the hidden node set, `repair` returns nil with Most T 8 and Most F 8, and the candidate is
     `ambiguous` in every band index 0 … 4.
-  - Counterexample 3: `cxStrand` solves `stranded(solutionCount: 1, reachable: 1, work: 5)` with a 3-entry
-    certificate and `accept` refuses `stranded`; as a recipe (hidden (2,0,0) p0) the candidate is `frozen`;
-    `cxFlag` solves in 1 turn (s0 −1, count 1, work 16, certificate 12, `contradictsFlag`) and is `unverified`, the
-    same data unflagged is accepted with moves 1 … 12 and slack 4; `cxTight` (4 turns s0 +1, work 21) is
-    `unverified` through `accept(cxTight, target:, moves: 1...12, slack: -1)` (the replay at its own budget 3) and
-    `outOfBand` at budget 60 against moves 1 … 2.
+  - Counterexample 3: `cxStrand` solves `stranded(solutionCount: 1, reachable: 1, work: 5)` with a 3-entry certificate
+    and `accept` refuses `stranded`; as a recipe (hidden (2,0,0) p0) the candidate is `frozen`; `cxFlag` solves in 1
+    turn (s0 −1, count 1, work 16, certificate 12, `contradictsFlag`) and is `unverified`, the same data unflagged is
+    accepted with moves 1 … 12 and slack 4; `cxTight` (4 turns s0 +1, work 21) is `unverified` through `accept(cxTight,
+    target: (0,0,0) p4, moves: 1...12, slack: -1)` (the replay at its own budget 3) and `outOfBand` at budget 60 against
+    moves 1 … 2.
   - The pair rule: `twin(recipe) == nil` exactly when `relabelTwinAny(recipe) == nil` on the 20 seeded drafts per
     standard shape of T-004 and on the exhausted shape's drafts ("ff": every draft a twin, `generate` returns `twin`).
   - `repair`: its nil paths (a competitor that is not a full state of the recipe or equals the hidden placement; both
-    limits reached; no separating cell: cx-corner); one seeded or fixed recipe repaired by a target and one by a
-    forbidden cell, the cell the first separating one in index order, appended at the end, the hidden placement still
-    woven and the competitor no longer.
+    limits reached; no separating cell: cx-corner); one fixed recipe per path, its seed written in the test (the first
+    probe-seed draft of band index 0 that one repair round fixes by a target, and the first of band index 2 that a
+    forbidden-cell repair fixes), the cell the first separating one in index order, appended at the end, the hidden
+    placement still woven and the competitor no longer.
   - Key: every key image of authored 8 (4 × 4 × 2, 16 symmetries) built as a level keeps 1 solution and 5 moves;
     `geometryKey` equal under an x mirror, an x↔y swap, a layer flip and a relisting of sources and cells of 5
     catalog-like recipes; a change of one cell, phase, role or λ changes it; a 4 × 3 × 1 recipe keys over 8 images and
@@ -314,25 +322,25 @@
   with moves 1 … 12 and the recipe's slack, idea, seen; refusals `recipe(index:reason:)`), `recipe(of:)`,
   `seenKeys(of:)`. Expected: T-011 and T-013 pass. Check: `--name host-core-r3` (argv as T-004). Refs:
   FR-R03G1803-004, -007, -012.
-- [ ] T-R03G1803-013 [P] [US3] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`,
-  uniqueness part (one parameterized case per band): every level's fresh solve is `solved` with solution count 1, the
-  stored moves and target, a certificate that `WavefrontWeaverReplay.verifyCertificate` re-checks to 1, the stored
-  contrast (the target's first listed move with its judgement) and moves in its band's range (authored: 1 … 12);
+- [ ] T-R03G1803-013 [P] [US3] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, uniqueness
+  part (one parameterized case per band): every level's fresh solve is `solved` with solution count 1, the stored moves
+  and target, a certificate that `WavefrontWeaverReplay.verifyCertificate` re-checks to 1, the stored contrast (the
+  target's first listed move with its judgement) and moves in its band's range (authored: 1 … 12);
   `WeaveSolverFixtures.plainCount(level)` is 1 and `plainNearest(level).depth` equals the move count;
   `PuzzleValidator.certify` of a `PuzzleLevel<WavefrontWeaverPuzzle>` with the stored moves, uniqueness `.goal` and
   `FairnessBudget(minLength: 1, maxLength: moveCount, maxBranching: 32, nodeBudget: FairnessBudget.maxNodes)` is
-  `.valid` with `solvedStates == 1` and `shortest == moveCount`; the hidden placement weaves, has no legal pair swap
-  and no `relabelTwinAny` twin; `nodes` equals `readout(level, target).nodes` and `firstMove(recipe(of:))` equals
+  `.valid` with `solvedStates == 1` and `shortest == moveCount`; the hidden placement weaves, has no legal pair swap and
+  no `relabelTwinAny` twin; `nodes` equals `readout(level, target).nodes` and `firstMove(recipe(of:))` equals
   `moves(level, target).first`; per source the witness turns equal `RingTurns.distance(from: start phase, to: hidden
-  phase, count: 12)` and its steps are at least the taxicab distance of its start and hidden cells, equal exactly
-  when `detour` is not used by that source, and each generated entry's moves are at most its band's walk upper bound;
-  100 distinct "ww-key" fingerprints, stored fingerprints and geometry keys; authored 8 and its x-mirrored
-  (permutation (0, 1, 2), reversals (1, 0, 0)), x↔y-swapped (permutation (1, 0, 2), no reversal), layer-flipped
-  (reversals (0, 0, 1)), relisted (sources, rocks, targets and forbidden cells in reverse order) and all-four copies
-  (as `.autonomy/private/lead-scripts/g1803/cx.py`): one `geometryKey`, 6 pairwise different "ww-key" `fingerprint`s,
-  1 solution and 5 moves each, each copy refused `.recipe(index:reason: "duplicate")` by `checkAuthored` in band index
-  3 with a seen set holding authored 8's keys (`seenKeys(of:)`) and `.recipe(index:reason: "untaught")` in band index
-  1 (SC-R03G1803-003). Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-005, -006, -007,
+  phase, count: 12)` and its steps are at least the taxicab distance of its start and hidden cells, and `detour ∈
+  ideas(level, witness)` exactly when some source's steps exceed it, and each generated entry's moves are at most its
+  band's walk upper bound; 100 distinct "ww-key" fingerprints, stored fingerprints and geometry keys; authored 8 and its
+  x-mirrored (permutation (0, 1, 2), reversals (1, 0, 0)), x↔y-swapped (permutation (1, 0, 2), no reversal),
+  layer-flipped (reversals (0, 0, 1)), relisted (sources, rocks, targets and forbidden cells in reverse order) and
+  all-four copies (as `.autonomy/private/lead-scripts/g1803/cx.py`): one `geometryKey`, 6 pairwise different "ww-key"
+  `fingerprint`s, 1 solution and 5 moves each, each copy refused `.recipe(index:reason: "duplicate")` by `checkAuthored`
+  in band index 3 with a seen set holding authored 8's keys (`seenKeys(of:)`) and `.recipe(index:reason: "untaught")` in
+  band index 1 (SC-R03G1803-003). Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-005, -006, -007,
   SC-R03G1803-002, -003, -009.
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
@@ -386,16 +394,20 @@
     (`schema(2)`), an entry without `contrast` (W6), a noncanonical seed; per entry — a level `decode` refuses, a level
     id other than ww-NNN, an unknown idea, a row naming "s9", a kind other than "move"/"turn", axis 6, turn 2, W1 a
     "move" row of an anchored source and a "turn" row of a locked source, a move count other than the rows', a target
-    that is no board, W2 a target that does not weave (a dial's hidden phase + 1), W3 a target with a legal pair swap
-    (two movable sources of one entry made both tunable in its level; the sibling changes one, in an entry where it
-    decodes), a contrast row failing check 3, a contrast reason other than the judgement's text, W4 a contrast that is
-    another legal move with its own judgement, slot 20, attempt −1, repairs −1, W5 repairs 9, solution count 2, a level
-    budget of moveCount − 1 (as `r03-g18-cx-tight`), the `certifiedImpossible` flag set (as `r03-g18-cx-flag`), a world
-    other than index / 10 + 1, a tier other than the world; catalog level — 99 entries, an entry out of position, a band
-    other than index / 20, an `authored` flag out of place, an idea on a generated entry, a note missing on an authored
-    entry, a changed digest (`digest`). Every case but `schema(2)` and `digest` is `resource`; each copy has its digest
-    recomputed (except the digest case) and differs from the stored bytes only in the intended field and the digest, and
-    its untampered sibling, rebuilt by the same path without the edit, decodes (so the refusal is that check's).
+    that is no board, W2 a target that does not weave (a dial's hidden phase + 1 mod 12, on the first entry with a
+    dial), W3 a target with a legal pair swap (the first entry with two movable locked sources of different hidden
+    phases whose source 0 is movable — model ww-052 — with both removed from the level's `locked`; its sibling removes
+    only the higher-indexed one and decodes; if the Swift catalog has no such entry, the first "gd"/"dg" entry with the
+    dial removed from `anchored` and the glider from `locked`, sibling the glider unlocked only), a contrast row failing
+    check 3, a contrast reason other than the judgement's text, W4 a contrast that is another legal move with its own
+    judgement, slot 20, attempt −1, repairs −1, W5 repairs 9, solution count 2, a level budget of moveCount − 1 on the
+    first entry whose moveCount ≥ 2 (as `r03-g18-cx-tight`; its sibling, the same entry rebuilt with its own budget,
+    decodes), the `certifiedImpossible` flag set (as `r03-g18-cx-flag`), a world other than index / 10 + 1, a tier other
+    than the world; catalog level — 99 entries, an entry out of position, a band other than index / 20, an `authored`
+    flag out of place, an idea on a generated entry, a note missing on an authored entry, a changed digest (`digest`).
+    Every case but `schema(2)` and `digest` is `resource`; each copy has its digest recomputed (except the digest case)
+    and differs from the stored bytes only in the intended field and the digest, and its untampered sibling, rebuilt by
+    the same path without the edit, decodes (so the refusal is that check's).
   - Seeds 0 and `UInt64.max` compile band index 0.
   Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-003, -009, -010, -012, SC-R03G1803-007.
 - [ ] T-R03G1803-019 [US5] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 3: the manifest
@@ -414,18 +426,27 @@
     80, rejections: ["duplicate": 1])` from `joinBands`.
   - Every reason of spec clarify Q2's list, one named case each: `blocked`, `walk` (T-004 shapes); `twin` (cx-pair, and
     `generate` on the exhausted shape); `frozen` (cx-strand recipe); the probe's `invalidLevel` for a refused probe
-    level (a recipe with a target on a rock) and for a thrown solve (a glider whose hidden cell holds a rock,
-    `.start("board")`); the probe's `targetFails` (one dial at (0,0,0), λ 12, target (1,0,0), hidden phase 0 where phase
-    11 weaves) and `unsolvable` (the same dial with targets (1,0,0) and (2,0,0)); `ambiguous` (cx-corner); the start's
-    `invalidLevel` (a named seeded draft whose walk returns to a woven state, found by the probe and pinned by its
-    seed); acceptance's pre-check `targetFails` (T-004), `invalidLevel` (the internal `accept(…budget: 0)`, solver
-    `.budget(0)`), `stranded` (cx-strand), `undecided` (`accept(…budget: 1)` on cx-corner), `ambiguous` (cx-corner at
-    its hidden target), `outOfBand` and `unverified` (cx-tight, cx-flag), `overBudget` (slack 60); `untaught` and
-    `duplicate` (T-013, T-016). Unreachable reasons each get an asserting test of their argument, named in research
-    §Tuning by the lead (T-036): `trivial` (a level at a woven start throws `startSolved`), the probe's `uncertified`
-    and `undecided` and acceptance's `uncertified` (the largest catalog certificate and work below 65,536 and
-    4,000,000), the shared verdicts `unsolvable` and `targetFails` (an accepted hidden placement weaves, and a unique
-    witness has it as target), `noContrast` (every catalog entry carries a contrast).
+    level (3 × 1 × 1 dial at (0,0,0) p10, rock (2,0,0), target (2,0,0): `r3-g18.cells`) and for a thrown solve (3 × 1 ×
+    1 glider hidden at (0,0,0) p10 with a rock at (0,0,0), target (2,0,0); probe start (1,0,0) does not weave), and
+    assert directly that `WavefrontWeaverSolver.solve(probeLevel(recipe), start: recipe.target)` throws
+    `.start("board")` (WavefrontWeaverSolver.swift:178); the probe's `targetFails` (3 × 1 × 1, λ 12, dial at (0,0,0),
+    target (1,0,0), hidden phase 0 (phase 11 weaves; probe start phase 1)) and `unsolvable` (the same with targets
+    (1,0,0), (2,0,0)); `ambiguous` (cx-corner); the start's `invalidLevel` (band index 2, `SeededRandom(seed:
+    derive(0x1803 ^ 2, index: 8))`, the model's first such attempt; the test runs the stages one by one — `generate`,
+    `repaired`, `started`, then `level(from:id:budget:)` throws `.startSolved` — and asserts `candidate` gives
+    `invalidLevel`; if the Swift probe disagrees, the lead substitutes the first k its `PROBE band 2` trace shows and
+    records the change in research §Tuning); acceptance's pre-check `targetFails` (T-004), `invalidLevel` (the internal
+    `accept(…budget: 0)`, solver `.budget(0)`), `stranded` (cx-strand), `undecided` (`accept(…budget: 1)` on cx-corner),
+    with `solve(level, budget: 0)` throwing `.budget(0)` and `solve(level, budget: 1) == .undecided(work: 1)` asserted
+    directly, `ambiguous` (cx-corner at its hidden target), `outOfBand` and `unverified` (cx-tight, cx-flag),
+    `overBudget` (slack 60); `untaught` and `duplicate` (T-013, T-016). Unreachable reasons each get an asserting test
+    of their argument, named in research §Tuning by the lead (T-036): `trivial` (a level at a woven start throws
+    `startSolved`), the probe's `uncertified` and `undecided` and acceptance's `uncertified` (per standard shape the
+    largest placement space P = ∏ `domainSizes` over its sizes and patterns, at most 6,912, bounds the enumeration nodes
+    and the certificate entries by 1 + Σₖ ∏ᵢ≤ₖ dᵢ ≤ 2 · P + 1 = 13,825 < 65,536 ≤ 4,000,000; asserted by computing P for
+    every (size, pattern) of `standardShapes`; the probe's printed `workMax` and `certificateMax` over all drafts go
+    beside it in §Tuning), the shared verdicts `unsolvable` and `targetFails` (an accepted hidden placement weaves, and
+    a unique witness has it as target), `noContrast` (every catalog entry carries a contrast).
   Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-007, -009, SC-R03G1803-007.
 
 ## Phase 8: Integration — install, probe, tuning, resource and pin
@@ -461,26 +482,26 @@
   `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   WavefrontWeaverCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1803-002, -010, SC-R03G1803-004.
 - [ ] T-R03G1803-026 (lead) Pin the agreed digest in `WavefrontWeaverCurriculumTests.swift` (replacing "RECORD"); run
-  `host-core-r3` (the next free `-rN` if earlier runs failed); every R03-G18-01/02 suite passes with its pins
-  unchanged; tick T-002 … T-026 on the first exit-0 run after the pin (each tick read against `exit=0`); run T-027,
-  T-028 and T-029 on the working tree; then the curriculum commit (`Package.swift` own hunk only): the resource,
-  `Package.swift`, the three source files, the two agent test files, the probe test, research §Tuning, spec table
-  changes (if any) and tasks.md, with explicit paths; push with the next batch. Check: `--name host-core-r3 --
-  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`. Refs:
-  FR-R03G1803-010, -012, SC-R03G1803-004, -008.
+  `host-core-r3` (the next free `-rN` if earlier runs failed); every R03-G18-01/02 suite passes with its pins unchanged;
+  tick T-002 … T-026 in the curriculum commit, each citing its own Check run(s) and `exit=0`; the `host-core*` tasks
+  cite the first exit-0 run after the pin (each tick read against `exit=0`); run T-027, T-028 and T-029 on the working
+  tree; then the curriculum commit (`Package.swift` own hunk only): the resource, `Package.swift`, the three source
+  files, the two agent test files, the probe test, research §Tuning, spec table changes (if any) and tasks.md, with
+  explicit paths; push with the next batch. Check: `--name host-core-r3 -- timeout 540 swift test --package-path
+  Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`. Refs: FR-R03G1803-010, -012, SC-R03G1803-004, -008.
 
 ## Phase 9: Checks (T-027 … T-029 on the working tree before the curriculum commit; T-030 after)
 
-- [ ] T-R03G1803-027 (lead) Documentation of every public declaration of the game files (the `///` part of T-005,
-  T-007, T-010, T-012, T-015, T-017, T-019). `documented-decls` scans every `.swift` file under `WW` (`Core` and
-  `CoreTests`), prints `UNDOCUMENTED <path>:<line>: <declaration>` for each public declaration without `///` and
-  writes the surface to the git-ignored `.build/r03g1803-ww-api.txt` instead of comparing a baseline, exiting 1 on any
-  undocumented declaration (148 public declarations and 0 undocumented before this gate; the tick cites the log's
-  "public declarations: N" line). `documented-api` stays the name check (public names used are named in a package
-  README or feature contract). Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
-  Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1803-ww-api.txt --update`; `--name documented-api
-  -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/WavefrontWeaver/Core`. Refs:
-  FR-R03G1803-012.
+- [ ] T-R03G1803-027 (lead) Documentation of every public declaration of the game files (the `///` part of T-005, T-007,
+  T-010, T-012, T-015, T-017, T-019). `documented-decls` scans every `.swift` file under `WW` (`Core` and `CoreTests`),
+  prints `UNDOCUMENTED <path>:<line>: <declaration>` for each public declaration without `///` and writes the surface to
+  the git-ignored `.build/r03g1803-ww-api.txt` instead of comparing a baseline, exiting 1 on any undocumented
+  declaration (147 public declarations (the log's "public declarations: 147"; the surface file has 148 lines with its
+  header) and 0 undocumented before this gate; the tick cites the log's "public declarations: N" line). `documented-api`
+  stays the name check (public names used are named in a package README or feature contract). Check: `--name
+  documented-decls -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver
+  --baseline .build/r03g1803-ww-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/WavefrontWeaver/Core`. Refs: FR-R03G1803-012.
 - [ ] T-R03G1803-028 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
   not touched). Check: `--name api -- python3 scripts/check_public_api.py` (no `--update`). Refs: FR-R03G1803-012,
   SC-R03G1803-008.
@@ -621,3 +642,56 @@ one curriculum commit, then checks, platforms, CI, reference, documents and the 
 | SC-R03G1803-007 | 011, 018, 020 |
 | SC-R03G1803-008 | 001, 026, 028, 029, 030, 031, 032, 033, 034, 035, 036, 039 |
 | SC-R03G1803-009 | 004, 008, 011, 013, 023 |
+
+## Analyze amendments (2026-12-25)
+
+- F1: the spec's "Which reasons a test reaches" was stale against T-020 and named reasons without their stage; it is
+  replaced by a stage-grouped list (reached: draft `blocked`, `twin`, `frozen`, probe `invalidLevel`, `targetFails`,
+  `unsolvable`, repair `ambiguous`, `walk`, start `invalidLevel`, acceptance pre-check `targetFails`, acceptance
+  `invalidLevel`, `stranded`, shared `undecided`, `ambiguous`, `outOfBand`, `unverified`, `overBudget`, `untaught`,
+  `duplicate`; guards: shared `trivial`, probe `uncertified` and `undecided`, shared `uncertified`, `unsolvable`,
+  `targetFails`, `noContrast`). CHK026 re-checked against it: each of the 26 stage reasons of clarify Q2 is in exactly
+  one group; its wording names no list, so the checklist is unchanged. Changed: spec Edge Cases.
+- F2: the unreachable probe `uncertified`/`undecided` and shared `uncertified` are argued by the placement-space bound
+  (P ≤ 6,912, nodes and certificate entries ≤ 2 · P + 1 = 13,825 < 65,536 ≤ 4,000,000, asserted per (size, pattern)
+  of `standardShapes`), not by catalog maxima. Changed: T-020.
+- F3: the start's `invalidLevel` is pinned to band index 2, `derive(0x1803 ^ 2, index: 8)` (the model's first such
+  attempt), run stage by stage up to `.startSolved`, with the lead's substitution rule if the Swift probe disagrees.
+  Changed: T-020.
+- F4: the cx-tight-style tamper (budget moveCount − 1) runs on the first entry with moveCount ≥ 2, so it reaches
+  check 8 and not check 1; its sibling with its own budget decodes. Changed: T-018.
+- F5: the W3 tamper names its entry (two movable locked sources of different hidden phases, model ww-052, both
+  unlocked; sibling unlocks only the higher index) and a "gd"/"dg" fallback. Changed: T-018.
+- F6: `check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver` prints "public declarations: 147;
+  undocumented: 0" (rerun at analyze with a scratch baseline path; the surface file has 148 lines with its header).
+  Changed: T-027; plan table (`documented-decls` row).
+- F7: `crossBandManifest` is `smallManifest` with authored index 8 replaced by the x-mirrored copy of authored index 2,
+  tagged `trio` (research D11), so the full standard catalog never compiles in the compiler suite. Changed: Ownership
+  (agent A bullet).
+- F8: the W2 tamper is the hidden phase + 1 mod 12 on the first entry with a dial (phase 11 + 1 would fail `isBoard`
+  first). Changed: T-018.
+- F9: `.build-typecheck/` is git-ignored (`.gitignore:68`) and never staged. Changed: Commits bullet ("Shared
+  files"); plan "Shared files" paragraph.
+- F10: T-001 gains `baseline-head` (`git diff --exit-code --stat 62cfe12b2 HEAD -- <same paths>`); all three baseline
+  checks run before T-002 creates the untracked bootstrap resource. Changed: T-001; plan table (`baseline`,
+  `baseline-head`) and Order.
+- F11: the probe recipes carry their lattice size and data (3 × 1 × 1 dial cases, the refused probe level, the
+  thrown-solve glider) and cx-tight's target `(0,0,0) p4` is written out. Changed: T-020, T-011.
+- F12: the probe's thrown solve is asserted directly (`solve(probeLevel(recipe), start: recipe.target)` throws
+  `.start("board")`), and the solver's budget 0/1 behaviour (`.budget(0)`, `.undecided(work: 1)`). Changed: T-020.
+- F13: the 20 seeded drafts per standard shape use `derive(derive(0x5EED_1803, index: UInt64(1 + b)), index:
+  UInt64(i))`, i 0 … 19 (index 0 stays the small manifest's seed). Changed: T-004 (T-011 refers to it).
+- F14: the distance rule is stated per level: steps ≥ taxicab per source, and `detour ∈ ideas(level, witness)` exactly
+  when some source's steps exceed it. Changed: T-013; lessons bullet "Moves equal distances".
+- F15: research D16 and the contract's probe paragraph carry T-008's full `PROBE band` field list. Changed: research
+  D16; contract (`WavefrontWeaverProbeTests` paragraph).
+- F16: the contract's committed signatures gain `RingTurns.distance(from:to:count:)` (RingTurns.swift:24); plan's
+  helper list gains `started`. Changed: contract signature block; plan agents paragraph.
+- F17: T-002 … T-026 are ticked in the curriculum commit, each citing its own Check run(s) and `exit=0`; the
+  `host-core*` tasks cite the first exit-0 run after the pin. Changed: T-026.
+- F18: the two repair paths use fixed recipes with their seeds written in the test (first probe-seed draft of band
+  index 0 repaired by a target, of band index 2 by a forbidden cell). Changed: T-011.
+- F19: research D11 gives authored 3's own coordinates and labels the x-mirrored copy's. Changed: research D11.
+- F20: drafts without a first move assert `firstMove` and `probeStart` nil and are counted apart. Changed: T-004.
+- F21: the 2 × 1 × 1 walk case: the second step keeps no move (its only move is the way back), so `walk` is nil →
+  `walk`. Changed: T-004.

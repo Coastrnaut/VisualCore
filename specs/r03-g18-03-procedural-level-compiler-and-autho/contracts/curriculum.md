@@ -33,6 +33,7 @@ public struct LatticeSymmetry: Sendable, Hashable {           // LatticeSymmetry
 extension CyclicProfile { public static func travelIndex(waveNumber: Int, distance: Int,
     offset: Int) -> Int? }                                                             // CyclicProfile+Travel.swift:18
 extension RingTurns { public static func wrapped(_ value: Int, count: Int) -> Int }    // RingTurns.swift:53
+extension RingTurns { public static func distance(from: Int, to: Int, count: Int) -> Int } // RingTurns.swift:24
 public struct DialTurn { public init?(control: Int, direction: Int) }                  // DialTurn.swift:19
 // VisualCoreSimulation
 public struct SeededRandom: RandomNumberGenerator, Sendable, Equatable {               // SeededRandom.swift:23
@@ -509,11 +510,13 @@ Rules:
   `checkAuthored` in band index 3 with a seen set holding authored 8's keys (`seenKeys(of:)`) and `untaught` in band
   index 1 (SC-R03G1803-003).
 - `WavefrontWeaverProbeTests` (lead; research D16): per standard band (parameterized 0 … 4) the candidate step from the
-  spec's grounding seeds until 20 acceptances (CI) or exactly 1,000 attempts (`VC_PROBE_FULL=1`), printing `PROBE
-  band <b> <name> …` as each band finishes, with the model figure beside it; every draft checked: `twin` against
-  `relabelTwinAny`, `nodes` against `readout(probeLevel, …).nodes` (hidden placement and, when ambiguous, the
-  competitor), `firstMove` against the field's first listed move; asserts only that every band accepts at least one
-  candidate and that the checks agree; `writeCurriculum` compiles through `compile(_:onBand:)` (printing `PROBE
-  compile band <b> seconds=<s>`), prints the digest, `PROBE curriculum-model-digest equal|differ`, every digest line
-  and the byte count, and writes the resource when `VC_WRITE_CURRICULUM` is set ("1" names the module resource), else
-  does nothing.
+  spec's grounding seeds until 20 acceptances (CI) or exactly 1,000 attempts (`VC_PROBE_FULL=1`), printing `PROBE band
+  <b> <name> attempts=… accepted=… rejected=[<reason>:<n> …] moves=[<n>:<count> …] median=… repairs=[<n>:<count> …]
+  repairsMax=… workMedian=… workMax=… certificateMax=… drafts=… twinChecked=… nodesChecked=… firstMoveChecked=…
+  walkChecked=… keyImages=… keySeconds=… seconds=…` (T-R03G1803-008's field list) as each band finishes, with the model
+  figure beside it; every draft checked: `twin` against `relabelTwinAny`, `nodes` against `readout(probeLevel, …).nodes`
+  (hidden placement and, when ambiguous, the competitor), `firstMove` against the field's first listed move; asserts
+  only that every band accepts at least one candidate and that the checks agree; `writeCurriculum` compiles through
+  `compile(_:onBand:)` (printing `PROBE compile band <b> seconds=<s>`), prints the digest, `PROBE
+  curriculum-model-digest equal|differ`, every digest line and the byte count, and writes the resource when
+  `VC_WRITE_CURRICULUM` is set ("1" names the module resource), else does nothing.

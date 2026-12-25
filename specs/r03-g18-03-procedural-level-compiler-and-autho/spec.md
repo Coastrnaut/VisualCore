@@ -632,15 +632,17 @@ the rejection counts.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
 - **A stored catalog with another schema, entry count or digest:** refused (`schema(n)`, `resource`, `digest`; Q8);
   the app never loads a partial or tampered catalog.
-- **Which reasons a test reaches.** Reached: `twin` (counterexample 1), `ambiguous` (counterexample 2), `frozen` and
-  `stranded` (counterexample 3), `unverified` (counterexample 3, cx-flag and cx-tight), `outOfBand` (cx-tight's data
-  unflagged at budget 60 against band 1's moves 1 … 2: 4 moves), `walk` and `invalidLevel` (seeded drafts of the
-  probe test), `targetFails` (`accept` with a hidden placement that does not weave), `untaught` (authored 8's copies
-  in band 2), `duplicate` (the copies in band 4; the cross-band copy through `joinBands`). Guards with their
-  argument: `blocked` (at most 3 sources and 3 rocks in at least 9 cells), `trivial` (the start never weaves),
-  `unsolvable` (the hidden placement weaves by construction), `undecided` (work at most 2,962 against 4,000,000),
-  `uncertified` (at most 6,912 placements against 65,536 entries), `overBudget` (at most 10 + 2 moves), `noContrast`
-  (above).
+- **Which reasons a test reaches** (by stage; T-R03G1803-020). Reached: draft `blocked` (2 × 1 × 1 shape "gg",
+  rocks 1 … 1), `twin` (cx-pair; `generate` on the "ff" shape), `frozen` (cx-strand as a recipe), probe
+  `invalidLevel` (a target on a rock; a glider whose hidden cell holds a rock: `solve` throws `.start("board")`), probe
+  `targetFails` and `unsolvable` (a dial in 3 × 1 × 1), repair `ambiguous` (cx-corner), `walk` (a glider in 2 × 1 × 1
+  walked 2 … 2), start `invalidLevel` (a seeded probe draft, band index 2 attempt 8 on the model), acceptance
+  pre-check `targetFails`, acceptance `invalidLevel` (internal budget 0), `stranded` (cx-strand), shared `undecided`
+  (internal budget 1 on cx-corner), `ambiguous` (cx-corner), `outOfBand`, `unverified` (cx-tight, cx-flag),
+  `overBudget` (slack 60), `untaught`, `duplicate`. Guards with an asserting test of their argument: shared `trivial`
+  (a woven start throws `startSolved`), probe `uncertified` and `undecided` and shared `uncertified` (placement-space
+  bound, analyze F2), shared `unsolvable` and `targetFails` (the hidden placement weaves and is a board),
+  `noContrast` (a solved target has the reverse of the witness's last move).
 
 ## Requirements *(mandatory)*
 
