@@ -220,10 +220,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G1004-019 [US5] (agent C) `Experience/StandingWaveGardenGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<GardenPartKey>` with the colour roles of spec clarification 5; clear black; memory
   warning observed from `setup` to `teardown`; failure seams internal. — Verified 2026-12-25: sim-27 and sim-26 exit 0 (drawing used by the 3 still tests)
-- [ ] T-R03G1004-020 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing StandingWaveGardenSceneTests
+- [X] T-R03G1004-020 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing StandingWaveGardenSceneTests
   StandingWaveGardenExperienceTests`). Expected: digests equal to the host, stills pass. Then `stills-27`, `stills-26`
   with `TEST_RUNNER_VC_WRITE_STILLS` and commit the 10 PNGs under
-  `docs/apps/standing-wave-garden/stills/{ios27,ios26}/`.
+  `docs/apps/standing-wave-garden/stills/{ios27,ios26}/`. — Verified 2026-12-25: sim-27/sim-26 exit 0, 25 + 3 tests each, scene digests equal to the host; stills-27/stills-26 exit 0, 10 PNGs committed
 - [ ] T-R03G1004-021 [device] After ImplementationLock-100: frame time and memory of the largest curriculum scene on
   D1–D3 (device campaign evidence id assigned then). Not done in this gate.
 
