@@ -34,9 +34,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1802-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/WavefrontWeaver` last
+- [X] T-R03G1802-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/WavefrontWeaver` last
   changed at e715557e3 (R03-G18-01) and `Packages/VisualCore` at 16ecc21af. This feature changes no VisualCore file,
-  so `baseline-host` is not rerun on an unchanged tree.
+  so `baseline-host` is not rerun on an unchanged tree. — Verified 2026-12-25: git log shows WavefrontWeaver last at e715557e3 and Packages/VisualCore at 16ecc21af; no VisualCore change planned
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
