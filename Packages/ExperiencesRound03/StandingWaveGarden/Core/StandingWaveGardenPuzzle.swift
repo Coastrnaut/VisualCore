@@ -83,3 +83,17 @@ public struct StandingWaveGardenPuzzle: PuzzleRules {
         StandingWaveGardenField.judge(level, state) == .solved
     }
 }
+
+// R03-G10-02 T-R03G1002-004 (agent A) (FR-R03G1002-007; clarification 8; research W10): the board rule, additive.
+extension StandingWaveGardenPuzzle {
+    /// Whether `state` is a setting the player can hold: exactly where
+    /// ``StandingWaveGardenField/dialSteps(_:from:to:)`` from the level's start setting to `state` is defined (one
+    /// position per wall and one mode per bed, each in its allowed list, so every fixed dial at its level value). The
+    /// level's start is itself a board (R03-G10-01 validation), so this is exactly the board rule.
+    ///
+    /// Range: any setting; false for one of another shape than the level's. O(walls · |allowed| + beds · |allowed|).
+    /// Deterministic; never traps.
+    public func isBoard(_ state: GardenSetting) -> Bool {
+        StandingWaveGardenField.dialSteps(level, from: level.startSetting, to: state) != nil
+    }
+}

@@ -52,15 +52,15 @@
   trapping; every existing function stays byte-identical. Lead: `python3 scripts/check_public_api.py --update`, then
   the VisualCore README's `RingTurns` mention extended. Evidence: `--name host-ring -- swift test --package-path
   Packages/VisualCore --filter RingTurns`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-24: wraps: overloads of costRows and steps added in an extension of RingTurns.swift (lines 1-156 unchanged, never trap); baseline +2 lines; VisualCore README extended; host-ring exit 0; api exit 0
-- [ ] T-R03G1002-004 Add `isBoard(_:)` to
+- [X] T-R03G1002-004 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenPuzzle.swift` (agent A), additively in an
   extension, per research W10 and clarification 8: true exactly when `StandingWaveGardenField.dialSteps(level, from:
   level.startSetting, to: state)` is not nil. The puzzle body, the field and every R03-G10-01 pin stay unchanged
-  (FR-R03G1002-007).
+  (FR-R03G1002-007). — Verified 2026-12-24: isBoard added (extension of StandingWaveGardenPuzzle.swift); boardRuleAcceptsStartsAndEverySettingAndRefusesTheRest and boardRuleHandProbes passed; host-core-2 exit 0 (117 tests in 7 suites); host-core run 1 differed only by the empty digest pin
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G1002-005 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G1002-005 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenSolverTests.swift`, with one internal
   `GardenSolverFixtures` (brute force `brute(_:start:)` over every domain index vector through `setting(_:values:)`,
   judged with `physicalJudge == .solved` only and costed by `dialSteps`; move builders for a mode and a wall step)
@@ -87,8 +87,8 @@
     `unsolvable` after 1 node;
   - at least 4 refusals carry `r3-g10.solver` (FR-011): budget 0, budget 100,000,001, a start with the wrong count of
     walls and a start that is not a board (budget checked first when both are wrong);
-  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
-- [ ] T-R03G1002-006 [US1] [US2] Write
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise. — Verified 2026-12-24: StandingWaveGardenSolverTests (GardenSolverFixtures, brute force, 29 tests incl. the 3 counterexamples, root failure, budget) passed; host-core-2 exit 0 (117 tests in 7 suites); host-core run 1 differed only by the empty digest pin
+- [X] T-R03G1002-006 [US1] [US2] Write
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenSolver.swift` (agent A) per the contract and
   research W2 … W5, W11 … W13 over `ProductSearch`, `CheapestSolution`, `PuzzleContrast` and the `wraps:` overloads:
   - the variables of `StandingWaveGardenField.variables(level)`, each with domain size `domain(level, v).count` and
@@ -100,11 +100,11 @@
     non-budget refusal of the shared search maps to `.undecided(work: 0)`;
   - the contrast per W8; `GardenWitness` and `GardenContrast` with public memberwise initializers (contract).
     Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-    StandingWaveGardenCoreTests`; the R03-G10-01 pins hold in the same run.
+    StandingWaveGardenCoreTests`; the R03-G10-01 pins hold in the same run. — Verified 2026-12-24: StandingWaveGardenSolver.swift compiles and meets every solver test; host-core-2 exit 0 (117 tests in 7 suites); host-core run 1 differed only by the empty digest pin
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1002-007 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1002-007 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/StandingWaveGarden/CoreTests/StandingWaveGardenReplayTests.swift`, using
   `GardenSolverFixtures` (no own brute force or move builder):
   - every certificate of the small levels (and of `r03-g10-cx-one-mode` and `r03-g10-cx-thorn`) is accepted by
@@ -118,17 +118,17 @@
     contrast is bed0.mode +1 with `seedOutsideSocket(seed: 0, height: 18)`; `swg-still` reports none;
   - no contrast is a wall step past an end (a level whose target has a wall at an end of its list);
   - `verify` is true for every witness within budget, and false for a dropped move, a target off by one wall position,
-    a witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G1002-008 [US3] [US4] Write
+    a witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-24: StandingWaveGardenReplayTests certificate, contrast and witness tests passed; host-core-2 exit 0 (117 tests in 7 suites); host-core run 1 differed only by the empty digest pin
+- [X] T-R03G1002-008 [US3] [US4] Write
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenReplay.swift` (agent B) per the contract and
   research W6, W7: `actions(for:)` (ticks 1 … n, commit n + 1; `step(control: move.dial.controlID, ...)`), `verify`
   (board, puzzle replay, `dialSteps` and play replay), and `verifyCertificate` through `RefutationChecker.verify` with
   `StandingWaveGardenField.violates` per named constraint and the full `firstViolation`, never the solver. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-24: StandingWaveGardenReplay.swift (digest, actions, verify, verifyCertificate, pipelineParts) passes its tests; host-core-2 exit 0 (117 tests in 7 suites); host-core run 1 differed only by the empty digest pin
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1002-009 [US5] Add the replay-digest and pipeline tests to `StandingWaveGardenReplayTests.swift` (agent B),
+- [X] T-R03G1002-009 [US5] Add the replay-digest and pipeline tests to `StandingWaveGardenReplayTests.swift` (agent B),
   and `digest` and `pipelineParts` to `StandingWaveGardenReplay.swift`:
   - the digest of a fixed 20-action list on `r03-g10-fx-small` is pinned by the RECORD rule. The list mixes accepted
     steps, a refused step (a wall stop or an unknown control), a stale tick, undo, redo, restart and commits (FR-010);
@@ -136,7 +136,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-24: digest pinned a3d40554…047a after run 1; host-core-2 agrees (two agreeing runs); pipeline tests passed
 
 ## Phase 6: Platforms, CI, regression and close
 
