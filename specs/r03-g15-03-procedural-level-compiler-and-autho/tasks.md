@@ -239,6 +239,9 @@
 - A1: spec guardrail "each test class" changed to "each test case" (the band-5 split relies on cases).
 - S1 (stale assumption to verify before execution): the probe clamped power shifts, the Swift code wraps them modulo
   4 (research D8); T-R03G1503-021 records the Swift figures.
+- R1 (implement round 1, before the agent briefs): the spec's authored table listed spots in draw order; it now lists
+  them in row order (y, then x), as stored, and the contrast judgement indices were recomputed on the model
+  (`g1503/resort.py`, `authored_sorted.json`): moves, targets, uniqueness and ideas unchanged.
 
 ## Dependencies
 

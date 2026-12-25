@@ -256,7 +256,8 @@ modulo its size) and `competitor(goal:solutions:)`; `CurriculumBandFiller.fillOn
 
 Found by drawing with the band's generator from the manifest seed and keeping the first accepted level that teaches
 the idea (`authored.json` beside the probe). Cells are (x, y); spots marked g (growth) or d (dormant); target and
-start as powers / phases; budget = moves + the band's slack. Each solves uniquely in the stated moves with a
+start as powers / phases; budget = moves + the band's slack. Spots are listed in row order (y, then x), the
+order they are stored in, which the judgement indices refer to. Each solves uniquely in the stated moves with a
 certificate and a contrast (its first turn and judgement); its ideas are the band's and earlier ones only. The recipes
 are the levels after the model's repair rounds, so the compiler's authored check runs 0 rounds.
 
@@ -264,14 +265,14 @@ are the levels after the model's repair rounds, so the compiler's authored check
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | light | 2×4, 1, 48/48 | (0,3) | [3] / [11] | — | (1,2)g | [3] / [7] | 4 | 8 | a0−1 `unripe::0:` |
 | 2 | wrap | 4×4, 2, 48/48 | (2,0) | [3] / [9] | — | (3,2)g | [3] / [0] | 3 | 7 | a0−1 `unripe::0:` |
-| 3 | power | 3×4, 2, 50/50 | (0,3), (2,3) | [3, 1] / [10, 9] | 1 | (1,3)g, (2,2)g | [1, 1] / [8, 9] | 4 | 8 | a0−1 `unripe::0,1:` |
-| 4 | pinned | 4×5, 4, 42/42 | (3,4), (3,2) | [3, 2] / [9, 11] | 1 | (2,3)g, (0,0)g | [3, 2] / [5, 11] | 4 | 8 | a0−1 `unripe::0,1:` |
-| 5 | pair | 6×4, 4, 50/78 | (0,3), (0,2), (1,0) | [3, 2, 1] / [5, 7, 0] | 2 | (3,2)g, (2,2)g, (3,3)g, (0,0)g | [3, 0, 1] / [5, 1, 0] | 8 | 11 | a0−1 `unripe::0,1,2:` |
-| 6 | dormant | 4×6, 1, 24/24 | (1,0), (1,2) | [3, 3] / [6, 7] | — | (3,5)g, (0,5)d | [3, 3] / [5, 3] | 5 | 8 | a0−1 `unripe::0:` |
-| 7 | scorch | 6×7, 1, 17/18 | (2,0), (1,5), (5,6) | [2, 1, 2] / [8, 9, 2] | 2 | (0,6)g, (0,1)d, (3,4)g | [3, 1, 2] / [9, 3, 2] | 8 | 11 | a0+1 `unripe:0,2::` |
-| 8 | wake | 7×5, 2, 16/16 | (6,4), (0,1), (5,3) | [1, 3, 3] / [3, 2, 9] | 2 | (5,0)g, (1,2)d, (6,1)d | [2, 3, 3] / [7, 4, 9] | 7 | 10 | a0+1 `unripe::0:1` |
-| 9 | trio | 7×7, 5, 86/86 | (2,3), (0,5), (1,0) | [3, 3, 1] / [5, 7, 1] | — | (0,3)g, (5,3)d, (0,4)d, (2,0)g | [3, 3, 2] / [2, 3, 10] | 11 | 13 | a0−1 `unripe::0,3:` |
-| 10 | crowd | 6×8, 3, 18/20 | (5,1), (4,2), (0,2), (1,7) | [2, 1, 2, 2] / [11, 8, 10, 10] | 3 | (1,4)g, (3,4)d, (1,2)d, (4,3)d, (2,5)d, (0,7)d, (0,1)d, (5,3)g, (0,6)g | [3, 0, 3, 2] / [1, 2, 5, 10] | 16 | 18 | a0+1 `unripe:0,7,8::` |
+| 3 | power | 3×4, 2, 50/50 | (0,3), (2,3) | [3, 1] / [10, 9] | 1 | (2,2)g, (1,3)g | [1, 1] / [8, 9] | 4 | 8 | a0−1 `unripe::0,1:` |
+| 4 | pinned | 4×5, 4, 42/42 | (3,4), (3,2) | [3, 2] / [9, 11] | 1 | (0,0)g, (2,3)g | [3, 2] / [5, 11] | 4 | 8 | a0−1 `unripe::0,1:` |
+| 5 | pair | 6×4, 4, 50/78 | (0,3), (0,2), (1,0) | [3, 2, 1] / [5, 7, 0] | 2 | (0,0)g, (2,2)g, (3,2)g, (3,3)g | [3, 0, 1] / [5, 1, 0] | 8 | 11 | a0−1 `unripe::1,2,3:` |
+| 6 | dormant | 4×6, 1, 24/24 | (1,0), (1,2) | [3, 3] / [6, 7] | — | (0,5)d, (3,5)g | [3, 3] / [5, 3] | 5 | 8 | a0−1 `unripe::1:` |
+| 7 | scorch | 6×7, 1, 17/18 | (2,0), (1,5), (5,6) | [2, 1, 2] / [8, 9, 2] | 2 | (0,1)d, (3,4)g, (0,6)g | [3, 1, 2] / [9, 3, 2] | 8 | 11 | a0+1 `unripe:1,2::` |
+| 8 | wake | 7×5, 2, 16/16 | (6,4), (0,1), (5,3) | [1, 3, 3] / [3, 2, 9] | 2 | (5,0)g, (6,1)d, (1,2)d | [2, 3, 3] / [7, 4, 9] | 7 | 10 | a0+1 `unripe::0:2` |
+| 9 | trio | 7×7, 5, 86/86 | (2,3), (0,5), (1,0) | [3, 3, 1] / [5, 7, 1] | — | (2,0)g, (0,3)g, (5,3)d, (0,4)d | [3, 3, 2] / [2, 3, 10] | 11 | 13 | a0−1 `unripe::0,1:` |
+| 10 | crowd | 6×8, 3, 18/20 | (5,1), (4,2), (0,2), (1,7) | [2, 1, 2, 2] / [11, 8, 10, 10] | 3 | (0,1)d, (1,2)d, (4,3)d, (5,3)g, (1,4)g, (3,4)d, (2,5)d, (0,6)g, (0,7)d | [3, 0, 3, 2] / [1, 2, 5, 10] | 16 | 18 | a0+1 `unripe:3,4,7::` |
 
 Notes (at most 80 characters each):
 
