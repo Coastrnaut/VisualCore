@@ -199,6 +199,23 @@ public enum StandingWaveGardenField {
         return GardenReadout(beds: garden, places: places, heights: heights, sweeps: sweeps)
     }
 
+    /// The rule height at every cell position of `bed`, left to right: `bed.length + 1` values for the positions
+    /// `bed.left … bed.right`, 0 at both ends (the walls are nodes) and amplitude · S[q mod 48] strictly inside, the
+    /// same height a seed at that position reads (R03-G10-04, research D1). The scene draws the membrane through these
+    /// exact values instead of a second copy of the rule.
+    ///
+    /// Range: every value lies in −64 … 64 for a bed of a valid setting; an empty array when `bed.length` < 0.
+    /// Cost: O(length). Deterministic; never traps.
+    public static func profile(_ bed: GardenBed) -> [Int] {
+        guard bed.length >= 0 else { return [] }
+        var values: [Int] = []
+        values.reserveCapacity(bed.length + 1)
+        for position in bed.left...bed.right {
+            values.append(position == bed.left || position == bed.right ? 0 : height(bed, position: position))
+        }
+        return values
+    }
+
     /// The verdict on `setting`: ``GardenJudgement/impossible`` on a `certifiedImpossible` level (before the field is
     /// read), otherwise ``physicalJudge(_:_:)``.
     ///

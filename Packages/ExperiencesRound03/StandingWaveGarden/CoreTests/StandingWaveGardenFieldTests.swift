@@ -860,4 +860,28 @@ import VisualCoreSimulation
         #expect(walk?.boards == 200, "200 boards stay under the limit")
         #expect(Field.judgementDigest(three) == StableHash.sha256Hex(Array((walk?.text ?? "").utf8)))
     }
+
+    /// R03-G10-04 T-R03G1004-005 (research D1): `profile` holds length + 1 values, 0 at both bounds, and at every
+    /// position strictly inside a bed the height the independent evaluation gives a seed there, for every bed of every
+    /// curriculum level at its start and target settings.
+    @Test func profileEqualsTheRule() throws {
+        let curriculum: StandingWaveGardenCurriculum = try StandingWaveGardenCurriculum.load()
+        var checked: Int = 0
+        for entry in curriculum.entries {
+            for setting in [entry.level.startSetting, entry.target] {
+                for bed in Field.beds(entry.level, setting) {
+                    let values: [Int] = Field.profile(bed)
+                    #expect(values.count == bed.length + 1)
+                    #expect(values.first == 0 && values.last == 0)
+                    for position in (bed.left + 1)..<bed.right {
+                        let plain: (place: String, height: Int) = Self.plainSeed(entry.level, setting, position)
+                        #expect(values[position - bed.left] == plain.height, "position \(position)")
+                        checked += 1
+                    }
+                }
+            }
+        }
+        #expect(checked > 1_000)
+        print("PROBE profile-positions \(checked)")
+    }
 }

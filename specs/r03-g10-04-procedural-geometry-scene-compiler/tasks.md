@@ -93,12 +93,12 @@
   radius:cubeSize:cubeBevel:sphereSegments:bevelSegments:)` exactly per research D0 and the contract, with `///` docs
   giving range, cost and determinism. Run `--name host-shared` with T-003, then `--name documented-api` (`python3
   scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`).
-- [ ] T-R03G1004-005 (lead) Core profile (research D1): `Core/StandingWaveGardenField.swift` gains `public static func
+- [X] T-R03G1004-005 (lead) Core profile (research D1): `Core/StandingWaveGardenField.swift` gains `public static func
   profile(_ bed: GardenBed) -> [Int]` ("bed.length + 1 heights for positions bed.left … bed.right; 0 at both ends");
   `CoreTests/StandingWaveGardenFieldTests.swift` gains `profileEqualsTheRule` (for every bed of every curriculum level
   at start and target: count = length + 1, ends 0, and at every seed position inside the bed the profile value equals
   the readout's seed height). Run `--name host-core` (`swift test --package-path Packages/ExperiencesRound03 --filter
-  StandingWaveGardenCoreTests`).
+  StandingWaveGardenCoreTests`). — Verified 2026-12-25: run-check host-core exit 0 (163 tests in 10 suites incl. profileEqualsTheRule)
 - [ ] T-R03G1004-006 (lead) Adoption: `PolarWaveglass/Scene/PolarWaveglassSceneCompiler.swift` `mark(at:adjustable:
   detail:)` returns `Mesh.dialMark(at:adjustable:radius: markRadius, cubeSize: markSize, cubeBevel: markBevel,
   sphereSegments:bevelSegments:)`; its gates use `MinimumSpan.widened(low: lo ÷ 64, high: hi ÷ 64, minimumLength:
