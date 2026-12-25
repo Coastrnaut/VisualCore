@@ -11,7 +11,7 @@
 | `GardenStateUniforms` | heights per bed ([[Float]], each ≤ 97), left per bed, placed[12], snagged[12], solved, palette, variety, seedCount, thornCount, wallAdjustable[4], modeAdjustable[5] | from the snapshot's records and the drawing's palette and variety arguments; judgement only for solved |
 | `GardenShading` | class constants (`albedo`, `steel`, `gold`, `amber`, `red`, `green`, `paleGlass`, `frost`, `white`, `cap` 0.25, `metalCap` 0.07, `glassCap` 0.12, `markCap` 0.10, `rimPower`, `rimIntensity`, `glowThreshold`); `linear`, `color`, `backdrop`, `backdropLinear`, `pulse(look:variety:beat:)`, `crestGain(eta:look:variety:beat:solved:)`, `filmThickness`, `warnColour`, `partClass` | Double twin of the GLSL, term by term; colours fitted to ≤ 1 |
 | `StandingWaveGardenLitDrawing` (iOS) | snapshot, look, states, coded parts, beat, reduce flags, `fallbackReason`, `codeReason`, `sceneReason` | GL objects owned by its context; released on teardown, memory warning, context loss |
-| `ShaderProgram.padded` (shared, VisualCoreRendering) | values, count | result has exactly max(count, 0) elements; values beyond count dropped; missing slots 0; non-finite values 0 |
+| `UniformArrayPadding.padded` (shared, VisualCoreShaderSource) | values, count | result has exactly max(count, 0) elements; values beyond count dropped; missing slots 0; non-finite values 0 |
 | `GlowSetting.scaled` (shared, VisualCoreEffectsGraph) | factor, softStartAbove | intensity min(intensity · factor, 1.5); other fields kept; a factor not finite or ≤ 0, or a refused rebuild, returns the setting unchanged |
 
 State transitions: a setting change → new snapshot (R03-G10-04 cache) → new coded copies for the changed membrane and

@@ -14,7 +14,7 @@ travelling wave used at wave 0 as the standing pulse (`TravellingWave`, `vc/wave
 (`LitPartDrawing`, `LitProgramSource`, `LitProgramUniforms`, `LitDrawingLifecycle`, `LitPartRenderScene`),
 `EffectScene.glowWrapped` and the test kits (`FlashCounter`, `ParityRun`, `StillProbe`, `ProjectedCoverage`) are used
 unchanged. The copy check (research D0) lifts two pieces this game would otherwise copy:
-`ShaderProgram.padded(_:count:)` (VisualCoreRendering; three identical game copies) and
+`UniformArrayPadding.padded(_:count:)` (VisualCoreShaderSource; three identical game copies) and
 `GlowSetting.scaled(by:softStartAbove:)` (VisualCoreEffectsGraph; Polar Waveglass's variety-scaled glow), each with
 tests, the API baseline update and the reference regression.
 
@@ -83,8 +83,8 @@ Re-check after design: unchanged (pass).
 ```text
 Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift                              (lead) lift
 Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/GlowSettingScaledTests.swift                (lead) new
-Packages/VisualCoreRendering/Sources/VisualCoreRendering/ShaderProgram.swift                      (lead) lift
-Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderProgramPaddedTests.swift        (lead) new
+Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift                      (lead) lift
+Packages/VisualCore/Tests/VisualCoreShaderSourceTests/UniformArrayPaddingTests.swift              (lead) new
 docs/api/                                                                                          (lead) baseline
 Packages/ExperiencesRound03/Package.swift                                                         (lead) deps
 Packages/ExperiencesRound03/StandingWaveGarden/SceneTests/StandingWaveGardenLookProbeTests.swift  (lead) probe

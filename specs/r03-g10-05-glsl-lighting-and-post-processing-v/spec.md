@@ -31,7 +31,7 @@ Canonical overrides:
   code, the travelling-wave gain, the radial backdrop, the look encoding, the frame-time governor, the checked glow
   setting, the keyed lit part drawing with its lifecycle and effect slot, the flash counter and the still probes are
   used as they are. A piece this game would otherwise write that a second game would copy is shared VisualCore API,
-  decided by the copy check at plan (research D0): the zero-filled uniform array (`ShaderProgram.padded`) and the
+  decided by the copy check at plan (research D0): the zero-filled uniform array (`UniformArrayPadding.padded`) and the
   variety-scaled glow (`GlowSetting.scaled`) move to VisualCore; nothing game-specific moves.
 - **Device-only items:** frame time, thermal behaviour and the look on D1–D3 (after ImplementationLock-100).
   **Owner-only items:** none.
@@ -502,8 +502,9 @@ chunks.
 - `docs/apps/standing-wave-garden/stills-lit/ios27/` and `.../ios26/` — five lit PNGs each.
 - The two shared pieces of the copy check (research D0): `GlowSetting.scaled(by:softStartAbove:)` in
   `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` with `GlowSettingScaledTests.swift`, and
-  `ShaderProgram.padded(_:count:)` in `Packages/VisualCoreRendering/Sources/VisualCoreRendering/ShaderProgram.swift`
-  with `ShaderProgramPaddedTests.swift`; the API baseline under `docs/api/`.
+  `UniformArrayPadding.padded(_:count:)` in
+  `Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift` with `UniformArrayPaddingTests.swift`;
+  the API baseline under `docs/api/`.
 
 ## Assumptions
 

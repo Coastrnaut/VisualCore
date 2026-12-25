@@ -31,9 +31,9 @@ simulator result bundle, and later signed device samples).
 - [x] CHK005 Are all refusals named with validation order and reason code `r3-g10.look`, including a variety value
   outside its curriculum range? [Spec §FR-012; research D9]
 - [x] CHK006 Is every new file named with its owner, including the two shared lifts and their tests? Fixed: §Proposed
-  files and §Canonical overrides now name `GlowSetting.scaled` and `ShaderProgram.padded` with their files, and
-  §Exit gates makes their tests, API baseline and reference regression unconditional. [Spec §Proposed files, §Exit
-  gates; plan §Project Structure; research D0]
+  files and §Canonical overrides now name `GlowSetting.scaled` and `UniformArrayPadding.padded` (moved from
+  `ShaderProgram` at analyze A1) with their files, and §Exit gates makes their tests, API baseline and reference
+  regression unconditional. [Spec §Proposed files, §Exit gates; plan §Project Structure; research D0]
 
 ## Clarity
 

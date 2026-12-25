@@ -2,7 +2,7 @@
 
 ## Shared VisualCore API (research D0)
 
-- `ShaderProgram.padded(_ values: [Float], count: Int) -> [Float]` (VisualCoreRendering, static): exactly
+- `UniformArrayPadding.padded(_ values: [Float], count: Int) -> [Float]` (VisualCoreShaderSource, static, pure): exactly
   max(count, 0) elements; the first min(values.count, count) values copied, non-finite ones as 0; the rest 0.
 - `GlowSetting.scaled(by factor: Double, softStartAbove: Double) -> GlowSetting` (VisualCoreEffectsGraph): intensity
   min(intensity · factor, `intensityCap`), threshold, knee, radius and quality kept, rebuilt with the caller's

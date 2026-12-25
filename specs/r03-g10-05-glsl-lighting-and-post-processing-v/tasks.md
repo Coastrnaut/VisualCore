@@ -25,11 +25,11 @@ with `Packages/` or `docs/`.
   `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` with `///` docs (range, cost, determinism).
   Run `--name host-glow-scaled -- swift test --package-path Packages/VisualCore --filter GlowSettingScaled`.
 - [ ] T-R03G1005-003 (lead) Shared lift 2, test first:
-  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderProgramPaddedTests.swift` (count 4 from 2 values
+  `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/UniformArrayPaddingTests.swift` (count 4 from 2 values
   → 2 values then 0, 0; count 2 from 4 values → the first 2; count 0 and −3 → empty; NaN and ±∞ → 0; values kept
-  bit-exact otherwise); then `static func padded(_ values: [Float], count: Int) -> [Float]` on `ShaderProgram` in
-  `Packages/VisualCoreRendering/Sources/VisualCoreRendering/ShaderProgram.swift` with `///` docs. Run `--name
-  host-padded` on the VisualCoreRendering host tests filtered to `ShaderProgramPadded`.
+  bit-exact otherwise); then `public enum UniformArrayPadding` with `static func padded(_ values: [Float], count:
+  Int) -> [Float]` in `Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift` with `///` docs.
+  Run `--name host-padded -- swift test --package-path Packages/VisualCore --filter UniformArrayPadding`.
 - [ ] T-R03G1005-004 (lead) API baseline under `docs/api/` for the two new declarations (`check_public_api.py` shows
   exactly them), `check_documented_api.py` once per `--sources` path, and the seven-step ProjectM reference regression
   in two chunks (`--name reference-1`, `--name reference-2`). Runs `api`, `documented-api-vc`, `documented-api-vcr`.
@@ -93,7 +93,7 @@ with `Packages/` or `docs/`.
   of the twin; includes `vc/lighting.glsl`, `vc/glass.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)`
   with `SWG_PROGRAM` 0 frame, 1 walls, 2 sockets, 3 thorns, 4 membranes, 5 seeds, the backdrop through
   `RadialBackdropFrame.vertexSource` and `vc/radial.glsl`; uniforms of plan §Boundary APIs, arrays filled through the
-  shared `ShaderProgram.padded` (T-003); caps and constants read from `GardenShading`.
+  shared `UniformArrayPadding.padded` (T-003); caps and constants read from `GardenShading`.
 - [ ] T-R03G1005-010 [US1] (agent D) `ExperienceTests/StandingWaveGardenLookParityTests.swift`: per class a 64 × 64
   grid through the shared `ParityRun` (membrane per palette at η = 0, 0.5, 1 and pulses of beats 0 and 120, solved
   membrane, placed and unplaced seeds, lit and dark sockets, frosted and snagged thorns, pale glass, wall marks, metal,
@@ -143,13 +143,13 @@ with `Packages/` or `docs/`.
   `PROBE cell-order scenes=100 pairs=<n> reversed=0`.
 - [ ] T-R03G1005-016 [US4] (agent C) `Experience/StandingWaveGardenLitDrawing.swift`: a `LitPartRenderScene` on the
   shared `LitPartDrawing` keyed by `GardenLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth
-  writes off, centre the projected garden centre through `RadialBackdropFrame`, the palette's inner colour); program
-  order frame, walls, sockets, thorns, membranes, seeds; snapshots from the R03-G10-04 cache at the look's quality
-  tier; coded copies rebuilt only for parts whose mesh changed; uniforms from `GardenStateUniforms` (per membrane draw
-  its bed's heights and left wall); pulse as a uniform (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0);
-  `effectScene(...)` through `EffectScene.glowWrapped` with the glow variety; `update(setting:)`; `fallbackReason`
-  with the flat `StandingWaveGardenGeometryDrawing`; `codeReason` when a part cannot be coded (drawn lit untinted);
-  `sceneReason`; `releaseGPU()`; seams `failSetupForTesting`, `failAfterBuildsForTesting`,
+  writes off, centre the projection of `snapshot.boundsCentre` through `RadialBackdropFrame`, the palette's inner
+  colour); program order frame, walls, sockets, thorns, membranes, seeds; snapshots from the R03-G10-04 cache at the
+  look's quality tier; coded copies rebuilt only for parts whose mesh changed; uniforms from `GardenStateUniforms`
+  (per membrane draw its bed's heights and left wall); pulse as a uniform (`setBeat(_:)`, `setReduceMotion(_:)`
+  holds beat 0); `effectScene(...)` through `EffectScene.glowWrapped` with the glow variety; `update(setting:)`;
+  `fallbackReason` with the flat `StandingWaveGardenGeometryDrawing`; `codeReason` when a part cannot be coded
+  (drawn lit untinted); `sceneReason`; `releaseGPU()`; seams `failSetupForTesting`, `failAfterBuildsForTesting`,
   `useSnapshotForTesting(_:)`.
 - [ ] T-R03G1005-017 [US4] (agent D) `ExperienceTests/StandingWaveGardenLitStillTests.swift`, glow and flash: at
   512 × 512 px the 4-px band outside the placed seeds' and the membranes' silhouettes (`ProjectedCoverage.glowBand`)
@@ -191,9 +191,9 @@ with `Packages/` or `docs/`.
   unchanged).
 - [ ] T-R03G1005-023 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G1005-024 Run the CI round03 group that filters StandingWaveGarden locally (`--name ci-mirror`), and the
-  VisualCore and VisualCoreRendering host suites touched by the lifts (`--name host-vc-effects`, `--name host-vcr`);
-  Polar Waveglass's and Phase Prism's look digests unchanged.
+- [ ] T-R03G1005-024 Run CI round03 group c locally (its filter includes StandingWaveGarden, ci.yml; `--name
+  ci-mirror`), and the VisualCore host suites touched by the lifts (`--name host-vc-lifts`: VisualCoreEffectsGraph
+  and VisualCoreShaderSource); Polar Waveglass's and Phase Prism's look digests unchanged.
 - [ ] T-R03G1005-025 Docs: README R03-G10 row and the shared-package rows of the two lifts, `docs/automatedtesting.md`
   (the Standing Wave Garden look tests, the probe, the stills, the two lifts),
   `docs/apps/standing-wave-garden/package-manifest.json` with `--write` if a packaged file changed; contracts/look.md,
@@ -242,9 +242,21 @@ with `Packages/` or `docs/`.
 
 ## Parallel execution
 
-- T-002 and T-003 touch different packages and may be written together; agents A, B, C and D draft against the
+- T-002 and T-003 touch different modules and may be written together; agents A, B, C and D draft against the
   contract at the same time in isolated copies; the lead installs.
 - iOS 27.2 and 26.5 runs go in parallel.
+
+## Analyze amendments (2026-12-25)
+
+- A1 (HIGH): `ShaderProgram` is in VisualCoreRendering, which does not build for macOS, so a host test of the padded
+  array could not run and pure logic would sit outside VisualCore (rule 13). The lift is now the pure
+  `UniformArrayPadding.padded(_:count:)` in VisualCoreShaderSource with host tests (spec §Canonical overrides and
+  §Proposed files, plan, research D0, data model, contract, quickstart, checklist CHK006, T-003, T-009, T-024).
+- A2 (LOW): the backdrop centre is the projection of `GardenSceneSnapshot.boundsCentre` (T-016).
+- A3 (LOW): the CI group is round03 group c, whose filter includes StandingWaveGarden (T-024, quickstart).
+- Stale assumptions to verify before execution: the capsule and bevelled-box vertex counts per row (probe T-005);
+  that some curriculum start snags a thorn and some start leaves a seed unplaced (T-013 counts them); that the
+  standard constants meet the SC-002 order (probe T-005).
 
 ## Implementation strategy
 

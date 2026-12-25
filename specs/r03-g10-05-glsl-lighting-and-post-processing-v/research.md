@@ -35,9 +35,10 @@ Phase Prism, Bessel Fountain and Gradient Locksmith (2026-12-25). Findings and d
 
 - Lift now (this game would be the next copy):
   - `padded(_ values: [Float], count: Int) -> [Float]` (a float array zero-filled or cut to the uniform's size,
-    non-finite values as 0): identical in `PhasePrismShaders.swift:1030`, `PolarWaveglassShaders.swift:1148` and
-    Bessel Fountain's shaders. Decision: shared `ShaderProgram.padded(_:count:)` in VisualCoreRendering with tests;
-    Standing Wave Garden uses it for `u_heights`, `u_placed` and `u_snagged`.
+    non-finite values as 0): identical in `PhasePrismShaders.swift:1030`, `PolarWaveglassShaders.swift:1148` and Bessel
+    Fountain's shaders. Decision: shared pure `UniformArrayPadding.padded(_:count:)` in VisualCoreShaderSource with host
+    tests (analyze A1: VisualCoreRendering does not build for macOS); Standing Wave Garden uses it for `u_heights`,
+    `u_placed` and `u_snagged`.
   - Glow intensity scaled by a variety factor and capped at `GlowSetting.intensityCap`, the other fields kept
     (`WaveglassLook.scaledGlow(variety:)`, `PolarWaveglassLook.swift:404`); this game's glow variety is the second
     copy. Decision: shared `GlowSetting.scaled(by factor: Double, softStartAbove: Double) -> GlowSetting` in
