@@ -120,3 +120,9 @@ Every position is an integer over a power of two (exact) plus decimal constants;
 (the strip and spheres use the shared builders, whose `cos`/`sin` are Apple's arm64 libm on the host, both simulators
 and CI, already equal across the three in every earlier round-three scene). The pinned scene digests are the check.
 Records are integers.
+
+## CI state at implement (T-R03G1004-026, 2026-12-25)
+
+After the push of fa4573e06, `gh run list` showed `ci` run 51743314976 (R03-G10-04 T-020) pending and the previous
+`ci` run 51739091941 (R03-G10-03 record) still queued; both `push-scan` runs succeeded. Their outcomes are read
+again before the record and before the next gate.
