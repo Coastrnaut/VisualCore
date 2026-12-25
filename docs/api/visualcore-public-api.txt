@@ -1984,6 +1984,7 @@ VisualCoreMath | enum | public enum LookConstant: Sendable, Equatable
 VisualCoreMath | enum | public enum LookEncoding
 VisualCoreMath | enum | public enum LoopPeriod
 VisualCoreMath | enum | public enum MathInfo
+VisualCoreMath | enum | public enum ModularRank
 VisualCoreMath | enum | public enum NumericError: Error, Equatable, Sendable
 VisualCoreMath | enum | public enum NumericHygiene
 VisualCoreMath | enum | public enum OrbitError: Error, Equatable, Sendable
@@ -2100,6 +2101,7 @@ VisualCoreMath | func | public func sway(limits: ComfortLimits) -> Double
 VisualCoreMath | func | public func terms(tick: Int, drift: Int) -> [Harmonic]
 VisualCoreMath | func | public func time(atTick k: Int) -> Double
 VisualCoreMath | func | public func timesI(power: Int) -> GaussianInt
+VisualCoreMath | func | public func transposedImage(of cell: Int, under symmetry: GridSymmetry) -> Int?
 VisualCoreMath | func | public func turned(_ offsets: [Int], node: Int, by turns: Int, moduli: [Int]) -> [Int]
 VisualCoreMath | func | public func turned(by direction: Int) -> LatticeAxis
 VisualCoreMath | func | public func view() -> Mat4
@@ -2149,6 +2151,7 @@ VisualCoreMath | func | public static func assess(mantissaBits: Int, magnitude: 
 VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Double
 VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera: OrbitCamera, aspect: Double, canvas: Vec2) -> Vec2?
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
+VisualCoreMath | func | public static func columnsIndependent(_ rows: [[Int]], modulo n: Int) -> Bool?
 VisualCoreMath | func | public static func constantsLine(_ constants: [LookConstant]) -> String
 VisualCoreMath | func | public static func cosineTable(steps: Int, scale: Int) -> [Int]?
 VisualCoreMath | func | public static func costRows(from start: [Int], sizes: [Int]) -> [[Int]]?
@@ -2208,6 +2211,7 @@ VisualCoreMath | func | public static func profile(rings: Int, terms: [DrumTerm]
 VisualCoreMath | func | public static func project(_ world: Vec3, viewProjection: Mat4, viewport: Vec2) -> (point: Vec2, depth: Double)?
 VisualCoreMath | func | public static func propagate(lanes: Int, source: Int, layers: [[Coupling]]) -> OpticsReadout?
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
+VisualCoreMath | func | public static func rank(_ rows: [[Int]], modulo prime: Int) -> Int?
 VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?
 VisualCoreMath | func | public static func ring(_ radius: Int) -> [HexCell]
@@ -2633,6 +2637,7 @@ VisualCoreMath | var | public var targetRadius: Double
 VisualCoreMath | var | public var targetSpeed: Double
 VisualCoreMath | var | public var text: String
 VisualCoreMath | var | public var time: Double
+VisualCoreMath | var | public var transposed: CellGrid
 VisualCoreMath | var | public var unit: GridPoint
 VisualCoreMath | var | public var up: Vec3
 VisualCoreMath | var | public var vector: Vec3

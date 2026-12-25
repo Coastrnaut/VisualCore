@@ -52,8 +52,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1303-001 (lead) Baseline: VisualCore sources, `docs/api` and `SG/Core` are unchanged since c3473c02b;
-  record `--name baseline` (plan table).
+- [X] T-R03G1303-001 (lead) Baseline: VisualCore sources, `docs/api` and `SG/Core` are unchanged since c3473c02b;
+  record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G13-03.baseline.json)
 - [ ] T-R03G1303-002 (lead) Resource bootstrap: `SG/Core/Resources/SpectrumGardenCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1303-027 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1303-003 (lead) `R3/Package.swift`: `SpectrumGardenCore` gains `resources:
@@ -62,26 +62,26 @@
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
-- [ ] T-R03G1303-004 [P] [US5] Write tests first in `MathTests/ModularRankTests.swift` (agent A), per
+- [X] T-R03G1303-004 [P] [US5] Write tests first in `MathTests/ModularRankTests.swift` (agent A), per
   contracts/modular-rank-transpose.md (Swift Testing, loops): `rank` against brute-force span counting on seeded random
   matrices up to 4 × 4 modulo 2, 3, 5 and 7; negative and large entries reduced; empty matrix rank 0; nil for modulus
   1, 4, 0 and ragged rows; `columnsIndependent` modulo 12 against a walk of every vector of Z₁₂ⁿ (n ≤ 3) on seeded
   random 0/1 tables of up to 6 rows; two equal columns dependent; a 5-cycle incidence (det 2) dependent modulo 12 and
-  independent modulo 3; no columns independent; nil for n < 2. Check: `--name host-math`.
-- [ ] T-R03G1303-005 [US5] Write `Math/ModularRank.swift` (agent A) exactly per the contract: `ModularRank.rank(_:
+  independent modulo 3; no columns independent; nil for n < 2. Check: `--name host-math`. — Verified 2026-12-25: host-math exit 0, 14 tests (ModularRankTests 9, CellGridTransposeTests 5); documented-api-math exit 0
+- [X] T-R03G1303-005 [US5] Write `Math/ModularRank.swift` (agent A) exactly per the contract: `ModularRank.rank(_:
   modulo:)`, `ModularRank.columnsIndependent(_:modulo:)`; `///` docs with range, cost and determinism. Check:
-  `--name host-math`; `--name documented-api-math`.
-- [ ] T-R03G1303-006 [P] [US5] Write tests first in `MathTests/CellGridTransposeTests.swift` (agent B): for every
+  `--name host-math`; `--name documented-api-math`. — Verified 2026-12-25: host-math exit 0, 14 tests (ModularRankTests 9, CellGridTransposeTests 5); documented-api-math exit 0
+- [X] T-R03G1303-006 [P] [US5] Write tests first in `MathTests/CellGridTransposeTests.swift` (agent B): for every
   size 2 … 6 × 2 … 6, `transposed` has rows and columns swapped; each of the 4 swapping symmetries is a bijection onto
   `transposed` and maps 4-adjacent pairs to 4-adjacent pairs; the documented formulas on 3 × 4 by hand; equality with
   `image(of:under:)` on square grids; nil for the other 4 symmetries and for cells −1 and `count`. Check:
-  `--name host-math`.
-- [ ] T-R03G1303-007 [US5] Write `Math/CellGrid+Transpose.swift` (agent B) exactly per the contract:
+  `--name host-math`. — Verified 2026-12-25: host-math exit 0 (CellGridTransposeTests 5 tests); documented-api-math exit 0
+- [X] T-R03G1303-007 [US5] Write `Math/CellGrid+Transpose.swift` (agent B) exactly per the contract:
   `CellGrid.transposed`, `CellGrid.transposedImage(of:under:)`; `///` docs. Check: `--name host-math`;
-  `--name documented-api-math`.
-- [ ] T-R03G1303-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
+  `--name documented-api-math`. — Verified 2026-12-25: host-math exit 0 (CellGridTransposeTests 5 tests); documented-api-math exit 0
+- [X] T-R03G1303-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
   two steps' lines are new, nothing moves. VisualCore README rows in `Packages/VisualCore/README.md`. Pushed only with
-  this baseline.
+  this baseline. — Verified 2026-12-25: API baseline +5 lines (6480); api exit 0; VisualCore README updated
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
