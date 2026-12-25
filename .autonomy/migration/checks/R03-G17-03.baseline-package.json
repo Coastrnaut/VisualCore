@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a00a91376",
+    "--",
+    "Packages/ExperiencesRound03/Package.swift"
+  ],
+  "command": "git diff --exit-code --stat a00a91376 -- Packages/ExperiencesRound03/Package.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-25T21:10:15+00:00",
+  "gate": "R03-G17-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-03.baseline-package.log",
+  "log_sha256": "99ccce2e4dd4ef2a23194aa5182647e588830eb75969d89d96292305b57bd6fc",
+  "name": "baseline-package",
+  "started": "2026-12-25T21:10:15+00:00",
+  "timed_out": false
+}

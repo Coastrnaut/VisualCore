@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "582b8f44c",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard",
+    "Packages/VisualCore/Sources/VisualCoreMath",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "git diff --exit-code --stat 582b8f44c -- Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-25T21:10:15+00:00",
+  "gate": "R03-G17-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-03.baseline.log",
+  "log_sha256": "f9f4e5d6f7a5b2d6f60c223d5d52df5200e0701c44ea8c45b451ed3918259e59",
+  "name": "baseline",
+  "started": "2026-12-25T21:10:15+00:00",
+  "timed_out": false
+}

@@ -115,14 +115,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1703-001 (lead) Baseline: `PO/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
+- [X] T-R03G1703-001 (lead) Baseline: `PO/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
   checklist commit 582b8f44c (equivalent to the plan's 6df995f81 for these paths: the 6df995f81 … 794b16b35 range
   plus the specify, clarify, plan and checklist commits touched only `specs/`; analyze F14), and the round-three
   `Package.swift` is unchanged since a00a91376, whose Color Vaults `resources` hunk is its only change since
   582b8f44c (analyze F1). Expected: exit 0, empty stat, for each. Check: `--name baseline -- git diff --exit-code
   --stat 582b8f44c -- Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Sources/VisualCoreSimulation`; `--name baseline-package -- git diff --exit-code --stat
-  a00a91376 -- Packages/ExperiencesRound03/Package.swift`. Refs: FR-R03G1703-012, SC-R03G1703-008.
+  a00a91376 -- Packages/ExperiencesRound03/Package.swift`. Refs: FR-R03G1703-012, SC-R03G1703-008. — Verified 2026-12-25: baseline exit=0 (PhotonOrchard, VisualCoreMath, VisualCoreSimulation unchanged since 582b8f44c); baseline-package exit=0 (Package.swift unchanged since a00a91376)
 
 ## Phase 2: Foundational — the `LatticeSymmetry` lift (blocks the geometry key)
 
