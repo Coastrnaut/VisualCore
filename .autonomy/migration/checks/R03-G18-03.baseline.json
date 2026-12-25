@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "62cfe12b2",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver",
+    "Packages/VisualCore/Sources/VisualCoreMath",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "git diff --exit-code --stat 62cfe12b2 -- Packages/ExperiencesRound03/WavefrontWeaver Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-25T23:07:58+00:00",
+  "gate": "R03-G18-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-03.baseline.log",
+  "log_sha256": "b4a9fad5874db14bd803d2a6f3fc85c4a765693b132194f4fdc984da3f5add56",
+  "name": "baseline",
+  "started": "2026-12-25T23:07:58+00:00",
+  "timed_out": false
+}

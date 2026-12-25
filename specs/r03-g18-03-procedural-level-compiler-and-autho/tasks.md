@@ -125,7 +125,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1803-001 (lead) Baseline: `WW/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
+- [X] T-R03G1803-001 (lead) Baseline: `WW/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
   spec's read commit 62cfe12b2 in the working tree and at HEAD (so `git diff --stat HEAD -- WW` is empty too), and the
   round-three `Package.swift` is unchanged since its last change 752f488a5 (Photon Orchard's `resources` hunk; if
   another gate commits a hunk first, the then-last commit is named and the reason noted). Expected: exit 0, empty
@@ -134,7 +134,7 @@
   Packages/VisualCore/Sources/VisualCoreSimulation`; `--name baseline-head -- git diff --exit-code --stat 62cfe12b2
   HEAD -- <same paths>` (HEAD equality; the working-tree form ignores untracked files); `--name baseline-package --
   git diff --exit-code --stat 752f488a5 -- Packages/ExperiencesRound03/Package.swift`. All three run before T-002
-  creates the untracked bootstrap resource. Refs: FR-R03G1803-012, SC-R03G1803-008.
+  creates the untracked bootstrap resource. Refs: FR-R03G1803-012, SC-R03G1803-008. — Verified 2026-12-25: baseline, baseline-head and baseline-package exit=0 (empty stat for each)
 
 ## Phase 2: Foundational — resource bootstrap (lead, working tree only; blocks every install)
 
