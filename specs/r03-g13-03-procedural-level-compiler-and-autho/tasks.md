@@ -249,12 +249,12 @@
 
 ## Phase 12: Documents
 
-- [ ] T-R03G1303-032 (lead) `docs/automatedtesting.md` (the two lifts, the garden probe, the resource and its
+- [X] T-R03G1303-032 (lead) `docs/automatedtesting.md` (the two lifts, the garden probe, the resource and its
   `VC_WRITE_CURRICULUM` rewrite) and README (R03-G13 row: R03-G13-03 pass and the lifts; the ExperiencesRound03 row;
-  the date). Then `--name script-tests` in its three parts, alone.
-- [ ] T-R03G1303-033 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
+  the date). Then `--name script-tests` in its three parts, alone. — Verified 2026-12-25: testing doc and README row written (055d89a25); script-tests-a/b/c exit 0 (557, 508, 352 tests)
+- [X] T-R03G1303-033 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
   statics as built), research D2/D3/D4 (every rejection path as built), the spec's band table (any narrowing),
-  data-model.md; then `--name docs`.
+  data-model.md; then `--name docs`. — Verified 2026-12-25: contracts, research D2 and Tuning reconciled with the code (055d89a25); docs exit 0
 
 ## Phase 13: Close
 
