@@ -51,4 +51,7 @@ Committed signatures read (no NEEDS CLARIFICATION remains in the plan):
 
 ## Tuning
 
-Filled in at implement: host times per test class and the pinned replay digest.
+Implement round 1 (2026-12-25, host, debug): 103 tests in 7 suites in 15.8 s; SpectrumGardenSolverTests 15.8 s (the
+brute force of `tall` and `wide`, 248,832 settings each, computed once), SpectrumGardenReplayTests 1.3 s. Every
+predicted work count and certificate size of the model held (analyze U1). Replay digest of the plan's 20-action list:
+`a02e91de20784431aa7169f2198f16dce173ef39e288e8e479e8238313058ccf` (host-core and host-core-r2 agreed; pinned).

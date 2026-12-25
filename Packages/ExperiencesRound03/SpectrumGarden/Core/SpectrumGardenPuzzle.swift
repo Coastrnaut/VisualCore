@@ -54,3 +54,26 @@ public struct SpectrumGardenPuzzle: PuzzleRules {
         SpectrumGardenLight.judge(level, state) == .solved
     }
 }
+
+// MARK: - Board rule (R03-G13-02 T-R03G1302-002; contract spectrum-garden-solver.md, clarify "What is a board")
+
+extension SpectrumGardenPuzzle {
+    /// Whether `state` is a setting the player can hold: exactly one hue per lamp (`hues.count == level.lamps.count`),
+    /// every hue 0 … 11 (0 ..< ``SpectrumGardenLight/domainSize``), and every pinned lamp at its level hue (the hue at
+    /// the pinned bed's position in `level.lamps`, from `level.lampHues`). Out-of-range hues are refused, not reduced
+    /// mod 12. The level's start setting and every setting ``apply(_:to:)`` reaches from it are boards.
+    ///
+    /// Cost: O(lamps · pinned). Deterministic; never traps.
+    public func isBoard(_ state: GardenSetting) -> Bool {
+        guard state.hues.count == level.lamps.count else { return false }
+        for hue in state.hues where hue < 0 || hue >= SpectrumGardenLight.domainSize {
+            return false
+        }
+        for bed in level.pinned {
+            // A checked level pins only its lamps; a pin outside the lamps (never expected) is not a board.
+            guard let position = level.lamps.firstIndex(of: bed), position < level.lampHues.count,
+                  state.hues[position] == level.lampHues[position] else { return false }
+        }
+        return true
+    }
+}

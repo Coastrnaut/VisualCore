@@ -37,14 +37,14 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1302-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
+- [X] T-R03G1302-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenPuzzle.swift`
   (agent A), additively in an extension, per clarify Q4 and research S3: true exactly when `state.hues.count ==
   level.lamps.count`, every hue lies in 0 … 11 and every pinned lamp holds its level hue. The puzzle body, the light
-  and every R03-G13-01 pin stay unchanged (FR-R03G1302-007).
+  and every R03-G13-01 pin stay unchanged (FR-R03G1302-007). — Verified 2026-12-25: isBoard appended to SpectrumGardenPuzzle.swift; SpectrumGardenSolverTests' board-rule test passed; host-core-r3 exit 0 (103 tests in 7 suites) with every R03-G13-01 pin
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G1302-003 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G1302-003 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenSolverTests.swift`, with one internal
   `GardenSolverFixtures` (the `sf-*`, counterexample and `cx-still` levels; brute force `brute(_:start:)` over every
   hue vector of the variables through `setting(_:values:)`, judged with `physicalJudge == .solved` only and costed by
@@ -66,8 +66,8 @@
     and at the default; `cx-still` from the start hues 0, 0 gives `trivial` with 0 turns and no contrast;
   - at least 4 refusals carry `r3-g13.solver` (FR-011): budget 0, budget 100,000,001, a start with a wrong hue count
     and a start with a moved pinned lamp (budget checked first when both are wrong);
-  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
-- [ ] T-R03G1302-004 [US1] [US2] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenSolver.swift`
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise. — Verified 2026-12-25: SpectrumGardenSolverTests (24 tests: GardenSolverFixtures with 20 sf levels and the counterexample levels, brute force incl. tall/wide, model table for all 10 fixed levels, counterexamples, cx-still, pruning = plain, budgets, refusals) passed; host-core-r3 exit 0
+- [X] T-R03G1302-004 [US1] [US2] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenSolver.swift`
   (agent A) per the contract and research S1, S2, S4, S6 over `CheapestDialSearch` and `PuzzleContrast`:
   - the variables of `SpectrumGardenLight.variables(level)`, each with size 12 and `wraps` true; start indices are the
     start hues;
@@ -79,11 +79,11 @@
     non-budget refusal of the search maps to `.undecided(work: 0)`;
   - `GardenWitness` and `GardenContrast` with public memberwise initializers (contract). Evidence: `--name host-core --
     swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests`; the R03-G13-01 pins hold
-    in the same run.
+    in the same run. — Verified 2026-12-25: SpectrumGardenSolver.swift over CheapestDialSearch gives the model's predicted work and certificate sizes on every level (U1 holds); host-core-r3 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1302-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1302-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/SpectrumGarden/CoreTests/SpectrumGardenReplayTests.swift`, using `GardenSolverFixtures`
   (no own brute force or turn builder):
   - every certificate of the small levels (and of `cx-twins`, `cx-shadow`, `cx-root`) is accepted by
@@ -96,16 +96,16 @@
     the contrast as one action and a commit give exactly a failed commit with that reason (SC-005); on fx-small the
     contrast is r0c0 +1 with `mismatched:1:`; on `cx-together` r0c0 +1 with `mismatched:1:3`;
   - `verify` is true for every witness within budget, and false for a dropped turn, a target off by one hue, a witness
-    needing more turns than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G1302-006 [US3] [US4] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenReplay.swift`
+    needing more turns than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-25: SpectrumGardenReplayTests certificate (incl. tampered), contrast (fx-small r0c0 +1 mismatched:1:, cx-together mismatched:1:3) and verify tests passed after the over-budget contrast expectation was corrected (the play refuses the turn past the budget); host-core-r3 exit 0
+- [X] T-R03G1302-006 [US3] [US4] Write `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenReplay.swift`
   (agent B) per the contract and research S5: `actions(for:in:)` (ticks 1 … n, commit n + 1; `turn(lamp:
   bedID(level, bed: control), …)`), `verify` (board, puzzle replay, ring distance sum and play replay), and
   `verifyCertificate` through `RefutationChecker.verify` with `SpectrumGardenLight.violates` per named constraint and
-  the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-25: SpectrumGardenReplay.swift (actions, verify, verifyCertificate) passes its tests; host-core-r3 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1302-007 [US5] Add the replay-digest and pipeline tests to `SpectrumGardenReplayTests.swift` (agent B), and
+- [X] T-R03G1302-007 [US5] Add the replay-digest and pipeline tests to `SpectrumGardenReplayTests.swift` (agent B), and
   `digest` and `pipelineParts` to `SpectrumGardenReplay.swift`:
   - the digest of the plan's 20-action list on `r03-g13-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -113,7 +113,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness turns, reports `valid` with shortest equal to the turn
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (turns, turn count, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (turns, turn count, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: 20-action list behaves as the plan table; digest a02e91de...8ccf printed identically by host-core and host-core-r2, pinned, host-core-r3 exit 0; certify and pipeline tests passed
 
 ## Phase 6: Platforms, CI, regression and close
 

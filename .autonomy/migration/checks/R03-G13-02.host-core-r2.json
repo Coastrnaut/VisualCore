@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SpectrumGardenCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGardenCoreTests",
+  "elapsed_seconds": 24.881,
+  "exit_code": 1,
+  "finished": "2026-12-25T12:55:03+00:00",
+  "gate": "R03-G13-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G13-02.host-core-r2.log",
+  "log_sha256": "0c4408a59fb4f7f7ac67d0f72d0beb9c04c5c7f1a81c7e14a4821b6c84bc89fa",
+  "name": "host-core-r2",
+  "started": "2026-12-25T12:54:39+00:00",
+  "timed_out": false
+}
