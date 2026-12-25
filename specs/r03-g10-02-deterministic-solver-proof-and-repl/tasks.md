@@ -150,12 +150,12 @@
   run the Standing Wave Garden part locally (`--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
   --filter StandingWaveGarden`). — Verified 2026-12-24: documented-api exit 0; CI group c filter names StandingWaveGarden; local ci-mirror = host-core-2 exit 0 (same swift test --filter StandingWaveGarden command)
 - [X] T-R03G1002-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-24: reference-1 and reference-2 exit 0
-- [ ] T-R03G1002-013 Run the script tests on their own in three parts (`script-tests-a/b/c`) and the VisualCore host
+- [X] T-R03G1002-013 Run the script tests on their own in three parts (`script-tests-a/b/c`) and the VisualCore host
   baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`), never while a host chunk of
-  another check runs.
-- [ ] T-R03G1002-014 Docs: add the Standing Wave Garden solver and `wraps:` overload lessons and commands to
+  another check runs. — Verified 2026-12-24: script-tests-a, -b, -c exit 0 (each run alone); baseline-host exit 0 (swift test --package-path Packages/VisualCore)
+- [X] T-R03G1002-014 Docs: add the Standing Wave Garden solver and `wraps:` overload lessons and commands to
   `docs/automatedtesting.md`, the overloads to `Packages/VisualCore/README.md`, and update the R03-G10 row of
-  `README.md`; then `--name docs -- python3 scripts/validate_docs.py`.
+  `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-24: docs/automatedtesting.md entry, Packages/VisualCore/README.md overloads, README R03-G10 row; docs exit 0
 - [ ] T-R03G1002-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
