@@ -186,7 +186,8 @@ Rules:
 - Assembly as in R03-G15-03: `CurriculumBandAssembly.assemble` per band, `finalEntries` with ids
   `CurriculumText.levelID(prefix: "cv", index:)`, budget moves + slack, world, tier, palette and variety
   (`LevelVarietyPlanner.planCurriculum`, scope "r03-g16"; proposal: palettes "prism", "amber", "glacier", "orchid",
-  "ember"; ranges glassSheen 0.85 … 1.15, poolGlow 0.8 … 1.2, tubePulse 0.9 … 1.1); `compile` = `joinBands`.
+  "ember"; ranges glassSheen 0.85 … 1.15, poolGlow 0.8 … 1.2, tubePulse 0.9 … 1.1); `compile` = `joinBands`
+  with key `geometryKey(recipe(of: entry))` alone and position (entry.band, entry.index), as Interference Orchard.
   `compileSlot` runs one generated slot (2 … 19) through `CurriculumBandFiller.fillOne` with the given seen set and
   returns that slot's finished entry at its filler index; `placed(_:manifest:index:)` moves it to the stored index;
   the tests compare it with the stored entry field by field.

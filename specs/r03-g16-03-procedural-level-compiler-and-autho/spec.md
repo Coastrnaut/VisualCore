@@ -629,7 +629,7 @@ clash from band 1, a leak from band 3) and `crowd` (band 4 can reach 6 targets a
 ### Input schema (proposal)
 
 - **Manifest:** `id` (lowercase slug, "color-vaults"), `seed` (UInt64; the standard manifest uses
-  0x0000cbccb57a181b), `bands` (5 entries), `authored` (10 recipes).
+  0x0000cbccb57a181b), `shapes` (5 entries), `authored` (10 recipes).
 - **Band:** the fields of `VaultBandShape` (contracts/curriculum.md): `name`, `chambers`, `turnable`, `widths`,
   `targets`, `mostTargets`, `dark`, `moves` (a range within 1 … 24), `slack` (0 … 10), `ideas` and `attempts`
   (1 … 10,000); the values are the table above. The level count per band (20) and the authored count per band (2)

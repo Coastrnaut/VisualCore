@@ -293,7 +293,7 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
   one generated slot per band through `compileSlot`).
 - **Resource bootstrap:** until the first compile the resource holds `{}` in the working tree only; the
   `Package.swift` entry is committed together with the generated file, in one commit with the sources and tests of
-  T-005 … T-025 (as 8e5e58387 for R03-G15-03); nothing is pushed in between.
+  T-004 … T-025 (as 8e5e58387 for R03-G15-03); nothing is pushed in between.
 - **Simulator matrix:** `sim-27.2` and `sim-26.5` by runtime name, package tests only (`ColorVaultsCoreTests`).
 - **Device automation prepared but disabled:** none for this feature (pure logic; Rule 5 and constitution V). No
   `VC_RUN_AUDITS`, no device destination, nothing to enable after ImplementationLock-100.

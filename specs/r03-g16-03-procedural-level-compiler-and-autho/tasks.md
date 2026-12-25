@@ -8,7 +8,7 @@
   relative paths only; the names and commands are plan.md's "Tests and commands" table. Every run stays under 540 s;
   a run that nears it is split by `--filter` into `<check>-a` and `<check>-b` (whole test classes).
 - **Commits:** commit after each task with explicit paths and no trailers; push after `prepush_scan.py` passes.
-  Exception (analyze A6): T-005 … T-025 land in one commit with the resource and the `Package.swift` entry (as
+  Exception (analyze A6, M1): T-004 … T-025 land in one commit with the resource and the `Package.swift` entry (as
   8e5e58387 did for R03-G15-03); their ticks and evidence ride in that commit and nothing is pushed in between.
 - **Order:** write the tests before the code they prove.
 - **Ownership (one writer per file; shared files with the lead only):**
@@ -160,9 +160,9 @@
   certificate 12, contrast g1 −1 `unmatched::1:`; as a recipe with hidden target 3, `twin` and `screen` give shift 0,
   `repair` returns nil and acceptance is `ambiguous`; the width-2 variant with hidden target 1 has 2 solutions and
   twin 0); counterexample 2 (`deep`: 1 solution [2, 11, 2] in 9 turns, work 25, certificate 23, contrast g1 +1
-  `unmatched:2,3::`; at budget 8 the replay fails (`unverified`); with band 3's moves 5 … 9 and slack 3 accepted at
-  budget 12; with band 1's moves 2 … 5 `outOfBand`); counterexample 3 (`cxFlag`: solved, 1 solution, target shift 2,
-  5 turns g1 −1, work 13, certificate 12, contrast g1 +1 `unmatched:3::`, `contradictsFlag`; acceptance `unverified`;
+  `unmatched:2,3::`; at budget 8 the replay fails (`unverified`); with band index 2's moves 5 … 9 and slack 3
+  accepted at budget 12; with band index 0's moves 2 … 5 `outOfBand`); counterexample 3 (`cxFlag`: solved,
+  1 solution, target shift 2, 5 turns g1 −1, work 13, certificate 12, contrast g1 +1 `unmatched:3::`, `contradictsFlag`; acceptance `unverified`;
   the same level without the flag accepted); both key images of 10 catalog-like recipes keep the solution count and
   moves; hue rotation and chamber relabelling keep the key; authored 6 and its hue-rotated, hue-reflected,
   relabelled and all-three copies have one key, five fingerprints, 1 solution and 8 moves each (`geometryKey` and the
@@ -237,8 +237,8 @@
   checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem`, `recipeProblem`). Check:
   `--name host-core`.
 - [ ] T-R03G1603-020 [P] [US5] Write tests in `CV/CoreTests/ColorVaultsCompilerTests.swift`, report part (agent A):
-  the rejection counts of a small band sum to its attempts; every key is one of the 18 named reasons; the cross-band
-  duplicate: a hue-reflected copy of authored index 2 (band index 1's first), retagged `trio` with its own note,
+  the rejection counts of a small band sum to the generated entries' `attempt` values; every key is one of the 18
+  named reasons; the cross-band duplicate: a hue-reflected copy of authored index 2 (band index 1's first), retagged `trio` with its own note,
   replaces authored index 8 (band index 4's first) in the small manifest; its `geometryKey` equals the source's and
   its "cv-key" fingerprint differs; `compile` throws `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`
   from `joinBands` (mirroring InterferenceOrchardCompilerTests.swift lines 1040 … 1072). Check: `--name host-core`.
@@ -255,7 +255,7 @@
 - [ ] T-R03G1603-025 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (`--name resource-write`); the second
   host run `--name host-core-r2` prints the same `PROBE curriculum-digest` value (two agreeing runs); pin the digest;
   `--name host-core-r3` passes with the pin; commit the resource, the `Package.swift` entry, the pin and the sources
-  and tests of T-005 … T-024 together in one commit (A6), then push;
+  and tests of T-004 … T-024 together in one commit (A6), then push;
   record byte count (under 1 MB) and time in §Tuning.
 - [ ] T-R03G1603-026 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
   (`timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`; every earlier
@@ -315,7 +315,7 @@
   References; contract §Tests; tasks Fixtures, T-013.
 - A5: the T-009 digest pin uses a non-failing path printing `PROBE curriculum-digest <value>` while "RECORD", not
   `VaultFixtures.checkPin` (which fails on "RECORD"). Changed: T-009, contract §Tests.
-- A6: T-005 … T-025 land in one commit with the resource and the `Package.swift` entry (as 8e5e58387 for
+- A6: T-004 … T-025 land in one commit with the resource and the `Package.swift` entry (as 8e5e58387 for
   R03-G15-03); nothing is pushed in between. Changed: tasks Commits bullet, T-025; plan Resource bootstrap.
 - A7: the authored-6 copies are checked by `geometryKey` and "cv-key" `fingerprint` equalities directly plus
   `checkAuthored` with a seen set holding authored 6's keys (`seenKeys(of:)`) refusing each copy "duplicate".
@@ -350,12 +350,21 @@
 - A20: T-024 is the non-sealing diagnostic run `host-bootstrap`, which skips the resource-reading
   `ColorVaultsCurriculumTests`. Changed: plan table, T-024.
 
+Analyze round 2 (2026-12-25, after 655486a66): A1–A20 hold against the code; no CRITICAL or HIGH finding.
+- M1: the single-commit range is T-004 … T-025 (T-004 is the test-first part of the compiler tests). Changed:
+  Commits, T-025 notes, A6 line, stale-assumption line, plan "Resource bootstrap".
+- M2: the contract fixes `joinBands`' key (`geometryKey` alone) and position (entry.band, entry.index), which
+  T-020's expected error needs. Changed: contract.
+- M3: `swift test --skip` verified on the installed toolchain. Changed: stale assumptions.
+- M4: T-020 compares the rejection counts with the generated entries' `attempt` values. Changed: T-020.
+- M5: spec Input schema names the manifest field `shapes`. Changed: spec.
+- M6: T-011 names band indices 2 and 0. Changed: T-011.
+
 ### Stale assumptions to verify before execution
 
 - The 403 s group-c figure is from R03-G16-02; later gates (R03-G17 … R03-G19) may have added group-c tests: rerun
   `ci-mirror-c` before judging the move.
-- `swift test --skip` is available in the installed toolchain (T-024); else record `host-bootstrap` as diagnostic
-  with a `--filter` naming only the compiler and earlier suites.
+- Verified 2026-12-25 (analyze round 2): `swift test --skip <regex>` is available in the installed toolchain.
 - `VaultSolverFixtures.brute(_:start:)` (ColorVaultsSolverTests.swift:302) still enumerates with the plain judgement
   and `VaultFixtures.plainJudge` (ColorVaultsTestFixtures.swift:306) and `checkPin` (line 54) are unchanged.
 - `ColorVaultsLevel.init` still ends with the `startSolved` check; `CanonicalJSON.leastFingerprint` still returns
@@ -368,7 +377,7 @@
   through `CurriculumFillFailure`, as Orchard's test shows.
 - `FairnessBudget(maxLength: 24)` certifies a 1,728-setting level within the 30 s case limit (the R03-G16-02 tests
   used maxLength 10).
-- The single A6 commit: tick T-005 … T-024 without a separate commit (`tick_task` commits the whole tree), as
+- The single A6 commit: tick T-004 … T-024 without a separate commit (`tick_task` commits the whole tree), as
   8e5e58387 carried tasks.md.
 
 ## Dependencies
