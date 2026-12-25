@@ -138,8 +138,8 @@
   their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a-r2, -b-r2, -c-r2 exit 0 (the first a/b/c attempt used a wrong command, exit 5, no tests ran)
 - [X] T-R03G1502-011 Docs: the Interference Orchard solver's lessons and commands in `docs/automatedtesting.md`,
   research §Tuning and the R03-G15 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md entry and Last updated line, research Tuning (timings, U1 confirmed, pinned digest), README R03-G15 row; docs check exit 0, validate_autocreator PASS
-- [ ] T-R03G1502-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1502-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-25: converge round 1 appended nothing (converged); catalog exit 0 last; sealed and recorded
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G15 is scheduled in the D1 → D3 campaign after the round lock.
