@@ -95,8 +95,8 @@ initializer's checks with id "swg-key" and budget 60 (reason the refused field's
 
 Digest line: `<final level fingerprint> <moveCount> <target.line>` (for example "… 3 w=9,17;m=3,1,2"). Decode
 (`CurriculumDocument.decodeCatalog`): unreadable → `resource`, schema → `schema(n)`, malformed field or seed →
-`resource`; per entry a level that `StandingWaveGardenLevel.decode` refuses (noncanonical included), an unknown idea, a move
-or contrast row that is not [`GardenDial(controlID:)` text, ±1], a reason text that does not parse as
+`resource`; per entry a level that `StandingWaveGardenLevel.decode` refuses (noncanonical included), an unknown
+idea, a move or contrast row that is not [`GardenDial(controlID:)` text, ±1], a reason text that does not parse as
 `seedOutsideSocket` or `thornSnagged` with canonical integers, a move count other than the rows' count, a world other
 than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that differs → `digest`.
 
