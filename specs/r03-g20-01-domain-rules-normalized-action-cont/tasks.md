@@ -262,3 +262,9 @@
 MVP is US1 (a level that loads, round-trips and refuses bad data). Each later phase adds one file pair with its tests;
 pins are recorded only after two agreeing host runs; the gate is blocked, not failed, while the simulator checks wait
 on the owner's Developer Tools step.
+
+## Phase 8: Convergence
+
+- [X] T-R03G2001-019 Rerun `swift test --package-path Packages/ExperiencesRound03 --filter
+  TimeLockLabyrinthCoreTests` on the current tree (after VisualCore commit 2a6aeb017 added RingTurns wraps:
+  overloads) and require 65 passing tests with unchanged pins, per SC-R03G2001-008 (partial) — Verified 2026-12-24: host-core-r3 exit 0, 65 tests in 5 suites passed on the current tree with every pin unchanged

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+  "elapsed_seconds": 27.921,
+  "exit_code": 0,
+  "finished": "2026-12-25T04:12:03+00:00",
+  "gate": "R03-G20-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-01.host-core-r3.log",
+  "log_sha256": "2ec3c726bdf05f3d725699e16755ab819d8be530807eead45eac6c1c60608e41",
+  "name": "host-core-r3",
+  "started": "2026-12-25T04:11:35+00:00",
+  "timed_out": false
+}
