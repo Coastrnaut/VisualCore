@@ -9,7 +9,8 @@
 // that dial is refused for its dial (no such patch, pinned, a frequency stop), and a state is solved exactly when
 // `SurfaceSonataMembrane.judge` says `solved` (so never on a level marked `certifiedImpossible`). The rules carry no
 // budget, ticks, outcome, undo or redo: those belong to the play, and a move here is exactly a play turn. Integers
-// only; no clock, no random source.
+// only; no clock, no random source. R03-G14-02 T-R03G1402-002 (agent A) adds the board rule `isBoard` in an extension
+// (clarify Q4, research S3, FR-R03G1402-007); the rules above are unchanged.
 import VisualCoreMath
 import VisualCoreSimulation
 
@@ -55,5 +56,32 @@ public struct SurfaceSonataPuzzle: PuzzleRules {
     /// judgement (24 samples, at most 4 beads of at most 23 steps).
     public func isSolved(_ state: SonataSetting) -> Bool {
         SurfaceSonataMembrane.judge(level, state) == .solved
+    }
+}
+
+extension SurfaceSonataPuzzle {
+    /// Whether `state` is a setting the player can hold (R03-G14-02 clarify Q4, research S3): exactly one frequency and
+    /// one phase per patch (both counts equal `level.amplitudes.count`), every frequency 1 … 4, every phase 0 … 11, and
+    /// every pinned patch at its level frequency and phase. Unlike the membrane's lenient reading, a short or long
+    /// setting is not a board. The level's start setting and every setting ``apply(_:to:)`` reaches from it are
+    /// boards.
+    ///
+    /// Cost: O(patches · pinned). Deterministic; never traps.
+    public func isBoard(_ state: SonataSetting) -> Bool {
+        let count: Int = level.amplitudes.count
+        guard state.frequencies.count == count, state.phases.count == count else { return false }
+        for frequency in state.frequencies where !SurfaceSonataLevel.frequencyRange.contains(frequency) {
+            return false
+        }
+        for phase in state.phases where !SurfaceSonataLevel.phaseRange.contains(phase) {
+            return false
+        }
+        for patch in level.pinned {
+            // A checked level pins only its patches; a pin outside them (never expected) is not a board.
+            guard patch >= 0, patch < count, patch < level.frequencies.count, patch < level.phases.count,
+                  state.frequencies[patch] == level.frequencies[patch],
+                  state.phases[patch] == level.phases[patch] else { return false }
+        }
+        return true
     }
 }

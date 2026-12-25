@@ -38,15 +38,15 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1402-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift`
+- [X] T-R03G1402-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataPuzzle.swift`
   (agent A), additively in an extension, per clarify Q4 and research S3: true exactly when `state.frequencies.count`
   and `state.phases.count` both equal `level.amplitudes.count`, every frequency lies in 1 … 4, every phase in 0 … 11
   and every pinned patch holds its level frequency and phase. The puzzle body, the membrane and every R03-G14-01 pin
-  stay unchanged (FR-R03G1402-007).
+  stay unchanged (FR-R03G1402-007). — Verified 2026-12-25: isBoard appended to SurfaceSonataPuzzle.swift in an extension; SurfaceSonataSolverTests' board-rule test passed; host-core-r3 exit 0 (109 tests in 7 suites) with every R03-G14-01 pin
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, enumeration and budget (P1) 🎯
 
-- [ ] T-R03G1402-003 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G1402-003 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataSolverTests.swift`, with one internal
   `SonataSolverFixtures` (the `sf-*`, counterexample, keeper and `cx-still` levels; brute force `brute(_:start:)` over
   every setting of the turnable patches through `setting(_:values:)`, judged with `physicalJudge == .solved` only and
@@ -72,8 +72,8 @@
     2,549 and at the default; `cx-still` from frequency 3 phase 4 gives `trivial` with 0 turns and no contrast;
   - at least 4 refusals carry `r3-g14.solver` (FR-011): budget 0, budget 100,000,001, a start with a wrong phase count
     and a start with a moved pinned patch (budget checked first when both are wrong);
-  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`.
-- [ ] T-R03G1402-004 [US1] [US2] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataSolver.swift`
+  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`. — Verified 2026-12-25: SurfaceSonataSolverTests (24 tests: SonataSolverFixtures with the 20 sf levels, counterexample and keeper levels, brute force, breadth-first counts, model table for all 10 fixed levels, budgets, refusals) passed; host-core-r3 exit 0
+- [X] T-R03G1402-004 [US1] [US2] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataSolver.swift`
   (agent A) per the contract and research S1, S2, S4, S6 over `CheapestDialSearch` and `PuzzleContrast`:
   - two entries per patch of `SurfaceSonataMembrane.variables(level)`: sizes 4 (`wraps` false) and 12 (`wraps` true);
     start indices `frequency − 1` and `phase` of the start board;
@@ -84,11 +84,11 @@
     non-budget refusal of the search maps to `.undecided(work: 0)`;
   - `SonataWitness` and `SonataContrast` with public memberwise initializers (contract). Evidence: `--name host-core --
     swift test --package-path Packages/ExperiencesRound03 --filter SurfaceSonataCoreTests`; the R03-G14-01 pins hold
-    in the same run.
+    in the same run. — Verified 2026-12-25: SurfaceSonataSolver.swift over CheapestDialSearch gives the model's predicted work and certificate sizes on every level (U1 holds: 53/2,549/122,357); host-core-r3 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1402-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1402-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/SurfaceSonata/CoreTests/SurfaceSonataReplayTests.swift`, using `SonataSolverFixtures`
   (no own brute force or turn builder):
   - every certificate of the small levels (and of `cx-teeter`, `cx-clash`) is accepted by `verifyCertificate`, which
@@ -101,16 +101,16 @@
     contrast is f0 −1 with `unsettled::0,1:1,2`; on `cx-stop` p0 +1 with `unsettled::0:`; on `cx-line` f0 +1;
   - `verify` is true for every witness within budget, and false for a dropped turn, a target off by one phase step, a
     witness needing more turns than the budget (`sf-11`, `sf-20`) and a `certifiedImpossible` level (`cx-flag`)
-    (FR-009).
-- [ ] T-R03G1402-006 [US3] [US4] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataReplay.swift`
+    (FR-009). — Verified 2026-12-25: SurfaceSonataReplayTests certificate (incl. tampered), contrast (fx-small f0 -1 unsettled::0,1:1,2; cx-stop; cx-line) and verify tests passed; host-core-r3 exit 0
+- [X] T-R03G1402-006 [US3] [US4] Write `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataReplay.swift`
   (agent B) per the contract and research S5: `actions(for:in:)` (ticks 1 … n, commit n + 1; `turn(dial:
   dialID(level, control:), …)`), `verify` (board, puzzle replay, line plus ring distance sum and play replay), and
   `verifyCertificate` through `RefutationChecker.verify` with `SurfaceSonataMembrane.violates` per named constraint on
-  the converted full vector and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  the converted full vector and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-25: SurfaceSonataReplay.swift (actions, verify, verifyCertificate) passes its tests; host-core-r3 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1402-007 [US5] Add the replay-digest and pipeline tests to `SurfaceSonataReplayTests.swift` (agent B), and
+- [X] T-R03G1402-007 [US5] Add the replay-digest and pipeline tests to `SurfaceSonataReplayTests.swift` (agent B), and
   `digest` and `pipelineParts` to `SurfaceSonataReplay.swift`:
   - the digest of the plan's 20-action list on `r03-g14-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -118,7 +118,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness turns, reports `valid` with shortest equal to the move
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: 20-action list behaves as the plan table; digest 88d1dc0e...aaf6 printed identically by host-core and host-core-r2, pinned, host-core-r3 exit 0; certify and pipeline tests passed
 
 ## Phase 6: Platforms, CI, regression and close
 
