@@ -17,16 +17,16 @@ extension PhotonOrchardPuzzle {
 ## PhotonOrchardSolver.swift
 
 ```swift
-public enum OrchardSolverError: Error, ReasonCodedError, Sendable, Equatable {
+public enum PhotonSolverError: Error, ReasonCodedError, Sendable, Equatable {
     case budget(Int), start(String)                    // start: "board"
     public var reasonCode: String                      // "r3-g17.solver"
 }
-public struct OrchardContrast: Sendable, Equatable {
+public struct PhotonContrast: Sendable, Equatable {
     public let move: DialTurn
     public let reason: PhotonJudgement                 // unripe(dark:, bruised:, lost:)
     public init(move: DialTurn, reason: PhotonJudgement)
 }
-public struct OrchardWitness: Sendable, Equatable {
+public struct PhotonWitness: Sendable, Equatable {
     public let target: PhotonSetting
     public let moves: [DialTurn]                       // prism by prism in prism order
     public var moveCount: Int { get }                  // moves.count
@@ -34,14 +34,14 @@ public struct OrchardWitness: Sendable, Equatable {
     public let solutionCount: Int
     public var isUnique: Bool { get }                  // solutionCount == 1
     public let work: Int
-    public let contrast: OrchardContrast?              // nil: every turn from the target still solves
+    public let contrast: PhotonContrast?              // nil: every turn from the target still solves
     public let certificate: ProductRefutation?         // nil past 2,048 entries
     public let contradictsFlag: Bool                   // solved/trivial on a certifiedImpossible level
     public init(target: PhotonSetting, moves: [DialTurn], changedEntries: Int, solutionCount: Int, work: Int,
-                contrast: OrchardContrast?, certificate: ProductRefutation?, contradictsFlag: Bool)
+                contrast: PhotonContrast?, certificate: ProductRefutation?, contradictsFlag: Bool)
 }
-public enum OrchardSolverResult: Sendable, Equatable {
-    case solved(OrchardWitness), trivial(OrchardWitness)
+public enum PhotonSolverResult: Sendable, Equatable {
+    case solved(PhotonWitness), trivial(PhotonWitness)
     case unsolvable(work: Int, certificate: ProductRefutation?), undecided(work: Int)
 }
 public enum PhotonOrchardSolver {
@@ -49,7 +49,7 @@ public enum PhotonOrchardSolver {
     public static let maxBudget = 100_000_000
     public static let certificateLimit = 2_048
     public static func solve(_ level: PhotonOrchardLevel, start: PhotonSetting? = nil,
-                             budget: Int = defaultBudget) throws(OrchardSolverError) -> OrchardSolverResult
+                             budget: Int = defaultBudget) throws(PhotonSolverError) -> PhotonSolverResult
 }
 ```
 
@@ -66,11 +66,11 @@ budget refusal maps to `.undecided(work: 0)`; a budget refusal throws `.budget(b
 ```swift
 public enum PhotonOrchardReplay {
     public static func digest(_ level: PhotonOrchardLevel, actions: [PhotonOrchardAction]) -> String
-    public static func actions(for witness: OrchardWitness, in level: PhotonOrchardLevel) -> [PhotonOrchardAction]
-    public static func verify(_ level: PhotonOrchardLevel, witness: OrchardWitness) -> Bool
+    public static func actions(for witness: PhotonWitness, in level: PhotonOrchardLevel) -> [PhotonOrchardAction]
+    public static func verify(_ level: PhotonOrchardLevel, witness: PhotonWitness) -> Bool
     public static func verifyCertificate(_ level: PhotonOrchardLevel,
                                          _ certificate: ProductRefutation) throws(RefutationError) -> Int
-    public static func pipelineParts(_ witness: OrchardWitness) -> (solution: [DialTurn], shortest: Int,
+    public static func pipelineParts(_ witness: PhotonWitness) -> (solution: [DialTurn], shortest: Int,
                                                                      explored: Int)
 }
 ```

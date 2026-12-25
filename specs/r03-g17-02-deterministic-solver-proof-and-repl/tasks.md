@@ -14,10 +14,10 @@
     plus installation, every run, every pin, every tick and every commit. No shared (VisualCore) file changes, so the
     API baseline is untouched.
   - Agent A: `PhotonOrchardSolver.swift` and `PhotonOrchardSolverTests.swift`, which also holds the small-level
-    fixtures (`OrchardSolverFixtures`: the model levels and the 20 seeded levels) and the brute-force cost the replay
+    fixtures (`PhotonSolverFixtures`: the model levels and the 20 seeded levels) and the brute-force cost the replay
     tests use.
   - Agent B: `PhotonOrchardReplay.swift` and `PhotonOrchardReplayTests.swift` (no second brute force or fixture copy;
-    it uses agent A's `OrchardSolverFixtures` and R03-G17-01's `OrchardFixtures`).
+    it uses agent A's `PhotonSolverFixtures` and R03-G17-01's `OrchardFixtures`).
 - **Fixtures:** the R03-G17-01 fixtures (`OrchardFixtures` in `PhotonOrchardTestFixtures.swift`: `fxSmall()`,
   `cxTwin()`, `cxStop()`, `cxLoop()`, `line()`, `tall()`, `slab()`, `duo()`, `cube()`, `lineLong()`, `fixtures()`,
   `fxSolution`, `fxWitness`, `turns(_:_:)`, `checkPin` and the independent plain evaluation `plainJudge`,
@@ -49,7 +49,7 @@
 
 - [ ] T-R03G1702-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardSolverTests.swift`, with one internal
-  `OrchardSolverFixtures` (the `sf-*` and model levels; a brute force `brute(_:start:)` over every setting of the
+  `PhotonSolverFixtures` (the `sf-*` and model levels; a brute force `brute(_:start:)` over every setting of the
   turnable prisms via `OrchardFixtures.allSettings`, judged with the plain evaluation `plainJudge` only and costed by
   Σ ring distance on 6; a breadth-first move count over `PhotonOrchardPuzzle`) that the replay tests reuse:
   - `isBoard` accepts every start and every setting of the brute force, and refuses a moved pinned prism, a direction
@@ -83,14 +83,14 @@
   - steps → `DialTurn(control: prisms[index], direction: delta)`; the target re-judged by the full `firstViolation`
     and `physicalJudge`; a disagreement or a nil from the shared step reports `undecided`; a non-budget refusal of the
     search maps to `.undecided(work: 0)`;
-  - `OrchardWitness` and `OrchardContrast` with public memberwise initializers (contract). Evidence: `--name
+  - `PhotonWitness` and `PhotonContrast` with public memberwise initializers (contract). Evidence: `--name
     host-core -- swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardCoreTests`; the
     R03-G17-01 pins hold in the same run.
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
 - [ ] T-R03G1702-005 [P] [US3] [US4] Write the tests first (agent B) in
-  `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardReplayTests.swift`, using `OrchardSolverFixtures`
+  `Packages/ExperiencesRound03/PhotonOrchard/CoreTests/PhotonOrchardReplayTests.swift`, using `PhotonSolverFixtures`
   and `OrchardFixtures` (no own brute force or turn builder):
   - every certificate of the small levels (and of `cx-twin` and the four root dead ends) is accepted by
     `verifyCertificate`, which returns the brute-force count; a unique level and a level with several solutions
@@ -163,3 +163,20 @@ Coverage:
 | SC-R03G1702-001 … 003, 008 | 003, 004, 009 |
 | SC-R03G1702-004, 005 | 005, 006 |
 | SC-R03G1702-006, 007 | 007, 008 |
+
+## Analyze amendments (2026-12-25)
+
+- **C1 (HIGH, resolved):** the proposed names `OrchardWitness`, `OrchardContrast`, `OrchardSolverError` and
+  `OrchardSolverResult` are already public in `InterferenceOrchardCore` (R03-G15-02); the app imports both modules at
+  the X gates. Renamed in spec, plan, data model, contract, research, tasks and checklist to `PhotonWitness`,
+  `PhotonContrast`, `PhotonSolverError`, `PhotonSolverResult`, and the test fixtures to `PhotonSolverFixtures`,
+  following the kernel's `PhotonSetting` and `PhotonJudgement`.
+- **U1 (stale assumption, verify at the first host run):** the budget boundary of T-R03G1702-003 (fx-small
+  `undecided` at 18, decided at 19) follows `ProductSearch`'s node count from the model's work 19; it held the same way
+  in R03-G16-02 (36 / 37).
+- **U2 (stale assumption, verify at the first host run):** the 20 seeded levels were drawn by the model without the
+  Swift loader; agent A builds each through `PhotonOrchardLevel`'s initializer, and a refused level is investigated and
+  replaced from the model with seed 1702, never skipped silently.
+- **A1 (LOW, no change):** the plan's replay table splits actions 9 … 14 into three rows; the content equals the
+  spec's list.
+- No blocker; constitution principles I–XIII pass; requirement coverage 100%.

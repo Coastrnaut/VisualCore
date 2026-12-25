@@ -75,7 +75,7 @@ VisualCoreMath / VisualCoreSimulation (unchanged)
 
 PhotonOrchardCore
   PhotonOrchardPuzzle.isBoard(setting)  (additive): one direction 0 … 5 per prism, pins at level values
-  PhotonOrchardSolver.solve(level, start, budget)  validate → OrchardSolverError r3-g17.solver (budget first)
+  PhotonOrchardSolver.solve(level, start, budget)  validate → PhotonSolverError r3-g17.solver (budget first)
     prisms = PhotonOrchardField.variables(level)               (turnable prisms ascending, 1 … 4)
     sizes = [6] per prism; wraps = [true] per prism; start = start.directions[prism] per prism
     violated(prefix) = PhotonOrchardField.firstViolation(level, prefix: prefix)   (every prefix, the root included)
@@ -115,10 +115,10 @@ files.
 
 ## Fail-closed paths and numeric stability
 
-- **Request validation:** a budget outside 1 … 100,000,000 → `OrchardSolverError.budget` (`r3-g17.solver`) before any
+- **Request validation:** a budget outside 1 … 100,000,000 → `PhotonSolverError.budget` (`r3-g17.solver`) before any
   work; then a start that is not a board (`PhotonOrchardPuzzle.isBoard`) → `.start("board")`.
 - **Shared step:** `CheapestDialSearch.run` returns nil only for a bad shape (impossible for board indices); the
-  solver then answers `undecided(work: 0)`. A `ProductSearchError` budget refusal throws `OrchardSolverError.budget(
+  solver then answers `undecided(work: 0)`. A `ProductSearchError` budget refusal throws `PhotonSolverError.budget(
   budget)`; any other refusal maps to `undecided(work: 0)` (as in R03-G15-02 and R03-G16-02).
 - **Budget:** counted per node; past it the outcome is unfinished and the game reports `undecided(work:)`.
 - **Integers:** directions 0 … 5 on the ring, hues 0 … 11; move counts at most 4 · 3 = 12; counts at most 1,296,

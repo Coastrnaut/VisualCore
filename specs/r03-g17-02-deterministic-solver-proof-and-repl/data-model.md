@@ -9,15 +9,15 @@
 - **CheapestDialOutcome (shared, VisualCoreSimulation, unchanged):** `search` (`ProductSearchOutcome`: work, finished,
   solution count, refutation), `best` (`[Int]?`), `bestCost`, `bestChanged`, `steps` (`[(index: Int, delta:
   Int)]?`, nil exactly when `best` is nil).
-- **OrchardWitness:** target (`PhotonSetting`), moves (`[DialTurn]`), moveCount (computed, = moves.count = the ring
+- **PhotonWitness:** target (`PhotonSetting`), moves (`[DialTurn]`), moveCount (computed, = moves.count = the ring
   distance sum from the start), changedEntries (0 … turnable), solutionCount (settings), isUnique (computed,
   solutionCount = 1), work, contrast?, certificate?, contradictsFlag.
-- **OrchardContrast:** move (`DialTurn`) and reason (`PhotonJudgement`, always `unripe`). The move is listed by
+- **PhotonContrast:** move (`DialTurn`) and reason (`PhotonJudgement`, always `unripe`). The move is listed by
   `moves(in:)` and accepted, and the reason is `physicalJudge` of the result.
-- **OrchardSolverResult:** `solved(OrchardWitness)`, `trivial(OrchardWitness)` (0 moves; only from a start other than
+- **PhotonSolverResult:** `solved(PhotonWitness)`, `trivial(PhotonWitness)` (0 moves; only from a start other than
   the level's, since R03-G17-01 refuses a solving start), `unsolvable(work:certificate:)`, `undecided(work:)`. No
   verdict past the budget.
-- **OrchardSolverError:** `budget(Int)` or `start(String)` ("board"), reason code `r3-g17.solver`, checked before any
+- **PhotonSolverError:** `budget(Int)` or `start(String)` ("board"), reason code `r3-g17.solver`, checked before any
   work (budget first).
 - **Board:** a `PhotonSetting` with one direction 0 … 5 per prism and every pinned prism at its level direction
   (`PhotonOrchardPuzzle.isBoard`).

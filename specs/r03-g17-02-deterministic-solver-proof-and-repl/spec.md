@@ -109,13 +109,13 @@ platform.
   rule; the play's settings and every setting the puzzle reaches from the start are boards. Verification always
   starts from the level's start setting; a solve from another start serves queries only, such as hints.
 - Q: What are the public names and errors? → A: Mirroring R03-G16-02 (proposal):
-  - `PhotonOrchardSolver.solve(_:start:budget:) throws(OrchardSolverError) -> OrchardSolverResult`, with
+  - `PhotonOrchardSolver.solve(_:start:budget:) throws(PhotonSolverError) -> PhotonSolverResult`, with
     `defaultBudget` 4,000,000, `maxBudget` 100,000,000 and `certificateLimit` 2,048;
-  - `OrchardSolverError.budget(Int)` and `.start(String)`, reason code `r3-g17.solver`, budget checked first;
-  - `OrchardSolverResult`: `solved(OrchardWitness)`, `trivial(OrchardWitness)`, `unsolvable(work:certificate:)`,
+  - `PhotonSolverError.budget(Int)` and `.start(String)`, reason code `r3-g17.solver`, budget checked first;
+  - `PhotonSolverResult`: `solved(PhotonWitness)`, `trivial(PhotonWitness)`, `unsolvable(work:certificate:)`,
     `undecided(work:)`;
-  - `OrchardWitness` (`target`, `moves`, `changedEntries`, `solutionCount`, `work`, `contrast`, `certificate`,
-    `contradictsFlag`, plus the computed `moveCount` and `isUnique`) and `OrchardContrast(move:reason:)`, with
+  - `PhotonWitness` (`target`, `moves`, `changedEntries`, `solutionCount`, `work`, `contrast`, `certificate`,
+    `contradictsFlag`, plus the computed `moveCount` and `isUnique`) and `PhotonContrast(move:reason:)`, with
     `contrast` nil when there is none;
   - `PhotonOrchardReplay`: `digest(_:actions:)`, `actions(for:in:)`, `verify(_:witness:)`, `verifyCertificate(_:_:)`
     and `pipelineParts(_:)`.
