@@ -192,6 +192,11 @@ path prints `PROBE curriculum-model-digest equal` or `differ` and every Swift li
 <line>`); on `differ` the lead diffs the lines with `g1803/catalog.json`, traces the first differing draw and records
 it here; the catalog is not changed to match the model. The test carries only the digest, not the model's 100 lines.
 
+Outcome (2026-12-25): `resource-write` printed `equal`; it, `host-core` and `host-core-r2` printed the same digest
+83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842, which is now the pin
+(`WavefrontWeaverCurriculumTests.pinnedDigest`), and `host-core-r3` passed with it. No "RECORD" pin remains; the
+test's RECORD branch stays only as the documented path for a future re-pin (never sealed with "RECORD").
+
 ## D14 — CI
 
 As spec clarify (CI) and plan.md "CI group c": group c (local mirror 297.5 s at R03-G16-03, `ci-mirror-c-r3`), budget
@@ -278,7 +283,7 @@ Full compile (`resource-write`, exit 0): 2.89 s (band indices 0 … 4: 0.05, 0.0
 invalidLevel 1; slot-2 attempts [0 1 3 4 3]. The Swift digest
 83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842 equals the model's (`equal`), as do ww-003's start and
 ww-082's line end, so no draw-order finding arose for D13. `host-core` and `host-core-r2` printed the same digest; it
-is pinned and `host-core-r3` passed (168 tests in 10 suites, 12.6 s).
+is pinned (D13 outcome) and `host-core-r3` passed (168 tests in 10 suites, 12.6 s).
 
 Stored catalog against the probe: the full compile's rejections (ambiguous 290, outOfBand 198, twin 18, walk 5,
 invalidLevel 1) come from the same reasons as the grounding's, with `frozen` and `duplicate` absent from the catalog

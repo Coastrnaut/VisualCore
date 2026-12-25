@@ -32,8 +32,8 @@
 // sizes, 0 repairs, slot = position and attempt 0; no level uses an idea before its band; generated move counts never
 // decrease within a band and the medians of the 18 generated levels rise strictly.
 //
-// Resource: its digest equals a pinned constant ("RECORD" until the writing run and two host runs agree; the test
-// prints `PROBE curriculum-digest <value>` and does not fail while the pin is "RECORD", never through
+// Resource: its digest equals the pinned 83abe769… (pinned once the writing run and two host runs agreed; the test
+// prints `PROBE curriculum-digest <value>`, would skip the comparison only for a "RECORD" pin, and never uses
 // `WeaverFixtures.checkPin`); the 10 authored digest lines equal the model's (they hold no draw; ww-001 begins
 // 92ba12905b07cc131bc4 and ends " 1 0,0,0p10"); model values of generated levels (ww-003's line, ww-082's line end,
 // the slot-2 attempts, the model digest) are printed as `PROBE curriculum-model …`, not asserted; the file is the
@@ -46,13 +46,13 @@
 // the recomputed digest); the sibling decodes. Explicit types, plain loops (no nested literals), typed throws through
 // `Result`; no `catch let … as`; no wall-clock assertion.
 //
-// ASSUMPTIONS (agent A's compiler and fixtures beyond the contract's public declarations): `Compiler.recipe(of:)`,
-// `Compiler.seenKeys(of:)` (a sequence of String), `Compiler.checkAuthored(_:index:band:seen:)` (inout
-// `Set<String>`, result discardable), `Compiler.placed(_:manifest:index:)`, `Compiler.varieties(_:)`,
-// `Compiler.nodes(_:wavelength:state:)` and `Compiler.firstMove(_:)` as in the contract's internal list; the authored
-// idea gate reason "untaught" and the duplicate reason "duplicate"; agent A's `WeaveCompilerFixtures.smallManifest()`,
-// `.exhaustedShape`, `.cxPairRecipe()` and `.relabelTwinAny(_:)`, each used in one helper below so a rename is one
-// line. Numbers marked `// MODEL:` come from lead-scripts/g1803 (`authored.json`, `cx.json`, `catalog.json`).
+// Compiler internals used (each in the contract's internal list with its installed signature): `Compiler.recipe(of:)`,
+// `Compiler.seenKeys(of:)` (`[String]`), `Compiler.checkAuthored(_:index:band:seen:)` (inout `Set<String>`,
+// `@discardableResult`), `Compiler.placed(_:manifest:index:)`, `Compiler.varieties(_:)`,
+// `Compiler.nodes(_:wavelength:state:)` and `Compiler.firstMove(_:)`; the authored idea gate reason "untaught" and the
+// duplicate reason "duplicate"; agent A's `WeaveCompilerFixtures.smallManifest()`, `.exhaustedShape`, `.cxPairRecipe`
+// and `.relabelTwinAny(_:)`, each used in one helper below so a rename is one line. Numbers marked `// MODEL:` come
+// from lead-scripts/g1803 (`authored.json`, `cx.json`, `catalog.json`).
 import Foundation
 import Testing
 import VisualCoreMath
@@ -75,7 +75,7 @@ import VisualCoreSimulation
     typealias X = WeaveSolverFixtures
     typealias F = WeaverFixtures
 
-    /// The pinned catalog digest ("RECORD" until the `resource-write` run and two agreeing host runs; spec Q9).
+    /// The pinned catalog digest (spec Q9): the `resource-write` value, equal to the model's, after two agreeing runs.
     static let pinnedDigest: String =
         "83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842"
     /// The reason code of every curriculum refusal.

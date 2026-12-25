@@ -546,10 +546,10 @@
   reference-build-projectm-ios-sim reference-clean`; `--name reference-2 -- python3 scripts/release_check.py --only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
   projectm-reference-ios26`. Refs: SC-R03G1803-008. — Verified 2026-12-25: reference-1 exit=0 (3/3 steps, 25.4 s) and reference-2 exit=0 (4/4 steps, 56.9 s)
-- [ ] T-R03G1803-035 Run the script tests alone in three parts (no other run-check, tick or agent write meanwhile).
+- [X] T-R03G1803-035 Run the script tests alone in three parts (no other run-check, tick or agent write meanwhile).
   Check: `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --
   python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py
-  -k 'tool_tests_*'`. Refs: SC-R03G1803-008.
+  -k 'tool_tests_*'`. Refs: SC-R03G1803-008. — Verified 2026-12-25: script-tests-a exit=0 (557 tests), script-tests-b exit=0 (508 tests), script-tests-c exit=0 (352 tests, 345.7 s), run alone
 
 ## Phase 13: Documents
 
@@ -560,11 +560,11 @@
   the probe's, the unreachable reasons of T-020 with the test asserting each argument, host suite times per suite
   and the largest case); both shared files staged by own hunks only. Check: `--name docs -- python3
   scripts/validate_docs.py`. Refs: SC-R03G1803-008. — Verified 2026-12-25: docs exit=0; automatedtesting.md entry, README R03-G18 row says implemented, close pending (own hunk), research §Tuning complete (grounding, full compile, stored rejection totals, unreachable reasons with the asserting test, suite times)
-- [ ] T-R03G1803-037 (lead) Reconcile the text with the installed code: contract (every public declaration and every
+- [X] T-R03G1803-037 (lead) Reconcile the text with the installed code: contract (every public declaration and every
   internal name the tests use), data model, plan file table and research §Tuning and D13 match the sources; the test
   file headers carry no stale "not yet confirmed" model wording once a host run confirmed it; amendments recorded in
   this file. Check: `--name documented-decls-r2` and `--name documented-api-r2` (argvs as T-027's, only after a
-  source change). Refs: FR-R03G1803-012.
+  source change). Refs: FR-R03G1803-012. — Verified 2026-12-25: contract, data model, plan file table, research D13 and §Tuning reconciled with fb8983bda (Reconcile amendments below); three comment-only header edits in the curriculum tests; documented-decls-r2 exit=0 (public declarations: 222; undocumented: 0), documented-api-r2 exit=0, host-core-r4 exit=0 (168 tests in 10 suites)
 
 ## Phase 14: Close
 
@@ -695,3 +695,22 @@ one curriculum commit, then checks, platforms, CI, reference, documents and the 
 - F20: drafts without a first move assert `firstMove` and `probeStart` nil and are counted apart. Changed: T-004.
 - F21: the 2 × 1 × 1 walk case: the second step keeps no move (its only move is the way back), so `walk` is nil →
   `walk`. Changed: T-004.
+
+## Reconcile amendments (2026-12-25)
+
+T-R03G1803-037 reconciled the text with the installed code of fb8983bda. Contract: the preamble no longer calls it a
+proposal; the committed-signature list gained `LatticeSymmetry.identity`, `CanonicalJSON.data`,
+`CurriculumDocument.seedValue`/`encoded(using:)`, `StoredJSONValue(trustedJSON:)` and the level's size constants and
+internal `point(_:)`, and the test-helper list nine `WeaveSolverFixtures` helpers and `WeaverFixtures.state`;
+`WeaveRecipe.init` shows its nil defaults for `idea` and `note` (the only public-signature difference); the
+curriculum internals became a Swift block with every internal declaration (the tests' `resourceBytes`, `move`,
+`hasLegalPairSwap`, `contrast` and the `Stored*` initializers among them); the compiler block gained `boxOf`,
+`entry(_:band:index:accepted:authored:varieties:)`, `Accepted.placed(slot:attempt:)`, `@discardableResult` on
+`checkAuthored` and the untested helpers; the rules state the probe's budget, `started`'s order, the "band",
+"position", "noContrast" and "variety" refusals and the installed variety spec; §Tests lists the installed fixtures,
+the pinned digest and the installed probe output. Data model: recipe defaults, manifest internals, entry slot and
+attempt, the compiler's error reasons, the catalog's internals and pin, the draft without idea or note. Plan: the
+file table as installed (line counts, resource bytes and digest, `Package.swift` hunk, `ci.yml` unchanged) and the
+interface paragraph naming who calls which helper. Research: D13's outcome (equal, pinned, `host-core-r3` passed) and
+§Tuning's pin sentence; every §Tuning figure re-checked against the logs. Test headers: three comment edits in
+`WavefrontWeaverCurriculumTests.swift` (lines 35-37, 49-55, 78) for the lead; no other header is stale.

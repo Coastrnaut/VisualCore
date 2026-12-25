@@ -2,15 +2,16 @@
 
 Every public declaration has `///` documentation giving its range, cost and determinism. Errors use typed throws or
 `Result`; no `catch let … as` pattern on a typed-throws call (plain `catch`, then `error` is typed). Lines at most 120
-characters. Everything here is a proposal until built; names of internal helpers may change, public names may not
-without an analyze note. The game module `WavefrontWeaverCore` is outside the VisualCore API baseline
-(`scripts/check_public_api.py` skips `Packages/Experiences*`), and nothing is added to VisualCore, so `api` shows no
-baseline change; `documented-decls` (`check_public_api.py --packages …/WavefrontWeaver --update`) checks the `///` of
-every public declaration and `documented-api` their naming. Model files: `PhotonOrchardCompiler.swift`,
+characters. Reconciled with the installed sources on 2026-12-25 (T-R03G1803-037; sources of fb8983bda): every public
+declaration of the three source files and every internal name the tests call is given here as installed; a later
+change to a public name needs an analyze note. The game module `WavefrontWeaverCore` is outside the VisualCore API
+baseline (`scripts/check_public_api.py` skips `Packages/Experiences*`), and nothing is added to VisualCore, so `api`
+shows no baseline change; `documented-decls` (`check_public_api.py --packages …/WavefrontWeaver --update`) checks the
+`///` of every public declaration and `documented-api` their naming. Model files: `PhotonOrchardCompiler.swift`,
 `PhotonOrchardCurriculum.swift`, `PhotonOrchardCurriculum+Authored.swift`, `PhotonOrchardProbeTests.swift` and their
 tests (R03-G17-03).
 
-Name check (2026-12-25, `grep -rlw` over `Packages/` and `Apps/`, every file type): none of
+Name check before implementation (2026-12-25, `grep -rlw` over `Packages/` and `Apps/`, every file type): none of
 `WavefrontWeaverCompiler`, `WavefrontWeaverCurriculum`, `WeaveCurriculumManifest`, `WeaveBandShape`, `WeaveRole`,
 `WeaveRecipe`, `WeaveIdea`, `WeaveCurriculumEntry`, `WeaveCurriculumError`, `WeaveCompilerFixtures`,
 `WavefrontWeaverCompilerTests`, `WavefrontWeaverCurriculumTests` or `WavefrontWeaverProbeTests` exists (0 files each).
@@ -28,6 +29,7 @@ extension GridPoint { public func stepped(along axis: LatticeAxis) -> GridPoint?
 public enum LatticeAxis: Int, CaseIterable                    // 0 +x, 1 +y, 2 +z, 3 −x, 4 −y, 5 −z
 public struct LatticeSymmetry: Sendable, Hashable {           // LatticeSymmetry.swift:15
     public let permutation: [Int]; public let reversals: [Bool]
+    public static let identity: LatticeSymmetry                                         // :38, the geometry key's
     public static func symmetries(of size: GridPoint) -> [LatticeSymmetry]             // :49, identity first
     public func image(of point: GridPoint, in size: GridPoint) -> GridPoint? }         // :74
 extension CyclicProfile { public static func travelIndex(waveNumber: Int, distance: Int,
@@ -95,13 +97,17 @@ extension CurriculumDocument { public static func decodeCatalog<Catalog, Failure
     _ data: Data, schema: Int, as failure: Failure.Type, build: (CurriculumDocument<Entry>) throws(Failure) -> Catalog,
     digest: (Catalog) -> String) throws(Failure) -> Catalog }                          // CurriculumStore.swift:37
 public struct CurriculumDocument<Entry: Codable & Sendable> { public init(schema: Int, id: String, seed: UInt64,
-    entries: [Entry], rejections: [String: Int], digest: String) }                     // CurriculumDocument.swift:41
+    entries: [Entry], rejections: [String: Int], digest: String)                       // CurriculumDocument.swift:41
+    public var seedValue: UInt64; public func encoded(using encoder: JSONEncoder) -> Data }   // :52, :62
+public indirect enum StoredJSONValue: Codable, Sendable, Equatable {                    // StoredJSONValue.swift:13
+    public init(trustedJSON data: Data) }                                              // :66
 public enum CurriculumText { public static func isSlug(_ id: String, maxLength: Int) -> Bool        // :18
     public static func canonicalInteger(_ part: Substring) -> Int?                                   // :33
     public static func catalogDigest<Entry>(id: String, entries: [Entry], line: (Entry) -> String) -> String // :83
     public static func levelID(prefix: String, index: Int) -> String                                // :95
     public static func isWithin(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool       // :103
     public static func resourceData(bundle: Bundle, name: String) -> Data? }                         // :111
+public enum CanonicalJSON { public static func data<Value: Encodable>(_ value: Value) throws -> Data }   // :24
 extension CanonicalJSON { public static var encoder: JSONEncoder                                     // :16
     public static func fingerprint<Value: Encodable>(_ value: Value) -> String                       // :33
     public static func leastFingerprint<Value: Encodable>(_ images: [Value]) -> String? }            // :51
@@ -120,6 +126,11 @@ public struct WavefrontWeaverLevel {
         certifiedImpossible: Bool = false) throws(WavefrontWeaverError)                // Level.swift:186
     public static func decode(_ data: Data) throws(WavefrontWeaverError) -> WavefrontWeaverLevel   // :266
     public static let maxBudget: Int; public static let steps: Int                     // 60 (:142), 12 (:148)
+    public static let maxSide: Int; public static let minCells: Int; public static let maxCells: Int // 4, 2, 64
+    public static let maxSources: Int; public static let maxRocks: Int                 // 4, 16 (:128 … :136)
+    public static let maxTargets: Int; public static let maxForbidden: Int             // 8, 8 (:138, :140)
+    public static let wavelengths: [Int]                                               // [2, 3, 4, 6, 12] (:150)
+    static func point(_ cell: [Int]) -> GridPoint                                      // :347, internal
     public var fingerprint: String; public func canonicalData() -> Data                // :256, :247
     public var latticeSize: GridPoint; public var waveNumber: Int; public var cells: [GridPoint]   // :284 … :297
     public func cellIndex(_ cell: GridPoint) -> Int?; public var startState: WeaveState            // :311, :334
@@ -161,9 +172,10 @@ public enum WavefrontWeaverReplay {
 
 File names above are abbreviated `WavefrontWeaver<Name>.swift`. Test-side committed helpers: `WeaverFixtures`
 (WavefrontWeaverTestFixtures.swift:41) with `checkPin` (:47, fails on "RECORD"; not used for the digest),
-`plainJudge` (:280), `plainDepths` (:382), `cxWrap` (:89), `line` (:98); `WeaveSolverFixtures`
+`plainJudge` (:280), `plainDepths` (:382), `cxWrap` (:89), `line` (:98), `state` (:174); `WeaveSolverFixtures`
 (WavefrontWeaverSolverTests.swift:74) with `cxStrand` (:92), `cxFlag` (:99), `cxTight` (:106), `plainLimit` 65,536
-(:82), `isSmall` (:215), `plainCount` (:233), `plainNearest` (:257).
+(:82), `placements` (:205), `isSmall` (:215), `plainCount` (:233), `plainNearest` (:257), `step` (:269), `turn`
+(:275), `texts` (:293), `contrastText` (:300), `run` (:306), `kind` (:324), `witness` (:335).
 
 ## WavefrontWeaverCurriculum.swift (agent B)
 
@@ -188,7 +200,7 @@ public struct WeaveRecipe: Sendable, Equatable {
     public let note: String?                           // 1 … 80 characters
     public init(size: [Int], wavelength: Int, anchored: [Int], locked: [Int], rockCells: [[Int]],
                 targetCells: [[Int]], forbiddenCells: [[Int]], target: WeaveState, start: WeaveState, slack: Int,
-                idea: WeaveIdea?, note: String?)
+                idea: WeaveIdea? = nil, note: String? = nil)
 }
 public struct WeaveBandShape: Sendable, Equatable {
     public let name: String                            // 1 … 32 characters
@@ -260,17 +272,61 @@ public struct WavefrontWeaverCurriculum: Sendable, Equatable {
 }
 ```
 
-Internal (used by agent A's compiler and the tests through `@testable`): `WeaveCurriculumManifest.keyID` "ww-key",
-`keyBudget` 60 (`WavefrontWeaverLevel.maxBudget`), `standardSeed` 0x0000_48bc_147b_ed29, `standardIdeas` (cumulative
-per band), `standardShapes` (the spec's band table, names "first-ripple", "stepping-stones", "two-voices",
-"deep-water", "full-chorus"; attempts 2,000 each, tuned by the lead from the probe), `shapeProblem`, `recipeProblem`,
-`moveBounds` 1 … 12, `slackBounds` 0 … 10; `WavefrontWeaverCurriculum.idPrefix` "ww", `digestLine`, `world(of:)`,
-`band(of:)`, `isAuthored(_:)`, `witness(_:)` (the entry's witness for `verify`: `searchWork: work`, `states: 0`,
-`certificate: nil`, `contradictsFlag: false`), `checkPositions`, `StoredEntry`, `StoredMove` (unkeyed row coding),
-`StoredContrast`, `StoredTarget`. `WeaveCurriculumManifest.standardAuthored` lives in
-`WavefrontWeaverCurriculum+Authored.swift` (agent B), written from the spec's table (cells and phases as raw integers,
-target and start as `WeaveState` from `GridPoint` lists) with explicit types and plain initializer calls (no
-nested-closure literals).
+Internal (used by agent A's compiler and the tests through `@testable`), as installed:
+
+```swift
+extension WeaveCurriculumManifest {
+    static let keyID: String = "ww-key"; static let keyBudget: Int        // 60, WavefrontWeaverLevel.maxBudget
+    static let maxNameLength: Int = 32
+    static let sideBounds: ClosedRange<Int>; static let cellBounds: ClosedRange<Int>      // 1 … 4; 2 … 64
+    static let allowedWavelengths: [Int]; static let patternBounds: ClosedRange<Int>      // level's list; 1 … 4
+    static let rockBounds: ClosedRange<Int>; static let targetBounds: ClosedRange<Int>    // 0 … 16; 1 … 8
+    static let forbiddenBounds: ClosedRange<Int>; static let walkBounds: ClosedRange<Int> // 0 … 8; 1 … 60
+    static let moveBounds: ClosedRange<Int> = 1...12; static let slackBounds: ClosedRange<Int> = 0...10
+    static let attemptBounds: ClosedRange<Int> = 1...10_000
+    static func isLevelSize(_ size: [Int]) -> Bool; static func isPattern(_ pattern: [WeaveRole]) -> Bool
+    static func shapeProblem(_ shape: WeaveBandShape) -> String?
+    static func recipeProblem(_ recipe: WeaveRecipe) -> String?
+    static let standardSeed: UInt64 = 0x0000_48bc_147b_ed29
+    static let standardIdeas: [Set<WeaveIdea>]                           // cumulative per band index
+    static func pattern(_ letters: String) -> [WeaveRole]; static func patterns(_ list: [String]) -> [[WeaveRole]]
+    static let standardShapes: [WeaveBandShape]
+    static let standardAuthored: [WeaveRecipe]                           // +Authored.swift
+    static func authoredState(_ cells: [[Int]], _ phases: [Int]) -> WeaveState   // +Authored.swift
+}
+extension WavefrontWeaverCurriculum {
+    static let idPrefix: String = "ww"; static let maxRepairs: Int = 8   // W5
+    static func world(of index: Int) -> Int; static func band(of index: Int) -> Int
+    static func isAuthored(_ index: Int) -> Bool
+    static func digestLine(_ entry: WeaveCurriculumEntry) -> String
+    static func witness(_ entry: WeaveCurriculumEntry) -> WeaveWitness
+    static func resourceBytes() throws(WeaveCurriculumError) -> Data
+    static func checkPositions(_ entries: [WeaveCurriculumEntry]) throws(WeaveCurriculumError)
+    static func move(source: String, kind: String, value: Int, level: WavefrontWeaverLevel) -> WeaveMove?
+    static func hasLegalPairSwap(_ level: WavefrontWeaverLevel, target: WeaveState) -> Bool
+    static func contrast(move: WeaveMove, reason: String, target: WeaveState,
+                         level: WavefrontWeaverLevel) -> WeaveContrast?
+    struct StoredMove: Codable, Sendable, Equatable {                    // unkeyed row [source, kind, value]
+        let source: String; let kind: String; let value: Int
+        init(source: String, kind: String, value: Int); init(_ move: WeaveMove, level: WavefrontWeaverLevel)
+        func value(level: WavefrontWeaverLevel) -> WeaveMove? }
+    struct StoredContrast: Codable, Sendable, Equatable { let move: StoredMove; let reason: String }
+    struct StoredTarget: Codable, Sendable, Equatable { let cells: [[Int]]; let phases: [Int]
+        init(_ state: WeaveState); var state: WeaveState }
+    struct StoredEntry: Codable, Sendable {        // the entry's fields; level: StoredJSONValue,
+        init(_ entry: WeaveCurriculumEntry)        // target: StoredTarget, moves: [StoredMove],
+        func entry() throws(WeaveCurriculumError) -> WeaveCurriculumEntry }   // contrast: StoredContrast, idea: String?
+}
+```
+
+`standardShapes` is the spec's band table, names "first-ripple", "stepping-stones", "two-voices", "deep-water",
+"full-chorus", attempts 2,000 each, unchanged after the probe (research §Tuning). `witness(_:)` is the entry's witness
+for `verify`: `searchWork: work`, `states: 0`, `certificate: nil`, `contradictsFlag: false`. `move(source:kind:value:
+level:)` is decode check 3 with W1, `hasLegalPairSwap(_:target:)` check 5 (W3), `contrast(move:reason:target:level:)`
+check 6 (W4). `WeaveCurriculumManifest.standardAuthored` lives in `WavefrontWeaverCurriculum+Authored.swift` (agent
+B): the concatenation of five `private static func authoredBandOne()` … `authoredBandFive()`, written from the spec's
+table (cells and phases as raw integers, target and start through `authoredState(_:_:)`) with explicit types and plain
+initializer calls (no nested-closure literals).
 
 ### Manifest checks, in order (each reason reachable)
 
@@ -280,8 +336,8 @@ nested-closure literals).
 3. Per shape, in band order, the first field out of range (`shape(band:reason:)`): `name`, `sizes`, `wavelengths`,
    `patterns`, `rocks`, `targets`, `forbidden`, `mostTargets`, `mostForbidden`, `walk`, `moves`, `slack`, `attempts`
    (`ideas` take any value). Each is a single-field test with no earlier test implying it, so a shape that is valid
-   but for one field reports that field (for example wavelength 5, pattern [beacon], walk 0 … 3, moves 1 … 4 with walk
-   1 … 3).
+   but for one field reports that field (for example wavelength 5, pattern [beacon], walk 0 … 3, moves 1 … 4 with
+   walk 1 … 3).
 4. Per recipe (`recipe(index:reason:)`, `recipeProblem`):
    1. `start == target` → "start" (checked before the build, which would otherwise refuse it first with
       `startSolved`). Reachable: authored 1 with start (0,0,0) p10.
@@ -343,19 +399,31 @@ public enum WavefrontWeaverCompiler {
 }
 ```
 
-Internal declarations (names may change; signatures as proposed):
+Internal declarations, as installed (every name the tests call is listed):
 
 ```swift
+typealias Level = WavefrontWeaverLevel; typealias Field = WavefrontWeaverField
+typealias Manifest = WeaveCurriculumManifest
 static let keyID: String                    // "ww-key"
 static let idPrefix: String                 // "ww"
 static let solveBudget: Int                 // 60, the "ww-key" budget
 static let authoredMoves: ClosedRange<Int>  // 1 … 12
+static let ring: Int                        // 12, WavefrontWeaverLevel.steps
+static let overflowArrival: Int             // 6, never a node
+static let duetSources: Int                 // 2
+static let trioSources: Int                 // 3
 static func build(_ recipe: WeaveRecipe, state: WeaveState, id: String,
                   budget: Int) throws(WavefrontWeaverError) -> WavefrontWeaverLevel
 static func copy(_ recipe: WeaveRecipe, targetCells: [[Int]]? = nil, forbiddenCells: [[Int]]? = nil,
                  start: WeaveState? = nil) -> WeaveRecipe
 static func recipe(of entry: WeaveCurriculumEntry) -> WeaveRecipe
 static func isWellFormed(_ recipe: WeaveRecipe) -> Bool
+static func boxOf(_ size: [Int]) -> GridPoint                          // (0, 0, 0) unless 3 sides
+static func cellIndex(_ cell: GridPoint, in size: GridPoint) -> Int?
+static func stored(_ point: GridPoint) -> [Int]
+static func point(_ cell: [Int]) -> GridPoint?
+static func points(_ list: [[Int]]) -> Set<GridPoint>
+static func isFullState(_ recipe: WeaveRecipe, _ state: WeaveState) -> Bool
 static func goal(_ recipe: WeaveRecipe) -> [Int]?                     // domain vector of the hidden placement
 static func state(_ recipe: WeaveRecipe, values: [Int]) -> WeaveState?
 static func cells(of size: GridPoint) -> [GridPoint]                  // x fastest
@@ -375,16 +443,22 @@ static func accept(_ level: WavefrontWeaverLevel, target: WeaveState, moves: Clo
                    budget: Int) -> Result<WeaveWitness, CurriculumRejection>
 struct KeyImage: Encodable, Equatable, Sendable    // forbidden, rocks, size, sources, targets, wavelength
 static func keyImage(_ recipe: WeaveRecipe, symmetry: LatticeSymmetry) -> KeyImage
+static func mappedPoint(_ point: GridPoint, symmetry: LatticeSymmetry, box: GridPoint) -> [Int]
+static func mappedCell(_ cell: [Int], symmetry: LatticeSymmetry, box: GridPoint) -> [Int]
+static func sortedRows(_ rows: [[Int]]) -> [[Int]]
+static func entry(_ list: [Int], _ index: Int) -> Int                  // 0 outside the list
 static func seenKeys(of entry: WeaveCurriculumEntry) -> [String]       // key and "ww-key" fingerprint
 static func introduction(of idea: WeaveIdea) -> Int
 static func isTaught(_ ideas: Set<WeaveIdea>, band: Int) -> Bool
 struct Accepted: Sendable { let recipe: WeaveRecipe; let witness: WeaveWitness; let repairs: Int; let slot: Int
-                            let attempt: Int }
+                            let attempt: Int
+                            func placed(slot: Int, attempt: Int) -> Accepted }
 static func compile(_ manifest: WeaveCurriculumManifest,
                     onBand: (_ band: Int, _ rejections: [String: Int]) -> Void)
     throws(WeaveCurriculumError) -> WavefrontWeaverCurriculum
 static func compileDetailed(_ manifest: WeaveCurriculumManifest, band: Int)
     throws(WeaveCurriculumError) -> (entries: [WeaveCurriculumEntry], rejections: [String: Int])
+@discardableResult
 static func checkAuthored(_ recipe: WeaveRecipe, index: Int, band: Int,
                           seen: inout Set<String>) throws(WeaveCurriculumError) -> Accepted
 static func candidate(_ shape: WeaveBandShape, band: Int, random: inout SeededRandom,
@@ -393,6 +467,8 @@ static func placed(_ entry: WeaveCurriculumEntry, manifest: WeaveCurriculumManif
                    index: Int) throws(WeaveCurriculumError) -> WeaveCurriculumEntry
 static func finalEntries(_ manifest: WeaveCurriculumManifest, band: Int,
                          ordered: [Accepted]) throws(WeaveCurriculumError) -> [WeaveCurriculumEntry]
+static func entry(_ manifest: WeaveCurriculumManifest, band: Int, index: Int, accepted: Accepted, authored: Bool,
+                  varieties: [LevelVariety]) throws(WeaveCurriculumError) -> WeaveCurriculumEntry
 static func varieties(_ manifest: WeaveCurriculumManifest) -> [LevelVariety]
 static func rebudgeted(_ level: WavefrontWeaverLevel, budget: Int) -> WavefrontWeaverLevel?
 static let varietySpec: VarietySpec
@@ -417,16 +493,18 @@ Rules:
 - `firstMove` (clarify detail 4): the first source in order with a move: if movable, its first `LatticeAxis` step to a
   cell inside the box holding no rock and no source; else, if tunable, its turn +1; nil when none (`frozen`).
   `probeLevel`: `frozen` when no first move; the "ww-key" level at budget 60 at `probeStart` (`invalidLevel` when
-  refused). `probe` (one round, spec Q2 step 7): `solve(probeLevel, start: recipe.target)` (thrown:
-  `invalidLevel`); `trivial` with a certificate and `solutionCount == 1` → `settled`; `trivial` with more →
-  `ambiguous(goal: goal(recipe), solutions: certificate.solutions)`; `trivial` without certificate → `uncertified`;
-  `solved` → `targetFails`; `unsolvable` or `stranded` → `unsolvable`; `undecided` → `undecided`.
+  refused). `probe` (one round, spec Q2 step 7): `solve(probeLevel, start: recipe.target, budget: workBudget)`
+  (thrown: `invalidLevel`); `trivial` with a certificate and `solutionCount == 1` → `settled`; `trivial` with more →
+  `ambiguous(goal: goal(recipe), solutions: certificate.solutions)` (`goal` nil: `invalidLevel`, unreachable);
+  `trivial` without certificate → `uncertified`; `solved` → `targetFails`; `unsolvable` or `stranded` →
+  `unsolvable`; `undecided` → `undecided`.
 - `repair` (research D5): nil when the competitor is not a full state of the recipe or equals the hidden placement;
   else the first separating target (while targets < `mostTargets`), else the first separating forbidden cell (while
   forbidden < `mostForbidden`), appended at the end of its list; else nil. `repaired` reads the competitor vector with
   `WavefrontWeaverField.state(probeLevel, values:)` and counts the rounds.
-- `started`: `int(walk)`; `PuzzleWalk.walk(WavefrontWeaverPuzzle(level: probeLevel), from: target, steps: n, random:)`
-  (nil → `walk`); `PuzzleReplay.replayed` (nil → `walk`, unreachable); the recipe with that start.
+- `started`: `int(walk)`, then `probeLevel` (its refusal returned as is); `PuzzleWalk.walk(WavefrontWeaverPuzzle(level:
+  probeLevel), from: target, steps: n, random:)` (nil → `walk`); `PuzzleReplay.replayed` (nil → `walk`,
+  unreachable); the recipe with that start.
 - `accept` (research D7): `physicalJudge(level, target) == .woven` (`targetFails`); `WavefrontWeaverSolver.solve(level,
   start: nil, budget: workBudget)` (thrown: `invalidLevel`); `stranded` → `stranded`; then
   `CurriculumAcceptance.accept` with the summary of spec Q4, `largestBudget` 60 and `replays` = `verify` on
@@ -443,12 +521,16 @@ Rules:
   placement; unwrapped with `?? CanonicalJSON.fingerprint(identity image)` (no force unwrap).
 - Assembly as R03-G17-03: `CurriculumBandAssembly.assemble` per band, `finalEntries` with ids
   `CurriculumText.levelID(prefix: "ww", index:)`, budget moves + slack, world, tier, palette and variety
-  (`LevelVarietyPlanner.planCurriculum`, scope "r03-g18"; proposal: palettes "shallows", "lagoon", "twilight",
+  (`LevelVarietyPlanner.planCurriculum`, scope "r03-g18"; `varietySpec`: palettes "shallows", "lagoon", "twilight",
   "abyss", "aurora"; ranges nodeGlow 0.8 … 1.2, shellOpacity 0.85 … 1.15, wavePace 0.9 … 1.1); `compile(_:)` =
   `compile(_:onBand:)` with a no-op = `joinBands` (key `geometryKey` of the entry's recipe, position (band, index)),
   `onBand` called after each band. `compileSlot` runs one generated slot (2 … 19) through
   `CurriculumBandFiller.fillOne` with the given seen set and returns that slot's finished entry at its filler index;
-  slot outside 2 … 19 → `.shape(band:reason: "position")`; `placed(_:manifest:index:)` moves it to the stored index.
+  slot outside 2 … 19 → `.shape(band:reason: "position")`; a band outside the manifest → `.shape(band:reason:
+  "band")` (also `compileBand`); `placed(_:manifest:index:)` moves it to the stored index (an index outside the
+  entry's band → "position"). `entry(_:band:index:accepted:authored:varieties:)` builds one entry: a refused final
+  level → `recipe(index:reason:)` with its reason code, no contrast → "noContrast", no variety →
+  `manifest("variety")` (none reachable for an accepted value).
 - Ideas (spec §Ideas): `tune` a witness turn; `slide` a witness move; `rock` a rock; `detour` a source whose witness
   step count ("move" rows only, turns not counted) exceeds `manhattanDistance` from its start cell
   (`level.startState`) to its hidden cell (`witness.target`); `shadow` a forbidden cell; `duet` 2 or more
@@ -459,8 +541,11 @@ Rules:
 ## Tests
 
 - `WavefrontWeaverCompilerTests` (agent A), with `enum WeaveCompilerFixtures` (research D11): `smallManifest(shapes:
-  authored:)` and `smallShapes` (key-disjoint classes), `exhaustedShape` (3 × 3 × 1, pattern "ff", attempts 5),
-  `cxPairRecipe` (spec counterexample 1), `cxCornerRecipe` (2), `cxStrandRecipe` (3, hidden (2,0,0) p0),
+  authored:)` (both optional: the small shapes and the standard authored recipes) and `smallShapes` (key-disjoint
+  classes), `smallCatalog`, `exhaustedShape` (3 × 3 × 1, pattern "ff", attempts 5) and `exhaustedShapes`,
+  `crossBandManifest()` with `mirroredRock`, `cxPairRecipe` (spec counterexample 1), `cxCornerRecipe` (2),
+  `cxStrandRecipe` (3, hidden (2,0,0) p0), the levels `cxPair()` and `cxCorner()`, `draftGenerator(band:index:)`,
+  `probeGenerator(band:attempt:)`, the plain node list `plainNodes(_:wavelength:state:)`,
   `firstDrafts` (the five rows of spec "Model predictions": band, level seed, attempt seed, draft and attempt draws,
   the drafted recipe, the verdict and, for band 1, moves 2, repairs 0, line "3,1,0p10"), `relabelTwinAny(_:)` (every
   permutation allowed by anchors and locks, key the node list), `advanced(seed:draws:)` (a fresh generator after n
@@ -494,8 +579,10 @@ Rules:
   has no legal pair swap and no `relabelTwinAny` twin; the contrast is the first listed move with its judgement;
   fingerprints ("ww-key" at 60 and stored) and keys distinct; authored first with ideas, notes, moves, budgets,
   witnesses, contrasts, work and certificates of the spec; ideas in order; moves non-decreasing per band and medians
-  strictly rising; world and tier; digest pinned ("RECORD" first, through a non-failing helper that prints `PROBE
-  curriculum-digest <value>`, not `WeaverFixtures.checkPin`); authored 1's "ww-key" fingerprint begins
+  strictly rising; world and tier; digest pinned to 83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842
+  (`pinnedDigest`, pinned after `resource-write` and two agreeing host runs; `host-core-r3` passed with it; the
+  test prints `PROBE curriculum-digest <value>`, would skip the comparison only while the pin read "RECORD", and
+  never uses `WeaverFixtures.checkPin`); authored 1's "ww-key" fingerprint begins
   `35eaada716dc60ffed7c`, authored 8's `65a704ee12e564980658`, ww-001's stored fingerprint `92ba12905b07cc131bc4` and
   its line ends " 1 0,0,0p10" (hard); ww-003's line start, ww-082's line end and the slot-2 attempts printed against
   the model (`PROBE curriculum-model …`, not asserted); the resource equals a fresh compile (each band one
@@ -509,14 +596,21 @@ Rules:
   `fingerprint`s pairwise different (6), 1 solution and 5 moves each, and each copy refused `duplicate` by
   `checkAuthored` in band index 3 with a seen set holding authored 8's keys (`seenKeys(of:)`) and `untaught` in band
   index 1 (SC-R03G1803-003).
-- `WavefrontWeaverProbeTests` (lead; research D16): per standard band (parameterized 0 … 4) the candidate step from the
-  spec's grounding seeds until 20 acceptances (CI) or exactly 1,000 attempts (`VC_PROBE_FULL=1`), printing `PROBE band
-  <b> <name> attempts=… accepted=… rejected=[<reason>:<n> …] moves=[<n>:<count> …] median=… repairs=[<n>:<count> …]
-  repairsMax=… workMedian=… workMax=… certificateMax=… drafts=… twinChecked=… nodesChecked=… firstMoveChecked=…
-  walkChecked=… keyImages=… keySeconds=… seconds=…` (T-R03G1803-008's field list) as each band finishes, with the model
-  figure beside it; every draft checked: `twin` against `relabelTwinAny`, `nodes` against `readout(probeLevel, …).nodes`
-  (hidden placement and, when ambiguous, the competitor), `firstMove` against the field's first listed move; asserts
-  only that every band accepts at least one candidate and that the checks agree; `writeCurriculum` compiles through
-  `compile(_:onBand:)` (printing `PROBE compile band <b> seconds=<s>`), prints the digest, `PROBE
-  curriculum-model-digest equal|differ`, every digest line and the byte count, and writes the resource when
-  `VC_WRITE_CURRICULUM` is set ("1" names the module resource), else does nothing.
+- `WavefrontWeaverProbeTests` (lead; research D16): per standard band (parameterized 0 … 4) the candidate step from
+  the spec's grounding seeds until 20 acceptances or 1,000 attempts (CI and every `host-core*` run) or exactly 1,000
+  attempts (`VC_PROBE_FULL=1`), printing as each band finishes `PROBE band <b> <name> attempts=… accepted=…
+  rejected=[<reason>:<n> …] moves=[<n>:<count> …] movesRange=… median=… repairs=[<n>:<count> …] repairsMax=…
+  workMedian=… workMax=… certificateMax=… drafts=… twinChecked=… nodesChecked=… firstMoveChecked=… noFirstMove=…
+  wovenChecked=… walkChecked=… keys=… keyImages=… keySeconds=… seconds=… model=[…]` (T-R03G1803-008's field list
+  as installed); every oracle runs on the candidate loop's own drafts (a copied generator through the stages
+  `generate`, `repaired`, `started`, the "ww-key" level, `accept`, `ideas`, equal to `candidate`'s reason or value):
+  `twin` against `relabelTwinAny`, `nodes` against `readout(probeLevel, …).nodes` (hidden placement and, when
+  ambiguous, the competitor), `firstMove` against the field's first listed move (none: `firstMove` and `probeStart`
+  nil), the hidden placement still woven after the repair, and per accepted level the witness target, the walk bound
+  and the per-source turn, step and `detour` rule; asserts only that every band accepts at least one candidate and
+  that the checks agree; `writeCurriculum` compiles through `compile(_:onBand:)` (printing `PROBE compile band <b>
+  seconds=<s> attempts=… rejections=[…]`), prints the digest, `PROBE curriculum-model-digest equal|differ`, every
+  digest line (`PROBE curriculum-line <index> <line>`), the slot-2 attempts, ww-003's line start and ww-082's line
+  end beside the model's, the entry count, the rejection totals and the byte count, and writes the canonical bytes
+  when `VC_WRITE_CURRICULUM` is set ("1" names the module resource, any other value is an output path), else does
+  nothing.
