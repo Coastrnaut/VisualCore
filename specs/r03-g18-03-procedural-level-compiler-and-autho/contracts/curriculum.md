@@ -450,8 +450,8 @@ Rules:
   slot outside 2 … 19 → `.shape(band:reason: "position")`; `placed(_:manifest:index:)` moves it to the stored index.
 - Ideas (spec §Ideas): `tune` a witness turn; `slide` a witness move; `rock` a rock; `detour` a source whose witness
   step count ("move" rows only, turns not counted) exceeds `manhattanDistance` from its start cell
-  (`level.startState`) to its hidden cell (`witness.target`); `shadow` a forbidden cell; `duet` 2 or more non-beacon sources; `depth` size z ≥ 2; `beacon`
-  a source both anchored and locked; `trio` 3 or more sources; `stride` λ below 12. Introduced (band indices 0 … 4):
+  (`level.startState`) to its hidden cell (`witness.target`); `shadow` a forbidden cell; `duet` 2 or more
+  non-beacon sources; `depth` size z ≥ 2; `beacon` a source both anchored and locked; `trio` 3 or more sources; `stride` λ below 12. Introduced (band indices 0 … 4):
   `tune`, `slide`; `rock`, `detour`; `shadow`, `duet`; `depth`, `beacon`; `trio`, `stride`.
 
 ## Tests
