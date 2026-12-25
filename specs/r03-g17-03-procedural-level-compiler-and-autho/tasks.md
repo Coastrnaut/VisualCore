@@ -669,32 +669,32 @@ and refusals (US4, US5) in commit 2, platforms, CI, reference, documents and the
 
 ## Phase 16: Convergence
 
-- [ ] T-R03G1703-044 Make the probe print what T-R03G1703-012 promised: add trace-level build counts, key-image count
+- [X] T-R03G1703-044 Make the probe print what T-R03G1703-012 promised: add trace-level build counts, key-image count
   and key time to the `PROBE <band>` line of `PhotonOrchardProbeTests.swift`, and walk-check the candidate step's own
   drafts (not a separately seeded sample); rerun as `--name probe-r3` and record the key figures in research §Tuning.
-  Per T-R03G1703-012, quickstart, research "the probe measures the Swift key images" (partial)
-- [ ] T-R03G1703-045 Reach `noCandidate` in a test (`started(_:moves:random:)` returning nil for a move range beyond the
+  Per T-R03G1703-012, quickstart, research "the probe measures the Swift key images" (partial) — Verified 2026-12-25: probe-r3 exit=0; each band line prints trace drafts, trace builds, keys, key images and key seconds; walk = trace checked on the candidate step's own 20 drafts per band; research §Tuning table added
+- [X] T-R03G1703-045 Reach `noCandidate` in a test (`started(_:moves:random:)` returning nil for a move range beyond the
   recipe's ring distances, so `candidate` refuses `noCandidate`) and record the stored catalog's rejection totals
   (ambiguous 1, blocked 14, clash 16, duplicate 3, noCandidate 4, sparse 16) in research §Tuning beside the probe's.
-  Per spec edge cases (`noCandidate` … its Swift count goes to research §Tuning) (missing)
-- [ ] T-R03G1703-046 Add one tampered stored copy per unasserted decoder check of `PhotonOrchardCurriculum.swift`
+  Per spec edge cases (`noCandidate` … its Swift count goes to research §Tuning) (missing) — Verified 2026-12-25: noCandidateIsReachedBeyondTheRingDistances prints ["noCandidate": 40] of 40 repaired draws (host-core-r4 exit=0); stored catalog rejection totals recorded in research §Tuning
+- [X] T-R03G1703-046 Add one tampered stored copy per unasserted decoder check of `PhotonOrchardCurriculum.swift`
   (moveCount ≠ row count, target not a board, contrast reason not the field's judgement, slot outside 0 ..< 20,
   negative attempt, negative repairs, tier ≠ world, an idea on a generated entry), each refused `.resource` with the
   sibling and digest discipline of analyze F8, and update the tamper count. Per FR-R03G1703-010, contract decoder
-  refusals (partial)
-- [ ] T-R03G1703-047 Assert "idea gate before duplicate": `checkAuthored` on a recipe that is both untaught in its
-  band and already seen is refused `untaught`, not `duplicate`. Per plan (acceptance order), amendment F16 (missing)
-- [ ] T-R03G1703-048 Correct the evidence text: T-R03G1703-031's count is 225 public declarations (the surface file's
+  refusals (partial) — Verified 2026-12-25: 8 new tampered copies (move count, target board, contrast reason, slot 20, negative attempt, negative repairs, tier, idea on generated), each refused with its sibling decoding; tamperCount 22; host-core-r4 exit=0
+- [X] T-R03G1703-047 Assert "idea gate before duplicate": `checkAuthored` on a recipe that is both untaught in its
+  band and already seen is refused `untaught`, not `duplicate`. Per plan (acceptance order), amendment F16 (missing) — Verified 2026-12-25: theIdeaGateRunsBeforeTheDuplicateCheck: authored[7] with po-062's keys seen is untaught in band index 1 and duplicate in band index 3; host-core-r4 exit=0
+- [X] T-R03G1703-048 Correct the evidence text: T-R03G1703-031's count is 225 public declarations (the surface file's
   226 lines include a header); T-R03G1703-015's "`generate`/`candidate` refuse `twin`" is proven on the authored path
   (`checkAuthored`, `compileBand`) — reword it and the contract, or reach generate's twin branch in a test; record
-  both in a "Converge notes" paragraph. Per T-R03G1703-031, T-R03G1703-015 (partial)
-- [ ] T-R03G1703-049 Update stale text: the `PhotonOrchardCurriculumTests.swift` header says the `// MODEL:` numbers
+  both in a "Converge notes" paragraph. Per T-R03G1703-031, T-R03G1703-015 (partial) — Verified 2026-12-25: converge notes for T-031 (225 declarations), T-015 (authored path) and T-041; contract twin wording; docs-r2 exit=0
+- [X] T-R03G1703-049 Update stale text: the `PhotonOrchardCurriculumTests.swift` header says the `// MODEL:` numbers
   are not yet confirmed by a Swift run (host-core-r3 confirmed them); the README rows of R03-G16 and R03-G17 say
   "-03 pass" before the gates are recorded — say "implemented, close pending" until `record`. Check: `--name
-  docs-r2 -- python3 scripts/validate_docs.py`. Per constitution (only true facts), README rule (partial)
-- [ ] T-R03G1703-050 After T-044 … T-049 rerun the suite and the scans: `--name host-core-r4 -- timeout 540 swift
+  docs-r2 -- python3 scripts/validate_docs.py`. Per constitution (only true facts), README rule (partial) — Verified 2026-12-25: curriculum test header updated (host-core-r3 confirmed the MODEL numbers); README rows of R03-G16/G17 say implemented, close pending; docs-r2 exit=0
+- [X] T-R03G1703-050 After T-044 … T-049 rerun the suite and the scans: `--name host-core-r4 -- timeout 540 swift
   test --package-path Packages/ExperiencesRound03 --filter PhotonOrchard`, `type-check-scan-r2`, and `core-27-r2` /
-  `core-26-r2` (`--only-testing PhotonOrchardCoreTests`), all exit 0, digest pin unchanged. Per SC-R03G1703-006 (partial)
+  `core-26-r2` (`--only-testing PhotonOrchardCoreTests`), all exit 0, digest pin unchanged. Per SC-R03G1703-006 (partial) — Verified 2026-12-25: host-core-r4 exit=0 (161 tests in 10 suites, digest 135b76fe… unchanged), type-check-scan-r2 exit=0 (0 warnings), core-27-r2 and core-26-r2 exit=0 (161 tests each)
 
 Converge notes (2026-12-25): T-R03G1703-031's count is 225 public declarations ("public declarations: 225" in the
 `documented-decls` log; the surface file's 226 lines include a header). T-R03G1703-015's "`generate`/`candidate`

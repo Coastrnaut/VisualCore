@@ -9,7 +9,9 @@
 // acceptance verdicts real levels reach; the ideas of one level per idea and their introduction, with an `untaught`
 // refusal; the authored checks; the compilation of a small five-band manifest (the catalog equals its bands, ids,
 // budgets, worlds, slots, brute-force uniqueness, `compileSlot` per generated slot of its first band) with its
-// rejection report, an exhausted band, authored refusals and the cross-band duplicate.
+// rejection report, an exhausted band, authored refusals and the cross-band duplicate; `noCandidate` reached through
+// a move range beyond every ring distance (T-R03G1703-045); the idea gate before the duplicate check on authored 8 and
+// the stored po-062 (T-R03G1703-047).
 //
 // `enum PhotonCompilerFixtures` (owned here, referenced by the curriculum tests; analyze F9): the fixed test seed,
 // the recipe forms of the counterexamples (cx-spare with hidden target [3, 3, 2]; cx-still with hidden target +y,
@@ -1060,5 +1062,92 @@ enum PhotonCompilerFixtures {
         for (_, count) in counts { total += count }
         #expect(total == 60 && accepted >= 1)
         print("PROBE compiler-candidate accepted \(accepted) rejections \(counts)")
+    }
+
+    // MARK: Convergence (T-R03G1703-045, 047)
+
+    /// The rejection keys the candidate step can give before it draws a start (generate, then the repair loop).
+    static let beforeStart: [String] = ["blocked", "loop", "clash", "sparse", "targetFails", "invalidLevel", "twin",
+                                        "ambiguous"]
+
+    /// `shape` with the move range `moves` (everything else kept).
+    static func reranged(_ shape: PhotonBandShape, moves: ClosedRange<Int>) -> PhotonBandShape {
+        PhotonBandShape(name: shape.name, sizes: shape.sizes, emitters: shape.emitters, bends: shape.bends,
+                        decoys: shape.decoys, foliage: shape.foliage, turnable: shape.turnable, shifts: shape.shifts,
+                        mostLeaves: shape.mostLeaves, moves: moves, slack: shape.slack, ideas: shape.ideas,
+                        attempts: shape.attempts)
+    }
+
+    /// `noCandidate` (spec edge cases): with 1 turnable prism a start lies at most 3 ring steps from the target (half
+    /// width 3 on a ring of 6), so a move range of 4 … 4 has no start. `started(_:moves:random:)` returns nil for it
+    /// on every repaired draft of band index 0's small shape, and `candidate` with that range refuses each attempt
+    /// that passes generate and the repair loop as exactly `noCandidate` (deterministic seeds).
+    @Test func noCandidateIsReachedBeyondTheRingDistances() throws {
+        let base: PhotonBandShape = F.smallShapes[0]
+        #expect(base.turnable == 1 && Compiler.directionHalfWidth == 3 && Compiler.ring == 6)
+        let farthest: Int = base.turnable * Compiler.directionHalfWidth
+        let beyond: ClosedRange<Int> = (farthest + 1)...(farthest + 1)
+        let shape: PhotonBandShape = Self.reranged(base, moves: beyond)
+        var counts: [String: Int] = [:]
+        var repairedDrafts: Int = 0
+        for draw in 0..<40 {
+            let index: Int = 160_000 + draw
+            // The steps before the start, drawn as the candidate step draws them.
+            var replay: SeededRandom = Self.generator(index)
+            var passed: Bool = false
+            if case .success(let draft) = Compiler.generate(shape, random: &replay),
+               case .success(let fixed) = Compiler.repaired(draft, mostLeaves: shape.mostLeaves) {
+                passed = true
+                repairedDrafts += 1
+                let drawn: Int = replay.int(shape.moves)
+                #expect(drawn == farthest + 1)
+                var direct: SeededRandom = replay
+                #expect(Compiler.started(fixed.recipe, moves: drawn...drawn, random: &direct) == nil, "draw \(draw)")
+                var wide: SeededRandom = replay
+                #expect(Compiler.started(fixed.recipe, moves: (farthest + 1)...12, random: &wide) == nil,
+                        "draw \(draw)")
+            }
+            var random: SeededRandom = Self.generator(index)
+            let result: Result<CurriculumCandidate<PhotonOrchardCompiler.Accepted>, CurriculumRejection> =
+                Compiler.candidate(shape, band: 0, random: &random, seen: [])
+            let reason: String = Self.outcome(result)
+            counts[reason, default: 0] += 1
+            if passed {
+                #expect(reason == "noCandidate", "draw \(draw): \(reason)")
+                #expect(throws: CurriculumRejection(reason: "noCandidate")) { _ = try result.get() }
+            } else {
+                #expect(Self.beforeStart.contains(reason), "draw \(draw): \(reason)")
+            }
+        }
+        #expect(repairedDrafts >= 1 && counts["noCandidate", default: 0] == repairedDrafts)
+        #expect(counts["accepted", default: 0] == 0)
+        print("PROBE compiler-no-candidate repaired \(repairedDrafts) outcomes \(counts)")
+    }
+
+    /// The idea gate runs before the duplicate check (plan acceptance order; amendment F16): authored 8 (`bruise`,
+    /// `lift`), already seen through the stored po-062 (its copy: `seenKeys(of:)` gives its geometry key and "po-key"
+    /// fingerprint), is refused `duplicate` in its own band index 3 but `untaught` as band index 1's first authored
+    /// recipe (index 2), and neither refusal changes the seen set.
+    @Test func theIdeaGateRunsBeforeTheDuplicateCheck() throws {
+        let eight: PhotonRecipe = Manifest.standardAuthored[7]
+        #expect(eight.idea == .bruise)
+        let catalog: PhotonOrchardCurriculum = try PhotonOrchardCurriculum.load()
+        let stored: PhotonCurriculumEntry = catalog.entries[61]
+        #expect(stored.level.id == "po-062" && stored.authored && stored.idea == .bruise && stored.band == 3)
+        var held: Set<String> = []
+        for text in Compiler.seenKeys(of: stored) { held.insert(text) }
+        let keyed: Level = try Self.keyLevel(eight)
+        let expected: Set<String> = [Compiler.geometryKey(eight), keyed.fingerprint]
+        #expect(held == expected, "po-062 holds authored 8's key and fingerprint")
+        // Seen and taught (band index 3): the duplicate check refuses it.
+        var inBand: Set<String> = held
+        let duplicate: PhotonCurriculumError? = Self.authoredRefusal(eight, index: 7, band: 3, seen: &inBand)
+        #expect(duplicate == .recipe(index: 7, reason: "duplicate"))
+        #expect(inBand == held)
+        // Seen and untaught (band index 1): the idea gate refuses it first.
+        var early: Set<String> = held
+        let untaught: PhotonCurriculumError? = Self.authoredRefusal(eight, index: 2, band: 1, seen: &early)
+        #expect(untaught == .recipe(index: 2, reason: "untaught"))
+        #expect(early == held)
     }
 }

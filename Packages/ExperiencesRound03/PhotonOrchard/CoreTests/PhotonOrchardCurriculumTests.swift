@@ -44,8 +44,9 @@
 // manifest with the exhausted shape fails `compile` with `.exhausted` and no partial catalog, the cx-spare recipe as
 // an authored level is refused `twin`, and the stored-form refusals of clarify Q4 — each per-entry tampered copy
 // differs from the stored document only in the intended entry field (and the recomputed digest), and its untampered
-// sibling, rebuilt by the same path, decodes (analyze F8). Explicit types, plain loops (no nested literals), typed
-// throws through `Result`; no `catch let … as`; no wall-clock assertion.
+// sibling, rebuilt by the same path, decodes (analyze F8); since T-R03G1703-046 every per-entry decoder check and the
+// idea-on-a-generated-entry catalog check has its own tampered copy (22 in all). Explicit types, plain loops (no
+// nested literals), typed throws through `Result`; no `catch let … as`; no wall-clock assertion.
 //
 // ASSUMPTIONS (agent A's compiler and fixtures, beyond the contract's public declarations; modelled on Color Vaults):
 // `Compiler.recipe(of:) -> PhotonRecipe`; `Compiler.seenKeys(of:)` returns a sequence of String (key, then "po-key"
@@ -59,8 +60,8 @@
 // manifest), `PhotonCompilerFixtures.exhaustedShape` (the research D9 exhausted shape),
 // `PhotonCompilerFixtures.cxSpareRecipe()` (cx-spare with hidden target [3, 3, 2]) and
 // `PhotonCompilerFixtures.cxStillRecipe()` (cx-still with hidden target +y). Numbers marked `// MODEL:` come from the
-// lead's model scripts (lead-scripts/g1703 `authored.json`, `cx.json`, `catalog.json`) and are not yet confirmed by
-// a Swift run.
+// lead's model scripts (lead-scripts/g1703 `authored.json`, `cx.json`, `catalog.json`); the Swift run host-core-r3
+// (2026-12-25) confirmed them.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -1428,15 +1429,18 @@ import VisualCoreSimulation
 
     /// `entry` with other fields (nil keeps the entry's own).
     static func modified(_ entry: Entry, index: Int? = nil, band: Int? = nil, world: Int? = nil,
+                         tier: Int? = nil, slot: Int? = nil, attempt: Int? = nil,
                          authored: Bool? = nil, level: Level? = nil, target: PhotonSetting? = nil,
                          turns: [DialTurn]? = nil, moveCount: Int? = nil, solutionCount: Int? = nil,
-                         work: Int? = nil, contrast: PhotonContrast?? = nil, note: String?? = nil) -> Entry {
-        Entry(index: index ?? entry.index, band: band ?? entry.band, world: world ?? entry.world, tier: entry.tier,
-              slot: entry.slot, attempt: entry.attempt, authored: authored ?? entry.authored,
+                         work: Int? = nil, repairs: Int? = nil, contrast: PhotonContrast?? = nil,
+                         idea: PhotonIdea?? = nil, note: String?? = nil) -> Entry {
+        Entry(index: index ?? entry.index, band: band ?? entry.band, world: world ?? entry.world,
+              tier: tier ?? entry.tier, slot: slot ?? entry.slot, attempt: attempt ?? entry.attempt,
+              authored: authored ?? entry.authored,
               level: level ?? entry.level, target: target ?? entry.target, turns: turns ?? entry.turns,
               moveCount: moveCount ?? entry.moveCount, solutionCount: solutionCount ?? entry.solutionCount,
-              work: work ?? entry.work, repairs: entry.repairs, contrast: contrast ?? entry.contrast, idea: entry.idea,
-              note: note ?? entry.note, palette: entry.palette, variety: entry.variety)
+              work: work ?? entry.work, repairs: repairs ?? entry.repairs, contrast: contrast ?? entry.contrast,
+              idea: idea ?? entry.idea, note: note ?? entry.note, palette: entry.palette, variety: entry.variety)
     }
 
     /// `level` rebuilt with another id, pinned list, budget or flag (nil keeps its own).
@@ -1536,6 +1540,12 @@ import VisualCoreSimulation
         return Data(full.replacingOccurrences(of: entryText, with: changed).utf8)
     }
 
+    /// The number of tampered copies: 14 of T-R03G1703-022 and 8 of T-R03G1703-046.
+    static let tamperCount: Int = 22
+
+    /// The stored entry fields that enter the digest line "<fingerprint> <moveCount> <target line>".
+    static let digestFields: Set<String> = ["level", "moveCount", "target"]
+
     /// The per-entry tampered copies of the clarify Q4 checks (each refused `resource`; analyze F8).
     static func tampers(_ catalog: Curriculum) throws -> [Tamper] {
         var result: [Tamper] = []
@@ -1582,6 +1592,50 @@ import VisualCoreSimulation
                                                 by: modified(tint, contrast: .some(pinnedContrast))),
                              sibling: replaced(catalog, index: tint.index,
                                                by: modified(tint, contrast: .some(tintContrast))),
+                             fromStored: true))
+        // Check 4 (T-R03G1703-046): a move count other than the row count (po-001: 1 row, stored 2), and a target
+        // that is not a board (po-001 with a second direction for its one prism). Both fields enter the digest line,
+        // so each copy carries its own recomputed digest.
+        result.append(Tamper(label: "move count not the row count", index: 0, field: "moveCount",
+                             tampered: replaced(catalog, index: 0, by: modified(first, moveCount: first.moveCount + 1)),
+                             sibling: replaced(catalog, index: 0, by: modified(first, moveCount: first.moveCount)),
+                             fromStored: true))
+        var offBoard: [Int] = first.target.directions
+        offBoard.append(0)
+        try #require(offBoard.count != first.level.prismCells.count)
+        result.append(Tamper(label: "target not a board", index: 0, field: "target",
+                             tampered: replaced(catalog, index: 0,
+                                                by: modified(first, target: PhotonSetting(directions: offBoard))),
+                             sibling: replaced(catalog, index: 0, by: modified(first, target: first.target)),
+                             fromStored: true))
+        // Check 6 (T-R03G1703-046): a contrast reason that is a judgement, but not the one the field gives (po-062,
+        // authored 8: p1 +1 bruises, "unripe:0:1:", stored as the plain unripe "unripe:0::0").
+        let eight: Entry = catalog.entries[Self.bandStart(3) + 1]
+        let eightContrast: PhotonContrast = try #require(eight.contrast)
+        let eightReason: String = eightContrast.reason.canonicalText
+        try #require(eightReason == "unripe:0:1:", "po-062's contrast is \(eightReason)")
+        result.append(Tamper(label: "contrast reason not the judgement", index: eight.index, field: "contrast",
+                             tampered: try textTampered(catalog, index: eight.index,
+                                                        from: "\"reason\":\"\(eightReason)\"",
+                                                        to: "\"reason\":\"unripe:0::0\""),
+                             sibling: stored,
+                             fromStored: true))
+        // Check 7 (T-R03G1703-046): a slot outside 0 ..< 20, a negative attempt and a negative repair count (po-003,
+        // a generated entry).
+        let generated: Entry = catalog.entries[2]
+        let generatedSibling: Data = replaced(catalog, index: 2, by: modified(generated))
+        result.append(Tamper(label: "slot 20", index: 2, field: "slot",
+                             tampered: replaced(catalog, index: 2,
+                                                by: modified(generated, slot: Manifest.perBand)),
+                             sibling: generatedSibling,
+                             fromStored: true))
+        result.append(Tamper(label: "negative attempt", index: 2, field: "attempt",
+                             tampered: replaced(catalog, index: 2, by: modified(generated, attempt: -1)),
+                             sibling: generatedSibling,
+                             fromStored: true))
+        result.append(Tamper(label: "negative repairs", index: 2, field: "repairs",
+                             tampered: replaced(catalog, index: 2, by: modified(generated, repairs: -1)),
+                             sibling: generatedSibling,
                              fromStored: true))
         // Check 5: a turnable prism off every beam: r03-g17-cx-spare as po-001 with prism 0 turnable (pinned [2]);
         // the sibling pins it too (pinned [0, 2]), which leaves one solving setting [3, 3, 2] (cx.json
@@ -1632,6 +1686,11 @@ import VisualCoreSimulation
                              tampered: replaced(catalog, index: 0, by: modified(first, world: first.world + 1)),
                              sibling: replaced(catalog, index: 0, by: modified(first, world: first.world)),
                              fromStored: true))
+        // Check 9 (T-R03G1703-046): a tier other than the world.
+        result.append(Tamper(label: "tier", index: 0, field: "tier",
+                             tampered: replaced(catalog, index: 0, by: modified(first, tier: first.world + 1)),
+                             sibling: replaced(catalog, index: 0, by: modified(first, tier: first.tier)),
+                             fromStored: true))
         // Catalog checks: an index other than the position, a band other than index / 20, an `authored` flag out of
         // place and a note on a generated entry (po-003).
         let third: Entry = catalog.entries[2]
@@ -1651,6 +1710,12 @@ import VisualCoreSimulation
         let note: String? = "A note."
         result.append(Tamper(label: "note on a generated entry", index: 2, field: "note",
                              tampered: replaced(catalog, index: 2, by: modified(third, note: .some(note))),
+                             sibling: thirdSibling,
+                             fromStored: true))
+        // T-R03G1703-046: an idea on a generated entry (po-003).
+        let generatedIdea: PhotonIdea? = .aim
+        result.append(Tamper(label: "idea on a generated entry", index: 2, field: "idea",
+                             tampered: replaced(catalog, index: 2, by: modified(third, idea: .some(generatedIdea))),
                              sibling: thirdSibling,
                              fromStored: true))
         return result
@@ -1700,7 +1765,9 @@ import VisualCoreSimulation
         let catalog: Curriculum = try Self.catalog()
         let stored: Data = catalog.encoded()
         let tampers: [Tamper] = try Self.tampers(catalog)
-        #expect(tampers.count >= 14)
+        #expect(tampers.count == Self.tamperCount)
+        var labels: Set<String> = []
+        for tamper in tampers { #expect(labels.insert(tamper.label).inserted, "\(tamper.label) twice") }
         for tamper in tampers {
             let label: String = tamper.label
             #expect(tamper.tampered != stored, "\(label): no change")
@@ -1712,14 +1779,14 @@ import VisualCoreSimulation
             #expect(diff.entries == [tamper.index], "\(label): entries \(diff.entries) differ")
             #expect(diff.fields == [tamper.field], "\(label): fields \(diff.fields) differ")
             for key in diff.document { #expect(key == "digest", "\(label): document key \(key) differs") }
-            // A changed level changes the digest line, so the copy carries its own recomputed digest; every other
-            // field lies outside the digest, which stays the sibling's.
+            // A changed level, move count or target changes the digest line, so the copy carries its own recomputed
+            // digest; every other field lies outside the digest, which stays the sibling's.
             let copied: [String: Any] = try Self.object(tamper.tampered)
             let siblingObject: [String: Any] = try Self.object(tamper.sibling)
             let copiedDigest: String? = copied["digest"] as? String
             let siblingDigest: String? = siblingObject["digest"] as? String
             #expect(copiedDigest != nil && siblingDigest != nil, "\(label)")
-            #expect((copiedDigest != siblingDigest) == (tamper.field == "level"), "\(label): digest")
+            #expect((copiedDigest != siblingDigest) == Self.digestFields.contains(tamper.field), "\(label): digest")
             let found: Failure? = Self.decodeRefusal(tamper.tampered)
             #expect(found == .resource, "\(label): \(String(describing: found))")
             #expect(found?.reasonCode == "r3-g17.curriculum", "\(label)")

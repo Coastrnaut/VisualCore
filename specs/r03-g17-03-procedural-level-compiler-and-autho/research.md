@@ -209,3 +209,20 @@ every draft that reached the trace level was also checked walk = trace by `Photo
 - Host times (`host-core-r3`, suites in parallel): `PhotonOrchardCoreTests` 159 tests in 10 suites, 14.3 s;
   `PhotonOrchardCompilerTests` 14.3 s, `PhotonOrchardCurriculumTests` 6.0 s; with the bootstrap resource
   (`host-bootstrap`, curriculum suite skipped) 131 tests in 12.0 s. The group c mirror time is in T-R03G1703-036.
+
+Probe fields after convergence (check `probe-r3`, 2026-12-25; T-R03G1703-044): the walk = trace check now runs on the
+candidate step's own drafts (20 per band, every one that reached the trace level), and each band line also reports
+trace levels and keys:
+
+| Band index | Shape | Trace drafts | Trace builds median / max | Keys | Key images (sum / max per key) | Key seconds |
+|---|---|---|---|---|---|---|
+| 0 | first-beam | 20 | 1.0 / 2 | 20 | 6,144 / 384 | 0.42 |
+| 1 | tinted-glass | 20 | 1.0 / 2 | 20 | 5,760 / 384 | 0.51 |
+| 2 | hedgerow | 20 | 1.0 / 2 | 20 | 6,528 / 384 | 0.59 |
+| 3 | canopy | 20 | 1.0 / 1 | 20 | 9,216 / 1,152 | 0.87 |
+| 4 | full-orchard | 20 | 1.0 / 1 | 20 | 6,336 / 384 | 0.69 |
+
+The probe uses an empty seen set, so it never sees `duplicate` or `noCandidate`. The stored catalog's compile
+(`PhotonOrchardCurriculum.json`, T-R03G1703-045) recorded these rejection totals over all 90 generated slots:
+ambiguous 1, blocked 14, clash 16, duplicate 3, noCandidate 4, sparse 16. `noCandidate` is also reached directly by
+`noCandidateIsReachedBeyondTheRingDistances` (40 of 40 repaired draws, `host-core-r4`).
