@@ -228,9 +228,9 @@
   R03-G24 row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: automatedtesting.md entry and README R03-G24 row added; R03-G24-01.docs exit=0
 - [X] T-R03G2401-016 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: R03-G24-01.script-tests-a, -b, -c exit=0
-- [ ] T-R03G2401-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+- [X] T-R03G2401-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
-  T-012's simulator runs wait).
+  T-012's simulator runs wait). — Verified 2026-12-24: converge round 1 appended T-018/T-019 (reruns on the HexCell-rewired tree, plan amendment), both done; round 2 appended nothing; core-27/core-26 71 tests each; catalog-held exit 0 last
 
 ## Dependencies and parallel work
 

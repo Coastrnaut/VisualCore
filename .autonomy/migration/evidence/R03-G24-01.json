@@ -1,0 +1,128 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g24-01-domain-rules-normalized-action-cont/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G24-01.host-core.log",
+      "log_sha256": "81c1f5fc26961614382d1aa139e557590caed008af8e7b097f9145ea803ab821",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G24-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:14:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.catalog-held.log",
+      "log_sha256": "d8b1a503dc854db4fd359bde07fc25ca17fe696b7af4118abf4fc622e868af9a",
+      "name": "catalog-held"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T09:04:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.catalog.log",
+      "log_sha256": "8b52f4976184196c6f3f4dbf37a4974f8d4e5152e3fd5f5345746801925797a1",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry'",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:57:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.ci-mirror.log",
+      "log_sha256": "77569d53ed00a0fc51ee798dfd3d33644a3535c174a7806bd65c968e70ffa839",
+      "name": "ci-mirror"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:38:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.core-26.log",
+      "log_sha256": "0944c596f3788e2687dc626ccfb007de2b8a8ed35089b77a618a09d31bdffb6c",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:38:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.core-27.log",
+      "log_sha256": "85b2654659b202a7fdcdd0177b3627ffe52e1d983184b0e92396c2f23b8686f0",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:53:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.docs.log",
+      "log_sha256": "cb27ed8e9afe51eb5c56d83f29f90403a591e955a2fc43172fcfd33b49657de6",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:14:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.documented-api-r2.log",
+      "log_sha256": "d19d46115a2c1b28a817f09aaa333b622977743f7f4a1882836c29ae813b3003",
+      "name": "documented-api-r2"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:53:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.documented-api.log",
+      "log_sha256": "b3252d0f71a3dc62bb58cee92377ee4f7cefb1257e1b9f1cf9f550a705024d6e",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:52:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.host-core-2.log",
+      "log_sha256": "2ab58a4cc658752f6c88ab64ebe21d8bf90abaeb7ec804477a4dfc6663ccaefd",
+      "name": "host-core-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:14:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.host-core-r3.log",
+      "log_sha256": "db8b8752001459ed9ee3017b7e84d791710a8e18ee43086962b81cea6c6fc74a",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:58:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.script-tests-a.log",
+      "log_sha256": "f61e53a9509b0795d3749948a690aed82246b73aedb181812ec4734e22d34322",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T08:58:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.script-tests-b.log",
+      "log_sha256": "0472d6b7330b812ad9a8289a6bdd620006a869411eceac7b2abfe75be34ef277",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T09:04:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G24-01.script-tests-c.log",
+      "log_sha256": "d004732bb7e1ab754360fd5a989ce76d5d61fe38c884f8e341e157131fec1ac2",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "ca135ea210d05ff2a4b5cb49072d489adf6a58da",
+  "revision_number": 1,
+  "sealed": "2026-12-25T04:14:36+00:00"
+}
