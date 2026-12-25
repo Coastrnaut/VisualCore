@@ -9,6 +9,8 @@
 // `ColorVaultsField.judge` says `solved` (so never on a level marked `certifiedImpossible`). The rules carry no budget,
 // ticks, outcome, undo or redo: those belong to the play, and a move here is exactly a play turn. Integers only; no
 // clock, no random source.
+// R03-G16-02 T-R03G1602-002 (lead) adds the board rule `isBoard` in an extension (clarify Q4, research S3,
+// FR-R03G1602-007); the rules above are unchanged.
 import VisualCoreMath
 import VisualCoreSimulation
 
@@ -53,5 +55,20 @@ public struct ColorVaultsPuzzle: PuzzleRules {
     /// Deterministic; cost one judgement (at most 12 chambers and 21 wall pairs).
     public func isSolved(_ state: VaultSetting) -> Bool {
         ColorVaultsField.judge(level, state) == .solved
+    }
+}
+
+extension ColorVaultsPuzzle {
+    /// Whether `state` is a setting the player can hold (R03-G16-02 clarify Q4, research S3): exactly one shift per
+    /// chamber (the count equals `level.parents.count`), every shift 0 … 11, shift 0 for the outer vault (chamber 0)
+    /// and every pinned gate at its level shift. Unlike the field's lenient reading, a short or long setting is not a
+    /// board. The level's start setting and every setting ``apply(_:to:)`` reaches from it are boards.
+    ///
+    /// Cost: O(chambers + pinned). Deterministic; never traps.
+    public func isBoard(_ state: VaultSetting) -> Bool {
+        guard state.shifts.count == level.parents.count, state.shifts.first == 0 else { return false }
+        for shift in state.shifts where shift < 0 || shift >= ColorVaultsField.domainSize { return false }
+        for gate in level.pinned where state.shifts[gate] != level.shifts[gate] { return false }
+        return true
     }
 }
