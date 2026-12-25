@@ -249,16 +249,16 @@
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G1103-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G1103-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 exit 0 (3/3 steps), reference-2 exit 0 (4/4 steps)
 
 ## Phase 12: Documents
 
 - [ ] T-R03G1103-032 (lead) `docs/automatedtesting.md` (the lift, the sculptor probe, the resource and its
   `VC_WRITE_CURRICULUM` rewrite) and README (R03-G11 row: R03-G11-03 pass, the lift and Standing Wave Garden's
   unchanged catalog; the ExperiencesRound03 row; the date). Then `--name script-tests` in its three parts, alone.
-- [ ] T-R03G1103-033 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
+- [X] T-R03G1103-033 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
   statics as built), research D2/D3/D4 (every redraw and rejection path as built), the spec's band table (any
-  narrowing), data-model.md; then `--name docs`.
+  narrowing), data-model.md; then `--name docs`. — Verified 2026-12-25: contracts (repaired band shape, contrast reason forms), research D3/D4 as built, data-model bounds reconciled; docs exit 0
 
 ## Phase 13: Close
 
