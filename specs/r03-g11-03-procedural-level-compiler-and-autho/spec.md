@@ -159,8 +159,8 @@ they belong to R03-G11-04 and later. D3 resource caps do not arise.
   - The archived per-level seeds and "harmonic field config" indices name nothing in the committed rules; they are
     provenance only. Generation seeds come from the manifest seed through `SeedDerivation`.
   - **Rejected:** one generator seed per archived level (it would tie the catalog to 100 unrelated strings).
-- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal; exact names and shapes are
-  settled at clarify and plan.
+- Q: What is lifted into VisualCore? → A: Two game-free compiler steps, as a proposal; their shapes are
+  settled in the clarify session below.
   - The idea gate: given an idea's introduction band, whether every idea of a set is introduced in a band or earlier.
   - The twin search: given the settings of a space in order, a target and an outcome key per setting, the first
     setting other than the target whose key equals the target's (Standing Wave Garden's key is the height vector,
@@ -169,6 +169,66 @@ they belong to R03-G11-04 and later. D3 resource caps do not arise.
     keep their idea-gate copies in this feature (adoption is optional work admitted only by analyze).
   - **Rejected:** a generic compiler (each game's recipe, twin rule, repair and witness differ); a seventh copy of the
     idea gate or a second copy of the twin search in `SinewaveSculptorCore`.
+
+### Session 2026-12-25 (clarify; recommended option taken under the owner's delegation)
+
+Facts checked read-only at commit 738586ccc: `CurriculumAcceptance.accept(_:kind:summary:moves:slack:largestBudget:
+replays:)` and `CurriculumSolveSummary(kind:certified:unique:targetMatches:moveCount:hasContrast:)`;
+`CurriculumBandFiller` derives level seed `SeedDerivation.derive(seed, index:)` and one `SeededRandom` per attempt;
+Standing Wave Garden's private `firstTwin(_:target:heights:)` scans its height table in odometer order; the six
+`isTaught(_:band:)` copies are `for idea in ideas where introduction(of: idea) > band { return false }`;
+`SculptorWitness` has `target`, `moves`, `changedVariables`, `solutionCount`, `isUnique`, `work`, `contrast`
+(optional), `certificate` (optional `ProductRefutation`) and `contradictsFlag`; `SculptorSolverResult` is `solved`,
+`trivial` (with a witness), `unsolvable(work:certificate:)` or `undecided(work:)`; the play's control ids are
+`harmonic<i>.amplitude` and `harmonic<i>.phase`; `SinewaveSculptorLoop.variables` lists only adjustable dials.
+
+- Q: What exact shapes do the two lifted steps take? → A: Two generic static functions in one new file
+  `VisualCoreSimulation/CurriculumIdeas.swift`.
+  - `CurriculumIdeas.isTaught<Idea: Hashable>(_ ideas: Set<Idea>, band: Int, introduction: (Idea) -> Int) -> Bool`:
+    false at the first idea whose introduction exceeds `band`; true for the empty set. O(|ideas|).
+  - `CurriculumIdeas.firstTwin<Setting: Equatable, Key: Equatable>(_ settings: some Sequence<Setting>, target:
+    Setting, key: (Setting) -> Key) -> Setting?`: the key of the target is computed once; the first setting in order
+    other than the target with an equal key; nil when none. O(n) key calls.
+  - Standing Wave Garden's `isTaught` and `firstTwin` become one-line calls; its stored curriculum bytes and digest
+    are unchanged (a host test recompiles them). This game's key is the least cyclic renumbering of the 24 samples
+    (the lexicographically least of the 24 rotations of the sample list).
+  - **Rejected:** a protocol the idea enums adopt (six enums would change for one comparison); the twin search on
+    `CurriculumDraw` (it is not a draw); a key closure called again for the target per setting.
+- Q: How does the compiler call the shared acceptance with `SinewaveSculptorSolver`? → A: Through
+  `CurriculumAcceptance.accept` with the witness of `solved` (the kind `solved`), else the kind of the result and no
+  witness (`trivial`, `unsolvable`, `undecided`).
+  - The summary is `CurriculumSolveSummary(kind: .solved, certified: witness.certificate != nil, unique:
+    witness.isUnique, targetMatches: witness.target == hidden target, moveCount: witness.moveCount, hasContrast:
+    witness.contrast != nil)`; `largestBudget` 60; `replays` is `SinewaveSculptorReplay.verify(level, witness:)` on
+    the level rebudgeted to moves + slack. The solver runs from the drawn start with its `defaultBudget`
+    (4,000,000 nodes).
+  - The idea gate (`untaught`) and the duplicate check (`duplicate`) run after acceptance, as in the garden.
+  - **Rejected:** a second verdict beside the shared one; accepting a `trivial` witness.
+- Q: Where do the generation seeds come from? → A: The manifest seed is the archive's first-row seed
+  `621364d4137a` read as the UInt64 0x0000621364d4137a; per level and attempt the shared `CurriculumBandFiller`
+  derives `SeedDerivation.derive(seed, index:)` and its attempt seeds; nothing else draws randomness.
+  - The stored document records the seed as the canonical 16 lowercase hex digits (`CurriculumText.seedHex`).
+  - **Rejected:** a seed per archived row (clarification 5 above); the wall clock or the system random source.
+- Q: What is the stored JSON schema? → A: Schema 1 of the shared `CurriculumDocument`, encoded with
+  `CanonicalJSON.encoder` (sorted keys, no whitespace) plus one LF, resource name `SinewaveSculptorCurriculum`.
+  - Document keys: `digest`, `entries`, `id` ("sinewave-sculptor"), `rejections`, `schema`, `seed`.
+  - Entry keys: `authored`, `band`, `changedVariables`, `contrast` ({`move`: [control, direction], `reason`: the
+    judgement's `canonicalText`}; absent when nil), `idea` and `note` (absent when nil), `index`, `level` (the
+    level's canonical JSON object, so its fingerprint survives a round trip), `moveCount`, `moves` (rows [control,
+    direction], direction ±1, control `harmonic<i>.amplitude` or `harmonic<i>.phase`), `palette`, `solutionCount`,
+    `target` ({`amplitudes`, `phases`}), `tier`, `variety`, `work` and `world`.
+  - Decode order through `CurriculumDocument.decodeCatalog`: unreadable or no schema → `r3-g11.curriculum`
+    (resource); schema other than 1 → schema error with the value found; a missing field or a noncanonical seed →
+    resource; then each level re-validated, each witness verified, and the digest recomputed and compared.
+  - **Rejected:** a binary format; storing only seeds and regenerating on device (solver work at launch).
+- Q: Which input, camera, geometry, persistence and D3 choices arise in this data-only feature? → A: Only persistence
+  of the catalog and a D3 size cap.
+  - Input model, camera and gesture timing, geometry, normals and shading: none (R03-G11-04 and later).
+  - Persistence: the stored catalog above; player progress is not touched (later features).
+  - D3 caps: the resource stays under 1 MB and is decoded once per app run; the twin search enumerates at most
+    4,096 settings × 24 rotations of 24 samples per draft and the key 192 images per level, all at compile time in
+    the test target, never on device.
+  - **Rejected:** compiling or searching on device.
 
 ## Product meaning
 
@@ -412,7 +472,8 @@ levels or earlier ones, so a generated level uses an untaught idea only by a gen
 
 ### Input schema (proposal)
 
-- **Manifest:** `id` (lowercase slug), `seed` (UInt64), `bands` (5 entries), `authored` (10 recipes).
+- **Manifest:** `id` (lowercase slug, "sinewave-sculptor"), `seed` (UInt64; the standard manifest uses
+  0x0000621364d4137a), `bands` (5 entries), `authored` (10 recipes).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), harmonic counts, the frequency rule
   (positive only or both signs), dial counts, amplitude and phase list sizes, whether 0 is an allowed amplitude,
   windows, voids, window half-widths, allowed ideas, `moves` (a range within 1 … 32) and `slack` (0 … 10); the values
@@ -449,7 +510,8 @@ Impossible states, each refused or never produced:
 - **Authored level:** recipe, idea tag, note.
 - **Catalog:** id, entries, rejection totals, digest.
 - **Catalog entry:** index, band, world, tier, level, witness, contrast, idea, variety.
-- **Lifted steps (VisualCoreSimulation, proposal):** the idea gate and the twin search.
+- **Lifted steps (VisualCoreSimulation, proposal):** `CurriculumIdeas.isTaught(_:band:introduction:)` and
+  `CurriculumIdeas.firstTwin(_:target:key:)`.
 
 ## Success Criteria *(mandatory)*
 
@@ -529,8 +591,8 @@ beside, the private copies in Standing Wave Garden's compiler.
 
 ## Proposed files (not yet built)
 
-- `Packages/VisualCore/Sources/VisualCoreSimulation/`: the two lifted steps (new files or extensions of the committed
-  curriculum files, settled at plan), with their tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumIdeas.swift`: the two lifted steps, with their tests in
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests/CurriculumIdeasTests.swift`.
 - `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorCompiler.swift`: band shapes, the seeded
   generator, the twin exclusion, aimed voids, the uniqueness repair, the symmetry key and the acceptance call.
 - `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorCurriculum.swift`: the manifest and the catalog
