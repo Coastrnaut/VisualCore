@@ -130,8 +130,8 @@
   their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit=0; script-tests-a, -b and -c exit=0
 - [X] T-R03G1602-011 Docs: the Color Vaults solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning and the R03-G16 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: testing doc lesson, research §Tuning and the README R03-G16 row written; docs exit=0
-- [ ] T-R03G1602-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1602-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-25: /speckit-converge round 1 found no gap (nothing appended); catalog exit=0
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G16 is scheduled in the D1 → D3 campaign after the round lock.
