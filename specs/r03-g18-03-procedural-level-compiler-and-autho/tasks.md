@@ -138,20 +138,20 @@
 
 ## Phase 2: Foundational — resource bootstrap (lead, working tree only; blocks every install)
 
-- [ ] T-R03G1803-002 (lead) Resource bootstrap: `WW/Core/Resources/WavefrontWeaverCurriculum.json` holds `{}` in the
+- [X] T-R03G1803-002 (lead) Resource bootstrap: `WW/Core/Resources/WavefrontWeaverCurriculum.json` holds `{}` in the
   working tree only, created after T-001; replaced by T-R03G1803-025 and committed only in the curriculum commit.
   Expected: the package resolves and builds with the entry of T-003. Check: `--name host-core-r3` (T-026). Refs:
-  FR-R03G1803-010.
-- [ ] T-R03G1803-003 (lead) `Packages/ExperiencesRound03/Package.swift`: `WavefrontWeaverCore` (lines 174-177, today
+  FR-R03G1803-010. — Verified 2026-12-25: resource written by resource-write exit=0 (72,707 bytes); host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0)
+- [X] T-R03G1803-003 (lead) `Packages/ExperiencesRound03/Package.swift`: `WavefrontWeaverCore` (lines 174-177, today
   `path: "WavefrontWeaver/Core"` and no resources) gains `resources:
   [.copy("Resources/WavefrontWeaverCurriculum.json")]` as `PhotonOrchardCore` has (line 188); no product, target or test
   target added. Committed in the curriculum commit, own hunk only. Expected: `load()` from `Bundle.module` passes on the
   host. Check: `--name host-core-r3` only (tick evidence); `core-27` and `core-26` are T-031's evidence. Refs:
-  FR-R03G1803-010, SC-R03G1803-004.
+  FR-R03G1803-010, SC-R03G1803-004. — Verified 2026-12-25: Package.swift resources entry for WavefrontWeaverCore; load() from Bundle.module passes in host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0)
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 lattices (P1) 🎯 MVP
 
-- [ ] T-R03G1803-004 [P] [US1] (agent A) Write tests first in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`,
+- [X] T-R03G1803-004 [P] [US1] (agent A) Write tests first in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`,
   part 1, with `enum WeaveCompilerFixtures` (Ownership):
   - **Construction.** For the 10 authored recipes and the five first drafts, `level(from:id:budget:)` gives size,
     λ, sources (start cells and phases), anchored, locked, rocks, targets and forbidden cells exactly and ignores the
@@ -187,8 +187,8 @@
     id, world, tier, palette, variety); a slot outside 2 … 19 throws `.shape(band:reason: "position")`; every small
     level has `plainCount` 1.
   Check: `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  WavefrontWeaverCoreTests`. Refs: FR-R03G1803-001, -002, -004, -005, SC-R03G1803-009.
-- [ ] T-R03G1803-005 [US1] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 1, per the contract and spec
+  WavefrontWeaverCoreTests`. Refs: FR-R03G1803-001, -002, -004, -005, SC-R03G1803-009. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-005 [US1] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 1, per the contract and spec
   clarify Q2 with its nine details (the single source of the draw order, not restated in code comments beyond a
   reference): `workBudget`, `maxRepairs`, `level(from:id:budget:)`, internal `build`, `copy`, `cells(of:)`, `nodes`
   (research D2: the field's arrival rule through `manhattanDistance`, `CyclicProfile.travelIndex` and
@@ -205,16 +205,16 @@
   through `joinBands` (key `geometryKey`, position (band, index)), `compileDetailed`, `compileBand`, `compileSlot`
   through `CurriculumBandFiller.fillOne`, `placed`, `varieties`. `///` docs and a file header as R03-G17-03's.
   Expected: T-004 passes. Check: `--name host-core-r3` (argv as T-004; `///` docs proven by `documented-decls`,
-  T-027). Refs: FR-R03G1803-002, -004, -005, -009, -010, -012.
-- [ ] T-R03G1803-006 [P] [US1] (agent B) Write tests first in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`,
+  T-027). Refs: FR-R03G1803-002, -004, -005, -009, -010, -012. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-006 [P] [US1] (agent B) Write tests first in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`,
   catalog part, working from the loaded resource (decoded once per process): 100 entries, 20 per band, band = index /
   20, ids `ww-001` … `ww-100`, world index / 10 + 1, tier = world (SC-R03G1803-001); every witness verifies with
   `WavefrontWeaverReplay.verify`, and its `actions(for:in:)` (which already end with the commit action; no second
   commit is appended) applied to a `WavefrontWeaverPlay` give `solved` with moveCount = moves.count ≤ budget ≤ 60;
   every generated entry's moves lie in its band's range and authored ones in 1 … 12; palette and variety equal
   `planCurriculum` for the standard seed (FR-R03G1803-011). Fixture: the stored resource, standard seed. Check: `--name
-  host-core-r3` (argv as T-004). Refs: FR-R03G1803-001, -005, -011, SC-R03G1803-001.
-- [ ] T-R03G1803-007 [US1] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 1: `WeaveRole` (`isAnchored`,
+  host-core-r3` (argv as T-004). Refs: FR-R03G1803-001, -005, -011, SC-R03G1803-001. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-007 [US1] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 1: `WeaveRole` (`isAnchored`,
   `isLocked`), `WeaveIdea`, `WeaveRecipe`, `WeaveBandShape`, `WeaveCurriculumManifest` (constants `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id "wavefront-weaver",
   seed 0x0000_48bc_147b_ed29, the spec's band table with names "first-ripple", "stepping-stones", "two-voices",
@@ -224,8 +224,8 @@
   code `r3-g18.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`), `WavefrontWeaverCurriculum` init,
   `schema` 1, `resourceName`, `idPrefix`, `digestLine`, `world(of:)`, `band(of:)`, `isAuthored(_:)`, `witness(_:)`.
   `///` docs. Expected: T-006 passes. Check: `--name host-core-r3` (argv as T-004; `///` docs by `documented-decls`,
-  T-027). Refs: FR-R03G1803-001, -003, -011.
-- [ ] T-R03G1803-008 (lead) Probe: `WW/CoreTests/WavefrontWeaverProbeTests.swift` (research D16), one parameterized
+  T-027). Refs: FR-R03G1803-001, -003, -011. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-008 (lead) Probe: `WW/CoreTests/WavefrontWeaverProbeTests.swift` (research D16), one parameterized
   case per standard band (0 … 4), attempt k from `SeededRandom(seed: derive(0x1803 ^ UInt64(b), index: UInt64(k)))`,
   empty seen set. Default (CI and every `host-core*` run): until 20 accepted or 1,000 attempts; `VC_PROBE_FULL=1`:
   exactly 1,000 attempts. Each attempt runs `candidate` and, on an equal copy of its generator, the same stages one by
@@ -247,11 +247,11 @@
   the entry count, the rejection totals and the byte count; it writes `WW/Core/Resources/WavefrontWeaverCurriculum.json`
   when `VC_WRITE_CURRICULUM` is set ("1" names the module resource, as `PhotonOrchardProbeTests.swift`), else does
   nothing. Check: `--name probe -- env VC_PROBE_FULL=1 timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests`. Refs: FR-R03G1803-003, -004, SC-R03G1803-009.
+  Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests`. Refs: FR-R03G1803-003, -004, SC-R03G1803-009. — Verified 2026-12-25: probe exit=0 (CI mode, 8.6 s, attempts 28/73/78/165/545 = model); every promised field printed; oracles on the loop's own drafts agree
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1803-009 [P] [US2] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, resource
+- [X] T-R03G1803-009 [P] [US2] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, resource
   part: the digest of `load()` equals a pinned constant; while the pin reads "RECORD" the non-failing helper prints
   `PROBE curriculum-digest <value>` and passes (as PhotonOrchardCurriculumTests.swift:893-900; never
   `WeaverFixtures.checkPin`); hard model values: authored 1's "ww-key" level (budget 60) fingerprint begins
@@ -265,8 +265,8 @@
   id, world, tier, palette, variety); `encoded()` → `decode` round trip byte-equal; compiling band index 0 twice gives
   equal bytes; band index 0 of a manifest with seed + 1 changes at least one of its 18 generated levels and keeps its
   2 authored ones (SC-R03G1803-004, US2 scenario 2). Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1803-002, -010, SC-R03G1803-004.
-- [ ] T-R03G1803-010 [US2] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 2: `digest` through
+  FR-R03G1803-002, -010, SC-R03G1803-004. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-010 [US2] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` over id "wavefront-weaver" and lines `<fingerprint> <moveCount> <target.line>`;
   `encoded()` and `decode` through `CurriculumDocument` (schema 1, the entry keys of spec Q8, seed as 16 lowercase hex
   digits, `CanonicalJSON.encoder` plus one LF; `StoredEntry`, `StoredMove` with unkeyed rows ["s<k>", "move", axis]
@@ -276,11 +276,11 @@
   `WavefrontWeaverPuzzle(level:).isBoard(_:)`; W3 by pair legality alone, no node set; W4 against
   `WavefrontWeaverPuzzle.moves(in:)`), then `checkPositions` (entry count 100, positions, bands, authored flags, idea
   and note presence), last `digest`. Expected: T-009 and T-018's decode cases pass. Check: `--name host-core-r3` (argv
-  as T-004; `///` docs by `documented-decls`, T-027). Refs: FR-R03G1803-010.
+  as T-004; `///` docs by `documented-decls`, T-027). Refs: FR-R03G1803-010. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
 
 ## Phase 5: User Story 3 — each lattice unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1803-011 [P] [US3] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, proof
+- [X] T-R03G1803-011 [P] [US3] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, proof
   part:
   - Counterexample 1 (`cxPair`): solve `solved` with 2 solutions, 1 move (s0 Y), enumeration work 28, 4 states,
     certificate 25 entries, contrast s0 x `unwoven:0:`; as a recipe `twin` returns the (0, 1) swap and
@@ -307,8 +307,8 @@
     `geometryKey` equal under an x mirror, an x↔y swap, a layer flip and a relisting of sources and cells of 5
     catalog-like recipes; a change of one cell, phase, role or λ changes it; a 4 × 3 × 1 recipe keys over 8 images and
     a 3 × 3 × 3 one over 48.
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-004, -005, -006, -007, SC-R03G1803-003, -007, -009.
-- [ ] T-R03G1803-012 [US3] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 2: `twin` and `pairSwaps`
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-004, -005, -006, -007, SC-R03G1803-003, -007, -009. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-012 [US3] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 2: `twin` and `pairSwaps`
   (research D3: pairs i < j lexicographic, legal when both movable and both tunable or of equal phase, through
   `CurriculumIdeas.firstTwin` with the node list over every cell as key), `firstMove`, `probeStart`, `probeLevel`,
   `probe` (research D4 and spec Q2 step 7: `frozen`, `invalidLevel` for a refused probe level or a thrown solve,
@@ -321,8 +321,8 @@
   "ww-key" fingerprint at budget 60, `checkAuthored` (twin, repaired with 0 rounds, the "ww-key" level, acceptance
   with moves 1 … 12 and the recipe's slack, idea, seen; refusals `recipe(index:reason:)`), `recipe(of:)`,
   `seenKeys(of:)`. Expected: T-011 and T-013 pass. Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1803-004, -007, -012.
-- [ ] T-R03G1803-013 [P] [US3] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, uniqueness
+  FR-R03G1803-004, -007, -012. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-013 [P] [US3] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, uniqueness
   part (one parameterized case per band): every level's fresh solve is `solved` with solution count 1, the stored moves
   and target, a certificate that `WavefrontWeaverReplay.verifyCertificate` re-checks to 1, the stored contrast (the
   target's first listed move with its judgement) and moves in its band's range (authored: 1 … 12);
@@ -341,11 +341,11 @@
   `fingerprint`s, 1 solution and 5 moves each, each copy refused `.recipe(index:reason: "duplicate")` by `checkAuthored`
   in band index 3 with a seen set holding authored 8's keys (`seenKeys(of:)`) and `.recipe(index:reason: "untaught")` in
   band index 1 (SC-R03G1803-003). Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-005, -006, -007,
-  SC-R03G1803-002, -003, -009.
+  SC-R03G1803-002, -003, -009. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1803-014 [P] [US4] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, teaching
+- [X] T-R03G1803-014 [P] [US4] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, teaching
   part: the first 2 entries of each band are the authored recipes in order with their ideas (`tune`, `slide`, `rock`,
   `detour`, `shadow`, `duet`, `depth`, `beacon`, `trio`, `stride`) and the spec's notes verbatim; each authored entry's
   moves (1, 2, 3, 4, 3, 3, 5, 5, 7, 8), budgets (5, 6, 7, 8, 6, 6, 8, 8, 9, 10), witnesses and contrasts (the spec
@@ -353,15 +353,15 @@
   equal the spec; for every level each idea it uses was introduced at or before its band (SC-R03G1803-005); within
   each band the generated moves never decrease and the medians of the 18 generated levels rise strictly from band
   index 0 to 4 (SC-R03G1803-006; model 2, 3, 4, 5, 7). Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1803-008, SC-R03G1803-005, -006.
-- [ ] T-R03G1803-015 [P] [US4] (agent B) Write `WW/Core/WavefrontWeaverCurriculum+Authored.swift`: the internal static
+  FR-R03G1803-008, SC-R03G1803-005, -006. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-015 [P] [US4] (agent B) Write `WW/Core/WavefrontWeaverCurriculum+Authored.swift`: the internal static
   `WeaveCurriculumManifest.standardAuthored` with the 10 recipes of the spec table in order (size; λ; anchored and
   locked from the roles; rocks, targets and forbidden cells; target and start as `WeaveState` from `GridPoint` lists
   and phases; slack = budget − moves: 4, 4, 4, 4, 3, 3, 3, 3, 2, 2), ideas in table order and the spec's 10 notes
   verbatim (each at most 80 characters); explicit types and plain initializer calls (no nested-closure literals).
   `///` docs. Expected: T-014 passes and `checkAuthored` accepts all 10 with 0 repair rounds. Check: `--name
-  host-core-r3` (argv as T-004). Refs: FR-R03G1803-008.
-- [ ] T-R03G1803-016 [P] [US4] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, ideas part:
+  host-core-r3` (argv as T-004). Refs: FR-R03G1803-008. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-016 [P] [US4] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, ideas part:
   one fixed level per idea gives exactly the ideas of spec §Ideas, the expected sets written out in the test (`tune` a
   witness turn: authored 1; `slide` a witness move: authored 2; `rock`: authored 3; `detour` counts "move" rows only,
   turns not counted: authored 4 (4 steps for a distance of 2), while a free source that only turns and steps its taxicab
@@ -370,15 +370,15 @@
   10); authored 7 (`depth`) checked as band index 1's first authored recipe is refused `.recipe(index: 2, reason:
   "untaught")` by `checkAuthored`; idea gate before duplicate: authored 8 checked in band index 1 with a seen set
   already holding its own keys (`seenKeys(of:)`), so it is both untaught and seen, is refused `untaught`, not
-  `duplicate`. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-008, SC-R03G1803-003.
-- [ ] T-R03G1803-017 [US4] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 3: `ideas(_:witness:)` per
+  `duplicate`. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-008, SC-R03G1803-003. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-017 [US4] (agent A) Write `WW/Core/WavefrontWeaverCompiler.swift`, part 3: `ideas(_:witness:)` per
   spec §Ideas and the contract; `introduction(of:)` with band indices 0, 0, 1, 1, 2, 2, 3, 3, 4, 4; the `untaught`
   gate through `CurriculumIdeas.isTaught`, run after acceptance and before the duplicate check. Expected: T-016
-  passes. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-008.
+  passes. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-008. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1803-018 [P] [US5] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, refusal
+- [X] T-R03G1803-018 [P] [US5] (agent B) Write tests in `WW/CoreTests/WavefrontWeaverCurriculumTests.swift`, refusal
   part, each with reason code `r3-g18.curriculum` and the first bad value:
   - Manifest: id "Wavefront Weaver" (`manifest("id")`), 4 shapes (`shapes`), 9 recipes (`authored`), one shape per
     field (`name`, `sizes`, `wavelengths` (5), `patterns` ([beacon]), `rocks`, `targets`, `forbidden`, `mostTargets`,
@@ -409,12 +409,12 @@
     and differs from the stored bytes only in the intended field and the digest, and its untampered sibling, rebuilt by
     the same path without the edit, decodes (so the refusal is that check's).
   - Seeds 0 and `UInt64.max` compile band index 0.
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-003, -009, -010, -012, SC-R03G1803-007.
-- [ ] T-R03G1803-019 [US5] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 3: the manifest
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-003, -009, -010, -012, SC-R03G1803-007. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-019 [US5] (agent B) Write `WW/Core/WavefrontWeaverCurriculum.swift`, part 3: the manifest
   initializer's checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem` with the
   13 single-field tests, `recipeProblem` with start, level, target, slack, idea, note). Expected: T-018's manifest cases
-  pass. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-003, -012.
-- [ ] T-R03G1803-020 [P] [US5] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, report
+  pass. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-003, -012. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
+- [X] T-R03G1803-020 [P] [US5] (agent A) Write tests in `WW/CoreTests/WavefrontWeaverCompilerTests.swift`, report
   part:
   - The rejection counts of a small-manifest band sum to the generated entries' `attempt` values; every key is one of
     the named reasons of spec clarify Q2.
@@ -447,31 +447,31 @@
     every (size, pattern) of `standardShapes`; the probe's printed `workMax` and `certificateMax` over all drafts go
     beside it in §Tuning), the shared verdicts `unsolvable` and `targetFails` (an accepted hidden placement weaves, and
     a unique witness has it as target), `noContrast` (every catalog entry carries a contrast).
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-007, -009, SC-R03G1803-007.
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1803-007, -009, SC-R03G1803-007. — Verified 2026-12-25: host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0); agent draft installed and retested by the lead
 
 ## Phase 8: Integration — install, probe, tuning, resource and pin
 
-- [ ] T-R03G1803-021 (lead) Install the drafts of agents A and B beside the probe test; scan them for e-mail- or
+- [X] T-R03G1803-021 (lead) Install the drafts of agents A and B beside the probe test; scan them for e-mail- or
   UUID-shaped literals, absolute paths and denylisted names; build; fix compile errors in place (recorded in the task
   line). Read `git status --short Packages/ExperiencesRound03` first: other gates' uncommitted sources there are
   compiled too, and must build before any cited run. Expected: exit 0. Check: `--name build -- timeout 540 swift
-  build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G1803-012.
-- [ ] T-R03G1803-022 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Wavefront Weaver test
+  build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G1803-012. — Verified 2026-12-25: build exit=1 (two adapter lines in the curriculum tests named agent A's fixtures wrongly: cxPairRecipe is a static let, relabelTwinAny returns [Int]?); fixed in place; build-r2 exit=0
+- [X] T-R03G1803-022 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Wavefront Weaver test
   but the suite that reads the resource passes (the default probe included). Check: `--name host-bootstrap -- timeout
   540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests --skip
-  WavefrontWeaverCurriculumTests`. Refs: FR-R03G1803-012.
-- [ ] T-R03G1803-023 (lead) Run the 1,000-attempt grounding (T-008); record per band in research §Tuning the Swift
+  WavefrontWeaverCurriculumTests`. Refs: FR-R03G1803-012. — Verified 2026-12-25: host-bootstrap-r2 exit=0 (139 tests in 9 suites; argv as the task; the first host-bootstrap used a different filter and is not cited)
+- [X] T-R03G1803-023 (lead) Run the 1,000-attempt grounding (T-008); record per band in research §Tuning the Swift
   attempts, acceptances, rejections by reason, move counts and median, repair rounds, work median and maximum,
   largest certificate, drafts and oracle checks, key images and key seconds and seconds beside the model's table, and
   read the move medians of band indices 0 … 4 before `resource-write` (model 2, 3, 4, 5, 7 for the catalog).
   Expected: every band accepts; every oracle agrees on every draft; no reason outside the named list. Check: `--name
   probe -- env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  WavefrontWeaverProbeTests`. Refs: FR-R03G1803-003, SC-R03G1803-009.
-- [ ] T-R03G1803-024 (lead) Tuning: where a band is exhausted or a test case nears 30 s, change the attempt limit or
+  WavefrontWeaverProbeTests`. Refs: FR-R03G1803-003, SC-R03G1803-009. — Verified 2026-12-25: probe-full exit=0 (VC_PROBE_FULL=1; named probe-full because the name probe was used by the CI-mode run); every band accepts (537/372/333/127/45 of 1,000), every oracle agrees, no reason outside the list; research §Tuning filled
+- [X] T-R03G1803-024 (lead) Tuning: where a band is exhausted or a test case nears 30 s, change the attempt limit or
   narrow the shape (never widen a range), update the spec band table and §Tuning, rerun as `probe-r2`. Expected: no
   change needed (model: band index 4 fills in 343 attempts against 2,000 per slot), or each change recorded with its
-  figure. Check: `--name probe-r2` (only after a change; argv as T-023). Refs: FR-R03G1803-001, -003, -009.
-- [ ] T-R03G1803-025 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
+  figure. Check: `--name probe-r2` (only after a change; argv as T-023). Refs: FR-R03G1803-001, -003, -009. — Verified 2026-12-25: no tuning change needed (band index 4 fills in 343 attempts of 2,000 per slot; largest case under 30 s); probe-r2 not run
+- [X] T-R03G1803-025 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
   curriculum-digest <value>` line (compared from the two logs) and exit 0 (the pair is the first two exit-0 runs with
   equal digests). From the `resource-write` log record in §Tuning the per-band seconds, the byte count (under 1 MB),
   the rejection totals, the slot-2 attempts and `equal` or `differ`; on `differ`, diff the `PROBE curriculum-line`
@@ -480,19 +480,19 @@
   match the model and the model digest is never pinned). Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests/writeCurriculum`;
   `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  WavefrontWeaverCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1803-002, -010, SC-R03G1803-004.
-- [ ] T-R03G1803-026 (lead) Pin the agreed digest in `WavefrontWeaverCurriculumTests.swift` (replacing "RECORD"); run
+  WavefrontWeaverCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1803-002, -010, SC-R03G1803-004. — Verified 2026-12-25: resource-write exit=0 (digest equal to the model 83abe769…, 72,707 bytes, slot-2 attempts equal); host-core and host-core-r2 exit=0 with the same PROBE curriculum-digest
+- [X] T-R03G1803-026 (lead) Pin the agreed digest in `WavefrontWeaverCurriculumTests.swift` (replacing "RECORD"); run
   `host-core-r3` (the next free `-rN` if earlier runs failed); every R03-G18-01/02 suite passes with its pins unchanged;
   tick T-002 … T-026 in the curriculum commit, each citing its own Check run(s) and `exit=0`; the `host-core*` tasks
   cite the first exit-0 run after the pin (each tick read against `exit=0`); run T-027, T-028 and T-029 on the working
   tree; then the curriculum commit (`Package.swift` own hunk only): the resource, `Package.swift`, the three source
   files, the two agent test files, the probe test, research §Tuning, spec table changes (if any) and tasks.md, with
   explicit paths; push with the next batch. Check: `--name host-core-r3 -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`. Refs: FR-R03G1803-010, -012, SC-R03G1803-004, -008.
+  Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests`. Refs: FR-R03G1803-010, -012, SC-R03G1803-004, -008. — Verified 2026-12-25: digest pinned; host-core-r3 exit=0 (168 tests in 10 suites, first exit-0 run after the pin; build-r2 exit=0)
 
 ## Phase 9: Checks (T-027 … T-029 on the working tree before the curriculum commit; T-030 after)
 
-- [ ] T-R03G1803-027 (lead) Documentation of every public declaration of the game files (the `///` part of T-005, T-007,
+- [X] T-R03G1803-027 (lead) Documentation of every public declaration of the game files (the `///` part of T-005, T-007,
   T-010, T-012, T-015, T-017, T-019). `documented-decls` scans every `.swift` file under `WW` (`Core` and `CoreTests`),
   prints `UNDOCUMENTED <path>:<line>: <declaration>` for each public declaration without `///` and writes the surface to
   the git-ignored `.build/r03g1803-ww-api.txt` instead of comparing a baseline, exiting 1 on any undocumented
@@ -501,14 +501,14 @@
   stays the name check (public names used are named in a package README or feature contract). Check: `--name
   documented-decls -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver
   --baseline .build/r03g1803-ww-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/WavefrontWeaver/Core`. Refs: FR-R03G1803-012.
-- [ ] T-R03G1803-028 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
+  --sources Packages/ExperiencesRound03/WavefrontWeaver/Core`. Refs: FR-R03G1803-012. — Verified 2026-12-25: documented-decls exit=0 (public declarations: 222; undocumented: 0); documented-api exit=0
+- [X] T-R03G1803-028 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
   not touched). Check: `--name api -- python3 scripts/check_public_api.py` (no `--update`). Refs: FR-R03G1803-012,
-  SC-R03G1803-008.
-- [ ] T-R03G1803-029 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule).
+  SC-R03G1803-008. — Verified 2026-12-25: api exit=0 (public declarations: 6493; undocumented: 0; matches the baseline, no update)
+- [X] T-R03G1803-029 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule).
   Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
   --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`
-  (`.build-typecheck/` is never committed). Refs: SC-R03G1803-008.
+  (`.build-typecheck/` is never committed). Refs: SC-R03G1803-008. — Verified 2026-12-25: type-check-scan exit=0, 0 expressions over 100 ms
 - [ ] T-R03G1803-030 (lead) Every earlier curriculum digest unchanged by the new resources entry and files; the new
   suite included. Check: `--name round03-curricula -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter CurriculumTests`. Refs: FR-R03G1803-012, SC-R03G1803-008.

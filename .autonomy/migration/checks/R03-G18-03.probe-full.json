@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_PROBE_FULL=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "WavefrontWeaverProbeTests"
+  ],
+  "command": "env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests",
+  "elapsed_seconds": 32.122,
+  "exit_code": 0,
+  "finished": "2026-12-25T23:28:31+00:00",
+  "gate": "R03-G18-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-03.probe-full.log",
+  "log_sha256": "6c2a3a1cf766a0785e3b07373f92517a086ce941c275c559bdb1d8f6681a805c",
+  "name": "probe-full",
+  "started": "2026-12-25T23:27:59+00:00",
+  "timed_out": false
+}

@@ -256,11 +256,30 @@ attempt draws; band 2 outOfBand (12, 16); band 3 ambiguous (12, 12); band 4 ambi
 
 ## Tuning
 
-To be filled after implement from the `probe`, `resource-write` and `host-core*` runs: per band the Swift attempts,
-acceptances, rejections by reason, move range and median, repair rounds, work median and maximum, largest
-certificate, drafts checked (pair rule, node helper, first move) and seconds, beside the model's figures (1,000-attempt
-grounding and the until-20 CI mode); the full compile's seconds, entry count, byte count and digest; whether the Swift
-digest equals the model's 83abe769… (and, if not, the first differing line and its traced cause); the slot-2 attempts
-and generated medians; host suite times per suite (`WavefrontWeaverCompilerTests`, `WavefrontWeaverCurriculumTests`,
-`WavefrontWeaverProbeTests`) and the largest case; any change to the standard manifest's attempt limits (shapes are
-never widened).
+Filled at implement (2026-12-25) from the checks `probe` (CI mode), `probe-full` (`VC_PROBE_FULL=1`, the
+1,000-attempt grounding of T-R03G1803-023), `resource-write`, `host-core`, `host-core-r2` and `host-core-r3`.
+
+1,000-attempt grounding (`probe-full`, exit 0, 18.6 s for both probe tests); every oracle agreed on every draft:
+
+| Band index | Shape | Accepted / 1,000 | Rejections | Moves (median) | Repairs max | Work median / max | Cert. max | Key images | Seconds |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | first-ripple | 537 | ambiguous 271, outOfBand 192 | 1–2 (1.0) | 3 | 17 / 231 | 192 | 7,024 | 2.47 |
+| 1 | stepping-stones | 372 | ambiguous 428, outOfBand 120, walk 57, invalidLevel 18, frozen 5 | 2–4 (3.0) | 3 | 26 / 273 | 192 | 4,680 | 3.08 |
+| 2 | two-voices | 333 | ambiguous 387, outOfBand 213, twin 35, invalidLevel 20, walk 11, frozen 1 | 3–5 (3.0) | 3 | 52 / 178 | 76 | 3,944 | 1.89 |
+| 3 | deep-water | 127 | outOfBand 543, ambiguous 270, twin 38, invalidLevel 21, walk 1 | 5–7 (5.0) | 5 | 165 / 1,067 | 280 | 3,008 | 3.94 |
+| 4 | full-chorus | 45 | ambiguous 623, outOfBand 283, twin 48, invalidLevel 1 | 7–10 (7.0) | 3 | 1,175 / 2,962 | 180 | 720 | 8.27 |
+
+Drafts checked per band (pair rule on all 1,000; first move 1,000, 995, 964, 962, 952 with 0, 5, 1, 0, 0 drafts
+without a first move; woven after repair 729, 567, 577, 692, 329; walk on every accepted level). The CI mode (`probe`,
+8.6 s) stops at 20 accepted after 28, 73, 78, 165 and 545 attempts, equal to the model.
+
+Full compile (`resource-write`, exit 0): 2.89 s (band indices 0 … 4: 0.05, 0.09, 0.07, 0.31, 2.30 s), 100 entries,
+72,707 bytes; attempts 41, 49, 64, 105, 343; rejection totals ambiguous 290, outOfBand 198, twin 18, walk 5,
+invalidLevel 1; slot-2 attempts [0 1 3 4 3]. The Swift digest
+83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842 equals the model's (`equal`), as do ww-003's start and
+ww-082's line end, so no draw-order finding arose for D13. `host-core` and `host-core-r2` printed the same digest; it
+is pinned and `host-core-r3` passed (168 tests in 10 suites, 12.6 s).
+
+Host suite times (`host-core-r3`): WavefrontWeaverProbeTests 12.6 s (cumulative clock of the parallel run),
+WavefrontWeaverCurriculumTests 7.3 s, WavefrontWeaverCompilerTests 4.2 s; every case under 30 s. No attempt limit
+or shape changed, so `probe-r2` was not needed (T-R03G1803-024).
