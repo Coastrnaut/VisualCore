@@ -56,7 +56,9 @@ public enum PuzzleShortestPath {
     /// - Returns: `found`, `exhausted` or `unfinished`.
     /// - Throws: `.budget(budget)` when `budget` < 1, before any work and without calling `isGoal`.
     /// - Complexity: O(explored · (branching + state hashing)) plus the cost of `moves(in:)`, `apply` and `isGoal`;
-    ///   memory one entry per discovered state (the state, its index, its parent and its move), plus the move list.
+    ///   memory per discovered state: the state once, a 4-byte parent index, a 4-byte move index, its 8-byte hash
+    ///   and two to four 4-byte slots (an open-addressing table of indexes into the state list, at most half full),
+    ///   plus the move list. The moves of the found path are read back from `moves(in:)` of each parent.
     ///   Deterministic, as ``PuzzleRules`` are pure, provided `isGoal` is.
     public static func search<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, budget: Int,
                                                   isGoal: (Rules.State) -> Bool)
@@ -64,25 +66,29 @@ public enum PuzzleShortestPath {
         guard budget >= 1 else { throw .budget(budget) }
         if isGoal(start) { return .found(moves: [], target: start, explored: 1) }
         var states: [Rules.State] = [start]
-        var index: [Rules.State: Int] = [start: 0]
-        var parents: [Int] = [-1]
-        var arrivals: [Rules.Move?] = [nil]
+        var table: StateTable = StateTable()
+        table.insert(index: 0, hash: start.hashValue)
+        var parents: [Int32] = [-1]
+        var arrivals: [Int32] = [-1]
         var head: Int = 0
         while head < states.count {
             let current: Rules.State = states[head]
             let currentIndex: Int = head
             head += 1
-            for move in rules.moves(in: current) {
+            let moves: [Rules.Move] = rules.moves(in: current)
+            for (moveIndex, move) in moves.enumerated() {
                 guard let next: Rules.State = rules.apply(move, to: current) else { continue }
-                if index[next] != nil { continue }
+                let hash: Int = next.hashValue
+                if table.contains(hash: hash, where: { states[$0] == next }) { continue }
                 if states.count == budget { return .unfinished(explored: budget) }
                 let nextIndex: Int = states.count
                 states.append(next)
-                index[next] = nextIndex
-                parents.append(currentIndex)
-                arrivals.append(move)
+                table.insert(index: nextIndex, hash: hash)
+                parents.append(Int32(truncatingIfNeeded: currentIndex))
+                arrivals.append(Int32(truncatingIfNeeded: moveIndex))
                 if isGoal(next) {
-                    return .found(moves: movePath(to: nextIndex, parents: parents, arrivals: arrivals),
+                    return .found(moves: movePath(rules, to: nextIndex, states: states, parents: parents,
+                                                  arrivals: arrivals),
                                   target: next, explored: states.count)
                 }
             }
@@ -90,15 +96,61 @@ public enum PuzzleShortestPath {
         return .exhausted(explored: states.count)
     }
 
-    /// The moves from the start (index 0) to the state at `target`, read back along the parent chain and reversed
-    /// into play order. O(path length).
-    private static func movePath<Move>(to target: Int, parents: [Int], arrivals: [Move?]) -> [Move] {
-        var reversed: [Move] = []
+    /// The moves from the start (index 0) to the state at `target`, read back along the parent chain (each move
+    /// re-listed by `moves(in:)` of its parent and picked by its index) and reversed into play order.
+    /// O(path length · the cost of `moves(in:)`).
+    private static func movePath<Rules: PuzzleRules>(_ rules: Rules, to target: Int, states: [Rules.State],
+                                                     parents: [Int32], arrivals: [Int32]) -> [Rules.Move] {
+        var reversed: [Rules.Move] = []
         var cursor: Int = target
         while cursor > 0 {
-            if let move: Move = arrivals[cursor] { reversed.append(move) }
-            cursor = parents[cursor]
+            let parent: Int = Int(parents[cursor])
+            reversed.append(rules.moves(in: states[parent])[Int(arrivals[cursor])])
+            cursor = parent
         }
         return Array(reversed.reversed())
+    }
+
+    /// The visited set of the search: an open-addressing table (linear probing) of indexes into the state list,
+    /// keyed by the states' hash values, kept at most half full and doubled when it would pass that. Equality is
+    /// decided by the caller's closure on the stored state, so a hash collision never merges two states.
+    /// Memory 4 bytes per slot and 8 per stored hash. Deterministic in its answers: Swift's per-process hash seed
+    /// changes only the slot order, never which states are found or their discovery order.
+    private struct StateTable {
+        private var slots: [Int32] = Array(repeating: -1, count: 16)
+        private var hashes: [Int] = []
+        private var count: Int = 0
+
+        /// Whether a stored state with this hash satisfies `matches` (the caller compares the stored state).
+        func contains(hash: Int, where matches: (Int) -> Bool) -> Bool {
+            let mask: Int = slots.count - 1
+            var slot: Int = hash & mask
+            while true {
+                let stored: Int32 = slots[slot]
+                if stored < 0 { return false }
+                if hashes[Int(stored)] == hash && matches(Int(stored)) { return true }
+                slot = (slot + 1) & mask
+            }
+        }
+
+        /// Stores the state index `index` (the next index, in order) under `hash`, doubling the table first when it
+        /// would be more than half full.
+        mutating func insert(index: Int, hash: Int) {
+            hashes.append(hash)
+            count += 1
+            if count * 2 > slots.count { grow() } else { place(index: index, hash: hash) }
+        }
+
+        private mutating func place(index: Int, hash: Int) {
+            let mask: Int = slots.count - 1
+            var slot: Int = hash & mask
+            while slots[slot] >= 0 { slot = (slot + 1) & mask }
+            slots[slot] = Int32(truncatingIfNeeded: index)
+        }
+
+        private mutating func grow() {
+            slots = Array(repeating: -1, count: slots.count * 2)
+            for stored in 0..<hashes.count { place(index: stored, hash: hashes[stored]) }
+        }
     }
 }

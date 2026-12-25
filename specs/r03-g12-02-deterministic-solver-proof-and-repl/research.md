@@ -59,4 +59,22 @@ Committed signatures read (no NEEDS CLARIFICATION remains in the plan):
 
 ## Tuning and measurements
 
-Filled at implement: the memory figure of S4 and the measured host time of each new test class.
+Filled at implement (2026-12-25):
+
+- **Memory (S4, clarify Q2).** The first draft of the lifted step kept a `[State: Int]` dictionary beside the state
+  list and an optional move per state. The opt-in measurement (run-check `memory`) explored nm-tall's 900,900
+  arrangements and raised the peak resident size from 40,779,776 to 274,038,784 bytes (+233 MB), over the bound.
+  The step now keeps each state once: an open-addressing table of `Int32` indexes into the state list (at most
+  half full, the stored 8-byte hashes beside it), `Int32` parents and move indexes, and the found path's moves
+  re-listed from `moves(in:)` of each parent. The same measurement (`memory-r2`) gives 40,779,776 → 128,286,720
+  bytes (+87.5 MB, about 97 bytes per state), so 1,000,000 states take about 97 MB, under 128 MB. The outcomes are
+  unchanged: `host-shortest-r2` and `host-core-r5` pass with every pin.
+- **Host time** (`host-core-r5`, debug build): NeonMosaicRouteSolverTests 12.5 s, NeonMosaicRouteReplayTests 6.0 s;
+  PuzzleShortestPathTests 0.02 s (`host-shortest-r2`). The opt-in memory test takes 50 s and runs only when
+  `VC_MEASURE_MEMORY=1`.
+- **Replay digest.** The 20-action list on `r03-g12-fx-small` gives
+  `8f7d0737de2eb4516a661fa13dfabb833b2b65ceb66ab38cee47141c985806c9`, printed identically by `host-core`, `-r2`
+  and `-r3` and pinned before `host-core-r4`.
+- **Test corrections at install** (lead): the contrast test's last branch expected an unsolved play whenever witness
+  + 1 > budget; a witness that spends exactly the budget leaves the contrast refused and the commit solves the
+  target, and a witness longer than the budget is refused before the target. The branch now names both cases.

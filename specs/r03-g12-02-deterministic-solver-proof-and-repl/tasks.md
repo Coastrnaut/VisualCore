@@ -38,11 +38,11 @@
   (R03-G11-03's `CurriculumIdeas`) and `Packages/ExperiencesRound03/NeonMosaicRoute` at 289a3186d (R03-G12-01), and
   which attestations ran on those trees (R03-G11-03's `baseline-host`; R03-G12-01's host and simulator runs). This
   feature adds a VisualCoreSimulation file, so `baseline-host` is rerun (T-014); no other rerun on an unchanged tree. — Verified 2026-12-25: git log shows Packages/VisualCore last changed at 629c659bf and NeonMosaicRoute at 289a3186d; R03-G11-03 baseline-host and R03-G12-01 host/simulator runs cover those trees; baseline-host reruns at T-014
-- [ ] T-R03G1202-002 [P] Model (scratchpad only): extend the independent model of 2026-12-25 with at least 20 small
+- [X] T-R03G1202-002 [P] Model (scratchpad only): extend the independent model of 2026-12-25 with at least 20 small
   levels `sx-01 …` (each valid under R03-G12-01, at most 4,096 arrangements) covering solved, trivial (including one
   whose target allows no swap), stranded and unsolvable, equal hues, walls, several shortest orders and a root
   refutation; write `g1202/model/solver_fixtures.json` with each level's fields and its predicted verdict, swaps,
-  solution count, reachable count, search work, certificate entries, states and contrast.
+  solution count, reachable count, search work, certificate entries, states and contrast. — Verified 2026-12-25: model solver_fixtures.json with 24 levels sx-01 … sx-24 (every category, asserts in sx_build.py); the Swift solver reproduces every prediction in host-core-r5 (smallLevelsMatchTheModelNotes passed)
 
 ## Phase 2: Foundational — the shared step and the board rule (block every story)
 
@@ -61,19 +61,19 @@
   rule of its own. Lead: `python3 scripts/check_public_api.py --update`, the VisualCore README's VisualCoreSimulation
   list extended. Evidence: `--name host-shortest -- swift test --package-path Packages/VisualCore --filter
   PuzzleShortestPath`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-25: PuzzleShortestPath.swift installed; host-shortest exit 0; API baseline +4 lines; api exit 0; VisualCore README extended
-- [ ] T-R03G1202-005 Add `isBoard(_:)` to
+- [X] T-R03G1202-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift` (agent B), additively in an
   extension, per the contract and spec clarification 10: one hue per open square, every pinned square at its level
   hue, and the movable hues (in `variables` order) all in `domain(level)` and giving back the same arrangement
   through `NeonMosaicRouteWave.arrangement(level, values:)`. The puzzle body, the wave and every R03-G12-01 pin stay
-  unchanged (FR-R03G1202-007).
+  unchanged (FR-R03G1202-007). — Verified 2026-12-25: isBoard (and internal boardValues) appended to NeonMosaicRoutePuzzle.swift, diff additive; the board-rule tests pass; host-core-r5 exit 0 with every R03-G12-01 pin (59 kernel tests)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
 **Goal**: every solvable level has a minimal, checkable witness; the search prunes soundly and fails closed.
 **Independent test**: `NeonMosaicRouteSolverTests` against the brute force and the model's predictions.
 
-- [ ] T-R03G1202-006 [P] [US1] [US2] Write the tests first (agent D) in
+- [X] T-R03G1202-006 [P] [US1] [US2] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteSolverTests.swift`, with one internal
   `MosaicSolverFixtures` (the `sx-*` and counterexample levels; brute force `allArrangements(_:)` by its own
   multiset-permutation loop judged with `physicalJudge == .solved` only, `reachable(_:from:)` by its own breadth-first
@@ -103,8 +103,8 @@
   - `contradictsFlag` is true for a solved witness of a level that is flagged `certifiedImpossible` although a
     reachable arrangement solves (an `sx-*` level), and false otherwise;
   - an opt-in memory test (`VC_MEASURE_MEMORY=1`, skipped otherwise) runs `PuzzleShortestPath.search` over the packed
-    puzzle of `nm-tall` with a goal that never holds and prints the explored count (900,900) and the peak resident size.
-- [ ] T-R03G1202-007 [US1] [US2] Write
+    puzzle of `nm-tall` with a goal that never holds and prints the explored count (900,900) and the peak resident size. — Verified 2026-12-25: NeonMosaicRouteSolverTests (25 tests, MosaicSolverFixtures with 24 sx levels, 4 counterexamples and the brute force) pass; host-core-r5 exit 0
+- [X] T-R03G1202-007 [US1] [US2] Write
   `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteSolver.swift` (agent B) per
   contracts/neon-mosaic-route-solver.md and research S2 … S5, S8:
   - `ProductSearch.run` over `variables(level)` with domain size `domain(level).count`, `violated` =
@@ -117,14 +117,14 @@
     to `.undecided(work: 0)`;
   - the contrast per S8; `MosaicWitness` and `MosaicContrast` with public memberwise initializers (contract).
     Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-    NeonMosaicRouteCoreTests`; the R03-G12-01 pins hold in the same run.
+    NeonMosaicRouteCoreTests`; the R03-G12-01 pins hold in the same run. — Verified 2026-12-25: NeonMosaicRouteSolver.swift over ProductSearch and PuzzleShortestPath meets every solver test with the model's work, entries and states; host-core-r5 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
 **Goal**: uniqueness and impossibility are proven by a checkable certificate; each solvable level has a contrast.
 **Independent test**: `NeonMosaicRouteReplayTests` certificate, tampering and contrast tests.
 
-- [ ] T-R03G1202-008 [P] [US3] [US4] Write the tests first (agent C) in
+- [X] T-R03G1202-008 [P] [US3] [US4] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/NeonMosaicRoute/CoreTests/NeonMosaicRouteReplayTests.swift`, using
   `MosaicSolverFixtures` (no own brute force):
   - every certificate of the small levels (and of `r03-g12-cx-parity`, `nm-cross` and `cx-route-forks`) is accepted by
@@ -138,20 +138,20 @@
     with that judgement (SC-005); on fx-small the contrast is r0c2–r1c2 with `stalled(at: 1, covered: 2)`; the
     no-swap `sx-*` level reports none;
   - `verify` is true for every witness within budget, and false for a dropped swap, a target off by one swap, a witness
-    needing more swaps than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G1202-009 [US3] [US4] Write
+    needing more swaps than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-25: NeonMosaicRouteReplayTests certificate, tampering, contrast (fx-small r0c2-r1c2 stalled 1 2; contrast branch corrected at install) and verify tests pass; host-core-r5 exit 0
+- [X] T-R03G1202-009 [US3] [US4] Write
   `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRouteReplay.swift` (agent C) per the contract and
   research S6, S7: `actions(for:level:)` (ticks 1 … n, commit n + 1; square ids from `squareID`), `verify` (board,
   puzzle replay, physical judgement and play replay) and `verifyCertificate` through `RefutationChecker.verify` with
   `NeonMosaicRouteWave.violates` per named constraint and the full `firstViolation`, never the solver. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-25: NeonMosaicRouteReplay.swift (actions, verify, verifyCertificate) passes its tests; host-core-r5 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
 **Goal**: replays hash identically across launches and platforms.
 **Independent test**: the pinned digest of the plan's 20-action list.
 
-- [ ] T-R03G1202-010 [US5] Add the replay-digest and pipeline tests to `NeonMosaicRouteReplayTests.swift` (agent C),
+- [X] T-R03G1202-010 [US5] Add the replay-digest and pipeline tests to `NeonMosaicRouteReplayTests.swift` (agent C),
   and `digest` and `pipelineParts` to `NeonMosaicRouteReplay.swift`:
   - the digest of the plan's 20-action list on `r03-g12-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -161,13 +161,13 @@
     witness swaps, reports `valid` with shortest equal to the swap
     count on every small unflagged level with a unique shortest list it reaches within its budget, at least 5
     (SC-007, FR-012);
-  - `pipelineParts` gives (swaps, swapCount, work). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (swaps, swapCount, work). Evidence: `--name host-core-r3`. — Verified 2026-12-25: the 20-action list behaves as the plan table; digest 8f7d0737...06c9 printed identically by host-core, -r2, -r3, pinned; host-core-r4 and -r5 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G1202-011 Lead: run the opt-in memory measurement once on the host (`VC_MEASURE_MEMORY=1`; env only, not in
+- [X] T-R03G1202-011 Lead: run the opt-in memory measurement once on the host (`VC_MEASURE_MEMORY=1`; env only, not in
   the evidence argv beyond the variable name) and record the explored count and peak resident size in research.md
-  §Tuning and measurements; the figure must be under 128 MB (clarify Q2).
+  §Tuning and measurements; the figure must be under 128 MB (clarify Q2). — Verified 2026-12-25: memory exit 0 showed +233 MB with the first step draft; the step was compacted; memory-r2 exit 0: 900,900 states +87.5 MB (about 97 MB at 1,000,000, under 128 MB), recorded in research.md
 - [ ] T-R03G1202-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing NeonMosaicRouteCoreTests`; the digest pin holds on both.
