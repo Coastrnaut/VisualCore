@@ -232,20 +232,20 @@
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G1303-028 Run `--name core-27` and `--name core-26` (`SpectrumGardenCoreTests`; the loaded digest equals
+- [X] T-R03G1303-028 Run `--name core-27` and `--name core-26` (`SpectrumGardenCoreTests`; the loaded digest equals
   the pin) and `--name math-27`, `--name math-26` (`VisualCoreMathTests` with the two new test classes)
-  (SC-R03G1303-004, 008); iOS 27 and 26 in parallel; each under 540 s.
+  (SC-R03G1303-004, 008); iOS 27 and 26 in parallel; each under 540 s. — Verified 2026-12-25: core-27 and core-26 exit 0 (145 tests each, pinned digest loaded); math-27 and math-26 exit 0 (487 tests incl. the two new classes)
 
 ## Phase 10: CI
 
-- [ ] T-R03G1303-029 (lead) `--name ci-mirror-c` (group c already names `SpectrumGarden`; no workflow change; split
-  into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`.
+- [X] T-R03G1303-029 (lead) `--name ci-mirror-c` (group c already names `SpectrumGarden`; no workflow change; split
+  into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`. — Verified 2026-12-25: ci-mirror-c exit 0 (424 s); baseline-host exit 0
 - [ ] T-R03G1303-030 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded.
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G1303-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G1303-031 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 and reference-2 exit 0
 
 ## Phase 12: Documents
 
