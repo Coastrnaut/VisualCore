@@ -53,8 +53,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1103-001 (lead) Baseline: VisualCore sources, `docs/api`, `SS/Core` and `SWG/Core` are unchanged since
-  21447c4ac; record `--name baseline` (plan table). Re-read research §0.
+- [X] T-R03G1103-001 (lead) Baseline: VisualCore sources, `docs/api`, `SS/Core` and `SWG/Core` are unchanged since
+  21447c4ac; record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G11-03.baseline.json)
 - [ ] T-R03G1103-002 (lead) Resource bootstrap: `SS/Core/Resources/SinewaveSculptorCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1103-027 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1103-003 (lead) `R3/Package.swift`: `SinewaveSculptorCore` gains `resources:

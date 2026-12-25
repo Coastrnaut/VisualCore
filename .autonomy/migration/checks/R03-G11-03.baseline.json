@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "21447c4ac",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/SinewaveSculptor/Core",
+    "Packages/ExperiencesRound03/StandingWaveGarden/Core"
+  ],
+  "command": "git diff --exit-code --stat 21447c4ac -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/SinewaveSculptor/Core Packages/ExperiencesRound03/StandingWaveGarden/Core",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:55:46+00:00",
+  "gate": "R03-G11-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-03.baseline.log",
+  "log_sha256": "eb12e51b4e956e3839b7f88a1be84dc9b69991aa86af7a037ae8fe9025cf7807",
+  "name": "baseline",
+  "started": "2026-12-25T08:55:46+00:00",
+  "timed_out": false
+}
