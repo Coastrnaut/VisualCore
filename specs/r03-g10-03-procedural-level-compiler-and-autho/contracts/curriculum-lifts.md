@@ -33,9 +33,9 @@ extension CurriculumDraw {
 extension CurriculumAcceptance {
     /// kind == .solved and witness != nil: `verdict(summary(w), moves:, slack:, largestBudget:,
     /// replays: { replays(w) })`
-    /// → nil gives `.success(w)`, a rejection `.failure`. Otherwise the summary (kind, certified nil, unique false,
-    /// targetMatches nil, moveCount 0, hasContrast false) through `verdict` with `replays` never called, falling back
-    /// to `CurriculumRejection(reason: kind.rawValue)` (kind .solved without a witness: "unverified").
+    /// → nil gives `.success(w)`, a rejection `.failure`. Kind .solved without a witness: "unverified" without calling
+    /// `verdict`. Other kinds: `CurriculumRejection(reason: kind.rawValue)` ("trivial", "unsolvable", "undecided", the
+    /// reasons `verdict` gives first); `summary` and `replays` are never called.
     public static func accept<Witness>(_ witness: Witness?, kind: CurriculumSolveKind,
                                        summary: (Witness) -> CurriculumSolveSummary, moves: ClosedRange<Int>,
                                        slack: Int, largestBudget: Int,

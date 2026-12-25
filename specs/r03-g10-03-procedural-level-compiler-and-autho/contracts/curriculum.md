@@ -89,13 +89,13 @@ recipes (`manifest("authored")`); per shape (`shape(band:reason:)`, reason the f
 dials, wallDials, modeDials, wallList, modeList, maxAmplitude, seeds, thorns, halfWidth, ideas (no `practice`),
 moves, slack, attempts (`CurriculumText.isWithin` their bounds); per recipe (`recipe(index:reason:)`): the level
 initializer's checks with id "swg-key" and budget 60 (reason the refused field's reason code, for example
-"r3-g10.window"), the target a board of the level (`StandingWaveGardenPuzzle.isBoard`) that
+"r3-g10.window"), the target a board of the level (`StandingWaveGardenPuzzle(level:).isBoard(_:)`) that
 `StandingWaveGardenField.judge` solves ("target"), the start other than the target ("start"), slack 0 … 10
 ("slack"), an idea ("idea"), a note of 1 … 80 characters ("note").
 
 Digest line: `<final level fingerprint> <moveCount> <target.line>` (for example "… 3 w=9,17;m=3,1,2"). Decode
 (`CurriculumDocument.decodeCatalog`): unreadable → `resource`, schema → `schema(n)`, malformed field or seed →
-`resource`; per entry a level its Codable initializer refuses or whose canonical bytes differ, an unknown idea, a move
+`resource`; per entry a level that `StandingWaveGardenLevel.decode` refuses (noncanonical included), an unknown idea, a move
 or contrast row that is not [`GardenDial(controlID:)` text, ±1], a reason text that does not parse as
 `seedOutsideSocket` or `thornSnagged` with canonical integers, a move count other than the rows' count, a world other
 than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that differs → `digest`.

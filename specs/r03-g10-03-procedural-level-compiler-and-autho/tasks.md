@@ -306,3 +306,19 @@ CI, reference, documents and the close. The lifts of US5 are foundational becaus
 | FR-R03G1003-011 | 011 |
 | FR-R03G1003-012 | 004 … 008, 022, 023 |
 | SC-R03G1003-001 … 008 | 011; 016, 018; 018; 014, 027, 029; 020; 026; 022; 007, 029–032 |
+
+## Analyze amendments (2026-12-24)
+
+Report checked against the committed `CurriculumAcceptance`, `CurriculumBandAssembly`, `CurriculumBandFiller`,
+`CurriculumDocument`, `CurriculumDraw`, `CanonicalJSON`, `CurriculumManifestCheck` and the Standing Wave Garden Core
+(`Level`, `Field`, `Puzzle`, `Play`, `Solver`, `Replay`); 0 critical, 1 medium, 4 low; coverage 100 %.
+
+- F1 (medium): `CurriculumAcceptance.accept` with kind `.solved` and no witness would have reached `verdict`, which
+  answers "ambiguous" before anything else (unique false). contracts/curriculum-lifts.md now returns "unverified"
+  directly and maps the other kinds to their raw value without calling `summary` or `replays`; T-R03G1003-004 tests it.
+- F2 (low): decode names the committed `StandingWaveGardenLevel.decode(_:)` (it refuses noncanonical bytes itself).
+- F3 (low): `isBoard` is an instance method: `StandingWaveGardenPuzzle(level:).isBoard(_:)`.
+- F4 (low): the archived prompt's unique mechanic and shader signature are owned by R03-G10-01 (rules) and
+  R03-G10-04/05 (GLSL); this feature has no shader (checklist CHK023). No artifact change.
+- F5 (stale assumption, verify at T-R03G1003-007): `PolarCurriculumError`'s committed cases `resource`, `schema(Int)`
+  and `digest` satisfy `CurriculumStoreFailure` by an empty extension.
