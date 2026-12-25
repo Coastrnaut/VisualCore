@@ -200,8 +200,8 @@
 - [X] T-R03G1503-024 (lead) Generate the resource with `VC_WRITE_CURRICULUM` (`--name resource-write`), pin the digest,
   run the host tests twice (`host-core-r2`, `host-core-r3`) with the same digest; commit the resource, the
   `Package.swift` entry and the pin together; record byte count and time in §Tuning. — Verified 2026-12-25: resource-write exit=0 (46 s, 100 entries, 73,705 bytes); host-core-r2 exit=0 same pinned digest
-- [ ] T-R03G1503-025 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
-  (every earlier curriculum digest unchanged), `--name type-check-scan`.
+- [X] T-R03G1503-025 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
+  (every earlier curriculum digest unchanged), `--name type-check-scan`. — Verified 2026-12-25: api exit=0 (6486, no baseline change), documented-api exit=0, round03-curricula exit=0, type-check-scan exit=0 (no new expression over 100 ms)
 
 ## Phase 8: Platforms
 
