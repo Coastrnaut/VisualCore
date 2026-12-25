@@ -56,8 +56,9 @@ Committed signatures read (no NEEDS CLARIFICATION remains in the plan):
   investigated, never re-pinned blindly.
 - **S8 Test time.** `r03-g15-grove` (110,592 settings, 122,357 nodes) is solved once per suite and its brute force is
   not repeated (its 980 solutions are R03-G15-01's model fact); everything else is at most 2,304 settings.
-- **S9 Off emitters.** The solution count counts settings (spec clarification 6). In the seeded table, levels whose
-  single turnable emitter solves at power 0 would count 12 phases; the model's counts include them as they are.
+- **S9 Off emitters.** The solution count counts settings (spec clarification 6). A turnable emitter can solve at
+  power 0 only when another emitter (pinned or turnable) lights the growth spots, as in `r03-g15-cx-off`; each such
+  solution then counts all 12 phases of the off emitter. The model's counts, seeded table included, count settings.
 
 ### Seeded small fixtures (model, seed 1502)
 

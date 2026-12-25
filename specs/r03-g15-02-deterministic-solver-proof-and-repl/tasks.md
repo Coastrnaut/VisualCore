@@ -144,6 +144,15 @@
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G15 is scheduled in the D1 → D3 campaign after the round lock.
 
+## Analyze amendments
+
+- 2026-12-25 analyze round 1 (lead, owner delegation): U1 — the model's predicted work counts (53 / 2,549 / 122,357)
+  and the certificate memory estimate are stale assumptions to check at the first host run (T-004); a difference is
+  investigated in the model and the code before any value is pinned. U2 — CI group c's filter line is re-read before
+  `ci-mirror-c` (T-009) and its time compared with the 540 s limit (it took 391 s after R03-G14-03's split); the group
+  is split again if needed. L1 — research S9 reworded (which levels count an off emitter's 12 phases). No blocker
+  remains.
+
 ## Dependencies and parallel work
 
 001 → 002 (lead) → {003 → 004 (A); 005 → 006 → 007 (B)} → 008 … 012.
