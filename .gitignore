@@ -65,3 +65,4 @@ Apps/*/Generated/
 
 # UA-F09: raw verification runs (records, frames, logs, exported attachments, run state); summaries go to docs/verification
 .autonomy/verify/
+.build-typecheck/
