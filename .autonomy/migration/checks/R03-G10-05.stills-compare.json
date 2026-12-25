@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/standing-wave-garden/stills-lit"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/standing-wave-garden/stills-lit",
+  "elapsed_seconds": 0.205,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:00:58+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.stills-compare.log",
+  "log_sha256": "2a813763398726e833961578f434b352107d1bb15dd2709b1da49b267b81d08a",
+  "name": "stills-compare",
+  "started": "2026-12-25T08:00:58+00:00",
+  "timed_out": false
+}

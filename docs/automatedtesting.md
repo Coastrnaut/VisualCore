@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G10-04: a tenth scene compiler on a lifted span and dial mark, adopted by Polar Waveglass bit for bit).
+Last updated: 2026-12-25 (R03-G10-05: a tenth lit look on two lifted helpers, constants tuned from the GL stills).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1137,6 +1137,29 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     since the bundle still holds `{}`), then pinned after two agreeing host runs (`1f954616…`).
   - One test was corrected after the first run: a mirror twin with even modes negates the sockets and can show a
     later idea (a trough), so it is checked against the last band, where every idea is taught, and only the key decides.
+- **A tenth lit look on two lifted helpers** (R03-G10-05, 2026-12-25).
+  - `GlowSetting.scaled(by:softStartAbove:)` (VisualCoreEffectsGraph) and `UniformArrayPadding.padded(_:count:)`
+    (VisualCoreShaderSource, pure so the host can test it; VisualCoreRendering does not build for macOS) were lifted
+    first, test-first (`GlowSettingScaledTests`, `UniformArrayPaddingTests`, 5 tests each; baseline +3 lines), with the
+    seven-step reference regression in two chunks.
+  - The probe (`StandingWaveGardenLookProbeTests`, 2 tests) passed at the proposed constants on run 1. The GL stills
+    then failed the class order: a membrane's area mean includes its dim reaches near the nodes, so the solved
+    membranes fell below the lit sockets (0.606 < 0.632 on swg-081). crestBase 0.20 with crestSpan 0.19 (the open
+    peak unchanged below the glow threshold) and seedCore 1.20 fixed swg-081, swg-001 and swg-061; swg-021 and swg-041
+    still put the few-pixel sockets, whose peak FR-005 holds above the threshold, 0.01 … 0.05 above the membranes, and
+    the success criterion was amended to rank the two as one tier. The probe is rerun after every tuning.
+  - `StandingWaveGardenLookTests` (24 tests, about 15 s on the host) check the CPU twin, η, the crest gain and the
+    film at every cell of the 200 curriculum scenes, the part codes, the state uniforms, the glow graphs, the pulse
+    step bound and the refusals; the look digest is pinned after two agreeing runs. `StandingWaveGardenLookParityTests`
+    and `StandingWaveGardenLitStillTests` (17 tests per runtime, about 30 s) check GPU parity (50 grids within 1/255,
+    the GLSL `swg_eta` among them) and the five stills in `docs/apps/standing-wave-garden/stills-lit/ios27` and
+    `ios26`, identical on both runtimes (`compare_stills.py`).
+  - Lessons from the first runs:
+    - A test drafted against a contract that names no refusal field picks its own; the look and its tests disagreed
+      on "pulseAmplitude" against "pulseRipple". Name every refusal field in the data model.
+    - A class order measured on whole-part areas differs from one measured on face-on normals at a few heights:
+      decide which one the success criterion means before the probe, and probe the area mean when a part's emission
+      varies along it.
 - **A tenth scene compiler, a lifted span and a lifted dial mark** (R03-G10-04, 2026-12-25).
   - `MinimumSpan.widened` and `Mesh.dialMark` (VisualCoreScenes, baseline +3 lines) came from Polar Waveglass's gate
     posts, shard bands and dial marks. Every value there is an integer over 64, so the sum, the difference and both

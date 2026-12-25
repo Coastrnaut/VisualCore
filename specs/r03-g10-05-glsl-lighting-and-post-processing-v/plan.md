@@ -221,7 +221,8 @@ Recorded at implement (probe results, tuned tier values, palette colours).
 mark, adjustable mode mark) 4s² + 1 (145, 101, 65, 37); a capsule (rise, socket post, ground line) 74, 44, 44, 22; a
 bevelled box (thorn band, end post, wall lock, fixed mode cube) 380, 212, 212, 92. The membrane strip's count depends
 on the bed length and is read from the part itself (strip = part total − mode marks). The proposed constants of
-research D3 passed every check on run 1, so none was tuned: placed seed mean 0.872 > solved membrane mean (η averaged)
+research D3 passed every check on run 1 (run 1 values below); the GL stills then tuned crestBase 0.20, crestSpan
+0.19 and seedCore 1.20 (research D3, "Tuned at implement"): placed seed mean 0.872 > solved membrane mean (η averaged)
 0.647 … 0.805 > lit socket 0.577 > pale glass 0.100 > metal 0.052 > backdrop centre at most 0.022; unplaced seed and
 snagged thorn at most 0.25, frosted thorn and metal at most 0.07, wall mark at most 0.10, pale glass at most 0.12;
 face-on, the open membrane at η = 1 with the largest pulse peaks at 0.532 (below 0.55), the least solved membrane at

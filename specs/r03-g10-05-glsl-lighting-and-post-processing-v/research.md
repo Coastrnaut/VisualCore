@@ -86,7 +86,8 @@ Phase Prism, Bessel Fountain and Gradient Locksmith (2026-12-25). Findings and d
 ### D3 — Class constants (proposal; fixed by the probe T-002)
 
 albedo 0.30 for every lit class; crestBase 0.12, crestSpan 0.25, solvedGain 3.0 (membrane emission unsolved kept
-below the 0.55 threshold by the probe); seedCore 1.05 (gold (1.0, 0.80, 0.35)), unplaced amber (0.60, 0.40, 0.12)
+below the 0.55 threshold by the probe; implemented crestBase 0.20, crestSpan 0.19, see "Tuned at implement" below);
+seedCore 1.05 (implemented 1.20; gold (1.0, 0.80, 0.35)), unplaced amber (0.60, 0.40, 0.12)
 with cap 0.25; socketCore 0.55 (pale green (0.55, 0.95, 0.70)); warnTint 0.8 (red (1.0, 0.20, 0.15) share), warn cap
 0.25; metal cap 0.07; thorn frost (0.10, 0.10, 0.16) albedo, cap 0.07; glass albedo 0.30, glass cap 0.12, film
 250 … 520 nm over η, film index 1.45; markCore 0.05 (soft white, cap 0.10). The probe fixes crestSpan, solvedGain,
@@ -94,8 +95,13 @@ seedCore and socketCore together so that the SC-002 order holds at the proposed 
 the solved membrane's mean (η averaged over the bed) above a lit socket's mean, and the unsolved membrane's whole
 face-on colour (lit + specular + emission at the largest pulse) below the 0.55 threshold.
 
-**Probe T-005 (2026-12-25):** the proposal passed on run 1 and stands unchanged; measured luminances are in plan.md
-§Implementation decisions.
+**Probe T-005 (2026-12-25):** the proposal passed on run 1; measured luminances are in plan.md §Implementation
+decisions. **Tuned at implement (2026-12-25, runs probe-r2, probe-r3, sim-27-b … sim-27-d):** in the GL stills the
+solved membranes' area mean fell below the lit sockets' (swg-081 0.606 < 0.632 at tier 0), because a membrane's area
+includes its dim reaches near the nodes. Final constants: crestBase 0.20 and crestSpan 0.19 (the open membrane's
+largest face-on peak stays 0.535 < 0.55; the solved floor at η = 0 rises from 0.36 to 0.60), solvedGain 3.0 and
+seedCore 1.20 (the placed seed's mean 0.981 stays above the solved membrane's 0.945 and below 1). swg-021 and swg-041
+still put the sockets 0.01 … 0.05 above the membranes; SC-R03G1005-002 was amended so the two form one tier.
 
 ### D4 — The height rule η(x)
 

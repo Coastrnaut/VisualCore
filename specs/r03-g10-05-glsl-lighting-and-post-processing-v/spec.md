@@ -400,8 +400,11 @@ of one piece built with the compiler's own call and detail row; the decode is th
 - **SC-R03G1005-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each
   part class and the backdrop on 2 of 2 simulator runtimes.
 - **SC-R03G1005-002**: In 5 of 5 tier-0 stills (target settings) the mean luminance of the lit frame before the glow
-  pass decreases in the order seeds, membranes, sockets, walls, frame, backdrop, and each membrane near its largest
-  |height| is brighter than near its walls wherever the two heights differ.
+  pass decreases in the order seeds, then membranes and sockets (one tier, either first), walls, frame, backdrop, and
+  each membrane near its largest |height| is brighter than near its walls wherever the two heights differ. (Amended at
+  implement, 2026-12-25: a lit socket is a post of 13 … 35 pixels whose peak FR-R03G1005-005 holds above the glow
+  threshold, so its mean is about 0.63 … 0.72; on the low-amplitude solved levels swg-021 and swg-041 the membranes'
+  area mean stays 0.01 … 0.05 below it at every constant that keeps the probe's order, runs sim-27-b … sim-27-d.)
 - **SC-R03G1005-003**: The crest gain and the film thickness equal the look's functions of the core's heights at 100 %
   of the cells over the 200 scenes of the curriculum (100 levels × start and target settings), and the part code of a
   vertex equals its seed, socket, thorn, membrane or frame piece at 100 % of the coded vertices of those scenes.

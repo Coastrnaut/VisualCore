@@ -35,15 +35,18 @@
 - `GardenPartClass` (data model); `GardenShading.linear(class:normal:toViewer:...)` and `.color(...)` (sRGB 0 … 1) for
   the part classes; `GardenShading.backdrop(q:look:palette:)` (sRGB) and `backdropLinear(q:look:palette:)`;
   `GardenShading.pulse(look:variety:beat:)` (the shared `TravellingWave.gain` at wave 0);
-  `partClass(kind:code:states:)`; the class constants of research D3.
-- Reason code of every refusal: `r3-g10.look`.
+  `partClass(kind:code:states:index:)` (`index` the bed or wall, default 0: a mode mark or a wall is pale glass only
+  when its dial turns); the class constants of research D3.
+- Reason code of every refusal: `r3-g10.look`; the rule pulseAmplitude · 1.15 ≤ 0.5 refuses with field
+  "pulseAmplitude" and the amplitude as its value.
 
 ## Standing Wave Garden (iOS)
 
 - `StandingWaveGardenShaders`: `vertex` (the shared `LitProgramUniforms.vertex`), `fragment(program:)` (0 frame,
   1 walls, 2 sockets, 3 thorns, 4 membranes, 5 seeds, 6 backdrop; drawn backdrop first), `swg_eta`, the backdrop
-  sources of `RadialBackdropFrame`, uniform names, `setLookUniforms(_:look:states:)`, `setBed(_:states:bed:)`,
-  `setStates(_:states:)`, `setPulse(_:pulse:)`.
+  sources of `RadialBackdropFrame`, uniform names, `setLookUniforms(_:look:states:)`, `setBed(_:states:bed:)` (also
+  the bed's mode-dial flag in `u_adjustable`), `setWall(_:states:wall:)` (the wall's flag in `u_adjustable`),
+  `setStates(_:states:)`, `setPulse(_:pulse:)` (the pulse worked out on the CPU, `GardenShading.pulse`).
 - `StandingWaveGardenLitDrawing(level:setting:look:palette:variety:reduceFlashing:) throws` (a first snapshot the cache
   refuses is thrown): a `LitPartRenderScene` on `LitPartDrawing` and `LitDrawingLifecycle`; `update(setting:)`,
   `setLook(_:)`, `setBeat(_:)`, `setReduceMotion(_:)`, `setReduceFlashing(_:)`, `fallbackReason`, `codeReason`,

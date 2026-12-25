@@ -8,7 +8,8 @@
 // mean below 1, every capped class stays at or below its cap, the unsolved membrane's whole face-on colour at η = 1
 // with the largest pulse stays below the glow threshold while the solved membrane at η = 0.5, a placed seed and a lit
 // socket exceed it face-on, and the films at η = 0, 0.5 and 1 differ pairwise by at least 0.05. Shared functions only:
-// the look types are not used. Deterministic; no seed.
+// the look types are not used. Run 1 passed at the proposed constants; the GL stills then tuned crestBase 0.20,
+// crestSpan 0.19 and seedCore 1.20 (research D3, 2026-12-25), which pass here too. Deterministic; no seed.
 import Foundation
 @testable import StandingWaveGardenScene
 import Testing
@@ -55,11 +56,11 @@ struct StandingWaveGardenLookProbeTests {
         ("frost", SIMD3<Double>(0.85, 0.95, 1.00), SIMD3<Double>(0.018, 0.022, 0.030)),
     ]
     static let albedo: Double = 0.30
-    static let crestBase: Double = 0.12
-    static let crestSpan: Double = 0.25
+    static let crestBase: Double = 0.20
+    static let crestSpan: Double = 0.19
     static let solvedGain: Double = 3.0
     static let gold: SIMD3<Double> = SIMD3<Double>(1.0, 0.80, 0.35)
-    static let seedCore: Double = 1.05
+    static let seedCore: Double = 1.2
     static let amber: SIMD3<Double> = SIMD3<Double>(0.60, 0.40, 0.12)
     static let green: SIMD3<Double> = SIMD3<Double>(0.55, 0.95, 0.70)
     static let socketCore: Double = 0.55

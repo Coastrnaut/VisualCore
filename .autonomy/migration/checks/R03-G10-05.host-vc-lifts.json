@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreEffectsGraphTests|VisualCoreShaderSourceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'VisualCoreEffectsGraphTests|VisualCoreShaderSourceTests'",
+  "elapsed_seconds": 3.846,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:02:19+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.host-vc-lifts.log",
+  "log_sha256": "9dfd00def5f1b9aa64ef09234d2f424b76190151256b4ccbc9a56a1d7bd82594",
+  "name": "host-vc-lifts",
+  "started": "2026-12-25T08:02:15+00:00",
+  "timed_out": false
+}
