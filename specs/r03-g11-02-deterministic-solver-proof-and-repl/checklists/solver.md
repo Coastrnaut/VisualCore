@@ -104,7 +104,7 @@ R03-G11-04/05 and the device campaign after ImplementationLock-100.
   SC-R03G1102-007]
 - [x] CHK038 Are the duplicate-rejection conditions specific and checked against the committed tree, the lifted step
   included? [§Rejection as a duplicate]
-- [x] CHK039 Is the deferral of the six other adopters to X-R03G11 stated so this feature's scope is bounded?
+- [x] CHK039 Is the deferral of the six other adopters to X-R03-G11 stated so this feature's scope is bounded?
   [Clarify Q1]
 
 ## Notes
