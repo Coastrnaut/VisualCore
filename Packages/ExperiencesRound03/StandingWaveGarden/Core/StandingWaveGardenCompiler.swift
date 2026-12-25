@@ -7,7 +7,8 @@
 // deterministic compilation of a manifest (or one band of it) through the shared `CurriculumBandAssembly`. Modelled on
 // Polar Waveglass's compiler (R03-G09-03); the repair loop, the domain-index vector, the acceptance from a witness,
 // the least fingerprint, the catalog driver, the start draw and the competitor pick are the shared VisualCoreSimulation
-// steps (research D1), never a copy.
+// steps (research D1), never a copy; the idea gate and the twin search forward to the shared `CurriculumIdeas`
+// (R03-G11-03).
 //
 // Generation (research D2), every draw from the given `SeededRandom` in this fixed order, at most 64 garden draws; a
 // draw that breaks a rule below is redrawn. (1) The wall count `int(walls)`, the width `int(widths)` and the dial count
@@ -179,8 +180,9 @@ public enum StandingWaveGardenCompiler {
         let target: GardenSetting
     }
 
-    /// One setting of a level with its seed heights (`StandingWaveGardenField.readout`).
-    struct HeightRow {
+    /// One setting of a level with its seed heights (`StandingWaveGardenField.readout`). Equatable (synthesized) so
+    /// that the shared `CurriculumIdeas.firstTwin` can walk a height table (R03-G11-03).
+    struct HeightRow: Equatable {
         /// The setting.
         let setting: GardenSetting
         /// Its seed heights in seed order.
@@ -404,10 +406,11 @@ public enum StandingWaveGardenCompiler {
         firstTwin(heightTable(level), target: target, heights: heights(level, target))
     }
 
-    /// The first row of `table` other than `target` whose heights equal `heights`, as a setting.
+    /// The first row of `table` other than `target` whose heights equal `heights`, as a setting. Forwards to the
+    /// shared `CurriculumIdeas.firstTwin` with the target row (target, heights) and the heights as key (R03-G11-03):
+    /// table order, the walk stops at the first twin. Cost: O(|table| · seeds).
     static func firstTwin(_ table: [HeightRow], target: GardenSetting, heights: [Int]) -> GardenSetting? {
-        for row in table where row.setting != target && row.heights == heights { return row.setting }
-        return nil
+        CurriculumIdeas.firstTwin(table, target: HeightRow(setting: target, heights: heights), key: \.heights)?.setting
     }
 
     /// Every setting of `level` with its seed heights, in odometer order (see ``twin(_:target:)``).
@@ -735,10 +738,10 @@ public enum StandingWaveGardenCompiler {
         }
     }
 
-    /// Whether every idea of `ideas` is introduced in band `band` or earlier.
+    /// Whether every idea of `ideas` is introduced in band `band` or earlier: forwards to the shared
+    /// `CurriculumIdeas.isTaught` with ``introduction(of:)`` (R03-G11-03). Deterministic. Cost: O(|ideas|).
     static func isTaught(_ ideas: Set<GardenIdea>, band: Int) -> Bool {
-        for idea in ideas where introduction(of: idea) > band { return false }
-        return true
+        CurriculumIdeas.isTaught(ideas, band: band, introduction: introduction(of:))
     }
 
     // MARK: Compilation
