@@ -41,8 +41,9 @@ Canonical overrides:
 - **Reuse (owner ruling of 2026-12-03).** Every piece above is used unchanged. The sound and exact prefix judgement the
   search needs already exists in the loop (R03-G11-01: reach boxes on a partial prefix, the exact judgement on a full
   one), and so does the dial distance (`dialSteps`). The ring-and-line cost rows and steps already exist since
-  R03-G10-02. No second judge, no private keeper, no private contrast loop and no new shared piece is expected; the
-  plan confirms this against the committed source.
+  R03-G10-02. No second judge, no private keeper and no private contrast loop is written. The search-and-keep step
+  that seven solvers repeat is lifted once into VisualCoreSimulation (clarify session) and adopted by Standing Wave
+  Garden here.
 - **Model:** R03-G10-02 (Standing Wave Garden's solver, pass 2026-12-24) and R03-G09-02 supply the result shape: a
   witness of fewest moves, a refutation certificate as the uniqueness proof, a contrast and a replay digest. In the
   source's words the solver is a "bounded integer-frequency enumeration": the variables are the adjustable harmonics'
@@ -133,6 +134,69 @@ platform.
   persistence, the level catalog, renderer fallback paths and D3 resource caps belong to R03-G11-03 … 08 and the
   device campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget
   and the certificate limit, both fixed above.
+
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `RingTurns.costRows(from:sizes:wraps:) -> [[Int]]?` and
+`steps(from:to:sizes:wraps:) -> [(index: Int, delta: Int)]?` (VisualCoreMath); `ProductSearch.run(domainSizes:budget:
+keepLimit:violated:onSolution:) throws(ProductSearchError) -> ProductSearchOutcome`, `RefutationChecker.verify`,
+`CheapestSolution(start:costs:)` with `record`, `best`, `bestCost`, `bestChanged`, `PuzzleContrast.first(_:from:
+reason:)`, `PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)`
+(VisualCoreSimulation); the model `StandingWaveGardenSolver` and `StandingWaveGardenReplay` (R03-G10-02); and in
+`SinewaveSculptorCore`: `SinewaveSculptorLoop.variables`, `domain`, `setting(_:values:) -> LoopSetting?`,
+`constraintCount`, `firstViolation(_:prefix:) -> Int?`, `violates(_:prefix:constraint:) -> Bool`, `physicalJudge`,
+`stepped`, `dialSteps(_:from:to:) -> Int?`, `SinewaveSculptorPuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)`,
+`Move(dial:direction:)`), `LoopDial.controlID` and `init?(controlID:)`, `SinewaveSculptorAction.step(control:
+direction:tick:)`, `.commit(tick:)`, `SinewaveSculptorPlay(level:)`, `apply(_:) -> Result<Outcome, ActionRejected>` and
+`fingerprint`.
+
+- Q: Must a shared piece change, given that the search-and-keep step is repeated? → A: Yes, one game-free step is
+  lifted (proposal). Seven committed solvers (Color Alchemy Spires, Gradient Locksmith, Harmonic Archipelago, Bessel
+  Fountain, Phase Prism, Polar Waveglass, Standing Wave Garden) each repeat the same body: start indices and domain
+  sizes, cost rows, a `CheapestSolution`, `ProductSearch.run` recording every solution into it, the unfinished,
+  unsolvable and best branches, then the step list of the best vector. Sinewave Sculptor would be the eighth copy, so
+  by the owner's reuse rule (2026-12-03) the game-free part moves into VisualCoreSimulation as
+  `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:) throws(ProductSearchError) ->
+  CheapestDialOutcome` (`search: ProductSearchOutcome`, `best: [Int]?`, `bestCost`, `bestChanged`, `steps: [(index:
+  Int, delta: Int)]` of the best vector; names are proposals for the plan). It composes `RingTurns.costRows` and
+  `steps` (with `wraps:`), `CheapestSolution` and `ProductSearch.run` and adds no rule of its own. Sinewave Sculptor
+  uses it; Standing Wave Garden adopts it in this feature, with every garden test, pin and probe unchanged as the
+  proof. The other six solvers adopt it at the convergence gate X-R03-G11 (recorded, not done here), so their sealed
+  evidence is untouched. `///` docs, API baseline lines and tests come with it.
+  - Rejected: an eighth copy (the reuse rule); a generic solver over `PuzzleRules` (the contrast, witness and result
+    types differ per game, and the judgement on prefixes is the game's own); adopting all seven now (a seven-game
+    regression in one solver feature; the X gate is where lifts are adopted across games).
+- Q: How does the search call the loop, and what does the certificate checker judge? → A: The search's
+  `violated(prefix)` is `SinewaveSculptorLoop.firstViolation(level, prefix: prefix)` directly: its prefix is already a
+  list of domain indices in `variables` order, and on a partial prefix it reads no start value (it judges reach boxes
+  of the decided dials and the largest amplitudes of the undecided ones), so the search does not depend on the start;
+  only the costs do. The domain sizes are `domain(level, v).count` per variable. The checker's `violates(prefix, c)`
+  is `violates(level, prefix:, constraint: c)` for a prefix no longer than the variable count, and `solves(values)`
+  holds exactly when `values.count` equals the variable count, `setting(level, values:)` exists and
+  `firstViolation(level, prefix: values)` is nil; a certificate whose domain sizes differ from the level's is refused
+  before any check.
+  - Rejected: a second, solver-private judgement.
+- Q: How is the start given and refused, and how is a start value turned into an index? → A: `start: LoopSetting? =
+  nil` (nil means the level's start). The budget is checked first (`.budget(n)`), then `isBoard` (`.start("board")`),
+  then each variable's start value (its harmonic's amplitude or phase) is looked up in its domain; for a board every
+  lookup succeeds. A test-only internal entry judges only full settings (the plain enumeration of SC-R03G1102-002).
+- Q: How does the result say there is no contrast, and how is an amplitude stop skipped? → A: `contrast:
+  SculptorContrast?` is nil exactly when every move of the puzzle's move list that `apply` accepts from the target
+  still solves. `PuzzleContrast.first` already skips a move whose `apply` is nil, so an amplitude step past an end is
+  never a contrast and no extra rule is written (`ss-five`: +1 at the top of 6, 7, 8 is skipped, −1 is the contrast).
+  Before a witness is built, the kept setting is judged again by `firstViolation` and `physicalJudge`; a disagreement
+  would be reported `undecided`, never as a wrong witness.
+- Q: How is the replay digest formed, and which 20 actions are pinned? → A: `PuzzleReplay.digest(from:
+  SinewaveSculptorPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling `SinewaveSculptorPlay.apply` and
+  ignoring its result, and `fingerprint` the play's `fingerprint`; the digest is SHA-256 lowercase hex (64
+  characters). `pipelineParts(_:)` returns the witness moves, the move count and the work, the R03-F07 `LevelWitness`
+  parts. The pinned list on `r03-g11-fx-small` (budget 6) mixes accepted steps, a refused amplitude stop
+  (harmonic1.amplitude −1 at amplitude 0), a refused fixed dial (harmonic0.amplitude), an unknown control, a stale
+  tick, undo, redo, restart, a failing commit and the witness ending in a solved commit followed by one refused action
+  (`levelEnded`); the plan lists the 20 actions, and the digest is printed on the first run, pinned, and must agree on
+  the second run and both simulators.
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G11-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -274,6 +338,8 @@ and both simulators, and one changed action gives a different digest.
   that is not a board is refused with a typed `ReasonCodedError` (reason code `r3-g11.solver`).
 - **FR-R03G1102-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
   `PuzzleValidator.certify` MUST agree with it on small levels (valid, shortest equal to the step count).
+- **FR-R03G1102-013**: The search-and-keep step MUST be the lifted, game-free VisualCoreSimulation step of the clarify
+  session (proposal), used by Sinewave Sculptor and adopted by Standing Wave Garden with its results unchanged.
 
 ### Input schema (proposal)
 
@@ -313,6 +379,10 @@ and both simulators, and one changed action gives a different digest.
   every small solvable level with a unique solution, and the step count equals a breadth-first move count.
 - **SC-R03G1102-008**: The three counterexamples below are reported exactly as written, and every R03-G11-01 pin is
   unchanged.
+- **SC-R03G1102-009**: The lifted search step gives, on every small fixture of this feature and on random domain
+  shapes, exactly what the hand-written composition of `CheapestSolution`, `ProductSearch.run` and `RingTurns.steps`
+  gives (outcome, best vector, cost, changed count, steps); after Standing Wave Garden adopts it, every garden test,
+  pin and probe line is unchanged.
 
 ## Model predictions
 
@@ -390,6 +460,8 @@ The feature is rejected in any of these cases:
 - `SinewaveSculptorCore` already has a solver;
 - it would add a second search, certificate, cheapest-solution keeper, contrast loop, fingerprint chain, replay loop
   or ring or line arithmetic beside the shared pieces;
+- the lifted search step would duplicate an existing shared function (none exists on 2026-12-25: VisualCoreSimulation
+  holds `ProductSearch`, `CheapestSolution` and `PuzzleContrast` separately, and every solver composes them by hand);
 - it would add a second prefix judgement, board check or dial distance beside the loop's `firstViolation`, `violates`
   and `dialSteps`.
 
@@ -409,6 +481,9 @@ None of these holds (checked 2026-12-25: `SinewaveSculptorCore` holds the level,
 - `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorReplay.swift`: the replay digest, the witness
   actions, the witness and certificate checkers, and the R03-F07 parts.
 - Edit: `SinewaveSculptorPuzzle.swift` gets `isBoard(_:)` (FR-R03G1102-007).
+- New shared step: `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` with tests in
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests/` and lines in `docs/api/visualcore-public-api.txt`; edit
+  `StandingWaveGardenSolver.swift` to use it.
 - Edit: the stale `ss-six` comment in `SinewaveSculptorLevelTests.swift` (§Model predictions).
 - Tests: `SinewaveSculptorSolverTests.swift` and `SinewaveSculptorReplayTests.swift` in `SinewaveSculptor/CoreTests/`.
 
