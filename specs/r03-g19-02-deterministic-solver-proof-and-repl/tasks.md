@@ -263,10 +263,10 @@
   whether it equals the model's `325b0a4e…`, the measured host duration of each new test class, the memo counts
   721 / 41 / 7,841, and the certificate memory by arithmetic); the R03-G19 row and the date of `README.md`; then
   `--name docs -- python3 scripts/validate_docs.py`. Check: `docs`. Refs: spec §Nonfunctional guardrails. — Verified 2026-12-25: docs/automatedtesting.md (solver entry, RECORD-helper and documented-decls lessons), research §Tuning (model values held, digest 325b0a4e… equal to the model, durations, memo counts 721/41/7,841, certificate memory by arithmetic), README R03-G19 row; docs exit=0
-- [ ] T-R03G1902-013 Close (lead): run `/speckit-converge`, implement what it appends with `/speckit-implement`, and
+- [X] T-R03G1902-013 Close (lead): run `/speckit-converge`, implement what it appends with `/speckit-implement`, and
   converge again until nothing is appended; then `--name catalog -- python3 scripts/build_catalog.py --check` last
   (after any `planning_index.py build`), seal and record the gate; push after `prepush_scan.py` passes. Check:
-  `catalog`. Refs: spec §Exit gates.
+  `catalog`. Refs: spec §Exit gates. — Verified 2026-12-25: converge round 1 appended T-014/015, implemented (host-core-r4, docs-r2 exit=0); converge round 2 appended nothing; catalog exit=0
 
 No `[device]` or `[owner]` task exists: this feature is pure CPU logic with no UI, no stored state, no signing, no
 purchase and no App Store step (spec §Canonical overrides: device-only items none, owner-only items none). No device
