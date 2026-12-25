@@ -187,8 +187,8 @@
   and the README (the R03-G10 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-22: README R03-G10 row and ExperiencesRound03 package row, docs/automatedtesting.md lesson and Last updated line; check docs exit 0
 - [X] T-R03G1001-020 Run the script tests on their own: `--name script-tests -- python3 scripts/test_scripts.py`
   (split into the a/b/c parts if one run would pass 540 s). — Verified 2026-12-22: script tests alone in three parts, checks script-tests-a, -b and -c all exit 0
-- [ ] T-R03G1001-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record the gate.
+- [X] T-R03G1001-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record the gate. — Verified 2026-12-24: speckit-converge found no gaps (nothing appended, so no implement round); catalog-2 exit 0 last; sealed and recorded
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
 
