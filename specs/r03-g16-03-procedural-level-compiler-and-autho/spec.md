@@ -56,7 +56,7 @@ Canonical overrides:
   twin search, the least fingerprint over images, the catalog envelope). The tree draw, the clash-free target draw,
   the chamber targets, the repair rule, the observable key of the twin test and the geometry key are game rules and
   stay in `ColorVaultsCore`. A shared step that turns out to be missing at planning is lifted, never copied
-  (proposal: none expected).
+  (none: clarify Q1 found every step committed).
 - **Procedural art acceptance:** this feature produces level data only. The screenshots captured from the GL renderer
   that prove the code-only art of these levels (colourful refracted-looking pools inside faceted rooms, GLSL hue
   transforms, procedural glass polygons, spline light tubes and glow) belong to R03-G16-04 (scene compiler) and
@@ -120,17 +120,19 @@ certificate; this feature adds no rule and no second search.
   2. **Target (constructive and clash-free):** per gate in chamber order a shift 0 … 11 drawn from the shifts that
      leave the chamber dark or give it a hue other than its lit parent's and its earlier lit siblings'; so the hidden
      target never clashes, and a pinned gate's start is its target. The twin test (`CurriculumIdeas.firstTwin` over the
-     turnable settings in the solver's entry order, the key what every inner chamber shows) must find no twin
-     (`twin`).
+     turnable settings in the solver's entry order, the key what every inner chamber shows, computed as in clarify Q1)
+     must find no twin (`twin`).
   3. **Targets:** the first target is a hue target on a lit inner chamber (none lit: `dark`); the others, up to the
      band's drawn target count, are drawn from the remaining lit chambers and, where the band allows dark targets, the
      dark ones; a lit chamber gets its hue, a dark one the dark target. Too few chambers: `crowded`.
   4. **Aimed repair** (the shared `CurriculumRepair.repaired`, at most 8 rounds): while another setting solves, the
-     competitor is the first solving setting other than the target in the solver's entry order. A target is added at
-     the first inner chamber, scanning chambers 1 … n − 1 in order from a drawn offset (wrapping), that has no target,
-     is allowed by the band (a dark chamber only where dark targets are allowed) and shows something else under the
-     competitor; its hue where lit at the target, dark where dark. No such chamber, or the band's largest target count
-     reached: `ambiguous`; no certificate: `uncertified`.
+     competitor is the first solving setting other than the target in the solver's entry order, found by the screen of
+     clarify Q2 (a setting solves when the recipe's level built at it is refused with `startSolved`). A target is
+     added at the first inner chamber, scanning chambers 1 … n − 1 in order from a drawn offset (wrapping), that has
+     no target, is allowed by the band (a dark chamber only where dark targets are allowed) and shows something else
+     under the competitor; its hue where lit at the target, dark where dark. No such chamber, or the band's largest
+     target count reached: `ambiguous`. A missing certificate is the acceptance's `uncertified` (step 6), not the
+     repair's.
   5. **Start:** a move count n′ is drawn from the band; the shared `CurriculumDraw.start` (64 tries) draws, per
      turnable gate, a shift offset in −6 … 6 taken modulo 12; the distance is the sum of the ring distances; a draw
      equal to the target or one that solves is skipped; none at distance n′: `noCandidate`.
@@ -156,15 +158,17 @@ certificate; this feature adds no rule and no second search.
     acceptance.
   - **Rejected:** a second verdict beside the shared one; accepting a `trivial` witness.
 - Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
-  levels come first in their written order, then the 18 generated levels sorted by moves, then fingerprint. Level ids
+  levels come first in their written order, then the 18 generated levels sorted by moves, then the fingerprint of the
+  level rebuilt with id "cv-key" and budget 60. Level ids
   are `cv-001` … `cv-100` (`CurriculumText.levelID(prefix: "cv", index:)`).
   - The digest is `CurriculumText.catalogDigest` over the catalog id and one line per level:
-    `<fingerprint> <moves> <target line>`, the target's `VaultSetting.line`.
-  - The geometry key is `CanonicalJSON.leastFingerprint` over 2 texts, one per hue orientation (as drawn, and
+    `<fingerprint> <moves> <target line>`, the stored level's fingerprint and the target's `VaultSetting.line` (clarify
+    Q5).
+  - The geometry key is `CanonicalJSON.leastFingerprint` over 2 images, one per hue orientation (as drawn, and
     reflected), of the vault's canonical tree: hues taken relative to the source (so the source is not keyed), every
     chamber a node [pinned 0 or 1, target shift, filter start (0 for width 0), filter width, target (−1, 12 or a
-    relative hue)] with its children sorted by their canonical text. The start, budget, slack, id, idea and note are
-    not keyed. Measured from the target, so two starts of one vault share the key.
+    relative hue)] with its children sorted by their `CanonicalJSON.fingerprint` (clarify Q3). The start, budget,
+    slack, id, idea and note are not keyed. Measured from the target, so two starts of one vault share the key.
   - **Rejected:** a fingerprint-only key (a hue-rotated, reflected copy with its siblings reordered has another
     fingerprint but the same key, SC-R03G1603-003); a key over the start (two starts of one vault would count as
     different levels).
@@ -181,12 +185,135 @@ certificate; this feature adds no rule and no second search.
   - The manifest seed is the first-row seed `cbccb57a181b` read as the UInt64 0x0000cbccb57a181b; level and attempt
     seeds come from it through the shared `CurriculumBandFiller` (`SeedDerivation`); nothing else draws randomness.
   - **Rejected:** one generator seed per archived row (it would tie the catalog to 100 unrelated strings).
-- Q: Is anything lifted into VisualCore? → A: No (proposal; to be confirmed at clarify against the committed shared
-  code).
-  - Every game-free step is already shared (see Reuse above), the twin search included; the API baseline is not
-    expected to change.
+- Q: Is anything lifted into VisualCore? → A: No (confirmed against the committed shared code, clarify Q1).
+  - Every game-free step is already shared (see Reuse above), the twin search included; the API baseline does not
+    change.
   - **Rejected:** a shared "observable chamber state" or "separating chamber" helper (what a chamber shows and which
     chamber separates two settings are game rules).
+
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Five questions, each answered with the recommended option under the owner's standing delegation. The facts were read
+from the committed code at commit f89d2c667: `CurriculumRepair.repaired(_:maxRounds:probe:repair:)` with
+`CurriculumProbe.settled` and `.ambiguous(goal:solutions:)`; `CurriculumRejection(reason:)` with a free reason string;
+`CurriculumDraw.start(target:sizes:halfWidths:moves:tries:random:distance:solves:)` (each index shifted and taken
+modulo its size) and `competitor(goal:solutions:)`; `CurriculumIdeas.isTaught(_:band:introduction:)` and
+`firstTwin(_:target:key:)`; `CurriculumBandFiller.fill` and `fillOne`, `CurriculumBandAssembly.assemble` and
+`joinBands`, `CurriculumAcceptance.accept`, `CurriculumManifestCheck.validate`; `CurriculumDocument` with
+`decodeCatalog(_:schema:as:build:digest:)` and `CurriculumStoreFailure`; `CurriculumText.catalogDigest`, `levelID`
+and `resourceData`; `CanonicalJSON.fingerprint` (sorted keys, unescaped slashes, no LF) and `leastFingerprint`;
+`SeededRandom.int(_:)` (inclusive ranges); `HueStep(wrapping:)`, `adding(_:)` and `isOnArc(from:width:)`;
+`RingTurns.distance(from:to:count:)`; and of `ColorVaultsCore`: `ColorVaultsLevel` (`fingerprint`, the SHA-256 of
+`canonicalData()` with its LF; `decode`; the initializer's last check `startSolved`, thrown exactly when
+`ColorVaultsField.physicalJudge` solves the start), `VaultSetting.line`, `ColorVaultsField.hues`, `lit`,
+`physicalJudge`, `gateID` and `control(_:id:)`, `VaultJudgement.canonicalText`, `ColorVaultsSolver.solve`,
+`VaultWitness`, `ColorVaultsPuzzle.isBoard` and `ColorVaultsReplay.verify`. The model run (the lead scratchpad
+`g1603/` scripts, rerun on the clarify date) reproduced every model number of this spec.
+
+- Q: Must any shared piece be lifted into VisualCore? → A: No.
+  - Every game-free step is committed: the repair loop, the probe answer, the free rejection reason (so `twin`,
+    `dark`, `crowded` and `turnsMismatch` need no shared change), the start draw, the competitor pick, the band filler
+    with `fillOne`, the band assembly with `joinBands`, the acceptance verdict, the idea gate, the twin search
+    (`firstTwin`), the least fingerprint, the manifest check, the curriculum text and the catalog envelope with its
+    decoder. Nothing is missing.
+  - A draft's hues and light are needed before any level exists (a level needs a target and a start that does not
+    solve), so the compiler computes them as the field does: chamber 0 shows `HueStep(wrapping: source)` and is lit;
+    chamber k shows hue[parent].adding(shift k) and is lit when its parent is lit and its hue is not
+    `isOnArc(from: HueStep(wrapping: filter start), width: filter width)`; the tests pin equality with
+    `ColorVaultsField.hues` and `lit` on built levels. Whether a setting solves is always the field's own
+    `physicalJudge`, read through the level initializer (clarify Q2).
+  - The API baseline does not change (SC-R03G1603-008).
+  - **Rejected:** a shared "observable chamber state" or "separating chamber" helper (what a chamber shows and which
+    chamber separates two settings are game rules); a second judgement in the compiler (the solving test stays the
+    field's).
+- Q: How does the compiler draw a candidate, call the shared repair, and which rejection reasons does it report? →
+  A: As the model's `compiler.py` does, with `SeededRandom.int(_:)` for every draw.
+  - **Draw order:** n `int(chambers)`; for k = 1 … n − 1 the parent `open[int(0 … count − 1)]`, open the earlier
+    chambers in index order with depth (parent steps to chamber 0) at most 2 and fewer than 3 inner chambers; the
+    turnable gates as a Fisher–Yates prefix of length m of the list [1 … n − 1] (position i swapped with
+    `int(i … n − 2)`), both lists then sorted; the source `int(0 … 11)`; per gate k in order its width `int(widths)`
+    then, for a width above 0 only, its filter start `int(0 … 11)`; per gate k in order its target shift
+    `allowed[int(0 … count − 1)]` over the clash-free shifts 0 … 11 ascending (clarification 2 step 2); the twin test
+    (no draw); the first target `lit[int(0 … count − 1)]` over the lit inner chambers ascending (none: `dark`); the
+    pool of the other lit chambers and, where the band allows, the dark ones, ascending (fewer than the drawn count − 1:
+    `crowded`), then per further target `pool.remove(at: int(0 … count − 1))`; the repair offset `int(0 … n − 2)`;
+    after the repair n′ `int(moves)`; then `CurriculumDraw.start` (target the turnable target shifts, sizes 12, half
+    widths 6, moves n′ … n′, 64 tries; distance the sum of `RingTurns.distance(from:to:count: 12)`; a draw solves when
+    the level built at it is refused with `startSolved`); nil: `noCandidate`. The pinned gates keep their target.
+  - **Twin test:** `CurriculumIdeas.firstTwin` over the turnable settings in the solver's entry order (the first
+    turnable gate outermost, the last innermost, shifts 0 … 11 ascending; pinned gates at their target), the key per
+    inner chamber its hue's raw value where lit and 12 where dark (clarify Q1); a twin: `twin`.
+  - **Probe** (`CurriculumRepair.repaired`, `maxRounds` 8): the recipe's level (id "cv-key", budget 60) built at the
+    hidden target must be refused with `startSolved` (built: `targetFails`; another refusal: `invalidLevel`); then a
+    screen walks the turnable settings in the solver's entry order, the target skipped, and a setting solves exactly
+    when that level built at it is refused with `startSolved`. None: `settled`; the first: `ambiguous(goal:
+    solutions:)` with the target's shifts as goal and that setting's shifts as the only solution. The screen only
+    steers the repair (the model's `screen`, at most 1,728 settings); acceptance rests on the solver's count and
+    certificate.
+  - **Repair:** clarification 2 step 4 against the competitor; nil (no chamber, or the band's largest target count
+    reached) and spent rounds give the shared `ambiguous`.
+  - **Reasons**, in the order they can arise: `twin`, `dark`, `crowded`, then the repair's (`targetFails`,
+    `invalidLevel`, `ambiguous`), `noCandidate`, `invalidLevel` (the level at the drawn start, or a thrown
+    `VaultSolverError`), `targetFails` (`physicalJudge` of the target, before the solve), the shared acceptance
+    verdicts (`trivial`, `unsolvable`, `undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`,
+    `overBudget`, `noContrast`, `unverified`), `turnsMismatch`, `untaught`, `duplicate`. Every refusal of a manifest,
+    band or stored catalog is a `VaultCurriculumError` with reason code `r3-g16.curriculum` (cases `manifest`,
+    `shape`, `recipe`, `exhausted(band:level:rejections:)`, `schema`, `digest`, `resource`), as
+    `OrchardCurriculumError` does.
+  - **Rejected:** probing with the solver (its level needs a start that does not solve, which is drawn only after the
+    repair, and a separate count beside the acceptance solve could disagree with it); drawing the targets before the
+    twin test (the model rejects a twin before any target draw, so a twin draft spends no target draws).
+- Q: How are the geometry key and the duplicate fingerprint formed? → A: The key is `CanonicalJSON.leastFingerprint`
+  over 2 images, as drawn and hue-reflected, each a tree of nodes {"gate": [pinned 0 or 1, target shift, filter start
+  (0 for width 0), filter width, target (−1, 12 or a hue)], "inner": the child nodes} rooted at chamber 0 ([0, 0, 0,
+  0, −1]), every hue relative to the source.
+  - As drawn: a filter start a gives a − source and a hue target t gives t − source (mod 12). Reflected: the shift δ
+    gives −δ, the filter start a of width w gives −(a − source) − w + 1 and a hue target t gives −(t − source) (mod
+    12); dark and none stay 12 and −1. A node's children are sorted ascending by their `CanonicalJSON.fingerprint`,
+    which removes the sibling order. The start, budget, slack, id, idea and note are not keyed.
+  - The duplicate check compares the key and the fingerprint of the level rebuilt with id "cv-key" and budget 60
+    (`ColorVaultsLevel.fingerprint`), as the model's `keyfp` does; the final fingerprints differ by id alone. Each
+    band's seen set starts with its authored keys and fingerprints; `joinBands` refuses a key repeated across bands.
+    The model's one seen set over the whole catalog rejected 2 candidates as `duplicate`, both in band 1.
+  - The model's key values are not the Swift ones (the model hashes its own text plus an LF and sorts siblings by
+    their text); only the equalities carry over: 100 distinct keys, and authored 6 with its four copies one key.
+  - **Rejected:** keying absolute hues (a hue rotation would pass); keying chamber indices (a relabelled vault would
+    pass); keying the start (two starts of one vault would count as different levels).
+- Q: Which stored format, and which refusals? → A: The R03-G15-03 layout with Color Vaults names: the resource
+  `ColorVaultsCurriculum.json` of `ColorVaultsCore` (`resourceName` "ColorVaultsCurriculum", read through
+  `CurriculumText.resourceData`), a `CurriculumDocument` of schema 1 encoded with `CanonicalJSON.encoder` plus one
+  LF; document keys `digest`, `entries`, `id`, `rejections`, `schema`, `seed` (16 lowercase hex digits).
+  - An entry holds `attempt`, `authored`, `band`, `contrast` ({reason, turn}: the turn as the row [gate id,
+    direction] with the gate id of `ColorVaultsField.gateID` "g<k>" and direction +1 or −1, the reason the judgement's
+    `canonicalText`), `idea` and `note` (absent when nil), `index`, `level` (the level's canonical JSON object as a
+    `StoredJSONValue`), `moveCount`, `palette`, `repairs`, `slot`, `solutionCount`, `target` ({"shifts": […]}),
+    `tier`, `turns` (rows [gate id, direction]), `variety`, `work` and `world`. The changed entries are recomputed;
+    no certificate is stored.
+  - Decode order (`decodeCatalog`): unreadable bytes or a missing schema → `resource`; schema other than 1 →
+    `schema(n)`; a missing or mistyped field or a noncanonical seed → `resource`; then per entry a level that
+    `ColorVaultsLevel.decode` refuses, an unknown idea, a row that does not name a turnable gate
+    (`ColorVaultsField.control(_:id:)` on a gate not pinned) with direction ±1, a move count other than the rows'
+    count, a target that is not a board (`ColorVaultsPuzzle.isBoard`), a contrast whose reason is not the
+    `canonicalText` of the failing `physicalJudge` of the turned target, a witness that `ColorVaultsReplay.verify`
+    refuses (counterexample 2's budget; counterexample 3's flag), a slot outside 0 ..< 20, a negative attempt or
+    repair count, a world other than index / 10 + 1 or a tier other than the world → `resource`; added to that
+    layout, an entry count other than 100 or an entry whose index is not its position or whose band (0-based) is not
+    index / 20 → `resource`; a stored digest that differs from the recomputed one → `digest`.
+  - **Rejected:** storing the certificate (the tests recompute it); storing only the recipes (the app would solve at
+    launch to show a hint); trusting the entry count to the tests alone (a short catalog with a matching digest would
+    load).
+- Q: What feeds the digest, and how is it pinned? → A: `CurriculumText.catalogDigest` over the id "color-vaults" and
+  per entry "<fingerprint> <moveCount> <target line>": the fingerprint of the stored level (id cv-NNN, the drawn
+  start, budget moves + slack) and the target's `VaultSetting.line` (the shifts of gates 1 … n − 1, pinned ones
+  included, joined by ",").
+  - The model predicts the 10 authored lines, which hold no draw: cv-001's begins fe5eb271c82c0a18254a and ends
+    " 3 3", cv-082's ends " 14 10,7,3,5,7,2,11,11,6,6". It cannot predict a generated line or the catalog digest (its
+    own, b2004ea34f06f7b6f0d66ed2741d82f2ed783704cfd6cd6228546dbf0752c7bc, comes from Python's generator).
+  - RECORD rule: the digest pin reads "RECORD" until the `resource-write` run writes the resource and two host runs
+    agree on its digest; while it reads "RECORD" the test prints `PROBE curriculum-digest <value>` and does not fail;
+    the lead pins it before the simulator runs, and the gate is not sealed with a "RECORD" pin.
+  - **Rejected:** pinning the model's digest (other draws); a digest over the stored bytes (the variety's JSON
+    numbers would enter it).
 
 ### Authored recipes (proposal; found on the exact model)
 
@@ -365,8 +492,9 @@ the rejection counts.
 - **A candidate whose move count differs from the drawn n′:** rejected as `turnsMismatch`; one outside the band's
   range as `outOfBand`; one whose moves plus the band's slack exceed 60 as `overBudget` (cannot occur with the
   standard shapes: at most 16 + 2).
-- **A candidate equal to an earlier level (fingerprint or geometry key: hue rotation, hue reflection and chamber order
-  included):** rejected as `duplicate`.
+- **A candidate equal to an earlier level (geometry key, or fingerprint of its "cv-key" level at budget 60: hue
+  rotation, hue reflection and chamber order included):** rejected as `duplicate`; a key repeated across bands fails
+  the compilation through `joinBands` (clarify Q3).
 - **A generated candidate that uses an idea not introduced by its band:** rejected as `untaught`.
 - **A candidate with no contrast:** rejected as `noContrast` (with one solution, every turn from the target unsolves,
   and every turn of a turnable gate is legal, so this cannot occur for a unique level).
@@ -380,6 +508,8 @@ the rejection counts.
 - **A filter of width 0:** clear glass; its start is stored as 0 by the generator and keyed as 0.
 - **An authored level that fails any check:** compilation is refused; authored levels are never skipped.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
+- **A stored catalog with another schema, entry count or digest:** refused (`schema(n)`, `resource`, `digest`;
+  clarify Q4); the app never loads a partial or tampered catalog.
 - **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 24 with
   their own slack.
 
@@ -405,7 +535,8 @@ the rejection counts.
   solver's refutation certificate, which `ColorVaultsReplay.verifyCertificate` re-checks to a count of 1;
   `PuzzleValidator.certify` and a brute force with the public physical judgement (`ColorVaultsField.physicalJudge`)
   MUST agree on every level (at most 12³ = 1,728 settings each).
-- **FR-R03G1603-007**: No two catalog levels MAY share a fingerprint or a geometry key (clarification 5).
+- **FR-R03G1603-007**: No two catalog levels MAY share a geometry key or the fingerprint of their level rebuilt with
+  id "cv-key" and budget 60 (clarification 5, clarify Q3).
 - **FR-R03G1603-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
   tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it; idea use is
   defined below.
@@ -415,17 +546,17 @@ the rejection counts.
   count, target line), pinned in tests. The catalog is stored as a JSON resource (schema 1) through the shared
   `CurriculumDocument` that host tests recompile byte for byte (each band in one test case, and one generated slot
   per band through `CurriculumBandFiller.fillOne` from the stored earlier slots); the app loads only a resource whose
-  schema and digest check.
+  schema, entries and digest check (resource `ColorVaultsCurriculum.json`, the fields and refusals of clarify Q4).
 - **FR-R03G1603-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` and its archived
   world and tier, so the scene can vary its look without changing the rules.
 - **FR-R03G1603-012**: Invalid manifests and authored levels MUST be refused with a typed error
-  (`r3-g16.curriculum`) naming the first bad value, through the shared `CurriculumManifestCheck`. Band assembly MUST
-  use the shared `CurriculumBandAssembly` (`joinBands`) and `CurriculumBandFiller` (`fill`, `fillOne`), the repair the
-  shared `CurriculumRepair`, the start draw and competitor pick the shared `CurriculumDraw`, the idea gate the shared
-  `CurriculumIdeas.isTaught`, the twin test the shared `CurriculumIdeas.firstTwin`, the key the shared
-  `CanonicalJSON.leastFingerprint`, the text helpers the shared `CurriculumText` and the envelope the shared
-  `CurriculumDocument`. The R03-G16-01 and R03-G16-02 code keeps its behaviour; new game code goes into new files of
-  `ColorVaultsCore`.
+  (`VaultCurriculumError`, `r3-g16.curriculum`) naming the first bad value, through the shared
+  `CurriculumManifestCheck`. Band assembly MUST use the shared `CurriculumBandAssembly` (`joinBands`) and
+  `CurriculumBandFiller` (`fill`, `fillOne`), the repair the shared `CurriculumRepair`, the start draw and competitor
+  pick the shared `CurriculumDraw`, the idea gate the shared `CurriculumIdeas.isTaught`, the twin test the shared
+  `CurriculumIdeas.firstTwin`, the key the shared `CanonicalJSON.leastFingerprint`, the text helpers the shared
+  `CurriculumText` and the envelope the shared `CurriculumDocument` with `decodeCatalog`. The R03-G16-01 and
+  R03-G16-02 code keeps its behaviour; new game code goes into new files of `ColorVaultsCore`.
 
 ### Band shapes (the planning probe may only narrow them)
 
@@ -491,9 +622,10 @@ clash from band 1, a leak from band 3) and `crowd` (band 4 can reach 6 targets a
   1 … 24) and `slack` (0 … 10); the values are the table above.
 - **Authored level:** a fixed recipe (parents, source, filter starts and widths, pinned gates, hidden target shifts,
   chamber targets, start shifts, slack), an `idea` tag and a `note`.
-- **Catalog entry:** index, band, world, tier, authored flag, level, witness (target, turns as (gate id, direction)
-  pairs, move count, changed entries, solution count, solver work), contrast (its turn and judgement `canonicalText`),
-  repair rounds, slot and attempt, idea tag and note (authored levels), palette and variety.
+- **Catalog entry** (clarify Q4): `attempt`, `authored`, `band`, `contrast` ({reason, turn}), `idea` and `note`
+  (authored levels), `index`, `level` (canonical JSON object), `moveCount`, `palette`, `repairs`, `slot`,
+  `solutionCount`, `target` ({"shifts": […]}), `tier`, `turns` (rows [gate id, direction]), `variety`, `work`,
+  `world`; the changed entries are recomputed and no certificate is stored.
 
 Impossible states, each refused or never produced:
 
@@ -502,7 +634,8 @@ Impossible states, each refused or never produced:
 - a level with more than one solving setting, or whose uniqueness has no certificate;
 - a level whose hidden target has a twin (the same thing shown in every inner chamber by another setting);
 - a level whose hidden target clashes, leaves a hue target astray or leaks light into a dark target;
-- two levels with the same fingerprint or geometry key (hue rotation, hue reflection and chamber order included);
+- two levels with the same "cv-key" fingerprint or geometry key (hue rotation, hue reflection and chamber order
+  included);
 - a level that uses an idea before its introduction;
 - a level marked `certifiedImpossible`, or one whose hidden target does not solve.
 
@@ -523,8 +656,11 @@ Impossible states, each refused or never produced:
 - **Band shape:** chamber, filter-width, target and most-target ranges, turnable count, dark flag, allowed ideas,
   move range, slack, attempts.
 - **Authored level:** recipe, idea tag, note.
-- **Catalog:** id, entries, rejection totals, digest.
-- **Catalog entry:** index, band, world, tier, level, witness, contrast, repair rounds, slot, attempt, idea, variety.
+- **Catalog:** id, seed, entries, rejection totals, digest; stored as schema 1 (clarify Q4).
+- **Catalog entry:** index, band, world, tier, level, target, turns, move count, solution count, work, contrast,
+  repair rounds, slot, attempt, idea and note, palette, variety.
+- **Curriculum error:** `VaultCurriculumError` (`manifest`, `shape`, `recipe`, `exhausted`, `schema`, `digest`,
+  `resource`), reason code `r3-g16.curriculum`.
 
 ## Success Criteria *(mandatory)*
 
@@ -532,10 +668,10 @@ Impossible states, each refused or never produced:
   budget.
 - **SC-R03G1603-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
   count of 1; `PuzzleValidator.certify` and a brute force with `physicalJudge` agree on all 100 levels.
-- **SC-R03G1603-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels; a hue-rotated
-  copy, a hue-reflected copy, a copy with its chambers relabelled and a copy with all three of a catalog level are each
-  refused as duplicates (model: authored 6 and its four copies have five fingerprints, one key, one solution each and
-  8 moves each).
+- **SC-R03G1603-003**: 0 duplicate "cv-key" fingerprints and 0 duplicate geometry keys among the 100 levels; a
+  hue-rotated copy, a hue-reflected copy, a copy with its chambers relabelled and a copy with all three of a catalog
+  level are each refused as duplicates (model: authored 6 and its four copies have five fingerprints, one key, one
+  solution each and 8 moves each).
 - **SC-R03G1603-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
 - **SC-R03G1603-005**: The first 2 levels of each band are its authored levels in order; 0 levels use an idea before
@@ -552,9 +688,10 @@ Impossible states, each refused or never produced:
 - Authored recipes 1 … 10: the moves, budgets and contrasts of the table above; solution count 1; solver work 13, 13,
   13, 13, 25, 25, 25, 25, 37, 37 and certificates 12, 12, 12, 12, 23, 23, 23, 23, 34, 34 entries.
 - Every generated level: work 1 + 12 · turnable and a certificate of 1 + 11 · turnable entries (model, 90 of 90).
-- The catalog digest: unknown at specify. The model cannot compute it (Python's generator stands in for
-  `SeededRandom`, and the Swift seeds come from `SeedDerivation`); the first `resource-write` run of the Swift
-  compiler produces it, the curriculum tests pin it, and the gate record cites it, as R03-G15-03 did.
+- The catalog digest: unknown until the Swift compiler runs. The model cannot compute it (Python's generator stands
+  in for `SeededRandom`, and the Swift seeds come from `SeedDerivation`); the first `resource-write` run of the Swift
+  compiler produces it, the curriculum tests pin it by the RECORD rule of clarify Q5, and the gate record cites it, as
+  R03-G15-03 did. The 10 authored digest lines hold no draw, so the model predicts them (clarify Q5).
 - Level fingerprints: the model's canonical encoding gives the pinned Swift fingerprints of the committed fixtures
   (for example `r03-g16-fx-small` f3d2fc99…), so the tests may compare authored-level fingerprints with the model's.
 
@@ -652,3 +789,5 @@ draw, idea gate, twin search, key, curriculum text and envelope instead of copie
   fact from the committed R03-G16-01/02 sources; every number above from the model scripts named in the
   clarifications.
 - Teaching notes are short English strings; localization follows the app's shared string handling later.
+- The compiler's draft hues and light are the field's rule computed through the shared `HueStep` before a level
+  exists; whether a setting solves is always the field's `physicalJudge` (clarify Q1, Q2).
