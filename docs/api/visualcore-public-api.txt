@@ -4761,6 +4761,7 @@ VisualCoreSimulation | enum | public enum PuzzleContrast
 VisualCoreSimulation | enum | public enum PuzzleError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum PuzzleGenerator
 VisualCoreSimulation | enum | public enum PuzzleReplay
+VisualCoreSimulation | enum | public enum PuzzleShortestPath
 VisualCoreSimulation | enum | public enum PuzzleUniqueness: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum PuzzleValidator
 VisualCoreSimulation | enum | public enum PuzzleVerdict: Sendable, Equatable, Hashable, Codable
@@ -4774,6 +4775,8 @@ VisualCoreSimulation | enum | public enum RouteOutcome: Sendable, Equatable
 VisualCoreSimulation | enum | public enum RouteSearch
 VisualCoreSimulation | enum | public enum SeedDerivation
 VisualCoreSimulation | enum | public enum Shape2D: Sendable, Equatable, Codable
+VisualCoreSimulation | enum | public enum ShortestPathError: ReasonCodedError, Sendable, Equatable
+VisualCoreSimulation | enum | public enum ShortestPathOutcome<Rules: PuzzleRules>: Sendable, Equatable
 VisualCoreSimulation | enum | public enum SimulationInfo
 VisualCoreSimulation | enum | public enum SolverCertificate: Sendable, Equatable
 VisualCoreSimulation | enum | public enum SpringAnchor2D: Sendable, Equatable
@@ -5046,6 +5049,7 @@ VisualCoreSimulation | func | public static func restored(contract: TutorialCont
 VisualCoreSimulation | func | public static func route(ladderLevel: Int, ended: GuidePlayEnd<Failure>?, movesLeft: Int,
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], wraps: [Bool], budget: Int, keepLimit: Int,
+VisualCoreSimulation | func | public static func search<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, budget: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
 VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String
 VisualCoreSimulation | func | public static func solve(_ bodies: inout [RigidBodyState2D], contacts: [Contact2D],

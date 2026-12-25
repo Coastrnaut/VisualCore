@@ -34,10 +34,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1202-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 629c659bf
+- [X] T-R03G1202-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 629c659bf
   (R03-G11-03's `CurriculumIdeas`) and `Packages/ExperiencesRound03/NeonMosaicRoute` at 289a3186d (R03-G12-01), and
   which attestations ran on those trees (R03-G11-03's `baseline-host`; R03-G12-01's host and simulator runs). This
-  feature adds a VisualCoreSimulation file, so `baseline-host` is rerun (T-014); no other rerun on an unchanged tree.
+  feature adds a VisualCoreSimulation file, so `baseline-host` is rerun (T-014); no other rerun on an unchanged tree. — Verified 2026-12-25: git log shows Packages/VisualCore last changed at 629c659bf and NeonMosaicRoute at 289a3186d; R03-G11-03 baseline-host and R03-G12-01 host/simulator runs cover those trees; baseline-host reruns at T-014
 - [ ] T-R03G1202-002 [P] Model (scratchpad only): extend the independent model of 2026-12-25 with at least 20 small
   levels `sx-01 …` (each valid under R03-G12-01, at most 4,096 arrangements) covering solved, trivial (including one
   whose target allows no swap), stranded and unsolvable, equal hues, walls, several shortest orders and a root
@@ -46,7 +46,7 @@
 
 ## Phase 2: Foundational — the shared step and the board rule (block every story)
 
-- [ ] T-R03G1202-003 [P] Write the tests first (agent A) in the new
+- [X] T-R03G1202-003 [P] Write the tests first (agent A) in the new
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/PuzzleShortestPathTests.swift` (SC-R03G1202-009): a test
   `PuzzleRules` over explicit small directed graphs (node states, edge-index moves, some moves refused by `apply`);
   on 200 graphs from a fixed linear congruential generator (literal seed, 1 … 30 nodes, 0 … 4 moves each, random goal
@@ -54,13 +54,13 @@
   exhausted and its explored; unfinished at budgets 1 … 8); a start goal gives `found([], start, 1)`; an isolated
   start gives `exhausted(1)`; budget 1 on a non-goal start with moves gives `unfinished(1)`; budget 0 throws
   `.budget(0)` with reason code `vc.shortest.budget`; the found list is the first in move order among all shortest
-  lists (checked by enumerating every list up to the shortest length on the small graphs).
-- [ ] T-R03G1202-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/PuzzleShortestPath.swift` (agent A) per
+  lists (checked by enumerating every list up to the shortest length on the small graphs). — Verified 2026-12-25: PuzzleShortestPathTests (8 tests: 200 LCG graphs vs a layer-by-layer reference at budget 1,000 and 1 … 8, first-in-move-order enumeration, fixed and edge cases, budget refusals) pass in host-shortest exit 0
+- [X] T-R03G1202-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/PuzzleShortestPath.swift` (agent A) per
   contracts/puzzle-shortest-path.md and research S1: `ShortestPathError` (`ReasonCodedError`), `ShortestPathOutcome`,
   `PuzzleShortestPath.search(_:from:budget:isGoal:)`, non-escaping closure, `///` docs (range, cost, determinism), no
   rule of its own. Lead: `python3 scripts/check_public_api.py --update`, the VisualCore README's VisualCoreSimulation
   list extended. Evidence: `--name host-shortest -- swift test --package-path Packages/VisualCore --filter
-  PuzzleShortestPath`; `--name api -- python3 scripts/check_public_api.py`.
+  PuzzleShortestPath`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-25: PuzzleShortestPath.swift installed; host-shortest exit 0; API baseline +4 lines; api exit 0; VisualCore README extended
 - [ ] T-R03G1202-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/NeonMosaicRoute/Core/NeonMosaicRoutePuzzle.swift` (agent B), additively in an
   extension, per the contract and spec clarification 10: one hue per open square, every pinned square at its level
