@@ -85,8 +85,9 @@
 - **Decision:** per drawn thorn (`int(shape.thorns)`): a seed by `int`; the heights hc that seed reaches in any
   setting whose other seeds sit in their sockets, beyond the target's height h (above if h ≥ 0, below otherwise);
   none: skip. One hc by `int` over them in ascending order; band from h + `int(1…hc−h)` to hc + `int(0…4)` (mirrored
-  below 0), clamped to −64 … 64; the seed's socket is widened to hc − 1 (or hc + 1) so the thorn alone refutes that
-  setting.
+  below 0), clamped to −64 … 64; the seed's socket is widened to hc (as the spec and the model; corrected at
+  T-R03G1003-034 from "hc − 1"), so the thorn alone refutes that setting; a band leaving −64 … 64 or repeating a thorn
+  is skipped without another draw; thorns are stored sorted by (seed, lo, hi).
 - **Rationale:** a thorn is exactly a socket clip (1,081,665 pairs on the model); a thorn drawn a fixed gap beyond the
   target refutes nothing in most draws (13 of 137 … 22 of 289); aimed, 39 of 43 … 51 of 57 do.
 - **Alternatives:** plain thorns (decoration); thorns in repair (a socket narrowing is the same cut).
@@ -155,7 +156,7 @@ Measured 2026-12-25 on the host (Swift, installed drafts; `.autonomy/logs/migrat
 
 - **Probe** (`probe`, exit 0; 30 acceptances per band, empty `seen`):
 
-  | Band | attempts | rejected | work median / max | certificate max | space max | moves (median) | thorns max (effective) |
+  | Band | attempts | rejected | work med / max | cert. max | space max | moves (median) | thorns max (effective) |
   |---|---|---|---|---|---|---|---|
   | first-dial | 30 | 0 | 3 / 5 | 4 | 4 | 1–2 (1) | 0 (0) |
   | thorns-and-troughs | 30 | 0 | 10 / 25 | 20 | 24 | 2–5 (2) | 2 (1) |
@@ -176,5 +177,9 @@ Measured 2026-12-25 on the host (Swift, installed drafts; `.autonomy/logs/migrat
   idea is taught, and the key alone refuses it (`duplicate`).
 - **Type check:** `swift build --build-tests -Xfrontend -warn-long-expression-type-checking=100` reports no expression
   over the limit in the new files.
+- **CI:** run 51731021558 (commit of T-029, which holds the resource) was still queued without a runner after 18
+  minutes (no job started); the earlier runs of this gate were cancelled by later pushes. The local mirror of group c
+  (`ci-mirror-c`) and the VisualCore host run (`baseline-host`) pass; the next completed `ci` run is read before the
+  gate is recorded.
 - **Polar Waveglass:** after the adoption `polar-unchanged` (218 tests) keeps the digest `c34251b0…`, the per-band
   byte equality and the probe lines of X-R03-G09; the package manifest moved only the two source hashes.

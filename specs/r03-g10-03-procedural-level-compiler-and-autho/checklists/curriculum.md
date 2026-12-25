@@ -57,8 +57,8 @@ quickstart.md and its run-check record (exact command exit), and a box without t
   edge cases; research §0 corrections]
 - [x] CHK019 Are world and tier defined with the index base stated? [Clarification 5; data model]
 - [x] CHK020 Are aimed thorns numeric (seed, reachable height beyond the target, band from between the target and hc
-  up to hc + 0 … 4, never containing 0, socket widened to hc − 1 or hc + 1)? [Clarification 2; research D3; plan
-  §Fail-closed paths]
+  up to hc + 0 … 4, never containing 0, socket widened to hc)? [Clarification 2; research D3; plan §Fail-closed
+  paths] — text corrected to the spec at T-R03G1003-034 (it read "hc − 1 or hc + 1").
 
 ## UX clarity and accessibility
 - [x] CHK021 Are the teaching notes bounded (one per authored level, 1 … 80 characters, English, localization left to

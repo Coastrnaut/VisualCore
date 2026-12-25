@@ -183,3 +183,24 @@ one parity across the level and every setting's height vector maps exactly.
   generated levels only; at least 6 manifest refusals; one exhausted band (attempts 1) with its index and counts;
   decode refusals (schema 2, digest, noncanonical level, bad row, bad world); seeds 0 and `UInt64.max` accepted.
 - `StandingWaveGardenProbeTests` (lead): research D8.
+
+## As built (T-R03G1003-034, 2026-12-25)
+
+- `StandingWaveGardenCompiler` internal statics: `maxRepairs` 16, `idPrefix` "swg", `drawTries` 64, `startTries` 64,
+  `minimumBed` 4, `thornReach` 4, `enumerationLimit` 4,096 (a draft above it is redrawn; `mirror` returns nil above
+  it, so the key then holds the level alone), and the shape bounds `maxDials` 9, `maxWallList` 16, `maxHalfWidth` 16,
+  `maxMoves` 32 that `generate` re-checks before any draw. `keyID` and `solveBudget` read the manifest's `keyID`
+  "swg-key" and `keyBudget` 60. `varietySpec` (scope "r03-g10"): palettes meadow, tidewater, dusk, coral, frost;
+  ripple 0.85 … 1.15, glow 0.8 … 1.2, seedSize 0.9 … 1.1.
+- An internal `accept(_:target:moves:slack:budget:)` overload lets a test force a solver error (budget 0 →
+  `invalidLevel`); the public `accept` passes `workBudget`. `finalEntries` re-solves the rebuilt level so the stored
+  `work` is the final level's. `repair` narrows with min(hi, c − 1) or max(lo, c + 1) for the competitor height c.
+- `mirror` returns nil for modes of both parities, for an image the level rules refuse and when enumeration shows the
+  image inexact; even-mode images negate sockets and thorn bands. A mirror twin can therefore show another idea
+  (a negated socket becomes a trough), so the curriculum tests check it against the last band.
+- `GardenCurriculumManifest`: `standardSeed` `0x5357_4741_5244_4E31` ("SWGARDN1", research §Tuning),
+  `standardShapes` (the data-model table, 2,000 attempts each), `standardAuthored` (10 recipes, checked by
+  `checkAuthored` against moves 1 … 60, their own slack, their band's ideas and the seen set, never against the band
+  shape: the band-2 trough and band-3 resting-seed recipes have no thorn); a stored contrast or thorn row with a
+  negative integer is parsed by an internal `signedInteger` ("-" and a canonical positive number, never "-0").
+- The pinned digest `1f954616c5667de765ec9e6b0573be93b16ce2d7c859553aaf1d6a2fa98d0b5b` (94,328 bytes).

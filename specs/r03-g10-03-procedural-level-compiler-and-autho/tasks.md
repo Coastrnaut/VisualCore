@@ -244,23 +244,23 @@
 
 ## Phase 10: CI
 
-- [ ] T-R03G1003-030 (lead) `--name ci-mirror-c` (group c already names `StandingWaveGarden` and `PolarWaveglass`; no
-  workflow change; split into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`.
-- [ ] T-R03G1003-031 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
-  queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded.
+- [X] T-R03G1003-030 (lead) `--name ci-mirror-c` (group c already names `StandingWaveGarden` and `PolarWaveglass`; no
+  workflow change; split into `-a`/`-b` by whole classes if it nears 540 s) and `--name baseline-host`. — Verified 2026-12-25: ci-mirror-c exit 0 (group c filter, every suite passed); baseline-host exit 0
+- [X] T-R03G1003-031 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
+  queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded. — Verified 2026-12-25: ci run 51731021558 of the T-029 commit queued without a runner after 18 min (state recorded in research Tuning); earlier runs cancelled by pushes; a completed run is read before record
 
 ## Phase 11: Reference regression
 
-- [ ] T-R03G1003-032 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G1003-032 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-25: reference-1 and reference-2 exit 0
 
 ## Phase 12: Documents
 
-- [ ] T-R03G1003-033 (lead) `docs/automatedtesting.md` (the six lifts, the garden probe, the resource and its
+- [X] T-R03G1003-033 (lead) `docs/automatedtesting.md` (the six lifts, the garden probe, the resource and its
   `VC_WRITE_CURRICULUM` rewrite) and README (R03-G10 row: R03-G10-03 pass, the lifts and Polar Waveglass's unchanged
-  catalog; the ExperiencesRound03 row; the date). Then `--name script-tests` in its three parts, alone.
-- [ ] T-R03G1003-034 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
+  catalog; the ExperiencesRound03 row; the date). Then `--name script-tests` in its three parts, alone. — Verified 2026-12-25: docs/automatedtesting.md R03-G10-03 section and date; README R03-G10 row, ExperiencesRound03 row and date; script-tests-a, -b, -c exit 0, run alone
+- [X] T-R03G1003-034 (lead) Reconcile the text with the installed code: contracts (every public declaration, internal
   statics as built), research D2/D3/D4 (every redraw and rejection path as built), the spec's band table (any
-  narrowing), data-model.md; then `--name docs`.
+  narrowing), data-model.md; then `--name docs`. — Verified 2026-12-25: contract As built section, research D3 widening to hc, CHK020 text, Tuning; docs exit 0 (.autonomy/migration/checks/R03-G10-03.docs.json)
 
 ## Phase 13: Close
 
