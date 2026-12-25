@@ -438,7 +438,7 @@ All three were checked by the independent model's enumeration of every setting o
    judgement, would report `unsolvable`. Its honest twin `r03-g17-cx-twin` returns `unsolvable` with a 6-entry
    certificate (5 lost, 1 wrong hue) that the checker accepts with count 0.
 3. **The contrast skips a move that still solves.** `r03-g17-cx-spare` (proposal; 36 settings): a 4 × 3 × 1 orchard,
-   emitter at (2, 1, 0) facing +y with hue 8, prism 0 at (0, 0, 0) (shift 2, start +z, turnable, off every beam),
+   emitter at (2, 1, 0) facing +y with hue 8, prism 0 at (0, 0, 0) (shift 2, start −x, turnable, off every beam),
    prism 1 at (2, 2, 0) (shift 11, start −z, turnable), prism 2 at (1, 0, 0) (shift 0, +z, pinned), fruit at
    (1, 2, 0) with target hue 7, leaf at (3, 1, 0), budget 8. The start reads `unripe:0::0` (the beam leaves through
    −z); prism 1 at −x solves whatever prism 0 shows (6 solutions). The solver returns `solved` in 2 turns (p1 −1
