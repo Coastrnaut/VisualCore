@@ -553,13 +553,13 @@
 
 ## Phase 13: Documents
 
-- [ ] T-R03G1803-036 (lead) `docs/automatedtesting.md` (the Wavefront Weaver curriculum entry: the probe's two modes
+- [X] T-R03G1803-036 (lead) `docs/automatedtesting.md` (the Wavefront Weaver curriculum entry: the probe's two modes
   and fields, the RECORD path, the model digest comparison, the decoder tamper set and the lessons), `README.md`
   R03-G18 row ("R03-G18-03 implemented, close pending" with the catalog's facts, until `record`) and its date,
   research §Tuning complete (the probe and `resource-write` figures, the stored catalog's rejection totals beside
   the probe's, the unreachable reasons of T-020 with the test asserting each argument, host suite times per suite
   and the largest case); both shared files staged by own hunks only. Check: `--name docs -- python3
-  scripts/validate_docs.py`. Refs: SC-R03G1803-008.
+  scripts/validate_docs.py`. Refs: SC-R03G1803-008. — Verified 2026-12-25: docs exit=0; automatedtesting.md entry, README R03-G18 row says implemented, close pending (own hunk), research §Tuning complete (grounding, full compile, stored rejection totals, unreachable reasons with the asserting test, suite times)
 - [ ] T-R03G1803-037 (lead) Reconcile the text with the installed code: contract (every public declaration and every
   internal name the tests use), data model, plan file table and research §Tuning and D13 match the sources; the test
   file headers carry no stale "not yet confirmed" model wording once a host run confirmed it; amendments recorded in

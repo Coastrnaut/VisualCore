@@ -280,6 +280,15 @@ invalidLevel 1; slot-2 attempts [0 1 3 4 3]. The Swift digest
 ww-082's line end, so no draw-order finding arose for D13. `host-core` and `host-core-r2` printed the same digest; it
 is pinned and `host-core-r3` passed (168 tests in 10 suites, 12.6 s).
 
+Stored catalog against the probe: the full compile's rejections (ambiguous 290, outOfBand 198, twin 18, walk 5,
+invalidLevel 1) come from the same reasons as the grounding's, with `frozen` and `duplicate` absent from the catalog
+(no cross-band copy arose). The reasons that cannot fire are asserted by
+`WavefrontWeaverCompilerTests.theUnreachableReasonsAreGuardedByTheirArguments`: `trivial` (a level at a woven start
+is refused before acceptance), the probe's `uncertified` and `undecided` and the shared `uncertified` (per standard
+shape the placement space P bounds nodes and certificate entries by 2 · P + 1 ≤ 13,825 < 65,536 ≤ 4,000,000), and the
+shared `unsolvable`, `targetFails` and `noContrast` (every small-catalog level's hidden placement weaves, is the
+witness's target, and its contrast is the target's first listed move with its judgement).
+
 Host suite times (`host-core-r3`): WavefrontWeaverProbeTests 12.6 s (cumulative clock of the parallel run),
 WavefrontWeaverCurriculumTests 7.3 s, WavefrontWeaverCompilerTests 4.2 s; every case under 30 s. No attempt limit
 or shape changed, so `probe-r2` was not needed (T-R03G1803-024).

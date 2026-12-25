@@ -1125,6 +1125,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **An eighteenth stored curriculum, equal to its Python model on the first full compile** (R03-G18-03, 2026-12-25).
+  - Wavefront Weaver's compiler, curriculum, 10 authored recipes and probe, drafted by three agents (A compiler, B
+    curriculum, C the lead's probe) after an analyze round of 21 findings: `WavefrontWeaverCoreTests` grows to 168
+    tests in 10 suites, 12.6 s on the host and on the iOS 27.2 and 26.5 simulators (`host-core-r3`, `core-27`,
+    `core-26`); the group-c mirror takes 357.4 s of the 459 s budget.
+  - The probe has two modes: the CI mode stops each band at 20 accepted (28, 73, 78, 165, 545 attempts, as the model);
+    `VC_PROBE_FULL=1` runs the 1,000-attempt grounding (`probe-full`). Both check the pair rule, node helper, first
+    move, walk and distance guard on the candidate loop's own drafts, not on a separate sample.
+  - The write path (`VC_WRITE_CURRICULUM=1`) prints `equal` or `differ` against the model digest and every curriculum
+    line, so a draw-order slip is found by diffing lines; here every value was `equal` (digest `83abe769…`, 72,707
+    bytes), then two agreeing host runs and the pin.
+  - The decoder is proven by 31 tampered copies, each with an untampered sibling that decodes (W2 on a dial's phase
+    + 1 mod 12, W3 on two gliders of different phases, the budget tamper on an entry with at least two moves).
+  - Lesson: agents that draft in parallel against a contract can still name each other's fixtures wrongly (a static
+    `let` called as a function, `[Int]?` returned as a state); read every cross-agent name before the first build.
 - **A seventeenth stored curriculum and a box-lattice symmetry lift, green on the first run** (R03-G17-03, 2026-12-25).
   - `LatticeSymmetry` (VisualCoreMath): the 8, 16 or 48 symmetries of a box lattice in lexicographic order, with cell
     and axis maps; 13 tests over 14 boxes (140 cases), checked against the test's own formulas (`host-math`,
