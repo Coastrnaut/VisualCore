@@ -65,15 +65,15 @@
   public declarations unchanged; no garden test touched. Evidence: `--name garden-unchanged -- swift test --package-path
   Packages/ExperiencesRound03 --filter StandingWaveGardenCoreTests`: 162 tests pass, the curriculum digest `1f954616…`
   loads and the PROBE lines equal R03-G10-03's `core-27` log. — Verified 2026-12-25: StandingWaveGardenSolver adopts CheapestDialSearch.run (20+/21-); garden-unchanged exit 0 (162 tests in 10 suites, digest 1f954616 loaded); the host run prints the 35 PROBE lines and all 30 non-timing lines equal R03-G10-03 host-core-r2 (only the 5 compile-seconds lines differ)
-- [ ] T-R03G1102-005 Add `isBoard(_:)` to
+- [X] T-R03G1102-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorPuzzle.swift` (agent B), additively in an
   extension, per research S10 and clarification 8: true exactly when `SinewaveSculptorLoop.dialSteps(level, from:
   level.startSetting, to: state)` is not nil. The puzzle body, the loop and every R03-G11-01 pin stay unchanged
-  (FR-R03G1102-007).
+  (FR-R03G1102-007). — Verified 2026-12-25: isBoard appended to SinewaveSculptorPuzzle.swift; the board-rule tests of SinewaveSculptorSolverTests passed; host-core-r4 exit 0 (116 tests in 7 suites); R03-G11-01 pins hold
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G1102-006 [P] [US1] [US2] Write the tests first (agent D) in
+- [X] T-R03G1102-006 [P] [US1] [US2] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorSolverTests.swift`, with one internal
   `SculptorSolverFixtures` (the `sf-*`, counterexample and blocked levels; brute force `brute(_:start:)` over every
   domain index vector through `setting(_:values:)`, judged with `physicalJudge == .solved` only and costed by
@@ -100,8 +100,8 @@
     gives `trivial` or `unsolvable` after 1 node;
   - at least 4 refusals carry `r3-g11.solver` (FR-011): budget 0, budget 100,000,001, a start with the wrong count of
     harmonics and a start that is not a board (budget checked first when both are wrong);
-  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise.
-- [ ] T-R03G1102-007 [US1] [US2] Write
+  - `contradictsFlag` is true for a solved witness of a level flagged `certifiedImpossible` and false otherwise. — Verified 2026-12-25: SinewaveSculptorSolverTests (27 tests: SculptorSolverFixtures with 19 sf levels and 4 counterexample levels, brute force, model table for all 10 fixed levels, counterexamples, pruning = plain, budgets, refusals) passed; host-core-r4 exit 0
+- [X] T-R03G1102-007 [US1] [US2] Write
   `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorSolver.swift` (agent B) per the contract and
   research S1, S3 … S5, S11 … S13 over `CheapestDialSearch` and `PuzzleContrast`:
   - the variables of `SinewaveSculptorLoop.variables(level)`, each with domain size `domain(level, v).count` and
@@ -113,11 +113,11 @@
     non-budget refusal of the search maps to `.undecided(work: 0)`;
   - the contrast per S8; `SculptorWitness` and `SculptorContrast` with public memberwise initializers (contract).
     Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-    SinewaveSculptorCoreTests`; the R03-G11-01 pins hold in the same run.
+    SinewaveSculptorCoreTests`; the R03-G11-01 pins hold in the same run. — Verified 2026-12-25: SinewaveSculptorSolver.swift over CheapestDialSearch meets every solver test with the model's predicted work and certificate sizes; host-core exit 0 (compile), host-core-r4 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1102-008 [P] [US3] [US4] Write the tests first (agent C) in
+- [X] T-R03G1102-008 [P] [US3] [US4] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorReplayTests.swift`, using
   `SculptorSolverFixtures` (no own brute force or move builder):
   - every certificate of the small levels (and of `r03-g11-cx-order`, `-cx-extra-windows` and `-cx-blocked`) is
@@ -132,17 +132,17 @@
     a level without variables reports none;
   - no contrast is an amplitude step past an end;
   - `verify` is true for every witness within budget, and false for a dropped move, a target off by one phase step, a
-    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
-- [ ] T-R03G1102-009 [US3] [US4] Write
+    witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009). — Verified 2026-12-25: SinewaveSculptorReplayTests certificate (incl. 3+ tampered), contrast (fx-small amp1 +1 missedWindow 0, ss-five amp0 -1) and verify tests passed; host-core-r4 exit 0
+- [X] T-R03G1102-009 [US3] [US4] Write
   `Packages/ExperiencesRound03/SinewaveSculptor/Core/SinewaveSculptorReplay.swift` (agent C) per the contract and
   research S6, S7: `actions(for:)` (ticks 1 … n, commit n + 1; `step(control: move.dial.controlID, ...)`), `verify`
   (board, puzzle replay, `dialSteps` and play replay), and `verifyCertificate` through `RefutationChecker.verify` with
   `SinewaveSculptorLoop.violates` per named constraint and the full `firstViolation`, never the solver. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-25: SinewaveSculptorReplay.swift (actions, verify, verifyCertificate) passes its tests; host-core-r4 exit 0
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1102-010 [US5] Add the replay-digest and pipeline tests to `SinewaveSculptorReplayTests.swift` (agent C),
+- [X] T-R03G1102-010 [US5] Add the replay-digest and pipeline tests to `SinewaveSculptorReplayTests.swift` (agent C),
   and `digest` and `pipelineParts` to `SinewaveSculptorReplay.swift`:
   - the digest of the plan's 20-action list on `r03-g11-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -150,13 +150,13 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (moves, moveCount, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: 20-action list behaves as the plan table; digest 26d25e6e...8403 printed identically by host-core-r2 and host-core-r3, pinned, host-core-r4 exit 0; certify and pipeline tests passed
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G1102-011 Lead: correct the stale `ss-six` doc comment in
+- [X] T-R03G1102-011 Lead: correct the stale `ss-six` doc comment in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorLevelTests.swift` ("none solves" → one
-  setting solves, per the solver), with no assertion changed; the R03-G11-01 pins hold in the next host run.
+  setting solves, per the solver), with no assertion changed; the R03-G11-01 pins hold in the next host run. — Verified 2026-12-25: ss-six doc comment now says exactly one setting solves; no assertion changed; host-core-r4 exit 0 with every R03-G11-01 pin
 - [ ] T-R03G1102-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing SinewaveSculptorCoreTests --only-testing

@@ -85,3 +85,17 @@ public struct SinewaveSculptorPuzzle: PuzzleRules {
         SinewaveSculptorLoop.judge(level, state) == .solved
     }
 }
+
+// R03-G11-02 T-R03G1102-005 (agent B) (FR-R03G1102-007; clarification 8; research S10): the board rule, additive.
+extension SinewaveSculptorPuzzle {
+    /// Whether `state` is a setting the player can hold: exactly where
+    /// ``SinewaveSculptorLoop/dialSteps(_:from:to:)`` from the level's start setting to `state` is defined (one
+    /// amplitude and one phase per harmonic, each in its allowed list, so every fixed dial at its level value). The
+    /// level's start is itself a board (R03-G11-01 validation), so this is exactly the board rule.
+    ///
+    /// Range: any setting; false for one of another shape than the level's. O(harmonics · |allowed|).
+    /// Deterministic; never traps.
+    public func isBoard(_ state: LoopSetting) -> Bool {
+        SinewaveSculptorLoop.dialSteps(level, from: level.startSetting, to: state) != nil
+    }
+}

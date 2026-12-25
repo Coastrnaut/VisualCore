@@ -156,7 +156,7 @@ enum SculptorFixtures {
     }
 
     /// ss-six: six harmonics (frequencies 1, −1, 2, −2, 3, −6; reach 15), eight windows, eight voids, budget 60.
-    /// 15,552 settings (more than the digest's 4,096); none solves.
+    /// 15,552 settings (more than the digest's 4,096); exactly one solves (R03-G11-02 solver).
     static func six() throws(E) -> Level {
         let harmonics: [Level.Harmonic] = [harmonic(1, 6, [4, 5, 6], 0, [0]), harmonic(-1, 0, [0, 1, 2], 0, [0, 12]),
                                            harmonic(2, 0, [0, 2], 0, [0, 8, 16]), harmonic(-2, 0, [0, 1, 2], 0, [0]),
