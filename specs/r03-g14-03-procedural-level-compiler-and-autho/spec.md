@@ -226,6 +226,7 @@ model of the committed rules (each unique, certified, with a contrast and a repl
   keeping the first level that teaches the idea (amplitudes; hidden target as frequencies / phases; pinned patches;
   beads with cradle start and length; start as frequencies / phases; budget = moves + the band's slack). Each solves
   uniquely in the stated moves with a certificate and a contrast; its ideas are the band's and earlier ones only.
+  The recipes are the levels after the model's repair rounds, so the compiler's authored check runs 0 rounds.
 
 | # | Idea | Amplitudes | Target f / p | Pinned | Beads (cradle start, length) | Start f / p | Moves | Budget |
 |---|---|---|---|---|---|---|---|---|

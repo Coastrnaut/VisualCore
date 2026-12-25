@@ -303,3 +303,22 @@ calls them.
 | FR-R03G1403-011 | 011 |
 | FR-R03G1403-012 | 004 … 008, 022, 023, 025 |
 | SC-R03G1403-001 … 008 | 011; 016, 018; 018; 014, 028, 029; 020; 020, 027; 022; 008, 029–032 |
+
+## Analyze amendments (2026-12-25)
+
+Report checked against the committed `CurriculumDraw.start`, `CurriculumText` (`catalogDigest`, `levelID`,
+`isWithin`, `resourceData`), `LevelVarietyPlanner.planCurriculum`, `CurriculumBandFiller`, `CurriculumRepair`,
+`CurriculumProbe`, `CyclicProfile.descent` and the Surface Sonata level, membrane, solver, replay and play; 0 critical,
+0 high, 0 medium, 4 low; coverage 100 %.
+
+- I1 (low): spec clarify Q5 now says the stored recipes are the post-repair levels (authored check: 0 rounds).
+- I2 (low): the play applies the replay's actions through `SurfaceSonataPlay.apply(_:)`; T-011 plays the actions of
+  `SurfaceSonataReplay.actions(for:in:)` as listed.
+- U1 (low): contract §Rules notes that `CurriculumDraw.start` wraps indices modulo the size; the distance closure
+  measures the wrapped frequency's line distance.
+- C1 (low): the unique mechanic and shader signature are owned by R03-G14-01 (rules) and R03-G14-04/05 (GLSL).
+- S1 (stale assumption, verify at T-014): Swift Testing runs parameterized arguments in parallel under `swift test`
+  and xcodebuild; if not, each slot case must still stay under 30 s.
+- S2 (verify at T-010): the solver's entries are patch-major, frequency before phase (solver header), which fixes the
+  screen's order and the competitor.
+- S3 (verified): `xcodebuild_package.py --only-testing` accepts several ids, so `vc-27`/`vc-26` name both targets.

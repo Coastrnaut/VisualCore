@@ -129,6 +129,8 @@ Rules:
 - `screen` enumerates every turnable setting in the solver's entry order and returns the first solving setting other
   than the target (judged on precomputed height tables with the same descent, cradle, collision and teeter rule as
   `physicalJudge`), or nil.
+- Start distance: `CurriculumDraw.start` wraps every index modulo its size, so the distance closure measures the
+  frequency line distance of the wrapped draw and the phase ring distance (spec edge case).
 - `repair`: clarification 2 step 6; `offset` is drawn once per candidate before the repair loop.
 - `accept`: `physicalJudge(target) == .solved` (`targetFails`); `solve(level, start: nil, budget: workBudget)` (a
   thrown error is `invalidLevel`); then `CurriculumAcceptance.accept` with the spec's summary, `largestBudget` 60 and
