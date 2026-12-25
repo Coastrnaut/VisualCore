@@ -33,10 +33,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1702-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/PhotonOrchard` last
+- [X] T-R03G1702-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/PhotonOrchard` last
   changed at 4d2a0a6af (R03-G17-01) and `Packages/VisualCore` at 16ecc21af (R03-G14-03 lifts, whose `baseline-host`
   ran on that tree). This feature changes no VisualCore file, so `baseline-host` is not rerun on an unchanged tree
-  unless the tree moves.
+  unless the tree moves. — Verified 2026-12-25: git log shows PhotonOrchard last at 4d2a0a6af and Packages/VisualCore at 16ecc21af; no VisualCore change planned
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
