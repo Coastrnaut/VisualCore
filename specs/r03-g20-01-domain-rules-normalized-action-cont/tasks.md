@@ -219,9 +219,9 @@
   R03-G20 row, the package row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README row R03-G20 and package row, docs/automatedtesting.md section; R03-G20-01.docs exit 0 (581 dossiers, 0 problems)
 - [X] T-R03G2001-017 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --
   `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `'__main__.[M-Z]*'`, `'tool_tests_*'`). — Verified 2026-12-23: R03-G20-01.script-tests-a/b/c exit 0 (557, 508 and 325 tests OK)
-- [ ] T-R03G2001-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+- [X] T-R03G2001-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record the gate (or block it on the owner step while
-  T-013's simulator checks wait).
+  T-013's simulator checks wait). — Verified 2026-12-24: converge round 1 appended T-019 (host rerun after a VisualCore change), host-core-r3 exit 0 (65 tests); round 2 appended nothing; core-27/core-26 65 tests each; catalog-held exit 0 last
 
 ## Analyze amendments (2026-12-23)
 
