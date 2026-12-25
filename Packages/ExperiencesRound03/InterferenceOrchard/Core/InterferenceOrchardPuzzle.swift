@@ -9,6 +9,8 @@
 // such emitter, pinned, a power stop), and a state is solved exactly when `InterferenceOrchardField.judge` says
 // `solved` (so never on a level marked `certifiedImpossible`). The rules carry no budget, ticks, outcome, undo or redo:
 // those belong to the play, and a move here is exactly a play turn. Integers only; no clock, no random source.
+// R03-G15-02 T-R03G1502-002 (lead) adds the board rule `isBoard` in an extension (clarify Q4, research S3,
+// FR-R03G1502-007); the rules above are unchanged.
 import VisualCoreMath
 import VisualCoreSimulation
 
@@ -54,5 +56,31 @@ public struct InterferenceOrchardPuzzle: PuzzleRules {
     /// judgement (at most 4 table terms per spot over at most 12 spots).
     public func isSolved(_ state: OrchardSetting) -> Bool {
         InterferenceOrchardField.judge(level, state) == .solved
+    }
+}
+
+extension InterferenceOrchardPuzzle {
+    /// Whether `state` is a setting the player can hold (R03-G15-02 clarify Q4, research S3): exactly one power and one
+    /// phase per emitter (both counts equal `level.emitterCells.count`), every power 0 … 3, every phase 0 … 11, and
+    /// every pinned emitter at its level power and phase. Unlike the field's lenient reading, a short or long setting
+    /// is not a board. The level's start setting and every setting ``apply(_:to:)`` reaches from it are boards.
+    ///
+    /// Cost: O(emitters · pinned). Deterministic; never traps.
+    public func isBoard(_ state: OrchardSetting) -> Bool {
+        let count: Int = level.emitterCells.count
+        guard state.powers.count == count, state.phases.count == count else { return false }
+        for power in state.powers where !InterferenceOrchardLevel.powerRange.contains(power) {
+            return false
+        }
+        for phase in state.phases where !InterferenceOrchardLevel.phaseRange.contains(phase) {
+            return false
+        }
+        for emitter in level.pinned {
+            // A checked level pins only its emitters; a pin outside them (never expected) is not a board.
+            guard emitter >= 0, emitter < count, emitter < level.powers.count, emitter < level.phases.count,
+                  state.powers[emitter] == level.powers[emitter],
+                  state.phases[emitter] == level.phases[emitter] else { return false }
+        }
+        return true
     }
 }

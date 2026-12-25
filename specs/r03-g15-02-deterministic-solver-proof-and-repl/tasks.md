@@ -32,22 +32,22 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1502-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/InterferenceOrchard`
+- [X] T-R03G1502-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/InterferenceOrchard`
   last changed at 8a3f64fed (R03-G15-01) and `Packages/VisualCore` at 16ecc21af (R03-G14-03 lifts, whose
   `baseline-host` ran on that tree). This feature changes no VisualCore file, so `baseline-host` is not rerun on an
-  unchanged tree unless the tree moves.
+  unchanged tree unless the tree moves. — Verified 2026-12-25: git log shows Packages/ExperiencesRound03/InterferenceOrchard last changed at 8a3f64fed (R03-G15-01) and Packages/VisualCore at 16ecc21af (R03-G14-03 lifts, baseline-host ran on that tree); no VisualCore change in this feature
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1502-002 Add `isBoard(_:)` to
+- [X] T-R03G1502-002 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardPuzzle.swift` (lead), additively in an
   extension, per clarify Q4 and research S3: true exactly when `state.powers.count` and `state.phases.count` both
   equal `level.emitterCells.count`, every power lies in 0 … 3, every phase in 0 … 11 and every pinned emitter holds
-  its level power and phase. The puzzle body, the field and every R03-G15-01 pin stay unchanged (FR-R03G1502-007).
+  its level power and phase. The puzzle body, the field and every R03-G15-01 pin stay unchanged (FR-R03G1502-007). — Verified 2026-12-25: isBoard added in an extension of InterferenceOrchardPuzzle.swift; its tests (agent A) pass in host-core-r3 (exit 0, 115 tests in 7 suites); R03-G15-01 pins unchanged
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, enumeration and budget (P1) 🎯
 
-- [ ] T-R03G1502-003 [P] [US1] [US2] Write the tests first (agent A) in
+- [X] T-R03G1502-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardSolverTests.swift`, with one internal
   `OrchardSolverFixtures` (the `sf-*` and model levels; brute force `brute(_:start:)` over every setting of the
   turnable emitters through `setting(_:values:)`, judged with `physicalJudge == .solved` only and costed by Σ |Δa| +
@@ -74,8 +74,8 @@
     2,549 and at the default; `cx-still` from power 2 phase 11 gives `trivial` with 0 turns and no contrast;
   - at least 4 refusals carry `r3-g15.solver` (FR-011): budget 0, budget 100,000,001, a start with a wrong phase count
     and a start with a moved pinned emitter (budget checked first when both are wrong);
-  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`.
-- [ ] T-R03G1502-004 [US1] [US2] Write
+  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`. — Verified 2026-12-25: InterferenceOrchardSolverTests (24 tests, OrchardSolverFixtures with 35 brute-forced levels) written first by agent A; every model value matched on the first run (host-core: only the RECORD pin open); host-core-r3 exit 0
+- [X] T-R03G1502-004 [US1] [US2] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardSolver.swift` (agent A) per the contract and
   research S1, S2, S4, S6 over `CheapestDialSearch` and `PuzzleContrast`:
   - two entries per emitter of `InterferenceOrchardField.variables(level)`: sizes 4 (`wraps` false) and 12 (`wraps`
@@ -87,11 +87,11 @@
     non-budget refusal of the search maps to `.undecided(work: 0)`;
   - `OrchardWitness` and `OrchardContrast` with public memberwise initializers (contract). Evidence: `--name host-core
     -- swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests`; the R03-G15-01
-    pins hold in the same run.
+    pins hold in the same run. — Verified 2026-12-25: InterferenceOrchardSolver over CheapestDialSearch (sizes 4/12, wraps false/true); fx-small work 2549, 2304 entries; grove 980 solutions, work 122357, 110592 entries (U1 confirmed); host-core-r3 exit 0
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1502-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1502-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/InterferenceOrchard/CoreTests/InterferenceOrchardReplayTests.swift`, using
   `OrchardSolverFixtures` (no own brute force or turn builder):
   - every certificate of the small levels (and of `cx-scorch`) is accepted by `verifyCertificate`, which returns the
@@ -104,17 +104,17 @@
     on fx-small the contrast is a0 +1 with `unripe::1:`; on `cx-stop` p0 +1 with `unripe:0::`; on `cx-off` a0 +1 with
     `unripe:1::2`;
   - `verify` is true for every witness within budget, and false for a dropped turn, a target off by one phase step, a
-    witness needing more turns than the budget (`cx-tight`) and a `certifiedImpossible` level (`cx-flag`) (FR-009).
-- [ ] T-R03G1502-006 [US3] [US4] Write
+    witness needing more turns than the budget (`cx-tight`) and a `certifiedImpossible` level (`cx-flag`) (FR-009). — Verified 2026-12-25: InterferenceOrchardReplayTests written first by agent B using OrchardSolverFixtures; certificates, tampering, contrasts and verify cases pass in host-core-r3 (exit 0)
+- [X] T-R03G1502-006 [US3] [US4] Write
   `Packages/ExperiencesRound03/InterferenceOrchard/Core/InterferenceOrchardReplay.swift` (agent B) per the contract
   and research S5: `actions(for:in:)` (ticks 1 … n, commit n + 1; `turn(dial: dialID(level, control:), …)`), `verify`
   (board, puzzle replay, line plus ring distance sum and play replay), and `verifyCertificate` through
   `RefutationChecker.verify` with `InterferenceOrchardField.violates` per named constraint on the converted full
-  vector and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  vector and the full `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-25: InterferenceOrchardReplay (actions, verify, verifyCertificate through RefutationChecker with the field's violates) passes in host-core-r2 (only the RECORD pin open) and host-core-r3 (exit 0)
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1502-007 [US5] Add the replay-digest and pipeline tests to `InterferenceOrchardReplayTests.swift` (agent
+- [X] T-R03G1502-007 [US5] Add the replay-digest and pipeline tests to `InterferenceOrchardReplayTests.swift` (agent
   B), and `digest` and `pipelineParts` to `InterferenceOrchardReplay.swift`:
   - the digest of the plan's 20-action list on `r03-g15-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -122,7 +122,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness turns, reports `valid` with shortest equal to the move
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: digest 61bae5a5...6583 printed identically by host-core and host-core-r2, pinned; host-core-r3 exit 0 (115 tests in 7 suites, 2.9 s)
 
 ## Phase 6: Platforms, CI, regression and close
 
