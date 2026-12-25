@@ -77,9 +77,9 @@
 - [ ] T-R03G1103-007 [US5] Standing Wave Garden adoption (agent B, after T-005 is installed) in
   `SWG/Core/StandingWaveGardenCompiler.swift`: `isTaught(_:band:)` calls `CurriculumIdeas.isTaught` with
   `introduction(of:)`; `firstTwin(_:target:heights:)` calls `CurriculumIdeas.firstTwin` over the height rows with the
-  row's heights as key (`HeightRow` gains `Equatable`, analyze F1); private bodies replaced, signatures kept. Unit: `StandingWaveGardenCompilerTests` unchanged.
-  E2E: byte equality per band, the digest pin and the probe hold. Check: `--name garden-unchanged`
-  (SC-R03G1103-008).
+  row's heights as key (`HeightRow` gains `Equatable`, analyze F1); private bodies replaced, signatures kept. Unit:
+  `StandingWaveGardenCompilerTests` unchanged. E2E: byte equality per band, the digest pin and the probe hold. Check:
+  `--name garden-unchanged` (SC-R03G1103-008).
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 loops (P1) 🎯 MVP
 

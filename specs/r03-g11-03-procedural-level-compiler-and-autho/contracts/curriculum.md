@@ -90,12 +90,12 @@ and phases lie in the allowed lists and that `SinewaveSculptorLoop.judge` solves
 target ("start"), slack 0 … 10 ("slack"), an idea ("idea"), a note of 1 … 80 characters ("note").
 
 Digest line: `<final level fingerprint> <moveCount> <target.line>`. Decode (`CurriculumDocument.decodeCatalog`):
-unreadable → `resource`, schema → `schema(n)`, malformed field or seed → `resource`; per entry a level that the
-Codable initializer refuses (noncanonical included), an unknown idea, a move or contrast row that is not [a control id that
-`LoopDial(controlID:)` parses to a dial of `SinewaveSculptorLoop.variables(level)`, ±1], a reason text that does not parse as a judgement
-`canonicalText` with canonical integers, a move count other than the rows' count, a witness that does not verify, a
-world other than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that differs →
-`digest`.
+unreadable → `resource`, schema → `schema(n)`, malformed field or seed → `resource`; per entry a level that the Codable
+initializer refuses (noncanonical included), an unknown idea, a move or contrast row that is not [a control id that
+`LoopDial(controlID:)` parses to a dial of `SinewaveSculptorLoop.variables(level)`, ±1], a reason text that does not
+parse as a judgement `canonicalText` with canonical integers, a move count other than the rows' count, a witness that
+does not verify, a world other than index / 10 + 1 or a tier other than the world → `resource`; a stored digest that
+differs → `digest`.
 
 ## SinewaveSculptorCompiler.swift (agent C)
 

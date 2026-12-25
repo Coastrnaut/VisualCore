@@ -23,11 +23,11 @@ Rules:
   and returns the first whose key equals it; nil when the sequence ends. `key` is called at most once per setting
   plus once for the target. Cost O(n) key calls.
 
-Adoption (agent B): `StandingWaveGardenCompiler.isTaught(_:band:)` becomes `CurriculumIdeas.isTaught(ideas, band:
-band, introduction: introduction(of:))`; `firstTwin(_:target:heights:)` becomes `CurriculumIdeas.firstTwin(table,
-target: HeightRow(setting: target, heights: heights), key: \.heights)?.setting`, with the private `HeightRow` given
-the synthesized `Equatable` conformance (analyze F1), keeping the private signatures so callers are unchanged. Proof: the garden's per-band byte equality, pinned digest and probe tests pass
-unchanged.
+Adoption (agent B): `StandingWaveGardenCompiler.isTaught(_:band:)` becomes `CurriculumIdeas.isTaught(ideas, band: band,
+introduction: introduction(of:))`; `firstTwin(_:target:heights:)` becomes `CurriculumIdeas.firstTwin(table, target:
+HeightRow(setting: target, heights: heights), key: \.heights)?.setting`, with the private `HeightRow` given the
+synthesized `Equatable` conformance (analyze F1), keeping the private signatures so callers are unchanged. Proof: the
+garden's per-band byte equality, pinned digest and probe tests pass unchanged.
 
 Tests (`CurriculumIdeasTests.swift`, Swift Testing): `isTaught` on the empty set, an idea exactly at the band, one
 after it, a mixed set, a negative band; `firstTwin` with no twin, the target first, the target last, two twins (the
