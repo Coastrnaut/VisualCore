@@ -95,6 +95,42 @@ on every platform.
 6. **Re-check.** The target is judged again by `physicalJudge`; should it not weave, the solver answers `undecided`
    rather than a witness it cannot back.
 
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+Facts read first (read-only): `PuzzleShortestPath.search` is generic over any `PuzzleRules` with a `Hashable` state;
+`WeaveState` holds two arrays (`positions: [GridPoint]`, `phases: [Int]`); `WavefrontWeaverPuzzle` has `moves(in:)`,
+`apply(_:to:)` and `isSolved(_:)` and no board rule; `WavefrontWeaverPlay(level:)`, `apply(_:) -> Result<Outcome,
+ActionRejected>` and `fingerprint` exist; `ActionRejected.Reason` has ten cases; `RefutationChecker.verify(_:violates:
+solves:)` is how the R03-G15 … G17 replays check certificates.
+
+- Q: Does any shared VisualCore piece change for this solver? → A: No. `ProductSearch`, `PuzzleShortestPath`,
+  `PuzzleContrast`, `PuzzleReplay`, `RefutationChecker` and `FingerprintChain` are used unchanged; the API baseline
+  gains no VisualCore line. (Rejected: a game-specific breadth-first loop; a lifted "enumerate then walk" step, which
+  only one other game, Neon Mosaic Route, would share and which already composes the same two calls.)
+- Q: How is a breadth-first state held, and how much memory may the step use? → A: As one packed `UInt64` per state in
+  an internal `PackedWeavePuzzle` (per source in order, its cell index in 6 bits and its phase in 4 bits; at most 40
+  bits), whose `moves` and `apply` decode, delegate to `WavefrontWeaverField.moves` and `applied` and encode, so its
+  moves are the same `WeaveMove`s in the same order as `WavefrontWeaverPuzzle.moves(in:)`. Memory is one state and one
+  parent record per discovered state (about 40 bytes); at the default budget of 4,000,000 that bounds the step near
+  160 MB, measured once on the host. (Rejected: `WeaveState` keys, two heap arrays per state, several times larger.)
+- Q: What does the certificate checker judge? → A: Through `RefutationChecker.verify`: the domain sizes must equal
+  `WavefrontWeaverField.domainSizes(level)` (else refused as a size error before any entry); a dead end must satisfy
+  `WavefrontWeaverField.violates(level, prefix:, constraint:)` for its named constraint; a solution must be a full
+  vector inside the domains whose `state(_:values:)` exists and whose `firstViolation` is nil. It never calls the
+  solver and returns the proven count.
+- Q: What exactly is a board, and in which order is a start refused? → A: `WavefrontWeaverPuzzle.isBoard(_:)` is true
+  exactly when the state has one position and one phase per source, every position is inside the lattice, on no rock
+  and distinct from the others, every phase is 0 … 11, every anchored source stands on its start cell and every locked
+  source holds its start phase. The solver checks the budget (1 … 100,000,000, `.budget`) first and then the board
+  (`.start("board")`), both before any work.
+- Q: How is the replay digest formed, which actions are pinned, and where is the anchored-source refusal shown? → A:
+  `PuzzleReplay.digest` over a fresh `WavefrontWeaverPlay(level:)`, each action applied with its result ignored and
+  the play's `fingerprint` hashed before the first action and after each one. The pinned list is the 23 actions of
+  §Model predictions on `r03-g18-fx-small` (9 of the 10 refusal reasons); `anchoredSource` is shown by a separate
+  check on `r03-g18-line` (move s0 +x at tick 0 is refused, the fingerprint unchanged), not in the pinned digest.
+  Witness actions: move i → `.move(source: sourceID, axis: axis.rawValue, tick: i)` or `.turn(source: sourceID,
+  direction: ±1, tick: i)` for i = 1 … n, then `.commit(tick: n + 1)`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a shortest, checkable witness (Priority: P1)
@@ -206,7 +242,8 @@ A recorded play gives the same digest in every process on the host and both simu
   certificate:)`, `unsolvable(work:certificate:)` or `undecided(work:)` in the order of clarification 3.
 - **FR-R03G1802-007**: The puzzle MUST expose a board rule (`WavefrontWeaverPuzzle.isBoard`): one cell and one phase
   per source, every cell inside the lattice, on no rock and distinct, every phase 0 … 11, anchored sources at their
-  start cells and locked sources at their start phases; the solver MUST refuse any other start before work.
+  start cells and locked sources at their start phases; the solver MUST refuse any other start before work, after
+  the budget check (clarify Q4).
 - **FR-R03G1802-008**: A solved or trivial witness MUST carry the contrast of clarification 5, or nil when the target
   allows no move.
 - **FR-R03G1802-009**: A witness checker MUST re-verify a witness using only the public rules: the start is the level's
@@ -366,8 +403,9 @@ None of these holds (checked 2026-12-25: `WavefrontWeaverCore` holds the level, 
 
 ## Assumptions
 
-- The breadth-first step's memory is one state and one parent record per discovered state; the default budget of
-  4,000,000 bounds it (the plan gives the arithmetic). The largest fixture needs 3,512 states.
+- The breadth-first step's memory is one packed state and one parent record per discovered state (clarify Q2); the
+  default budget of 4,000,000 bounds it near 160 MB (the plan gives the arithmetic). The largest fixture needs 3,512
+  states.
 - Curriculum caps, such as move bands per world and budget slack, are R03-G18-03's rules, not solver limits.
 - **Traceability:** builds on R03-G18-01 (the level, field, play and puzzle contract; pass 2026-12-24), on R03-G03-02
   (the shared enumeration, certificate and chain; pass 2026-12-04), on R03-G06-02 (the shared replay loop; pass
