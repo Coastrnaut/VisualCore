@@ -63,6 +63,12 @@ import VisualCoreSimulation
     typealias Membrane = SurfaceSonataMembrane
     typealias Play = SurfaceSonataPlay
 
+    /// The contrast judgement of each authored level in written order (spec clarify Q5; T-R03G1403-036).
+    static let authoredContrasts: [String] = [
+        "unsettled::0:", "unsettled::0,1:", "unsettled::0:", "unsettled::0,1:", "unsettled::0,1:",
+        "unsettled::0,1,2:", "unsettled::0,1,2:", "unsettled:0:2,3:", "unsettled::0,1,2,3:2,3",
+        "unsettled::0,1,2,3:2,3",
+    ]
     /// The pinned catalog digest ("RECORD" until the writing run and two host runs agree).
     static let pinnedDigest: String = "d05ff991deb2755fad34597d01aeb3efead7a09fabb889579a9ed2b188601147"
     /// The 0-based band in which each idea is introduced (spec "Ideas").
@@ -497,6 +503,7 @@ import VisualCoreSimulation
         #expect(try Replay.verifyCertificate(level, certificate) == 1, "authored \(index)")
         let contrast: SonataContrast = try #require(witness.contrast, "authored \(index) has no contrast")
         print("PROBE curriculum-authored-contrast \(index) \(contrast.reason.canonicalText)")
+        #expect(contrast.reason.canonicalText == Self.authoredContrasts[index], "authored \(index) contrast")
         if case .unsettled(let teetering, _, let colliding) = contrast.reason {
             if recipe.idea == .teeter { #expect(!teetering.isEmpty, "authored \(index)") }
             if recipe.idea == .trio || recipe.idea == .clash { #expect(!colliding.isEmpty, "authored \(index)") }

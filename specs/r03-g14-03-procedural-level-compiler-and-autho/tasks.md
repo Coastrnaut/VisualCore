@@ -322,3 +322,12 @@ Report checked against the committed `CurriculumDraw.start`, `CurriculumText` (`
 - S2 (verify at T-010): the solver's entries are patch-major, frequency before phase (solver header), which fixes the
   screen's order and the competitor.
 - S3 (verified): `xcodebuild_package.py --only-testing` accepts several ids, so `vc-27`/`vc-26` name both targets.
+
+## Phase 14: Convergence
+
+- [X] T-R03G1403-036 Pin the 10 authored contrast texts in `SS/CoreTests/SurfaceSonataCurriculumTests.swift`
+  (`authoredRecipeIsUniqueAsWritten`): "unsettled::0:", "unsettled::0,1:", "unsettled::0:", "unsettled::0,1:",
+  "unsettled::0,1:", "unsettled::0,1,2:", "unsettled::0,1,2:", "unsettled:0:2,3:", "unsettled::0,1,2,3:2,3" twice,
+  as printed by `host-core-r3` and stated for 8 … 10 in spec clarify Q5, per spec clarify Q5 (partial) — Verified 2026-12-25: host-core-r4 exit=0 with the 10 contrast texts pinned
+- [X] T-R03G1403-037 Run the Surface Sonata host tests on the final source (`--name host-core-r4`, the screen's doc
+  comment changed after `host-core-r3`) per FR-R03G1403-002 (partial) — Verified 2026-12-25: host-core-r4 exit=0 (152 tests, 39 s) on the final source
