@@ -41,6 +41,88 @@ Canonical overrides:
   interference heightfield and animation (the visual signature) belong to R03-G10-05 and later.
 - **Device-only items:** frame time and memory on D1–D3 (after ImplementationLock-100). **Owner-only items:** none.
 
+## Clarifications
+
+### Session 2026-12-25
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `Mesh.strip(path:width:thickness:up:sides:caps:)` (MeshShapes+Strip.swift) sweeps an elliptical section along a
+  path with its wide side perpendicular to `up`; m distinct points and n sides give m (n + 1) + 2 (n + 1) vertices
+  with caps, closed; it refuses fewer than 2 distinct points or a tangent parallel to `up`. Harmonic Archipelago's
+  membranes already use it (width 0.30, thickness 0.05, up +y).
+- `Mesh.capsule(from:to:radius:segments:minimumLength:)` (MeshPlacement.swift) returns a sphere at the midpoint when
+  the segment is shorter than `minimumLength`; it does not lengthen. Polar Waveglass lengthens its gate posts about
+  their middle itself (`max(half, postMinimumHalf)`, PolarWaveglassSceneCompiler.swift), so a minimum-length post is a
+  lift candidate for the plan's copy check.
+- `Mesh.sphere(centre:radius:segments:)` has (2s + 1)² vertices; `Mesh.bevelledBox(size:radius:segments:)` is closed
+  after the weld by position; `SceneMeshBuild.closed` builds and validates a part with closure required;
+  `SceneRowPlan.firstFitting` steps down detail rows and throws past the last row. The "Wave mathematics" budgets are
+  (instances, draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457, 48, 157,286; tier 2: 1,433, 48,
+  91,750; tier 3: 819, 48, 52,428.
+- `StandingWaveGardenField.readout` (beds, places, heights, sweeps), `judge` (a `GardenJudgement` with
+  `canonicalText`) and `StandingWaveGardenPuzzle(level:).isBoard(_:)` are public. The curriculum: widths 12 … 96,
+  1 … 4 walls, 1 … 8 seeds, 0 … 3 thorns, amplitude ≤ 4, at most 8 allowed positions per wall; target heights reach
+  ±64.
+
+- Q: Where does the garden sit in world space, and at what scale? → A: one cell is 1/8 world unit and one height unit
+  1/32 world unit for every level (width 96 is 12; height ±64 is ±2). Position X at height h is the world point
+  (X ÷ 8, h ÷ 32, 0): the garden runs along +x from the origin, heights along +y with the ground line at y = 0, the
+  membranes' width along z. Rejected: a scale fitted to each level (equal heights would differ between levels); one
+  scale for both axes (a width-96 garden would flatten every wave).
+- Q: Which meshes make the frame, the membranes, the walls, the seeds, the sockets and the thorns? → A:
+  - **Frame:** two end posts, bevelled boxes 0.08 × 4.20 × 0.08 (bevel 0.02) centred at (0, 0, 0) and (width ÷ 8, 0,
+    0); a ground line, a capsule of radius 0.01 from (0, 0, −0.30) to (width ÷ 8, 0, −0.30); and per allowed position
+    p of every adjustable wall a mark, a sphere of radius 0.03 at (p ÷ 8, −2.20, 0).
+  - **Membrane** of bed b (bounds a … e): `Mesh.strip` through the world points of the positions a, a + 1, …, e at
+    their rule heights (0 at both bounds), width 0.40, thickness 0.04, up +y, the row's strip sides and caps; and
+    `mode` mode marks in a column under the bed's middle ((a + e) ÷ 16) from y = −2.35 down, spacing 0.10: spheres of
+    radius 0.035 when the mode may change, bevelled cubes 0.06 (bevel 0.015) when fixed.
+  - **Wall** w at position p: a post from (p ÷ 8, −2.10, 0) to (p ÷ 8, 2.10, 0): a capsule of radius 0.04 when it may
+    move, a bevelled box 0.08 × 4.20 × 0.08 (bevel 0.02, a lock) when fixed.
+  - **Seeds:** per seed a bead, a sphere of radius 0.05 at (X ÷ 8, h ÷ 32, 0.30), and when h ≠ 0 a rise, a capsule of
+    radius 0.015 from (X ÷ 8, 0, 0.30) to the bead's centre.
+  - **Sockets:** per seed a post, a capsule of radius 0.03 at z = −0.30 on the seed's column between heights lo and
+    hi scaled, lengthened about its middle to at least 0.08 (counterexample 2).
+  - **Thorns:** per thorn t a band, a bevelled box 0.12 × max((hi − lo) ÷ 32, 0.06) × 0.06 (bevel 0.01) centred on
+    its seed's column at height (lo + hi) ÷ 64 and z = 0.30 + 0.001 · t, so two thorns of one seed never share a
+    position.
+  Shapes merged into one part never share a position. Rejected: the smooth sine between or at cells (counterexample
+  1); a seed drawn as a bead alone (counterexample 3); posts and bands of their exact length when shorter than the
+  minimum (counterexample 2); colour for fixed or adjustable dials.
+- Q: What detail does each tier use, and does the largest scene fit? → A:
+  - **Detail rows** (strip sides, sphere segments, capsule segments, bevel segments): tier 0: 12, 6, 4, 3; tier 1:
+    10, 5, 3, 2; tier 2: 8, 4, 3, 2; tier 3: 6, 3, 2, 1.
+  - **Estimate** for the largest level the rules allow (width 96, 4 adjustable walls of 8 allowed positions, 5 beds
+    of mode 6 adjustable, 12 seeds, 12 thorns) at tier 0: about 5,400 (wall marks) + 5,100 (mode marks) + 3,100
+    (seeds) + 2,400 (thorns) + 1,500 (membranes) + 1,100 (sockets) + 900 (end posts, ground line, walls) ≈ 19,500
+    vertices, below tier 3's 52,428. The planning probe measures the curriculum's largest scene; the step-down exists
+    for safety and is tested with a reduced budget.
+- Q: What exactly is recorded, and what is the digest? → A: the frame: width; per bed: bed, left, right, mode,
+  amplitude and whether the mode may change; per wall: wall, position and whether it may move; per seed: seed,
+  position, place text (`bed<b>` or `wall<i>`), height, lo, hi and inSocket (lo ≤ height ≤ hi); per thorn: thorn,
+  seed, lo, hi, swept low, swept high and snagged (the sweep meets lo … hi); the scene's judgement text. The digest is
+  SHA-256 over the header "swg-scene 1\n<tier> <detail row>\n", per part "<kind> <index> <mesh digest>
+  <records>\n" (the seed records with the seeds part, the thorn records with the thorns part) and a final
+  "judgement <text>\n". Rejected: digesting floats of the records (they are integers).
+- Q: Where do the pieces live, and how are stills captured? → A:
+  - A new pure target `StandingWaveGardenScene` (host-testable; it depends on StandingWaveGardenCore,
+    VisualCoreScenes and VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `StandingWaveGardenExperience` holds the drawing on the shared `PartMeshDrawing`, with test
+    targets `StandingWaveGardenSceneTests` (host and simulators) and `StandingWaveGardenExperienceTests` (simulators).
+  - Stills: swg-001, swg-021, swg-041, swg-061 and swg-081 at their target settings, tier 0, drawn off screen at
+    256 × 256 with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/standing-wave-garden/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles
+    (linear RGBA, shared Lambert `MeshRenderer`, clear black): frame (0.70, 0.78, 0.92, 1), membranes (0.55, 0.85,
+    0.95, 1), walls (0.85, 0.85, 1.00, 1), seeds (1.00, 0.95, 0.80, 1), sockets (0.55, 0.95, 0.70, 1), thorns (0.95,
+    0.55, 0.55, 1).
+  - The minimum-length post (Polar Waveglass's gates and shards, this garden's sockets) is a candidate for
+    VisualCore; the plan's copy check decides whether it is lifted and adopted by Polar Waveglass byte-identically.
+- Not applicable here: camera and gesture timing (R03-G10-06), shading, emissive crest lines and the interference
+  heightfield (R03-G10-05), versioned persistence (R03-G10-07), the level catalog (R03-G10-03, stored). D3 resource
+  caps: the tier budgets above; device measurement waits for ImplementationLock-100.
+
 ## Product meaning
 
 The player looks at a long garden from slightly above. Each bed between two walls is a glowing membrane: a ribbon
@@ -187,9 +269,9 @@ the shared helper.
   kind, index, mesh and colour role, plus the bed, wall, seed and thorn records, the judgement text, the tier, the
   detail row used, the bounding sphere and a digest. It MUST NOT read time, randomness, GPU state or UIKit.
 - **FR-R03G1004-002**: World positions MUST use one fixed scale from cells and height units to world units for every
-  level, so equal widths and heights look equal in every level: the garden along +x from position 0, heights along
-  +y with the ground line (height 0) at y = 0, the membranes' width along z (proposal; the exact scale is set by
-  clarify).
+  level, so equal widths and heights look equal in every level: one cell is 1/8 world unit and one height unit 1/32
+  world unit; position X at height h is the world point (X ÷ 8, h ÷ 32, 0), the ground line at y = 0, the membranes'
+  width along z (Clarifications).
 - **FR-R03G1004-003**: The frame MUST be one closed part depending on the level only: the two end posts at positions 0
   and width and one mark on the ground line at every allowed position of every adjustable wall, so where each wall
   may go is visible on every setting.
@@ -238,7 +320,7 @@ the shared helper.
 - **Scene part**: kind (frame, membrane, wall, seeds, sockets, thorns), index, mesh, colour role and its records.
 - **Scene snapshot**: the parts in order, the bed, wall, seed and thorn records, the judgement text, the tier, the
   detail row, the bounding sphere and the digest.
-- **Detail table**: per tier, the strip sides and the segment counts of the shared builders.
+- **Detail table**: per tier, the strip sides and the segment counts of the shared builders (Clarifications).
 - **Level mesh cache**: the meshes that depend on the level and detail row only, keyed by level fingerprint and row,
   the membrane parts keyed by (row, bed, bounds, mode) and the wall parts by (row, wall, position).
 
@@ -271,7 +353,7 @@ the shared helper.
   turned and moves past the budget are refused by the rule kernel (R03-G10-01); the scene shows the unchanged state.
 - **UI**: this feature has no controls; it provides the picture that R03-G10-06 makes touchable.
 - **Limits**: at most 4 walls, 5 beds, 12 seeds and 12 thorns; at most 13 parts, so 13 draw calls, within the family's
-  48; at most 97 cell points per membrane strip in all (width 96).
+  48; at most 101 cell points over all membrane strips (width 96 and 5 beds, each bed's two bounds included).
 - **Memory**: a scene holds at most its tier's vertex budget (tier 0: 262,144 vertices, at 64 bytes per CPU vertex at
   most 16.8 MB); the largest curriculum scene is expected far below it. The cache holds one set of level meshes per
   detail row and at most 256 membrane and wall parts per row, the oldest dropped first. GPU copies are released on a
