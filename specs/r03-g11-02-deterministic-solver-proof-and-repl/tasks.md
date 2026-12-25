@@ -178,6 +178,13 @@
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G11 is scheduled in the D1 → D3 campaign after the round lock.
 
+## Analyze amendments
+
+- 2026-12-25 analyze round 1 (lead, owner delegation): U1 — the contract states that the adoption computes the steps
+  before the re-judgement, with the same result; U2 — T-004's probe comparison is a stale assumption to check before
+  execution: if the host run prints no PROBE lines, the comparison uses the `core-27` simulator log instead. C1 and I1
+  needed no change. No blocker remains.
+
 ## Dependencies and parallel work
 
 001 → {002 → 003 (A) → 004 (E)} and 005 (B) → {006 → 007 (D, B); 008 → 009 → 010 (C)} → 011 … 016.

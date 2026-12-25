@@ -30,7 +30,9 @@ Baseline lines are added to `docs/api/visualcore-public-api.txt` by `scripts/che
 
 The body from the cost rows to the step list is replaced by one `CheapestDialSearch.run` call; nil maps to
 `.start("board")`, an unfinished search to `.undecided(work:)`, no best to `.unsolvable(work:certificate:)`, and the
-best's steps to the moves. Public declarations, errors, results and every test value are unchanged.
+best's steps to the moves. Public declarations, errors, results and every test value are unchanged. The steps are now
+computed before the target is judged again (the garden did it after); the result is the same, because the steps exist
+exactly when a best exists, and a failed re-judgement still returns `undecided`.
 
 ## SinewaveSculptorPuzzle.swift (additive edit)
 
