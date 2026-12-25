@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g09.polar-waveglass",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g09.polar-waveglass --runtime 27",
+  "elapsed_seconds": 0.261,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:20:46+00:00",
+  "gate": "X-R03-G09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G09.followthrough-verify27.log",
+  "log_sha256": "de728f5bf06fc6c330f86091b7fd77804d2a45bfceeed30b0559730c37e32bd9",
+  "name": "followthrough-verify27",
+  "started": "2026-12-25T03:20:46+00:00",
+  "timed_out": false
+}

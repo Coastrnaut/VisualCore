@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/build_catalog.py",
+    "--check"
+  ],
+  "command": "python3 scripts/build_catalog.py --check",
+  "elapsed_seconds": 0.044,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:27:25+00:00",
+  "gate": "X-R03-G09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G09.followthrough-catalog-check.log",
+  "log_sha256": "d44e5f236c3b0fcdc09f772ea58cb19a1939480547abf1528e9fd75ee3c828cc",
+  "name": "followthrough-catalog-check",
+  "started": "2026-12-25T03:27:25+00:00",
+  "timed_out": false
+}

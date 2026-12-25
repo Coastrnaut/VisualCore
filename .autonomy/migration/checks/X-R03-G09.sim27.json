@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g09.polar-waveglass",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g09.polar-waveglass --runtime 27",
+  "elapsed_seconds": 236.396,
+  "exit_code": 0,
+  "finished": "2026-12-25T02:48:37+00:00",
+  "gate": "X-R03-G09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G09.sim27.log",
+  "log_sha256": "b50873a13462ad97984d24fde66c884ccdb238282efd3a045d305e3dd46cf2d6",
+  "name": "sim27",
+  "started": "2026-12-25T02:44:41+00:00",
+  "timed_out": false
+}

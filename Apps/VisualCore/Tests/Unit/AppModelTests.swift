@@ -108,7 +108,8 @@ final class AppModelTests: XCTestCase {
                                                      "r03-g05.color-alchemy-spires",
                                                      "r03-g06.gradient-locksmith",
                                                      "r03-g07.bessel-fountain",
-                                                     "r03-g08.phase-prism"])
+                                                     "r03-g08.phase-prism",
+                                                     "r03-g09.polar-waveglass"])
         XCTAssertEqual(manifest.available.map(\.id), registered)
     }
 
@@ -535,7 +536,7 @@ final class AppModelTests: XCTestCase {
             XCTAssertEqual(QualityDeclaration.problems(profile: profile, tierCount: profile.count,
                                                        catalogNames: names), [], "\(registration.id)")
         }
-        XCTAssertEqual(ExperienceRegistry.all.count, 58, "A01–A25, R02-G01 … G25 and R03-G01 … G08 are integrated")
+        XCTAssertEqual(ExperienceRegistry.all.count, 59, "A01–A25, R02-G01 … G25 and R03-G01 … G09 are integrated")
     }
 
     /// FR-U06-013: a pinned level is in force when the first frame is drawn, and the record says so.
@@ -1309,7 +1310,8 @@ final class AppModelTests: XCTestCase {
                                     "r03-g05.color-alchemy-spires",
                                     "r03-g06.gradient-locksmith",
                                     "r03-g07.bessel-fountain",
-                                    "r03-g08.phase-prism"]
+                                    "r03-g08.phase-prism",
+                                    "r03-g09.polar-waveglass"]
         for other in ExperienceRegistry.all where !puzzles.contains(other.id.rawValue) {
             XCTAssertNil(other.openingSeed, "\(other.id.rawValue) keeps its stable seed")
         }

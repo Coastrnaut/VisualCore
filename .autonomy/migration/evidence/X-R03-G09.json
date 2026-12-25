@@ -1,0 +1,127 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "docs/verification/r03-g09.polar-waveglass/"
+  ],
+  "failed_attempts": [],
+  "gate": "X-R03-G09",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:14:49+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.audits.log",
+      "log_sha256": "0a41a76396d30f82f555f31071e8d52d99ac049119f3524e6cc3fa4e4daf2797",
+      "name": "audits"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T19:23:45+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.catalog.log",
+      "log_sha256": "28f98162c06d57d5339190c8c50c6b14faeeb94e19ff489975f24b674354d4d4",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglass",
+      "exit_code": 0,
+      "finished": "2026-12-23T19:19:45+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.host.log",
+      "log_sha256": "655c5ce4fc3eccee8ac6e3cbd0c5ff439450f772ed8dc6bb4da451d4684462b9",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-23T19:23:37+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.reference-1.log",
+      "log_sha256": "e80d426b56c2a52dc5ad691ef88bd70b08c68a89c9c2fe1640630b914a1a63c7",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:14:27+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.reference-2.log",
+      "log_sha256": "a70f6fa4c1c415d8906251e026c9c3b69301fc91e020cd0c4f2c410bf2499ec6",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/polar_waveglass_regression.py --only host",
+      "exit_code": 0,
+      "finished": "2026-12-23T19:22:07+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.regression-host.log",
+      "log_sha256": "54313a966a270806def8c1df90e0d74b3a833bd6f0bfb2743336d97fbe04a54c",
+      "name": "regression-host"
+    },
+    {
+      "command": "python3 scripts/polar_waveglass_regression.py --only memory stills package",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:09:39+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.regression-rest.log",
+      "log_sha256": "e008347502dbf3192308e2810fd681ad4406256df8908fd59bf582159cdfe90e",
+      "name": "regression-rest"
+    },
+    {
+      "command": "python3 scripts/polar_waveglass_regression.py --only sim26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:09:12+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.regression-sim26.log",
+      "log_sha256": "47c5afe74c846a21e9f0dfc971ba0c2218ba2fec0df3658f2f445d62a36a15ef",
+      "name": "regression-sim26"
+    },
+    {
+      "command": "python3 scripts/polar_waveglass_regression.py --only sim27",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:04:51+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.regression-sim27.log",
+      "log_sha256": "a2ec87df6bdd6602304ac6ae80601552c50401504bb15ab282c2d3b32f8a3166",
+      "name": "regression-sim27"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g09.polar-waveglass --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-25T02:50:13+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.sim26.log",
+      "log_sha256": "baaed05b68a7666363714546f57ba155f21f7678ac8fa7c2e2efb9c5b9d83385",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g09.polar-waveglass --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-25T02:48:37+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.sim27.log",
+      "log_sha256": "b50873a13462ad97984d24fde66c884ccdb238282efd3a045d305e3dd46cf2d6",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n8",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:13:56+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.ui-n8.log",
+      "log_sha256": "005abbb9c0a7d1eaff8583250a4b777cc3bc29bac64c0583781420c454688aef",
+      "name": "ui-n8"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-23T19:23:01+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.visualcore-host.log",
+      "log_sha256": "0ada94c8483d1b2ef5797ccafa29c041738804bd858d5b15af5ab907fd79430e",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g09-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:10:56+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G09.visualcore-rendering.log",
+      "log_sha256": "a12c952df113a6f8e88a2936da73196e7bccc0706816a7ac22fa59ac7e11ac24",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "bb7754937cb9e6a59b3b74d3940b83af8f512c75",
+  "revision_number": 1,
+  "sealed": "2026-12-25T03:14:53+00:00"
+}

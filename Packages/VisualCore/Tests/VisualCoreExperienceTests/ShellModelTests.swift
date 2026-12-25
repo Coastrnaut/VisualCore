@@ -304,7 +304,8 @@ import Testing
                          "r03-g05.color-alchemy-spires",
                          "r03-g06.gradient-locksmith",
                          "r03-g07.bessel-fountain",
-                         "r03-g08.phase-prism"])
+                         "r03-g08.phase-prism",
+                         "r03-g09.polar-waveglass"])
         for search in ["", "aurora"] {
             #expect(LauncherModel.state(manifest: .success(manifest), categories: categories, registered: [],
                                         searchText: search) == .empty, "nothing registered shows nothing")

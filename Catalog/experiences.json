@@ -2213,7 +2213,7 @@
         "catalog_sha256": "c34251b0571341fe6ac6a13b4bedbef796d04f16912258896bb6b7eee667d15b",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g10.standing-wave-garden",

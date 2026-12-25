@@ -477,9 +477,17 @@
       "name": "Phase Prism",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G09",
+      "id": "r03-g09.polar-waveglass",
+      "name": "Polar Waveglass",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "63137ee2ddeb94f9c2ed17ef45a95fc53fbd1f4dec12e303a03fe9078ec3bd3b",
+  "ledger_sha256": "57d5c731ab8091ff0eb9ab1b69ce225c434021f694bf8a77e6ade373af2fb5db",
   "privacy_answers": "unproven",
   "schema": 1
 }

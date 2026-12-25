@@ -77,7 +77,8 @@ enum CatalogFixture {
                          "r03-g05.color-alchemy-spires",
                          "r03-g06.gradient-locksmith",
                          "r03-g07.bessel-fountain",
-                         "r03-g08.phase-prism"])
+                         "r03-g08.phase-prism",
+                         "r03-g09.polar-waveglass"])
     }
 
     @Test func everyIdIsInTheGoldenListAndWellFormed() throws {
@@ -230,7 +231,7 @@ enum CatalogFixture {
                                "r03-g07.bessel-fountain",
                                // R03-G08-10: integrated at X-R03-G08.
                                "r03-g08.phase-prism",
-                               // R03-G09-10: a registered candidate until X-R03-G09.
+                               // R03-G09-10: integrated at X-R03-G09.
                                "r03-g09.polar-waveglass"],
                 "the registrations of Catalog/registrations.json")
     }
