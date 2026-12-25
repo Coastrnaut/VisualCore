@@ -159,9 +159,10 @@ they belong to R03-G13-04 and later. D3 resource caps do not arise beyond the re
     `<fingerprint> <moves> <target line>`, the target's `GardenSetting.line`.
   - The geometry key is the least, over the board maps (8, with the 4 transposing maps on a rectangle) and the two
     signs, of the canonical form of (size, lamps, flowers, pinned, pattern, e), where e per flower is its bloom minus
-    its incoming transfers minus the start hues of its lamps (mod 12): the form the lamp and flower gauges cannot
-    change. At most 16 images, each O(beds). Two levels on the same beds with the same pins and pattern are judged
-    alike at every offset from the start exactly when their e vectors are equal (inert flowers excluded by rule 3).
+    its incoming transfers minus the hidden-target hues of its lamps (mod 12; refined at clarify): the form the lamp
+    and flower gauges cannot change. At most 16 images, each O(beds). Two levels on the same beds with the same pins
+    and pattern are judged alike at every offset from the target exactly when their e vectors are equal (inert
+    flowers excluded by rule 3).
   - **Rejected:** a fingerprint-only key or a key over the board maps alone (counterexample 2: a rotated, gauged and
     negated copy has another fingerprint and another raw image).
   - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
@@ -184,6 +185,74 @@ they belong to R03-G13-04 and later. D3 resource caps do not arise beyond the re
   - Each comes with `///` docs, an API baseline update and tests; no existing game changes.
   - **Rejected:** a generic compiler (each game's recipe, repair and witness differ); a private rank routine or
     transpose table in `SpectrumGardenCore`.
+
+### Session 2026-12-25 (clarify; recommended option taken under the owner's delegation)
+
+Facts checked read-only at commit 1134f33ae: `CurriculumAcceptance.accept(_:kind:summary:moves:slack:largestBudget:
+replays:)` returns `Result<Witness, CurriculumRejection>` and its verdict names, in order, `trivial`, `unsolvable`,
+`undecided`, `uncertified`, `ambiguous`, `targetFails`, `outOfBand`, `overBudget`, `noContrast`, `unverified`;
+`CurriculumBandFiller.fill(band:perBand:authored:attempts:seed:seen:candidate:)` draws one `SeededRandom` per attempt
+from `SeedDerivation`; `CurriculumRepair.repaired(_:maxRounds:probe:repair:)` with `CurriculumProbe.settled` or
+`.ambiguous(goal:solutions:)`; `CurriculumDraw.start(target:sizes:halfWidths:moves:tries:random:distance:solves:)`
+and `competitor(goal:solutions:)`; `CurriculumIdeas.isTaught(_:band:introduction:)`;
+`CanonicalJSON.leastFingerprint(_:) -> String?` over `Encodable` images; `GridSymmetry` with
+`CellGrid.symmetries` (8 on a square, else identity, halfTurn, mirrorRows, mirrorColumns) and
+`image(of:under:) -> Int?`, nil for a row–column swap on a rectangle; `DialTurn` (VisualCoreMath) is `Codable`;
+`GardenContrast` has `move`; Neon Mosaic Route's `MosaicCurriculumEntry` and `MosaicCurriculumError` (`manifest`,
+`shape`, `recipe`, `exhausted`, `schema`, `digest`, `resource`) are the pattern of the earlier compilers; no rank or
+modular-independence routine exists in VisualCore.
+
+- Q: What exact shapes do the two lifted steps take? → A: Two new VisualCoreMath files, no existing file changed.
+  - `ModularRank.rank(_ rows: [[Int]], modulo prime: Int) -> Int?`: the rank of the matrix over GF(p) by Gaussian
+    elimination on entries reduced into 0 ..< p; nil when `prime` is below 2 or not prime, or the rows are ragged.
+    `ModularRank.columnsIndependent(_ rows: [[Int]], modulo n: Int) -> Bool?`: true when no non-zero column
+    combination over Zₙ vanishes, decided as rank == column count over GF(p) for every distinct prime p of n (exact by
+    the Chinese remainder theorem: a kernel over Z_{p^k} scales to one over GF(p) and back); nil for n below 2 or
+    ragged rows; an empty column set is independent. Cost O(rows · columns · min(rows, columns)) per prime.
+  - `CellGrid.transposed` (the columns × rows grid) and `CellGrid.transposedImage(of:under:) -> Int?`: the cell in
+    `transposed` that `cell` moves to under `quarterTurn`, `threeQuarterTurn`, `transpose` or `antiTranspose`, with the
+    formulas documented on `GridSymmetry`; nil for the other four symmetries or a cell outside the grid. On a square
+    grid it equals `image(of:under:)`. O(1).
+  - Tests check the rank against brute force on random small matrices modulo 2, 3, 5 and 7, the independence test
+    against a walk of every Z₁₂ vector on tables of up to 5 columns, and the transposed images against the documented
+    formulas and adjacency on every grid size 2 … 6.
+  - **Rejected:** a game-only rank routine (the next "spectral constraint grid" games would copy it); widening
+    `image(of:under:)` to return cells of another grid (it would change a committed contract).
+- Q: How does the compiler call the shared steps, and which reasons can it report? → A: As in the earlier compilers.
+  - The band fill is `CurriculumBandFiller.fill` with the band's attempts and the seen set seeded with the authored
+    levels' keys and fingerprints, carried across bands; the start is `CurriculumDraw.start(target:, sizes: 12 per
+    turnable lamp, halfWidths: 6 each, moves: n…n, tries: 64, …)` with the ring distance as `distance` and
+    `physicalJudge == .solved` as `solves`; the repair is `CurriculumRepair.repaired(_, maxRounds: 8, …)`, its probe
+    building and solving the recipe's level and its repair the aimed stray of clarification 2; the idea gate is
+    `CurriculumIdeas.isTaught(ideas, band:, introduction:)`.
+  - Reasons: the shared verdict's names above, then the game's `isolated`, `inert`, `twin`, `noCandidate`,
+    `invalidLevel`, `turnsMismatch`, `untaught`, `duplicate`. Errors: `GardenCurriculumError` with `manifest`,
+    `shape(band:reason:)`, `recipe(index:reason:)`, `exhausted(band:level:rejections:)`, `schema`, `digest` and
+    `resource`, all with reason code `r3-g13.curriculum`.
+  - **Rejected:** a game-specific acceptance verdict; a reason set that folds `twin` into `ambiguous` (counterexample
+    1 must be named).
+- Q: How is the geometry key encoded? → A: `CanonicalJSON.leastFingerprint` over key texts {rows, columns, lamps,
+  flowers, pinned, pattern, excess}, one per image.
+  - `excess` lists, per flower in flower order, its bloom minus its incoming transfers minus the hidden-target hues
+    of its lamps, mod 12: 0 for every marked flower and non-zero for every unmarked one. Measured from the target
+    rather than the start, so two starts of one garden share the key (the judgement at offset x from the target is
+    "A · x equals the excess" on every flower, which no lamp or flower gauge changes).
+  - Images: for each symmetry of `grid.symmetries`, and on a rectangle also the 4 transposing maps into the
+    transposed grid, the beds mapped and sorted (the excess re-listed in the mapped flower order), each with the
+    excess as is and negated: at most 16 images, each O(beds).
+  - **Rejected:** the model's excess over the start hues (exact, but two starts of one garden would both ship); keying
+    the raw fields (counterexample 2).
+- Q: Which fields does a stored catalog entry hold? → A: `index`, `band`, `world`, `tier`, `authored`, `level`,
+  `target` (`GardenSetting`), `turns` (`[DialTurn]`), `moveCount`, `solutionCount`, `work`, `contrast` (the contrast
+  turn and its judgement `canonicalText`, or nil), `idea`, `note`, `palette` and `variety`, in the shared
+  `CurriculumDocument` envelope with the catalog id, the rejection totals and the digest.
+  - **Rejected:** storing the certificate (re-derived by the tests; it would multiply the resource size).
+- Q: Which recipe fields does an authored level take, and how is level 9's repair recorded? → A: A `GardenRecipe`
+  (rows, columns, lamps, flowers, pinned, transfers, target, unmarked blooms, pattern, start, slack, idea, note);
+  marked blooms are computed from the target. Level 9's recipe carries its pre-repair bloom for flower 7, and the
+  compiler runs the same `CurriculumRepair` call on authored recipes, so the test asserts that exactly one round was
+  made for level 9 and none for the other nine.
+  - **Rejected:** storing the post-repair bloom (the `aimed` idea would then be unobservable).
 
 ## Product meaning
 
@@ -535,9 +604,9 @@ VisualCoreSimulation; `GridSymmetry.image(of:under:)` returns nil for row–colu
 
 ## Proposed files (not yet built)
 
-- `Packages/VisualCore/Sources/VisualCoreMath/ModularRank.swift` (name settled at clarify): the modular independence
+- `Packages/VisualCore/Sources/VisualCoreMath/ModularRank.swift`: the modular independence
   test, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/ModularRankTests.swift`.
-- `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Transpose.swift` (name settled at clarify): the transposing
+- `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Transpose.swift`: the transposing
   maps, with tests in `Packages/VisualCore/Tests/VisualCoreMathTests/GridSymmetryTransposeTests.swift`.
 - `Packages/ExperiencesRound03/SpectrumGarden/Core/SpectrumGardenCompiler.swift`: band shapes, the seeded generator,
   placement, pins, twin test, spine pattern, the repair call, the geometry key and the acceptance call.

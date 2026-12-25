@@ -37,3 +37,5 @@
 - The specify-time model replaced the proposed random pattern and repair by a constructive spine pattern (the repair
   never succeeded on random patterns, counterexample 3); the planning probe on the Swift compiler measures the band
   table and may only narrow it.
+- Clarify 2026-12-25 (5 questions, all items still pass): the lifted steps' shapes, the shared calls and reasons, the
+  geometry key (excess over the hidden target), the stored entry fields and the authored recipe are settled.
