@@ -31,10 +31,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1402-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/SurfaceSonata` last
+- [X] T-R03G1402-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/SurfaceSonata` last
   changed at bfdd83e2a (R03-G14-01) and `Packages/VisualCore` at b05242f8a (R03-G13-03 lifts), and which attestations
   ran on those trees (R03-G14-01's host and simulator runs; R03-G13-03's `baseline-host`). This feature changes no
-  VisualCore file, so `baseline-host` is not rerun on an unchanged tree unless the tree moves.
+  VisualCore file, so `baseline-host` is not rerun on an unchanged tree unless the tree moves. — Verified 2026-12-25: git log shows Packages/ExperiencesRound03/SurfaceSonata last changed at bfdd83e2a (R03-G14-01) and Packages/VisualCore at b05242f8a (R03-G13-03 lifts, whose baseline-host ran on that tree); no VisualCore change in this feature
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
