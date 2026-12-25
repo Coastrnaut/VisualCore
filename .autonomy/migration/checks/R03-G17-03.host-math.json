@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LatticeSymmetry"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter LatticeSymmetry",
+  "elapsed_seconds": 19.906,
+  "exit_code": 0,
+  "finished": "2026-12-25T21:13:46+00:00",
+  "gate": "R03-G17-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-03.host-math.log",
+  "log_sha256": "02599b9796eeddce9f548f8f1953abab3148d53bdfa8e2470cca30e987fa6eaf",
+  "name": "host-math",
+  "started": "2026-12-25T21:13:26+00:00",
+  "timed_out": false
+}

@@ -2036,7 +2036,9 @@ VisualCoreMath | func | public func followers(of node: Int) -> [Int]
 VisualCoreMath | func | public func framing(at t: Double, curve: EasingCurve = .sine) -> PlaneFraming
 VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
 VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
+VisualCoreMath | func | public func image(of axis: LatticeAxis) -> LatticeAxis
 VisualCoreMath | func | public func image(of cell: Int, under symmetry: GridSymmetry) -> Int?
+VisualCoreMath | func | public func image(of point: GridPoint, in size: GridPoint) -> GridPoint?
 VisualCoreMath | func | public func images(of p: Vec2) -> [Vec2]
 VisualCoreMath | func | public func images(of p: Vec2, rings: Int) -> [Vec2]
 VisualCoreMath | func | public func index(row: Int, column: Int) -> Int?
@@ -2238,6 +2240,7 @@ VisualCoreMath | func | public static func steps(
 VisualCoreMath | func | public static func steps(from start: [Int], to target: [Int], sizes: [Int]) -> [(index: Int, delta: Int)]?
 VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
 VisualCoreMath | func | public static func sweep(_ values: [Int], segment: Int) -> ClosedRange<Int>?
+VisualCoreMath | func | public static func symmetries(of size: GridPoint) -> [LatticeSymmetry]
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
 VisualCoreMath | func | public static func travelIndex(waveNumber: Int, distance: Int, offset: Int) -> Int?
@@ -2375,6 +2378,7 @@ VisualCoreMath | let | public let origin: Vec3
 VisualCoreMath | let | public let parents: [Int?]
 VisualCoreMath | let | public let path: [Int]
 VisualCoreMath | let | public let periapsisDistance: Double
+VisualCoreMath | let | public let permutation: [Int]
 VisualCoreMath | let | public let phase: Int
 VisualCoreMath | let | public let phase: Int32
 VisualCoreMath | let | public let phase: Phase
@@ -2389,6 +2393,7 @@ VisualCoreMath | let | public let radius: Double
 VisualCoreMath | let | public let radius: Int
 VisualCoreMath | let | public let rawValue: Int
 VisualCoreMath | let | public let reduceMotion: Bool
+VisualCoreMath | let | public let reversals: [Bool]
 VisualCoreMath | let | public let right: Vec3
 VisualCoreMath | let | public let rows: Int
 VisualCoreMath | let | public let samples: [Int]
@@ -2445,6 +2450,7 @@ VisualCoreMath | let | public static let directions: [HexCell]
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
 VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let identity
+VisualCoreMath | let | public static let identity: LatticeSymmetry
 VisualCoreMath | let | public static let maxCells: Int
 VisualCoreMath | let | public static let maxCoordinate: Double
 VisualCoreMath | let | public static let maxCount: Int
@@ -2522,6 +2528,7 @@ VisualCoreMath | struct | public struct HexCell: Sendable, Hashable, Codable, Co
 VisualCoreMath | struct | public struct HueGlyph: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HueStep: Sendable, Hashable, Codable, Comparable
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
+VisualCoreMath | struct | public struct LatticeSymmetry: Sendable, Hashable
 VisualCoreMath | struct | public struct Mat3: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat4: Sendable, Equatable
 VisualCoreMath | struct | public struct OpticsReadout: Hashable, Sendable

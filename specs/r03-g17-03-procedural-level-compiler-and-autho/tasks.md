@@ -126,7 +126,7 @@
 
 ## Phase 2: Foundational — the `LatticeSymmetry` lift (blocks the geometry key)
 
-- [ ] T-R03G1703-002 [P] (agent C) Write tests first in `VC/Tests/VisualCoreMathTests/LatticeSymmetryTests.swift`:
+- [X] T-R03G1703-002 [P] (agent C) Write tests first in `VC/Tests/VisualCoreMathTests/LatticeSymmetryTests.swift`:
   the oracle of spec clarify Q1 on the 14 sizes (4 × 3 × 1, 5 × 4 × 1, 4 × 3 × 2, 5 × 4 × 3; 3 × 3 × 1, 4 × 4 × 1,
   5 × 5 × 1, 3 × 3 × 2, 4 × 4 × 2, 4 × 4 × 3, 2 × 3 × 2, 1 × 5 × 1; 3 × 3 × 3, 1 × 1 × 1), one parameterized case
   per property: count 8, 16 or 48; `identity` first, fixing every cell and axis; the (permutation, mask) order
@@ -137,15 +137,15 @@
   pair (on every cell and every axis) within the list; distinct cell maps 8 of 16 on 3 × 3 × 1, 4 × 4 × 1 and
   5 × 5 × 1, 4 of 8 on 4 × 3 × 1 and 5 × 4 × 1. Expectations computed by plain loops in the test, never by the type.
   Fixture: the 14 sizes; no random source. Check: `--name host-vc -- timeout 540 swift test --package-path
-  Packages/VisualCore` (T-004). Refs: FR-R03G1703-013, SC-R03G1703-009.
-- [ ] T-R03G1703-003 (agent C) Write `VC/Sources/VisualCoreMath/LatticeSymmetry.swift` per the contract: `public
+  Packages/VisualCore` (T-004). Refs: FR-R03G1703-013, SC-R03G1703-009. — Verified 2026-12-25: host-math exit=0 (13 LatticeSymmetry tests, 140 box cases); host-vc exit=0 (whole VisualCore package)
+- [X] T-R03G1703-003 (agent C) Write `VC/Sources/VisualCoreMath/LatticeSymmetry.swift` per the contract: `public
   struct LatticeSymmetry: Sendable, Hashable` with `permutation`, `reversals`, a private `init(permutation:reversals:)`
   (no public initializer, no `Codable`), `identity`, `symmetries(of:)` (permutations 012, 021, 102, 120, 201, 210
   that keep the box, each with masks m = 4 · rx + 2 · ry + rz, 0 … 7 ascending), `image(of:in:)` (nil outside the
   box or for a size the symmetry does not keep) and `image(of:)` (raw value j + 3 when s XOR `reversals[j]`); exact
   integer arithmetic, O(1) maps, O(48) list; `///` docs on every public declaration, file header as
-  `GridSymmetry.swift`. Expected: T-002's cases pass. Check: `--name host-vc` (T-004). Refs: FR-R03G1703-013.
-- [ ] T-R03G1703-004 (lead) Install agent C's two drafts; scan them for e-mail- or UUID-shaped literals and absolute
+  `GridSymmetry.swift`. Expected: T-002's cases pass. Check: `--name host-vc` (T-004). Refs: FR-R03G1703-013. — Verified 2026-12-25: host-math exit=0 (13 LatticeSymmetry tests, 140 box cases); host-vc exit=0 (whole VisualCore package); api-r2 exit=0, no UNDOCUMENTED line
+- [X] T-R03G1703-004 (lead) Install agent C's two drafts; scan them for e-mail- or UUID-shaped literals and absolute
   paths; run the lift's host tests and the name check; fix compile errors in place (recorded in the task line).
   Expected: every `LatticeSymmetryTests` case passes and the whole VisualCore package stays green; every public
   name the math sources use is named in a package README or feature contract (`check_documented_api.py` checks
@@ -154,14 +154,14 @@
   `--name host-math -- timeout 540 swift test --package-path Packages/VisualCore --filter LatticeSymmetry`;
   tick evidence `--name host-vc -- timeout 540 swift test --package-path Packages/VisualCore` (the plan table's
   whole package, analyze F12); `--name documented-api-math -- python3 scripts/check_documented_api.py --sources
-  Packages/VisualCore/Sources/VisualCoreMath`. Refs: FR-R03G1703-013, SC-R03G1703-009.
-- [ ] T-R03G1703-005 (lead) API baseline: read `git diff -- docs/api/visualcore-public-api.txt` first (a foreign
+  Packages/VisualCore/Sources/VisualCoreMath`. Refs: FR-R03G1703-013, SC-R03G1703-009. — Verified 2026-12-25: host-math exit=0 (13 LatticeSymmetry tests, 140 box cases); host-vc exit=0 (whole VisualCore package); documented-api-math exit=0
+- [X] T-R03G1703-005 (lead) API baseline: read `git diff -- docs/api/visualcore-public-api.txt` first (a foreign
   hunk stays unstaged, analyze F3); `python3 scripts/check_public_api.py --update`; the diff of
   `docs/api/visualcore-public-api.txt` is exactly the contract's 7 `LatticeSymmetry` lines plus any foreign hunk
   read before (any other line stops the task); `api` also proves the lift's `///` docs (no `UNDOCUMENTED` line,
   analyze F2). Then commit 1 (T-002 … T-005: the two lift files, the baseline, the ticks) and push with the next batch.
   The seven-step reference regression for this VisualCore change runs at the close (T-R03G1703-038). Check: `--name
-  api -- python3 scripts/check_public_api.py`. Refs: FR-R03G1703-013, SC-R03G1703-008.
+  api -- python3 scripts/check_public_api.py`. Refs: FR-R03G1703-013, SC-R03G1703-008. — Verified 2026-12-25: no foreign hunk in the baseline before; api (--update) exit=0 wrote exactly the contract's 7 LatticeSymmetry lines; api-r2 (check) exit=0
 
 ## Phase 3: Resource bootstrap (lead, working tree only)
 
