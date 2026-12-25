@@ -54,7 +54,7 @@ Canonical overrides:
 - **Reuse (owner ruling 2026-12-03).** One game-free step this compiler needs exists nowhere in the shared packages:
   the rest of a strict steepest descent from every index of a cyclic profile (nil where it teeters). The aimed repair
   (clarification 2) compares two settings' rest maps, and every later "rolling bead on a ring" game would copy it; it
-  is lifted beside `CyclicProfile.descent` as a proposal (clarification 7). The bead placement, the repair rule and
+  is lifted beside `CyclicProfile.descent` as `CyclicProfile.rests` (clarify Q1). The bead placement, the repair rule and
   the geometry key are game rules and stay in `SurfaceSonataCore`.
 - **Procedural art acceptance:** this feature produces level data only. The screenshots captured from the GL renderer
   that prove the code-only art of these levels (iridescent standing-wave membranes under a dark ceiling, analytic
@@ -128,7 +128,7 @@ they belong to R03-G14-04 and later. D3 resource caps do not arise beyond the re
   the ideas of the "Ideas" section below.
   - An authored level is a fixed recipe (amplitudes, the hidden target, pinned patches, beads, cradles, start, slack)
     with an idea tag and a note of at most 80 characters. Authored levels pass every check; a failing one refuses the
-    whole compilation. Their concrete recipes are written at clarify on the exact model.
+    whole compilation. Their concrete recipes are in the clarify session below.
   - **Rejected:** generated levels only (ideas would appear at random); more than 2 authored levels per band.
 - Q: How does the compiler call the shared acceptance? → A: Through `CurriculumAcceptance.accept` with the witness of
   `solved` (kind `solved`), else the kind of the result and no witness (`trivial`, `unsolvable`, `undecided`).
@@ -160,12 +160,94 @@ they belong to R03-G14-04 and later. D3 resource caps do not arise beyond the re
   - The manifest seed is the first-row seed `ee33507247b6` read as the UInt64 0x0000ee33507247b6; level and attempt
     seeds come from it through the shared `CurriculumBandFiller` (`SeedDerivation`); nothing else draws randomness.
   - **Rejected:** one generator seed per archived row (it would tie the catalog to 100 unrelated strings).
-- Q: What is lifted into VisualCore? → A: One game-free step, as a proposal; its name and shape are settled at clarify.
+- Q: What is lifted into VisualCore? → A: One game-free step, `CyclicProfile.rests` (clarify Q1).
   - The rest map of a cyclic profile: for each index of a ring of values, the index where a strict steepest descent
     from it comes to rest, or nil where it teeters, equal index by index to the committed `CyclicProfile.descent`.
   - It comes with `///` docs, an API baseline update and tests; no existing game changes.
   - **Rejected:** a game-only rest map (the next rolling-bead games would copy it); a generic compiler (each game's
     recipe, repair and witness differ).
+
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Five questions, each answered with the recommended option under the owner's standing delegation. The facts were read
+from the committed code at commit c799a5ce0: `CyclicProfile.descent(_:from:) -> CyclicDescent?` (nil for fewer than 3
+values or a start outside the ring; `path`, `teeters`, `rest`); `CurriculumRepair.repaired` with
+`CurriculumProbe.settled` and `.ambiguous(goal:solutions:)`; `CurriculumDraw.start(target:sizes:halfWidths:moves:...)`
+and `competitor(goal:solutions:)`; `SurfaceSonataMembrane.heights`, `rolls`, `physicalJudge`, `dialID` ("f<k>" and
+"p<k>") and `SonataSetting.line` ("f0=1,p0=8;f1=…"). The 10 authored recipes were found and checked on the exact
+model of the committed rules (each unique, certified, with a contrast and a replaying witness).
+
+- Q: What exactly is lifted into VisualCoreMath? → A: `CyclicProfile.rests(_ values: [Int]) -> [Int?]` in a new
+  file `CyclicProfile+Rests.swift`: an empty array for fewer than 3 values, otherwise one entry per index, nil where
+  `descent(values, from: index)` teeters and its `rest` elsewhere. Cost O(n²) at most (24² here); one array.
+  - The compiler uses it on `SurfaceSonataMembrane.heights(level, setting)` for the bead draw (settled, unused target
+    rests), for the repair (a bead whose competitor rest differs or is nil) and for the hidden-target test of the
+    counterexample (two settings with equal rest maps).
+  - **Rejected:** returning `[CyclicDescent]` (callers need only the rests; the paths stay with `descent`); a shared
+    "separating index" helper (which rest separates two settings is the game's bead rule).
+- Q: How does the compiler call the shared repair, and which rejection reasons does it report? → A: As R03-G13-03
+  does, with one Surface Sonata probe.
+  - **Probe:** the level "ss-key" at budget 60 whose start is the first one-turn neighbour of the target that does
+    not solve (turnable dials in control order, +1 before −1; the frequency dial skips a turn past 1 or 4; a refusal
+    other than `startSolved` is `invalidLevel`), solved from the target: `trivial` with a certificate and one solution
+    `settled`, with more `ambiguous(goal:solutions:)` (goal and solutions as domain indices of the solver's entries);
+    `trivial` without a certificate `uncertified`; `solved` `targetFails`; `unsolvable`; `undecided`. When every
+    one-turn neighbour solves, `ambiguous` with those neighbours as the solutions.
+  - **Repair:** clarification 2, step 6 (shrink the first wide cradle the competitor leaves, else add a separating
+    bead while the band allows; nil, so `ambiguous`, otherwise).
+  - **Reasons**, in the order they can arise: `twin`, `crowded`, then the repair's (`invalidLevel`, `uncertified`,
+    `targetFails`, `unsolvable`, `undecided`, `ambiguous`), `noCandidate`, `invalidLevel`, the shared acceptance
+    verdicts (`trivial` … `unverified`), `turnsMismatch`, `untaught`, `duplicate`. Every refusal of a manifest, band
+    or stored catalog is a `SonataCurriculumError` with reason code `r3-g14.curriculum` (cases `manifest`, `shape`,
+    `recipe`, `exhausted(band:level:rejections:)`, `schema`, `digest`, `resource`), as `GardenCurriculumError` does.
+  - **Rejected:** a separate uniqueness count beside the solver (two counters could disagree); a probe solved from
+    the level's own start (the start is drawn after the repair).
+- Q: How is the geometry key encoded? → A: `CanonicalJSON.leastFingerprint` over 2 images (identity and reflection)
+  of the object `{"beads": [[start, cradleStart, cradleLength], …] sorted, "patches": [[pinned 0 or 1, amplitude,
+  target frequency, target phase], …] sorted}`.
+  - The reflection maps phase p to (12 − p) mod 12, bead b to (24 − b) mod 24 and cradle start s of length L to
+    (25 − s − L) mod 24, so the window [s, s + L − 1] becomes [−s − L + 1, −s]. Sorting the patches removes their
+    order; dial ids are not part of the key.
+  - Two levels with equal keys are duplicates whatever their starts and budgets (counterexample 2 has equal keys).
+  - **Rejected:** a key over the start setting (two starts of one membrane would count as different levels); ring
+    rotations (not exact for the move count).
+- Q: Which fields does a stored entry hold? → A: The R03-G13-03 layout with Surface Sonata names: `authored`, `band`,
+  `contrast` ({reason, turn}: the turn as the row [dial id, direction] with the dial id of
+  `SurfaceSonataMembrane.dialID` and direction +1 or −1, the reason as the judgement's `canonicalText`), `idea` and
+  `note` (absent when nil), `index`, `level` (the level's canonical JSON object), `moveCount`, `palette`, `repairs`,
+  `solutionCount`, `target` (the setting as {frequencies, phases}), `tier`, `turns` (rows [dial id, direction]),
+  `variety`, `work` and `world`; document keys `digest`, `entries`, `id`, `rejections`, `schema` (1), `seed` (16
+  lowercase hex digits). The decoder refuses a level that `SurfaceSonataLevel` refuses, an unknown idea, a turn row
+  that does not name a turnable dial, a direction other than ±1, and a digest mismatch.
+  - **Rejected:** storing the certificate (up to 110,592 entries per band-5 level; the tests recompute it); storing
+    only the recipe (the app would have to solve at launch to show a hint).
+- Q: What are the 10 authored recipes? → A: These, found on the exact model by drawing with the band's generator and
+  keeping the first level that teaches the idea (amplitudes; hidden target as frequencies / phases; pinned patches;
+  beads with cradle start and length; start as frequencies / phases; budget = moves + the band's slack). Each solves
+  uniquely in the stated moves with a certificate and a contrast; its ideas are the band's and earlier ones only.
+
+| # | Idea | Amplitudes | Target f / p | Pinned | Beads (cradle start, length) | Start f / p | Moves | Budget |
+|---|---|---|---|---|---|---|---|---|
+| 1 | settle | [1] | [1] / [8] | — | 3 (20, 1) | [1] / [10] | 2 | 6 |
+| 2 | wrap | [3] | [2] / [0] | — | 7 (6, 1), 13 (18, 1) | [2] / [9] | 3 | 7 |
+| 3 | stop | [2, 1] | [4, 1] / [10, 3] | 1 | 11 (10, 1), 23 (22, 1) | [3, 1] / [1, 3] | 4 | 8 |
+| 4 | pinned | [1, 1] | [4, 2] / [6, 2] | 1 | 14 (13, 1), 23 (0, 1) | [4, 2] / [9, 2] | 3 | 7 |
+| 5 | pair | [4, 3, 2] | [2, 3, 3] / [2, 11, 4] | 2 | 5 (4, 1), 10 (17, 1) | [2, 4, 3] / [10, 0, 4] | 6 | 9 |
+| 6 | chorus | [3, 2] | [3, 4] / [6, 4] | — | 3 (1, 1), 5 (7, 1), 17 (17, 1) | [2, 3] / [6, 7] | 5 | 8 |
+| 7 | wide | [2, 3, 2] | [3, 4, 3] / [10, 3, 5] | 2 | 0 (1, 1), 7 (6, 2), 17 (20, 1) | [2, 3, 3] / [7, 0, 5] | 8 | 11 |
+| 8 | teeter | [3, 1, 2] | [3, 3, 1] / [10, 3, 8] | 2 | 1 (21, 1), 4 (4, 2), 11 (12, 2), 14 (14, 1) | [4, 3, 1] / [3, 0, 8] | 9 | 12 |
+| 9 | trio | [2, 3, 1] | [2, 1, 3] / [9, 2, 5] | — | 1 (0, 1), 8 (9, 1), 16 (17, 1), 18 (19, 1) | [2, 4, 4] / [10, 2, 0] | 10 | 12 |
+| 10 | clash | [3, 4, 1] | [4, 3, 4] / [11, 2, 9] | — | 4 (3, 1), 8 (10, 1), 18 (17, 1), 19 (21, 1) | [3, 1, 1] / [11, 11, 6] | 12 | 14 |
+
+  Notes (at most 80 characters each): 1 "Turn the phase until the bead rolls into its cradle."; 2 "Phases wrap: turning
+  past 11 comes back to 0."; 3 "The frequency dial stops at 1 and at 4."; 4 "A pinned patch cannot be turned; tune the
+  other around it."; 5 "Two free patches: both shape where the beads come to rest."; 6 "Three beads, three cradles, one
+  setting."; 7 "A wide cradle holds a bead anywhere inside it."; 8 "A bead on a crest teeters; move the crest off
+  it."; 9 "Three free patches, one membrane."; 10 "Beads that meet collide; give each its own valley."
+  - Authored 8's contrast teeters (judgement "unsettled:0:2,3:") and the contrasts of authored 9 and 10 collide
+    ("unsettled::0,1,2,3:2,3"), so each contrast idea is shown by the band that introduces it.
+    The tests rebuild all 10 and require these moves, unique solutions and ideas.
+  - **Rejected:** hand-written recipes not checked on a model (a fair-looking membrane is ambiguous in most drafts).
 
 ## Product meaning
 

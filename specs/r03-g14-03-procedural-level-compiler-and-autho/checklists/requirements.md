@@ -37,3 +37,5 @@
 - The specify-time model showed that uniqueness is rare by chance (0 of 38 two-turnable drafts), so the aimed bead
   repair is part of the generator, not a safety net; hidden targets (counterexample 3) are the main rejection. The
   planning probe on the Swift compiler measures the band table and may only narrow it.
+- Clarify 2026-12-25 (5 questions, all items still pass): the lifted rest map, the probe and rejection reasons, the
+  geometry key encoding, the stored entry fields and the 10 authored recipes (checked on the exact model) are settled.
