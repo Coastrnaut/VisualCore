@@ -271,11 +271,11 @@
 
 ## Phase 9: CI
 
-- [ ] T-R03G1603-028 (lead) `--name ci-mirror-c` (group c already names `ColorVaults`; it took 403 s at R03-G16-02,
+- [X] T-R03G1603-028 (lead) `--name ci-mirror-c` (group c already names `ColorVaults`; it took 403 s at R03-G16-02,
   `.autonomy/migration/checks/R03-G16-02.ci-mirror-c.json`; the new ColorVaults tests are budgeted under 100 s, so a
   move is likely). If it exceeds about 450 s, ColorVaults moves from group c's filter to group d's in `ci.yml` with a
   dated comment naming the seconds, and `--name ci-mirror-d` and `--name ci-mirror-c-r2` are recorded (plan.md's
-  "CI group c" procedure).
+  "CI group c" procedure). — Verified 2026-12-25: ci-mirror-c exit=0 but 472.4 s (over 450 s; ColorVaultsCoreTests 7 s, the heaviest game Polar Waveglass's scene/look/interaction suites about 105 s), so Polar Waveglass, not Color Vaults, moved from group c to group d in ci.yml with a dated comment; ci-mirror-d exit=0 in 324.0 s; ci-mirror-c-r3 exit=0 in 297.5 s (the rerun of group c took -r3 by mistake for -r2; no -r2 exists)
 - [ ] T-R03G1603-029 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome and the group duration in research §Tuning; fix any failure before the close.
 
