@@ -234,12 +234,12 @@
   --only-testing PendulumTimeglassCoreTests --result-name r03-g19-02-core-27` and `--name core-26` with `--destination
   sim-26.5 --result-name r03-g19-02-core-26`; every test and the digest pin hold on both. Check: `core-27`,
   `core-26`. Refs: SC-R03G1902-006, SC-R03G1902-008. — Verified 2026-12-25: core-27 and core-26 exit=0, PendulumTimeglassCoreTests 108 tests in 7 suites each, the replay digest pin holds on both
-- [ ] T-R03G1902-010 API and CI (lead): `--name documented-api -- python3 scripts/check_documented_api.py --sources
+- [X] T-R03G1902-010 API and CI (lead): `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PendulumTimeglass`; `--name api -- python3 scripts/check_public_api.py` (no VisualCore
   baseline line); when this task runs, re-read the group c filter of `round03-host-tests` from
   `.github/workflows/ci.yml` and the latest `.autonomy/migration/checks/*.ci-mirror-c.json` (the table below is the
   filter as of the plan and may be stale), confirm the filter names `PendulumTimeglass`, then run the CI mirror in
-  its own call with the filter as read (plan row 8):
+  its own call with the filter as read (plan row 8): — Verified 2026-12-25: documented-api exit=0; documented-decls exit=0 (137 public declarations, 0 undocumented: the /// check, since documented-api proves names only); api exit=0 (no baseline line); ci-mirror-c exit=0 in 404.7 s (filter re-read from ci.yml, names PendulumTimeglass; under 432 s; PendulumTimeglassCoreTests 108 tests, 18 s)
 
 | Check | Command |
 |---|---|
