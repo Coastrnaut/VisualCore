@@ -133,6 +133,61 @@ platform.
   certificate limit, both fixed above. The secondary glyph code is a presentation of the hue and plays no part in the
   search.
 
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:
+violated:) throws(ProductSearchError) -> CheapestDialOutcome?`; `ProductSearch.run` (the budget checked, the work
+counted and `violated` called on every node, the root included); `RefutationChecker.verify(_:violates:solves:)`;
+`PuzzleContrast.first(_:from:reason:)`; `PuzzleReplay.digest(from:actions:apply:fingerprint:)` and
+`replayed(_:moves:from:)`; the model `InterferenceOrchardSolver` / `InterferenceOrchardReplay` (R03-G15-02); and in
+`PhotonOrchardCore`: `PhotonOrchardLevel.turnablePrisms`, `startSetting`, `settingCount`, the `startSolved` load rule;
+`PhotonOrchardField.variables` (= `turnablePrisms`), `domainSize` (6, public), `setting(_:values:) -> PhotonSetting?`
+(nil unless one value 0 … 5 per variable), `firstViolation(_:prefix:) -> Int?` and `violates(_:prefix:constraint:)
+-> Bool` (pinned prisms known from the start; a prefix value outside 0 … 5 leaves its prism unknown; only beams whose
+walk meets known prisms only are judged; a dark fruit only once every beam is decided), `physicalJudge`, `turns`,
+`turned` (nil for a control outside the prisms, a pinned prism, a direction other than ±1 or a setting without one
+direction per prism; a stored direction is read through `RingTurns.wrapped` modulo 6), `prismID(_:control:)` (`p<k>`,
+pinned included), `control(_:id:)`; `PhotonOrchardPuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)` = `judge`
+solved, so never on a `certifiedImpossible` level; no board rule yet); `PhotonOrchardAction.turn(prism:direction:
+tick:)`, `.undo`, `.redo`, `.restart`, `.commit`; `PhotonOrchardPlay(level:)`, `apply(_:) -> Result<Outcome,
+ActionRejected>` (validation order levelEnded, staleTick, unknownPrism, badDirection, pinnedPrism, budgetExhausted,
+then nothingToUndo / nothingToRedo; `Outcome.failedCommit(PhotonJudgement)`) and `fingerprint`.
+
+- Q: Does any shared piece change? → A: No. `CheapestDialSearch.run` takes a size and a `wraps` entry per dial, so one
+  call with sizes 6 and `wraps` all true computes the ring cost rows (0 … 3) and steps. Rejected: a private
+  composition (the reuse rule), a propagation step of its own (the field's decided-beam rule already prunes), and
+  lifting a "ring adapter" into VisualCore (the adapters differ in their level, setting and judgement types; each is a
+  few lines over the shared step).
+- Q: How does the search call the field, and how is a start turned into entry indices? → A: `violated(prefix)` is
+  `PhotonOrchardField.firstViolation(level, prefix: prefix)` on every prefix, the root included; the prefix values are
+  the directions themselves (domain index = direction), so no conversion is made. The start indices are
+  `start.directions[k]` for each turnable prism k in `variables(level)` order, read directly from a board, so no lookup
+  can fail. A nil from `run` (impossible for a board) is answered `undecided(work: 0)`.
+- Q: What does the certificate checker judge? → A: `violates(prefix, c)` is `PhotonOrchardField.violates(level,
+  prefix:, constraint: c)` on every prefix (the same prefix-sound judgement the search used, so a dead end above the
+  leaves is accepted exactly when its decided beams fail); `solves(entries)` holds exactly when the count equals the
+  number of turnable prisms, every entry lies in 0 … 5, `setting(level, values:)` exists and `firstViolation` of the
+  full vector is nil. A certificate whose domain sizes are not 6 once per turnable prism is refused before any check.
+  Rejected: a second, solver-private judgement.
+- Q: What is a board, and in which order is a start refused? → A: `PhotonOrchardPuzzle.isBoard(_ setting:) -> Bool`
+  (proposal): exactly one direction per prism (the count equals the prism count), every direction 0 … 5, and every
+  pinned prism at its level direction. The budget is checked first (`.budget(n)`), then `isBoard` (`.start("board")`).
+  Before a witness is built the kept setting is judged again by `firstViolation` and by `physicalJudge`; a
+  disagreement is answered `undecided`, never a wrong witness. `PuzzleValidator` is used only on levels that are not
+  `certifiedImpossible` (its solved test is the puzzle's `isSolved`, which honours the flag). Rejected: accepting a
+  stored direction outside 0 … 5 that `turned` would read modulo 6 (a start must be a setting the play can hold).
+- Q: How is the replay digest formed, which actions are pinned, and which level shows "no contrast"? → A:
+  `PuzzleReplay.digest(from: PhotonOrchardPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling
+  `PhotonOrchardPlay.apply` and ignoring its result, and `fingerprint` the play's `fingerprint`; SHA-256 lowercase hex
+  (64 characters). The pinned list is the 21 actions of §Model predictions on `r03-g17-fx-small`, which reach every
+  refusal reason of the play (eight), a failed commit, an accepted undo, the solving commit and `levelEnded`. The
+  digest is printed on the first run, pinned, and must agree on the second run and both simulators; action 6 with −1
+  changes it. `pipelineParts(_:)` returns the witness moves, the move count and the work (the R03-F07 `LevelWitness`
+  parts). The no-contrast level is `r03-g17-cx-still` of §Counterexamples, solved from its solving start (prism 0 at
+  +x; +y and −z also solve).
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G17-03 … 08 and the device campaign).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
