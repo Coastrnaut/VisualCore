@@ -238,23 +238,23 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G1801-016 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
+- [X] T-R03G1801-016 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
   agreeing host runs, each equal to the Python prediction. Then, once `DevToolsSecurity -status` reports Developer
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
     WavefrontWeaverCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreMathTests/CyclicProfileTravelTests`.
+    VisualCoreMathTests/CyclicProfileTravelTests`. — Verified 2026-12-24: pins agree in two host runs (host-core-d exit 0, no RECORD left); simulator checks core-26, core-27, math-26, math-27 exit 0 after the owner enabled Developer Tools
 - [X] T-R03G1801-017 (lead) Add `WavefrontWeaver` to round-three group c (the filter in ci.yml ending in
   `|ColorVaults|PhotonOrchard`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the covering
   command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that
   filter plus `|WavefrontWeaver` (split by suite if it would pass 540 s). — Verified 2026-12-23: ci-mirror exit 0 in 238 s (group c filter plus |WavefrontWeaver)
 - [X] T-R03G1801-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/WavefrontWeaver`. The shared function's own `///` docs are proven by `api`. — Verified 2026-12-23: documented-api exit 0
-- [ ] T-R03G1801-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G1801-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`; reference-2 is a simulator run and waits on the owner step like T-016).
+  reference-2`; reference-2 is a simulator run and waits on the owner step like T-016). — Verified 2026-12-24: baseline-host, reference-1, reference-2 exit 0 (reference-2 after the owner enabled Developer Tools)
 - [X] T-R03G1801-020 Docs: update `docs/automatedtesting.md` (the new target, the shared function and their commands)
   and the README (the R03-G18 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: docs exit 0; README R03-G18 row and package row, docs/automatedtesting.md entry
 - [X] T-R03G1801-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --

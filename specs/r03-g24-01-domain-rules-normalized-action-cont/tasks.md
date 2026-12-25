@@ -213,11 +213,11 @@
 
 ## Phase 7: Platforms, CI and close
 
-- [ ] T-R03G2401-012 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
+- [X] T-R03G2401-012 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
   agreeing host runs, each equal to the Python prediction. Then, once `DevToolsSecurity -status` reports Developer
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5: `--name core-27` and `--name core-26`:
   `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
-  --destination sim-27.2|sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests`.
+  --destination sim-27.2|sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests`. — Verified 2026-12-24: pins agree in two host runs (host-core-2 exit 0, no RECORD left); simulator checks core-26, core-27 exit 0 after the owner enabled Developer Tools
 - [X] T-R03G2401-013 (lead) Add `SnowflakeFoundry` to round-three group c (the filter in ci.yml ending in
   `|MoireObservatory|AuroraGeode`) of the "ExperiencesRound03 host tests" matrix with a comment line (research S8)
   and run the covering command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03

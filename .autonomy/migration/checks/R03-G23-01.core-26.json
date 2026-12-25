@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "AuroraGeodeCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing AuroraGeodeCoreTests",
+  "elapsed_seconds": 20.711,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:37:30+00:00",
+  "gate": "R03-G23-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-01.core-26.log",
+  "log_sha256": "9574abf84e44687a8b1fd9bbe31ac758d4c9ef789cb74a785b56b347a46a1caa",
+  "name": "core-26",
+  "started": "2026-12-25T03:37:09+00:00",
+  "timed_out": false
+}

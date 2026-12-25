@@ -218,14 +218,14 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G1501-017 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
+- [X] T-R03G1501-017 Record the pinned fingerprints, readout hash, judgement digest and replay chain after two
   agreeing host runs, each equal to the Python prediction. Then, once `DevToolsSecurity -status` reports Developer
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
     InterferenceOrchardCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreMathTests/CyclicProfileWeightedSumTests --only-testing VisualCoreMathTests/GridPointDistanceTests`.
+    VisualCoreMathTests/CyclicProfileWeightedSumTests --only-testing VisualCoreMathTests/GridPointDistanceTests`. — Verified 2026-12-24: pins agree in two host runs (host-core-pinned, host-core-r2 exit 0, no RECORD left); simulator checks core-26, core-27, math-26, math-27 exit 0 after the owner enabled Developer Tools
 - [X] T-R03G1501-018 (lead) Add `InterferenceOrchard` to round-three group c
   (`PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata`,
   ci.yml line 303) of the "ExperiencesRound03 host tests" matrix (research S7) and run the covering command locally:
@@ -233,9 +233,9 @@
   `|InterferenceOrchard` (split by suite if it would pass 540 s). — Verified 2026-12-23: ci.yml group c gains |InterferenceOrchard; R03-G15-01.ci-mirror exit 0 (the group-c filter locally, 237 s)
 - [X] T-R03G1501-019 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/InterferenceOrchard`. The shared pieces' own `///` docs are proven by `api`. — Verified 2026-12-23: R03-G15-01.documented-api exit 0
-- [ ] T-R03G1501-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G1501-020 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`; reference-2 is a simulator run and waits on the owner step like T-017).
+  reference-2`; reference-2 is a simulator run and waits on the owner step like T-017). — Verified 2026-12-24: baseline-host, reference-1, reference-2 exit 0 (reference-2 after the owner enabled Developer Tools)
 - [X] T-R03G1501-021 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces and their commands)
   and the README (the R03-G15 row, the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: README row R03-G15 and package row, docs/automatedtesting.md entry and date; R03-G15-01.docs exit 0
 - [X] T-R03G1501-022 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --

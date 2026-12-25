@@ -234,11 +234,11 @@
 
 ## Phase 7: Platforms, CI and close
 
-- [ ] T-R03G2301-016 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
+- [X] T-R03G2301-016 Record the pinned fingerprints, readout hashes, judgement digests and replay chain after two
   agreeing host runs, each equal to the Python prediction. Then, once `DevToolsSecurity -status` reports Developer
   mode enabled, run the simulator checks, iOS 27.2 first, then iOS 26.5: `--name core-27` and `--name core-26`:
   `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
-  --destination sim-27.2|sim-26.5 --action test --only-testing AuroraGeodeCoreTests`.
+  --destination sim-27.2|sim-26.5 --action test --only-testing AuroraGeodeCoreTests`. — Verified 2026-12-24: pins agree in two host runs (host-core-2 exit 0, no RECORD left); simulator checks core-26, core-27 exit 0 after the owner enabled Developer Tools
 - [X] T-R03G2301-017 (lead) Add `AuroraGeode` to round-three group c (the filter in ci.yml ending in
   `|PhaseGarden|MoireObservatory`) of the "ExperiencesRound03 host tests" matrix (research S8) and run the covering
   command locally: `--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03 --filter` with that
@@ -246,11 +246,11 @@
 - [X] T-R03G2301-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/AuroraGeode`; the shared file's `///` docs are proven by `api` and
   `check_documented_api.py` without arguments. — Verified 2026-12-23: R03-G23-01.documented-api exit=0; api exit=0 (0 undocumented)
-- [ ] T-R03G2301-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G2301-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2` with `reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
-  projectm-reference-ios27 projectm-reference-ios26` is a simulator run and waits on the owner step like T-016).
+  projectm-reference-ios27 projectm-reference-ios26` is a simulator run and waits on the owner step like T-016). — Verified 2026-12-24: baseline-host, reference-1, reference-2 exit 0 (reference-2 after the owner enabled Developer Tools)
 - [X] T-R03G2301-020 Docs: update `docs/automatedtesting.md` (the new target, the shared ray query and their commands)
   and the README (the R03-G23 row, the VisualCoreMath row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-23: automatedtesting.md entry and README R03-G23 row added; R03-G23-01.docs exit=0
 - [X] T-R03G2301-021 Run the script tests on their own in three parts (`--name script-tests-a`, `-b`, `-c` --

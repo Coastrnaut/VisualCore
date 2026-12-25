@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "SnowflakeFoundryCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests",
+  "elapsed_seconds": 17.925,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:38:31+00:00",
+  "gate": "R03-G24-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-01.core-26.log",
+  "log_sha256": "0944c596f3788e2687dc626ccfb007de2b8a8ed35089b77a618a09d31bdffb6c",
+  "name": "core-26",
+  "started": "2026-12-25T03:38:13+00:00",
+  "timed_out": false
+}

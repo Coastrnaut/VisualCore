@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "SurfaceSonataCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SurfaceSonataCoreTests",
+  "elapsed_seconds": 7.991,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:31:08+00:00",
+  "gate": "R03-G14-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-01.core-27.log",
+  "log_sha256": "b5a7f6233eb1109d999afc5998691e0ed38918fd0aed9caa483ea5a5de6252cc",
+  "name": "core-27",
+  "started": "2026-12-25T03:31:00+00:00",
+  "timed_out": false
+}

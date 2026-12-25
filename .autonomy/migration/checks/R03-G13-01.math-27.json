@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/CellGridPairsBetweenTests",
+    "VisualCoreMathTests/DialTurnTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/CellGridPairsBetweenTests VisualCoreMathTests/DialTurnTests",
+  "elapsed_seconds": 3.121,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:30:22+00:00",
+  "gate": "R03-G13-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G13-01.math-27.log",
+  "log_sha256": "a55fe0e10088a602c77c8fa0935b25f97963c0ac8a953f746763181cc0c0b878",
+  "name": "math-27",
+  "started": "2026-12-25T03:30:19+00:00",
+  "timed_out": false
+}

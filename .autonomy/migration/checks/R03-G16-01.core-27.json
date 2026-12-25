@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorVaultsCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsCoreTests",
+  "elapsed_seconds": 7.584,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:32:45+00:00",
+  "gate": "R03-G16-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-01.core-27.log",
+  "log_sha256": "9bd0b6865722fbe68f4671cd89b43828e91ded3c2d223bc28f6d1510e82b8258",
+  "name": "core-27",
+  "started": "2026-12-25T03:32:37+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/DriveTreeAdjacencyTests",
+    "VisualCoreMathTests/HueStepArcTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/DriveTreeAdjacencyTests VisualCoreMathTests/HueStepArcTests",
+  "elapsed_seconds": 3.293,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:33:00+00:00",
+  "gate": "R03-G16-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-01.math-26.log",
+  "log_sha256": "cb6d39065da2cc69a080bf7c5a720c0dbd6c3badab9b9f715d371262772011c7",
+  "name": "math-26",
+  "started": "2026-12-25T03:32:56+00:00",
+  "timed_out": false
+}

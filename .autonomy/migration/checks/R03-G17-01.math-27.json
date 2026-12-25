@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/GridPointLatticeTests",
+    "VisualCoreMathTests/LatticeAxisTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/GridPointLatticeTests VisualCoreMathTests/LatticeAxisTests",
+  "elapsed_seconds": 3.269,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:33:33+00:00",
+  "gate": "R03-G17-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-01.math-27.log",
+  "log_sha256": "f9aecf3ed299b9c1d03852834f2cc9ad6c4e3783670fd58744366a5eff2c494e",
+  "name": "math-27",
+  "started": "2026-12-25T03:33:30+00:00",
+  "timed_out": false
+}
