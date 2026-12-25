@@ -83,7 +83,8 @@ on every platform.
    breadth-first step the rest; a rest of 0 gives `undecided(work:)` without calling it.
 3. **Result order.** An unfinished enumeration gives `undecided(work:)`; no weaving placement gives
    `unsolvable(work:certificate:)`; then the breadth-first step: `found` with no moves → `trivial`, `found` →
-   `solved`, `exhausted` → `stranded(solutionCount:reachable:work:certificate:)`, `unfinished` → `undecided`.
+   `solved`, `exhausted` → `stranded(solutionCount:reachable:work:certificate:)` (`reachable`: the states the
+   breadth-first step discovered, the start included), `unfinished` → `undecided`.
 4. **The witness.** The target is the first woven state the breadth-first step discovers; the moves are the
    lexicographically first shortest move list (by index in each state's move list). The witness carries the target,
    moves, solution count, enumeration work, discovered states, contrast, certificate and `contradictsFlag` (the level's
@@ -282,7 +283,8 @@ A recorded play gives the same digest in every process on the host and both simu
   verdict, move count, solution count, enumeration work, discovered states and certificate size equal the independent
   model (§Model predictions), and the move count equals an independent breadth-first search.
 - **SC-R03G1802-002**: The enumeration's solution count equals a plain enumeration of every placement on 100% of the
-  small levels.
+  small levels. A small level has at most 65,536 placements (the product of `domainSizes`): every fixed level but
+  `r03-g18-cube` (589,824), the three counterexamples and the 20 seeded levels (at most 1,728 each).
 - **SC-R03G1802-003**: The budget is honoured at the boundaries of User Story 2, with the reported work equal to the
   counted nodes and states; budgets 0 and 100,000,001 are refused.
 - **SC-R03G1802-004**: Every certificate of the small levels is accepted and proves the model's count; 3 tampered
