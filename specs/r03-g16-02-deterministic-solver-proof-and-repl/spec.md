@@ -34,10 +34,10 @@ Canonical overrides:
     move list.
   - R03-F07 (`LevelWitness`, `LevelPipeline`): the witness is shaped so that R03-G16-03 can store it.
   - R02-F23 (`PuzzleValidator`): an independent check of small levels through `ColorVaultsPuzzle`.
-  - R03-G16-01: the level (`ColorVaultsLevel`, `VaultSetting`, `turnableGates`, `startSetting`, `hueSteps` 12, at
-    most 4 turnable gates), the field (`ColorVaultsField.variables`, `domainSize` 12, `setting(_:values:)`,
-    `constraintCount` 3, `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)`, `judge`, `physicalJudge`,
-    `turns`, `turned`, `gateID(_:control:)`), the play (`ColorVaultsPlay`, `ColorVaultsAction`, `Outcome`,
+  - R03-G16-01: the level (`ColorVaultsLevel`, `VaultSetting`, `turnableGates`, `startSetting`, `maxTurnable` 4), the
+    field (`ColorVaultsField.variables`, `domainSize` 12, the ring of shifts, `setting(_:values:)`, `constraintCount`
+    3, `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)`, `judge`, `physicalJudge`, `turns`, `turned`,
+    `gateID(_:control:)`), the play (`ColorVaultsPlay`, `ColorVaultsAction`, `Outcome`,
     `fingerprint`) and the puzzle contract (`ColorVaultsPuzzle`, `Move` = the shared `DialTurn`).
 - **Reuse (owner ruling of 2026-12-03).** Every piece above is used unchanged. The judgement the search needs exists in
   the field (R03-G16-01): `firstViolation` judges only the chambers a prefix decides (a chamber whose every turnable
@@ -131,6 +131,61 @@ platform.
   campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget and the
   certificate limit, both fixed above. The secondary glyph code (`HueGlyph`) is a presentation of the hue and plays no
   part in the search.
+
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:
+violated:) throws(ProductSearchError) -> CheapestDialOutcome?` (`search`, `best`, `bestCost`, `bestChanged`, `steps`);
+`ProductSearch.run` (the budget checked, the work counted and `violated` called on every node, the root included; a dead
+end or a full setting does not descend); `RefutationChecker.verify(_:violates:solves:)`; `PuzzleContrast.first(_:from:
+reason:)` (moves `apply` refuses are skipped; the reason closure decides what fails); `PuzzleReplay.digest(from:
+actions:apply:fingerprint:)` and `replayed(_:moves:from:)`; the model `SpectrumGardenSolver` (R03-G13-02) and
+`InterferenceOrchardSolver` / `InterferenceOrchardReplay` (R03-G15-02); and in `ColorVaultsCore`:
+`ColorVaultsLevel.maxTurnable` (4), `turnableGates`, `startSetting` and the internal `hueSteps` (12);
+`ColorVaultsField.variables`, `domainSize` (12, public), `setting(_:values:) -> VaultSetting?` (nil unless one value
+0 … 11 per variable), `firstViolation(_:prefix:) -> Int?` and `violates(_:prefix:constraint:) -> Bool` (only decided
+chambers judged; a prefix value outside 0 … 11 leaves its variable undecided), `physicalJudge`, `turns`, `turned` (nil
+for chamber 0, a pinned gate or a setting without one shift per chamber), `gateID(_:control:) -> String?`;
+`ColorVaultsPuzzle` (`moves(in:)`, `apply(_:to:)`, `isSolved(_:)` = `judge` solved, so never on a `certifiedImpossible`
+level; no board rule yet); `ColorVaultsAction.turn(gate:direction:tick:)`, `.undo`, `.redo`, `.restart`, `.commit`;
+`ColorVaultsPlay(level:)`, `apply(_:)` (validation order levelEnded, staleTick, unknownGate, badDirection, pinnedGate,
+budgetExhausted, then nothingToUndo / nothingToRedo; `Outcome.failedCommit(VaultJudgement)`) and `fingerprint`.
+
+- Q: Does any shared piece change? → A: No. `CheapestDialSearch.run` takes a `wraps` entry per dial, and Spectrum
+  Garden's solver already calls it with rings of 12 and a judgement that is sound on prefixes, so one call with `wraps`
+  all true computes the ring cost rows and steps. Rejected: a private composition (the reuse rule), a propagation step
+  of its own (the field's decided-chamber rule already prunes), and lifting a "ring-only adapter" into VisualCore (the
+  adapters differ in their level, setting and judgement types; each is a few lines over the shared step).
+- Q: How does the search call the field, and how is a start turned into entry indices? → A: `violated(prefix)` is
+  `ColorVaultsField.firstViolation(level, prefix: prefix)` on every prefix, the root included; the prefix values are the
+  shifts themselves (domain index = shift), so no conversion is made. The start indices are `start.shifts[k]` for each
+  turnable gate k in `variables(level)` order, read directly from a board, so no lookup can fail. A nil from `run`
+  (impossible for a board) is answered `undecided(work: 0)`.
+- Q: What does the certificate checker judge? → A: `violates(prefix, c)` is `ColorVaultsField.violates(level, prefix:,
+  constraint: c)` on every prefix (the same prefix-sound judgement the search used, so a dead end above the leaves is
+  accepted exactly when its decided chambers fail); `solves(entries)` holds exactly when the count equals the number of
+  turnable gates, every entry lies in 0 … 11, `setting(level, values:)` exists and `firstViolation` of the full vector
+  is nil. A certificate whose domain sizes are not 12 once per turnable gate is refused before any check. Rejected: a
+  second, solver-private judgement.
+- Q: What is a board, and in which order is a start refused? → A: `ColorVaultsPuzzle.isBoard(_ setting:) -> Bool`
+  (proposal): exactly one shift per chamber (the count equals the chamber count), every shift 0 … 11, shift 0 for the
+  outer vault, and every pinned gate at its level shift. The budget is checked first (`.budget(n)`), then `isBoard`
+  (`.start("board")`). Before a witness is built the kept setting is judged again by `firstViolation` and by
+  `physicalJudge`; a disagreement is answered `undecided`, never a wrong witness. `PuzzleValidator` is used only on
+  levels that are not `certifiedImpossible` (its solved test is the puzzle's `isSolved`, which honours the flag).
+  Rejected: accepting a short setting that the field's internal `normalized` would fill from the level (a start must be
+  a setting the play can hold).
+- Q: How is the replay digest formed, which actions are pinned, and which level shows "no contrast"? → A:
+  `PuzzleReplay.digest(from: ColorVaultsPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling
+  `ColorVaultsPlay.apply` and ignoring its result, and `fingerprint` the play's `fingerprint`; SHA-256 lowercase hex (64
+  characters). The pinned list is the 21 actions of §Model predictions on `r03-g16-fx-small`, which reach every refusal
+  reason of the play (eight), a failed commit, an accepted undo, the solving commit and `levelEnded`. The digest is
+  printed on the first run, pinned, and must agree on the second run and both simulators; action 6 with −1 changes it.
+  `pipelineParts(_:)` returns the witness moves, the move count and the work (the R03-F07 `LevelWitness` parts). The
+  no-contrast level is `r03-g16-cx-still` of §Counterexamples, solved from its solving start shift 2 (shifts 1 and 3
+  also absorb chamber 1's light).
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G16-03 … 08 and the device campaign).
 
 ## User Scenarios & Testing *(mandatory)*
 
