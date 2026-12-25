@@ -157,11 +157,11 @@
 - [X] T-R03G1102-011 Lead: correct the stale `ss-six` doc comment in
   `Packages/ExperiencesRound03/SinewaveSculptor/CoreTests/SinewaveSculptorLevelTests.swift` ("none solves" → one
   setting solves, per the solver), with no assertion changed; the R03-G11-01 pins hold in the next host run. — Verified 2026-12-25: ss-six doc comment now says exactly one setting solves; no assertion changed; host-core-r4 exit 0 with every R03-G11-01 pin
-- [ ] T-R03G1102-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+- [X] T-R03G1102-012 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing SinewaveSculptorCoreTests --only-testing
   StandingWaveGardenCoreTests`; the digest pin holds on both. Then `sim-27` and `sim-26` for `Packages/VisualCore`
-  (`VisualCore-Package`) with `--only-testing VisualCoreSimulationTests`.
+  (`VisualCore-Package`) with `--only-testing VisualCoreSimulationTests`. — Verified 2026-12-25: core-27 and core-26 exit 0 (SinewaveSculptorCoreTests 116 tests in 7 suites with the digest pin, StandingWaveGardenCoreTests 162 tests in 10 suites, each runtime); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests 660 tests in 71 suites, CheapestDialSearchTests included)
 - [ ] T-R03G1102-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/SinewaveSculptor` (and for `Packages/VisualCore/Sources/VisualCoreSimulation`), confirm CI
   group c's filter already names `SinewaveSculptor` and `StandingWaveGarden`, run the CI mirror of group c
