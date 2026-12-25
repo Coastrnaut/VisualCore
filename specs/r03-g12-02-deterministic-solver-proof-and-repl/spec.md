@@ -390,7 +390,8 @@ and both simulators, and one changed action gives a different digest.
 - **SC-R03G1202-004**: Every certificate of the small levels is accepted and proves the brute-force count; 3 tampered
   certificates are refused.
 - **SC-R03G1202-005**: Every reported contrast's judgement equals the physical judgement of the contrast arrangement;
-  on every eligible fixture the play commit after the contrast reports exactly that judgement.
+  on every eligible fixture the play commit after the contrast reports exactly that judgement; a small level whose
+  target allows no swap (one movable tile left unpinned) reports no contrast (nil).
 - **SC-R03G1202-006**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms (host,
   iOS 27.2 and 26.5 simulators), and one changed action changes it.
 - **SC-R03G1202-007**: On every small level the witness is the first in move order among all shortest swap lists
