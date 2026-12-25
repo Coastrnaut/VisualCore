@@ -428,7 +428,8 @@ the rejection counts; run the lifted step's tests against `CyclicProfile.descent
   fail with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G1403-010**: The catalog MUST have a digest over its catalog id and one line per level (fingerprint, move
   count, target line), pinned in tests. The catalog is stored as a JSON resource (schema 1) through the shared
-  `CurriculumDocument` that a host test recompiles byte for byte; the app loads only a resource whose schema and
+  `CurriculumDocument` that host tests recompile byte for byte (bands 1 … 4 one test case each, band 5 one test
+  case per generated slot from the stored earlier slots, research D5); the app loads only a resource whose schema and
   digest check.
 - **FR-R03G1403-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` and its archived
   world and tier, so the scene can vary its look without changing the rules.
@@ -437,8 +438,9 @@ the rejection counts; run the lifted step's tests against `CyclicProfile.descent
   use the shared `CurriculumBandAssembly` (`joinBands`) and `CurriculumBandFiller`, the repair the shared
   `CurriculumRepair`, the start draw and competitor pick the shared `CurriculumDraw`, the idea gate the shared
   `CurriculumIdeas.isTaught`, the key the shared `CanonicalJSON.leastFingerprint`, the text helpers the shared
-  `CurriculumText` and the envelope the shared `CurriculumDocument`; the rest map of clarification 7 MUST be lifted
-  into VisualCoreMath with `///` docs, API baseline and tests. The R03-G14-01 and R03-G14-02 code keeps its
+  `CurriculumText` and the envelope the shared `CurriculumDocument`; the rest map (clarify Q1) MUST be lifted
+  into VisualCoreMath and one position of the shared filler exposed as `CurriculumBandFiller.fillOne` (research D5),
+  each with `///` docs, API baseline and tests, `fill`'s results unchanged. The R03-G14-01 and R03-G14-02 code keeps its
   behaviour; new game code goes into new files of `SurfaceSonataCore`.
 
 ### Band shapes (the planning probe may only narrow them)
@@ -514,13 +516,12 @@ Impossible states, each refused or never produced:
 
 - Pure logic, deterministic, `Sendable` values; integers only; no clock or system random source.
 - Each test class runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
-- **Band-5 compile cost (risk, settled at planning by measurement).** A band-5 attempt that reaches the solver
-  enumerates 110,592 settings (122,357 nodes), and the probe needed about 57 attempts per level, mostly `ambiguous`;
-  at the debug test build's measured 2.5 s per three-patch solve (R03-G14-02 `trio`), a full band-5 recompilation
-  could take far longer than one test may. Planning measures the Swift cost and chooses among: a counting pre-check
-  that stops at the second solution and only rejects (never accepts; acceptance stays with the solver and the shared
-  verdict), recompilation split into test cases by level (attempt seeds are independent per attempt), or a narrower
-  band-5 shape. Whatever is chosen, the stored resource is recompiled byte for byte by the tests.
+- **Band-5 compile cost (settled at planning, research D3 and D5).** A band-5 solve enumerates 110,592 settings
+  (122,357 nodes, about 2.5 s in the debug test build), and the model needed about 57 attempts per level, mostly
+  `ambiguous`. Two measures keep every test case under 30 s: the repair's probe is an exact screen that only steers
+  the repair (the solver runs once per surviving candidate and alone decides acceptance), and band 5's recompilation
+  runs as one test case per generated slot. The probe test measures both (research §Tuning); a narrower band-5 shape
+  stays the fallback, never a wider one.
 - The stored resource is decoded once and stays under 1 MB (proposal; the generated file's byte count is recorded in
   the plan's Tuning).
 
@@ -532,7 +533,8 @@ Impossible states, each refused or never produced:
 - **Authored level:** recipe, idea tag, note.
 - **Catalog:** id, entries, rejection totals, digest.
 - **Catalog entry:** index, band, world, tier, level, witness, contrast, repair rounds, idea, variety.
-- **Lifted step (VisualCoreMath, proposal):** the rest map of a cyclic profile.
+- **Shared steps (proposal):** the rest map of a cyclic profile (VisualCoreMath); one filler position
+  (VisualCoreSimulation).
 
 ## Success Criteria *(mandatory)*
 
@@ -552,7 +554,7 @@ Impossible states, each refused or never produced:
 - **SC-R03G1403-007**: At least 6 invalid inputs are refused with `r3-g14.curriculum`, 1 unfillable band fails with
   its index and rejection counts, and the 3 counterexamples below are each caught as stated.
 - **SC-R03G1403-008**: The host and simulator tests pass; the CI job runs them; the lifted rest map agrees with
-  `CyclicProfile.descent` on every index of its test rings; the API baseline changes only by the lifted step; the
+  `CyclicProfile.descent` on every index of its test rings; the API baseline changes only by the two shared steps; the
   reference regression passes 7 of 7.
 
 ## Replay, invalid actions, UI and limits
@@ -613,6 +615,8 @@ exists nowhere in the shared packages (`CyclicProfile` offers `descent` from one
 
 - `Packages/VisualCore/Sources/VisualCoreMath/CyclicProfile+Rests.swift`: the rest map, with tests in
   `Packages/VisualCore/Tests/VisualCoreMathTests/CyclicProfileRestsTests.swift`.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumBandFiller.swift`: modify (`fillOne`), with tests in
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests/CurriculumBandFillerOneTests.swift`.
 - `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataCompiler.swift`: band shapes, the seeded generator,
   bead placement, cradles, the repair call, the geometry key and the acceptance call.
 - `Packages/ExperiencesRound03/SurfaceSonata/Core/SurfaceSonataCurriculum.swift`: the manifest and the catalog with
