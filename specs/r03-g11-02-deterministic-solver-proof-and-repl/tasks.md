@@ -33,16 +33,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1102-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 15ac1eb93
+- [X] T-R03G1102-001 Baseline (lead): record from `git log` that `Packages/VisualCore` last changed at 15ac1eb93
   (R03-G10-03 lifts), `Packages/ExperiencesRound03/SinewaveSculptor` at 9958e6980 (R03-G11-01) and
   `Packages/ExperiencesRound03/StandingWaveGarden` at 03831b80b (R03-G10-03), and which attestations ran on those trees
   (R03-G10-03's `baseline-host`, `core-27`/`core-26`, `ci-mirror-c`; R03-G11-01's host and simulator runs). This
   feature adds a VisualCoreSimulation file and edits the garden solver, so `baseline-host` and the garden suite are
-  rerun (T-013, T-004); no other rerun on an unchanged tree.
+  rerun (T-013, T-004); no other rerun on an unchanged tree. — Verified 2026-12-25: git log shows Packages/VisualCore last changed at 15ac1eb93, SinewaveSculptor at 9958e6980, StandingWaveGarden at 03831b80b; R03-G10-03 baseline-host, core-27/26, ci-mirror-c and R03-G11-01 host and simulator runs ran on those trees
 
 ## Phase 2: Foundational — the shared step, its adoption and the board rule (block every story)
 
-- [ ] T-R03G1102-002 [P] Write the tests first (agent A) in the new
+- [X] T-R03G1102-002 [P] Write the tests first (agent A) in the new
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchTests.swift` (SC-R03G1102-009): on fixed
   shapes (sizes 1 … 5 in lists of 1 … 4 entries, every wraps mix, every start) and on 200 shapes from a fixed linear
   congruential generator (literal seed) with `violated` rules built from the prefix (a forbidden pair, a forbidden
@@ -51,13 +51,13 @@
   `RingTurns.steps(from:to:sizes:wraps:)`): the outcome's work, finished, solution count and refutation, the best
   vector, cost, changed count and steps; with budgets 1 … 8 the unfinished outcomes agree too; nil (and no `violated`
   call) for unequal lengths, a size of 0 and a start index of −1 or equal to its size; `ProductSearchError` rethrown
-  for budget 0 and a negative keep limit; `steps` nil exactly when `best` is nil.
-- [ ] T-R03G1102-003 Write `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` (agent A) per the
+  for budget 0 and a negative keep limit; `steps` nil exactly when `best` is nil. — Verified 2026-12-25: CheapestDialSearchTests (8 tests: worked example, 27,930 + 6,784 fixed shapes, 200 LCG shapes, budgets 1-8, nil cases, rethrown errors, nil steps) passed; host-search exit 0
+- [X] T-R03G1102-003 Write `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` (agent A) per the
   contract and research S1: `CheapestDialOutcome` (`search`, `best`, `bestCost`, `bestChanged`, `steps`) and
   `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)`, non-escaping closure, `///` docs (range,
   cost, determinism), no rule of its own. Lead: `python3 scripts/check_public_api.py --update`, the VisualCore README's
   VisualCoreSimulation list extended. Evidence: `--name host-search -- swift test --package-path Packages/VisualCore
-  --filter CheapestDialSearch`; `--name api -- python3 scripts/check_public_api.py`.
+  --filter CheapestDialSearch`; `--name api -- python3 scripts/check_public_api.py`. — Verified 2026-12-25: CheapestDialSearch.swift installed; host-search exit 0; baseline +8 lines; api exit 0; VisualCore README extended
 - [ ] T-R03G1102-004 Adopt the step in
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenSolver.swift` (agent E, after T-003 is
   installed): the body from the cost rows to the step list becomes one `CheapestDialSearch.run` call (nil →
@@ -184,6 +184,9 @@ ImplementationLock-100; device evidence for R03-G11 is scheduled in the D1 → D
   before the re-judgement, with the same result; U2 — T-004's probe comparison is a stale assumption to check before
   execution: if the host run prints no PROBE lines, the comparison uses the `core-27` simulator log instead. C1 and I1
   needed no change. No blocker remains.
+- 2026-12-25 implement round 1 (lead): T-002's four-entry sweep is narrowed to the constant size lists 1 … 4 and two
+  mixed lists ([5, 1, 3, 2], [2, 5, 4, 1]) with every wraps mix and start (6,784 cases): the full sweep is about
+  810,000 cases, far over the short-test rule; lists of 1 … 3 entries stay complete (27,930 cases).
 
 ## Dependencies and parallel work
 

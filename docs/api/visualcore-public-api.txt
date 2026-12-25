@@ -4696,6 +4696,7 @@ VisualCoreSimulation | enum | public enum AnnouncementKind: String, Sendable, Eq
 VisualCoreSimulation | enum | public enum BroadPhase2D
 VisualCoreSimulation | enum | public enum CanonicalJSON
 VisualCoreSimulation | enum | public enum CertificateChecker
+VisualCoreSimulation | enum | public enum CheapestDialSearch
 VisualCoreSimulation | enum | public enum Collision2D
 VisualCoreSimulation | enum | public enum ColorVisionChoice: String, Sendable, Codable, CaseIterable, Identifiable
 VisualCoreSimulation | enum | public enum Contacts2D
@@ -5029,6 +5030,7 @@ VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, na
 VisualCoreSimulation | func | public static func restored(contract: TutorialContract, events: [TutorialEvent],
 VisualCoreSimulation | func | public static func route(ladderLevel: Int, ended: GuidePlayEnd<Failure>?, movesLeft: Int,
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
+VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], wraps: [Bool], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
 VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String
 VisualCoreSimulation | func | public static func solve(_ bodies: inout [RigidBodyState2D], contacts: [Contact2D],
@@ -5164,6 +5166,9 @@ VisualCoreSimulation | let | public let band: Int
 VisualCoreSimulation | let | public let bandCounts: [Int]
 VisualCoreSimulation | let | public let bandSums: [Int]
 VisualCoreSimulation | let | public let bands: [LevelBand]
+VisualCoreSimulation | let | public let best: [Int]?
+VisualCoreSimulation | let | public let bestChanged: Int
+VisualCoreSimulation | let | public let bestCost: Int
 VisualCoreSimulation | let | public let bounds: SteeringBounds
 VisualCoreSimulation | let | public let budget: FairnessBudget
 VisualCoreSimulation | let | public let bytes: [UInt8]
@@ -5285,6 +5290,7 @@ VisualCoreSimulation | let | public let rule: ProgressionRule
 VisualCoreSimulation | let | public let rulesID: String
 VisualCoreSimulation | let | public let schema: Int
 VisualCoreSimulation | let | public let scope: String
+VisualCoreSimulation | let | public let search: ProductSearchOutcome
 VisualCoreSimulation | let | public let seed: String
 VisualCoreSimulation | let | public let seed: UInt64
 VisualCoreSimulation | let | public let seed: UInt64?
@@ -5310,6 +5316,7 @@ VisualCoreSimulation | let | public let state: State
 VisualCoreSimulation | let | public let step: Double
 VisualCoreSimulation | let | public let step: Int
 VisualCoreSimulation | let | public let steps: Int
+VisualCoreSimulation | let | public let steps: [(index: Int, delta: Int)]?
 VisualCoreSimulation | let | public let steps: [TutorialContractStep]
 VisualCoreSimulation | let | public let stream: ControlStream<Command>
 VisualCoreSimulation | let | public let strength: Double
@@ -5428,6 +5435,7 @@ VisualCoreSimulation | struct | public struct Announcement: Sendable, Equatable
 VisualCoreSimulation | struct | public struct AnnouncementPlanner: Sendable, Equatable
 VisualCoreSimulation | struct | public struct BroadPhasePair2D: Sendable, Equatable, Hashable
 VisualCoreSimulation | struct | public struct BundledCatalogCache<Catalog: Sendable, Failure: Error>: Sendable
+VisualCoreSimulation | struct | public struct CheapestDialOutcome: Sendable
 VisualCoreSimulation | struct | public struct CheapestSolution: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CollisionCapsule: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CollisionCircle: Sendable, Equatable
