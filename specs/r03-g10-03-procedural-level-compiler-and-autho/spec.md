@@ -119,7 +119,9 @@ they belong to R03-G10-04 and later. D3 resource caps do not arise.
     found only 13 of 137 … 22 of 289 such thorns refuting anything: decoration, not a rule).
   - **Start:** the target moved by drawn offsets on the domain indices through the shared `CurriculumDraw.start`
     (64 tries): a mode by −⌊|allowed| / 2⌋ … ⌊|allowed| / 2⌋ positions (cyclic), a wall by −(|allowed| − 1) …
-    |allowed| − 1; a wall offset that leaves its list is clamped to its end (walls stop, R03-G10-01 decision 5). A
+    |allowed| − 1; the shared draw takes every index modulo its list size (plan-time correction of 2026-12-24: the
+    committed `CurriculumDraw.start` wraps, and any index of a wall's list is a valid start position, so the draw
+    stays shared; the wall's distance is still measured on the line by `dialSteps`, walls never wrap in play). A
     draw equal to the target or that already solves is skipped; the first whose `dialSteps` to the target lies in the
     band's move range is the start; none: `noCandidate`.
   - **Uniqueness repair:** while the solver reports more than one solving setting, the competitor is the first
@@ -381,8 +383,8 @@ with its stored resource.
   is not the same puzzle (counterexample 3); the geometry key ignores the mirror for such a level.
 - **A seed on a wall:** height 0 whatever the modes; a socket around 0 makes it a resting seed (idea `restingSeed`),
   allowed from band 3.
-- **A wall start offset beyond its list:** clamped to the list's end; walls never wrap, so the dial distance is the
-  plain index difference.
+- **A wall start offset beyond its list:** the shared draw wraps the index modulo the list size (any listed position
+  is a valid start); walls never wrap in play, so the dial distance is the plain index difference.
 - **A thorn with no height to aim at** (no reachable setting puts the seed beyond its target with the other seeds in
   their sockets): the thorn is skipped, so a band's thorn count is an upper bound.
 - **A candidate with more than one solving setting after the repair rounds, or with no differing seed:** rejected as
