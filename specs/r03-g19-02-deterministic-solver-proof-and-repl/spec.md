@@ -249,8 +249,8 @@ checker replays the toggles through the play, commits, and confirms `solved` wit
 
 **Independent Test**: on every R03-G19-01 fixed level but `r03-g19-wide` and on 20 small seeded levels, every witness
 within the level budget replays to `solved`, and its toggle count and solution count equal an independent enumeration
-of every schedule judged with the public judgement only. Its toggle count equals `PuzzleValidator`'s shortest
-solution and an independent breadth-first count.
+of every schedule judged with the public judgement only. Its toggle count equals an independent breadth-first count
+and, on the four small unique levels of SC-R03G1902-007, `PuzzleValidator`'s shortest solution.
 
 **Acceptance Scenarios**:
 
@@ -393,7 +393,8 @@ fingerprints are already pinned.
 - **FR-R03G1902-011**: Every input MUST be validated before any work: a work budget outside 1 … 100,000,000 or a start
   that is not a board is refused with a typed `ReasonCodedError` (reason code `r3-g19.solver`).
 - **FR-R03G1902-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
-  `PuzzleValidator.certify` MUST agree with it on small levels (valid, shortest equal to the toggle count).
+  `PuzzleValidator.certify` MUST agree with it on the small unique levels of SC-R03G1902-007 (valid, shortest equal to
+  the toggle count).
 
 ### Input schema (proposal)
 
@@ -412,7 +413,13 @@ fingerprints are already pinned.
   budget, and the same inputs give the same result and the same certificate on every platform.
 - Every public declaration carries `///` documentation with its cost; the VisualCore API baseline gains no line.
 - Memory: one prefix of at most 32 entries, at most four kept judgements with keys of at most 24 entries (clarify Q2),
-  the kept solution and at most 65,536 certificate entries; no state set is stored.
+  the kept solution and at most 65,536 certificate entries; no state set is stored. By arithmetic (a dead end of at
+  most 32 `Int`, about 300 bytes with overhead) the certificate stays under about 20 MB in the worst case; the largest
+  certificate of the tests is quad's 7,351 entries. Measured on the host only; device memory waits for the device
+  campaign after ImplementationLock-100.
+- Privacy, money and provenance: no network, no stored data, no analytics, advertising or tracking code and no SDK;
+  the entitlement stays the shared premium purchase (UA-F08) and no level is unlocked or gated here; original code
+  over textbook depth-first enumeration with refutation, no third-party source or asset.
 - Every test class runs in under 30 seconds locally (measured, not asserted on CI); `r03-g19-wide` is searched in the
   tests only with a budget of 100,000.
 
@@ -444,13 +451,17 @@ fingerprints are already pinned.
   from `0|0` has no contrast (nil).
 - **SC-R03G1902-006**: The replay digest of the fixed 21-action list matches a pinned value on 3 of 3 platforms (host,
   iOS 27.2 and 26.5 simulators), written in only after two host runs agree (RECORD rule, clarify Q5), and one changed
-  action changes it.
+  action changes it. The separate check on `r03-g19-locked` refuses toggle p1 slot 0 at tick 0 with `lockedPendulum`
+  (cue `lockPendulum`) and leaves the fingerprint unchanged.
 - **SC-R03G1902-007**: `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget) agrees with the
   solver (valid, shortest equal to the toggle count, one solved state) on every small unique level whose witness fits
   its budget and that is not flagged: `r03-g19-fx-small`, `r03-g19-cx-after`, `r03-g19-sf-01` and `r03-g19-sf-07`.
 - **SC-R03G1902-008**: The three counterexamples are reported exactly as written, every R03-G19-01 pin (ten level
   fingerprints, two readout hashes, three judgement digests and the play-script chain) is unchanged, and the API
   baseline gains no VisualCore line.
+- **SC-R03G1902-009**: With the whole-loop judgement memo (clarify Q2) the result, work and certificate equal those
+  of the plain closure (`firstViolation` at every node) on fx-small, locked and quad, and the timeline runs are
+  exactly fx-small 721 and quad 7,841.
 
 ## Model predictions
 
@@ -566,7 +577,10 @@ cue `lockPendulum`, the fingerprint unchanged).
 - **Impossible states:** a start that is not a board (a wrong slot count, an unsorted or repeated slot, an index of no
   pendulum, a locked pendulum's hold changed) is refused before any work; a kept schedule that the constraint form and
   the physical judgement disagree on is answered `undecided`, never a wrong witness.
-- **UI behaviour:** none in this feature. Hints (R03-G19-07) will use the witness and the contrast.
+- **UI behaviour:** none in this feature. Hints (R03-G19-07) will use the witness and the contrast. No shader, touch
+  or accessibility surface exists here: GLSL3 portability belongs to R03-G19-05 and the shader regression to
+  R03-G19-09, touch to R03-G19-06, VoiceOver, Dynamic Type and Reduce Motion to R03-G19-07, and the system
+  accessibility audits to the device campaign.
 - **Code-only art acceptance:** this feature draws nothing. Actual screenshots captured from the GL renderer, never
   mockups, start with the scene and look features (R03-G19-04 and R03-G19-05), as code-only procedural art.
 - **Limits:** default work budget 4,000,000 nodes, maximum 100,000,000; certificates up to 65,536 entries; at most 32
@@ -620,6 +634,9 @@ type named `PendulumTimeglassSolver`, `TimeglassSolverError`, `TimeglassSolverRe
 - The host tests pass; the simulator package tests of the Core pass with the replay digest on both runtimes (iOS 27.2
   and 26.5), each with run-check evidence.
 - The API baseline is unchanged in VisualCore; the documented-API check passes; every R03-G19-01 pin is unchanged.
+- The local mirror of CI group c of `round03-host-tests` (which holds `PendulumTimeglass`) passes within its 540 s
+  limit; past 80 % (432 s) the heaviest stored-curriculum game of group c moves to group d rather than a test being
+  shortened (plan §CI group timing).
 - The reference regression passes in two chunks, and the gate is sealed and recorded.
 
 ## Proposed files (not yet built)
