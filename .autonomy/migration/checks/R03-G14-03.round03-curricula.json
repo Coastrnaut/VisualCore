@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "CurriculumTests",
+    "--skip",
+    "SurfaceSonata|SpectrumGarden"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests --skip 'SurfaceSonata|SpectrumGarden'",
+  "elapsed_seconds": 199.43,
+  "exit_code": 0,
+  "finished": "2026-12-25T16:47:52+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.round03-curricula.log",
+  "log_sha256": "808c53c39031a9d57a2763691cbb09ab539b4ffd517e53c7828d8a54c51f0625",
+  "name": "round03-curricula",
+  "started": "2026-12-25T16:44:32+00:00",
+  "timed_out": false
+}

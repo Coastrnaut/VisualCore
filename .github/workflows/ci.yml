@@ -309,7 +309,12 @@ jobs:
           - group: b
             filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
           - group: c
-            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'
+            filter: 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|InterferenceOrchard|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'
+          # R03-G14-03 (2026-12-25): group c took 33 of the 45 minutes (run 51796415623) before Surface Sonata's stored
+          # curriculum (its recompilation and probe take about 3 CPU minutes locally) and the local mirror passed its
+          # 540 s limit; the two games with heavy stored curricula move to group d.
+          - group: d
+            filter: 'SpectrumGarden|SurfaceSonata'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain

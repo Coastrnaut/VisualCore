@@ -63,7 +63,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   pure Cores (rules, levels, solvers) on macOS in seconds, locally and on CI; their Experience targets (UIKit, GL) are
   tested on the simulator from each game's renderer feature on.
 - **Round-three game Cores** (R03-G01-01, 2026-12-03). `swift test --package-path Packages/ExperiencesRound03` runs
-  them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04, three parts since R03-G09-04);
+  them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04, three parts since R03-G09-04,
+  four since R03-G14-03 with group d for the stored curricula of Spectrum Garden and Surface Sonata);
   on the simulators the package's
   scheme is `ExperiencesRound03` while it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
@@ -1123,6 +1124,24 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A rest map and a single-slot fill lifted; a fourteenth stored curriculum** (R03-G14-03, 2026-12-25).
+  - `CyclicProfile.rests(_:)` (VisualCoreMath; `CyclicProfileRestsTests`, 6 tests) and
+    `CurriculumBandFiller.fillOne` with `CurriculumSlotFill` (VisualCoreSimulation; `CurriculumBandFillerOneTests`,
+    19 tests in 4 suites with the existing filler tests) were written test-first by two agents (`host-math`); `fill`
+    now calls `fillOne` per position with unchanged results; baseline +6 lines.
+  - Surface Sonata's compiler, curriculum, 10 authored recipes and probe: `SurfaceSonataCoreTests` grows to 152
+    tests in 9 suites, 37–63 s on the host (`host-core` … `host-core-r3`). The full catalog compiles in 197 s in the
+    debug build, so the recompilation test is split: bands 1–4 compile once each, band 5 runs one parameterized case
+    per generated slot (`compileSlot` with the seen set the filler held), 18 cases in parallel.
+  - Uniqueness is screened by exact enumeration with per-patch height tables before the solver accepts; the solver
+    alone would have cost about 40 minutes for band 5. A case over 30 s (slot 12, 36 s) was fixed by making the
+    screen cheaper (prefix sums of the outer patches, 2.2× faster, same results), not by narrowing a band.
+  - CI: round-three group c had taken 33 of its 45 minutes before this curriculum and its local mirror passed the
+    540 s limit (`ci-mirror-c`, exit 124), so Spectrum Garden and Surface Sonata moved to a new group d
+    (`ci-mirror-c-r2` 391 s, `ci-mirror-d` 148 s locally).
+  - The resource (66,384 bytes, digest `d05ff991…`) was written by a `VC_WRITE_CURRICULUM=1` run of the probe test
+    (`SurfaceSonataProbeTests/writeCurriculum`) and pinned after agreeing host runs. The authored recipes and the three
+    counterexamples were checked first on the lead's Python model.
 - **Modular rank and transposing grid maps lifted; a thirteenth stored curriculum** (R03-G13-03, 2026-12-25).
   - `ModularRank` (`rank(_:modulo:)`, `columnsIndependent(_:modulo:)`; `ModularRankTests`, 9 tests) and
     `CellGrid.transposed` with `transposedImage(of:under:)` (`CellGridTransposeTests`, 5 tests) in VisualCoreMath were

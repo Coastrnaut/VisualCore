@@ -232,15 +232,15 @@
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G1403-029 Run `--name core-27` and `--name core-26` (`SurfaceSonataCoreTests`; the loaded digest equals
+- [X] T-R03G1403-029 Run `--name core-27` and `--name core-26` (`SurfaceSonataCoreTests`; the loaded digest equals
   the pin) and `--name vc-27`, `--name vc-26` (`VisualCoreMathTests` and `VisualCoreSimulationTests` with the two new
-  test classes) (SC-R03G1403-004, 008); iOS 27 and 26 in parallel; each under 540 s.
+  test classes) (SC-R03G1403-004, 008); iOS 27 and 26 in parallel; each under 540 s. — Verified 2026-12-25: core-27 exit=0 (154 tests), core-26 exit=0 (154), vc-27-r2 and vc-26-r2 exit=0 (25 tests; vc-27/vc-26 had left out the two mapped suites)
 
 ## Phase 10: CI
 
-- [ ] T-R03G1403-030 (lead) `--name ci-mirror-c` (group c already names `SurfaceSonata`; no workflow change; split
+- [X] T-R03G1403-030 (lead) `--name ci-mirror-c` (group c already names `SurfaceSonata`; no workflow change; split
   into `-a`/`-b` by whole classes if it nears 540 s), `--name round03-curricula` (earlier digests under the
-  refactored filler) and `--name baseline-host`.
+  refactored filler) and `--name baseline-host`. — Verified 2026-12-25: ci-mirror-c exit=124 (540 s) -> CI group d for SpectrumGarden|SurfaceSonata; ci-mirror-c-r2 exit=0, ci-mirror-d exit=0, round03-curricula exit=0 (12 suites), baseline-host exit=0
 - [ ] T-R03G1403-031 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome in research §Tuning; a failure is fixed before the gate is recorded.
 

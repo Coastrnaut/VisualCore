@@ -128,7 +128,9 @@ Rules:
   window offset in 0 ..< length (the rest at offset `o` from the cradle start).
 - `screen` enumerates every turnable setting in the solver's entry order and returns the first solving setting other
   than the target (judged on precomputed height tables with the same descent, cradle, collision and teeter rule as
-  `physicalJudge`), or nil.
+  `physicalJudge`), or nil. As built (T-R03G1403-027) it keeps prefix sums of the pinned patches and the outer
+  turnable patches and recomputes them only from the lowest changed position, so the innermost step costs 24
+  additions plus the bead descents.
 - Start distance: `CurriculumDraw.start` wraps every index modulo its size, so the distance closure measures the
   frequency line distance of the wrapped draw and the phase ring distance (spec edge case).
 - `repair`: clarification 2 step 6; `offset` is drawn once per candidate before the repair loop.
@@ -143,7 +145,12 @@ Rules:
 - Assembly as in R03-G13-03: `CurriculumBandAssembly.assemble` per band, `finalEntries` with ids
   `CurriculumText.levelID(prefix: "ss", index:)`, budget moves + slack, world, tier, palette and variety
   (`LevelVarietyPlanner.planCurriculum`, scope "r03-g14"); `compile` = `joinBands`. `compileSlot` runs one generated
-  slot through `CurriculumBandFiller.fillOne` with the given seen set.
+  slot through `CurriculumBandFiller.fillOne` with the given seen set and returns that slot's finished entry at its
+  filler index (band · 20 + slot): its final index follows only from sorting the whole band, so the tests compare it
+  with the stored entry field by field except index, id, world, tier, palette and variety. As built, `compileDetailed`
+  keeps `CurriculumBandAssembly.assemble` and records slot and attempt from the filler's documented call order (a
+  test checks them against `fillOne`); internal `placed(_:manifest:index:)` moves an entry to a stored index and
+  `seenKeys(of:)` gives an entry's geometry key and "ss-key" fingerprint.
 
 ## Tests
 

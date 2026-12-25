@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreMathTests/CyclicProfileRestsTests",
+    "VisualCoreSimulationTests/CurriculumBandFillerOneTests",
+    "VisualCoreSimulationTests/CurriculumBandFillerOneMappedTests",
+    "VisualCoreSimulationTests/CurriculumBandFillerTests",
+    "VisualCoreSimulationTests/CurriculumBandFillerMappedTests",
+    "--result-name",
+    "r03g1403-vc-27-r2"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/CyclicProfileRestsTests VisualCoreSimulationTests/CurriculumBandFillerOneTests VisualCoreSimulationTests/CurriculumBandFillerOneMappedTests VisualCoreSimulationTests/CurriculumBandFillerTests VisualCoreSimulationTests/CurriculumBandFillerMappedTests --result-name r03g1403-vc-27-r2",
+  "elapsed_seconds": 4.778,
+  "exit_code": 0,
+  "finished": "2026-12-25T16:25:14+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.vc-27-r2.log",
+  "log_sha256": "942bde62fde914f28d84d643836c53943ac2048a08797889be780c2144bf9ac2",
+  "name": "vc-27-r2",
+  "started": "2026-12-25T16:25:09+00:00",
+  "timed_out": false
+}
