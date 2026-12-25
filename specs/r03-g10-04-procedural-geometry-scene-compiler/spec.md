@@ -55,8 +55,9 @@ facts were checked read-only:
   the segment is shorter than `minimumLength`; it does not lengthen. Polar Waveglass lengthens its gate posts about
   their middle itself (`max(half, postMinimumHalf)`, PolarWaveglassSceneCompiler.swift), so a minimum-length post is a
   lift candidate for the plan's copy check.
-- `Mesh.sphere(centre:radius:segments:)` has (2s + 1)² vertices; `Mesh.bevelledBox(size:radius:segments:)` is closed
-  after the weld by position; `SceneMeshBuild.closed` builds and validates a part with closure required;
+- `Mesh.sphere(centre:radius:segments:)` has 4s² + 1 vertices (two poles, 2s − 1 rings of 2s + 1);
+  `Mesh.bevelledBox(size:radius:segments:)` is closed after the weld by position; `SceneMeshBuild.closed` builds and
+  validates a part with closure required;
   `SceneRowPlan.firstFitting` steps down detail rows and throws past the last row. The "Wave mathematics" budgets are
   (instances, draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457, 48, 157,286; tier 2: 1,433, 48,
   91,750; tier 3: 819, 48, 52,428.
@@ -274,8 +275,8 @@ the shared helper.
   world unit; position X at height h is the world point (X ÷ 8, h ÷ 32, 0), the ground line at y = 0, the membranes'
   width along z (Clarifications).
 - **FR-R03G1004-003**: The frame MUST be one closed part depending on the level only: the two end posts at positions 0
-  and width and one mark on the ground line at every allowed position of every adjustable wall, so where each wall
-  may go is visible on every setting.
+  and width, the ground line, and one mark below it (a sphere at (p ÷ 8, −2.20, 0)) at every allowed position p of
+  every adjustable wall, so where each wall may go is visible on every setting.
 - **FR-R03G1004-004**: Each bed MUST become one closed membrane part: a strip through the bed's cell points (x, height)
   for every integer position a … e, with the exact height the rules give a seed at that position (0 at both walls),
   straight between neighbouring cells, so every seed bead lies on its membrane and no membrane shows a height the

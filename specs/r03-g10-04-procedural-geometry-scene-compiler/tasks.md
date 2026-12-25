@@ -275,3 +275,13 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 The MVP is the shared helpers and profile plus US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins
 determinism, and US5 proves the picture through the GL path.
+
+## Phase 9: Convergence
+
+- [X] T-R03G1004-028 Correct the sphere vertex count to 4s² + 1 (two poles and 2s − 1 rings of 2s + 1, as
+  `Mesh.revolution` lays a semicircle of 2s steps out) in `Mesh.sphere`'s `///` doc
+  (`Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement.swift`), in spec §Source facts and in research D5's
+  note, and pin it in `MeshDialMarkTests.adjustableIsASphere` per spec §Source facts (contradicts) — Verified 2026-12-25: doc, spec, research corrected to 4s² + 1; count pinned; host-shared-r3 exit 0 (10 tests), documented-api-r2, api-r2 exit 0
+- [X] T-R03G1004-029 Align FR-R03G1004-003's "one mark on the ground line" with clarification 2 and the compiler
+  (a sphere of radius 0.03 at (p ÷ 8, −2.20, 0) under each allowed position) in spec.md per FR-R03G1004-003
+  (contradicts) — Verified 2026-12-25: FR-003 now names the ground line and the marks below it at (p ÷ 8, −2.20, 0) as clarification 2; docs-r2 exit 0

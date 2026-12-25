@@ -115,7 +115,8 @@ extension Mesh {
     /// steps around the axis, then moved to `centre`.
     ///
     /// Range: `radius` finite and positive; `segments` ≥ 2 (each hemisphere's arc steps). Vertices
-    /// (2 · segments + 1) × (2 · segments + 1) as the shared revolution lays them out. Cost: O(segments²).
+    /// 4 · segments² + 1: one vertex at each pole and 2 · segments − 1 rings of 2 · segments + 1 (the shared
+    /// revolution makes an axis point one vertex and repeats each ring's seam). Cost: O(segments²).
     /// Deterministic. - Throws: the revolution's `MeshError` (`.invalidInput`, `.budget`).
     public static func sphere(centre: Vec3, radius: Double, segments: Int,
                               budget: MeshBudget = .default) throws(MeshError) -> Mesh {

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshDialMarkTests|MinimumSpanTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'MeshDialMarkTests|MinimumSpanTests'",
+  "elapsed_seconds": 8.014,
+  "exit_code": 0,
+  "finished": "2026-12-25T07:20:58+00:00",
+  "gate": "R03-G10-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-04.host-shared-r3.log",
+  "log_sha256": "24d29ab8f791e58273448956c6d06629083bdc84654cfa1084039514d27e727d",
+  "name": "host-shared-r3",
+  "started": "2026-12-25T07:20:50+00:00",
+  "timed_out": false
+}

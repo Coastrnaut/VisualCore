@@ -92,6 +92,8 @@ Probe result (T-R03G1004-002, run-check `probe`, 2026-12-25): rules maximum 22,4
 vertices by row (the estimate of 19,500 was low by 15 %: the wall marks' spheres are larger than counted); the largest
 curriculum scene is swg-100 with 14,544 / 9,288 / 7,754 / 4,058. Row 0 lies below tier 3's 52,428 and the counts fall
 strictly, so the rows stand.
+A sphere of s segments has 4s² + 1 vertices (two poles, 2s − 1 rings of 2s + 1; `Mesh.sphere`'s doc first said
+(2s + 1)², corrected and pinned by `MeshDialMarkTests.adjustableIsASphere` at T-R03G1004-028).
 
 ## D6 — Validation order
 

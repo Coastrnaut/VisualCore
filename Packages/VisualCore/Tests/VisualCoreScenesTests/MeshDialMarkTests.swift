@@ -15,7 +15,8 @@ private func mark(adjustable: Bool, centre: Vec3 = markCentre, radius: Double = 
 @Test func adjustableIsASphere() throws {
     let s: Int = 6
     let dial: Mesh = try mark(adjustable: true, sphereSegments: s)
-    #expect(!dial.positions.isEmpty)
+    // Two poles and 2s − 1 rings of 2s + 1 vertices (Mesh.sphere's documented count).
+    #expect(dial.positions.count == 4 * s * s + 1)
     let enclosing: (centre: Vec3, radius: Double) = MeshBounds.sphere(enclosing: [dial])
     #expect((enclosing.centre - markCentre).length < 1e-12)
     #expect(abs(enclosing.radius - 0.04) < 1e-12)
