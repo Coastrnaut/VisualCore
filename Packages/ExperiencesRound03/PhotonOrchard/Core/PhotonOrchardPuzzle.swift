@@ -8,6 +8,7 @@
 // prism (no such prism, pinned), and a state is solved exactly when `PhotonOrchardField.judge` says `solved` (so never
 // on a level marked `certifiedImpossible`). The rules carry no budget, ticks, outcome, undo or redo: those belong to
 // the play, and a move here is exactly a play turn. Integers only; no clock, no random source.
+// R03-G17-02 T-R03G1702-002 (lead) adds the board rule `isBoard` in an extension: the starts the solver accepts.
 import VisualCoreMath
 import VisualCoreSimulation
 
@@ -52,5 +53,20 @@ public struct PhotonOrchardPuzzle: PuzzleRules {
     /// 2,885 cells each).
     public func isSolved(_ state: PhotonSetting) -> Bool {
         PhotonOrchardField.judge(level, state) == .solved
+    }
+}
+
+extension PhotonOrchardPuzzle {
+    /// Whether `state` is a setting the player can hold (R03-G17-02 FR-R03G1702-007): exactly one direction per prism
+    /// (the count equals the level's prism count), every direction 0 … 5 (+x, +y, +z, −x, −y, −z) and every pinned
+    /// prism at its level direction. The solver refuses any other start before work. Deterministic; cost
+    /// O(prisms + pinned).
+    public func isBoard(_ state: PhotonSetting) -> Bool {
+        guard state.directions.count == level.prismCells.count else { return false }
+        for direction in state.directions where direction < 0 || direction >= PhotonOrchardField.domainSize {
+            return false
+        }
+        for prism in level.pinned where state.directions[prism] != level.prismDirections[prism] { return false }
+        return true
     }
 }
