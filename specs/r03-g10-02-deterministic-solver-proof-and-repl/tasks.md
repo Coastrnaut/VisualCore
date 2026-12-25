@@ -140,15 +140,15 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G1002-010 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
+- [X] T-R03G1002-010 Simulators, as a parallel pair (SC-006): `--name core-27` and `core-26`, each `python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing StandingWaveGardenCoreTests`; the digest pin holds on
   both. Then `math-27` and `math-26` for `Packages/VisualCore` (`VisualCore-Package`) with `--only-testing
-  VisualCoreMathTests/RingTurnsTests --only-testing VisualCoreMathTests/RingTurnsLinesTests`.
-- [ ] T-R03G1002-011 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  VisualCoreMathTests/RingTurnsTests --only-testing VisualCoreMathTests/RingTurnsLinesTests`. — Verified 2026-12-24: core-27 and core-26 exit 0 (117 tests in 7 suites each, digest pin holds); math-27 and math-26 exit 0 (16 tests in 2 suites, RingTurnsLinesTests included)
+- [X] T-R03G1002-011 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/StandingWaveGarden`, confirm CI group c's filter already names `StandingWaveGarden`, and
   run the Standing Wave Garden part locally (`--name ci-mirror -- swift test --package-path Packages/ExperiencesRound03
-  --filter StandingWaveGarden`).
+  --filter StandingWaveGarden`). — Verified 2026-12-24: documented-api exit 0; CI group c filter names StandingWaveGarden; local ci-mirror = host-core-2 exit 0 (same swift test --filter StandingWaveGarden command)
 - [ ] T-R03G1002-012 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G1002-013 Run the script tests on their own in three parts (`script-tests-a/b/c`) and the VisualCore host
   baseline (`--name baseline-host -- swift test --package-path Packages/VisualCore`), never while a host chunk of
