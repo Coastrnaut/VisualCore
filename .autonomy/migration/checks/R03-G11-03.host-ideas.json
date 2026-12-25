@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumIdeasTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CurriculumIdeasTests",
+  "elapsed_seconds": 15.42,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:58:11+00:00",
+  "gate": "R03-G11-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G11-03.host-ideas.log",
+  "log_sha256": "f36ab42411be93354e21e776a03bbb14697e38936aa4b1e1cb26a48c2bd9b111",
+  "name": "host-ideas",
+  "started": "2026-12-25T08:57:55+00:00",
+  "timed_out": false
+}

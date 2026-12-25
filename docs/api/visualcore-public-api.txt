@@ -4719,6 +4719,7 @@ VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumDraw
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum CurriculumIdeas
 VisualCoreSimulation | enum | public enum CurriculumManifestCheck
 VisualCoreSimulation | enum | public enum CurriculumProbe: Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumRepair
@@ -5003,12 +5004,14 @@ VisualCoreSimulation | func | public static func fill<Value: Sendable, Failure: 
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
 VisualCoreSimulation | func | public static func fingerprint<Value: Encodable>(_ value: Value) -> String
 VisualCoreSimulation | func | public static func first<Rules: PuzzleRules, Reason>(_ rules: Rules, from target: Rules.State,
+VisualCoreSimulation | func | public static func firstTwin<Setting: Equatable, Key: Equatable>(_ settings: some Sequence<Setting>,
 VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UInt64
 VisualCoreSimulation | func | public static func force(for index: Int, agents: [SteeringAgent], neighbours: [Int],
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func id(of number: Int) -> String
 VisualCoreSimulation | func | public static func indices(values: [Int], domains: [[Int]]) -> [Int]?
 VisualCoreSimulation | func | public static func isSlug(_ id: String, maxLength: Int) -> Bool
+VisualCoreSimulation | func | public static func isTaught<Idea: Hashable>(_ ideas: Set<Idea>, band: Int,
 VisualCoreSimulation | func | public static func isWithin(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool
 VisualCoreSimulation | func | public static func isomorphic(_ a: RouteGraph, _ b: RouteGraph, budget: Int = maxSteps) throws(RouteError) -> Bool?
 VisualCoreSimulation | func | public static func issues(_ varieties: [LevelVariety], spec: VarietySpec, bands: [Int]) -> [String]

@@ -63,17 +63,17 @@
 
 ## Phase 2: Foundational — the shared idea gate and twin search, and Standing Wave Garden's adoption (US5)
 
-- [ ] T-R03G1103-004 [P] [US5] Write tests first in `SimTests/CurriculumIdeasTests.swift` (agent A), per
+- [X] T-R03G1103-004 [P] [US5] Write tests first in `SimTests/CurriculumIdeasTests.swift` (agent A), per
   contracts/curriculum-ideas.md §Tests (Swift Testing, loops): `isTaught` on the empty set, an idea exactly at the
   band, one after it, a mixed set, a negative band; `firstTwin` with no twin, the target first, the target last, two
   twins (the first returned), the target twice in the sequence, a counting key (target once, each other at most once),
-  integer-vector and string keys. Check: `--name host-ideas`.
-- [ ] T-R03G1103-005 [US5] Write `Sim/CurriculumIdeas.swift` (agent A) exactly per contracts/curriculum-ideas.md:
+  integer-vector and string keys. Check: `--name host-ideas`. — Verified 2026-12-25: host-ideas exit 0, 13 tests (CurriculumIdeasTests)
+- [X] T-R03G1103-005 [US5] Write `Sim/CurriculumIdeas.swift` (agent A) exactly per contracts/curriculum-ideas.md:
   `CurriculumIdeas.isTaught(_:band:introduction:)`, `CurriculumIdeas.firstTwin(_:target:key:)`; `///` docs with range,
-  cost and determinism. Check: `--name host-ideas`; `--name documented-api-sim`.
-- [ ] T-R03G1103-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
+  cost and determinism. Check: `--name host-ideas`; `--name documented-api-sim`. — Verified 2026-12-25: host-ideas exit 0; documented-api-sim exit 0 (6466 public, 0 undocumented)
+- [X] T-R03G1103-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
   two steps' lines are new, nothing moves. VisualCore README row in `Packages/VisualCore/README.md`. Pushed only with
-  this baseline.
+  this baseline. — Verified 2026-12-25: API baseline +3 lines; api exit 0; VisualCore README updated
 - [ ] T-R03G1103-007 [US5] Standing Wave Garden adoption (agent B, after T-005 is installed) in
   `SWG/Core/StandingWaveGardenCompiler.swift`: `isTaught(_:band:)` calls `CurriculumIdeas.isTaught` with
   `introduction(of:)`; `firstTwin(_:target:heights:)` calls `CurriculumIdeas.firstTwin` over the height rows with the
