@@ -1,0 +1,160 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g11-01-domain-rules-normalized-action-cont/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter SinewaveSculptorCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G11-01.host-core.log",
+      "log_sha256": "96fad48e0f4f0ea3788b34ebebdb9ea3d8d73fe0bd8688a4991c1653ce2d30b9",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G11-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-22T21:58:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.api.log",
+      "log_sha256": "cd5d40296332b61d03341cee602d75378f6a6484dc076619a416594e6d72a3d3",
+      "name": "api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:15:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.baseline-host.log",
+      "log_sha256": "d0d200aa00f973cc9b9d5e681012bd5e415abf5a23d073ed99bf0b15bb640838",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:39:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.catalog.log",
+      "log_sha256": "1118912f94eb8c4fcbefc6bfaec3c1ba6031481f7bef7dc445db0dabb1161945",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor'",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:14:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.ci-mirror.log",
+      "log_sha256": "8096faa38b56b1ab23c0dfe2ad71095022dfea0a43a38320506eff2f57b73312",
+      "name": "ci-mirror"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SinewaveSculptorCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:28:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.core-26.log",
+      "log_sha256": "2ac0c4aae38b2929ddea034c34f3bf22a0d557bc1522d111f6bfbc3656e80a88",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SinewaveSculptorCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:28:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.core-27.log",
+      "log_sha256": "03fa6d1dc166bba0de56d7035b466b20463656d1cfc51219c8bb217fa11d4843",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:11:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.docs.log",
+      "log_sha256": "c99a85a93410b9f18dfdf243fe0865624c339b25dfa1d2c51480035af3be54ae",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SinewaveSculptor",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:11:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.documented-api.log",
+      "log_sha256": "4acd8eb6f66f29ae0ef5b91b2ee04a5eae93b4611c096d1d60e658b4b89e03df",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter SinewaveSculptorCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:10:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.host-core-2.log",
+      "log_sha256": "0d72eb49fb47fc301b37afdfc570651013afbe736acf18c76363c528301c9cc0",
+      "name": "host-core-2"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter 'GridBox2Tests|CyclicOrderTests'",
+      "exit_code": 0,
+      "finished": "2026-12-22T21:58:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.host-math.log",
+      "log_sha256": "281da4eba172a8ac54f6467360764dcd82fa4841987d554c4e90e672d2863d08",
+      "name": "host-math"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/CyclicOrderTests VisualCoreMathTests/GridBox2Tests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:28:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.math-26.log",
+      "log_sha256": "f54ea1777381309da592fffdbc9dee9fd5b62eab20830a5e923af37dafa79fdd",
+      "name": "math-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/CyclicOrderTests VisualCoreMathTests/GridBox2Tests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:28:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.math-27.log",
+      "log_sha256": "3b899fc24216caa5cbda072ac1d83bfba72afa4cfb458815d53cdc08ddfdcf4b",
+      "name": "math-27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:16:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.reference-1.log",
+      "log_sha256": "3edf3867d93b17e868e551107da05175bf80cdd6765375d2b0aee6ebf0c7ff6d",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:29:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.reference-2.log",
+      "log_sha256": "21c37c7d9e83f015f90d6f22d09355d3c51dc74e05c04174b434cbce982cb5d6",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:17:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.script-tests-a.log",
+      "log_sha256": "5e65725b3e2b45ab17651e8d12ca9c805955ffc024ca57309401295262f86b77",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:17:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.script-tests-b.log",
+      "log_sha256": "01523b12b8fd4dd79ff60b3045e343dabd8cbbc1f2149fc7c02fcbbbaece78d3",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-22T22:23:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G11-01.script-tests-c.log",
+      "log_sha256": "63990758ef091ae8209c1f04fd8dfc616579797e0054fedcbb9060e89ad488c3",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "575e63fb483ac70c4ddae5c4d0c94c388752b3e8",
+  "revision_number": 1,
+  "sealed": "2026-12-25T03:39:52+00:00"
+}
