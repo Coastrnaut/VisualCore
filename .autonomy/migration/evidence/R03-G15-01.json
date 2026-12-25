@@ -1,0 +1,176 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g15-01-domain-rules-normalized-action-cont/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G15-01.host-core.log",
+      "log_sha256": "1b4b61d15d9bca443e5d64f33f2f109777dd157ca8f72308c265a1b53744a948",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G15-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T00:52:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.api.log",
+      "log_sha256": "66fafa962804b0e66ded42513d4cbb3637e9eae2225b86fd3a04f502731cf5cf",
+      "name": "api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:09:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.baseline-host.log",
+      "log_sha256": "2a42f86c26f0d2b394ac455bb24e932bbf243d952093e627dd2bc4edd3a94bf1",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-25T04:08:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.catalog-held.log",
+      "log_sha256": "d8d0c8d7ec3c552546bf88991f1b4bfcbd8ce40c78bc70ec372b9ae405f7de91",
+      "name": "catalog-held"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:17:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.catalog.log",
+      "log_sha256": "b62d1b0be685c8d5457a9fd2a581c1918195758155704bed7a6233e524929aaa",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|SpectrumGarden|SurfaceSonata|InterferenceOrchard'",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:08:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.ci-mirror.log",
+      "log_sha256": "cc2cb578ab9bf569c01718478432c43ab0a39ff432d9510949378cd54aa7d548",
+      "name": "ci-mirror"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing InterferenceOrchardCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:32:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.core-26.log",
+      "log_sha256": "f892d0340ba0ee6d12e87dd39c0af29b8dc3f6478e4525411687125367c2ec58",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing InterferenceOrchardCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:31:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.core-27.log",
+      "log_sha256": "81211ead758aebeba6163be6620076989f3bb0fa90de279937746c156744b904",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:04:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.docs.log",
+      "log_sha256": "f997a78f93ce3c23ca99633d24503c95cbc81c20d0aac1469f0242b68c122345",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/InterferenceOrchard",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:04:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.documented-api.log",
+      "log_sha256": "d0ab949aee9ae84212fd8591aaa1d347c369f6253c43b09ceda1fff87ec32c09",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:04:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.host-core-pinned.log",
+      "log_sha256": "dad79b5c4cb5aee0afdfcb65c31c6b8bf2cd2d2a9d1477a3a2b897569331e726",
+      "name": "host-core-pinned"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter InterferenceOrchardCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:17:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.host-core-r2.log",
+      "log_sha256": "fe2e1c61b2f04be4d3d2614777359cff891230ed0f27f9e1b4dade5e536f4db6",
+      "name": "host-core-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter 'CyclicProfileWeightedSumTests|GridPointDistanceTests'",
+      "exit_code": 0,
+      "finished": "2026-12-23T00:52:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.host-math.log",
+      "log_sha256": "f7b42f3f68bb607c961a1422367c5050c2fc3a63752d617e6edc19b72afa33d6",
+      "name": "host-math"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests/CyclicProfileWeightedSumTests VisualCoreMathTests/GridPointDistanceTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:32:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.math-26.log",
+      "log_sha256": "8b205e186359d8a6431bc7daea8f47f8bb711da23086c7f6e0377256493c20c8",
+      "name": "math-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests/CyclicProfileWeightedSumTests VisualCoreMathTests/GridPointDistanceTests",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:32:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.math-27.log",
+      "log_sha256": "f474550b27dfa9c1366c1befade6649c0137413a6365355a444e46ac8c8bc9c4",
+      "name": "math-27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:09:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.reference-1.log",
+      "log_sha256": "97b738bc4cff4666f8797379b41ad6bef6be1dd7e501523fade9a1f048e88be3",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-25T03:32:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.reference-2.log",
+      "log_sha256": "4beaae5c441fbc85c022146ce08481be3034a80e76a516cd6551004b0e306a20",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:10:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.script-tests-a.log",
+      "log_sha256": "49c772f53795efca4e8b7726fc2a5908571413ff9a1e4894d0f9f9ef41afdb0c",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:11:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.script-tests-b.log",
+      "log_sha256": "ed4704361d3310b54d28bdd9e32a74baa9227ec487980cbcc64481e3c8cdf1fb",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-23T01:16:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G15-01.script-tests-c.log",
+      "log_sha256": "d65b28aa9a84b0e326ce1db7172be8530a25fda06057cf7495ba6b7098f0ddd4",
+      "name": "script-tests-c"
+    }
+  ],
+  "revision": "ac274702e1284f75340217dfcfced0d4535d0688",
+  "revision_number": 1,
+  "sealed": "2026-12-25T04:08:02+00:00"
+}
