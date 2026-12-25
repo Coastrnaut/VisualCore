@@ -139,6 +139,57 @@ every platform.
   campaign; this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget and the
   certificate limit, both fixed above.
 
+### Session 2026-12-25 (clarify; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:
+violated:) throws(ProductSearchError) -> CheapestDialOutcome?` (`search`, `best`, `bestCost`, `bestChanged`, `steps`);
+`RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int`; `PuzzleContrast.first(_:from:reason:)`;
+`PuzzleReplay.digest(from:actions:apply:fingerprint:)` and `replayed(_:moves:from:)`; the model `SpectrumGardenSolver`
+and `SpectrumGardenReplay` (R03-G13-02); and in `SurfaceSonataCore`: `SurfaceSonataMembrane.variables`, `domainSize`
+(48), `setting(_:values:) -> SonataSetting?`, `firstViolation(_:prefix:) -> Int?`, `violates(_:prefix:constraint:) ->
+Bool`, `physicalJudge`, `turns`, `turned`, `dialID(_:control:) -> String?` and the internal `normalized` (a setting
+shorter than the patch list is filled from the level), `SurfaceSonataPuzzle` (`moves(in:)`, `apply(_:to:)`,
+`isSolved(_:)`; no board rule yet), `SurfaceSonataAction.turn(dial:direction:tick:)`, `.undo`, `.redo`, `.restart`,
+`.commit`, `SurfaceSonataPlay(level:)`, `apply(_:)` (validation order levelEnded, staleTick, unknownDial,
+badDirection, pinnedPatch, frequencyStop, budgetExhausted, then nothingToUndo / nothingToRedo) and `fingerprint`.
+
+- Q: Does any shared piece change? → A: No. `CheapestDialSearch.run` already takes a `wraps` entry per dial, so one
+  call with sizes 4, 12 per turnable patch and `wraps` false, true computes the line and ring cost rows and steps.
+  Rejected: a private composition (the reuse rule), a game-local line distance, and a combined 48-value dial in
+  VisualCore (no second game needs it).
+- Q: How does the search call the membrane, and how is a start turned into entry indices? → A: `violated(prefix)` is
+  nil while `prefix.count` is below the entry count; on a full prefix it builds `values[i] = 12 · prefix[2i] +
+  prefix[2i + 1]` and returns `SurfaceSonataMembrane.firstViolation(level, prefix: values)`. The start indices of
+  turnable patch k are `start.frequencies[k] − 1` and `start.phases[k]`, read directly from a board, so no lookup can
+  fail. A nil from `run` (impossible for a board) is answered `undecided(work: 0)`.
+- Q: What does the certificate checker judge? → A: `violates(prefix, c)` is false for a prefix shorter than the entry
+  count and otherwise `SurfaceSonataMembrane.violates(level, prefix: values, constraint: c)` of the converted vector;
+  `solves(entries)` holds exactly when the count equals the entry count, every entry lies in its domain, the converted
+  `setting(level, values:)` exists and `firstViolation` of it is nil. A certificate whose domain sizes differ from
+  4, 12 repeated once per turnable patch is refused before any check. Rejected: a second, solver-private judgement.
+- Q: What is a board, and in which order is a start refused? → A: `SurfaceSonataPuzzle.isBoard(_ setting:) -> Bool`
+  (proposal): exactly one frequency and one phase per patch (both counts equal the patch count), every frequency
+  1 … 4, every phase 0 … 11, and every pinned patch at its level frequency and phase. The budget is checked first
+  (`.budget(n)`), then `isBoard` (`.start("board")`). Before a witness is built the kept setting is judged again by
+  `firstViolation` and by `physicalJudge`; a disagreement is answered `undecided`, never a wrong witness. Rejected:
+  accepting a short setting that the membrane's `normalized` would fill from the level, or a phase it would read on
+  the ring (a start must be a setting the play can hold).
+- Q: What if every turn from the target still solves? → A: `contrast` is nil. The model level `r03-g14-cx-still`
+  (proposal; amplitude 1, frequency 1, phase 0, nothing pinned, one bead on sample 0 with cradle 0 … 5, budget 8; 22
+  of 48 settings solve; the start reads `unsettled:0::`) pins it: from its start the solver returns `solved` in 2
+  turns (f0 +1, p0 +1, to frequency 2 phase 1; 2 changed entries, work 53, 48 entries) with contrast f0 −1,
+  `unsettled::0:`; from the solving start frequency 3 phase 4 it returns `trivial` with 0 turns and no contrast (all
+  four turns, f0 ±1 and p0 ±1, still solve).
+- Q: How is the replay digest formed, and which actions are pinned? → A: `PuzzleReplay.digest(from:
+  SurfaceSonataPlay(level:), actions:, apply:, fingerprint:)` with `apply` calling `SurfaceSonataPlay.apply` and
+  ignoring its result, and `fingerprint` the play's `fingerprint`; SHA-256 lowercase hex (64 characters). The pinned
+  list is the 20 actions of §Model predictions on `r03-g14-fx-small`, which reach every refusal reason of the play
+  (nine), a failed commit, the solving commit and `levelEnded`. The digest is printed on the first run, pinned, and
+  must agree on the second run and both simulators; action 7 with +1 changes it. `pipelineParts(_:)` returns the
+  witness moves, the move count and the work (the R03-F07 `LevelWitness` parts).
+- Not applicable here (owner delegation): camera and gesture timing, geometry, normals, shading, persistence, the
+  level catalog, renderer fallback paths and D3 resource caps (R03-G14-03 … 08 and the device campaign).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -299,7 +350,8 @@ and both simulators, and one changed action gives a different digest.
 - **SC-R03G1402-004**: Every certificate of the small levels is accepted and proves the brute-force count; 3 tampered
   certificates are refused.
 - **SC-R03G1402-005**: Every reported contrast's reason equals the physical judgement of the contrast setting; on every
-  eligible fixture the play commit after the contrast reports exactly that reason.
+  eligible fixture the play commit after the contrast reports exactly that reason; `r03-g14-cx-still` solved from
+  its solving start frequency 3 phase 4 has no contrast (nil).
 - **SC-R03G1402-006**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms (host,
   iOS 27.2 and 26.5 simulators), and one changed action changes it.
 - **SC-R03G1402-007**: `PuzzleValidator.certify` agrees with the solver (valid, shortest equal to the move count) on
