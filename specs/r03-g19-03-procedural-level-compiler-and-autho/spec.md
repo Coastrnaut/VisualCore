@@ -124,7 +124,8 @@ adds no rule and no second search.
      `directions[int(0 … count − 1)]` over (+1, −1) without the outward one at an end.
   3. **Line:** width = pivot + A of the last pendulum + 1 + `int(margin)`; above 24: `blocked`.
   4. **Hidden holds:** with r = T mod loop, per pendulum in order: a locked one draws `int(0 … 1)` per slot ascending
-     (1 held); a free one draws its class `int(0 … 3)`: none, slots 0 ..< r, slots r ..< loop, every slot.
+     (1 held); a free one draws its class `int(0 … 3)`: none, slots 0 ..< r, slots r ..< loop, every slot (when
+     r = 0, class 1 holds nothing and class 2 every slot; the draw is still made).
   5. **Clash:** the hidden run (the draft run helper below) over ticks 0 … T; a contact at any of them: `clash`.
   6. **Marks and window:** every mark is the bob's position at tick T (distinct, since tick T has no contact); the
      window is T − `int(before)` … T + `int(after)` and the horizon its last tick.
@@ -135,14 +136,18 @@ adds no rule and no second search.
      probe start's])` (the level would refuse it as `startSolved`); any other refusal is `invalidLevel`. Otherwise the
      probe solves the probe level from the hidden schedule (`solve(level, start: hidden)`; a thrown
      `TimeglassSolverError` is `invalidLevel`): `trivial` with a certificate and one solution is `settled`; with more,
-     `ambiguous(goal: the hidden domain vector, solutions: the certificate's solutions)`; no certificate:
-     `uncertified`; `solved`: `targetFails`; `unsolvable`: `unsolvable`; `undecided`: `undecided`. Domain vectors are
+     `ambiguous(goal: the hidden domain vector, solutions: the certificate's solutions)`; no certificate: `uncertified`;
+     `solved`: `targetFails`; `unsolvable`: `unsolvable`; `undecided`: `undecided`. Domain vectors are
      `PendulumTimeglassRun.domainSizes` order (per free pendulum in index order, per slot, 1 held). The repair, against
-     the competitor of `CurriculumDraw.competitor` with synchronizing tick c (the hidden one is h): c < h narrows the
-     window's first tick to c + 1; c > h narrows its last tick (and the horizon) to c − 1; c = h locks the first free
-     pendulum whose holds differ from the competitor's (its hidden holds become level data) while the locked
-     pendulums are fewer than the band's "Most locked" and two or more pendulums are free; otherwise nil (the shared
-     `ambiguous`). The repair keeps the hidden schedule synchronized at h and removes the competitor.
+     the competitor of `CurriculumDraw.competitor` with synchronizing tick c (the hidden schedule's is h: T, or an
+     earlier window tick at which every bob already stands on its mark): c < h narrows the window's first tick to c + 1;
+     c > h narrows its last tick (and the horizon) to c − 1; c = h locks the first free pendulum whose holds differ from
+     the competitor's (its hidden holds become level data) while the locked pendulums are fewer than the band's "Most
+     locked" and two or more pendulums are free; otherwise nil (the shared `ambiguous`). The repair keeps the hidden
+     schedule synchronized at h and removes the competitor. c and h are read without a level, since a synchronizing
+     probe start has none (the initializer refuses it): the competitor's schedule comes back from its domain vector
+     through the level-free `schedule(_:values:)`, the hidden vector is `goal`, and both ticks are `draftJudge` ticks
+     (the level-free helpers below).
   8. **Start:** the walk length `int(walk)`; the start is `PuzzleReplay.replayed` of `PuzzleWalk.walk` over
      `PendulumTimeglassPuzzle` of the probe level from the hidden schedule (each step chooses `int(0 … count − 1)` over
      the listed toggles whose schedule differs from the schedule before the last toggle; nil: `walk`).
@@ -154,6 +159,17 @@ adds no rule and no second search.
     amplitudes, offsets and directions with the shared `ShuttleStep.stepped()`, `TimeglassSchedule.isHeld` and
     `BodyContact.first`, needed because no level exists before the marks are known; the tests require it equal to
     `PendulumTimeglassRun.positions` of the probe level on every probe-test draft and every catalog level.
+  - **Level-free judgement and domain vectors** (internal; plan research D3): `draftJudge(recipe, s)` scans ticks
+    0 … window last over `draftPositions` (the first `BodyContact.first` gives `contact`, else the first window tick
+    with every bob on its mark gives `synced`, else `unsynced`; never `impossible`: the run's own judgement order);
+    `goal(recipe)` and `values(recipe, s)` give a schedule's domain vector in `PendulumTimeglassRun.domainSizes`
+    order, and `schedule(recipe, values:)` is the inverse (locked pendulums at their hidden holds). They exist because
+    the repair needs the competitor's tick c also when the probe start synchronizes and no probe level exists. The
+    tests require, on every probe-test draft and catalog recipe whose probe level builds, `draftJudge` equal to
+    `PendulumTimeglassRun.physicalJudge(probeLevel, s)` for the hidden schedule and every certificate solution,
+    `goal` equal to the run's vector of the hidden schedule and `schedule(recipe, values: v)` equal to
+    `PendulumTimeglassRun.schedule(probeLevel, values: v)`; and on every draft whose probe start synchronizes,
+    `draftJudge(recipe, probeStart)` is `synced` (the reason the level refused it).
   - **Reasons**, in the order they can arise: `blocked`, `clash`, `invalidLevel` (a refused probe level or a thrown
     probe solve), the probe's `uncertified`, `targetFails`, `unsolvable`, `undecided` (one round's solve has one
     result kind, so these four are mutually exclusive and their listed order is presentation only), the repair's
@@ -227,9 +243,9 @@ adds no rule and no second search.
     `CurriculumDocument` with `decodeCatalog` cover every game-free step; the free rejection reason string covers
     `blocked`, `clash` and `walk`.
   - What stays in `PendulumTimeglassCore` is game rule: the hidden-schedule draft with its hold classes, the draft run
-    helper (built only of shared primitives), the window-and-lock repair, the ideas and the key's image layout with
-    its line mirror. A "mirror a line" helper has no second user: the earlier line games of round 3 key by other
-    means, and the next consumer would need its own image layout anyway.
+    helper and its level-free judgement (built only of shared primitives), the window-and-lock repair, the ideas and the
+    key's image layout with its line mirror. A "mirror a line" helper has no second user: the earlier line games of
+    round 3 key by other means, and the next consumer would need its own image layout anyway.
   - **Rejected:** lifting the line mirror (one user, two images); a shared "separate by synchronizing tick" repair
     (the tick is this game's rule); `CurriculumIdeas.firstTwin` with an empty setting list (it would test nothing).
 - Q8: Which stored format, and which refusals? → A: The R03-G17-03 layout with Pendulum Timeglass names: the resource
@@ -338,8 +354,8 @@ generation (band 3's "Most L" 1 → 0, the second question); the model's `compil
     unfillable band and tampered stored catalog fails closed with a report naming the first bad value or the band
     and its rejection counts. SC-008: the curriculum changes no earlier behaviour (rules, solver, replays, shared
     API, reference images) and its checks run on every change within the CI time budget. SC-009: the positions the
-    compiler drafts are the positions the game runs, and every accepted level still synchronizes at its drafted
-    tick and is reached from its start by the witness.
+    compiler drafts are the positions the game runs, and every accepted level still synchronizes at its own
+    synchronizing tick h (checklist: T or an earlier window tick) and is reached from its start by the witness.
   - **Terminology** (archive wording against the committed rules; used in the criteria and in "Assumptions"):
     "held for 5 fixed ticks" is not a rule: a timeglass synchronizes at the first tick inside its window at which
     every bob stands on its mark (R03-G19-01). "Three shadows" names band 4 and authored 7 (`trio`: three or more
@@ -411,6 +427,31 @@ generation (band 3's "Most L" 1 → 0, the second question); the model's `compil
   - **Rejected:** re-solving or re-certifying at load (solver work at launch; the tests do it); checking the digest
     before the entries (a tampered entry whose digest was recomputed must still be refused by its own check); an
     optional contrast (acceptance refuses `noContrast`, so every compiled entry has one).
+
+### Checklist amendments (2026-12-25)
+
+Made while the `curriculum` checklist was evaluated; the model digest is unchanged (no draw changes):
+
+- The probe's `invalidLevel` argument names distinct start positions (no `startContact`), not distinct pivots: the
+  committed initializer has no distinct-pivot rule (`PendulumTimeglassLevel` checks tracks, offsets, directions,
+  marks and the tick-0 contact).
+- A synchronizing probe start has no level, so the repair reads c and h through the level-free `draftJudge`,
+  `goal`, `values` and `schedule(_:values:)` (Q2 step 7 and its helper bullet; plan research D3), required equal to
+  the run wherever the probe level builds.
+- The shape checks narrow `before` (upper bound at most `ticks`' lower bound) and `after` (`ticks.upperBound +
+  after.upperBound ≤ 120`) so the probe's `invalidLevel` is unreachable for every valid shape (§Input schema); the
+  standard shapes satisfy both, and the model keeps digest
+  1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b.
+- `plainNearestDepth` runs on every level, up to 32,768 schedules, over the unlimited `plainDepths` (FR-R03G1903-006,
+  cost stated); `certify`'s budget is stated.
+- SC-R03G1903-009 and Q2 step 7 name h as the hidden schedule's own synchronizing tick, T or an earlier window tick
+  (model: 5 of 90 generated catalog levels and 18 of 720 probe acceptances synchronize before T), not "its drafted
+  tick".
+- Bounds: at most 32,768 certificate entries (tiling the schedules) and at most 65,535 search nodes, against the
+  limits 65,536 and 4,000,000 (Edge Cases, limits).
+- Band 5's Space lower bound is 16 (drafts after the repair, as band 4's 8); band 1's overlap is 0 … 0; hold classes
+  at r = 0 are stated; authored recipes are not checked against the band shape (Edge Cases); the out-of-scope UI and
+  GLSL checks are explicit.
 
 ### Lessons applied up front (from R03-G14-03 … R03-G18-03)
 
@@ -625,9 +666,12 @@ the rejection counts.
   solver has no `stranded` result.
 - **A competitor with the same synchronizing tick and no free pendulum left to lock** (counterexample 1), or a band
   whose "Most locked" is reached (band 3 at once: its "Most L" is 0): rejected as `ambiguous`.
-- **A candidate whose certificate would exceed 65,536 entries:** cannot occur (at most 15 binary variables: 3 free
-  pendulums on a loop of 5, so at most 65,535 refutation entries; the model catalog's largest has 404);
-  `uncertified` stays a guarded reason, and uniqueness is never accepted without a certificate.
+- **A candidate whose certificate would exceed 65,536 entries** (`PendulumTimeglassSolver.certificateLimit`): cannot
+  occur in the standard shapes: at most 15 binary variables (3 free pendulums on a loop of 5), so at most 2^15 =
+  32,768 certificate entries (its dead ends and solutions tile the 32,768 schedules) and at most 2^16 − 1 = 65,535
+  search nodes, the solver's work (counterexample 1's 3 variables: 8 entries, work 15); the model catalog's largest
+  certificate has 404 entries and its largest work is 807. `uncertified` stays a guarded reason, and uniqueness is
+  never accepted without a certificate.
 - **A candidate whose moves plus slack exceed 40:** `overBudget` (cannot occur: at most 9 + 4).
 - **A candidate equal to an earlier level (geometry key, or fingerprint of its "pt-key" level at budget 40: mirror and
   pendulum order included):** rejected as `duplicate` (model: 1 in band 1); a key repeated across bands fails the
@@ -643,8 +687,9 @@ the rejection counts.
   is refused.
 - **A pendulum whose bob stands on its mark at the start:** allowed (only all bobs together inside the window sync).
 - **A window repair that leaves one tick:** allowed; the horizon follows the window's last tick.
-- **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 12 with
-  their own slack.
+- **An authored level outside its band's move range or drawn shape:** allowed; authored levels are checked against
+  the R03-G19-01 rules, moves 1 … 12 with their own slack, the idea gate and the seen set, never against the band
+  shape (authored 7's pattern "llf" is not among band 4's patterns; its two locks are within band 4's "Most L" 2).
 - **An authored level that fails any check:** compilation is refused; authored levels are never skipped.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
 - **A stored catalog with another schema, entry count or digest:** refused (`schema(n)`, `resource`, `digest`; Q8);
@@ -653,14 +698,15 @@ the rejection counts.
   probe test; counterexamples 2 and 3), `ambiguous` (counterexample 1; `r03-g19-cx-still` as a recipe), `unverified`
   (counterexample 3, cx-flag and tight), `targetFails` (`accept` with a hidden schedule that does not synchronize),
   `untaught` (authored 7's copies in band 3), `duplicate` (the copies in band 4; the cross-band copy through
-  `joinBands`; the band-1 duplicate of the compilation). Guards with their argument, each asserted absent over the
-  probe test's drafts and the catalog: `walk` (at least 2 toggles), the probe's `invalidLevel` other than a
-  synchronizing probe start (the draft satisfies every rule of the initializer: distinct pivots and start positions,
-  marks at a contact-free tick), the probe's `uncertified`, `targetFails`, `unsolvable` and `undecided` (the hidden
-  schedule synchronizes by construction; at most 32,768 schedules), `trivial` (the start never synchronizes),
-  `unsolvable` (the hidden schedule synchronizes), `undecided` (work at most 807 against 4,000,000), `uncertified`
-  (a refutation over at most 15 binary variables has at most 65,535 entries), `overBudget` (at most 9 + 4 moves),
-  `noContrast` (above).
+  `joinBands`; the band-1 duplicate of the compilation). Guards with their argument, each asserted absent over the probe
+  test's drafts and the catalog: `walk` (at least 2 toggles), the probe's `invalidLevel` other than a synchronizing
+  probe start (the draft satisfies every rule of the initializer: tracks on the line, distinct start positions, so no
+  `startContact` (the initializer has no distinct-pivot rule), distinct marks at a contact-free tick, and the window and
+  horizon in range by the two `before`/`after` bounds of §Input schema), the probe's `uncertified`, `targetFails`,
+  `unsolvable` and `undecided` (the hidden schedule synchronizes by construction; at most 32,768 schedules), `trivial`
+  (the start never synchronizes), `unsolvable` (the hidden schedule synchronizes), `undecided` (work at most 2^16 − 1 =
+  65,535 nodes against 4,000,000; model 807), `uncertified` (a refutation over at most 15 binary variables has at most
+  32,768 entries, below 65,536), `overBudget` (at most 9 + 4 moves), `noContrast` (above).
 
 ## Requirements *(mandatory)*
 
@@ -688,7 +734,13 @@ the rejection counts.
   `TimeglassFixtures.plainJudge`) MUST be 1 at the stored target; the plain breadth-first depth
   `TimeglassSolverFixtures.plainNearestDepth` MUST equal the move count (reachability); and `PuzzleValidator.certify`
   with the `.goal` promise and depth = moves MUST agree (verdict `.valid`, one solved state, shortest = moves) on every
-  level.
+  level, with `FairnessBudget(minLength: 1, maxLength: moves, maxBranching: 32, nodeBudget: FairnessBudget.maxNodes)`
+  (32 = 4 · 8, the most toggles a level lists; 1,000,000 nodes against the model's at most 27,824 explored states).
+  `plainNearestDepth` runs on every level, band 5's levels of up to 2^15 = 32,768 schedules included (5 in the
+  model catalog), over `TimeglassFixtures.plainDepths`, which has no limit: the "at most 4,096 schedules" of its doc
+  comment describes its committed fixtures, not a bound. Its cost is at most 32,768 schedules · 15 toggles, about
+  491,520 dictionary probes per level, measured per band in research §Tuning; a band case nearing 30 s is split by
+  slot ranges, never trimmed or moved to another oracle.
 - **FR-R03G1903-007**: No two catalog levels MAY share a geometry key or the fingerprint of their level rebuilt with
   id "pt-key" and budget 40 (Q5).
 - **FR-R03G1903-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
@@ -723,11 +775,16 @@ Patterns: one letter per pendulum, `f` free, `l` locked. "T" is the synchronizin
 
 | Band | Name | Patterns | Loops | A | Overlap | Margin | T | Before | After | Walk | Moves | Slack | Most L | Space | Allowed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | first-swing | f | 2, 3 | 1–2 | — | 0–2 | 3–10 | 0 | 0 | 1–2 | 1–2 | 4 | 0 | 4–8 | hold, release |
+| 1 | first-swing | f | 2, 3 | 1–2 | 0 | 0–2 | 3–10 | 0 | 0 | 1–2 | 1–2 | 4 | 0 | 4–8 | hold, release |
 | 2 | held-neighbour | fl, lf | 3, 4 | 1–2 | 1–2 | 0–1 | 4–12 | 0 | 0 | 2–4 | 2–4 | 4 | 1 | 8–16 | + lock, dodge |
 | 3 | two-hands | ff | 3, 4 | 1–2 | 1–2 | 0–1 | 4–10 | 0–1 | 0–1 | 3–5 | 3–5 | 3 | 0 | 64–256 | + duet, window |
 | 4 | three-shadows | fff, ffl, flf, lff | 3, 4 | 2–3 | 1–2 | 0–1 | 4–10 | 0–1 | 0–1 | 4–7 | 4–7 | 3 | 2 | 8–4,096 | + trio, reach |
-| 5 | full-timeglass | fff, fffl, fflf, flff, lfff | 4, 5 | 2–3 | 1–2 | 0–1 | 5–9 | 0–1 | 0–1 | 6–9 | 6–9 | 2 | 2 | 256–32,768 | + quartet, cycle |
+| 5 | full-timeglass | fff, fffl, fflf, flff, lfff | 4, 5 | 2–3 | 1–2 | 0–1 | 5–9 | 0–1 | 0–1 | 6–9 | 6–9 | 2 | 2 | 16–32,768 | + quartet, cycle |
+
+Space counts drafts after the repair (band 4's 8 is "ffl" on loop 3 with a second pendulum locked, band 5's 16 "fff"
+on loop 4 with two locked); an accepted level also needs at least the band's lowest move count of free entries, so
+the model catalog's bands 4 and 5 hold 16 … 512 and 256 … 32,768 schedules. Band 1's overlap is 0 … 0 and never
+drawn (one pendulum; pendulum 0 draws the margin).
 
 Attempts: 2,000 per level in every band of the standard manifest (within the bound 1 … 10,000; the lead may change
 them after the `probe` check, never the ranges above). Margin (clarify): the worst generated slot needs 51 attempts
@@ -789,9 +846,18 @@ the rarest idea (13 levels); introduction before use is required, recurrence is 
   0x00000a0fb0d53eea), `bands` (5 entries), `authored` (10 recipes).
 - **Band:** `name` (1 … 32 characters), `count` (20), `authored` (2), `attempts` (1 … 10,000), `patterns` (non-empty,
   each 1 … 4 letters of f and l with at least one f), `loops` (non-empty, each 2 … 8), `amplitudes` within 1 … 4,
-  `overlap` within 0 … 2, `margin` within 0 … 4, `ticks` within 1 … 120 with its lower bound at least the largest
-  loop, `before` and `after` within 0 … 4, `mostLocked` within 0 … 3, `walk` (a range within 1 … 40), `moves` (a range
-  within 1 … 12, its upper bound at most walk.upper), `slack` (0 … 10), allowed ideas; the values are the table above.
+  `overlap` within 0 … 2, `margin` within 0 … 4, `ticks` within 1 … 120 with its lower bound at least the largest loop,
+  `before` within 0 … 4 with `before.upperBound ≤ ticks.lowerBound`, `after` within 0 … 4 with `ticks.upperBound +
+  after.upperBound ≤ 120`, `mostLocked` within 0 … 3, `walk` (a range within 1 … 40), `moves` (a range within 1 … 12,
+  its upper bound at most walk.upper), `slack` (0 … 10), allowed ideas; the values are the table above.
+- **Window bounds** (checklist; research D4): the two `before`/`after` narrowings give every draft a window first
+  tick T − before ≥ 0 and a horizon T + after ≤ 120, so with the other rules (research D4) the probe level's
+  `invalidLevel` is unreachable for every shape that passes the checks, not only for the standard ones. The five
+  standard shapes satisfy them (before.upperBound 0, 0, 1, 1, 1 against ticks.lowerBound 3, 4, 4, 4, 5;
+  ticks.upperBound + after.upperBound 10, 12, 11, 11, 10), and so do the test shapes of research D11. They are checks
+  only and draw nothing: the model, rerun with them at the checklist, keeps every band and the digest
+  1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b. Reachable refusals: before 0 … 4 with
+  ticks 3 … 9 → `before`; after 0 … 4 with ticks 4 … 118 → `after`.
 - **Manifest checks, in order** (each reason reachable): the id a lowercase slug of 1 … 64 (`manifest("id")`);
   5 shapes and 10 recipes (`manifest("shapes")`, `manifest("authored")`); per shape in band order the first field
   outside the bounds above (`shape(band:reason:)`: `name`, `patterns`, `loops`, `amplitudes`, `overlap`, `margin`,
@@ -893,10 +959,10 @@ Impossible states, each refused or never produced:
   (8 repair rounds), a geometry key 2 images, and the whole catalog about 1,120 attempts; the model compiles it in
   0.44 s. Estimated Swift times (model × 13, the Photon Orchard factor of R03-G18-03's clarify): the full compile
   about 6 s (band 5 about 4 s, band 3 about 1 s), the CI probe test (each band to 20 accepted: 56, 128, 539, 213 and
-  546 attempts) about 8 s (band 5 about 6 s), the
-  whole-catalog proof (solve, certificate re-check, plain count over at most 32,768 schedules, plain depth, `certify`
-  over at most 27,824 states) about 10 s, split per band. The implement runs measure the Swift compile per band
-  (research §Tuning) and split a band into per-slot cases only if one nears 30 s.
+  546 attempts) about 8 s (band 5 about 6 s), the whole-catalog proof (solve, certificate re-check, plain count
+  over at most 32,768 schedules, plain depth over the same at most 32,768 (about 491,520 probes per level),
+  `certify` over at most 27,824 states) about 10 s, split per band. The implement runs measure the Swift compile
+  per band (research §Tuning) and split a band into per-slot cases only if one nears 30 s.
 - The stored resource is decoded once and stays under 1 MB (estimate about 70 KB: the model's 100 canonical levels
   take 24,687 bytes, and Photon Orchard's resource of the same envelope takes 74,117 bytes; the generated file's byte
   count is recorded in the plan's Tuning).
@@ -954,8 +1020,9 @@ Impossible states, each refused or never produced:
   CI time budget (or the game moves to another CI group by the procedure above).
 - **SC-R03G1903-009**: The timeglasses the player sees are the ones the compiler drafted: for 100% of the probe
   test's drafts every bob's drafted position over ticks 0 … T equals the game's own run of the level, and for 100%
-  of accepted levels the hidden schedule still synchronizes at its drafted tick after the repair and the stored start
-  reaches it by the witness.
+  of accepted levels the hidden schedule still synchronizes after the repair, at its own synchronizing tick h (the
+  drafted tick T, or an earlier window tick at which every bob already stands on its mark: 5 of the model catalog's
+  90 generated levels), and the stored start reaches it by the witness.
 
 Evidence oracles (clarify; named here so the criteria stay outcomes): SC-R03G1903-002 by
 `PendulumTimeglassReplay.verifyCertificate`, `TimeglassSolverFixtures.plainCount` (every schedule judged by the plain
@@ -969,8 +1036,8 @@ SC-R03G1903-008 by `check_public_api.py` (VisualCore baseline unchanged), the R0
 `TimeglassFixtures.checkPin`, the seven-step ProjectM reference regression in two chunks, the host and simulator test
 runs, the CI job `round03-host-tests` group c and its local mirror at most 459 s (else the group-d move);
 SC-R03G1903-009 by `draftPositions` against `TimeglassFixtures.plainPositions` and `PendulumTimeglassRun.positions` of
-the probe level, `physicalJudge` of the hidden schedule after the repair and `PendulumTimeglassReplay.verify` of the
-witness.
+the probe level, `draftJudge` against `physicalJudge` of the probe level (Q2 step 7), `physicalJudge` of the hidden
+schedule after the repair and `PendulumTimeglassReplay.verify` of the witness.
 
 ### Model predictions (for the tests; the Swift values are the evidence)
 
@@ -999,13 +1066,15 @@ witness.
 - **Replay strategy:** the catalog is a pure function of the manifest and authored levels; its digest is pinned on 3
   platforms. Each level's witness replays through `PendulumTimeglassReplay`.
 - **Invalid input:** a bad manifest or authored level is refused with a typed error before any generation.
-- **UI behaviour:** none in this feature, so UX clarity, accessibility and GLSL3 portability do not arise here (no
-  view, no shader). R03-G19-04 and R03-G19-05 render levels and own the GLSL checks; later features show the
+- **UI behaviour:** none in this feature, so UX clarity, accessibility and GLSL3 portability do not arise here (no view,
+  no shader): this gate adds or changes no shader, GLSL, scene, view or accessibility element, and these checks are out
+  of scope here, not waived. R03-G19-04 and R03-G19-05 render levels and own the GLSL checks; later features show the
   catalog, teaching notes and progress and own their UX and accessibility checks.
 - **Limits:** 100 levels; at most 10,000 attempts per level; solver work budget 4,000,000 per solve; certificates at
-  most 65,536 entries; at most 8 repair rounds; 2 key images; levels within the ranges of R03-G19-01 (width 2 … 24,
-  1 … 4 pendulums, amplitudes 1 … 4, loop 2 … 8, horizon 1 … 120, budget 1 … 40); the model catalog uses widths up
-  to 23, amplitudes up to 3, loops up to 5, horizons up to 12 and budgets up to 11.
+  most 65,536 entries (at most 32,768 in the standard shapes; search nodes at most 65,535); at most 8 repair rounds; 2
+  key images; levels within the ranges of R03-G19-01 (width 2 … 24, 1 … 4 pendulums, amplitudes 1 … 4, loop 2 … 8,
+  horizon 1 … 120, budget 1 … 40); the model catalog uses widths up to 23, amplitudes up to 3, loops up to 5, horizons
+  up to 12 and budgets up to 11.
 
 ## Counterexamples (real cases the compiler must catch)
 
@@ -1047,7 +1116,9 @@ filler, repair, manifest check, competitor pick, idea gate, key, curriculum text
 The draft run helper (`draftPositions`, Q2) is not a second run: it is the run's own step over the same shared
 primitives (`ShuttleStep.stepped()`, `TimeglassSchedule.isHeld`, `BodyContact.first`), used where no level exists
 yet (the marks are its output), and the tests require it equal to `PendulumTimeglassRun.positions` of the probe level
-on every probe-test draft and every catalog level.
+on every probe-test draft and every catalog level. Nor is `draftJudge` a second judgement: it is the run's judgement
+order over those positions, used where the probe start synchronizes and no level exists, and required equal to
+`PendulumTimeglassRun.physicalJudge` wherever the probe level builds (Q2 step 7).
 
 ## Exit gates
 

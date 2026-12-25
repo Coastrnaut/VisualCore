@@ -232,8 +232,8 @@ public struct TimeglassBandShape: Sendable, Equatable {
     public let overlap: ClosedRange<Int>               // within 0 … 2
     public let margin: ClosedRange<Int>                // within 0 … 4
     public let ticks: ClosedRange<Int>                 // within 1 … 120, lowerBound ≥ the largest loop
-    public let before: ClosedRange<Int>                // within 0 … 4 (plan proposal: upperBound ≤ ticks.lowerBound)
-    public let after: ClosedRange<Int>                 // within 0 … 4 (plan proposal: ticks.upperBound + upper ≤ 120)
+    public let before: ClosedRange<Int>                // within 0 … 4 (spec: upperBound ≤ ticks.lowerBound)  
+    public let after: ClosedRange<Int>                 // within 0 … 4 (spec: ticks.upperBound + upper ≤ 120)  
     public let mostLocked: Int                         // 0 … 3 (the repair may lock up to this many in all)
     public let walk: ClosedRange<Int>                  // within 1 … 40
     public let moves: ClosedRange<Int>                 // within 1 … 12, upperBound ≤ walk.upperBound
@@ -318,8 +318,8 @@ lists, schedules as `TimeglassSchedule(holds:)` of typed `[[Int]]`) with explici
    `amplitudes`, `overlap`, `margin`, `ticks`, `before`, `after`, `mostLocked`, `walk`, `moves`, `slack`, `attempts`
    (`ideas` take any value). Each is a single-field test with no earlier test implying it, so a shape that is valid
    but for one field reports that field (for example a pattern "ll", loop 9, amplitudes 0 … 2, ticks 1 … 3 with loop
-   4, walk 0 … 3, moves 1 … 4 with walk 1 … 3; with the plan proposal of research D4 also before 0 … 4 with ticks 3 …
-   9 → `before`, after 0 … 4 with ticks 4 … 118 → `after`).
+   4, walk 0 … 3, moves 1 … 4 with walk 1 … 3; with the window bounds of spec §Input schema also before 0 … 4 with
+   ticks 3 … 9 → `before`, after 0 … 4 with ticks 4 … 118 → `after`).
 4. Per recipe (`recipe(index:reason:)`, `recipeProblem`):
    1. `start == hidden` → "start" (checked before the build, which would otherwise refuse it first with
       `startSolved`). Reachable: authored 1 with start "0|0".
