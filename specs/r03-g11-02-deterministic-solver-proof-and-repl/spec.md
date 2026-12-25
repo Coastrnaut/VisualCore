@@ -471,7 +471,8 @@ None of these holds (checked 2026-12-25: `SinewaveSculptorCore` holds the level,
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass; the simulator tests pass with the replay digest on both runtimes.
-- The API baseline is updated if a shared piece changes, and every R03-G11-01 pin is unchanged.
+- The API baseline carries the lifted `CheapestDialSearch` lines; Standing Wave Garden's suite, digest and probe lines
+  are unchanged after its adoption; every R03-G11-01 pin is unchanged.
 - The reference regression passes in two chunks, and the gate is sealed and recorded.
 
 ## Proposed files (not yet built)
