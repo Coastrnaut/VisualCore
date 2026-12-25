@@ -54,8 +54,8 @@ Canonical overrides:
 - **Reuse (owner ruling 2026-12-03).** One game-free step this compiler needs exists nowhere in the shared packages:
   the rest of a strict steepest descent from every index of a cyclic profile (nil where it teeters). The aimed repair
   (clarification 2) compares two settings' rest maps, and every later "rolling bead on a ring" game would copy it; it
-  is lifted beside `CyclicProfile.descent` as `CyclicProfile.rests` (clarify Q1). The bead placement, the repair rule and
-  the geometry key are game rules and stay in `SurfaceSonataCore`.
+  is lifted beside `CyclicProfile.descent` as `CyclicProfile.rests` (clarify Q1). The bead placement, the repair rule
+  and the geometry key are game rules and stay in `SurfaceSonataCore`.
 - **Procedural art acceptance:** this feature produces level data only. The screenshots captured from the GL renderer
   that prove the code-only art of these levels (iridescent standing-wave membranes under a dark ceiling, analytic
   oscillators, Fourier curve meshes, interference heightfields and emissive colour) belong to R03-G14-04 (scene
@@ -187,19 +187,19 @@ model of the committed rules (each unique, certified, with a contrast and a repl
     "separating index" helper (which rest separates two settings is the game's bead rule).
 - Q: How does the compiler call the shared repair, and which rejection reasons does it report? → A: As R03-G13-03
   does, with one Surface Sonata probe.
-  - **Probe:** the level "ss-key" at budget 60 whose start is the first one-turn neighbour of the target that does
-    not solve (turnable dials in control order, +1 before −1; the frequency dial skips a turn past 1 or 4; a refusal
-    other than `startSolved` is `invalidLevel`), solved from the target: `trivial` with a certificate and one solution
-    `settled`, with more `ambiguous(goal:solutions:)` (goal and solutions as domain indices of the solver's entries);
-    `trivial` without a certificate `uncertified`; `solved` `targetFails`; `unsolvable`; `undecided`. When every
-    one-turn neighbour solves, `ambiguous` with those neighbours as the solutions.
+  - **Probe (as amended at planning, research D3):** the target must solve (`targetFails` otherwise); then an exact
+    screen enumerates the turnable settings in the solver's entry order and returns the first solving setting other
+    than the target: none `settled`, one `ambiguous(goal:solutions:)` with it as the only solution (domain indices of
+    the solver's entries). The screen only steers the repair; acceptance rests on the solver's count and certificate.
+    The R03-G13-03 probe (a one-turn-neighbour level solved from the target) was the first choice and is rejected for
+    its cost: about 2.5 s per three-patch solve and about 57 band-5 attempts per level.
   - **Repair:** clarification 2, step 6 (shrink the first wide cradle the competitor leaves, else add a separating
     bead while the band allows; nil, so `ambiguous`, otherwise).
-  - **Reasons**, in the order they can arise: `twin`, `crowded`, then the repair's (`invalidLevel`, `uncertified`,
-    `targetFails`, `unsolvable`, `undecided`, `ambiguous`), `noCandidate`, `invalidLevel`, the shared acceptance
-    verdicts (`trivial` … `unverified`), `turnsMismatch`, `untaught`, `duplicate`. Every refusal of a manifest, band
-    or stored catalog is a `SonataCurriculumError` with reason code `r3-g14.curriculum` (cases `manifest`, `shape`,
-    `recipe`, `exhausted(band:level:rejections:)`, `schema`, `digest`, `resource`), as `GardenCurriculumError` does.
+  - **Reasons**, in the order they can arise: `twin`, `crowded`, then the repair's (`targetFails`, `ambiguous`),
+    `noCandidate`, `invalidLevel`, the shared acceptance verdicts (`trivial` … `unverified`), `turnsMismatch`,
+    `untaught`, `duplicate`. Every refusal of a manifest, band or stored catalog is a `SonataCurriculumError` with
+    reason code `r3-g14.curriculum` (cases `manifest`, `shape`, `recipe`, `exhausted(band:level:rejections:)`, `schema`,
+    `digest`, `resource`), as `GardenCurriculumError` does.
   - **Rejected:** a separate uniqueness count beside the solver (two counters could disagree); a probe solved from
     the level's own start (the start is drawn after the repair).
 - Q: How is the geometry key encoded? → A: `CanonicalJSON.leastFingerprint` over 2 images (identity and reflection)
@@ -216,9 +216,10 @@ model of the committed rules (each unique, certified, with a contrast and a repl
   `SurfaceSonataMembrane.dialID` and direction +1 or −1, the reason as the judgement's `canonicalText`), `idea` and
   `note` (absent when nil), `index`, `level` (the level's canonical JSON object), `moveCount`, `palette`, `repairs`,
   `solutionCount`, `target` (the setting as {frequencies, phases}), `tier`, `turns` (rows [dial id, direction]),
-  `variety`, `work` and `world`; document keys `digest`, `entries`, `id`, `rejections`, `schema` (1), `seed` (16
-  lowercase hex digits). The decoder refuses a level that `SurfaceSonataLevel` refuses, an unknown idea, a turn row
-  that does not name a turnable dial, a direction other than ±1, and a digest mismatch.
+  `variety`, `work` and `world`, and (added at planning, research D5) `slot` and `attempt`; document keys `digest`,
+  `entries`, `id`, `rejections`, `schema` (1), `seed` (16 lowercase hex digits). The decoder refuses a level that
+  `SurfaceSonataLevel` refuses, an unknown idea, a turn row that does not name a turnable dial, a direction other than
+  ±1, and a digest mismatch.
   - **Rejected:** storing the certificate (up to 110,592 entries per band-5 level; the tests recompute it); storing
     only the recipe (the app would have to solve at launch to show a hint).
 - Q: What are the 10 authored recipes? → A: These, found on the exact model by drawing with the band's generator and
