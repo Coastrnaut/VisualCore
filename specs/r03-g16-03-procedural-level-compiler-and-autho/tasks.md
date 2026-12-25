@@ -259,10 +259,10 @@
   `--name host-core-r3` passes with the pin; commit the resource, the `Package.swift` entry, the pin and the sources
   and tests of T-004 … T-024 together in one commit (A6), then push;
   record byte count (under 1 MB) and time in §Tuning. — Verified 2026-12-25: resource-write exit=0 (100 entries, 66,954 bytes, 1.38 s); host-core and host-core-r2 print the same digest 933083ea… (both exit 1 only on authoredSixCopies, fixed in the test: contract order untaught before duplicate); pinned; host-core-r3 caught a precedence slip; host-core-r4 exit=0
-- [ ] T-R03G1603-026 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
+- [X] T-R03G1603-026 (lead) `--name api` (no baseline change), `--name documented-api`, `--name round03-curricula`
   (`timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`; every earlier
   curriculum digest unchanged), `--name type-check-scan` (plan table's `swift build … --scratch-path .build-typecheck`
-  command; no new expression over 100 ms).
+  command; no new expression over 100 ms). — Verified 2026-12-25: api exit=0 (no baseline change); documented-api exit=0 (names); documented-decls exit=0 (check_public_api.py over ColorVaults: 218 public declarations, 0 undocumented; added because documented-api checks names, not ///); round03-curricula exit=0 (10 curriculum suites, every digest pin holds); type-check-scan exit=0, 0 expressions over 100 ms
 
 ## Phase 8: Platforms
 
