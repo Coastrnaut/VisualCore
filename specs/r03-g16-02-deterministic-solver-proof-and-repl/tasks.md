@@ -32,10 +32,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1602-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/ColorVaults` last
+- [X] T-R03G1602-001 Baseline (lead): record from `git log` that `Packages/ExperiencesRound03/ColorVaults` last
   changed at 20ecf83fc (R03-G16-01) and `Packages/VisualCore` at 16ecc21af (R03-G14-03 lifts, whose `baseline-host`
   ran on that tree). This feature changes no VisualCore file, so `baseline-host` is not rerun on an unchanged tree
-  unless the tree moves.
+  unless the tree moves. — Verified 2026-12-25: git log shows Packages/ExperiencesRound03/ColorVaults last changed at 20ecf83fc (R03-G16-01) and Packages/VisualCore at 16ecc21af (R03-G14-03 lifts, baseline-host ran on that tree); no VisualCore change in this feature
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
