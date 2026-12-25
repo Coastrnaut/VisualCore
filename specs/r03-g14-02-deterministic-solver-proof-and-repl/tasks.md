@@ -132,8 +132,8 @@
   their own in three parts (`script-tests-a/b/c`). — Verified 2026-12-25: reference-1 and reference-2 exit 0; script-tests-a, -b, -c exit 0 (each run alone)
 - [X] T-R03G1402-011 Docs: the Surface Sonata solver's lessons and commands in `docs/automatedtesting.md`, research
   §Tuning and the R03-G14 row of `README.md`; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-25: docs/automatedtesting.md R03-G14-02 entry and Last updated line, research Tuning, README R03-G14 row; docs exit 0
-- [ ] T-R03G1402-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G1402-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last (`--name catalog`), seal and record. — Verified 2026-12-25: converge round 1 found no gaps (nothing appended); catalog exit 0 last
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G14 is scheduled in the D1 → D3 campaign after the round lock.
