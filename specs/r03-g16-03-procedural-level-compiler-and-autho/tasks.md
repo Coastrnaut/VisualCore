@@ -62,7 +62,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1603-001 (lead) Baseline: `CV/Core` is unchanged since 8501d00bf; record `--name baseline` (plan table).
+- [X] T-R03G1603-001 (lead) Baseline: `CV/Core` is unchanged since 8501d00bf; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (ColorVaults/Core unchanged since 8501d00bf)
 - [ ] T-R03G1603-002 (lead) Resource bootstrap: `CV/Core/Resources/ColorVaultsCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1603-025 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1603-003 (lead) `R3/Package.swift`: `ColorVaultsCore` gains `resources:

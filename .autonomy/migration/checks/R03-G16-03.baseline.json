@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8501d00bf",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Core"
+  ],
+  "command": "git diff --exit-code --stat 8501d00bf -- Packages/ExperiencesRound03/ColorVaults/Core",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-25T20:32:37+00:00",
+  "gate": "R03-G16-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-03.baseline.log",
+  "log_sha256": "114356fbedbb678c864778bcb42def7463a6e78e2f95789b0ca79978733c0a18",
+  "name": "baseline",
+  "started": "2026-12-25T20:32:37+00:00",
+  "timed_out": false
+}
