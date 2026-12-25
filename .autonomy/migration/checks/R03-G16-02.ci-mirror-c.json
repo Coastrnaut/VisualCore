@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|PolarWaveglass|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+  "elapsed_seconds": 403.204,
+  "exit_code": 0,
+  "finished": "2026-12-25T19:07:14+00:00",
+  "gate": "R03-G16-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-02.ci-mirror-c.log",
+  "log_sha256": "b0114bfa7500c0eeec093dd7c801ad0701cb80afd874cf4cbd50338a7c2a6321",
+  "name": "ci-mirror-c",
+  "started": "2026-12-25T19:00:31+00:00",
+  "timed_out": false
+}
