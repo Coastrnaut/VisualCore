@@ -136,6 +136,18 @@
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G16 is scheduled in the D1 → D3 campaign after the round lock.
 
+## Analyze amendments
+
+- 2026-12-25 analyze round 1 (lead, owner delegation): every named signature was checked against the committed source
+  (`ColorVaultsCore` dependencies, CI group c's filter, `VaultSetting.shifts`, `ColorVaultsLevel.parents`, the field's
+  search functions, `ColorVaultsPlay.apply` as `mutating` returning `Result<Outcome, ActionRejected>`,
+  `ReasonCodedError`, the `r3-g16.` reason-code prefix, `PuzzleValidator.certify(_:rules:)`); no contradiction.
+  U1 — the model's predicted work counts and certificate sizes are stale assumptions to check at the first host run
+  (T-004); a difference is investigated in the model and the code before any value is pinned. U2 — the play outcomes
+  of actions 18 … 20 of the replay list (budget refusal, then an accepted undo and a solving commit) are checked at the
+  first host run (T-007). U3 — CI group c's filter and time are re-read before `ci-mirror-c` (T-009; 382 s after
+  R03-G15-03 moved Interference Orchard to group d). No blocker remains.
+
 ## Dependencies and parallel work
 
 001 → 002 (lead) → {003 → 004 (A); 005 → 006 → 007 (B)} → 008 … 012.
