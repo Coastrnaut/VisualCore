@@ -52,7 +52,8 @@
   `Packages/ExperiencesRound03/WavefrontWeaver/CoreTests/WavefrontWeaverSolverTests.swift`, with one internal
   `WeaveSolverFixtures` (the `sf-*` and counterexample levels; a plain enumeration `plainCount(_:)` over every
   placement of `domainSizes` counting the full vectors whose `state(_:values:)` exists with no source on a rock,
-  all cells distinct and `WeaverFixtures.plainJudge` equal to `woven`, on small levels — at most 65,536 placements; the independent breadth-first depth from `WeaverFixtures.plainDepths`) that the replay tests reuse:
+  all cells distinct and `WeaverFixtures.plainJudge` equal to `woven`, on small levels — at most 65,536 placements;
+  the independent breadth-first depth from `WeaverFixtures.plainDepths`) that the replay tests reuse:
   - `isBoard` accepts the start, the target and every state of `plainReachable` on fx-small, and refuses a wrong list
     length, a cell outside the lattice, a cell on a rock, two sources on one cell, phase −1 or 12, a moved anchored
     source and a turned locked phase;
