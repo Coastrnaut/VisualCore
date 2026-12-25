@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/SpectrumGarden"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SpectrumGarden",
+  "elapsed_seconds": 2.361,
+  "exit_code": 0,
+  "finished": "2026-12-25T12:56:29+00:00",
+  "gate": "R03-G13-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G13-02.documented-api.log",
+  "log_sha256": "16d78869c5a83beee29c9dd795357ff8a9ddd188f316d62da726b1b83fab28fa",
+  "name": "documented-api",
+  "started": "2026-12-25T12:56:27+00:00",
+  "timed_out": false
+}
