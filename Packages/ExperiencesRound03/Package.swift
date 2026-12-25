@@ -59,6 +59,9 @@ let package = Package(
         .library(name: "PolarWaveglassExperience", targets: ["PolarWaveglassExperience"]),
         // R03-G10-01: Standing Wave Garden's rule kernel (integrated at X-R03-G10).
         .library(name: "StandingWaveGardenCore", targets: ["StandingWaveGardenCore"]),
+        // R03-G10-04: Standing Wave Garden's scene compiler and its GL drawing.
+        .library(name: "StandingWaveGardenScene", targets: ["StandingWaveGardenScene"]),
+        .library(name: "StandingWaveGardenExperience", targets: ["StandingWaveGardenExperience"]),
         // R03-G11-01: Sinewave Sculptor's rule kernel (integrated at X-R03-G11).
         .library(name: "SinewaveSculptorCore", targets: ["SinewaveSculptorCore"]),
         // R03-G12-01: Neon Mosaic Route's rule kernel (integrated at X-R03-G12).
@@ -259,12 +262,33 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "StandingWaveGarden/CoreTests"),
+        // R03-G10-04: compiles a level and a setting into bounded, closed, code-generated meshes (pure).
+        .target(name: "StandingWaveGardenScene",
+                dependencies: ["StandingWaveGardenCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "StandingWaveGarden/Scene"),
         // R03-G10-04: the scene tests (the probe of the shared shapes first, then the scene compiler).
         .testTarget(name: "StandingWaveGardenSceneTests",
-                    dependencies: ["StandingWaveGardenCore",
+                    dependencies: ["StandingWaveGardenScene", "StandingWaveGardenCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore)],
                     path: "StandingWaveGarden/SceneTests"),
+        // R03-G10-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
+        .target(name: "StandingWaveGardenExperience",
+                dependencies: ["StandingWaveGardenScene", "StandingWaveGardenCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "StandingWaveGarden/Experience"),
+        .testTarget(name: "StandingWaveGardenExperienceTests",
+                    dependencies: ["StandingWaveGardenExperience", "StandingWaveGardenScene", "StandingWaveGardenCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "StandingWaveGarden/ExperienceTests"),
         // R03-G09-01: Polar Waveglass's pure rule kernel on the shared cyclic profile.
         .target(name: "PolarWaveglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

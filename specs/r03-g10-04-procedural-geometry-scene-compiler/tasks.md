@@ -50,8 +50,8 @@
   (SwiftPM refuses a target without sources).
 - U2: T-003 compares the adjustable dial mark with `Mesh.sphere`'s digest instead of a vertex formula.
 - I1: research D6 has no separate fixed-dial check; a moved fixed wall or mode fails its allowed-list check.
-- Assumptions to verify: S1 the strip's θ = 0 section vertex is p + (0, 0, −0.20) exactly (side = up × T normalised =
-  (0, 0, −1) for a path advancing in +x), checked by T-009 within 1e-12; S2 row 3's counts lie inside the shared
+- Assumptions to verify: S1 the strip's θ = 0 section vertex is p + (0, 0, +0.20) exactly (side = T × up normalised =
+  (0, 0, 1) for a path advancing in +x; sign corrected at implement from the strip source), checked by T-009 within 1e-12; S2 row 3's counts lie inside the shared
   clamps (strip sides 4 … 256, bevel 1 … 16, sphere and capsule ≥ 2).
 
 ## Phase 1: Setup
@@ -109,7 +109,7 @@
 - [X] T-R03G1004-007 (lead) API baseline: `docs/api/visualcore-public-api.txt` gains the `MinimumSpan` and
   `Mesh.dialMark` lines as the tool writes them; `--name api` (`python3 scripts/check_public_api.py`); the VisualCore
   README's VisualCoreScenes row names `MinimumSpan` and `Mesh.dialMark`. — Verified 2026-12-25: baseline +3 lines (MinimumSpan, widened, dialMark); run-check api exit 0; VisualCore README note
-- [ ] T-R03G1004-008 [P] (agent A) `Scene/StandingWaveGardenScene.swift`: `GardenPartKind` (frame, membrane, wall,
+- [X] T-R03G1004-008 [P] (agent A) `Scene/StandingWaveGardenScene.swift`: `GardenPartKind` (frame, membrane, wall,
   seeds, sockets, thorns), `GardenColorRole`, `GardenBedRecord` {bed, left, right, mode, amplitude, modeAdjustable},
   `GardenWallRecord` {wall, position, adjustable}, `GardenSeedRecord` {seed, position, place, height, lo, hi,
   inSocket}, `GardenThornRecord` {thorn, seed, lo, hi, low, high, snagged}, `GardenScenePart` {kind, index, role,
@@ -117,14 +117,14 @@
   2, 1), or the probe's corrected rows), `StandingWaveGardenSceneError` (`reasonCode` "r3-g10.scene"; cases `.tier`,
   `.setting(reason:)`, `.budget(tier:vertices:)`, `.mesh(part:reason:)`; conforms to `SceneBudgetFailure`) and
   `GardenSceneSnapshot` (digest computed on read, research D4, header "swg-scene 1", ending with the
-  "judgement <text>" line), exactly per the contract. Run with T-010.
+  "judgement <text>" line), exactly per the contract. Run with T-010. — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part,
 mark, bead, post and band counts.
 
-- [ ] T-R03G1004-009 [P] [US1] (agent B) Tests first in `SceneTests/StandingWaveGardenSceneTests.swift`:
+- [X] T-R03G1004-009 [P] [US1] (agent B) Tests first in `SceneTests/StandingWaveGardenSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes (`StandingWaveGardenCurriculum.load()`, entry `level.startSetting` and
     `target`, tiers 0 … 3); parts in the order frame, membranes 0 … B − 1, walls 0 … W − 1, seeds, sockets, thorns
     (only when the level has thorns) (SC-001);
@@ -146,44 +146,44 @@ mark, bead, post and band counts.
   - `recordsEqualTheField`: bed, wall, seed and thorn records and the judgement equal the readout, the setting and
     `judge` at start and target of every level (US4 AC3);
   - `oneStepChangesOnlyItsParts`: one move of one dial leaves the frame, the sockets, the thorns' mesh and every other
-    membrane and wall mesh equal (US1 AC3).
-- [ ] T-R03G1004-010 [US1] (agent A) `Scene/StandingWaveGardenSceneCompiler.swift` `compile` per research D2 … D4, D6
+    membrane and wall mesh equal (US1 AC3). — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
+- [X] T-R03G1004-010 [US1] (agent A) `Scene/StandingWaveGardenSceneCompiler.swift` `compile` per research D2 … D4, D6
   and the contract: validation order of D6; frame end posts, ground line and wall marks; membranes from `Mesh.strip`
   over `StandingWaveGardenField.profile` with mode marks from `Mesh.dialMark`; walls; seed beads and rises; socket
-  posts and thorn bands from `MinimumSpan.widened`; records from the field. Run `--name host-scene` with T-009.
+  posts and thorn bands from `MinimumSpan.widened`; records from the field. Run `--name host-scene` with T-009. — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G1004-011 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
+- [X] T-R03G1004-011 [P] [US2] (agent B) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` ≤
   `try FamilyBudget.round3(.waveMathematics, tier:)`; tier 3 strictly fewer vertices than tier 0 with the same parts,
   marks, beads, posts and bands and the same cell points; prints `PROBE tier3-ratio <max>`) (SC-002);
   `overBudgetStepsDown` (a budget just below the tier-0 count gives `detailTier` 1 with the same parts and records);
-  `tooSmallBudgetIsRefused` (100 vertices gives `.budget`, reason code "r3-g10.scene").
-- [ ] T-R03G1004-012 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  `tooSmallBudgetIsRefused` (100 vertices gives `.budget`, reason code "r3-g10.scene"). — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
+- [X] T-R03G1004-012 [US2] (agent A) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: StandingWaveGardenSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`,
-  `vertexCount` and `drawCalls`.
+  `vertexCount` and `drawCalls`. — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the hand-built edge levels validates closed.
 
-- [ ] T-R03G1004-013 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
+- [X] T-R03G1004-013 [P] [US3] (agent B) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
   `edgeLevelsAreClosed` with the fixtures of the header at start and every one-move setting on tiers 0 … 3 (smallest:
   6 parts; rules maximum: 13 parts within tier 3's budget; the seed on a wall and at a node with no rise; the negative
   seed snagged below the ground line; the lo = hi post of length 0.08 and band of length 0.06; the touching bands;
-  the `certifiedImpossible` level with judgement "impossible").
-- [ ] T-R03G1004-014 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
-  `SceneMeshBuild.closed` for every part.
+  the `certifiedImpossible` level with judgement "impossible"). — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
+- [X] T-R03G1004-014 [US3] (agent A) In the compiler: part names "<kind> <index>" in `.mesh(part:reason:)` through
+  `SceneMeshBuild.closed` for every part. — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G1004-015 [P] [US4] (agent B) Tests:
+- [X] T-R03G1004-015 [P] [US4] (agent B) Tests:
   - `digestsArePinned`: swg-001, swg-021, swg-041, swg-061, swg-081 at their target settings, tier 0; prints
     `PROBE scene-digest <id> <hex>`; constants "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerMove`: swg-061's stored `moves` applied with `StandingWaveGardenPuzzle.apply` give an
@@ -202,11 +202,11 @@ compile; refusals.
     with "r3-g10.scene" in the
     order of research D6 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the probe's largest curriculum scene,
-    tier 0 (SC-008; printed only).
-- [ ] T-R03G1004-016 [US4] (agent A) `GardenSceneCache` (research D7, with the 256-part cap), the digest (D4), bounds
-  via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G1004-017 (lead) Run `--name host-scene` twice (`host-scene`, `host-scene-a2`), pin the 5 digests, then
-  `--name host-scene-r2` with them.
+    tier 0 (SC-008; printed only). — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
+- [X] T-R03G1004-016 [US4] (agent A) `GardenSceneCache` (research D7, with the 256-part cap), the digest (D4), bounds
+  via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-25: run-checks host-scene, host-scene-a2, host-scene-r2 exit 0 (25 tests in 2 suites)
+- [X] T-R03G1004-017 (lead) Run `--name host-scene` twice (`host-scene`, `host-scene-a2`), pin the 5 digests, then
+  `--name host-scene-r2` with them. — Verified 2026-12-25: host-scene and host-scene-a2 digests equal; 5 pinned; host-scene-r2 exit 0
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 
