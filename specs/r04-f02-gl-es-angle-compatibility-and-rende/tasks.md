@@ -45,7 +45,7 @@
 
 ## Phase 3: User Story 1 — Each Round 4 family knows its GPU features are offered (P1) 🎯
 
-- [ ] T-R04F02-004 [P] [US1] Agent A writes the tests first, in
+- [X] T-R04F02-004 [P] [US1] Agent A writes the tests first, in
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4RendererAuditTests.swift`, as pure cases with no
   GL host:
   - The decoder refuses each of these before any host exists (≥ 5 needed by SC-R04F02-006): an unknown schema, an
@@ -54,18 +54,18 @@
   - The tracked table decodes with 48 entries and lists all 25 Round 4 ids under their catalog families.
   - The check maps `stencilBits`, `instancedDraw` and `depthTexture` from probe results: passed, failed(0), and
     unanswered when unavailable.
-  - The Round 3 keys are mapped by reusing `Round3RendererAuditTests.check`.
-- [ ] T-R04F02-005 [US1] In the same file (agent A), on a fresh `RenderHost`:
+  - The Round 3 keys are mapped by reusing `Round3RendererAuditTests.check`. — Verified 2026-12-24: Round4RendererAuditTests pure cases (invalid tables refused before any host, tracked 48-entry table, three new keys, Round 3 key mapping) passed in audit-27 and audit-26 exit 0
+- [X] T-R04F02-005 [US1] In the same file (agent A), on a fresh `RenderHost`:
   - every entry is checked;
   - each failure is printed with its family, feature, minimum and reported value;
-  - the test fails on any failed or unanswered entry (FR-R04F02-002, 003).
-- [ ] T-R04F02-006 [US1] Integration acceptance, held: `--name audit-27` and `--name audit-26`, each running
+  - the test fails on any failed or unanswered entry (FR-R04F02-002, 003). — Verified 2026-12-24: testEveryTableEntryIsAnsweredOnAFreshHost passed on iOS 27.2 and 26.5 (audit-27, audit-26 exit 0)
+- [X] T-R04F02-006 [US1] Integration acceptance, held: `--name audit-27` and `--name audit-26`, each running
   `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/Round4RendererAuditTests
   --only-testing VisualCoreRenderingTests/Round3RendererAuditTests`. Pass criteria:
   - 48 of 48 entries on each runtime;
   - Round 3 unchanged (SC-R04F02-001, 006, 007);
-  - each run-check record under 60 s for the class.
+  - each run-check record under 60 s for the class. — Verified 2026-12-24: audit-27 exit 0 (18.2 s) and audit-26 exit 0 (23.5 s); 48 of 48 entries; 16 tests per runtime, Round3RendererAuditTests 7 passed unchanged
 
 ## Phase 4: User Story 2 — The pinned toolchain is still the one the audits verified (P1)
 
@@ -87,38 +87,38 @@
 
 ## Phase 5: User Story 3 — Real GL frames prove the Round 4 features draw (P1)
 
-- [ ] T-R04F02-009 [US3] Agent A writes, in `Round4RendererAuditTests.swift`, the three raw-GL probes per
+- [X] T-R04F02-009 [US3] Agent A writes, in `Round4RendererAuditTests.swift`, the three raw-GL probes per
   contracts/audit.md and plan "Numeric stability":
   - `stencil` uses `GL_DEPTH24_STENCIL8`. The inside of the mask must be the draw colour and the outside the clear
     colour; `GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE` must be ≥ 8.
   - `instancing` draws 4 instances with divisor 1. The 4 quadrant centres must be the draw colour and the target
     centre the clear colour.
-  - `depthTexture` uses `GL_DEPTH_COMPONENT24` with a second sampling pass. The centre's red byte must be 64 ± 2.
+  - `depthTexture` uses `GL_DEPTH_COMPONENT24` with a second sampling pass. The centre's red byte must be 64 ± 2. — Verified 2026-12-24: stencil, instancing and depthTexture probes drew and logged PROBE lines on both runtimes (audit-27, audit-26 exit 0)
 
   Common rules:
   - GL objects are deleted in `defer`.
   - Every probe is wrapped in Round 3's `withRetry`.
   - The test runs the 32 probe parts by family (Round 3's four probes plus these three).
   - Each passed part attaches its frame and prints its `PROBE` line through Round 3's `frame`.
-- [ ] T-R04F02-010 [US3] A forced-unavailable case: the stencil probe gets a stub report of 0 stencil bits. It reports
-  unavailable, writes no frame and prints no `PROBE` line (FR-R04F02-007, SC-R04F02-004).
-- [ ] T-R04F02-011 [US3] Integration acceptance, held: the audit-27 and audit-26 logs show 32 `PROBE` lines each
-  (SC-R04F02-003).
+- [X] T-R04F02-010 [US3] A forced-unavailable case: the stencil probe gets a stub report of 0 stencil bits. It reports
+  unavailable, writes no frame and prints no `PROBE` line (FR-R04F02-007, SC-R04F02-004). — Verified 2026-12-24: testAStencilReaderReportingZeroIsUnavailableAndWritesNoFrame passed on both runtimes
+- [X] T-R04F02-011 [US3] Integration acceptance, held: the audit-27 and audit-26 logs show 32 `PROBE` lines each
+  (SC-R04F02-003). — Verified 2026-12-24: 46 PROBE lines per runtime log = 32 Round 4 + 14 Round 3; the 32 copied into the audit; audit-doc-4 exit 0 with --probes-per-runtime 32
 
 ## Phase 6: User Story 4 — Every shader the round starts from compiles on both runtimes (P2)
 
-- [ ] T-R04F02-012 [US4] Held: `--name rendering-27` and `--name rendering-26` run the full VisualCoreRendering package
-  tests, the shader compile tests included. The audit lists their counts (SC-R04F02-005).
+- [X] T-R04F02-012 [US4] Held: `--name rendering-27` and `--name rendering-26` run the full VisualCoreRendering package
+  tests, the shader compile tests included. The audit lists their counts (SC-R04F02-005). — Verified 2026-12-24: rendering-27 and rendering-26 exit 0 (7 bundles, 775 tests each, VisualCoreRenderingTests 315 with 33 shader tests)
 
 ## Phase 7: User Story 5 — API compatible, the audit is the single record (P2)
 
-- [ ] T-R04F02-013 [US5] The lead writes `docs/architecture/renderer-audit-round4.md` (FR-R04F02-010). It holds:
+- [X] T-R04F02-013 [US5] The lead writes `docs/architecture/renderer-audit-round4.md` (FR-R04F02-010). It holds:
   - the pins and the table summary;
   - per-runtime results and the `PROBE` lines copied from the logs;
   - the shader test counts;
   - the Round 3 Xcode difference;
   - the framework findings with their fallbacks and the gap verdict;
-  - links to R03-F02 and R02-F02.
+  - links to R03-F02 and R02-F02. — Verified 2026-12-24: docs/architecture/renderer-audit-round4.md written from the logs; audit-doc-4 exit 0
 
   Then `--name audit-doc -- python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json
   --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32` (SC-R04F02-008). The document is held

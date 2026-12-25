@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/Round4RendererAuditTests",
+    "--only-testing",
+    "VisualCoreRenderingTests/Round3RendererAuditTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/Round4RendererAuditTests --only-testing VisualCoreRenderingTests/Round3RendererAuditTests",
+  "elapsed_seconds": 18.198,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:42:38+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.audit-27.log",
+  "log_sha256": "484bcb493879eabf25cbf26692289badf19c75c7d972d3983d21d386ba346610",
+  "name": "audit-27",
+  "started": "2026-12-25T03:42:19+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_renderer_pins.py",
+    "--pins",
+    "docs/architecture/renderer-pins-round4.json",
+    "--audit",
+    "docs/architecture/renderer-audit-round4.md",
+    "--probes-per-runtime",
+    "32"
+  ],
+  "command": "python3 scripts/check_renderer_pins.py --pins docs/architecture/renderer-pins-round4.json --audit docs/architecture/renderer-audit-round4.md --probes-per-runtime 32",
+  "elapsed_seconds": 0.284,
+  "exit_code": 0,
+  "finished": "2026-12-25T03:47:10+00:00",
+  "gate": "R04-F02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F02.audit-doc-2.log",
+  "log_sha256": "9dbc66281cc763a39e6bd0de2a903adcde51a08fd94e334dc1a5ff08be23a6a2",
+  "name": "audit-doc-2",
+  "started": "2026-12-25T03:47:10+00:00",
+  "timed_out": false
+}
