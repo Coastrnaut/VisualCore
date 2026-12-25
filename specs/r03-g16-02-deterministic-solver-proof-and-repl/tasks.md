@@ -39,14 +39,14 @@
 
 ## Phase 2: Foundational — the board rule (blocks every story)
 
-- [ ] T-R03G1602-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPuzzle.swift`
+- [X] T-R03G1602-002 Add `isBoard(_:)` to `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsPuzzle.swift`
   (lead), additively in an extension, per clarify Q4 and research S3: true exactly when `state.shifts.count` equals
   `level.parents.count`, every shift lies in 0 … 11, `state.shifts[0]` is 0 and every pinned gate holds its level
-  shift. The puzzle body, the field and every R03-G16-01 pin stay unchanged (FR-R03G1602-007).
+  shift. The puzzle body, the field and every R03-G16-01 pin stay unchanged (FR-R03G1602-007). — Verified 2026-12-25: isBoard tests in ColorVaultsSolverTests pass, 110 of 110 (host-core-r3, exit=0)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, pruning and budget (P1) 🎯
 
-- [ ] T-R03G1602-003 [P] [US1] [US2] Write the tests first (agent A) in
+- [X] T-R03G1602-003 [P] [US1] [US2] Write the tests first (agent A) in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsSolverTests.swift`, with one internal
   `VaultSolverFixtures` (the `sf-*` and model levels; a brute force `brute(_:start:)` over every setting of the
   turnable gates via `VaultFixtures.allSettings`, judged with `physicalJudge == .solved` only and costed by Σ ring
@@ -69,8 +69,8 @@
     the default; `cx-still` from shift 2 gives `trivial` with 0 turns and no contrast;
   - at least 4 refusals carry `r3-g16.solver` (FR-011): budget 0, budget 100,000,001, a start with a wrong shift count
     and a start with a moved pinned gate (budget checked first when both are wrong);
-  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`.
-- [ ] T-R03G1602-004 [US1] [US2] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsSolver.swift` (agent
+  - `contradictsFlag` is false for every solved witness of a level not flagged `certifiedImpossible`. — Verified 2026-12-25: 23 solver tests pass with the model's values, no re-pin (host-core exit=1 only on the unpinned digest; host-core-r3 exit=0, 110 tests)
+- [X] T-R03G1602-004 [US1] [US2] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsSolver.swift` (agent
   A) per the contract and research S1, S2, S4, S6 over `CheapestDialSearch` and `PuzzleContrast`:
   - one entry per gate of `ColorVaultsField.variables(level)`: size 12, `wraps` true; start index = the gate's shift
     on the start board;
@@ -81,11 +81,11 @@
     search maps to `.undecided(work: 0)`;
   - `VaultWitness` and `VaultContrast` with public memberwise initializers (contract). Evidence: `--name host-core --
     swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCoreTests`; the R03-G16-01 pins hold in
-    the same run.
+    the same run. — Verified 2026-12-25: installed from agent A's draft, compiles and passes (host-core-r3, exit=0)
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G1602-005 [P] [US3] [US4] Write the tests first (agent B) in
+- [X] T-R03G1602-005 [P] [US3] [US4] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsReplayTests.swift`, using `VaultSolverFixtures` and
   `VaultFixtures` (no own brute force or turn builder):
   - every certificate of the small levels (and of `cx-clash`) is accepted by `verifyCertificate`, which returns the
@@ -98,16 +98,16 @@
     on fx-small the contrast is g2 +1 with `unmatched:2::`; on `cx-still` g1 −1 with `unmatched::1:`; on `quad` g1 +1
     with `unmatched:2::`;
   - `verify` is true for every witness within budget, and false for a dropped turn, a target off by one shift step, a
-    witness needing more turns than the budget (`deep`) and a `certifiedImpossible` level (`cx-flag`) (FR-009).
-- [ ] T-R03G1602-006 [US3] [US4] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsReplay.swift` (agent
+    witness needing more turns than the budget (`deep`) and a `certifiedImpossible` level (`cx-flag`) (FR-009). — Verified 2026-12-25: 19 replay tests pass, three tampered certificate kinds refused (host-core-r3, exit=0)
+- [X] T-R03G1602-006 [US3] [US4] Write `Packages/ExperiencesRound03/ColorVaults/Core/ColorVaultsReplay.swift` (agent
   B) per the contract and research S5: `actions(for:in:)` (ticks 1 … n, commit n + 1; `turn(gate: gateID(level,
   control:), …)`), `verify` (board, puzzle replay, ring distance sum and play replay), and `verifyCertificate` through
   `RefutationChecker.verify` with `ColorVaultsField.violates` per named constraint on the prefix and the full
-  `firstViolation`, never the solver. Evidence: `--name host-core-r2`.
+  `firstViolation`, never the solver. Evidence: `--name host-core-r2`. — Verified 2026-12-25: installed from agent B's draft, compiles and passes (host-core-r3, exit=0)
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G1602-007 [US5] Add the replay-digest and pipeline tests to `ColorVaultsReplayTests.swift` (agent B), and
+- [X] T-R03G1602-007 [US5] Add the replay-digest and pipeline tests to `ColorVaultsReplayTests.swift` (agent B), and
   `digest` and `pipelineParts` to `ColorVaultsReplay.swift`:
   - the digest of the plan's 21-action list on `r03-g16-fx-small` is pinned by the RECORD rule, and each action's
     accept or refusal kind equals the plan's table (FR-010);
@@ -115,7 +115,7 @@
   - the digest equals `FingerprintChain.digest(_:)` of the fingerprints collected by hand;
   - `PuzzleValidator.certify`, given the start and the witness turns, reports `valid` with shortest equal to the move
     count on every small unique level, at least 5 (SC-007);
-  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`.
+  - `pipelineParts` gives (turns, move count, work) (FR-012). Evidence: `--name host-core-r3`. — Verified 2026-12-25: digest 2f71f3ff…c889 printed alike by host-core and host-core-r2, pinned, host-core-r3 exit=0
 
 ## Phase 6: Platforms, CI, regression and close
 

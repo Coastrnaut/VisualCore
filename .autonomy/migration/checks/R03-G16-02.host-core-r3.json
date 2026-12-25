@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCoreTests",
+  "elapsed_seconds": 10.461,
+  "exit_code": 0,
+  "finished": "2026-12-25T18:59:31+00:00",
+  "gate": "R03-G16-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-02.host-core-r3.log",
+  "log_sha256": "82f53ebd8666c92d08b66391b569356bf168c7d7eac07f39b40c0f1666c3117d",
+  "name": "host-core-r3",
+  "started": "2026-12-25T18:59:21+00:00",
+  "timed_out": false
+}
