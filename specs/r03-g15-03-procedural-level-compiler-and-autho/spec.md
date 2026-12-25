@@ -172,6 +172,85 @@ judgement of lit, dark and scorched spots is the whole win rule, and this featur
   - **Rejected:** a shared "classify a cell" or "separating cell" helper (which cell separates two settings, and its
     growth flag, are game rules).
 
+### Session 2026-12-25 (clarify; decisions recorded autonomously)
+
+Five questions, each answered with the recommended option under the owner's standing delegation. The facts were read
+from the committed code at commit a3fbc7c91: `CurriculumRepair.repaired(_:maxRounds:probe:repair:)` with
+`CurriculumProbe.settled` and `.ambiguous(goal:solutions:)`; `CurriculumRejection(reason:)` with a free reason string;
+`CurriculumDraw.start(target:sizes:halfWidths:moves:tries:random:distance:solves:)` (each index shifted and taken
+modulo its size) and `competitor(goal:solutions:)`; `CurriculumBandFiller.fillOne` (R03-G14-03);
+`InterferenceOrchardField.table`, `intensities`, `contribution`, `physicalJudge`, `dialID` ("a<k>" and "p<k>") and
+`OrchardSetting.line` ("a0=1,p0=3;a1=…"); `CyclicProfile.weightedSum(table:weights:indices:)` and
+`GridPoint.manhattanDistance(to:)`.
+
+- Q: Must any shared piece be lifted into VisualCore? → A: No.
+  - Every game-free step is committed: the repair loop, the probe answer, the free rejection reason (so `silent`,
+    `dark` and `crowded` need no shared change), the start draw, the competitor pick, the band filler with `fillOne`,
+    the acceptance verdict, the idea gate, the least fingerprint and the catalog envelope. A free cell's intensity
+    (the field reads only spots) is computed as the field does: `CyclicProfile.weightedSum` over
+    `InterferenceOrchardField.table` with the powers and the indices (k · d + 2 · phase) mod 24, d by
+    `GridPoint.manhattanDistance`; the tests pin equality with `InterferenceOrchardField.intensities` on built levels.
+  - The API baseline does not change (SC-R03G1503-008).
+  - **Rejected:** a shared "intensity at any cell" helper (it is one call of the shared weighted sum; the cell walk is
+    the game's); a shared spot-separation helper (which cell separates two settings, and its flag, are game rules).
+- Q: How does the compiler draw a candidate, call the shared repair, and which rejection reasons does it report? →
+  A: As R03-G14-03 does, with one Interference Orchard screen.
+  - **Draw order** (every value from the given `SeededRandom` through `int(_:)`): width, height (`int(side)`), P
+    (`int(emitters)`); the emitter cells as a Fisher–Yates prefix of the grid's cells in row order (position i swapped
+    with `int(i … cells − 1)`); k (`int(waveNumbers)`); per emitter in order its target power `int(1 … 3)` then its
+    target phase `int(0 … 11)`; T as the distinct positive free-cell intensities ascending, `[int(0 … count − 1)]`
+    (none: `dark`); S likewise among the distinct free-cell intensities at least T; the first spot from the lit free
+    cells in row order, `[int(…)]`; each further spot from the remaining lit cells and, where the band allows, dark
+    cells, in row order, `[int(…)]` (too few: `crowded`); the spots are then stored in row order. The repair offset is
+    drawn `int(0 … free cells − 1)` once per candidate after the draft; n `int(moves)` after the repair.
+  - **Probe:** the target must solve (`targetFails` otherwise; read as R03-G14-03 does: the level built at the target is
+    refused with `startSolved` exactly when `physicalJudge` solves it; any other refusal is `invalidLevel`); then an
+    exact screen enumerates the turnable settings in the solver's entry order (the first turnable emitter's power
+    outermost, the last one's phase innermost; power 0 … 3, phase 0 … 11 ascending), judged on per-emitter intensity
+    tables at the spots plus the pinned sum, with an exit at the first failing spot. The first solving setting other
+    than the target, or none: `settled`; one: `ambiguous(goal:solutions:)` with it as the only solution (domain
+    indices [power, phase] per turnable emitter). The screen only steers the repair; acceptance rests on the solver's
+    count and certificate.
+  - **Repair:** clarification 2, step 5 (the first allowed free cell from the offset whose class differs under the
+    competitor becomes a spot, growth on a lit cell and dormant on a dark one; the band's largest spot count or no
+    such cell: nil, so `ambiguous`).
+  - **Reasons**, in the order they can arise: `silent`, `dark`, `crowded`, then the repair's (`targetFails`,
+    `ambiguous`), `noCandidate`, `invalidLevel`, the shared acceptance verdicts (`trivial`, `unsolvable`, `undecided`,
+    `uncertified`, `outOfBand`, `overBudget`, `noContrast`, `unverified`), `turnsMismatch`, `untaught`, `duplicate`.
+    Every refusal of a manifest, band or stored catalog is an `OrchardCurriculumError` with reason code
+    `r3-g15.curriculum` (cases `manifest`, `shape`, `recipe`, `exhausted(band:level:rejections:)`, `schema`,
+    `digest`, `resource`), as `SonataCurriculumError` does.
+  - **Rejected:** a separate uniqueness count beside the solver (two counters could disagree); a probe solved from the
+    level's own start (the start is drawn after the repair).
+- Q: How is the geometry key encoded? → A: `CanonicalJSON.leastFingerprint` over 8 texts, one per rotation and
+  reflection (x, y) → (±x, ±y) and (±y, ±x) of every emitter and spot cell, each image translated so that the least x
+  and the least y over its emitters and spots are 0, of the object `{"emitters": [[pinned 0 or 1, target power,
+  target phase, x, y], …] sorted, "spots": [[x, y, growth 0 or 1], …] sorted, "thresholds": [T, S], "wave": k}`.
+  - Sorting removes the emitter order; the grid size, id, budget, slack, start, idea and note are not keyed. Two
+    levels with equal keys are duplicates whatever their grids, starts and budgets (counterexample 2 has equal keys).
+    The duplicate check also compares the fingerprint of the level rebuilt with id "io-key" and budget 60, as
+    R03-G14-03 does.
+  - **Rejected:** a key over the grid size (a shifted copy in a larger grid would pass); a key over the start setting
+    (two starts of one orchard would count as different levels).
+- Q: Which fields does a stored entry hold? → A: The R03-G14-03 layout with Interference Orchard names: `attempt`,
+  `authored`, `band`, `contrast` ({reason, turn}: the turn as the row [dial id, direction] with the dial id of
+  `InterferenceOrchardField.dialID` and direction +1 or −1, the reason as the judgement's `canonicalText`), `idea` and
+  `note` (absent when nil), `index`, `level` (the level's canonical JSON object), `moveCount`, `palette`, `repairs`,
+  `slot`, `solutionCount`, `target` (the setting as {phases, powers}), `tier`, `turns` (rows [dial id, direction]),
+  `variety`, `work` and `world`; document keys `digest`, `entries`, `id`, `rejections`, `schema` (1), `seed` (16
+  lowercase hex digits). The decoder refuses a level that `InterferenceOrchardLevel` refuses, an unknown idea, a turn
+  row that does not name a turnable dial, a direction other than ±1, and a digest mismatch.
+  - **Rejected:** storing the certificate (up to 110,592 entries per band-5 level; the tests recompute it); storing
+    only the recipe (the app would have to solve at launch to show a hint).
+- Q: How are the 10 authored recipes checked? → A: Each recipe is rebuilt as a level and runs the candidate checks
+  with 0 repair rounds (so a second solving setting is `ambiguous`), moves 1 … 27 and its own slack, then the idea
+  and duplicate checks; a failure refuses compilation with `recipe(index:reason:)`; recipes are never checked against
+  the band shape. The tests require the table's moves, a single solution, the listed contrast turn and judgement, and
+  ideas within the band's.
+  - **Rejected:** checking authored levels against the band shape (the 10 recipes were drawn with their bands'
+    generators and fit them, but an author may later write a teaching level outside a generated shape, as R03-G14-03
+    allows); skipping a failing recipe.
+
 ### Authored recipes (proposal; found on the exact model)
 
 Found by drawing with the band's generator from the manifest seed and keeping the first accepted level that teaches
