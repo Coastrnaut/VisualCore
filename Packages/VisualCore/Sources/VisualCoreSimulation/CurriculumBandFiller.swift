@@ -3,6 +3,9 @@
 // position of a band gets a level seed from its global index, each attempt a generator from the level seed and the
 // attempt number, and the first accepted candidate ends the attempts. Rejections are tallied per level and summed per
 // band; accepted keys and fingerprints join the seen set; the band's candidates are sorted by (order, fingerprint).
+// Feature R03-G14-03 T-R03G1403-007 (FR-R03G1403-012; research D5) exposes one position of that loop as `fillOne`,
+// returning the accepted candidate with its attempt index and its own counts, and `fill` now calls it per position
+// with unchanged results, errors, counts and order.
 //
 // The caller's closure holds every game type, so the loop knows nothing of levels, witnesses or rules.
 
@@ -39,8 +42,9 @@ public struct CurriculumRejection: Error, Sendable, Equatable {
 
 /// A refusal of ``CurriculumBandFiller/fill(band:perBand:authored:attempts:seed:seen:candidate:)``.
 public enum CurriculumFillError: Error, Sendable, Equatable {
-    /// An input outside its range, named by its parameter: "band" (below 0), "perBand" (below 1) or "authored"
-    /// (outside 0 … perBand). Raised before any seed is derived or any candidate requested.
+    /// An input outside its range, named by its parameter: "band" (below 0), "perBand" (below 1), "authored"
+    /// (outside 0 … perBand, `fill`) or "position" (outside 0 ..< perBand, `fillOne`). Raised before any seed is
+    /// derived or any candidate requested.
     case shape(String)
     /// The generated level at global index `level` of band `band` had no accepted attempt; `rejections` are that
     /// level's counts by reason (empty when the attempt count is 0 or below).
@@ -66,6 +70,16 @@ public struct CurriculumBandFill<Value: Sendable>: Sendable {
     public let seen: Set<String>
 }
 
+/// One generated position of a band: its first accepted candidate, that attempt's index and the counts before it.
+public struct CurriculumSlotFill<Value: Sendable>: Sendable {
+    /// The first accepted candidate of the position, as the caller's closure returned it.
+    public let candidate: CurriculumCandidate<Value>
+    /// The 0-based index of the accepted attempt, in 0 ..< attempts; equals the sum of ``rejections``.
+    public let attempt: Int
+    /// The rejection counts by reason of the attempts before the accepted one (empty when attempt 0 was accepted).
+    public let rejections: [String: Int]
+}
+
 /// The shared band-filling loop of a seeded procedural curriculum (game-free; research D1).
 public enum CurriculumBandFiller {
     /// Fills the generated positions `authored ..< perBand` of band `band` (global index band · perBand + position):
@@ -74,7 +88,8 @@ public enum CurriculumBandFiller {
     ///
     /// Each level's rejection reasons are counted and added to the band's tally; an accepted candidate's key, then its
     /// fingerprint, join the seen set before the next position's closure calls, which receive the set as it stands.
-    /// The candidates are returned sorted ascending by (order, fingerprint).
+    /// The candidates are returned sorted ascending by (order, fingerprint). Each position is filled by
+    /// ``fillOne(band:perBand:position:attempts:seed:seen:candidate:)`` (R03-G14-03).
     ///
     /// Deterministic: the result depends only on the arguments and the closure's answers; the closure is called for
     /// positions in ascending order, attempts in ascending order. Cost: at most
@@ -102,31 +117,63 @@ public enum CurriculumBandFiller {
         var totals: [String: Int] = [:]
         var generated: [CurriculumCandidate<Value>] = []
         for position in authored..<perBand {
-            let index: Int = band * perBand + position
-            var counts: [String: Int] = [:]
-            let levelSeed: UInt64 = SeedDerivation.derive(seed, index: UInt64(index))
-            var found: CurriculumCandidate<Value>? = nil
-            for attempt in 0..<max(0, attempts) {
-                var random: SeededRandom = SeededRandom(seed: SeedDerivation.derive(levelSeed,
-                                                                                    index: UInt64(attempt)))
-                switch candidate(&random, seenSoFar) {
-                case .success(let accepted):
-                    found = accepted
-                case .failure(let rejection):
-                    counts[rejection.reason, default: 0] += 1
-                }
-                if found != nil { break }
-            }
-            for (reason, count) in counts { totals[reason, default: 0] += count }
-            guard let accepted = found else { throw .exhausted(band: band, level: index, rejections: counts) }
-            seenSoFar.insert(accepted.key)
-            seenSoFar.insert(accepted.fingerprint)
-            generated.append(accepted)
+            // The guards above keep band, perBand and position in range, so fillOne can only throw `exhausted`,
+            // with this level's global index and own counts; the totals are discarded with the throw, as before.
+            let slot: CurriculumSlotFill<Value> = try fillOne(band: band, perBand: perBand, position: position,
+                                                              attempts: attempts, seed: seed, seen: seenSoFar,
+                                                              candidate: candidate)
+            for (reason, count) in slot.rejections { totals[reason, default: 0] += count }
+            seenSoFar.insert(slot.candidate.key)
+            seenSoFar.insert(slot.candidate.fingerprint)
+            generated.append(slot.candidate)
         }
         generated.sort { (a: CurriculumCandidate<Value>, b: CurriculumCandidate<Value>) -> Bool in
             a.order != b.order ? a.order < b.order : a.fingerprint < b.fingerprint
         }
         return CurriculumBandFill(generated: generated, rejections: totals, seen: seenSoFar)
+    }
+
+    /// Fills the single generated position `position` of band `band` exactly as
+    /// ``fill(band:perBand:authored:attempts:seed:seen:candidate:)`` fills it: global index band · perBand + position,
+    /// level seed `SeedDerivation.derive(seed, index:)`, attempt k with `SeededRandom(seed: derive(levelSeed,
+    /// index: k))` for k in 0 ..< max(0, attempts); the first accepted candidate ends the attempts.
+    ///
+    /// Every attempt's closure call receives `seen` unchanged; nothing is inserted here (the caller adds the accepted
+    /// key and fingerprint). Deterministic: the result depends only on the arguments and the closure's answers;
+    /// attempts run in ascending order. Cost: at most max(0, attempts) closure calls plus O(r) for r distinct reasons.
+    /// - Parameters:
+    ///   - band: The band index, ≥ 0.
+    ///   - perBand: The levels per band, ≥ 1.
+    ///   - position: The position within the band, 0 ..< perBand.
+    ///   - attempts: The attempts for this level; 0 or below exhausts it at once with empty counts.
+    ///   - seed: The curriculum (manifest) seed.
+    ///   - seen: The keys and fingerprints already used, passed to every closure call.
+    ///   - candidate: Draws one candidate from `random` given `seen`; a rejection names its reason.
+    /// - Returns: The accepted candidate, its attempt index and the counts by reason of the attempts before it.
+    /// - Throws: ``CurriculumFillError/shape(_:)`` "band", "perBand" or "position", checked in that order before any
+    ///   work; ``CurriculumFillError/exhausted(band:level:rejections:)`` with the global index and this level's counts
+    ///   when no attempt is accepted.
+    public static func fillOne<Value: Sendable>(
+        band: Int, perBand: Int, position: Int, attempts: Int, seed: UInt64, seen: Set<String>,
+        candidate: (_ random: inout SeededRandom, _ seen: Set<String>) -> Result<CurriculumCandidate<Value>,
+                                                                                 CurriculumRejection>
+    ) throws(CurriculumFillError) -> CurriculumSlotFill<Value> {
+        guard band >= 0 else { throw .shape("band") }
+        guard perBand >= 1 else { throw .shape("perBand") }
+        guard position >= 0 && position < perBand else { throw .shape("position") }
+        let index: Int = band * perBand + position
+        var counts: [String: Int] = [:]
+        let levelSeed: UInt64 = SeedDerivation.derive(seed, index: UInt64(index))
+        for attempt in 0..<max(0, attempts) {
+            var random: SeededRandom = SeededRandom(seed: SeedDerivation.derive(levelSeed, index: UInt64(attempt)))
+            switch candidate(&random, seen) {
+            case .success(let accepted):
+                return CurriculumSlotFill(candidate: accepted, attempt: attempt, rejections: counts)
+            case .failure(let rejection):
+                counts[rejection.reason, default: 0] += 1
+            }
+        }
+        throw .exhausted(band: band, level: index, rejections: counts)
     }
 }
 
@@ -153,6 +200,33 @@ extension CurriculumBandFiller {
         do throws(CurriculumFillError) {
             return try fill(band: band, perBand: perBand, authored: authored, attempts: attempts, seed: seed,
                             seen: seen, candidate: candidate)
+        } catch {
+            switch error {
+            case .exhausted(let failedBand, let level, let rejections):
+                throw Failure.exhausted(band: failedBand, level: level, rejections: rejections)
+            case .shape(let reason):
+                throw Failure.shape(band: band, reason: reason)
+            }
+        }
+    }
+}
+
+extension CurriculumBandFiller {
+    /// ``fillOne(band:perBand:position:attempts:seed:seen:candidate:)`` with its failure carried as `Failure`, mapped
+    /// as the mapped ``fill(band:perBand:authored:attempts:seed:seen:as:candidate:)`` maps it:
+    /// ``CurriculumFillError/exhausted(band:level:rejections:)`` as `Failure.exhausted` with the same values and
+    /// ``CurriculumFillError/shape(_:)`` with reason r as `Failure.shape(band: band, reason: r)`. Same determinism and
+    /// cost as the unmapped fillOne.
+    /// - Throws: the mapped failure as `Failure`.
+    public static func fillOne<Value: Sendable, Failure: CurriculumFillFailure>(
+        band: Int, perBand: Int, position: Int, attempts: Int, seed: UInt64, seen: Set<String>,
+        as failure: Failure.Type,
+        candidate: (_ random: inout SeededRandom, _ seen: Set<String>) -> Result<CurriculumCandidate<Value>,
+                                                                                 CurriculumRejection>
+    ) throws(Failure) -> CurriculumSlotFill<Value> {
+        do throws(CurriculumFillError) {
+            return try fillOne(band: band, perBand: perBand, position: position, attempts: attempts, seed: seed,
+                               seen: seen, candidate: candidate)
         } catch {
             switch error {
             case .exhausted(let failedBand, let level, let rejections):

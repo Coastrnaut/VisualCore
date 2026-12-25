@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore",
+  "elapsed_seconds": 41.086,
+  "exit_code": 0,
+  "finished": "2026-12-25T15:54:56+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.baseline-host.log",
+  "log_sha256": "193d3852b422c228fc3e0ffc63e587986bdbbcaee9e8f45fda05956774aa2590",
+  "name": "baseline-host",
+  "started": "2026-12-25T15:54:15+00:00",
+  "timed_out": false
+}

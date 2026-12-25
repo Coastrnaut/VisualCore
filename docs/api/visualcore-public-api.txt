@@ -2214,6 +2214,7 @@ VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) 
 VisualCoreMath | func | public static func rank(_ rows: [[Int]], modulo prime: Int) -> Int?
 VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?
+VisualCoreMath | func | public static func rests(_ values: [Int]) -> [Int?]
 VisualCoreMath | func | public static func ring(_ radius: Int) -> [HexCell]
 VisualCoreMath | func | public static func rotation(_ a: Double) -> Mat3
 VisualCoreMath | func | public static func rotation(_ q: Quat) -> Mat4
@@ -5014,6 +5015,8 @@ VisualCoreSimulation | func | public static func earliestArrival(in graph: Route
 VisualCoreSimulation | func | public static func factor(strength: Double, delta: Double) -> Double
 VisualCoreSimulation | func | public static func fill<Value: Sendable, Failure: CurriculumFillFailure>(
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
+VisualCoreSimulation | func | public static func fillOne<Value: Sendable, Failure: CurriculumFillFailure>(
+VisualCoreSimulation | func | public static func fillOne<Value: Sendable>(
 VisualCoreSimulation | func | public static func fingerprint<Value: Encodable>(_ value: Value) -> String
 VisualCoreSimulation | func | public static func first<Rules: PuzzleRules, Reason>(_ rules: Rules, from target: Rules.State,
 VisualCoreSimulation | func | public static func firstTwin<Setting: Equatable, Key: Equatable>(_ settings: some Sequence<Setting>,
@@ -5190,6 +5193,7 @@ VisualCoreSimulation | init | public init?(width: Int, height: Int, channels: In
 VisualCoreSimulation | let | public let actions: [Action]
 VisualCoreSimulation | let | public let added: [Int64]
 VisualCoreSimulation | let | public let apply: @Sendable (PuzzleLevel<Rules>, Rules) -> (level: PuzzleLevel<Rules>, rules: Rules)?
+VisualCoreSimulation | let | public let attempt: Int
 VisualCoreSimulation | let | public let attempts: Int
 VisualCoreSimulation | let | public let band: Int
 VisualCoreSimulation | let | public let bandCounts: [Int]
@@ -5201,6 +5205,7 @@ VisualCoreSimulation | let | public let bestCost: Int
 VisualCoreSimulation | let | public let bounds: SteeringBounds
 VisualCoreSimulation | let | public let budget: FairnessBudget
 VisualCoreSimulation | let | public let bytes: [UInt8]
+VisualCoreSimulation | let | public let candidate: CurriculumCandidate<Value>
 VisualCoreSimulation | let | public let capacity: Int
 VisualCoreSimulation | let | public let capped: Int64
 VisualCoreSimulation | let | public let cards: [String]
@@ -5476,6 +5481,7 @@ VisualCoreSimulation | struct | public struct CurriculumBandFill<Value: Sendable
 VisualCoreSimulation | struct | public struct CurriculumCandidate<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumDocument<Entry: Codable & Sendable>: Codable, Sendable
 VisualCoreSimulation | struct | public struct CurriculumRejection: Error, Sendable, Equatable
+VisualCoreSimulation | struct | public struct CurriculumSlotFill<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumSolveSummary: Sendable, Equatable
 VisualCoreSimulation | struct | public struct CutEdge: Sendable, Equatable, Hashable, Codable, Comparable
 VisualCoreSimulation | struct | public struct CutResult: Sendable, Equatable

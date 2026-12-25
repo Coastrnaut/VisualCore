@@ -53,7 +53,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1403-001 (lead) Baseline: `SS/Core` is unchanged since 84e0ba440; record `--name baseline` (plan table).
+- [X] T-R03G1403-001 (lead) Baseline: `SS/Core` is unchanged since 84e0ba440; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (SS/Core unchanged since 84e0ba440)
 - [ ] T-R03G1403-002 (lead) Resource bootstrap: `SS/Core/Resources/SurfaceSonataCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1403-028 and committed only then. Evidence: `host-core-r2`.
 - [ ] T-R03G1403-003 (lead) `R3/Package.swift`: `SurfaceSonataCore` gains `resources:
@@ -62,24 +62,24 @@
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
-- [ ] T-R03G1403-004 [P] [US5] Write tests first in `MathTests/CyclicProfileRestsTests.swift` (agent A), per
+- [X] T-R03G1403-004 [P] [US5] Write tests first in `MathTests/CyclicProfileRestsTests.swift` (agent A), per
   contracts/shared-steps.md: equality with `descent` on every index of 200 seeded rings (seed 0x5EED1403, 3 … 24
   values in −20 … 20); a flat ring rests on itself everywhere; a single symmetric crest teeters (nil); `[]` for 0, 1
-  and 2 values; the 24 heights of counterexample 3's target membrane give the model's rests. Check: `--name host-math`.
-- [ ] T-R03G1403-005 [US5] Write `Math/CyclicProfile+Rests.swift` (agent A): `CyclicProfile.rests(_:) -> [Int?]` with
-  `///` docs (range, cost, determinism). Check: `--name host-math`; `--name documented-api-math`.
-- [ ] T-R03G1403-006 [P] [US5] Write tests first in `SimTests/CurriculumBandFillerOneTests.swift` (agent B): for a
+  and 2 values; the 24 heights of counterexample 3's target membrane give the model's rests. Check: `--name host-math`. — Verified 2026-12-25: host-math exit=0 (6 rest-map tests)
+- [X] T-R03G1403-005 [US5] Write `Math/CyclicProfile+Rests.swift` (agent A): `CyclicProfile.rests(_:) -> [Int?]` with
+  `///` docs (range, cost, determinism). Check: `--name host-math`; `--name documented-api-math`. — Verified 2026-12-25: host-math exit=0; documented-api-math exit=0
+- [X] T-R03G1403-006 [P] [US5] Write tests first in `SimTests/CurriculumBandFillerOneTests.swift` (agent B): for a
   seeded toy candidate closure (accept when the first draw is divisible by 5, key from the draw), `fillOne` for every
   (band 0 … 2, position 0 … 3) equals `fill`'s candidate at that position with the same seen set, and its counts sum
   to `fill`'s tally; the accepted attempt index; `.shape("band")`, `.shape("perBand")`, `.shape("position")`;
-  attempts 0 → `.exhausted(band:level:rejections:)` with the global index. Check: `--name host-math`.
-- [ ] T-R03G1403-007 [US5] Change `Sim/CurriculumBandFiller.swift` (agent B): add `CurriculumSlotFill` and
+  attempts 0 → `.exhausted(band:level:rejections:)` with the global index. Check: `--name host-math`. — Verified 2026-12-25: host-math exit=0 (fillOne tests + existing filler tests)
+- [X] T-R03G1403-007 [US5] Change `Sim/CurriculumBandFiller.swift` (agent B): add `CurriculumSlotFill` and
   `fillOne(band:perBand:position:attempts:seed:seen:candidate:)` per the contract; `fill` calls it per position; the
   mapped-failure overload follows. `fill`'s results, errors, counts and order unchanged (the existing
   `CurriculumBandFillerTests` unchanged). Check: `--name host-math`; `--name documented-api-sim`;
-  `--name baseline-host` (every earlier curriculum test in VisualCore).
-- [ ] T-R03G1403-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
-  two steps' lines are new, nothing moves. Rows in `Packages/VisualCore/README.md`. Pushed only with this baseline.
+  `--name baseline-host` (every earlier curriculum test in VisualCore). — Verified 2026-12-25: host-math exit=0; documented-api-sim exit=0; baseline-host exit=0
+- [X] T-R03G1403-008 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
+  two steps' lines are new, nothing moves. Rows in `Packages/VisualCore/README.md`. Pushed only with this baseline. — Verified 2026-12-25: API baseline +6 lines, 0 undocumented
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 membranes (P1) 🎯 MVP
 

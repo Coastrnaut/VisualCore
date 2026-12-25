@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CyclicProfileRestsTests|CurriculumBandFiller"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'CyclicProfileRestsTests|CurriculumBandFiller'",
+  "elapsed_seconds": 15.13,
+  "exit_code": 0,
+  "finished": "2026-12-25T15:54:04+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.host-math.log",
+  "log_sha256": "f2fd9186882441aa2cf4fe127a1e7d3f200a9d7962766734f1fb81e0ebda6b49",
+  "name": "host-math",
+  "started": "2026-12-25T15:53:49+00:00",
+  "timed_out": false
+}

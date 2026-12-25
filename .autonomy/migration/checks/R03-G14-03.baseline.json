@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "84e0ba440",
+    "--",
+    "Packages/ExperiencesRound03/SurfaceSonata/Core"
+  ],
+  "command": "git diff --exit-code --stat 84e0ba440 -- Packages/ExperiencesRound03/SurfaceSonata/Core",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-25T15:49:21+00:00",
+  "gate": "R03-G14-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G14-03.baseline.log",
+  "log_sha256": "d083de29e27a0dd4b692ec9c7bcac9a37e913393f1a7cb968d51729aab7aa040",
+  "name": "baseline",
+  "started": "2026-12-25T15:49:21+00:00",
+  "timed_out": false
+}
