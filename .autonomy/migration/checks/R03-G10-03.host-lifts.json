@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumLiftTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CurriculumLiftTests",
+  "elapsed_seconds": 24.429,
+  "exit_code": 0,
+  "finished": "2026-12-25T04:49:24+00:00",
+  "gate": "R03-G10-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-03.host-lifts.log",
+  "log_sha256": "85a36eb879f2e591df3341e46cc75e37b0ddbe6113c552852bb7cc522d26ba35",
+  "name": "host-lifts",
+  "started": "2026-12-25T04:48:59+00:00",
+  "timed_out": false
+}

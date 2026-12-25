@@ -72,3 +72,45 @@ public enum CurriculumBandAssembly {
         return CurriculumBandAssembled(values: values, rejections: filled.rejections)
     }
 }
+
+// R03-G10-03 T-R03G1003-005 (US5; research D1; contracts/curriculum-lifts.md): the catalog driver, lifted from Polar
+// Waveglass's `compile` (and the seven other compilers' copies): every band in order, entries concatenated,
+// rejections summed, then one pass over the joined entries refusing a repeated key at the later entry.
+extension CurriculumBandAssembly {
+    /// The joined bands: `band(0)`, …, `band(bandCount − 1)` called in order, their entries concatenated and their
+    /// rejection counts summed by reason; then, in entry order, the first entry whose `key` was already seen throws
+    /// `Failure.exhausted(band:level:rejections: ["duplicate": 1])` with that entry's `position`.
+    ///
+    /// Range: `bandCount` any `Int` (below 0 behaves as 0: empty entries and rejections). Deterministic: the result
+    /// depends only on the arguments and the closures' answers. Cost: `max(0, bandCount)` `band` calls, then one
+    /// `key` call per entry (stopping at the first repeat) and O(entries + reasons) bookkeeping.
+    /// - Parameters:
+    ///   - bandCount: The number of bands.
+    ///   - failure: The caller's error type, which carries every refusal.
+    ///   - band: Compiles one band: its entries in band order and its rejection counts; its error ends the join.
+    ///   - key: The key two entries of the catalog must not share (for example a geometry key).
+    ///   - position: The band and global level index of an entry, reported for a repeated key.
+    /// - Returns: The entries of every band in order and the summed rejections.
+    /// - Throws: the first error of `band`, or `Failure.exhausted(band:level:rejections:)` for a repeated key.
+    public static func joinBands<Entry, Failure: CurriculumFillFailure>(
+        bandCount: Int, as failure: Failure.Type,
+        band: (Int) throws(Failure) -> (entries: [Entry], rejections: [String: Int]),
+        key: (Entry) -> String, position: (Entry) -> (band: Int, level: Int)
+    ) throws(Failure) -> (entries: [Entry], rejections: [String: Int]) {
+        var entries: [Entry] = []
+        var totals: [String: Int] = [:]
+        for index in 0..<max(0, bandCount) {
+            let part: (entries: [Entry], rejections: [String: Int]) = try band(index)
+            entries.append(contentsOf: part.entries)
+            for (reason, count) in part.rejections { totals[reason, default: 0] += count }
+        }
+        var seen: Set<String> = []
+        for entry in entries {
+            guard seen.insert(key(entry)).inserted else {
+                let place: (band: Int, level: Int) = position(entry)
+                throw Failure.exhausted(band: place.band, level: place.level, rejections: ["duplicate": 1])
+            }
+        }
+        return (entries: entries, rejections: totals)
+    }
+}

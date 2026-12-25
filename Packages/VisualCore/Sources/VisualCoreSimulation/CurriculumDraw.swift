@@ -77,3 +77,28 @@ public enum CurriculumDraw {
         return nil
     }
 }
+
+// R03-G10-03 T-R03G1003-005 (US5; research D1; contracts/curriculum-lifts.md): the domain vector of a setting, lifted
+// from Polar Waveglass's `domainVector` (and Bessel Fountain's and Phase Prism's copies). The game reads its values
+// in variable order and passes the domains; the vector is the position of each value in its domain.
+extension CurriculumDraw {
+    /// `domains[i].firstIndex(of: values[i])` for every `i`, in order; nil when the counts differ or any value is not
+    /// in its domain.
+    ///
+    /// Range: any vectors; empty `values` and `domains` give `[]`; a value listed twice in its domain gives its first
+    /// position. Deterministic. Cost: O(total size of `domains`).
+    /// - Parameters:
+    ///   - values: The setting's value of each variable, in variable order.
+    ///   - domains: The domain (ordered options) of each variable, in the same order.
+    /// - Returns: The domain-index vector, or nil.
+    public static func indices(values: [Int], domains: [[Int]]) -> [Int]? {
+        guard values.count == domains.count else { return nil }
+        var vector: [Int] = []
+        vector.reserveCapacity(values.count)
+        for variable in 0..<values.count {
+            guard let index = domains[variable].firstIndex(of: values[variable]) else { return nil }
+            vector.append(index)
+        }
+        return vector
+    }
+}

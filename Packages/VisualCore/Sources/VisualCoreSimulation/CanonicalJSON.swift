@@ -37,3 +37,24 @@ public enum CanonicalJSON {
         return StableHash.sha256Hex(Array(data))
     }
 }
+
+// R03-G10-03 T-R03G1003-005 (US5; research D1; contracts/curriculum-lifts.md): the least key of a level's images,
+// lifted from Polar Waveglass's `geometryKey` (and Gradient Locksmith's and Phase Prism's copies). The game builds its
+// images (rotations, reflections, sorted items); the key is the smallest fingerprint.
+extension CanonicalJSON {
+    /// The smallest, by `String` `<`, of ``fingerprint(_:)`` over `images`; nil when `images` is empty.
+    ///
+    /// Range: any images. Deterministic and independent of the order of `images` (the minimum of a set of strings).
+    /// Cost: one encoding and SHA-256 per image, O(total encoded size), plus one string comparison per image.
+    /// - Parameter images: The encodable images of one value.
+    /// - Returns: The least fingerprint (64 lowercase hex characters), or nil.
+    public static func leastFingerprint<Value: Encodable>(_ images: [Value]) -> String? {
+        var best: String? = nil
+        for image in images {
+            let text: String = fingerprint(image)
+            if let current = best, current <= text { continue }
+            best = text
+        }
+        return best
+    }
+}

@@ -81,3 +81,41 @@ public enum CurriculumAcceptance {
         return nil
     }
 }
+
+// R03-G10-03 T-R03G1003-005 (US5; research D1; contracts/curriculum-lifts.md, analyze F1): the acceptance of a
+// solver's witness, lifted from Polar Waveglass's `accept` (and the six other compilers' copies): the summary of the
+// witness through ``CurriculumAcceptance/verdict(_:moves:slack:largestBudget:replays:)``, the kind alone otherwise.
+extension CurriculumAcceptance {
+    /// The witness when it is accepted, else the first rejection.
+    ///
+    /// `kind == .solved` with a witness `w`: `verdict(summary(w), moves:, slack:, largestBudget:, replays: {
+    /// replays(w) })`; nil gives `.success(w)`, a rejection `.failure`. `kind == .solved` without a witness:
+    /// `CurriculumRejection(reason: "unverified")` without calling `verdict`, `summary` or `replays`. Any other kind:
+    /// `CurriculumRejection(reason: kind.rawValue)` ("trivial", "unsolvable" or "undecided", the reasons `verdict`
+    /// gives first); `summary` and `replays` are never called.
+    ///
+    /// Range: as ``verdict(_:moves:slack:largestBudget:replays:)``. Deterministic: the result depends only on the
+    /// arguments and the closures' answers. Cost: O(1) plus at most one `summary` call and one `replays` call, the
+    /// latter made only when every earlier check of the verdict passed.
+    /// - Parameters:
+    ///   - witness: The solver's witness; nil when the solver gave none.
+    ///   - kind: The kind of the solver's answer.
+    ///   - summary: The game-free summary of the witness (its `kind` is expected to be `.solved`).
+    ///   - moves: The band's accepted move counts (inclusive).
+    ///   - slack: The extra moves allowed beyond the witness's; any `Int`.
+    ///   - largestBudget: The largest budget a level may carry.
+    ///   - replays: Rebudgets the level and replays the witness; true when the replay solves it.
+    /// - Returns: The accepted witness, or the rejection.
+    public static func accept<Witness>(_ witness: Witness?, kind: CurriculumSolveKind,
+                                       summary: (Witness) -> CurriculumSolveSummary, moves: ClosedRange<Int>,
+                                       slack: Int, largestBudget: Int,
+                                       replays: (Witness) -> Bool) -> Result<Witness, CurriculumRejection> {
+        guard kind == .solved else { return .failure(CurriculumRejection(reason: kind.rawValue)) }
+        guard let witness else { return .failure(CurriculumRejection(reason: "unverified")) }
+        let rejection: CurriculumRejection? = verdict(summary(witness), moves: moves, slack: slack,
+                                                      largestBudget: largestBudget,
+                                                      replays: { () -> Bool in replays(witness) })
+        if let rejection { return .failure(rejection) }
+        return .success(witness)
+    }
+}

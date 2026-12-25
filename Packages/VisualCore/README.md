@@ -640,6 +640,13 @@ starts, one cyclic offset in `-halfWidth … halfWidth` per variable in order, s
 one whose distance (the game's own, as a closure) lies outside `moves`; its input checks consume no randomness.
 `competitor` is the first certificate solution other than the goal vector. Phase Prism forwards both with its stored
 curriculum and digest byte-identical, and Polar Waveglass's compiler uses them.
+Six more steps (R03-G10-03) lift what Polar Waveglass's compiler still held: `CurriculumRepair.repaired` (the
+bounded repair loop over a game's `CurriculumProbe` and repair closures, refusing "ambiguous" at the round limit or
+without a separator), `CurriculumDraw.indices` (a setting's domain-index vector), `CurriculumAcceptance.accept` (the
+verdict from a witness and its kind), `CanonicalJSON.leastFingerprint` (the order-free key over a level's images),
+`CurriculumBandAssembly.joinBands` (bands in order, rejections summed, a repeated key refused) and
+`CurriculumDocument.decodeCatalog` with `CurriculumStoreFailure` (the stored catalog's decode order, digest last).
+Polar Waveglass adopts all six with its stored curriculum byte-identical, and Standing Wave Garden's compiler uses them.
 
 ## Spatial controls (feature 222, R02-F22)
 

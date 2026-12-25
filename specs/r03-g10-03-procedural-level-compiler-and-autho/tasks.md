@@ -65,7 +65,7 @@
 
 ## Phase 2: Foundational — six lifted steps and Polar Waveglass's adoption (US5, blocks the compiler)
 
-- [ ] T-R03G1003-004 [P] [US5] Write tests first in `SimTests/CurriculumLiftTests.swift` (agent A), per
+- [X] T-R03G1003-004 [P] [US5] Write tests first in `SimTests/CurriculumLiftTests.swift` (agent A), per
   contracts/curriculum-lifts.md §Tests (Swift Testing, loops, fixed seeds): `CurriculumRepair.repaired` on an `Int`
   recipe in 0, 1 and 3 rounds, its three "ambiguous" exits (round limit, every solution equal to the goal, repair
   nil), a probe failure passed through, maxRounds −1 as 0; `CurriculumDraw.indices` (match, missing value, mismatched
@@ -74,16 +74,16 @@
   `CanonicalJSON.leastFingerprint` of 0, 1 and 3 images in two orders; `CurriculumBandAssembly.joinBands` summing
   rejections and throwing `exhausted(["duplicate": 1])` at the later entry; `CurriculumDocument.decodeCatalog` for
   unreadable data, schema 2, a build error, a digest mismatch and success with a test-only failure enum. Check:
-  `--name host-lifts`.
-- [ ] T-R03G1003-005 [US5] Write the six steps (agent A) exactly per contracts/curriculum-lifts.md: new
+  `--name host-lifts`. — Verified 2026-12-24: host-lifts exit 0, 17 tests in suite CurriculumLifts (.autonomy/migration/checks/R03-G10-03.host-lifts.json); draft A installed and retested by the lead
+- [X] T-R03G1003-005 [US5] Write the six steps (agent A) exactly per contracts/curriculum-lifts.md: new
   `Sim/CurriculumRepair.swift` (`CurriculumProbe`, `CurriculumRepair.repaired`) and `Sim/CurriculumStore.swift`
   (`CurriculumStoreFailure`, `CurriculumDocument.decodeCatalog`); additions in `Sim/CurriculumDraw.swift` (`indices`),
   `Sim/CurriculumAcceptance.swift` (`accept`), `Sim/CanonicalJSON.swift` (`leastFingerprint`),
   `Sim/CurriculumBandAssembly.swift` (`joinBands`); no committed declaration changes; `///` docs with range, cost and
-  determinism. Check: `--name host-lifts`; `--name documented-api-sim`.
-- [ ] T-R03G1003-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
+  determinism. Check: `--name host-lifts`; `--name documented-api-sim`. — Verified 2026-12-24: host-lifts exit 0 and documented-api-sim exit 0; committed declarations byte-unchanged (parameter label written as failure: like assemble)
+- [X] T-R03G1003-006 (lead) API baseline: `python3 scripts/check_public_api.py --update`, then `--name api`; only the
   six steps' lines (and `CurriculumProbe`'s cases, `CurriculumStoreFailure`'s requirements) are new, nothing moves.
-  VisualCore README rows in `Packages/VisualCore/README.md`. Pushed only with this baseline.
+  VisualCore README rows in `Packages/VisualCore/README.md`. Pushed only with this baseline. — Verified 2026-12-24: api exit 0 with exactly nine new baseline lines (the six steps, CurriculumProbe, CurriculumRepair, CurriculumStoreFailure); VisualCore README paragraph
 - [ ] T-R03G1003-007 [US5] Polar Waveglass adoption (agent B, after T-005 is installed) in
   `PW/Core/PolarWaveglassCompiler.swift` and `PW/Core/PolarWaveglassCurriculum.swift` per contracts/curriculum-lifts.md
   §Polar Waveglass adoption: `repaired` through `CurriculumRepair.repaired`, `domainVector` through `indices`, `accept`

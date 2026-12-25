@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "0c0366c07",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/StandingWaveGarden/Core",
+    "Packages/ExperiencesRound03/PolarWaveglass/Core"
+  ],
+  "command": "git diff --exit-code --stat 0c0366c07 -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/StandingWaveGarden/Core Packages/ExperiencesRound03/PolarWaveglass/Core",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-25T04:44:14+00:00",
+  "gate": "R03-G10-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-03.baseline.log",
+  "log_sha256": "e0278fce74aa75d59b91792365ee0bba8ddf410be0cecfae275bf8c489b28bdb",
+  "name": "baseline",
+  "started": "2026-12-25T04:44:14+00:00",
+  "timed_out": false
+}
