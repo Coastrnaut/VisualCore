@@ -251,7 +251,9 @@ let package = Package(
         .target(name: "StandingWaveGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "StandingWaveGarden/Core"),
+                path: "StandingWaveGarden/Core",
+                // R03-G10-03: the stored curriculum of 100 levels.
+                resources: [.copy("Resources/StandingWaveGardenCurriculum.json")]),
         .testTarget(name: "StandingWaveGardenCoreTests",
                     dependencies: ["StandingWaveGardenCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

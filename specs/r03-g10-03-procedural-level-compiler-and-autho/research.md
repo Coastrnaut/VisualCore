@@ -151,4 +151,30 @@
 
 ## Tuning (implementation)
 
-To be filled by the implement step with measured figures (probe, seed, full compile, pin, CI, type check).
+Measured 2026-12-25 on the host (Swift, installed drafts; `.autonomy/logs/migration/R03-G10-03.*.log`).
+
+- **Probe** (`probe`, exit 0; 30 acceptances per band, empty `seen`):
+
+  | Band | attempts | rejected | work median / max | certificate max | space max | moves (median) | thorns max (effective) |
+  |---|---|---|---|---|---|---|---|
+  | first-dial | 30 | 0 | 3 / 5 | 4 | 4 | 1–2 (1) | 0 (0) |
+  | thorns-and-troughs | 30 | 0 | 10 / 25 | 20 | 24 | 2–5 (2) | 2 (1) |
+  | two-walls | 30 | 0 | 13 / 36 | 30 | 144 | 3–7 (4) | 2 (1) |
+  | changing-beds | 30 | 0 | 33 / 68 | 56 | 240 | 4–9 (5) | 2 (1) |
+  | four-walls | 30 | 0 | 44 / 207 | 177 | 2,016 | 5–11 (6) | 3 (2) |
+
+  Every band fills at the first attempt or close to it (the twin rule and the aimed thorns redraw inside `generate`,
+  so few candidates reach a counted rejection); no band was narrowed and no attempt limit changed (2,000 each).
+- **Seed:** "SWGARDN1" (`0x5357_4741_5244_4E31`) already gives strictly rising generated medians 1, 2, 4, 5, 6, so
+  research D5 keeps it.
+- **Full compile:** 100 levels, rejections `{"noCandidate": 2}`; generated move ranges per band 1–2, 2–5, 3–6, 4–8,
+  5–11; `PROBE curriculum-compile-seconds` 0.28 s for the whole catalog.
+- **Pin:** the writing run and two host runs (`host-core`, `host-core-r2`, 162 tests in 10 suites each) agree on
+  `1f954616c5667de765ec9e6b0573be93b16ce2d7c859553aaf1d6a2fa98d0b5b`; the resource is 94,328 bytes (under 1 MB).
+- **Mirror:** one catalog level (swg-004) has an exact mirror image; its even modes negate the sockets, so the image
+  can show another idea (a trough). The twin test therefore checks the mirror twin against the last band, where every
+  idea is taught, and the key alone refuses it (`duplicate`).
+- **Type check:** `swift build --build-tests -Xfrontend -warn-long-expression-type-checking=100` reports no expression
+  over the limit in the new files.
+- **Polar Waveglass:** after the adoption `polar-unchanged` (218 tests) keeps the digest `c34251b0…`, the per-band
+  byte equality and the probe lines of X-R03-G09; the package manifest moved only the two source hashes.

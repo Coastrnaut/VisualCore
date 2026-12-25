@@ -57,11 +57,11 @@
 
 - [X] T-R03G1003-001 (lead) Baseline: VisualCore sources, `docs/api`, `SWG/Core` and `PW/Core` are unchanged since
   0c0366c07; record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-24: baseline exit 0 (.autonomy/migration/checks/R03-G10-03.baseline.json)
-- [ ] T-R03G1003-002 (lead) Resource bootstrap: `SWG/Core/Resources/StandingWaveGardenCurriculum.json` holds `{}` in
-  the working tree only; replaced by T-R03G1003-027 and committed only then. Evidence: `host-core-r2`.
-- [ ] T-R03G1003-003 (lead) `R3/Package.swift`: `StandingWaveGardenCore` gains `resources:
+- [X] T-R03G1003-002 (lead) Resource bootstrap: `SWG/Core/Resources/StandingWaveGardenCurriculum.json` holds `{}` in
+  the working tree only; replaced by T-R03G1003-027 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: {} bootstrap in the working tree only, replaced by the generated resource (T-027); host-core-r2 exit 0
+- [X] T-R03G1003-003 (lead) `R3/Package.swift`: `StandingWaveGardenCore` gains `resources:
   [.copy("Resources/StandingWaveGardenCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1003-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1003-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: Package.swift resource line; load() from Bundle.module passes in host-core and host-core-r2 (core-27/26 at T-029)
 
 ## Phase 2: Foundational — six lifted steps and Polar Waveglass's adoption (US5, blocks the compiler)
 
@@ -97,7 +97,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
-- [ ] T-R03G1003-009 [P] [US1] Write tests first in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift` (agent C):
+- [X] T-R03G1003-009 [P] [US1] Write tests first in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift` (agent C):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a wall dial, a mode dial, two walls, a thorn, a
     trough seed), `level(from:id:budget:)` gives width, walls, beds, seeds and thorns exactly and ignores the target.
   - **Generation.** For each standard shape, 20 seeded `generate` draws give recipes inside the shape (walls, width,
@@ -111,8 +111,8 @@
     moves + slack; a thrown `GardenSolverError` maps to `invalidLevel`.
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `swg-001` …; levels rebuilt with id and budget moveCount + slack.
-  - Check: `--name host-core`.
-- [ ] T-R03G1003-010 [US1] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 1 (agent C), per
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-010 [US1] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 1 (agent C), per
   contracts/curriculum.md and research D2, D3, D10: `workBudget`, `level(from:id:budget:)`, `generate` (64 drafts in
   the D2 order with aimed thorns, `twin` over every setting's heights, then `CurriculumDraw.start` with mode half width
   ⌊k/2⌋ and wall half width k − 1, indices modulo size, 64 tries; nil → `noCandidate`), `accept` through
@@ -122,45 +122,45 @@
   `CurriculumBandAssembly.assemble`, seeds from the shared filler; `finalEntries` with ids
   `CurriculumText.levelID(prefix: "swg", index:)`, world index / 10 + 1, tier = world, palette and variety from
   `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)` (scope "r03-g10"); `compile` through
-  `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1003-011 [P] [US1] Write tests first in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, catalog
+  `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-011 [P] [US1] Write tests first in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, catalog
   part (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `swg-001` …
   `swg-100`, world and tier (SC-R03G1003-001); every witness verifies with `StandingWaveGardenReplay.verify` and its
   actions through `StandingWaveGardenPlay` plus a commit give `solved` with moveCount = moves.count ≤ budget ≤ 60;
-  palette and variety equal `planCurriculum` for the standard seed (FR-R03G1003-011). Check: `--name host-core`.
-- [ ] T-R03G1003-012 [US1] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 1 (agent D): `GardenIdea`,
+  palette and variety equal `planCurriculum` for the standard seed (FR-R03G1003-011). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-012 [US1] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 1 (agent D): `GardenIdea`,
   `GardenRecipe` (with `start`), `GardenBandShape`, `GardenCurriculumManifest` (constants `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `standing-wave-garden`,
   the standard seed, the data-model shape table with attempts 2,000, `standardAuthored`), `GardenCurriculumEntry`,
   `GardenCurriculumError` (reason code `r3-g10.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`),
-  `StandingWaveGardenCurriculum` init. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1003-013 (lead) Probe: `SWG/CoreTests/StandingWaveGardenProbeTests.swift` runs the candidate step (generate,
+  `StandingWaveGardenCurriculum` init. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-013 (lead) Probe: `SWG/CoreTests/StandingWaveGardenProbeTests.swift` runs the candidate step (generate,
   repair, accept, idea check; no duplicate check) per standard shape until 30 acceptances or the shape's attempts, and
   prints one `PROBE <band>` line (attempts, acceptances, rejections by reason, median and largest work, largest
   certificate, largest space, move range and median, thorns and effective thorns); expects at least one acceptance
   per band; no wall-clock assertion. Figures go to research §Tuning beside the model's (D8); a band that does not fill
-  is narrowed by the fallback order of clarification 2 and recorded in the spec table. Check: `--name probe`.
+  is narrowed by the fallback order of clarification 2 and recorded in the spec table. Check: `--name probe`. — Verified 2026-12-25: probe exit 0, every band accepts 30 (.autonomy/migration/checks/R03-G10-03.probe.json)
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1003-014 [P] [US2] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, resource part
+- [X] T-R03G1003-014 [P] [US2] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, resource part
   (agent D): digest of `load()` equals a pinned constant ("RECORD" until two host runs agree, printing
   `PROBE curriculum-digest <value>`); per band (5 cases) the shared static encodes equal to the resource's entries
   (`VC_WRITE_CURRICULUM` writes the fresh full catalog instead); `decode(encoded())` round trip; stored rejection
   totals equal the per-band sum; LF ending and sorted keys; a changed seed changes a generated band-1 level and none
-  of band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`.
-- [ ] T-R03G1003-015 [US2] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 2 (agent D): `digest` through
+  of band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-015 [US2] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 2 (agent D): `digest` through
   `CurriculumText.catalogDigest` (line `<fingerprint> <moveCount> <target.line>`); `encoded()` through
   `CurriculumDocument` with `CanonicalJSON.encoder` and a final LF; stored fields per the data model; `decode` through
   `CurriculumDocument.decodeCatalog` (levels canonical, rows through `GardenDial(controlID:)`, reason text parsed as
   `seedOutsideSocket` or `thornSnagged`, world, tier, moveCount checked); `load()` through
   `CurriculumText.resourceData(bundle: .module, name:)`. The standard seed constant is written here. Check:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 5: User Story 3 — each garden unique, proven and fair (P1)
 
-- [ ] T-R03G1003-016 [P] [US3] Write tests in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift`, proof part
+- [X] T-R03G1003-016 [P] [US3] Write tests in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift`, proof part
   (agent C), with the spec's numbers:
   - **Counterexample 1a.** 5 settings all with heights (8, 8); trivial from 18; `twin` not nil; `repair` nil.
   - **Counterexample 1b.** 2 of 9 settings solve; `twin` returns (6; 5, 2).
@@ -172,68 +172,68 @@
   - **Geometry key.** Equal under thorn reorder and an exact mirror, and for levels differing only in id and budget;
     different for a moved socket and a moved thorn.
   - **Brute force.** On every accepted level, enumeration with `physicalJudge` agrees with the solver's count.
-  - Check: `--name host-core`.
-- [ ] T-R03G1003-017 [US3] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 2 (agent C), per research D4 and D6:
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-017 [US3] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 2 (agent C), per research D4 and D6:
   `twin`, `repair`, `repaired` through `CurriculumRepair.repaired` (16 rounds; lowest seed whose competitor height
   differs, socket narrowed to exclude it; authored recipes never repaired), `domainVector` through
   `CurriculumDraw.indices`, `heights`, `mirror` (nil unless every allowed mode has one parity and enumeration maps
   every setting exactly), `geometryKey` through `CanonicalJSON.leastFingerprint` (thorns sorted by (seed, lo, hi)). No
-  second copy of any lifted step. Check: `--name host-core`.
-- [ ] T-R03G1003-018 [P] [US3] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, uniqueness part
+  second copy of any lifted step. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-018 [P] [US3] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, uniqueness part
   (agent D): all 100 certificates re-check to 1 with `StandingWaveGardenReplay.verifyCertificate`; every solve
   `solved` with a contrast and moves in its band's range (generated) or 1 … 60 (authored); brute force and
   `PuzzleValidator.certify` agree with count 1 on every level; 0 duplicate fingerprints and keys; a thorn-reordered
   and, where `mirror` exists, a mirrored twin of a catalog level are refused `duplicate` (SC-R03G1003-002, 003).
-  Check: `--name host-core`.
+  Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1003-019 [P] [US4] Write `SWG/Core/StandingWaveGardenCurriculum+Authored.swift` (agent E): the internal
+- [X] T-R03G1003-019 [P] [US4] Write `SWG/Core/StandingWaveGardenCurriculum+Authored.swift` (agent E): the internal
   static `GardenCurriculumManifest.standardAuthored`, 10 recipes in band order with ideas `wallDial`, `modeDial`,
   `thorn`, `trough`, `restingSeed`, `twoWalls`, `bedChange`, `twoModes`, `fourWalls`, `practice` (research D9), each
   using only its band's ideas or earlier ones, at most 3,072 settings, a start that is not the target, slack 0 … 10,
   an English note of 1 … 80 characters with no e-mail- or identifier-shaped text, and no level copied from another
   game. Each first checked on the lead's Python model (`.autonomy/private/lead-scripts/g1003/model.py`): one solving
-  setting, a contrast, moves 1 … 60. Evidence: `checkAuthored` accepts all 10. Check: `--name host-core`.
-- [ ] T-R03G1003-020 [P] [US4] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, teaching part
+  setting, a contrast, moves 1 … 60. Evidence: `checkAuthored` accepts all 10. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-020 [P] [US4] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, teaching part
   (agent D): the first 2 entries of each band are the authored recipes in order with idea and note; no entry uses an
   idea introduced in a later band; `practice` never returned by `ideas`; generated move counts non-decreasing within
-  each band; medians of the 18 generated levels strictly rising (SC-R03G1003-005, 006). Check: `--name host-core`.
-- [ ] T-R03G1003-021 [US4] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 3 (agent C): `ideas(_:)` per the
+  each band; medians of the 18 generated levels strictly rising (SC-R03G1003-005, 006). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-021 [US4] Write `SWG/Core/StandingWaveGardenCompiler.swift`, part 3 (agent C): `ideas(_:)` per the
   contract's rules, `introduction(of:)`, `isTaught(_:band:)` (`untaught`), `checkAuthored` (moves 1 … 60, own slack, no
   repair, its band's ideas, the seen check; a failure throws `.recipe(index:reason:)`). Unit test in the compiler file:
-  `ideas` for one level per idea; band 1 never produces `thorn` or `trough`. Check: `--name host-core`.
+  `ideas` for one level per idea; band 1 never produces `thorn` or `trough`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 7: User Story 5 — refusals, reports and shared steps (P2)
 
-- [ ] T-R03G1003-022 [P] [US5] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, refusal part
+- [X] T-R03G1003-022 [P] [US5] Write tests in `SWG/CoreTests/StandingWaveGardenCurriculumTests.swift`, refusal part
   (agent D); every refusal carries `r3-g10.curriculum` (SC-R03G1003-007): manifest refusals in check order (not a slug;
   4 shapes; 9 recipes; attempts 10,001; moves 0 … 3; slack 11; `practice` in a shape's ideas; a recipe the level
   refuses with its reason code; a target that does not solve; start = target; missing idea; note of 81 characters),
   each naming the first bad value; exhaustion with attempts 1 throws `.exhausted(band:level:rejections:)` and returns
   no partial catalog; decode refusals (schema 2, tampered digest, noncanonical level, bad row, bad reason text, wrong
-  world, tier or moveCount). Check: `--name host-core`.
-- [ ] T-R03G1003-023 [US5] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 3 (agent D): the manifest
+  world, tier or moveCount). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-023 [US5] Write `SWG/Core/StandingWaveGardenCurriculum.swift`, part 3 (agent D): the manifest
   initializer's checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate`
-  and `CurriculumText.isWithin`; recipe checks with id "swg-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G1003-024 [P] [US5] Write tests in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift`, report part
+  and `CurriculumText.isWithin`; recipe checks with id "swg-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
+- [X] T-R03G1003-024 [P] [US5] Write tests in `SWG/CoreTests/StandingWaveGardenCompilerTests.swift`, report part
   (agent C): a failing authored recipe throws `.recipe(index:reason:)`; a geometry key repeated across bands of the
-  small manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  small manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0, 162 tests in 10 suites (.autonomy/migration/checks/R03-G10-03.host-core.json, .host-core-r2.json); draft installed and retested by the lead
 
 ## Phase 8: Integration — install, full compile, tuning, resource and pins
 
-- [ ] T-R03G1003-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
+- [X] T-R03G1003-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
   absolute paths; `swift test --package-path R3 --filter StandingWaveGardenCompilerTests` until green; run the probe
-  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`.
-- [ ] T-R03G1003-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
+  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`. — Verified 2026-12-25: drafts C, D, E installed; scans found no e-mail-, UUID-shaped literal or absolute path; StandingWaveGardenCompilerTests 19/19; probe lines in research Tuning; documented-api-core exit 0
+- [X] T-R03G1003-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
   rise, choose the standard seed by research D5, tune only attempt limits (never above 10,000) or authored recipes, or
   narrow a band by clarification 2's fallback order (never the checks, never wider), recording each change in research
-  §Tuning and the spec table.
-- [ ] T-R03G1003-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  §Tuning and the spec table. — Verified 2026-12-25: full compile 2 rejections, medians 1,2,4,5,6 with seed SWGARDN1 (research Tuning); no shape or attempt change; one test fixed (mirror twin checked against the last band)
+- [X] T-R03G1003-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
   record the byte count in research §Tuning (under 1 MB), then `--name host-core` and `--name host-core-r2`. Commit the
-  resource with T-002/003.
-- [ ] T-R03G1003-028 (lead) Type-check scan of the new test files with `-warn-long-expression-type-checking=100`;
-  result in research §Tuning.
+  resource with T-002/003. — Verified 2026-12-25: writing run and two host runs agree on digest 1f954616...; resource 94,328 bytes; host-core, host-core-r2 exit 0
+- [X] T-R03G1003-028 (lead) Type-check scan of the new test files with `-warn-long-expression-type-checking=100`;
+  result in research §Tuning. — Verified 2026-12-25: -warn-long-expression-type-checking=100 build reports no expression over the limit (research Tuning)
 
 ## Phase 9: Platforms
 
