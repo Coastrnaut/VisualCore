@@ -229,11 +229,11 @@
   calls) included. `host-core-r3` is the tick evidence of T-R03G1902-002 … 007. A model value that fails is traced
   to its cause in the model or the code, never re-pinned to the Swift output without a reason recorded in research
   §Tuning. Check: `host-core`, `host-core-r2`, `host-core-r3`. Refs: all FR; SC-R03G1902-001 … 009 (host side). — Verified 2026-12-25: files scanned clean; host-core and host-core-r2 exit=0 (agent B's RECORD helper prints without failing, so neither ends exit 1) and both print replay digest 325b0a4e…, the model's value; pinned; host-core-r3 exit=0. The filter PendulumTimeglass selects the same 7 suites as the module name
-- [ ] T-R03G1902-009 Simulators, as a parallel pair (SC-006): `--name core-27 -- python3 scripts/xcodebuild_package.py
+- [X] T-R03G1902-009 Simulators, as a parallel pair (SC-006): `--name core-27 -- python3 scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
   --only-testing PendulumTimeglassCoreTests --result-name r03-g19-02-core-27` and `--name core-26` with `--destination
   sim-26.5 --result-name r03-g19-02-core-26`; every test and the digest pin hold on both. Check: `core-27`,
-  `core-26`. Refs: SC-R03G1902-006, SC-R03G1902-008.
+  `core-26`. Refs: SC-R03G1902-006, SC-R03G1902-008. — Verified 2026-12-25: core-27 and core-26 exit=0, PendulumTimeglassCoreTests 108 tests in 7 suites each, the replay digest pin holds on both
 - [ ] T-R03G1902-010 API and CI (lead): `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PendulumTimeglass`; `--name api -- python3 scripts/check_public_api.py` (no VisualCore
   baseline line); when this task runs, re-read the group c filter of `round03-host-tests` from

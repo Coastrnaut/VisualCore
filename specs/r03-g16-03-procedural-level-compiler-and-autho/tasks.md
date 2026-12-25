@@ -65,9 +65,9 @@
 - [X] T-R03G1603-001 (lead) Baseline: `CV/Core` is unchanged since 8501d00bf; record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit=0 (ColorVaults/Core unchanged since 8501d00bf)
 - [X] T-R03G1603-002 (lead) Resource bootstrap: `CV/Core/Resources/ColorVaultsCurriculum.json` holds `{}` in the
   working tree only; replaced by T-R03G1603-025 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: host-core-r4 exit=0 (161 ColorVaults tests, digest pinned 933083ea…); resource replaced by the 100-entry write
-- [ ] T-R03G1603-003 (lead) `R3/Package.swift`: `ColorVaultsCore` gains `resources:
+- [X] T-R03G1603-003 (lead) `R3/Package.swift`: `ColorVaultsCore` gains `resources:
   [.copy("Resources/ColorVaultsCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1603-025. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1603-025. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: load() from Bundle.module passes in host-core-r4, core-27 and core-26 (all exit=0)
 
 ## Phase 2: User Story 1 — a complete, ordered catalog of 100 vaults (P1) 🎯 MVP
 
@@ -266,8 +266,8 @@
 
 ## Phase 8: Platforms
 
-- [ ] T-R03G1603-027 Run `--name core-27` and `--name core-26` (`ColorVaultsCoreTests`; the loaded digest equals the
-  pin on both runtimes) in parallel.
+- [X] T-R03G1603-027 Run `--name core-27` and `--name core-26` (`ColorVaultsCoreTests`; the loaded digest equals the
+  pin on both runtimes) in parallel. — Verified 2026-12-25: core-27 and core-26 exit=0, ColorVaultsCoreTests 161 tests in 10 suites each (resource loads, digest pin holds)
 
 ## Phase 9: CI
 
