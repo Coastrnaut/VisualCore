@@ -381,3 +381,14 @@ the round lock.
 | SC-R03G1902-007 `PuzzleValidator` agreement | 007 |
 | SC-R03G1902-008 counterexamples, R03-G19-01 pins, API baseline | 001, 002, 003, 008, 009, 010 |
 | SC-R03G1902-009 memo equivalence and run counts | 003, 004 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G1902-014 Route the replay digest pin through the shared `TimeglassFixtures.checkPin("replay-digest", …)`
+  in `PendulumTimeglassReplayTests.digestMatchesPinnedValue`, delete the private `checkReplayPin` and fix the file
+  header, so a pin reset to "RECORD" records an issue again (18 `checkPin` calls in the suite). Check: `--name
+  host-core-r4 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass`
+  (exit 0, 108 tests). Per spec clarify Q5, SC-R03G1902-006, contract Pins (contradicts)
+- [ ] T-R03G1902-015 Name in research §Tuning the two of the five non-board starts that the model's `is_board`
+  checked exactly (the other three rest on the rule text). Check: `--name docs-r2 -- python3 scripts/validate_docs.py`.
+  Per tasks "Stale assumptions" and T-R03G1902-002 (missing)
