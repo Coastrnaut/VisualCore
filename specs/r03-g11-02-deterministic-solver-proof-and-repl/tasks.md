@@ -61,8 +61,8 @@
 - [ ] T-R03G1102-004 Adopt the step in
   `Packages/ExperiencesRound03/StandingWaveGarden/Core/StandingWaveGardenSolver.swift` (agent E, after T-003 is
   installed): the body from the cost rows to the step list becomes one `CheapestDialSearch.run` call (nil →
-  `.start("board")`, unfinished → `.undecided(work:)`, no best → `.unsolvable(work:certificate:)`, steps → moves); public
-  declarations unchanged; no garden test touched. Evidence: `--name garden-unchanged -- swift test --package-path
+  `.start("board")`, unfinished → `.undecided(work:)`, no best → `.unsolvable(work:certificate:)`, steps → moves);
+  public declarations unchanged; no garden test touched. Evidence: `--name garden-unchanged -- swift test --package-path
   Packages/ExperiencesRound03 --filter StandingWaveGardenCoreTests`: 162 tests pass, the curriculum digest `1f954616…`
   loads and the PROBE lines equal R03-G10-03's `core-27` log.
 - [ ] T-R03G1102-005 Add `isBoard(_:)` to
@@ -128,8 +128,8 @@
   - every contrast is listed by `moves(in:)`, accepted by `apply`, is not solved, and its reason equals `physicalJudge`
     of its setting; where witness moves + 1 ≤ budget and the level is not `certifiedImpossible`, the witness actions,
     the contrast as one action and a commit give exactly a failed commit with that reason (SC-005); on fx-small the
-    contrast is harmonic1.amplitude +1 with `missedWindow(window: 0)`; on `ss-five` it is harmonic0.amplitude −1; a level
-    without variables reports none;
+    contrast is harmonic1.amplitude +1 with `missedWindow(window: 0)`; on `ss-five` it is harmonic0.amplitude −1;
+    a level without variables reports none;
   - no contrast is an amplitude step past an end;
   - `verify` is true for every witness within budget, and false for a dropped move, a target off by one phase step, a
     witness needing more moves than the budget, and a `certifiedImpossible` level (FR-009).
