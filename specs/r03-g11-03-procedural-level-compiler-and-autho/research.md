@@ -141,4 +141,26 @@
 
 ## Tuning (implementation)
 
-To be measured at implementation (probe, full compile, pin, resource size, type check, CI).
+Measured 2026-12-25 on the host (debug build), implement round 1.
+
+- **Probe** (`probe`, 30 acceptances per band, standard seed 0x0000621364d4137a, no tuning needed):
+
+  | Band | Attempts | Rejected | Work median / max | Certificate max | Space max | Moves (median) | Voids max, levels |
+  |---|---|---|---|---|---|---|---|
+  | first-dial | 53 | noCandidate 22, ambiguous 1 | 5 / 7 | 6 | 6 | 1–3 (1) | 0, 0 |
+  | voids | 47 | noCandidate 17 | 19 / 43 | 36 | 36 | 2–5 (3) | 3, 7 |
+  | counter-rotation | 83 | noCandidate 53 | 20 / 58 | 50 | 56 | 3–6 (4) | 4, 10 |
+  | window-chains | 34 | noCandidate 4 | 101 / 297 | 240 | 245 | 4–9 (5.5) | 5, 10 |
+  | five-harmonics | 72 | noCandidate 42 | 121.5 / 631 | 504 | 960 | 6–11 (7) | 4, 20 |
+
+  Beside the model's table the Swift figures agree in shape (every band fills well inside its 2,000 attempts, the
+  space stays under 4,096). Band 1's median is 1 rather than the model's 2, because the frequency pool follows D2
+  ({±2 … ±6}, no −1) and the start draw aims at a move count drawn from 1 … 3; the catalog medians still rise.
+- **Full compile:** the 18 generated levels per band have medians 1, 3, 3.5, 6, 7.5 (strictly rising, SC-006); the
+  standard seed is kept (no D5 fallback); attempt limits unchanged (2,000). Band compile times 0.52, 0.65, 0.81,
+  1.27, 2.88 s; the curriculum suite 5.5 s, the compiler suite 14 s, the whole `SinewaveSculptorCoreTests` 19–23 s.
+- **Resource:** `SinewaveSculptorCurriculum.json`, 106,919 bytes (under 1 MB); digest
+  2a4f0f8ac48e3c86642bb0b52264ec6a5831c0a005aaff044fb7df6dcd448fe3, equal in `host-core` and `host-core-r2`.
+- **Type check:** the test module rebuilt with `-warn-long-expression-type-checking=100` reports no expression.
+- **Install fix:** the curriculum test's image copies kept voids re-sorted while `images` maps voids in order (D6);
+  the test helper now keeps the order (a test-side fix; the key was equal either way).

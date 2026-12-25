@@ -244,7 +244,9 @@ let package = Package(
         .target(name: "SinewaveSculptorCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "SinewaveSculptor/Core"),
+                path: "SinewaveSculptor/Core",
+                // R03-G11-03: the stored curriculum of 100 levels.
+                resources: [.copy("Resources/SinewaveSculptorCurriculum.json")]),
         .testTarget(name: "SinewaveSculptorCoreTests",
                     dependencies: ["SinewaveSculptorCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

@@ -55,11 +55,11 @@
 
 - [X] T-R03G1103-001 (lead) Baseline: VisualCore sources, `docs/api`, `SS/Core` and `SWG/Core` are unchanged since
   21447c4ac; record `--name baseline` (plan table). Re-read research §0. — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G11-03.baseline.json)
-- [ ] T-R03G1103-002 (lead) Resource bootstrap: `SS/Core/Resources/SinewaveSculptorCurriculum.json` holds `{}` in the
-  working tree only; replaced by T-R03G1103-027 and committed only then. Evidence: `host-core-r2`.
-- [ ] T-R03G1103-003 (lead) `R3/Package.swift`: `SinewaveSculptorCore` gains `resources:
+- [X] T-R03G1103-002 (lead) Resource bootstrap: `SS/Core/Resources/SinewaveSculptorCurriculum.json` holds `{}` in the
+  working tree only; replaced by T-R03G1103-027 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: resource generated and committed with T-027
+- [X] T-R03G1103-003 (lead) `R3/Package.swift`: `SinewaveSculptorCore` gains `resources:
   [.copy("Resources/SinewaveSculptorCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1103-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1103-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: load() from Bundle.module passes in host-core/-r2
 
 ## Phase 2: Foundational — the shared idea gate and twin search, and Standing Wave Garden's adoption (US5)
 
@@ -83,7 +83,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 loops (P1) 🎯 MVP
 
-- [ ] T-R03G1103-008 [P] [US1] Write tests first in `SS/CoreTests/SinewaveSculptorCompilerTests.swift` (agent C):
+- [X] T-R03G1103-008 [P] [US1] Write tests first in `SS/CoreTests/SinewaveSculptorCompilerTests.swift` (agent C):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, an amplitude dial, a phase dial, a negative
     frequency, a silence list, a void), `level(from:id:budget:)` gives harmonics, windows and voids exactly and ignores
     the target.
@@ -98,8 +98,8 @@
     moves + slack; a thrown `SculptorSolverError` maps to `invalidLevel`.
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `ss-001` …; levels rebuilt with id and budget moveCount + slack.
-  - Check: `--name host-core`.
-- [ ] T-R03G1103-009 [US1] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-009 [US1] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
   and research D2, D3, D10: `workBudget`, `level(from:id:budget:)`, `settings`, `outcomeKey`, `twin` through
   `CurriculumIdeas.firstTwin`, `meetsTarget`, `generate` (64 drafts in the D2 order with aimed voids, then
   `CurriculumDraw.start` with a drawn move count, phase half width ⌊n/2⌋ and amplitude half width n − 1, indices modulo
@@ -109,47 +109,47 @@
   `untaught`; bands through `CurriculumBandAssembly.assemble`, seeds from the shared filler; `finalEntries` with ids
   `CurriculumText.levelID(prefix: "ss", index:)`, world index / 10 + 1, tier = world, palette and variety from
   `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)` (scope "r03-g11"); `compile` through
-  `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1103-010 [P] [US1] Write tests first in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, catalog part
+  `joinBands`. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-010 [P] [US1] Write tests first in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, catalog part
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `ss-001` … `ss-100`,
   world and tier (SC-R03G1103-001); every witness verifies with `SinewaveSculptorReplay.verify` and its actions through
   `SinewaveSculptorPlay` plus a commit give `solved` with moveCount = moves.count ≤ budget ≤ 60; palette and variety
-  equal `planCurriculum` for the standard seed (FR-R03G1103-011). Check: `--name host-core`.
-- [ ] T-R03G1103-011 [US1] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 1 (agent D): `SculptorIdea`,
+  equal `planCurriculum` for the standard seed (FR-R03G1103-011). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-011 [US1] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 1 (agent D): `SculptorIdea`,
   `SculptorRecipe` (with `start`), `SculptorBandShape`, `SculptorCurriculumManifest` (constants `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id `sinewave-sculptor`,
   seed 0x0000621364d4137a, the data-model shape table with attempts 2,000, `standardAuthored`),
   `SculptorCurriculumEntry`, `SculptorCurriculumError` (reason code `r3-g11.curriculum`, `CurriculumFillFailure`,
   `CurriculumStoreFailure`), `SinewaveSculptorCurriculum` init. `///` docs. Check: `--name host-core`;
-  `--name documented-api-core`.
-- [ ] T-R03G1103-012 (lead) Probe: `SS/CoreTests/SinewaveSculptorProbeTests.swift` runs the candidate step (generate,
+  `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-012 (lead) Probe: `SS/CoreTests/SinewaveSculptorProbeTests.swift` runs the candidate step (generate,
   repair, accept, idea check; no duplicate check) per standard shape until 30 acceptances or the shape's attempts, and
   prints one `PROBE <band>` line (attempts, acceptances, rejections by reason, median and largest work, largest
   certificate, largest space, move range and median, most voids and levels with voids); expects at least one
   acceptance per band; no wall-clock assertion. Figures go to research §Tuning beside the model's (D8); a band that
   does not fill is narrowed by the fallback order of clarification 2 and recorded in the spec table. Check:
-  `--name probe`.
+  `--name probe`. — Verified 2026-12-25: probe lines in host-core logs, all 5 bands accept 30; research Tuning
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1103-013 [P] [US2] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, resource part
+- [X] T-R03G1103-013 [P] [US2] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, resource part
   (agent D): digest of `load()` equals a pinned constant ("RECORD" until two host runs agree, printing
   `PROBE curriculum-digest <value>`); per band (5 cases) the shared static encodes equal to the resource's entries
   (`VC_WRITE_CURRICULUM` writes the fresh full catalog instead); `decode(encoded())` round trip; stored rejection
   totals equal the per-band sum; LF ending and sorted keys; a changed seed changes a generated band-1 level and none of
-  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`.
-- [ ] T-R03G1103-014 [US2] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 2 (agent D): `digest` through
+  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-014 [US2] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 2 (agent D): `digest` through
   `CurriculumText.catalogDigest` (line `<fingerprint> <moveCount> <target.line>`); `encoded()` through
   `CurriculumDocument` with `CanonicalJSON.encoder` and a final LF; stored fields per the data model; `decode` through
   `CurriculumDocument.decodeCatalog` (levels canonical, rows with control ids `harmonic<i>.amplitude` or
   `harmonic<i>.phase` of the level and direction ±1, reason text parsed as a judgement `canonicalText`, world, tier,
   moveCount checked, every witness verified); `load()` through `CurriculumText.resourceData(bundle: .module, name:)`.
-  Check: `--name host-core`.
+  Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
 
 ## Phase 5: User Story 3 — each loop unique, proven and fair (P1)
 
-- [ ] T-R03G1103-015 [P] [US3] Write tests in `SS/CoreTests/SinewaveSculptorCompilerTests.swift`, proof part (agent
+- [X] T-R03G1103-015 [P] [US3] Write tests in `SS/CoreTests/SinewaveSculptorCompilerTests.swift`, proof part (agent
   C), with the spec's numbers:
   - **Counterexample 1.** The two settings' samples (256, 0), (242, 80), (200, 152) … and (242, 80), (200, 152),
     (138, 202) …; equal `outcomeKey`; with point windows at target samples 0, 8, 16: 2 solutions, `trivial` from
@@ -167,70 +167,70 @@
   - **Geometry key.** Equal under void reorder, a quarter turn, the reflection, a renumbering, and for levels differing
     only in id and budget; different for a moved window and a moved void.
   - **Brute force.** On every accepted level, enumeration with `physicalJudge` agrees with the solver's count.
-  - Check: `--name host-core`.
-- [ ] T-R03G1103-016 [US3] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 2 (agent C), per research D4 and D6:
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-016 [US3] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 2 (agent C), per research D4 and D6:
   `repair`, `repaired` through `CurriculumRepair.repaired` (16 rounds; a point void at the competitor's first sample
   that meets no target edge; at most 8 voids; none in a band whose shape allows no void; authored recipes never
   repaired), `domainVector` through `CurriculumDraw.indices`, `images` (192, the level first), `geometryKey` through
   `CanonicalJSON.leastFingerprint` (harmonics sorted by frequency, voids sorted, windows in order). No second copy of
-  any shared step. Check: `--name host-core`.
-- [ ] T-R03G1103-017 [P] [US3] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, uniqueness part
+  any shared step. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-017 [P] [US3] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, uniqueness part
   (agent D): all 100 certificates re-check to 1 with `SinewaveSculptorReplay.verifyCertificate`; every solve `solved`
   with a contrast and moves in its band's range (generated) or 1 … 60 (authored); brute force and
   `PuzzleValidator.certify` agree with count 1 on every level; 0 duplicate fingerprints and keys; a void-reordered,
   quarter-turned, reflected and renumbered copy of a catalog level are each refused `duplicate` (SC-R03G1103-002,
-  003). Check: `--name host-core`.
+  003). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1103-018 [P] [US4] Write `SS/Core/SinewaveSculptorCurriculum+Authored.swift` (agent E): the internal
+- [X] T-R03G1103-018 [P] [US4] Write `SS/Core/SinewaveSculptorCurriculum+Authored.swift` (agent E): the internal
   static `SculptorCurriculumManifest.standardAuthored`, 10 recipes in band order with ideas `amplitudeDial`,
   `phaseDial`, `void`, `twoDials`, `counterRotation`, `silence`, `threeDials`, `windowChain`, `fourHarmonics`,
   `practice` (research D9), each using only its band's ideas or earlier ones, at most 4,096 settings, reach at most
   16, a start that is not the target, slack 0 … 10, an English note of 1 … 80 characters with no e-mail- or
   identifier-shaped text, and no level copied from another game. Each first checked on the lead's Python model
   (`.autonomy/private/g1103-model/`): one solving setting, a contrast, moves 1 … 60. Evidence: `checkAuthored` accepts
-  all 10. Check: `--name host-core`.
-- [ ] T-R03G1103-019 [P] [US4] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, teaching part
+  all 10. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-019 [P] [US4] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, teaching part
   (agent D): the first 2 entries of each band are the authored recipes in order with idea and note; no entry uses an
   idea introduced in a later band; `practice` never returned by `ideas`; generated move counts non-decreasing within
-  each band; medians of the 18 generated levels strictly rising (SC-R03G1103-005, 006). Check: `--name host-core`.
-- [ ] T-R03G1103-020 [US4] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 3 (agent C): `ideas(_:)` per the
+  each band; medians of the 18 generated levels strictly rising (SC-R03G1103-005, 006). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-020 [US4] Write `SS/Core/SinewaveSculptorCompiler.swift`, part 3 (agent C): `ideas(_:)` per the
   contract's rules, `introduction(of:)`, the idea gate through `CurriculumIdeas.isTaught` (`untaught`),
   `checkAuthored` (moves 1 … 60, own slack, no repair, its band's ideas, the seen check; a failure throws
   `.recipe(index:reason:)`). Unit test in the compiler file: `ideas` for one level per idea; band 1 never produces
-  `void`, band 1 and 2 never `counterRotation` or `silence`. Check: `--name host-core`.
+  `void`, band 1 and 2 never `counterRotation` or `silence`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1103-021 [P] [US5] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, refusal part
+- [X] T-R03G1103-021 [P] [US5] Write tests in `SS/CoreTests/SinewaveSculptorCurriculumTests.swift`, refusal part
   (agent D); every refusal carries `r3-g11.curriculum` (SC-R03G1103-007): manifest refusals in check order (not a slug;
   4 shapes; 9 recipes; attempts 10,001; moves 0 … 3; slack 11; `practice` in a shape's ideas; a recipe the level
   refuses with its reason code, for example reach 17 → `r3-g11.reach`; a target that does not solve; start = target;
   missing idea; note of 81 characters), each naming the first bad value; exhaustion with attempts 1 throws
   `.exhausted(band:level:rejections:)` and returns no partial catalog; decode refusals (schema 2, tampered digest,
-  noncanonical level, bad row, bad reason text, wrong world, tier or moveCount). Check: `--name host-core`.
-- [ ] T-R03G1103-022 [US5] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 3 (agent D): the manifest
+  noncanonical level, bad row, bad reason text, wrong world, tier or moveCount). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-022 [US5] Write `SS/Core/SinewaveSculptorCurriculum.swift`, part 3 (agent D): the manifest
   initializer's checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate` and
-  `CurriculumText.isWithin`; recipe checks with id "ss-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G1103-023 [P] [US5] Write tests in `SS/CoreTests/SinewaveSculptorCompilerTests.swift`, report part (agent
+  `CurriculumText.isWithin`; recipe checks with id "ss-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
+- [X] T-R03G1103-023 [P] [US5] Write tests in `SS/CoreTests/SinewaveSculptorCompilerTests.swift`, report part (agent
   C): a failing authored recipe throws `.recipe(index:reason:)`; a geometry key repeated across bands of the small
-  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (163 tests, 10 suites, incl. compiler 21 and curriculum 25); documented-api-core exit 0
 
 ## Phase 8: Integration — install, full compile, tuning, resource and pins
 
-- [ ] T-R03G1103-024 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
+- [X] T-R03G1103-024 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
   absolute paths; `swift test --package-path R3 --filter SinewaveSculptorCompilerTests` until green; run the probe
-  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`.
-- [ ] T-R03G1103-025 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
+  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`. — Verified 2026-12-25: drafts C/D/E installed, literal scan clean, compiler suite green, probe recorded
+- [X] T-R03G1103-025 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
   rise, choose the standard seed by research D5, tune only attempt limits (never above 10,000) or authored recipes, or
   narrow a band by clarification 2's fallback order (never the checks, never wider), recording each change in research
-  §Tuning and the spec table.
-- [ ] T-R03G1103-026 (lead) Type-check scan of the new test files with `-warn-long-expression-type-checking=100`;
-  result in research §Tuning.
-- [ ] T-R03G1103-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  §Tuning and the spec table. — Verified 2026-12-25: full compile fills all bands, medians 1/3/3.5/6/7.5, no tuning needed (research Tuning)
+- [X] T-R03G1103-026 (lead) Type-check scan of the new test files with `-warn-long-expression-type-checking=100`;
+  result in research §Tuning. — Verified 2026-12-25: -warn-long-expression-type-checking=100 reports nothing
+- [X] T-R03G1103-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
   digest, record the byte count in research §Tuning (under 1 MB), then `--name host-core` and `--name host-core-r2`.
-  Commit the resource with T-002/003.
+  Commit the resource with T-002/003. — Verified 2026-12-25: resource 106,919 B written, digest pinned after two agreeing runs (host-core, host-core-r2)
 
 ## Phase 9: Platforms
 
