@@ -93,4 +93,8 @@ and ten are unique; every witness fits its budget.
 
 ## Tuning
 
-Filled in after implement round 1.
+Filled in after implement round 1 (2026-12-25): nothing was tuned. Every value the model predicted held on the first
+host run (`host-core`: 109 of 110 tests; the 110th was the RECORD pin of the replay digest, printed alike by
+`host-core-r2` and pinned, then `host-core-r3` 110 of 110). The whole suite takes under 2 s on the host; `r03-g16-quad`
+(4 gates, 20,736 settings) is decided in 193 nodes, so the default budget of 4,000,000 has no practical bound. The
+certificate limit of 32,768 was never reached (the largest certificate, `r03-g16-sf-03`, has 1,530 entries).

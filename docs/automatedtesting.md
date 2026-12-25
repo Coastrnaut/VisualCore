@@ -1157,6 +1157,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The resource (66,384 bytes, digest `d05ff991…`) was written by a `VC_WRITE_CURRICULUM=1` run of the probe test
     (`SurfaceSonataProbeTests/writeCurriculum`) and pinned after agreeing host runs. The authored recipes and the three
     counterexamples were checked first on the lead's Python model.
+- **A third ring solver, with prefix pruning, ported in one pass** (R03-G16-02, 2026-12-25).
+  - `ColorVaultsSolver` runs `CheapestDialSearch.run` over one ring of 12 shifts per turnable gate (`wraps` true) and
+    prunes with the field's decided-chamber `firstViolation`; no VisualCore line changed. Two agents ported the
+    Interference Orchard and Spectrum Garden files; `ColorVaultsCoreTests` is 110 tests in 7 suites, under 2 s, on the
+    host and on the iOS 27.2 and 26.5 simulators (`host-core-r3`, `core-27`, `core-26`).
+  - An independent Python model predicted every value of 32 small levels (10 fixtures, 2 counterexamples, 20 seeded
+    with seed 1602), including work and certificate sizes; all 109 value tests matched on the first run, and the only
+    failure was the RECORD pin of the replay digest, pinned after two agreeing host runs.
+  - Lesson: a seeded generator that draws targets at random gives mostly unsolvable levels (17 of 20); draw three of
+    every four from a hidden setting so the table exercises witnesses, ties and several solutions.
 - **A second line-and-ring solver, ported in one pass** (R03-G15-02, 2026-12-25).
   - `InterferenceOrchardSolver` runs `CheapestDialSearch.run` over a power line of 4 (`wraps` false, power 0 an off
     emitter) and a phase ring of 12 per turnable emitter; no VisualCore line changed. Two agents ported Surface
