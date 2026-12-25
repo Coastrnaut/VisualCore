@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G15-02: Interference Orchard solver over a power line and a phase ring, proof and replay).
+Last updated: 2026-12-25 (R03-G15-03: Interference Orchard compiler and a fifteenth stored curriculum).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -64,7 +64,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   tested on the simulator from each game's renderer feature on.
 - **Round-three game Cores** (R03-G01-01, 2026-12-03). `swift test --package-path Packages/ExperiencesRound03` runs
   them on the host (CI job `round03-host-tests`, two halves by game since R03-G07-04, three parts since R03-G09-04,
-  four since R03-G14-03 with group d for the stored curricula of Spectrum Garden and Surface Sonata);
+  four since R03-G14-03 with group d for the stored curricula of Spectrum Garden, Surface Sonata and, since R03-G15-03,
+  Interference Orchard);
   on the simulators the package's
   scheme is `ExperiencesRound03` while it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
@@ -1124,6 +1125,20 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A fifteenth stored curriculum, drafted in one pass** (R03-G15-03, 2026-12-25).
+  - Interference Orchard's compiler, curriculum, 10 authored recipes and probe, drafted by three agents from Surface
+    Sonata's files with no VisualCore change; installed unchanged, they built and passed on the first run.
+    `InterferenceOrchardCoreTests` grows to 165 tests in 10 suites, 64–70 s on the host (`host-core`, `host-core-r2`).
+  - The full catalog compiles in 46 s in the debug build (band 5 about 2.3 s per accepted level, a three-emitter solve
+    and certificate of 110,592 entries); the band-5 slot split of R03-G14-03 is kept, so no test case exceeds 30 s.
+  - The authored recipes were first stored in draw order, but levels store spots in row order and the judgement
+    indices refer to that order: the lead re-sorted them on the Python model and recomputed the contrasts before the
+    agents started (amendment R1). Lesson: write a recipe table in the order the level stores it.
+  - The resource (73,705 bytes, digest `37459da0…`) was written by `InterferenceOrchardProbeTests/writeCurriculum`
+    with `VC_WRITE_CURRICULUM=1` and pinned after two agreeing host runs.
+  - CI: the local group c mirror rose from 391 s to 458 s with this curriculum (`ci-mirror-c`), too close to its
+    540 s limit, so Interference Orchard joins Spectrum Garden and Surface Sonata in group d (`ci-mirror-d` 213 s,
+    `ci-mirror-c-r2` 382 s locally).
 - **A rest map and a single-slot fill lifted; a fourteenth stored curriculum** (R03-G14-03, 2026-12-25).
   - `CyclicProfile.rests(_:)` (VisualCoreMath; `CyclicProfileRestsTests`, 6 tests) and
     `CurriculumBandFiller.fillOne` with `CurriculumSlotFill` (VisualCoreSimulation; `CurriculumBandFillerOneTests`,

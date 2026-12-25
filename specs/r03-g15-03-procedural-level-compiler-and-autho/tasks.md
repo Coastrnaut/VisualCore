@@ -205,13 +205,13 @@
 
 ## Phase 8: Platforms
 
-- [ ] T-R03G1503-026 Run `--name core-27` and `--name core-26` (`InterferenceOrchardCoreTests`; the loaded digest
-  equals the pin on both runtimes) in parallel.
+- [X] T-R03G1503-026 Run `--name core-27` and `--name core-26` (`InterferenceOrchardCoreTests`; the loaded digest
+  equals the pin on both runtimes) in parallel. — Verified 2026-12-25: core-27 exit=0 (sim-27.2), core-26 exit=0 (sim-26.5)
 
 ## Phase 9: CI
 
-- [ ] T-R03G1503-027 (lead) `--name ci-mirror-c` (group c already names `InterferenceOrchard`; no workflow change;
-  split into halves if it nears 540 s).
+- [X] T-R03G1503-027 (lead) `--name ci-mirror-c` (group c already names `InterferenceOrchard`; no workflow change;
+  split into halves if it nears 540 s). — Verified 2026-12-25: ci-mirror-c exit=0 but 458 s; Interference Orchard moved to CI group d; ci-mirror-d exit=0 (213 s), ci-mirror-c-r2 exit=0 (382 s)
 - [ ] T-R03G1503-028 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
   queued run); record the outcome and the group-c duration in research §Tuning; fix any failure before the close.
 
