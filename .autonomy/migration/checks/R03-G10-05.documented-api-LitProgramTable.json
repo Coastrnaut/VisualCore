@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift",
+  "elapsed_seconds": 0.02,
+  "exit_code": 2,
+  "finished": "2026-12-25T08:31:32+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.documented-api-LitProgramTable.log",
+  "log_sha256": "237142d0b0d9ec5cbcc8647858c24914ec9750760332b5e373bf18ff0066776b",
+  "name": "documented-api-LitProgramTable",
+  "started": "2026-12-25T08:31:32+00:00",
+  "timed_out": false
+}

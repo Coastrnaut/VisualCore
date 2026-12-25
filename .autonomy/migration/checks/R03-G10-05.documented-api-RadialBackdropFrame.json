@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift",
+  "elapsed_seconds": 0.02,
+  "exit_code": 2,
+  "finished": "2026-12-25T08:31:32+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.documented-api-RadialBackdropFrame.log",
+  "log_sha256": "4160899f77eabb5275411dd2398a3d57b4811d74497eaaf4edb8e751c768b251",
+  "name": "documented-api-RadialBackdropFrame",
+  "started": "2026-12-25T08:31:32+00:00",
+  "timed_out": false
+}

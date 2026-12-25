@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g1005-rendering-lifts-27b"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g1005-rendering-lifts-27b",
+  "elapsed_seconds": 56.179,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:26:04+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.rendering-lifts-27b.log",
+  "log_sha256": "0d064d0b1bd21a41edba49b9f2e4f67229239232126495c7e7ed08428587ba3e",
+  "name": "rendering-lifts-27b",
+  "started": "2026-12-25T08:25:08+00:00",
+  "timed_out": false
+}

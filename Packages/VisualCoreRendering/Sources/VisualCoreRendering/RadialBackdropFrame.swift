@@ -31,6 +31,24 @@ public enum RadialBackdropFrame {
 
     """
 
+    /// The backdrop fragment stage: `prefix` (the game's header and functions), then the uniforms `u_centre` and
+    /// `u_halfDiagonal`, `out vec4 color`, and a `main` that sets `float q = vc_radialBackdropQ(gl_FragCoord.xy,
+    /// u_centre, u_halfDiagonal)` and writes `vec4(<colour>, 1.0)`, where `colour` is a GLSL expression of `q` (for
+    /// example the game's sRGB backdrop call). `prefix` must include `vc/radial.glsl`. Lifted from seven round-three
+    /// games (R03-G10-05 T-R03G1005-029). Cost: O(text). Deterministic.
+    public static func fragmentSource(prefix: String, colour: String) -> String {
+        prefix + """
+        uniform vec2 u_centre;
+        uniform float u_halfDiagonal;
+        out vec4 color;
+        void main() {
+            float q = vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal);
+            color = vec4(\(colour), 1.0);
+        }
+
+        """
+    }
+
     /// Half the diagonal of a `width` × `height` framebuffer in pixels. Cost: O(1). Deterministic.
     public static func halfDiagonal(width: Int, height: Int) -> Float {
         Float(0.5 * (Double(width) * Double(width) + Double(height) * Double(height)).squareRoot())

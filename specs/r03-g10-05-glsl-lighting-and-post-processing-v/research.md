@@ -47,6 +47,19 @@ Phase Prism, Bessel Fountain and Gradient Locksmith (2026-12-25). Findings and d
   - Both lifts need `///` docs, the API baseline update and the seven-step reference regression in two chunks (CLAUDE.md
     rule 13). The existing copies in Polar Waveglass, Phase Prism and Bessel Fountain stay as they are in this gate
     (identical behaviour; changing them would re-open those games' sealed looks and their pinned digests).
+- Lifted at convergence round 1 (implement round 2, T-R03G1005-028 … -030), each adopted by this game only:
+  - the cached program-source table and its `#error unknown <game> program class` lookup: `LitProgramSource.table(
+    programs:vertex:vertexName:fragment:fragmentName:backdrop:)` with `LitBackdropProgram`, and
+    `LitProgramSource.lookup(_:classIndex:game:vertex:vertexName:fragmentName:)` (`LitProgramTable.swift`);
+  - the radial backdrop fragment `main`: `RadialBackdropFrame.fragmentSource(prefix:colour:)`;
+  - the glass with a thin film at edge factor 1 (GLSL leaves pow(0, 0) undefined): `vc_glassFilmFlat` in the new
+    include `vc/glassfilm.glsl`, so no existing includer's pinned text moves.
+  The seven program sources stayed byte-equal through the first two lifts (digest 316ed83b…, runs sources-before and
+  sources-adopted); the film include changed the membrane's text (digest 915bac97…) with the parity grids within
+  1/255 and the lit stills byte-equal on iOS 27.2 and 26.5 (runs film-stills-27, film-stills-26). The private copies
+  stay in the sealed games: the table with its `#error` fallback and the backdrop `main` in Color Alchemy Spires,
+  Phase Prism, Polar Waveglass, Bessel Fountain and Gradient Locksmith; the film-after-glass sum in Phase Prism and
+  Polar Waveglass (found by grep on 2026-12-25; adopting them re-opens those games' pinned digests).
 - Already shared, nothing to lift: range checks (`FieldRangeCheck.firstRefusal`), look encoding (`LookEncoding`,
   `LookConstant.constantsLine`), shared refusal prefixes (`LitLight.refusal`, `GlowSettingError.prefixed`,
   `RadialGradientError.prefixed`), the lit drawing lifecycle (`LitPartRenderScene`, `LitDrawingLifecycle`), the code

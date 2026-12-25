@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G10-05: a tenth lit look on two lifted helpers, constants tuned from the GL stills).
+Last updated: 2026-12-25 (R03-G10-05: three more lifts proved by a program-source digest taken before adoption).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1160,6 +1160,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     - A class order measured on whole-part areas differs from one measured on face-on normals at a few heights:
       decide which one the success criterion means before the probe, and probe the area mean when a part's emission
       varies along it.
+  - Convergence round 1 lifted three more pieces (`LitProgramSource.table`/`lookup`, `RadialBackdropFrame
+    .fragmentSource`, `vc/glassfilm.glsl`; `LitProgramTableTests`, 6 tests, two of them GPU parity at 0/255). A
+    lift that must not change a game is proved by a digest of its expanded program sources taken before the adoption
+    (`StandingWaveGardenProgramSourceTests`): equal after the table and backdrop lifts; the film include changed the
+    text on purpose, so it was re-pinned only after parity (1/255) and `compare_stills.py --limit 0` (byte-equal on
+    both runtimes) agreed. A new GLSL include, not an edit of `vc/glass.glsl`, keeps the other includers' pins.
+  - Lesson: a Swift multi-line literal ends with the last line's newline only; a test that expected a blank line at
+    the end of the lifted backdrop `main` failed while the game's digest, which used the real text, matched.
+  - `StandingWaveGardenAdjustableParityTests` draw the shipped wall and membrane fragments (varyings turned into
+    globals that a parity `main` fills, the program's `main` renamed) so the `u_adjustable` decoding itself is tested.
 - **A tenth scene compiler, a lifted span and a lifted dial mark** (R03-G10-04, 2026-12-25).
   - `MinimumSpan.widened` and `Mesh.dialMark` (VisualCoreScenes, baseline +3 lines) came from Polar Waveglass's gate
     posts, shard bands and dial marks. Every value there is an integer over 64, so the sum, the difference and both

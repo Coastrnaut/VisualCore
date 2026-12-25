@@ -21,7 +21,8 @@ final class ShaderBundleTests: XCTestCase {
                            "vc/code.glsl",   // R03-G06-05 T-R03G0605-005
                            "vc/glass.glsl",   // R03-G06-05 T-R03G0605-040
                            "vc/highlight.glsl",   // R03-G06-06 T-R03G0606-007
-                           "vc/saturate.glsl"]   // R03-G08-06 lift M7
+                           "vc/saturate.glsl",   // R03-G08-06 lift M7
+                           "vc/glassfilm.glsl"]   // R03-G10-05 T-R03G1005-030
 
     func testLibraryIsBundled() {
         XCTAssertEqual(Set(ShaderBundle.visualCoreLibrary.keys), Set(Self.includes))

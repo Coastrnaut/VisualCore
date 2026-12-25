@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "StandingWaveGardenLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter StandingWaveGardenLookTests",
+  "elapsed_seconds": 32.045,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:24:25+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.host-adjustable.log",
+  "log_sha256": "dbbb4643f32c664f6de0917195a8f5ecffabccd43023c1fc1b282cc9aade5b19",
+  "name": "host-adjustable",
+  "started": "2026-12-25T08:23:53+00:00",
+  "timed_out": false
+}

@@ -1356,6 +1356,43 @@ struct StandingWaveGardenLookTests {
         #expect(checked == 10, "five still levels at start and target")
     }
 
+    /// T-R03G1005-031: the adjustable classes follow the records in all 200 scenes (100 levels at start and target):
+    /// membrane code 1 of bed b is pale glass exactly when bed b's mode may change, wall w is pale glass exactly when
+    /// wall w moves; a bed or wall past the records is metal. Both kinds of each are seen.
+    @Test func adjustableClassesFollowTheRecordsInEveryScene() throws {
+        let curriculum: StandingWaveGardenCurriculum = try Self.catalog()
+        var scenes: Int = 0
+        var seen: Set<String> = []
+        for entry in curriculum.entries {
+            let level: Level = entry.level
+            for setting in [level.startSetting, entry.target] {
+                let snapshot: Snapshot = try SceneCompiler.compile(level, setting: setting, tier: 0)
+                let states: States = States(snapshot: snapshot, palette: Palette(name: entry.palette),
+                                            variety: Variety(entry: entry))
+                for (b, record) in snapshot.beds.enumerated() {
+                    let want: PartClass = record.modeAdjustable ? .paleGlass : .metal
+                    let got: PartClass = GardenShading.partClass(kind: .membrane, code: 1, states: states, index: b)
+                    #expect(got == want, "\(level.id) bed \(b) mode mark")
+                    seen.insert("mode-\(record.modeAdjustable)")
+                }
+                for (w, record) in snapshot.walls.enumerated() {
+                    let want: PartClass = record.adjustable ? .paleGlass : .metal
+                    let got: PartClass = GardenShading.partClass(kind: .wall, code: 0, states: states, index: w)
+                    #expect(got == want, "\(level.id) wall \(w)")
+                    seen.insert("wall-\(record.adjustable)")
+                }
+                let pastBed: Int = snapshot.beds.count
+                let pastWall: Int = snapshot.walls.count
+                #expect(GardenShading.partClass(kind: .membrane, code: 1, states: states, index: pastBed) == .metal)
+                #expect(GardenShading.partClass(kind: .wall, code: 0, states: states, index: pastWall) == .metal)
+                #expect(GardenShading.partClass(kind: .wall, code: 0, states: states, index: -1) == .metal)
+                scenes += 1
+            }
+        }
+        #expect(scenes == 200, "100 levels at start and target")
+        #expect(seen == ["mode-true", "mode-false", "wall-true", "wall-false"], "both kinds of mark and wall")
+    }
+
     // MARK: T-R03G1005-015 — glow and pulse
 
     @Test func glowGraphsValidateOnEveryGlowingTierAndGlowVariety() throws {

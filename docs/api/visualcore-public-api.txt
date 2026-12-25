@@ -3070,6 +3070,7 @@ VisualCoreRendering | func | public static func expectedBuilds(builds: Int, prog
 VisualCoreRendering | func | public static func fit(world: WorldRect, viewSize: Vec2) -> (camera: Camera2D, metrics: ViewMetrics)?
 VisualCoreRendering | func | public static func fittedSize(width: Int, height: Int) -> (width: Int, height: Int)?
 VisualCoreRendering | func | public static func footprint() -> Int?
+VisualCoreRendering | func | public static func fragmentSource(prefix: String, colour: String) -> String
 VisualCoreRendering | func | public static func frame(_ camera: OrbitCamera, width: Int, height: Int) -> LitCameraFrame
 VisualCoreRendering | func | public static func halfDiagonal(width: Int, height: Int) -> Float
 VisualCoreRendering | func | public static func isAvailable(_ format: StillImageFormat) -> Bool
@@ -3077,6 +3078,7 @@ VisualCoreRendering | func | public static func isLit(_ rgba: [UInt8], offset: I
 VisualCoreRendering | func | public static func line(id: String, sha256: String) -> String
 VisualCoreRendering | func | public static func line(probe: String, id: String, sha256: String) -> String
 VisualCoreRendering | func | public static func litPixels(_ image: StillImage, threshold: UInt8 = blackThreshold) -> Int
+VisualCoreRendering | func | public static func lookup(_ table: [Int: LitProgramSource], classIndex: Int, game: String, vertex: String,
 VisualCoreRendering | func | public static func pngData(_ image: StillImage) throws(OffscreenRenderError) -> Data
 VisualCoreRendering | func | public static func publish(_ image: StillImage, probe: String, id: String, folder: String?) throws -> String
 VisualCoreRendering | func | public static func record(_ image: StillImage, id: String, folder: String?) throws -> String
@@ -3092,6 +3094,7 @@ VisualCoreRendering | func | public static func setGradient(_ program: ShaderPro
 VisualCoreRendering | func | public static func setLight(_ program: ShaderProgram, _ light: LitLight)
 VisualCoreRendering | func | public static func square(halfExtent: Double) -> WorldRect
 VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unlit: Scene?, reason: String,
+VisualCoreRendering | func | public static func table(programs: [Int], vertex: String, vertexName: String, fragment: (Int) -> String,
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
 VisualCoreRendering | func | public static func worldPoint(_ viewPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
@@ -3131,6 +3134,7 @@ VisualCoreRendering | init | public init(model: Mat4, color: Vec4)
 VisualCoreRendering | init | public init(name: String, cycles: Int, bound: Int)
 VisualCoreRendering | init | public init(name: String, minimum: Int, reported: Int)
 VisualCoreRendering | init | public init(parts: LitPartDrawing<Key>)
+VisualCoreRendering | init | public init(program: Int, vertex: String, vertexName: String, fragment: String, fragmentName: String)
 VisualCoreRendering | init | public init(program: ShaderProgram, state: RenderState)
 VisualCoreRendering | init | public init(rangeMin: Int, rangeMax: Int, precisionBits: Int)
 VisualCoreRendering | init | public init(red: Float = 0, green: Float = 0, blue: Float = 0)
@@ -3206,6 +3210,7 @@ VisualCoreRendering | let | public let pixelWidth: Int
 VisualCoreRendering | let | public let pixels: [UInt8]
 VisualCoreRendering | let | public let probeComplete: Bool
 VisualCoreRendering | let | public let problems: [String]
+VisualCoreRendering | let | public let program: Int
 VisualCoreRendering | let | public let program: ShaderProgram
 VisualCoreRendering | let | public let programBuilds: Int
 VisualCoreRendering | let | public let programClass: Int
@@ -3297,6 +3302,7 @@ VisualCoreRendering | struct | public struct GPUHandle: Sendable, Equatable
 VisualCoreRendering | struct | public struct GoldenFrameRenderResult: Sendable, Equatable
 VisualCoreRendering | struct | public struct GoldenFrameShot: Sendable, Equatable
 VisualCoreRendering | struct | public struct Item
+VisualCoreRendering | struct | public struct LitBackdropProgram: Sendable, Equatable
 VisualCoreRendering | struct | public struct LitCameraFrame: Equatable, Sendable
 VisualCoreRendering | struct | public struct LitPart<Key: Hashable & Sendable>: Sendable
 VisualCoreRendering | struct | public struct LitProgramSource: Sendable, Equatable

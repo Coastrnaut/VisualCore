@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "StandingWaveGardenExperienceTests",
+    "--result-name",
+    "r03g1005-sources-before"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing StandingWaveGardenExperienceTests --result-name r03g1005-sources-before",
+  "elapsed_seconds": 38.658,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:19:00+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.sources-before.log",
+  "log_sha256": "c549be6dd7a896a536c6ad365117df0302c2a37b4455248bbb128c76a5e8f2d9",
+  "name": "sources-before",
+  "started": "2026-12-25T08:18:21+00:00",
+  "timed_out": false
+}

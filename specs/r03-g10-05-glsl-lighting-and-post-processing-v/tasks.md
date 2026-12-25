@@ -272,25 +272,32 @@ glow, safety, tiers and stored stills. Each phase ends green on its own run-chec
 - I3: SC-R03G1005-002 amended: membranes and lit sockets form one tier of the order (FR-R03G1005-005 holds the
   sockets' peak above the glow threshold); the lit still test compares every other pair of classes.
 
+## Implement amendments (round 2, 2026-12-25)
+
+- I4: the table lift's signature takes the backdrop as one `LitBackdropProgram` value instead of five parameters, and
+  the lookup takes the game's name; the film function is `vc_glassFilmFlat(tint, albedo, base, spec, n, v, rimPower,
+  rimIntensity, vec2 film, share)`.
+- I5: T-031's GPU grid draws the shipped wall and membrane fragments (varyings as globals, `main` renamed) with
+  `u_adjustable` written by `setWall`/`setBed` from the first target scene holding both kinds (swg-025).
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G1005-028 Lift the cached program-source table into VisualCoreRendering: a shared
+- [X] T-R03G1005-028 Lift the cached program-source table into VisualCoreRendering: a shared
   `LitProgramSource.table(parts:vertex:vertexName:fragment:fragmentName:backdropProgram:backdropVertex:
   backdropVertexName:backdropFragment:backdropFragmentName:)` and a lookup with the `#error unknown program class`
   fallback, `///` docs, tests in VisualCoreRenderingTests; Standing Wave Garden adopts it (its seven sources byte-equal
-  before and after); the other eight copies stay as they are and are named in research D0 per FR-R03G1005-012 (partial)
-- [ ] T-R03G1005-029 Lift the radial backdrop fragment `main` (`vc_radialBackdropQ` on `u_centre`, `u_halfDiagonal`,
+  before and after); the other eight copies stay as they are and are named in research D0 per FR-R03G1005-012 (partial) — Verified 2026-12-25: LitProgramSource.table/lookup + LitBackdropProgram (LitProgramTable.swift), LitProgramTableTests; garden adopts; program-source digest 316ed83b equal before and after (sources-before, sources-adopted); rendering-lifts-27b, rendering-lifts-26 exit 0; copies named in research D0
+- [X] T-R03G1005-029 Lift the radial backdrop fragment `main` (`vc_radialBackdropQ` on `u_centre`, `u_halfDiagonal`,
   then the game's backdrop call) into `RadialBackdropFrame` as a shared fragment-source builder with tests; Standing Wave
-  Garden adopts it (backdrop source byte-equal, backdrop parity unchanged) per FR-R03G1005-012 (partial)
-- [ ] T-R03G1005-030 Add a shared GLSL function in a new include `vc/glassfilm.glsl` (shared glass colour, then the thin
+  Garden adopts it (backdrop source byte-equal, backdrop parity unchanged) per FR-R03G1005-012 (partial) — Verified 2026-12-25: RadialBackdropFrame.fragmentSource(prefix:colour:) with text and GPU tests (backdrop-fragment-parity 0 on both runtimes); garden backdrop byte-equal (sources-adopted); backdrop grids unchanged (garden-27-r2b, garden-26-r2)
+- [X] T-R03G1005-030 Add a shared GLSL function in a new include `vc/glassfilm.glsl` (shared glass colour, then the thin
   film at edge factor 1 when the share is above 0) so no existing includer's pin moves; Standing Wave Garden calls it and
   drops its dead `filmEdgePower` branches; parity grids within 2/255 and the stills unchanged per FR-R03G1005-012,
-  FR-R03G1005-006 (partial)
-- [ ] T-R03G1005-031 Extend `partClassesFollowTheStates` to membrane code 1 by bed index and walls by wall index against
+  FR-R03G1005-006 (partial) — Verified 2026-12-25: vc/glassfilm.glsl vc_glassFilmFlat (glassfilm-parity 0 on both runtimes); garden calls it, filmEdge branches gone; parity worst 1/255; stills byte-equal (film-stills-27, film-stills-26 limit 0); digest re-pinned 915bac97
+- [X] T-R03G1005-031 Extend `partClassesFollowTheStates` to membrane code 1 by bed index and walls by wall index against
   `modeAdjustable`/`wallAdjustable` over the 200 scenes, and add a parity grid that draws an adjustable and a locked
   wall and a turning and a fixed mode mark through the GLSL `u_adjustable` decoding per FR-R03G1005-004,
-  FR-R03G1005-006 (partial)
-- [ ] T-R03G1005-032 For T-028 … T-030: API baseline update, `check_documented_api.py` per source path, the seven-step
+  FR-R03G1005-006 (partial) — Verified 2026-12-25: adjustableClassesFollowTheRecordsInEveryScene over 200 scenes (host-adjustable exit 0); StandingWaveGardenAdjustableParityTests 4 grids, worst 1/255, level swg-025 (garden-27-r2b, garden-26-r2)
+- [X] T-R03G1005-032 For T-028 … T-030: API baseline update, `check_documented_api.py` per source path, the seven-step
   reference regression in two chunks, VisualCoreRendering tests on both runtimes, the garden suites on host, iOS 27.2 and
-  iOS 26.5, `compare_stills.py`, docs and the testing doc per Constitution / CLAUDE.md rule 13 (partial)
+  iOS 26.5, `compare_stills.py`, docs and the testing doc per Constitution / CLAUDE.md rule 13 (partial) — Verified 2026-12-25: API baseline +6 lines; documented-api-VisualCoreRendering, reference-1-r2 (3/3), reference-2-r2 (4/4), rendering-lifts-27b/-26 (84 XCTest + Swift Testing), garden host/27/26, ci-mirror-r2, compare_stills, docs-r2, 9 package manifests pass, testing doc

@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "StandingWaveGardenSceneTests",
+    "StandingWaveGardenExperienceTests",
+    "--result-name",
+    "r03g1005-garden-27-r2"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing StandingWaveGardenSceneTests StandingWaveGardenExperienceTests --result-name r03g1005-garden-27-r2",
+  "elapsed_seconds": 10.833,
+  "exit_code": 65,
+  "finished": "2026-12-25T08:26:27+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.garden-27-r2.log",
+  "log_sha256": "8998f2bc9f91b27ca9cc8c97bb4002d32ddb1271a13fe3c69226415553c2bfeb",
+  "name": "garden-27-r2",
+  "started": "2026-12-25T08:26:16+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    ".autonomy/private/r03g1005-r2/ios27",
+    "--b",
+    "docs/apps/standing-wave-garden/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a .autonomy/private/r03g1005-r2/ios27 --b docs/apps/standing-wave-garden/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.207,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:28:18+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.film-stills-27.log",
+  "log_sha256": "e9c59168630b8b59036744b9e2161e4eb4fe9e91a149e072dfae05d0f56abc22",
+  "name": "film-stills-27",
+  "started": "2026-12-25T08:28:17+00:00",
+  "timed_out": false
+}

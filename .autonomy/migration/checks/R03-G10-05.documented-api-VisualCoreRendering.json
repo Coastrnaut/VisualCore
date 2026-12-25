@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering",
+  "elapsed_seconds": 2.424,
+  "exit_code": 0,
+  "finished": "2026-12-25T08:31:39+00:00",
+  "gate": "R03-G10-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G10-05.documented-api-VisualCoreRendering.log",
+  "log_sha256": "9d6fdd4aacacf82fe1de7de8bec5761b983a9755178c39ce61c96ce765bb9b80",
+  "name": "documented-api-VisualCoreRendering",
+  "started": "2026-12-25T08:31:36+00:00",
+  "timed_out": false
+}

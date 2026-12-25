@@ -50,11 +50,10 @@
 // The pulse (research D5): p = `GardenShading.pulse(look:variety:beat:)`, the shared `TravellingWave.gain` at wave 0
 // (one factor per frame for every membrane), computed on the CPU and written as `u_pulse`; no wave include is needed.
 //
-// Film: the edge power is `GardenShading.filmEdgePower` (0 today). GLSL ES leaves pow(0, 0) undefined (a face-on
-// fragment has 1 − cosθ = 0), so while that constant is 0 `vc_glassColour` is called without its film (strength 0,
-// edge power 1: its sheen term is exactly 0) and the film is added here with the edge factor 1, the value Foundation's
-// pow(x, 0) gives for every x: the same sum, term by term, with no undefined power. For any other value the shared
-// glass applies the film with that edge power itself. Only shared terms are used (`vc_litNormalize`, `vc_thinFilm`).
+// Film: the edge power is `GardenShading.filmEdgePower`, 0 (the host look tests assert it). GLSL ES leaves pow(0, 0)
+// undefined (a face-on fragment has 1 − cosθ = 0), so the membrane calls the shared `vc_glassFilmFlat`
+// (vc/glassfilm.glsl, R03-G10-05 T-R03G1005-030): the shared glass without its film, then the film with the edge
+// factor 1, the value Foundation's pow(x, 0) gives for every x — the same sum, term by term.
 //
 // Decoding (research D1, D2): frame `vc_vertexCode(v_uv.x, frameScale)` 1 is a wall mark (wallMark), every other code
 // metal; walls are uncoded: paleGlass while `u_adjustable` is 1, else metal (the lock); sockets
@@ -214,8 +213,6 @@ enum StandingWaveGardenShaders {
     private static var rimPower: Double { GardenShading.rimPower }
     /// The rim-emission intensity of the glass (`GardenShading.rimIntensity`).
     private static var rimIntensity: Double { GardenShading.rimIntensity }
-    /// The film edge power of the membrane (`GardenShading.filmEdgePower`, 0).
-    private static var filmEdgePower: Double { GardenShading.filmEdgePower }
     /// The code scale of the frame part (`GardenPartCodes.frameScale`, 4).
     private static var frameScale: Int { GardenPartCodes.frameScale }
     /// The code scale of membrane parts (`GardenPartCodes.membraneScale`, 4).
@@ -240,6 +237,7 @@ enum StandingWaveGardenShaders {
     #include "vc/lighting.glsl"
     #include "vc/surface.glsl"
     #include "vc/glass.glsl"
+    #include "vc/glassfilm.glsl"
     #include "vc/code.glsl"
     #include "vc/radial.glsl"
     #include "vc/fit.glsl"
@@ -268,31 +266,6 @@ enum StandingWaveGardenShaders {
     /// A `GardenShading` colour as a GLSL vec3 literal. Cost: O(1).
     private static func lit(_ value: SIMD3<Double>) -> String {
         GLSLLiteral.vec3(value)
-    }
-
-    /// Whether `GardenShading.filmEdgePower` is 0: the film's edge factor (1 − cosθ)^0 is then 1 for every cosθ,
-    /// which the source writes as 1 because GLSL ES leaves pow(0, 0) undefined (see "Film" in the file header).
-    private static var filmEdgeIsZero: Bool { filmEdgePower == 0 }
-
-    /// The film strength handed to `vc_glassColour` for the membrane: 0 when the film is added by `filmTerm` (edge
-    /// power 0), else `u_film.w` (the shared glass then applies the edge power itself). Cost: O(1).
-    private static var filmStrengthInGlass: String { filmEdgeIsZero ? "0.0" : "u_film.w" }
-
-    /// The edge power handed to `vc_glassColour` for the membrane: 1 (unused, the strength is 0) when the edge power
-    /// is 0, else `GardenShading.filmEdgePower`. Cost: O(1).
-    private static var filmEdgeInGlass: String { filmEdgeIsZero ? "1.0" : lit(filmEdgePower) }
-
-    /// The film added after the shared glass when the edge power is 0: vc_thinFilm(cosθ, thickness, filmIndex) ·
-    /// filmShare (edge factor 1); empty otherwise. Cost: O(1).
-    private static var filmTerm: String {
-        guard filmEdgeIsZero else { return "" }
-        return """
-            if (u_film.w > 0.0) {
-                    float cosT = clamp(dot(vc_litNormalize(n), vc_litNormalize(v)), 0.0, 1.0);
-                    glass += vc_thinFilm(cosT, thickness, u_film.z) * u_film.w;
-                }
-
-        """
     }
 
     /// The height rule (research D4): `float swg_eta(vec3 world)` (twin `GardenPartCodes.eta(x:heights:left:)`).
@@ -340,9 +313,8 @@ enum StandingWaveGardenShaders {
         vec3 swg_membrane(vec3 base, vec3 spec, vec3 n, vec3 v, float eta) {
             float e = clamp(eta, 0.0, 1.0);
             float thickness = u_film.x + (u_film.y - u_film.x) * e;
-            vec3 glass = vc_glassColour(\(paleGlass), \(lit(albedo)), base, spec, n, v, \(lit(rimPower)),
-                \(lit(rimIntensity)), vec3(thickness, u_film.z, \(filmStrengthInGlass)), \(filmEdgeInGlass));
-        \(filmTerm)\
+            vec3 glass = vc_glassFilmFlat(\(paleGlass), \(lit(albedo)), base, spec, n, v, \(lit(rimPower)),
+                \(lit(rimIntensity)), vec2(thickness, u_film.z), u_film.w);
             float gain = (u_crest.x + u_crest.y * e * u_pulse) * u_crest.z;
             return vc_capLuminance(glass, \(lit(glassCap))) + u_crestColour * gain;
         }
@@ -466,16 +438,7 @@ enum StandingWaveGardenShaders {
     /// The backdrop fragment program: `header`, `etaFunction`, `shadingFunction` and a `main` that writes
     /// `vec4(swg_backdrop(q), 1)` with q = `vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal)`.
     static var backdropFragment: String {
-        header + etaFunction + shadingFunction + """
-        uniform vec2 u_centre;
-        uniform float u_halfDiagonal;
-        out vec4 color;
-        void main() {
-            float q = vc_radialBackdropQ(gl_FragCoord.xy, u_centre, u_halfDiagonal);
-            color = vec4(swg_backdrop(q), 1.0);
-        }
-
-        """
+        RadialBackdropFrame.fragmentSource(prefix: header + etaFunction + shadingFunction, colour: "swg_backdrop(q)")
     }
 
     /// The backdrop quad in normalised device coordinates: the shared `Mesh.screenQuad`. Cost: O(1). Deterministic.
@@ -514,25 +477,17 @@ enum StandingWaveGardenShaders {
     /// build throws and the drawing falls back (fail closed); an index outside 0 … 6 gives a fragment with an `#error`
     /// line (fail closed). Cost: O(1) after the first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        if let source = programSources[classIndex] { return source }
-        return LitProgramSource(vertex: vertex,
-                                fragment: "#error unknown Standing Wave Garden program class \(classIndex)\n",
+        LitProgramSource.lookup(programSources, classIndex: classIndex, game: "Standing Wave Garden", vertex: vertex,
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The seven programs (six part classes and the backdrop), expanded once.
-    private static let programSources: [Int: LitProgramSource] = {
-        var table: [Int: LitProgramSource] = [:]
-        for program in partPrograms {
-            table[program] = LitProgramSource.expanded(vertex: vertex, fragment: fragment(program: program),
-                                                       vertexName: vertexName,
-                                                       fragmentName: fragmentName(program: program))
-        }
-        table[backdropProgram] = LitProgramSource.expanded(vertex: backdropVertex, fragment: backdropFragment,
-                                                           vertexName: backdropVertexName,
-                                                           fragmentName: backdropFragmentName)
-        return table
-    }()
+    /// The seven programs (six part classes and the backdrop), expanded once by the shared `LitProgramSource.table`.
+    private static let programSources: [Int: LitProgramSource] = LitProgramSource.table(
+        programs: partPrograms, vertex: vertex, vertexName: vertexName,
+        fragment: { (program: Int) -> String in fragment(program: program) },
+        fragmentName: { (program: Int) -> String in fragmentName(program: program) },
+        backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex, vertexName: backdropVertexName,
+                                     fragment: backdropFragment, fragmentName: backdropFragmentName))
 
     // MARK: Uniform upload
 
