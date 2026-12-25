@@ -54,11 +54,11 @@
 
 - [X] T-R03G1303-001 (lead) Baseline: VisualCore sources, `docs/api` and `SG/Core` are unchanged since c3473c02b;
   record `--name baseline` (plan table). — Verified 2026-12-25: baseline exit 0 (.autonomy/migration/checks/R03-G13-03.baseline.json)
-- [ ] T-R03G1303-002 (lead) Resource bootstrap: `SG/Core/Resources/SpectrumGardenCurriculum.json` holds `{}` in the
-  working tree only; replaced by T-R03G1303-027 and committed only then. Evidence: `host-core-r2`.
-- [ ] T-R03G1303-003 (lead) `R3/Package.swift`: `SpectrumGardenCore` gains `resources:
+- [X] T-R03G1303-002 (lead) Resource bootstrap: `SG/Core/Resources/SpectrumGardenCurriculum.json` holds `{}` in the
+  working tree only; replaced by T-R03G1303-027 and committed only then. Evidence: `host-core-r2`. — Verified 2026-12-25: resource generated and committed with T-027; load() from Bundle.module passes in host-core and host-core-r2
+- [X] T-R03G1303-003 (lead) `R3/Package.swift`: `SpectrumGardenCore` gains `resources:
   [.copy("Resources/SpectrumGardenCurriculum.json")]` (no product, target or test target added). Committed with
-  T-R03G1303-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`.
+  T-R03G1303-027. Evidence: `load()` from `Bundle.module` passes in `host-core-r2`, `core-27`, `core-26`. — Verified 2026-12-25: resource generated and committed with T-027; load() from Bundle.module passes in host-core and host-core-r2
 
 ## Phase 2: Foundational — the two shared steps (US5)
 
@@ -85,7 +85,7 @@
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
-- [ ] T-R03G1303-009 [P] [US1] Write tests first in `SG/CoreTests/SpectrumGardenCompilerTests.swift` (agent C):
+- [X] T-R03G1303-009 [P] [US1] Write tests first in `SG/CoreTests/SpectrumGardenCompilerTests.swift` (agent C):
   - **Construction.** For at least 5 fixed recipes (one per band), `level(from:id:budget:)` gives rows, columns, lamps,
     flowers, lampHues = start, pinned, blooms = `blooms()`, pattern and panes exactly and ignores the target.
   - **Generation.** For each standard shape, 20 seeded `generate` draws give recipes inside the shape (size, turnable,
@@ -98,8 +98,8 @@
     witness target equals the hidden target and replays with `SpectrumGardenReplay.verify` at budget moves + slack.
   - **Compile.** On the small test manifest, `compile` equals the concatenation of its 5 `compileBand` calls with
     summed rejections; ids `sg-001` …; levels rebuilt with id and budget moveCount + slack.
-  - Check: `--name host-core`.
-- [ ] T-R03G1303-010 [US1] Write `SG/Core/SpectrumGardenCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-010 [US1] Write `SG/Core/SpectrumGardenCompiler.swift`, part 1 (agent C), per contracts/curriculum.md
   and research D2: `workBudget`, `level(from:id:budget:)`, `generate` (draw order of D2; rejections `isolated`,
   `inert`, `twin`), `isTwinFree` through `ModularRank.columnsIndependent(_:modulo: 12)`, `spine`, the start through
   `CurriculumDraw.start` (sizes 12, half widths 6, moves n … n, 64 tries; `noCandidate`), `accept` through
@@ -110,49 +110,49 @@
   the shared filler; `finalEntries` with ids `CurriculumText.levelID(prefix: "sg", index:)`, world index / 10 + 1, tier
   = world, palette and variety from `LevelVarietyPlanner.planCurriculum(varietySpec, seed:, bands: 5, perBand: 20)`
   (scope "r03-g13"); `compile` through `joinBands`. `///` docs. Check: `--name host-core`;
-  `--name documented-api-core`.
-- [ ] T-R03G1303-011 [P] [US1] Write tests first in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, catalog part
+  `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-011 [P] [US1] Write tests first in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, catalog part
   (agent D), each band of the standard manifest compiled once per process (a shared static per band), printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion): 100 entries, 20 per band, ids `sg-001` … `sg-100`,
   world and tier (SC-R03G1303-001); every witness verifies with `SpectrumGardenReplay.verify` and its
   `SpectrumGardenReplay.actions(for:in:)` (ending in their own `commit(tick:)`) played on a `SpectrumGardenPlay` give
   `solved` with
   moveCount = turns.count ≤ budget ≤ 60; palette and variety equal `planCurriculum` for the standard seed
-  (FR-R03G1303-011). Check: `--name host-core`.
-- [ ] T-R03G1303-012 [US1] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 1 (agent D): `GardenIdea`,
+  (FR-R03G1303-011). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-012 [US1] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 1 (agent D): `GardenIdea`,
   `GardenRecipe` (with `blooms()`), `GardenBoardSize`, `GardenBandShape`, `GardenCurriculumManifest` (constants
   `perBand` 20, `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id
   `spectrum-garden`, seed 0x00000d20d4eac3c6, the spec's band table with names "first-light", "shared-light",
   "glass-and-pins", "crowded-beds", "full-garden" and attempts 2,000, `standardAuthored`), `GardenCurriculumEntry`,
   `GardenCurriculumError` (reason code `r3-g13.curriculum`, `CurriculumFillFailure`, `CurriculumStoreFailure`),
-  `SpectrumGardenCurriculum` init. `///` docs. Check: `--name host-core`; `--name documented-api-core`.
-- [ ] T-R03G1303-013 (lead) Probe: `SG/CoreTests/SpectrumGardenProbeTests.swift` runs the candidate step (generate,
+  `SpectrumGardenCurriculum` init. `///` docs. Check: `--name host-core`; `--name documented-api-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-013 (lead) Probe: `SG/CoreTests/SpectrumGardenProbeTests.swift` runs the candidate step (generate,
   repair, start, accept, idea check; no duplicate check) per standard shape until 30 acceptances or the shape's
   attempts, and prints one `PROBE <band>` line (attempts, acceptances, rejections by reason, repairs, move range and
   median, largest search work and certificate); expects at least one acceptance per band; no wall-clock assertion.
   Figures go to research §Tuning beside the model's; a band that does not fill is narrowed (never widened) and
-  recorded in the spec table. Check: `--name probe`.
+  recorded in the spec table. Check: `--name probe`. — Verified 2026-12-25: probe exit 0, all 5 bands accept 30 in 35-68 attempts, medians 3/6/9.5/13/16 (research Tuning)
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1303-014 [P] [US2] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, resource part
+- [X] T-R03G1303-014 [P] [US2] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, resource part
   (agent D): digest of `load()` equals a pinned constant ("RECORD" until two host runs agree, printing
   `PROBE curriculum-digest <value>`); per band (5 cases) the shared static encodes equal to the resource's entries
   (`VC_WRITE_CURRICULUM` writes the fresh full catalog instead); `decode(encoded())` round trip; stored rejection
   totals equal the per-band sum; LF ending and sorted keys; a changed seed changes a generated band-1 level and none of
-  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`.
-- [ ] T-R03G1303-015 [US2] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 2 (agent D): `digest` through
+  band 1's authored ones; seeds 0 and `UInt64.max` accepted. Check: `--name host-core`, `--name host-core-r2`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-015 [US2] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 2 (agent D): `digest` through
   `CurriculumText.catalogDigest` (line `<fingerprint> <moveCount> <target.line>`); `encoded()` through
   `CurriculumDocument` with `CanonicalJSON.encoder` and a final LF; stored fields per clarify Q4 (turn and contrast rows
   as lamp bed ids via `SpectrumGardenLight.bedID` with direction ±1); `decode` through
   `CurriculumDocument.decodeCatalog` (levels canonical, rows parsed with `bed(_:id:)` and checked as turnable lamps,
   reason text the `physicalJudge` `canonicalText` of the turned target, world, tier, moveCount, target a setting of the
   level, every witness verified); `load()` through `CurriculumText.resourceData(bundle: .module, name:)`. Check:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
 
 ## Phase 5: User Story 3 — each garden unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1303-016 [P] [US3] Write tests in `SG/CoreTests/SpectrumGardenCompilerTests.swift`, proof part (agent C),
+- [X] T-R03G1303-016 [P] [US3] Write tests in `SG/CoreTests/SpectrumGardenCompilerTests.swift`, proof part (agent C),
   with the spec's numbers:
   - **Counterexample 1.** The twin draft: `isTwinFree` false; the solver counts 12 solutions and reaches [2, 0] in 5
     turns; over every bloom pair and pattern the count is 0 or 12.
@@ -167,68 +167,68 @@
     changed unmarked excess.
   - **Repair probe.** A target whose first one-turn neighbour solves uses the next one; no certificate →
     `uncertified`.
-  - Check: `--name host-core`.
-- [ ] T-R03G1303-017 [US3] Write `SG/Core/SpectrumGardenCompiler.swift`, part 2 (agent C), per research D3 and D4:
+  - Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-017 [US3] Write `SG/Core/SpectrumGardenCompiler.swift`, part 2 (agent C), per research D3 and D4:
   `repair` (aim the first unaimed unmarked flower whose competitor mix differs), `repaired` through
   `CurriculumRepair.repaired` (8 rounds; competitor through `CurriculumDraw.competitor` over the certificate's
   solution entries as hue indices; the probe of D3), `excess`, the images (board maps of `grid.symmetries`, on a
   rectangle the 4 maps of `transposedImage(of:under:)`, each with ± excess; at most 16), `geometryKey` through
-  `CanonicalJSON.leastFingerprint`. No second copy of any shared step. Check: `--name host-core`.
-- [ ] T-R03G1303-018 [P] [US3] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, uniqueness part
+  `CanonicalJSON.leastFingerprint`. No second copy of any shared step. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-018 [P] [US3] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, uniqueness part
   (agent D): all 100 certificates re-check to 1 with `SpectrumGardenReplay.verifyCertificate`; every solve `solved`
   with a contrast and moves in its band's range (generated) or 1 … 56 (authored); brute force with `physicalJudge` and
   `PuzzleValidator.certify` agree with count 1 on every level of bands 1 … 4 and on the first 4 levels of band 5;
   0 duplicate fingerprints and keys; a rotated, a mirrored, a lamp-gauged, a flower-gauged and a negated copy of a
-  catalog level are each refused `duplicate` (SC-R03G1303-002, 003). Check: `--name host-core`.
+  catalog level are each refused `duplicate` (SC-R03G1303-002, 003). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1303-019 [P] [US4] Write `SG/Core/SpectrumGardenCurriculum+Authored.swift` (agent E): the internal static
+- [X] T-R03G1303-019 [P] [US4] Write `SG/Core/SpectrumGardenCurriculum+Authored.swift` (agent E): the internal static
   `GardenCurriculumManifest.standardAuthored`, the 10 recipes of `g1303/report.md` §7 in band order with ideas
   `bloom`, `wrap`, `shared`, `stray`, `pane`, `pinned`, `triple`, `hub`, `aimed`, `crowd` (research D6); level 9 with
   its pre-repair bloom for flower 7 (spec clarify Q5); each with slack 0 … 10 and an English note of 1 … 80 characters
   with no e-mail- or identifier-shaped text. Evidence: the authored check accepts all 10 with the model's turns.
-  Check: `--name host-core`.
-- [ ] T-R03G1303-020 [P] [US4] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, teaching part
+  Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-020 [P] [US4] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, teaching part
   (agent D): the first 2 entries of each band are the authored recipes in order with idea and note; no entry uses an
   idea introduced in a later band; level 9's construction used exactly 1 repair round and the others none; generated
   move counts non-decreasing within each band; medians of the 18 generated levels strictly rising (SC-R03G1303-005,
-  006). Check: `--name host-core`.
-- [ ] T-R03G1303-021 [US4] Write `SG/Core/SpectrumGardenCompiler.swift`, part 3 (agent C): `ideas(_:witness:
+  006). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-021 [US4] Write `SG/Core/SpectrumGardenCompiler.swift`, part 3 (agent C): `ideas(_:witness:
   repaired:)` per the spec's use rules, `introduction(of:)`, the idea gate through `CurriculumIdeas.isTaught`
   (`untaught`), `checkAuthored` (moves 1 … 56, own slack, the repair loop with 1 round for `aimed` and 0 otherwise, its
   band's ideas, the seen check; a failure throws `.recipe(index:reason:)`). Unit test in the compiler file: `ideas` for
-  one level per idea. Check: `--name host-core`.
+  one level per idea. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1303-022 [P] [US5] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, refusal part (agent
+- [X] T-R03G1303-022 [P] [US5] Write tests in `SG/CoreTests/SpectrumGardenCurriculumTests.swift`, refusal part (agent
   D); every refusal carries `r3-g13.curriculum` (SC-R03G1303-007): manifest refusals in check order (not a slug;
   4 shapes; 9 recipes; attempts 10,001; moves 0 … 3; slack 11; turnable 0 … 6; a recipe the level refuses with its
   reason code, for example an isolated lamp → `r3-g13.isolated`; a target that does not solve; start = target; an
   unmarked bloom equal to its target mix; missing idea; note of 81 characters), each naming the first bad value;
   exhaustion with attempts 1 throws `.exhausted(band:level:rejections:)` and returns no partial catalog; decode
   refusals (schema 2, tampered digest, noncanonical level, bad turn row, bad reason text, wrong world, tier or
-  moveCount). Check: `--name host-core`.
-- [ ] T-R03G1303-023 [US5] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 3 (agent D): the manifest
+  moveCount). Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-023 [US5] Write `SG/Core/SpectrumGardenCurriculum.swift`, part 3 (agent D): the manifest
   initializer's checks in the contract's order through `CurriculumText.isSlug`, `CurriculumManifestCheck.validate` and
-  `CurriculumText.isWithin`; recipe checks with id "sg-key" and budget 60. Check: `--name host-core`.
-- [ ] T-R03G1303-024 [P] [US5] Write tests in `SG/CoreTests/SpectrumGardenCompilerTests.swift`, report part (agent
+  `CurriculumText.isWithin`; recipe checks with id "sg-key" and budget 60. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
+- [X] T-R03G1303-024 [P] [US5] Write tests in `SG/CoreTests/SpectrumGardenCompilerTests.swift`, report part (agent
   C): a failing authored recipe throws `.recipe(index:reason:)`; a geometry key repeated across bands of the small
-  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`.
+  manifest throws `.exhausted` with `["duplicate": 1]`. Check: `--name host-core`. — Verified 2026-12-25: host-core and host-core-r2 exit 0 (145 tests, 10 suites; compiler 15, curriculum 26); documented-api-core exit 0
 
 ## Phase 8: Integration — install, full compile, tuning, resource and pins
 
-- [ ] T-R03G1303-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
+- [X] T-R03G1303-025 (lead) Install the drafts of agents C, D and E; scan them for e-mail- or UUID-shaped literals and
   absolute paths; `swift test --package-path R3 --filter SpectrumGardenCompilerTests` until green; run the probe
-  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`.
-- [ ] T-R03G1303-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
+  (`--name probe`) and record its lines in research §Tuning. Check: `--name documented-api-core`. — Verified 2026-12-25: drafts C, D, E installed and scanned; probe and documented-api-core exit 0
+- [X] T-R03G1303-026 (lead) Full compile; where a band is exhausted, a test class exceeds 30 s or the medians do not
   rise, tune only attempt limits (never above 10,000) or authored recipes, or narrow a band (never the checks, never
   wider), recording each change in research §Tuning and the spec table. Then the type-check scan of the new test files
-  with `-warn-long-expression-type-checking=100`; result in research §Tuning.
-- [ ] T-R03G1303-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  with `-warn-long-expression-type-checking=100`; result in research §Tuning. — Verified 2026-12-25: full compile 0.58 s, no tuning needed; type-check scan clean (research Tuning)
+- [X] T-R03G1303-027 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
   digest, record the byte count in research §Tuning (under 1 MB), then `--name host-core` and `--name host-core-r2`.
-  Commit the resource with T-002/003.
+  Commit the resource with T-002/003. — Verified 2026-12-25: resource 67,083 B, digest pinned after the writing run and two agreeing host runs; host-core and host-core-r2 exit 0
 
 ## Phase 9: Platforms
 

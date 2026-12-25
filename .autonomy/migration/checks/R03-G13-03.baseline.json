@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "c3473c02b",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/SpectrumGarden/Core"
+  ],
+  "command": "git diff --exit-code --stat c3473c02b -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/SpectrumGarden/Core",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-25T13:38:04+00:00",
+  "gate": "R03-G13-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G13-03.baseline.log",
+  "log_sha256": "4a576f86031a3d94c428c1a202cda4e17ea3b9fb67d797d0e2b51907a6ecf036",
+  "name": "baseline",
+  "started": "2026-12-25T13:38:04+00:00",
+  "timed_out": false
+}

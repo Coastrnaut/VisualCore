@@ -70,5 +70,24 @@ level's `lampHues`; the hidden target lists every lamp (pinned lamps at their st
 
 ## Tuning
 
-To be filled from the Swift probe test (`SpectrumGardenProbeTests`): attempts per band, rejection counts, move
-medians, solver work and certificate sizes, compile time per band, resource bytes.
+Measured 2026-12-25 on the host (check `probe`, `host-core`, `host-core-r2`); no tuning was needed: the standard
+manifest is the spec's band table with attempts 2,000 per level, unchanged.
+
+| Band | Attempts for 30 | Rejections | Moves (median) | Work median / max | Certificate max |
+|---|---|---|---|---|---|
+| first-light | 41 | untaught 10, noCandidate 1 | 2 … 4 (3) | 13 / 25 | 23 |
+| shared-light | 35 | isolated 2, twin 2, noCandidate 1 | 4 … 8 (6) | 25 / 301 | 276 |
+| glass-and-pins | 49 | inert 16, isolated 2, untaught 1 | 7 … 11 (9.5) | 37 / 169 | 155 |
+| crowded-beds | 55 | inert 15, isolated 9, twin 1 | 10 … 15 (13) | 49 / 1,873 | 1,717 |
+| full-garden | 68 | inert 21, isolated 14, noCandidate 2, twin 1 | 13 … 20 (16) | 61 / 325 | 298 |
+
+- **Repair:** among the generated candidates of the probe no repair round was needed (the spine makes them unique);
+  among the authored recipes only a09 takes one round (2 solutions before, 1 after), as the model found.
+- **Compile:** the whole catalog in 0.58 s (per band 0.15 … 0.55 s in the suite); the probe in 0.29 s.
+- **Resource:** `SpectrumGardenCurriculum.json`, 67,083 bytes (under 1 MB); digest
+  `5c39fd43567beb60ab77f7eb05e56ae1ee9fccff1dcd888b1d0daa60851aa614`, equal on the writing run and two host runs.
+- **Test time:** `SpectrumGardenCurriculumTests` 29.0 s alone (mostly the brute force and `certify` on 4 band-5
+  levels of 248,832 settings); the whole `SpectrumGardenCoreTests` 145 tests in 35 s with suites in parallel.
+- **Certify depth:** `PuzzleValidator.certify` never expands a solving setting, so a setting beyond the target can need
+  a detour; the test's depth is 6 per turnable lamp plus 6 (at most 5 more turns with one lamp, 2 with several).
+- **Type-check:** the new test and source files built with `-warn-long-expression-type-checking=100` with no warning.
