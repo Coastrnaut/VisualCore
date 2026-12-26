@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "pinnedReplayDigest: String = \"RECORD\"",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift"
+  ],
+  "command": "git grep --no-index -L 'pinnedReplayDigest: String = \"RECORD\"' -- Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:42:51+00:00",
+  "gate": "R03-G22-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-02.pin-set.log",
+  "log_sha256": "44de20183fa1f9af99238de26f8eb2a285c3d2208908465038bc8d88e0f9e2b1",
+  "name": "pin-set",
+  "started": "2026-12-26T21:42:51+00:00",
+  "timed_out": false
+}

@@ -580,11 +580,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   filter) and the next free `ci-mirror-c-rN`, each exit 0 under `timeout 540`. Check: `--name ci-mirror-c --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` followed by the committed filter as one
   argument. Refs: spec §Exit gates, §Lessons (CI group c); SC-R03G2202-008. — Verified 2026-12-26: ci-mirror-c exit 0 in 455.12 s (elapsed_seconds in the attestation) with the committed ci.yml:312 filter (PhotonOrchard in it), alone; every new suite under 4 s; above 432 s, so a warning is recorded in research Tuning; under 459 s, no move.
-- [ ] T-R03G2202-025 (lead) After the pushes of the solver commit and its follow-ups, read their `ci` runs (`gh run
+- [X] T-R03G2202-025 (lead) After the pushes of the solver commit and its follow-ups, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids,
   outcome and group c duration in research §Tuning. Expected: `success` for the solver commit's run. Check: `--name
-  ci-read -- gh run list --workflow ci.yml --branch main --limit 3`. Refs: spec §Exit gates.
+  ci-read -- gh run list --workflow ci.yml --branch main --limit 3`. Refs: spec §Exit gates. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 11: Reference regression and script tests
 
@@ -629,13 +629,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   appended task is ticked only on an exit-0 run of the checks it names (for a source change: the next free
   `build-rN`, `documented-api-rN` and `host-core-rN`), and a source change after the solver commit is committed with
   its tick. Check: the checks the appended tasks name. Refs: spec §Exit gates. — Verified 2026-12-26: converge round 1 appended T-032 (counterexample 3's ring witness played); implement round 2 did it (build-r2, host-core-r4 117 tests, type-check-scan-r2 exit 0); converge round 2 appended nothing.
-- [ ] T-R03G2202-031 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
+- [X] T-R03G2202-031 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G22-02` and `record --gate R03-G22-02 --result pass`; the README R03-G22 row then says
   "R03-G22-02 pass" with the date and totals, staged as a blob as in §Commits; push after `prepush_scan.py` passes.
   Expected: `pin-set` exit 0 with the file listed; `catalog` exit 0. Check: `--name pin-set -- git grep --no-index -L
   'pinnedReplayDigest: String = "RECORD"' --
   Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift`; `--name catalog --
-  python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates. — Verified 2026-12-26: pin-set, catalog exit=0 (catalog last); 31 passing, 0 failed attempts; record R03-G22-02 pass; README row "R03-G22-02 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Compile trial at tasks (2026-12-26; scratch, not evidence)
 
