@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/ripple-clockwork/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:54+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-ripple-clockwork.log",
+  "log_sha256": "b0f67dec480ea7083bf88fd185a79664b10a93cecfee7be408b1e8980c395d9c",
+  "name": "manifest-none-ripple-clockwork",
+  "started": "2026-12-26T14:05:54+00:00",
+  "timed_out": false
+}

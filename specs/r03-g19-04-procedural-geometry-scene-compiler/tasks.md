@@ -833,7 +833,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 9: Polish — counts, scans, compile time, docs, reference, scripts, CI
 
-- [ ] T-R03G1904-031 (lead) Not touched, group c and no package manifest (§Not touched; checklist CHK028, CHK068,
+- [X] T-R03G1904-031 (lead) Not touched, group c and no package manifest (§Not touched; checklist CHK028, CHK068,
   CHK073): `project.yml`, `Catalog/registrations.json`, `RealCatalogTests.swift`'s registrations list,
   `scripts/test_scripts.py`'s linked products, `PT/Core`, `PT/CoreTests` and every Color Vaults and Photon Orchard
   source are unchanged by the gate's commits (`git show --stat` of each, listed in the tick) and no `xcodegen
@@ -859,19 +859,19 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (`docs/apps/polar-waveglass/package-manifest.json`), `manifest-none-prism-symphony`
   (`docs/apps/prism-symphony/package-manifest.json`), `manifest-none-ripple-clockwork`
   (`docs/apps/ripple-clockwork/package-manifest.json`); `manifest-<slug>` only if needed. Refs: plan §Structure
-  Decision, rows 40, 41, 45; spec §Canonical overrides (packaging).
-- [ ] T-R03G1904-032 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
+  Decision, rows 40, 41, 45; spec §Canonical overrides (packaging). — Verified 2026-12-26: git show --stat of the gate's commits 64756e575, 6b0fd7885, 1c6db33e2 and d1af1c0ca lists no project.yml, Catalog/registrations.json, RealCatalogTests.swift, scripts/test_scripts.py, PT/Core, PT/CoreTests, Color Vaults or Photon Orchard source and no package manifest; no xcodegen generate ran; pt-in-group-c not run (T-026 moved Pendulum Timeglass to group e; reviewed ci.yml diff of 1c6db33e2: group c filter without PendulumTimeglass, new group e 'PendulumTimeglass'); manifest-none-<slug> exit 0 for all nine manifests
+- [X] T-R03G1904-032 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
   281; undocumented: 0" (Core 210 + Scene 60 + Experience 11); no `-warn-long-expression-type-checking` warning in a
   Pendulum Timeglass file or `MeshOutline+HueGlyph.swift` (read from the log); `git status --short` clean of scratch
   paths. Check: `--name documented-decls --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1904-pt-api.txt --update`; `--name
   type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path
   .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract
-  §3, §4; plan rows 30, 31; checklist CHK075.
-- [ ] T-R03G1904-033 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms pt-093 <ms>` under 50
+  §3, §4; plan rows 30, 31; checklist CHK075. — Verified 2026-12-26: documented-decls exit 0 'public declarations: 281; undocumented: 0' (Core 210 + Scene 60 + Experience 11); type-check-scan exit 0 with 0 warnings in a Pendulum Timeglass file or MeshOutline+HueGlyph.swift; git status clean of scratch paths
+- [X] T-R03G1904-033 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms pt-093 <ms>` under 50
   (printed, never asserted; recorded in research §Measurements at implement). Check: `--name compile-time -- timeout
   540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
-  PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1904-008; plan row 32; checklist CHK065.
+  PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1904-008; plan row 32; checklist CHK065. — Verified 2026-12-26: compile-time exit 0, PROBE scene-compile-ms pt-093 8.246 (under 50 ms; printed, not asserted)
 - [ ] T-R03G1904-034 (lead) Docs: `README.md` R03-G19 row (`:130` at `d402044fc`) "R03-G19-04 implemented, close
   pending" with the scene's facts named as the code names them (the nine `TimeglassPartKind` kinds `ground`, `frame`,
   `marks`, `window`, `dial`, `echoes`, `pendulum`, `cursor`, `verdict`; `MeshOutline.glyphShape(_:circumradius:)` lifted

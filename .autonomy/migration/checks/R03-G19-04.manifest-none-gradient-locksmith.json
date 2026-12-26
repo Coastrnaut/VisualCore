@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/gradient-locksmith/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/gradient-locksmith/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:53+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-gradient-locksmith.log",
+  "log_sha256": "74d55801fdecabe031a6422c5dbb4b42bc091ab58d2c83ea6170622a0baa3698",
+  "name": "manifest-none-gradient-locksmith",
+  "started": "2026-12-26T14:05:53+00:00",
+  "timed_out": false
+}

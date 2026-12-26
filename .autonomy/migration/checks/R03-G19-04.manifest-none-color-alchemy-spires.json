@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/color-alchemy-spires/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/color-alchemy-spires/package-manifest.json",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:53+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-color-alchemy-spires.log",
+  "log_sha256": "94dfe72ef78de676bcdebb23a86849ca59d7fa3dcda5f0b99356eb9b0242c9a9",
+  "name": "manifest-none-color-alchemy-spires",
+  "started": "2026-12-26T14:05:53+00:00",
+  "timed_out": false
+}

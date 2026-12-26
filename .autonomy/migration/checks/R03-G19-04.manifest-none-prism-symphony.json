@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/prism-symphony/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/prism-symphony/package-manifest.json",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:53+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-prism-symphony.log",
+  "log_sha256": "a6f8f049b7bb1bb44090e284a9b31caf37299fea282e22768011e7b1660e113b",
+  "name": "manifest-none-prism-symphony",
+  "started": "2026-12-26T14:05:53+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/bessel-fountain/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/bessel-fountain/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:53+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-bessel-fountain.log",
+  "log_sha256": "800d5c2f68468da88ce6e3fc00ebdb9d0e83261f9a5cc2737525ab2196356b91",
+  "name": "manifest-none-bessel-fountain",
+  "started": "2026-12-26T14:05:53+00:00",
+  "timed_out": false
+}

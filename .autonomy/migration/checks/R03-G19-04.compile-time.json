@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 104.18,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:07:50+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.compile-time.log",
+  "log_sha256": "6674f370071a8d3f76d9ca68c52ee0014e0f43459af90f994f5b6dc3fb4ae0f5",
+  "name": "compile-time",
+  "started": "2026-12-26T14:06:06+00:00",
+  "timed_out": false
+}
