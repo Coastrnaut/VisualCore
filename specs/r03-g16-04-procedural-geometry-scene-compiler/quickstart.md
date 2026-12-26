@@ -8,11 +8,11 @@ prints nothing).
    unchanged: `swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmith` (its five pinned scene
    digests pass); `python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith`.
 2. Probe: `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneProbeTests` prints
-   `PROBE piece row <r> …` (row 0: tile 60 / 36, turning gate 865 / 696, pinned gate 1,104 / 1,020, floor 36 / 20,
+   `PROBE piece row <r> …` (row 0: tile 60 / 36, turning gate 865 / 696, pinned gate 1,100 / 1,020, floor 36 / 20,
    tube 209 / 340, bar 74 / 128, circle beacon with three marks 507 / 836, star 48 / 28), `PROBE rules-max row <r>
-   vertices <v> parts 15` (21,767 / 15,563 / 12,117 / 7,567) and, through the compiler, one `PROBE scene` line per
-   curriculum scene, the row sums (1,278,942 / 940,770 / 717,742 / 458,790), `PROBE gate-builds-total 1732`,
-   `PROBE records-digest-200 aae02070…` and `PROBE counts-digest-200 ea06a13f…`.
+   vertices <v> parts 15` (21,727 / 15,523 / 12,077 / 7,527) and, through the compiler, one `PROBE scene` line per
+   curriculum scene, the row sums (1,276,758 / 938,586 / 715,558 / 456,606), `PROBE gate-builds-total 1732`,
+   `PROBE records-digest-200 aae02070…` and `PROBE counts-digest-200 8de3a573…`.
 3. Scene on the host: `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; expect
    the 800-scene sweep, records, closure, cache, refusals, counterexamples and the five pinned digests to pass
    (`PROBE scene-digest cv-0X1 <hex>`); the filter selects the whole test target, so the probe's lines appear too

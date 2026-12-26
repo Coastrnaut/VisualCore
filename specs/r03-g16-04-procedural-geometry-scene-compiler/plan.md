@@ -4,8 +4,9 @@
 | **Spec**: [spec.md](spec.md)
 
 **Input**: the clarified spec (clarify 1 … 5), the independent model `.autonomy/private/lead-scripts/g1604`
-(prediction digest `1bbf98a8854b9555ad022598d1f0104384114e9b94315d4bb7753c9d84bf9a3f`, re-run unchanged for this plan)
-and the executed plan of R03-G10-04 (the latest scene compiler) as the pattern.
+(prediction digest `ea25dd9e32fc0979b426ca9b1c5c77f3af772ac906e61f8a3c200813d2ff4cbc` since the implement
+amendment of 2026-12-25, which corrected the bevelled cube's count; `1bbf98a8…` at plan time) and the executed plan
+of R03-G10-04 (the latest scene compiler) as the pattern.
 
 ## Summary
 
@@ -43,17 +44,17 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
   `migration_ledger.py run-check` with an exact argument list (§Run-checks).
 - **Target Platform:** iOS 26+ and a macOS 15 host; the experience target compiles to an empty module on macOS.
 - **Project Type:** SwiftPM library targets inside the experience package of the one app (ADR-0009).
-- **Performance Goals:** one tier-0 compile of cv-096's start (the largest curriculum scene, 15,753 vertices) under
+- **Performance Goals:** one tier-0 compile of cv-096's start (the largest curriculum scene, 15,721 vertices) under
   50 ms on the host in release (printed, not asserted; Standing Wave Garden's 14,544-vertex scene took 19.4 ms); the
   800-scene sweep computed once per test process and shared by the scene suite and, from phase 2, the probe, about
   35 … 52 s on the host (spec §Lessons), bounded by the 540 s run limit (§Host SwiftPM commands gives each run's
   scope and time).
 - **Constraints:** the "Chromatic logic" budgets of tiers 0 … 3 (BatchPlanner.swift:114–117); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
-- **Scale/Scope:** at most 15 parts and draw calls, 21 bars and 21,767 vertices per scene at row 0 (rules maximum,
+- **Scale/Scope:** at most 15 parts and draw calls, 21 bars and 21,727 vertices per scene at row 0 (rules maximum,
   model); 3 … 15 parts over the curriculum.
 - **Memory budget:** research D12: a snapshot ≤ 1.4 MB of vertex data; the cache ≤ 10.9 MB per row at row 0 and
-  ≤ 28.6 MB over four rows in the worst case (132 gate keys per row); a play session about 4.6 MB.
+  ≤ 28.5 MB over four rows in the worst case (132 gate keys per row); a play session about 4.6 MB.
 - **XcodeGen:** no app target links Color Vaults before X-R03-G16, so `project.yml` is unchanged. Gradient Locksmith's
   products stay linked as they are (project.yml:362–366); its source change is bit-identical, so no `xcodegen
   generate` is needed.
@@ -237,10 +238,10 @@ five scene digests bit for bit. The model hashes integers only and prints length
   (certified impossible), `r03-g16-dozen`, each with its fingerprint pinned to R03-G16-01's
   (ColorVaultsLevelTests.swift:33–38); the rules maximum (parents [−1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source 2,
   every shift 0, every filter width 0, gates 2 … 11 pinned, target 2 on every inner chamber: 21 clashing walls, 15
-  parts); synthetic small budgets for the step-down. Model counts: fx-small start 8,453 / 8,972 at row 0, cx-clash
-  5,815 / 6,292 (`impossible`, physically `unmatched:3::`), dozen 15,019 / 15,516 (`unmatched:1,7::`).
+  parts); synthetic small budgets for the step-down. Model counts: fx-small start 8,441 / 8,972 at row 0, cx-clash
+  5,803 / 6,292 (`impossible`, physically `unmatched:3::`), dozen 14,983 / 15,516 (`unmatched:1,7::`).
 - Pinned values: the five scene digests (RECORD rule, D11); asserted model values: row sums, extremes, the still
-  records of cv-001 and cv-081, the curriculum records digest `aae02070…` and counts digest `ea06a13f…` (D3), 1,732
+  records of cv-001 and cv-081, the curriculum records digest `aae02070…` and counts digest `8de3a573…` (D3), 1,732
   gate builds, the counterexample counts 206 / 44 / 55.
 
 ## Pre-mortem: Chromatic logic visual complexity

@@ -71,7 +71,7 @@ Taken from the prior scene gates (R03-G03-04 … R03-G10-04) and the latest gate
   its probe measured 22,459. Every count here comes from the builders' committed vertex and triangle formulas,
   transcribed in the model (`scene.py`), and the probe re-measures them from the Swift meshes.
 - **A reason that cannot fire is recorded with its argument and asserted.** `.budget` at the real tier budgets (the
-  rules maximum is 21,767 vertices at row 0, below tier 3's 39,321), `.mesh` on any curriculum level, the clashes
+  rules maximum is 21,727 vertices at row 0, below tier 3's 39,321), `.mesh` on any curriculum level, the clashes
   part at any stored target (a solved vault has no clash), the shared outline and tube refusals (every radius
   positive, every path of distinct points) and `FamilyBudget.round3`'s `unknownBudget` for tiers 0 … 3 each name
   their argument here; the capsule, sector-ring, dial-mark and Bézier refusals, `Mesh.merged`'s `.budget` (largest
@@ -124,9 +124,10 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
   steps:)` (MeshOutline.swift:26) gives 2 a + 2 points for a steps.
 - `Mesh.sphere` (MeshPlacement.swift:121): 4 s² + 1 vertices, 8 s² − 4 s triangles; `Mesh.capsule` (:144): 4 s² +
   2 s + 2 vertices, 8 s² triangles; `Mesh.bevelledBox` of a cube with bevel below half its edge (MeshShapes.swift:366):
-  6 (2 b + 2)² vertices, 12 (2 b + 1)² triangles; `Mesh.tube` open and capped (:228) through m points with n sides:
-  (m + 2)(n + 1) vertices, 2 n m triangles; `Mesh.dialMark` (MeshPlacement+DialMark.swift:23) is a sphere when
-  adjustable and a bevelled cube when fixed.
+  6 (2 b + 2)² − 4 vertices (4 welded; measured 380 / 212 / 92 at b = 3 / 2 / 1 in PhasePrismLookTests.swift:124
+  and PolarWaveglassLookTests.swift:152), 12 (2 b + 1)² triangles; `Mesh.tube` open and capped (:228) through m
+  points with n sides: (m + 2)(n + 1) vertices, 2 n m triangles; `Mesh.dialMark` (MeshPlacement+DialMark.swift:23)
+  is a sphere when adjustable and a bevelled cube when fixed.
 - `CubicBezierChain` (CurveSplines.swift:27) evaluates the exact Bernstein form (:63); `MeshBounds.sphere(enclosing:)`
   (MeshBounds.swift:41), `SceneMeshBuild.closed` (SceneMeshBuild.swift:35), `SceneRowPlan.firstFitting`
   (SceneRowPlan.swift:28), `SphereFraming.authoredCamera` (SphereFraming.swift:76), `ProjectedCoverage`
@@ -192,10 +193,10 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
   - **Detail rows** (arc steps per tile, sphere, capsule and bevel segments, tube sides, path samples Q): tier 0: 4, 6,
     4, 3, 10, 16; tier 1: 3, 5, 3, 2, 8, 12; tier 2: 2, 4, 3, 2, 6, 8; tier 3: 1, 3, 2, 1, 4, 6. Hexagon and glyph
     outlines are never reduced.
-  - **Measured on the model:** the largest curriculum scene is cv-096 at its start (15 parts; 15,753 vertices at row 0,
-    5,545 at row 3); the rules maximum (12 chambers in three levels of three, 10 pinned gates, every inner chamber lit
-    with one hue so all 21 walls clash, a circle-with-three-marks target on every inner chamber) is 21,767 vertices at
-    row 0 and 7,567 at row 3, 15 parts. Both are below tier 3's 39,321, so no curriculum or legal scene steps down;
+  - **Measured on the model:** the largest curriculum scene is cv-096 at its start (15 parts; 15,721 vertices at row 0,
+    5,513 at row 3); the rules maximum (12 chambers in three levels of three, 10 pinned gates, every inner chamber lit
+    with one hue so all 21 walls clash, a circle-with-three-marks target on every inner chamber) is 21,727 vertices at
+    row 0 and 7,527 at row 3, 15 parts. Both are below tier 3's 39,321, so no curriculum or legal scene steps down;
     the step-down exists for safety and is tested with a reduced budget.
 - Q4: What exactly is recorded, and what is the digest? → A: Per chamber: chamber, parent, depth, hue, lit; per gate:
   shift, filter start, filter width, pinned, blocked (its parent lit and its hue on the arc); the lit inner chambers;
@@ -525,7 +526,7 @@ the shared helper.
 - Integer truth only: every record is read from the field; no float decides a hue, light, block, hold or clash.
 - Deterministic IEEE 754 arithmetic in the shared builders; the same inputs give bit-equal meshes and digests on the
   host and both simulator runtimes.
-- Bounded work: at most 15 parts, 21 bars and 21,767 vertices per scene at row 0 (rules maximum); at most 132 gate keys
+- Bounded work: at most 15 parts, 21 bars and 21,727 vertices per scene at row 0 (rules maximum); at most 132 gate keys
   per row (11 gates × 12 hues), below a cache cap of 256 gate parts per row with the oldest dropped first.
 - No new GLSL, no asset, no font, no third-party code, no network, purchase, tracking or advertising code.
 
@@ -542,8 +543,8 @@ the shared helper.
 ### Measurable Outcomes
 
 - **SC-R03G1604-001**: 100 % of the 100 curriculum levels compile at their start and target settings on tiers 0 … 3
-  (800 scenes) with the model's part kinds, vertex counts and triangle counts (row 0 total 1,278,942 vertices; largest
-  cv-096 start 15,753; least cv-019 start 1,106).
+  (800 scenes) with the model's part kinds, vertex counts and triangle counts (row 0 total 1,276,758 vertices; largest
+  cv-096 start 15,721; least cv-019 start 1,106).
 - **SC-R03G1604-002**: 100 % of those scenes fit their tier's budget, and for every scene each row has strictly fewer
   vertices than the row before.
 - **SC-R03G1604-003**: 100 % of parts validate as closed with no problem.
@@ -571,17 +572,18 @@ targets solve, no start solves, every stored turn list leads from the start to t
 equals the physical judgement of the turned target. `fixtures.py` reproduces the start hues and judgements pinned for
 the ten fixed levels of `ColorVaultsTestFixtures.swift`. `scene.py` holds the proposed layout and parts and the shared
 builders' counts. Integers only are hashed; lengths are printed as micrometre integers. Prediction digest of the whole
-model output (`python3 run_all.py`, run from the repository root):
-`1bbf98a8854b9555ad022598d1f0104384114e9b94315d4bb7753c9d84bf9a3f`.
+model output (`python3 run_all.py`, run from the repository root; corrected at implement on 2026-12-25, the
+bevelled cube welds 4 vertices, research §Implement amendment):
+`ea25dd9e32fc0979b426ca9b1c5c77f3af772ac906e61f8a3c200813d2ff4cbc`.
 
 **Pieces** (vertices / triangles):
 
 | Row | Tile | Gate (turns) | Gate (pinned) | Floor | Tube | Clash bar | Beacon (circle, 3 marks) | Dark star |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 60 / 36 | 865 / 696 | 1,104 / 1,020 | 36 / 20 | 209 / 340 | 74 / 128 | 507 / 836 | 48 / 28 |
-| 1 | 48 / 28 | 677 / 516 | 792 / 636 | 36 / 20 | 135 / 208 | 44 / 72 | 375 / 584 | 48 / 28 |
-| 2 | 36 / 20 | 497 / 352 | 648 / 540 | 36 / 20 | 77 / 108 | 44 / 72 | 267 / 380 | 48 / 28 |
-| 3 | 24 / 12 | 325 / 204 | 384 / 252 | 36 / 20 | 45 / 56 | 22 / 32 | 183 / 224 | 48 / 28 |
+| 0 | 60 / 36 | 865 / 696 | 1,100 / 1,020 | 36 / 20 | 209 / 340 | 74 / 128 | 507 / 836 | 48 / 28 |
+| 1 | 48 / 28 | 677 / 516 | 788 / 636 | 36 / 20 | 135 / 208 | 44 / 72 | 375 / 584 | 48 / 28 |
+| 2 | 36 / 20 | 497 / 352 | 644 / 540 | 36 / 20 | 77 / 108 | 44 / 72 | 267 / 380 | 48 / 28 |
+| 3 | 24 / 12 | 325 / 204 | 380 / 252 | 36 / 20 | 45 / 56 | 22 / 32 | 183 / 224 | 48 / 28 |
 
 **Scenes** (vertices / triangles per row; edges = 3 T ÷ 2):
 
@@ -589,23 +591,23 @@ model output (`python3 run_all.py`, run from the repository root):
 |---|---|---|---|---|---|---|
 | cv-001 target (still) | vault, gate 1, lights, targets | 1,315 / 1,352 | 1,009 / 956 | 735 / 624 | 503 / 372 | solved |
 | cv-001 start | + clashes | 1,389 / 1,480 | 1,053 / 1,028 | 779 / 696 | 525 / 404 | `unmatched:1::0-1` |
-| cv-021 target (still) | vault, gates 1–4, lights, targets | 5,670 / 6,028 | 4,118 / 3,916 | 3,166 / 2,860 | 1,990 / 1,484 | solved |
-| cv-041 target (still) | vault, gates 1–4, lights, targets | 5,286 / 5,440 | 3,902 / 3,616 | 2,950 / 2,560 | 1,894 / 1,376 | solved |
-| cv-061 target (still) | vault, gates 1–4, lights, targets | 6,035 / 6,772 | 4,431 / 4,528 | 3,299 / 3,132 | 2,103 / 1,688 | solved |
-| cv-081 target (still) | vault, gates 1–8, lights, targets | 10,168 / 10,144 | 7,528 / 6,736 | 5,856 / 5,024 | 3,752 / 2,672 | solved |
-| cv-096 start (largest) | vault, gates 1–11, lights, targets, clashes | 15,753 / 16,856 | 11,453 / 10,980 | 8,799 / 8,008 | 5,545 / 4,180 | `unmatched:6,7,11::5-6` |
+| cv-021 target (still) | vault, gates 1–4, lights, targets | 5,658 / 6,028 | 4,106 / 3,916 | 3,154 / 2,860 | 1,978 / 1,484 | solved |
+| cv-041 target (still) | vault, gates 1–4, lights, targets | 5,278 / 5,440 | 3,894 / 3,616 | 2,942 / 2,560 | 1,886 / 1,376 | solved |
+| cv-061 target (still) | vault, gates 1–4, lights, targets | 6,027 / 6,772 | 4,423 / 4,528 | 3,291 / 3,132 | 2,095 / 1,688 | solved |
+| cv-081 target (still) | vault, gates 1–8, lights, targets | 10,148 / 10,144 | 7,508 / 6,736 | 5,836 / 5,024 | 3,732 / 2,672 | solved |
+| cv-096 start (largest) | vault, gates 1–11, lights, targets, clashes | 15,721 / 16,856 | 11,421 / 10,980 | 8,767 / 8,008 | 5,513 / 4,180 | `unmatched:6,7,11::5-6` |
 | cv-019 start (least) | vault, gate 1, targets | 1,106 / 1,012 | 874 / 748 | 658 / 516 | 458 / 316 | `unmatched:1::` |
-| `r03-g16-fx-small` start | vault, gates 1–6, lights, targets | 8,453 / 8,972 | 6,275 / 6,032 | 4,761 / 4,276 | 3,097 / 2,344 | `unmatched:2,3,4,6:5:` |
-| `r03-g16-cx-clash` start | vault, gates 1–4, lights, targets | 5,815 / 6,292 | 4,219 / 4,096 | 3,231 / 2,972 | 2,027 / 1,544 | `impossible` |
-| `r03-g16-dozen` start | vault, gates 1–11, lights, targets | 15,019 / 15,516 | 10,935 / 10,056 | 8,563 / 7,588 | 5,391 / 3,920 | `unmatched:1,7::` |
-| rules maximum | 15 parts | 21,767 | 15,563 | 12,117 | 7,567 | — |
+| `r03-g16-fx-small` start | vault, gates 1–6, lights, targets | 8,441 / 8,972 | 6,263 / 6,032 | 4,749 / 4,276 | 3,085 / 2,344 | `unmatched:2,3,4,6:5:` |
+| `r03-g16-cx-clash` start | vault, gates 1–4, lights, targets | 5,803 / 6,292 | 4,207 / 4,096 | 3,219 / 2,972 | 2,015 / 1,544 | `impossible` |
+| `r03-g16-dozen` start | vault, gates 1–11, lights, targets | 14,983 / 15,516 | 10,899 / 10,056 | 8,527 / 7,588 | 5,355 / 3,920 | `unmatched:1,7::` |
+| rules maximum | 15 parts | 21,727 | 15,523 | 12,077 | 7,527 | — |
 
 - Still records at the targets (the model's records text, for the tests): cv-001 vault `0:-:0:3:l;1:0:1:6:l`, gate 1
   `3,11,3,0,0`, lights `1`, targets `1:6:1`; cv-081 vault `0:-:0:3:l;1:0:1:7:l;2:1:2:4:d;3:2:3:1:d;4:1:2:6:l;
   5:4:3:5:d;6:4:3:10:l;7:0:1:1:l;8:4:3:2:d`, gates 2, 5 and 8 blocked, lights `1,4,6,7`, targets
   `3:12:1;4:6:1;6:10:1;7:1:1`. The model's output lists every still record and the 16-hex records digest of all
   200 curriculum scenes and 11 fixture scenes.
-- Totals over the 800 scenes: rows 0 … 3 sum 1,278,942, 940,770, 717,742 and 458,790 vertices.
+- Totals over the 800 scenes: rows 0 … 3 sum 1,276,758, 938,586, 715,558 and 456,606 vertices.
 - Bounds: lowest y 0 exactly (chamber 0's floor bottom); plan box x ±3.464851 (the model's ±3.464102 is chamber 0's
   hexagon; a depth-1 pointer adds 0.000749, clarification 1), z ±4.000000; highest y at most 1.218700 over every
   curriculum scene with a lit depth-1 chamber (the tube apex plus its radius bounds it) and 1.053200 for a vault with
@@ -628,11 +630,11 @@ model output (`python3 run_all.py`, run from the repository root):
   setting that is not a board is refused by the compiler (FR-R03G1604-012).
 - **UI behaviour**: this feature has no controls; it provides the picture that R03-G16-06 makes touchable.
 - **Limits**: at most 12 chambers, 11 gates, 11 tubes, 11 beacons with up to 3 marks and 21 bars; at most 15 parts, so
-  15 draw calls, within the family's 64; at most 21,767 vertices at row 0.
+  15 draw calls, within the family's 64; at most 21,727 vertices at row 0.
 - **Memory**: a scene holds at most its tier's vertex budget (tier 0: 196,608 vertices, at 64 bytes per CPU vertex at
-  most 12.6 MB); the largest legal scene is 21,767 vertices (about 1.4 MB). The cache holds one vault and one targets
+  most 12.6 MB); the largest legal scene is 21,727 vertices (about 1.4 MB). The cache holds one vault and one targets
   part per detail row and at most 256 gate parts per row (132 reachable). At 64 bytes per vertex and 12 per triangle
-  the reachable gate parts take at most 10.9 MB at row 0 and 28.6 MB over the four rows, and a play session at one
+  the reachable gate parts take at most 10.9 MB at row 0 and 28.5 MB over the four rows, and a play session at one
   row about 4.6 MB (cv-081's 56 witness keys; plan research D12). GPU copies are released on a memory warning
   (FR-R03G1604-011).
 - **Accessibility**: turnable and pinned gates, filter and open tiles, hue and dark targets, lit and dark rooms and

@@ -26,7 +26,7 @@ after ImplementationLock-100).
 - [x] CHK001 Are the five part kinds, their order, their presence conditions and their counts stated (vault 0 with n
   floors; gates 1 … n − 1; lights only when L > 0; targets always; clashes only when C > 0; 3 … 15 parts)?
   [Completeness, Spec §US1 AC1; FR-R03G1604-001] Pass: `everyCurriculumLevelCompiles` gives the model's kinds on all 800
-  scenes and the counts digest `ea06a13f…`. Evidence: command exit `host-scene`.
+  scenes and the counts digest `8de3a573…`. Evidence: command exit `host-scene`.
 - [x] CHK002 Is every part's mesh given with its sizes and the shared builder it comes from (hexagon floor prisms, gate
   rings by `Mesh.sectorRing` plus `Mesh.dialMark`, Bézier light tubes, glyph or star beacons with mark spheres, clash
   capsules)? [Completeness, Spec §Clarifications Q2; plan research D2] Pass: the probe's piece lines equal the model's
@@ -89,14 +89,15 @@ after ImplementationLock-100).
 ## Consistency
 
 - [x] CHK017 Do the piece counts follow the builders' formulas (annular prism 6 n / 4 n − 4, sphere 4 s² + 1, bevelled
-  cube 6 (2 b + 2)², tube (m + 2)(n + 1), capsule 4 s² + 2 s + 2) across spec, research and quickstart? [Consistency,
-  Spec §Model predictions; Clarifications (facts); plan research D2, D4; quickstart.md step 2] Pass: the reviewer
-  recomputed rows 0 and 3 (gates 865 / 696, 1,104 / 1,020, 325 / 204, 384 / 252; tube 209 / 340, 45 / 56; bar 74 / 128,
-  22 / 32; beacon 507 / 836, 183 / 224): all equal; the probe re-measures them. Evidence: command exit `probe`.
+  cube 6 (2 b + 2)² − 4, tube (m + 2)(n + 1), capsule 4 s² + 2 s + 2) across spec, research and quickstart?
+  [Consistency, Spec §Model predictions; Clarifications (facts); plan research D2, D4; quickstart.md step 2] Pass: the
+  reviewer recomputed rows 0 and 3 (gates 865 / 696, 1,100 / 1,020, 325 / 204, 380 / 252; tube 209 / 340, 45 / 56; bar
+  74 / 128, 22 / 32; beacon 507 / 836, 183 / 224): all equal; the probe re-measures them. Evidence: command exit
+  `probe`.
 - [x] CHK018 Does the rules maximum add up and is it the legal maximum? [Consistency, Spec §Clarifications Q3;
-  Nonfunctional guardrails; plan §Fixtures] Pass: 432 + 865 + 10 × 1,104 + 11 × 209 + 11 × 507 + 21 × 74 = 21,767
+  Nonfunctional guardrails; plan §Fixtures] Pass: 432 + 865 + 10 × 1,100 + 11 × 209 + 11 × 507 + 21 × 74 = 21,727
   (rechecked), with 10 pinned gates (1 must turn) and 21 walls (11 parent–child, 10 sibling, the most with ≤ 3
-  children); `rulesMaximumFitsEveryTier` and probe `rules-max` 21,767 / 15,563 / 12,117 / 7,567. Evidence: command exit
+  children); `rulesMaximumFitsEveryTier` and probe `rules-max` 21,727 / 15,523 / 12,077 / 7,527. Evidence: command exit
   `probe`, `host-scene`.
 - [x] CHK019 Do the reason code, the error cases and their order agree between FR-012, research D5, the data model and
   the contract? [Consistency, Spec §FR-R03G1604-012; plan research D5; data-model.md; contracts/scene.md §3] Pass:
@@ -152,8 +153,8 @@ after ImplementationLock-100).
 - [x] CHK031 Is every tier's budget stated (vertices, draw calls, instances) with the step-down and the `.budget`
   refusal past the last row? [Bounds, Spec §US2; FR-R03G1604-008] Pass: `everySceneFitsItsTier` (800 scenes),
   `overBudgetStepsDown`, `tooSmallBudgetIsRefused`. Evidence: command exit `host-scene`.
-- [x] CHK032 Are the per-scene bounds measurable (≤ 15 parts and draw calls, ≤ 21 bars, ≤ 21,767 vertices at row 0,
-  largest cv-096 15,753, least cv-019 1,106, row sums)? [Bounds, Spec §Nonfunctional guardrails; Limits;
+- [x] CHK032 Are the per-scene bounds measurable (≤ 15 parts and draw calls, ≤ 21 bars, ≤ 21,727 vertices at row 0,
+  largest cv-096 15,721, least cv-019 1,106, row sums)? [Bounds, Spec §Nonfunctional guardrails; Limits;
   SC-R03G1604-001] Pass: probe `largest`, `least` and `rows-sum` lines equal the model and are asserted. Evidence:
   command exit `probe-r2`, `host-scene`.
 - [x] CHK033 Is closure required of every part, with counts equal to the builders' formulas, also for depth-3 rooms,
@@ -206,7 +207,7 @@ after ImplementationLock-100).
 - [x] CHK044 Is every state told apart without colour (filter and open tiles 3 : 1 in height; sphere or cube pointer;
   glyph shape plus 1 … 3 marks; a star for dark; a tube for lit; a bar for a clash)? [Accessibility, Spec
   §Accessibility; FR-R03G1604-004, 006; Clarifications Q2] Pass: the tests tell the states apart by shape counts alone
-  (turning gate 865 against pinned 1,104 at row 0; star 48 against a glyph). Evidence: command exit `host-scene`.
+  (turning gate 865 against pinned 1,100 at row 0; star 48 against a glyph). Evidence: command exit `host-scene`.
 - [x] CHK045 Is the reading convention stated (hue 0 north, hues clockwise from above) and are controls, Reduce Motion
   and hue colours assigned to named later features? [UX clarity, Spec §Clarifications Q2; §UI behaviour; §Accessibility]
   Pass: `hueZeroPointsNorth`; R03-G16-05, -06 and -07 named as owners. Evidence: command exit `host-shared`.
@@ -220,8 +221,8 @@ after ImplementationLock-100).
 ## Memory, performance and CI
 
 - [x] CHK047 Is memory bounded in numbers for the snapshot, the cache and the GPU copies? [Memory, Spec §Memory — fixed:
-  the cache's bytes (≤ 10.9 MB at row 0, ≤ 28.6 MB over four rows, about 4.6 MB for a play session) were only in plan
-  research D12; FR-R03G1604-011] Pass: arithmetic over asserted counts (21,767 × 64 B ≈ 1.4 MB; 132 keys × 82.9 KB) and
+  the cache's bytes (≤ 10.9 MB at row 0, ≤ 28.5 MB over four rows, about 4.6 MB for a play session) were only in plan
+  research D12; FR-R03G1604-011] Pass: arithmetic over asserted counts (21,727 × 64 B ≈ 1.4 MB; 132 keys × 82.6 KB) and
   `gateCacheEvictsOldestPastItsCap`. Evidence: command exit `host-scene`; signed device samples deferred until after
   ImplementationLock-100.
 - [x] CHK048 Is the compile-time target measurable, printed rather than asserted on CI, with device timing deferred?
@@ -238,7 +239,7 @@ after ImplementationLock-100).
   FR-012 pointed at §Lessons only; both now cover all twelve] Pass: each D10 test passes. Evidence: command exit
   `host-scene`.
 - [x] CHK051 Are the arguments numerically checkable? [Clarity, plan research D10, D2, D4] Pass: the reviewer rechecked
-  21,767 < 39,321, the largest part 5,577 = 11 × 507 < 262,144 and 132 < 256; the tube samples are distinct by the
+  21,727 < 39,321, the largest part 5,577 = 11 × 507 < 262,144 and 132 < 256; the tube samples are distinct by the
   strictly increasing plan projection; the tests assert each. Evidence: command exit `host-scene`.
 
 ## Licensing, originality, paid content, privacy, no ads

@@ -52,6 +52,7 @@
   same-hue pairs without a wall), every vertex and triangle count and every curriculum fact were computed on
   2026-12-25 by the independent model over the committed `ColorVaultsCurriculum.json`; the model first reproduces all
   100 stored targets, turn lists and contrast reasons and the pinned start hues and judgements of the ten fixed levels
-  (prediction digest `1bbf98a8…`).
+  (prediction digest `1bbf98a8…`; `ea25dd9e…` after the implement amendment of 2026-12-25, which corrected the
+  bevelled cube's vertex count).
 - Every fact about committed code carries its file and line; the spec's lines are at most 120 characters (tables
   excepted), LF, with no e-mail-shaped, UUID-shaped or absolute home paths.

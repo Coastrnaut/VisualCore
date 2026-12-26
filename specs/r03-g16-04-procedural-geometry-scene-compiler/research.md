@@ -1,9 +1,9 @@
 # Research: R03-G16-04 — Color Vaults: procedural geometry scene compiler
 
 All facts below were read from the committed source on 2026-12-25 (HEAD 8e14dc566, the clarify commit). Every count
-comes from the independent model `.autonomy/private/lead-scripts/g1604` (prediction digest `1bbf98a8…`, re-run
-unchanged for this plan) or from the committed builders it transcribes. Everything not yet built is a proposal until
-the implement step proves it.
+comes from the independent model `.autonomy/private/lead-scripts/g1604` (prediction digest `ea25dd9e…` since the
+implement amendment below; `1bbf98a8…` at plan time) or from the committed builders it transcribes. Everything not
+yet built is a proposal until the implement step proves it.
 
 ## D0 — Reuse audit, copy check and the lift (spec clarification 6, clarify 1)
 
@@ -70,7 +70,7 @@ the implement step proves it.
   gate holds, else 0.06 r; then `Mesh.dialMark(at: p, adjustable: !pinned, radius: 0.06 r, cubeSize: 0.12 r, cubeBevel:
   0.03 r, sphereSegments:, bevelSegments:)` with ★ p = (x_k + 1.08 r cos φ_h, bottom_k + h_h + 0.07 r, z_k − 1.08 r sin
   φ_h), φ_h = `hueAngle(h)` = π/2 − 2π h ÷ 12 for the chamber's hue h (laying flat maps outline (u, v) to (u, ·, −v));
-  one `Mesh.merged([ring, pointer])`. Vertices: 12 tiles + 145 (sphere, row 0) or 384 (cube, row 0).
+  one `Mesh.merged([ring, pointer])`. Vertices: 12 tiles + 145 (sphere, row 0) or 380 (cube, row 0).
 - **lights 0:** per lit inner chamber in chamber order a tube through ★ the Q + 1 points `chain.position(segment: 0,
   t: Double(q) / Double(Q))` of `CubicBezierChain(points: [P0, P0 + (0, H, 0), P3 + (0, H, 0), P3], closed: false)`,
   P0 = (x_p + 0.04 R u_x, top_p + 0.02, z_p + 0.04 R u_z) with u the unit plan direction to the child, P3 = (x_k,
@@ -104,7 +104,7 @@ the implement step proves it.
   `run_all` unchanged): over the 200 scenes in curriculum order, SHA-256 of the lines "<id> <start|target> <64-hex
   recordsDigest>\n" = `aae02070dc576c04d9c994a0e43ac13d00fd311cf7b0572fcfbde2c76603d161`, and of the lines "<id>
   <label> <kinds> <v0> <t0> <v1> <t1> <v2> <t2> <v3> <t3>\n" (kinds like `v0,g1,l0,t0,c0`) =
-  `ea06a13f1cce4bdcb920db30d4631ad45ad54bf35e3b187a5ebeb3f27c602c9f`. Both are asserted, not recorded.
+  `8de3a57387640a931e72ddabd3c8e650e8bc7cbdc4c018203991225e89890dd7`. Both are asserted, not recorded.
 
 ## D4 — Detail rows and budget (spec clarification 3)
 
@@ -115,9 +115,9 @@ the implement step proves it.
 | 2 | 2 | 4 | 3 | 2 | 6 | 8 | 716 / 64 / 68,812 |
 | 3 | 1 | 3 | 2 | 1 | 4 | 6 | 409 / 64 / 39,321 |
 
-Model: rules maximum 21,767 / 15,563 / 12,117 / 7,567 vertices (15 parts); largest curriculum scene cv-096 start
-15,753 / 11,453 / 8,799 / 5,545; least cv-019 start 1,106 / 874 / 658 / 458; row sums over the 200 scenes 1,278,942 /
-940,770 / 717,742 / 458,790. Row 0's maximum is below tier 3's 39,321, so no legal scene steps down; the step-down is
+Model: rules maximum 21,727 / 15,523 / 12,077 / 7,527 vertices (15 parts); largest curriculum scene cv-096 start
+15,721 / 11,421 / 8,767 / 5,513; least cv-019 start 1,106 / 874 / 658 / 458; row sums over the 200 scenes 1,276,758 /
+938,586 / 715,558 / 456,606. Row 0's maximum is below tier 3's 39,321, so no legal scene steps down; the step-down is
 tested with a synthetic budget. Row 3's counts lie inside the shared clamps (sphere ≥ 2, bevel 1 … 16, tube sides
 3 … 256, annular steps ≥ 1). The probe (T-R03G1604-008) re-measures the pieces and the rules maximum from the Swift
 builders before the compiler is written.
@@ -150,7 +150,7 @@ black, `SphereFraming` camera of the snapshot's bounds, `MemoryWarningObserver` 
 failure seams. Colours (linear RGBA): vault (0.62, 0.70, 0.86, 1), gate (0.86, 0.82, 1.00, 1), light (1.00, 0.92,
 0.70, 1), target (0.70, 0.95, 0.80, 1), clash (0.98, 0.50, 0.50, 1). Stills: cv-001, cv-021, cv-041, cv-061, cv-081 at
 their targets, tier 0, 256 × 256 off screen; part counts (model, row 0): cv-001 4 parts, 1,315 vertices; cv-021 7,
-5,670; cv-041 7, 5,286; cv-061 7, 6,035; cv-081 11, 10,168. Coverage by `ProjectedCoverage` (≥ 95 % within 1 px,
+5,658; cv-041 7, 5,278; cv-061 7, 6,027; cv-081 11, 10,148. Coverage by `ProjectedCoverage` (≥ 95 % within 1 px,
 ≤ 2 % stray). `PROBE still <id> <runtime> sha256=<hex>`; PNGs only under an exported `TEST_RUNNER_VC_WRITE_STILLS`
 into `docs/apps/color-vaults/stills/{ios27,ios26}/`.
 
@@ -177,7 +177,7 @@ the committed filter at that commit.
 
 | Reason | Argument | Test |
 |---|---|---|
-| `.budget` at tiers 0 … 3 | rules max 21,767 at row 0 < 39,321 (tier 3) | `rulesMaximumFitsEveryTier` |
+| `.budget` at tiers 0 … 3 | rules max 21,727 at row 0 < 39,321 (tier 3) | `rulesMaximumFitsEveryTier` |
 | `.mesh` on a curriculum level | all 800 scenes compile closed | `everyCurriculumLevelCompiles`, `everyPartIsClosed` |
 | a clashes part at a stored target | a solved vault has no clash (model: 0 of 100) | `clashesFollowTheJudgement` |
 | `polar`, `annularSector` refusals | radii ∝ r ≥ 0.219488 > 0; 1.04 r < 1.12 r; φ − h < φ + h | `edgeLevelsAreClosed` |
@@ -205,12 +205,22 @@ gate stops on that check and the builder that differs is traced and fixed in sha
 
 ## D12 — Memory budget
 
-CPU vertex 64 bytes (position, normal 2 × 24, uv 16) plus 12 bytes per triangle. A snapshot holds at most 21,767
-vertices (rules maximum, row 0) ≈ 1.4 MB of vertex data; the largest curriculum scene 15,753 ≈ 1.0 MB. The cache per
-level and row holds one vault and one targets part and at most 132 gate parts (row 0 pinned gate 1,104 vertices, 1,020
-triangles ≈ 82.9 KB): ≤ 10.9 MB at row 0, ≤ 28.6 MB over all four rows; a play session at one row and cv-081's 56
+CPU vertex 64 bytes (position, normal 2 × 24, uv 16) plus 12 bytes per triangle. A snapshot holds at most 21,727
+vertices (rules maximum, row 0) ≈ 1.4 MB of vertex data; the largest curriculum scene 15,721 ≈ 1.0 MB. The cache per
+level and row holds one vault and one targets part and at most 132 gate parts (row 0 pinned gate 1,100 vertices, 1,020
+triangles ≈ 82.6 KB): ≤ 10.9 MB at row 0, ≤ 28.5 MB over all four rows; a play session at one row and cv-081's 56
 witness keys holds about 4.6 MB. GPU: one vertex and index buffer per part (≤ 15), released on memory warning,
 teardown or context loss and rebuilt from the CPU snapshot.
+
+## Implement amendment (2026-12-25)
+
+Implement amendment (2026-12-25): bevelled cube welds 4 vertices; model corrected; prediction digest `ea25dd9e…`.
+`Mesh.bevelledBox` of a cube with b bevel segments has 6 (2 b + 2)² − 4 vertices, not 6 (2 b + 2)² (measured
+380 / 212 / 212 / 92 at rows 0 … 3 in `PhasePrismLookTests.swift:124` and `PolarWaveglassLookTests.swift:152`); its
+12 (2 b + 1)² triangles are unchanged. `scene.py` now uses the measured count. Every vertex count above that holds
+pinned gates is 4 lower per pinned gate (pinned gate 1,100 / 788 / 644 / 380 at rows 0 … 3; rules maximum 21,727 at
+row 0); counts-digest-200 is `8de3a573…` (was `ea06a13f…`), records-digest-200 `aae02070…` is unchanged, and the
+prediction digest was `1bbf98a8…` before the correction.
 
 ## CI state at implement
 

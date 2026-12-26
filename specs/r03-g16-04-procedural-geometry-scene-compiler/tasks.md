@@ -95,7 +95,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   [−1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source 2, every shift 0, every filter width 0, gates 2 … 11 pinned, target 2
   on every inner chamber: 21 clashing walls, 15 parts); synthetic small budgets for the step-down; the synthetic
   lift cases of contract §1. Expected values are the g1604 model's (`.autonomy/private/lead-scripts/g1604`,
-  `python3 run_all.py`, prediction digest `1bbf98a8854b9555ad022598d1f0104384114e9b94315d4bb7753c9d84bf9a3f`, and
+  `python3 run_all.py`, prediction digest `ea25dd9e32fc0979b426ca9b1c5c77f3af772ac906e61f8a3c200813d2ff4cbc`, and
   `derive.py` for the two curriculum digests). A value that differs is traced to its cause in the model or the code
   and recorded in research (a Tuning note), never re-pinned to the Swift output.
 - **RECORD rule** (plan rows 9 … 12, research D11): the five scene digests are the only new pins. While a value of
@@ -207,6 +207,21 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   checklist CHK011 and CHK015's "notes N1/N2" are replaced; SC-007's traceability names T-010; one research line
   over 120 characters rewrapped.
 
+## Implement amendments (2026-12-25)
+
+- M1 (bevelled cube): `Mesh.bevelledBox` of a cube with b bevel segments has 6 (2 b + 2)² − 4 vertices, not
+  6 (2 b + 2)²: it welds 4 (measured 380 / 212 / 212 / 92 at rows 0 … 3 in `PhasePrismLookTests.swift:124` and
+  `PolarWaveglassLookTests.swift:152`). The model (`scene.py`) is corrected; triangle counts are unchanged. Prediction
+  digest `ea25dd9e…` (was `1bbf98a8…`), counts-digest-200 `8de3a573…` (was `ea06a13f…`), records-digest-200
+  `aae02070…` unchanged. Every count with a pinned gate drops by 4 per pinned gate: pinned gate 1,100 / 788 / 644 /
+  380 vertices at rows 0 … 3; rules maximum 21,727 / 15,523 / 12,077 / 7,527; largest cv-096 start 15,721 / 11,421 /
+  8,767 / 5,513; row sums 1,276,758 / 938,586 / 715,558 / 456,606; stills cv-021 5,658, cv-041 5,278, cv-061 6,027,
+  cv-081 10,148; fixtures fx-small 8,441, cx-clash 5,803, dozen 14,983; cache bound ≤ 28.5 MB over four rows. Updated
+  in spec (§Lessons, §Clarifications Q3 and facts, guardrails, SC-001, §Model predictions, §Limits, §Memory), plan,
+  research (header, D2, D3, D4, D7, D12, §Implement amendment), quickstart, this file (§Fixtures, T-008, T-010,
+  T-012, T-021) and the checklists (scene.md CHK001, CHK017, CHK018, CHK032, CHK044, CHK047, CHK051; requirements.md
+  validation note). No ticked task changed.
+
 ## Phase 1: Setup
 
 - [X] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
@@ -302,7 +317,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
 
 ## Phase 3: The probe (fixes the detail rows before the compiler)
 
-- [ ] T-R03G1604-008 (lead) In the install window: `Package.swift` gains the test target `ColorVaultsSceneTests`
+- [X] T-R03G1604-008 (lead) In the install window: `Package.swift` gains the test target `ColorVaultsSceneTests`
   (path `ColorVaults/SceneTests`; dependencies `ColorVaultsCore`, VisualCoreScenes, VisualCoreMath,
   VisualCoreSimulation; without `ColorVaultsScene` until T-019, since SwiftPM refuses a target without sources,
   R03-G10-04 U1) and `CV/SceneTests/ColorVaultsSceneProbeTests.swift` (suite `ColorVaultsSceneProbeTests`,
@@ -312,13 +327,13 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   per row 0 … 3 `PROBE piece row
   <r> tile <v> <t> gate-turn <v> <t> gate-pinned <v> <t> floor <v> <t> tube <v> <t> bar <v> <t> beacon-circle3 <v>
   <t> star <v> <t>` and `PROBE rules-max row <r> vertices <v> parts 15`, the rules maximum's parts validated closed.
-  Expected: exit 0; row 0 `tile 60 36 gate-turn 865 696 gate-pinned 1104 1020 floor 36 20 tube 209 340 bar 74 128
-  beacon-circle3 507 836 star 48 28`, row 3 `tile 24 12 gate-turn 325 204 gate-pinned 384 252 floor 36 20 tube 45 56
-  bar 22 32 beacon-circle3 183 224 star 48 28` (rows 1, 2 as spec §Model predictions); rules maximum 21767, 15563,
-  12117, 7567. A differing value stops the scene work: the cause is traced (model or builder), research D4 is
+  Expected: exit 0; row 0 `tile 60 36 gate-turn 865 696 gate-pinned 1100 1020 floor 36 20 tube 209 340 bar 74 128
+  beacon-circle3 507 836 star 48 28`, row 3 `tile 24 12 gate-turn 325 204 gate-pinned 380 252 floor 36 20 tube 45 56
+  bar 22 32 beacon-circle3 183 224 star 48 28` (rows 1, 2 as spec §Model predictions); rules maximum 21727, 15523,
+  12077, 7527. A differing value stops the scene work: the cause is traced (model or builder), research D4 is
   corrected first; a rerun of phase 1 is `probe-a2`, `-a3` … (§Evidence). Check: `--name probe -- timeout 540 swift
   test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneProbeTests`. Refs: research D4;
-  FR-R03G1604-010; checklist CHK002, CHK017, CHK018.
+  FR-R03G1604-010; checklist CHK002, CHK017, CHK018. — Verified 2026-12-25: probe exit 0 (1 test); every PROBE piece line for rows 0-3 equals the corrected model (row 0 gate-pinned 1100 1020, row 3 380 252) and rules-max 21727/15523/12077/7527 with parts 15, no PROBE error (every part closed); the first model's 1104/21767 values came from a cube formula 4 vertices too high (Implement amendments)
 
 ## Phase 4: User Story 1 — every vault becomes a scene (P1)
 
@@ -341,8 +356,8 @@ counts and records.
   - `everyCurriculumLevelCompiles`: parts in the order vault, gates 1 … n − 1, lights (L > 0), targets, clashes
     (C > 0), 3 … 15 parts; per scene and row the model's vertices and triangles; the counts digest over the 200
     scenes (lines "<id> <label> <kinds> <v0> <t0> … <v3> <t3>\n", kinds like `v0,g1,l0,t0,c0`) equals
-    `ea06a13f1cce4bdcb920db30d4631ad45ad54bf35e3b187a5ebeb3f27c602c9f`; row sums 1,278,942 / 940,770 / 717,742 /
-    458,790; largest cv-096 start 15,753; least cv-019 start 1,106 (3 parts) (SC-001, CHK001, CHK022, CHK032);
+    `8de3a57387640a931e72ddabd3c8e650e8bc7cbdc4c018203991225e89890dd7`; row sums 1,276,758 / 938,586 / 715,558 /
+    456,606; largest cv-096 start 15,721; least cv-019 start 1,106 (3 parts) (SC-001, CHK001, CHK022, CHK032);
   - `layoutIsTheFixedNest`: `vaultRadius` 4.0, `childShare` 0.38, `childOffset` 0.5, `floorStep` 0.14,
     `floorThickness` 0.10; every `VaultRoom` equals research D1 within 1e-9 (radii 4.0, 1.52, 0.5776, 0.219488 by
     depth); and the **plan box** (CHK015): over every sweep scene, the three fixtures and the rules maximum at tier 0,
@@ -360,7 +375,7 @@ counts and records.
     `HueStep(wrapping: i).isOnArc(from: HueStep(wrapping: start), width:)` holds else 0.06 r; the pointer centre
     within 1e-9 of (x + 1.08 r cos φ_h, bottom + h_h +
     0.07 r, z − 1.08 r sin φ_h) for the chamber's readout hue h; a sphere (row 0: 865 vertices per gate) when the
-    gate turns, a cube (1,104) when pinned; counterexample 1: at cv-011's target gate 1's pointer is on tile 2 (hue),
+    gate turns, a cube (1,100) when pinned; counterexample 1: at cv-011's target gate 1's pointer is on tile 2 (hue),
     not tile 9 (shift), and at cv-081's target gate 2's on tile 4 (FR-004, SC-004, CHK008, CHK009, CHK044);
   - `lightsFollowTheField`: one tube exactly per `ColorVaultsField.lit` inner chamber, in chamber order, (Q + 3)
     (sides + 1) vertices each, each end within 1e-9 of P0 and P3 of research D2; no lights part when L = 0 (the 9
@@ -382,7 +397,7 @@ counts and records.
     CHK014);
   - `fixturesAreR03G1601s`: the three literal fixtures' fingerprints equal R03-G16-01's pinned values
     (`ColorVaultsLevelTests.swift:33`, `:34`, `:38`) and their start counts at row 0 equal the model (fx-small
-    8,453 / 8,972, cx-clash 5,815 / 6,292, dozen 15,019 / 15,516) (CHK025).
+    8,441 / 8,972, cx-clash 5,803 / 6,292, dozen 14,983 / 15,516) (CHK025).
   Expected: fails to build until T-011, passes after. Check: `host-scene` (T-020). Refs: US1; FR-R03G1604-001 … 007;
   SC-R03G1604-001, 004; spec §Counterexamples 1 … 3.
 - [ ] T-R03G1604-011 [US1] (agent B) `CV/Scene/ColorVaultsSceneCompiler.swift`: `ColorVaultsSceneCompiler` with the
@@ -405,7 +420,7 @@ synthetic budgets.
   parts, tiles, pointers, tubes, beacons, marks and bars; ≤ 15 items, so `cap` and `invalidItem` cannot fire) (SC-002,
   CHK031, CHK034); `overBudgetStepsDown` (the internal `compile(_:setting:tier:budget:)` with a budget one vertex below
   cv-096's tier-0 count gives `detailTier` 1 with equal parts and records); `tooSmallBudgetIsRefused` (100 vertices
-  gives `.budget`, reason code "r3-g16.scene"); `rulesMaximumFitsEveryTier` (21,767 / 15,563 / 12,117 / 7,567 at
+  gives `.budget`, reason code "r3-g16.scene"); `rulesMaximumFitsEveryTier` (21,727 / 15,523 / 12,077 / 7,527 at
   rows 0 … 3, row 0 < 39,321; largest part 5,577 < 262,144, so `Mesh.merged`'s `.budget` cannot fire);
   `budgetsExistForEveryTier` (`FamilyBudget.round3(.chromaticLogic, tier:)` exists for 0 … 3 with 196,608 / 117,964
   / 68,812 / 39,321 vertices and 64 draws). Check: `host-scene` (T-020). Refs: US2; FR-R03G1604-008; research D4,
@@ -496,10 +511,10 @@ compile; refusals.
   scenes and the three fixtures, `PROBE rows-sum`, `PROBE largest`, `PROBE least`, `PROBE still <id> parts …` for
   the five stills, `PROBE counterexample 1 206 targets 103`, `… 2 44 targets 13`, `… 3 55 levels 35`, `PROBE
   gate-builds <id> <n>` and `PROBE gate-builds-total 1732`, `PROBE records-digest-200 <hex>`, `PROBE
-  counts-digest-200 <hex>`. Expected: exit 0; the phase-1 lines equal `probe`'s; rows-sum 1278942, 940770, 717742,
-  458790; largest row 0 cv-096 start 15753; least row 0 cv-019 start 1106; still parts cv-001 4 (1,315), cv-021 7
-  (5,670), cv-041 7 (5,286), cv-061 7 (6,035), cv-081 11 (10,168); records-digest-200 `aae02070…`, counts-digest-200
-  `ea06a13f…`; `probe-r2` computes the sweep in its own process (estimated 50 … 150 s); a rerun is `probe-r3`.
+  counts-digest-200 <hex>`. Expected: exit 0; the phase-1 lines equal `probe`'s; rows-sum 1276758, 938586, 715558,
+  456606; largest row 0 cv-096 start 15721; least row 0 cv-019 start 1106; still parts cv-001 4 (1,315), cv-021 7
+  (5,658), cv-041 7 (5,278), cv-061 7 (6,027), cv-081 11 (10,148); records-digest-200 `aae02070…`, counts-digest-200
+  `8de3a573…`; `probe-r2` computes the sweep in its own process (estimated 50 … 150 s); a rerun is `probe-r3`.
   Check: `--name probe-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   ColorVaultsSceneProbeTests`. Refs: FR-R03G1604-010; checklist CHK003, CHK024, CHK032.
 - [ ] T-R03G1604-022 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk) `ColorVaults`
