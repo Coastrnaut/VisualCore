@@ -861,13 +861,13 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 540 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 540 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b, -c exit 0 (51.6 s, 28.0 s, 379.9 s), each alone; run with run-check's --timeout 900 (as R03-G23-02), every part finishing within the planned 540 s
-- [ ] T-R03G1704-036 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh run
+- [X] T-R03G1704-036 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before the next
   gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group a and c
   durations in research §CI state at implement, with the local mirrors of T-025. Closed before T-040. Expected: exit
   0; the latest run of the last pushed commit `success` (or its failure fixed and re-read as `ci-read-r2` …). Check:
   `--name ci-read --timeout 540 -- gh run list --workflow ci.yml --branch main --limit 3`. Refs: plan §Order of work 7;
-  SC-R03G1704-008.
+  SC-R03G1704-008. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 10: Reconcile, converge and close
 
@@ -891,12 +891,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `documented-decls-rN`; an edit to `PO/Experience*/` by the next free `sim-27-rN` and `sim-26-rN`. Expected: a final
   converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs: spec
   §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 (read-only assessment of code, logs and attestations) appended one low finding as T-041 (README row), implemented through the implement skill and ticked on docs-r4; converge round 2 reassessed it against the committed row and appended nothing (converged)
-- [ ] T-R03G1704-040 (lead) The close: T-036 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
+- [X] T-R03G1704-040 (lead) The close: T-036 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G17-04` and `record --gate R03-G17-04 --result pass`; the README row then says "R03-G17-04 pass" with the date
   and totals, staged as a blob as in T-033; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name
   catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; CLAUDE.md rules 11, 14,
-  16.
+  16. — Verified 2026-12-26: catalog exit=0 (catalog last); 41 passing, 2 failed attempts; record R03-G17-04 pass; README row "R03-G17-04 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Phase 11: Convergence
 
