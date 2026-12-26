@@ -51,7 +51,7 @@ Canonical overrides:
   `Vendor/angle` or `External/projectm-ios` is touched.
 - **Maximal reuse (CLAUDE.md rule 13, owner ruling 2026-12-03).** Every lit piece the earlier looks lifted is used as
   it is (§Reuse), the R03-G16-05 lamp term included. The one capability this game needs that no shared piece offers,
-  translucent classes in the shared lit part drawing (the shells), is proposed as a shared lift (open point 1);
+  translucent classes in the shared lit part drawing (the shells), is proposed as a shared lift (clarify Q1);
   nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU-deterministic core (R03-G18-01 … 03), serialised apart
   from render snapshots (R03-G18-04). The look reads the snapshot's records (sources, shells, marks, nodes, the field
@@ -84,7 +84,7 @@ Canonical overrides:
     runtime) are stored under `docs/apps/wavefront-weaver/stills/<runtime>/` with `SHA256SUMS`. Its clarify Q14 gave
     the interference heightfield's portrayal to this gate (interference colour on the shells; no heightfield mesh).
   - Parallel, not a dependency: R03-G17-05 (Photon Orchard's look, clarified, not built) proposes the shared lift
-    `LitShading.levelled` / `vc_litLevelled` in `vc/level.glsl`. This look does not need it (open point 5); if it is
+    `LitShading.levelled` / `vc_litLevelled` in `vc/level.glsl`. This look does not need it (clarify Q5); if it is
     installed before this gate's plan, the plan's copy check re-reads it.
 
 ## Reuse (shared pieces, never forked)
@@ -118,8 +118,8 @@ needed: no rule here depends on a hue).
 
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
 Camera, gesture, persistence and level-catalog questions belong to R03-G18-06 … 08 and R03-G18-03 and are not
-applicable here. The five decisions that change shared code or the look's identity are listed again in §Open points
-for clarify with their alternatives.
+applicable here. The five decisions that change shared code or the look's identity were settled in the clarify session below,
+with their rejected alternatives.
 
 - Q1: How does a fragment know which piece of a source, or which shell radius, it belongs to? → A: by a coded copy of
   two part kinds through the shared `VertexCode` (scale 16, uv.x), with runs from the R03-G18-04 merge order and the
@@ -180,6 +180,33 @@ for clarify with their alternatives.
   guaranteed equal). The stills come from the GL renderer on the two simulator runtimes; the host (macOS) has no GL
   drawing (`WavefrontWeaverExperience` links VisualCoreRendering on iOS only, Package.swift:243–249) and proves the
   twin, codes, states and digest.
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each
+specify open point (1 … 5); rejected alternatives recorded. The state counts and luminance bounds wait for the
+plan's independent model (`g1805`).
+
+- Q1 (clarify Q1): How are the shells made translucent? → A: translucent classes are lifted into the shared
+  `LitPartDrawing` (a set of class numbers drawn with premultiplied alpha, depth test on, depth writes off, back faces
+  culled, in the caller's order; empty by default, so every existing caller draws bit for bit as before, proved by their
+  pinned digests and stored lit stills). R03-G19-05, whose specify draft chose an opaque fade, may adopt it later but is
+  not changed here. Rejected: opaque glass shells (they would hide beads and sources behind them, 857 crossings over the
+  curriculum); a private translucent pass in the game (rule 13).
+- Q2 (clarify Q2): Where does the interference colour come from? → A: per cell, from the records' field line (64
+  values), looked up by the fragment's cell; a value of 1 means a node exactly. Rejected: an analytic field in GLSL (a
+  quantity the rules do not own, with values between cells that no cell has); a bed heightfield map (cannot show 3-layer
+  lattices; R03-G18-04 clarify Q14 declined a heightfield mesh).
+- Q3 (clarify Q3): Are node beads drawn after the shells? → A: yes, opaque after the translucent pass, so a node
+  shines through every shell; depth against opaque parts still applies. Rejected: depth-correct veiling (a bead behind a
+  shell dims by up to 34 % and may fall below the glow threshold 0.55, so its glow would depend on the camera).
+- Q4 (clarify Q4): What ignites when the level is woven? → A: the target rings (pearl lamps reaching the glow); beads
+  keep their glow. Rejected: a woven factor on the beads (they already lie at 0.572 … 0.987 and would clip to white);
+  brighter shells (capped below the glow on purpose).
+- Q5 (clarify Q5): Are the source hues levelled with the R03-G17-05 lift? → A: no; raw `HueWheel.z12` steps 6, 9, 3
+  and 1 (luminances 0.355232 … 0.392589, at most 10.5 % apart) tint only capped, non-emitting classes, so this gate does
+  not wait on an unbuilt lift. Rejected: `LitShading.levelled` / `vc_litLevelled` after R03-G17-05 installs it (orders
+  this gate after that install for no visible gain).
 
 ## Product meaning
 
@@ -418,7 +445,7 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   photosensitive check MUST use the shared flash counter; the still and parity tests MUST use the shared
   `StillProbe`, `ParityRun` and `ProjectedCoverage`. Any piece a second game would copy MUST go to VisualCore with a
   CPU twin where it has GLSL, `///` docs, tests, an API baseline update and the reference regression (proposal: the
-  translucent classes of the shared lit part drawing, open point 1).
+  translucent classes of the shared lit part drawing, clarify Q1).
 
 ### Input schema (proposal)
 
@@ -522,7 +549,7 @@ pulseAmplitude, chaseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops'
   and the backdrop colour.
 - **WavefrontWeaverLitDrawing** (iOS): draws a snapshot lit, with codes, states, beat and backdrop, opaque classes,
   the translucent shells and the beads, through the glow, and falls back to `WavefrontWeaverGeometryDrawing`.
-- **Lift (proposal)**: translucent classes of the shared `LitPartDrawing` (open point 1).
+- **Lift (proposal)**: translucent classes of the shared `LitPartDrawing` (clarify Q1).
 
 ## Success Criteria *(mandatory)*
 
@@ -585,8 +612,8 @@ prints a prediction digest. Values (proposal unless cited):
   key). Pearl luminance 0.93984; a node bead at lamp albedo 0.15 and nodeCore 0.75 lies at 0.571770 (nodeGlow 0.805,
   the curriculum's least, darkest normal) … 0.987098 (nodeGlow 1.200, brightest normal), below 1; a woven ring at
   0.619558 … 0.893678. Glow soft start 0.55 · (1 − 0.5) = 0.275 above the largest cap 0.25. Source hue luminance
-  (`HueWheel.z12`, R03-G16-05 model): step 6 0.392589, 9 0.355232, 3 0.385089, 1 0.359231 (spread 10.5 %, open point
-  5).
+  (`HueWheel.z12`, R03-G16-05 model): step 6 0.392589, 9 0.355232, 3 0.385089, 1 0.359231 (spread 10.5 %, clarify
+  Q5).
 - Stills (target states, all woven, palette and variety from the curriculum): ww-001 lagoon (3 × 3 × 1, 1 source,
   anchored block with a turning hand, 3 nodes, 2 targets); ww-021 shallows (4 × 3 × 1, 1 source, ball with a locked
   hand, 4 nodes, 2 targets, 1 rock); ww-041 twilight (4 × 4 × 1, 1 source, 2 nodes, 1 target, 1 quiet frame); ww-061
@@ -708,7 +735,7 @@ R03-G02-05 lighting or governor, the R03-G03-05 hue wheel, glow setting or lit p
 encoding or travelling wave, the R03-G05-05 radial gradient, flash counter or light encoding, the R03-G06-05 part
 code and glass, the R03-G06-06 lit drawing lifecycle, effect slot or still probes, the R03-G16-05 lamp term or
 vector-array setters, the R03-G18-04 lattice layout, scene compiler, cache or flat drawing; if it adds a private
-translucent pass, blend or draw-order table beside the shared lit part drawing instead of the lift (open point 1);
+translucent pass, blend or draw-order table beside the shared lit part drawing instead of the lift (clarify Q1);
 if it puts a piece a second game would copy into the Wavefront Weaver targets instead of VisualCore; if it reuses
 another game's look types (`VaultLook`, `VaultShading`, `VaultPartCodes` or Photon Orchard's) or copies their code; or
 if its look restates another game's look under a new name. It is also rejected if Wavefront Weaver already has a lit
@@ -759,7 +786,7 @@ update and the reference regression.
 - `Packages/ExperiencesRound03/WavefrontWeaver/ExperienceTests/WavefrontWeaverLookParityTests.swift` and
   `WavefrontWeaverLitStillTests.swift`: parity, composite, stills, safety, fallback and leaks.
 - `docs/apps/wavefront-weaver/stills-lit/ios27/` and `.../ios26/`: five lit PNGs and `SHA256SUMS` each.
-- The lift (open point 1): an edit of `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift`
+- The lift (clarify Q1): an edit of `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift`
   (a set of translucent classes, empty by default) and a new
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartTranslucentTests.swift`; edits to
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCoreRendering/README.md`.
@@ -782,34 +809,3 @@ update and the reference regression.
 - Oscillator tubes (about 1.5 … 1.9 px) and hands in a 256-px still (R03-G18-04 GL-still acceptance) are proven by
   the twin and parity grid, not by still masks.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
-
-## Open points for clarify
-
-Each has a recommended answer (used throughout this draft) and alternatives; no clarification marker is left.
-
-1. **How are the shells made translucent?** Recommended: lift translucent classes into the shared `LitPartDrawing`
-   (a set of class numbers drawn with premultiplied alpha, depth test on, depth writes off, back faces culled, in the
-   caller's order; empty by default, so every existing caller draws bit for bit as before, proved by the existing
-   callers' pinned digests and stored lit stills); the hero art ("translucent wave shells"), the design's pipeline
-   ("carefully sorted translucent geometry") and the curriculum's own variety field shellOpacity ask for it, and any
-   later look with glass or smoke would copy it. Alternatives: (a) opaque glass shells, no lift (the shells would hide
-   the beads and sources behind them, 857 crossings over the curriculum); (b) a private translucent pass in the game
-   (a copy of the lit table's target, blit and lifecycle; rule 13).
-2. **Where does the interference colour come from?** Recommended: per cell, from the records' field line (64 values),
-   looked up by the fragment's cell; the truth is per cell and a value of 1 means a node exactly. Alternatives: (a)
-   a continuous analytic field Σ cos(2π(k · d + φ) ÷ 12) evaluated in GLSL at the fragment (smooth, but it computes a
-   quantity the rules do not own and shows values between cells that no cell has); (b) a bed heightfield map of the
-   field (a 2-D map cannot show 3-layer lattices; R03-G18-04 clarify Q14 declined a heightfield mesh).
-3. **Are node beads drawn after the shells?** Recommended: yes, opaque after the translucent pass, so a node shines
-   through every shell (the hero's "converge into bright nodes"); depth against opaque parts still applies.
-   Alternative: depth-correct veiling (a bead behind a shell dims by up to 34 % and may fall below the glow threshold
-   0.55, so a node's glow would depend on the camera).
-4. **What ignites when the level is woven?** Recommended: the target rings (pearl lamps reaching the glow), so the
-   target contour itself lights up; beads keep their glow. Alternatives: (a) beads gain a woven factor (they already
-   lie at 0.572 … 0.987 and would fit to white); (b) the shells brighten (they are capped below the glow on purpose).
-5. **Are the source hues levelled with the R03-G17-05 lift?** Recommended: no; raw `HueWheel.z12` steps 6, 9, 3 and 1,
-   whose luminances differ by at most 10.5 % (0.355232 … 0.392589), tint only capped, non-emitting classes (shells,
-   oscillators, ball bodies), so no source outshines another enough to matter, and this gate does not wait on an
-   unbuilt lift. Alternative: use `LitShading.levelled` / `vc_litLevelled` once R03-G17-05 installs it (equal
-   luminance; this gate's implement would then be ordered after that install, and the digest would include the
-   levelled colours).

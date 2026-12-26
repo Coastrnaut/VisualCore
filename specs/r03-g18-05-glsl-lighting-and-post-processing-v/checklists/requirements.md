@@ -20,9 +20,9 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — none was written; five informed defaults are listed with their
-  alternatives in §Open points for clarify (translucency lift, per-cell interference colour, bead order, woven blaze,
-  no levelled hues).
+- [x] No [NEEDS CLARIFICATION] markers remain — none was written; the five informed defaults (translucency lift,
+  per-cell interference colour, bead order, woven blaze, no levelled hues) were settled by `/speckit-clarify` on
+  2026-12-26 (§Clarifications, clarify session).
 - [x] Requirements are testable and unambiguous — each FR names its state source, cap, opacity or threshold and its
   check; the drafting arithmetic gives the expected bounds (bead 0.571770 … 0.987098, woven ring 0.619558 …
   0.893678, opacity 0.091 … 0.344).
@@ -37,10 +37,10 @@
   fractional crest radii, troughs, the one burning forbidden cell (ww-058 start), four sources and code failures.
 - [x] Scope is clearly bounded — camera, input, spoken descriptions, persistence and the presenter are R03-G18-06 …
   08; device timing and overdraw cost wait for ImplementationLock-100; the lift is limited to translucent classes of
-  the shared lit part drawing (open point 1).
+  the shared lit part drawing (clarify Q1).
 - [x] Dependencies and assumptions identified — R03-G18-03 and R03-G18-04 (traceability, commits and file:line
   citations), the committed shared pieces read at `21366947c`, R03-G17-05's unbuilt `levelled` lift stated as not
-  needed (open point 5), §Assumptions.
+  needed (clarify Q5), §Assumptions.
 
 ## Feature Readiness
 
