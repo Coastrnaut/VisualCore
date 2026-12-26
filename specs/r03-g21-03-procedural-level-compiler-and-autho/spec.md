@@ -25,7 +25,8 @@ Canonical overrides:
 - **CI group.** `PhaseGarden` is in group c of `round03-host-tests` (.github/workflows/ci.yml:316). The new tests join
   that filter; if group c's measured mirror passes 432 s (warning) the evidence note records it, and at 459 s or more
   the game moves to group e (.github/workflows/ci.yml:332-333, holding only `PendulumTimeglass`, mirror 143.3 s),
-  recorded with the measurement as R03-G19-04 did for group e (.github/workflows/ci.yml:329).
+  recorded with the measurement as R03-G19-04 did for group e (.github/workflows/ci.yml:329); should group e's
+  mirror then reach 459 s, `PhaseGarden` moves to a new group f alone (as R03-G20-03 analyze A8; analyze A11).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which it
   does because the lift L1 is accepted (§Clarifications, clarify session).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
@@ -248,7 +249,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   note of at most 80 characters; no level MAY use an idea before the band that introduces it (`CurriculumIdeas`).
   Position 0 of each band MUST use the band's first idea and MUST NOT use its second (gust without lock, trio
   without stamina, pollen without cascade, hold without endurance, octave without swarm); position 1 MUST use the
-  second idea (§Authored levels; the model's search rule, `catalog.py:16-17`). A recipe whose level breaks either
+  second idea (§Authored levels; the model's search rule, `catalog.py:16-20`, :27). A recipe whose level breaks either
   rule is refused `recipe(index:reason: "idea")`.
 - **FR-R03G2103-009**: Each level slot MUST bound its attempts (at most 10,000); a band that cannot be filled MUST fail
   with its index and rejection counts by reason, and no partial catalog is returned.
@@ -258,7 +259,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check.
 - **FR-R03G2103-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
-  carry tiers 1 … 10, ten rows each, round3.md lines 23222 onwards). The variety names are fixed when the resource is
+  carry tiers 1 … 10, ten rows each, round3.md lines 23223 … 23322). The variety names are fixed when the resource is
   written (plan open point O4): scope "r03-g21", palettes dawn, meadow, lilac, amber, nightbloom, ranges petalGlow
   0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (research D11). The variety record is outside the digest; a
   later change of a name is a resource change that the byte-for-byte recompile catches.
@@ -327,8 +328,9 @@ of at most 80 characters, each true of its level; the lead may reword them at im
 Manifest: `id` (slug, "phase-garden"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes. Authored
 recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80 characters), and the
 attempt seed index k that finds it (search seeds derive(derive(seed, 1000 + i), k), i = 2 · band + position). Stored
-entry: id, band, position, authored flag, idea tag, note, the level (canonical form of R03-G21-01), target loop,
-witness edits, move count, variety record, world and tier.
+entry: id, band, position (stored as `slot`: 0 or 1 for an authored level, the filler position 2 … 19 for a generated
+one, whatever its place in band order; analyze A1), authored flag, idea tag, note, the level (canonical form of
+R03-G21-01), target loop, witness edits, move count, variety record, world and tier.
 
 ### Stored catalog refusals
 
@@ -356,11 +358,13 @@ plain count is not 1. Each is refused by the decoder or caught by a test.
   measured 190 µs to 625 µs per node that is 7.6 s to 25 s serially, so the band-5 oracle runs in four ranges of 5).
   Measured at plan in Swift (research D6): every proof or oracle case at most 0.74 s serial; band 5 in all 1.20 s of
   proofs and 2.25 s of oracles.
-- The compile (model: 13,063,985 counter runs, band 5 10,397,987, 31 s in Python for band 5; Swift estimate about
-  85 s serial, research D7) is recompiled byte for byte in the 14 `RecompileRange` cases of the plan: bands 1 … 3
+- The compile (model: 13,063,985 counter runs including its authored search, band 5 10,397,987, 31 s in Python for
+  band 5; the Swift compile runs one candidate per authored recipe: about 9.57 million runs, about 60 s serial,
+  research D7, analyze A8) is recompiled byte for byte in the 14 `RecompileRange` cases of the plan: bands 1 … 3
   whole, bands 4 and 5 by slot ranges through `compileSlot` (`CurriculumBandFiller.fillOne` with the band's stored
-  authored entries and stored generated entries of lower slot as the seen set) and band 5's slot 19 in two attempt
-  ranges; every case is measured (`recompile-measure`) before the table is fixed and split again above 10 s serial.
+  authored entries and stored generated entries of lower generation slot as the seen set; an entry's `slot` is its
+  generation position, analyze A1) and band 5's slot 19 in two attempt ranges; every case is measured serially
+  (`recompile-measure` with `--no-parallel`, analyze A4) before the table is fixed and split again above 10 s serial.
 - The one exemption from the 30 s rule is the write path `writeCurriculum` (plan open point O3): it compiles the
   whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout 540`,
   returns at once without the variable, and is never part of a host, simulator or CI pass.
@@ -443,9 +447,10 @@ loop length, hold and horizon; free slots' gusts, budget and id are not keyed.
 
 Host: every new test passes and the R03-G21-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
 iOS 26.5. CI: `ci-mirror-c` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
-stopped at 540 s, the move to group e recorded with `ci-mirror-e` and `ci-mirror-c-r2`; the pushed run read with
-`ci-read`. API baseline updated for L1 (clarify), with the seven-step reference regression in two chunks, and both
-adopters' test targets passing unchanged.
+stopped at 540 s, the move to group e recorded with `ci-mirror-e` and `ci-mirror-c-r2` (and, should `ci-mirror-e`
+reach 459 s, group f with `ci-mirror-f`; analyze A11); the pushed run read with `ci-read`. API baseline updated for
+L1 (clarify), with the seven-step reference regression in two chunks, and both adopters' test targets passing
+unchanged.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of plan §Run-checks), independent
 replay proof (certificate re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source

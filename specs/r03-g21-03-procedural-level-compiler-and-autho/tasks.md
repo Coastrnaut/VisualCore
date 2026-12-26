@@ -85,20 +85,21 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   - Agent H: `PG/CoreTests/PhaseGardenProbeTests.swift` (draft; the lead owns it from installation on).
   - Agent I: `PG/CoreTests/PhaseGardenRecompileTests.swift` (with `RecompileRange`).
   - An agent's ownership ends at installation (T-007 for A, T-033 for B … I); afterwards the lead edits the file.
-- **Frozen name list** (T-002): before the agents start, the lead hands each the same list, each name with `static
-  let` / `static func` / `init` / member, argument labels, `throws(…)`, optionality and return type: the three lift
-  lines of contract `lifts.md`; the 70 public declarations and the internal surface of contract `curriculum.md`
-  (compiled at plan as stubs); `ProofRange` (band, slots; `testDescription` "band b slots x…y"; the eight ranges of
-  the contract) and F's `PhaseGardenCurriculumTests.stored` (the resource decoded once per process, `static let`, a
-  `Result<PhaseGardenCurriculum, PhaseGardenCurriculumError>`), `pinnedDigest`, `modelDigest`, `proofRanges` and
-  `checkDigestPin(_:pinned:model:)`; `RecompileRange` (band, authored, slots, attempts; `testDescription` "band b part
-  <label>"; 14 cases) in I's file; agent E's `GardenCompilerFixtures` (`advanced(seed:draws:)` a fresh generator after
-  n `next()` calls; `probeSeed(band:attempt:)` = `derive(0x2103 ^ (band + 1), attempt)`; `relabeled(_:relabeling:)`
-  of a level; `smallGardens` (six committed fixtures with at most 4,096 loops each, named in the file)), used by E
-  only; and the committed helpers' call forms: `checkPin(_:_:_:)` (free function, `PhaseGardenTestFixtures.swift:38`,
-  records an Issue on "RECORD"), `PhaseGardenFixtures.fxSmall()` (:58) and `.all()` (:139) (throwing `static func`s),
-  `IndependentGarden.allLoops(_:)` (:246) and `.line(_:)` (:271), `BloomSolverFixtures.cxFlag()`
-  (`PhaseGardenSolverTests.swift:67`), `plainCount(_:) -> Int` (:180), `plainReach(_:from:) -> [String: Int]` (:191).
+- **Frozen name list** (T-002): before the agents start, the lead hands each the same list, each name with `static let`
+  / `static func` / `init` / member, argument labels, `throws(…)`, optionality and return type: the three lift lines of
+  contract `lifts.md`; the 70 public declarations and the internal surface of contract `curriculum.md` (compiled at plan
+  as stubs; the internal `finish(_:target:shape:band:seen:)` added at analyze A5); `ProofRange` (band, slots;
+  `testDescription` "band b slots x…y"; the eight ranges of the contract) and F's `PhaseGardenCurriculumTests.stored`
+  (the resource decoded once per process, `static let`, a `Result<PhaseGardenCurriculum, PhaseGardenCurriculumError>`),
+  `pinnedDigest`, `modelDigest`, `proofRanges` and `checkDigestPin(_:pinned:model:)`; `RecompileRange` (band, authored,
+  slots, attempts; `testDescription` "band b part <label>"; 14 cases) in I's file; agent E's `GardenCompilerFixtures`
+  (`advanced(seed:draws:)` a fresh generator after n `next()` calls; `probeSeed(band:attempt:)` = `derive(0x2103 ^ (band
+  + 1), attempt)`; `relabeled(_:relabeling:)` of a level; `smallGardens` (six committed fixtures with at most 4,096
+  loops each, named in the file)), used by E only; and the committed helpers' call forms: `checkPin(_:_:_:)` (free
+  function, `PhaseGardenTestFixtures.swift:38`, records an Issue on "RECORD"), `PhaseGardenFixtures.fxSmall()` (:58) and
+  `.all()` (:139) (throwing `static func`s), `IndependentGarden.allLoops(_:)` (:246) and `.line(_:)` (:271),
+  `BloomSolverFixtures.cxFlag()` (`PhaseGardenSolverTests.swift:67`), `plainCount(_:) -> Int` (:180),
+  `plainReach(_:from:) -> [String: Int]` (:191).
 - **Fixtures (every test deterministic-seeded):** recipes and manifests in code by plain initializer calls with typed
   array literals (no nested-closure literals); the standard seed 0x0000_d30d_11b5_683c (never changed after the pin);
   every draw from `SeededRandom` with seeds derived by `SeedDerivation` from the standard seed through the shared
@@ -169,7 +170,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - **Idea gate before duplicate:** `pg-061`'s relabelings 102 and 210 are `untaught` in band 3 (index 2) and
   `duplicate` in band 4 (index 3).
 - **One constant per bound:** the decoder and the tests read `PhaseGardenCompiler.maxRepairs` and
-  `GardenCurriculumManifest.attemptBounds`.
+  `PhaseGardenCurriculumManifest.attemptBounds`.
 - **Moves equal distances:** every entry asserts moveCount = the Hamming distance from start to target.
 - **Counts as logs; indices** 0 … 4 in code and in the stored `band`, prose bands 1 … 5.
 - **Text equals code before close** (T-050); README row "implemented, close pending" until `record` (T-049).
@@ -188,24 +189,26 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `Packages/VisualCore/README.md` "Two more (R03-G20-03)" paragraph at :668-672 and "## Spatial controls" at :674;
   `ci.yml` group c :315 / :316 (8 games with `PhaseGarden`), group e :332 / :333 (`PendulumTimeglass` alone, comment
   :329-331); README R03-G21 row at :132; the adopters' private copies at `WW:308-319` (call :330) and `NMR:204-221`
-  (call :244), 31 and 25 `@Test` lines; no `"RECORD"` pin left in `PG/CoreTests` (`git grep -n '= "RECORD"'` empty);
-  and that none of the new names (`IndexPermutations`, `IndexPermutationsTests`, `PhaseGardenCurriculum`,
-  `PhaseGardenCurriculumError`, `PhaseGardenCompiler`, `GardenSketch`, `BloomFacts`, `GardenDraft`, `EarliestSync`,
-  `RecompileRange`, `GardenCompilerFixtures`, `PhaseGardenCompilerTests`, `PhaseGardenCurriculumTests`,
+  (call :244), 31 and 25 `@Test` lines; no `"RECORD"` pin left in `PG/CoreTests` (`git grep -n '= "RECORD"'` empty); and
+  that none of the new names (`IndexPermutations`, `IndexPermutationsTests`, `PhaseGardenCurriculum`,
+  `PhaseGardenCurriculumError`, `PhaseGardenCompiler`, `PhaseGardenIdea`, `PhaseGardenBandShape`, `PhaseGardenRecipe`,
+  `PhaseGardenCurriculumManifest`, `PhaseGardenCurriculumEntry`, `GardenSketch`, `BloomFacts`, `GardenDraft`,
+  `EarliestSync`, `RecompileRange`, `GardenCompilerFixtures`, `PhaseGardenCompilerTests`, `PhaseGardenCurriculumTests`,
   `PhaseGardenCurriculumPinSetTests`, `PhaseGardenOracleTests`, `PhaseGardenProbeTests`, `PhaseGardenRecompileTests`)
-  has a whole-word match under `Packages/` (`git grep -lw`); `GardenIdea`, `GardenBandShape`, `GardenRecipe`,
-  `GardenCurriculumManifest` and `GardenCurriculumEntry` are already public in `SpectrumGardenCore` and
-  `StandingWaveGardenCore` (separate modules; no file imports two of them; open point O1) and `ProofRange` in
-  `TimeLockLabyrinthCoreTests` (a separate test module). A changed value replaces the one here and is named in the
-  tick. Expected: exit 0 each; `baseline` "Test run with 114 tests in 8 suites" (`R03-G21-02.host-core-r4`; no `PG/`
-  commit since); `documented-decls-before` "public declarations: 142; undocumented: 0". Check: `--name baseline --
-  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`; `--name
-  documented-decls-before --timeout 540 -- python3 scripts/check_public_api.py --packages
-  Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2103-pg-api.txt --update`. Refs: FR-R03G2103-012,
-  SC-R03G2103-008; plan §Run-checks `baseline`, `documented-decls-before`; checklist CHK077.
+  has a whole-word match under `Packages/` (`git grep -lw`; all absent at analyze, HEAD d8a2a9150; the five curriculum
+  types carry the `PhaseGarden` prefix, analyze A3); `ProofRange` exists in `TimeLockLabyrinthCoreTests` only (a
+  separate test module, kept). A changed value replaces the one here and is named in the tick. Expected: exit 0 each;
+  `baseline` "Test run with 114 tests in 8 suites" (`R03-G21-02.host-core-r4`; no `PG/` commit since);
+  `documented-decls-before` "public declarations: 142; undocumented: 0". Check: `--name baseline -- timeout 540 swift
+  test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`; `--name documented-decls-before
+  --timeout 540 -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
+  .build/r03g2103-pg-api.txt --update`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan §Run-checks `baseline`,
+  `documented-decls-before`; checklist CHK077.
 - [ ] T-R03G2103-002 (lead) Model rerun and agent briefs. First the lead reruns the model from the repository root,
-  `python3 .autonomy/private/lead-scripts/g2103/run_all.py` (a shell step, not a run-check; it prints to standard
-  output and writes no file; its docstring says it runs from any directory; about 52 s), whose last line must read
+  `python3 -B .autonomy/private/lead-scripts/g2103/run_all.py` (a shell step, not a run-check; it prints to standard
+  output and writes no file, `-B` keeping `__pycache__` out of the model directory; it runs from any directory; about
+  52 s, 53.7 s at analyze in a scratch copy, where the docstring's "about 3 minutes" is stale), whose last line must
+  read
   "prediction digest 517c0d2abad0d7067c8b2f14b241f425acffc12917f0183391d426bcefe4bc9b" and whose line "## catalog
   digest 4bc248922103c802465cf96b2d4f0096fdbbe570bed1589a09e9cfbb78033bf9"; the output is compared line by line with
   `out.txt` (equal). Then the briefs: the frozen name list, the contracts, the model values each agent's tests need
@@ -256,8 +259,10 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   references with the frozen list; scan A's four drafts for e-mail- or UUID-shaped literals, absolute paths, `catch
   let` and denylisted names; read `git diff` of `WW` and `NMR` after the copy (only the removed copy, the one call and
   the header line); copy the four files in together. Expected: exit 0 each; `host-vc` "Test run with 3 tests in 1
-  suite"; `documented-api-vc` PASS; no `-warn-long-expression-type-checking` warning naming one of the four files
-  (read from the log). Check: `--name host-vc -- timeout 540 swift test --package-path Packages/VisualCore --filter
+  suite"; `documented-api-vc` PASS (it subtracts the declarations of its own `--sources`, so it cannot see
+  `IndexPermutations`; the evidence that the lift is documented is T-042's `documented-api` over Phase Garden, which
+  uses it; analyze A14); no `-warn-long-expression-type-checking` warning naming one of the four files (read from the
+  log). Check: `--name host-vc -- timeout 540 swift test --package-path Packages/VisualCore --filter
   IndexPermutationsTests`; `--name documented-api-vc --timeout 540 -- python3 scripts/check_documented_api.py
   --sources Packages/VisualCore/Sources/VisualCoreMath`; `--name type-check-scan-vc -- timeout 540 swift build
   --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
@@ -272,20 +277,20 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   WavefrontWeaverCompilerTests`; `--name nmr-unchanged -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter NeonMosaicRouteCurriculumTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan
   §Run-checks `ww-unchanged`, `nmr-unchanged`; spec §Exit gates; checklist CHK034.
-- [ ] T-R03G2103-009 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py
-  --update`, the diff reviewed to exactly +3 / −0 lines (`VisualCoreMath | enum | public enum IndexPermutations`,
-  `VisualCoreMath | func | public static func all(count: Int) -> [[Int]]`, `VisualCoreMath | func | public static func
-  next(after values: [Int]) -> [Int]?`; the file 6,523 → 6,526 lines); `Packages/VisualCore/README.md` gains the
-  contract's paragraph "One more (R03-G21-03): …" after the "Two more (R03-G20-03)" paragraph (:668-672) and before
-  "## Spatial controls" (:674), placed by that text; then the whole `VisualCoreMathTests` target; then the lift commit
-  (§Commits) and its push after `prepush_scan.py`. Expected: exit 0 each; `api-lift` "public declarations: 6525;
-  undocumented: 0" and PASS (6,522 + 3); `host-vc-math` the whole target passes with no failure in either framework
-  (the target mixes XCTest and Swift Testing: both summary lines are copied from the log, with
-  `IndexPermutationsTests` and `TileArrangementsTests` listed as passed; no count derived in advance). Check: `--name
-  api-lift --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test
-  --package-path Packages/VisualCore --filter VisualCoreMathTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; contract
-  `lifts.md` (baseline lines, README paragraph); plan §Run-checks `api-lift`, `host-vc-math`; checklist CHK032,
-  CHK033, CHK036; CLAUDE.md rule 13.
+- [ ] T-R03G2103-009 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py --update`,
+  the diff reviewed to exactly +3 / −0 lines (`VisualCoreMath | enum | public enum IndexPermutations`, `VisualCoreMath |
+  func | public static func all(count: Int) -> [[Int]]`, `VisualCoreMath | func | public static func next(after values:
+  [Int]) -> [Int]?`; the file 6,523 → 6,526 lines); `Packages/VisualCore/README.md` gains the contract's paragraph "One
+  more (R03-G21-03): …" after the "Two more (R03-G20-03)" paragraph (:668-672) and before "## Spatial controls" (:674),
+  placed by that text; then the whole `VisualCoreMathTests` target; then the lift commit (§Commits) and its push after
+  `prepush_scan.py`. Expected: exit 0 each; `api-lift` "public declarations: 6525; undocumented: 0" and PASS (6,522 +
+  3); `host-vc-math` the whole target passes with no failure in either framework (the target mixes XCTest and Swift
+  Testing: both summary lines are copied from the log, with `IndexPermutationsTests` and `TileArrangementsTests` listed
+  as passed; no count derived in advance; printed beside `R03-G20-03.host-vc-math`, "512 tests in 67 suites", since no
+  VisualCore commit followed b7ab43820; analyze A15). Check: `--name api-lift --timeout 540 -- python3
+  scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test --package-path Packages/VisualCore
+  --filter VisualCoreMathTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; contract `lifts.md` (baseline lines, README
+  paragraph); plan §Run-checks `api-lift`, `host-vc-math`; checklist CHK032, CHK033, CHK036; CLAUDE.md rule 13.
 - [ ] T-R03G2103-010 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
   CLAUDE.md rule 13), each alone, in the foreground, after the lift commit. Expected: exit 0 each (3 of 3 and 4 of 4
   steps). Check: `--name reference-1 --timeout 540 -- python3 scripts/release_check.py --only
@@ -295,16 +300,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 3: Foundational — resource bootstrap and package line (lead, working tree only; blocks every install)
 
-- [ ] T-R03G2103-011 (lead) `PG/Core/Resources/PhaseGardenCurriculum.json` holds `{}` in the working tree only
-  (replaced by T-036's generated file, committed only in the curriculum commit), and `Package.swift`'s
-  `PhaseGardenCore` (:156-159 at HEAD; re-read) gains `resources: [.copy("Resources/PhaseGardenCurriculum.json")]` as
-  `WavefrontWeaverCore` (:221) has (contract `curriculum.md` §Package; the `path:` line gains a trailing comma); no
-  product, target or test target added. The hunk is saved as a one-hunk patch for the curriculum commit (`git apply
-  --cached`; `git diff --cached` shows that hunk only). Both enter the working tree before T-033's first build, since
-  `load()` names `Bundle.module`, which SwiftPM generates only for a target with resources. Expected: the package
-  builds and `load()` reads `Bundle.module` (the bootstrap gives `resource`, the generated file the catalog). Check:
-  `build` (T-033), `host-core-r3` (T-041). Refs: FR-R03G2103-010, SC-R03G2103-004; plan §Order of work 3; checklist
-  CHK071.
+- [ ] T-R03G2103-011 (lead) After the lift commit (T-009; analyze A16, so the lift-window runs compile no uncommitted
+  Phase Garden hunk), `PG/Core/Resources/PhaseGardenCurriculum.json` holds `{}` in the working tree only (replaced by
+  T-036's generated file, committed only in the curriculum commit), and `Package.swift`'s `PhaseGardenCore` (:156-159 at
+  HEAD; re-read) gains `resources: [.copy("Resources/PhaseGardenCurriculum.json")]` as `WavefrontWeaverCore` (:221) has
+  (contract `curriculum.md` §Package; the `path:` line gains a trailing comma); no product, target or test target added.
+  The hunk is saved as a one-hunk patch for the curriculum commit (`git apply --cached`; `git diff --cached` shows that
+  hunk only). Both enter the working tree before T-033's first build, since `load()` names `Bundle.module`, which
+  SwiftPM generates only for a target with resources. Expected: the package builds and `load()` reads `Bundle.module`
+  (the bootstrap gives `resource`, the generated file the catalog). Check: `build` (T-033), `host-core-r3` (T-041).
+  Refs: FR-R03G2103-010, SC-R03G2103-004; plan §Order of work 3; checklist CHK071.
 
 ## Phase 4: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
@@ -347,23 +352,24 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   D3, D4.
 - [ ] T-R03G2103-014 [P] [US1] (agent F) Tests first in `PG/CoreTests/PhaseGardenCurriculumTests.swift`, part 1:
   `stored` (the resource decoded once per process); the standard manifest (id "phase-garden", seed
-  0x0000_d30d_11b5_683c, the five shapes equal to spec §Band shapes field by field, 10 recipes with search indices
-  34, 4, 26, 0, 11, 41, 72, 634, 166, 921); the catalog holds 100 entries, 20 per band in band order, ids `pg-001` …
-  `pg-100` (`CurriculumText.levelID(prefix: "pg", index:)`), `band` = index / 20, world = index / 10 + 1, tier =
-  world, `slot` = index mod 20, `authored` exactly at slots 0 and 1; n ≤ 3 on 100 of 100 and n = 3 in bands 1 … 4
-  (indices; prose 2 … 5); every level valid (`PhaseGardenLevel.decode` of its canonical bytes) and not flagged; every
-  witness `PhaseGardenReplay.verify` true with moves ≤ budget = moves + slack; moveCount = the Hamming distance from
-  start to target; the variety record from scope "r03-g21" with palettes dawn, meadow, lilac, amber, nightbloom and
-  ranges petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (FR-R03G2103-011);
-  `generatedMovesRise` (within each band the 18 generated move counts never decrease; the medians rise strictly;
-  printed beside the model's 1, 2, 3, 4, 5; US1 AC2). Expected: fails until T-015 and T-036. Check: `pin`,
-  `host-core-r3`. Refs: FR-R03G2103-001, FR-R03G2103-003, FR-R03G2103-011, SC-R03G2103-001, SC-R03G2103-006;
-  checklist CHK001, CHK003, CHK047.
-- [ ] T-R03G2103-015 [US1] (agent B) `PG/Core/PhaseGardenCurriculum.swift`, part 1: `GardenIdea` (10 cases, one per
-  line), `GardenBandShape`, `GardenRecipe`, `GardenCurriculumManifest` (statics `perBand` 20, `authoredPerBand` 2,
-  `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64, `standard`; internal `keyID` "pg-key", `keyBudget` 40,
-  `maxNameLength` 32, `attemptBounds` 1 … 10,000, `standardSeed`, `standardShapes` (spec §Band shapes)),
-  `GardenCurriculumEntry`, `PhaseGardenCurriculum` (id, seed, entries, rejections; `schema` 1, `resourceName`
+  0x0000_d30d_11b5_683c, the five shapes equal to spec §Band shapes field by field, 10 recipes with search indices 34,
+  4, 26, 0, 11, 41, 72, 634, 166, 921); the catalog holds 100 entries, 20 per band in band order, ids `pg-001` …
+  `pg-100` (`CurriculumText.levelID(prefix: "pg", index:)`), `band` = index / 20, world = index / 10 + 1, tier = world,
+  `authored` exactly at index mod 20 < 2, whose `slot` is 0 and 1 and whose `attempt` is the recipe's search index; the
+  18 generated entries of each band carry `slot` values that are a permutation of 2 … 19 (the filler position, never
+  index mod 20: entries are stored in band order, analyze A1); n ≤ 3 on 100 of 100 and n = 3 in bands 1 … 4 (indices;
+  prose 2 … 5); every level valid (`PhaseGardenLevel.decode` of its canonical bytes) and not flagged; every witness
+  `PhaseGardenReplay.verify` true with moves ≤ budget = moves + slack; moveCount = the Hamming distance from start to
+  target; the variety record from scope "r03-g21" with palettes dawn, meadow, lilac, amber, nightbloom and ranges
+  petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (FR-R03G2103-011); `generatedMovesRise` (within each
+  band the 18 generated move counts never decrease; the medians rise strictly; printed beside the model's 1, 2, 3, 4, 5;
+  US1 AC2). Expected: fails until T-015 and T-036. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-001, FR-R03G2103-003,
+  FR-R03G2103-011, SC-R03G2103-001, SC-R03G2103-006; checklist CHK001, CHK003, CHK047.
+- [ ] T-R03G2103-015 [US1] (agent B) `PG/Core/PhaseGardenCurriculum.swift`, part 1: `PhaseGardenIdea` (10 cases, one per
+  line), `PhaseGardenBandShape`, `PhaseGardenRecipe`, `PhaseGardenCurriculumManifest` (statics `perBand` 20,
+  `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64, `standard`; internal `keyID` "pg-key",
+  `keyBudget` 40, `maxNameLength` 32, `attemptBounds` 1 … 10,000, `standardSeed`, `standardShapes` (spec §Band shapes)),
+  `PhaseGardenCurriculumEntry`, `PhaseGardenCurriculum` (id, seed, entries, rejections; `schema` 1, `resourceName`
   "PhaseGardenCurriculum"; internal `idPrefix` "pg", `world(of:)`, `band(of:)`, `isAuthored(_:)`). Expected: T-014's
   manifest and shape cases pass. Check: `build`, `pin`, `documented-decls`. Refs: FR-R03G2103-001, FR-R03G2103-003,
   FR-R03G2103-011; data-model.md §PhaseGardenCore.
@@ -371,14 +377,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   D8): `probe(band:)` parameterized over bands 0 … 4 in CI mode (100 attempts per band from `derive(0x2103 ^ (b + 1),
   k)` through `candidate`, no seen set, counts only; asserts that the attempts equal the sum of accepted and
   rejections, that every rejection reason is in the contract's named list and that no guard reason of T-031 appears;
-  accepted counts printed, never asserted, since band index 4 accepts about 0.5 %; open point O2); with
+  accepted counts printed, never asserted, since band index 4 accepts about 0.5 %; analyze A9); with
   `VC_PROBE_FULL=1` 1,000 attempts per band, band indices 3 and 4 in two attempt ranges of 500 (same seeds); one
   `PROBE band <b> mode ci|full part <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>…
   rounds <r>=<count>… locks <l>=<count>… runs <counter runs> work-sum <s> work-max <w> seconds <t>` per case (seconds
   printed, never asserted); `probeListsEveryPromisedField` (every field name present in the line builder);
-  `unfillableBandIsExhausted` (US5 AC2; a manifest whose band 0 has attempts 1 and a shape whose first slot's single
-  attempt is rejected, chosen from the seeded draft so the fixture is deterministic: `compile` throws
-  `exhausted(band: 0, level:, rejections:)` with the counts by reason summing to 1 and no partial catalog);
+  `unfillableBandIsExhausted` (US5 AC2; analyze A6: the standard manifest with band index 0's attempts 1, every other
+  field unchanged; the authored recipes need no attempt, and slot 2's attempt 0 is the first draft of T-012, `blocked`
+  (out.txt :150), so `compile` throws `exhausted(band: 0, level: 2, rejections: ["blocked": 1])` and returns no
+  partial catalog);
   `writeCurriculum` (returns at once without `VC_WRITE_CURRICULUM=1`; with it compiles the whole catalog through
   `compile(_:onBand:)`, writes the resource via `#filePath`, prints `PROBE compile band <b> seconds <t> attempts <a>
   runs <r> rejections …` per band, `PROBE curriculum-digest <hex>`, `PROBE curriculum-model-digest equal|differ`
@@ -396,14 +403,17 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   never `checkPin`, which records an Issue on "RECORD"); `modelDigest` the labelled model constant 4bc24892…; the
   resource bytes equal `encoded()` of the decoded catalog (canonical JSON plus one LF; US2 AC2);
   `firstBandCompilesIdenticallyTwice` (`compileBand(standard, band: 0)` twice gives equal entries and equal encoded
-  bytes; US2 AC1); `otherSeedChangesFirstBand` (the standard manifest with seed + 1: at least one of band 0's 20
-  entries differs); the stored digest equals `CurriculumText.catalogDigest` over "phase-garden" and the
-  `digestLine`s (`<fingerprint> <moveCount> <target line>`); the variety record is outside the digest (changing one
+  bytes; US2 AC1); `otherSeedChangesFirstBand` (analyze A2; the authored levels derive from the manifest seed, so with
+  seed + 1 `compileBand(_, band: 0)` throws `recipe(index: 0, reason: "blocked")` (model at analyze: recipes 0 and 1
+  both `blocked`); `compileSlot(seed + 1, band: 0, slot: 2, seen:)` with the `seenKeys(of:)` of the stored `pg-001` and
+  `pg-002` accepts a level whose `seenKeys(of:)` differ from those of the stored entry whose `slot` is 2 (model: attempt
+  8 against the standard attempt 5)); the stored digest equals `CurriculumText.catalogDigest` over "phase-garden" and
+  the `digestLine`s (`<fingerprint> <moveCount> <target line>`); the variety record is outside the digest (changing one
   entry's variety leaves the digest equal). `PG/CoreTests/PhaseGardenCurriculumPinSetTests.swift`: `@Suite struct
   PhaseGardenCurriculumPinSetTests` with `noDigestIsRecord` (fails while `pinnedDigest` reads "RECORD"; checks 64
-  lowercase hex digits; as `TimeLockLabyrinthCurriculumPinSetTests.swift:11-18`). Expected: passes after T-036 …
-  T-040. Check: `host-core`, `host-core-r2`, `pin`, `pin-set`. Refs: FR-R03G2103-002, FR-R03G2103-010,
-  SC-R03G2103-004; research D9; checklist CHK039 … CHK044.
+  lowercase hex digits; as `TimeLockLabyrinthCurriculumPinSetTests.swift:11-18`). Expected: passes after T-036 … T-040.
+  Check: `host-core`, `host-core-r2`, `pin`, `pin-set`. Refs: FR-R03G2103-002, FR-R03G2103-010, SC-R03G2103-004;
+  research D9; checklist CHK039 … CHK044.
 - [ ] T-R03G2103-018 [US2] (agent B) `PhaseGardenCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` (internal `digestLine(_:)`), `encoded()` through `CurriculumDocument` and
   `CanonicalJSON` plus one LF (the stored fields of data-model.md §Stored resource; seed as 16 lowercase hex digits;
@@ -420,19 +430,19 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   FR-R03G2103-010, FR-R03G2103-011, FR-R03G2103-012.
 - [ ] T-R03G2103-020 [P] [US2] (agent I) `PG/CoreTests/PhaseGardenRecompileTests.swift`: `RecompileRange` (band,
   authored, slots, attempts; `testDescription` "band b part <label>") with the 14 cases of contract `curriculum.md`
-  §Fixtures (bands 0 … 2 whole through `compileBand`; band 3 {authored 0, slots 2…19} and {authored 1}; band 4
-  {authored 0, slots 2…7}, {authored 1}, {8…9}, {10…14}, {15…16}, {17}, {18}, and slot 19 in two attempt ranges whose
-  bounds are read from the stored entry's `attempt` at run time (model: accepted at attempt 1292; 0…645 and
-  646…1292)); `rangeRecompilesByteForByte(range:)`: an authored part through `checkAuthored` with the band's stored
-  earlier authored entries as the seen set; a slot part through `compileSlot` with the band's stored authored entries
-  and stored generated entries of lower `slot` (keys and fingerprints through `seenKeys(of:)`); the attempt parts
-  through `candidate` with seeds `derive(derive(S, 20 · band + position), k)`, the first range rejected throughout
-  (reasons counted), the second ending at the stored attempt with the stored entry; each compares the recompiled
-  entries' canonical bytes with the stored ones and prints `PROBE recompile band <b> part <label> slots <x>…<y>
-  authored <i,…|-> attempts <a> runs <r> seconds <t>`. The generated slot's position (2 … 19, before band order) is
-  read from the stored entry, never assumed equal to its slot. Expected: passes after T-036; each case at most 10 s
-  serial (T-037 measures). Check: `recompile-measure`, `host-core-r3`. Refs: FR-R03G2103-002, FR-R03G2103-009,
-  FR-R03G2103-010, SC-R03G2103-004; research D7; checklist CHK053 … CHK055, CHK060.
+  §Fixtures (bands 0 … 2 whole through `compileBand`; band 3 {authored 0, slots 2…19} and {authored 1}; band 4 {authored
+  0, slots 2…7}, {authored 1}, {8…9}, {10…14}, {15…16}, {17}, {18}, and slot 19 in two attempt ranges whose bounds are
+  read from the stored entry's `attempt` at run time (model: accepted at attempt 1292; 0…645 and 646…1292));
+  `rangeRecompilesByteForByte(range:)`: an authored part through `checkAuthored` with the band's stored earlier authored
+  entries as the seen set; a slot part through `compileSlot` with the band's stored authored entries and stored
+  generated entries of lower `slot` (keys and fingerprints through `seenKeys(of:)`); the attempt parts through
+  `candidate` with seeds `derive(derive(S, 20 · band + position), k)`, the first range rejected throughout (reasons
+  counted), the second ending at the stored attempt with the stored entry; each compares the recompiled entries'
+  canonical bytes with the stored ones and prints `PROBE recompile band <b> part <label> slots <x>…<y> authored <i,…|->
+  attempts <a> runs <r> seconds <t>`. A case's slot is a generation slot: its stored entry is the one whose `slot` field
+  equals it (generated entries are stored in band order, so never found by index; analyze A1). Expected: passes after
+  T-036; each case at most 10 s serial (T-037 measures). Check: `recompile-measure`, `host-core-r3`. Refs:
+  FR-R03G2103-002, FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7; checklist CHK053 … CHK055, CHK060.
 
 ## Phase 6: User Story 3 — each garden unique, reachable, proven and fair (P1)
 
@@ -466,20 +476,21 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2103-022 [US3] (agent D) Compiler part 3: `probe`, `repair`, `repaired` through the shared
   `CurriculumRepair.repaired` with `CurriculumDraw.competitor`, `started` (walk level, `PuzzleWalk.walk`), `precheck`,
   internal `accept(_:target:moves:slack:budget:)` and public `accept(_:target:moves:slack:)` through
-  `CurriculumAcceptance.accept`, `KeyImage`, `keyImage(_:relabeling:)` over `IndexPermutations.all(count:)` (L1),
-  public `geometryKey(_:)` (`CanonicalJSON.leastFingerprint`), `seenKeys(of:)`. Expected: T-021 passes. Check:
-  `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-004, FR-R03G2103-005, FR-R03G2103-007, FR-R03G2103-012;
-  research D4, D5.
+  `CurriculumAcceptance.accept`, internal `finish(_:target:shape:band:seen:)` (precheck, accept, ideas → untaught, key
+  or fingerprint in `seen` → duplicate, in the model's `finish` order, `compiler.py:264-302`; analyze A5), `KeyImage`,
+  `keyImage(_:relabeling:)` over `IndexPermutations.all(count:)` (L1), public `geometryKey(_:)`
+  (`CanonicalJSON.leastFingerprint`), `seenKeys(of:)`. Expected: T-021 passes. Check: `host-core-r3`,
+  `documented-decls`. Refs: FR-R03G2103-004, FR-R03G2103-005, FR-R03G2103-007, FR-R03G2103-012; research D4, D5.
 - [ ] T-R03G2103-023 [P] [US3] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 3:
   `rangeIsUniqueAndProven(range:)` × 8 `ProofRange` cases (bands 0 … 3 whole; band 4 slots 0…4, 5…9, 10…14, 15…19):
   `PhaseGardenSolver.solve` gives `solved` with solution count 1 within `workBudget`, a certificate that
-  `PhaseGardenReplay.verifyCertificate` re-checks to 1, target = stored target, moves = moveCount in the band's range,
-  a contrast equal to the stored contrast, `verify` true, and the counter's tie count at the level's horizon equal to
-  the solver's count (1); prints `PROBE oracle-seconds band <b> slots <x>…<y> proof <t> oracle -` (open point O3);
-  keys and "pg-key" fingerprints distinct over the 100 (FR-R03G2103-007); `ProofRange` (band, slots;
-  `testDescription` "band b slots x…y") is declared in this file. Expected: each case under 30 s (research D6: at most
-  0.44 s proof serial). Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-005, FR-R03G2103-006, FR-R03G2103-007,
-  SC-R03G2103-001, SC-R03G2103-002, SC-R03G2103-003; checklist CHK016, CHK020, CHK052.
+  `PhaseGardenReplay.verifyCertificate` re-checks to 1, target = stored target, moves = moveCount in the band's range, a
+  contrast equal to the stored contrast, `verify` true, and the counter's tie count at the level's horizon equal to the
+  solver's count (1); prints `PROBE oracle-seconds band <b> slots <x>…<y> proof <t> oracle -` (analyze A10); keys and
+  "pg-key" fingerprints distinct over the 100 (FR-R03G2103-007); `ProofRange` (band, slots; `testDescription` "band b
+  slots x…y"; a slot is a band-order position, index mod 20, analyze A1) is declared in this file. Expected: each case
+  under 30 s (research D6: at most 0.44 s proof serial). Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-005,
+  FR-R03G2103-006, FR-R03G2103-007, SC-R03G2103-001, SC-R03G2103-002, SC-R03G2103-003; checklist CHK016, CHK020, CHK052.
 - [ ] T-R03G2103-024 [P] [US3] (agent G) `PG/CoreTests/PhaseGardenOracleTests.swift`:
   `plainOraclesAndCertifyAgree(range:)` × 8 `ProofRange` cases (F's `ProofRange` and `stored`): plain count 1 at the
   stored target (`BloomSolverFixtures.plainCount`), plain breadth-first depth from the start to the target =
@@ -503,7 +514,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   octave 20, swarm 5, endurance 3). Expected: passes after T-026, T-028 and T-036. Check: `pin`, `host-core-r3`.
   Refs: FR-R03G2103-008, SC-R03G2103-005; checklist CHK027, CHK028, CHK030, CHK068.
 - [ ] T-R03G2103-026 [P] [US4] (agent C) `PG/Core/PhaseGardenCurriculum+Authored.swift`: the internal
-  `standardAuthored` (10 `GardenRecipe(band:position:idea:note:search:)` calls in index order with the spec's tags,
+  `standardAuthored` (10 `PhaseGardenRecipe(band:position:idea:note:search:)` calls in index order with the spec's tags,
   notes and search indices 34, 4, 26, 0, 11, 41, 72, 634, 166, 921; one initializer call per recipe, typed array
   literal). The level itself is not stored in the recipe: `checkAuthored` builds it from the search index. Expected:
   T-025 and T-027's authored cases pass. Check: `host-core-r3`. Refs: FR-R03G2103-008; data-model.md (authored
@@ -511,14 +522,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2103-027 [P] [US4] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 3: `ideas(_:witness:)` per spec
   §Ideas (gust a witness value ≥ 1, lock a locked slot, trio ≥ 3 flowers, stamina a lone bloom in the target run, pollen
   a link, cascade a cascade bloom in the target run, hold ≥ 2, endurance some stamina ≥ 2, octave loop ≥ 8, swarm ≥ 3
-  links) on the 10 authored levels (each includes its tag; position 0 lacks the band's second idea) and one
-  constructed case per idea; `introduction(of:)` (gust, lock 0; trio, stamina 1; pollen, cascade 2; hold, endurance
-  3; octave, swarm 4) and `isTaught(_:band:)` through `CurriculumIdeas.isTaught`; `checkAuthored` accepts the 10
-  standard recipes; recipe 0 at search 0 (model: ideas {gust, lock}) is refused `recipe(index: 0, reason: "idea")`;
-  `pg-061`'s relabelings 102 and 210 (one key, new fingerprints, one solution each) refused `untaught` in band index 2
-  (as level index 2) and `duplicate` in band index 3 (index 3; SC-R03G2103-003); a key repeated across bands fails
-  through `joinBands`. Expected: fails to build until T-028. Check: `host-core-r3`. Refs: FR-R03G2103-007,
-  FR-R03G2103-008, SC-R03G2103-003, SC-R03G2103-005; checklist CHK024 … CHK027, CHK029.
+  links) on the 10 authored levels (each includes its tag; position 0 lacks the band's second idea) and one constructed
+  case per idea; `introduction(of:)` (gust, lock 0; trio, stamina 1; pollen, cascade 2; hold, endurance 3; octave, swarm
+  4) and `isTaught(_:band:)` through `CurriculumIdeas.isTaught`; `checkAuthored` accepts the 10 standard recipes; recipe
+  0 at search 0 (model: ideas {gust, lock}) is refused `recipe(index: 0, reason: "idea")`; `pg-061`'s relabelings 102
+  and 210 (one key, new fingerprints, one solution each) refused through `finish` as `untaught` in band index 2 (shape
+  of band index 2, empty seen set) and `duplicate` in band index 3 (seen set the stored `pg-061`'s `seenKeys(of:)`;
+  SC-R03G2103-003; analyze A5); a key repeated across bands fails through `joinBands`. Expected: fails to build until
+  T-028. Check: `host-core-r3`. Refs: FR-R03G2103-007, FR-R03G2103-008, SC-R03G2103-003, SC-R03G2103-005; checklist
+  CHK024 … CHK027, CHK029.
 - [ ] T-R03G2103-028 [US4] (agent D) Compiler part 4: public `ideas(_:witness:)`, internal `introduction(of:)`,
   `isTaught(_:band:)`, `checkAuthored(_:index:manifest:seen:)` (runs `candidate` once at `derive(derive(S, 1000 + i),
   search)` with the band's seen set; requires the recipe's idea among the level's ideas and, at position 0, the
@@ -540,9 +552,14 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     → `.resource`; S1 schema 2 → `.schema(2)`; S2 id "phase-gardens"; S3 entry 100 removed; S4 pg-021 moved to band 0;
     S5 id "pg-1", ids exchanged; S6 a period 13, a locked slot set to every slot, a start that is already synced; S7
     `certifiedImpossible` true; S8 target of the wrong length, a target value out of range; S9 a witness edit on a
-    locked slot, a witness that misses the target; S10 `moveCount` + 1; S11 budget below the moves; S12 a duplicated
-    level under another id; S13 one digest hex digit changed → `.digest`; and the rest up to 30 one per field. Each
-    expects its stated case, in S-order (a tamper that breaks two steps gives the earlier).
+    locked slot, a witness that misses the target; S10 `moveCount` + 1; S11 budget below the moves, on an entry with
+    moves ≥ 2 (`pg-021`, budget 1; on `pg-001` budget 0 would be refused at S6); S12 entry j's level, target, moves
+    and `moveCount` copied into entry k of the same band (k's id, index, band and slot kept; a level alone would be
+    refused at S8 or S9); S13 one digest hex digit changed → `.digest`; and the remaining 11 (analyze A7): S1 schema
+    0; S2 id ""; S3 `pg-100` appended a second time (101 entries); S4 `pg-041`'s `band` set to 4; S5 `pg-100`'s id
+    set to "pg-101"; S6 `pg-041`'s link nudge set to 4, a hold 7; S7 `certifiedImpossible` true on `pg-001`; S9 a
+    witness edit to the value n + 1; S10 `moveCount` 0; S13 the digest replaced by 64 zeros. Each expects its stated
+    case, in S-order (a tamper that breaks two steps gives the earlier).
   Expected: fails until T-030 and T-036. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-009, FR-R03G2103-010,
   FR-R03G2103-012, SC-R03G2103-007; checklist CHK008, CHK048 … CHK051.
 - [ ] T-R03G2103-030 [US5] (agent B) `PhaseGardenCurriculum.swift`, part 3: `PhaseGardenCurriculumError` (`manifest`,
@@ -556,32 +573,34 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2103-031 [P] [US5] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 4 (every reason by stage):
   reached — `blocked` (first drafts of band indices 0, 3, 4), `ambiguous` (counterexample 2 and band index 1's first
   draft), `outOfBand` (counterexample 3a and band index 2's first draft), `invalidLevel` (3b), `unverified` (3c),
-  `targetFails` (`accept`), `untaught` and `duplicate` (T-027); guards asserted absent over the sampled drafts (40 per
-  band from `probeSeed`) with their argument named in the test: `walk` (the walk range is always met on the walk
-  level), `trivial` (the start is never synced), `unsolvable` (the hidden loop syncs), `undecided` (at most 4,096
-  loops against 500,000 nodes), `uncertified`, `overBudget` (budget = moves + slack), `noContrast`; `reject(_:)` maps
-  each to its rejection key; the stored catalog's rejection totals printed beside the model's (ambiguous 1,762,
-  blocked 3,813, duplicate 1, outOfBand 254). Expected: fails to build until T-032. Check: `host-core-r3`. Refs:
-  FR-R03G2103-005, FR-R03G2103-009, SC-R03G2103-007; checklist CHK012, CHK019, CHK022.
+  `targetFails` (`accept`), `untaught` and `duplicate` (T-027, through `finish`); guards asserted absent over the
+  sampled drafts (40 per band from `probeSeed`) with their argument named in the test: `walk` (the walk range is always
+  met on the walk level), `trivial` (the start is never synced), `unsolvable` (the hidden loop syncs), `undecided` (at
+  most 4,096 loops against 500,000 nodes), `uncertified`, `overBudget` (budget = moves + slack), `noContrast`;
+  `reject(_:)` maps each to its rejection key; the stored catalog's rejection totals printed beside the model's
+  (ambiguous 1,762, blocked 3,813, duplicate 1, outOfBand 254). Expected: fails to build until T-032. Check:
+  `host-core-r3`. Refs: FR-R03G2103-005, FR-R03G2103-009, SC-R03G2103-007; checklist CHK012, CHK019, CHK022.
 - [ ] T-R03G2103-032 [US5] (agent D) Compiler part 5: `Accepted`, `candidate(_:band:random:seen:)` (draft, settle,
-  repaired, started, build "pg-key" level, precheck, accept, ideas → `untaught`, key and fingerprint in the seen set →
-  `duplicate`, in that order; data-model.md §State transitions), `reject(_:)`; the slot's attempts bound (at most
-  10,000) and `exhausted(band:level:rejections:)` through the shared filler. Expected: T-031 passes. Check:
-  `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-005, FR-R03G2103-009.
+  repaired, started, build "pg-key" level, then `finish`: precheck, accept, ideas → `untaught`, key and fingerprint in
+  the seen set → `duplicate`, in that order; data-model.md §State transitions; analyze A5), `reject(_:)`; the slot's
+  attempts bound (at most 10,000) and `exhausted(band:level:rejections:)` through the shared filler. Expected: T-031
+  passes. Check: `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-005, FR-R03G2103-009.
 
 ## Phase 9: Integration — install, probe, resource, recompile table and pin
 
 - [ ] T-R03G2103-033 (lead) Install the drafts of agents B … I (install window). First compare every cross-agent
   reference with its declaration: every `PhaseGardenCompiler.<name>`, `GardenCompilerFixtures.<name>`,
-  `PhaseGardenCurriculumTests.<name>`, `GardenCurriculumManifest.<name>`, `PhaseGardenCurriculum.<name>`,
+  `PhaseGardenCurriculumTests.<name>`, `PhaseGardenCurriculumManifest.<name>`, `PhaseGardenCurriculum.<name>`,
   `ProofRange`, `RecompileRange`, `IndexPermutations.<name>`, `PhaseGardenFixtures.<name>`, `IndependentGarden.<name>`
-  and `BloomSolverFixtures.<name>` in `PG/CoreTests` and `PG/Core` (`grep -rho` of the prefixes, `sort -u`) against
-  the frozen list (name, `static let` or `static func`, labels, `try`, optionality, return type); fix mismatches in
-  place and list them in the tick. Scan the drafts for e-mail- or UUID-shaped literals, absolute paths, `catch let`
-  and denylisted names; read `git status --short Packages/ExperiencesRound03` (foreign paths named in the tick);
-  build; fix compile errors in place (listed). Expected: exit 0. Check: `--name build -- timeout 540 swift build
-  --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs: FR-R03G2103-012;
-  plan §Order of work 2, 3.
+  and `BloomSolverFixtures.<name>` in `PG/CoreTests` and `PG/Core` (`grep -rho` of the prefixes, `sort -u`) against the
+  frozen list (name, `static let` or `static func`, labels, `try`, optionality, return type); fix mismatches in place
+  and list them in the tick. Scan the drafts for e-mail- or UUID-shaped literals, absolute paths, `catch let` and
+  denylisted names, and `PG/Core` for a clock or system random source or file input (`Date`, `random(`,
+  `SystemRandomNumberGenerator`, `ProcessInfo`, `FileManager`, `#filePath`: none; `Bundle.module` only in `load()`;
+  FR-R03G2103-002, analyze A13); read `git status --short Packages/ExperiencesRound03` (foreign paths named in the
+  tick); build; fix compile errors in place (listed). Expected: exit 0. Check: `--name build -- timeout 540 swift build
+  --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs: FR-R03G2103-012; plan
+  §Order of work 2, 3.
 - [ ] T-R03G2103-034 (lead) The 1,000-attempt grounding (before the resource; full mode never reads `stored`, and
   `writeCurriculum` returns): record per band in research §Tuning the Swift attempts, acceptances, rejections by
   reason, moves, repair rounds, locks, counter runs, work sum and maximum and seconds beside the model's table
@@ -598,22 +617,23 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2103-036 (lead) Generate the resource (a tool run, alone, in the foreground): `resource-write` writes
   `PG/Core/Resources/PhaseGardenCurriculum.json` and prints the per-band `PROBE compile` lines (attempts against the
   model's 58, 42, 116, 363, 5,341; rejections against out.txt :16-20), the digest, `equal` or `differ`, the lines and
-  the bytes (under 1 MB; estimate under 100 KB); record them and the seconds in §Tuning (estimate 80 … 90 s serial,
-  open point O4). On `differ`, the lead prints the model's 100 digest lines with a read-only scratch helper over the
-  model's `catalog.py` and compares them with the `PROBE curriculum-line` lines, traces the first differing line to
-  its first differing draw and records it in research §Tuning (a planning finding; the Swift draw order is fixed,
-  never the model, and the model digest is never pinned). Expected: exit 0. Check: `--name resource-write -- env
-  VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PhaseGardenProbeTests/writeCurriculum`. Refs: FR-R03G2103-002, FR-R03G2103-010, FR-R03G2103-011; spec
-  §Nonfunctional guardrails (the write path); checklist CHK045, CHK056, CHK067.
+  the bytes (under 1 MB; estimate under 100 KB); record them and the seconds in §Tuning (estimate about 60 s serial,
+  analyze A8); no printed line names an absolute path (the `#filePath` target is never printed). On `differ`, the lead
+  prints the model's 100 digest lines with a read-only scratch helper over the model's `catalog.py` and compares them
+  with the `PROBE curriculum-line` lines, traces the first differing line to its first differing draw and records it in
+  research §Tuning (a planning finding; the Swift draw order is fixed, never the model, and the model digest is never
+  pinned). Expected: exit 0. Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1 timeout 540 swift test
+  --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests/writeCurriculum`. Refs: FR-R03G2103-002,
+  FR-R03G2103-010, FR-R03G2103-011; spec §Nonfunctional guardrails (the write path); checklist CHK045, CHK056, CHK067.
 - [ ] T-R03G2103-037 (lead) Measure the recompile, then fix the 14 ranges: `recompile-measure` after T-036 (every case
-  compares with the stored entries); read every `PROBE recompile … seconds` line and the slot-19 attempt bound; a case
-  over 10 s serial (open point O5 on reading "serial" from this run) is split further by slot or attempt range, the
-  table in agent I's file and contract `curriculum.md` §Fixtures updated to the measured cases and the check rerun as
-  `recompile-measure-r2`; the fixed table and the seconds go into research D7 and §Tuning. Expected: exit 0; every
-  case byte-equal; every case at most 10 s serial and under 30 s as printed. Check: `--name recompile-measure --
-  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenRecompileTests`. Refs:
-  FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7 "Measure first"; checklist CHK053, CHK054, CHK067.
+  compares with the stored entries) runs with `--no-parallel` (analyze A4), so its seconds are serial; read every `PROBE
+  recompile … seconds` line and the slot-19 attempt bound; a case over 10 s serial is split further by slot or attempt
+  range, the table in agent I's file and contract `curriculum.md` §Fixtures updated to the measured cases and the check
+  rerun as `recompile-measure-r2`; the fixed table and the seconds go into research D7 and §Tuning. Expected: exit 0;
+  every case byte-equal; every case at most 10 s serial (the parallel figures are read against 30 s at T-039). Check:
+  `--name recompile-measure -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter
+  PhaseGardenRecompileTests`. Refs: FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7 "Measure first";
+  checklist CHK053, CHK054, CHK067.
 - [ ] T-R03G2103-038 (lead) The CI-mode probe (T-016) after T-036 and T-037: every band's 100 attempts counted, every
   promised field printed, the unfillable band refused `exhausted`, `writeCurriculum` returns at once; seconds per case
   recorded in §Tuning. Expected: exit 0 on the first run. Check: `--name probe -- timeout 540 swift test
@@ -684,8 +704,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   143.347 s, `R03-G19-04.ci-mirror-e`) with a dated `ci.yml` comment naming the seconds (own hunk; its own commit
   after the curriculum commit), then records `ci-mirror-e` (group e's new filter) and `ci-mirror-c-r2` (group c's new
   filter), each below 459 s; if `ci-mirror-e` reaches 459 s, a new group f with `PhaseGarden` alone (`ci-mirror-f`;
-  open point O6). Never a test shortened. Check: `--name ci-mirror-c -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`
+  analyze A11, now in spec and plan). Never a test shortened. Check: `--name ci-mirror-c -- timeout 540 swift test
+  --package-path Packages/ExperiencesRound03
+  --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`
   (the filter as read at run time); fallback `--name ci-mirror-e -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter 'PendulumTimeglass|PhaseGarden'` and `--name ci-mirror-c-r2` (group c's new
   filter). Refs: SC-R03G2103-008; plan §CI; research D10; spec §Exit gates; checklist CHK062 … CHK065.
@@ -772,7 +793,7 @@ Every name of plan §Run-checks is mapped. Tasks without a run-check of their ow
 | Requirement | Tasks |
 |---|---|
 | FR-R03G2103-001 | 014, 015 |
-| FR-R03G2103-002 | 002, 012, 013, 017, 019, 020, 036 |
+| FR-R03G2103-002 | 002, 012, 013, 017, 019, 020, 033 (analyze A13), 036 |
 | FR-R03G2103-003 | 012, 014, 015, 016, 034, 035, 038 |
 | FR-R03G2103-004 | 002, 012, 013, 021, 022 |
 | FR-R03G2103-005 | 021, 022, 023, 031, 032 |
@@ -797,7 +818,7 @@ Every name of plan §Run-checks is mapped. Tasks without a run-check of their ow
 - T-001 → T-002 → agents A … I start together (they draft against the contracts and the frozen list).
 - T-003 … T-006 → T-007 (lift window) → T-008 (adopters, same window) → T-009 (lift commit, push) → T-010
   (reference, each alone). Every compiler install (T-033) waits for T-009: the key calls L1.
-- T-011 (bootstrap resource and package line) → T-033.
+- T-009 → T-011 (bootstrap resource and package line, after the lift commit; analyze A16) → T-033.
 - Agent E: T-012 → T-021 → T-027 → T-031 (one file, one pass). Agent D: T-013 → T-019 → T-022 → T-028 → T-032 (one
   file). Agent F: T-014 → T-017 → T-023 → T-025 → T-029 (two files). Agent B: T-015 → T-018 → T-030. Agent C: T-026.
   Agent G: T-024. Agent H: T-016. Agent I: T-020.
@@ -815,7 +836,8 @@ Every name of plan §Run-checks is mapped. Tasks without a run-check of their ow
   - A: T-003 … T-006 (four lift files; may be split by whole files into two agents, lift and adopters).
   - B: T-015, T-018, T-030. C: T-026. D: T-013, T-019, T-022, T-028, T-032. E: T-012, T-021, T-027, T-031.
     F: T-014, T-017, T-023, T-025, T-029. G: T-024. H: T-016. I: T-020.
-- The lead runs T-007 … T-011 while B … I draft (the lift window is the only build then; no agent runs a build).
+- The lead runs T-007 … T-010, then T-011, while B … I draft (the lift window is the only build then; no agent runs
+  a build).
 - `core-27` and `core-26` run as a parallel pair; every other `swift test` of `Packages/ExperiencesRound03` runs
   alone; the mirrors, the reference chunks and the script tests run alone.
 - The next gate's Spec Kit steps may start while this gate's platform, reference and CI runs proceed.
@@ -860,10 +882,10 @@ the one curriculum commit, then checks, platforms, CI, scripts, documents, recon
 - Records read: `R03-G21-02.host-core-r4` "Test run with 114 tests in 8 suites"; `R03-G21-02.documented-decls`
   "public declarations: 142; undocumented: 0"; `R03-G20-03.core-27` argv as T-045's with Time-Lock Labyrinth names;
   `R03-G21-02.ci-read` argv `gh run list …` (this gate uses `gh run view <id>` as plan §Run-checks names).
-- Name collisions: `GardenIdea`, `GardenBandShape`, `GardenRecipe`, `GardenCurriculumManifest` and
-  `GardenCurriculumEntry` are already public in `SpectrumGardenCore` (`SpectrumGardenCurriculum.swift:57`, :89,
-  :476) and `StandingWaveGardenCore` (`StandingWaveGardenCurriculum.swift:51`, :82, :389); no file imports two of
-  these modules (open point O1). `ProofRange` exists in `TimeLockLabyrinthCoreTests` only.
+- Name collisions (superseded at analyze, A3): the contract's unprefixed curriculum types repeated names public in
+  `SpectrumGardenCore` (`SpectrumGardenCurriculum.swift:57`, :89, :206, :283, :476) and `StandingWaveGardenCore`
+  (`StandingWaveGardenCurriculum.swift:51`, :82, :135, :224, :389); the five Phase Garden types now carry the
+  `PhaseGarden` prefix. `ProofRange` exists in `TimeLockLabyrinthCoreTests` only.
 - The model directory `.autonomy/private/lead-scripts/g2103/` holds `run_all.py`, `out.txt` (165 lines; catalog
   digest :164, prediction digest :165), `catalog.py`, `compiler.py`, `cx.py`, `fast.py`, `levels.py`, `oracle.py`,
   `probe.py`, `rng.py`, `rules.py`, `search.py`, `solver.py`, `tune.py`; no digest-lines file. The model's authored
@@ -901,3 +923,100 @@ the one curriculum commit, then checks, platforms, CI, scripts, documents, recon
 - **O8 (pre-check order).** Research D4 lists `outOfBand` from the Hamming pre-check before the solve, and the
   shared acceptance also checks `outOfBand` after `targetFails`; the stored rejection counts (out.txt :16-21) come from
   the model's order, so the Swift order must equal `compiler.py` `finish` exactly (checked by the resource digest).
+
+## Analyze amendments (2026-12-26)
+
+Analyze at HEAD d8a2a9150 (this gate's tasks commit), cross-checked against the committed code and a scratch rerun
+of the model; report in the analyze notes. Task IDs are unchanged and no task is added; the edits above carry the
+"analyze An" tag. The open points above are kept as written and are settled here.
+
+Facts re-read at HEAD d8a2a9150:
+
+- `git diff 72f34d60e..HEAD` over `Packages/`, `.github/` and `docs/api` is empty; no VisualCore commit since
+  b7ab43820. `Package.swift` product :98, `PhaseGardenCore` :156-159 (comment :155), tests :160-164, resources lines
+  :170 and :221; `docs/api` 6,523 lines, no `IndexPermutations`, no `all(count:` or `next(after` line (+3 holds).
+- `ci.yml` group a :295-296, b :313-314, c :315-316 (filter names `PhaseGarden`), d :327-328, e :332-333 (comment
+  :329-331); latest mirrors `R03-G20-03.ci-mirror-c` 350.197 s, `R03-G19-04.ci-mirror-e` 143.347 s.
+- `R03-G21-02.host-core-r4` "114 tests in 8 suites"; `R03-G21-02.documented-decls` 142 declarations, 0
+  undocumented; `R03-G20-03.host-vc-math` "512 tests in 67 suites"; `R03-G20-03.oracle-serial` used `--no-parallel`.
+- Every line cited in `PhaseGardenLevel`, `PhaseGardenRun`, `PhaseGardenSolver`, `PhaseGardenReplay`, the test
+  fixtures (`checkPin` :38, `PhaseGardenFixtures` :49, `IndependentGarden` :162, `BloomSolverFixtures` :50, :180,
+  :191), `WavefrontWeaverCurriculum` (:45, :308-319, :330), `NeonMosaicRouteCurriculum` (:36, :204-221, :244),
+  `TileArrangementsTests` (:19, :45), README (:42, :131, :132), the VisualCore README (:668, :674),
+  `docs/automatedtesting.md` (:8, :1134) and constitution 2.21.0 matches. `round3.md` manifest rows are 23223 …
+  23322 (23222 is the separator).
+- `GardenIdea`, `GardenRecipe`, `GardenBandShape`, `GardenCurriculumManifest`, `GardenCurriculumEntry` are public in
+  `SpectrumGardenCurriculum.swift` :57, :89, :206, :283, :476 and `StandingWaveGardenCurriculum.swift` :51, :82,
+  :135, :224, :389; no source imports two garden cores; `scripts/check_public_api.py` keys rows by module "Core" and
+  `--packages` scope, and `scripts/check_documented_api.py` by bare name with the consumer's own types subtracted.
+- Model rerun in a scratch copy (`python3 -B .../run_all.py`): output equal to the committed `out.txt`, 53.7 s.
+
+Amendments:
+
+- **A1 (slot semantics; HIGH).** T-014 said `slot` = index mod 20, but the recompile cases (T-020) look generated
+  entries up by generation slot, and the model stores the filler position (2 … 19) with entries in band order (as
+  `TimeLockLabyrinthCurriculum.swift:533-534`). `slot` is the generation position (authored 0 and 1); T-014 asserts
+  a permutation of 2 … 19 per band; T-020 finds the stored entry by its `slot` field; `ProofRange` slots stay
+  band-order positions. Changed: T-014, T-020, T-023; spec §Input schema, §Nonfunctional; plan §Tests; data-model;
+  contract `curriculum.md`.
+- **A2 (T-017 other seed; HIGH).** The authored levels derive from the manifest seed; with seed + 1 the model
+  rejects both band-0 recipes `blocked`, so a whole-band compile throws and "at least one of band 0's entries
+  differs" cannot run. T-017 asserts `recipe(index: 0, reason: "blocked")` and compares `compileSlot` slot 2 (model
+  attempt 8 against 5). Changed: T-017.
+- **A3 (O1: names).** Rename before the agents start, at no cost now: `GardenIdea` → `PhaseGardenIdea`,
+  `GardenBandShape` → `PhaseGardenBandShape`, `GardenRecipe` → `PhaseGardenRecipe`, `GardenCurriculumManifest` →
+  `PhaseGardenCurriculumManifest`, `GardenCurriculumEntry` → `PhaseGardenCurriculumEntry`; no type of
+  `SpectrumGardenCore` or `StandingWaveGardenCore` changes. Reason: a later registry, `AppModelTests` or scene file
+  that imports two garden cores would need module-qualified names, and two public types of one name in the app's
+  graph invite the wrong one by bare name. The +70 count and 142 → 212 are unchanged (no prefixed name exists).
+  Changed everywhere outside "Open points for analyze": spec, plan, data-model, contract `curriculum.md`, tasks
+  (T-001 name list, T-015, T-024, T-033 and others), the Facts collision bullet. The checklist keeps its evaluated
+  names (CHK040 and CHK046, its lines 216 and 245), superseded here.
+- **A4 (O5: serial seconds).** `recompile-measure` runs with `--no-parallel` (as `R03-G20-03.oracle-serial`), so
+  the 10 s rule reads serial seconds; the 30 s rule is read from the parallel runs at T-039. Changed: T-037, plan
+  §Run-checks, research D7, quickstart, spec §Nonfunctional.
+- **A5 (O8: order).** An internal `finish(_:target:shape:band:seen:)` holds the stages after the "pg-key" level in
+  the model's `finish` order (`compiler.py:264-302`: precheck → outOfBand, solve and `CurriculumAcceptance.accept`,
+  ideas → untaught, key or fingerprint → duplicate). `candidate` calls it; T-027 and T-031 reach `untaught` and
+  `duplicate` through it. The order fixes the stored `rejections` bytes, not only the digest. Changed: T-022, T-027,
+  T-031, T-032, the frozen name list; contract `curriculum.md`; research D4; plan decisions.
+- **A6 (O7: unfillable fixture).** The standard manifest with band index 0's attempts 1: slot 2's attempt 0 is the
+  model's first draft, `blocked` (out.txt :150), so `compile` throws `exhausted(band: 0, level: 2, rejections:
+  ["blocked": 1])`. Changed: T-016, contract `curriculum.md`.
+- **A7 (tamper list).** T-029 now names all 30 tampers: S11 on an entry with moves ≥ 2 (`pg-021`; budget 0 on
+  `pg-001` would be refused at S6), S12 copies the whole entry (a level alone would be refused at S8 or S9), and the
+  remaining 11 are listed. Changed: T-029, contract `curriculum.md`.
+- **A8 (O4: estimates).** `checkAuthored` runs one candidate (27 … 4,096 counter runs, about 0.03 s), so the
+  compile is about 9.57 million runs, about 60 s serial, not 80 … 90 s; the two cheap authored cases are kept as
+  separate cases (no merge, the table may only be split). Changed: T-036; research D7, D8, D10; plan; spec
+  §Nonfunctional; quickstart.
+- **A9 (O2: CI probe).** Confirmed: the CI probe asserts counts, reasons and invariants and prints acceptances.
+  Changed: T-016 tag; plan §Probe lines note.
+- **A10 (O3: oracle seconds).** Confirmed: T-023 and T-024 each print their half with "-" for the other. Changed:
+  T-023 tag; plan §Probe lines.
+- **A11 (O6: group f).** Confirmed and made normative: if `ci-mirror-e` reaches 459 s, a new group f with
+  `PhaseGarden` alone (`ci-mirror-f`). Changed: T-046 tag; spec §CI group, §Exit gates; plan §CI; research D10.
+- **A12 (manifest checks owner).** The contract listed the six invalid manifests under the compiler tests; T-029
+  (agent F, `PhaseGardenCurriculumTests`) owns them. Changed: contract `curriculum.md` §Tests.
+- **A13 (determinism scan).** T-033 scans `PG/Core` for `Date`, `random(`, `SystemRandomNumberGenerator`,
+  `ProcessInfo`, `FileManager` and `#filePath` (none; `Bundle.module` only in `load()`), evidence for
+  FR-R03G2103-002 beside the digest. Changed: T-033, the requirement map; T-036 (no absolute path printed).
+- **A14 (`documented-api-vc`).** It subtracts the declarations of its own sources, so it cannot see
+  `IndexPermutations`; T-042's `documented-api` over Phase Garden is the evidence. Changed: T-007.
+- **A15 (`host-vc-math`).** Printed beside "512 tests in 67 suites" (no count asserted; +3 tests and +1 suite
+  expected). Changed: T-009.
+- **A16 (bootstrap order).** T-011 follows T-009's lift commit, so the lift-window runs compile no uncommitted Phase
+  Garden hunk. Changed: T-011, Dependencies, Parallel execution.
+- **A17 (authored attempt).** An authored entry's `attempt` is its recipe's search index k (model `attempt=k`).
+  Changed: T-014; data-model; contract `curriculum.md`.
+- **A18 (references).** `catalog.py:16-20` and :27 (not :16-17); `round3.md` rows 23223 … 23322; the Facts
+  collision bullet lists all five lines per file. Changed: spec FR-008, FR-011; research; Facts.
+- **A19 (model rerun).** T-002 runs the model with `python3 -B` (no `__pycache__` in the model directory); 53.7 s at
+  analyze, the docstring's "about 3 minutes" is stale. Changed: T-002.
+- **A20 (core-26 at a non-X gate).** CLAUDE.md rule 7 keeps iOS 26 for X gates; `core-26` stays because the lift
+  changes `VisualCoreMath`, which every round's code uses, and it is one host package run, not an app pass (as
+  R03-G20-03). Changed: plan §Run-checks rationale.
+- **A21 (labels).** Inline "open point On" in task text is replaced by "analyze An"; the open-points section keeps
+  its numbering for the record. Changed: T-016, T-023, T-036, T-037, T-046.
+- **A22 (count).** The +70 counts distinct normalized lines (the tool keeps a set); a member line equal to one of
+  the 142 is not counted again. Changed: contract `curriculum.md`.

@@ -31,8 +31,9 @@ to `PhaseGardenCore` (spec clarify, session "clarify"):
 **Planning findings.** (1) The level refuses a synced start, so the counter judges loops on a level-free sketch
 (research D2). (2) The walk runs on a walk level whose horizon is T_min + hold − 1, which leaves moves and applied
 unchanged (research D3). (3) Probe seeds use the 1-based band, `derive(0x2103 ^ (band + 1), k)` (research D8). (4)
-The proofs and oracles are cheap in Swift (band 5 in all 3.4 s serial), but the compile is not: about 85 s serial
-for the catalog, so the byte-for-byte recompile runs in 14 slot ranges of at most 10 s each (research D7).
+The proofs and oracles are cheap in Swift (band 5 in all 3.4 s serial), but the compile is not: about 60 s serial
+for the catalog (analyze A8; the plan's 85 s counted the model's authored search), so the byte-for-byte recompile
+runs in 14 slot ranges of at most 10 s each (research D7).
 
 ## Technical Context
 
@@ -86,14 +87,14 @@ adopters change test files only. No violation, so §Complexity Tracking is empty
 ## Architecture
 
 ```text
-GardenCurriculumManifest.standard ──► PhaseGardenCompiler.compile ──► PhaseGardenCurriculum ──► encoded()
-  (shapes, seed, 10 recipes)             │                                 (100 entries, digest)     │
-                                         │ per band (CurriculumBandAssembly.assemble / joinBands)   ▼
-                                         ├─ checkAuthored ×2 ─► candidate(seed derive(derive(S,1000+i),k))
-                                         └─ CurriculumBandFiller.fillOne ×18 ─► candidate(derive(levelSeed,k))
+PhaseGardenCurriculumManifest.standard ──► PhaseGardenCompiler.compile ──► PhaseGardenCurriculum ──► encoded()
+  (shapes, seed, 10 recipes)                       │                        (100 entries, digest)       │
+                                                   │ per band (CurriculumBandAssembly.assemble, joinBands)
+                                                   ├─ checkAuthored ×2 ─► candidate(derive(derive(S,1000+i),k))
+                                                   └─ CurriculumBandFiller.fillOne ×18 ─► candidate(derive(levelSeed,k))
 candidate:  draft ─► settle (earliest counter on GardenSketch, hidden draw, tight stamina, tie filter)
             ─► repaired (CurriculumRepair + CurriculumDraw.competitor) ─► started (walk level + PuzzleWalk)
-            ─► build "pg-key" level ─► precheck (Hamming) ─► accept (PhaseGardenSolver.solve,
+            ─► build "pg-key" level ─► finish: precheck (Hamming) ─► accept (PhaseGardenSolver.solve,
                CurriculumAcceptance, PhaseGardenReplay.verify) ─► ideas (CurriculumIdeas) ─► duplicate (key, fp)
 load(): Bundle.module ─► CurriculumText.resourceData ─► decode (schema, id, counts, ids, levels, targets,
         witnesses, budgets, keys, digest) ─► PhaseGardenCurriculum   (fail closed: typed error, no partial value)
@@ -118,8 +119,8 @@ manifest change is its `resources:` line. No XcodeGen change: no app target link
 
 **Context lifecycle and CPU/renderer isolation.** No GL context, view, timer or thread is created; the compiler is
 pure CPU code in a library target without UIKit. The Swift/GLSL boundary of the later scene gates is the stored
-`GardenCurriculumEntry` (level, target, witness, variety record), read through `PhaseGardenCurriculum.load()`; this
-gate defines no uniform, buffer or shader. Fail-closed paths: `load()` throws `.resource`, `.schema`, `.digest` or
+`PhaseGardenCurriculumEntry` (level, target, witness, variety record), read through `PhaseGardenCurriculum.load()`;
+this gate defines no uniform, buffer or shader. Fail-closed paths: `load()` throws `.resource`, `.schema`, `.digest` or
 `.manifest`; `decode` re-validates every level through `PhaseGardenLevel.decode`; `compile` throws `.exhausted` with
 the band, level and counts by reason, never a partial catalog.
 
@@ -133,7 +134,9 @@ the band, level and counts by reason, never a partial catalog.
 | A4 | Byte-for-byte recompile in 14 slot or attempt ranges, each ≤ 10 s serial; measured before fixed | accepted |
 | A5 | Oracle ranges: bands 1 … 4 one case each, band 5 four ranges of 5 (clarify; measured ≤ 0.74 s) | accepted |
 | A6 | RECORD pins and a pin-set suite that runs last | accepted |
-| A7 | Group c unchanged unless its mirror passes 459 s; then `PhaseGarden` moves to group e | accepted |
+| A7 | Group c unchanged unless its mirror passes 459 s; then `PhaseGarden` moves to group e (f if e passes 459 s) | accepted |
+| A8 | Public curriculum types carry the `PhaseGarden` prefix (analyze A3, tasks O1) | accepted |
+| A9 | Internal `finish` runs the stages after the walk in the model's order (analyze A5, tasks O8) | accepted |
 
 ## Numeric stability
 
@@ -209,10 +212,12 @@ lead runs a host check.
 - `PhaseGardenCurriculumTests.rangeIsUniqueAndProven(range:)`: solve, `verifyCertificate` to 1, `verify`, the
   counter's tie count against the solver's count. `PhaseGardenOracleTests.plainOraclesAndCertifyAgree(range:)`:
   `plainCount` 1, `plainReach` depth = moves, `certify` with depth = moves giving one solved state. Both over
-  `ProofRange`: bands 0 … 3 whole, band 4 in slots 0…4, 5…9, 10…14, 15…19 (8 cases). Measured worst case 0.74 s.
+  `ProofRange`: bands 0 … 3 whole, band 4 in slots 0…4, 5…9, 10…14, 15…19 (8 cases; a `ProofRange` slot is a
+  band-order position, index mod 20, not an entry's `slot` field; analyze A1). Measured worst case 0.74 s.
 - `PhaseGardenRecompileTests.rangeRecompilesByteForByte(range:)` over the 14 `RecompileRange` cases (research D7);
   each compares the recompiled entries' canonical bytes with the stored ones and prints
-  `PROBE recompile band <b> part <label> seconds <t>`.
+  `PROBE recompile band <b> part <label> slots <x>…<y> authored <i,…|-> attempts <a> runs <r> seconds <t>`. A
+  `RecompileRange` slot is a generation slot: the stored entry of slot s is the one whose `slot` field is s.
 
 ## Simulator matrix
 
@@ -222,7 +227,10 @@ lead runs a host check.
 | `core-26` | `sim-26.5` | `--only-testing PhaseGardenCoreTests` | all pass, the pinned digest equal |
 
 Both run in parallel through `scripts/xcodebuild_package.py` (`--max-seconds` 540 by default). If either nears 540 s
-the run is split by suite, the recompile suite on its own. No accessibility audit (deferred to devices).
+the run is split by suite, the recompile suite on its own. No accessibility audit (deferred to devices). `core-26`
+runs at this non-X gate although CLAUDE.md rule 7 keeps iOS 26 for X gates: SC-R03G2103-004 names 3 of 3 platforms,
+the run costs no wall time beside `core-27`, and every earlier curriculum gate did the same (`R03-G20-03.core-26`,
+`R03-G21-02.core-26`); analyze A20.
 
 ## Devices (prepared, disabled)
 
@@ -233,10 +241,11 @@ No device run in this gate. `python3 scripts/migration_ledger.py guard-device` r
 ## CI (research D10)
 
 Group c filter `ci.yml:316` already names `PhaseGarden`; no edit expected. Latest mirror 350.2 s
-(`R03-G20-03.ci-mirror-c`). Added serial CPU about 100 s (estimate); expected mirror 375 … 450 s. `ci-mirror-c`
-runs the filter copied verbatim at run time; above 432 s it is noted, above 459 s (or stopped at `timeout 540`)
-`PhaseGarden` moves to group e (`ci.yml:332-333`) with a dated comment in its own commit, then `ci-mirror-e` and
-`ci-mirror-c-r2`.
+(`R03-G20-03.ci-mirror-c`). Added serial CPU about 80 s (estimate, analyze A8); expected mirror 375 … 450 s.
+`ci-mirror-c` runs the filter copied verbatim at run time; above 432 s it is noted, above 459 s (or stopped at
+`timeout 540`) `PhaseGarden` moves to group e (`ci.yml:332-333`) with a dated comment in its own commit, then
+`ci-mirror-e` and `ci-mirror-c-r2`; if `ci-mirror-e` reaches 459 s, a new group f with `PhaseGarden` alone
+(`ci-mirror-f`; group e keeps its committed filter), as R03-G20-03 analyze A8 (analyze A11).
 
 ## Run-checks
 
@@ -261,7 +270,7 @@ reference-1         python3 scripts/release_check.py --only reference-engine-xcf
 reference-2         python3 scripts/release_check.py --only reference-test-anglerendering-ios27 \
                       reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26
 build               timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
-recompile-measure   timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+recompile-measure   timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
                       --filter PhaseGardenRecompileTests
 probe               timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests
 probe-full          env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
@@ -291,6 +300,9 @@ round03-curricula   timeout 540 swift test --package-path Packages/ExperiencesRo
 api-baseline        python3 scripts/check_public_api.py
 ci-mirror-c         timeout 540 swift test --package-path Packages/ExperiencesRound03 \
                       --filter '<group c filter of ci.yml:316, copied verbatim at run time>'
+ci-mirror-e         (fallback) as ci-mirror-c with group e's new filter, 'PendulumTimeglass|PhaseGarden'
+ci-mirror-c-r2      (fallback) as ci-mirror-c with group c's new filter (without PhaseGarden)
+ci-mirror-f         (fallback of the fallback) as ci-mirror-c with --filter 'PhaseGarden'
 ci-read             gh run view <run id> --json conclusion,headSha,status,workflowName
 script-tests-a      python3 scripts/test_scripts.py -k '__main__.[A-L]*'          (--timeout 900, alone)
 script-tests-b      python3 scripts/test_scripts.py -k '__main__.[M-Z]*'          (--timeout 900, alone)
@@ -307,19 +319,24 @@ recorded lift commits, named in the evidence note. The two RECORD runs skip the 
 while a pin reads "RECORD", and check the digest through the non-failing RECORD helper (research D9), never
 `checkPin`, which records an Issue on "RECORD"; so both exit 0. The probe filter names the suite, so `probe` also runs
 `writeCurriculum`, which returns at once without `VC_WRITE_CURRICULUM=1`. `ci-read` finds the run with `gh run list`;
-`gh run watch` only on a run already `in_progress`.
+`gh run watch` only on a run already `in_progress`. `recompile-measure` runs with `--no-parallel`: its
+`PROBE recompile … seconds` are serial, the figure the 10 s rule bounds; the parallel figures are read in `host-core`
+against 30 s (analyze A4, tasks O5).
 
 ## Probe lines (research D8)
 
 - `PROBE band <b> mode ci|full part <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves
   <m>=<count>… rounds <r>=<count>… locks <l>=<count>… runs <counter runs> work-sum <s> work-max <w> seconds <t>`
 - `PROBE recompile band <b> part <label> slots <x>…<y> authored <i,…|-> attempts <a> runs <r> seconds <t>`
-- `PROBE oracle-seconds band <b> slots <x>…<y> proof <t> oracle <t>`
+- `PROBE oracle-seconds band <b> slots <x>…<y> proof <t>|- oracle <t>|-`: `PhaseGardenCurriculumTests` prints the proof
+  half with `oracle -`, `PhaseGardenOracleTests` the oracle half with `proof -` (analyze A10, tasks O3)
 - `PROBE compile band <b> seconds <t> attempts <a> runs <r> rejections <reason>=<count>…` (write path)
 - `PROBE curriculum-digest <hex>`; `PROBE curriculum-model-digest equal|differ`; `PROBE curriculum-line <index>
   <line>` (write path); `PROBE resource-bytes <n>`.
 
-Seconds are printed, never asserted.
+Seconds are printed, never asserted. The CI-mode probe asserts only that the attempts equal accepted plus
+rejections, that every reason is named and that no guard reason appears; acceptances are printed beside the model's
+(band index 4 accepts about 0.5 %), never asserted (analyze A9, tasks O2).
 
 ## Pre-mortem (the visual complexity of temporal puzzles)
 
@@ -353,12 +370,12 @@ cascades happen inside one tick. The failure to imagine is a catalog that is cor
 | Generated move medians | 1, 2, 3, 4, 5 (model) | `host-core` |
 | Most loops / most explored | 4,096 / 4,096 (model) | `host-core` |
 | Band-5 proof + oracle, serial | 1.20 s + 2.25 s (scratch) | `host-core-r3` |
-| Whole compile, Swift serial | about 85 s (estimate, research D7) | `resource-write` |
-| Worst recompile case | ≤ 10 s serial (estimate) | `recompile-measure` |
+| Whole compile, Swift serial | about 60 s (estimate, research D7, analyze A8) | `resource-write` |
+| Worst recompile case | ≤ 10 s serial (estimate; band 5 {slots 8…9} about 8.8 s) | `recompile-measure` |
 | Resource bytes | < 100 KB (estimate) | `resource-write` |
 | VisualCore declarations | 6,525 (scratch) | `api-lift` |
 | Phase Garden declarations | 212 (scratch) | `documented-decls` |
-| Group c mirror | 375 … 450 s (estimate) | `ci-mirror-c` |
+| Group c mirror | 375 … 450 s (estimate; about 80 s of added CPU) | `ci-mirror-c` |
 
 ## Complexity Tracking
 

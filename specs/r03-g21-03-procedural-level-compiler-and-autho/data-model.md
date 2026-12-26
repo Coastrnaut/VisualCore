@@ -10,15 +10,20 @@ All values are immutable `Sendable` structs or enums; integers only except the v
 
 ## PhaseGardenCore (public)
 
-- `GardenIdea`: gust, lock, trio, stamina, pollen, cascade, hold, endurance, octave, swarm (raw value = name).
-- `GardenBandShape`: name, flowers, loop, periods, mostStamina, links, hold, sync, cap, prelocked, mostLocked,
+- `PhaseGardenIdea`: gust, lock, trio, stamina, pollen, cascade, hold, endurance, octave, swarm (raw value = name).
+- `PhaseGardenBandShape`: name, flowers, loop, periods, mostStamina, links, hold, sync, cap, prelocked, mostLocked,
   walk, moves, slack, attempts, ideas; `shapeProblem` names the first bad field.
-- `GardenRecipe`: band, position, idea, note, search; `recipeProblem`: band 0 … 4, position 0 … 1, note 1 … 80
+- `PhaseGardenRecipe`: band, position, idea, note, search; `recipeProblem`: band 0 … 4, position 0 … 1, note 1 … 80
   characters, search 0 … 9,999.
-- `GardenCurriculumManifest`: id, seed, shapes, authored; statics perBand 20, authoredPerBand 2, bandCount 5,
+- `PhaseGardenCurriculumManifest`: id, seed, shapes, authored; statics perBand 20, authoredPerBand 2, bandCount 5,
   maxNoteLength 80, maxIDLength 64, standard. Checked by `CurriculumManifestCheck`, then shapes, then recipes.
-- `GardenCurriculumEntry`: index, band, world, tier, slot, attempt, authored, level, target, moves, moveCount,
+- `PhaseGardenCurriculumEntry`: index, band, world, tier, slot, attempt, authored, level, target, moves, moveCount,
   solutionCount, work, repairs, contrast, idea, note, palette, variety; built by the compiler or the decoder only.
+  `slot` is the generation position, not the place in band order: 0 or 1 for an authored entry, the filler position
+  2 … 19 for a generated one (its level seed `derive(S, 20 · band + slot)`), so the 18 generated entries of a band
+  carry a permutation of 2 … 19 (as `TimeLockLabyrinthCurriculum.swift:533-534`; analyze A1). `attempt` is the
+  accepted attempt of a generated entry and the recipe's search index k of an authored one (the model's
+  `catalog.py` `find_authored`, `attempt=k`; analyze A17).
 - `PhaseGardenCurriculum`: id, seed, entries, rejections; statics schema 1, resourceName; `digest`; 100 entries,
   20 per band.
 - `PhaseGardenCurriculumError`: manifest, shape, recipe, exhausted, schema, digest, resource; reason code
@@ -42,7 +47,8 @@ Authored recipes (`standardAuthored`), search index k per i = 2 · band + positi
 - `KeyImage` (flowers, links, locked, loop, hold, horizon): one relabeled image for the key.
 - `Accepted` (level, slack, witness, repairs, slot, attempt): one accepted level before ordering.
 - Test partitions `ProofRange` (band, slots) and `RecompileRange` (band, authored, slots, attempts): research D6,
-  D7.
+  D7. A `ProofRange` slot is a band-order position (index mod 20); a `RecompileRange` slot is a generation slot,
+  matched to the stored entry whose `slot` field equals it (analyze A1).
 
 ## Stored resource (`PhaseGardenCurriculum.json`, schema 1)
 

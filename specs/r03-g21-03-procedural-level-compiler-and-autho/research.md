@@ -85,7 +85,11 @@ estimate says so and names its arithmetic.
   the Hamming pre-check outside the band's moves → `outOfBand`; then the R03-G21-02 solve and
   `CurriculumAcceptance.accept` (order trivial/unsolvable/undecided, uncertified, ambiguous, targetFails,
   outOfBand, overBudget, noContrast, unverified); ideas before the band → `untaught`; a key or fingerprint in the
-  seen set → `duplicate`.
+  seen set → `duplicate`. This is the model's `compiler.py` `finish` (:264-302) exactly; the stages after the
+  "pg-key" level (pre-check, solve and acceptance, ideas, duplicate) form the internal `finish`, which `candidate`
+  calls and the tests reach directly (analyze A5). The order decides the stored `rejections` (resource bytes and the
+  printed comparison with the model's counts), not only the digest; the model has no `uncertified` check, and the
+  Swift solver certifies every `solved` answer, so the extra shared check is a guard (T-031).
 - **Alternatives:** a shuffled draw order (rejected: the model digest is the cross-check); a solver-driven
   repair (rejected: the counter's tie list is exact and cheaper).
 
@@ -139,19 +143,27 @@ The compile cost is the counter. Model counter runs per authored search and per 
 | 4 | 162,786 (72), 1,507,786 (634) | 860,069 | 15.6 s (authored 634 alone 9.3 s) |
 | 5 | 309,112 (166), 1,487,948 (921) | 8,600,927 | 64.8 s (slot 19 alone 2,121,705 runs, 13.0 s) |
 
+- **Analyze correction (A8, tasks O4):** the authored runs above are the model's search over k = 0 … k
+  (`catalog.py` `find_authored`); `checkAuthored` runs one candidate at the stored k, which costs at most 4,096
+  counter runs (measured at analyze on the model: 27, 27, 256, 256, 1,024, 1,024 and 4,096 for each of the last
+  four recipes; about 0.03 s at 6.15 µs). The Swift compile is about 9.57 million runs (9,547,003 generated plus
+  18,998 authored), about 60 s serial plus the solves, not 85 s.
 - **Decision:** host tests recompile every slot byte for byte, but never a whole band 4 or 5 in one case. A
   `RecompileRange` table (contract [curriculum.md](contracts/curriculum.md) §Tests) of 14 cases, each estimated at
-  most 10 s serial: bands 1 … 3 whole (`compileBand`, 3 cases); band 4 as {authored 0 and slots 2…19} 6.3 s and
-  {authored 1} 9.3 s; band 5 as {authored 0, slots 2…7} 9.2 s, {authored 1} 9.2 s, {slots 8…9} 8.8 s,
-  {slots 10…14} 6.1 s, {slots 15…16} 5.1 s, {slot 17} 7.6 s, {slot 18} 5.0 s, and slot 19 in two attempt ranges
-  (attempts 0…645 rejected with the stored reasons' total, attempts 646…1292 ending at the stored attempt; about
-  6.5 s each). A slot is recompiled through `compileSlot` with the seen set of its band's stored authored entries
-  and stored generated entries of lower generation slot; an attempt range runs `candidate` directly with the seeds
-  `derive(derive(S, 20·band + slot), k)`.
+  most 10 s serial: bands 1 … 3 whole (`compileBand`, 3 cases); band 4 as {authored 0 and slots 2…19} about 5.3 s
+  and {authored 1} about 0.03 s; band 5 as {authored 0, slots 2…7} about 7.3 s, {authored 1} about 0.03 s,
+  {slots 8…9} 8.8 s, {slots 10…14} 6.1 s, {slots 15…16} 5.1 s, {slot 17} 7.6 s, {slot 18} 5.0 s, and slot 19 in
+  two attempt ranges (attempts 0…645 rejected throughout, attempts 646…1292 ending at the stored attempt; about
+  6.5 s each). The two cheap authored cases are kept (no merge; analyze A8): each keeps its own `PROBE recompile`
+  line and the table may only be split. A slot is a generation slot (the filler position 2 … 19, stored as the
+  entry's `slot`, analyze A1); it is recompiled through `compileSlot` with the seen set of its band's stored
+  authored entries and stored generated entries of lower `slot`; an attempt range runs `candidate` directly with the
+  seeds `derive(derive(S, 20·band + slot), k)`.
 - **Measure first:** at implement, after `resource-write` (the cases compare with the stored entries), the lead runs
-  the recompile suite once (`recompile-measure`) and reads every
-  `PROBE recompile … seconds` line before the table is fixed; any case over 10 s serial is split further by slot
-  or attempt range (spec §Lessons: "the plan measures one band before it fixes any split").
+  the recompile suite once, serially (`recompile-measure` with `--no-parallel`, analyze A4; as R03-G20-03's
+  `oracle-serial`), and reads every `PROBE recompile … seconds` line before the table is fixed; any case over 10 s
+  serial is split further by slot or attempt range (spec §Lessons: "the plan measures one band before it fixes any
+  split").
 - **Alternatives:** whole-band recompiles (rejected: band 5 about 65 s serial in one case); recompiling only a
   sample (rejected: FR-R03G2103-010 requires a byte-for-byte recompile); a release-mode build for tests (rejected:
   CI and every host check run `swift test` debug).
@@ -165,10 +177,10 @@ The compile cost is the counter. Model counter runs per authored search and per 
 - **Full mode (`VC_PROBE_FULL=1`):** 1,000 attempts per band, bands 4 and 5 in two attempt ranges of 500 (estimate
   6.6 s and 5.3 s per range at 2.3 ×), counts summed in the evidence note; the model's accepted counts are 248, 437,
   123, 43, 5. The probe may narrow band ranges (never widen) by a spec amendment.
-- **Write mode (`VC_WRITE_CURRICULUM=1`):** `writeCurriculum` compiles the whole catalog once (estimate 80 … 90 s
-  serial: 13,063,985 runs at 6.15 µs plus the solves), writes the resource, prints the digest and the comparison
-  with the model digest. It is a tool run (alone, foreground, `--timeout 540`), returns at once without the
-  variable and is never part of a host or CI pass (open point O3; normative in spec §Nonfunctional guardrails,
+- **Write mode (`VC_WRITE_CURRICULUM=1`):** `writeCurriculum` compiles the whole catalog once (estimate about 60 s
+  serial: about 9.57 million runs at 6.15 µs plus the solves; analyze A8), writes the resource, prints the digest and
+  the comparison with the model digest. It is a tool run (alone, foreground, `--timeout 540`), returns at once without
+  the variable and is never part of a host or CI pass (open point O3; normative in spec §Nonfunctional guardrails,
   checklist F6).
 
 ## D9 — RECORD helper and pin set
@@ -184,14 +196,15 @@ The compile cost is the counter. Model counter runs per authored search and per 
 
 - Group c's filter (`ci.yml:316`) already names `PhaseGarden`; no edit expected. Latest group c mirror:
   350.2 s (`R03-G20-03.ci-mirror-c`, 2026-12-26, 8 games; Phase Garden then 114 tests in 8 suites, 7.8 s).
-- Added CPU, serial, estimate: recompile about 85 s (D7), proofs and oracles 4.6 s (D6), probe CI mode about 3 s
-  (D8), compiler, curriculum and tamper tests under 10 s: about 100 s. Under the parallel runner the group's wall
+- Added CPU, serial, estimate: recompile about 60 s (D7, analyze A8), proofs and oracles 4.6 s (D6), probe CI mode about
+  3 s (D8), compiler, curriculum and tamper tests under 10 s: about 80 s. Under the parallel runner the group's wall
   time grows by an estimated 25 … 100 s, so the mirror is expected at 375 … 450 s against the 432 s warning and the
   459 s move threshold.
 - **Fallback** (spec rule, "whichever gate's mirror first passes 459 s moves its own game"): `PhaseGarden` moves to
   group e (`ci.yml:332-333`, filter 'PendulumTimeglass', latest 143.3 s, `R03-G19-04.ci-mirror-e`) with a dated
-  comment in its own commit after the curriculum commit; `ci-mirror-e` and `ci-mirror-c-r2` recorded. Never a test
-  shortened.
+  comment in its own commit after the curriculum commit; `ci-mirror-e` and `ci-mirror-c-r2` recorded; if
+  `ci-mirror-e` reaches 459 s, a new group f with `PhaseGarden` alone (`ci-mirror-f`; analyze A11, as R03-G20-03
+  analyze A8). Never a test shortened.
 
 ## D11 — Ideas, authored recipes, variety
 
@@ -201,8 +214,8 @@ The compile cost is the counter. Model counter runs per authored search and per 
 - **Authored:** each recipe stores its search index k (34, 4, 26, 0, 11, 41, 72, 634, 166, 921 for i = 0 … 9);
   `checkAuthored` runs `candidate` at `derive(derive(S, 1000 + i), k)` with the band's seen set and requires the
   recipe's idea among the level's ideas. The model's search also required the position-0 level to *lack* the band's
-  second idea (`catalog.py:16-17`); the Swift check keeps that rule, normative in spec FR-R03G2103-008 and §Authored
-  levels (open point O2, closed at checklist F1).
+  second idea (`catalog.py:16-20`, :27); the Swift check keeps that rule, normative in spec FR-R03G2103-008 and
+  §Authored levels (open point O2, closed at checklist F1).
 - **Variety:** `LevelVarietyPlanner.planCurriculum` with scope "r03-g21", palettes dawn, meadow, lilac, amber,
   nightbloom and ranges petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (names only feed the later
   scene feature; fixed at `resource-write` by spec FR-R03G2103-011, open point O4 closed at checklist F9).

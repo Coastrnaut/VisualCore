@@ -213,7 +213,7 @@ screenshots are not applicable: this feature draws nothing (they belong to the s
   [Determinism, Spec FR-R03G2103-002; plan §Numeric stability] Pass: stated in FR and plan; integers decide every
   level. Evidence: command exit (compile twice, identical bytes, US2 AC1).
 - [x] CHK040 Is independence from `Set`/`Dictionary` order and the process hash seed stated? [Determinism, Spec
-  §Nonfunctional guardrails; contract `ideas: Set<GardenIdea>`, `rejections: [String: Int]`, `variety: [String:
+  §Nonfunctional guardrails; contract `ideas: Set<PhaseGardenIdea>`, `rejections: [String: Int]`, `variety: [String:
   Double]`] Gap → F8: nothing stated it; a guardrail now limits sets and dictionaries to membership and lookup,
   requires a defined order for every listing and `CanonicalJSON` sorted keys. Pass: the guardrail present. Evidence:
   command exit `host-core`, `host-core-r2` (two processes, one digest); simulator xcresult.
