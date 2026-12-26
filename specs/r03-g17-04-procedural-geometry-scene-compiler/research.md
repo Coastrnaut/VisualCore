@@ -3,10 +3,11 @@
 All facts below were read from the committed source on 2026-12-26 (HEAD `a3b068ee9`, the clarify commit). Every count
 comes from the independent model `.autonomy/private/lead-scripts/g1704`: `run_all.py` (prediction digest
 `12c1f2ac672fff965e81204c58221c3c05780e7e8166aca3a33a844077fb542e`, unchanged by this step) and `derive.py` (added at
-this step; it imports `porules`, `scene`, `fixtures` and `run_all` unchanged and prints the derived plan constants
-below with its own digest `cd94b3f381699c5cae04764001b8db5e051bb6dd4a414d2279633fbad55ae0a2`), or from the committed
-builders the model transcribes. Everything not yet built is a proposal; values measured by the gate's runs will be
-marked "Measured" at reconcile.
+this step; it imports `porules`, `scene`, `fixtures` and `run_all` unchanged and prints the derived plan constants below
+with its own digest `cd94b3f381699c5cae04764001b8db5e051bb6dd4a414d2279633fbad55ae0a2`), or from the committed builders
+the model transcribes. Everything not yet built was a proposal; at reconcile (T-038, 2026-12-26) the values the gate's
+runs measured are marked "Measured" with their run-check names (`.autonomy/migration/checks/R03-G17-04.<name>.json` and
+the log beside it), and the text follows the installed code.
 
 ## D0 — Reuse audit, copy check and the lift (spec clarification 6, clarify Q2)
 
@@ -71,6 +72,11 @@ marked "Measured" at reconcile.
   over every curriculum scene (an upper bound with tube points widened by the tube radius). Stills' boxes: po-001 x,
   z ±1.8, y 0 … 1.09; po-021 x ±2.3, z ±1.8, y 0 … 1.09; po-041 x, z ±2.8, y 0 … 1.165; po-061 x ±2.3, z ±1.8, y
   0 … 2.09; po-081 x ±2.8, z ±2.3, y 0 … 3.09 (half-diagonals 2.603, 2.971, 4.002, 3.102, 3.939).
+- **As installed:** `cellCentre` reads `level.latticeSize` (a `GridPoint`) and the ground mesh takes the same size;
+  the ground records text is `level.size` joined by ",". **Measured** (`layoutIsTheFixedLattice`, `host-scene-r3`):
+  every cell of the 100 levels and the three fixtures (2,653 cells) within 1e-9 of the formula; the 800 sweep scenes
+  and the three fixture starts (803 boxes) have lowest y exactly 0 and the ground's x and z extent, the curriculum
+  scenes highest y ≤ 3.25; the five stills' boxes above within 5e-7.
 
 ## D2 — Part meshes (spec clarification 2; plan-level precisions marked ★)
 
@@ -178,26 +184,40 @@ the step-down is tested with a synthetic budget. Row 3's counts lie inside the s
 tube sides ≥ 3, annular steps ≥ 1); crystals keep 3 segments on every row. The probe (phase 1) re-measures every piece
 and the rules bound from the Swift builders before the compiler is written.
 
+**Measured:** `probe` (phase 1, on the shared builders) and `probe-r2` (phase 2, through `pieceMeshes(row:)` and
+`rulesBoundParts(row:)`) printed the same 13 pieces per row (row 0: ground 24/12, leaf 60/36, lantern 380/588,
+prism-body 18/8, pointer-sphere 145/264, pointer-cube 380/588, crystal 37/60, badge-min 163/272, badge-max 507/836,
+tube-p0 44/40, tube-p1 143/220, tube-p8 836/1480, crown 288/168) and the four rules bounds 16,052 / 23,356 (largest
+3,548), 11,100 / 14,884 (2,472), 9,092 / 11,148 (1,916), 5,708 / 5,812 (1,320), all equal to the model.
+`probe-r2` printed the row sums, po-092 target as largest and po-018 start as least on every row with the values
+above; `PhotonSceneDetail.table` holds the four rows of the table exactly.
+
 ## D7 — Cache (FR-R03G1704-010)
 
-`PhotonSceneCache` (a final class, D10 of the plan's context section) holds per detail row the ground, foliage,
-emitters and fruits meshes (`levelBuilds` +1 per row on first use) and one shared `MeshCache(maxEntries: 192)` of
-prism parts keyed `UInt64(row * 48 + k * 6 + direction)` (injective for row 0 … 3, k 0 … 7, direction 0 … 5; no hash
-collision possible). `prismBuilds` is the cache's `misses`. A level has at most 8 × 6 = 48 prism keys per row, 192
-over four rows, so the public cache never evicts; `MeshCache.byteSize` of the largest prism part is 19,888 bytes
-(row 0, 398 vertices and 596 triangles at 32 bytes per vertex and 12 per triangle, MeshCache.swift:8), so 192 entries
-take at most 2.25 MB of the default 32 MiB `maxBytes` (derive.py: 2,251,776 bytes) and the byte limit never binds. An
-internal `init(level:prismCap:)` seam sets `maxEntries` 4 for the eviction test. Model: over the start and every
-witness setting, 753 distinct prism keys per row in total (po-092 the most, 16); the still levels need 2, 7, 8, 9 and
-11 keys and fx-small's witness 9; each of the 418 turns changes exactly one prism key. `compile` uses a fresh cache,
-so a cache snapshot equals `compile` bit for bit. The probe lines' cache run (`PROBE prism_builds`, contract §5) uses
-one cache per level over its start and witness settings at tier 3 (row 3), so its total is the 753 keys of one row.
-Typed errors (analyze V2): `MeshCache.mesh(for:build:)` is `rethrows` over an untyped closure (MeshCache.swift:65),
-so the typed `PhotonOrchardSceneError` of a prism build leaves the call as `any Error`; no round-three scene compiler
-has used `MeshCache` before. The call sits in a `do` with a plain `catch` that throws `.mesh(part: "prism <k>",
-reason:)` with the error's description (never `catch let … as`, the CI compiler crash of 2026-12-03); `compile` takes
-the same path through its fresh cache, so cache and compile still fail alike, and the reason cannot fire on valid
-input (D13).
+`PhotonSceneCache` (a final class, D10 of the plan's context section) holds per detail row the ground, foliage, emitters
+and fruits meshes (`levelMeshes: [Int: PhotonLevelMeshes]`, `levelBuilds` +1 per row on first use) and one shared
+`MeshCache(maxEntries: prismCapacity)` (192) of prism parts keyed `UInt64(row * 48 + k * 6 + direction)`
+(`prismKeysPerRow` 48) (injective for row 0 … 3, k 0 … 7, direction 0 … 5; no hash collision possible). `prismBuilds` is
+the cache's `misses`. A level has at most 8 × 6 = 48 prism keys per row, 192 over four rows, so the public cache never
+evicts; `MeshCache.byteSize` of the largest prism part is 19,888 bytes (row 0, 398 vertices and 596 triangles at 32
+bytes per vertex and 12 per triangle, MeshCache.swift:8), so 192 entries take at most 2.25 MB of the default 32 MiB
+`maxBytes` (derive.py: 2,251,776 bytes) and the byte limit never binds. An internal `init(level:prismCap:)` seam sets
+`maxEntries` (at least 1; 4 in the eviction test). Model: over the start and every witness setting, 753 distinct prism
+keys per row in total (po-092 the most, 16); the still levels need 2, 7, 8, 9 and 11 keys and fx-small's witness 9; each
+of the 418 turns changes exactly one prism key. `compile` uses a fresh cache, so a cache snapshot equals `compile` bit
+for bit. The probe lines' cache run (`PROBE prism_builds`, contract §5) uses one cache per level over its start and
+witness settings at tier 3 (row 3), so its total is the 753 keys of one row. Typed errors (analyze V2):
+`MeshCache.mesh(for:build:)` is `rethrows` over an untyped closure (MeshCache.swift:65), so the typed
+`PhotonOrchardSceneError` of a prism build leaves the call as `any Error`; no round-three scene compiler has used
+`MeshCache` before. The call sits in a `do` with a plain `catch` (never `catch let … as`, the CI compiler crash of
+2026-12-03); as installed the caught error goes to `prismFailure(_:prism:)`, which throws `.mesh(part: "prism <k>",
+reason:)` with the builder's own `.mesh` reason when the error is a `PhotonOrchardSceneError` (an `as?` cast) and the
+error's description otherwise. `compile` takes the same path through its fresh cache, so cache and compile still fail
+alike, and the reason cannot fire on valid input (D13).
+
+**Measured:** `probe-r2` printed `PROBE prism_builds total 753`, po-092 16 and the still levels 2, 7, 8, 9 and 11, and
+`probeListsEveryPromisedField` asserts every level's builds equal to its witness's prism keys counted from the field;
+`cacheEqualsCompileAndCountsPrismBuilds` and `prismCacheEvictsOldestPastItsCap` pass (`host-scene-r3`).
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
@@ -245,6 +265,15 @@ Above 432 s the record notes a warning; past 459 s the group's heaviest game mov
   are the committed ones.
 - If another gate (for example R03-G22-02 on Moiré Observatory, group c) changes a filter meanwhile, the mirror's argv
   is the committed filter at that commit, and the change is named in the tick.
+- **Measured (T-024, T-025):** the move and its dated comment are in commit `52ee78dae` (no other gate had changed
+  either filter). `ci-mirror-a` stopped at its 540 s limit (exit 124, 540.1 s) while another project's run held the
+  machine at a load average of about 127 (its log shows `PROBE replay-all-ms 134197.934`); the rerun on a quiet
+  machine, named `ci-mirror-a-a2` because `ci-mirror-a-r2` is the fallback's row 41, passed in 342.8 s, and
+  `ci-mirror-c` (12 games) in 343.8 s: both under 432 s, so no fallback. In `ci-mirror-a-a2` the Photon Orchard scene
+  target ran 31 tests in 3 suites in 52.1 s, and the longest suite was still `BesselFountainScene` (67.8 s).
+- **Later (R03-G23-02, commit `bfb3a760a`):** AuroraGeode, SnowflakeFoundry and GeodeLocksmith moved from group c to
+  group a (group a's mirror with Photon Orchard took 276.3 s at `R03-G23-02.ci-mirror-a-before`); its mirrors took
+  379.7 s for group a (8 games) and 350.2 s for group c (9 games), both under 432 s.
 
 ## D10 — Numeric stability
 
@@ -269,6 +298,13 @@ it. After any later edit to the scene tests (converge, implement or reconcile, a
 after `host-scene-r2`, so no pushed commit holds "RECORD". If a simulator differs, the gate stops on that check and the
 builder that differs is traced and fixed in shared code.
 
+**Measured (as executed):** `host-scene` and `host-scene-a2` (exit 0, 29 tests in 2 suites each) printed the same five
+digests, so they were pinned on the first pair: po-001 `d184b58c…`, po-021 `364b930d…`, po-041 `e7168d44…`, po-061
+`af44a177…`, po-081 `f7d5e6f0…` (64 hex each in `pinnedDigests`). `host-scene-r2` (30 tests in 3 suites) and
+`pin-set` passed; the phase-2 probe edit was followed by `host-scene-r3` (31 tests in 3 suites) and `pin-set-r2`;
+`sim-27` (iOS 27.2) and `sim-26` (iOS 26.5) printed the same five values, so the digests agree on the host and both
+simulators. The pins were committed with the scene (`c1b2ce99d`).
+
 ## D12 — Memory budget
 
 CPU vertex 64 bytes (position and normal 2 × 24, uv 16) plus 12 bytes per triangle (derive.py). A snapshot holds at most
@@ -279,6 +315,12 @@ vertices and 11,660 triangles at row 0 for every object maximum: 638,864 bytes �
 spec's §Memory states the same bounds (corrected at checklist: it read "at most 1.6 MB", the prism parts only). GPU: one
 vertex and index buffer per part (≤ 17), released on memory warning, teardown or context loss and rebuilt from the CPU
 snapshot.
+
+**Measured (T-019):** the scene tests assert the three counts the bytes derive from (the rules bound 16,052 / 23,356 at
+row 0; the cube's four level-only parts ≤ 7,796 / 11,660; the largest prism part 398 / 596), passing in
+`host-scene-r3`; the byte figures follow by arithmetic. `releaseAndRebuild` shows 0 part renderers after
+`releaseGPU()`, the memory warning and `recreateContext()`, and an equal rebuilt frame (`sim-27`, `sim-26`). No
+memory was measured on a device (ImplementationLock-100 first).
 
 ## D13 — Reasons that cannot fire on valid input (asserted; spec table)
 
@@ -300,7 +342,8 @@ snapshot.
 | prism cache eviction | ≤ 48 keys per row, 192 entries | `prismCacheEvictsOldestPastItsCap` (cap seam 4) |
 
 The drawn-chain row was added by the plan (its fail-closed path, plan §Swift boundary) and is in the spec's table since
-the checklist; all fourteen rows are the spec's.
+the checklist; all fourteen rows are the spec's. **Measured (T-020):** each row is asserted by the test named beside it
+(14 of 14 found in the installed file); all of them pass in `host-scene-r3`, `sim-27` and `sim-26`.
 
 ## D14 — Replay strategy (spec §Replay strategy; R03-G16-04's converge amendment applied up front)
 
@@ -321,6 +364,13 @@ the checklist; all fourteen rows are the spec's.
   vertex, about 8.3 s; with the shared sweep (about 12.3 s) and the probe lines' cache run (about 4.2 s) the probe test
   takes about 25 s. If its printed duration passes 30 s, the measurement moves into a second non-failing probe test,
   `probeReplayAllCost` (plan §Host SwiftPM commands).
+- **Measured:** the measurement was split off at T-023 and runs as `probeReplayAllCost` in the serialized probe
+  suite. Printed `PROBE replay-all-ms` (518 settings, twice each at tier 3, debug, one thread): `probe-r2` 22053.221,
+  `host-scene-r3` 22370.588, `ci-mirror-a-a2` 22521.507, `sim-27` 24710.197, `sim-26` 29095.878 (and 134197.934 in
+  the overloaded `ci-mirror-a`), about 2.7 times the 8.3 s estimate on the host; 0 `PROBE error` lines. In `probe-r2`
+  `piecesAndRulesBound` (the shared sweep and the promised lines, in their own process) passed after 16.3 s and
+  `probeReplayAllCost` after 22.1 s (suite 38.4 s). No run-check record holds the unsplit form: the 38.4 s quoted in
+  the probe's header and T-023 is the split suite's total.
 
 ## Measurements at implement (2026-12-26)
 
@@ -333,11 +383,19 @@ the checklist; all fourteen rows are the spec's.
 
 ## CI state at implement
 
-To be recorded at the close: the next `ci` run after each push, read with `gh run list` (`ci-read`), and the local
-mirrors `ci-mirror-a` and `ci-mirror-c` with their elapsed times.
+To be recorded at the close (T-036): the next `ci` run after each push, read with `gh run list` (`ci-read`), and the
+local mirrors `ci-mirror-a` and `ci-mirror-c` with their elapsed times. Read at reconcile (2026-12-26, `gh run list
+--workflow ci.yml --branch main`, not a run-check): the runs headed by this gate's commits, 51917322091 (lift
+`c5bd6e3c7`), 51918224262 (scene `c1b2ce99d`), 51921951025 (experience `53453a4c5`) and 51922386205 (polish
+`105dec3b2`), all ended `cancelled` by later pushes (the probe and move commit `52ee78dae` and the mirror commit
+`ee1dc5bf8` went out inside pushes headed by other gates' commits); no run headed by a commit of this gate has
+completed, so `ci-read` stays open.
 
 Local mirrors after the move (2026-12-26): `ci-mirror-a` stopped at its 540 s limit (exit 124) while another
 project's test run held the machine at a load average of about 127; on a quiet machine `ci-mirror-a-a2` passed in
 342.8 s (group a with Photon Orchard; 244.4 s before) and `ci-mirror-c` in 343.8 s (group c without it; 455.1 s at
 R03-G22-02), both under the 432 s warning, so no fallback move. The move commit 52ee78dae was pushed with T-001 of
 R03-G23-02 before these mirrors ran (an ordering slip; the mirrors on the same tree confirm the move).
+
+Since then R03-G23-02 moved AuroraGeode, SnowflakeFoundry and GeodeLocksmith from group c to group a (commit
+`bfb3a760a`); its mirrors on the final tree took 379.7 s for group a and 350.2 s for group c, both under 432 s.

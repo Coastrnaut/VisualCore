@@ -51,9 +51,15 @@ and coverage mask are the shared ones. Photon Orchard's test filter moves from C
 - **Project Type:** SwiftPM library targets inside the experience package of the one app (ADR-0009).
 - **Performance Goals:** one tier-0 compile of po-092's target (the largest curriculum scene, 7,486 vertices) under
   50 ms on the host in release (printed, not asserted; Color Vaults' 15,721-vertex cv-096 took 18.9 ms,
-  `R03-G16-04.compile-time`). The 800-scene sweep is computed once per test process and shared by the scene suite
-  and, from phase 2, the probe; it reads the scene digest at tier 3 only. Estimated 12 … 30 s (Color Vaults' sweep
-  took 24.5 s over 1,276,758 row-0 vertices; this curriculum has 656,410), bounded by the 540 s run limit.
+  `R03-G16-04.compile-time`). **Measured:** `PROBE scene-compile-ms po-092 11.546` (`compile-time`, release; the
+  debug host runs printed 294 … 359 ms, 1,426 ms in the overloaded `ci-mirror-a`, the simulators 435.5 and
+  477.1 ms). The 800-scene sweep is computed once per
+  test process, in parallel, and shared by the scene suite and, from phase 2, the probe; it reads the scene digest at
+  tier 3 only. Estimated 12 … 30 s (Color Vaults' sweep took 24.5 s over 1,276,758 row-0 vertices; this curriculum
+  has 656,410), bounded by the 540 s run limit. **Measured:** the sweep is not timed alone; in `probe-r2`, a process
+  of its own, `piecesAndRulesBound` (the sweep plus the promised lines and their cache run) passed after 16.3 s, and
+  in the five `host-scene*` runs the first sweep reader `everyCurriculumLevelCompiles` passed after 25.1 … 26.7 s
+  beside the suite's other tests.
 - **Constraints:** the "Chromatic logic" budgets of tiers 0 … 3 (BatchPlanner.swift:114–117); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
 - **Scale/Scope:** at most 17 parts and draw calls and 16,052 vertices per scene at row 0 (rules bound, model);
@@ -101,14 +107,14 @@ specs/r03-g17-04-procedural-geometry-scene-compiler/
 Packages/VisualCore/
   Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift                  (agent A) MeshOutline.hueGlyph
   Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift           (agent A) host tests
-  README.md                                                            (lead) VisualCoreScenes row
+  README.md                                                            (lead) hueGlyph paragraph (:831)
 Packages/ExperiencesRound03/
   Package.swift                                                        (lead) 2 products, 2 targets, 2 test targets
   ColorVaults/Scene/ColorVaultsSceneCompiler.swift                     (agent A drafts, lead installs) adopts it
   PhotonOrchard/Scene/PhotonOrchardScene.swift                         (agent B) kinds, roles, records, snapshot
   PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift                 (agent B) layout, chain, compile, cache
   PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift               (agent C) host and simulator tests
-  PhotonOrchard/SceneTests/PhotonOrchardSceneProbeTests.swift          (lead; phase 2 agent-drafted) the probe
+  PhotonOrchard/SceneTests/PhotonOrchardSceneProbeTests.swift          (agents E1, E; lead) the probe
   PhotonOrchard/Experience/PhotonOrchardGeometryDrawing.swift          (agent D) iOS RenderScene
   PhotonOrchard/ExperienceTests/PhotonOrchardStillTests.swift          (agent D) stills, release and rebuild
 .github/workflows/ci.yml                                               (lead) PhotonOrchard from group c to group a
@@ -116,6 +122,13 @@ docs/api/visualcore-public-api.txt                                     (lead) +1
 docs/apps/photon-orchard/stills/{ios27,ios26}/po-0X1.png               (lead) 10 PNGs under VC_WRITE_STILLS
 README.md, docs/automatedtesting.md                                    (lead)
 ```
+
+As installed (2026-12-26): the eight new source and test files above (`PhotonOrchardScene.swift` 369 lines,
+`PhotonOrchardSceneCompiler.swift` 1,223, `PhotonOrchardSceneTests.swift` 2,795 with `PhotonOrchardPinSetTests`,
+`PhotonOrchardSceneProbeTests.swift` 142, `PhotonOrchardGeometryDrawing.swift` 196, `PhotonOrchardStillTests.swift`
+197, plus the lift's two files); commits `c5bd6e3c7` (lift and adoption), `c1b2ce99d` (scene, tests, pins, phase-1
+probe), `52ee78dae` (phase-2 probe and the `ci.yml` move), `ee1dc5bf8` (mirrors), `53453a4c5` (experience and the 10
+PNGs), `105dec3b2` (polish and docs).
 
 **Structure Decision**: the per-game `Scene` / `Experience` target pair of every round-three scene gate; the shared
 glyph outline in VisualCoreScenes. Photon Orchard has no package manifest yet (it is packaged at its X gate; there is
@@ -183,6 +196,8 @@ VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── Photo
   "PhotonOrchardCore", VisualCoreRendering (iOS only), VisualCoreScenes, VisualCoreMath], path:
   "PhotonOrchard/ExperienceTests")`, added with the still tests: the list of `ColorVaultsExperienceTests`
   (Package.swift:230–236).
+- As installed: the products at Package.swift:82–84 (the comment, `PhotonOrchardScene`, `PhotonOrchardExperience`)
+  and the four targets at :202–229, each under its own `R03-G17-04` comment, with exactly the dependencies above.
 - Above, `VisualCoreScenes`, `VisualCoreMath` and `VisualCoreSimulation` stand for `.product(name: …, package:
   visualCore)`, and `VisualCoreRendering (iOS only)` for `.product(name: "VisualCoreRendering", package:
   "VisualCoreRendering", condition: .when(platforms: [.iOS]))`, exactly as in the Color Vaults entries
@@ -213,7 +228,10 @@ The precise public API is in [contracts/scene.md](contracts/scene.md). Fail-clos
   VisualCoreMath (its init is internal, HueRing.swift:24; decoding refuses it, :41–54), and shape 3 is the `default`
   branch as in Color Vaults (ColorVaultsSceneCompiler.swift:352).
 - `compile` validates the tier, then the setting (research D5), and throws `.tier` or `.setting(reason:)` on the first
-  bad value, before reading the field or building any mesh; `FamilyBudget.round3`'s error maps to `.tier`.
+  bad value, before reading the field or building any mesh; `FamilyBudget.round3`'s error maps to `.tier`. As
+  installed the order after the checks is the budget lookup, the records and drawn chains (one readout), then per
+  detail row the parts and the batch plan (`SceneRowPlan.firstFitting`); a prism build caught from `MeshCache` becomes
+  `.mesh(part: "prism <k>", …)` through `prismFailure` (contract §3).
 - A shared shape error or a failed closure check throws `.mesh(part: "<kind> <index>", reason:)` through
   `SceneMeshBuild.closed`; no partial snapshot is returned.
 - A plan above the tier budget steps down one row at a time; past row 3 it throws `.budget(tier:vertices:)`; another
@@ -229,8 +247,9 @@ There is no GLSL boundary in this feature: the shared mesh program draws the par
 ## Context lifecycle and CPU / renderer isolation
 
 `PartMeshDrawing` (PartMeshDrawing.swift:44) holds one renderer per part key, built in the context that is current
-when `sync` runs. At `setup` the drawing records its registry and starts observing memory warnings; in `render` it
-syncs and draws with the `SphereFraming` camera of the snapshot's bounds; it releases everything on `teardown`, on a
+when it draws. As installed, `setup` clears an earlier failure and starts observing memory warnings (no other setup
+work); `render` resets the GL state and draws the parts through `PartMeshDrawing.draw` with the `SphereFraming` camera
+of the snapshot's bounds, building changed parts lazily; it releases everything on `teardown`, on a
 memory warning and on context loss, and rebuilds from the CPU snapshot on the next `render`. The CPU snapshot never
 depends on the GPU: the compiler runs without a context on the host, and the drawing only reads snapshots
 (`compilingLeavesThePlayStateUnchanged` and the still tests' release and rebuild prove both sides). Thread affinity:
@@ -330,12 +349,24 @@ spans about 1.5 px in a 256-pixel still; po-092's eight prisms put eight pointer
   A run above 432 s is split by suite (`host-scene*` with `--skip
   'PhotonOrchardPinSetTests|PhotonOrchardSceneProbeTests'`, the probe then only as `probe-r2`), never by shortening a
   test.
+- **Measured (elapsed from the run-check records, build included):** `host-scene` 38.1 s and `host-scene-a2` 36.9 s
+  (29 tests in 2 suites), `host-scene-r2` 39.3 s (30 in 3), `host-scene-r3` 60.4 s (31 in 3: the scene suite 28, the
+  pin set 1, the probe 2), `pin-set` 8.1 s and `pin-set-r2` 8.6 s (1 test), `probe` 16.1 s (phase 1, 1 test),
+  `probe-r2` 52.9 s (2 tests), `compile-time` 70.4 s (release build), `build-scene` 8.2 s, `build-experience` 123.0
+  s, `cv-unchanged` 93.8 s (28 tests in 3 suites), `host-shared` 11.6 s (5 tests), `host-visualcore-scenes` 29.8 s
+  (826 tests in 81 suites), `type-check-scan` 20.5 s, `type-check-scan-vc` 10.3 s. The scene suite passed after
+  28.3 … 29.9 s of test time, so no scene test passed 30 s; the phase-2 probe did (sweep, promised lines and the
+  replay together), so `probeReplayAllCost` was split off (research D14). All far below 432 s.
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --only-testing
   PhotonOrchardSceneTests PhotonOrchardExperienceTests`; the two runtimes may run in parallel (separate DerivedData per
   destination; owner ruling of 2026-11-14, CLAUDE.md rule 7); no system accessibility audit (`VC_RUN_AUDITS` unset).
-  `xcodebuild_package.py` has no `--max-seconds` (xcodebuild bounds each test at 180 s), so these runs take
-  run-check's `--timeout 540` (§Run-checks). R03-G16-04's `sim-27` and `sim-26` took 157.6 s and 162.7 s.
+  `xcodebuild_package.py` has no `--max-seconds` (xcodebuild bounds each test at 180 s), so these runs take run-check's
+  `--timeout 540` (§Run-checks). R03-G16-04's `sim-27` and `sim-26` took 157.6 s and 162.7 s. **Measured:** run in
+  parallel, `sim-27` took 440.6 s and `sim-26` 427.0 s elapsed (build included, under the 540 s limit; `sim-27` above
+  the 432 s warning line of the host runs), each 31 tests in 3 suites of the scene target (73.4 s and 78.5 s of test
+  time) plus the 3 still tests (1.2 s and 2.1 s), with the five pinned digests equal to the host; `stills-27` 13.3 s and
+  `stills-26` 13.3 s (3 tests each, the 10 PNGs written).
 - Device automation (prepared, disabled): no device task in this gate. The header note of tasks.md records that frame
   time and memory of po-092's target on D1 → D2 → D3 belong to the device campaign after `python3
   scripts/migration_ledger.py guard-device` passes (ImplementationLock-100); before that the guard refuses,
@@ -416,6 +447,16 @@ its axes are lattice-aligned and its outlines start at π / 2; Color Vaults' com
 today). After any edit to `PhotonOrchard/SceneTests` once the pins are written, the next free `host-scene-rN` and
 `pin-set-rN` run before the seal.
 
+Executed (read 2026-12-26 at HEAD `7b815c807`): rows 1 … 31, 37 and 38 passed (row 27 through `ci-mirror-a-a2`, row 31
+through `docs-r2`; `reference-1` 26.0 s and `reference-2` 50.2 s, T-034); `script-tests-a` (51.6 s), `script-tests-b`
+(28.0 s) and `script-tests-c` (379.9 s) passed (T-035); rows 35 and 36 (`ci-read`, `catalog`) stay for T-036 and
+T-040. Extra records: `host-scene-r3` and `pin-set-r2` (after the phase-2 probe edit, as
+planned), `ci-mirror-a-a2` (the rerun of `ci-mirror-a`, which hit its 540 s limit under a foreign load; named `-a2`
+because `ci-mirror-a-r2` is row 41) and `docs-r2` (`docs` exited 1 on another gate's tick; fixed). The fallback rows 39
+… 41 and row 42 did not run. Rows 27 and 28 hold the filters committed in `52ee78dae`; R03-G23-02 has since moved
+AuroraGeode, SnowflakeFoundry and GeodeLocksmith from group c to group a (`bfb3a760a`), so a later mirror reads the
+filters of today's `ci.yml`.
+
 Fallback rows 39 … 41 (research D9, analyze U4): group a's heaviest game is the game of the longest "Suite … passed
 after N seconds" line in `ci-mirror-a`'s log. At `R03-G09-10.ci-local-a` it was BesselFountain (`BesselFountainScene`
 74.7 s, `BesselFountainLook` 72.5 s); Photon Orchard's scene suites are first measured in `ci-mirror-a`. The two
@@ -471,6 +512,11 @@ install and the reviewed diff must still be +1 / −0 for this gate.
    filters are the committed ones and the change is named in the tick.
 5. Drawing and stills: `build-experience`, `sim-27`, `sim-26` (digests equal to the host), `stills-27`, `stills-26`;
    commit the 10 PNGs with the experience targets.
+
+As executed: the scene commit `c1b2ce99d` came at T-022 with the pins and the phase-1 probe (evidence committed as it
+went); the phase-2 probe and the `ci.yml` move followed in `52ee78dae`, which was pushed before the mirrors ran (an
+ordering slip recorded in research §CI state); the mirrors were committed in `ee1dc5bf8`; steps 5 and 6 (without
+`reference-1` and `reference-2`) and the docs of step 7 are in `53453a4c5` and `105dec3b2`.
 6. `documented-decls` (302), `type-check-scan`, `compile-time`, `reference-1`, `reference-2`.
 7. README (R03-G17 row, package row, date), `docs/automatedtesting.md` (the pin-set suite, the group move, the lift);
    `docs`; `script-tests-a/b/c` alone (no run-check or tick meanwhile); `ci-read` after the pushes, recorded in

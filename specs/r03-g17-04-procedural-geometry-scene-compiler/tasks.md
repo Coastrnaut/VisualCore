@@ -294,6 +294,66 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
 - A17 (V4, fixture names): the Core's `fxSolution` and `fxWitness` (PhotonOrchardTestFixtures.swift:73, :76) are
   copied as `PhotonSceneFixtures.fxSmallSolution` and `fxSmallWitness` (contract §6), so the renaming is deliberate.
 
+## Implement amendments (2026-12-26)
+
+Made at T-038 (reconcile; agent F drafted, the lead installs); no box was ticked by them. Facts re-read at HEAD
+`7b815c807` from the installed sources (`PhotonOrchard/Scene`, `SceneTests`, `Experience`, `ExperienceTests`,
+`MeshOutline+HueGlyph.swift`, `ColorVaultsSceneCompiler.swift`, `Package.swift`), the run-check records
+`R03-G17-04.*` and their logs, and `docs/apps/photon-orchard/stills`. No source or test file changed, so no
+`documented-decls-rN`, `host-scene-rN` or `pin-set-rN` is due for this step; `docs-rN` follows the install.
+
+- M1 (contract header, counts): "proposed" became "as installed"; Scene 66 and Experience 11 are confirmed on the
+  installed files (44 `public let` lines, 43 distinct; 8 `public var` lines, 6 distinct) and by `documented-decls`
+  ("public declarations: 302; undocumented: 0" = 225 + 66 + 11); `api` 6,513 PASS.
+- M2 (contract §2, Color Vaults lines): after the adoption the hue branch is `:339–340`, the function `:329–341`, the
+  added doc sentence ends `:325`, the call site moved from `:372` to `:356` and the mark row from `:377–381` to
+  `:361–365` (unedited); `cv-unchanged` 28 tests in 3 suites, `documented-decls-cv` 303 / 0.
+- M3 (contract §3, typed error through `MeshCache`): the plain `catch` hands the error to `prismFailure(_:prism:)`,
+  which keeps the builder's own `.mesh` reason when the error is a `PhotonOrchardSceneError` (an `as?` cast, not
+  `catch let … as`) and uses the description otherwise; contract §3, data-model and research D7 said "the error's
+  description" only.
+- M4 (contract §3, fail-closed order): as installed the order after `validate` is the `FamilyBudget.round3` lookup
+  (`.tier`), then the records and drawn chains (`.mesh(part: "beam <e>")`), then per row the parts and the batch plan
+  through `SceneRowPlan.firstFitting`; contract §3 and plan §Swift boundary now say so.
+- M5 (contract §3, internal declarations): every internal declaration of the two scene files is listed (shape
+  constants with values, `validate`, `boardReason`, `chain`, `walkLeg`, `checkEnd`, `chainPoints`, the per-kind
+  builders, `records` and the text helpers, `PhotonLegKey`, `PhotonLegWalk`, `PhotonBend`, `PhotonPlacedHue`,
+  `PhotonCrown`, `PhotonSceneRecords`, `PhotonLevelMeshes`, `PhotonSceneText` and the cache's internals); the pieces
+  and the rules bound are described on their installed placements.
+- M6 (contract §4, data-model, plan §Context lifecycle): `failSetupForTesting` and `failAfterBuildsForTesting` are
+  under `#if DEBUG || VISUALCORE_AUTOMATION`, `partBuilds` is not; `setup` only clears `failureReason` and starts
+  the memory observer (the plan's "records its registry" is not what the code does); `render` resets the GL state and
+  draws through `PartMeshDrawing.draw`.
+- M7 (contract §5, probe): the suite is `@Suite("PhotonOrchardSceneProbeTests", .serialized)` with two tests,
+  `piecesAndRulesBound` (the 336 lines) and `probeReplayAllCost` (split off at T-023); fx-small's solution scene is
+  labelled `target`, not "solution"; cx1's `points` are the tube points at detail row 0; the prism-builds cache run
+  covers each level's start and witness settings; the kind codes `g`, `l`, `e`, `p<k>`, `f`, `b<e>`, `c` are stated;
+  the lines outside the 336 gain `PROBE still`, `PROBE still-coverage` and `PROBE error promised line …`.
+- M8 (contract §6, test API): the installed members are listed: the three fixture fingerprints, `cubeLeaves`,
+  `cubeLevel(certifiedImpossible:)`, `turns(_:_:)`, `PhotonSceneInspection`, the 21 stored fields of `PhotonSweepRow`
+  (its `digest` is computed at tier 3 only, empty at tiers 0 … 2), `loaded`, `witnesses` (518 settings),
+  `milliseconds`, `checkDigest`, `LineBox` and `PhotonOrchardPinSetTests`; the five pins are named.
+- M9 (data-model, cache state and transitions): `PhotonSceneCache` holds `levelMeshes: [Int: PhotonLevelMeshes]`
+  (meshes, not `[Int: [PhotonScenePart]]`), the centres and the three level-only records texts; it builds every beam
+  part, the flares part and every record for each snapshot (only prism keys are cached), so the "rebuilds the beam
+  parts whose chains changed" belongs to the drawing; only public value types are `Sendable` and `Equatable`.
+- M10 (research, measured): D1 (`latticeSize`; 2,653 cells, 803 boxes), D6 (pieces and rules bounds equal in `probe`
+  and `probe-r2`), D7 (753 builds), D9 (`ci-mirror-a` exit 124 under load, `ci-mirror-a-a2` 342.8 s, `ci-mirror-c`
+  343.8 s, BesselFountainScene still the longest suite at 67.8 s; R03-G23-02's later move, `bfb3a760a`, 379.7 s and
+  350.2 s), D11 (pins from the first agreeing pair, equal on host, 27.2 and 26.5), D12 (three counts asserted), D13
+  (14 of 14), D14 (`PROBE replay-all-ms` 22053.221 in `probe-r2`, 22370.588, 22521.507, 24710.197, 29095.878); §CI
+  state lists the four cancelled runs headed by this gate's commits (T-036 still open).
+- M11 (probe time): no run-check record holds the unsplit probe; the "38.4 s" of the probe header and T-023 is the
+  split suite's total in `probe-r2` (16.3 s + 22.1 s); research D14 says so.
+- M12 (plan, measured and executed): host, probe, build, compile, simulator and still times from the records
+  (`sim-27` 440.6 s and `sim-26` 427.0 s elapsed in parallel); the probe file's drafters (E1 phase 1, E phase 2);
+  `Packages/VisualCore/README.md` gained a paragraph (`:831`), not a row; Package.swift lines `:82–84` and
+  `:202–229`; the executed run-check rows and the extra records (`host-scene-r3`, `pin-set-r2`, `ci-mirror-a-a2`,
+  `docs-r2`); the commits as executed (`c1b2ce99d` before the phase-2 probe and move commit `52ee78dae`).
+- M13 (quickstart): measured values beside the model's, the exported stills folder (10 PNGs, sizes, SHA-256 prefixes
+  equal across runtimes, coverage), the `compile-time` command, the group-c filter wrapped for display (one argv in
+  the run-check) and a note that R03-G23-02 has since changed both filters.
+
 ## Phase 1: Setup
 
 - [X] T-R03G1704-001 (lead) Baselines. Re-read before any install: PhotonOrchard's public-declaration count (225, 0
@@ -796,11 +856,11 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
   II-a; checklist CHK023. — Verified 2026-12-26: reference-1 and reference-2 exit 0, each run alone (the seven-step ProjectM reference regression in two chunks)
-- [ ] T-R03G1704-035 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G1704-035 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 540 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 540 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 540 -- python3
-  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates.
+  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b, -c exit 0 (51.6 s, 28.0 s, 379.9 s), each alone; run with run-check's --timeout 900 (as R03-G23-02), every part finishing within the planned 540 s
 - [ ] T-R03G1704-036 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before the next
   gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group a and c
@@ -815,7 +875,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G17-04`'s argvs (read by the lead).
   Check: source hash (the ledger record). Refs: checklist CHK058; CLAUDE.md rules 5, 9. — Verified 2026-12-26: the 35 attestations of R03-G17-04 name no physical destination (only sim-27.2, sim-26.5 or host); no tick reports a simulator figure as a device figure; guard-device not run
-- [ ] T-R03G1704-038 (lead) Reconcile the text with the installed code (agent F drafts copies of the spec documents;
+- [X] T-R03G1704-038 (lead) Reconcile the text with the installed code (agent F drafts copies of the spec documents;
   the lead installs them): contracts/scene.md (every public and internal declaration, fixture and probe line as
   installed; counts 66 / 11; the counterexample line fields of T-017), data-model.md, plan.md (file table, the
   measured sweep, host, probe, mirror, simulator and compile times from the run-check records), research D1, D6, D7,
@@ -823,7 +883,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   the exported stills folder); amendments recorded in this file. Expected: exit 0. Check: the next free
   `documented-decls-rN` (argv as T-031, only after a source change); the next free `docs-rN` (argv as T-033); after
   any edit to `PO/SceneTests/` the next free `host-scene-rN` (argv as `host-scene-r2`) and then `pin-set-rN` (argv as
-  `pin-set`). Refs: spec §Lessons; FR-R03G1704-012.
+  `pin-set`). Refs: spec §Lessons; FR-R03G1704-012. — Verified 2026-12-26: agent F's reconcile drafts checked and installed (contracts/scene.md, data-model.md, plan.md, research.md, quickstart.md; Implement amendments M1-M13 in this file); no source or SceneTests file changed, so no documented-decls-rN, host-scene-rN or pin-set-rN; docs-r3 exit 0
 - [ ] T-R03G1704-039 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or
   implement edit to `PO/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never
