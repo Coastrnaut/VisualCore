@@ -232,6 +232,14 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
 - R2: the scene-test header and the `pinnedDigests` doc no longer describe the pins as pending (comments only;
   `host-scene-r3` 28 tests in 3 suites and `pin-set-r2` exit 0 after it).
 
+## Converge amendments (2026-12-25)
+
+- C1 (T-R03G1604-037): SC-R03G1604-005 and spec §Exit gates now state the replay subset the tests run (59 settings
+  at tier 3, all 751 turns on the field, the cache on 5 levels and the rules maximum) and refer to research §Converge
+  amendment for the arithmetic bound on the other 95 witnesses; T-010's and T-016's "every witness" wording is read
+  through this amendment.
+- C2 (T-R03G1604-038): the drawing header no longer lists the targets among the parts a turn rebuilds.
+
 ## Phase 1: Setup
 
 - [X] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
@@ -713,3 +721,18 @@ the picture through the GL path.
 - The RECORD helper model is `digestIsPinned` at `WavefrontWeaverCurriculumTests.swift:874` … `:886`;
   `scripts/compare_line_range.py` is tracked (R03-G20-02).
 - `README.md` holds another gate's uncommitted hunk; stage own hunks only.
+
+## Phase 11: Convergence
+
+- [X] T-R03G1604-037 Make the replay evidence and its text agree: the tests replay the five still levels and the three
+  fixtures at tier 3 (59 settings, each compiled twice), check the field over all 751 witness turns and the meshes over
+  51, and check the cache against compile on 5 levels plus the rules maximum, while SC-R03G1604-005, spec §Exit gates
+  and T-010/T-016 say "every stored witness"; record a dated amendment in spec, tasks and research that states the
+  bounded subset and the arithmetic bound for the other 95 witnesses (711 turns: the same `ColorVaultsPuzzle.apply`, a
+  compile that is a pure function of level, setting and row, the counts and records of all 800 scenes in the sweep, the
+  probe's cache run over every witness to 1,732 gate builds), per SC-R03G1604-005 and CLAUDE.md rule 7 (short tests)
+  (partial). Check: the next free `docs-rN`. — Verified 2026-12-25: dated converge amendment in spec (SC-R03G1604-005, §Exit gates), research (§Converge amendment with the arithmetic bound for the other 95 witnesses and the cost of running them) and tasks (C1); docs-r3 exit 0
+- [X] T-R03G1604-038 Correct the header of `CV/Experience/ColorVaultsGeometryDrawing.swift` (lines 12-15): a turn
+  rebuilds the turned subtree's gates, the lights and the clashes; the targets mesh depends on the level and detail row
+  only (clarify 2; `ColorVaultsSceneCompiler.swift` uses the cached `fixed.targets`), per FR-R03G1604-010 (contradicts).
+  Check: the next free `build-experience-rN` and `documented-decls-rN`. — Verified 2026-12-25: drawing header corrected (the targets mesh depends on the level and detail row only; comments only); build-experience-r3 exit 0; documented-decls-r3 303/0

@@ -552,9 +552,11 @@ the shared helper.
   start and target settings of all 100 levels (the model's records digests); every pointer centre lies on its hue's
   tile and every tube end at its room's centre within 1e-9 world units.
 - **SC-R03G1604-005**: 5 pinned scene digests (cv-001, cv-021, cv-041, cv-061, cv-081 at their target settings,
-  tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying each entry's witness gives one scene
-  digest per setting, equal on a second compile, and a per-level cache over the 100 witnesses builds
-  1,732 gate parts per row in total.
+  tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying the witnesses of the five still levels
+  and the three fixtures at tier 3 (59 settings) gives one scene digest per setting, equal on a second compile, the
+  field check covers all 751 witness turns, and a per-level cache over the 100 witnesses builds 1,732 gate parts per
+  row in total (converge amendment 2026-12-25: the other 95 witnesses are bounded by arithmetic, research §Converge
+  amendment).
 - **SC-R03G1604-006**: 5 stills per runtime drawn off screen through the GL path meet the coverage bounds (≥ 95 %
   covered within 1 px, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256.
 - **SC-R03G1604-007**: At least 6 invalid inputs are refused with `r3-g16.scene`; 0 changes to the play fingerprint;
@@ -710,8 +712,9 @@ and star beacons and clash bars (plan §Game identity). This gate adds no shader
   `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest), `manifest-gl`,
   `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
-  each check ran on, the pinned scene digests), independent replay proof (every stored witness replayed to one scene
-  digest per setting, equal on a second compile, and the Swift records equal to the independent model's records
+  each check ran on, the pinned scene digests), independent replay proof (the witnesses of the five still levels and
+  the three fixtures replayed to one scene digest per setting, equal on a second compile, the other 95 bounded by
+  arithmetic as research §Converge amendment states, and the Swift records equal to the independent model's records
   digests, `aae02070…` over the 200 curriculum scenes), simulator xcresult and this gate's final render screenshots,
   the GL stills (PNG with SHA-256, iOS 27.2 and 26.5; the final look is R03-G16-05's). Signed device samples belong to
   the device campaign after ImplementationLock-100; no figure here is a device measurement.

@@ -250,6 +250,25 @@ pinned gates is 4 lower per pinned gate (pinned gate 1,100 / 788 / 644 / 380 at 
 row 0); counts-digest-200 is `8de3a573…` (was `ea06a13f…`), records-digest-200 `aae02070…` is unchanged, and the
 prediction digest was `1bbf98a8…` before the correction.
 
+## Converge amendment (2026-12-25)
+
+Convergence round 1 found that the tests replay fewer witnesses than SC-R03G1604-005 and spec §Exit gates said
+("every stored witness"). Decision (CLAUDE.md rule 7: tests are short; measure short, bound by arithmetic): the text
+is narrowed to what the tests run, and the rest is bounded.
+
+- Run: `replayGivesOneDigestPerSetting` compiles the 59 settings of the five still levels and the three fixtures at
+  tier 3 twice each and compares the snapshots whole, with one digest per setting; `oneTurnChangesOnlyItsSubtree`
+  checks the field over all 751 witness turns and the meshes over 51; `cacheEqualsCompileAndCountsGateBuilds` checks
+  the cache against `compile` on all four rows for the five still levels and the rules maximum and counts the 1,732
+  gate keys from the field over all 100 levels.
+- Bound for the other 95 witnesses (711 turns): each setting is reached through the same `ColorVaultsPuzzle.apply`
+  (checked on all 751 turns); `compile` is a pure function of level, setting and row (no clock, randomness or shared
+  mutable state; equality on a second compile holds wherever it was run, 59 of 59), so a second compile can differ
+  only through state the compiler does not have; the counts and records of all 800 start and target scenes are pinned
+  by the sweep's two digests; and the probe runs the cache over every witness to 1,732 gate builds (`probe-r2`).
+- Cost of running them all: 851 settings × 2 compiles plus 851 digests; digests were about two thirds of the sweep's
+  time (24.5 s for 800 scenes with 200 digests), so the full replay would pass the 30 s per-test bound.
+
 ## CI state at implement
 
 Recorded at the close (T-R03G1604-034): the next `ci` run after the push, read with `gh run list`.

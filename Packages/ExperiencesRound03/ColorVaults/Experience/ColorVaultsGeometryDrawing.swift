@@ -10,9 +10,9 @@
 // frame, after `releaseGPU()` (also run on `UIApplication.didReceiveMemoryWarningNotification`, observed from `setup`
 // to `teardown`) and after a context loss (the shared drawing only forgets the objects of an ended generation).
 // `update(_:)` hands the parts to the shared drawing; the next frame rebuilds only the parts whose mesh changed, so a
-// turn of one gate dial rebuilds the gate parts of the turned gate's subtree and the parts its readout changes (the
-// lights, the targets, the clashes), while the vault and the untouched gates keep their renderers. Retired renderers
-// and the bound on them are the shared drawing's (`PartMeshDrawing.retiredLimit`).
+// turn of one gate dial rebuilds the gate parts of the turned gate's subtree, the lights and the clashes (the targets
+// mesh depends on the level and detail row only), while the vault, the targets and the untouched gates keep their
+// renderers. Retired renderers and the bound on them are the shared drawing's (`PartMeshDrawing.retiredLimit`).
 //
 // Fail closed: a forced setup failure, a renderer that cannot be built or a draw that throws sets `failureReason`,
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
