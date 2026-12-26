@@ -6,10 +6,10 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02
-R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04
-scenes, `Mesh.sectorRing` and `MeshOutline.hueGlyph`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and
-Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a; group c at
-350 s, group a at 344 s).
+R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04 and
+R03-G18-04 scenes, `Mesh.sectorRing` and `MeshOutline.hueGlyph` and `LatticeLayout`; R03-G16-05's GLSL look and
+`LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and
+Geode Locksmith in group a; group c at 375 s, group a at 344 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1211,6 +1211,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `compare_stills.py` (`stills-compare-sums`, worst 0/255).
   - CI: `ci-mirror-d` took 442.8 s locally, inside the 432 … 459 s warning band, so nothing moved; the next group-d
     feature measures the group before adding suites.
+- **A third scene compiler over a lattice-layout lift; group c holds at 375 s** (R03-G18-04, 2026-12-26).
+  - VisualCoreScenes gains `LatticeLayout.bed(size:margin:thickness:)` and `cellCentre(_:size:lift:)` (5 tests in
+    `LatticeLayoutTests`, API baseline +3, 6,519 declarations), installed and committed in its own window before any
+    scene file; `host-visualcore-scenes` ran all 831 VisualCoreScenes tests.
+  - Wavefront Weaver's scene: six part kinds (ground, rocks, marks, source, shells, nodes) over 800 scenes; the RECORD
+    path as before (`host-scene`, `host-scene-a2` skipping `WavefrontWeaverPinSetTests`, five agreeing
+    `PROBE scene-digest` values, pinned, `host-scene-r2`, `pin-set`).
+  - The probe ran in two phases (phase 1 on the committed builders, phase 2 through the compiler: 341 promised lines,
+    checked by `probeListsEveryPromisedField`). Compiling every witness state twice took 26.6 s, far above the 4 s
+    estimate, so it runs as its own non-failing test `probeReplayAllCost` (32 tests in 3 suites, 52 s).
+  - `WavefrontWeaverExperience`: `sim-27` and `sim-26` ran as a parallel pair (125 s / 128 s), each printing the five
+    host digests and "3 tests in 1 suite" for the stills; `stills-27` and `stills-26` wrote 10 PNGs byte-equal across
+    the runtimes, each listed in its folder's `SHA256SUMS`. ww-084 compiles in 7.2 ms in release.
+  - CI: `ci-mirror-c` alone on the committed scene tree took 374.9 s (below the 432 s warning), so Wavefront Weaver
+    stays in group c with its scene suites.
 - **A second scene compiler, a hue-glyph lift and a CI group move** (R03-G17-04, 2026-12-26).
   - VisualCoreScenes gains `MeshOutline.hueGlyph` (5 tests in `MeshOutlineHueGlyphTests`, API baseline +1, 6,513),
     installed in its own window after R03-G16-04's record; Color Vaults adopts it (`cv-unchanged` 28 tests, `cv-pins`

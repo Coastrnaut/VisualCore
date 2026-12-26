@@ -810,7 +810,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (printed, never asserted; recorded in research §Measurements at implement). Check: `--name compile-time -- timeout
   540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
   WavefrontWeaverSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1804-008; plan row 29; checklist CHK051. — Verified 2026-12-26: compile-time exit 0 (release, -DVISUALCORE_AUTOMATION): PROBE scene-compile-ms ww-084 7.240 (under 50; printed, never asserted); recorded in research §Measurements at reconcile
-- [ ] T-R03G1804-036 (lead) Docs: `README.md` R03-G18 row "R03-G18-04 implemented, close pending" with the scene's
+- [X] T-R03G1804-036 (lead) Docs: `README.md` R03-G18 row "R03-G18-04 implemented, close pending" with the scene's
   facts named as the code names them (the six `WavefrontPartKind` kinds `ground`, `rocks`, `marks`, `source`,
   `shells`, `nodes`; `LatticeLayout.cellCentre(_:size:lift:)` and `bed(size:margin:thickness:)` lifted and Photon
   Orchard's forwarding if committed; 800 scenes; 5 pinned digests; 10 stills; the host test counts as logged and the 3
@@ -822,7 +822,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   RECORD path and `WavefrontWeaverPinSetTests`, the probe's two phases and `probeListsEveryPromisedField`, group c and
   its fallback rule, the install windows, the stills folder and `SHA256SUMS`, its "Last updated" line), own hunks
   only; `Packages/VisualCore/README.md` checked (T-006, T-009). Expected: exit 0. Check: `--name docs --timeout 540 --
-  python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 32; checklist CHK064.
+  python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 32; checklist CHK064. — Verified 2026-12-26: README R03-G18 row 'R03-G18-04 implemented, close pending' (six WavefrontPartKind kinds, both LatticeLayout functions, 800 scenes, 5 pinned digests, 32 host tests in 3 suites, 3 still tests on the simulators only, 10 stills, group c 374.9 s; forwarding not yet committed, so not named) and the ExperiencesRound03 package row, staged as a blob (only this gate's hunks; foreign hunks stay unstaged); docs/automatedtesting.md R03-G18-04 entry and the Last updated paragraph; Packages/VisualCore/README.md sentence checked (T-006); docs exit 0
 - [ ] T-R03G1804-037 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), each alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
