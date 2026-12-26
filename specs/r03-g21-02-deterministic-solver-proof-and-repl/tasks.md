@@ -575,7 +575,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 12: Documents and reconcile
 
-- [ ] T-R03G2102-029 (lead) `docs/automatedtesting.md` (the R03-G21-02 entry: the unit-cost lift and its synthetic
+- [X] T-R03G2102-029 (lead) `docs/automatedtesting.md` (the R03-G21-02 entry: the unit-cost lift and its synthetic
   table, `dial-lines` and `dial-tests-unchanged`, the Phase Garden solver commands, the RECORD path, the six probe
   lines, the `git grep --no-index -L` absence checks and why not BSD `grep -L`, the one-decision-per-slot test, and its
   "Last updated" line); `README.md` R03-G21 row ("R03-G21-02 implemented, close pending" with the solver's facts:
@@ -583,7 +583,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   complete (model values held, the pinned digest against `b552787b…`, host duration of each new test class, the
   wide-20k time and the 24.4× bound, the certificate memory by arithmetic, the group c time, the ten cannot-fire rows
   with their tests, the CI run ids); shared files staged by own hunks only. Expected: exit 0. Check: `--name docs --
-  python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+  python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G21-02 entry and its Last updated line, README R03-G21 row 'R03-G21-02 implemented, close pending' (committed with the solver), research §Tuning complete with the CI run ids; docs-r3 exit 0
 - [X] T-R03G2102-030 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed, the suites' test counts), data-model.md, plan.md (file table, "as
   installed" wording, group c figures re-checked against the runs), research §0 (the API baseline at 6,512 / 6,513
