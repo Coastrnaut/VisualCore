@@ -151,7 +151,9 @@ Taken from R03-G21-02 (Phase Garden) and the prior solver gates, and from R03-G2
   414.83 s in the recent runs (`R03-G16-04.ci-mirror-c`). In R03-G21-02's mirror log the slowest Moire suite took
   1.37 s (`MoireObservatorySkyTests`). The mirror runs bundles one after another and the suites of one bundle in
   parallel, so the new suites add about the time of the slowest new suite, re-measured at implement
-  (`ci-mirror-c`). Above 432 s (80 %) the record notes a warning for the next group-c gate. One rule for `ci.yml`: no
+  (`ci-mirror-c`). R03-G17-04 (in progress) moves `PhotonOrchard` out of group c into group a, so the filter is
+  re-read from `ci.yml:312` when `ci-mirror-c` runs and the committed filter wins. Above 432 s (80 %) the record
+  notes a warning for the next group-c gate. One rule for `ci.yml`: no
   edit unless `ci-mirror-c` exceeds 459 s (85 %); then the heaviest stored-curriculum game of group c moves to group d
   rather than a test being shortened (own `ci.yml` hunk, dated comment naming the seconds, one writer of `ci.yml` at a
   time, then `ci-mirror-d` and the next free `ci-mirror-c-rN`).
@@ -413,7 +415,9 @@ fingerprints are already pinned.
    refusal, setting, edits and outcome equal the list and the digest equals the pinned value on host, iOS 27.2 and iOS
    26.5; action 7 with rotation 4 instead of 0 changes it; the empty list gives the start fingerprint's chain.
 2. **Given** the fx-small witness, **When** `actions(for:in:)` is replayed, **Then** its 5 actions (4 edits on ticks
-   1 … 4, commit on tick 5) are all accepted, the play ends `solved`, and the digest equals the model's value.
+   1 … 4, commit on tick 5) are all accepted, the play ends `solved`, and the digest equals the chain of its 6
+   collected fingerprints (asserted); the model's value `e6b6ed95…` is printed beside it, not pinned (the 22-action
+   digest stays the feature's only new pin).
 
 ### Edge Cases
 
@@ -552,16 +556,22 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   with a non-board start, refused for its budget; 6 non-board starts of fx-small: 2 layers, 4 rotations, rotation 8,
   offset 3 on period 3, offset −1, locked l0 changed); `4/2,5/0,3/4` on `r03-g22-locked` is accepted; a
   solve without a budget equals one with 40,000 on fx-small (work 353); the work never exceeds the node bound on the
-  26 model levels and on the 298 valid levels of the model's sweep. **Evidence:** the solver tests (`host-core`); the
-  `no-hand-composition` run-check; the model.
-- **SC-R03G2202-004**: 100% of the certificates of those levels are accepted and prove the predicted count; 6 of 6
-  corrupted certificates are refused with the stated reason (the 4 tampered certificates of User Story 3; entry 0
-  relabelled a solution, `.size`; domain sizes 8 per variable instead of 8, 3, 8, 4, `.size`, before any entry).
+  26 model levels and on the 298 valid levels of the model's sweep. Under the clarify fallback (the worst test above
+  25 s or `PROBE worst-ms` above 12,500) 10 boundaries are tested and the 32,761 row is bounded by arithmetic from
+  the model, recorded as an amendment. **Evidence:** the solver tests (`host-core`); the `no-hand-composition`
+  run-check; the model.
+- **SC-R03G2202-004**: 100% of the certificates of the 24 small levels and of `r03-g22-wide` are accepted and prove
+  the predicted count; 6 of 6 corrupted certificates are refused with the stated reason (the 4 tampered certificates
+  of User Story 3; entry 0 relabelled a solution, `.size`; domain sizes 8 per variable instead of 8, 3, 8, 4, `.size`,
+  before any entry). `r03-g22-worst`'s certificate (27,496 entries) is not run through `verifyCertificate`: its test
+  counts the entries and the dead ends per constraint (0: 23,400, 2: 4,096) only, because a check would repeat its
+  24,576 whole-sky judgements inside the one test the clarify fallback watches; the model's checker proves it 0.
   **Evidence:** the shared certificate checker judging with the sky's public rules only; the model's checker.
 - **SC-R03G2202-005**: 100% of the reported contrasts carry the reason the physical sky gives their settings; on 12 of
   12 eligible levels (fx-small, pair, trio, quad, locked, wide, sf-02, sf-03, sf-04, sf-06, sf-10, sf-12) a commit
   after the witness and the contrast reports exactly that reason; 2 of 2 skip cases (sf-05, sf-06) skip their
-  still-solving first moves. **Evidence:** the play in the tests; the model.
+  still-solving first moves (sf-05: each of the seven l0 rotations 1 … 7 asserted `solved`; sf-06: l0 rotation 0
+  asserted `solved:2`). **Evidence:** the play in the tests; the model.
 - **SC-R03G2202-006**: The replay digest of the fixed 22-action list is identical on 3 of 3 runtimes and equals the
   pinned value, written in only after two agreeing exit-0 host runs (RECORD rule); 1 changed action changes it; the
   probe prints all 8 promised fields; all 9 refusal reasons appear in the list with their cues. **Evidence:** the host
@@ -805,7 +815,7 @@ committed and called by Phase Garden only).
 | Check | Command (argv) | Expected |
 |---|---|---|
 | `baseline` | `git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory` | before any edit: the module unchanged since its last commit |
-| `baseline-head` | `git diff --exit-code --stat a3b068ee9 HEAD -- Packages/ExperiencesRound03/MoireObservatory Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since specify (plan may move the revision to the clarify commit) |
+| `baseline-head` | `git diff --exit-code --stat 27c0aa878 HEAD -- Packages/ExperiencesRound03/MoireObservatory Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since the clarify commit (moved at plan from the specify commit `a3b068ee9`) |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` (before any edit) | `public declarations: 117; undocumented: 0` |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 |
 | `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | runs 1 and 2 print the RECORD digest and exit 0; the pin only if both agree; run 3 passes with it |
@@ -815,11 +825,13 @@ committed and called by Phase Garden only).
 | `no-hand-composition` | `git grep --no-index -L 'CheapestSolution(' -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed (the solver builds no keeper of its own; FR-R03G2202-001) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` | `public declarations: 146; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | PASS: the VisualCore baseline unchanged (no added or removed line) |
+| `api` | `python3 scripts/check_public_api.py` | PASS: this gate adds or removes no baseline line (a foreign lift such as R03-G17-04's may raise the count; the tick names it) |
 | `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and tests (plan row 17; narrowed at plan 2026-12-26 because R03-G17-04 may land a VisualCoreScenes lift meanwhile) | byte-identical |
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0, file listed (clarify Q13; added at plan) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0; the round-three solver-gate standard (§Lessons), alone |
+| `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0; alone |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`) | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |

@@ -76,11 +76,13 @@
 ## 1. Compilation of the contract (not done at plan time)
 
 R03-G21-02 compiled its drafted declarations in a scratch SwiftPM copy at plan time (its research §1). This plan step
-was drafted without a build. Before tasks, the lead may compile the contract's declarations in a scratch copy outside
-the repository (copies of `VisualCoreMath`, `VisualCoreParameters`, `VisualCoreSimulation` and the four committed
-`MoireObservatoryCore` files plus drafts of the two new sources) and reproduce fx-small (4 edits, work 353, 272
-entries, contrast l1 rotation 1 `missing:5.2`) and the 117 → 146 count; the result goes here. Until then the
-signatures of contracts/solver.md are unverified by a compiler.
+was drafted without a build. The lead compiles the contract's declarations in a scratch copy outside the repository
+(copies of `VisualCoreMath`, `VisualCoreParameters`, `VisualCoreSimulation` and the four committed
+`MoireObservatoryCore` files plus drafts of the two new sources) at tasks, as a task of its own ahead of the agents'
+drafts, and no later than the first implement step, before any agent is handed the frozen name list; it reproduces
+fx-small (4 edits, work 353, 272 entries, contrast l1 rotation 1 `missing:5.2`) and the 117 → 146 count, and the
+result goes here. A signature that does not compile is corrected in contracts/solver.md first and named here. Until
+then the signatures of contracts/solver.md are unverified by a compiler (checklist CHK012).
 
 ## Model (commands)
 
@@ -186,7 +188,8 @@ The model was not extended for this plan; no printed value changed.
 - **S16 Reference chunks.** Decision: `reference-1` and `reference-2` run, each alone, as every round-three solver gate
   did (R03-G01-02 … R03-G21-02; R03-G13-02 T-010 had no VisualCore change). Rule 13 does not require them here
   (no VisualCore change) and the owner's faster-gates ruling keeps the reference regression for X gates and shared
-  VisualCore features; spec §Lessons says "no ProjectM reference regression is due". Analyze settles the wording.
+  VisualCore features; spec §Lessons (amended at plan) says rule 13 asks none and that both chunks still run as the
+  round standard, and the spec's §Exit gates lists both (settled at checklist).
 
 ## Tuning
 

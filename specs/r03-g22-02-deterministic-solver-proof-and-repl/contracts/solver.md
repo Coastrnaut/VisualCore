@@ -212,7 +212,8 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites
   ring-and-line overload with all `wraps` true keeps `0/2,4/0`, 2 edits, cost 2), `budgetBoundaries` (fx-small 1, 352,
   353; trio 176, 177; cx-forbidden 24, 25; wide 1,344, 1,345), `worstLevelAttainsTheNodeBound` (its own test: 32,760
   `undecided(work: 32,760)`; the default budget `unsolvable`, work 32,761 = node bound, 27,496 entries with dead ends
-  0: 23,400 and 2: 4,096, raw outcome non-nil, not trivial; the clarify fallback of plan §The worst level),
+  0: 23,400 and 2: 4,096, raw outcome non-nil, not trivial; the certificate is counted, never passed to
+  `verifyCertificate` (spec SC-R03G2202-004); the clarify fallback of plan §The worst level),
   `defaultsCoverTheNodeBound` (40,000, 100,000,000, 65,536; the bound 32,761 computed in a loop from `maxLayers`,
   `maxPeriod` and `rotationCount`; fx-small without a budget equals 40,000, work 353), `refusalsCarryTheSolverReason`
   (the 9 invalid requests of SC-R03G2202-003), `boardRuleAcceptsBoardsAndRefusesTheRest` (every start and target, all
@@ -221,9 +222,13 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites
   and to the tree on 10, counted in a loop and printed; worst is the 17th, in its own test),
   `everySettingIsReachableSoNoStrandedResult` (11,896), `fullVectorJudgementAgreesWithThePhysicalSky` (11,896),
   `sharedSearchNeverRefusesBeyondTheBudget`, `certificateEntriesStayInsideTheDomains`, `levelStartsAreNeverTrivial`,
-  `everyContrastEqualsItsRow`, `contrastSkipsASolvingNeighbour` (sf-05, sf-06), `trivialStartsKeepTheTree` (fx-small
-  from `2/1,0/1,2/1`, tight from `1/0,2/3`, pair from `3/2,1/0`, locked from `4/2,5/0,0/1`: 0 edits, the work of the
-  level's own search, the contrasts of spec §Edge cases), `witnessesNeverEditALockedLayerAndCountTheirChanges`.
+  `everyContrastEqualsItsRow`, `contrastSkipsASolvingNeighbour` (sf-05: each of the seven l0 rotations 1 … 7
+  asserted `solved`, contrast l0 o1 `missing:0.0`; sf-06: l0 r0 asserted `solved:2`, contrast l0 r1 `missing:4.2`),
+  `trivialStartsKeepTheTree` (fx-small from `2/1,0/1,2/1`, tight from `1/0,2/3`, pair from `3/2,1/0`, locked from
+  `4/2,5/0,0/1`: 0 edits, target equal to the start, the work of the level's own search, the contrasts of spec §Edge
+  cases; no reach is computed: `IndependentSky.reachable` and `shortestCount` start from the stored start only and
+  `variant(_:start:)` refuses a solving start, so 0 edits is checked as target == start, minimal by definition),
+  `witnessesNeverEditALockedLayerAndCountTheirChanges`.
 - `@Suite struct MoireObservatoryReplayTests` (agent D; 16 tests): `static let pinnedReplayDigest: String = "RECORD"`
   (one line; the lead writes the digest in after the two agreeing RECORD runs) and `static let modelReplayDigest`
   (`12dd59bc…`, printed, never asserted); `certificatesProveTheModelAndPlainCounts` (the 24), `namedCertificates`

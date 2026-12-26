@@ -110,7 +110,7 @@ change, so the API baseline gains no line.
 |---|---|---|
 | I Proven renderer only | No rendering; nothing touches GL, EGL, ANGLE or GLSL. | PASS |
 | II App-neutral public API | No VisualCore change (clarify answer 2): every algorithmic step is committed and shared; the game types (result, witness, contrast, errors, replay adapter) stay in `MoireObservatoryCore`; `///` docs on every declaration; the API baseline unchanged (`api`). | PASS |
-| II-a Preserve the reference | Untouched; VisualCore unchanged (`vc-unchanged`), so rule 13 asks no reference regression. The two chunks `reference-1` and `reference-2` are planned as the round-three solver-gate standard (every R03-G01-02 … R03-G21-02 ran them; R03-G13-02 T-010 without a VisualCore change), alone; spec §Lessons says none is due, which analyze reconciles. | PASS |
+| II-a Preserve the reference | Untouched; VisualCore unchanged (`vc-unchanged`), so rule 13 asks no reference regression. The two chunks `reference-1` and `reference-2` are planned as the round-three solver-gate standard (every R03-G01-02 … R03-G21-02 ran them; R03-G13-02 T-010 without a VisualCore change), alone; spec §Lessons (amended at plan) says rule 13 asks none and that both still run, and the spec's §Exit gates lists both. | PASS |
 | III GPU lifecycle and threads | Pure values; closures non-escaping; no context, no thread, no actor. | PASS |
 | IV Host-testable, test-first | Plain enumeration and breadth-first reach through R03-G22-01's `IndependentSky`, tampered certificates, `PuzzleValidator`, model values, the replay digest pinned by the RECORD rule; R03-G22-01's unchanged 69 tests and 24 pins as the regression oracle. | PASS |
 | V Implementation before devices | No device item; device rows only after ImplementationLock-100. | PASS |
@@ -195,7 +195,9 @@ No new product, target or edge (`Package.swift:91`, `:137 … 145`); no `Package
   the caller's thread and hold no state between calls; no actor, no main-actor isolation, no thread affinity. Swift
   Testing runs the new suites in parallel with R03-G22-01's; the worst level is searched only inside its own test and
   once in the probe (no shared lazy static is needed: wide costs 1,345 nodes), and the probe's printed milliseconds are
-  taken under that parallel load (printed, never asserted).
+  taken under that parallel load (printed, never asserted). The probe suite lives in the `MoireObservatoryCoreTests`
+  target, so every run filtered by that target or by `MoireObservatory` (`host-core` ×3, `core-27`, `core-26`,
+  `ci-mirror-c`) runs it too: three worst searches per run (98,282 nodes), the probe's in parallel with the test's.
 - CPU/renderer isolation: the solver reads the level's integers and the sky's exact judgements only, never render
   state, camera, colour, fringe shading or interpolation. The scene gates (R03-G22-04 … 05) portray the sky; they
   cannot change a verdict.
@@ -333,7 +335,7 @@ scripts/migration_ledger.py run-check --gate R03-G22-02 --name <name> -- <argv>`
 | 4 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the window: the whole round-three package with the five Moire files |
 | 5 | `g2201-unchanged` | `git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCounterexampleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryLevelTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPlayTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPuzzleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySkyTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryTestFixtures.swift` | R03-G22-01's 10 files byte-identical (added in `162edaf24`, the counterexample file last changed in `2234da195`) |
 | 6 | `no-hand-composition` | `git grep --no-index -L 'CheapestSolution(' -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed: the solver builds no keeper (FR-001); the text is absent from comments too |
-| 7 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed (Q13); plan addition, not in the spec's table |
+| 7 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed (Q13); added at plan, and in the spec's table since the plan amendment |
 | 8 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` | `public declarations: 146; undocumented: 0` (117 + 29) |
 | 9 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` | game sources |
 | 10 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Moire file |
@@ -343,7 +345,7 @@ scripts/migration_ledger.py run-check --gate R03-G22-02 --name <name> -- <argv>`
 | 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySolverProbeTests` | the eight `PROBE` lines of FR-R03G2202-010, each checked present; `worst-ms` decides the clarify fallback (research S12) |
 | 15 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift` | exit 0 and the file listed once no "RECORD" pin is left (not `/usr/bin/grep -L`, which exits 1 when it lists the file) |
 | 16 | `api` | `python3 scripts/check_public_api.py` | PASS; "public declarations: 6512" today (6,513 baseline lines); this gate adds no line (a foreign lift, such as R03-G17-04's, may raise the count; the tick names it) |
-| 17 | `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | the modules this target compiles against are byte-identical; scoped so a concurrent VisualCoreScenes lift of another gate does not fail it (spec's form: all of `Packages/VisualCore`) |
+| 17 | `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | the modules this target compiles against are byte-identical; scoped so a concurrent VisualCoreScenes lift of another gate does not fail it (the spec's table carries this form since the plan amendment; its specify form was all of `Packages/VisualCore`) |
 | 18 | `core-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27` | parallel pair with 19; pinned digest |
 | 19 | `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-26` | parallel pair with 18 |
 | 20 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | group c's filter at `ci.yml:312` today; after R03-G17-04's move without `PhotonOrchard`; the committed filter read at run time wins; alone |
@@ -378,7 +380,11 @@ measures one default search at implement (`PROBE worst-ms`) and the host-core lo
 that test exceeds 25 s on the host (or `worst-ms` exceeds 12,500, half of it), the fallback fixed at clarify applies:
 the test runs at 32,760 only (still `undecided(work: 32,760)`), the 32,761 row is bounded by arithmetic from the model,
 and the change is recorded as an amendment in tasks.md and research §Tuning. Estimate (research S12): about 3.5 s
-unloaded, about 11 s loaded, ceiling about 41 s.
+unloaded, about 11 s loaded, ceiling about 41 s. The probe's one default search runs in every run of the target (see
+§Context lifecycle), in parallel with the test, so a run's CPU cost is three worst searches while its wall time is
+about the test's two; under the fallback the probe keeps its one default search (it is the measurement, half the
+test's work) unless `worst-ms` exceeds 25,000, in which case it also runs at 32,760 and prints `PROBE worst-work
+32760`, recorded in the same amendment.
 
 **CI group timing:** `MoireObservatory` is in group c of `round03-host-tests` (job limit 45 minutes,
 `ci.yml:286`; filter `ci.yml:312`; join comment `ci.yml:303`). Last local mirror: `R03-G21-02.ci-mirror-c` 382.19 s

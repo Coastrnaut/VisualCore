@@ -69,7 +69,7 @@ plan.md §Compile and test plan (argument lists only).
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests
    --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`), a parallel pair, each with non-zero
    counts of the three new suites and the pinned digest.
-8. Closing checks: the group c mirror (filter re-read from `.github/workflows/ci.yml:312` at run time; today 13 games,
-   without `PhotonOrchard` after R03-G17-04's move to group a; about 386 … 395 s against 382.19 s last; a warning
+8. Closing checks: the group c mirror (filter re-read from `.github/workflows/ci.yml:312` at run time; 13 games today,
+   12 once R03-G17-04 moves `PhotonOrchard` to group a; about 386 … 395 s against 382.19 s last; a warning
    above 432 s; `ci.yml` edited only past 459 s), `reference-1` and `reference-2` (each alone), `script-tests-a`, `-b`
    and `-c` (alone), `docs`, `ci-read`, then `catalog` last.
