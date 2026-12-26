@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "pinnedReplayDigest: String = \"RECORD\"",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift"
+  ],
+  "command": "git grep --no-index -L 'pinnedReplayDigest: String = \"RECORD\"' -- Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:42:53+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.pin-set.log",
+  "log_sha256": "271c9c24b19080a82d65fbf175099192af667f4f275e007b9033c44fcfbf266b",
+  "name": "pin-set",
+  "started": "2026-12-26T21:42:53+00:00",
+  "timed_out": false
+}
