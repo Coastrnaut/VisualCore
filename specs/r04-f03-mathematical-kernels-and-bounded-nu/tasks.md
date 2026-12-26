@@ -112,7 +112,7 @@ fixtures; the hash equals the model's K3 hash.
   `scripts/render_autocreator.py`; run `docs` and `autocreator`. — Verified 2026-12-26: docs/automatedtesting.md entry "Four shared exact kernels for Round 4" and the Last updated paragraph re-wrapped in place (history untouched); README row "Round 4 math kernels (R04-F03)" staged as a blob; shared-feature-map F03 note "As built by R04-F03" rendered (render_autocreator: 18 blocks; render-check exit=0); docs exit=0 "PASS: 622 feature dossiers checked, 0 problems"; autocreator exit=0 "PASS: steering documents, 16 checks, 0 problems".
 - [X] T-R04F03-018 Reconcile plan, research, data model, contracts and quickstart with the installed code and the
   measured values; record "Reconcile amendments" here. — Verified 2026-12-26: Reconcile amendments R1-R6 recorded below; contract stubs and installed public declarations diff empty (R1); plan Performance Goals, simulator matrix and O1, and quickstart updated with measured values and the ~/Documents recovery; docs-reconcile exit=0 "PASS: 622 feature dossiers checked, 0 problems".
-- [ ] T-R04F03-019 Converge and implement in rounds through the skills until converge appends nothing.
+- [X] T-R04F03-019 Converge and implement in rounds through the skills until converge appends nothing. — Verified 2026-12-26: converge round 1 (speckit-converge invoked) appended nothing: 12 FRs and 8 SCs each evidenced (host, iOS 27.2, iOS 26.5 hashes; contracts equal the installed API; reference 7/7); tasks.md unchanged by converge.
 - [ ] T-R04F03-020 Close: `catalog` (`build_catalog.py --check`) last, `seal --gate R04-F03`, `record --gate R04-F03
   --result pass`, README row "pass" as a blob, commit, push, `next`.
 
