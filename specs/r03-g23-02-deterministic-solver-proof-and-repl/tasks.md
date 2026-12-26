@@ -674,12 +674,12 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
 
 ## Phase 11: Reference regression and script tests
 
-- [ ] T-R03G2302-030 (lead) The seven-step ProjectM reference regression in two chunks, each alone: rule 13 asks none
+- [X] T-R03G2302-030 (lead) The seven-step ProjectM reference regression in two chunks, each alone: rule 13 asks none
   for a gate without a VisualCore change; they run as the round-three solver-gate standard (plan Constitution II-a;
   research S16). Expected: exit 0 each. Check: `--name reference-1 -- python3 scripts/release_check.py --only
   reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 -- python3
   scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
-  projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates; research S16.
+  projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates; research S16. — Verified 2026-12-26: reference-1 and reference-2 exit 0, each run alone
 - [ ] T-R03G2302-031 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate; R03-G17-04's runs and ticks wait too), each with run-check's own
   `--timeout 900` (its default is 600 s; the option precedes `--`, the argv is plan's). Expected: exit 0 each. Check:

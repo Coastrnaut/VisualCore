@@ -790,12 +790,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   window, its "Last updated" line), own hunks only; `Packages/VisualCore/README.md` checked (T-008). Expected: exit
   0. Check: `--name docs --timeout 540 -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit
   gates. — Verified 2026-12-26: README R03-G17 row 'R03-G17-04 implemented, close pending (2026-12-26)' and the ExperiencesRound03 package row staged as a blob (only this gate's hunks; the foreign hunks stay unstaged); docs/automatedtesting.md R03-G17-04 entry and Last updated line; Packages/VisualCore/README.md checked at T-008; docs exit 1 (a tick of R03-G23-02 lacked the colon form; fixed), docs-r2 exit 0
-- [ ] T-R03G1704-034 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
+- [X] T-R03G1704-034 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
-  II-a; checklist CHK023.
+  II-a; checklist CHK023. — Verified 2026-12-26: reference-1 and reference-2 exit 0, each run alone (the seven-step ProjectM reference regression in two chunks)
 - [ ] T-R03G1704-035 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 540 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 540 -- python3
