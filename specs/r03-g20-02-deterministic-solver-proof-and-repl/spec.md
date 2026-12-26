@@ -34,22 +34,25 @@ Canonical overrides:
     move list.
   - R03-F07 (`LevelWitness`, `LevelPipeline`): the witness is shaped so that R03-G20-03 can store it.
   - R02-F23 (`PuzzleValidator`): an independent check of small levels through `TimeLockLabyrinthPuzzle`.
-  - R03-G19-02 (`PendulumTimeglassSolver`, pass 2026-12-25): the solver shape this feature follows, and its internal
-    whole-loop judgement memo `TimeglassJudgementMemo`, which this feature lifts (clarify Q13).
+  - R03-G19-02 (`PendulumTimeglassSolver`, pass 2026-12-25): the solver shape this feature follows, its internal
+    whole-loop judgement memo `TimeglassJudgementMemo` and its binary-slot search glue, both of which this feature
+    lifts and migrates Pendulum Timeglass onto (clarify C1 … C3).
   - R03-G20-01: the level (`TimeLockLabyrinthLevel`, `LabyrinthPatterns`, `LabyrinthToggle`, `startPatterns`,
     `freeGates`, `maxBudget` 40), the run (`TimeLockLabyrinthRun.domainSizes`, `patterns(_:values:)`,
     `constraintCount` 2, `firstViolation(_:prefix:)`, `violates(_:prefix:constraint:)`, `judge`, `physicalJudge`,
     `moves`, `applied`, `gateID(_:gate:)`, `gate(_:id:)`), the play (`TimeLockLabyrinthPlay`,
     `TimeLockLabyrinthAction`, `ActionRejected`, `Outcome`, `fingerprint`) and the puzzle contract
     (`TimeLockLabyrinthPuzzle`, `Move` = `LabyrinthToggle`).
-- **Reuse (owner ruling of 2026-12-03, CLAUDE.md rule 13).** Every piece above is used unchanged, with one lift. The
+- **Reuse (owner ruling of 2026-12-03, CLAUDE.md rule 13).** Every piece above is used unchanged, with two lifts. The
   judgement the search needs exists in the run (R03-G20-01): `firstViolation` judges only the gates a prefix decides
   (the locked ones, and every free gate whose whole loop of slot values is in the prefix), so it is sound on prefixes
   and exact on a full value vector (constraint 0 the traveler cannot reach the exit and finish the hold by the horizon,
-  1 a contact on the part of the run already fixed). The whole-loop judgement memo that Pendulum Timeglass wrote for
-  the same shape of prefix is the one piece a second game would now copy, so it moves to VisualCoreSimulation as a
-  game-free `BlockJudgementMemo` (proposal) used by both games (clarify Q13). No second judge, no private keeper, no
-  private contrast loop, no breadth-first loop and no other new shared step is written.
+  1 a contact on the part of the run already fixed). Two pieces Pendulum Timeglass wrote for the same shape of search
+  are what a second game would now copy, so both move to VisualCoreSimulation, game-free, and both games use them
+  (clarify C1 … C3): the whole-loop judgement memo as `BlockJudgementMemo` and the binary-slot glue around
+  `CheapestDialSearch.run` (entries, start check, search, steps as block toggles) as `BinaryBlockSearch` (proposals).
+  No second judge, no private keeper, no private contrast loop, no breadth-first loop and no other new shared step
+  is written.
 - **The archived basis, made concrete.** "Time-expanded": every candidate pattern set is judged by one run of the
   timeline, ticks 0 … horizon (at most 120, one snapshot window of the source's state model). "Cycle memoization":
   a gate's state at tick t depends only on t mod loop (`RingTurns.wrapped`), so the search does not branch per tick;
@@ -87,7 +90,7 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   limit 45 minutes); the local mirror of group c last took 357.4 s of its 540 s limit (`R03-G18-03.ci-mirror-c`,
   2026-12-25). Its 80 % line is 432 s; past it the heaviest stored-curriculum game of group c moves to group d rather
   than a test being shortened.
-- **API baseline with the source.** The lifted `BlockJudgementMemo` and its baseline lines are committed together.
+- **API baseline with the source.** The two lifts and their baseline lines are committed together (clarify C3).
 
 ## Product meaning
 
@@ -166,7 +169,8 @@ gives a hash that is the same in every process and on every platform.
     `contrast` nil when there is none;
   - `TimeLockLabyrinthReplay`: `digest(_:actions:)`, `actions(for:in:)`, `verify(_:witness:)`,
     `verifyCertificate(_:_:)` and `pipelineParts(_:)`;
-  - the lift `BlockJudgementMemo` in VisualCoreSimulation (clarify Q13).
+  - the lifts `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` in
+    VisualCoreSimulation (clarify Q13, C1, C2).
 - Q10: How are witness toggles played, given the edit budget and the impossibility flag? → A:
   `TimeLockLabyrinthReplay.actions(for:in:)` turns toggle i (0-based) into `.toggle(gate: gateID(level, gate: k),
   slot: s, tick: i + 1)`, then `.commit(tick: n + 1)`. The play ends `solved` exactly when n ≤ the level budget and
@@ -195,26 +199,118 @@ gives a hash that is the same in every process and on every platform.
     P 24, horizon 10), so a run of at most 120 ticks rarely revisits a key, and a revisit means the traveler has waited
     a whole loop before a gate closed in every slot (which the run already judges `stranded`) or stands on the exit;
     it would also be a second run beside `firstViolation` (a duplicate under §Rejection as a duplicate).
-- Q13: Does any shared VisualCore piece change, and what is lifted? → A: One lift (proposal), nothing else changes.
-  - `BlockJudgementMemo` (VisualCoreSimulation, game-free): `init(blockSize:blocks:)`, `mutating func judge(_ prefix:
-    [Int], using judge: ([Int]) -> Int?) -> Int?`, `runs` and `keptCount`; it keeps one (key, judgement) pair per
-    whole-block depth 0 … blocks − 1 and calls `judge` on a miss or a full vector. Both games pass their
-    `firstViolation`; no escaping closure is stored.
-  - Pendulum Timeglass's internal `TimeglassJudgementMemo` keeps its name, initializer, `judge`, `runs` and
-    `keptCount` as a thin wrapper over the shared memo, so its tests and every R03-G19-02 pin (timeline runs fx-small
-    721, locked 41, quad 7,841) stay unchanged.
+- Q13: Does any shared VisualCore piece change, and what is lifted? → A: Two lifts (proposals; scope, closure form
+  and migration settled by clarify C1 … C3), nothing else changes.
+  - `BlockJudgementMemo` (game-free): `init(blockSize:blocks:)`, `mutating func judge(_ prefix: [Int], using judge:
+    ([Int]) -> Int?) -> Int?`, `runs` and `keptCount`; one (key, judgement) pair per whole-block depth
+    0 … blocks − 1, the judge called on a miss or a full vector and passed per call, never stored (clarify C2).
+  - `BinaryBlockSearch.run(blockSize:blocks:start:budget:keepLimit:violated:) throws(ProductSearchError) ->
+    BinaryBlockOutcome?` (game-free): blocks · blockSize entries of size 2, `wraps` all false, the shared
+    `CheapestDialSearch.run` over the caller's `violated`, and the kept vector's steps as `BlockToggle(block:slot:
+    opens:)`; `BinaryBlockOutcome` carries the `CheapestDialOutcome` unchanged (`dial`) and `toggles` (clarify C1).
+  - Pendulum Timeglass moves onto both in this gate: `TimeglassJudgementMemo` keeps its name, initializer, `judge`,
+    `runs` and `keptCount` as a thin wrapper over the shared memo, and `searched` calls `BinaryBlockSearch.run`; its
+    tests and every R03-G19-02 pin (timeline runs fx-small 721, locked 41, quad 7,841) stay unchanged (clarify C3).
   - `CheapestDialSearch.run`, `ProductSearch`, `RefutationChecker`, `PuzzleContrast`, `PuzzleReplay`,
     `FingerprintChain`, `PuzzleValidator` and `LevelWitness` are used unchanged.
-  - **Rejected:** a third copy of the memo inside the solver (rule 13); a "judge by blocks" parameter on
+  - **Rejected:** a third copy of the memo or the glue inside the solver (rule 13); a "judge by blocks" parameter on
     `ProductSearch` or `CheapestDialSearch` (it would change two widely used signatures for a step that composes);
-    lifting the whole toggle solver (board → start values → search → toggles → contrast) now: the two games' result
-    and witness types differ, and the shared part above that glue is already `CheapestDialSearch.run` (clarify may
-    revisit this, §Open points).
+    lifting the whole toggle solver (clarify C1: board, start read, decoding, judgement, contrast and result types
+    are game types).
 - Q14: Which categories of the prompt do not apply? → A: Camera and gesture timing, geometry, shading, persistence,
   the level catalog, renderer fallback paths and D3 resource caps belong to R03-G20-03 … 10 and the device campaign;
   this feature is pure CPU logic with no stored state. Its only resource bounds are the work budget and the certificate
   limit. The 120-tick snapshot of the source needs no snapshot here: a run is recomputed from the level and the
   patterns in at most 120 ticks (R03-G20-01).
+
+### Session 2026-12-25
+
+Clarify; five decisions recorded autonomously under the owner's standing delegation, numbered C1 … C5 in the order
+below. Read first (read-only, at commit `dfdebfba9`): `PendulumTimeglassSolver.searched(_:start:budget:)` and the
+internal `TimeglassJudgementMemo` (`PendulumTimeglass/Core/PendulumTimeglassSolver.swift`), its memo test
+`memoJudgesLikeTheRunAndKeepsAtMostOnePerDepth` (builds `TimeglassJudgementMemo(level:)`, calls `judge(_:)`, reads
+`runs` and `keptCount`) and the run-count pins `[721, 41, 7_841]`; `CheapestDialSearch.run(sizes:start:wraps:budget:
+keepLimit:violated:) throws(ProductSearchError) -> CheapestDialOutcome?` and `ProductSearch.run`'s refusal order
+(domain, variables, budget, keep limit); `TimeLockLabyrinthRun.domainSizes`, `patterns(_:values:)` and
+`firstViolation`; `LabyrinthToggle(gate:slot:)`; `docs/api/visualcore-public-api.txt` (one line per public
+declaration of the VisualCore packages; the experience packages are outside it); the R03-G11-02 lift's run-checks
+(`host-search`, `sim-27`, `sim-26`, `documented-api-sim`, `garden-unchanged`). The model values were recomputed with
+the g2002 model on 2026-12-25 (§Model predictions, `lift.py`).
+
+- Q: How much of Pendulum Timeglass's solver is lifted: the whole-loop memo only, or also the binary-toggle solve
+  glue that this solver would repeat? → A: Both the memo (`BlockJudgementMemo`) and the glue, lifted as
+  `BinaryBlockSearch.run(blockSize:blocks:start:budget:keepLimit:violated:) throws(ProductSearchError) ->
+  BinaryBlockOutcome?` with `BinaryBlockOutcome` (`dial`: the `CheapestDialOutcome` unchanged; `toggles:
+  [BlockToggle]?`) and `BlockToggle` (`block`, `slot`, `opens`); nothing beyond the lines the two games share
+  verbatim. Compared line by line with `PendulumTimeglassSolver.searched`, the identical part is: the entries
+  (blocks · blockSize of size 2, `wraps` all false), the length guard, the start values being 0 or 1, the call of
+  `CheapestDialSearch.run` with the caller's `violated`, the nil (malformed) branch and the mapping of each step
+  (index e, delta ±1) to block e / blockSize, slot e % blockSize, with its ±1 guard. It is game-free and tested in
+  VisualCoreSimulationTests with a synthetic judge (whole blocks only: 0 when a decided block is all 0, 1 when two
+  neighbouring decided blocks are equal); 3 blocks of 3 from `000|111|010`: 701 nodes, 252 solutions, 351
+  certificate entries (dead ends 0: 50, 1: 49), best `001|111|010`, one toggle block 0 slot 2 opening; from
+  `100|010|001` no toggle (cost 0); budget 700 unfinished at work 700; 0 blocks from `[]`: work 1, one solution; a
+  start of 8 entries or with a value 2 gives nil before the judge is called; 13 blocks of 5 throw `variables(65)`,
+  budget 0 throws `budget(0)` (the shared refusal order). What stays in each game: the board rule, reading the start
+  values from a board (PT: a pendulum listed in a slot's holds; here: gate k's value in slot s), the block → gate or
+  pendulum id (`freeGates[block]`), the decoding of the best vector, the physical re-judgement, the contrast, the
+  result and witness types, and the mapping of the shared refusals onto the game's error (budget → `.budget`, any
+  other → `undecided(work: 0)`); rejected: the memo only (about 30 lines of glue would be the second copy of the same
+  steps, which rule 13 and the owner's ruling of 2026-12-03 forbid); the whole toggle solver as a generic (the
+  board, start read, decoding, judgement, contrast and result types differ, so it would need a protocol of six game
+  requirements and generic witness types that nothing else needs); the memo folded into the glue (the glue then
+  could not serve a judge whose prefixes are not decided by whole blocks, and Pendulum Timeglass's memo test would
+  lose the type it observes).
+- Q: Does `BlockJudgementMemo` take the judge closure on every call, or store it? → A: Per call: `mutating func
+  judge(_ prefix: [Int], using judge: ([Int]) -> Int?) -> Int?`, a non-escaping closure like `CheapestDialSearch`'s
+  `violated`. The memo is then a plain value of integers (`blockSize`, `blocks`, kept keys and judgements, `runs`),
+  `Sendable` and `Equatable` without a closure inside; it is deterministic for a deterministic judge; the caller
+  must pass the same judge on every call of one memo (documented precondition; the tests use one closure per
+  memo). Pendulum Timeglass's wrapper stores its level as now and forwards `judge(_ prefix:)` as
+  `memo.judge(prefix, using: { PendulumTimeglassRun.firstViolation(level, prefix: $0) })`, so its call sites and its
+  test keep their form; this solver writes `memo.judge(prefix, using: { TimeLockLabyrinthRun.firstViolation(level,
+  prefix: $0) })` inside its `violated`; rejected: a stored closure (it must be `@escaping @Sendable` for the struct
+  to stay `Sendable`, captures the level, makes the memo non-`Equatable` and duplicates what the wrapper already
+  stores); a generic judge protocol (a second type per game for one call).
+- Q: Does migrating Pendulum Timeglass onto both lifts belong in this gate? → A: Yes, as rule 13 asks: no reason
+  makes it risky. `TimeglassJudgementMemo` becomes a thin internal wrapper over `BlockJudgementMemo` (same name,
+  `init(level:)`, `judge(_:)`, `runs`, `keptCount`) and `searched` calls `BinaryBlockSearch.run` with
+  `{ memo.judge($0) }`; Pendulum Timeglass's public API, its tests (byte-identical) and every R03-G19-02 pin stay as
+  they are: the g2002 model, running the lifts on the committed R03-G19-01 constraint form, gives timeline runs
+  fx-small 721, locked 41, quad 7,841 and work 1,351, 71, 14,701 with the g1902 search's solution counts and
+  certificates. Consequences recorded for plan and tasks: the edit keeps lines 1 … 178 of
+  `PendulumTimeglassSolver.swift` at their line numbers (R03-G19-03's tasks cite the budget and board guards at
+  :176 and :178; header text is rewritten in place with the same line count) and is made only while no R03-G19-03
+  chain compiles the tree; `docs/api/visualcore-public-api.txt` gains exactly the declaration lines of
+  `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` (and their members) in the same
+  commit as the source; two new test files run in VisualCoreSimulationTests; the run-checks add `host-vc` (`swift
+  test --package-path Packages/VisualCore --filter` the two test classes), `vc-27` and `vc-26`
+  (`scripts/xcodebuild_package.py` on `VisualCore-Package`, `--only-testing VisualCoreSimulationTests`, iOS 27.2 and
+  26.5), `documented-api-sim` and `timeglass-unchanged` (`swift test --package-path Packages/ExperiencesRound03
+  --filter PendulumTimeglass`), beside the already planned `reference-1` and `reference-2`; rejected: a later gate
+  for the migration (two copies of memo and glue would coexist, which rule 13 forbids, and that gate would rerun the
+  same checks); copying now and converging later (the same duplicate in between).
+- Q: Are the proposed budget-edge level `r03-g20-fx-b2` and a default-budget probe of `r03-g20-wide` kept? → A:
+  `r03-g20-fx-b2` stays, as a data-only test literal (fx-small's data with budget 2, never a curriculum level): it
+  costs one more 6,151-node search, as fx-small, and is the only fixture where the true minimum (3 toggles) exceeds
+  the budget, so `verify` is false and the play refuses the third toggle with `budgetExhausted`. There is no
+  default-budget run of `r03-g20-wide` in any test or probe: its 4,000,000 nodes and 2,007,830 timeline runs stay a
+  model-only figure. The tests search `r03-g20-wide` at 100,000 nodes (50,183 timeline runs, `undecided(work:
+  100,000)`), and the probe prints that search's time (`PROBE wide-100k-ms <n>`); the default-budget cost is bounded
+  by arithmetic in the record (40 times that time) instead of being measured. The default parameter itself is
+  asserted cheaply: `defaultBudget` is 4,000,000, and fx-small solved without a budget equals fx-small solved with
+  budget 4,000,000 (work 6,151); rejected: the default-budget wide run as a test or probe (40 times the 100,000-node
+  work, against the short-tests rule, and it proves nothing that the boundaries 6,150 / 6,151 and wide at 100,000 do
+  not); a cheaper new budget-edge level (new data and values where fx-b2 reuses fx-small's already pinned search);
+  dropping fx-b2 (the "witness longer than the budget" edge would have no fixture).
+- Q: How are success criteria that name oracles and runtimes stated? → A: As measurable outcomes (a count or a
+  share of named levels, a digest identical across a number of runtimes, a number of refusals), each followed by
+  **Evidence:** naming the oracle or runtime that proves it (the independent model and its prediction digest, the
+  plain enumeration, the breadth-first count, `PuzzleValidator`, the shared certificate checker, the host and the iOS
+  27.2 and 26.5 simulators, the run-checks of §Exit gates). The criteria themselves name no type or runtime; the lifts
+  get their own criterion (SC-R03G2002-009); rejected: oracle names inside the outcome (the criterion would read as
+  an implementation step and break the checklist's technology-agnostic item); dropping the oracles (the evidence
+  each criterion needs would no longer be named).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -338,11 +434,12 @@ fingerprints are already pinned.
   returns the witness with `contradictsFlag` true (counterexample 2).
 - **A witness longer than the level budget:** the solver reports the true minimum; the play refuses the toggle after
   the budget with `budgetExhausted`, so the witness checker returns false and R03-G20-03 must give such a level a larger
-  budget or refuse it. `r03-g20-fx-b2` (proposal: fx-small's data with budget 2) is such a level: its witness has 3
-  toggles and the play refuses the third. `r03-g20-tight` (budget 1) is the opposite boundary: its 1-toggle witness
-  fits and its contrast is not playable after it.
+  budget or refuse it. `r03-g20-fx-b2` (a data-only test literal, never a curriculum level: fx-small's data with
+  budget 2; clarify C4) is such a level: its witness has 3 toggles and the play refuses the third. `r03-g20-tight`
+  (budget 1) is the opposite boundary: its 1-toggle witness fits and its contrast is not playable after it.
 - **A huge level:** `r03-g20-wide` (6 free gates, loop 8, horizon 120; 48 entries) is `undecided` at the test budget
-  of 100,000 nodes (50,183 timeline runs) and at the default budget (§Model predictions).
+  of 100,000 nodes (50,183 timeline runs), the only budget at which a test or probe searches it; at the default budget
+  it is `undecided` too, a model-only figure (§Model predictions, clarify C4).
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused.
 
 ## Requirements *(mandatory)*
@@ -350,16 +447,18 @@ fingerprints are already pinned.
 ### Functional Requirements
 
 - **FR-R03G2002-001**: The solver MUST search the entries of `domainSizes` depth first in entry order with values in
-  ascending order (odometer order), through the shared `CheapestDialSearch.run` (and so `ProductSearch`), with sizes
-  2 and `wraps` false for every entry.
+  ascending order (odometer order), through the shared `BinaryBlockSearch.run` (and so `CheapestDialSearch.run` and
+  `ProductSearch`) with the loop as block size and the free gates as blocks, so sizes 2 and `wraps` false for every
+  entry (clarify C1).
 - **FR-R03G2002-002**: The search MUST be exact and sound: it ends a branch only where `firstViolation` of the prefix
   reports a decided failure, judges every full entry vector it reaches, and counts every escaping pattern set. It MAY
   reuse a judgement only within one whole-gate depth through the shared `BlockJudgementMemo`, keeping at most one per
-  depth 0 … F − 1 (clarify Q12).
+  depth 0 … F − 1, with the run's `firstViolation` passed on every call (clarify Q12, C2).
 - **FR-R03G2002-003**: The witness MUST minimise the toggle count from the start (the number of slot values that
   differ), with ties broken by the first entry vector in odometer order.
 - **FR-R03G2002-004**: The witness MUST list its toggles as puzzle moves in entry order (free gate ascending, slot
-  ascending), and every toggle MUST be accepted by `TimeLockLabyrinthPuzzle.apply`, ending at the target.
+  ascending), each shared block toggle (block b, slot s) becoming `LabyrinthToggle(gate: freeGates[b], slot: s)`, and
+  every toggle MUST be accepted by `TimeLockLabyrinthPuzzle.apply`, ending at the target.
 - **FR-R03G2002-005**: The solver MUST be bounded by a work budget counted in visited search nodes (the root and every
   single assignment), and MUST return `undecided(work:)` with the work spent when the budget runs out first.
 - **FR-R03G2002-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
@@ -377,13 +476,19 @@ fingerprints are already pinned.
   not `certifiedImpossible`.
 - **FR-R03G2002-010**: A replay digest MUST hash the play's fingerprint before the first action and after each action
   through the shared `PuzzleReplay` and `FingerprintChain`, refused actions included (their state is unchanged), so a
-  list of n actions chains n + 1 fingerprints; a non-failing probe MUST print `PROBE replay-digest <hex>` and
-  `PROBE replay-digest-action5-slot2 <hex>` (clarify Q11).
+  list of n actions chains n + 1 fingerprints; a non-failing probe MUST print `PROBE replay-digest <hex>`,
+  `PROBE replay-digest-action5-slot2 <hex>` and `PROBE wide-100k-ms <n>` (clarify Q11, C4).
 - **FR-R03G2002-011**: Every input MUST be validated before any work: a work budget outside 1 … 100,000,000 or a start
   that is not a board is refused with a typed `ReasonCodedError` (reason code `r3-g20.solver`).
 - **FR-R03G2002-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
   `PuzzleValidator.certify` MUST agree with it on the small unique levels of SC-R03G2002-007 (valid, shortest equal to
   the toggle count, one solved state).
+- **FR-R03G2002-013**: VisualCoreSimulation MUST provide the two game-free lifts of clarify C1 and C2: the
+  `BlockJudgementMemo` (one kept judgement per whole-block depth, the judge passed per call, equal to the judge on
+  every prefix whose judgement depends only on its whole blocks) and `BinaryBlockSearch.run` (nil before any work
+  for malformed blocks or start, the shared search's refusals unchanged, the kept vector's toggles by block and
+  slot). Pendulum Timeglass MUST use both, with its results, work, certificates, timeline runs and tests unchanged
+  (clarify C3).
 
 ### Input schema (proposal)
 
@@ -395,14 +500,16 @@ fingerprints are already pinned.
 | `actions` (replay) | `[TimeLockLabyrinthAction]` | any list; refused actions are recorded as unchanged states |
 | `witness` (checker) | `LabyrinthWitness` | checked against the level's start patterns only |
 | `certificate` (checker) | `ProductRefutation` | checked against the level alone; domain size 2 per entry of `domainSizes` |
-| `blockSize`, `blocks` (memo) | integers | the loop and the free-gate count; `blocks` ≥ 0, `blockSize` ≥ 1 |
+| `blockSize`, `blocks` (memo, block search) | integers | the loop and the free-gate count; `blocks` ≥ 0, `blockSize` ≥ 1 |
+| `start` (block search) | `[Int]` | blocks · blockSize values, each 0 or 1; otherwise nil before any work |
+| `judge` (memo) | `([Int]) -> Int?` | passed on every call, the same for one memo; never stored (clarify C2) |
 
 ### Nonfunctional guardrails
 
 - Integers only; no random source, no wall clock, no floating point; the solver is a pure function of level, start and
   budget, and the same inputs give the same result and the same certificate on every platform.
 - Every public and internal declaration carries `///` documentation with its cost; the VisualCore API baseline gains
-  only the `BlockJudgementMemo` lines.
+  only the declaration lines of `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle`.
 - Memory: one prefix of at most 48 entries, at most six kept judgements with keys of at most 40 entries, the kept
   solution and at most 65,536 certificate entries; no state set is stored. By arithmetic (a dead end of at most 48
   `Int`, about 450 bytes with overhead) the certificate stays under about 30 MB in the worst case; the largest
@@ -412,7 +519,8 @@ fingerprints are already pinned.
   the entitlement stays the shared premium purchase (UA-F08) and no level is unlocked or gated here; original code
   over textbook depth-first enumeration with refutation, no third-party source or asset.
 - Every test class runs in under 30 seconds locally (measured as a probe, not asserted); `r03-g20-wide` is searched in
-  the tests only with a budget of 100,000.
+  the tests and the probe only with a budget of 100,000; no test or probe runs a default-budget search of it (clarify
+  C4).
 
 ### Key Entities
 
@@ -422,39 +530,56 @@ fingerprints are already pinned.
 - **Certificate**: the shared refutation over the slot domains (2 per free gate per slot); its checker judges dead
   ends by `violates` and solutions by `physicalJudge`.
 - **Judgement memo**: the shared `BlockJudgementMemo`, at most one kept judgement per whole-gate depth 0 … F − 1.
+- **Binary block search**: the shared step that searches blocks of two-position slots from a start and returns the
+  kept vector's toggles by block and slot; used by this solver and by Pendulum Timeglass's.
 - **Replay digest**: the fingerprint chain over a play.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-R03G2002-001**: For every R03-G20-01 fixed level but `r03-g20-wide`, the two proposed data-only levels and the
-  20 seeded levels (each at most 4,096 pattern sets), the verdict, toggle count, solution count, work and certificate
-  size equal the independent model (§Model predictions), and the toggle count equals an independent breadth-first
-  count.
-- **SC-R03G2002-002**: The search's solution count equals a plain enumeration of every pattern set on 100% of those
-  levels.
-- **SC-R03G2002-003**: The budget is honoured at the boundaries of User Story 2, with the reported work equal to the
-  counted nodes; budgets 0 and 100,000,001 and 5 non-board starts (fx-small with 2 gate lists, with a 3-slot list, with
-  a value 2, with a value −1; `r03-g20-locked` with g1 `111`) are refused (budget first); `000|011|000` on
-  `r03-g20-locked` is a board.
-- **SC-R03G2002-004**: Every certificate of those levels is accepted and proves the model's count; the 4 tampered
-  certificates of User Story 3 are refused as stated, a solution entry that is not a full vector is refused with
-  `.size`, and a certificate whose domain sizes differ from the level's is refused with `.size`.
-- **SC-R03G2002-005**: Every reported contrast's reason equals the physical judgement of the contrast patterns; on
-  every eligible fixture the play commit after the contrast reports exactly that reason; `r03-g20-sf-12` solved from
-  `111` has no contrast (nil).
-- **SC-R03G2002-006**: The replay digest of the fixed 21-action list matches a pinned value on 3 of 3 platforms (host,
-  iOS 27.2 and 26.5 simulators), written in only after two agreeing exit-0 host runs (RECORD rule), and one changed
-  action changes it; the probe prints both digests. The separate check on `r03-g20-locked` refuses toggle g1 slot 0 at
-  tick 0 with `lockedGate` (cue `lockGate`) and leaves the fingerprint unchanged.
-- **SC-R03G2002-007**: `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget) agrees with the
-  solver (valid, shortest equal to the toggle count, one solved state) on every small unique level whose witness fits
-  its budget and that is not flagged: `r03-g20-cx-after`, `r03-g20-sf-17`, `r03-g20-sf-18`, `r03-g20-sf-19` and
-  `r03-g20-sf-20`.
-- **SC-R03G2002-008**: The three counterexamples are reported exactly as written; every R03-G20-01 pin (ten level
-  fingerprints, two readout hashes, three judgement digests, the play-script chain, the fx-small search work and dead
-  ends and the two validator explored counts: 20 `checkPin` calls) and every R03-G19-02 pin is unchanged; with the
-  memo the result, work and certificate equal those of the plain closure (`firstViolation` at every node) on fx-small,
-  locked and trio, and the timeline runs are exactly fx-small 3,281, locked 25 and trio 49.
+Each criterion is a measurable outcome; **Evidence** names the oracle or runtime that proves it (clarify C5).
+
+- **SC-R03G2002-001**: On 31 of 31 decidable test levels (every R03-G20-01 fixed level but `r03-g20-wide`, the two
+  data-only levels and the 20 seeded levels, each at most 4,096 pattern sets) the verdict, toggle count, solution
+  count, work and certificate size equal the predicted values, and the toggle count equals the fewest toggles of an
+  exhaustive reach from the start. **Evidence:** the independent model (§Model predictions and its prediction
+  digest); a breadth-first count in the tests (`host-core`).
+- **SC-R03G2002-002**: On 31 of 31 of those levels the solution count equals the number of escaping pattern sets.
+  **Evidence:** a plain enumeration of every pattern set with the physical judgement, in the tests and in the model.
+- **SC-R03G2002-003**: The work budget is honoured at 11 of 11 boundaries (fx-small 1, 6,150 and 6,151; trio 90 and
+  91; locked 42 and 43; cx-hold 6 and 7; cx-swap 1; wide 100,000) with the reported work equal to the counted nodes;
+  7 of 7 invalid requests are refused before any work, the budget first (budgets 0 and 100,000,001; 5 non-board
+  starts: fx-small with 2 gate lists, with a 3-slot list, with a value 2, with a value −1, `r03-g20-locked` with g1
+  `111`); `000|011|000` on `r03-g20-locked` is accepted as a board; a solve without a budget equals one with
+  4,000,000 on fx-small (work 6,151). **Evidence:** the solver tests (`host-core`); the model.
+- **SC-R03G2002-004**: 100% of the certificates of those levels are accepted and prove the predicted count; 6 of 6
+  corrupted certificates are refused with the stated reason (the 4 tampered certificates of User Story 3; a solution
+  entry that is not a full vector, `.size`; domain sizes that differ from the level's, `.size`). **Evidence:** the
+  shared certificate checker judging with the run's public rules only; the model's checker.
+- **SC-R03G2002-005**: 100% of the reported contrasts carry the reason the physical run gives their patterns; on 6 of
+  6 eligible fixtures (fx-small, cx-after, solo, pair, locked, trio) a commit after the witness and the contrast
+  reports exactly that reason; `r03-g20-sf-12` from `111` has no contrast. **Evidence:** the play in the tests; the
+  model.
+- **SC-R03G2002-006**: The replay digest of the fixed 21-action list is identical on 3 of 3 runtimes and equals the
+  pinned value, written in only after two agreeing exit-0 host runs (RECORD rule); 1 changed action changes it; the
+  probe prints both digests; the locked-gate refusal on `r03-g20-locked` (toggle g1 slot 0 at tick 0, `lockedGate`,
+  cue `lockGate`) leaves the fingerprint unchanged. **Evidence:** the host (`host-core`), the iOS 27.2 simulator
+  (`core-27`) and the iOS 26.5 simulator (`core-26`).
+- **SC-R03G2002-007**: On 5 of 5 small unique levels whose witness fits the budget and that are not flagged
+  (`r03-g20-cx-after`, `r03-g20-sf-17`, `r03-g20-sf-18`, `r03-g20-sf-19`, `r03-g20-sf-20`) an independent exhaustive
+  check agrees with the solver: valid, shortest equal to the toggle count, one solved state. **Evidence:**
+  `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget).
+- **SC-R03G2002-008**: 3 of 3 counterexamples are reported exactly as written, and 20 of 20 R03-G20-01 pins (ten
+  level fingerprints, two readout hashes, three judgement digests, the play-script chain, the fx-small search work and
+  dead ends and the two validator explored counts) are unchanged. **Evidence:** the counterexample tests and the 20
+  `checkPin` calls of `TimeLockLabyrinthCoreTests` (`host-core`).
+- **SC-R03G2002-009**: The two shared steps reproduce 100% of the predicted synthetic values of clarify C1 (from
+  `000|111|010`: 701 nodes, 401 judge runs against 701 without the memo, 252 solutions, 351 certificate entries, 1
+  toggle; budget 700 unfinished; 0 blocks; 2 malformed starts nil; 2 refusals) and keep at most one judgement per
+  block depth at every node; with the memo this solver's result, work and certificate equal those of the plain
+  judgement at every node on fx-small, locked and trio, with timeline runs 3,281, 25 and 49; Pendulum Timeglass,
+  migrated, keeps 100% of its pins (timeline runs 721, 41 and 7,841; every R03-G19-02 pin) with its tests unchanged;
+  the API baseline gains only the lifted declarations. **Evidence:** `host-vc`, `vc-27`, `vc-26`,
+  `timeglass-unchanged`, `api` and `documented-api-sim`; the model's `lift.py`.
 
 ## Model predictions
 
@@ -469,7 +594,9 @@ checked, the work counted and the prefix judged on every node, the root included
 the whole-gate memo, the contrast order and `RefutationChecker.verify` (size pass, tiling, judgements); its counts
 agree with a plain enumeration and with a breadth-first walk on all 31 small levels, and its certificates prove their
 counts. Toggles are written `g<k> s<slot>`; dead ends by constraint (0 late or stranded, 1 contact); patterns as
-lines. Prediction digest of the whole model output: `a35a427d…` (notes.md).
+lines. The lifts of clarify C1 … C3 are modelled game-free in `blocklift.py` and checked by `lift.py` (below).
+Prediction digest of the whole model output (`python3 run_all.py`):
+`4a3e66fd81eb47e2adf693348639ebe11789e6698d659413752af14afad378a9`.
 
 | Level | Verdict | Toggles / budget | Solutions | Work | Timeline runs | Certificate entries (dead ends) | Target (judgement) | Witness toggles | Contrast |
 |---|---|---|---|---|---|---|---|---|---|
@@ -483,8 +610,19 @@ lines. Prediction digest of the whole model output: `a35a427d…` (notes.md).
 | `r03-g20-trio` | solved | 2 / 6 | 16 | 91 | 49 | 46 (0: 1, 1: 29) | `0010\|0010` (`escaped:10`) | g0 s2, g1 s2 | g0 s0, `caught:2:0` |
 | `r03-g20-wide` | undecided | — / 40 | — | 4,000,000 | 2,007,830 | nil (not finished) | — | — | — |
 | `r03-g20-tight` | solved | 1 / 1 | 2 | 7 | 5 | 4 (0: 1, 1: 1) | `10` (`escaped:3`) | g0 s0 | g0 s0, `stranded` |
-| `r03-g20-cx-flag` (proposal) | solved | 1 / 4 | 1 | 15 | 9 | 8 (0: 1, 1: 6) | `001` (`escaped:7`) | g0 s2 | g0 s0, `caught:6:0` |
-| `r03-g20-fx-b2` (proposal) | solved | 3 / 2 | 4 | 6,151 | 3,281 | 3,076 (0: 19, 1: 3,053) | as fx-small | as fx-small | as fx-small |
+| `r03-g20-cx-flag` (data-only) | solved | 1 / 4 | 1 | 15 | 9 | 8 (0: 1, 1: 6) | `001` (`escaped:7`) | g0 s2 | g0 s0, `caught:6:0` |
+| `r03-g20-fx-b2` (data-only) | solved | 3 / 2 | 4 | 6,151 | 3,281 | 3,076 (0: 19, 1: 3,053) | as fx-small | as fx-small | as fx-small |
+
+**The lifts (`lift.py`).** `BlockJudgementMemo` and `BinaryBlockSearch`, written from their contract with their own
+odometer walk, keeper and line steps, give on the synthetic judge of clarify C1 (3 blocks of 3) from `000|111|010`:
+work 701, 401 judge runs (701 without the memo), at most 3 kept judgements at every node, 252 solutions, 351
+certificate entries (dead ends 0: 50, 1: 49), best `001|111|010` with the one toggle block 0 slot 2 opening; from
+`100|010|001` the same counts and no toggle; budget 700 unfinished at work 700 (400 judge runs); 0 blocks from `[]`
+work 1, 1 judge run, 1 solution; nil for a start of 8 entries or with a value 2; `variables(65)` for 13 blocks of 5
+and `budget(0)` for budget 0. Composed with this game's board values and `firstViolation`, they equal the solver
+model on all 31 decidable levels (work, timeline runs, solutions, certificate, toggles); on Pendulum Timeglass's
+committed constraint form (the g1902 model) they give work 1,351, 71 and 14,701 and timeline runs 721, 41 and 7,841
+on fx-small, locked and quad, with the g1902 search's solution counts and certificates: the pins stay.
 
 Every witness within its budget replays through the play to `solved`; `r03-g20-fx-b2`'s third toggle is refused
 (`budgetExhausted`) and `r03-g20-cx-flag`'s commit ends `impossible`. On every fixture with witness + 1 ≤ budget that
@@ -493,8 +631,8 @@ contrast's reason. Both flagged fixtures are proven honest (count 0). The prunin
 work: fx-small is decided in 6,151 nodes against the 8,191 of a plain enumeration (2¹³ − 1). With one kept judgement
 per whole-gate depth, the timeline runs once per node whose length is a multiple of the loop: fx-small 3,281 times,
 locked 25, trio 49; `r03-g20-wide` at the test budget of 100,000 nodes runs it 50,183 times, and at the default
-budget (model only, not a test) it is `undecided(work: 4,000,000)` after 2,007,830 runs, having met 1,990,818 escaping
-pattern sets. Budget boundaries pinned
+budget (model only, never a test or probe, clarify C4) it is `undecided(work: 4,000,000)` after 2,007,830 runs,
+having met 1,990,818 escaping pattern sets. Budget boundaries pinned
 by the tests: fx-small 6,150 / 6,151, trio 90 / 91, locked 42 / 43, cx-hold 6 / 7 (`unsolvable` at 7 with its 4-entry
 certificate), cx-swap `unsolvable` at 1.
 
@@ -615,7 +753,7 @@ levels; the tests repeat them.
    solvable fixed level. A solver that judged a gate as soon as one of its slots was set, reading the rest closed,
    would find 0 solutions in 273 nodes. The solver must return `solved` in 3 toggles (g0 s3, g1 s0, g2 s2; 4
    solutions, work 6,151, 3,076 certificate entries) with contrast g0 s0, `caught:6:0`.
-2. **A dishonest impossibility flag.** `r03-g20-cx-flag` (proposal; 8 pattern sets): the data of `r03-g20-cx-after`
+2. **A dishonest impossibility flag.** `r03-g20-cx-flag` (data-only; 8 pattern sets): the data of `r03-g20-cx-after`
    with `certifiedImpossible` true (model fingerprint
    `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51`). The play's commit after the witness says
    `impossible`, but the physical search must return `solved` in 1 toggle (g0 s2, `escaped:7`; 1 solution, work 15,
@@ -641,11 +779,13 @@ The feature is rejected in any of these cases:
   breadth-first loop or slot-bit arithmetic beside the shared pieces, or a private copy of `CheapestDialSearch.run`;
 - it would add a second judgement, run, contact test or decided-gate rule beside the run's `firstViolation`,
   `violates`, `physicalJudge`, `moves` and `applied`;
-- it would add a third whole-block memo instead of lifting the one Pendulum Timeglass holds.
+- it would add a third whole-block memo or a second copy of the binary-slot search glue instead of lifting the ones
+  Pendulum Timeglass holds.
 
 None of these holds (checked 2026-12-25: `TimeLockLabyrinthCore` holds the level, run, play and puzzle only, and no
 type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverResult`, `LabyrinthWitness`,
-`LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthJudgementMemo` or `BlockJudgementMemo` exists under
+`LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthJudgementMemo`, `BlockJudgementMemo`, `BinaryBlockSearch`,
+`BinaryBlockOutcome` or `BlockToggle` exists under
 `Packages/`; `TimeglassJudgementMemo` is internal to `PendulumTimeglassCore`).
 
 ## Exit gates
@@ -653,13 +793,17 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks of the gate (names as recorded for R03-G19-02): `host-core` (the Core host tests, reruns `host-core-r2` …),
   `core-27` and `core-26` (the simulator package tests of the Core on iOS 27.2 and 26.5, with the replay digest),
-  `api` (the API baseline: only the `BlockJudgementMemo` lines added), `documented-api`, `documented-decls`, `docs`,
+  `api` (the API baseline: only the lines of the four lifted declarations added), `documented-api`,
+  `documented-api-sim` (the VisualCoreSimulation sources), `host-vc` (the two new VisualCoreSimulation test classes on
+  the host), `vc-27` and `vc-26` (`VisualCoreSimulationTests` on iOS 27.2 and 26.5), `timeglass-unchanged` (the
+  Pendulum Timeglass host tests after the migration), `documented-decls`, `docs`,
   `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `ci-mirror-c` (the local mirror of CI group c of
   `round03-host-tests`, which holds `TimeLockLabyrinth` and `PendulumTimeglass`, within 540 s; past 432 s the heaviest
   stored-curriculum game of group c moves to group d rather than a test being shortened), `reference-1` and
   `reference-2` (the seven-step ProjectM reference regression in two chunks, since VisualCoreSimulation changes) and
   `catalog` last.
-- Every R03-G20-01 and R03-G19-02 pin is unchanged; the VisualCoreSimulation tests of `BlockJudgementMemo` pass.
+- Every R03-G20-01 and R03-G19-02 pin is unchanged and Pendulum Timeglass's tests are byte-identical; the
+  VisualCoreSimulation tests of `BlockJudgementMemo` and `BinaryBlockSearch` pass on the host and both simulators.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
 ## Proposed files (not yet built)
@@ -667,16 +811,21 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 - `Packages/VisualCore/Sources/VisualCoreSimulation/BlockJudgementMemo.swift`: the lifted whole-block judgement memo.
 - `Packages/VisualCore/Tests/VisualCoreSimulationTests/BlockJudgementMemoTests.swift`: its tests (kept and missed
   keys, full vectors never kept, run counts on a closure that counts calls, empty `blocks`).
+- `Packages/VisualCore/Sources/VisualCoreSimulation/BinaryBlockSearch.swift`: the lifted binary-slot search glue
+  (`BinaryBlockSearch`, `BinaryBlockOutcome`, `BlockToggle`; clarify C1).
+- `Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift`: its tests on the synthetic
+  judge of clarify C1 (the values of §Model predictions, the malformed starts, the refusal order).
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthSolver.swift`: the search, the witness, the
   contrast, the results and the errors.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthReplay.swift`: the replay digest, the witness
   actions, the witness and certificate checkers, and the R03-F07 parts.
 - Edit: `TimeLockLabyrinthPuzzle.swift` gets `isBoard(_:)` (FR-R03G2002-007).
 - Edit: `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift`: `TimeglassJudgementMemo`
-  becomes a thin wrapper over `BlockJudgementMemo` (same name, initializer and members; its tests unchanged).
+  becomes a thin wrapper over `BlockJudgementMemo` (same name, initializer and members) and `searched` calls
+  `BinaryBlockSearch.run`; lines 1 … 178 keep their line numbers, its tests are unchanged (clarify C3).
 - Tests: `TimeLockLabyrinthSolverTests.swift` and `TimeLockLabyrinthReplayTests.swift` in
-  `TimeLockLabyrinth/CoreTests/` (the two proposed data-only levels and the 20 seeded levels as literals).
-- `docs/api/visualcore-public-api.txt`: the `BlockJudgementMemo` lines, in the same commit as the source.
+  `TimeLockLabyrinth/CoreTests/` (the two data-only levels of clarify C4 and the 20 seeded levels as literals).
+- `docs/api/visualcore-public-api.txt`: the lines of the four lifted declarations, in the same commit as the source.
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record.
 
 ## Assumptions
@@ -690,10 +839,10 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 - **Traceability:** builds on R03-G20-01 (the level, run, play and puzzle contract; pass 2026-12-25), on R03-G03-02
   (the shared search, certificate and chain; pass 2026-12-04), on R03-G06-02 (the shared replay loop; pass
   2026-12-05), on R03-G07-02 (the shared keeper and contrast search; pass 2026-12-06), on R03-G11-02 (the lifted
-  search-and-keep step; pass 2026-12-25) and on R03-G19-02 (Pendulum Timeglass's solver and the memo lifted here; pass
-  2026-12-25). Its shape follows the prior two completions of this phase, R03-G18-02 (Wavefront Weaver, whose
-  breadth-first step is not needed here) and R03-G19-02 (Pendulum Timeglass, the same lifted step over two-valued
-  entries and the same whole-loop prefix judgement).
+  search-and-keep step; pass 2026-12-25) and on R03-G19-02 (Pendulum Timeglass's solver, whose memo and glue are
+  lifted here; pass 2026-12-25). Its shape follows the prior two completions of this phase, R03-G18-02 (Wavefront
+  Weaver, whose breadth-first step is not needed here) and R03-G19-02 (Pendulum Timeglass, the same lifted step over
+  two-valued entries and the same whole-loop prefix judgement).
 - **Source provenance:** `docs/archive/planning/rounds/round3.md` lines 21338–22402 (the Time-Lock Labyrinth design
   from line 21338: "Synchronize repeating gates with a moving light traveler", state[k + 1] = F(state[k], actions[k])
   with a snapshot every 120 ticks, the solver basis "bounded time-expanded search with cycle memoization", a
@@ -703,10 +852,6 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 
 ## Open points for clarify
 
-- Whether to lift more than the memo: a shared "binary toggle solve" step (board values → `CheapestDialSearch.run`
-  with the block memo → (block, slot) toggles → re-judgement) now has two users; the specify decision lifts the memo
-  only (clarify Q13).
-- Whether `BlockJudgementMemo.judge` takes the judge closure per call (proposed) or stores it.
-- The exact non-board starts and the seeded literals, which the tests freeze.
-- Whether the solver test also runs `r03-g20-wide` at the default budget once on the host as a probe (the model run of
-  §Model predictions), or only at 100,000 nodes.
+None remain. The four points listed by specify were settled in the clarify session of 2026-12-25: the lift scope
+(C1), the memo's judge closure (C2), the default-budget run of `r03-g20-wide` (C4, model only); the exact non-board
+starts are those of SC-R03G2002-003 and the seeded literals those of §Model predictions, which the tests freeze.
