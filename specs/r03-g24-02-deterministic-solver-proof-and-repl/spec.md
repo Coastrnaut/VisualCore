@@ -92,9 +92,9 @@ own record:
 - **Probe lines are owned per suite.** Each `PROBE` line has exactly one owning suite, named in FR-R03G2402-010, so a
   `probe` run prints every promised line once and the record checks each is present (R03-G23-02 analyze amendment N3
   split the worst-level lines from the probe suite after the fact). The replay tests get their own non-failing RECORD
-  helper: R03-G24-01's `checkPin` records an Issue on "RECORD" (`SnowflakeFoundryTestFixtures.swift:30 … 38`, the
-  Issue at `:34`), so it cannot serve a first run that must exit 0. While the pin reads "RECORD" the helper prints
-  `PROBE replay-digest <hex>` and passes; the value is written in only after two agreeing exit-0 host runs.
+  helper: R03-G24-01's `checkPin` records an Issue on "RECORD" (`SnowflakeFoundryTestFixtures.swift:30 … 38`, the Issue
+  at `:34`), so it cannot serve a first run that must exit 0. While the pin reads "RECORD" the helper prints `RECORD
+  replay-digest <hex>` (amendment A2) and passes; the value is written in only after two agreeing exit-0 host runs.
 - **Reasons that cannot fire are listed.** §Impossible states holds the table: each row names the reason, the argument
   why it cannot fire on valid input and the test that asserts it (R03-G23-02 asserted all 11 of its rows in one host
   run, research §Tuning).
@@ -118,7 +118,8 @@ own record:
   `SnowflakeFoundryPuzzleTests.swift:40`).
 - **No VisualCore change, so no lift window.** VisualCoreMath, VisualCoreParameters and VisualCoreSimulation stay
   byte-identical (`vc-unchanged`) and the API baseline gains no line (`api`: "public declarations: 6513", read on
-  2026-12-26). The two reference chunks still run as the round-three solver-gate standard.
+  2026-12-26). The two reference chunks run only if a VisualCore file changes (rule 13; faster gates, 2026-11-14;
+  amendment A1).
 - **Documented declarations, exact counts.** `check_public_api.py`'s own scan of `Packages/ExperiencesRound03/
   SnowflakeFoundry` reports **107** public declarations and 0 undocumented today (read with the script's `scan`,
   writing nothing). The proposed surface (clarify Q9) has 31 public declaration lines; `public var reasonCode: String`
@@ -229,6 +230,14 @@ Replaying any list of actions gives a hash that is the same in every process and
   warning above 432 s and R03-G17-04's move rule above 459 s (group a at 379.7 s before this feature). Rejected: a
   `ci-mirror-a-before` run as well, since the seconds this feature adds are measured directly by the suite's own
   duration in `host-core`, and a second mirror costs about 6 minutes for no decision.
+
+### Amendments 2026-12-26 (plan)
+
+- A1: `reference-1` and `reference-2` are conditional: they run only if a VisualCore file changes, which no task
+  plans (CLAUDE.md rule 13; the owner's faster-gates ruling of 2026-11-14).
+- A2: the replay tests' RECORD helper prints `RECORD replay-digest <hex>`; the probe suite stays the one owner of
+  `PROBE replay-digest` (FR-R03G2402-010), so a run of the whole target prints each `PROBE` line once.
+- A3: `no-private-search` also tests `-e 'CheapestSolution('` (FR-R03G2402-001's keeper ban).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -646,7 +655,7 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySolverProbeTests` | the eight `PROBE` lines of FR-R03G2402-010, each once |
 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift` | exit 0 and the file listed |
 | `g2401-unchanged` | `git diff --exit-code --stat 42c42e4b7 --` the four R03-G24-01 sources and six test files, each as one path | byte-identical |
-| `no-private-search` | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift` | exit 0 and both files listed |
+| `no-private-search` | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -e 'CheapestSolution(' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift` | exit 0 and both files listed |
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift` | exit 0, file listed |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 136; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` | exit 0 |
@@ -654,8 +663,8 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
 | `vc-unchanged` | `git diff --exit-code --stat <specify commit> --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and their three test targets | byte-identical |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-27` (and `sim-26.5`, `r03-g24-02-core-26`) | pass with the pinned digest; a parallel pair |
-| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0; alone |
-| `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0; alone |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | conditional (A1): only if a VisualCore file changes; exit 0; alone |
+| `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | conditional (A1); exit 0; alone |
 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group a's committed filter as one argument, read from `ci.yml` at run time (`:296`, 8 names) | within 540 s; a warning above 432 s |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `script-tests-a`, `-b`, `-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`), each with run-check `--timeout 900` | exit 0 |
