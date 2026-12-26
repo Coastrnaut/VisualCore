@@ -719,7 +719,7 @@ no owner step either.
 
 ## Phase 10: Reconcile
 
-- [ ] T-R03G2502-030 (lead) Reconcile the text with the installed code: contracts/solver.md ("a proposal until
+- [X] T-R03G2502-030 (lead) Reconcile the text with the installed code: contracts/solver.md ("a proposal until
   installed" → as installed in the solver commit; every public and internal declaration, the `GeodeLocksmithModelRow`
   line format and every fixture, suite and test name as installed, with line numbers; the agent labels as executed;
   the suites' test counts as logged), data-model.md, plan.md (file table and agent labels, "proposed" wording, the
@@ -728,7 +728,7 @@ no owner step either.
   (R03-G23-02 R14: the pin's doc comment states the rule); amendments recorded in this file under "Reconcile
   amendments". Expected: exit 0. Check: only after a source change the next free `build-rN`, `documented-decls-rN` and
   `documented-api-rN` (argvs as T-019, T-021) and `host-core-rN` (argv as T-023); the next free `docs-rN` (argv as
-  T-029). Refs: spec §Lessons; FR-R03G2502-013.
+  T-029). Refs: spec §Lessons; FR-R03G2502-013. — Verified 2026-12-26: contracts/solver.md, data-model.md, plan.md, research.md and quickstart.md reconciled as installed (agent draft checked; research §Tuning corrected: the witness digest is printed, not asserted); Reconcile amendments R1-R6 appended; the pin doc comment at GeodeLocksmithReplayTests.swift:232-234 rewritten to the rule in three lines (pin stays at :235); build-r1, documented-decls-r1 (131/0), documented-api-r1, host-core-r4 (120 tests in 8 suites, 7.0 s) and docs-r1 exit 0
 
 ## Phase 11: CI read
 
@@ -946,3 +946,27 @@ counts) and the totals of data-model §Model levels (18 solvable, 8 unsolvable, 
 `:296`; `R03-G23-02.ci-mirror-a` 379.666 s with Geode Locksmith 1.813 s (70 tests in 5 suites) and Snowflake Foundry
 10.307 s (71 tests in 5 suites); every FR and SC traced to at least one task; no task carries `[device]` or `[owner]`;
 the constitution check (I … XIII) unchanged; no line over 120 characters but table rows and the kept argv line.
+
+## Reconcile amendments (2026-12-26)
+
+- R1 contracts/solver.md "as installed" in the solver commit `3451c631e`: every public and internal declaration with
+  file:line and its installed first doc-comment paragraph; `GeodeLocksmithModelRow` (`:21`, `init?(line:)` `:58`), the
+  private `tableText` (`:250 … 293`), `breadthFirst` nil when exhausted, unfinished or refused; the 30 solver, 16
+  replay and 4 probe test names with their `@Test` lines; `ReplayLevels` and the suites' helpers; agents B, C, D as
+  executed (D not split; the lead wrote the pin); counts as logged (120 tests in 8 suites in all five target logs);
+  the pin `ac62c557…` at `GeodeLocksmithReplayTests.swift:235`.
+- R2 data-model.md: locations of every entity and fixture; pin held; the 26 `table` lines and 16 fingerprints
+  compared with the code by script (equal).
+- R3 plan.md: file table with line counts and agent labels as executed; "proposed" wording replaced; cannot-fire rows
+  with the installed test and its line; every run-check row with its reading as run (19, 24 … 26 not run yet);
+  `api` 6516 (R03-G18-04's foreign `64eb91fc1` moved it to 6519 afterwards); §Implementation decisions as measured.
+- R4 research.md: the T-019 install under §1; S1 … S16 as installed or run; §Tuning: the witness digest `26fc2c3c…`
+  is printed (`:623`), not asserted; simulator per-suite times, run-check wall times, `documented-api` 30 names.
+  Slip recorded: T-001's `baseline` ran as `baseline-committed` after the install, and `documented-decls-before` on a
+  `git archive` export of HEAD; both against a tree without the drafts, exit 0.
+- R5 quickstart.md: readings as run; `ci-read`, `ci-mirror-a`, `pin-set`, `catalog` marked not run yet;
+  R03-G24-02's `ci-mirror-a` (344.1 s, Geode Locksmith bundle 8.1 s) noted.
+- R6 source: the `pinnedReplayDigest` doc comment (`GeodeLocksmithReplayTests.swift:232 … 234`) described the time
+  before the pin; rewritten to the rule as it now stands in three lines, so the pin stays at `:235` (checks: the next
+  free `build-rN`, `documented-decls-rN`, `documented-api-rN`, `host-core-rN`, `docs-rN`). R03-G25-01's "RECORD
+  until" comments are out of this gate's scope (`g2501-unchanged`).

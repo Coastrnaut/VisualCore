@@ -12,14 +12,16 @@ Canonical overrides: experience R03-G25 (`r03-g25.geode-locksmith`) inside the s
 premium tier through the shared purchase controller; no install, launch or test on a physical device before
 ImplementationLock-100; ids FR-R03G2502-###, SC-R03G2502-### and T-R03G2502-###.
 
-Everything named below as a new file, type, member, test or check value is a proposal until installed. The committed
-inputs are listed in research.md §0, each with its file and line. As at R03-G24-02, the two proposed Core files were
-compiled at plan time in a scratch copy (research §1: build complete, 131 documented declarations, the committed 70
-tests green, every model row of the 26 levels reproduced; scratch, not evidence); T-R03G2502-002 at implement repeats
-the compile with the test-side fixture API before any agent drafts. Expected values come from the independent g2502
-model (`.autonomy/private/lead-scripts/g2502`; `python3 .autonomy/private/lead-scripts/g2502/run_all.py` from the
-repository root; prediction digest `b0d6decd3e61d1a9d802a8cf98908a24b905df0e15119df0fb929714c430ec6e`, re-run twice
-for this plan on 2026-12-26: equal; "pins 29 reproduced 29").
+As installed (reconciled 2026-12-26, T-R03G2502-030): the five files of §Project Structure were added by the solver
+commit `3451c631e` with every name below unchanged; the run-check rows carry their readings as run, and §Implementation
+decisions as measured records what the install and the runs settled. The committed inputs are listed in research.md §0,
+each with its file and line. As at R03-G24-02, the two Core files were compiled at plan time in a scratch copy (research
+§1: build complete, 131 documented declarations, the committed 70 tests green, every model row of the 26 levels
+reproduced; scratch, not evidence); T-R03G2502-002 at implement repeated the compile with the test-side fixture API
+before any agent drafted. Expected values come from the independent g2502 model (`.autonomy/private/lead-scripts/g2502`;
+`python3 .autonomy/private/lead-scripts/g2502/run_all.py` from the repository root; prediction digest
+`b0d6decd3e61d1a9d802a8cf98908a24b905df0e15119df0fb929714c430ec6e`, re-run twice for this plan on 2026-12-26: equal;
+"pins 29 reproduced 29").
 
 ## Summary
 
@@ -82,7 +84,8 @@ fixed-level work), the 12 seeded levels 1,812 together, the 26 model levels 6,42
 16, not evidence): fx-small 5 ms, deep 10 ms, worst 949 ms; the full-vector and prefix sweep over 79,806 vectors and
 15,968 prefixes 5.95 s; the reach walk 2.69 s; `PuzzleValidator.certify` on the nine levels 7 ms … 1,143 ms (wide).
 Measured again at implement only: `PROBE fx-small-ms`, `PROBE deep-ms`, `PROBE worst-ms`. Each test class under 30 s
-locally (printed, not asserted); expected 5 … 15 s for the slowest new suite beside the others.
+locally (printed, not asserted); expected 5 … 15 s for the slowest new suite beside the others. As measured:
+§Implementation decisions as measured.
 
 **Constraints**: integers only; no clock (except the printed times of the probe suite, in tests), no random source, no
 floating point; the solver is a pure function of level, start and budget; no R03-G25-01 file or pin changes; no
@@ -209,10 +212,11 @@ No new product, target or edge (`Package.swift:100`, `:109 … 117`); no `Packag
 
 - No context lifecycle: no GL, no EGL, no render host, no GLSL change. The solver and the checkers run synchronously on
   the caller's thread and hold no state between calls; no actor, no main-actor isolation, no thread affinity. Swift
-  Testing runs the new suites in parallel with R03-G25-01's; the worst level (3,145 nodes, 949 ms in the plan-time
-  debug copy under load) needs no own suite and no lazy static. The probe suite lives in the `GeodeLocksmithCoreTests`
-  target, so every run filtered by that target or by `GeodeLocksmith` (`host-core` ×3, `core-27`, `core-26`,
-  `ci-mirror-a`) runs it too.
+  Testing runs the new suites in parallel with R03-G25-01's; the worst level (3,145 nodes, 949 ms in the plan-time debug
+  copy under load; as measured `PROBE worst-ms` 183 alone, 651 … 1,404 inside the host target runs and 740 / 748 on the
+  simulators) needs no own suite and no lazy static. The probe suite lives in the `GeodeLocksmithCoreTests` target, so
+  every run filtered by that target or by `GeodeLocksmith` (`host-core` ×3, `core-27`, `core-26`, `ci-mirror-a`) runs it
+  too.
 - CPU/renderer isolation: the solver reads the level's integers and the geode's exact judgements only, never render
   state, camera, colour, dispersion or interpolation. The scene gates (R03-G25-04 … 05) portray the geode; they
   cannot change a verdict.
@@ -226,10 +230,10 @@ research S1 (context, decision, consequences, alternatives).
 ## Public API (contract)
 
 See [contracts/solver.md](contracts/solver.md); data in [data-model.md](data-model.md); decisions in
-[research.md](research.md). Declarations: 31 public first lines, of which 29 are new normalized lines
-(`public var reasonCode: String` and `public static let maxBudget: Int` already exist in the module,
-`GeodeLocksmithLevel.swift:85`, `:180`), so `documented-decls` goes from 102 to 131 with 0 undocumented (model
-`api.py`; plan-time scratch compile: 131).
+[research.md](research.md). Declarations: 31 public first lines, of which 29 are new normalized lines (`public var
+reasonCode: String` and `public static let maxBudget: Int` already exist in the module, `GeodeLocksmithLevel.swift:85`,
+`:180`), so `documented-decls` goes from 102 to 131 with 0 undocumented (model `api.py`; plan-time scratch compile: 131;
+as run, `documented-decls` 131 with 0 undocumented).
 
 ## Project Structure
 
@@ -247,16 +251,23 @@ specs/r03-g25-02-deterministic-solver-proof-and-repl/
 └── tasks.md             # Phase 2 output (/speckit-tasks; not created by /speckit-plan)
 ```
 
-### Source Code (repository root; proposed)
+### Source Code (repository root; as installed)
 
 ```text
-Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift                new (agent B)
-Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift                new (agent D)
-Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverTests.swift      new, 30 tests (agent C)
-Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift      new, 16 tests (agent D)
-Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverProbeTests.swift new, 4 tests (agent D)
-README.md, docs/automatedtesting.md                                                       lead
+Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift          new, 283 lines (agent B)
+Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift          new, 137 lines (agent D)
+Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverTests.swift
+    new, 1,439 lines, 30 tests (agent C)
+Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift
+    new, 1,020 lines, 16 tests (agent D; pin line by the lead)
+Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverProbeTests.swift
+    new, 129 lines, 4 tests (agent D)
+README.md, docs/automatedtesting.md                                                 lead
 ```
+
+All five game files were added by the solver commit `3451c631e` and have not changed since; the README row and the
+testing-doc entry came with `0623c97de`, whose README hunk also swept in another gate's uncommitted lines, taken back
+out by `3cfdd31b1` (only the R03-G25 row change stayed).
 
 **Structure Decision**: the solver lives in the existing `GeodeLocksmithCore` module and its test target (existing
 target paths `GeodeLocksmith/Core` and `GeodeLocksmith/CoreTests`, `Package.swift:112`, `:117`; `Package.swift`
@@ -274,22 +285,23 @@ unchanged). R03-G25-01's ten files and 29 pins are untouched. The tests reuse `G
 | C (solver tests) | `GeodeLocksmithSolverTests.swift` | `GeodeLocksmithModelRow`, `GeodeLocksmithSolverFixtures` (data-only and seeded levels, the 26-row table, plain count, the breadth-first oracle, node bound and whole tree); the 30 tests of contract §Tests |
 | D (replay, replay tests, probe) | `GeodeLocksmithReplay.swift`, `GeodeLocksmithReplayTests.swift`, `GeodeLocksmithSolverProbeTests.swift` | digest, actions, witness and certificate checkers, R03-F07 parts; `GeodeLocksmithReplayScript`, the non-failing pin helper `replayDigestIsPinned` and `pinnedReplayDigest` (written in by the lead), tampered certificates and witnesses, `PuzzleValidator` agreement, contrast commits; the non-failing probe suite, sole owner of the eight `PROBE` lines |
 
-One writer per file; three of at most ten agents (the letters follow R03-G24-02's; A, a lift agent, is not used; D's
-three files may go to D1 … D3 with the same frozen list). Agents draft in scratch copies and never build, run `swift
-test`, commit or push; C writes against B's contract, D against B's contract, C's fixture API and its own replay file
-(contracts/solver.md §Tests). The lead hands every agent the same frozen name list: every declaration with labels,
-`throws(…)`, optionality and return type; the fixture API; `pinnedReplayDigest`; `GeodeLocksmithReplayScript`; the
-text bans of `no-private-search` and `no-judgement-memo` (the solver and replay files never contain `head += 1`,
-`prefix.append(0)`, `ProductSearch.run`, `CheapestSolution(` or `BlockJudgementMemo`, not even in a comment); and the
-committed call forms of `GeodeLocksmithTestFixtures.swift` as contracts/solver.md §Committed test fixtures writes
-them out (`checkPin` :30, which records an Issue on "RECORD" at :34 and is never used for the new pin; the throwing
-`static func` levels of `enum GeodeLocksmithFixtures` :40, each `throws(GeodeLocksmithError) -> GeodeLocksmithLevel`;
+One writer per file; three of at most ten agents (the letters follow R03-G24-02's; A, a lift agent, is not used). As
+executed: B, C and D drafted against the T-002 compiled contract; D's three files stayed with one agent (no D1 … D3
+split); the lead wrote the pin line. Agents draft in scratch copies and never build, run `swift test`, commit or push; C
+writes against B's contract, D against B's contract, C's fixture API and its own replay file (contracts/solver.md
+§Tests). The lead hands every agent the same frozen name list: every declaration with labels, `throws(…)`, optionality
+and return type; the fixture API; `pinnedReplayDigest`; `GeodeLocksmithReplayScript`; the text bans of
+`no-private-search` and `no-judgement-memo` (the solver and replay files never contain `head += 1`, `prefix.append(0)`,
+`ProductSearch.run`, `CheapestSolution(` or `BlockJudgementMemo`, not even in a comment); and the committed call forms
+of `GeodeLocksmithTestFixtures.swift` as contracts/solver.md §Committed test fixtures writes them out (`checkPin` :30,
+which records an Issue on "RECORD" at :34 and is never used for the new pin; the throwing `static func` levels of `enum
+GeodeLocksmithFixtures` :40, each `throws(GeodeLocksmithError) -> GeodeLocksmithLevel`;
 `level(_:rings:crystals:start:locked:target:budget:certified:)` :70; `variant(_:target:start:)` :165; `allStates(_:)`
 :179; `state(_:)` :211; `cells(_:)` :57; `columns(_:)` :46; `struct GeodeLocksmithLCG` :224 with `init(seed: UInt64 =
 1)` :229 and `mutating func next(below bound: Int) -> Int` :234; `enum GeodeLocksmithPlain` :244 with `judgeText(_:_:)
--> String` :324, `key(_:_:)` :309 and `placed(_:_:ring:)` :283). The lead compares every cross-agent reference with
-the list before `build`, retests every agent result before a task is ticked (an agent's report is not evidence) and
-scans agent files for e-mail-like strings, absolute paths and UUID-like strings before committing.
+-> String` :324, `key(_:_:)` :309 and `placed(_:_:ring:)` :283). The lead compares every cross-agent reference with the
+list before `build`, retests every agent result before a task is ticked (an agent's report is not evidence) and scans
+agent files for e-mail-like strings, absolute paths and UUID-like strings before committing.
 
 ### Install and ordering
 
@@ -335,19 +347,19 @@ No VisualCore change, so no lift window. One install of the five game files:
 
 ### Reasons that cannot fire (each recorded with its argument and asserted; spec §Impossible states)
 
-| # | Case | Argument | Assertion (proposed test; agent) |
+| # | Case | Argument | Assertion (installed test with its `@Test` line; agent) |
 |---|---|---|---|
-| 1 | a refusal of the shared search other than its budget (`domain`, `variables`, `keepLimit`), or a nil `CheapestDialSearch` outcome | sizes are 6, 2R + 1 and 6, at most 5 ≤ 64 variables, keep limit 65,536 ≥ 0, `wraps` has one entry per size, and the vector read from a board lies inside every domain (`CheapestDialSearch.swift:70`, `RingTurns.swift:173 … 177`) | `sharedSearchNeverRefusesBeyondTheBudget`: the 26 model levels; the raw outcome of `searched` non-nil after a guard pass; `best` non-nil exactly when the solution count is above 0 (C) |
-| 2 | solutions that exist but cannot be reached (a `stranded` case) | the state graph is a product of 6-cycles and a path of 2R + 1 offsets, connected | `everyStateIsReachable`: a `PuzzleShortestPath` walk with no goal ends `exhausted(6 · (2R + 1) · 6^free)` on every level, 79,806 states in all (C) |
-| 3 | a nil certificate | at most 9,072 entries < 65,536 (`certificateLimit`) | `certificatesAreAlwaysKept`: every finished search of the 26 keeps its certificate; 6³ · 6 · 7 < `certificateLimit` from public constants (C) |
-| 4 | `undecided` at the default budget | work ≤ 10,885 < 20,000 | `defaultBudgetDecidesEveryLevel`: the bound computed in a loop from `maxRings`, `turnCount` and `normalCount`; no budget equals 20,000 on fx-small (work 145); worst 3,145 (C) |
-| 5 | `trivial` from a level's own start | the loader refuses a solving start (`startSolved`, `GeodeLocksmithLevel.swift:243 … 247`) | `levelStartsAreNeverTrivial`: the 26 (C) |
-| 6 | a kept target that `physicalJudge` does not solve | `firstViolation` is exact on full vectors (`GeodeLocksmithGeode.swift:32 … 34`, `:226 … 229`); if it failed the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically`: 18 solvable levels; with `fullVectorJudgementAgreesWithThePhysicalJudge` over 79,806 vectors (C) |
-| 7 | a contrast reason `solved` or `impossible` | `PuzzleContrast` takes only non-nil reasons and `physicalJudge` never says `impossible` (`:142 … 150`) | `contrastCommitGivesTheContrastReason`: each of the 18 contrasts has the reason `physicalJudge` gives its state, never `solved` or `impossible`; the 11 contrast commits (D) |
-| 8 | a witness edit of a locked ring, a step other than ±1, or an offset past −R or R | locked rings are not variables; the shared steps are ±1 and a line moves monotonically from start to target, both inside −R … R (`RingTurns.swift:197 … 201`) | `witnessesAreLegalEditsAndReplay`: every edit among `moves` of the state it is applied to (C) |
-| 9 | `ringID` nil in `actions(for:in:)` | every ring edit names a free ring 0 … R − 1 (`GeodeLocksmithGeode.swift:247 … 250`) | `everyWitnessListsItsActionsAndVerifies`: n + 1 actions per witness (D) |
-| 10 | the no-violation branch of `violations` for a prefix longer than the variables or a value outside its domain (`:406 … 409`) | the shared search builds only prefixes of at most 5 entries inside their domains | `certificateEntriesStayInsideTheDomains`: every kept entry; every dead end carries constraint 0 or 1 (C) |
-| 11 | a witness longer than the breadth-first distance | the cost rows are the per-coordinate distances of the product graph, whose sum is the breadth-first distance | `witnessEditsEqualTheBreadthFirstDistance`: 18 solvable levels (C) |
+| 1 | a refusal of the shared search other than its budget (`domain`, `variables`, `keepLimit`), or a nil `CheapestDialSearch` outcome | sizes are 6, 2R + 1 and 6, at most 5 ≤ 64 variables, keep limit 65,536 ≥ 0, `wraps` has one entry per size, and the vector read from a board lies inside every domain (`CheapestDialSearch.swift:70`, `RingTurns.swift:173 … 177`) | `sharedSearchNeverRefusesBeyondTheBudget` (`GeodeLocksmithSolverTests.swift:1093`): the 26 model levels; the raw outcome of `searched` non-nil after a guard pass; `best` non-nil exactly when the solution count is above 0 (C) |
+| 2 | solutions that exist but cannot be reached (a `stranded` case) | the state graph is a product of 6-cycles and a path of 2R + 1 offsets, connected | `everyStateIsReachable` (`:1134`): a `PuzzleShortestPath` walk with no goal ends `exhausted(6 · (2R + 1) · 6^free)` on every level, 79,806 states in all (C) |
+| 3 | a nil certificate | at most 9,072 entries < 65,536 (`certificateLimit`) | `certificatesAreAlwaysKept` (`:1353`): every finished search of the 26 keeps its certificate; 6³ · 6 · 7 < `certificateLimit` from public constants (C) |
+| 4 | `undecided` at the default budget | work ≤ 10,885 < 20,000 | `defaultBudgetDecidesEveryLevel` (`:879`): the bound computed in a loop from `maxRings`, `turnCount` and `normalCount`; no budget equals 20,000 on fx-small (work 145); worst 3,145 (C) |
+| 5 | `trivial` from a level's own start | the loader refuses a solving start (`startSolved`, `GeodeLocksmithLevel.swift:243 … 247`) | `levelStartsAreNeverTrivial` (`:1111`): the 26 (C) |
+| 6 | a kept target that `physicalJudge` does not solve | `firstViolation` is exact on full vectors (`GeodeLocksmithGeode.swift:32 … 34`, `:226 … 229`); if it failed the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically` (`:1119`): 18 solvable levels; with `fullVectorJudgementAgreesWithThePhysicalJudge` (`:1035`) over 79,806 vectors (C) |
+| 7 | a contrast reason `solved` or `impossible` | `PuzzleContrast` takes only non-nil reasons and `physicalJudge` never says `impossible` (`:142 … 150`) | `contrastCommitGivesTheContrastReason` (`GeodeLocksmithReplayTests.swift:539`): each of the 18 contrasts has the reason `physicalJudge` gives its state, never `solved` or `impossible`; the 11 contrast commits (D) |
+| 8 | a witness edit of a locked ring, a step other than ±1, or an offset past −R or R | locked rings are not variables; the shared steps are ±1 and a line moves monotonically from start to target, both inside −R … R (`RingTurns.swift:197 … 201`) | `witnessesAreLegalEditsAndReplay` (`GeodeLocksmithSolverTests.swift:699`): every edit among `moves` of the state it is applied to (C) |
+| 9 | `ringID` nil in `actions(for:in:)` | every ring edit names a free ring 0 … R − 1 (`GeodeLocksmithGeode.swift:247 … 250`) | `everyWitnessListsItsActionsAndVerifies` (`GeodeLocksmithReplayTests.swift:643`): n + 1 actions per witness (D) |
+| 10 | the no-violation branch of `violations` for a prefix longer than the variables or a value outside its domain (`:406 … 409`) | the shared search builds only prefixes of at most 5 entries inside their domains | `certificateEntriesStayInsideTheDomains` (`GeodeLocksmithSolverTests.swift:1374`): every kept entry; every dead end carries constraint 0 or 1 (C) |
+| 11 | a witness longer than the breadth-first distance | the cost rows are the per-coordinate distances of the product graph, whose sum is the breadth-first distance | `witnessEditsEqualTheBreadthFirstDistance` (`:675`): 18 solvable levels (C) |
 
 ## Compile and test plan
 
@@ -359,32 +371,32 @@ scripts/migration_ledger.py run-check --gate R03-G25-02 --name <name> [--timeout
 
 | # | Check name | run-check `--timeout` | Command (argv) | Notes |
 |---|---|---|---|---|
-| 1 | `baseline` | 600 (default) | `git diff --exit-code --stat a59f998c5 -- Packages/ExperiencesRound03/GeodeLocksmith` | before any edit: the module's working tree equals its last commit (empty on 2026-12-26) |
-| 2 | `baseline-head` | 600 (default) | `git diff --exit-code --stat 4012a4f6b HEAD -- Packages/ExperiencesRound03/GeodeLocksmith Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Sources/VisualCoreMath` | inputs unchanged since the clarify commit (empty on 2026-12-26 at `561d3e0fe`) |
-| 3 | `documented-decls-before` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update` | `public declarations: 102; undocumented: 0` (read for this plan without `--update`, 2026-12-26) |
-| 4 | `build` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install: the whole round-three package with the five Geode Locksmith files |
-| 5 | `g2501-unchanged` | 600 (default) | `git diff --exit-code --stat a59f998c5 -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift` | R03-G25-01's 10 files byte-identical (last changed in `a59f998c5`) |
-| 6 | `no-private-search` | 600 (default) | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -e 'CheapestSolution(' -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift` | exit 0 and both files listed: no own queue, odometer, search call or keeper (FR-R03G2502-001); the texts are absent from comments too |
-| 7 | `no-judgement-memo` | 600 (default) | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift` | exit 0 and the file listed (FR-R03G2502-002) |
-| 8 | `documented-decls` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update` | `public declarations: 131; undocumented: 0` (102 + 29; the plan-time scratch compile printed 131) |
-| 9 | `documented-api` | 600 (default) | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` | game sources and tests; the plan-time copy read 28 VisualCore names (21 committed), all documented |
-| 10 | `type-check-scan` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Geode Locksmith file (the plan-time copy printed one, in `VisualCoreMath/Matrix.swift:125`, not this gate's) |
-| 11 | `host-core` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` | first RECORD run: prints `RECORD replay-digest <hex>` (non-failing helper) and the probe's eight lines, exit 0 |
-| 12 | `host-core-r2` | 600 (default) | same as row 11 | second RECORD run; the digest is pinned only if every line matching `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` in both logs agrees |
-| 13 | `host-core-r3` | 600 (default) | same as row 11 | after the pin: every test passes, comparing the digest; the eleven cannot-fire assertions pass |
-| 14 | `probe` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSolverProbeTests` | the eight `PROBE` lines of FR-R03G2502-010, each present exactly once |
-| 15 | `api` | 600 (default) | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6516" (read at `561d3e0fe`, 2026-12-26); the tick names any later foreign commit that moved the count |
-| 16 | `vc-unchanged` | 600 (default) | `git diff --exit-code --stat f5bdd1908 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | from the specify commit; scoped as at R03-G24-02 so another gate's VisualCoreScenes or rendering change does not fail it (FR-R03G2502-013) |
-| 17 | `core-27` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-27` | parallel pair with 18; pinned digest; the gate's interface evidence runtime |
-| 18 | `core-26` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26` | parallel pair with 17 |
-| 19 | `ci-mirror-a` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read from `ci.yml` at run time (`:296`, 8 names on 2026-12-26) and copied as one argument; once, alone, on the final tree (clarify Q17); within 540 s; a warning above 432 s; above 459 s the R03-G17-04 rule (§CI group timing) |
-| 20 | `script-tests-a` | 900 | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate) |
-| 21 | `script-tests-b` | 900 | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | alone |
-| 22 | `script-tests-c` | 900 | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | alone |
-| 23 | `docs` | 600 (default) | `python3 scripts/validate_docs.py` | README, testing doc |
-| 24 | `ci-read` | 600 (default) | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
-| 25 | `pin-set` | 600 (default) | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift` | once, at the close after converge, before `catalog`; exit 0 and the file listed once no "RECORD" pin is left |
-| 26 | `catalog` | 600 (default) | `python3 scripts/build_catalog.py --check` | last, after any `planning_index.py build` |
+| 1 | `baseline` | 600 (default) | `git diff --exit-code --stat a59f998c5 -- Packages/ExperiencesRound03/GeodeLocksmith` | before any edit: the module's working tree equals its last commit (empty on 2026-12-26); as run under the name `baseline-committed` after the install (the T-001 slip): `git diff --exit-code --stat a59f998c5 HEAD -- Packages/ExperiencesRound03/GeodeLocksmith` on the committed tree, which held none of the drafts, exit 0, empty stat; the working-tree form above was not run |
+| 2 | `baseline-head` | 600 (default) | `git diff --exit-code --stat 4012a4f6b HEAD -- Packages/ExperiencesRound03/GeodeLocksmith Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Sources/VisualCoreMath` | inputs unchanged since the clarify commit (empty on 2026-12-26 at `561d3e0fe`); as run (after the install, the same slip) exit 0, empty stat |
+| 3 | `documented-decls-before` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update` | `public declarations: 102; undocumented: 0` (read for this plan without `--update`, 2026-12-26); as run after the install on a `git archive` export of HEAD (`--root .build/r03g2502-head`, baseline `.build/r03g2502-gl-api-before.txt`): exit 0, "public declarations: 102; undocumented: 0" |
+| 4 | `build` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install: the whole round-three package with the five Geode Locksmith files; as run exit 0 in 26.5 s, "Build complete! (24.24 sec)", no warning, no compile fix |
+| 5 | `g2501-unchanged` | 600 (default) | `git diff --exit-code --stat a59f998c5 -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift` | R03-G25-01's 10 files byte-identical (last changed in `a59f998c5`); as run exit 0, empty stat |
+| 6 | `no-private-search` | 600 (default) | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -e 'CheapestSolution(' -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift` | exit 0 and both files listed: no own queue, odometer, search call or keeper (FR-R03G2502-001); the texts are absent from comments too; as run exit 0 listing both files |
+| 7 | `no-judgement-memo` | 600 (default) | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift` | exit 0 and the file listed (FR-R03G2502-002); as run exit 0, the solver file listed |
+| 8 | `documented-decls` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update` | `public declarations: 131; undocumented: 0` (102 + 29; the plan-time scratch compile printed 131); as run exit 0 with 131 and 0 |
+| 9 | `documented-api` | 600 (default) | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` | game sources and tests; the plan-time copy read 28 VisualCore names (21 committed), all documented; as run PASS, "public VisualCore names: 1135; used by Packages/ExperiencesRound03/GeodeLocksmith: 30; documented: 30" (the plan copy's 28 plus `FingerprintChain` and `ShortestPathOutcome`, both from the tests) |
+| 10 | `type-check-scan` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Geode Locksmith file (the plan-time copy printed one, in `VisualCoreMath/Matrix.swift:125`, not this gate's); as run exit 0, "Build complete! (21.55 sec)", no warning at all |
+| 11 | `host-core` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` | first RECORD run: prints `RECORD replay-digest <hex>` (non-failing helper) and the probe's eight lines, exit 0; as run exit 0 in 40.6 s, "Test run with 120 tests in 8 suites passed after 19.915 seconds", `RECORD replay-digest` and `PROBE replay-digest` `ac62c557…0a3e` |
+| 12 | `host-core-r2` | 600 (default) | same as row 11 | second RECORD run; the digest is pinned only if every line matching `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` in both logs agrees; as run exit 0 in 26.7 s, 120 tests in 8 suites (14.039 s), the same `ac62c557…0a3e` in all four lines of the two logs, so the lead pinned it |
+| 13 | `host-core-r3` | 600 (default) | same as row 11 | after the pin: every test passes, comparing the digest; the eleven cannot-fire assertions pass; as run exit 0 in 18.8 s, 120 tests in 8 suites (7.493 s) with the pin; each of the eleven cannot-fire tests "passed" once |
+| 14 | `probe` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSolverProbeTests` | the eight `PROBE` lines of FR-R03G2502-010, each present exactly once; as run exit 0 in 9.2 s, "Test run with 4 tests in 1 suite passed after 0.183 seconds", each line once (`deep-work 211`, `worst-work 3145`), `PROBE replay-digest` equal to the pin |
+| 15 | `api` | 600 (default) | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6516" (read at `561d3e0fe`, 2026-12-26); the tick names any later foreign commit that moved the count; as run exit 0, "public declarations: 6516; undocumented: 0", PASS; R03-G18-04's lift `64eb91fc1` (VisualCoreScenes, +3 to 6519) landed after this run, not this gate's |
+| 16 | `vc-unchanged` | 600 (default) | `git diff --exit-code --stat f5bdd1908 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | from the specify commit; scoped as at R03-G24-02 so another gate's VisualCoreScenes or rendering change does not fail it (FR-R03G2502-013); as run exit 0, empty stat |
+| 17 | `core-27` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-27` | parallel pair with 18; pinned digest; the gate's interface evidence runtime; as run on `61139930d`'s tree exit 0 in 22.0 s, "Test run with 120 tests in 8 suites passed after 7.151 seconds", `** TEST SUCCEEDED **` |
+| 18 | `core-26` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26` | parallel pair with 17; as run exit 0 in 21.7 s, 120 tests in 8 suites (7.503 s), `** TEST SUCCEEDED **` |
+| 19 | `ci-mirror-a` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read from `ci.yml` at run time (`:296`, 8 names on 2026-12-26) and copied as one argument; once, alone, on the final tree (clarify Q17); within 540 s; a warning above 432 s; above 459 s the R03-G17-04 rule (§CI group timing); not run yet (T-033, after converge) |
+| 20 | `script-tests-a` | 900 | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate); as run exit 0 in 45.0 s, "Ran 557 tests" OK |
+| 21 | `script-tests-b` | 900 | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | alone; as run exit 0 in 22.7 s, "Ran 508 tests" OK |
+| 22 | `script-tests-c` | 900 | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | alone; as run exit 0 in 340.6 s, "Ran 356 tests" OK |
+| 23 | `docs` | 600 (default) | `python3 scripts/validate_docs.py` | README, testing doc; as run exit 0, "PASS: 620 feature dossiers checked, 0 problems" |
+| 24 | `ci-read` | 600 (default) | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate; not run yet |
+| 25 | `pin-set` | 600 (default) | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift` | once, at the close after converge, before `catalog`; exit 0 and the file listed once no "RECORD" pin is left; not run yet (the pin holds the digest since `3451c631e`) |
+| 26 | `catalog` | 600 (default) | `python3 scripts/build_catalog.py --check` | last, after any `planning_index.py build`; not run yet |
 
 As argument lists (the run-check's `argv` after `--`), for the rows whose quoting matters:
 
@@ -427,44 +439,50 @@ such a suffix except the RECORD runs `host-core-r2` and `host-core-r3`.
 `/usr/bin/grep` (BSD grep), whose exit status is inverted for this use (R03-G21-02 plan §Absence checks).
 
 **The RECORD rule:** `GeodeLocksmithReplayTests.pinnedReplayDigest` starts as "RECORD"; the helper
-`replayDigestIsPinned` prints `RECORD replay-digest <hex>` (and `RECORD replay-digest-model <hex>`) on every run,
-before and after the pin, passes while the pin reads "RECORD" and compares once it holds a digest (analyze A5); never
+`replayDigestIsPinned` prints `RECORD replay-digest <hex>` (and `RECORD replay-digest-model <hex>`) on every run, before
+and after the pin, passes while the pin reads "RECORD" and compares once it holds a digest (analyze A5); never
 `checkPin`, which records an Issue on "RECORD" (`GeodeLocksmithTestFixtures.swift:34`). The `PROBE replay-digest` line
 belongs to the probe suite only (FR-R03G2502-010), so a run of the target prints each `PROBE` line once. After
 `host-core` and `host-core-r2` exit 0 with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the lead
 writes the value in (one line); `host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model predicts
 `ac62c557…` (spec §Model predictions; the plan-time scratch compile printed the same value); a differing Swift value is
-traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently.
+traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently. As run: the
+value was the model's, so nothing was traced; it is pinned at `GeodeLocksmithReplayTests.swift:235`.
 
-**Probe lines, each owned by one suite:** `GeodeLocksmithSolverProbeTests` prints, once per run, `PROBE
-replay-digest <hex>`, `PROBE replay-digest-action15-v2 <hex>`, `PROBE replay-digest-empty <hex>` (test
-`replayDigests`), `PROBE fx-small-ms <n>` (test `fxSmallAtTheDefaultBudget`), `PROBE deep-ms <n>` and `PROBE deep-work
-<n>` (test `deepAtTheDefaultBudget`, model 211), `PROBE worst-ms <n>` and `PROBE worst-work <n>` (test
-`worstAtTheDefaultBudget`, model 3,145). No other suite of the target prints a line starting `PROBE `. There is no
-worst suite and no fallback: the worst search is 3,145 nodes, 949 ms in the plan-time debug copy under load.
+**Probe lines, each owned by one suite:** `GeodeLocksmithSolverProbeTests` prints, once per run, `PROBE replay-digest
+<hex>`, `PROBE replay-digest-action15-v2 <hex>`, `PROBE replay-digest-empty <hex>` (test `replayDigests`), `PROBE
+fx-small-ms <n>` (test `fxSmallAtTheDefaultBudget`), `PROBE deep-ms <n>` and `PROBE deep-work <n>` (test
+`deepAtTheDefaultBudget`, model 211), `PROBE worst-ms <n>` and `PROBE worst-work <n>` (test `worstAtTheDefaultBudget`,
+model 3,145). No other suite of the target prints a line starting `PROBE `. There is no worst suite and no fallback: the
+worst search is 3,145 nodes, 949 ms in the plan-time debug copy under load (as measured: `PROBE worst-ms` 183 alone, 651
+… 1,404 inside the host target runs, 748 and 740 on the simulators; `PROBE worst-work 3145` and `deep-work 211` in every
+log).
 
-**CI group timing (FR-R03G2502-014; research S12):** `GeodeLocksmith` is in group a of `round03-host-tests` (job
-limit 45 minutes, `ci.yml:286`; filter `ci.yml:296`; the join comment `:292 … 294`). Last local mirror:
-`R03-G23-02.ci-mirror-a` 379.7 s of 540 s (8 names), with the Geode Locksmith bundle 1.8 s (70 tests in 5 suites)
-and the Snowflake Foundry bundle 10.3 s (71 tests). The bundles run one after another and the suites of one bundle in
-parallel, so the three new suites add about the time of the slowest: the plan-time copy ran 77 tests in 7 suites
-(the 70 committed and 7 trial tests, the full sweep among them) in 7.2 s, about 5.4 s over the committed 1.8 s. Both
-R03-G24-02 (Snowflake Foundry; its estimate 5 … 15 s) and this feature join group a, so group a is estimated at
-379.7 + (5 … 15) + (5 … 10) ≈ 390 … 405 s with both games' suites (385 … 390 s with this gate's alone), under 432 s
-by at least 27 s and under 459 s by at least 54 s; no game moves. `ci-mirror-a` runs on this gate's final tree; the
-tick names whether R03-G24-02's solver suites are in it, and if they land later, R03-G24-02's own `ci-mirror-a` is
-the run that measures both games (the mirror that runs after whichever gate's suites land last; analyze A8). The
-estimate is re-read against that run. Above 432 s (80 %) the record notes a warning; past 459 s (85 %)
-group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a new group e (R03-G17-04's
-rule), with the conditional run-checks `ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN`; then `ci.yml`
-gets its own hunk with a dated comment naming the seconds (one writer of `ci.yml` at a time). No VisualCore file
-changes, so no SwiftPM cache key moves.
+**CI group timing (FR-R03G2502-014; research S12):** `GeodeLocksmith` is in group a of `round03-host-tests` (job limit
+45 minutes, `ci.yml:286`; filter `ci.yml:296`; the join comment `:292 … 294`). Last local mirror:
+`R03-G23-02.ci-mirror-a` 379.7 s of 540 s (8 names), with the Geode Locksmith bundle 1.8 s (70 tests in 5 suites) and
+the Snowflake Foundry bundle 10.3 s (71 tests). The bundles run one after another and the suites of one bundle in
+parallel, so the three new suites add about the time of the slowest: the plan-time copy ran 77 tests in 7 suites (the 70
+committed and 7 trial tests, the full sweep among them) in 7.2 s, about 5.4 s over the committed 1.8 s. Both R03-G24-02
+(Snowflake Foundry; its estimate 5 … 15 s) and this feature join group a, so group a is estimated at 379.7 + (5 … 15) +
+(5 … 10) ≈ 390 … 405 s with both games' suites (385 … 390 s with this gate's alone), under 432 s by at least 27 s and
+under 459 s by at least 54 s; no game moves. `ci-mirror-a` runs on this gate's final tree; the tick names whether
+R03-G24-02's solver suites are in it, and if they land later, R03-G24-02's own `ci-mirror-a` is the run that measures
+both games (the mirror that runs after whichever gate's suites land last; analyze A8). The estimate is re-read against
+that run. Above 432 s (80 %) the record notes a warning; past 459 s (85 %) group a's heaviest game moves to group d if
+`ci-mirror-d` stays under 432 s, else to a new group e (R03-G17-04's rule), with the conditional run-checks
+`ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN`; then `ci.yml` gets its own hunk with a dated comment
+naming the seconds (one writer of `ci.yml` at a time). No VisualCore file changes, so no SwiftPM cache key moves. As run
+so far: R03-G24-02's `ci-mirror-a` (344.1 s, exit 0) ran after this gate's solver commit, so it measured both games'
+solver suites (the Geode Locksmith bundle "120 tests in 8 suites passed after 8.077 seconds"), below the estimate and
+far under 432 s; this gate's own `ci-mirror-a` still runs once on its final tree (T-033).
 
 **Simulator matrix:** `sim-27.2` (the gate's interface evidence runtime) and `sim-26.5`, through
 `scripts/xcodebuild_package.py` (bounded by `--max-seconds`, default 540), run as a parallel pair after `pgrep -fl
 xcodebuild` shows no run of this repository. No app test, no UI test, no audit (`VC_RUN_AUDITS` unset). Simulators are
 chosen by runtime, never by an identifier from an old log. The result bundles (`r03-g25-02-core-27`,
-`r03-g25-02-core-26`) stay out of git (CLAUDE.md rule 11); a simulator result is never device evidence (rule 9).
+`r03-g25-02-core-26`) stay out of git (CLAUDE.md rule 11); a simulator result is never device evidence (rule 9). As run:
+`core-27` and `core-26` as a parallel pair on `61139930d`'s tree after an empty `pgrep`, no owner step needed.
 
 **XcodeGen:** none. No new target, no app file, no UI test folder, no `project.yml` change; Geode Locksmith is linked
 into the app only at its integration gate X-R03-G25.
@@ -489,6 +507,48 @@ research §Tuning, never re-pinned to the Swift output.
 **Search observation:** the internal `searched(_:start:budget:)` returns the result, the sizes and the raw outcome;
 `solve` forwards to it. Tests read it through `@testable import` for the variable shape (sizes = `domainSizes`, 2 … 5
 entries), the node bound and the cannot-fire rows 1, 3 and 4.
+
+## Implementation decisions as measured
+
+Recorded at the reconcile (2026-12-26, T-R03G2502-030) from the run-check logs and the installed files; research §Tuning
+has the per-run readings.
+
+- **One install, no fix.** The five agent files went in as one install (T-019): they came from one compiled scratch tree
+  with the frozen names, so no cross-agent reference needed a fix; `build` exit 0 with no compile error and no warning,
+  and no first line of the contract changed (`documented-decls` 131, 0 undocumented, as T-002's scratch compile).
+- **Baselines after the install (slip).** T-001 was not run before the install; `baseline-committed`, `baseline-head`
+  and `documented-decls-before` were run afterwards against the committed tree (which held none of the drafts) and on a
+  `git archive` export of HEAD: all exit 0, both diffs empty, 102 declarations with 0 undocumented; T-001's tick records
+  the slip.
+- **Model values held on the first run.** `host-core` passed every assertion of the 30 solver, 16 replay and 4 probe
+  tests (the 26 rows, the 16 fingerprints, the certificates and the 27 replay-script rows unchanged); no test was tuned
+  and no value traced.
+- **The RECORD pair agreed with the model.** `host-core` and `host-core-r2` printed `RECORD replay-digest` and `PROBE
+  replay-digest` `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e`, equal to the model; the lead pinned
+  it (`GeodeLocksmithReplayTests.swift:235`) and `host-core-r3`, `core-27` and `core-26` compared it. The witness,
+  action-15 and empty-list digests printed equal to the model in all five target logs.
+- **No worst suite.** The default budget 20,000 decides every level: `PROBE worst-work 3145` and `deep-work 211` in
+  every log; `worst-ms` 183 alone, 1,404 / 1,183 / 651 inside the host target runs and 748 / 740 on the simulators;
+  `deep-ms` 4 alone, 5 / 20 / 9 and 10 / 12; `fx-small-ms` 2 alone, 3 / 3 / 4 and 5 / 4.
+- **Every class below the 30 s line, so no conditional `host-core-rN` split.** "Passed after" (wall time of a parallel
+  run) on the host (`host-core` / `-r2` / `-r3`): solver 19.9 / 14.0 / 7.5 s, replay 8.5 / 7.1 / 4.6 s, probe 4.2 / 4.2
+  / 2.7 s; on the simulators (`core-27` / `core-26`): solver 7.2 / 7.5 s, replay 4.3 / 5.0 s, probe 2.3 / 2.4 s; the
+  whole target 19.9 / 14.0 / 7.5 s on the host (the first run right after the build, on a shared machine) and 7.2 / 7.5
+  s on the simulators.
+- **Probe ownership held.** Every target log printed each of the eight `PROBE` lines once and the replay helper's two
+  `RECORD` lines once; no other suite printed a `PROBE ` line.
+- **VisualCore use.** `documented-api` counts 30 VisualCore names used by the game sources and tests (the plan-time copy
+  read 28; the two more are `FingerprintChain` and `ShortestPathOutcome`), all documented; `api` stayed at 6516 and
+  `vc-unchanged` is empty, so the reference chunks stay conditional and did not run.
+- **Type-check scan clean.** `type-check-scan` printed no warning at all (the plan-time copy's `Matrix.swift:125`
+  warning did not appear).
+- **Fixture use.** As installed the replay file keeps its own private `ReplayLevels` (`:134`; `model(_:)` `:198` gives
+  one model level by id) and the solver suite a `load` helper (`:528`) for its in-test levels; contracts/solver.md
+  §Tests lists both.
+- **Group a.** R03-G24-02's `ci-mirror-a` (344.1 s) ran after this gate's solver commit and held both games' new suites
+  (§CI group timing); no game moves.
+- **Open at the reconcile.** `ci-mirror-a` (row 19, after converge), `ci-read`, `pin-set` and `catalog` have not run;
+  this gate's own group a reading therefore follows at T-033.
 
 ## Spec amendments (found by this plan; applied to spec.md with the plan commit)
 

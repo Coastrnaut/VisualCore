@@ -5,6 +5,10 @@ All commands from the repository root, each through `python3 scripts/migration_l
 its own call (`run_in_background` when long, never a trailing `&`); no two `swift test` runs of one package overlap;
 nothing in the working tree is edited while one compiles it.
 
+As run (reconciled 2026-12-26, T-R03G2502-030): the readings below are the run-check logs'
+(`.autonomy/logs/migration/R03-G25-02.<name>.log`); sections 1 … 4 and the first two steps of section 5 have run, the
+rest follows at T-031 … T-034.
+
 ## 1. Before any edit
 
 ```bash
@@ -15,11 +19,20 @@ pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'   # no run of this 
 Run-checks `baseline` (empty from `a59f998c5`), `baseline-head` (empty from the clarify commit `4012a4f6b`) and
 `documented-decls-before` (`public declarations: 102; undocumented: 0`).
 
+As run: these were not run before the install (the T-001 slip); `baseline-committed` (`git diff --exit-code --stat
+a59f998c5 HEAD` on the committed tree, which held none of the drafts) and `baseline-head` ran after it, exit 0 with
+empty stats, and `documented-decls-before` on a `git archive` export of HEAD read "public declarations: 102;
+undocumented: 0".
+
 ## 2. Install and build
 
 Copy in the five files (two Core, three CoreTests; plan §Project Structure) after the lead compared every cross-agent
 reference with the frozen list (contracts/solver.md). Then `build`, `g2501-unchanged`, `no-private-search`,
 `no-judgement-memo`, `documented-decls` (131; 0 undocumented), `documented-api`, `type-check-scan`.
+
+As run: `build` 26.5 s, "Build complete! (24.24 sec)", no warning; `g2501-unchanged` empty; `no-private-search` both
+files listed; `no-judgement-memo` the solver file listed; `documented-decls` 131, 0 undocumented; `documented-api` PASS,
+30 VisualCore names used, 30 documented; `type-check-scan` 23.0 s, no warning.
 
 ## 3. The RECORD pair and the pin
 
@@ -32,6 +45,12 @@ Both exit 0 with "120 tests in 8 suites"; each log holds one `RECORD replay-dige
 replay-digest <hex>` line, all four equal (model `ac62c557…`). Then the lead writes the value into
 `GeodeLocksmithReplayTests.pinnedReplayDigest` (one line) and runs `host-core-r3` (the comparison) and `probe`
 (`--filter GeodeLocksmithSolverProbeTests`: the eight `PROBE` lines, each once; `deep-work 211`, `worst-work 3145`).
+
+As run: `host-core` 40.6 s ("120 tests in 8 suites passed after 19.915 seconds") and `host-core-r2` 26.7 s (14.039 s)
+printed `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e` in all four lines, the model's; pinned at
+`GeodeLocksmithReplayTests.swift:235`; `host-core-r3` 18.8 s (7.493 s) passed with the pin; `probe` 9.2 s, "4 tests in 1
+suite passed after 0.183 seconds", each line once (`fx-small-ms 2`, `deep-ms 4`, `deep-work 211`, `worst-ms 183`,
+`worst-work 3145`).
 
 ## 4. Committed tree
 
@@ -46,6 +65,10 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
   --destination sim-26.5 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26
 ```
 
+As run: `api` PASS, "public declarations: 6516; undocumented: 0" (R03-G18-04's lift `64eb91fc1` moved it to 6519
+afterwards, foreign); `vc-unchanged` empty; `core-27` 22.0 s (Swift Testing 7.151 s) and `core-26` 21.7 s (7.503 s),
+both "120 tests in 8 suites" and `** TEST SUCCEEDED **` on `61139930d`'s tree, `worst-ms` 748 / 740.
+
 ## 5. Before converge, then the close (the order of tasks.md; analyze A6)
 
 1. `script-tests-a`, `-b`, `-c` with run-check `--timeout 900`, each alone (T-028).
@@ -57,11 +80,18 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
    R03-G17-04 move rule; its seconds into the documents, checked by the next free `docs-rN` (T-033).
 5. `pin-set` (no "RECORD" pin left), then `catalog` last (T-034).
 
+As run so far: `script-tests-a` 45.0 s ("Ran 557 tests" OK), `-b` 22.7 s (508 OK), `-c` 340.6 s (356 OK); `docs` "PASS:
+620 feature dossiers checked, 0 problems"; T-030 is this reconcile. Not run yet: `ci-read`, `ci-mirror-a`, `pin-set`,
+`catalog`. R03-G24-02's `ci-mirror-a` (344.1 s, exit 0) already ran after this gate's solver commit, with the Geode
+Locksmith bundle at 120 tests in 8 suites in 8.1 s.
+
 README.md is committed through a staged blob built on `HEAD:README.md` (research S16), never `git add README.md`
 while another gate's edit sits in the working tree.
 
 No reference regression: this gate changes no VisualCore file. If it does, `reference-1` and `reference-2` run, each
 alone, with run-check `--timeout 900`; another gate's VisualCore change carries its own reference regression.
+
+As run: no VisualCore file changed; neither chunk ran.
 
 ## 6. Model (expected values)
 

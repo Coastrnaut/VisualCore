@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/GeodeLocksmith",
+    "--baseline",
+    ".build/r03g2502-gl-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update",
+  "elapsed_seconds": 0.027,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:23:02+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.documented-decls-r1.log",
+  "log_sha256": "28b9ab43ebc524ab8f68a154f34eb2c2c37a1d9a288f95e4c7e2feb61f8874f6",
+  "name": "documented-decls-r1",
+  "started": "2026-12-26T12:23:02+00:00",
+  "timed_out": false
+}

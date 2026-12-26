@@ -229,9 +229,9 @@ private enum ReplayLevels {
     typealias Solver = GeodeLocksmithSolver
     typealias Fixtures = GeodeLocksmithSolverFixtures
 
-    /// The pinned digest of ``GeodeLocksmithReplayScript/actions`` on r03-g25-locked (the placeholder pin rule):
-    /// the placeholder word until two agreeing exit-0 host runs print the same digest, which the lead then writes
-    /// here; ``replayDigestIsPinned()`` compares it on every run once it holds a digest.
+    /// The pinned digest of ``GeodeLocksmithReplayScript/actions`` on r03-g25-locked, written after two agreeing
+    /// exit-0 host runs printed it (tasks.md §RECORD rule; equal to the model's `ac62c557…`).
+    /// ``replayDigestIsPinned()`` prints the computed value on every run and compares it with this pin.
     static let pinnedReplayDigest: String = "ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e"
 
     /// The digest of the model (spec §Model predictions), printed beside the computed one, never asserted.

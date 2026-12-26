@@ -134,6 +134,12 @@ a compile-only file calling every committed fixture form of the frozen list once
   a compile-only file calling every committed fixture form once: `timeout 540 swift build --build-tests` "Build
   complete!" (9.49 s), no warning or error; `check_public_api.py --root <copy>` "public declarations: 131;
   undocumented: 0"; no signature of the contract changed. The frozen name list for the briefs is the compiled one.
+- Installed (T-R03G2502-019, 2026-12-26; evidence: the run-check logs): the five agent files, drafted against the T-002
+  compiled contract, went in unchanged in their names and first lines; `build` exit 0 ("Build complete! (24.24 sec)", no
+  warning, no compile fix); `documented-decls` "public declarations: 131; undocumented: 0" as the trial;
+  `documented-api` PASS with 30 VisualCore names (the trial's 28 plus `FingerprintChain` and `ShortestPathOutcome`, both
+  named by the installed tests); `type-check-scan` exit 0 with no warning at all (the trial's `Matrix.swift:125` warning
+  did not appear); the trial suites were never installed, and `host-core` ran the 120 tests of the eight suites.
 
 ## Measurements (scratch, debug, host; load average 13 … 16; not evidence)
 
@@ -175,80 +181,105 @@ The model was not extended for this plan; no printed value changed.
 
 ## Decisions
 
+Each decision is recorded as installed in the solver commit `3451c631e` (reconciled 2026-12-26, T-R03G2502-030);
+`Solver` is `Core/GeodeLocksmithSolver.swift`, `Replay` `Core/GeodeLocksmithReplay.swift`.
+
 - **S1 No lift (Q13; ADR-style record).** Context: the committed rings-and-lines overload
   (`CheapestDialSearch.swift:68`) is exactly the search-and-keep step this game needs; Standing Wave Garden uses it
-  unchanged. Decision: no VisualCore change; the about 30 lines that read a board as a vector, map a step to an edit
-  and turn a `CheapestDialOutcome` into the four results stay typed per game. Consequences: no API baseline line, no
-  lift test, no lift window, no SwiftPM cache-key change on CI, no reference regression. Alternatives: a generic
-  verdict helper in VisualCoreSimulation (rejected: a VisualCore change for a mapping of types).
-- **S2 Search shape (spec Q1, Q2).** Decision: the variables of `domainSizes` (normal 6, offset 2R + 1, free rings
-  6), the vector [normal, offset + R, free turns inside out] read from the origin, `wraps` [true, false, true …],
+  unchanged. Decision: no VisualCore change; the about 30 lines that read a board as a vector, map a step to an edit and
+  turn a `CheapestDialOutcome` into the four results stay typed per game. Consequences: no API baseline line, no lift
+  test, no lift window, no SwiftPM cache-key change on CI, no reference regression. Alternatives: a generic verdict
+  helper in VisualCoreSimulation (rejected: a VisualCore change for a mapping of types). As installed: the mapping is
+  `searched` (`Solver:138 … 191`); `vc-unchanged` exit 0 with an empty stat and `api` "public declarations: 6516".
+- **S2 Search shape (spec Q1, Q2).** Decision: the variables of `domainSizes` (normal 6, offset 2R + 1, free rings 6),
+  the vector [normal, offset + R, free turns inside out] read from the origin, `wraps` [true, false, true …],
   `violated` = `GeodeLocksmithGeode.firstViolation(level, prefix:)` passed straight through, no memo, no visited set.
-  Work = nodes ≤ 1 + 6 + 6 · (2R + 1) + … ≤ 10,885.
+  Work = nodes ≤ 1 + 6 + 6 · (2R + 1) + … ≤ 10,885. As installed: `sizes = GeodeLocksmithGeode.domainSizes(level)`
+  (`Solver:145`), `startValues` (`:196`), `wraps` (`:206`), the closure `{ GeodeLocksmithGeode.firstViolation(level,
+  prefix: prefix) }` (`:151`); `no-judgement-memo` exit 0.
 - **S3 Board rule (spec Q8).** Decision: `GeodeLocksmithPuzzle.isBoard(_:)` in a `public` extension inside the new
   solver file: exactly R turns, each 0 … 5, every locked ring at its stored turn, a normal 0 … 5 and an offset −R … R.
   Cost O(R + locked). The budget is checked before it. Alternative: normalising the state (silently fixes a locked
-  ring); rejected. The geode's internal `isWellFormed` (`:395`) is not used: it ignores locks.
+  ring); rejected. The geode's internal `isWellFormed` (`:395`) is not used: it ignores locks. As installed:
+  `GeodeLocksmithPuzzle.isBoard(_:)` at `Solver:271 … 282` in the extension `:264`; the budget guard `:141`, then the
+  board guard `:143`.
 - **S4 Edits from steps (spec Q3, clarify Q16).** Decision: step (i, ±1) becomes `.turnCut(step:)` (i = 0),
   `.shiftCut(step:)` (i = 1) or `.turnRing(ring: freeRings[i − 2], step:)`; any other index or a delta other than ±1
   gives `undecided(work:)` (cannot fire). The list keeps the shared `RingTurns.steps` order; edits on different
-  coordinates commute, so it is legal as listed and its length equals the breadth-first distance. fx-small: cut+,
-  g1−, g2+, g2+.
-- **S5 Work, budget and results (spec Q4, Q7, clarify Q15).** Decision: `defaultBudget` 20,000, `maxBudget`
-  100,000,000, `certificateLimit` 65,536; results `solved`, `trivial` (bestCost 0), `unsolvable(work:certificate:)`,
+  coordinates commute, so it is legal as listed and its length equals the breadth-first distance. fx-small: cut+, g1−,
+  g2+, g2+. As installed: `move(_:index:step:)` (`Solver:214`) inside the step loop (`:178 … 185`); fx-small's four
+  edits asserted by `fxSmallIsSolvedInFourEdits`.
+- **S5 Work, budget and results (spec Q4, Q7, clarify Q15).** Decision: `defaultBudget` 20,000, `maxBudget` 100,000,000,
+  `certificateLimit` 65,536; results `solved`, `trivial` (bestCost 0), `unsolvable(work:certificate:)`,
   `undecided(work:)`; the target re-judged with `physicalJudge` before return; the contrast and re-judgement are not
-  work. No `stranded` result.
+  work. No `stranded` result. As installed: the constants at `Solver:114`, `:117`, `:119`; the re-judgement at `:171 …
+  175`; `GeodeLocksmithSolverResult` (`:95`) has exactly the four cases.
 - **S6 Contrast (spec Q6).** Decision: `PuzzleContrast.first(GeodeLocksmithPuzzle(level:), from: target)` with the
-  physical judgement when not `solved`; at most 10 judgements; on all 18 solvable model levels the first listed move.
+  physical judgement when not `solved`; at most 10 judgements; on all 18 solvable model levels the first listed move. As
+  installed: `contrast` at `Solver:251 … 260`; `everyContrastEqualsItsRow` passed with 18 contrasts.
 - **S7 Certificate checker (spec Q5).** Decision: domain sizes equal to `domainSizes(level)` first (`.size` before any
-  entry), then `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and, for
-  solutions, `state(level, values:)` non-nil with `firstViolation` nil (exact on full vectors). Never the solver or
-  `judge`.
+  entry), then `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and, for solutions,
+  `state(level, values:)` non-nil with `firstViolation` nil (exact on full vectors). Never the solver or `judge`. As
+  installed: `verifyCertificate` at `Replay:89 … 104`, the size refusal at `:92 … 94`.
 - **S8 Witness checker distance (FR-R03G2502-009).** Decision: `verify` compares `moveCount` with the internal
   `GeodeLocksmithSolver.editDistance(level, from: level.startState, to: target)`: the shared
-  `RingTurns.costRows(from:sizes:wraps:)` of the start vector summed at the target vector, nil when either state is
-  not a board. Context: here an edit moves one step, so `moveCount` differs from `changedEntries` (fx-small: 4 edits
-  over 3 entries), unlike R03-G24-02 where both are one per changed dial. Alternative: a breadth-first walk in the
-  checker (rejected: a search in a checker; the oracle stays in the tests).
+  `RingTurns.costRows(from:sizes:wraps:)` of the start vector summed at the target vector, nil when either state is not
+  a board. Context: here an edit moves one step, so `moveCount` differs from `changedEntries` (fx-small: 4 edits over 3
+  entries), unlike R03-G24-02 where both are one per changed dial. Alternative: a breadth-first walk in the checker
+  (rejected: a search in a checker; the oracle stays in the tests). As installed: `editDistance(_:from:to:)` at
+  `Solver:228 … 246`, called by `verify` (`Replay:67`); `witnessEditsEqualTheBreadthFirstDistance` asserts it equals the
+  witness's edit count on the 18 solvable levels.
 - **S9 Replay, RECORD and probe (spec Q11, FR-R03G2502-010).** Decision: `PuzzleReplay.digest` over a fresh
-  `GeodeLocksmithPlay(level:)`; the 27-action list on `r03-g25-locked`; the pin `static let pinnedReplayDigest:
-  String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and `RECORD
-  replay-digest-model <hex>` on every run, before and after the pin, passes while the pin reads "RECORD" and compares
-  once two agreeing exit-0 host runs have pinned the value (analyze A5); never `checkPin`, which records an Issue
-  (`GeodeLocksmithTestFixtures.swift:34`). The non-failing suite `GeodeLocksmithSolverProbeTests` alone prints the
-  eight `PROBE` lines on every run, each once.
+  `GeodeLocksmithPlay(level:)`; the 27-action list on `r03-g25-locked`; the pin `static let pinnedReplayDigest: String =
+  "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and `RECORD replay-digest-model <hex>`
+  on every run, before and after the pin, passes while the pin reads "RECORD" and compares once two agreeing exit-0 host
+  runs have pinned the value (analyze A5); never `checkPin`, which records an Issue
+  (`GeodeLocksmithTestFixtures.swift:34`). The non-failing suite `GeodeLocksmithSolverProbeTests` alone prints the eight
+  `PROBE` lines on every run, each once. As installed: `digest` at `Replay:22 … 25`; the pin holds
+  `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e` (`GeodeLocksmithReplayTests.swift:235`), written
+  after `host-core` and `host-core-r2` agreed; the helper `replayDigestIsPinned` (`:872`) prints both `RECORD` lines on
+  every run, compares whenever the pin holds a digest and otherwise asserts the placeholder word (`isPlaceholderWord`,
+  `:345`); every target log holds each of the eight `PROBE` lines once.
 - **S10 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
-  the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. `CheapestDialOutcome` is `Sendable`
-  only, not `Equatable` (tuple `steps`), so tests compare it field by field.
-- **S11 Witness actions (spec Q10).** Decision: edit i (0-based) → `.turnCut(step:tick: i + 1)`,
-  `.shiftCut(step:tick: i + 1)` or `.turnRing(ring: ringID, step:, tick: i + 1)`, then `.commit(tick: n + 1)`; a nil
-  id gives `[]`. The play then decides `budgetExhausted` (cx-short) and `impossible` (cx-flag).
-- **S12 Group a (one rule for `ci.yml`; clarify Q17).** Decision: no `ci.yml` edit unless `ci-mirror-a` exceeds
-  459 s (85 % of 540 s); then group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a
-  new group e (R03-G17-04's rule), with its own hunk and a dated comment naming the seconds. Above 432 s only a warning
-  is recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument
-  (8 names at `:296`). Estimate: 379.7 s + the rise of the Geode Locksmith bundle (1.8 s → about 7 … 10 s) + the rise
-  of the Snowflake Foundry bundle (R03-G24-02's estimate, 5 … 15 s) ≈ 390 … 405 s with both games' suites (385 …
-  390 s with this gate's alone); margins at least 27 s to 432 s and 54 s to 459 s; expected outcome: no edit. The
-  mirror that runs after whichever gate's solver suites land last measures both; this gate's tick names whether
-  R03-G24-02's suites were in its tree (analyze A8). Rejected (clarify Q17): a `ci-mirror-a-before` run.
+  the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. `CheapestDialOutcome` is `Sendable` only,
+  not `Equatable` (tuple `steps`), so tests compare it field by field. As installed: `searched` at `Solver:138`; the
+  solver suite reads it through its helper `searched(_:)` (`GeodeLocksmithSolverTests.swift:423`).
+- **S11 Witness actions (spec Q10).** Decision: edit i (0-based) → `.turnCut(step:tick: i + 1)`, `.shiftCut(step:tick:
+  i + 1)` or `.turnRing(ring: ringID, step:, tick: i + 1)`, then `.commit(tick: n + 1)`; a nil id gives `[]`. The play
+  then decides `budgetExhausted` (cx-short) and `impossible` (cx-flag). As installed: `actions(for:in:)` at `Replay:31 …
+  41` through `action` (`:116`).
+- **S12 Group a (one rule for `ci.yml`; clarify Q17).** Decision: no `ci.yml` edit unless `ci-mirror-a` exceeds 459 s
+  (85 % of 540 s); then group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a new group
+  e (R03-G17-04's rule), with its own hunk and a dated comment naming the seconds. Above 432 s only a warning is
+  recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument (8
+  names at `:296`). Estimate: 379.7 s + the rise of the Geode Locksmith bundle (1.8 s → about 7 … 10 s) + the rise of
+  the Snowflake Foundry bundle (R03-G24-02's estimate, 5 … 15 s) ≈ 390 … 405 s with both games' suites (385 … 390 s with
+  this gate's alone); margins at least 27 s to 432 s and 54 s to 459 s; expected outcome: no edit. The mirror that runs
+  after whichever gate's solver suites land last measures both; this gate's tick names whether R03-G24-02's suites were
+  in its tree (analyze A8). Rejected (clarify Q17): a `ci-mirror-a-before` run. As run so far: no `ci.yml` edit;
+  R03-G24-02's `ci-mirror-a` (344.1 s, exit 0) ran after this gate's solver commit, so it measured both games' new
+  suites (the Geode Locksmith bundle 120 tests in 8 suites in 8.1 s), below the estimate; this gate's own `ci-mirror-a`
+  runs after converge (T-033).
 - **S13 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only VisualCoreMath, VisualCoreParameters,
   VisualCoreSimulation and their three test targets with the specify commit `f5bdd1908` (FR-R03G2502-013), as at
   R03-G24-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's commits stage no
-  VisualCore path.
-- **S14 Reference chunks conditional (spec §Lessons).** Decision: `reference-1` and `reference-2` do not run unless
-  this gate changes a VisualCore file (rule 13; the owner's faster-gates ruling of 2026-11-14; R03-G24-02 amendment
-  A1); another gate's VisualCore change (such as R03-G18-04's planned `LatticeLayout` lift in VisualCoreScenes)
-  carries its own reference regression. If this gate does change one, both run, each alone, with run-check
-  `--timeout 900`, and the tick names the file.
+  VisualCore path. As run: `vc-unchanged` exit 0, empty stat.
+- **S14 Reference chunks conditional (spec §Lessons).** Decision: `reference-1` and `reference-2` do not run unless this
+  gate changes a VisualCore file (rule 13; the owner's faster-gates ruling of 2026-11-14; R03-G24-02 amendment A1);
+  another gate's VisualCore change (such as R03-G18-04's planned `LatticeLayout` lift in VisualCoreScenes) carries its
+  own reference regression. If this gate does change one, both run, each alone, with run-check `--timeout 900`, and the
+  tick names the file. As run: no VisualCore file changed, so neither chunk ran.
 - **S15 Absence-check patterns.** Decision: `no-private-search` lists `head += 1`, `prefix.append(0)`,
   `ProductSearch.run` and `CheapestSolution(` (one check, both Core files), `no-judgement-memo` lists
   `BlockJudgementMemo` (solver file). The patterns are basic regular expressions of `git grep`; `(` and `+` are literal
-  there and `.` matches any character, which only widens the ban.
+  there and `.` matches any character, which only widens the ban. As run: `no-private-search` exit 0 listing both Core
+  files; `no-judgement-memo` exit 0 listing the solver file.
 - **S16 README through a staged blob.** Context: `README.md` carries another gate's uncommitted edit at plan time.
   Decision: the lead builds its README lines on `HEAD:README.md`, writes the blob with `git hash-object -w` and stages
   it with `git update-index --cacheinfo`, so a commit carries only this gate's lines; the working tree keeps the other
-  gate's edit (memory "tick_task commits the whole tree"). `docs/automatedtesting.md` is edited directly when clean.
+  gate's edit (memory "tick_task commits the whole tree"). `docs/automatedtesting.md` is edited directly when clean. As
+  run: the README row went in with `0623c97de`, whose README hunk still carried another gate's draft lines (the R03-G10
+  row and the feature-count lines); `3cfdd31b1` restored them, so only this gate's row change stayed.
 
 ## Tuning
 
@@ -267,8 +298,9 @@ asserted each; the CI run ids (`ci-read`).
 - Pin: `host-core` and `host-core-r2` printed `RECORD replay-digest` and `PROBE replay-digest`
   `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e`, the model's; pinned at
   `GeodeLocksmithReplayTests.swift:235`; `host-core-r3` passed with the pin.
-- Printed digests: action-15 `39a9eed1…`, empty list `157f6a5d…` (both the model's); the witness digest `26fc2c3c…`
-  is asserted in `GeodeLocksmithReplayTests`.
+- Printed digests: action-15 `39a9eed1…`, empty list `157f6a5d…` (both the model's); the witness digest `26fc2c3c…` is
+  printed by the replay suite (`replay witness-digest`, equal to the model in all five target logs) beside its asserted
+  chain of 5 fingerprints, never asserted itself.
 - Probe: `deep-work 211` and `worst-work 3145` (the model's); `fx-small-ms` 3 / 3 / 4, `deep-ms` 5 / 20 / 9,
   `worst-ms` 1,404 / 1,183 / 651 in `host-core`, `-r2`, `-r3` (debug, shared machine; not asserted).
 - Suite durations ("passed after", seconds, `host-core` / `-r2` / `-r3`): `GeodeLocksmithSolverTests` 19.9 / 14.0 /
@@ -283,7 +315,15 @@ asserted each; the CI run ids (`ci-read`).
   6 `everyTargetIsSolvedPhysically`, 7 `contrastCommitGivesTheContrastReason`, 8 `witnessesAreLegalEditsAndReplay`,
   9 `everyWitnessListsItsActionsAndVerifies`, 10 `certificateEntriesStayInsideTheDomains`,
   11 `witnessEditsEqualTheBreadthFirstDistance`.
-- `api` "public declarations: 6516" (no line from this gate); `vc-unchanged` empty stat.
-- Simulators: `core-27` and `core-26` each 120 tests in 8 suites (Swift Testing, 7.2 s and 7.5 s); memory by
-  arithmetic as plan §Limits (no allocation above the default budget's 20,000 nodes); `ci-mirror-a` against S12 at
-  T-033.
+- `api` "public declarations: 6516" (no line from this gate; R03-G18-04's lift `64eb91fc1`, +3 in VisualCoreScenes,
+  landed after this run, so a later reading of 6519 is foreign); `vc-unchanged` empty stat.
+- Simulators: `core-27` and `core-26` each "Test run with 120 tests in 8 suites passed" (Swift Testing, 7.2 s and 7.5 s;
+  solver 7.2 / 7.5 s, replay 4.3 / 5.0 s, probe 2.3 / 2.4 s) as a parallel pair on `61139930d`'s tree, the pin and the
+  eight `PROBE` lines in both (`deep-work 211`, `worst-work 3145`; `fx-small-ms` 5 / 4, `deep-ms` 10 / 12, `worst-ms`
+  748 / 740); memory by arithmetic as plan §Memory budget (no allocation above the default budget's 20,000 nodes);
+  `ci-mirror-a` against S12 at T-033.
+- Run-check wall times (the run-check's elapsed seconds): `build` 26.5, `type-check-scan` 23.0, `host-core` 40.6,
+  `host-core-r2` 26.7, `host-core-r3` 18.8, `probe` 9.2, `core-27` 22.0, `core-26` 21.7, `script-tests-a` 45.0, `-b`
+  22.7, `-c` 340.6; `docs` "PASS: 620 feature dossiers checked, 0 problems".
+- `documented-api` PASS with 30 VisualCore names, all documented (the plan copy's 28 plus `FingerprintChain` and
+  `ShortestPathOutcome`).
