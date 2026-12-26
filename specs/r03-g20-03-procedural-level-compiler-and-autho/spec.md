@@ -302,7 +302,7 @@ prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf872979
   (FR-R03G2003-006). Rejected: one escaping timeline with unread slots free (more varied waits, but a game-specific
   uniqueness, certificate count and target comparison beside the shared acceptance).
 - Q12: Are L1 and L2 lifted into VisualCore now? → A: Yes, both, into VisualCoreMath in this gate (owner reuse ruling
-  2026-12-03): `///` docs, the API baseline lines (about 4, counted at plan), tests in `VisualCoreMathTests`, the
+  2026-12-03): `///` docs, the API baseline lines (2, counted at plan), tests in `VisualCoreMathTests`, the
   VisualCore README sentence and the seven-step reference regression in two chunks; the lift is installed and
   committed in its own window before the compiler uses it. Test: the lift's tests and `documented-api` exit 0; the
   committed R03-G20-01/02 pins unchanged. Rejected: keeping both internal until a second user (copies later and a
@@ -581,7 +581,7 @@ the rejection counts.
   the solver's refutation certificate, which `TimeLockLabyrinthReplay.verifyCertificate` re-checks to a count of 1.
   The independent plain count (`LabyrinthSolverFixtures.plainCount`, every pattern set judged by the plain
   `LabyrinthFixtures.plainJudge`) MUST be 1 at the stored target; the plain breadth-first depth
-  (`LabyrinthSolverFixtures.plainNearestDepth`) MUST equal the move count (reachability); `PuzzleValidator.certify`
+  (`TimeLockLabyrinthSolverTests.plainNearestDepth`) MUST equal the move count (reachability); `PuzzleValidator.certify`
   with the `.goal` promise and depth = moves MUST agree (verdict `.valid`, one solved state, shortest = moves) with
   `FairnessBudget(minLength: 1, maxLength: moves, maxBranching: 48, nodeBudget: FairnessBudget.maxNodes)` (48 = 6 · 8,
   the most toggles a level lists; 1,000,000 nodes against the model's at most 29,402 explored states). Both plain
@@ -851,7 +851,7 @@ Impossible states, each refused or never produced:
 
 Evidence oracles (named here so the criteria stay outcomes): SC-R03G2003-002 by
 `TimeLockLabyrinthReplay.verifyCertificate`, `LabyrinthSolverFixtures.plainCount`,
-`LabyrinthSolverFixtures.plainNearestDepth`, `PuzzleValidator.certify` with the `.goal` promise and depth = moves
+`TimeLockLabyrinthSolverTests.plainNearestDepth`, `PuzzleValidator.certify` with the `.goal` promise and depth = moves
 (FR-R03G2003-006), `physicalJudge` of the hidden patterns after the repair, `TimeLockLabyrinthReplay.verify` of the
 witness and the counter against the solver; SC-R03G2003-003 by the geometry key (`CanonicalJSON.leastFingerprint` over
 the symmetry images), the "tl-key" fingerprint and the reasons `duplicate` (band 4) and `untaught` (band 3);
@@ -859,8 +859,8 @@ SC-R03G2003-004 by the host run and the simulator runs on iOS 27.2 and iOS 26.5 
 `LabyrinthCurriculumError` with reason code `r3-g20.curriculum` and the 30 decoder tampers of D1 … D17 (P1 … P6 among
 them); SC-R03G2003-008 by `check_public_api.py` (VisualCore baseline unchanged but for the accepted lifts), the
 R03-G20-01/02 pins through `LabyrinthFixtures.checkPin`, the seven-step ProjectM reference regression in two chunks
-(only when VisualCore changes), the host and simulator test runs, the CI job `round03-host-tests` group c and its
-local mirror at most 459 s (else the group move).
+(only when VisualCore changes), the host and simulator test runs, the CI job `round03-host-tests` group c and its local
+mirror at most 459 s (else the group move).
 
 ### Model predictions (for the tests; the Swift values are the evidence)
 
@@ -949,9 +949,10 @@ the tests require it equal to the solver (FR-R03G2003-006).
   with the model), `host-core` and `host-core-r2` (two host runs agreeing on the digest under RECORD), `pin` (the
   digest pinned), `host-core-r3` (green with the pin), `core-27` and `core-26` (TimeLockLabyrinthCoreTests on the
   iOS 27.2 and 26.5 simulators, chosen by runtime: `sim-27.2`, `sim-26.5`), `documented-decls`, `documented-api`,
-  `type-check-scan`, `api-baseline` (VisualCore unchanged but for accepted lifts), `reference-1` and `reference-2`
+  `type-check-scan`, `api-baseline` (VisualCore unchanged but for accepted lifts; the lift itself through `host-vc`,
+  `documented-api-vc`, `type-check-scan-vc`, `api-lift`, `host-vc-math`), `pin-set`, `reference-1` and `reference-2`
   (the seven-step ProjectM reference regression in two chunks, only when a lift lands), `ci-mirror-c` (under 540 s),
-  `ci-read` (a hosted CI run of the resource commit), `script-tests`, `docs`.
+  `ci-read` (a hosted CI run of the resource commit), `script-tests-a`, `-b`, `-c`, `docs`, `catalog`.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
 - Evidence types: exact command exit, independent replay proof (certificate re-check, the plain count, the plain
   breadth-first depth and `certify` on all 100 levels, witness replay, counter against solver), source hash (the
@@ -972,7 +973,8 @@ the tests require it equal to the solver (FR-R03G2003-006).
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthCompilerTests.swift`,
   `TimeLockLabyrinthCurriculumTests.swift` (with the non-failing RECORD helper of Q9) and
   `TimeLockLabyrinthProbeTests.swift` (the generator per band, the `writeCurriculum` case behind
-  `VC_WRITE_CURRICULUM=1`).
+  `VC_WRITE_CURRICULUM=1`), `TimeLockLabyrinthOracleTests.swift` (the plain oracles split by slot ranges) and
+  `TimeLockLabyrinthCurriculumPinSetTests.swift` (fails while the digest pin reads "RECORD").
 - `Packages/ExperiencesRound03/Package.swift`: modify (the resource of `TimeLockLabyrinthCore`).
 - `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Step.swift` (L1) and
   `ShuttleStep+Starts.swift` (L2) with tests in `VisualCoreMathTests` and the API baseline lines in `docs/api`.
@@ -980,6 +982,10 @@ the tests require it equal to the solver (FR-R03G2003-006).
 
 ## Assumptions
 
+- The compiler judges any pattern set of a recipe on its closed level (every free gate closed in every slot, locked
+  gates as stored), which never escapes and therefore always builds (the model: 2,017 of 2,017 drafts); the
+  traveler's route index before sentinels exist comes from `travel`, equal to column 0 of `steps` on that level; a
+  refused closed level rejects with reason `closed` (plan, research D3).
 - 100 levels (not 96) are chosen; the contract allows either.
 - The catalog is compiled in the test target and stored as a verified JSON resource, as the earlier games do.
 - Uniqueness means one escaping pattern set in the whole space of free slots (not only among reachable ones): every
