@@ -898,6 +898,17 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; CLAUDE.md rules 11, 14,
   16.
 
+## Phase 11: Convergence
+
+- [X] T-R03G1704-041 (lead) README R03-G17 row, this gate's sentence (README.md:128): name the seven part kinds as
+  the code has them (`PhotonPartKind`: ground, foliage, emitters, prism, fruits, beam, flares); the row lists
+  "ground, leaves, lanterns, prisms, badges, beam tubes, crowns", which drops the fruits part and counts the badges
+  (shapes inside the emitters and fruits parts) as a kind; and say that the 31 scene tests pass on the host and on
+  both simulators and the 3 still tests on the iOS 27.2 and 26.5 simulators only (the still suite is `#if os(iOS)`).
+  Staged as a blob as in T-033 (the working tree holds foreign README hunks); `git diff --cached -- README.md` shows
+  only this gate's hunk. Expected: exit 0. Check: `--name docs-r4 --timeout 540 -- python3
+  scripts/validate_docs.py`. Refs: FR-R03G1704-001; contract §3; CLAUDE.md rule 16; T-R03G1704-033 (contradicts). — Verified 2026-12-26: README R03-G17 row names the seven kinds as PhotonPartKind does (ground, foliage, emitters, prism, fruits, beam, flares) and the still tests on both simulators only; staged as a blob, git diff --cached shows this gate's one-line hunk only; docs-r4 exit 0
+
 ## Traceability
 
 - **FR-R03G1704-001** (pure compiler, snapshot): T-010 … T-012, T-017, T-018.
