@@ -1117,8 +1117,8 @@ Converge round 1 (2026-12-26): two stale source comments found by the reconcile 
   name the warn class as implement amendment I2 defines it; comment only, no behaviour change (the code at :271–272
   already matches). Check: next free `build-scene-rN`, `host-look-rN` (pins unchanged) and `documented-decls-rN`
   (390/0) exit 0. Refs: implement amendment I2 (contradicts). — Verified 2026-12-26: VaultShading.swift:246-247 lights line now reads 'a code past the tube count draws the warn class' (comment only); build-scene-r1, host-look-r1, host-look-pin-r1 (pin unchanged) and documented-decls-r1 (390/0) exit 0
-- [ ] T-R03G1605-050 (lead) Correct the uniform budget header of
+- [X] T-R03G1605-050 (lead) Correct the uniform budget header of
   `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift:73-80` to the compiled counts (gate
   29, clashes 16, the others 41/28/28/5 as printed by PROBE uniform-vectors); comment only. Check: next free
   `sim-27-rN` and `sim-26-rN` exit 0 with the same PROBE cv-look-digest and uniform-vectors lines (no still can
-  change, so no stills rerun). Refs: research D6 as reconciled (contradicts).
+  change, so no stills rerun). Refs: research D6 as reconciled (contradicts). — Verified 2026-12-26: ColorVaultsShaders.swift uniform budget header now gives the compiled counts (gate 29, clashes 16; vault 41, lights 28, targets 28, backdrop 5), comment only, committed in 25c9d92e7; sim-27-r1 and sim-26-r1 exit 0 (61 scene + 19 experience tests), PROBE cv-look-digest 5c9ae0cc...0b30 and the six uniform-vectors lines equal to sim-27/sim-26

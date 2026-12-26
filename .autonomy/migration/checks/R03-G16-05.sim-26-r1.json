@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorVaultsSceneTests",
+    "ColorVaultsExperienceTests",
+    "--result-name",
+    "r03g1605-sim-26-r1"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-26-r1",
+  "elapsed_seconds": 139.318,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:02:41+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.sim-26-r1.log",
+  "log_sha256": "37e560fd24594e167f0c6da6bee23fef62324099410591978c06085d33b82d31",
+  "name": "sim-26-r1",
+  "started": "2026-12-26T11:00:22+00:00",
+  "timed_out": false
+}
