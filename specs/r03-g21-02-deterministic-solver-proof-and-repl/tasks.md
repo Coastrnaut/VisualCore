@@ -525,13 +525,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   PhaseGardenCoreTests --result-name r03-g21-02-core-27`; `--name core-26 -- python3 scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test
   --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-26`. Refs: SC-R03G2102-006, 008. — Verified 2026-12-25: pgrep empty first; core-27 and core-26 exit 0 as a parallel pair, each 114 tests in 8 suites (PhaseGardenSolverTests, PhaseGardenReplayTests and PhaseGardenSolverProbeTests passed with the five R03-G21-01 suites; 13.3 s and 14.9 s); digest and R03-G21-01 pins hold
-- [ ] T-R03G2102-024 (lead) The lift on both runtimes as a parallel pair, after T-023 (`pgrep -fl xcodebuild`
+- [X] T-R03G2102-024 (lead) The lift on both runtimes as a parallel pair, after T-023 (`pgrep -fl xcodebuild`
   empty); confirm non-zero `CheapestDialSearchUnitTests`, `CheapestDialSearchTests` and `BinaryBlockSearchTests`
   counts in each log. Expected: exit 0 each. Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing
   VisualCoreSimulationTests --result-name r03-g21-02-vc-27`; `--name vc-26 -- python3 scripts/xcodebuild_package.py
   --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing
-  VisualCoreSimulationTests --result-name r03-g21-02-vc-26`. Refs: FR-R03G2102-013, SC-R03G2102-009.
+  VisualCoreSimulationTests --result-name r03-g21-02-vc-26`. Refs: FR-R03G2102-013, SC-R03G2102-009. — Verified 2026-12-25: after T-023, pgrep empty; vc-27 and vc-26 exit 0 as a parallel pair, 722 tests in 79 suites each (45.1 s, 46.6 s), CheapestDialSearchUnitTests, CheapestDialSearchTests and BinaryBlockSearch suites passed in each log
 
 ## Phase 10: CI
 

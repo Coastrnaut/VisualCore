@@ -1,278 +1,304 @@
-// ColorVaultsSceneProbeTests — feature R03-G16-04 T-R03G1604-008 (lead; drafted by agent B) (FR-R03G1604-010;
-// research D4; checklist CHK002, CHK017, CHK018). A non-failing probe: it asserts nothing and only prints PROBE lines;
-// a thrown error is printed as `PROBE error <text>`.
+// ColorVaultsSceneProbeTests — feature R03-G16-04 T-R03G1604-008 (phase 1) and T-R03G1604-021 (phase 2, lead)
+// (FR-R03G1604-010; contracts/scene.md §5; research D3, D4, D6; checklist CHK002, CHK003, CHK017, CHK018, CHK024,
+// CHK032). A non-failing probe: it asserts nothing and only prints PROBE lines; a thrown error is printed as
+// `PROBE error <text>`.
 //
-// Phase 1 (before the scene compiler exists): the pieces of research D2 and the rules maximum of spec §Model
-// predictions, built from the shared VisualCoreScenes builders only (`MeshOutline.annularSector`, `polar`,
-// `Mesh.flatPrism`, `sectorRing`, `dialMark`, `sphere`, `capsule`, `tube`, `CubicBezierChain`, `merged`), with an
-// inline copy of the research D1 layout and a literal rules-maximum level. Lines, per detail row r = 0 … 3:
+// Phase 2 (through the compiler): the pieces and the rules maximum are built by `ColorVaultsSceneCompiler` on its own
+// `layout`, from `VaultSceneFixtures.rulesMaximum()` and two one-target piece levels; the scene lines read the shared
+// `ColorVaultsSceneTests.sweep` (800 scenes compiled once per process, never a second sweep) and compile only the
+// three fixtures of `VaultSceneFixtures`. Lines, in order:
 //   PROBE piece row <r> tile <v> <t> gate-turn <v> <t> gate-pinned <v> <t> floor <v> <t> tube <v> <t> bar <v> <t>
-//         beacon-circle3 <v> <t> star <v> <t>
-//   PROBE rules-max row <r> vertices <v> parts 15
-// Every rules-maximum part is validated closed; a part that is not prints `PROBE error rules-max row <r> <part>
-// <first line>`.
-//
-// REMOVE AT T-R03G1604-021: the fileprivate helpers below (`ProbeDetail`, `ProbeRoom`, `probeRooms`,
-// `probeRulesMaximumLevel` and the piece and part builders) are a phase-1 copy of the compiler's layout and part
-// rules; phase 2 reads the compiled scenes instead. Their names are not on the frozen name list.
+//         beacon-circle3 <v> <t> star <v> <t>                                     (r = 0 … 3, as phase 1)
+//   PROBE rules-max row <r> vertices <v> parts 15                                 (r = 0 … 3, as phase 1)
+//   PROBE scene <id> <start|target> parts <n> <kinds> r0 <v> <t> r1 <v> <t> r2 <v> <t> r3 <v> <t> records <16 hex>
+//         judge <text>                                     (the 200 curriculum scenes, then the 3 fixtures' starts)
+//   PROBE rows-sum <r> <sum>, PROBE largest <r> <id> <label> <v>, PROBE least <r> <id> <label> <v>
+//   PROBE still <id> parts <kind><index>:<v>/<t> …                (the five stills at their targets, row 0)
+//   PROBE counterexample 1 <n> targets <m>, … 2 <n> targets <m>, … 3 <n> levels <m>   (from the compiled records)
+//   PROBE gate-builds <id> <n> per level and PROBE gate-builds-total <n>   (`VaultSceneCache`, row 3, witness replay)
+//   PROBE records-digest-200 <hex>, PROBE counts-digest-200 <hex>                         (research D3)
 import ColorVaultsCore
 import Foundation
 import Testing
 import VisualCoreMath
 import VisualCoreScenes
+@testable import ColorVaultsScene
 
-/// One detail row of research D4 (phase-1 copy; remove at T-021). Cost: O(1).
-fileprivate struct ProbeDetail {
-    /// Arc steps per tile.
-    let arc: Int
-    /// Sphere segments.
-    let sphere: Int
-    /// Capsule segments.
-    let capsule: Int
-    /// Bevel segments.
-    let bevel: Int
-    /// Tube sides.
-    let sides: Int
-    /// Path samples Q.
-    let samples: Int
-}
-
-/// The four detail rows of research D4 (phase-1 copy; remove at T-021).
-fileprivate let probeRows: [ProbeDetail] = [
-    ProbeDetail(arc: 4, sphere: 6, capsule: 4, bevel: 3, sides: 10, samples: 16),
-    ProbeDetail(arc: 3, sphere: 5, capsule: 3, bevel: 2, sides: 8, samples: 12),
-    ProbeDetail(arc: 2, sphere: 4, capsule: 3, bevel: 2, sides: 6, samples: 8),
-    ProbeDetail(arc: 1, sphere: 3, capsule: 2, bevel: 1, sides: 4, samples: 6),
-]
-
-/// One room of the research D1 layout (phase-1 copy; remove at T-021). Cost: O(1).
-fileprivate struct ProbeRoom {
-    /// Centre x.
-    let x: Double
-    /// Centre z.
-    let z: Double
-    /// Circumradius.
-    let r: Double
-    /// Floor bottom y.
-    let bottom: Double
-    /// Floor top y.
-    let top: Double
-}
-
-/// The research D1 layout of `parents` (phase-1 copy; remove at T-021): chamber 0 at the origin, radius 4.0; child j
-/// of c at 0.5 R toward φ = π/2 + 2π j ÷ c, radius 0.38 R; floors 0.14 d … 0.14 d + 0.10. Cost: O(n²).
-fileprivate func probeRooms(_ parents: [Int]) -> [ProbeRoom] {
-    let n: Int = parents.count
-    var xs: [Double] = Array(repeating: 0, count: n)
-    var zs: [Double] = Array(repeating: 0, count: n)
-    var rs: [Double] = Array(repeating: 4.0, count: n)
-    var ds: [Int] = Array(repeating: 0, count: n)
-    for k in 0..<n {
-        var kids: [Int] = []
-        for child in 1..<n where parents[child] == k { kids.append(child) }
-        for (j, child) in kids.enumerated() {
-            let phi: Double = Double.pi / 2 + 2 * Double.pi * Double(j) / Double(kids.count)
-            let offset: Double = 0.5 * rs[k]
-            xs[child] = xs[k] + offset * cos(phi)
-            zs[child] = zs[k] - offset * sin(phi)
-            rs[child] = 0.38 * rs[k]
-            ds[child] = ds[k] + 1
-        }
-    }
-    var rooms: [ProbeRoom] = []
-    for k in 0..<n {
-        let bottom: Double = 0.14 * Double(ds[k])
-        rooms.append(ProbeRoom(x: xs[k], z: zs[k], r: rs[k], bottom: bottom, top: bottom + 0.10))
-    }
-    return rooms
-}
-
-/// The rules maximum of spec §Model predictions (phase-1 literal; remove at T-021): 12 chambers (0 holds 1, 2, 3;
-/// 1 holds 4, 5, 6; 2 holds 7, 8, 9; 3 holds 10, 11; 21 walls), source hue 2, every shift 0 and every filter clear, so
-/// every inner chamber is lit with hue 2 and all 21 walls clash; gates 2 … 11 pinned (10), gate 1 turnable; every
-/// inner chamber targets hue 2 (circle, three marks). Throws the level's `ColorVaultsError`.
-fileprivate func probeRulesMaximumLevel() throws(ColorVaultsError) -> ColorVaultsLevel {
-    try ColorVaultsLevel(id: "r03-g16-probe-rules-max", parents: [-1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source: 2,
-                         shifts: Array(repeating: 0, count: 12), filterStarts: Array(repeating: 0, count: 12),
-                         filterWidths: Array(repeating: 0, count: 12), pinned: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                         targets: [-1] + Array(repeating: 2, count: 11), budget: 12)
-}
-
-/// The hexagonal floor prism of `room` (research D2). Throws `MeshError`.
-fileprivate func probeFloor(_ room: ProbeRoom) throws(MeshError) -> Mesh {
-    let outline: [Vec2] = try MeshOutline.polar(radii: Array(repeating: room.r, count: 6), samples: 1,
-                                                from: Double.pi / 2)
-    return try Mesh.flatPrism(outline: outline, depth: 0.10, centre: Vec3(room.x, room.bottom + 0.05, room.z))
-}
-
-/// One tile of a gate wheel: tile 0 (north) of `room`, 0.06 r tall (research D2). Throws `MeshError`.
-fileprivate func probeTile(_ room: ProbeRoom, detail: ProbeDetail) throws(MeshError) -> Mesh {
-    let half: Double = 0.8 * (2 * Double.pi / 12) / 2
-    let outline: [Vec2] = try MeshOutline.annularSector(inner: 1.04 * room.r, outer: 1.12 * room.r,
-                                                        from: Double.pi / 2 - half, to: Double.pi / 2 + half,
-                                                        steps: detail.arc)
-    let height: Double = 0.06 * room.r
-    return try Mesh.flatPrism(outline: outline, depth: height,
-                              centre: Vec3(room.x, room.bottom + height / 2, room.z))
-}
-
-/// Gate wheel of `room` with filter `start`/`width`, pointer on `hue`, a sphere when `turns` else a cube
-/// (research D2). Throws `MeshError`.
-fileprivate func probeGate(_ room: ProbeRoom, start: Int, width: Int, hue: Int, turns: Bool,
-                           detail: ProbeDetail) throws(MeshError) -> Mesh {
-    let r: Double = room.r
-    var heights: [Double] = []
-    for i in 0..<12 {
-        let onArc: Bool = HueStep(wrapping: i).isOnArc(from: HueStep(wrapping: start), width: width)
-        heights.append(onArc ? 0.18 * r : 0.06 * r)
-    }
-    let ring: Mesh = try Mesh.sectorRing(around: Vec3(room.x, room.bottom, room.z), inner: 1.04 * r,
-                                         outer: 1.12 * r, heights: heights, share: 0.8, firstSpoke: 0,
-                                         steps: detail.arc)
-    let phi: Double = Double.pi / 2 - 2 * Double.pi * Double(hue) / 12
-    let centre: Vec3 = Vec3(room.x + 1.08 * r * cos(phi), room.bottom + heights[hue] + 0.07 * r,
-                            room.z - 1.08 * r * sin(phi))
-    let pointer: Mesh = try Mesh.dialMark(at: centre, adjustable: turns, radius: 0.06 * r, cubeSize: 0.12 * r,
-                                          cubeBevel: 0.03 * r, sphereSegments: detail.sphere,
-                                          bevelSegments: detail.bevel)
-    return try Mesh.merged([ring, pointer])
-}
-
-/// The light tube from `parent` into `room` (research D2). Throws `MeshError`.
-fileprivate func probeTube(from parent: ProbeRoom, to room: ProbeRoom, detail: ProbeDetail) throws(MeshError) -> Mesh {
-    let dx: Double = room.x - parent.x
-    let dz: Double = room.z - parent.z
-    let distance: Double = (dx * dx + dz * dz).squareRoot()
-    let p0: Vec3 = Vec3(parent.x + 0.04 * parent.r * dx / distance, parent.top + 0.02,
-                        parent.z + 0.04 * parent.r * dz / distance)
-    let p3: Vec3 = Vec3(room.x, room.top + 0.02, room.z)
-    let lift: Vec3 = Vec3(0, 0.25 + 0.5 * distance, 0)
-    let chain: CubicBezierChain = try CubicBezierChain(points: [p0, p0 + lift, p3 + lift, p3], closed: false)
-    var path: [Vec3] = []
-    for q in 0...detail.samples {
-        path.append(chain.position(segment: 0, t: Double(q) / Double(detail.samples)))
-    }
-    return try Mesh.tube(path: path, radius: 0.06 * room.r, sides: detail.sides, caps: true, closed: false)
-}
-
-/// The clash bar between `a` and `b`, number `index` (research D2). Throws `MeshError`.
-fileprivate func probeBar(_ a: ProbeRoom, _ b: ProbeRoom, index: Int, detail: ProbeDetail) throws(MeshError) -> Mesh {
-    let y: Double = max(a.top, b.top) + 0.30 + 0.01 * Double(index)
-    return try Mesh.capsule(from: Vec3(a.x, y, a.z), to: Vec3(b.x, y, b.z), radius: 0.03, segments: detail.capsule)
-}
-
-/// The beacon of stored target `target` over `room`: glyph or dark-star prism plus its marks (research D2). Throws
-/// `MeshError`.
-fileprivate func probeBeacon(_ room: ProbeRoom, target: Int, detail: ProbeDetail) throws(MeshError) -> Mesh {
-    let r: Double = room.r
-    var outline: [Vec2]
-    var marks: Int = 0
-    if target == 12 {
-        var radii: [Double] = []
-        for _ in 0..<4 {
-            radii.append(0.30 * r)
-            radii.append(0.12 * r)
-        }
-        outline = try MeshOutline.polar(radii: radii, samples: 1, from: Double.pi / 2)
-    } else {
-        let glyph: HueGlyph = HueStep(wrapping: target).glyph
-        marks = glyph.marks
-        let counts: [Int] = [12, 3, 4, 4]
-        let starts: [Double] = [Double.pi / 2, Double.pi / 2, Double.pi / 4, Double.pi / 2]
-        outline = try MeshOutline.polar(radii: Array(repeating: 0.30 * r, count: counts[glyph.shape]), samples: 1,
-                                        from: starts[glyph.shape])
-    }
-    var meshes: [Mesh] = [try Mesh.flatPrism(outline: outline, depth: 0.05 * r,
-                                             centre: Vec3(room.x, room.top + 0.40 * r, room.z))]
-    let markY: Double = room.top + 0.40 * r + 0.05 * r / 2 + 0.01 * r + 0.05 * r
-    for m in 0..<marks {
-        let x: Double = room.x + (Double(m) - Double(marks - 1) / 2) * 0.14 * r
-        meshes.append(try Mesh.sphere(centre: Vec3(x, markY, room.z), radius: 0.05 * r, segments: detail.sphere))
-    }
-    return try Mesh.merged(meshes)
-}
-
-/// "<vertices> <triangles>" of `mesh`. Cost: O(1).
-fileprivate func probeCounts(_ mesh: Mesh) -> String {
-    "\(mesh.positions.count) \(mesh.indices.count / 3)"
-}
-
-/// The phase-1 probe (non-failing; see the file header).
+/// The probe of the Color Vaults scene compiler (non-failing; see the file header).
 @Suite("ColorVaultsSceneProbeTests")
 struct ColorVaultsSceneProbeTests {
-    /// Prints the pieces and the rules maximum per detail row; never fails.
-    @Test func phaseOnePiecesAndRulesMaximum() {
-        let parent: ProbeRoom = ProbeRoom(x: 0, z: 0, r: 4.0, bottom: 0, top: 0.10)
-        let room: ProbeRoom = ProbeRoom(x: 0, z: -2.0, r: 1.52, bottom: 0.14, top: 0.24)
-        for (row, detail) in probeRows.enumerated() {
+    typealias Compiler = ColorVaultsSceneCompiler
+    typealias Level = ColorVaultsLevel
+    typealias Scenes = ColorVaultsSceneTests
+
+    /// "<vertices> <triangles>" of `mesh`. Cost: O(1).
+    static func counts(_ mesh: Mesh) -> String {
+        "\(mesh.positions.count) \(mesh.triangleCount)"
+    }
+
+    /// A piece level: chamber 0 with one or two children (chamber 1 at (0, −2.0), radius 1.52, the phase-1 room),
+    /// source 0, every shift and filter 0, gate 2 (when present) pinned, one target on chamber 1. Throws the level's
+    /// `ColorVaultsError`.
+    static func pieceLevel(id: String, chambers: Int, target: Int) throws(ColorVaultsError) -> Level {
+        var parents: [Int] = [-1]
+        var targets: [Int] = [Level.noTarget]
+        var pinned: [Int] = []
+        for chamber in 1..<chambers {
+            parents.append(0)
+            targets.append(chamber == 1 ? target : Level.noTarget)
+            if chamber >= 2 { pinned.append(chamber) }
+        }
+        return try Level(id: id, parents: parents, source: 0, shifts: Array(repeating: 0, count: chambers),
+                         filterStarts: Array(repeating: 0, count: chambers),
+                         filterWidths: Array(repeating: 0, count: chambers), pinned: pinned, targets: targets,
+                         budget: 1)
+    }
+
+    /// One tile of a gate wheel (tile 0, north) of `room` at `detail`, from the compiler's ring constants. Throws
+    /// `MeshError`.
+    static func tile(_ room: VaultRoom, detail: VaultSceneDetail) throws(MeshError) -> Mesh {
+        let half: Double = Compiler.tileShare * (2 * Double.pi / Double(Compiler.tileCount)) / 2
+        let north: Double = Compiler.hueAngle(0)
+        let outline: [Vec2] = try MeshOutline.annularSector(inner: Compiler.ringInner * room.radius,
+                                                            outer: Compiler.ringOuter * room.radius,
+                                                            from: north - half, to: north + half,
+                                                            steps: detail.arcSteps)
+        let height: Double = Compiler.openHeight * room.radius
+        return try Mesh.flatPrism(outline: outline, depth: height,
+                                  centre: Vec3(room.x, room.bottom + height / 2, room.z))
+    }
+
+    /// Prints the pieces and the rules maximum per detail row through the compiler; never fails.
+    @Test func piecesAndRulesMaximum() {
+        let pieces: Level
+        let star: Level
+        let maximum: Level
+        do throws(ColorVaultsError) {
+            pieces = try Self.pieceLevel(id: "r03-g16-probe-pieces", chambers: 3, target: 2)
+            star = try Self.pieceLevel(id: "r03-g16-probe-star", chambers: 2, target: Level.darkTarget)
+            maximum = try VaultSceneFixtures.rulesMaximum()
+        } catch {
+            print("PROBE error piece levels \(error.reasonCode) \(error.detail)")
+            return
+        }
+        let rooms: [VaultRoom] = Compiler.layout(pieces)
+        let starRooms: [VaultRoom] = Compiler.layout(star)
+        var lit: [Int] = []
+        lit.append(1)
+        var walls: [[Int]] = []
+        walls.append([0, 1])
+        var floors: [VaultRoom] = []
+        floors.append(rooms[1])
+        for (row, detail) in VaultSceneDetail.table.enumerated() {
             do throws(MeshError) {
-                let tile: Mesh = try probeTile(room, detail: detail)
-                let turn: Mesh = try probeGate(room, start: 0, width: 0, hue: 0, turns: true, detail: detail)
-                let pinned: Mesh = try probeGate(room, start: 0, width: 0, hue: 0, turns: false, detail: detail)
-                let floor: Mesh = try probeFloor(room)
-                let tube: Mesh = try probeTube(from: parent, to: room, detail: detail)
-                let bar: Mesh = try probeBar(parent, room, index: 0, detail: detail)
-                let beacon: Mesh = try probeBeacon(room, target: 2, detail: detail)
-                let star: Mesh = try probeBeacon(room, target: 12, detail: detail)
-                print("PROBE piece row \(row) tile \(probeCounts(tile)) gate-turn \(probeCounts(turn)) gate-pinned "
-                      + "\(probeCounts(pinned)) floor \(probeCounts(floor)) tube \(probeCounts(tube)) bar "
-                      + "\(probeCounts(bar)) beacon-circle3 \(probeCounts(beacon)) star \(probeCounts(star))")
+                let tile: Mesh = try Self.tile(rooms[1], detail: detail)
+                let turn: Mesh = try Compiler.gateMesh(pieces, gate: 1, hue: 0, room: rooms[1], detail: detail)
+                let pinned: Mesh = try Compiler.gateMesh(pieces, gate: 2, hue: 0, room: rooms[2], detail: detail)
+                let floor: Mesh = try Compiler.vaultMesh(floors)
+                let tube: Mesh = try Compiler.lightsMesh(pieces, lit: lit, rooms: rooms, detail: detail)
+                let bar: Mesh = try Compiler.clashesMesh(walls, rooms: rooms, detail: detail)
+                let beacon: Mesh = try Compiler.targetsMesh(pieces, rooms: rooms, detail: detail)
+                let dark: Mesh = try Compiler.targetsMesh(star, rooms: starRooms, detail: detail)
+                print("PROBE piece row \(row) tile \(Self.counts(tile)) gate-turn \(Self.counts(turn)) gate-pinned "
+                      + "\(Self.counts(pinned)) floor \(Self.counts(floor)) tube \(Self.counts(tube)) bar "
+                      + "\(Self.counts(bar)) beacon-circle3 \(Self.counts(beacon)) star \(Self.counts(dark))")
             } catch {
                 print("PROBE error piece row \(row) \(error.summary)")
             }
         }
-        let level: ColorVaultsLevel
-        do throws(ColorVaultsError) {
-            level = try probeRulesMaximumLevel()
+        for row in 0..<VaultSceneDetail.table.count {
+            do throws(ColorVaultsSceneError) {
+                let snapshot: VaultSceneSnapshot = try Compiler.compile(maximum, setting: maximum.startSetting,
+                                                                        tier: row)
+                if snapshot.detailTier != row {
+                    print("PROBE error rules-max row \(row) detail row \(snapshot.detailTier)")
+                }
+                print("PROBE rules-max row \(row) vertices \(snapshot.vertexCount) parts \(snapshot.parts.count)")
+            } catch {
+                print("PROBE error rules-max row \(row) \(error)")
+            }
+        }
+    }
+
+    /// The part keys of `row` ("v0,g1,l0,t0,c0"). Cost: O(parts).
+    static func kinds(_ row: VaultSweepRow) -> String {
+        var keys: [String] = []
+        for (position, kind) in row.kinds.enumerated() {
+            keys.append(String(kind.rawValue.prefix(1)) + String(row.indices[position]))
+        }
+        return keys.joined(separator: ",")
+    }
+
+    /// The triangles of every part of `row`. Cost: O(parts).
+    static func triangles(_ row: VaultSweepRow) -> Int {
+        var total: Int = 0
+        for t in row.triangles { total += t }
+        return total
+    }
+
+    /// The `PROBE scene` line of one level and setting from its four rows (tiers 0 … 3). Cost: O(parts).
+    static func sceneLine(_ four: [VaultSweepRow]) -> String {
+        let first: VaultSweepRow = four[0]
+        var line: String = "PROBE scene \(first.id) \(first.label) parts \(first.kinds.count) \(kinds(first))"
+        for (tier, row) in four.enumerated() {
+            line += " r\(tier) \(row.vertexCount) \(triangles(row))"
+        }
+        line += " records \(String(first.recordsDigest.prefix(16))) judge \(first.judgement)"
+        return line
+    }
+
+    /// The chamber records of a vault records text: per chamber (parent, hue, lit). Cost: O(chambers).
+    static func chambers(_ text: String) -> [(parent: Int, hue: Int, lit: Bool)] {
+        var result: [(parent: Int, hue: Int, lit: Bool)] = []
+        for item in text.split(separator: ";") {
+            let fields: [Substring] = item.split(separator: ":")
+            guard fields.count == 5, let hue = Int(fields[3]) else { return [] }
+            result.append((parent: Int(fields[1]) ?? -1, hue: hue, lit: fields[4] == "l"))
+        }
+        return result
+    }
+
+    /// Whether chambers `a` < `b` share a wall (parent and child, or two inner siblings). Cost: O(1).
+    static func isWall(_ a: Int, _ b: Int, parents: [Int]) -> Bool {
+        parents[b] == a || (a != 0 && parents[a] == parents[b])
+    }
+
+    /// The three counterexample counts of research D2 from one compiled row's records: [pointer readings, of them
+    /// at a target], [filter-alone readings, at a target], [same-hue pairs without a wall at a target]; nil when the
+    /// records do not parse.
+    static func counterexamples(_ row: VaultSweepRow) -> (shift: Int, filter: Int, pairs: Int)? {
+        var vault: String = ""
+        var gates: [Int: [Int]] = [:]
+        for (position, kind) in row.kinds.enumerated() {
+            if kind == .vault { vault = row.records[position] }
+            if kind == .gate {
+                var fields: [Int] = []
+                for field in row.records[position].split(separator: ",") { fields.append(Int(field) ?? -1) }
+                gates[row.indices[position]] = fields
+            }
+        }
+        let rooms: [(parent: Int, hue: Int, lit: Bool)] = chambers(vault)
+        guard !rooms.isEmpty else { return nil }
+        var parents: [Int] = []
+        for room in rooms { parents.append(room.parent) }
+        var shift: Int = 0
+        var filter: Int = 0
+        for k in 1..<rooms.count {
+            guard let gate = gates[k], gate.count == 5, rooms[k].parent >= 0 else { return nil }
+            let start: HueStep = HueStep(wrapping: gate[1])
+            let onHue: Bool = HueStep(wrapping: rooms[k].hue).isOnArc(from: start, width: gate[2])
+            let onShift: Bool = HueStep(wrapping: gate[0]).isOnArc(from: start, width: gate[2])
+            if rooms[rooms[k].parent].lit && onShift != onHue { shift += 1 }
+            if !rooms[rooms[k].parent].lit && !onHue { filter += 1 }
+        }
+        var pairs: Int = 0
+        for a in 0..<rooms.count {
+            for b in (a + 1)..<max(rooms.count, a + 1) where rooms[a].lit && rooms[b].lit
+                && rooms[a].hue == rooms[b].hue && !isWall(a, b, parents: parents) {
+                pairs += 1
+            }
+        }
+        return (shift: shift, filter: filter, pairs: pairs)
+    }
+
+    /// Prints every phase-2 line of contract §5 from the shared sweep, the fixtures and the cache; never fails.
+    @Test func scenesThroughTheCompiler() {
+        let all: [VaultCurriculumEntry]
+        do {
+            all = try Scenes.entries()
         } catch {
-            print("PROBE error rules-max level \(error.reasonCode) \(error.detail)")
+            print("PROBE error catalog \(error)")
             return
         }
-        let setting: VaultSetting = level.startSetting
-        let rooms: [ProbeRoom] = probeRooms(level.parents)
-        let hues: [HueStep] = ColorVaultsField.hues(level, setting)
-        let lit: [Bool] = ColorVaultsField.lit(level, setting)
-        let clashes: [[Int]] = ColorVaultsField.readout(level, setting).clashes
-        for (row, detail) in probeRows.enumerated() {
-            var parts: [(name: String, mesh: Mesh)] = []
-            do throws(MeshError) {
-                var floors: [Mesh] = []
-                for room in rooms { floors.append(try probeFloor(room)) }
-                parts.append(("vault 0", try Mesh.merged(floors)))
-                for gate in 1..<level.chamberCount {
-                    parts.append(("gate \(gate)", try probeGate(rooms[gate], start: level.filterStarts[gate],
-                                                                width: level.filterWidths[gate],
-                                                                hue: hues[gate].rawValue,
-                                                                turns: !level.pinned.contains(gate),
-                                                                detail: detail)))
+        let sweep: [VaultSweepRow] = Scenes.sweep
+        if sweep.count != all.count * 8 { print("PROBE error sweep rows \(sweep.count)") }
+        var sums: [Int] = [0, 0, 0, 0]
+        var largest: [(v: Int, label: String)] = Array(repeating: (v: 0, label: ""), count: 4)
+        var least: [(v: Int, label: String)] = Array(repeating: (v: Int.max, label: ""), count: 4)
+        var recordLines: String = ""
+        var countLines: String = ""
+        var cx: [Int] = [0, 0, 0, 0, 0]
+        var cxLevels: Set<String> = []
+        for index in 0..<all.count {
+            for which in 0..<2 {
+                guard let four = Scenes.rows(entry: index, which: which) else { continue }
+                let first: VaultSweepRow = four[0]
+                if let failure = first.failure { print("PROBE error scene \(first.id) \(first.label) \(failure)") }
+                print(Self.sceneLine(four))
+                var counts: String = "\(first.id) \(first.label) \(Self.kinds(first))"
+                for (tier, row) in four.enumerated() {
+                    counts += " \(row.vertexCount) \(Self.triangles(row))"
+                    sums[tier] += row.vertexCount
+                    let label: String = "\(row.id) \(row.label)"
+                    if row.vertexCount > largest[tier].v { largest[tier] = (v: row.vertexCount, label: label) }
+                    if row.vertexCount < least[tier].v { least[tier] = (v: row.vertexCount, label: label) }
                 }
-                var tubes: [Mesh] = []
-                for chamber in 1..<level.chamberCount where lit[chamber] {
-                    tubes.append(try probeTube(from: rooms[level.parents[chamber]], to: rooms[chamber],
-                                               detail: detail))
+                countLines += counts + "\n"
+                recordLines += "\(first.id) \(first.label) \(first.recordsDigest)\n"
+                guard let found = Self.counterexamples(first) else {
+                    print("PROBE error records \(first.id) \(first.label)")
+                    continue
                 }
-                parts.append(("lights 0", try Mesh.merged(tubes)))
-                var beacons: [Mesh] = []
-                for chamber in 1..<level.chamberCount where level.targets[chamber] != ColorVaultsLevel.noTarget {
-                    beacons.append(try probeBeacon(rooms[chamber], target: level.targets[chamber], detail: detail))
+                cx[0] += found.shift
+                cx[2] += found.filter
+                if which == 1 {
+                    cx[1] += found.shift
+                    cx[3] += found.filter
+                    cx[4] += found.pairs
+                    if found.pairs > 0 { cxLevels.insert(first.id) }
                 }
-                parts.append(("targets 0", try Mesh.merged(beacons)))
-                var bars: [Mesh] = []
-                for (index, wall) in clashes.enumerated() {
-                    bars.append(try probeBar(rooms[wall[0]], rooms[wall[1]], index: index, detail: detail))
-                }
-                parts.append(("clashes 0", try Mesh.merged(bars)))
-            } catch {
-                print("PROBE error rules-max row \(row) \(error.summary)")
-                continue
             }
-            var vertices: Int = 0
-            for part in parts {
-                vertices += part.mesh.positions.count
-                let report: MeshReport = part.mesh.validate(requireClosed: true)
-                if !report.isValid { print("PROBE error rules-max row \(row) \(part.name) \(report.firstLine)") }
-            }
-            print("PROBE rules-max row \(row) vertices \(vertices) parts \(parts.count)")
         }
+        var fixtures: [Level] = []
+        do throws(ColorVaultsError) {
+            fixtures.append(try VaultSceneFixtures.fxSmall())
+            fixtures.append(try VaultSceneFixtures.cxClash())
+            fixtures.append(try VaultSceneFixtures.dozen())
+        } catch {
+            print("PROBE error fixtures \(error.reasonCode) \(error.detail)")
+        }
+        for level in fixtures {
+            var four: [VaultSweepRow] = []
+            for tier in 0...3 {
+                four.append(Scenes.row(level, setting: level.startSetting, label: "start", entryIndex: -1, tier: tier))
+            }
+            if let failure = four[0].failure { print("PROBE error scene \(level.id) start \(failure)") }
+            print(Self.sceneLine(four))
+        }
+        for tier in 0...3 {
+            print("PROBE rows-sum \(tier) \(sums[tier])")
+            print("PROBE largest \(tier) \(largest[tier].label) \(largest[tier].v)")
+            print("PROBE least \(tier) \(least[tier].label) \(least[tier].v)")
+        }
+        for index in Scenes.pinnedIndices where index < all.count {
+            guard let four = Scenes.rows(entry: index, which: 1) else { continue }
+            let row: VaultSweepRow = four[0]
+            var line: String = "PROBE still \(row.id) parts"
+            for (position, kind) in row.kinds.enumerated() {
+                line += " \(kind.rawValue)\(row.indices[position]):\(row.vertices[position])/\(row.triangles[position])"
+            }
+            print(line)
+        }
+        print("PROBE counterexample 1 \(cx[0]) targets \(cx[1])")
+        print("PROBE counterexample 2 \(cx[2]) targets \(cx[3])")
+        print("PROBE counterexample 3 \(cx[4]) levels \(cxLevels.count)")
+        var total: Int = 0
+        for entry in all {
+            let item: ColorVaultsSceneTests.WitnessCase = Scenes.witnessCase(entry.level, entry.turns,
+                                                                             entryIndex: entry.index)
+            var cache: VaultSceneCache = VaultSceneCache(level: entry.level)
+            for setting in item.settings {
+                do throws(ColorVaultsSceneError) {
+                    _ = try cache.snapshot(setting: setting, tier: 3)
+                } catch {
+                    print("PROBE error gate-builds \(entry.level.id) \(setting.line) \(error)")
+                }
+            }
+            print("PROBE gate-builds \(entry.level.id) \(cache.gateBuilds)")
+            total += cache.gateBuilds
+        }
+        print("PROBE gate-builds-total \(total)")
+        print("PROBE records-digest-200 \(StableHash.sha256Hex(Array(recordLines.utf8)))")
+        print("PROBE counts-digest-200 \(StableHash.sha256Hex(Array(countLines.utf8)))")
     }
 }

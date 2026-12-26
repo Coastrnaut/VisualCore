@@ -504,7 +504,7 @@ compile; refusals.
   Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; `--name pin-set -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests`. Refs: SC-R03G1604-001 … 005, 007;
   research D11; checklist CHK036, CHK037. — Verified 2026-12-25: host-scene (60.5 s) and host-scene-a2 (72.2 s) exit 0 with the same five PROBE scene-digest values (cv-001 bbbc9c02..., cv-021 af5b9e60..., cv-041 5b223435..., cv-061 9ef3f5d4..., cv-081 7eb2e3bf...); pinned; host-scene-r2 exit 0 (27 tests in 3 suites, 107.8 s); pin-set exit 0
-- [ ] T-R03G1604-021 (lead) Probe phase 2 through the compiler: `ColorVaultsSceneProbeTests` replaces its inline
+- [X] T-R03G1604-021 (lead) Probe phase 2 through the compiler: `ColorVaultsSceneProbeTests` replaces its inline
   layout with `ColorVaultsSceneCompiler.layout` and its rules-maximum literal with `VaultSceneFixtures.rulesMaximum()`,
   and reads `ColorVaultsSceneTests.sweep` and `VaultSceneFixtures`
   (no second sweep), and prints every FR-R03G1604-010 line of contract §5: `PROBE scene …` for the 200 curriculum
@@ -516,7 +516,7 @@ compile; refusals.
   (5,658), cv-041 7 (5,278), cv-061 7 (6,027), cv-081 11 (10,148); records-digest-200 `aae02070…`, counts-digest-200
   `8de3a573…`; `probe-r2` computes the sweep in its own process (estimated 50 … 150 s); a rerun is `probe-r3`.
   Check: `--name probe-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  ColorVaultsSceneProbeTests`. Refs: FR-R03G1604-010; checklist CHK003, CHK024, CHK032.
+  ColorVaultsSceneProbeTests`. Refs: FR-R03G1604-010; checklist CHK003, CHK024, CHK032. — Verified 2026-12-25: phase-2 probe installed from a drafting agent (compiler layout, VaultSceneFixtures.rulesMaximum(), the shared sweep, Probe* helpers removed, @testable import for the mesh functions, two small literal levels for the beacon and star pieces); probe-r2 exit 0 (2 tests, 33.6 s, 334 PROBE lines, 0 errors): phase-1 lines equal; rows-sum 1276758/938586/715558/456606; largest cv-096 15721; least cv-019 1106; stills cv-001 1,315, cv-021 5,658, cv-041 5,278, cv-061 6,027, cv-081 10,148 at row 0; counterexamples 206/103, 44/13, 55/35; gate-builds-total 1732; records aae02070..., counts 8de3a573...
 - [ ] T-R03G1604-022 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk) `ColorVaults`
   leaves group c's filter (line 312) and ends group d's (line 323:
   `SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`) with a dated comment in the block
@@ -573,23 +573,23 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 9: Polish — counts, scans, CI, reference, scripts
 
-- [ ] T-R03G1604-027 (lead) Not touched at this gate (§Not touched; checklist CHK054): `project.yml`,
+- [X] T-R03G1604-027 (lead) Not touched at this gate (§Not touched; checklist CHK054): `project.yml`,
   `Catalog/registrations.json`, `RealCatalogTests.swift`'s registrations list and `scripts/test_scripts.py`'s linked
   products are unchanged by the gate's commits, and no `xcodegen generate` ran (no app target links Color Vaults;
   Gradient Locksmith's links unchanged). Expected: none of the four paths appears in `git show --stat` of the gate's
   commits (listed in the tick). Check: source hash (the gate's commits). Refs: plan §Structure Decision; spec
-  §Canonical overrides (packaging).
-- [ ] T-R03G1604-028 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
+  §Canonical overrides (packaging). — Verified 2026-12-25: none of project.yml, Catalog/registrations.json, RealCatalogTests.swift or scripts/test_scripts.py appears in git show --stat of the gate's 16 commits (28f6735c4 d8af791d7 801b3ea8a bdbb4b6bd 93e804ae4 90691537f 0b3f9dbd8 a36509aab 413789c6a 15a86aab1 2f9c6895a 491fa2944 0e4242edb f33625d04 8e14dc566 a6b6555ac)
+- [X] T-R03G1604-028 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
   declarations: 303; undocumented: 0" (218 + 74 Scene + 11 Experience); no `-warn-long-expression-type-checking`
   warning in the Color Vaults or sector-ring files (read from the log). Check: `--name documented-decls -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
   .build/r03g1604-cv-api.txt --update`; `--name type-check-scan -- timeout 540 swift build --package-path
   Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
-  -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract §3 Counts; checklist CHK058.
-- [ ] T-R03G1604-029 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms cv-096 <ms>` under 50
+  -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract §3 Counts; checklist CHK058. — Verified 2026-12-25: documented-decls 'public declarations: 303; undocumented: 0' (218 + 74 + 11); type-check-scan exit 0 with no long-expression warning naming a Color Vaults or sector-ring file
+- [X] T-R03G1604-029 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms cv-096 <ms>` under 50
   (printed, never asserted; recorded in research). Check: `--name compile-time -- timeout 540 swift test -c release
   -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
-  ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1604-008; checklist CHK048.
+  ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1604-008; checklist CHK048. — Verified 2026-12-25: compile-time exit 0 (release, VISUALCORE_AUTOMATION): PROBE scene-compile-ms cv-096 18.898, under 50; recorded in research at T-035
 - [ ] T-R03G1604-030 (lead) CI mirrors, alone, in Phase 9, never before T-022's `ci.yml` move is committed: the
   `ci-mirror-c` argv below is group c's filter without `ColorVaults`, which is the committed filter only from that
   commit on (run earlier, it would time a filter CI does not run). Re-read both filters from

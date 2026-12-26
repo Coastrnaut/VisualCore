@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreSimulationTests",
+    "--result-name",
+    "r03-g21-02-vc-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-27",
+  "elapsed_seconds": 61.456,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:47:29+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.vc-27.log",
+  "log_sha256": "eb88d24ea8dcfdcb57eb9de0722932114a95be9358e24ce1a85c80cdac35fd56",
+  "name": "vc-27",
+  "started": "2026-12-26T03:46:28+00:00",
+  "timed_out": false
+}
