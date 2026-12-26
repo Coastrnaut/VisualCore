@@ -3911,6 +3911,7 @@ VisualCoreScenes | func | public static func strip(path: [Vec3], width: Double, 
 VisualCoreScenes | func | public static func subtraction(_ a: SDFShape, _ b: SDFShape) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func surface(columns: Int, rows: Int, closedU: Bool, closedV: Bool, budget: MeshBudget = .default,
 VisualCoreScenes | func | public static func tap(at point: Vec2, t0: Double) -> [PointerEvent]
+VisualCoreScenes | func | public static func tickRibbon(_ positions: [Vec3], width: RibbonWidth, initialNormal: Vec3? = nil,
 VisualCoreScenes | func | public static func torus(major: Double, minor: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func touchHit(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
 VisualCoreScenes | func | public static func touchPick(touch: Vec2, viewport: Vec2, camera: OrbitCamera, among pickables: [Pickable],
