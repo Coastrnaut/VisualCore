@@ -644,8 +644,9 @@ Kinds: g ground, l foliage, e emitters, p<k> prism k, f fruits, b<e> beam e, c f
   0.86, 0.60, 1), prisms (0.78, 0.86, 1.00, 1), fruits (0.86, 0.66, 0.96, 1), beams (1.00, 0.94, 0.72, 1), flares
   (1.00, 0.80, 0.52, 1). The hue colours, glass and glow are R03-G17-05's.
 - Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>` for the PNG bytes (`StillImageEncoder`,
-  StillImage.swift:86); with an exported `TEST_RUNNER_VC_WRITE_STILLS` it writes the PNGs, committed under
-  `docs/apps/photon-orchard/stills/{ios27,ios26}/` (10 files). Coverage uses the shared `ProjectedCoverage` of the same
+  StillImage.swift:86); with `TEST_RUNNER_VC_WRITE_STILLS` exported as the absolute path of the runtime's folder (the
+  tests read it as a folder) it writes the PNGs, committed under `docs/apps/photon-orchard/stills/{ios27,ios26}/` (10
+  files). Coverage uses the shared `ProjectedCoverage` of the same
   meshes and camera (≥ 95 % covered within 1 px, ≤ 2 % stray). These are real GL frames from iOS 27.2 and 26.5
   simulators, not mock-ups; simulator frames are never device evidence.
 
@@ -720,7 +721,9 @@ the shader signature is R03-G17-05's.
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks (each through `python3 scripts/migration_ledger.py run-check --gate R03-G17-04 --name <name> --
-  <argv>`, relative paths, no shell; final argvs in the plan's §Run-checks; `<base>` is the plan's commit):
+  <argv>`, relative paths, no shell; final argvs in the plan's §Run-checks, which is the complete list (38 planned
+  checks, 3 fallback-only and 1 conditional row; this table names the core ones); `<base>` is `a3b068ee9`, the
+  clarify commit and HEAD when the plan was drafted, or the newer commit of the plan's base rule):
 
 | Name | Argv |
 |---|---|

@@ -2,7 +2,8 @@
 
 How to reproduce the gate's evidence from the repository root. Every command is run through `python3
 scripts/migration_ledger.py run-check --gate R03-G17-04 --name <name> [--timeout 540] -- <argv>` with the exact argv
-of plan §Run-checks; the commands below are those argvs. Relative paths only.
+of plan §Run-checks; the commands below are those argvs (the `git log` base read and the `export` lines are shell
+steps of the lead, not run-checks). Relative paths only in every argv.
 
 ## 0. Before
 
@@ -18,24 +19,36 @@ The two model scripts live under the git-ignored `.autonomy/private/`; they are 
 ## 1. The shared outline and Color Vaults' adoption
 
 ```bash
+git grep --no-index -c -E -e '"id":"R03-G16-04",.*"status":"pass","attempts":' -- \
+    .autonomy/migration/ledger.json                             # g1604-recorded: exit 0 only once R03-G16-04 passed
+git log -1 --format=%h a3b068ee9..HEAD -- Packages/ExperiencesRound03/ColorVaults   # cv-pins base (empty: a3b068ee9)
 timeout 540 swift test --package-path Packages/VisualCore --filter MeshOutlineHueGlyphTests
 python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes
 python3 scripts/check_public_api.py                             # "public declarations: 6513; undocumented: 0"
+timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc \
+    -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100
+timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests
 python3 scripts/compare_line_range.py a3b068ee9 \
-    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206   # the base above
 git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' -- \
     Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift   # lists the file, exit 0
+python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults \
+    --baseline .build/r03g1704-cv-api.txt --update             # "public declarations: 303; undocumented: 0"
 ```
 
 ## 2. Scene (host)
 
 ```bash
-timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneProbeTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneProbeTests   # phase 1
+timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests   # build-scene
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests \
     --skip PhotonOrchardPinSetTests                             # RECORD runs: host-scene, host-scene-a2
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests   # after pins
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPinSetTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneProbeTests   # probe-r2
+git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' -- \
+    Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift   # lists the file, exit 0
 ```
 
 Read the five digests with the exact pattern `^PROBE scene-digest po-0[02468]1 [0-9a-f]{64}$`; pin them only when two
@@ -51,7 +64,9 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 \
 ```
 
 (The run-check argv is one line; the backslashes here only wrap the display. The pipes are regular-expression
-alternation inside one quoted argument.)
+alternation inside one quoted argument. Both filters are re-read from `.github/workflows/ci.yml` at run time, since
+R03-G22-02 may change group c; the committed filter wins. Fallback only, research D9: `ci-mirror-d`, `ci-mirror-e` and
+`ci-mirror-a-r2` with the argvs written out in plan §Run-checks rows 39 … 41.)
 
 ## 4. Simulators and stills
 
@@ -62,16 +77,22 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
     --destination sim-26.5 --action test --only-testing PhotonOrchardSceneTests PhotonOrchardExperienceTests \
     --result-name r03g1704-sim-26
-export TEST_RUNNER_VC_WRITE_STILLS=1   # stills only; never in an argv
+# The still tests read VC_WRITE_STILLS as a folder (ColorVaultsStillTests.swift:95, :125-128 write <folder>/<id>.png),
+# so the exported value is the absolute path of the runtime's folder, set in the shell, never in an argv.
+export TEST_RUNNER_VC_WRITE_STILLS="$PWD/docs/apps/photon-orchard/stills/ios27"
 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
     --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests \
     --result-name r03g1704-stills-27
+export TEST_RUNNER_VC_WRITE_STILLS="$PWD/docs/apps/photon-orchard/stills/ios26"
 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
     --destination sim-26.5 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests \
     --result-name r03g1704-stills-26
+unset TEST_RUNNER_VC_WRITE_STILLS
 ```
 
-Both runtimes may run in parallel; no `VC_RUN_AUDITS`. PNGs land in `docs/apps/photon-orchard/stills/{ios27,ios26}/`.
+`sim-27` and `sim-26` may run in parallel; the two stills runs each take their own exported folder (one per call, so
+`ios27` never receives the iOS 26.5 PNGs); no `VC_RUN_AUDITS`. PNGs land in
+`docs/apps/photon-orchard/stills/ios27/po-0X1.png` and `ios26/po-0X1.png` (the test creates the folder).
 
 ## 5. Close
 

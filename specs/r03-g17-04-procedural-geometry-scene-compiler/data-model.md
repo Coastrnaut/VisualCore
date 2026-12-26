@@ -75,7 +75,7 @@ table, model).
 
 `tier(Int)`, `setting(reason: String)`, `budget(tier: Int, vertices: Int)`, `mesh(part: String, reason: String)`;
 `reasonCode` = "r3-g17.scene" for every case; the two `SceneBudgetFailure` factories `budget(tier:vertices:)` and
-`mesh(part:reason:)` return the matching cases (`SceneBudgetFailure`, SceneRowPlan.swift:13–16, refining
+`mesh(part:reason:)` return the matching cases (`SceneBudgetFailure`, SceneRowPlan.swift:12–16, refining
 `SceneMeshFailure`, SceneMeshBuild.swift:10).
 
 ### `PhotonSceneSnapshot`
@@ -101,8 +101,11 @@ table, model).
 
 Constants `cellPitch` 1.0, `layerLift` 0.70, `groundMargin` 0.30, `groundThickness` 0.10; `cellCentre(_:_:)`,
 `axisVector(_:)`, `compile(_:setting:tier:)`, `camera(_:)` (the `SphereFraming` authored camera of a snapshot's
-bounds). Internal: `compile(_:setting:tier:budget:)` (budget seam), the per-kind part builders, `drawnChain(_:_:beam:)`
-→ `PhotonDrawnChain`, `tubePoints`, and the rules-bound builders for tests.
+bounds). Internal (frozen names, contract §3): `compile(_:setting:tier:budget:)` (budget seam),
+`drawnChain(_:_:beam:) throws(PhotonOrchardSceneError) -> PhotonDrawnChain`, `tubePoints(_:_:chain:detail:) -> [Vec3]`,
+`pieceMeshes(row:) throws(PhotonOrchardSceneError) -> [(name: String, mesh: Mesh)]` (the probe's 13 pieces) and
+`rulesBoundParts(row:) throws(PhotonOrchardSceneError) -> [PhotonScenePart]` (17 parts); the per-kind part builders
+are internal and not frozen.
 
 ### `PhotonSceneCache` (final class, not `Sendable`)
 
@@ -114,13 +117,25 @@ bounds). Internal: `compile(_:setting:tier:budget:)` (budget seam), the per-kind
 | `levelBuilds` | `Int` (public, read-only) | +1 per row on first use |
 | `prismBuilds` | `Int` (public, read-only) | = the `MeshCache`'s `misses` |
 
-`snapshot(setting:tier:)` equals `compile` bit for bit (fresh compile builds through a fresh cache).
+`snapshot(setting:tier:)` equals `compile` bit for bit (fresh compile builds through a fresh cache). The internal
+`init(level:prismCap:)` is the eviction seam. `MeshCache.mesh(for:build:)` rethrows an untyped error
+(MeshCache.swift:65), so a prism build failure is caught with a plain `catch` and thrown as `.mesh(part: "prism <k>",
+reason:)` (research D7).
 
 ### Internal values
 
-- `PhotonDrawnChain`: `legs: [(from: GridPoint, axis: LatticeAxis, to: GridPoint?)]`, `bends: [Int]`, `stop:
-  PhotonChainStop` (`.object(GridPoint)`, `.out(GridPoint, LatticeAxis)`, `.repeat(prism: Int)`).
+- `PhotonDrawnChain` (struct, `Sendable`, `Equatable`): `legs: [PhotonChainLeg]`, `bends: [Int]` (prisms bent at,
+  in order, ≤ 8, each once), `stop: PhotonChainStop`.
+- `PhotonChainLeg` (struct, `Sendable`, `Equatable`): `from: GridPoint`, `axis: LatticeAxis`, `to: GridPoint?` (nil
+  when the leg runs to the stop); a leg's undirected key is never drawn twice (research D4).
+- `PhotonChainStop` (enum, `Sendable`, `Equatable`): `.object(GridPoint)`, `.out(GridPoint, LatticeAxis)`,
+  `.repeat(prism: Int)` (declared with a backticked `repeat`).
 - `PhotonPartKey` (experience target, internal): `kind`, `index`, `Hashable`, the `PartMeshDrawing` key.
+- Test API (test target `PhotonOrchardSceneTests`, agent C, contract §6): `PhotonSceneFixtures`, `PhotonSweepRow`
+  (per scene: id, label, tier, detail row, part kinds and indices, per-part vertices, triangles and closure result,
+  position extremes, records text, `recordsDigest`, `digest`; no meshes), `PhotonOrchardSceneTests.sweep` (800 rows)
+  and `PhotonOrchardSceneTests.promisedProbeLines` (the 336 lines of contract §5), each a `static let` computed once
+  per process; `pinnedDigests` and `pinnedIndices` never read them.
 
 ## PhotonOrchardExperience
 

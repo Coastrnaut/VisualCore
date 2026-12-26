@@ -9,22 +9,23 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G17-04 --name <check> -- <argv>`, with an
   argument list only (no `bash -c`, no `python3 -c`, no pipe, no inline script: run-check refuses them), relative
   paths only (never an absolute or scratchpad path in an argv) and a new name for every run. The names and argvs of
-  the 36 planned checks are plan.md §Run-checks, written out in full in the task that runs each; the checks this file
-  adds beside them (`g1604-recorded`, `documented-decls-cv`, `ci-mirror-d` and `ci-mirror-e` of the fallback only,
-  `manifest-<slug>` only if a packaged file changes, and the `host-scene-rN` / `pin-set-rN` reruns after a scene-test
-  edit) are written out in their tasks. A planned name never takes a `-rN` suffix except: a rerun after a failure or a
-  change takes the next free `-rN` of its stem, with two exceptions where `-r2` is a planned run: the RECORD runs are
-  `host-scene`, `host-scene-a2`, then `host-scene-a3`, `-a4` … for each RECORD run that failed or whose digests
-  disagree (never `-r2`, the planned run with the pins; its reruns are `host-scene-r3` …), and the phase-1 probe's
-  reruns are `probe-a2`, `probe-a3` … (`probe-r2` is the planned phase-2 run; its reruns are `probe-r3` …). Every run
-  stays under 540 s: an argv that starts with `timeout 540` carries its own limit, and every other check
-  (`xcodebuild_package.py`, `release_check.py`, `test_scripts.py`, the Python checkers, `git`, `gh`) runs as
-  `run-check --gate R03-G17-04 --name <check> --timeout 540 -- <argv>` (run-check's default is 600 s;
-  `xcodebuild_package.py` has no `--max-seconds`, only xcodebuild's 180 s per-test allowance); after a run that timed
-  out, `pgrep -fl xcodebuild` is read before anything else starts. A run that nears 432 s is split by suite (plan §Host
-  SwiftPM commands: `host-scene*` with `--skip 'PhotonOrchardPinSetTests|PhotonOrchardSceneProbeTests'`, the probe
-  then only as `probe-r2`), never by shortening a test. Elapsed times are read from the run-check records, not from the
-  test log. Each task names its checks after "Check:".
+  the 38 planned checks are plan.md §Run-checks rows 1 … 38 (`g1604-recorded` and `documented-decls-cv` are rows 37
+  and 38), written out in full in the task that runs each; the fallback-only rows 39 … 41 (`ci-mirror-d`,
+  `ci-mirror-e`, `ci-mirror-a-r2`), the conditional row 42 (`manifest-<slug>`, one of T-030's nine argvs) and the
+  `host-scene-rN` / `pin-set-rN` reruns after a scene-test edit are written out in their tasks. A planned name never
+  takes a `-rN` suffix except: a rerun after a failure or a change takes the next free `-rN` of its stem, with two
+  exceptions where `-r2` is a planned run: the RECORD runs are `host-scene`, `host-scene-a2`, then `host-scene-a3`,
+  `-a4` … for each RECORD run that failed or whose digests disagree (never `-r2`, the planned run with the pins; its
+  reruns are `host-scene-r3` …), and the phase-1 probe's reruns are `probe-a2`, `probe-a3` … (`probe-r2` is the planned
+  phase-2 run; its reruns are `probe-r3` …). Every run stays under 540 s: an argv that starts with `timeout 540` carries
+  its own limit, and every other check (`xcodebuild_package.py`, `release_check.py`, `test_scripts.py`, the Python
+  checkers, `git`, `gh`) runs as `run-check --gate R03-G17-04 --name <check> --timeout 540 -- <argv>` (run-check's
+  default is 600 s; `xcodebuild_package.py` has no `--max-seconds`, only xcodebuild's 180 s per-test allowance); after a
+  run that timed out, `pgrep -fl xcodebuild` is read before anything else starts. A run that nears 432 s is split by
+  suite (plan §Host SwiftPM commands: `host-scene*` with `--skip
+  'PhotonOrchardPinSetTests|PhotonOrchardSceneProbeTests'`, the probe then only as `probe-r2`), never by shortening a
+  test. Elapsed times are read from the run-check records, not from the test log. Each task names its checks after
+  "Check:".
 - **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
   after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
   `exit=0`, and copies every count as the log prints it ("Test run with N tests in M suites", "public declarations:
@@ -58,10 +59,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   time; T-006 checks `"status": "pass"`), so no two gates edit `ColorVaults/` at once; every later install (probe,
   scene, experience) is made only while `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing
   and no other gate's chain or script-test run is in progress; the check is repeated before each install. At each
-  install the lead re-reads the `ci.yml` group filters (`:292`, `:312` and `:323` at `a3b068ee9`), the API baseline's
+  install the lead re-reads the `ci.yml` group filters (`:292`, `:312` and `:324` at `a3b068ee9`; the matrix entries
+  are `:291`, `:311` and `:323`), the API baseline's
   declaration count (6,512 at `a3b068ee9`) and the README's R03-G17 row, because R03-G22-02 may change them meanwhile;
   a changed value replaces the one written here and is named in the tick. Nothing is edited in the working tree while a
-  run compiles it; agents draft in scratchpad copies.
+  run compiles it; agents draft in scratchpad copies. From T-021's install until T-025's mirrors no other gate's
+  group-c mirror runs: R03-G22-02's `ci-mirror-c` argv (its plan row 20) still names `PhotonOrchard` and would compile
+  and run this gate's uncommitted scene suites (research D9).
 - **Ownership** (plan §Parallel work and ownership; one writer per file; at most ten agents; agents never build, run
   `swift test`, commit or push):
   - Lead: `Packages/ExperiencesRound03/Package.swift`, the installed Color Vaults adoption
@@ -153,9 +157,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   §Host SwiftPM commands: sweep 12 … 30 s, `host-scene*` 60 … 240 s with the build, `probe-r2` 40 … 150 s; R03-G16-04
   measured 91.0 / 86.8 / 130.0 s for its `host-scene` runs and 58.4 s for `probe-r2`); each test stays under 30 s on
   the host (spec §Lessons) and its time is printed, never asserted (CI runners are about 3× slower); no soak, endurance
-  or long replay run. Test runs go in their own call (`run_in_background` when long), never with a trailing `&`; no
-  two `swift test` runs of one package overlap; `sim-27` and `sim-26` may run in parallel (separate DerivedData per
-  destination); no system accessibility audit (`VC_RUN_AUDITS` unset).
+  or long replay run. Shared-static estimate (plan §Host SwiftPM commands): `sweep` ≈ 12.3 s, the probe lines' cache
+  run at tier 3 ≈ 4.2 s, the probe's replay cost at tier 3 ≈ 8.3 s, so the scene suite's first reader of `sweep`
+  takes about 12 … 17 s and the phase-2 probe test about 25 s; a scene-suite test above 30 s by the wait for `sweep` is
+  recorded in research, and a probe test above 30 s splits off `probeReplayAllCost` (T-023). Test counts in the
+  Expected lines are derived from the planned test lists and re-measured at install: the log's count is cited, and a
+  different count with exit 0 is explained in the tick (a test added or split), never a reason to edit a test. Test
+  runs go in their own call (`run_in_background` when long), never with a trailing `&`; no two `swift test` runs of
+  one package overlap; `sim-27` and `sim-26` may run in parallel (separate DerivedData per destination); no system
+  accessibility audit (`VC_RUN_AUDITS` unset).
 - **Rules for every file:** Swift 6 strict concurrency, `Sendable` values (`PhotonSceneCache` alone a non-`Sendable`
   final class over the non-`Sendable` `MeshCache`, owned by one actor); `///` docs with range, cost and determinism on
   every public and internal declaration; a plain `catch` (never `catch let … as T`) around typed-throws calls; loops,
@@ -209,6 +219,81 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   watch` on a queued run; never stop to wait for CI; the `ci-read` task is closed before the close (R03-G16-04 left
   its T-034 open at the seal).
 
+## Analyze amendments (2026-12-26)
+
+Made by `/speckit-analyze` (findings in the analyze report; the finding id follows each amendment); no box was ticked.
+Facts re-read at HEAD `cd056e0d1`: `git diff --stat a3b068ee9 HEAD` over the four `baseline` paths is empty; none of
+the 25 names of T-001 has a whole-word match under `Packages/`; `docs/api/visualcore-public-api.txt` 6,513 lines
+(header + 6,512 declarations); `ci.yml` group a `:291` / `:292` (4 games), group c `:311` / `:312` (13 games), group d
+`:323` / `:324` (5 games); Color Vaults' pins at `:202` … `:206` and `checkDigest` at `:1716`; `beaconOutline` at
+`:329` … `:357` with `glyph.shape` at `:342` and `Double.pi / 4` at `:351`; R03-G16-04 `pending` (its T-034 and T-036
+open); `MeshCache` a non-`Sendable` `public final class` (MeshCache.swift:21) whose `mesh(for:build:)` rethrows
+(:65); `HueGlyph` a struct with `shape` 0 … 3 and `marks` 1 … 3 (HueRing.swift:12), reached only through
+`HueStep(wrapping:).glyph` (its `init(shape:marks:)` is internal); `PhotonOrchardField.trace(_:_:emitter:) ->
+BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:32–37; no `Orchard…` type is proposed.
+
+- A1 (U1, stills folder): quickstart step 4 exported `TEST_RUNNER_VC_WRITE_STILLS=1`, but the still tests read the
+  value as a folder and write `<folder>/<id>.png` (`CV/ExperienceTests/ColorVaultsStillTests.swift:95`, :125–128);
+  quickstart now exports the absolute path of `docs/apps/photon-orchard/stills/ios27`, then `ios26`, one per call;
+  plan Storage and rows 22, 23, research D8 and spec §GL-still acceptance say "the absolute folder path".
+- A2 (U2, `g1604-recorded`): `migration_ledger.py show` always exits 0 (`cmd_show`), so it could not fail while
+  R03-G16-04 is pending. T-006 and plan row 37 now use `git grep --no-index -c -E -e
+  '"id":"R03-G16-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json`, which exits 1 today and 0
+  for a recorded gate (tried on R03-G16-03 and R03-G17-03 at analyze); a failed attempt keeps its record and the next
+  is `g1604-recorded-r2`.
+- A3 (I1, probe lines): contract §5 lists the three counterexample lines, `PROBE prism_builds <id> <n>` (100) and
+  `PROBE prism_builds total 753` (1) as T-017 fixes them, the order of the 336 lines, and the lines printed outside
+  the 336 (`PROBE replay-all-ms`, `PROBE error`, `PROBE scene-digest`, `PROBE scene-compile-ms`).
+- A4 (I2, frozen names): contract §3 declares the internal `compile(_:setting:tier:budget:)`, `drawnChain(_:_:beam:)`
+  with its `throws(PhotonOrchardSceneError)`, `tubePoints(_:_:chain:detail:)`, `pieceMeshes(row:)`,
+  `rulesBoundParts(row:)`, `PhotonDrawnChain`, the struct `PhotonChainLeg` (data-model.md had a tuple),
+  `PhotonChainStop`, `init(level:prismCap:)` and `recordsText`; contract §6 (new) and data-model.md list agent C's
+  test API (`PhotonSceneFixtures`, `PhotonSweepRow`, `sweep`, `pinnedDigests`, `pinnedIndices`,
+  `promisedProbeLines`).
+- A5 (U3, base commits): `baseline` uses `git log -1 --format=%h a3b068ee9..HEAD --` over its four paths, read just
+  before the run (empty: `a3b068ee9`); `cv-pins` uses the newest commit touching
+  `Packages/ExperiencesRound03/ColorVaults` when the install window opens (T-006), with its pin lines re-read there
+  (T-001, T-006, T-007, plan §Run-checks, contract §2, quickstart step 1).
+- A6 (U4, placeholders): the fallback's moved game is the one of the longest "Suite … passed after" line in
+  `ci-mirror-a`'s log (BesselFountain at `R03-G09-10.ci-local-a`, 74.7 s); `ci-mirror-d`, `ci-mirror-e` and
+  `ci-mirror-a-r2` are written out for BesselFountain and Photon Orchard (T-025, plan rows 39 … 41, research D9);
+  group d has 35.7 s left below 432 s, so group e is the expected destination. `manifest-<slug>` is one of nine
+  written-out argvs (T-030, plan row 42); none of the nine manifests names a path of this gate (checked at analyze).
+- A7 (U5, group c and R03-G22-02): from T-021's install until T-025's mirrors no other gate's group-c mirror runs,
+  because R03-G22-02's `ci-mirror-c` argv still names `PhotonOrchard` and would run this gate's uncommitted scene
+  suites; a group d change by R03-G22-02 is read into this gate's filters (§Install window, plan §Order of work 4,
+  research D9).
+- A8 (U6, shared statics and the 30 s rule): estimated from Color Vaults' 24.5 s sweep over 3,387,508 vertices
+  (about 7.2 µs per vertex): `sweep` ≈ 12.3 s over 1,695,912 vertices; the probe lines' cache run at tier 3 ≈ 4.2 s;
+  `PROBE replay-all-ms` at tier 3 ≈ 8.3 s; the scene suite's first reader about 12 … 17 s, the phase-2 probe test
+  about 25 s. The cache run and the replay cost are fixed at tier 3; a probe test above 30 s splits off
+  `probeReplayAllCost`; a scene test above 30 s by the wait for `sweep` is recorded in research, never shortened
+  (§Test time, T-023, plan §Host SwiftPM commands, research D7, D14).
+- A9 (U7, derived counts): every test count in an Expected line (`host-shared` 5 in 1, `host-visualcore-scenes`
+  about 826 in 81, `host-scene` 29 in 2, `host-scene-r2` and `host-scene-r3` 30 in 3) is marked derived and is
+  re-measured at install; the logged count is cited and a difference with exit 0 is explained in the tick (§Test
+  time, T-008, T-022, T-023).
+- A10 (I3, plan rows): plan §Run-checks lists 38 planned checks (rows 37 `g1604-recorded` and 38
+  `documented-decls-cv` added), the fallback-only rows 39 … 41 and the conditional row 42, and names the tasks without
+  a run-check of their own (T-002, T-019, T-020, T-029, T-030, T-037); §Evidence above and spec §Exit gates refer to
+  them.
+- A11 (V2, typed errors through `MeshCache`): research D7, contract §3 and data-model.md state that the prism build
+  inside `MeshCache.mesh(for:build:)` is caught with a plain `catch` and thrown as `.mesh(part: "prism <k>",
+  reason:)` (never `catch let … as`); T-018 is read through this amendment.
+- A12 (I4, group d line): group d's filter is `ci.yml:324` (entry `:323`) in T-001, §Install window and §Facts.
+- A13 (V1, Color Vaults lines): `beaconOutline`'s doc is `:323` … `:328` (`:322` is blank), the dark star `:330` …
+  `:338` and the mark row `:377` … `:381` (T-005, contract §2, research D0).
+- A14 (A1, spec base): spec §Exit gates named `<base>` "the plan's commit"; it is `a3b068ee9` (or the newer commit of
+  the base rule), as plan and tasks.
+- A15 (C1, C2, completeness): spec §Exit gates says the plan's table is the complete list; plan's note on the spec's
+  table names `g1604-recorded`, `documented-decls-cv` and rows 39 … 42; quickstart gains `g1604-recorded`,
+  `type-check-scan-vc`, `host-visualcore-scenes`, `documented-decls-cv`, `build-scene`, `probe-r2` and
+  `no-glyph-copy-po`.
+- A16 (V3, line references): `SceneBudgetFailure` is SceneRowPlan.swift:12–16 (data-model.md); the rules-bound
+  description is spec.md:201–204 (contract §3).
+- A17 (V4, fixture names): the Core's `fxSolution` and `fxWitness` (PhotonOrchardTestFixtures.swift:73, :76) are
+  copied as `PhotonSceneFixtures.fxSmallSolution` and `fxSmallWitness` (contract §6), so the renaming is deliberate.
+
 ## Phase 1: Setup
 
 - [ ] T-R03G1704-001 (lead) Baselines. Re-read before any install: PhotonOrchard's public-declaration count (225, 0
@@ -216,7 +301,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   lines at `a3b068ee9`); Color Vaults' pins at `CV/SceneTests/ColorVaultsSceneTests.swift:202` … `:206` and
   `beaconOutline` at `CV/Scene/ColorVaultsSceneCompiler.swift:329` … `:357` (`glyph.shape` at :342, `Double.pi / 4`
   at :351, so `no-glyph-copy-cv` exits 1 before the adoption: read once by hand, not a run-check); `ci.yml` group a at
-  `:291` / `:292` (4 games), group c at `:311` / `:312` (13 games with `PhotonOrchard`), group d at `:323` (5 games);
+  `:291` / `:292` (4 games), group c at `:311` / `:312` (13 games with `PhotonOrchard`), group d at `:323` / `:324` (5
+  games);
   `Package.swift` products after `:81` and targets after `:198`; `Packages/VisualCore/README.md` `Mesh.sectorRing`
   paragraph at `:828`; and that `PhotonPartKind`, `PhotonColorRole`, `PhotonBeamRecord`, `PhotonPrismRecord`,
   `PhotonFruitRecord`, `PhotonScenePart`, `PhotonSceneDetail`, `PhotonOrchardSceneError`, `PhotonSceneSnapshot`,
@@ -225,8 +311,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `PhotonOrchardPinSetTests`, `PhotonOrchardSceneProbeTests`, `PhotonOrchardStillTests`, `MeshOutlineHueGlyphTests`,
   `PhotonOrchardSceneTests`, `PhotonOrchardScene` and `PhotonOrchardExperience` have no whole-word match under
   `Packages/`, and neither `func hueGlyph` nor `MeshOutline.hueGlyph` occurs (the bare word is a stored property,
-  SpectrumGardenLight.swift:73; research D0). If a later commit than `a3b068ee9` changed a baseline path (for example
-  R03-G16-04's close under `ColorVaults/`), that commit replaces it in `baseline` and the reason is noted in the tick.
+  SpectrumGardenLight.swift:73; research D0). Base rule (plan §Run-checks): just before the run the lead reads `git
+  log -1 --format=%h a3b068ee9..HEAD --` with the four paths below; if it prints a commit (for example R03-G16-04's
+  close under `ColorVaults/`), that commit replaces `a3b068ee9` in the argv and is named in the tick.
   Expected: exit 0 and an empty stat; "public declarations: 225; undocumented: 0"; no match. Check: `--name baseline
   -- git diff --exit-code --stat a3b068ee9 -- Packages/ExperiencesRound03/PhotonOrchard
   Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources/VisualCoreScenes
@@ -268,18 +355,23 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (from the tree as it stands after R03-G16-04's record): `beaconOutline(target:radius:)`'s hue branch (:339 … :356 at
   `a3b068ee9`) becomes `let glyph: HueGlyph = HueStep(wrapping: target).glyph` and `return (try
   MeshOutline.hueGlyph(glyph, circumradius: glyphRadius * radius), glyph.marks)`; the dark star branch (:330 … :338),
-  the signature (:329), the call site (:372) and the mark row (:378) are unchanged; the doc (:322 … :328) gains one
+  the signature (:329), the call site (:372) and the mark row (:377 … :381) are unchanged; the doc (:323 … :328) gains
+  one
   sentence, "the hue outline is the shared `MeshOutline.hueGlyph`". No other use of `glyph.shape` or `Double.pi / 4`
   remains in the file. Expected: bit-identical meshes (research D0 (a) … (e)). Check: `cv-unchanged`, `cv-pins`,
   `no-glyph-copy-cv` (T-007). Refs: contract §2; checklist CHK020, CHK021.
-- [ ] T-R03G1704-006 (lead) Open the install window after R03-G16-04's record: `show --gate R03-G16-04` prints
-  `"status": "pass"` (read from the log; until then T-003 … T-005 stay in the scratchpad and the lead works on
-  T-009 … T-020's drafts and briefs only); then re-read the shared files (§Install window): the API baseline count,
-  the `ci.yml` filters, the README's R03-G17 row, and `git log --oneline a3b068ee9..HEAD --
-  Packages/ExperiencesRound03/ColorVaults` (the newest commit there becomes the base of `cv-pins`, its pin line range
-  is re-read, and agent A's draft is rebased on it). Expected: exit 0; status pass. Check: `--name g1604-recorded
-  --timeout 540 -- python3 scripts/migration_ledger.py show --gate R03-G16-04`. Refs: plan §Order of work 1;
-  checklist CHK024.
+- [ ] T-R03G1704-006 (lead) Open the install window after R03-G16-04's record: `g1604-recorded` exits 0 only when the
+  ledger line of R03-G16-04 holds `"status":"pass"` (`migration_ledger.py show` always exits 0, so it is not the
+  evidence; until then T-003 … T-005 stay in the scratchpad and the lead works on T-009 … T-020's drafts and briefs
+  only; a run that exits 1 keeps its record and the next attempt is `g1604-recorded-r2`); then re-read the shared
+  files (§Install window): the API baseline count, the `ci.yml` filters, the README's R03-G17 row, and the base of
+  `cv-pins`, `git log -1 --format=%h a3b068ee9..HEAD -- Packages/ExperiencesRound03/ColorVaults` (empty: `a3b068ee9`;
+  else that commit is the revision of `cv-pins`, its five pin lines are re-read in it with `git grep -n -e
+  '"cv-0[02468]1":' <commit> -- Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift`, and
+  agent A's draft is rebased on that commit's compiler). Expected: exit 0 and the line
+  `.autonomy/migration/ledger.json:1`. Check: `--name g1604-recorded --timeout 540 -- git grep --no-index -c -E -e
+  '"id":"R03-G16-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json`. Refs: plan §Order of work 1,
+  §Run-checks row 37; checklist CHK024.
 - [ ] T-R03G1704-007 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
   other chain or script-test run): scan A's two drafts and the adoption for e-mail- or UUID-shaped literals, absolute
   paths and denylisted names; copy the three files in together; then prove Color Vaults unchanged. Expected: exit 0
@@ -288,7 +380,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `glyph.shape`, no `Double.pi / 4`). Check: `--name cv-unchanged -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; `--name cv-pins --timeout 540 -- python3
   scripts/compare_line_range.py a3b068ee9
-  Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`; `--name no-glyph-copy-cv
+  Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206` (T-006's revision and line
+  range replace `a3b068ee9`, 202 and 206 when T-006 read a newer commit); `--name no-glyph-copy-cv
   --timeout 540 -- git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' --
   Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift`. Refs: research D0; contract §2;
   checklist CHK020, CHK021, CHK024.
@@ -300,20 +393,19 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   the `Mesh.sectorRing` paragraph (:828 … :830) naming `MeshOutline.hueGlyph(_:circumradius:)` (R03-G17-04,
   `MeshOutline+HueGlyph.swift`; Color Vaults' beacons adopt it bit for bit; Photon Orchard's badges use it) as its
   own hunk; Color Vaults' documented declarations unchanged; make the lift commit (§Commits) and push it with its
-  baseline line after `prepush_scan.py`. Expected: exit 0 each; `host-shared` "Test run with 5 tests in 1 suite";
-  `host-visualcore-scenes` the whole target (R03-G16-04 printed 821 tests in 80 suites; about 5 more and 1 suite more
-  now, copied from the log); `api` "public declarations: 6513; undocumented: 0" and PASS; `documented-decls-cv`
-  "public declarations: 303; undocumented: 0"; no `-warn-long-expression-type-checking` warning naming
-  `MeshOutlineHueGlyphTests.swift` or `MeshOutline+HueGlyph.swift`. Check: `--name host-shared -- timeout 540 swift
-  test --package-path Packages/VisualCore --filter MeshOutlineHueGlyphTests`; `--name documented-api --timeout 540 --
-  python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`; `--name api
+  baseline line after `prepush_scan.py`. Expected: exit 0 each; `host-shared` "Test run with 5 tests in 1 suite"
+  (derived from T-003's list); `host-visualcore-scenes` the whole target (derived: R03-G16-04 printed 821 tests in 80
+  suites, so about 826 in 81 now; the logged count is cited); `api` "public declarations: 6513; undocumented: 0" and
+  PASS; `documented-decls-cv` "public declarations: 303; undocumented: 0"; no `-warn-long-expression-type-checking`
+  warning naming `MeshOutlineHueGlyphTests.swift` or `MeshOutline+HueGlyph.swift`. Check: `--name host-shared -- timeout
+  540 swift test --package-path Packages/VisualCore --filter MeshOutlineHueGlyphTests`; `--name documented-api --timeout
+  540 -- python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`; `--name api
   --timeout 540 -- python3 scripts/check_public_api.py`; `--name type-check-scan-vc -- timeout 540 swift build
   --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`; `--name host-visualcore-scenes -- timeout 540 swift test --package-path
   Packages/VisualCore --filter VisualCoreScenesTests`; `--name documented-decls-cv --timeout 540 -- python3
-  scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
-  .build/r03g1704-cv-api.txt --update`. Refs: research D0; contract §1, §2; checklist CHK019, CHK022, CHK023;
-  constitution XIII; CLAUDE.md rule 13.
+  scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1704-cv-api.txt
+  --update`. Refs: research D0; contract §1, §2; checklist CHK019, CHK022, CHK023; constitution XIII; CLAUDE.md rule 13.
 
 ## Phase 3: The probe (fixes the detail rows before the compiler)
 
@@ -548,8 +640,9 @@ compile; refusals; every promised probe line present.
   pattern); a RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` … (same argv), and the pair is
   the first two exit-0 runs on the same tree with equal digests; write the five values into `pinnedDigests`; then
   `host-scene-r2` and `pin-set`. Each `host-scene*` run also runs the probe (still phase 1 here). Expected: exit 0
-  each; `host-scene` 29 tests in 2 suites and `host-scene-r2` 30 tests in 3 suites by the plan's list (the logged
-  counts are cited); the sweep's class time printed; each run's elapsed time below 432 s (estimated 60 … 240 s).
+  each; `host-scene` 29 tests in 2 suites and `host-scene-r2` 30 tests in 3 suites (derived: the plan's 28 scene
+  tests, the phase-1 probe's 1 and `noDigestIsRecord`; the logged counts are cited); the sweep's class time printed;
+  each run's elapsed time below 432 s (estimated 60 … 240 s).
   Check: `--name host-scene -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PhotonOrchardSceneTests --skip PhotonOrchardPinSetTests`; `--name host-scene-a2` (same argv); `--name host-scene-r2
   -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests`; `--name
@@ -559,11 +652,14 @@ compile; refusals; every promised probe line present.
   scratchpad copy; the lead installs it in the install window): `PhotonOrchardSceneProbeTests` drops its phase-1
   helpers for `pieceMeshes(row:)` and `rulesBoundParts(row:)` (`@testable import PhotonOrchardScene`), prints
   `PhotonOrchardSceneTests.promisedProbeLines` (no second sweep, no second cache run) and keeps its non-failing
-  shape; the cost of compiling every witness setting twice plus its digests is printed as `PROBE replay-all-ms <ms>`
-  (research D14, printed only, outside the 336). Then the copy check on the new compiler. Expected: exit 0; the
+  shape; the cost of compiling every witness setting (518) twice at tier 3 plus its digests is printed as `PROBE
+  replay-all-ms <ms>` (research D14, printed only, outside the 336; contract §5). If the probe test's printed duration
+  passes 30 s (estimated about 25 s), that measurement moves into a second test `probeReplayAllCost` of the same
+  non-failing suite (plan §Host SwiftPM commands). Then the copy check on the new compiler. Expected: exit 0; the
   phase-1 lines equal `probe`'s; 336 promised lines with the values of T-017; `probe-r2` computes the sweep in its own
-  process (estimated 40 … 150 s); a rerun is `probe-r3`; `no-glyph-copy-po` lists the file. Since this edits
-  `PO/SceneTests/`, the next free `host-scene-rN` (`host-scene-r3`) and `pin-set-rN` (`pin-set-r2`) follow. Check:
+  process (estimated 40 … 150 s); a rerun is `probe-r3`; `no-glyph-copy-po` lists the file; `host-scene-r3` 30 tests
+  in 3 suites (derived; 31 if `probeReplayAllCost` was split off). Since this edits `PO/SceneTests/`, the next free
+  `host-scene-rN` (`host-scene-r3`) and `pin-set-rN` (`pin-set-r2`) follow. Check:
   `--name probe-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PhotonOrchardSceneProbeTests`; `--name no-glyph-copy-po --timeout 540 -- git grep --no-index -L -F -e glyph.shape
   -e 'Double.pi / 4' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift`; `--name
@@ -591,12 +687,18 @@ compile; refusals; every promised probe line present.
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard'`; `--name ci-mirror-c --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`;
-  only on the fallback: `--name ci-mirror-d -- timeout 540 swift test --package-path Packages/ExperiencesRound03
-  --filter 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults|<moved game>'` (the
-  placeholder replaced by the game's filter word in the argv before the run) or `--name ci-mirror-e -- timeout 540
-  swift test --package-path Packages/ExperiencesRound03 --filter '<moved game>'`. The pipes are regular-expression
-  alternation inside one quoted argument, not shell pipes. Refs: research D9; spec §Lessons; SC-R03G1704-008;
-  checklist CHK051, CHK052.
+  only on the fallback (plan §Run-checks rows 39 … 41; the moved game is the one of the longest "Suite … passed after"
+  line in `ci-mirror-a`'s log, BesselFountain at `R03-G09-10.ci-local-a`; group d's filter is re-read first): if
+  BesselFountain moves, `--name ci-mirror-d -- timeout 540 swift test --package-path Packages/ExperiencesRound03
+  --filter 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults|BesselFountain'`, else
+  `--name ci-mirror-e -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain'`,
+  then `--name ci-mirror-a-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  'GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard'`; if Photon Orchard moves, the same three
+  with `PhotonOrchard` in place of `BesselFountain` and `ci-mirror-a-r2`'s filter
+  `'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`; another game takes the same forms with
+  its word, named in the tick. Group d has 35.7 s left below 432 s, so group e is the expected destination. The pipes
+  are regular-expression alternation inside one quoted argument, not shell pipes. Refs: research D9; spec §Lessons;
+  SC-R03G1704-008; checklist CHK051, CHK052.
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 
@@ -654,12 +756,17 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   products are unchanged by the gate's commits and no `xcodegen generate` ran; no path of the nine packaged games
   (`docs/apps/*/package-manifest.json`: bessel-fountain, color-alchemy-spires, gradient-locksmith,
   harmonic-archipelago, harmonic-helix, phase-prism, polar-waveglass, prism-symphony, ripple-clockwork) changed, so no
-  manifest is rewritten. If one did (a packaged file changed after all), `python3 scripts/check_package_manifest.py
-  --experience <id> --write` lands in the same commit as that file and `--name manifest-<slug> --timeout 540 -- python3
-  scripts/check_package_manifest.py --experience <id>` (the id written out, as `r03-g06.gradient-locksmith` at
-  R03-G16-04) runs. Expected: none of the four paths and no packaged path appears in `git show --stat` of the gate's
-  commits (listed in the tick). Check: source hash (the gate's commits); `manifest-<slug>` only if needed. Refs: plan
-  §Structure Decision; spec §Canonical overrides (packaging).
+  manifest is rewritten (none of the nine manifests names `Packages/VisualCore`, `Package.swift`, `ColorVaults`,
+  `PhotonOrchard`, `ci.yml` or the API baseline: checked at analyze, 2026-12-26). If one did (a packaged file changed
+  after all), `python3 scripts/check_package_manifest.py --experience <id> --write` lands in the same commit as that
+  file and the matching check runs, `--name manifest-<slug> --timeout 540 -- python3 scripts/check_package_manifest.py
+  --experience <id>` with (slug, id): (bessel-fountain, r03-g07.bessel-fountain), (color-alchemy-spires,
+  r03-g05.color-alchemy-spires), (gradient-locksmith, r03-g06.gradient-locksmith), (harmonic-archipelago,
+  r03-g04.harmonic-archipelago), (harmonic-helix, r03-g01.harmonic-helix), (phase-prism, r03-g08.phase-prism),
+  (polar-waveglass, r03-g09.polar-waveglass), (prism-symphony, r03-g03.prism-symphony), (ripple-clockwork,
+  r03-g02.ripple-clockwork). Expected: none of the four paths and no packaged path appears in `git show --stat` of the
+  gate's commits (listed in the tick). Check: source hash (the gate's commits); `manifest-<slug>` only if needed.
+  Refs: plan §Structure Decision; spec §Canonical overrides (packaging).
 - [ ] T-R03G1704-031 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
   declarations: 302; undocumented: 0" (225 + 66 Scene + 11 Experience); no `-warn-long-expression-type-checking`
   warning in a Photon Orchard, Color Vaults or glyph-outline file (read from the log); `git status --short` clean of
@@ -784,7 +891,8 @@ the picture through the GL path.
 - R03-G16-04 is `pending` in the ledger (`show --gate R03-G16-04`); its T-034 and T-036 are open.
 - `docs/api/visualcore-public-api.txt` has 6,513 lines (6,512 declarations plus its header).
 - `.github/workflows/ci.yml` group a (entry 291, filter 292) names 4 games; group c (311, 312) names 13 including
-  `PhotonOrchard` and `MoireObservatory`; group d (323) names 5 ending with `ColorVaults`; the R03-G17-01 comment is at
+  `PhotonOrchard` and `MoireObservatory`; group d (entry 323, filter 324) names 5 ending with `ColorVaults`; the
+  R03-G17-01 comment is at
   line 300. R03-G22-02's plan (`e74ec44bb`) edits `ci.yml` only if its `ci-mirror-c` passes 459 s.
 - `Package.swift`: `PhotonOrchardCore` product at line 81, its targets at 189 … 198; the Color Vaults scene and
   experience entries at 78, 79 and 211 … 236.

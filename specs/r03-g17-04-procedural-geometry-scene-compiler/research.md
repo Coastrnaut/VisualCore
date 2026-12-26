@@ -26,18 +26,18 @@ marked "Measured" at reconcile.
   (PhotonOrchardPuzzle.swift:64), `PhotonOrchardLevel.object(at:)` (PhotonOrchardLevel.swift:298), `startSetting`
   (:282), `turnablePrisms` (:275), `fingerprint` (:241), `HueStep.glyph` (VisualCoreMath, HueRing.swift:123).
 - **Copy check, the glyph outline:** Color Vaults' internal static `beaconOutline(target:radius:)`
-  (ColorVaultsSceneCompiler.swift:329–357; its doc :322–328) builds the hue-target outline with `switch glyph.shape`
-  (:342) and four `MeshOutline.polar` calls (:344–354): circle 12 equal radii from `Double.pi / 2`, triangle 3 from
-  `Double.pi / 2`, square 4 from `Double.pi / 4`, diamond (the `default` branch, :352) 4 from `Double.pi / 2`, each
-  radius `circumradius = glyphRadius * radius` (:340). Photon Orchard's emitter and fruit badges need the same
-  outline. **Lift:** `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius: Double) throws(MeshError) -> [Vec2]` in a
-  new file `MeshOutline+HueGlyph.swift` of VisualCoreScenes (contract §1), whose body is exactly those four calls with
-  `Array(repeating: circumradius, count: n)` and the same `from` expressions, switching on `glyph.shape` with shape 3
-  as `default`.
+  (ColorVaultsSceneCompiler.swift:329–357; its doc :323–328, :322 is blank) builds the hue-target outline with
+  `switch glyph.shape` (:342) and four `MeshOutline.polar` calls (:344–354): circle 12 equal radii from
+  `Double.pi / 2`, triangle 3 from `Double.pi / 2`, square 4 from `Double.pi / 4`, diamond (the `default` branch, :352)
+  4 from `Double.pi / 2`, each radius `circumradius = glyphRadius * radius` (:340). Photon Orchard's emitter and fruit
+  badges need the same outline. **Lift:** `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius: Double)
+  throws(MeshError) -> [Vec2]` in a new file `MeshOutline+HueGlyph.swift` of VisualCoreScenes (contract §1), whose body
+  is exactly those four calls with `Array(repeating: circumradius, count: n)` and the same `from` expressions, switching
+  on `glyph.shape` with shape 3 as `default`.
 - **Bit-for-bit adoption by Color Vaults (proof):** (a) the lift evaluates `Array(repeating: circumradius, count: n)`
   and `MeshOutline.polar(radii:samples: 1, from:)` with the same literal `from` expressions as :344–354, so every
   point is the same IEEE 754 computation (MeshOutline+Polar.swift:30–52); (b) Color Vaults passes `glyphRadius *
-  radius`, the value it computes today at :340, unchanged; (c) the dark star (:330–337) and the mark count
+  radius`, the value it computes today at :340, unchanged; (c) the dark star (:330–338) and the mark count
   (`glyph.marks`, :356) stay Color Vaults' own; (d) the adoption replaces :339–356's hue branch by `let glyph: HueGlyph
   = HueStep(wrapping: target).glyph` and `return (try MeshOutline.hueGlyph(glyph, circumradius: glyphRadius * radius),
   glyph.marks)`; (e) the lift's only refusal is `polar`'s (a radius not finite and positive), which cannot fire for
@@ -190,7 +190,14 @@ take at most 2.25 MB of the default 32 MiB `maxBytes` (derive.py: 2,251,776 byte
 internal `init(level:prismCap:)` seam sets `maxEntries` 4 for the eviction test. Model: over the start and every
 witness setting, 753 distinct prism keys per row in total (po-092 the most, 16); the still levels need 2, 7, 8, 9 and
 11 keys and fx-small's witness 9; each of the 418 turns changes exactly one prism key. `compile` uses a fresh cache,
-so a cache snapshot equals `compile` bit for bit.
+so a cache snapshot equals `compile` bit for bit. The probe lines' cache run (`PROBE prism_builds`, contract §5) uses
+one cache per level over its start and witness settings at tier 3 (row 3), so its total is the 753 keys of one row.
+Typed errors (analyze V2): `MeshCache.mesh(for:build:)` is `rethrows` over an untyped closure (MeshCache.swift:65),
+so the typed `PhotonOrchardSceneError` of a prism build leaves the call as `any Error`; no round-three scene compiler
+has used `MeshCache` before. The call sits in a `do` with a plain `catch` that throws `.mesh(part: "prism <k>",
+reason:)` with the error's description (never `catch let … as`, the CI compiler crash of 2026-12-03); `compile` takes
+the same path through its fresh cache, so cache and compile still fail alike, and the reason cannot fire on valid
+input (D13).
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
@@ -202,8 +209,9 @@ emitter (0.96, 0.86, 0.60, 1), prism (0.78, 0.86, 1.00, 1), fruit (0.86, 0.66, 0
 flare (1.00, 0.80, 0.52, 1). Stills: po-001, po-021, po-041, po-061, po-081 at their targets, tier 0, 256 × 256 off
 screen; part counts (model, row 0): po-001 6 parts, 1,663 vertices; po-021 9, 3,339; po-041 8, 2,462; po-061 11,
 4,268; po-081 11, 4,343. Coverage by `ProjectedCoverage` (≥ 95 % within 1 px, ≤ 2 % stray). `PROBE still <id>
-<runtime> sha256=<hex>`; PNGs only under an exported `TEST_RUNNER_VC_WRITE_STILLS` into
-`docs/apps/photon-orchard/stills/{ios27,ios26}/`.
+<runtime> sha256=<hex>`; PNGs only when `TEST_RUNNER_VC_WRITE_STILLS` is exported as the absolute path of
+`docs/apps/photon-orchard/stills/ios27` (then `ios26` for the iOS 26.5 run); the tests read the value as a folder and
+write `<folder>/<id>.png` (ColorVaultsStillTests.swift:95, :125–128), so a value such as `1` would write elsewhere.
 
 ## D9 — CI group (spec clarify Q1)
 
@@ -224,6 +232,17 @@ Above 432 s the record notes a warning; past 459 s the group's heaviest game mov
   the warning and the game stays (432 … 459 s is the warning band); past 459 s group a's heaviest game moves to group
   d only if `ci-mirror-d` with it stays under 432 s, else to a new group e (one more runner), each move with its own
   dated comment and mirrors `-r2`.
+- **Fallback argvs (analyze U4):** group a's heaviest game is the game of the longest "Suite … passed after N seconds"
+  line in `ci-mirror-a`'s log; at `R03-G09-10.ci-local-a` it was BesselFountain (`BesselFountainScene` 74.7 s,
+  `BesselFountainLook` 72.5 s), and Photon Orchard's scene suites are first measured in `ci-mirror-a`. Plan
+  §Run-checks rows 39 … 41 write out `ci-mirror-d`, `ci-mirror-e` and `ci-mirror-a-r2` for both candidates. Group d
+  has 35.7 s left below 432 s (396.3 s), less than either candidate's suites, so group e is the expected destination;
+  `ci-mirror-d` still runs first, as the rule says.
+- **Group c and R03-G22-02 (analyze U5):** R03-G22-02's `ci-mirror-c` argv (its plan row 20) still names
+  `PhotonOrchard`. Run between this gate's scene install (T-021) and its mirrors (T-025), it would compile and run the
+  uncommitted Photon Orchard scene suites and could trip its own 459 s rule, so no other gate's group-c mirror runs in
+  that span. If R03-G22-02 moves a group c game to group d first, this gate's `ci-mirror-c` and `ci-mirror-d` filters
+  are the committed ones.
 - If another gate (for example R03-G22-02 on Moiré Observatory, group c) changes a filter meanwhile, the mirror's argv
   is the committed filter at that commit, and the change is named in the tick.
 
@@ -296,8 +315,12 @@ the checklist; all fourteen rows are the spec's.
   mutable state; equality on a second compile holds wherever it is run, 32 of 32), so a second compile can differ only
   through state the compiler does not have; the counts and records of all 800 start and target scenes are pinned by
   the sweep's two digests (D3); and the probe runs the cache over every witness to 753 prism builds (`probe-r2`).
-- Cost of running them all: 518 settings × 2 compiles plus 518 digests, measured at implement and printed (Color
-  Vaults' digests took about two thirds of its 24.5 s sweep); the subset stays the test.
+- Cost of running them all: 518 settings × 2 compiles at tier 3 plus 518 digests, measured at implement and printed
+  as `PROBE replay-all-ms` by the phase-2 probe (Color Vaults' digests took about two thirds of its 24.5 s sweep);
+  the subset stays the test. Estimate (analyze U6): about 1.16 million row-3 vertices at Color Vaults' 7.2 µs per
+  vertex, about 8.3 s; with the shared sweep (about 12.3 s) and the probe lines' cache run (about 4.2 s) the probe test
+  takes about 25 s. If its printed duration passes 30 s, the measurement moves into a second non-failing probe test,
+  `probeReplayAllCost` (plan §Host SwiftPM commands).
 
 ## CI state at implement
 
