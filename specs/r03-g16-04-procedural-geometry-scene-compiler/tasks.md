@@ -209,7 +209,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
+- [X] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
   `8e14dc566` (research header) in the working tree; re-read before any install: ColorVaults' public-declaration
   count (218, 0 undocumented); `docs/api/visualcore-public-api.txt` (6,510 distinct declaration lines, 6,511 file
   lines with its header, at `15a86aab1`); Gradient Locksmith's pins at
@@ -227,7 +227,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   Packages/ExperiencesRound03/GradientLocksmith Packages/VisualCore/Sources/VisualCoreScenes
   Packages/VisualCore/Tests/VisualCoreScenesTests docs/apps/gradient-locksmith`; `--name documented-decls-before --
   python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
-  .build/r03g1604-cv-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1.
+  .build/r03g1604-cv-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1. — Verified 2026-12-25: baseline exit 0 (empty stat since 8e14dc566; last commit under the paths ac8a5f921 is older); documented-decls-before 218/0; none of the 21 new names has a whole-word match under Packages/; GL pins at SceneTests.swift:53-57; group c filter ci.yml:312, group d :323 (4 games); API baseline 6,511 file lines
 - [ ] T-R03G1604-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions, research D1 … D12 and contract §1, never re-derived by an agent), the
   rules for every file and the scratchpad target paths; agents A … D start together after T-001. Expected: every
