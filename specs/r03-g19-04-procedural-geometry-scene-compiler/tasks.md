@@ -920,14 +920,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   Expected: exit 0. Check: the next free `documented-decls-rN` (argv as T-032, only after a source change); the next
   free `docs-rN` (argv as T-034); after any edit to `PT/SceneTests/` the next free `host-scene-rN` (argv as
   `host-scene-r2`) and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1904-012. — Verified 2026-12-26: research, plan, data-model, quickstart and contract scene.md reconciled with the installed code and records (drafted read-only, every placeholder filled by the lead from the logs); '14 pieces' corrected to 15 in the frozen list, T-009's text, the contract, the plan and the probe's comment (:56, :58), then host-scene-r4 exit 0 'Test run with 34 tests in 3 suites passed after 95.415' and pin-set-r3 exit 0; contract §6 changed to the installed changedParts rule; amendments R1-R7 recorded; docs exit 0
-- [ ] T-R03G1904-040 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G1904-040 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or implement
   edit to `PT/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never re-pinned to
   pass); an edit to a scene source by the next free `build-scene-rN`, `host-scene-rN`, `no-glyph-copy-pt-rN` and
   `documented-decls-rN`; an edit to `PT/Experience*/` by the next free `build-experience-rN`, `sim-27-rN` and
   `sim-26-rN`; an edit to `VCS/` or `VCT/` by the next free `host-shared-rN`, `cv-unchanged-rN`, `po-unchanged-rN`,
   `api-rN` and `reference-1-rN` / `reference-2-rN`. Expected: a final converge run that appends no task (its date in
-  this file). Check: the checks the appended tasks name. Refs: spec §Exit gates; CLAUDE.md rule 14.
+  this file). Check: the checks the appended tasks name. Refs: spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: /speckit-converge round 1 appended Phase 11 T-042 (T-002's tick), /speckit-implement ticked T-042 and T-002 on reproduced evidence (e677894de), /speckit-converge round 2 appended nothing (final converge 2026-12-26); no source or test edit in the loop, so no rerun was due
 - [ ] T-R03G1904-041 (lead) The close: T-037 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); before `catalog`, after the last edit: `pt-core-unchanged-r2` (row 3's
   argv, planned rerun) proves the rule kernel untouched at the end (base rule re-read); `catalog` last (after any
