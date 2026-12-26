@@ -212,16 +212,16 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   behaviour text; Analyze amendments A13) — it is recorded as is; otherwise it is repeated. Expected: both builds
   complete; 146; no signature change. Check: `build` (T-015), where the installed files compile against the same
   contract. Refs: FR-R03G2202-001, 006 … 010; SC-R03G2202-009; checklist CHK012. — Verified 2026-12-26: the tasks-time compile trial (scratch copy with VisualCoreRendering and External; MoireObservatoryCore and MoireObservatoryCoreTests built; 146 declarations; no signature fix) is reused: the declaration lines changed since 003274ce2 only spell out the probe helpers' parameter types, and the trial's MoireObservatorySolverTrialTests.swift:85/:90 already used milliseconds(_ duration: Duration) -> Int64 and work(_ result: MoireSolverResult) -> Int (A13). Scratch, not evidence; the build check is build at T-015.
-- [ ] T-R03G2202-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
+- [X] T-R03G2202-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, contract §Tests and data-model.md, never re-derived
   by an agent), the rules for every file and the scratchpad target paths; agents B, C and D start together after
   T-002. Expected: every cross-agent reference installed at T-015 matches the list (mismatches fixed in place and
   listed in that tick). Check: `build` (T-015). Refs: plan §File ownership; lesson R03-G18-03 T-021 (no FR: the names
-  serve every FR).
+  serve every FR). — Verified 2026-12-26: briefs sent to agents B, C and D with the frozen names, contract and model values; every cross-agent reference compared at T-015 (MoireSolverFixtures members used by D all declared by C), no mismatch; build exit 0.
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
-- [ ] T-R03G2202-004 [P] (agent C) Write the fixture API first in `MO/CoreTests/MoireObservatorySolverTests.swift`:
+- [X] T-R03G2202-004 [P] (agent C) Write the fixture API first in `MO/CoreTests/MoireObservatorySolverTests.swift`:
   the file-scope `struct MoireModelRow` (eleven fields of contract §Tests) and the internal `enum
   MoireSolverFixtures` (`typealias Level`, `E`, `F`): `fxB3()`, `cxFlag()`, `cxRing()`, `worst()` through the level
   initializer with the data of §Fixtures; `make(_:width:height:periods:rotations:offsets:locked:targets:forbidden:
@@ -236,11 +236,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   data-only fingerprints equal the model values and every sf level builds with its model fingerprint (printed; a
   mismatch is traced against the model's flag and data handling, never re-pinned). Every throwing call inside `do {
   … } catch { Issue.record(…) }`. Fixtures: as §Fixtures; no seed at run time. Check: tick evidence `host-core-r3`
-  (T-019). Refs: SC-R03G2202-001, 002, 008.
+  (T-019). Refs: SC-R03G2202-001, 002, 008. — Verified 2026-12-26: agent C's MoireObservatorySolverTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatorySolverTests 28 tests pass.
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
 
-- [ ] T-R03G2202-005 [P] [US1] (agent C) Tests part 1 in `MO/CoreTests/MoireObservatorySolverTests.swift` (12 tests):
+- [X] T-R03G2202-005 [P] [US1] (agent C) Tests part 1 in `MO/CoreTests/MoireObservatorySolverTests.swift` (12 tests):
   - `modelTableHoldsOnEveryLevel` (SC-001): on the 24, kind, witness edits (`l<k> r<v>` / `l<k> o<v>`), solution
     count, work, node bound, certificate entries, dead ends per constraint, target line and its `physicalJudge` text
     and contrast text equal the row; `seededLevelsSplitThreeThreeSix`: unsolvable sf-01, -07, -09; unique sf-10, -11,
@@ -266,8 +266,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `4/0,4/0`, `solved:3`; 5 solutions, work 33, 24 entries; contrast l0 r0 `missing:1.0`) while the committed
     ring-and-line overload with every `wraps` true keeps `0/2,4/0` (2 edits, cost 2).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-001 … 004, 006;
-  SC-R03G2202-001, 002, 008.
-- [ ] T-R03G2202-006 [US1] [US2] [US4] (agent B) Write `MO/Core/MoireObservatorySolver.swift` per contracts/solver.md
+  SC-R03G2202-001, 002, 008. — Verified 2026-12-26: agent C's MoireObservatorySolverTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatorySolverTests 28 tests pass.
+- [X] T-R03G2202-006 [US1] [US2] [US4] (agent B) Write `MO/Core/MoireObservatorySolver.swift` per contracts/solver.md
   and research S2 … S6, S9:
   - public `MoireSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g22.solver`),
     `MoireContrast`, `MoireWitness` (public memberwise init, `moveCount`, `isUnique`), `MoireSolverResult` and
@@ -295,11 +295,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     as a duplicate); the file never names `BlockJudgementMemo` or `CheapestSolution(`, not even in a comment.
   Expected: T-005, T-007 and T-010 pass; the R03-G22-01 pins hold in the same run; 29 new public declaration lines.
   Check: tick evidence `host-core-r3` (T-019); `no-hand-composition`, `no-judgement-memo` (T-016);
-  `documented-decls` (T-017). Refs: FR-R03G2202-001 … 008, 011; SC-R03G2202-001 … 003, 005, 008.
+  `documented-decls` (T-017). Refs: FR-R03G2202-001 … 008, 011; SC-R03G2202-001 … 003, 005, 008. — Verified 2026-12-26: agent B's MoireObservatorySolver.swift installed at T-015; build exit 0; documented-decls 146/0; no-hand-composition and no-judgement-memo exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each).
 
 ## Phase 4: User Story 2 — the search is bounded, prunes soundly and fails closed (P1)
 
-- [ ] T-R03G2202-007 [US2] (agent C) Tests part 2 in `MO/CoreTests/MoireObservatorySolverTests.swift` (11 tests):
+- [X] T-R03G2202-007 [US2] (agent C) Tests part 2 in `MO/CoreTests/MoireObservatorySolverTests.swift` (11 tests):
   - `budgetBoundaries` (SC-003, FR-005): fx-small `undecided(work: 1)` at 1, `undecided(work: 352)` at 352, `solved`
     with work 353 at 353; trio 176 / 177; cx-forbidden 24 `undecided`, 25 `unsolvable`; wide 1,344 `undecided`, 1,345
     `solved` (5 edits, 36 solutions, 1,066 entries);
@@ -333,11 +333,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `certificateEntriesStayInsideTheDomains` (every entry of every kept certificate: length ≤ 2F, each value inside
     its domain; every proper-prefix dead end carries constraint 0); `levelStartsAreNeverTrivial` (the 24 and wide).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-019); the worst test's printed duration in each host-core
-  log. Refs: FR-R03G2202-002, 005, 006, 007, 011; SC-R03G2202-003.
+  log. Refs: FR-R03G2202-002, 005, 006, 007, 011; SC-R03G2202-003. — Verified 2026-12-26: agent C's MoireObservatorySolverTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatorySolverTests 28 tests pass.
 
 ## Phase 5: User Story 3 — uniqueness and impossibility are proven, not asserted (P1)
 
-- [ ] T-R03G2202-008 [P] [US3] [US1] (agent D) Write the tests first in
+- [X] T-R03G2202-008 [P] [US3] [US1] (agent D) Write the tests first in
   `MO/CoreTests/MoireObservatoryReplayTests.swift`, part 1, `@Suite struct MoireObservatoryReplayTests` (8 tests),
   using `MoireSolverFixtures` and `MoireObservatoryFixtures` (no own enumeration):
   - `certificatesProveTheModelAndPlainCounts` (SC-004): every certificate of the 24 is accepted by
@@ -363,8 +363,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `flaggedLevelDoesNotVerify` (cx-flag: the commit ends `impossible`, while `PuzzleReplay.replayed` still reaches
     its target; counterexample 2).
   Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-009;
-  SC-R03G2202-004, 008.
-- [ ] T-R03G2202-009 [US3] [US1] (agent D) Write `MO/Core/MoireObservatoryReplay.swift`, part 1, per the contract and
+  SC-R03G2202-004, 008. — Verified 2026-12-26: agent D's MoireObservatoryReplay.swift and MoireObservatoryReplayTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatoryReplayTests 16 tests pass, the replay digest pinned (T-019).
+- [X] T-R03G2202-009 [US3] [US1] (agent D) Write `MO/Core/MoireObservatoryReplay.swift`, part 1, per the contract and
   research S7, S10: public `enum MoireObservatoryReplay` with `actions(for:in:)` (any nil id → `[]`), the internal
   `action(_:in:tick:)` (`.setRotation` or `.setOffset` by the edit's dial, id from `MoireObservatorySky.layerID`),
   `verify(_:witness:)` (board; `physicalJudge` `solved`; `moveCount == changedEntries`;
@@ -378,11 +378,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   witness (0 edits), the replay comparison, because a level's start never solves (`startSolved`), so the empty move list
   does not reach the target; the three tampered witnesses of T-008 at the replay comparison, the physical judgement and
   the count step. Expected: T-008 passes. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-009;
-  SC-R03G2202-004.
+  SC-R03G2202-004. — Verified 2026-12-26: agent D's MoireObservatoryReplay.swift and MoireObservatoryReplayTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatoryReplayTests 16 tests pass, the replay digest pinned (T-019).
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
-- [ ] T-R03G2202-010 [US4] (agent C) Tests part 3 in `MO/CoreTests/MoireObservatorySolverTests.swift`, the solver side
+- [X] T-R03G2202-010 [US4] (agent C) Tests part 3 in `MO/CoreTests/MoireObservatorySolverTests.swift`, the solver side
   of the contrast (FR-008, SC-005; 4 tests):
   - `everyContrastEqualsItsRow`: every contrast of the 24 equals its row (move and `physicalJudge` of the edited
     target); fx-small l1 r1 `missing:5.2`; tight l1 r0 `strays:1`; cx-ring l0 r0 `missing:1.0`;
@@ -395,8 +395,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `variant(_:start:)` refuses a solving start), so 0 edits is checked as target == start, minimal by definition;
   - `witnessesNeverEditALockedLayerAndCountTheirChanges` (row 7): no witness edit names a locked layer and
     `moves.count == changedEntries` on every witness of the 24 and wide.
-  Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-006, 008; SC-R03G2202-005.
-- [ ] T-R03G2202-011 [P] [US4] (agent D) Tests part 2 in `MO/CoreTests/MoireObservatoryReplayTests.swift`, the commit
+  Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-006, 008; SC-R03G2202-005. — Verified 2026-12-26: agent C's MoireObservatorySolverTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatorySolverTests 28 tests pass.
+- [X] T-R03G2202-011 [P] [US4] (agent D) Tests part 2 in `MO/CoreTests/MoireObservatoryReplayTests.swift`, the commit
   side (2 tests): `contrastCommitGivesTheContrastReason` (row 6) — on the 12 eligible levels (fx-small, pair, trio,
   quad, locked, wide, sf-02, sf-03, sf-04, sf-06, sf-10, sf-12: witness edits + 1 ≤ budget, not flagged) the witness
   actions without the commit, the contrast as one edit and a commit give exactly `failedCommit` with the contrast's
@@ -404,11 +404,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `solved` or `impossible`; the eligible set is computed in a loop and its count asserted 12; `fxSmallContrastCommit`
   — `failedCommit:missing:5.2`. Fixtures: `MoireSolverFixtures.smallLevels()`, `rows()`,
   `MoireObservatoryFixtures.wide()`. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-008;
-  SC-R03G2202-005.
+  SC-R03G2202-005. — Verified 2026-12-26: agent D's MoireObservatoryReplay.swift and MoireObservatoryReplayTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatoryReplayTests 16 tests pass, the replay digest pinned (T-019).
 
 ## Phase 7: User Story 5 — replays hash identically across launches and platforms (P2)
 
-- [ ] T-R03G2202-012 [US5] (agent D) Tests part 3 in `MO/CoreTests/MoireObservatoryReplayTests.swift` (6 tests):
+- [X] T-R03G2202-012 [US5] (agent D) Tests part 3 in `MO/CoreTests/MoireObservatoryReplayTests.swift` (6 tests):
   - `actionListIsAsStated`: the 22-action list of spec §Model predictions on fx-small, declared once as the internal
     `enum MoireReplayScript` (`static let table` of 22 `;`-separated rows: kind, layer id, value, tick, expected `ok`
     or the `ActionRejected.Reason` raw value, cue, setting line, edits, outcome text; `fields(_:)` keeps empty fields;
@@ -433,13 +433,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   - `pipelinePartsCarryMovesCountAndWork`: fx-small (its 4 edits, 4, 353) (FR-012).
   Fixtures: fx-small, locked, `MoireSolverFixtures.sf(10)`, `sf(11)`, `sf(12)`; no seed. Check: `host-core`,
   `host-core-r2` (RECORD runs, exit 0), tick evidence `host-core-r3` after the pin (T-019). Refs: FR-R03G2202-010,
-  012; SC-R03G2202-006, 007.
-- [ ] T-R03G2202-013 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: MoireObservatoryPlay(level:),
+  012; SC-R03G2202-006, 007. — Verified 2026-12-26: agent D's MoireObservatoryReplay.swift and MoireObservatoryReplayTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatoryReplayTests 16 tests pass, the replay digest pinned (T-019).
+- [X] T-R03G2202-013 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: MoireObservatoryPlay(level:),
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`, the two private helpers of the contract) and
   `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `MO/Core/MoireObservatoryReplay.swift`,
   `///` docs with costs. Expected: T-012 passes. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-010,
-  012.
-- [ ] T-R03G2202-014 [P] [US5] (agent D) Write `MO/CoreTests/MoireObservatorySolverProbeTests.swift`, `@Suite struct
+  012. — Verified 2026-12-26: agent D's MoireObservatoryReplay.swift and MoireObservatoryReplayTests.swift installed at T-015; build exit 0; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); MoireObservatoryReplayTests 16 tests pass, the replay digest pinned (T-019).
+- [X] T-R03G2202-014 [P] [US5] (agent D) Write `MO/CoreTests/MoireObservatorySolverProbeTests.swift`, `@Suite struct
   MoireObservatorySolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
   error <text>`), 4 tests (`replayDigests`, `fxSmallAtTheDefaultBudget`, `wideAtTheDefaultBudget`,
   `worstAtTheDefaultBudget`); on every run it prints exactly once each `PROBE replay-digest <hex>`
@@ -450,11 +450,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   func work(_ result: MoireSolverResult) -> Int` (any result kind). The header states that the suite runs inside every
   run of the target (three worst searches per run, the probe's in parallel with the test's; plan §Context lifecycle).
   Expected: the eight lines appear once each in the `probe` log. Check: `probe` (T-020). Refs: FR-R03G2202-010; spec
-  §Nonfunctional guardrails.
+  §Nonfunctional guardrails. — Verified 2026-12-26: agent D's MoireObservatorySolverProbeTests.swift installed at T-015; host-core, host-core-r2, host-core-r3 exit 0 (117 tests in 8 suites each); the probe prints replay digests and fx-small, wide and worst lines (4 tests); the full probe check is T-020.
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe
 
-- [ ] T-R03G2202-015 (lead) Install B's, C's and D's drafts at one quiet point (the `pgrep` of §No lift window prints
+- [X] T-R03G2202-015 (lead) Install B's, C's and D's drafts at one quiet point (the `pgrep` of §No lift window prints
   nothing; no other gate's chain, script-test run or lift window, R03-G17-04's included, is open; `git status --short
   Packages .github` read and any foreign uncommitted source named): list every `MoireSolverFixtures.`,
   `MoireObservatoryFixtures.`, `IndependentSky.`, `MoireObservatorySolver.`, `MoireObservatoryReplay.`,
@@ -463,8 +463,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   optionality, return type); fix mismatches in place and list them in the tick; scan the five files for e-mail- or
   UUID-shaped literals, absolute paths and denylisted names; copy them in; build; fix compile errors in the five Moire
   files in place (recorded in the tick). Expected: exit 0. Check: `--name build -- timeout 540 swift build
-  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: all FR; plan §File ownership (names).
-- [ ] T-R03G2202-016 (lead) Working-tree guards after `build`, before the solver commit: R03-G22-01's ten files are
+  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: all FR; plan §File ownership (names). — Verified 2026-12-26: installed at a quiet point (pgrep empty; git status of Packages and .github showed only the five new files); references compared, no mismatch; scans clean (no e-mail- or UUID-shaped literal, absolute path or catch-let); build exit 0 with no fix needed.
+- [X] T-R03G2202-016 (lead) Working-tree guards after `build`, before the solver commit: R03-G22-01's ten files are
   byte-identical; the solver builds no keeper of its own and names no judgement memo. Expected: `g2201-unchanged`
   exit 0 and an empty stat; `no-hand-composition` and `no-judgement-memo` exit 0, each with the file listed. Check:
   `--name g2201-unchanged -- git diff --exit-code --stat 2234da195 --
@@ -482,19 +482,19 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift`; `--name no-judgement-memo -- git
   grep --no-index -L BlockJudgementMemo --
   Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift`.
-  Refs: FR-R03G2202-001, 002, 013; SC-R03G2202-003, 008.
-- [ ] T-R03G2202-017 (lead) Documentation of every public declaration of the game files. Expected: "public
+  Refs: FR-R03G2202-001, 002, 013; SC-R03G2202-003, 008. — Verified 2026-12-26: g2201-unchanged exit 0, empty stat; no-hand-composition exit 0 and no-judgement-memo exit 0, each listing MoireObservatorySolver.swift.
+- [X] T-R03G2202-017 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 146; undocumented: 0" (117 + 29; contract: 31 declarations, 29 new normalized lines; the tasks-time
   trial printed 146; a different count is re-read from the installed sources and explained in the tick);
   `documented-api` exit 0. Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update`; `--name documented-api
   -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory`. Refs:
-  SC-R03G2202-009.
-- [ ] T-R03G2202-018 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson).
+  SC-R03G2202-009. — Verified 2026-12-26: documented-decls exit 0, public declarations: 146; undocumented: 0; documented-api exit 0.
+- [X] T-R03G2202-018 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson).
   Expected: exit 0, no warning naming one of the five new Moire files. Check: `--name type-check-scan -- timeout 540
   swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc
-  -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
-- [ ] T-R03G2202-019 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
+  -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons. — Verified 2026-12-26: type-check-scan exit 0, 0 'expression took' warnings.
+- [X] T-R03G2202-019 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
   are the RECORD runs (every test passes, the digest helper prints and passes), each exit 0 and every line matching
   `^PROBE replay-digest [0-9a-f]{64}$` in both logs equal (a failed run keeps its record and the next takes the next
   free `-rN`); write the value into `pinnedReplayDigest`; `host-core-r3` passes every test with the pin, R03-G22-01's
@@ -507,7 +507,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`; `--name host-core-r2 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`; `--name host-core-r3 -- timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`. Refs: all FR;
-  SC-R03G2202-001 … 009 (host side).
+  SC-R03G2202-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0 with equal PROBE replay-digest 12dd59bc88311f93ea731626db0b3416653ae08fe5d29d2e5d91b13cf7b490b0 (the model's); pinned; host-core-r3 exit 0, 117 tests in 8 suites, replayDigestIsPinned passed; worst-level test 7,095 / 6,530 / 4,048 ms (no fallback); research Tuning written.
 - [ ] T-R03G2202-020 (lead) Probe and the worst-level decision. Expected: exit 0; the eight FR-010 lines once each;
   `PROBE replay-digest` equal to the pin; `PROBE wide-work 1345`; `PROBE worst-work 32761`; `worst-ms` and the
   worst test's times of T-019 compared with 12,500 ms and 25 s: below both, no fallback (recorded); above either, the

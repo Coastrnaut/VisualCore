@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "CheapestSolution(",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift"
+  ],
+  "command": "git grep --no-index -L 'CheapestSolution(' -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-12-26T06:09:45+00:00",
+  "gate": "R03-G22-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-02.no-hand-composition.log",
+  "log_sha256": "aec0baa5e6d2f85df9d907e34f9d87628eab0155405c4558e02600fbaaeb11cd",
+  "name": "no-hand-composition",
+  "started": "2026-12-26T06:09:45+00:00",
+  "timed_out": false
+}

@@ -217,3 +217,17 @@ pinned digest against the model's `12dd59bc…`; the action-7 (`52409c87…`), e
 (`e6b6ed95…`) digests; each new suite's printed duration; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (model 1,345),
 `worst-ms`, `worst-work` (model 32,761) and the S12 fallback decision; `documented-decls` against 146; `ci-mirror-c`
 against 382.19 s; the CI run ids.
+
+Measured 2026-12-26 (host, debug; `R03-G22-02.host-core`, `-r2`, `-r3`):
+
+- Every model value held on the first run: 117 tests in 8 suites passed in each of the three runs (69 R03-G22-01 tests
+  with their 24 pins, 28 solver, 16 replay, 4 probe). The pinned digest is `12dd59bc88311f93ea731626db0b3416653ae0`
+  `8fe5d29d2e5d91b13cf7b490b0`, equal to the model's, printed identically by the two RECORD runs; `host-core-r3` passed
+  with the pin. Action 7 at rotation 4 `52409c87…`, the empty list `1fb6443b…` and the fx-small witness `e6b6ed95…`
+  equal the model.
+- Suite durations (run 1 / 2 / 3): solver 8.430 / 7.149 / 4.556 s, replay 4.162 / 4.276 / 3.029 s, probe 4.588 /
+  4.897 / 3.096 s (suites run in parallel, so each is the finishing time in the run).
+- `worstLevelAttainsTheNodeBound` printed 7,095 / 6,530 / 4,048 ms; `PROBE worst-ms` 4,525 / 3,741 with
+  `worst-work 32761`; `wide-ms` 179 / 190 with `wide-work 1345`; `fx-small-ms` 44 / 18. Every figure is far below the
+  25 s / 12,500 ms trigger, so the S12 fallback does not apply and the 11 boundaries stay tested.
+- `documented-decls`: 146 / 0, as predicted.

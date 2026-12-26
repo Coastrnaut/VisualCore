@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "2234da195",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCounterexampleTests.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryLevelTests.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPlayTests.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPuzzleTests.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySkyTests.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryTestFixtures.swift"
+  ],
+  "command": "git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCounterexampleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryLevelTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPlayTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPuzzleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySkyTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryTestFixtures.swift",
+  "elapsed_seconds": 0.051,
+  "exit_code": 0,
+  "finished": "2026-12-26T06:09:45+00:00",
+  "gate": "R03-G22-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-02.g2201-unchanged.log",
+  "log_sha256": "409af95c6f7e732a911f2a309576f46d75ae003fe91311bda1d8f35507ebb679",
+  "name": "g2201-unchanged",
+  "started": "2026-12-26T06:09:45+00:00",
+  "timed_out": false
+}
