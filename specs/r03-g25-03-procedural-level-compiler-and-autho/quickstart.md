@@ -30,7 +30,9 @@ timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
 env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter GeodeLocksmithProbeTests/writeCurriculum                                           # resource-write
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
-  --filter GeodeLocksmithRecompileTests                                                       # recompile-measure
+  --filter GeodeLocksmithCurriculumTests/loadTimeIsPrinted                                    # load-measure
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
+  --filter 'GeodeLocksmithRecompileTests|GeodeLocksmithOracleTests'                           # recompile-measure
 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter GeodeLocksmithCoreTests --skip GeodeLocksmithCurriculumPinSetTests                 # host-core, twice
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests   # after the pin
@@ -38,7 +40,7 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Geode
 
 Expected: `PROBE curriculum-digest e18d068d94a344e3039582f2b5d56a78d8827689470b1f26cd83ad988e9cf7c4`, printed by
 `resource-write` and by both RECORD runs; rejections ambiguous 55, noStart 1, untaught 18; every recompile case
-byte-equal and at most 10 s serial; every parallel case under 30 s.
+byte-equal and at most 10 s serial; every parallel case under 30 s; `PROBE load seconds` at most 1.0.
 
 ## 3. Simulator (after the curriculum commit)
 
@@ -61,6 +63,7 @@ Expected: every test passes and the bundled resource loads with the pinned diges
 | Sign | Do |
 |---|---|
 | another digest | compare the digest lines entry by entry with the model's `out.txt`; the first different index names the attempt; compare draft, locks, start in that order |
-| `recipe(index:reason:)` at compile | the stored search index or a draw changed; compare the first draft with `model/authored_refusals.txt` |
+| `recipe(index:reason:)` at compile | the stored search index or a draw changed; compare the first drafts with contracts/compiler.md §Draw order |
 | a recompile mismatch with an equal digest | variety names, `slot`, `attempt` or `repairs` differ: fields outside the digest |
-| `pin-set` fails | a pin still reads "RECORD" |
+| `pin-set` fails | a pin still reads "RECORD", or differs from the model's digest |
+| `PROBE load seconds` above 1.0 | move the re-checks of FR-R03G2503-010 into the host tests, then `load-measure-r2` |

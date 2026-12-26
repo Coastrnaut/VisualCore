@@ -60,7 +60,9 @@ prototype).
 
 ## Decoder refusals, in order (spec §Stored catalog refusals)
 
-Bytes that are not a catalog document give `.resource` before S1. Two tampers per step, 26 in all.
+The shared `CurriculumDocument` reads the schema alone first (unreadable: `.resource`), then S1, then the whole document
+and its seed text (a missing or mistyped field, or a seed that is not 16 lowercase hex digits: `.resource`), then the
+game's steps. Two tampers per step, 26, and the 8 of the second table: 34 in all.
 
 | Step | Refusal | Error | Tampers |
 |---|---|---|---|
@@ -79,10 +81,33 @@ Bytes that are not a catalog document give `.resource` before S1. Two tampers pe
 | S13 | a digest other than the entries' digest | `.digest` | one digit of the digest; two entries' slack changed |
 
 S9 tampers keep `moveCount` in step with the edits, S11 and S12 tampers keep every earlier step satisfied, so each
-tamper reaches the step it names. S3 … S5 run on the stored rows before any level is decoded. Between S11 and S12,
-per entry and `.resource`: an unknown idea or edit kind, a stored contrast other than the recomputed first one, a
-witness that `GeodeLocksmithReplay.verify` refuses; with S12, an `authored` flag, idea or note that does not match the
-position. Not re-checked at load: the spec's list (uniqueness, ideas, order, world, tier, variety, attempts).
+tamper reaches the step it names. S3 … S5 run on the stored rows before any level is decoded.
+
+Further refusals, all `.resource`, one tamper each:
+
+| Refusal | When | Tamper |
+|---|---|---|
+| bytes that are no catalog document | before S1 | the `{}` bootstrap file |
+| a seed text that is not canonical | after S1 | the seed in upper case |
+| an edit row that is no edit (an unknown `kind`, or a cut or shift with `ring` other than −1) | S9 | `kind` "tilt" |
+| an unknown idea | after S11 | "sparkle" on entry 0 |
+| a contrast other than the recomputed first one | after S11 | another reason text |
+| a witness that `GeodeLocksmithReplay.verify` refuses | after S11 | an edit and its inverse added on entry 80, `moveCount` 8 (budget 8): it reaches the target, but is no shortest witness |
+| an `authored` flag other than index mod 20 < 2 | with S12 | flipped on entry 2 |
+| an idea or a note absent on an authored entry or present on a generated one | with S12 | the note of entry 0 removed |
+
+The target text (S8) is read strictly: R digits 0 … 5, "/", one digit, "/", the offset; the state read must print the
+stored text again (`line`), so "+1" or "-0" is refused.
+
+Not re-checked at load: the spec's list. Which idea and which note an authored entry carries is not re-checked; only
+their presence is.
+
+## Load time
+
+No solve runs at load: the contrast is a scan of at most 10 edits, `GeodeLocksmithReplay.verify` replays the stored
+edits, and the key is 12 images. `load()` over all 100 entries takes at most 1.0 s on the host in a debug build
+(`load-measure`, printed, never asserted). Above it the contrast, `verify` and S12 move into the host tests and the
+decoder keeps S1 … S11, the structural entry checks and S13.
 
 ## Byte equality
 

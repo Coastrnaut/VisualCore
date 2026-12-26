@@ -179,8 +179,12 @@ extension SnowflakeFoundryCompiler {
         -> Result<Accepted, CurriculumRejection>   // invalidLevel, outOfBand, acceptance reasons, untaught, duplicate
     static func candidate(band: Int, shape: SnowflakeFoundryBandShape, random: inout SeededRandom,
                           seen: Set<String>) -> Result<CurriculumCandidate<Accepted>, CurriculumRejection>
-    static func keyImages(_ level: SnowflakeFoundryLevel) -> [SnowflakeFoundryKeyImage]   // 12 × translations
+    static func keyImages(_ level: SnowflakeFoundryLevel) -> [SnowflakeFoundryKeyImage]   // 12, canonical translation
     static func seenKeys(of level: SnowflakeFoundryLevel) -> (key: String, fingerprint: String)
+    static func authoredEntry(_ manifest: SnowflakeFoundryCurriculumManifest, index: Int, seen: Set<String>)
+        throws(SnowflakeFoundryCurriculumError) -> SnowflakeFoundryCurriculumEntry      // recipe `index` at its search
+    static func placed(_ entry: SnowflakeFoundryCurriculumEntry, manifest: SnowflakeFoundryCurriculumManifest,
+                       index: Int) throws(SnowflakeFoundryCurriculumError) -> SnowflakeFoundryCurriculumEntry
 }
 struct SnowflakeFoundryKeyImage: Encodable { let bounds: [Int]; let seeds: [HexCell]; let ticks: Int
                                              let target: [HexCell]; let locked: [[Int]] }
@@ -190,36 +194,54 @@ struct SnowflakeFoundryKeyImage: Encodable { let bounds: [Int]; let seeds: [HexC
 (level-free; research D2). `repaired` forwards to `CurriculumRepair.repaired(maxRounds: maxRepairs)`: the probe filters
 the draft's solving rules (counted once with the prelocked dials) by the current locks and answers `.settled` at one
 or `.ambiguous(goal:solutions:)` with domain-index vectors over the free dials; the repair returns nil at
-`mostLocked`, else the locks plus the dial of research D3 step 7. `finish` builds the "sf-key" level (id
-`keyID`, start, locks, target, budget 40) and runs the stages in the model's order. The accepted value carries the
-draft, locks, repairs, start, witness, ideas, key and fingerprint; the candidate's `order` is the move count and its
+`mostLocked`, else the locks plus the dial of research D3 step 7. `compileSlot` finalizes its entry at the filler index
+20 · band + slot (id, world, tier and variety of that index), because the final index depends on the sort of the whole
+band; `placed` gives it the index of the stored catalog (as Phase Garden's compiler does). `finish` builds the "sf-key"
+level (id `keyID`, start, locks, target, budget 40) and runs the stages in the model's order. The accepted value carries
+the draft, locks, repairs, start, witness, ideas, key and fingerprint; the candidate's `order` is the move count and its
 `fingerprint` the "sf-key" level's.
 
 ## Tests (one agent per file; Swift Testing; plain loops and explicit types; no wall-clock assert)
 
+"Band 1 … 5" counts from 1 as the spec does; "band index 0 … 4" and the ranges `ProofRange` and `RecompileRange` count
+from 0 as the code does.
+
 - `SnowflakeFoundryCompilerTests.swift` (agent E): draw order on hand-built `SeededRandom` states (the first drafts
   of research D3, `PROBE compiler-first-draft`); every draw taken for a one-value range; the counter equals a plain
-  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded drafts (a draft whose
-  every rule solves has no carrier and is skipped by name, the R03-G21-03 lesson); the repair's choice and tie rule;
-  the walk carrier is valid for every non-`bare` draft; the stage order of `finish` (one case per reason); the key
-  over 12 symmetries × translations (fx-small 156 images); ideas on the fixtures; the three counterexamples of the
-  spec (research D7) including two copies of `sf-061` (`duplicate` in band 4, `untaught` in band 3) and both flagged
-  cases (`unsolvable`, `unverified`).
+  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded non-`bare` drafts (45 each
+  in bands 1 … 4, 20 in band 5, one case per band, so the largest stays under 10 s serial; a draft whose every rule
+  solves has no carrier and is skipped by name, the R03-G21-03 lesson); the repair's choice and tie rule;
+  the walk carrier is valid for every non-`bare` draft; the stage order of `finish` (one case each for
+  `invalidLevel`, `outOfBand`, `ambiguous`, `untaught`, `duplicate`, and through `accept` `unsolvable`, `unverified`;
+  `mould` through a hand-built shape with bounds 1 … 6, since no standard shape reaches it; the other acceptance
+  reasons and their order are tested in VisualCore's `CurriculumAcceptance` suite); the key
+  over the 12 canonical images (every one of fx-small's 156 symmetric and translated copies, built in the test, keeps
+  the key; one changed target cell, tick or locked value changes it); ideas on the fixtures; the three counterexamples
+  of the spec (research D7) including two copies of `sf-061` (`duplicate` in band 4, `untaught` in band 3) and both
+  flagged cases (`unsolvable`, `unverified`).
 - `SnowflakeFoundryCurriculumTests.swift` (agent F): manifest checks (at least 6 invalid manifests or recipes, one
-  per reason class); an unfillable band (attempts 1 on band 4) throws `exhausted` with its counts and no partial
-  catalog; 100 entries, ids, bands, authored order, tags and notes ≤ 80; ideas taught; generated moves
-  non-decreasing, medians 1 … 5; the proofs per `ProofRange` (solve, `verifyCertificate` = 1, `verify`); the digest
-  under the RECORD rule; `load()` equals the compiled catalog; the 28 tampers of `catalog-resource.md`.
-  `SnowflakeFoundryCurriculumPinSetTests.swift` (agent F): fails while any pin reads "RECORD"; runs last.
-- `SnowflakeFoundryOracleTests.swift` (agent G): per `ProofRange` (bands 0 … 3 whole, band 4 in four ranges of 5):
+  per reason class); an unfillable band (attempts 1 on band index 4) makes `compile` throw `exhausted(band: 4, level:
+  82, rejections: ["bare": 1])` (model: that slot's first attempt is `bare`) and no partial catalog; 100 entries, ids,
+  bands, authored order, tags and notes ≤ 80; ideas taught; generated moves non-decreasing, medians 1 … 5; the proofs
+  per `ProofRange` (solve, `verifyCertificate` = 1, `verify`); the digest under the RECORD rule; `load()` re-encodes to
+  the stored bytes (the comparison with a fresh compile is the recompile ranges', since a whole compile takes about 33 s
+  serial); the stored rejections total the sum of the generated entries' `attempt` (model: 1,082 = ambiguous 116 + bare
+  751 + invalidLevel 4 + outOfBand 189 + untaught 22), as no recompile range returns them; the 28 tampers of
+  `catalog-resource.md`. `SnowflakeFoundryCurriculumPinSetTests.swift` (agent F): fails while any pin reads "RECORD";
+  runs last.
+- `SnowflakeFoundryOracleTests.swift` (agent G): per `ProofRange` (band indices 0 … 3 whole, 4 in four ranges of 5):
   `plainCount` = 1, `breadthFirst` depth = moves, `PuzzleValidator.certify` with depth = moves (one solved state,
-  shortest = moves), explored ≤ 1,093; prints `PROBE oracle-seconds` and `PROBE oracle-explored-max` beside the
-  model's (687 for band 5).
+  shortest = moves), explored ≤ 729 (the budget of `breadthFirst`); prints `PROBE oracle-seconds` and `PROBE
+  oracle-explored-max` beside the model's (687 for band 5).
 - `SnowflakeFoundryCurriculumProbeTests.swift` (agent H): CI-mode and full-mode probe (research D9), the write path
-  `writeCurriculum` (returns at once without `VC_WRITE_CURRICULUM=1`), `compileSecondsRelease` (prints only).
+  `writeCurriculum` (returns at once without `VC_WRITE_CURRICULUM=1`), `compileSecondsRelease` (prints only; its body
+  compiles only outside `#if DEBUG`, so a debug host, simulator or CI run never compiles the whole catalog), and
+  `loadSeconds` (one timed `load()`, prints `PROBE load-seconds`, asserts only that it succeeds).
 - `SnowflakeFoundryRecompileTests.swift` (agent I; the range table is the lead's): nine `RecompileRange` cases
-  (bands 0 … 3 one each; band 4 {a0, a1, 2 … 7}, {8 … 11}, {12 … 14}, {15 … 17}, {18 … 19}), each recompiling its slots
-  through `compileSlot` with the stored seen set and comparing canonical entry bytes; prints `PROBE recompile`.
+  (band indices 0 … 3 one each; 4 {a0, a1, 2 … 7}, {8 … 11}, {12 … 14}, {15 … 17}, {18 … 19}), each recompiling its
+  slots through `compileSlot` (authored a0, a1 through `authoredEntry`) with the stored seen set (the authored entries
+  and the entries of lower `slot`), moving the result with `placed` to the stored entry's index and comparing canonical
+  entry bytes; prints `PROBE recompile`.
 
 ## Package (`Packages/ExperiencesRound03/Package.swift`, lead)
 

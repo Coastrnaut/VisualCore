@@ -26,7 +26,8 @@ and no key are stored (the decoder recomputes keys).
 
 `CurriculumText.catalogDigest(id: "snowflake-foundry", lines:)` with one line per entry in order: "<stored level
 fingerprint> <moveCount> <target line>" (for example the model's first line "cff634cb…6e79 1 101002"). The variety,
-notes, tags, attempts, repairs, work and rejections are outside the digest; the byte-for-byte recompile covers them.
+notes, tags, attempts, repairs, work and rejections are outside the digest; the byte-for-byte recompile covers all
+but the rejections, whose total must equal the sum of the generated entries' `attempt` (curriculum tests).
 
 ## Decode order (`CurriculumStore.decodeCatalog`; the first failure wins)
 
@@ -51,18 +52,24 @@ notes, tags, attempts, repairs, work and rejections are outside the digest; the 
 
 Not re-checked at load (spec §Stored catalog refusals): uniqueness, ideas, band move order, world, tier, variety,
 attempt, repairs, solution count and rejections (the curriculum, oracle and recompile tests prove them). Load cost:
-100 level decodes, 100 replays and 100 key computations (12 symmetries × at most 13 translations per level, so at
-most about 15,600 SHA-256 digests of a few hundred bytes in all); an estimate, measured once in `host-core` as
-`PROBE load-seconds`, never asserted.
+two JSON parses, 100 level decodes, 100 witness replays, 100 contrast scans and 100 key computations of 12 canonical
+images each (1,200 SHA-256 digests of at most about 2 KB). Requirement: at most 1.0 s (SC-R03G2403-009), measured once,
+serially, as `PROBE load-seconds` of `load-measure`, never asserted; expected 0.3 … 0.5 s (research D8). Above 1.0 s S14
+moves to the host tests.
 
 ## Tampers (28, each refused as stated; `SnowflakeFoundryCurriculumTests.tamperedResourcesAreRefused`)
 
-1 schema 2 → `schema(2)`; 2 id "snowflake-foundri"; 3 99 entries; 4 101 entries; 5 band 0 with 19 entries (one entry
-moved to band 1); 6 an entry index swapped; 7 a level id "sf-1"; 8 a level id out of order; 9 a level mould bound 7;
-10 a seed outside the mould; 11 ticks 9; 12 a dial value 3; 13 a start equal to the target rule (`startSolved`); 14 a
-level re-encoded with whitespace (noncanonical); 15 `certifiedImpossible` true; 16 a target with five digits; 17 a
-target that changes a locked dial; 18 a target that does not grow the form; 19 a witness edit dropped; 20 a witness
-edit on a locked dial; 21 `moveCount` + 1; 22 budget = moves − 1; 23 an unknown idea "frost"; 24 a contrast move
-changed; 25 an authored flag on slot 2; 26 a note on a generated entry; 27 entry 7's level replaced by entry 6's
-(repeated key and fingerprint); 28 a digest with one hex digit changed → `digest`. Tampers 2 … 27 → `resource`. The
-digest recomputation is not reached by tampers 1 … 27 (each fails earlier); tamper 28 alone reaches S15.
+Each tamper is one edit of a copy of the stored JSON tree, re-encoded canonically, with the digest recomputed from the
+edited tree (not for 1 and 28).
+
+1 the file cut in half (S0); 2 schema 2 → `schema(2)`; 3 id "snowflake-foundri"; 4 99 entries; 5 101 entries; 6 band 0
+with 19 entries (one entry moved to band 1); 7 an entry index swapped; 8 a level id "sf-1"; 9 a level mould bound 7;
+10 a seed outside the mould; 11 ticks 9; 12 a dial value 3; 13 a start equal to the target rule (`startSolved`); 14 an
+unknown extra key in a level object (noncanonical; whitespace would not survive the JSON tree); 15 `certifiedImpossible`
+true; 16 a target with five digits; 17 a target of sf-001 that changes a locked dial; 18 a target that does not grow the
+form; 19 a witness edit dropped; 20 a witness edit on a locked dial of sf-001; 21 `moveCount` + 1; 22 budget 1 on sf-021
+(2 moves; budget 0 on a one-move level would be refused at S6); 23 an unknown idea "frost"; 24 a contrast move changed;
+25 an authored flag on slot 2; 26 a note on a generated entry; 27 the level (with its own id kept), target, moves,
+`moveCount` and contrast of entry index 6 copied into entry index 7 (S14; the level alone would fail at S5); 28 a digest
+with one hex digit changed → `digest`. Tampers 1 and 3 … 27 → `resource`. Every step S0 … S15 has at least one tamper.
+Tampers 1 … 27 fail before S15; tamper 28 alone reaches it.

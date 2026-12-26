@@ -66,7 +66,7 @@ attempt seed ─► GeodeDraft ─(empty target: invalidLevel)──────
                       └► ideas taught ─(untaught)──────────────────────► rejection
                         └► unseen ─(duplicate)─────────────────────────► rejection
                           └► Accepted ─► band order ─► entry ─► catalog ─► resource
-resource ─► decode ─(13 refusals, typed)─► GeodeLocksmithCurriculum
+resource ─► decode ─(13 steps, 8 further refusals, typed)─► GeodeLocksmithCurriculum
 ```
 
 ## Sizes (model; Swift equal where measured)
@@ -74,5 +74,6 @@ resource ─► decode ─(13 refusals, typed)─► GeodeLocksmithCurriculum
 At most 9,072 boards, 19 crystals, 14 target cells, 8 budget, 211 solver nodes and 177 certificate entries per level;
 871,092 counted states for the catalog with the model's authored search (the Swift compile runs one candidate per
 recipe, so fewer). Swift discovered states: `breadthFirst` at most 33, 106, 203, 1,253, 2,589 per band, `certify` at
-most 41, 124, 278, 1,419, 2,633. The spec's 4,147 is the model's own search, which tests the goal when a state is
+most 41, 124, 278, 1,419, 2,633. The spec's 4,147 is the model's count: its own search tests the goal when a state is
 expanded; the shared search tests it on discovery, so the Swift counts are lower and the depths equal (research D6).
+No test asserts a count.

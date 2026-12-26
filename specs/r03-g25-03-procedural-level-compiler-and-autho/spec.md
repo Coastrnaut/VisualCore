@@ -23,8 +23,8 @@ Canonical overrides:
   premium); nothing in this feature touches it, unlocks or gates a level. No advertising, tracking or accounts of any
   kind. The source's price, "no IAP", per-round device campaign and prior-round device prerequisites are superseded.
 - **Device-only items:** none (pure logic). **Owner-only items:** none. No install, launch or test on a physical device
-  before ImplementationLock-100; any later device observation of the catalog is tagged for after it. Simulator runs
-  use the iOS 27.2 and iOS 26.5 runtimes (`sim-27.2`, `sim-26.5`).
+  before ImplementationLock-100; any later device observation of the catalog is tagged for after it. The one
+  simulator run of this gate uses the iOS 27.2 runtime (`sim-27.2`); iOS 26.5 (`sim-26.5`) is run at X-R03-G25.
 - **CI group.** `GeodeLocksmith` is in group a of `round03-host-tests` (.github/workflows/ci.yml:296; moved from group
   c at R03-G23-02, :292-295); group a's local mirror took 335.4 s on R03-G25-02's final tree (commit `12823e877`).
   The new tests join that filter. If group a's measured mirror passes 432 s (warning) the evidence note records it;
@@ -152,12 +152,28 @@ Q2; rejected alternatives recorded.
   digest, fixed when the resource is written). The scope
   keeps them apart from Aurora Geode's palettes, four of which have the same names. Rejected: a second name set.
 
+### Session 2026-12-26 (checklist)
+
+Rulings of the lead on the plan's open points, written into the requirements above and below, and corrections found by
+the checklist:
+
+- O1: iOS 26.5 is read at X-R03-G25; this gate has one iOS 27.2 pass (US2, SC-R03G2503-004, §Exit gates).
+- O2: `HexSymmetry` is lifted by whichever of R03-G24-03 and R03-G25-03 implements first; this gate expects to adopt.
+- O3: the largest number of discovered states is the model's count and is not asserted (FR-R03G2503-006).
+- O4: the CI probe makes 40 attempts in bands 4 and 5 (§Nonfunctional guardrails).
+- O5, O6: the two games keep their own table of six normals; no row reruns the other games' curricula.
+- O7: the notes and variety names are final; `gl-082`'s note was false at its start and is corrected.
+- The decoder's load time is a measured requirement of at most 1.0 s (FR-R03G2503-010, SC-R03G2503-009).
+- Copies of `gl-041` name the shape they are judged with (SC-R03G2503-003); 34 tampers and 20 manifest refusals
+  (SC-R03G2503-007); the pin must equal the model's digest (SC-R03G2503-004).
+
 ## Product meaning
 
 Each level is a small geode: two or three hexagonal rings of crystals about an empty core and one straight cut. The
 player turns free rings and tilts or slides the cut until the crystals on the cut's side are exactly the target key.
 A level has exactly one opening state, the player can reach it in the stated number of edits within the budget, and
-every band teaches two new ideas, first through two authored levels, then through 18 generated ones of rising length.
+every band teaches two new ideas through two authored levels, followed by 18 generated levels of rising length that
+use the ideas taught so far (§Ideas states how often).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -174,15 +190,15 @@ A player opens Geode Locksmith and finds 100 levels in 5 bands of 20, ordered by
 1. **Given** the manifest, **When** it is compiled, **Then** there are 100 levels, 20 per band, ids `gl-001` …
    `gl-100` in order.
 2. **Given** a band, **When** its generated levels are read in order, **Then** their move counts never decrease, and
-   the medians of the five bands rise strictly.
+   the medians of the generated levels of the five bands rise strictly.
 
 ### User Story 2 - The same catalog everywhere (Priority: P1)
 
-The same build gives the same 100 levels on the host, on iOS 27.2 and on iOS 26.5.
+The same build gives the same 100 levels on the host and on iOS 27.2 (here) and on iOS 26.5 (read at X-R03-G25).
 
 **Why this priority**: the store build and every test must play the same geodes.
 
-**Independent Test**: compare the catalog digest on every platform and compile twice.
+**Independent Test**: compare the catalog digest on the host and on iOS 27.2 and compile twice.
 
 **Acceptance Scenarios**:
 
@@ -202,7 +218,7 @@ Every level has exactly one opening state, reachable in its move count within th
 1. **Given** a catalog level, **When** the solver runs, **Then** it returns `solved` with count 1 and the stored
    target state, and the certificate re-checks to 1.
 2. **Given** a catalog level, **When** every board is judged by the plain fixtures, **Then** exactly one opens the
-   lock, and a plain breadth-first search from the start reaches it in exactly the move count.
+   lock, and a breadth-first search from the start reaches the stored target in exactly the move count.
 
 ### User Story 4 - An authored teaching sequence (Priority: P2)
 
@@ -246,8 +262,9 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   distance lies outside the band is skipped; sixteen misses reject the draft `noStart` (counterexample 3a).
 - A flagged level (`certifiedImpossible`) never enters the catalog; the shared acceptance refuses it as `unverified`
   (counterexample 3c), and an unsolvable flagged level as `unsolvable` (3d).
-- A turned or mirrored copy of an earlier level is refused `duplicate` in its own band and `untaught` one band earlier
-  (the idea gate runs before the duplicate check).
+- A turned or mirrored copy of an earlier level is refused `duplicate` in its own band. One band earlier the shared
+  acceptance decides first: a 4-move copy of `gl-041` is `outOfBand` under band 2's own shape (moves 2–3), and
+  `untaught` when it is judged with band 3's shape at band 2's index (the idea gate runs before the duplicate check).
 - The hidden offset never equals R (every band's offset range stops below it): at offset R every crystal lies on the
   cut's side for all six normals, so such a draft could never be unique.
 
@@ -279,9 +296,11 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   `GeodeLocksmithReplay.verify` accepts at the stored budget.
 - **FR-R03G2503-006**: Every catalog level MUST have exactly one opening state: the certificate re-checked by
   `GeodeLocksmithReplay.verifyCertificate` to a count of 1, the plain count (`plainCount` over `allStates` and
-  `GeodeLocksmithPlain.judgeText`) equal to 1, the plain breadth-first depth (`breadthFirst`) equal to the move count,
-  and `PuzzleValidator.certify` with depth = moves giving one solved state and shortest = moves (model: at most 9,072
-  boards and 4,147 discovered states per level).
+  `GeodeLocksmithPlain.judgeText`) equal to 1, the breadth-first depth (`breadthFirst`) equal to the move count,
+  its end state equal to the stored target, and `PuzzleValidator.certify` with depth = moves giving one solved state
+  and shortest = moves. The independent judgement is the plain count's; `breadthFirst` and `certify` are separate
+  searches over the committed puzzle rules. At most 9,072 boards per level; the number of states a search discovers
+  depends on when it tests the goal (the model's count: at most 4,147) and is never asserted.
 - **FR-R03G2503-007**: No two catalog levels MAY share a geometry key (§Clarifications Q3) or the fingerprint of their
   level rebuilt with id "gl-key" and budget 40.
 - **FR-R03G2503-008**: The first 2 levels of each band MUST be authored teaching levels, each with an idea tag and a
@@ -294,7 +313,11 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 - **FR-R03G2503-010**: The catalog MUST have a digest over "geode-locksmith" and one line per level (fingerprint, move
   count, target state line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as
   a JSON resource (proposal: `GeodeLocksmithCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
-  recompile byte for byte; the app loads only a resource whose schema, entries and digest check.
+  recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()` runs
+  while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build, measured
+  serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s the
+  re-checks that judge or rebuild a level (the contrast, `verify`, the recomputed keys) move into the host tests, the
+  decoder keeps its structural checks and the digest, and the measurement is repeated.
 - **FR-R03G2503-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 27483 … 27582). The variety names are fixed when the resource is
@@ -340,11 +363,17 @@ two rings hold until band 4, which brings the third shell (40 of 100 levels).
 | halfturn | 5 | the witness turns some free ring three sixth-turns |
 | hollow | 5 | some free ring has no crystal on the cut's side at the target state |
 
+Reach (model): of the 18 generated levels of its own band, turn is used by 17 and shift by 16; tilt by 9, lock by 2;
+pair by 5, thin by 8; shell by 18, crowd by 13; halfturn by 7, hollow by none. Lock returns in 31 levels of bands 3 …
+5. Hollow is taught by `gl-082` alone and is practised by no generated level; the gate promises only that no level uses
+an idea early, never a number of repetitions.
+
 ### Authored levels
 
 The first two levels of each band (model `out.txt` §authored; search index k, moves and budget as found). Position 0
-uses the band's first idea and lacks its second (FR-R03G2503-008); position 1 uses the second. Notes are proposals
-of at most 80 characters, each true of its level; the lead may reword them at implement under the same rule.
+uses the band's first idea and lacks its second (FR-R03G2503-008); position 1 uses the second. Each note is at most
+80 characters (the longest has 73) and was checked against its level's rings, locks, target and witness at the
+checklist step. The notes and the variety names of clarify Q5 are final from that step on.
 
 | Id | Idea | Lacks | k | Moves | Budget | Witness | Note |
 |---|---|---|---|---|---|---|---|
@@ -357,7 +386,7 @@ of at most 80 characters, each true of its level; the lead may reword them at im
 | gl-061 | shell | crowd | 1 | 4 | 7 | shift− g1+ g1+ g2+ | A third shell surrounds the geode: three rings now hold crystals. |
 | gl-062 | crowd | — | 1 | 4 | 7 | cut− g1+ g2+ g2+ | Fourteen crystals crowd the shells; the key keeps nine of them. |
 | gl-081 | halfturn | hollow | 0 | 6 | 8 | cut+ shift+ g2+ g2+ g2+ g3+ | The middle ring must make a half turn: three steps either way. |
-| gl-082 | hollow | — | 20 | 6 | 8 | cut+ cut+ cut+ g3+ g3+ g3+ | The key holds no inner crystal: keep that ring outside the cut. |
+| gl-082 | hollow | — | 20 | 6 | 8 | cut+ cut+ cut+ g3+ g3+ g3+ | No inner crystal is in the key: tilt the cut until none lies on its side. |
 
 ### Input schema (proposal)
 
@@ -366,8 +395,10 @@ Authored recipe: band, position (0 or 1; position 0 without the band's second id
 characters), and the attempt seed index k that finds it (search seeds derive(derive(seed, 1000 + i), k), i = 2 · band
 + position). Generated slot: level seed derive(seed, 20 · band + position), attempt k seeded derive(levelSeed, k).
 Stored entry: id, band, position (stored as `slot`: 0 or 1 for an authored level, the filler position 2 … 19 for a
-generated one, whatever its place in band order), authored flag, idea tag, note, the level (canonical form of
-R03-G25-01), target state (`line`), witness edits, move count, variety record, world and tier.
+generated one, whatever its place in band order), index, accepted attempt (or the recipe's search index), authored
+flag, idea tag, note, the level (canonical form of R03-G25-01), target state (`line`), witness edits, move count,
+solution count, solver work, repair rounds, contrast (edit and judgement text), variety record (palette and values),
+world and tier.
 
 ### Stored catalog refusals
 
@@ -375,13 +406,18 @@ The decoder refuses, in order: a schema other than 1; a catalog id other than "g
 than 100; a band count other than 20 in any band; an id not `gl-` + three digits in order; a level that does not
 decode (any R03-G25-01 refusal, `startSolved` included); a flagged level; a target state that is not a board of the
 level or does not open it (`isBoard`, `physicalJudge`); a witness whose replay does not reach the target; a move count
-that differs from the witness; a budget below the moves; a repeated key or fingerprint; a digest mismatch. Proposal:
-two tampers per refusal, 26 in all, each refused.
+that differs from the witness; a budget below the moves; a repeated key or fingerprint; a digest mismatch. Beside
+these 13 steps it refuses bytes that are no catalog document, a seed text that is not canonical, an unknown idea, a
+malformed edit row, a contrast other than the recomputed first one, a witness `GeodeLocksmithReplay.verify` refuses (a
+detour included), and an authored flag, idea or note whose presence does not match the position. Tampers: two per step
+and one for each of these 8 further refusals, 34 in all, each refused (contract catalog-resource.md).
 
 Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness (certificate, plain count,
-`certify`), ideas and the authored tags and notes, band move order, world, tier, variety, attempt, repairs and
-rejections (curriculum tests and the byte-for-byte recompile, which recompiles every entry and compares canonical
-bytes).
+`certify`), which ideas a level uses and which tag and note an authored entry carries (their presence is checked), band
+move order, world, tier, variety, attempt, repairs, solution count and work (curriculum tests and the byte-for-byte
+recompile, which recompiles every entry and compares canonical bytes); the seed and the rejection tally (outside the
+digest and the per-entry recompile: a curriculum test compares the seed with the manifest's and the tally's sum with
+the sum of the generated entries' attempts, 74 in the model, and `resource-diff` compares the whole file).
 
 ### Impossible states
 
@@ -396,10 +432,12 @@ decoder or the compiler, or caught by a test.
   arithmetic from a short Swift measurement and split by level ranges. Model sizes: the counter judges 871,092 states
   for the whole catalog (band 5 407,484, authored search included); solver work at most 211 nodes per level (the
   certificate at most 177 entries); the plain count judges at most 9,072 boards per level (40 levels of 9,072 or
-  1,512, 60 of 1,080 or 180); breadth-first search discovers at most 4,147 states per level.
-- The compile (model: 3.0 s in Python for the catalog, band 5 1.7 s) is recompiled byte for byte in at least one case
-  per band (bands by slot ranges through `compileSlot` if a band's measured case passes 10 s serial), each case
-  measured serially before the table is fixed.
+  1,512, 60 of 1,080 or 180); the model's breadth-first search discovers at most 4,147 states per level (the model's
+  count; the shared Swift search tests the goal earlier and discovers fewer, at equal depth).
+- The compile (model: 3.0 s in Python for the catalog, band 5 1.7 s) is recompiled byte for byte in seven cases: bands
+  1 … 3 whole, bands 4 and 5 each in two slot ranges through `compileSlot` (research D7). `recompile-measure` measures
+  every recompile and oracle case serially before the table is fixed; a case above 10 s is split again.
+- The CI probe makes 100 attempts in bands 1 … 3 and 40 in bands 4 and 5; `probe-full` makes 1,000 per band in release.
 - The write path `writeCurriculum` compiles the whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone
   in the foreground bounded by `timeout 540`, returns at once without the variable, and is never part of a host,
   simulator or CI pass.
@@ -426,20 +464,26 @@ decoder or the compiler, or caught by a test.
 
 - **SC-R03G2503-001**: The catalog holds 100 levels, 20 per band, and 100 % of witnesses verify within their budget.
 - **SC-R03G2503-002**: 100 % of levels have exactly one opening state, proven by a certificate re-checked to 1 and by
-  the plain count; the plain breadth-first depth equals the move count on 100 of 100 (model: at most 9,072 boards and
-  4,147 discovered states).
+  the plain count; the breadth-first depth equals the move count and ends at the stored target on 100 of 100 (at most
+  9,072 boards per level; discovered states are not asserted).
 - **SC-R03G2503-003**: No two levels share a key or a fingerprint; a turned (k = 2) and a mirrored copy of authored
-  level `gl-041` are refused as `duplicate` in band 3 and `untaught` in band 2 (model: new fingerprints, same key,
-  one solution and 4 moves each).
-- **SC-R03G2503-004**: The catalog digest matches the pinned value on the host, iOS 27.2 and iOS 26.5 (3 of 3), and
-  compiling twice gives identical bytes.
+  level `gl-041` are refused through `finish` with band 3's shape as `duplicate` at band 3's index and `untaught` at
+  band 2's index, and as `outOfBand` with band 2's own shape (model: new fingerprints, same key, one solution and 4
+  moves each).
+- **SC-R03G2503-004**: The catalog digest matches the pinned value on the host and on iOS 27.2 (2 of 2 in this gate;
+  iOS 26.5 is read at X-R03-G25), the pinned value equals the model's catalog digest, and compiling twice gives
+  identical bytes.
 - **SC-R03G2503-005**: The first 2 levels of each band are the authored ones in order; 0 levels use an idea early.
-- **SC-R03G2503-006**: Generated moves never decrease within a band, and band medians rise strictly (model: 2, 3, 4,
-  5, 6).
-- **SC-R03G2503-007**: At least 6 invalid manifests or recipes, 1 unfillable band, the 3 counterexamples and 26 of 26
+- **SC-R03G2503-006**: Generated moves never decrease within a band, and the medians of the generated moves rise
+  strictly (model: 2, 3, 4, 5, 6; the same over all 20 levels of a band).
+- **SC-R03G2503-007**: One invalid value for each of the 20 named manifest fields (3 of the manifest, 13 of a shape, 4
+  of a recipe), 1 unfillable band, the 3 counterexamples and 34 of 34
   tampered resources are each refused as stated.
 - **SC-R03G2503-008**: R03-G25-01/02 pins and the shared VisualCore declarations stay unchanged (an accepted lift adds
   lines only), and the new tests run on every change within the CI group's time budget.
+- **SC-R03G2503-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build
+  (`load-measure`), or the re-checks named in FR-R03G2503-010 run in the host tests and the repeated measurement is
+  at most 1.0 s.
 
 ## Model predictions (for the tests; the Swift values are the evidence)
 
@@ -454,6 +498,9 @@ Prediction digest `e4c1ebf5276167eb4e82a7a539e225cfb8ddabc4e8237eb22be0862a35fa9
 | 3 | 24 (3) | ambiguous 5, untaught 1 | 3 × 8, 4 × 10 | 4 | 1,080 | 145 | 401 |
 | 4 | 25 (3) | ambiguous 7 | 4 × 6, 5 × 12 | 5 | 9,072 | 211 | 2,409 |
 | 5 | 20 (2) | ambiguous 1, noStart 1 | 5 × 7, 6 × 11 | 6 | 9,072 | 211 | 4,147 |
+
+"Most discovered" is the model's count: its search tests the goal when a state is expanded. The shared Swift search
+tests it on discovery and discovers at most 33, 106, 203, 1,253 and 2,589 states (research D6); depths are equal.
 
 Authored moves are 1, 2 (band 1), 3, 3, 4, 4, 4, 4, 6, 6. Locks: band 1 none, band 2 3 levels, bands 3 … 5 11, 10
 and 10 levels with one lock (no level needs two). Crystals 5 … 19, target cells 2 … 14. Idea use: turn 95, shift 73,
@@ -499,16 +546,17 @@ shared step (draw, repair loop, acceptance, filler, assembly, store, digest) is 
 
 ## Exit gates
 
-Host: every new test passes and the R03-G25-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
-iOS 26.5. CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
-stopped at 540 s, the move to group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e`
+Host: every new test passes, the R03-G25-01/02 tests are unchanged and the measured `load()` meets its budget
+(SC-R03G2503-009). Simulator: the catalog digest on iOS 27.2 (iOS 26.5 at X-R03-G25). CI: `ci-mirror-a`
+below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or stopped at 540 s, the move to
+group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e`
 reach 459 s, group f with `ci-mirror-f`); the pushed run read with `ci-read` or its read deferred as the owner ruled
 on 2026-12-26. If this gate lifts L1: API baseline updated, its tests, and the seven-step reference regression in two
 chunks.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of the plan's run-checks), independent
 replay proof (certificate re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source
-hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 27.2, iOS 26.5). Final render
+hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 27.2). Final render
 screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G25); signed
 device samples come only after ImplementationLock-100. A ticked box is never evidence by itself.
 

@@ -27,8 +27,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (cannot pass before the draw-exact model: the
-      predicted numbers come from a draft probe that is not draw-exact, clarify Q4)
+- [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification beyond proposals marked as such
 
 ## Notes
@@ -42,3 +41,5 @@
   3c is a committed fixture (`SnowflakeFoundryTestFixtures.swift:95`).
 - Band 1's position 0 (lock without freeze) is the rarest authored candidate in the probe (10 of 1,000 attempts); the
   plan's search must confirm it is found within the attempt bound.
+- 2026-12-26, checklist step: the draw-exact model of the plan replaced the draft probe's numbers in the spec (fix F6)
+  and states both digests, so the outcomes item passes. The first note above describes the specify draft.

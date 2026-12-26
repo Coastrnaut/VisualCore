@@ -153,7 +153,15 @@ extension GeodeLocksmithCompiler {
 | 6 | the start, after the repair (which draws nothing) | `CurriculumDraw.start`: per try one shift per variable, normal, offset, free rings inside out |
 
 An empty target is refused `invalidLevel` after step 5. The first drafts of slot 2, attempt 0 take 14, 12, 16, 23 and
-25 draws in bands 1 … 5 and are listed in `model/authored_refusals.txt`; the compiler tests compare them field by field.
+25 draws in bands 1 … 5; the compiler tests compare them field by field:
+
+| Band | Crystals (row-major) | Hidden | Target | Draws |
+|---|---|---|---|---|
+| 1 | 1.-2 2.-2 -1.-1 1.-1 2.-1 1.0 0.1 | 33/1/1 | 0.-1 -1.0 -2.1 -1.1 -2.2 -1.2 | 14 |
+| 2 | 2.-2 0.-1 -1.0 1.1 -1.2 | 34/0/0 | -2.0 0.1 | 12 |
+| 3 | 0.-2 1.-2 -1.0 1.0 2.0 -1.1 0.1 1.1 -2.2 | 25/4/0 | 2.-2 1.-1 2.-1 -1.1 0.2 | 16 |
+| 4 | 0.-3 2.-3 3.-3 -1.-1 0.-1 2.-1 -2.0 1.0 0.1 -3.2 -1.2 -2.3 -1.3 0.3 | 430/2/0 | 0.-3 2.-3 3.-3 1.-2 0.-1 1.-1 2.0 | 23 |
+| 5 | 0.-3 3.-3 1.-2 2.-2 1.-1 2.-1 1.0 2.0 3.0 -3.1 -1.1 2.1 -2.2 -3.3 -2.3 -1.3 | 252/5/2 | -1.-2 0.-2 1.-2 2.-2 -2.-1 -1.-1 0.-1 3.0 -1.1 0.1 -3.2 0.2 -3.3 0.3 | 25 |
 
 ## Counter, repair, start
 
@@ -176,7 +184,11 @@ budget moves + slack) → `untaught` (`CurriculumIdeas.isTaught`) → `duplicate
 
 Rejection reasons: invalidLevel, ambiguous, noStart, trivial, unsolvable, undecided, uncertified, targetFails,
 outOfBand, overBudget, noContrast, unverified, untaught, duplicate. Seen in the model's 5,000 probe attempts: ambiguous,
-untaught, invalidLevel, noStart only; the others are guards, each reached by a constructed case.
+untaught, invalidLevel, noStart only. Constructed cases reach `unsolvable` (cx-cleave), `unverified` (cx-flag),
+`targetFails` (another target), `outOfBand` (another range), `overBudget` (a slack above 40 − moves) and `duplicate`.
+Four reasons cannot occur and are asserted absent with their argument: `trivial` (a level refuses a solved start),
+`undecided` (at most 10,885 nodes against 20,000), `uncertified` (at most 9,072 entries against 65,536) and
+`noContrast` (uniqueness is checked first, and every edit from a unique target fails to open).
 
 ## Geometry key
 
@@ -189,7 +201,7 @@ mapped and sorted; the target normal by `normalImage`; the target offset. `norma
 
 `candidate` at `derive(derive(S, 1000 + index), search)` with the band's seen set. A rejection gives
 `recipe(index:reason:)` with that reason; a level without the recipe's idea, or at position 0 with the band's second
-idea, gives `recipe(index:reason: "idea")`. Cases from the model (`model/authored_refusals.txt`): recipe 6 at search 0
+idea, gives `recipe(index:reason: "idea")`. Cases from the model (its `authored_refusals.py`): recipe 6 at search 0
 (shell with crowd) and recipe 9 at search 0 (no hollow ring) give "idea"; recipe 2 at 0 "untaught" and at 3
 "ambiguous".
 
@@ -197,12 +209,12 @@ idea, gives `recipe(index:reason: "idea")`. Cases from the model (`model/authore
 
 | File (`GeodeLocksmith/CoreTests/`) | Owner | Content |
 |---|---|---|
-| `GeodeLocksmithCompilerTests.swift` | C | first drafts of all bands; drafts inside their shape; draw counts by generator equality; `openings` against `allStates` with `GeodeLocksmithPlain.judgeText` on sampled drafts and on the committed fixtures; repair choice and tie; start distance; counterexamples 1, 1b, 2, 3a, 3b, 3c, 3d; every rejection reason; key images against a hand-written map, key invariance under all twelve images and under a re-based ring; gl-041 turned by 2 and mirrored: `duplicate` in band index 2, `untaught` in band index 1; ideas, one constructed case each; authored refusals |
-| `GeodeLocksmithProbeTests.swift` | C | `probe(range:)`, `writeCurriculum`, `probeCompileTimeOfTheCatalog`, `unfillableBandIsExhausted` (band index 0 with one attempt: `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])`) |
-| `GeodeLocksmithCurriculumTests.swift` | D | counts, order, medians, shapes, witnesses, worlds, tiers, variety, manifest refusals (at least 6), digest pin, round trip, 26 tampers, `rangeIsUniqueAndProven(band:)`, distinct keys and fingerprints |
-| `GeodeLocksmithOracleTests.swift` | D | per band: `plainCount` 1, `breadthFirst` length = moves, `certify` one solved state, shortest = moves |
+| `GeodeLocksmithCompilerTests.swift` | C | first drafts of all bands; drafts inside their shape; draw counts by generator equality; `openings` against `allStates` with `GeodeLocksmithPlain.judgeText` on sampled drafts and on the committed fixtures; repair choice and tie; start distance; counterexamples 1, 1b, 2, 3a, 3b, 3c, 3d; the ten reachable rejection reasons and the four excluded ones; key images against a hand-written map, key invariance under all twelve images and under a re-based ring; gl-041 turned by 2 and mirrored, through `finish` with band index 2's shape: `duplicate` at band index 2, `untaught` at band index 1; with band index 1's own shape `outOfBand` (4 moves); ideas, one constructed case each; authored refusals |
+| `GeodeLocksmithProbeTests.swift` | C | `probe(range:)` (in full mode its counts asserted equal to the model's row), `writeCurriculum`, `probeCompileTimeOfTheCatalog`, `unfillableBandIsExhausted` (band index 0 with one attempt: `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])`) |
+| `GeodeLocksmithCurriculumTests.swift` | D | counts, order, medians, shapes, witnesses, worlds, tiers, variety, manifest refusals (each of the 20 named fields: 3 manifest, 13 shape, 4 recipe), the standard recipes' ideas equal to §Ideas in order and each shape's ideas equal to `introduction(of:)` ≤ band, the ideas of all 100 levels taught, the authored tags with position 0's missing idea, and the facts the ten notes state (which ring turns, the locked inner ring, 2 crystals in the key, 3 rings, 14 crystals with 9 in the key, the half turn, the inner ring outside the target cut and inside the start cut), digest pin, round trip, 34 tampers, `loadTimeIsPrinted` (`PROBE load`, not asserted), the seed and the rejection sum, `rangeIsUniqueAndProven(band:)`, distinct keys and fingerprints |
+| `GeodeLocksmithOracleTests.swift` | D | per band: `plainCount` 1, `breadthFirst` length = moves and end state = the stored target, `certify` one solved state, shortest = moves |
 | `GeodeLocksmithRecompileTests.swift` | D | the seven `RecompileRange` cases byte for byte; the table covers every entry once |
-| `GeodeLocksmithCurriculumPinSetTests.swift` | D | no pin of this gate reads "RECORD" |
+| `GeodeLocksmithCurriculumPinSetTests.swift` | D | no pin of this gate reads "RECORD"; the digest pin equals the model's `e18d068d…` |
 
 Reused, never copied: `GeodeLocksmithFixtures` (GeodeLocksmithTestFixtures.swift:40, `allStates`), `GeodeLocksmithPlain`
 (:244), `GeodeLocksmithSolverFixtures.plainCount` and `breadthFirst` (GeodeLocksmithSolverTests.swift:94). The digest

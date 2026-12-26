@@ -2,8 +2,12 @@
 
 L1 is accepted at clarify (spec §Clarifications, session "clarify", Q2): the twelve symmetries of the axial hexagonal
 lattice are lifted game-free into VisualCoreMath by whichever of R03-G24-03 (Snowflake Foundry) and R03-G25-03
-(Geode Locksmith) reaches implement first; the other adopts it. On 2026-12-26 R03-G25-03 is at specify, so this plan
-expects **Branch A** (this gate lifts); **Branch B** is fully planned below. The source in §L1 compiled in a scratch
+(Geode Locksmith) reaches implement first; the other adopts it. On 2026-12-26 both gates are at plan and R03-G25-03
+expects to adopt, so this gate expects **Branch A** (it lifts); **Branch B** is fully planned below. The branch is
+decided once, at the first implement task, by a read of the tree: `HexSymmetry.swift` absent at HEAD gives A, present
+at HEAD gives B; present but uncommitted means that the other gate's lift window is open, and this gate waits for its
+commit with other work and never edits the file. R03-G25-03's contract `hex-symmetry.md` lists the same nine
+declarations. The source in §L1 compiled in a scratch
 copy of `Packages/VisualCore` (Swift 6.4.4, macOS host, debug) and printed the model's image digest (research D1).
 
 ## Branch A — this gate lifts (own install-and-commit window, before any curriculum file)
@@ -142,9 +146,11 @@ as a duplicate). Geode Locksmith's spec names the same mirror map [2, 1, 0, 5, 4
 6. `formImageKeepsEveryForm`: for the six facet normals and for (2, −3), a·q + b·r equals a′·q′ + b′·r′ on all 37
    cells; the normal permutation equals the table above.
 7. `initWrapsTurns`: turns −1 → 5, 6 → 0, 13 → 1; `mirrored` kept.
-8. `imageDigestIsPinned`: the text of research D1 (per symmetry: name, the 37 images, the direction permutation, the
-   six form images) hashes to `4b2d03095bc66259ec01284d068880fd5954d90504944b7f1b5464e72d1be94f` (model and scratch
-   Swift equal).
+8. `imageDigestIsPinned`: the image text, one line plus LF per symmetry in `all` order, "<t|m><turns> cells <images>
+   dirs <indices> forms <pairs>": t unmirrored, m mirrored; the images of the 37 cells in row-major order (r, then q,
+   ascending) as `HexCell.text`, space-separated; `directionIndex` of 0 … 5, comma-separated; `formImage` of the six
+   facet normals in bound order as "a,b", space-separated. Its UTF-8 bytes hash (`StableHash.sha256Hex`) to
+   `4b2d03095bc66259ec01284d068880fd5954d90504944b7f1b5464e72d1be94f` (model and scratch Swift equal).
 
 Every case is microseconds; no case approaches 1 s.
 
@@ -154,5 +160,6 @@ After the "One more (R03-G21-03)" paragraph (`Packages/VisualCore/README.md:674-
 kernels (R04-F03)" (:679), placed by text, not by line number: "One more (R03-G24-03), in VisualCoreMath:
 `HexSymmetry` (`HexSymmetry.swift`) holds the twelve symmetries of the axial hexagonal lattice about 0.0 (six
 sixth-turns, each with or without the mirror (q, r) → (r, q)), their inverses, the direction permutation and the
-image of a half-plane form. Snowflake Foundry's compiler keys its moulds over the twelve images and their
-translations; Geode Locksmith's adopts it. Suite `HexSymmetryTests`."
+image of a half-plane form. It is lifted for the level compilers of Snowflake Foundry and Geode Locksmith, which compare
+levels up to these symmetries. Suite `HexSymmetryTests`." (At the lift commit no game code uses it yet, so the
+paragraph claims no user.)

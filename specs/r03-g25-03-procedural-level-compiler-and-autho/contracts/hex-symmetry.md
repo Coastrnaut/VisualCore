@@ -95,7 +95,8 @@ except the digest and the form (2, −3).
 
 > One more (R03-G25-03), in VisualCoreMath: `HexSymmetry` (`HexSymmetry.swift`), the twelve symmetries of the axial
 > hexagonal lattice about 0.0 (`all`, `apply(_:)`, `inverse`), with the index each gives a unit step
-> (`directionIndex(_:)`) and the coefficients it gives a half plane (`formImage(a:b:)`). Geode Locksmith's and
-> Snowflake Foundry's compilers key their levels over it. Suite `HexSymmetryTests`.
+> (`directionIndex(_:)`) and the coefficients it gives a half plane (`formImage(a:b:)`). Lifted for the level keys of
+> Geode Locksmith's compiler (R03-G25-03) and Snowflake Foundry's (R03-G24-03). Suite `HexSymmetryTests`.
 
-The paragraph is placed by text, not by line number, and names only games whose code uses the lift at commit time.
+The paragraph is placed by text, not by line number. It says what the lift is for, not that a compiler already uses it:
+the lift is committed before either compiler.

@@ -150,9 +150,9 @@ not evidence.
     does not run `make` (`cuts` 1);
   - another key replaces the list (`cuts` 2), and the first key then cuts again (`cuts` 3; one list is kept);
   - `clear()` sets `key` to nil and the next call cuts again; an empty list is kept like any other;
-  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes. — Verified 2026-12-26 by visualcore-lift exit 0: 5 tests in 1 suite, one per assertion group (written by the lead).
+  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes. — Verified 2026-12-26: visualcore-lift exit 0, 5 tests in 1 suite, one per assertion group (written by the lead).
 - [X] T-R03G1606-006 (agent A) `VCS/ScenePickCache.swift` exactly as contracts/interaction.md §VisualCoreScenes, with
-  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007). — Verified 2026-12-26 by visualcore-lift and documented-api-scenes, both exit 0.
+  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007). — Verified 2026-12-26: visualcore-lift and documented-api-scenes, both exit 0.
 - [X] T-R03G1606-007 (lead) Open the lift window and install A's two files.
   - Expected: the L1 tests pass; no expression in the new files is reported slow.
   - Check: `visualcore-lift` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter

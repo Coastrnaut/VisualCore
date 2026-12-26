@@ -22,12 +22,13 @@ Canonical overrides:
   shared purchase controller, and nothing in this feature touches it. No advertising, tracking or accounts of any kind.
 - **Superseded parts of the source prompt.** The source's price, "no IAP", per-round device campaign and prior-round
   device prerequisites are superseded (ImplementationLock-100 replaces them). **Device-only items:** none (pure logic).
-  **Owner-only items:** none. No device work before ImplementationLock-100. Simulator runs use the iOS 27.2 and
-  iOS 26.5 runtimes (`sim-27.2`, `sim-26.5`).
+  **Owner-only items:** none. No device work before ImplementationLock-100. This gate's simulator run
+  uses the iOS 27.2 runtime (`sim-27.2`); the iOS 26.5 run (`sim-26.5`) belongs to X-R03-G24 (CLAUDE.md rule 7).
 - **CI group.** `SnowflakeFoundry` is in group a of `round03-host-tests` (.github/workflows/ci.yml:295-296, moved
-  there by R03-G23-02); group a's latest local mirror took 344.1 s (R03-G24-02 research, exit 0), 87.9 s under the
-  432 s warning line. The new tests join that filter. Aurora Geode's curriculum (R03-G23-03) joins the same group in
-  parallel, so the plan measures `ci-mirror-a` on the tree that holds both; above 432 s the evidence note records it,
+  there by R03-G23-02); group a's latest local mirror took 335.4 s (`R03-G25-02.ci-mirror-a`, exit 0), 96.6 s under the
+  432 s warning line. The new tests join that filter. The curricula of Aurora Geode (R03-G23-03) and Geode Locksmith
+  (R03-G25-03) join the same group in parallel, so `ci-mirror-a` is measured on the tree that holds whichever of them
+  have landed; above 432 s the evidence note records it,
   and at 459 s or more `SnowflakeFoundry` moves to group e (.github/workflows/ci.yml:332-333, holding only
   `PendulumTimeglass`) with `ci-mirror-e` and `ci-mirror-a-r2` recorded, or to a new group f alone should group e's
   mirror then reach 459 s (as R03-G21-03 did for its group).
@@ -68,12 +69,13 @@ Canonical overrides:
 - **Procedural art acceptance.** This feature produces data only. Every dendrite, facet and spire stays code-drawn by
   the scene features of R03-G24 (R03-G24-04 onwards), whose screenshots are captured from the GL renderer, never
   mockups; none belongs to this feature.
-- **Source provenance.** Rules and solver: the committed code above. Bands, ideas and every predicted number below:
-  a draft Python probe written for this specification (rules re-implemented from the R03-G24-01 header text; it
-  reproduces the committed fixture facts: fx-small, solo, locked, thaw and wide have one solving rule, plain and tight
-  two, `SnowflakeFoundryTestFixtures.swift:82-160`). The probe uses Python's own random source and is **not
-  draw-exact**; the draw-exact independent model with its prediction and catalog digests is plan work (clarify Q4).
-  The manifest seed is the first archived manifest row's seed `9189efbd1b22` (round3.md line 26418), read as
+- **Source provenance.** Rules and solver: the committed code above. Every predicted number below comes from the plan's
+  draw-exact model (clarify Q4; `lead-scripts/g2403`, prediction digest `9e69f069…ad93e`, catalog digest
+  `b1f46071…5aa02`, research D0, D6), which replaced the draft's numbers at the checklist step. The bands and ideas were
+  first shaped with a draft Python probe written for this specification (rules re-implemented from the R03-G24-01 header
+  text; it reproduces the committed fixture facts: fx-small, solo, locked, thaw and wide have one solving rule, plain
+  and tight two, `SnowflakeFoundryTestFixtures.swift:82-160`). That probe used Python's own random source and was not
+  draw-exact. The manifest seed is the first archived manifest row's seed `9189efbd1b22` (round3.md line 26418), read as
   0x00009189efbd1b22.
 
 ## Clarifications
@@ -160,11 +162,11 @@ A player opens Snowflake Foundry and finds 100 levels in 5 bands of 20, ordered 
 
 ### User Story 2 - The same catalog everywhere (Priority: P1)
 
-The same build gives the same 100 levels on the host, on iOS 27.2 and on iOS 26.5.
+The same build gives the same 100 levels on the host, on iOS 27.2 (both in this gate) and on iOS 26.5 (at X-R03-G24).
 
 **Why this priority**: the store build and every test must play the same moulds.
 
-**Independent Test**: compare the catalog digest on every platform and compile twice.
+**Independent Test**: compare the catalog digest on every platform and compile a second time, range by range.
 
 **Acceptance Scenarios**:
 
@@ -219,12 +221,12 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 ### Edge Cases
 
 - A hidden rule that grows nothing, or fewer cells than the band's growth floor, is refused `bare` (a lone seed under
-  a dial 0 of inert or thaw never grows; probe: 611 … 686 of 1,000 attempts per band are `bare`).
+  a dial 0 of inert or thaw never grows; model: 598 … 674 of 1,000 attempts per band are `bare`).
 - A walk that comes back to the hidden rule gives a start that already solves, which the level refuses
   (`invalidLevel`, `startSolved`; counterexample 3b).
 - A walk that edits one dial twice gives fewer edits than the band allows (`outOfBand`, counterexample 3b).
-- A flagged level (`certifiedImpossible`) never enters the catalog; the shared acceptance refuses it as `unverified`
-  (counterexample 3c).
+- A flagged level (`certifiedImpossible`) never enters the catalog; the shared acceptance refuses it as `unsolvable`
+  when no rule solves it and as `unverified` when one does, since its replay ends `impossible` (counterexample 3c).
 - A turned, mirrored or translated copy of an earlier level is refused `duplicate` in its own band and `untaught` one
   band earlier (the idea gate runs before the duplicate check; counterexample 3a).
 - The repair may reach the band's most locks with a competitor still alive: `ambiguous` (counterexample 2).
@@ -249,7 +251,8 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   use `CurriculumRepair` with the competitor of `CurriculumDraw.competitor`, locking the free dial where the
   competitor differs that leaves the fewest solving rules (the lowest such dial on a tie). Every draw is taken even
   when its range holds one value (`SeededRandom.int` consumes one draw then). A mould whose facet touches no cell is
-  refused `mould` before the seed draws (proposal; the plan's model fixes the exact draw list).
+  refused `mould` before the seed draws (never by a standard shape: every mould with bounds 2 … 4 or 3 … 6 touches all
+  six facets). Research D3 is the normative draw list.
 - **FR-R03G2403-005**: Every catalog level MUST be accepted only through `CurriculumAcceptance` with every check,
   after `SnowflakeFoundrySolver.solve` returns `solved` within its budget, with the hidden rule as its target, moves
   in the band's range and at most the budget (moves + slack), a contrast, and a witness
@@ -260,9 +263,12 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   SnowflakeFoundrySolverTests.swift:206, over the `SnowflakeFoundryPlain` fixture, SnowflakeFoundryTestFixtures.swift
   :224) equal to 1, the plain breadth-first depth (`breadthFirst`, SnowflakeFoundrySolverTests.swift:215) equal to the
   move count, and `PuzzleValidator.certify` with depth = moves giving one solved state and shortest = moves (at most
-  729 rules and 1,093 search nodes per level, the six-free-dial tree).
-- **FR-R03G2403-007**: No two catalog levels MAY share a geometry key (least fingerprint over the lattice images of
-  §Rejection as a duplicate) or the fingerprint of their level rebuilt with id "sf-key" and budget 40.
+  729 rules and 1,093 search nodes per level, the six-free-dial tree). `plainCount` grows the ice with its own
+  independent code; `breadthFirst` and `certify` are independent of the solver but judge with the committed growth,
+  which `plainCount` and the plan's model check.
+- **FR-R03G2403-007**: No two catalog levels MAY share a geometry key (least fingerprint over the twelve canonical
+  lattice images of §Rejection as a duplicate, equal exactly for levels that are symmetric or translated copies of one
+  another) or the fingerprint of their level rebuilt with id "sf-key" and budget 40.
 - **FR-R03G2403-008**: The first 2 levels of each band MUST be authored teaching levels, each with an idea tag and a
   note of at most 80 characters; no level MAY use an idea before the band that introduces it (`CurriculumIdeas`).
   Position 0 of each band MUST use the band's first idea and MUST NOT use its second (lock without freeze, twin
@@ -272,21 +278,24 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2403-010**: The catalog MUST have a digest over "snowflake-foundry" and one line per level (fingerprint,
   move count, target rule line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored
-  as a JSON resource (proposal: `SnowflakeFoundryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
-  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check.
+  as a JSON resource (`SnowflakeFoundryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
+  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check. `load()` over
+  all 100 entries MUST take at most 1.0 s (host, debug build, run alone and serially), because it runs while a player
+  waits; the run-check `load-measure` measures it once at implement and no test asserts it. Above 1.0 s the repeated
+  key and fingerprint check moves from the decoder to the host tests, and the measurement is repeated.
 - **FR-R03G2403-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 26418 … 26517). Proposal for the variety names, fixed when the
   resource is written: scope "r03-g24", palettes hoarfrost, glacier, aurora-ice, dawn-rime, polar-night, ranges
   dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace 0.9 … 1.1. The variety record is outside the digest; a
   later change of a name is a resource change that the byte-for-byte recompile catches.
-- **FR-R03G2403-012**: Invalid manifests and authored levels MUST be refused with a typed error (proposal:
-  `SnowflakeFoundryCurriculumError`, reason code `r3-g24.curriculum`) naming the first bad value. Band assembly MUST
+- **FR-R03G2403-012**: Invalid manifests and authored levels MUST be refused with a typed error
+  (`SnowflakeFoundryCurriculumError`, reason code `r3-g24.curriculum`) naming the first bad value. Band assembly MUST
   use `CurriculumBandAssembly` and `CurriculumBandFiller`; the start `PuzzleWalk.walk`; the key
   `CanonicalJSON.leastFingerprint`. R03-G24-01/02 code keeps its behaviour and every pin; new game code goes into new
   files of `SnowflakeFoundryCore`.
 
-### Band shapes (proposal; the probe test may only narrow them)
+### Band shapes (confirmed unchanged by the plan's model; a later change may only narrow them)
 
 Moves are the witness's edit count; budget = moves + slack. "Bounds" is the range of every facet bound, "Reg" a
 regular mould (all six bounds equal, one draw), "Seeds" the seed count, "Grow" the least target cells beyond the
@@ -301,11 +310,11 @@ attempts per slot.
 | 4 | long-growth | 3–4 | no | 1–3 | 4–7 | 6 | 5 | 2 | 4–5 | 4–5 | 3 | 6,000 | + long, trio |
 | 5 | full-dendrite | 3–6 | no | 1–3 | 4–8 | 8 | — | 1 | 5–6 | 5–6 | 2 | 10,000 | + wide, hexad |
 
-Grounding (draft probe, 1,000 attempts per band, walk replaced by distinct dial edits): accepted 125, 227, 229, 244,
-175. The structural ideas are gated by the shapes: bands 1 … 2 have regular moulds (no facet idea), pre-lock the
-crowded dials 3 … 5 (no crowd or hexad idea) and at most 2 seeds; bands 3 … 4 pre-lock dial 5 (no hexad idea);
-ticks stay below 6 and seeds below 3 until band 4, bounds below 5 until band 5. Band 4's bounds were narrowed from
-3–5 to 3–4 after the probe accepted only 21 of 1,000 (208 refused `untaught`, the wide idea).
+Grounding (model, 1,000 attempts per band): accepted 198, 243, 144, 75, 31; every slot of the catalog fills within its
+tries (worst 22, 24, 17, 46, 117). The structural ideas are gated by the shapes: bands 1 … 2 have regular moulds (no
+facet idea), pre-lock the crowded dials 3 … 5 (no crowd or hexad idea) and at most 2 seeds; bands 3 … 4 pre-lock dial 5
+(no hexad idea); ticks stay below 6 and seeds below 3 until band 4, bounds below 5 until band 5. Band 4's bounds were
+narrowed from 3–5 to 3–4 after the draft probe accepted only 21 of 1,000 (208 refused `untaught`, the wide idea).
 
 ### Ideas
 
@@ -324,26 +333,28 @@ ticks stay below 6 and seeds below 3 until band 4, bounds below 5 until band 5. 
 
 ### Authored levels
 
-The first two levels of each band (proposal: found by the plan's model with the search rule of R03-G21-03; search
-index k, moves and budget recorded there). Position 0 uses the band's first idea and lacks its second
-(FR-R03G2403-008); position 1 uses the second. The probe found candidates for every position (position 0: 10, 30,
-18, 96, 30 of 1,000 attempts; position 1: 115, 178, 211, 97, 144). Notes are proposals of at most 80 characters,
-each to be checked true of its level; the lead may reword them at implement under the same rule.
+The first two levels of each band, found by the plan's draw-exact model with the search rule of R03-G21-03 (research
+D6): k is the search index, the budget is moves + slack. Position 0 uses the band's first idea and lacks its second
+(FR-R03G2403-008); position 1 uses the second. The model's probe found candidates for every position (position 0: 11,
+38, 28, 22, 10 of 1,000 attempts; position 1: 187, 174, 116, 37, 21). Notes have at most 80 characters; the checklist
+step checked each against its level's witness and growth. sf-042's first draft ("Dials for four and five neighbours
+are free") was false, since its five-neighbour dial is locked, and is replaced (plan O1). A later rewording needs the
+same check and must come before `resource-write`.
 
-| Id | Idea | Lacks | Moves | Note |
-|---|---|---|---|---|
-| sf-001 | lock | freeze | 1 | A locked dial cannot change: turn a free one to inert. |
-| sf-002 | freeze | — | 1 | Set a dial to freeze so frost spreads where that many neighbours touch. |
-| sf-021 | twin | thaw | 2 | Two seeds now: their frost meets and counts more neighbours. |
-| sf-022 | thaw | — | 2 | A thaw dial melts grown ice back; seeds never melt. |
-| sf-041 | facet | crowd | 3 | The mould is uneven: its walls stop the frost on some sides first. |
-| sf-042 | crowd | — | 3 | Dials for four and five neighbours are free: crowded cells decide. |
-| sf-061 | long | trio | 4 | Six ticks or more: early choices echo through a longer growth. |
-| sf-062 | trio | — | 4 | Three seeds grow at once; find the one rule all three obey. |
-| sf-081 | wide | hexad | 5 | A wide mould gives long arms room to branch. |
-| sf-082 | hexad | — | 5 | The sixth dial is free: a cell ringed by ice can freeze or thaw. |
+| Id | Idea | Lacks | k | Moves | Budget | Note |
+|---|---|---|---|---|---|---|
+| sf-001 | lock | freeze | 7 | 1 | 5 | A locked dial cannot change: turn a free one to inert. |
+| sf-002 | freeze | — | 0 | 1 | 5 | Set a dial to freeze so frost spreads where that many neighbours touch. |
+| sf-021 | twin | thaw | 67 | 2 | 6 | Two seeds now: their frost meets and counts more neighbours. |
+| sf-022 | thaw | — | 9 | 2 | 6 | A thaw dial melts grown ice back; seeds never melt. |
+| sf-041 | facet | crowd | 28 | 3 | 6 | The mould is uneven: its walls stop the frost on some sides first. |
+| sf-042 | crowd | — | 8 | 3 | 6 | The four-neighbour dial is free now: crowded cells can freeze or thaw. |
+| sf-061 | long | trio | 39 | 4 | 7 | Six ticks or more: early choices echo through a longer growth. |
+| sf-062 | trio | — | 31 | 4 | 7 | Three seeds grow at once; find the one rule all three obey. |
+| sf-081 | wide | hexad | 36 | 5 | 7 | A wide mould gives long arms room to branch. |
+| sf-082 | hexad | — | 12 | 6 | 8 | The sixth dial is free: a cell ringed by ice can freeze or thaw. |
 
-### Input schema (proposal)
+### Input schema
 
 Manifest: `id` (slug, "snowflake-foundry"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes.
 Authored recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80
@@ -354,12 +365,14 @@ line, witness edits ([{dial, value}] in order), move count, variety record (pale
 
 ### Stored catalog refusals
 
-The decoder refuses, in order: a schema other than 1; a catalog id other than "snowflake-foundry"; an entry count
-other than 100; a band count other than 20 in any band; an id not `sf-` + three digits in order; a level that does
-not decode (any R03-G24-01 refusal); a flagged level; a target that is not a board of the level (`isBoard`); a target
-that does not solve (`physicalJudge`); a witness whose replay does not reach the target; a move count that differs
-from the witness; a budget below the moves; a repeated key or fingerprint; a digest mismatch. Proposal: at least one
-tamper per refusal, 28 in all, each refused.
+The decoder refuses, in order (S0 … S15 of contract `catalog-resource.md`): bytes that are not a catalog document; a
+schema other than 1; a catalog id other than "snowflake-foundry"; an entry count other than 100; a band count other
+than 20 in any band; an index or an id `sf-` + three digits out of order; a level that does not decode (any R03-G24-01
+refusal, a start that already solves and an unknown extra key included); a flagged level; a target that is not a board
+of the level (`isBoard`); a target that does not solve (`physicalJudge`); a witness whose replay does not reach the
+target; a move count that differs from the witness; a budget below the moves; an unknown idea, a wrong contrast, a
+witness `verify` refuses, or an authored flag, tag or note out of place; a repeated key or fingerprint; a digest
+mismatch. At least one tamper per refusal, 28 in all, each refused.
 
 Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness (oracle and certificate tests),
 ideas and the authored tags and notes, band move order, world, tier, variety, attempt, repairs and rejections
@@ -377,16 +390,15 @@ caught by a test.
 - Every host test case MUST finish within 30 s under the parallel runner; cases are sized to at most 10 s serial and
   split by level ranges. Per level the work is bounded by arithmetic: at most 729 growths for the count, each at most
   8 ticks × 127 cells × 6 neighbours (about 6,100 neighbour reads), so at most about 4.4 million reads per level, and
-  at most 1,093 solver nodes; the probe ran 5,000 attempts in about 6 s of Python, so the whole compile is expected
-  to be seconds in Swift (to be measured at plan, never asserted on CI).
-- The compile is recompiled byte for byte in host tests (proposal: one case per band, split by slot ranges through
-  `CurriculumBandFiller.fillOne` if a band passes 10 s serial in the plan's measurement). A write path that compiles
+  at most 1,093 solver nodes; the whole compile is estimated at about 33 s
+  serial in a debug build, band 5 about 31 s of it (research D2, D8), so no test case compiles the whole catalog.
+- The compile is recompiled byte for byte in host tests: nine cases, one for each of bands 1 … 4 and five slot ranges
+  of band 5 (research D8), through `CurriculumBandFiller.fillOne`. A write path that compiles
   the whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout
   540`, returns at once without the variable and is never part of a host, simulator or CI pass (as R03-G21-03).
 - Memory, by arithmetic: a level's rules at most 729 of 6 Ints, a certificate at most 729 entries (the solver's cap is
-  65,536), one growth at most 9 frames of 127 flags, 12 key images per valid translation, each a few hundred
-  bytes; every test case below 16 MB of live data. No memory figure is asserted; device memory belongs to the
-  device campaign.
+  65,536), one growth at most 9 frames of 127 flags, 12 key images per level, each at most about 2 KB; every test case
+  below 16 MB of live data. No memory figure is asserted; device memory belongs to the device campaign.
 - Order independence: `Set` and `Dictionary` values (ideas, seen keys, rejections, variety) serve membership and
   lookup only; every listing that reaches the resource or the digest has a defined order (row-major cells, dial
   index, slot) and is encoded by `CanonicalJSON` with sorted keys, so no byte depends on the process's hash seed.
@@ -399,8 +411,10 @@ caught by a test.
 - **Authored recipe**: band, position, idea tag, note, search index.
 - **Catalog entry**: level, target rule, witness, moves, ideas, variety, world, tier.
 - **Catalog**: 100 entries and their digest.
-- **Rejection report**: band, slot and counts by reason (`mould`, `bare`, `ambiguous`, `outOfBand`, `invalidLevel`,
-  `unverified`, `untaught`, `duplicate`).
+- **Rejection report**: band, slot and counts by reason: the compiler's `mould`, `bare`, `ambiguous`, `walk`,
+  `invalidLevel`, `outOfBand`, `untaught`, `duplicate` and the shared acceptance's `trivial`, `unsolvable`,
+  `undecided`, `uncertified`, `targetFails`, `overBudget`, `noContrast`, `unverified`. The standard manifest meets only
+  `bare`, `ambiguous`, `invalidLevel`, `outOfBand` and `untaught` (model).
 
 ## Success Criteria *(mandatory)*
 
@@ -411,28 +425,40 @@ caught by a test.
 - **SC-R03G2403-003**: No two levels share a key or a fingerprint; a sixth-turn, a mirror and a translation of the
   committed fx-small level each get a new fingerprint and the same key, and two such copies of authored level
   `sf-061` are refused as `duplicate` in band 4 and `untaught` in band 3.
-- **SC-R03G2403-004**: The catalog digest matches the pinned value on the host, iOS 27.2 and iOS 26.5 (3 of 3), and
-  compiling twice gives identical bytes.
+- **SC-R03G2403-004**: The catalog digest matches the pinned value on the host and iOS 27.2 in this gate and on iOS
+  26.5 at X-R03-G24 (2 of 3 here, 3 of 3 by X-R03-G24), and a second compilation gives identical bytes: the resource
+  is the first, the nine recompile ranges, which together cover all 100 entries, are the second.
 - **SC-R03G2403-005**: The first 2 levels of each band are the authored ones in order; 0 levels use an idea early.
-- **SC-R03G2403-006**: Generated moves never decrease within a band, and band medians rise strictly (proposal: 1, 2,
-  3, 4, 5).
+- **SC-R03G2403-006**: Generated moves never decrease within a band, and band medians rise strictly (1, 2, 3, 4,
+  5; model).
 - **SC-R03G2403-007**: At least 6 invalid manifests or recipes, 1 unfillable band, the 3 counterexamples and 28 of 28
   tampered resources are each refused as stated.
 - **SC-R03G2403-008**: R03-G24-01/02 pins and the shared VisualCore declarations stay unchanged (an accepted lift adds
   lines only), and the new tests run on every change within the CI group's time budget.
+- **SC-R03G2403-009**: `load()` of the stored 100 entries takes at most 1.0 s on the host (debug build, serial, one
+  `PROBE load-seconds` line of `load-measure`).
 
-## Model predictions (draft probe; the plan's draw-exact model and the Swift values are the evidence)
+## Model predictions (the plan's draw-exact model, research D6; the Swift values are the evidence)
 
-1,000 attempts per band with the shapes above; the walk replaced by distinct dial edits, so `invalidLevel` and walk
-fold-backs do not appear here, and no `duplicate` or `unverified` check ran.
+1,000 attempts per band with the shapes above, empty seen set:
 
-| Band | Accepted | Rejections | Moves of accepted | Target cells | Position 0 / 1 candidates |
-|---|---|---|---|---|---|
-| 1 | 125 | bare 686, untaught 117, outOfBand 72 | 1 × 96, 2 × 29 | 4 … 24 | 10 / 115 |
-| 2 | 227 | bare 638, outOfBand 85, ambiguous 50 | 2 × 154, 3 × 73 | 5 … 54 | 30 / 178 |
-| 3 | 229 | bare 658, ambiguous 72, outOfBand 41 | 3 × 142, 4 × 87 | 6 … 45 | 18 / 211 |
-| 4 | 244 | bare 611, ambiguous 79, outOfBand 66 | 4 × 150, 5 × 94 | 8 … 54 | 96 / 97 |
-| 5 | 175 | bare 635, ambiguous 142, outOfBand 48 | 5 × 111, 6 × 64 | 10 … 86 | 30 / 144 |
+| Band | Accepted | Rejections | Moves of accepted | Position 0 / 1 candidates |
+|---|---|---|---|---|
+| 1 | 198 | bare 674, untaught 128 | 1 × 172, 2 × 26 | 11 / 187 |
+| 2 | 243 | bare 635, outOfBand 72, ambiguous 37, invalidLevel 13 | 2 × 221, 3 × 22 | 38 / 174 |
+| 3 | 144 | bare 638, outOfBand 125, ambiguous 84, invalidLevel 9 | 3 × 132, 4 × 12 | 28 / 116 |
+| 4 | 75 | bare 598, outOfBand 241, ambiguous 81, invalidLevel 5 | 4 × 69, 5 × 6 | 22 / 37 |
+| 5 | 31 | bare 624, outOfBand 215, ambiguous 130 | 5 × 29, 6 × 2 | 10 / 21 |
+
+The compiled catalog (digest `b1f46071…5aa02`):
+
+| Band | Attempts, worst slot | Generated moves | Authored moves | Free dials | Mould cells | Target cells |
+|---|---|---|---|---|---|---|
+| 1 | 103, 22 | 1 × 16, 2 × 2 | 1, 1 | 1 … 3 | 19 … 37 | 5 … 24 |
+| 2 | 106, 24 | 2 × 17, 3 × 1 | 2, 2 | 2 … 3 | 19 … 61 | 6 … 42 |
+| 3 | 117, 17 | 3 × 15, 4 × 3 | 3, 3 | 3 … 5 | 24 … 52 | 13 … 40 |
+| 4 | 188, 46 | 4 × 16, 5 × 2 | 4, 4 | 4 … 5 | 40 … 56 | 11 … 38 |
+| 5 | 658, 117 | 5 × 17, 6 × 1 | 5, 6 | 5 … 6 | 50 … 94 | 20 … 59 |
 
 ## Replay, invalid actions, UI and limits
 
@@ -459,7 +485,9 @@ later scene features. Limits: budget ≤ 40 (the catalog's at most 8), moves ≤
    k1=0 from `112021` ends at `012021`, 1 edit away (`outOfBand` for a band of 2 moves); the walk k1=2, k1=0, k1=1
    (never straight back) returns to `112021`, a start that solves (`invalidLevel`, `startSolved`). (c) The committed
    cx-symmetry level (`certifiedImpossible`, SnowflakeFoundryTestFixtures.swift:95; 612 rules missing, 117 excess)
-   has no solving rule; the solver returns `unsolvable` and the shared acceptance refuses it.
+   has no solving rule; the solver returns `unsolvable` and the shared acceptance refuses it `unsolvable`. The
+   committed `locked` fixture (:128) with the flag set has one solving rule; the solver returns `solved` with
+   `contradictsFlag`, `verify` is false and the acceptance refuses it `unverified`.
 
 ## Rejection as a duplicate
 
@@ -468,8 +496,13 @@ bands, in another band (`joinBands`). The key image covers the bounds, the seeds
 the locked dials with their values; the free dials' start values, the budget and the id are not keyed. Images: for
 each of the 12 lattice symmetries g (cells turned by `HexCell.rotated(by:)` 0 … 5 times, each with and without the
 mirror (q, r) → (r, q)), the bounds permuted with the facet normals (a sixth-turn moves bound i to i + 1 mod 6; the
-mirror swaps bounds 0 and 2 and bounds 3 and 5), and each translation t that keeps every bound d_i + n_i·t in 1 … 6;
-the key is the least `CanonicalJSON` fingerprint over all images (clarify Q1).
+mirror swaps bounds 0 and 2 and bounds 3 and 5), moved by one canonical translation: of all translations t that keep
+every bound d_i + n_i·t in 1 … 6, the one whose six bounds are least in lexicographic order. The key is the least
+`CanonicalJSON` fingerprint over these twelve images. It covers every translation (clarify Q1) without hashing each:
+the valid translates of an image are the same set for every translated copy, and the bounds fix t, so two levels share
+the key exactly when one is a symmetric or translated copy of the other. Hashing every valid translation instead (up
+to 27 per symmetry, 17,376 images for the catalog) took 1.9 s on the host and breaks the load budget (research D4,
+D8).
 
 **This feature** is rejected as a duplicate if it writes its own band filler, acceptance, repair, walk, document or
 digest instead of the shared VisualCoreSimulation helpers, or keeps a private copy of a lattice-symmetry helper that
@@ -477,16 +510,16 @@ a second hexagonal game would copy (rule 13; clarify Q2).
 
 ## Exit gates
 
-Host: every new test passes and the R03-G24-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
-iOS 26.5. CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
-stopped at 540 s, the move to group e (or f) recorded with its mirrors; the pushed run read with `ci-read` (or
+Host: every new test passes and the R03-G24-01/02 tests are unchanged. Simulator: the catalog digest on iOS 27.2 (iOS
+26.5 at X-R03-G24). CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more
+or stopped at 540 s, the move to group e (or f) recorded with its mirrors; the pushed run read with `ci-read` (or
 deferred and stated honestly under the owner's ruling of 2026-12-26). If L1 is accepted: API baseline updated, the
 seven-step reference regression in two chunks, and the adopters' test targets passing unchanged.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of the plan's run-checks), independent
 replay proof (certificate re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source
-hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 27.2, iOS 26.5). Final render
-screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G24); signed
+hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 27.2 here, iOS 26.5 at X-R03-G24). Final
+render screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G24); signed
 device samples come only after ImplementationLock-100. A ticked box is never evidence by itself.
 
 ## Proposed files (not yet built)
@@ -511,7 +544,7 @@ device samples come only after ImplementationLock-100. A ticked box is never evi
 ## Assumptions
 
 The R03-G24-01/02 rules and solver are final. The Swift compiler mirrors the plan's model's draw order exactly.
-Times and counts are from the draft probe and must be measured in Swift.
+Counts are the plan's model's and times are estimates; both must be measured in Swift.
 
 ## Dependencies
 

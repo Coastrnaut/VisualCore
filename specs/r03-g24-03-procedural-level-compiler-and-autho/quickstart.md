@@ -42,6 +42,8 @@ env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/Experie
   --filter SnowflakeFoundryCurriculumProbeTests/writeCurriculum      # PROBE curriculum-digest b1f46071…
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
   --filter SnowflakeFoundryRecompileTests                            # every PROBE recompile ≤ 10 s
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
+  --filter SnowflakeFoundryCurriculumProbeTests.loadSeconds          # load-measure: PROBE load-seconds ≤ 1.0
 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter SnowflakeFoundryCoreTests --skip SnowflakeFoundryCurriculumPinSetTests   # twice: host-core, -r2
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumPinSetTests
@@ -79,4 +81,5 @@ iOS 26.5 runs at X-R03-G24 (CLAUDE.md rule 7), not here (open point O7).
 | VisualCore declarations | 6,560 (Branch A; scratch) |
 | Whole compile, Swift serial debug | about 33 s (estimate, research D2) |
 | Worst recompile case | about 7.5 s serial (estimate, research D8) |
+| `load()` of 100 entries | at most 1.0 s required; 0.3 … 0.5 s expected (host debug; research D8) |
 | Group a mirror | 335.4 s before; about 360 … 400 s with this gate alone (estimate, research D11) |

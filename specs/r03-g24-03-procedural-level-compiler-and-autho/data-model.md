@@ -31,13 +31,13 @@ stored form is in contract `catalog-resource.md`.
 | locks | sorted dials (prelocked + repairs; ≤ mostLocked ≤ 5) | one attempt |
 | walk carrier | level "sf-walk": dials = hidden, locks, target = seeds, budget 40 | one attempt |
 | key level | level "sf-key": start, locks, target, budget 40 | one attempt; its fingerprint joins the seen set |
-| `SnowflakeFoundryKeyImage` | bounds, seeds, ticks, target, locked [[dial, value]] | 12 × valid translations per key |
+| `SnowflakeFoundryKeyImage` | bounds, seeds, ticks, target, locked [[dial, value]] | 12 per key (canonical translation) |
 | seen set | keys and "sf-key" fingerprints | one band (filler), then `joinBands` over the catalog |
 
 ## Memory (arithmetic, per test case)
 
 Solving rules ≤ 729 × 6 Ints (35 KB); a certificate ≤ 111 entries in the catalog (model), the solver's cap 65,536; a
-growth ≤ 9 frames × 127 flags; key images ≤ 12 × 13 of a few hundred bytes (≤ 0.1 MB); the catalog 100 entries
+growth ≤ 9 frames × 127 flags; key images 12 of at most about 2 KB (≤ 0.03 MB); the catalog 100 entries
 (≤ 0.2 MB in memory). Every case stays below 16 MB of live data; nothing is asserted.
 
 ## State transitions

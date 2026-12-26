@@ -19,7 +19,7 @@ on the machine, so times are given as ranges over three runs.
 - **By running:** the Swift prototype compiles the standard manifest to the same catalog digest with the same
   rejections per band, and its 1,000-attempt grounding equals the model's in every count (accepted 304, 433, 665, 608,
   880). The images of gl-041 (turn 2, mirror) have an equal key, a new fingerprint and give `duplicate` in band index
-  2 and `untaught` in band index 1.
+  2 and, judged with band index 2's shape, `untaught` in band index 1 (with that band's own shape `outOfBand`).
 - **Differences found, none in a draw:** (1) the model has no `uncertified` and no `overBudget` check; the shared
   acceptance has both, and neither can fire here (every solved answer is certified; budgets are at most 8). (2) The
   model searches the authored recipes from k = 0; Swift runs the stored k once. (3) The discovered-state counts are
@@ -58,8 +58,8 @@ compares both. The key's text uses the model's field names, so a key can be comp
 
 As R03-G21-03 research D9: `pinnedDigest` starts as "RECORD" and is read through a helper that prints and never
 fails; two runs on one tree must agree; the lead writes the value; the pin-set suite fails while a pin reads "RECORD"
-and is skipped only in the RECORD runs. The model's digest is printed beside the measured one, never asserted in its
-place.
+and is skipped only in the RECORD runs. During those runs the model's digest is only printed beside the measured one;
+after the pin the pin-set suite also fails when the pin differs from the model's digest.
 
 ## D6 — Proofs and oracles (measured, serial, debug)
 
@@ -100,7 +100,7 @@ assert the depth, never an explored count from the model: its breadth-first sear
   12.2 … 16.7 s and 16.0 … 17.9 s, so 40 take about 5 … 7 s). Asserted: attempts = accepted + rejections, only named
   reasons, no guard reason. Accepted counts are printed, not asserted.
 - **Full mode (`VC_PROBE_FULL=1`):** 1,000 attempts per band in release configuration (18.4 s measured for all five);
-  debug would take about 5 minutes. Its counts are compared with the model's row in the evidence note.
+  debug would take about 5 minutes. It asserts its counts equal to the model's row (spec §Band shapes grounding).
 - **Write mode (`VC_WRITE_CURRICULUM=1`):** compiles, writes, prints the digest and the seconds per band. A tool run,
   never part of a host, simulator or CI pass; it returns at once without the variable.
 - **Compile-time probe:** `probeCompileTimeOfTheCatalog` prints the seconds of one whole compile; the `compile-time`
@@ -118,7 +118,8 @@ top when installed. The move rule is in plan §CI.
 ## D10 — Variety and notes
 
 `LevelVarietyPlanner.planCurriculum` with scope "r03-g25", the palettes and ranges of clarify Q5. The notes of spec
-§Authored levels are final when `resource-write` runs; a later wording change is a resource change.
+§Authored levels and the variety names are final since the checklist step (gl-082's note was corrected there); a later
+wording change is a resource change.
 
 ## D11 — Simulator route
 

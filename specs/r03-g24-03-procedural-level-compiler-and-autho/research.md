@@ -38,7 +38,7 @@ Packages/ExperiencesRound03/SnowflakeFoundry` outside the repository, a throw-aw
   `derive(levelSeed, k)`), the authored seeds (`derive(derive(S, 1000 + i), k)`, i = 2 · band + position), the sort
   by (moves, "sf-key" fingerprint) and the digest lines. **Not modelled:** the variety record (outside the digest;
   the byte-for-byte recompile catches any change) and the JSON bytes of the key images (only equalities carry over:
-  the key decides duplicates, never an order).
+  the key decides duplicates, never an order; Swift hashes twelve canonical images, D4).
 
 ## D1 — Lift L1 `HexSymmetry` (VisualCoreMath; clarify Q2)
 
@@ -57,11 +57,11 @@ Packages/ExperiencesRound03/SnowflakeFoundry` outside the repository, a throw-aw
   inverse, and the image digest equal to the model's. `check_public_api.py --root <scratch> --update` printed the
   nine new lines; none exists among the 6,551 baseline declarations of VisualCoreMath (checked line by line), so the
   baseline grows by exactly +9: 6,551 → 6,560 declarations, the file 6,552 → 6,561 lines.
-- **Branches.** Branch A (R03-G24-03 implements first; R03-G25-03 is at specify on 2026-12-26, so this is the
-  expected branch): this gate installs L1 in its own window before any curriculum file. Branch B (R03-G25-03 lands it
-  first): this gate adopts the installed `HexSymmetry`, re-checks its nine lines against this contract, changes no
-  VisualCore file and runs no reference regression. Alternatives rejected: a private symmetry list in the compiler
-  (rule 13); a bare `HexCell.mirrored()` (two lifts for one group).
+- **Branches.** Branch A (R03-G24-03 implements first; R03-G25-03 is at plan on 2026-12-26 and expects to adopt,
+  so this is the expected branch): this gate installs L1 in its own window before any curriculum file. Branch B
+  (R03-G25-03 lands it first): this gate adopts the installed `HexSymmetry`, re-checks its nine lines against this
+  contract, changes no VisualCore file and runs no reference regression. Alternatives rejected: a private symmetry list
+  in the compiler (rule 13); a bare `HexCell.mirrored()` (two lifts for one group).
 - **Tests (`HexSymmetryTests`, brute force).** For all 12 symmetries over the 37 cells of radius 0 … 3: distance kept,
   neighbours map to neighbours, `inverse` undoes, `directionIndex` equals the looked-up image, `formImage` keeps
   a·q + b·r for every cell and its image; `all` has 12 distinct maps (by their images of the six directions);
@@ -120,11 +120,17 @@ probe prints the same, `PROBE compiler-first-draft`).
 ## D4 — Geometry key (FR-R03G2403-007; clarify Q1, Q3)
 
 - Images: for each g of `HexSymmetry.all`, the mould cells, seeds and target cells mapped by `g.apply`, the bounds
-  recomputed (as `max` of each normal over the image cells, or permuted through `formImage`; equal), then every
-  translation t = (tq, tr) with tq, tr in −6 … 6 that keeps each bound d_i + n_i·t in 1 … 6; seeds and target
-  re-sorted row-major. Image value: bounds, seeds, ticks, target, locked dials with their values (`[[dial,
-  value]]`). Key: `CanonicalJSON.leastFingerprint` of the images. Free dials' start values, budget and id are not
-  keyed. Images per level: 12 × the valid translations (fx-small: 156 = 12 × 13).
+  recomputed (as `max` of each normal over the image cells, or permuted through `formImage`; equal), then of every
+  translation t = (tq, tr) with tq, tr in −6 … 6 that keeps each bound d_i + n_i·t in 1 … 6 the one with the
+  lexicographically least bounds (the bounds fix t, so it is unique); seeds and target re-sorted row-major. Image value:
+  bounds, seeds, ticks, target, locked dials with their values (`[[dial, value]]`). Key:
+  `CanonicalJSON.leastFingerprint` of the images. Free dials' start values, budget and id are not keyed. Images per
+  level: 12.
+- **Why canonical (checklist step).** The model hashes every valid translation: fx-small 156 = 12 × 13, at most 27
+  translations for any mould (324 images, sf-065), 17,376 images for the catalog, not the 13 per level assumed at plan.
+  That costs 2.1 s in `load()` (D8). The canonical key decides the same duplicates: over the 100 levels and fx-small,
+  2,544 symmetric and translated copies (all 156 of fx-small) keep the key and the 100 levels have 100 distinct keys.
+  The key enters no digest, order or stored field, so the catalog digest is unchanged.
 - **Checks (model, all as the spec states).** fx-small turned one sixth-turn (mould 3,2,3,3,2,3, seeds 0.0 -1.2),
   mirrored (3,3,2,3,3,2, seeds 0.0 1.1) and translated by 1.0 (3,4,3,1,2,3, seeds 1.0 2.1): each solves with
   count 1 and target 112021, a new fingerprint and the same key. Two copies of authored `sf-061` (a sixth-turn,
@@ -235,6 +241,12 @@ moves, not the 5 of the spec's proposal table (band 5 allows 5 … 6).
   before the table is fixed).
 - **Whole compile** (write path, `resource-write`): about 33 s serial debug (estimate); `compile-time` measures it
   once in release (estimate 2 … 6 s), printed, never asserted.
+- **Load** (SC-R03G2403-009, at most 1.0 s). Measured at the checklist step on the model's 100 levels in a scratch copy
+  (host, debug, serial, three runs): 100 level decodes 0.02 s, 100 witness verifications 0.05 s, 100 keys over every
+  valid translation (17,376 images) 1.9 s of hashing plus 0.2 s of image building, 100 keys over the canonical
+  translations (1,200 images) 0.13 s plus 0.09 s. The key of every translation alone breaks the budget; the canonical
+  key (D4) leaves the load at an estimated 0.3 … 0.5 s with the two JSON parses. 100 solves took 1.2 s, so the decoder
+  never solves.
 
 ## D9 — The probe
 
@@ -259,7 +271,8 @@ model change (pre-mortem).
 (`R03-G25-02.ci-mirror-a`, exit 0), before it 344.1 s (`R03-G24-02.ci-mirror-a`). Added serial CPU (estimate): the
 recompile about 33 s, proofs and oracles about 13 s, the CI-mode probe about 3 s, compiler and curriculum tests
 (counterexamples, tampers) about 5 s: about 55 s, roughly 25 … 40 s of wall time under the parallel runner. Aurora
-Geode's curriculum (R03-G23-03) joins the same group; `ci-mirror-a` is measured on the tree that holds both. Above
+Geode's curriculum (R03-G23-03) and Geode Locksmith's (R03-G25-03) join the same group; `ci-mirror-a` is measured on
+the tree that holds whichever have landed. Above
 432 s the evidence note records it; at 459 s or more (or stopped at 540 s) `SnowflakeFoundry` moves to group e
 (`ci.yml:332-333`, holding `PendulumTimeglass`) with `ci-mirror-e` and `ci-mirror-a-r2`; group f alone should
 `ci-mirror-e` reach 459 s.
