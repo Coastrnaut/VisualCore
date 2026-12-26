@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "49f12f9ea",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "git diff --exit-code --stat 49f12f9ea HEAD -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.009,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:45:44+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.baseline-head.log",
+  "log_sha256": "65ec85644696b4903c2d9579aed4f58fbe1072f6ee70cd7433903d4ae9f5797b",
+  "name": "baseline-head",
+  "started": "2026-12-26T10:45:44+00:00",
+  "timed_out": false
+}

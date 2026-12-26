@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/SnowflakeFoundry",
+    "--baseline",
+    ".build/r03g2402-sf-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update",
+  "elapsed_seconds": 0.024,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:45:45+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.documented-decls-before.log",
+  "log_sha256": "71e190cd786b42240cd25531977536d1877e5918bc2312af2d3aed6b6ada4094",
+  "name": "documented-decls-before",
+  "started": "2026-12-26T10:45:44+00:00",
+  "timed_out": false
+}
