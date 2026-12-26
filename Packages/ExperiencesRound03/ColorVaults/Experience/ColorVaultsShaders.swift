@@ -73,10 +73,10 @@
 // Uniform budget (spec §Nonfunctional guardrails, research D6; counting rule: active uniforms, array size times matrix
 // columns, without `u_mvp`): every part program declares `u_eye`, the six light uniforms, `u_wheel`, `u_glass`,
 // `u_pool`, `u_core`, `u_dim`, `u_film`, `u_wave`, `u_beat`, `u_solved` and `u_counts` (17 vectors); the vault adds
-// `u_rooms[12]` and `u_roomLit[12]` (41 in all), the gate `u_tiles[12]` and `u_pointer` (30), the lights `u_tubes[11]`
-// (28), the targets `u_targets[11]` (28), the clashes nothing (at most 17); the backdrop program `u_centre`,
-// `u_halfDiagonal`, `u_inner`, `u_outer` and `u_radial` (5). All within 44 of the ES 3.0 minimum of 224 fragment
-// vectors; the simulator tests print the compiled counts.
+// `u_rooms[12]` and `u_roomLit[12]` (41 in all), the gate `u_tiles[12]` and `u_pointer` (29 compiled: its branch never
+// reads `u_counts`), the lights `u_tubes[11]` (28), the targets `u_targets[11]` (28), the clashes nothing (16 compiled,
+// `u_counts` unread); the backdrop program `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer` and `u_radial` (5). All
+// within 44 of the ES 3.0 minimum of 224 fragment vectors; the simulator tests print the compiled counts.
 //
 // Thread affinity: the sources are pure strings built once per process on any thread; every uniform writer touches a
 // `ShaderProgram` and is `@MainActor` (analyze A2), called inside a draw with the context current.

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsLook",
+    "--skip",
+    "ColorVaultsLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsLook --skip ColorVaultsLookPinTests",
+  "elapsed_seconds": 21.727,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:57:53+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.host-look-r1.log",
+  "log_sha256": "8c7d84f5c44c2b838243c6281ab06aa9360498b9392f50ad3ac77811245276e4",
+  "name": "host-look-r1",
+  "started": "2026-12-26T10:57:31+00:00",
+  "timed_out": false
+}

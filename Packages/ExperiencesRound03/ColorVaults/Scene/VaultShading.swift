@@ -243,7 +243,8 @@ public enum VaultShading {
     /// - gate: code 12 (`VaultPartCodes.pointerCode`) → pointerPass when the gate's pointer passes, else pointerClosed;
     ///   code i in 0 … 11 → tileFilter when tile i lies on the filter arc, else tileOpen; any other code → tile 0's
     ///   class; a gate outside 1 ..< roomCount → tileOpen (pointerClosed for the pointer code);
-    /// - lights: code j below `states.tubeCount` → tube; otherwise warn (a tube at gain 0 capped as warn);
+    /// - lights: code j below `states.tubeCount` → tube; otherwise warn (a code past the tube count draws the warn
+    ///   class);
     /// - targets: code t below `states.targetCount` → for a dark target (12) starHeld when it holds, else warn; for a
     ///   hue target beaconHeld when it holds, else beaconDim; otherwise beaconDim (hue 0);
     /// - clashes: warn.
