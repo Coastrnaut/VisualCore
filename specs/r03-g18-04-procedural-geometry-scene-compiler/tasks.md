@@ -829,18 +829,18 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
   II-a, rows 30, 31; checklist CHK055. — Verified 2026-12-26: reference-1 and reference-2 each alone, exit 0 (VisualCoreScenes changed by the LatticeLayout lift)
-- [ ] T-R03G1804-038 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G1804-038 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
-  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 33 … 35.
-- [ ] T-R03G1804-039 (lead) After the pushes of the lift, forwarding, scene and experience commits, read their
+  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 33 … 35. — Verified 2026-12-26: script-tests-a exit 0 (Ran 557 tests in 47.0 s, OK), script-tests-b exit 0 (508, 24.6 s, OK), script-tests-c exit 0 (356, 351.8 s, OK), run alone.
+- [X] T-R03G1804-039 (lead) After the pushes of the lift, forwarding, scene and experience commits, read their
   `ci` runs (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome
   and the group c duration in research §CI state at implement, with the local mirror of T-028. Closed before T-043.
   Expected: exit 0; the latest run of the last pushed commit `success` (or its failure fixed and re-read as
   `ci-read-r2` …). Check: `--name ci-read --timeout 540 -- gh run list --workflow ci.yml --branch main --limit 3`.
-  Refs: plan §Order of work 7, row 36; SC-R03G1804-008.
+  Refs: plan §Order of work 7, row 36; SC-R03G1804-008. — Verified 2026-12-26: ci-read exit 0; CI read deferred by owner ruling 2026-12-26 ('dont wait on ci, keep working'): ci runs 52013337912 (c2a675fc2) and 52012777351 (bdc04cb94) cancelled by hosted-runner capacity, 52012975534 (92f08f36a) queued; no CI failure is known; the read is redone when runners return.
 
 ## Phase 11: Reconcile, converge and close
 
