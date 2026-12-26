@@ -29,8 +29,9 @@ Canonical overrides:
   logic). **Owner-only items:** none. No install, launch or test on a physical device before ImplementationLock-100;
   any later device observation of this solver is tagged for after it.
 - **Faster gates.** Started on 2026-12-26 after R03-G21-02's record; nothing here depends on an open task of another
-  gate. Moire Observatory is in CI group c (`.github/workflows/ci.yml:303`, filter `:312`); this feature edits
-  `ci.yml` only if its `ci-mirror-c` exceeds 459 s, and then only by the group move of §Lessons (CI group c).
+  gate. Moire Observatory is in CI group c (`.github/workflows/ci.yml:311`, filter `:312`, its join comment `:303`);
+  this feature edits `ci.yml` only if its `ci-mirror-c` exceeds 459 s, and then only by the group move of §Lessons (CI
+  group c).
 - **Shared features used (all committed, read on 2026-12-26):**
   - R03-G03-02 (`ProductSearch`, `ProductRefutation`, `RefutationChecker`, `FingerprintChain` in
     VisualCoreSimulation; `ProductRefutation.swift:80`, `:104`, `:195`, `:211`; `FingerprintChain.swift:8`): the
@@ -128,7 +129,7 @@ Taken from R03-G21-02 (Phase Garden) and the prior solver gates, and from R03-G2
   `PROBE wide-ms <n>`, `PROBE wide-work <n>`, `PROBE worst-ms <n>` and `PROBE worst-work <n>` (FR-R03G2202-010); the
   record checks each line is present.
 - **Run-check argv are argument lists only.** No `bash -c`, no `python3 -c`, no pipes (§Exit gates).
-- **No VisualCore change, so no install window.** The overload this feature needs is committed; the VisualCore modules
+- **No VisualCore change, so no lift window.** The overload this feature needs is committed; the VisualCore modules
   this solver uses stay byte-identical (`vc-unchanged`) and the API baseline gains no line (`api`). Rule 13 asks no
   reference regression for a feature without a VisualCore change; the two chunks `reference-1` and `reference-2` still
   run as the round-three solver-gate standard (plan amendment 2026-12-26). The new files go into `MoireObservatory/Core`
@@ -144,8 +145,9 @@ Taken from R03-G21-02 (Phase Garden) and the prior solver gates, and from R03-G2
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Measured before choosing a test budget.** Every search of the tests is small: the largest fixed level,
   `r03-g22-wide`, is decided at the default budget in 1,345 nodes, and the extreme level `r03-g22-worst` in 32,761
-  (the node bound). Their debug-build times are measured at plan (`PROBE wide-ms`, `PROBE worst-ms`) before the tests
-  confirm the fallback of clarify Q3; no long or soak run exists.
+  (the node bound). Their debug-build times are measured at implement (`PROBE wide-ms`, `PROBE worst-ms` and the worst
+  test's printed duration), which decides the fallback of clarify Q3; a tasks-time trial (scratch, not evidence) took
+  1,205 ms and 1,180 ms for the worst test's two searches, unloaded. No long or soak run exists.
 - **CI group c.** `MoireObservatory` is in the `round03-host-tests` group c filter (`ci.yml:312`, job limit 45
   minutes). The local mirror of group c last took 382.19 s of its 540 s limit (`R03-G21-02.ci-mirror-c`) and at most
   414.83 s in the recent runs (`R03-G16-04.ci-mirror-c`). In R03-G21-02's mirror log the slowest Moire suite took
@@ -290,7 +292,7 @@ recommended option. No answer changes a value the model predicts (prediction dig
   Every algorithmic step is already shared (`ProductSearch`, the unit-cost `CheapestDialSearch.run`, `PuzzleReplay`,
   `FingerprintChain`, `PuzzleContrast`); the remaining about 20 lines per game differ in their types (result, witness,
   move and reason types) and hold no logic a second game copies. Rejected: a generic verdict helper (a VisualCore
-  change with an API line, a lift test, the reference regression and an install window for a mapping of types).
+  change with an API line, a lift test, the reference regression and a lift window for a mapping of types).
 - Q: Does the extreme level `r03-g22-worst` run in the tests? → A: Yes, at the default budget and at 32,760, in its
   own test, so SC-R03G2202-003 keeps 11 boundaries. Fallback, fixed now: if the plan's host debug measurement shows
   that test above 25 s, it runs at 32,760 only (still `undecided` with work 32,760) and the 32,761 row is bounded by
@@ -448,6 +450,12 @@ fingerprints are already pinned.
 - **A large level:** `r03-g22-wide` (4 free layers, 491,520 settings, whole tree 605,721 nodes) is decided at the
   default budget in 1,345 nodes because every layer decided must light all four targets.
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused.
+- **A tampered witness:** `verify` checks in order (board, physical judgement, `moveCount == changedEntries`, the
+  puzzle replay, the action count, the play) and is false at the first failing step. Three copies of fx-small's
+  witness are refused: a dropped edit (the last edit, l2 offset 1, removed and `changedEntries` 3) at the puzzle
+  replay, which reaches `2/1,0/1,2/3`, not the target; a target one edit off (`2/1,1/1,2/1`, the contrast setting) at
+  the physical judgement, `missing:5.2`; a changed count (`changedEntries` 5 with the 4 edits) at the count step
+  (`tamperedWitnessesDoNotVerify`).
 
 ## Requirements *(mandatory)*
 
@@ -552,14 +560,14 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   **Evidence:** a plain enumeration of every setting with the physical judgement, in the tests and in the model.
 - **SC-R03G2202-003**: The work budget is honoured at 11 of 11 boundaries (fx-small 1, 352 and 353; trio 176 and 177;
   cx-forbidden 24 and 25; wide 1,344 and 1,345; worst 32,760 and 32,761) with the reported work equal to the counted
-  nodes; 9 of 9 invalid requests are refused before any work, the budget first (budgets 0 and 100,000,001; budget 0
-  with a non-board start, refused for its budget; 6 non-board starts of fx-small: 2 layers, 4 rotations, rotation 8,
-  offset 3 on period 3, offset −1, locked l0 changed); `4/2,5/0,3/4` on `r03-g22-locked` is accepted; a
-  solve without a budget equals one with 40,000 on fx-small (work 353); the work never exceeds the node bound on the
-  26 model levels and on the 298 valid levels of the model's sweep. Under the clarify fallback (the worst test above
-  25 s or `PROBE worst-ms` above 12,500) 10 boundaries are tested and the 32,761 row is bounded by arithmetic from
-  the model, recorded as an amendment. **Evidence:** the solver tests (`host-core`); the `no-hand-composition`
-  run-check; the model.
+  nodes; 9 of 9 invalid requests are refused before any work, the budget first (budgets 0 and 100,000,001; budget 0 with
+  a non-board start, refused for its budget; 6 non-board starts of fx-small: 2 layers, 4 rotations, rotation 8, offset 3
+  on period 3, offset −1, locked l0 changed); `4/2,5/0,3/4` on `r03-g22-locked` is accepted; a solve without a budget
+  equals one with 40,000 on fx-small (work 353); the work never exceeds the node bound on the 26 model levels (in the
+  tests) and on the 298 valid levels of the model's sweep (model only: the tests do not run the sweep). Under the
+  clarify fallback (the worst test above 25 s or `PROBE worst-ms` above 12,500) 10 boundaries are tested and the 32,761
+  row is bounded by arithmetic from the model, recorded as an amendment. **Evidence:** the solver tests (`host-core`);
+  the `no-hand-composition` run-check; the model.
 - **SC-R03G2202-004**: 100% of the certificates of the 24 small levels and of `r03-g22-wide` are accepted and prove
   the predicted count; 6 of 6 corrupted certificates are refused with the stated reason (the 4 tampered certificates
   of User Story 3; entry 0 relabelled a solution, `.size`; domain sizes 8 per variable instead of 8, 3, 8, 4, `.size`,
@@ -825,8 +833,8 @@ committed and called by Phase Garden only).
 | `no-hand-composition` | `git grep --no-index -L 'CheapestSolution(' -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed (the solver builds no keeper of its own; FR-R03G2202-001) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` | `public declarations: 146; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | PASS: this gate adds or removes no baseline line (a foreign lift such as R03-G17-04's may raise the count; the tick names it) |
-| `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and tests (plan row 17; narrowed at plan 2026-12-26 because R03-G17-04 may land a VisualCoreScenes lift meanwhile) | byte-identical |
+| `api` | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds or removes no baseline line ("public declarations: 6512" today; 6513 once R03-G17-04's `MeshOutline.hueGlyph` lift lands; the tick names it) |
+| `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and their three test targets (plan row 17; narrowed at plan 2026-12-26 because R03-G17-04 may land a VisualCoreScenes lift meanwhile; `VisualCoreParametersTests` added at analyze) | byte-identical |
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0, file listed (clarify Q13; added at plan) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
@@ -835,7 +843,7 @@ committed and called by Phase Garden only).
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`) | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter (`ci.yml:312` at implement) | within 540 s; a warning above 432 s; `ci.yml` is edited only past 459 s, then by the group move of §Lessons, followed by `ci-mirror-d` and the next free `ci-mirror-c-rN` |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter as one argument, read from `ci.yml` at run time (13 names at `ci.yml:312` today; 12 once R03-G17-04 moves `PhotonOrchard` to group a) | within 540 s; a warning above 432 s; `ci.yml` is edited only past 459 s, then by the group move of §Lessons, followed by `ci-mirror-d` and the next free `ci-mirror-c-rN` |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 
 - Every R03-G22-01 pin is unchanged and its files are byte-identical; the new suites pass on the host and both

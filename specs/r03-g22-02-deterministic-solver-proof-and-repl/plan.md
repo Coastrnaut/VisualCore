@@ -8,10 +8,11 @@
 commit `27c0aa878`; the specify session's decisions Q1 … Q14 and the clarify session's five answers, both binding)
 
 Everything named below as a new file, type, member, test or check value is a proposal; the committed inputs are those
-listed in research.md §0, each with its file and line. Unlike R03-G21-02 (research §1 there), the proposed
-declarations were not compiled at plan time: this drafting step runs no build (research §1 says what the lead compiles
-before tasks). Expected values come from the independent g2202 model (`.autonomy/private/lead-scripts/g2202`;
-`VC_REPO=<repo> python3 run_all.py` from a copy; prediction digest
+listed in research.md §0, each with its file and line. Unlike R03-G21-02 (research §1 there), the proposed declarations
+were not compiled at plan time: this drafting step runs no build. They were compiled at tasks in a scratch copy
+(tasks.md §Compile trial at tasks: both targets built, 146 declarations, no signature change; scratch, not evidence),
+and T-002 records that compile in research §1 before any agent drafts. Expected values come from the independent g2202
+model (`.autonomy/private/lead-scripts/g2202`; `VC_REPO=<repo> python3 run_all.py` from a copy; prediction digest
 `f980bb4e28a0dd794d6975cf0a364118fa0b5e57c2179eade43b9b6122316193`, re-run from a copy for this plan on 2026-12-26:
 equal; "pins equal 24 of 24").
 
@@ -35,7 +36,7 @@ Add an exact, budgeted solver to `MoireObservatoryCore` over the committed share
    R03-G22-01 file is edited.
 
 No breadth-first walk and no `stranded` result (spec §Why not a breadth-first walk). No VisualCore source, test, API
-baseline line or install window; the round-three standard reference chunks are discussed in §Constitution Check.
+baseline line or lift window; the round-three standard reference chunks are discussed in §Constitution Check.
 
 ## Technical Context
 
@@ -63,10 +64,12 @@ VisualCoreSimulation (`Packages/ExperiencesRound03/Package.swift:137 … 140`): 
 
 **Performance Goals**: work counted in visited search nodes, never timed. Model: fx-small 353, trio 177, quad 73, wide
 1,345, the 12 seeded levels 2,020 together, `r03-g22-worst` 32,761 (the node bound). Measured at implement only
-(spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`. Arithmetic estimate for the worst test in
-research S12: about 3.5 … 11 s for its two searches in a debug build, ceiling about 41 s on a loaded machine if a Moire
-node cost as much as a Phase Garden node; the clarify fallback applies above 25 s. Each test class under 30 s locally
-(printed, not asserted).
+(spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`. The tasks-time trial (tasks.md §Compile
+trial at tasks; scratch, not evidence) timed the worst test's two searches in a debug build, unloaded: 1,205 ms at the
+default budget and 1,180 ms at 32,760, about 2.4 s together; by research S12's load ratios about 4.2 s under the
+mirror's load and about 7.7 s loaded. The plan-time arithmetic estimate (3.5 … 11 s, ceiling about 41 s) is superseded
+by that trial; the clarify fallback still applies above 25 s. Each test class under 30 s locally (printed, not
+asserted).
 
 **Constraints**: integers only; no clock (except the probe's printed times in tests), no random source, no floating
 point; the solver is a pure function of level, start and budget; no R03-G22-01 file or pin changes; no VisualCore
@@ -175,7 +178,7 @@ MoireObservatoryCore
 6. The keeper records every solution; the outcome carries `best`, `bestCost` (= `bestChanged`) and one step per
    changed variable; the solver maps each step to a `MoireDialEdit` (`MoireObservatoryLevel.swift:156`).
 7. Result assembly as above; the contrast costs at most 48 physical judgements (`moves` lists at most 4 · (7 + 5),
-   `MoireObservatorySky.swift:22 … 24`) and is not counted as work.
+   `MoireObservatorySky.swift:23 … 25`) and is not counted as work.
 8. Checkers (replay file) consume only the level, the public sky and play rules and the witness or certificate; they
    never call the solver.
 
@@ -232,9 +235,9 @@ specs/r03-g22-02-deterministic-solver-proof-and-repl/
 ### Source Code (repository root; all proposals)
 
 ```text
-Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift            new (agent A)
-Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryReplay.swift            new (agent C)
-Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySolverTests.swift  new, 28 tests (agent B)
+Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift            new (agent B)
+Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryReplay.swift            new (agent D)
+Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySolverTests.swift  new, 28 tests (agent C)
 Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift  new, 16 tests (agent D)
 Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySolverProbeTests.swift  new, 4 tests (agent D)
 README.md, docs/automatedtesting.md                                                       lead
@@ -252,40 +255,40 @@ solver test file.
 | Owner | Files | Hands over |
 |---|---|---|
 | Lead | installs every agent file; `README.md`; `docs/automatedtesting.md`; the digest pin (one line of D's replay test file, after two agreeing runs); no `Package.swift`, `ci.yml` (unless the 459 s rule fires), VisualCore or R03-G22-01 file | builds; pins by the RECORD rule; runs every check; ticks; commits; pushes |
-| A (solver) | `MoireObservatorySolver.swift` | `MoireSolverError`, `MoireContrast`, `MoireWitness`, `MoireSolverResult`, `MoireObservatorySolver` (`solve`, `searched`, `startValues`, `move(_:index:value:)`, `contrast`), the `isBoard` extension; calls the committed overload by its signature |
-| B (solver tests) | `MoireObservatorySolverTests.swift` | `MoireModelRow`, `MoireSolverFixtures` (data-only and seeded levels, plain count and reach over `IndependentSky`, the 24-row table); the 28 tests of contract §Tests |
-| C (replay) | `MoireObservatoryReplay.swift` | digest, actions, witness and certificate checkers, R03-F07 parts |
-| D (replay tests + probe) | `MoireObservatoryReplayTests.swift`, `MoireObservatorySolverProbeTests.swift` | `MoireReplayScript`, the RECORD helper and `pinnedReplayDigest`, tampered certificates, `PuzzleValidator` agreement, contrast commits; the non-failing probe suite |
+| B (solver) | `MoireObservatorySolver.swift` | `MoireSolverError`, `MoireContrast`, `MoireWitness`, `MoireSolverResult`, `MoireObservatorySolver` (`solve`, `searched`, `startValues`, `move(_:index:value:)`, `contrast`), the `isBoard` extension; calls the committed overload by its signature |
+| C (solver tests) | `MoireObservatorySolverTests.swift` | `MoireModelRow`, `MoireSolverFixtures` (data-only and seeded levels, plain count and reach over `IndependentSky`, the 24-row table); the 28 tests of contract §Tests |
+| D (replay, replay tests, probe) | `MoireObservatoryReplay.swift`, `MoireObservatoryReplayTests.swift`, `MoireObservatorySolverProbeTests.swift` | digest, actions, witness and certificate checkers, R03-F07 parts; `MoireReplayScript`, the RECORD helper and `pinnedReplayDigest`, tampered certificates, `PuzzleValidator` agreement, contrast commits; the non-failing probe suite |
 
-One writer per file; four of at most ten agents. Agents draft in scratch copies and never build, run `swift test`,
-commit or push; B writes against A's contract, C against A's, D against A's, B's fixture API and C's
-(contracts/solver.md §Tests). The lead hands every agent the same frozen name list: every declaration with labels,
-`throws(…)`, optionality and return type; the fixture API; `pinnedReplayDigest`; `MoireReplayScript`; and the
-committed call forms of `MoireObservatoryTestFixtures.swift` as contracts/solver.md §Committed test fixtures writes
-them out (the throwing `static func` levels of `enum MoireObservatoryFixtures` :48, each
-`throws(MoireObservatoryError) -> MoireObservatoryLevel`: `fxSmall()` :57, `cxParity()` :65, `cxForbidden()` :72,
-`cxStrays()` :80, `pair()` :89, `trio()` :97, `quad()` :106, `locked()` :115, `wide()` :124, `tight()` :133, `all()`
-:140; `variant(_:targets:forbidden:allowance:start:) -> MoireObservatoryLevel?` :147; the free function `checkPin(_
-label: String, _ actual: String, _ pinned: String, sourceLocation: SourceLocation = #_sourceLocation)` :38, which
-records an Issue on "RECORD" (`Issue.record` at :42) and is never used for the new pin; `struct LCG` :173 (`init(seed:
-UInt64)` :178, `mutating func next(_ bound: Int) -> Int` :183); `enum IndependentSky` :189 with `judgement(_:_:
+One writer per file; three of at most ten agents (the letters are tasks.md's; A, R03-G21-02's lift agent, is not used;
+D's three files may go to three agents D1 … D3 with the same frozen list). Agents draft in scratch copies and never
+build, run `swift test`, commit or push; C writes against B's contract, D against B's contract, C's fixture API and its
+own replay file (contracts/solver.md §Tests). The lead hands every agent the same frozen name list: every declaration
+with labels, `throws(…)`, optionality and return type; the fixture API; `pinnedReplayDigest`; `MoireReplayScript`; and
+the committed call forms of `MoireObservatoryTestFixtures.swift` as contracts/solver.md §Committed test fixtures writes
+them out (the throwing `static func` levels of `enum MoireObservatoryFixtures` :48, each `throws(MoireObservatoryError)
+-> MoireObservatoryLevel`: `fxSmall()` :57, `cxParity()` :65, `cxForbidden()` :72, `cxStrays()` :80, `pair()` :89,
+`trio()` :97, `quad()` :106, `locked()` :115, `wide()` :124, `tight()` :133, `all()` :140;
+`variant(_:targets:forbidden:allowance:start:) -> MoireObservatoryLevel?` :147; the free function `checkPin(_ label:
+String, _ actual: String, _ pinned: String, sourceLocation: SourceLocation = #_sourceLocation)` :38, which records an
+Issue on "RECORD" (`Issue.record` at :42) and is never used for the new pin; `struct LCG` :173 (`init(seed: UInt64)`
+:178, `mutating func next(_ bound: Int) -> Int` :183); `enum IndependentSky` :189 with `judgement(_:_:
 strayFirst:targets:forbidden:allowance:) -> String` :237, `allSettings(_:) -> [MoireSetting]` :270, `successors(_:_:)`
 :298, `reachable(_:) -> [MoireSetting: Int]` :320 (from the stored start), `shortestCount(_:to:) -> Int` :338,
 `setting(_:) -> MoireSetting` :362), compares every cross-agent reference with it before `build`, retests every agent
 result before a task is ticked (an agent's report is not evidence) and scans agent files for e-mail-like strings,
 absolute paths and UUID-like strings before committing.
 
-### Install window and ordering
+### Install and ordering
 
-No VisualCore change, so no lift window. One install window for the five game files:
+No VisualCore change, so no lift window. One install of the five game files (tasks T-015):
 
 1. Lead: `baseline`, `baseline-head` and `documented-decls-before` (the module unchanged since `2234da195`; inputs
    unchanged since the clarify commit `27c0aa878`; 117 declarations).
-2. Agents A … D draft in parallel against the contract; nothing is installed yet.
-3. **The window.** Every build of `Packages/ExperiencesRound03` compiles the whole round-three package and the
+2. Agents B, C and D draft in parallel against the contract; nothing is installed yet.
+3. **The install.** Every build of `Packages/ExperiencesRound03` compiles the whole round-three package and the
    VisualCore products it uses, so the five files are copied in only while `pgrep -fl
    'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain, script-test run or
-   install window is open. At plan time R03-G17-04 (Photon Orchard scene compiler) proposes a VisualCoreScenes lift
+   lift window is open. At plan time R03-G17-04 (Photon Orchard scene compiler) proposes a VisualCoreScenes lift
    (`MeshOutline.hueGlyph`, its spec :236) and a `ci.yml` group move; its uncommitted files would compile with this
    gate's builds, so `git status --short Packages .github` is read first, and a failure in a foreign file is named in
    the tick, never edited here.
@@ -332,7 +335,7 @@ scripts/migration_ledger.py run-check --gate R03-G22-02 --name <name> -- <argv>`
 | 1 | `baseline` | `git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory` | before any edit: the module's working tree equals its last commit |
 | 2 | `baseline-head` | `git diff --exit-code --stat 27c0aa878 HEAD -- Packages/ExperiencesRound03/MoireObservatory Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since the clarify commit (moved from the spec's `a3b068ee9`; both diffs empty on 2026-12-26) |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` | `public declarations: 117; undocumented: 0` (read for this plan with a scratch baseline, 2026-12-26) |
-| 4 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the window: the whole round-three package with the five Moire files |
+| 4 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install (T-015): the whole round-three package with the five Moire files |
 | 5 | `g2201-unchanged` | `git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryLevel.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPlay.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryPuzzle.swift Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySky.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCounterexampleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryLevelTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPlayTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryPuzzleTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatorySkyTests.swift Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryTestFixtures.swift` | R03-G22-01's 10 files byte-identical (added in `162edaf24`, the counterexample file last changed in `2234da195`) |
 | 6 | `no-hand-composition` | `git grep --no-index -L 'CheapestSolution(' -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed: the solver builds no keeper (FR-001); the text is absent from comments too |
 | 7 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0 and the file listed (Q13); added at plan, and in the spec's table since the plan amendment |
@@ -344,11 +347,11 @@ scripts/migration_ledger.py run-check --gate R03-G22-02 --name <name> -- <argv>`
 | 13 | `host-core-r3` | same | after the pin: every test passes, comparing the digest |
 | 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySolverProbeTests` | the eight `PROBE` lines of FR-R03G2202-010, each checked present; `worst-ms` decides the clarify fallback (research S12) |
 | 15 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift` | exit 0 and the file listed once no "RECORD" pin is left (not `/usr/bin/grep -L`, which exits 1 when it lists the file) |
-| 16 | `api` | `python3 scripts/check_public_api.py` | PASS; "public declarations: 6512" today (6,513 baseline lines); this gate adds no line (a foreign lift, such as R03-G17-04's, may raise the count; the tick names it) |
-| 17 | `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | the modules this target compiles against are byte-identical; scoped so a concurrent VisualCoreScenes lift of another gate does not fail it (the spec's table carries this form since the plan amendment; its specify form was all of `Packages/VisualCore`) |
+| 16 | `api` | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6512" today (6,513 baseline lines); 6513 (6,514 lines) once R03-G17-04's `MeshOutline.hueGlyph` lift lands; the tick names any foreign commit that moved the count |
+| 17 | `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | the modules this target compiles against and their test targets are byte-identical (FR-R03G2202-013); scoped so a concurrent VisualCoreScenes lift of another gate does not fail it (the spec's table carries this form since the plan amendment; its specify form was all of `Packages/VisualCore`) |
 | 18 | `core-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27` | parallel pair with 19; pinned digest |
 | 19 | `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-26` | parallel pair with 18 |
-| 20 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | group c's filter at `ci.yml:312` today; after R03-G17-04's move without `PhotonOrchard`; the committed filter read at run time wins; alone |
+| 20 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: the `--filter` value is group c's committed filter, read from `ci.yml` at run time and copied as one argument; shown here as at plan (13 names, `ci.yml:312`); 12 names once R03-G17-04 moves `PhotonOrchard` to group a; the tick names the line and whether `PhotonOrchard` was in it; alone |
 | 21 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | round-three solver-gate standard (Constitution II-a row); alone |
 | 22 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | chunk 2; alone |
 | 23 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate) |
@@ -374,17 +377,18 @@ such a suffix except the RECORD runs `host-core-r2` and `host-core-r3`.
 §Absence checks, measured 2026-12-25).
 
 **The worst level and the clarify fallback (spec clarify answer 3):** `worstLevelAttainsTheNodeBound` searches
-`r03-g22-worst` twice, at the default budget (`unsolvable`, work 32,761, 27,496 entries, dead ends 0: 23,400 and
-2: 4,096) and at 32,760 (`undecided(work: 32,760)`). The time cannot be measured before the solver exists, so the probe
+`r03-g22-worst` twice, at the default budget (`unsolvable`, work 32,761, 27,496 entries, dead ends 0: 23,400 and 2:
+4,096) and at 32,760 (`undecided(work: 32,760)`). The time cannot be measured before the solver exists, so the probe
 measures one default search at implement (`PROBE worst-ms`) and the host-core logs print the test's own duration. If
 that test exceeds 25 s on the host (or `worst-ms` exceeds 12,500, half of it), the fallback fixed at clarify applies:
 the test runs at 32,760 only (still `undecided(work: 32,760)`), the 32,761 row is bounded by arithmetic from the model,
-and the change is recorded as an amendment in tasks.md and research §Tuning. Estimate (research S12): about 3.5 s
-unloaded, about 11 s loaded, ceiling about 41 s. The probe's one default search runs in every run of the target (see
-§Context lifecycle), in parallel with the test, so a run's CPU cost is three worst searches while its wall time is
-about the test's two; under the fallback the probe keeps its one default search (it is the measurement, half the
-test's work) unless `worst-ms` exceeds 25,000, in which case it also runs at 32,760 and prints `PROBE worst-work
-32760`, recorded in the same amendment.
+and the change is recorded as an amendment in tasks.md and research §Tuning. Tasks-time trial (research S12; scratch,
+not evidence): about 2.4 s unloaded for the two searches, about 4.2 s under the mirror's load and 7.7 s loaded by S12's
+ratios, far below 25 s; the plan-time estimate (3.5 … 11 s, ceiling about 41 s) is superseded. The probe's one default
+search runs in every run of the target (see §Context lifecycle), in parallel with the test, so a run's CPU cost is three
+worst searches while its wall time is about the test's two; under the fallback the probe keeps its one default search
+(it is the measurement, half the test's work) unless `worst-ms` exceeds 25,000, in which case it also runs at 32,760 and
+prints `PROBE worst-work 32760`, recorded in the same amendment.
 
 **CI group timing:** `MoireObservatory` is in group c of `round03-host-tests` (job limit 45 minutes,
 `ci.yml:286`; filter `ci.yml:312`; join comment `ci.yml:303`). Last local mirror: `R03-G21-02.ci-mirror-c` 382.19 s
@@ -461,10 +465,11 @@ edits than needed, or a contrast that does not fail the commit it is shown with.
   setting; Reduce Motion replaces the shimmer by a static grating.
 
 *Residual risk:* none from the budget: the default 40,000 decides every valid level (32,761 nodes at most, attained by
-`r03-g22-worst`). A default-budget search of the worst level costs about 1.7 … 5.5 s in a debug build by the
-arithmetic of research S12, so R03-G22-03 should compile curricula in release or keep its levels' free layers below
-four of period 6; a later raise of `maxLayers` (`MoireObservatoryLevel.swift:187`), `maxPeriod` (`:191`) or
-`rotationCount` (`:193`) fails the bound test `defaultsCoverTheNodeBound` and forces a recorded default change.
+`r03-g22-worst`). A default-budget search of the worst level took 1,205 ms in a debug build, unloaded, in the tasks-time
+trial (scratch; about 2.1 … 3.9 s under load by research S12's ratios; the measured value is `PROBE worst-ms`), so
+R03-G22-03 should compile curricula in release or keep its levels' free layers below four of period 6; a later raise of
+`maxLayers` (`MoireObservatoryLevel.swift:187`), `maxPeriod` (`:191`) or `rotationCount` (`:193`) fails the bound test
+`defaultsCoverTheNodeBound` and forces a recorded default change.
 
 ## Rollback
 

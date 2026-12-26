@@ -11,7 +11,7 @@ plan.md §Compile and test plan (argument lists only).
    Packages/VisualCore/Sources/VisualCoreSimulation` (`baseline-head`); `python3 scripts/check_public_api.py
    --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update`
    (`documented-decls-before`, "public declarations: 117; undocumented: 0").
-2. Build and working-tree guards after the install window: `timeout 540 swift build --package-path
+2. Build and working-tree guards after the install (T-015): `timeout 540 swift build --package-path
    Packages/ExperiencesRound03 --build-tests` (`build`); `g2201-unchanged` (plan row 5, the ten R03-G22-01 files at
    `2234da195`); `git grep --no-index -L 'CheapestSolution(' --
    Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` (`no-hand-composition`) and `git
@@ -47,7 +47,9 @@ plan.md §Compile and test plan (argument lists only).
    - node bound: work ≤ bound ≤ tree on the 26 model levels; equal to the bound on 17 (16 counted in
      `workNeverExceedsTheNodeBound`, worst in its own test) and to the tree on 10;
    - tampered fx-small certificates: `gap(entry: 5)`, `notSolved(entry: 1)`, `notViolated(entry: 10)`,
-     `notViolated(entry: 0)`, entry 0 as a solution `.size`, domain sizes 8 per variable `.size`;
+     `notViolated(entry: 0)`, entry 0 as a solution `.size`, domain sizes 8 per variable `.size`; tampered fx-small
+     witnesses, each `verify` false: a dropped edit (replays to `2/1,0/1,2/3`), a target one edit off
+     (`2/1,1/1,2/1`, `missing:5.2`), a changed count (5 against 4 edits);
    - 12 seeded levels: 3 unsolvable (sf-01, sf-07, sf-09), 3 unique (sf-10, sf-11, sf-12), 6 several;
      `PuzzleValidator` agrees on fx-small, locked, sf-10, sf-11, sf-12 (explored 768, 40, 1,280, 12, 768);
    - replay: the 22-action list with all 9 refusal reasons; digest `12dd59bc…` (model; pinned only after two agreeing
@@ -61,15 +63,18 @@ plan.md §Compile and test plan (argument lists only).
 5. Pin: `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
    Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift` (`pin-set`, lists the file
    and exits 0 once pinned). Not `grep -L`, which exits 1 when it lists a file (plan §Absence checks).
-6. VisualCore untouched: `python3 scripts/check_public_api.py` (`api`, PASS, no line added by this gate); `git diff
-   --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath
-   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
-   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreSimulationTests` (`vc-unchanged`).
+6. VisualCore untouched: `python3 scripts/check_public_api.py` (`api`, PASS; the rule is that this gate adds no line:
+   6512 today, 6513 once R03-G17-04's lift lands); `git diff --exit-code --stat 27c0aa878 --
+   Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters
+   Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests
+   Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests`
+   (`vc-unchanged`).
 7. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests
    --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`), a parallel pair, each with non-zero
    counts of the three new suites and the pinned digest.
-8. Closing checks: the group c mirror (filter re-read from `.github/workflows/ci.yml:312` at run time; 13 games today,
-   12 once R03-G17-04 moves `PhotonOrchard` to group a; about 386 … 395 s against 382.19 s last; a warning
-   above 432 s; `ci.yml` edited only past 459 s), `reference-1` and `reference-2` (each alone), `script-tests-a`, `-b`
-   and `-c` (alone), `docs`, `ci-read`, then `catalog` last.
+8. Closing checks: the group c mirror (the rule: its `--filter` value is group c's committed filter, read from
+   `.github/workflows/ci.yml` at run time and copied as one argument; 13 games today at line 312, 12 once R03-G17-04
+   moves `PhotonOrchard` to group a; about 386 … 395 s against 382.19 s last; a warning above 432 s; `ci.yml` edited
+   only past 459 s), `reference-1` and `reference-2` (each alone), `script-tests-a`, `-b` and `-c` (alone), `docs`,
+   `ci-read`, then `catalog` last.

@@ -12,7 +12,8 @@
   functions in 5 suites (14, 16, 18, 7, 14) and 9 `checkPin` call sites (Level 1, Sky 3, Play 1, Puzzle 4). No
   solver, replay or board rule. `git diff --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory` and
   `git diff --stat a3b068ee9 HEAD -- Packages/ExperiencesRound03/MoireObservatory
-  Packages/VisualCore/Sources/VisualCoreSimulation` are empty (2026-12-26).
+  Packages/VisualCore/Sources/VisualCoreSimulation` are empty (2026-12-26); so is the same diff from the clarify commit
+  `27c0aa878`, which `baseline-head` uses (re-read at analyze, HEAD `de838bce9`).
 - `MoireObservatoryPuzzle` (`MoireObservatoryPuzzle.swift:17`): `State` = `MoireSetting` (`:19`), `Move` =
   `MoireDialEdit` (`:22`), `rulesID` `r03-g22-moire-observatory` (`:25`), `level` (`:28`), `start` (the level's
   `startSetting`, `:36`), `moves(in:)` (`:40`, = `MoireObservatorySky.moves`: free layers ascending, rotations 0 … 7
@@ -55,7 +56,8 @@
   `FingerprintChain` (`FingerprintChain.swift:8`), `PuzzleValidator.certify` (`PuzzleValidator.swift:26`),
   `LevelWitness` (`LevelWitness.swift:58`).
 - `docs/api/visualcore-public-api.txt`: 6,513 lines; `python3 scripts/check_public_api.py` prints "public
-  declarations: 6512; undocumented: 0" and PASS (2026-12-26). This gate adds no line.
+  declarations: 6512; undocumented: 0" and PASS (2026-12-26). The rule for `api`: this gate adds no line; the count
+  reads 6513 (6,514 lines) once R03-G17-04's `MeshOutline.hueGlyph` lift lands, which the tick names.
 - Public declarations of the Moire Observatory module today (`check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory`, run for this plan with a baseline outside the repository): "public
   declarations: 117; undocumented: 0".
@@ -73,16 +75,24 @@
   under `Packages/` or `.github/` modified. R03-G17-04's plan (`414f94e80`) and checklist (`e9869d1d1`) were committed
   meanwhile; neither touches `Packages/` or `.github/` (`git diff --stat 27c0aa878 HEAD -- Packages .github` empty).
 
-## 1. Compilation of the contract (not done at plan time)
+## 1. Compilation of the contract (not done at plan time; trial at tasks; recorded at T-002)
 
 R03-G21-02 compiled its drafted declarations in a scratch SwiftPM copy at plan time (its research §1). This plan step
-was drafted without a build. The lead compiles the contract's declarations in a scratch copy outside the repository
-(copies of `VisualCoreMath`, `VisualCoreParameters`, `VisualCoreSimulation` and the four committed
-`MoireObservatoryCore` files plus drafts of the two new sources) at tasks, as a task of its own ahead of the agents'
-drafts, and no later than the first implement step, before any agent is handed the frozen name list; it reproduces
-fx-small (4 edits, work 353, 272 entries, contrast l1 rotation 1 `missing:5.2`) and the 117 → 146 count, and the
-result goes here. A signature that does not compile is corrected in contracts/solver.md first and named here. Until
-then the signatures of contracts/solver.md are unverified by a compiler (checklist CHK012).
+was drafted without a build. The lead compiles the contract's declarations in a scratch copy outside the repository,
+as T-002, ahead of the agents' drafts and before any agent is handed the frozen name list. The copy holds
+`Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering` without their `.build`, and a
+link named `External` beside `Packages` to the repository's `External`: the round-three manifest resolves
+`../VisualCoreRendering`, whose binary targets name `../../External`, so neither manifest is edited. Drafts of the two
+new sources and a test file with the fixture API and the committed fixture call forms are added; `swift build
+--target MoireObservatoryCore` and `--target MoireObservatoryCoreTests` run in the copy, and `check_public_api.py
+--packages` (a copy of the script beside it) must read 146. A signature that does not compile is corrected in
+contracts/solver.md first and named here.
+
+Tasks-time trial (2026-12-26, tasks.md §Compile trial at tasks; scratch, not evidence): both builds complete, no
+signature changed, "public declarations: 146; undocumented: 0" with the stubs and 117 without; fx-small solved in 4
+edits with work 353, 272 entries proving 1 and contrast l1 r1 `missing:5.2`; the worst level's two searches 1,205 ms
+and 1,180 ms (debug, unloaded). T-002 records the date, the builds, the count and these values here (or repeats the
+trial if a declaration of the contract or an input changed since).
 
 ## Model (commands)
 
@@ -107,7 +117,7 @@ The model was not extended for this plan; no printed value changed.
   (`CheapestDialSearch.swift:106`) is exactly the search-and-keep step this game needs; R03-G21-02 lifted it naming
   Moire Observatory as its second user (its research S1). Decision: no VisualCore change; the about 20 lines that turn
   a `CheapestDialOutcome` into the four results stay typed per game. Consequences: no API baseline line, no lift test,
-  no install window, no SwiftPM cache-key change on CI. Alternatives: a generic verdict helper in
+  no lift window, no SwiftPM cache-key change on CI. Alternatives: a generic verdict helper in
   VisualCoreSimulation (rejected at clarify: a VisualCore change for a mapping of types).
 - **S2 Search shape (spec Q1, Q2, Q13).** Decision: two variables per free layer (`domainSizes`), the start vector read
   from the origin setting (2q its rotation, 2q + 1 its offset), `violated` = `MoireObservatorySky.firstViolation(level,
@@ -169,20 +179,29 @@ The model was not extended for this plan; no printed value changed.
     Phase Garden node and a proper prefix as about 0.05, one worst search costs about 24,576 × 0.35 + 8,185 × 0.05 ≈
     9,000 Phase Garden node-equivalents: about 1.7 s unloaded, 3.1 s under the mirror's load, 5.5 s loaded; the test's
     two searches about 3.5 s, 6.2 s and 11.3 s.
+  - *Tasks-time trial (2026-12-26; scratch, not evidence; tasks.md §Compile trial at tasks).* In a debug build,
+    unloaded: 1,205 ms for the default search (32,761 nodes, about 0.037 ms per node, about a fifth of a Phase Garden
+    node) and 1,180 ms at 32,760, about 2.4 s for the test's two searches. By the reference ratios above (mirror load
+    × 1.76, loaded × 3.2) about 4.2 s and 7.7 s. This supersedes the estimate; the measured values are the host-core
+    logs' printed duration and `PROBE worst-ms` (T-019, T-020).
   - *Rule.* The fallback applies if the test's printed duration in a host-core run exceeds 25 s, or `PROBE worst-ms`
     exceeds 12,500 (one search; a per-node cost above 25 s / 65,521 ≈ 0.38 ms, heavier than a Phase Garden node under
     the mirror's load). Then the test runs at 32,760 only and the 32,761 row is bounded by arithmetic from the model,
-    recorded as an amendment. Expected outcome: no fallback.
+    recorded as an amendment. Expected outcome: no fallback (the trial is about a tenth of the 25 s trigger).
 - **S13 Wide at the default budget.** Decision: `r03-g22-wide` (491,520 settings, whole tree 605,721 nodes) is searched
   at the default budget wherever a test needs it (1,345 nodes, about one fx-small solve four times over); no wide
   test budget and no lazy static (contrast R03-G21-02 S12, whose wide search needed 20,000 nodes).
 - **S14 Group c (one rule for `ci.yml`).** Decision: no `ci.yml` edit unless `ci-mirror-c` exceeds 459 s (85 % of
   540 s); only then the heaviest stored-curriculum game of group c moves to group d (own hunk, dated comment naming
   the seconds, one writer of `ci.yml` at a time, coordinated with R03-G17-04's `PhotonOrchard` move to group a), then
-  `ci-mirror-d` and the next free `ci-mirror-c-rN`. Above 432 s only a warning is recorded. Estimate: 382.19 s + the
-  slowest new suite (about 4 … 12 s) ≈ 386 … 395 s, lower after R03-G17-04's move; expected outcome: no edit.
+  `ci-mirror-d` and the next free `ci-mirror-c-rN`. Above 432 s only a warning is recorded. The mirror's argv: the
+  `--filter` value is group c's committed filter, read from `ci.yml` at run time and copied as one argument (13 names
+  at plan, `ci.yml:312`; 12 once R03-G17-04 moves `PhotonOrchard` to group a). Estimate: 382.19 s + the slowest new
+  suite (about 4 … 12 s; about 4 s by the tasks-time trial under the mirror's load) ≈ 386 … 395 s, lower after
+  R03-G17-04's move; expected outcome: no edit.
 - **S15 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only the VisualCore modules this target compiles
-  against (VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their test targets) with the clarify commit.
+  against (VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their three test targets, as FR-R03G2202-013
+  names them; `VisualCoreParametersTests` added to the argv at analyze) with the clarify commit.
   Context: R03-G17-04 proposes a VisualCoreScenes lift (`MeshOutline.hueGlyph`) in the same days; the spec's whole-
   `Packages/VisualCore` form would then fail on another gate's change. This gate's commits stage no VisualCore path.
 - **S16 Reference chunks.** Decision: `reference-1` and `reference-2` run, each alone, as every round-three solver gate

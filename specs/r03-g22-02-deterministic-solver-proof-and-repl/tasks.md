@@ -41,19 +41,18 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     unstaged; never `git add README.md`. Any other shared file is staged by its own hunks only (`git diff -U0 --
     <file>` cut to the own hunks, then `git apply --cached --unidiff-zero`). `.build/` and `.build-typecheck/` are
     git-ignored and never staged; other gates' untracked check records are never staged here.
-- **No VisualCore change, so no lift window** (spec clarify answer 2; plan §Install window and ordering). Every build
-  of `Packages/ExperiencesRound03` still compiles the whole round-three package and the VisualCore products it uses,
-  so the five game files are copied in at one quiet point (T-015): only while `pgrep -fl
-  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain, script-test run or
-  lift window is open. R03-G17-04 (tasks `cd056e0d1`) plans a VisualCoreScenes lift (`MeshOutline.hueGlyph`, API
-  6,512 → 6,513), a Color Vaults adoption and a `ci.yml` move of `PhotonOrchard` to group a; `git status --short
-  Packages .github` and `git log --oneline -5` are read first, and a failure in a foreign file is named in the tick,
-  never edited here. Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad copies
-  (lesson "no source edits during a chain").
+- **No VisualCore change, so no lift window; the step is the install (T-015)** (spec clarify answer 2; plan §Install and
+  ordering). Every build of `Packages/ExperiencesRound03` still compiles the whole round-three package and the
+  VisualCore products it uses, so the five game files are copied in at one quiet point (T-015): only while `pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain, script-test run or lift
+  window is open. R03-G17-04 (tasks `cd056e0d1`) plans a VisualCoreScenes lift (`MeshOutline.hueGlyph`, API 6,512 →
+  6,513), a Color Vaults adoption and a `ci.yml` move of `PhotonOrchard` to group a; `git status --short Packages
+  .github` and `git log --oneline -5` are read first, and a failure in a foreign file is named in the tick, never edited
+  here. Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad copies (lesson "no
+  source edits during a chain").
 - **Ownership** (one writer per file; at most ten agents; agents never build, run `swift test`, commit or push). The
-  agent letters follow R03-G21-02 as executed (A, there the lift, is not used): plan §File ownership names the same
-  three-way split as A (solver), B (solver tests), C + D (replay, replay tests, probe); this file's letters bind
-  (Analyze reconciles the plan and contract labels):
+  agent letters follow R03-G21-02 as executed (A, there the lift, is not used); plan §File ownership and
+  contracts/solver.md use the same letters since the analyze step (Analyze amendments A1):
   - Lead: installs every agent file; `README.md`, `docs/automatedtesting.md`, the spec documents, the contract
     compile (T-002), the digest pin (one line of D's replay test file, after installation), every run, pin, tick,
     commit and push. No `Package.swift`, VisualCore or R03-G22-01 file is edited. `ci.yml` is not edited unless
@@ -83,13 +82,14 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `RefutationChecker.verify(_:violates:solves:)`; `PuzzleContrast.first(_:from:reason:)`;
     `PuzzleReplay.digest(from:actions:apply:fingerprint:)`, `replayed(_:moves:from:)`; `FingerprintChain()`,
     `append(_:)`, `digest`, `static func digest(_:)`; `PuzzleValidator.certify(_:rules:)`;
-  - every public and internal declaration of contracts/solver.md: `MoireSolverError` (`budget(Int)`,
-    `start(String)`, `reasonCode`), `MoireContrast`, `MoireWitness` (memberwise init, `moveCount`, `isUnique`),
-    `MoireSolverResult`, `MoireObservatorySolver.solve(_:start:budget:)`, `defaultBudget`, `maxBudget`,
-    `certificateLimit`, `searched(_:start:budget:) throws(MoireSolverError) -> (result:, sizes:, outcome:)`,
-    `startValues(_:_:)`, `move(_:index:value:) -> MoireDialEdit?`, `contrast(_:target:)`, `isBoard(_:)`,
-    `MoireObservatoryReplay.digest(_:actions:)`, `actions(for:in:)`, `verify(_:witness:)`,
-    `verifyCertificate(_:_:) throws(RefutationError) -> Int`, `pipelineParts(_:)`, `action(_:in:tick:)`;
+  - every public and internal declaration of contracts/solver.md: `MoireSolverError` (`budget(Int)`, `start(String)`,
+    `reasonCode`), `MoireContrast`, `MoireWitness` (memberwise init, `moveCount`, `isUnique`), `MoireSolverResult`,
+    `MoireObservatorySolver.solve(_:start:budget:)`, `defaultBudget`, `maxBudget` (the solver's 100,000,000;
+    `MoireObservatoryLevel.maxBudget` is the level's 40), `certificateLimit`, `searched(_:start:budget:)
+    throws(MoireSolverError) -> (result:, sizes:, outcome:)`, `startValues(_:_:)`, `move(_:index:value:) ->
+    MoireDialEdit?`, `contrast(_:target:)`, `isBoard(_:)`, `MoireObservatoryReplay.digest(_:actions:)`,
+    `actions(for:in:)`, `verify(_:witness:)`, `verifyCertificate(_:_:) throws(RefutationError) -> Int`,
+    `pipelineParts(_:)`, `action(_:in:tick:)`;
   - C's fixture API (contract §Tests): `MoireModelRow` and its eleven fields; `MoireSolverFixtures.fxB3()`,
     `cxFlag()`, `cxRing()`, `worst()`, `sf(_:)`, `smallLevels()`, `make(_:width:height:periods:rotations:offsets:
     locked:targets:forbidden:allowance:budget:flagged:)` — each `throws(MoireObservatoryError)` — and the
@@ -98,7 +98,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   - D's `static let pinnedReplayDigest: String` and `static let modelReplayDigest: String` (in
     `MoireObservatoryReplayTests`), `enum MoireReplayScript` (`static let table: [String]`, `static let actions:
     [MoireObservatoryAction]`, `fields(_:) -> [String]`, `build() -> [MoireObservatoryAction]`, `actionSevenR4() ->
-    [MoireObservatoryAction]`), `MoireObservatorySolverProbeTests.milliseconds(_:) -> Int64` and `work(_:) -> Int`;
+    [MoireObservatoryAction]`), `MoireObservatorySolverProbeTests.milliseconds(_ duration: Duration) -> Int64` and
+    `work(_ result: MoireSolverResult) -> Int`;
   - the committed call forms of `MoireObservatoryTestFixtures.swift` (contract §Committed test fixtures): the
     throwing `static func` levels of `enum MoireObservatoryFixtures` (:48), each `throws(MoireObservatoryError) ->
     MoireObservatoryLevel`: `fxSmall()` :57, `cxParity()` :65, `cxForbidden()` :72, `cxStrays()` :80, `pair()` :89,
@@ -147,7 +148,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   32,761 row is bounded by arithmetic from the model; if `worst-ms` exceeds 25,000 the probe also runs at 32,760 and
   prints `PROBE worst-work 32760`. Either change is a dated amendment in this file and research §Tuning, a new test
   run under the next free `host-core-rN`, and never a silent edit. Tasks-time trial (§Compile trial at tasks, not
-  evidence): 1,205 ms per default search, unloaded.
+  evidence): 1,205 ms for the default search and 1,180 ms at 32,760, about 2.4 s for the test, unloaded (research
+  S12).
 - **Rules for every file:** Swift 6 strict concurrency, `Sendable` values; `///` docs with range, cost and
   determinism on every public and internal declaration; a plain `catch` (never `catch let … as T`) around
   typed-throws calls; loops, not nested closure literals, for test tables; no e-mail- or UUID-shaped literal,
@@ -194,26 +196,28 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   documented-decls-before -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update`. If another gate
   commits under these paths first, the tick names the commit and the reason. Refs: SC-R03G2202-008, SC-R03G2202-009.
-- [ ] T-R03G2202-002 (lead) Contract compile (checklist CHK012; research §1), before T-003 and before any agent
-  drafts: in a scratchpad copy outside the repository (`Packages/ExperiencesRound03`, `Packages/VisualCore` and
+- [ ] T-R03G2202-002 (lead) Contract compile (checklist CHK012; research §1), before T-003 and before any agent drafts:
+  in a scratchpad copy outside the repository (`Packages/ExperiencesRound03`, `Packages/VisualCore` and
   `Packages/VisualCoreRendering` without their `.build`, and a link named `External` beside `Packages` to the
-  repository's `External`, so `VisualCoreRendering`'s `../../External` binary-target paths resolve unchanged), add
-  the two sources with every public and internal declaration of contracts/solver.md (bodies as the contract's
-  §Behaviour, or trivial) and a test file holding C's and D's fixture API and the committed call forms of the frozen
-  list; `timeout 540 swift build --target MoireObservatoryCore` and `--target MoireObservatoryCoreTests` in the copy;
-  `check_public_api.py --packages` on the copy (a copy of the script beside it, since its baseline must lie under
-  its root) reads 146. A signature that does not compile is corrected in contracts/solver.md first and named in
-  research §1 and the tick; the frozen list (T-003) is the compiled one. Record in research §1: the date, the two
-  build results, the count, and the trial values below (scratch, not evidence; the tests are). If the tasks-time
-  trial (§Compile trial at tasks) is still current — `baseline-head` exit 0 and contracts/solver.md unchanged since
-  `003274ce2` — it is recorded as is; otherwise it is repeated. Expected: both builds complete; 146; no signature
-  change. Check: `build` (T-015), where the installed files compile against the same contract. Refs:
-  FR-R03G2202-001, 006 … 010; SC-R03G2202-009; checklist CHK012.
+  repository's `External`, so `VisualCoreRendering`'s `../../External` binary-target paths resolve unchanged), add the
+  two sources with every public and internal declaration of contracts/solver.md (bodies as the contract's §Behaviour, or
+  trivial) and a test file holding C's and D's fixture API and the committed call forms of the frozen list; `timeout 540
+  swift build --target MoireObservatoryCore` and `--target MoireObservatoryCoreTests` in the copy; `check_public_api.py
+  --packages` on the copy (a copy of the script beside it, since its baseline must lie under its root) reads 146. A
+  signature that does not compile is corrected in contracts/solver.md first and named in research §1 and the tick; the
+  frozen list (T-003) is the compiled one. Record in research §1: the date, the two build results, the count, and the
+  trial values below (scratch, not evidence; the tests are). If the tasks-time trial (§Compile trial at tasks) is still
+  current — `baseline-head` exit 0 and no declaration line of contracts/solver.md changed since `003274ce2` (the analyze
+  step changed only agent labels, comments, the written-out parameter types of the two probe helpers and the `verify`
+  behaviour text; Analyze amendments A13) — it is recorded as is; otherwise it is repeated. Expected: both builds
+  complete; 146; no signature change. Check: `build` (T-015), where the installed files compile against the same
+  contract. Refs: FR-R03G2202-001, 006 … 010; SC-R03G2202-009; checklist CHK012.
 - [ ] T-R03G2202-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, contract §Tests and data-model.md, never re-derived
   by an agent), the rules for every file and the scratchpad target paths; agents B, C and D start together after
   T-002. Expected: every cross-agent reference installed at T-015 matches the list (mismatches fixed in place and
-  listed in that tick). Check: `build` (T-015). Refs: FR-R03G2202-013.
+  listed in that tick). Check: `build` (T-015). Refs: plan §File ownership; lesson R03-G18-03 T-021 (no FR: the names
+  serve every FR).
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
@@ -304,9 +308,10 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     4,096, the raw outcome of `searched` non-nil, not `trivial`; the certificate is counted, never passed to
     `verifyCertificate` (SC-004); the test prints its own duration (`ContinuousClock`, printed, never asserted). The
     fallback of §The worst level is not pre-built: it is applied by the lead only when its trigger fires (T-020);
-  - `defaultsCoverTheNodeBound` (C1): `defaultBudget` 40,000, `maxBudget` 100,000,000, `certificateLimit` 65,536;
-    the bound 32,761 computed in a loop from `MoireObservatoryLevel.maxLayers`, `maxPeriod` and `rotationCount`,
-    ≤ `defaultBudget` ≤ `certificateLimit`; fx-small without a budget equals fx-small at 40,000 (work 353);
+  - `defaultsCoverTheNodeBound` (C1): `MoireObservatorySolver.defaultBudget` 40,000, `MoireObservatorySolver.maxBudget`
+    100,000,000 (not `MoireObservatoryLevel.maxBudget`, 40), `certificateLimit` 65,536; the bound 32,761 computed in a
+    loop from `MoireObservatoryLevel.maxLayers`, `maxPeriod` and `rotationCount`, ≤ `defaultBudget` ≤
+    `certificateLimit`; fx-small without a budget equals fx-small at 40,000 (work 353);
   - `refusalsCarryTheSolverReason` (FR-011, SC-003), reason code `r3-g22.solver`: budgets 0 and 100,000,001 →
     `.budget(n)`; budget 0 with a non-board start → `.budget(0)`; the six non-board starts of fx-small (2 layers, 4
     rotations, rotation 8, offset 3 on period 3, offset −1, locked l0 changed) → `.start("board")`; plain `catch`,
@@ -347,8 +352,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `.commit(tick: 5)`), all accepted, `solved`, the digest equal to the `FingerprintChain` digest of its 6 collected
     fingerprints (model `e6b6ed959c02deb18b9049f3e88d3215fbca09a6bfa24bcf6e46c60074b65170`, printed);
     `everyWitnessListsItsActionsAndVerifies` (row 8): every witness's list has n + 1 entries;
-  - `verify` (FR-009): true for every witness within its budget on an unflagged level (tight included);
-    `tamperedWitnessesDoNotVerify` (a dropped edit, a target one edit off, a changed count);
+  - `verify` (FR-009), asserted inside `everyWitnessListsItsActionsAndVerifies` (not a test of its own): true for every
+    witness within its budget on an unflagged level (tight included); `tamperedWitnessesDoNotVerify`: three copies of
+    fx-small's witness (memberwise init, one field changed), each `verify` false, with its precondition asserted so
+    the case fails where intended (contract §Behaviour `verify`): a dropped edit (last edit l2 o1 removed,
+    `changedEntries` 3) — `PuzzleReplay.replayed` reaches `2/1,0/1,2/3`, the replay step; a target one edit off
+    (`2/1,1/1,2/1`) — `physicalJudge` `missing:5.2`, the judgement step; a changed count (`changedEntries` 5, 4 edits)
+    — the count step;
     `witnessBeyondTheBudgetDoesNotVerify` (fx-b3: the play refuses the fourth edit with `budgetExhausted`);
     `flaggedLevelDoesNotVerify` (cx-flag: the commit ends `impossible`, while `PuzzleReplay.replayed` still reaches
     its target; counterexample 2).
@@ -360,14 +370,15 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `verify(_:witness:)` (board; `physicalJudge` `solved`; `moveCount == changedEntries`;
   `PuzzleReplay.replayed(MoireObservatoryPuzzle(level:), moves:, from: level.startSetting)` equal to the target;
   `moves.count + 1` actions; a fresh play accepts every one and ends `solved` with `setting == target`) and
-  `verifyCertificate(_:_:) throws(RefutationError) -> Int` (`.size` naming both size lists when the domain sizes
-  differ from `domainSizes(level)`; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for
-  dead ends and, for solutions, `setting(level, values:)` non-nil with `physicalJudge` `solved`; never the solver,
-  `judge` or `firstViolation`). `verify`'s doc comment names the failing step of each false case (lesson from
-  R03-G21-02 converge T-033): past the budget, the play's refusal of edit budget + 1; a flagged level, the commit's
-  `impossible`; a trivial witness (0 edits), the replay comparison, because a level's start never solves
-  (`startSolved`), so the empty move list does not reach the target. Expected: T-008 passes. Check: tick evidence
-  `host-core-r3` (T-019). Refs: FR-R03G2202-009; SC-R03G2202-004.
+  `verifyCertificate(_:_:) throws(RefutationError) -> Int` (`.size` naming both size lists when the domain sizes differ
+  from `domainSizes(level)`; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends
+  and, for solutions, `setting(level, values:)` non-nil with `physicalJudge` `solved`; never the solver, `judge` or
+  `firstViolation`). `verify`'s doc comment names the failing step of each false case (lesson from R03-G21-02 converge
+  T-033): past the budget, the play's refusal of edit budget + 1; a flagged level, the commit's `impossible`; a trivial
+  witness (0 edits), the replay comparison, because a level's start never solves (`startSolved`), so the empty move list
+  does not reach the target; the three tampered witnesses of T-008 at the replay comparison, the physical judgement and
+  the count step. Expected: T-008 passes. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-009;
+  SC-R03G2202-004.
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
@@ -429,16 +440,17 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `///` docs with costs. Expected: T-012 passes. Check: tick evidence `host-core-r3` (T-019). Refs: FR-R03G2202-010,
   012.
 - [ ] T-R03G2202-014 [P] [US5] (agent D) Write `MO/CoreTests/MoireObservatorySolverProbeTests.swift`, `@Suite struct
-  MoireObservatorySolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as
-  `PROBE error <text>`), 4 tests (`replayDigests`, `fxSmallAtTheDefaultBudget`, `wideAtTheDefaultBudget`,
+  MoireObservatorySolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
+  error <text>`), 4 tests (`replayDigests`, `fxSmallAtTheDefaultBudget`, `wideAtTheDefaultBudget`,
   `worstAtTheDefaultBudget`); on every run it prints exactly once each `PROBE replay-digest <hex>`
   (`MoireReplayScript.actions`), `PROBE replay-digest-action7-r4 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE
-  fx-small-ms <n>`, `PROBE wide-ms <n>`, `PROBE wide-work <n>` (model 1,345), `PROBE worst-ms <n>` and `PROBE
-  worst-work <n>` (model 32,761; `MoireSolverFixtures.worst()`); times from `ContinuousClock` through
-  `milliseconds(_:) -> Int64` (the only clock of the feature), work through `work(_:) -> Int`. The header states that
-  the suite runs inside every run of the target (three worst searches per run, the probe's in parallel with the
-  test's; plan §Context lifecycle). Expected: the eight lines appear once each in the `probe` log. Check: `probe`
-  (T-020). Refs: FR-R03G2202-010; spec §Nonfunctional guardrails.
+  fx-small-ms <n>`, `PROBE wide-ms <n>`, `PROBE wide-work <n>` (model 1,345), `PROBE worst-ms <n>` and `PROBE worst-work
+  <n>` (model 32,761; `MoireSolverFixtures.worst()`); times from `ContinuousClock` through `static func milliseconds(_
+  duration: Duration) -> Int64` (whole milliseconds, truncated; the only clock of the feature), work through `static
+  func work(_ result: MoireSolverResult) -> Int` (any result kind). The header states that the suite runs inside every
+  run of the target (three worst searches per run, the probe's in parallel with the test's; plan §Context lifecycle).
+  Expected: the eight lines appear once each in the `probe` log. Check: `probe` (T-020). Refs: FR-R03G2202-010; spec
+  §Nonfunctional guardrails.
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe
 
@@ -451,7 +463,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   optionality, return type); fix mismatches in place and list them in the tick; scan the five files for e-mail- or
   UUID-shaped literals, absolute paths and denylisted names; copy them in; build; fix compile errors in the five Moire
   files in place (recorded in the tick). Expected: exit 0. Check: `--name build -- timeout 540 swift build
-  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2202-013 (names), all FR.
+  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: all FR; plan §File ownership (names).
 - [ ] T-R03G2202-016 (lead) Working-tree guards after `build`, before the solver commit: R03-G22-01's ten files are
   byte-identical; the solver builds no keeper of its own and names no judgement memo. Expected: `g2201-unchanged`
   exit 0 and an empty stat; `no-hand-composition` and `no-judgement-memo` exit 0, each with the file listed. Check:
@@ -511,19 +523,18 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   rows 9 and 10 share one; row 4's worst half and row 11's worst half sit in `worstLevelAttainsTheNodeBound`), all
   passed in `host-core-r3`. A test added here runs in the next free `host-core-rN` before the tick; then the tick is
   committed. Check: `host-core-r3` (T-019). Refs: FR-R03G2202-006, 008; spec §Replay … Impossible states.
-- [ ] T-R03G2202-022 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains
-  no line from this gate and the modules this target compiles against are byte-identical since the clarify commit
-  (scoped, so R03-G17-04's VisualCoreScenes lift cannot fail it); no `Package.swift`, `project.yml`,
-  `Catalog/registrations.json` or packaged-game path changes (`git show --stat` of the gate's commits listed in the
-  tick); Moire Observatory has no `docs/apps/*/package-manifest.json`, so no manifest is rewritten; if a packaged file
-  changed after all, `python3 scripts/check_package_manifest.py --experience <id> --write` lands in the same commit
-  and `--name manifest-<slug> -- python3 scripts/check_package_manifest.py --experience <id>` runs with the id and
-  slug written out. Expected: `api` PASS ("public declarations: 6512" at tasks time; a foreign lift such as
-  R03-G17-04's `MeshOutline.hueGlyph` may make it 6513, and the tick names the commit); `vc-unchanged` exit 0 and an
-  empty stat. Check: `--name api -- python3 scripts/check_public_api.py`; `--name vc-unchanged -- git diff
-  --exit-code --stat 27c0aa878 -- Packages/VisualCore/Sources/VisualCoreMath
-  Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
-  Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs:
+- [ ] T-R03G2202-022 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains no
+  line from this gate and the modules this target compiles against are byte-identical since the clarify commit (scoped,
+  so R03-G17-04's VisualCoreScenes lift cannot fail it); no `Package.swift`, `project.yml`, `Catalog/registrations.json`
+  or packaged-game path changes (`git show --stat` of the gate's commits listed in the tick); Moire Observatory has no
+  package manifest (no `docs/apps/moire-observatory/` and no `package-manifest.json` naming it under `docs/apps`,
+  checked at analyze), so no manifest check runs. Expected: `api` PASS under the rule that this gate adds no line
+  ("public declarations: 6512" at tasks time; 6513 once R03-G17-04's `MeshOutline.hueGlyph` lift lands, and the tick
+  names that commit); `vc-unchanged` exit 0 and an empty stat. Check: `--name api -- python3
+  scripts/check_public_api.py`; `--name vc-unchanged -- git diff --exit-code --stat 27c0aa878 --
+  Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters
+  Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests
+  Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs:
   FR-R03G2202-013; SC-R03G2202-008.
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
@@ -730,3 +741,56 @@ the close.
 | US4 rejection case (P1) | 006 (contrast), 010, 011 |
 | US5 replay digest (P2) | 012, 013, 014, 019 (pin), 020, 023 |
 | Cross-cutting | 001 … 003, 015, 017, 018, 021, 022, 024 … 031 |
+
+## Analyze amendments (2026-12-26)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/solver.md, quickstart, tasks and the
+checklists against the committed code (`MoireObservatory/Core`, `MoireObservatory/CoreTests`, `VisualCoreSimulation`),
+`.github/workflows/ci.yml`, the check records (read only), git history at HEAD `de838bce9`, R03-G21-02's executed
+artifacts and constitution 2.0.0. No critical or high finding; 9 medium and 12 low, each resolved in the documents
+below or kept with a reason. No task box is ticked by this step, and no declaration line of the contract changed.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | Agent labels: plan (§Source Code, §File ownership, §Install) and the contract used A solver, B solver tests, C replay, D replay tests + probe (four agents); tasks uses B, C, D | One labelling everywhere: B = solver, C = solver tests and fixtures, D = replay, replay tests and probe (three agents, D's files splittable D1 … D3); plan table, prose and file list, contract headings and suites, §Ownership note here |
+| A2 | MEDIUM | "Install window" named a step that has no lift (plan §Install window and ordering, plan Summary, quickstart step 2, research S1, spec §Lessons and clarify answer 2) | The step is "the install" (T-015); "no lift window" where a VisualCore lift is meant; plan heading now §Install and ordering, its item 3 "The install" |
+| A3 | MEDIUM | research §1 still said "not done", listed copies of three VisualCore modules and the four Core files, and omitted `VisualCoreRendering` and the `External` link the tasks-time trial needed; plan and contract said "not yet compiled" | research §1 lists the copy as compiled (`ExperiencesRound03`, `VisualCore`, `VisualCoreRendering`, `External` link beside `Packages`) and records the tasks-time trial as scratch; plan intro and contract header point to it; T-002 still records the official compile |
+| A4 | MEDIUM | `tamperedWitnessesDoNotVerify` named three cases (T-008, contract) with no values, expected result or failing step; the spec had none | Spec §Edge cases "A tampered witness", contract §Behaviour `verify` and §Tests, quickstart, T-008 and T-009: a dropped edit (l2 o1 removed, `changedEntries` 3) false at the replay comparison (reaches `2/1,0/1,2/3`); a target one edit off (`2/1,1/1,2/1`) false at the physical judgement (`missing:5.2`); a changed count (5 against 4 edits) false at `moveCount == changedEntries`; each precondition asserted; `verify`'s doc comment names these steps |
+| A5 | LOW | Probe helpers written `milliseconds(_:) -> Int64` and `work(_:) -> Int` without parameter types | `static func milliseconds(_ duration: Duration) -> Int64` and `static func work(_ result: MoireSolverResult) -> Int` in the contract, the frozen list and T-014 |
+| A6 | MEDIUM | `ci-mirror-c` filter: plan row 20 spelled the 13-name filter as the argv, the spec table pointed at `ci.yml:312`, T-024 and quickstart stated the run-time rule | One rule: the `--filter` value is group c's committed filter, read from `ci.yml` at run time and copied as one argument; 13 names today (line 312), 12 once R03-G17-04 moves `PhotonOrchard` to group a; plan row 20, spec exit table, research S14, quickstart step 8 (T-024 already so) |
+| A7 | MEDIUM | Worst-level time: research S12, plan (Performance Goals, §The worst level, Residual risk) still gave the plan-time estimate (3.5 … 11.3 s, 1.7 … 5.5 s per search) and spec §Lessons said the times were "measured at plan" | Updated with the tasks-time trial (1,205 ms + 1,180 ms ≈ 2.4 s unloaded, debug; about 4.2 s under mirror load and 7.7 s loaded by S12's ratios; scratch, not evidence); spec says measured at implement; the fallback rule is unchanged |
+| A8 | MEDIUM | T-022 kept a conditional `check_package_manifest.py --experience <id>` / `manifest-<slug>` step, against this file's own "no `<…>` placeholder" lesson | Checked: no `docs/apps/moire-observatory/` and no manifest naming the game; the conditional is dropped (no manifest check runs) |
+| A9 | LOW | SC-003 "the 298 valid levels of the model's sweep" read as a tested count | Marked model only (the tests do not run the sweep); the 26 model levels are the tested ones |
+| A10 | LOW | `api` expectation worded differently in spec, plan row 16, research §0 and T-022 | One rule: this gate adds no line; "public declarations: 6512" today (6,513 lines), 6513 (6,514 lines) once R03-G17-04's `MeshOutline.hueGlyph` lift lands, the tick naming that commit |
+| A11 | LOW | Contract: "the extension line is not scanned" could exclude `isBoard` from the 146 | Only the extension's opening line is unscanned; the `public func isBoard(_ state: MoireSetting) -> Bool` line is scanned and is one of the 29 (the trial counted it) |
+| A12 | MEDIUM | FR-013 and research S15 keep VisualCoreParameters "and their tests" byte-identical, but `vc-unchanged` omitted `Packages/VisualCore/Tests/VisualCoreParametersTests` | Path added to the argv (plan row 17, T-022, quickstart step 6; spec table and S15 say three test targets); the diff from `27c0aa878` is empty at analyze |
+| A13 | MEDIUM | T-002 reuses the trial only if contracts/solver.md is "unchanged since `003274ce2`", which this step's edits would break although no declaration changed | Condition is now "no declaration line changed since `003274ce2`"; this step changed labels, comments, the probe helpers' written-out parameter types and the `verify` behaviour text only |
+| A14 | LOW | spec Canonical overrides cited `ci.yml:303` as group c (it is R03-G22-01's join comment) | Group c `:311`, filter `:312`, join comment `:303` |
+| A15 | LOW | research §0 cited only the specify commit `a3b068ee9` for the empty diff | Adds the clarify commit `27c0aa878` (`baseline-head`'s), empty at analyze |
+| A16 | LOW | plan call-flow step 7: moves bound at `MoireObservatorySky.swift:22 … 24` | `:23 … 25` (line 22 is an empty comment line) |
+| A17 | LOW | data-model Replay script row listed the table fields without the cue (contract and T-012 have it) | Cue added; the witness row notes the public memberwise init the tampered copies use |
+| A18 | LOW | T-008's "`verify` (FR-009): true for every witness …" read as a ninth test of an 8-test part | Stated as asserted inside `everyWitnessListsItsActionsAndVerifies`; the counts 8 / 16 stand |
+| A19 | LOW | `maxBudget` exists on `MoireObservatoryLevel` (40, `:201`) and on the solver (100,000,000); T-007 and the contract named it bare beside `MoireObservatoryLevel.` members | Qualified `MoireObservatorySolver.maxBudget` in T-007, the frozen list and the contract's suite list |
+| A20 | LOW | T-003 and T-015 cited FR-R03G2202-013 (files unchanged) for the frozen names | Refs are plan §File ownership and lesson R03-G18-03 T-021 (T-003); "all FR; plan §File ownership (names)" (T-015) |
+| A21 | LOW | spec clarify answer 3 says the fallback reads "the plan's host debug measurement"; the plan measured nothing | Kept: a clarify record is not rewritten; the operative rule is SC-003, plan §The worst level, §The worst level above and T-020 (host-core log over 25 s or `PROBE worst-ms` over 12,500) |
+
+Checked without finding (2026-12-26, HEAD `de838bce9`): every file:line reference of the artifacts into
+`MoireObservatoryLevel.swift`, `MoireObservatorySky.swift`, `MoireObservatoryPlay.swift`,
+`MoireObservatoryPuzzle.swift`, the four pinned test files, `MoireObservatoryTestFixtures.swift`, `Package.swift` (:91,
+:137 … 145) and the shared files; `CheapestDialSearch.swift` 133 lines, `CheapestDialOutcome` :14 (`Sendable` only), the
+ring-and-line overload :68, the unit-cost overload's doc from :84 (line 83 is blank) and signature :106, body :108 …
+131, rows :115 … 117; `ProductSearch` :80 (`maxVariables` :82, `run` :104), `ProductSearchError` :44 with
+`domain(index:)`, `variables(Int)`, `budget(Int)`, `keepLimit(Int)`, `RefutationError` :166,
+`RefutationChecker.verify(_:violates: solves:) throws(RefutationError) -> Int` :211,
+`PuzzleContrast.first(_:from:reason:)` :22, `PuzzleReplay.digest(from: actions:apply:fingerprint:)` :24 and
+`replayed(_:moves:from:)` :49, `FingerprintChain` :8 (`init()`, `append(_:)`, `digest`, `static func digest(_:)`),
+`PuzzleValidator.certify(_:rules:)` :26; `checkPin` declared at `MoireObservatoryTestFixtures.swift:38` (doc :37, body
+:40 … 45, `Issue.record` :42, end :46); `maxLayers` :187, `maxPeriod` :191, `rotationCount` :193, level `maxBudget`
+:201; the `g2201-unchanged` list is exactly the module's 10 files and `git diff --stat 2234da195` over them is empty; 69
+`@Test` functions (Counterexample 14, Level 14, Play 18, Puzzle 7, Sky 16) and 9 `checkPin` call sites; `ci.yml` :279,
+:286 (45 minutes), :303, :311, :312 (13 names), :323; `R03-G21-02.ci-mirror-c` 382.19 s, `R03-G16-04.ci-mirror-c` 414.83
+s, `PhotonOrchardCompilerTests` 14.813 s and `MoireObservatorySkyTests` 1.366 s in the R03-G21-02 mirror log;
+`PhaseGardenReplayTests.swift:847 … 866`; the twelve proposed names free under `Packages/`, `isBoard`,
+`pinnedReplayDigest`, `BlockJudgementMemo` and `CheapestSolution` absent under `MoireObservatory/`; API baseline 6,513
+lines; every FR and SC maps to at least one task; test counts 28 (1 + 12 + 11 + 4) + 16 (8 + 2 + 6) + 4 = 48, 117 with
+R03-G22-01's 69.
