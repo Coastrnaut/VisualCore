@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPinSetTests",
+  "elapsed_seconds": 11.928,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:57:47+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.pin-set.log",
+  "log_sha256": "f817ab6225aaf4e648d4c62c144a7833eb109ef8c3d688a739a509a996cd617a",
+  "name": "pin-set",
+  "started": "2026-12-26T12:57:35+00:00",
+  "timed_out": false
+}

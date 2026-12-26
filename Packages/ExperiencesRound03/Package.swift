@@ -89,6 +89,8 @@ let package = Package(
         .library(name: "WavefrontWeaverExperience", targets: ["WavefrontWeaverExperience"]),
         // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
         .library(name: "PendulumTimeglassCore", targets: ["PendulumTimeglassCore"]),
+        // R03-G19-04: Pendulum Timeglass's scene compiler and its GL drawing.
+        .library(name: "PendulumTimeglassScene", targets: ["PendulumTimeglassScene"]),
         // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
         // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
@@ -180,6 +182,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PendulumTimeglass/CoreTests"),
+        // R03-G19-04: Pendulum Timeglass's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "PendulumTimeglassScene",
+                dependencies: ["PendulumTimeglassCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PendulumTimeglass/Scene"),
+        // R03-G19-04: Pendulum Timeglass's scene tests and probe.
+        .testTarget(name: "PendulumTimeglassSceneTests",
+                    dependencies: ["PendulumTimeglassScene", "PendulumTimeglassCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PendulumTimeglass/SceneTests"),
         // R03-G18-01: Wavefront Weaver's pure rule kernel on the shared lattice, cosine table and travel index.
         .target(name: "WavefrontWeaverCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

@@ -420,7 +420,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 3: The probe, phase 1 (fixes the detail rows before the compiler)
 
-- [ ] T-R03G1904-008 [P] (agent E1) Draft phase 1 of `PT/SceneTests/PendulumTimeglassSceneProbeTests.swift` in a
+- [X] T-R03G1904-008 [P] (agent E1) Draft phase 1 of `PT/SceneTests/PendulumTimeglassSceneProbeTests.swift` in a
   scratchpad copy: `@Suite("PendulumTimeglassSceneProbeTests", .serialized)` with one test `piecesAndRulesBound`,
   non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE error <text>`); shared builders
   only (`Mesh.flatPrism`, `Mesh.extrusion`, `Mesh.bevelledBox`, `Mesh.sphere`, `Mesh.capsule`, `Mesh.band`,
@@ -433,8 +433,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   synced-ring=… contact-frame=… dial-3=… dial-8=… echo-sphere=… echo-box=… glyph-0=… glyph-1=… glyph-2=… glyph-3=…`
   and `PROBE rules_bound row=<k> vertices=<v> triangles=<t> parts=18 largest=<v>`, every piece and part validated
   closed (8 lines). Expected: the values of T-009. Check: `probe` (T-009). Refs: contract §5 phase 1; research D2, D6;
-  checklist CHK002, CHK013, CHK047.
-- [ ] T-R03G1904-009 (lead) In the install window, after the lift commit and after R03-G18-04's `ci-mirror-c` record
+  checklist CHK002, CHK013, CHK047. — Verified 2026-12-26: agent E1's phase-1 probe installed at T-009 (fileprivate probe… helpers, off the frozen list, marked for removal at T-024); probe exit 0, 8 lines equal to the model (60/60 piece fields, 16/16 rules-bound values)
+- [X] T-R03G1904-009 (lead) In the install window, after the lift commit and after R03-G18-04's `ci-mirror-c` record
   exists (§Install windows): `Package.swift` (re-read; diff read before the run) gains, after the
   `PendulumTimeglassCoreTests` entry (:177 … :181), the test target `PendulumTimeglassSceneTests` (path
   `PendulumTimeglass/SceneTests`; dependencies `PendulumTimeglassCore`, VisualCoreScenes, VisualCoreMath,
@@ -452,7 +452,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   traced (model or builder), research D2 or D6 is corrected first; a rerun of phase 1 is `probe-a2`, `-a3` …
   (§Evidence). Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PendulumTimeglassSceneProbeTests`. Refs: research D2, D6; FR-R03G1904-010; plan §Order of work 3, row 15; checklist
-  CHK002, CHK013, CHK014, CHK047.
+  CHK002, CHK013, CHK014, CHK047. — Verified 2026-12-26: after the lift commit 64756e575 and R03-G18-04.ci-mirror-c, Package.swift gained the PendulumTimeglassSceneTests test target (Core, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation; no Scene target yet; diff read); E1's names fileprivate; scans clean; probe exit 0 'Test run with 1 test in 1 suite passed', rows 0 ... 3 and rules bound 24535/36488/4477, 22547/33876/4477, 15477/9688/2904, 14233/8036/2904 as expected; no PROBE error; no commit (joins T-025)
 
 ## Phase 4: User Story 1 — every schedule becomes a scene (P1)
 
@@ -460,7 +460,7 @@ Independent test: the 100 curriculum levels compile at their start and target sc
 0 … 3 and at every tick 0 … H on tier 3 with the model's part kinds, counts, echoes, dials, pendulums, cursor, verdict
 and records.
 
-- [ ] T-R03G1904-010 [P] (agent B) `PT/Scene/PendulumTimeglassScene.swift` exactly per contract §3 (no mesh code):
+- [X] T-R03G1904-010 [P] (agent B) `PT/Scene/PendulumTimeglassScene.swift` exactly per contract §3 (no mesh code):
   `TimeglassPartKind` (ground, frame, marks, window, dial, echoes, pendulum, cursor, verdict; `String` raw,
   `CaseIterable`), `TimeglassColorRole` (ground, frame, mark, window, dial, echo, pendulum, cursor, verdict),
   `TimeglassEchoRecord` and `TimeglassPendulumRecord` (each with `text` as data-model.md: "x0,x1,…|h1h2…" and
@@ -473,8 +473,8 @@ and records.
   digest> <records>", "readout <hex>", "judgement <text>"); member initializers internal. Exactly the public entries
   the contract counts for the scene target (with the compiler's: 63 public lines, 60 entries); `///` on every
   declaration. Expected: T-011, T-013, T-015, T-017 pass. Check: `build-scene`, `host-scene` (T-022, T-023). Refs:
-  contract §3; data-model.md; FR-R03G1904-001, 007, 011.
-- [ ] T-R03G1904-011 [P] [US1] (agent C) Tests first in `PT/SceneTests/PendulumTimeglassSceneTests.swift`,
+  contract §3; data-model.md; FR-R03G1904-001, 007, 011. — Verified 2026-12-26: agent B's PendulumTimeglassScene.swift and PendulumTimeglassSceneCompiler.swift installed at T-022 (contract §3 matched, agent F); build-scene exit 0; host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-011 [P] [US1] (agent C) Tests first in `PT/SceneTests/PendulumTimeglassSceneTests.swift`,
   `@Suite("PendulumTimeglassScene") struct PendulumTimeglassSceneTests` with `static let sweep` (800 scenes:
   curriculum order, start before target, at the focus tick, tiers 0 … 3), `static let tickSweep` (1,548 scenes: every
   tick 0 … H of the 200 schedules at row 3), each computed in parallel and stored at its index, and `enum
@@ -552,8 +552,8 @@ and records.
     only swap among the 75 contact judgements; cx3 pt-049's target `0,1|0,1|0,1|0`: `synced:7`, rings at tick 7 and no
     frame although both bobs stand on 4 at tick 8, 1 of the 100 targets (spec §Counterexamples 1 … 3, SC-007).
   Expected: fails to build until T-012, passes after. Check: `host-scene` (T-023). Refs: US1; FR-R03G1904-001 … 007,
-  010; SC-R03G1904-001, 004, 007; spec §Counterexamples 1 … 3.
-- [ ] T-R03G1904-012 [US1] (agent B) `PT/Scene/PendulumTimeglassSceneCompiler.swift`:
+  010; SC-R03G1904-001, 004, 007; spec §Counterexamples 1 … 3. — Verified 2026-12-26: agent C's PendulumTimeglassSceneTests.swift installed at T-022 (31 scene tests plus PendulumTimeglassPinSetTests; promisedProbeLines 342 lines with the one cache walk and stepRows, analyze H1); host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-012 [US1] (agent B) `PT/Scene/PendulumTimeglassSceneCompiler.swift`:
   `PendulumTimeglassSceneCompiler` with the public constants, `lineX(_:_:)`, `tickZ(_:)`, `focusTick(_:_:)` and the
   internal constants of contract §3 (research D1); the validation of research D5 (tier, then tick, then `isBoard`'s
   checks split by reason in its order: "slots", per slot "slot <s>", per locked pendulum "locked <k>"; nothing read
@@ -567,14 +567,14 @@ and records.
   rebuild (the cursor and the pendulum parts). No private copy of a shared builder, a glyph outline, a sector ring, a
   coverage mask, the cache or the part drawing; no `MeshOutline.polar(` and no `Double.pi / 4` anywhere in the file
   (the cursor's angle is `2 * Double.pi * …`). Expected: T-011 passes. Check: `build-scene` (T-022), `host-scene`
-  (T-023), `no-glyph-copy-pt` (T-024). Refs: research D1 … D5; FR-R03G1904-001 … 007, 012; checklist CHK025.
+  (T-023), `no-glyph-copy-pt` (T-024). Refs: research D1 … D5; FR-R03G1904-001 … 007, 012; checklist CHK025. — Verified 2026-12-26: agent B's PendulumTimeglassScene.swift and PendulumTimeglassSceneCompiler.swift installed at T-022 (contract §3 matched, agent F); build-scene exit 0; host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
 
 ## Phase 5: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan fits its tier's "Temporal puzzles" budget; step-down and refusal with
 synthetic budgets.
 
-- [ ] T-R03G1904-013 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` and instances ≤
+- [X] T-R03G1904-013 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` and instances ≤
   `try FamilyBudget.round3(.temporalPuzzles, tier:)`; 0 step-downs; each row strictly fewer vertices than the row
   before with the same parts, echoes, sectors, glyphs, rails, rings and frames; ≤ 18 items, so `cap` and `invalidItem`
   cannot fire) (SC-002, CHK007 … CHK010); `overBudgetStepsDown` (the internal `compile(_:schedule:tick:tier:budget:)`
@@ -586,34 +586,34 @@ synthetic budgets.
   `Mesh.merged`'s `.budget` cannot fire; every merge has at least one shape; the memory counts of T-019) (CHK013 …
   CHK016); `budgetsExistForEveryTier` (`FamilyBudget.round3(.temporalPuzzles, tier:)` exists for 0 … 3 with 196,608 /
   117,964 / 68,812 / 39,321 vertices, 48 draws, 4,096 / 2,457 / 1,433 / 819 instances, BatchPlanner.swift:118–121).
-  Check: `host-scene` (T-023). Refs: US2; FR-R03G1904-008; research D6, D13.
-- [ ] T-R03G1904-014 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:, as:
+  Check: `host-scene` (T-023). Refs: US2; FR-R03G1904-008; research D6, D13. — Verified 2026-12-26: agent C's PendulumTimeglassSceneTests.swift installed at T-022 (31 scene tests plus PendulumTimeglassPinSetTests; promisedProbeLines 342 lines with the one cache walk and stepRows, analyze H1); host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-014 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:, as:
   PendulumTimeglassSceneError.self, …)`, the internal `compile(_:schedule:tick:tier:budget:)`, `detailTier`,
   `vertexCount`, `drawCalls`; the budget lookup's error → `.tier`; past row 3 `.budget(tier:vertices:)` with row 3's
   vertices; another plan error `.mesh(part: "scene", …)`; the fail-closed order of contract §3. Check: `host-scene`
-  (T-023). Refs: FR-R03G1904-008; research D5, D6.
+  (T-023). Refs: FR-R03G1904-008; research D5, D6. — Verified 2026-12-26: agent B's PendulumTimeglassScene.swift and PendulumTimeglassSceneCompiler.swift installed at T-022 (contract §3 matched, agent F); build-scene exit 0; host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
 
 ## Phase 6: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 focus scenes, the 1,548 tick scenes and the edge states validates closed with
 counts equal to the builders' formulas.
 
-- [ ] T-R03G1904-015 [P] [US3] (agent C) Tests: `everyPartIsClosed` over `sweep` and `tickSweep` (valid report, 0
+- [X] T-R03G1904-015 [P] [US3] (agent C) Tests: `everyPartIsClosed` over `sweep` and `tickSweep` (valid report, 0
   boundary edges, edges = 3 T ÷ 2; SC-003, CHK017); `edgeLevelsAreClosed` over pt-001's target (held at every tick),
   pt-058's start (a swap), `r03-g19-wide`'s start (the longest run: width 24, H 120, L 8, 121 echoes per stack) and
   pt-093's target (four pendulums with locks), and every fixture of §Fixtures at its focus tick, on tiers 0 … 3;
-  counts equal the model's (US3 AC2, CHK019). Check: `host-scene` (T-023). Refs: US3; FR-R03G1904-009.
-- [ ] T-R03G1904-016 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` (`closedMesh`) with
+  counts equal the model's (US3 AC2, CHK019). Check: `host-scene` (T-023). Refs: US3; FR-R03G1904-009. — Verified 2026-12-26: agent C's PendulumTimeglassSceneTests.swift installed at T-022 (31 scene tests plus PendulumTimeglassPinSetTests; promisedProbeLines 342 lines with the one cache walk and stepRows, analyze H1); host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-016 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` (`closedMesh`) with
   the name "<kind> <index>" in `.mesh(part:reason:)`; a part caught from `MeshCache` mapped by `cacheFailure` with a
   plain `catch`; no partial snapshot on a throw. Check: `host-scene` (T-023). Refs: FR-R03G1904-009; plan §Swift
-  boundary.
+  boundary. — Verified 2026-12-26: agent B's PendulumTimeglassScene.swift and PendulumTimeglassSceneCompiler.swift installed at T-022 (contract §3 matched, agent F); build-scene exit 0; host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
 
 ## Phase 7: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals; every promised probe line present.
 
-- [ ] T-R03G1904-017 [P] [US4] (agent C) Tests:
+- [X] T-R03G1904-017 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: pt-001, pt-021, pt-041, pt-061, pt-081 at their target schedules and focus ticks (10, 5, 10,
     5, 5), tier 0; prints `PROBE scene-digest <id> <hex>`; compares only when the pin is not "RECORD" (`checkDigest`,
     §RECORD rule); the digest recomputed from research D3's definition equals `snapshot.digest` (SC-005, CHK041);
@@ -658,22 +658,22 @@ compile; refusals; every promised probe line present.
     highest-y=1.96`; the two digests above) (CHK048, CHK049);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms pt-093 <ms>` for pt-093's target at tick 9,
     tier 0; printed only (SC-008, CHK065).
-  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-023), `compile-time` (T-033). Refs: US4; FR-R03G1904-010 … 012.
-- [ ] T-R03G1904-018 [US4] (agent B) `TimeglassSceneCache` (research D7: the four level-only parts per row in a
+  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-023), `compile-time` (T-033). Refs: US4; FR-R03G1904-010 … 012. — Verified 2026-12-26: agent C's PendulumTimeglassSceneTests.swift installed at T-022 (31 scene tests plus PendulumTimeglassPinSetTests; promisedProbeLines 342 lines with the one cache walk and stepRows, analyze H1); host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-018 [US4] (agent B) `TimeglassSceneCache` (research D7: the four level-only parts per row in a
   dictionary looked up by key only, `levelBuilds` +1 per row on first use; one `MeshCache(maxEntries: 256)` of dial,
   echoes and pendulum parts keyed `UInt64(((row · 3 + kind) · 4 + pendulum) · 256 + value)`, kind 0 dial, 1 echoes, 2
   pendulum, value the slot-flag mask or the position; `partBuilds` its `misses`; the internal `init(level:partCap:)`
   seam and `partCapacity`; the cursor, the verdict and the records per snapshot; `compile` uses a fresh cache; a
   non-`Sendable` final class with a `///` note on its single-actor ownership), `recordsDigest` and `digest` (D3),
   bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-  Check: `host-scene` (T-023). Refs: FR-R03G1904-010, 011; research D3, D7, D12; checklist CHK051 … CHK055.
-- [ ] T-R03G1904-019 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
+  Check: `host-scene` (T-023). Refs: FR-R03G1904-010, 011; research D3, D7, D12; checklist CHK051 … CHK055. — Verified 2026-12-26: agent B's PendulumTimeglassScene.swift and PendulumTimeglassSceneCompiler.swift installed at T-022 (contract §3 matched, agent F); build-scene exit 0; host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0
+- [X] T-R03G1904-019 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
   research D12's bytes derive from (the rules bound 24,535 / 36,488 at row 0; the level-only parts ≤ 1,302 / 1,852 at
   row 0 over the curriculum; pt-093 target 6,726 / 8,084; the largest cached curriculum part 27,136 bytes by
   `Mesh.byteSize`), so the 2,008,096-byte snapshot, the 1,026,696 GPU bytes and the 4,124,672-byte cache follow by
   arithmetic; a missing count goes back to agent C before T-022. Expected: 4 of 4 counts asserted. Check: `host-scene`
-  (T-023). Refs: spec §Memory; research D7, D12; checklist CHK052, CHK064.
-- [ ] T-R03G1904-020 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
+  (T-023). Refs: spec §Memory; research D7, D12; checklist CHK052, CHK064. — Verified 2026-12-26: C's file asserts the four counts (rules bound 24_535/36_488 :2223-2224; level-only 1_302/1_852 :2275; pt-093 target 6_726/8_084 :2278; largest cached part 27_136 bytes :2276) and the arithmetic 152 x 27_136 = 4_124_672; 4 of 4; host-scene exit 0
+- [X] T-R03G1904-020 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
   research D13 is asserted by its named test in C's draft (`.budget` and the merge by `rulesBoundFitsEveryTier`;
   `.mesh` by `everyCurriculumLevelCompiles`, `everyTickCompiles` and `everyPartIsClosed`; `flatPrism` / `extrusion` by
   `marksAndDialsShowTheGlyphs`; `sectorRing` by `dialsFollowTheSchedule`; sphere and dial mark by `echoesFollowTheRun`
@@ -682,14 +682,14 @@ compile; refusals; every promised probe line present.
   `unknownBudget` by `budgetsExistForEveryTier`; `cap` / `invalidItem` by `everySceneFitsItsTier`; eviction by
   `sceneCacheEvictsOldestPastItsCap`; `cacheFailure` by `cacheEqualsCompileAndCountsPartBuilds`); a missing row goes
   back to agent C before T-022. Expected: 14 of 14 mapped. Check: `host-scene` (T-023). Refs: FR-R03G1904-012; spec
-  §Reasons that cannot fire; checklist CHK058, CHK059.
-- [ ] T-R03G1904-021 (agent F) Read-only comparison of B's and C's drafts with the frozen name list and contract §3,
+  §Reasons that cannot fire; checklist CHK058, CHK059. — Verified 2026-12-26: each of the fourteen research D13 rows has its named test in C's file (rulesBoundFitsEveryTier, everyCurriculumLevelCompiles, everyTickCompiles, everyPartIsClosed, marksAndDialsShowTheGlyphs, dialsFollowTheSchedule, echoesFollowTheRun, pendulumsHangAtTheTick, cursorMarksTheTick, verdictFollowsThePhysicalJudge, glyphShapeMatchesHueGlyph, budgetsExistForEveryTier, everySceneFitsItsTier, sceneCacheEvictsOldestPastItsCap, cacheEqualsCompileAndCountsPartBuilds, one func each); 14 of 14; host-scene exit 0
+- [X] T-R03G1904-021 (agent F) Read-only comparison of B's and C's drafts with the frozen name list and contract §3,
   §5, §6 (names, labels, `throws(…)`, optionality, return types, the 60 public entries, the 342-line list's order and
   line ownership), and of every C reference to B's internal seams; a report of mismatches by file and line, no edit.
   Expected: the lead fixes each mismatch in place before T-022 and lists it in T-022's tick (none expected: B and C
   start from the plan's compiled draft). Check: `build-scene` (T-022). Refs: plan §Parallel work (agent F); checklist
-  CHK005.
-- [ ] T-R03G1904-022 (lead) Install the scene in the install window (no other gate's group-c mirror until T-026):
+  CHK005. — Verified 2026-12-26: agent F's read-only comparison: no blocking mismatch (B = contract §3; C and D use B's names with the right labels, throws and optionality; 342 probe lines in §5 order; single parts index 0 as D assumed; no clash with the phase-1 probe); wording fix: research D2 lists 15 pieces, the '14 pieces' count is corrected at reconcile
+- [X] T-R03G1904-022 (lead) Install the scene in the install window (no other gate's group-c mirror until T-026):
   compare B's and C's cross-references with the frozen list (F's report); scan the drafts for e-mail- or UUID-shaped
   literals, absolute paths, `catch let` and denylisted names; `Package.swift` (re-read; read its diff before the
   build) gains the product `.library(name: "PendulumTimeglassScene", targets: ["PendulumTimeglassScene"])` after the
@@ -700,8 +700,8 @@ compile; refusals; every promised probe line present.
   §Package dependency graph, the product forms of the Photon Orchard entries, Package.swift:207–245); copy the
   three files in; fix compile errors in place (listed in the tick). Expected: exit 0 under Swift 6 strict concurrency.
   Check: `--name build-scene -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
-  Refs: plan §Package dependency graph, row 16; checklist CHK039, CHK055.
-- [ ] T-R03G1904-023 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
+  Refs: plan §Package dependency graph, row 16; checklist CHK039, CHK055. — Verified 2026-12-26: scans of B's and C's drafts clean; Package.swift (diff read) gained the PendulumTimeglassScene product under the R03-G19-04 comment, the PendulumTimeglassScene target (Core, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation) and PendulumTimeglassScene in the scene test target; three files copied; build-scene exit 0 with no compile fix needed
+- [X] T-R03G1904-023 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
   each exit 0 and both printing the same five `PROBE scene-digest` values (compared from the two logs by the exact
   pattern); a RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` … (same argv), and the pair is
   the first two exit-0 runs on the same tree with equal digests; write the five values into `pinnedDigests`; then
@@ -714,8 +714,8 @@ compile; refusals; every promised probe line present.
   host-scene-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PendulumTimeglassSceneTests`; `--name pin-set -- timeout 540 swift test --package-path Packages/ExperiencesRound03
   --filter PendulumTimeglassPinSetTests`. Refs: SC-R03G1904-001 … 005, 007; research D11; plan rows 17 … 20;
-  checklist CHK041.
-- [ ] T-R03G1904-024 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
+  checklist CHK041. — Verified 2026-12-26: host-scene and host-scene-a2 exit 0 ('Test run with 32 tests in 2 suites passed', 85.9 s / 85.0 s, five equal digests), host-scene-r2 'Test run with 33 tests in 3 suites passed' (86.3 s), pin-set '1 test in 1 suite' exit 0; digests pt-001 ef0263e5..., pt-021 c67f099c..., pt-041 ace6f955..., pt-061 438ede83..., pt-081 36fb7c02... (equal to research D11) written into pinnedDigests; the pin doc comment rewrapped to 120 characters afterwards (comment only)
+- [X] T-R03G1904-024 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
   scratchpad copy; the lead installs it in the install window): `piecesAndRulesBound` drops its phase-1 helpers for
   `pieceMeshes(row:)` and `rulesBoundParts(row:)` (`@testable import PendulumTimeglassScene`) and prints the 240 lines
   of `PendulumTimeglassSceneTests.promisedProbeLines` that need no witness walk (every kind of contract §5 but
@@ -734,12 +734,12 @@ compile; refusals; every promised probe line present.
   git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' --
   Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift`; `--name host-scene-r3`
   (argv as `host-scene-r2`); `--name pin-set-r2` (argv as `pin-set`). Refs: FR-R03G1904-010; contract §5; research
-  D14; plan rows 21, 22; checklist CHK025, CHK048 … CHK050.
-- [ ] T-R03G1904-025 (lead) The scene commit (§Commits): the sources, tests with the pins, the probe (phase 1 of
+  D14; plan rows 21, 22; checklist CHK025, CHK048 … CHK050. — Verified 2026-12-26: agent E's phase-2 probe (piecesAndRulesBound through pieceMeshes(row:) and rulesBoundParts(row:); probeCacheAndSteps with the 101 cache_keys lines, the steps line and replay-all-ms; no extra test, contract §5/§6 and A1) installed; probe-r2 exit 0 'Test run with 2 tests in 1 suite passed after 74.859', 343 PROBE lines (342 promised plus PROBE replay-all-ms 7152.9), 0 PROBE error, all 8 phase-1 lines of probe present unchanged; no-glyph-copy-pt exit 0 (file listed); host-scene-r3 'Test run with 34 tests in 3 suites passed after 104.685'; pin-set-r2 '1 test in 1 suite' exit 0
+- [X] T-R03G1904-025 (lead) The scene commit (§Commits): the sources, tests with the pins, the probe (phase 1 of
   T-009, phase 2 of T-024), `Package.swift`'s own hunks and the ticks of T-008 … T-025; no "RECORD" in any staged file
   (`pin-set-r2` exit 0); `prepush_scan.py`; the push waits for T-026. `ci.yml` is not edited in this commit (Pendulum
   Timeglass stays in group c unless T-026's rule moves it). Expected: the commit names only this gate's paths. Check:
-  `ci-mirror-c` (T-026); source hash (the commit). Refs: plan §Order of work 4; research D9, D11.
+  `ci-mirror-c` (T-026); source hash (the commit). Refs: plan §Order of work 4; research D9, D11. — Verified 2026-12-26: scene commit with the Scene sources, the scene tests with the five pins, the phase-2 probe, Package.swift's own hunks (product, target, test-target dependency) and the ticks T-008 ... T-025; pin-set-r2 exit 0 (no pin reads RECORD); prepush_scan before the push after T-026
 - [ ] T-R03G1904-026 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
   `.github/workflows/ci.yml` at run time (the committed filter wins over the argv below, and a change is named in the
   tick); `pgrep` prints nothing first. Rule (clarify Q9; research D9; checklist F12): **pass on exit 0 within 540 s**;
