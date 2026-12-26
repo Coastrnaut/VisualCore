@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "4b62b10b8",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/CoreTests"
+  ],
+  "command": "git diff --exit-code --stat 4b62b10b8 -- Packages/ExperiencesRound03/WavefrontWeaver/CoreTests",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:57:59+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.ww-coretests-unchanged.log",
+  "log_sha256": "b5cc34391d015072f5d815e1117e523904a499fa5a01500eda657b7a44d4b0df",
+  "name": "ww-coretests-unchanged",
+  "started": "2026-12-26T21:57:59+00:00",
+  "timed_out": false
+}

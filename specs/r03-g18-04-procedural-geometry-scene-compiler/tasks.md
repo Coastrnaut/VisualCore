@@ -865,7 +865,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `VCS/` or `VCT/` by the next free `host-shared-rN`, `api-rN` and `reference-1-rN` / `reference-2-rN`. Expected: a
   final converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs:
   spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 (skill invoked after reconcile d56a8299f) converged and appended nothing: 12 FR and 8 SC traced; every planned path exists; no TODO; pins set (pin-set-r2); open only T-042 and the close T-043.
-- [ ] T-R03G1804-043 (lead) The close: T-039 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
+- [X] T-R03G1804-043 (lead) The close: T-039 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G18-04` and `record --gate R03-G18-04 --result pass`; the README row then says "R03-G18-04 pass" with the date
   and totals, staged as a blob as in T-036; push after `prepush_scan.py` passes. Before `catalog`, after the last
@@ -874,7 +874,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core`; `--name ww-coretests-unchanged
   --timeout 540 -- git diff --exit-code --stat 4b62b10b8 -- Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`;
   `--name catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan rows 38,
-  41; CLAUDE.md rules 11, 14, 16.
+  41; CLAUDE.md rules 11, 14, 16. — Verified 2026-12-26: catalog exit=0 (catalog last); 55 passing, 0 failed attempts; record R03-G18-04 pass; README row "R03-G18-04 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map (plan §Run-checks → task)
 

@@ -1,0 +1,455 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:36:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.api.log",
+      "log_sha256": "9664c28f8b3e117889560a9a9472146331cd20d77ee8e29b698675c8853ea2bb",
+      "name": "api"
+    },
+    {
+      "command": "git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreScenes Packages/VisualCore/Tests/VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:19:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.baseline.log",
+      "log_sha256": "fc0e98f0577a69353f73a75df4b585edc3e5a8ba466fdedbd776fd23a36889d9",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:24:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.build-experience.log",
+      "log_sha256": "e1c20f80bb928828b2835fce2a202434c79ae13aee1dbe7d29576b83d1332728",
+      "name": "build-experience"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:00:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.build-scene.log",
+      "log_sha256": "04b635f0a043063c363e1ed4cc7b5a02868337f85bba1543a57c410fc13a721d",
+      "name": "build-scene"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:58:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.catalog.log",
+      "log_sha256": "83b7034eaa8a7586ad7609fbf9c6f32fe48cfdf126c8e5170003197dd778bb70",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:21:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ci-mirror-c.log",
+      "log_sha256": "0060b9a9c4105eb89c6169066599b1dd54aac08b9e2848a6a733c83f9b36060c",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:53:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ci-read.log",
+      "log_sha256": "9e6030c23b324088e2744781d8b13468da7d12f888acfa0799310d2c025d02ec",
+      "name": "ci-read"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:29:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.compile-time.log",
+      "log_sha256": "296430889815c27e7aca6b52f1281b2aab811d9f5c1bb6c6875343d38c19029b",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:57:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.docs-r1.log",
+      "log_sha256": "c7ed65fd85a04f573c6f11172ff46a9868ac482cfc3498833568ee75260f870d",
+      "name": "docs-r1"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:31:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.docs.log",
+      "log_sha256": "6f8618376c708e4b22c3da2b8cdbf4c90612cd1fadbe0caebba768b17818405e",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:36:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.documented-api.log",
+      "log_sha256": "9ea8e7535bcef65211aae6f80570f8b7b4525a15b111cd68c742f00d66a54906",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1804-ww-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:19:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.documented-decls-before.log",
+      "log_sha256": "4142c1ae2b715ac49a03c92faee58873b9fb073471f08904aa6f9a134648fb0d",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1804-po-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:45:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.documented-decls-po.log",
+      "log_sha256": "c8719c711c1366b51288d9dc1d3bed79fbfd8378fc5a01b756bdc892cc30785d",
+      "name": "documented-decls-po"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1804-ww-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.documented-decls.log",
+      "log_sha256": "c86a3606b4cc58977da0dee00623ee850316a97f582aa4d53a1d2773e0bed3b2",
+      "name": "documented-decls"
+    },
+    {
+      "command": "git grep --no-index -c -E -e '\"id\":\"R03-G17-04\",.*\"status\":\"pass\",\"attempts\":' -- .autonomy/migration/ledger.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:43:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.g1704-recorded.log",
+      "log_sha256": "66df326d11fe2aebe230d7d0e203572530da19d4f3695116e70a30b17d21197c",
+      "name": "g1704-recorded"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests --skip WavefrontWeaverPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:01:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-scene-a2.log",
+      "log_sha256": "2362ae5b6d504d4ec9d4f2a985aeed87dae4c584c93d25139e930dff30e90fd4",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:02:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-scene-r2.log",
+      "log_sha256": "3a51acaa82fd4f07aa95c50bc9e5cc171fb4b7154dafcf0d13eca4a90eb25b46",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:15:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-scene-r3.log",
+      "log_sha256": "40a3bfc554c014ef29adc9d2fe0e35f3a895ad00adb582242c2f259b11775dee",
+      "name": "host-scene-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests --skip WavefrontWeaverPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:01:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-scene.log",
+      "log_sha256": "e84e83ff3a12eed2d810851235d1df1f89156eae1b679929b85dd6fc96a9e0a0",
+      "name": "host-scene"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter LatticeLayoutTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:35:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-shared.log",
+      "log_sha256": "4d279b47074480c682e4ad0e32f8dfff48c9e324782e22bd6ebd718e4a19b4ad",
+      "name": "host-shared"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:36:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.host-visualcore-scenes.log",
+      "log_sha256": "aabdb48700818ee8e719b5e22998d6dd62bc6f9c2eece435fa24ee9bb188d42e",
+      "name": "host-visualcore-scenes"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/bessel-fountain/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-bessel-fountain.log",
+      "log_sha256": "bba6d26b8d5f2502b4c1a6c91e719e35b1cfa592d5a3e77fdf153fde2452ab2a",
+      "name": "manifest-none-bessel-fountain"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/color-alchemy-spires/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-color-alchemy-spires.log",
+      "log_sha256": "46809bc1992f839a9ce43a77bad58cbcca5418e461b191ae93fed2014b014cd1",
+      "name": "manifest-none-color-alchemy-spires"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/gradient-locksmith/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-gradient-locksmith.log",
+      "log_sha256": "a4de2e08ee9bf94388ad65968781db492d3911b675f0075a2354658ca2c02161",
+      "name": "manifest-none-gradient-locksmith"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/harmonic-archipelago/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-harmonic-archipelago.log",
+      "log_sha256": "2b415792fb072eb47c19ca0f634bb23e65c833d5ce8180a53b313efcab56733d",
+      "name": "manifest-none-harmonic-archipelago"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/harmonic-helix/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-harmonic-helix.log",
+      "log_sha256": "c5216cdf5fb0cd3f582199f0efe919763fe5fc910951334470cad6be1ec8f56b",
+      "name": "manifest-none-harmonic-helix"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/phase-prism/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-phase-prism.log",
+      "log_sha256": "59896c152334f7182e6ae9788bc4cd1fa06a38d1d621faf28cbce012ce53cd0d",
+      "name": "manifest-none-phase-prism"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/polar-waveglass/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-polar-waveglass.log",
+      "log_sha256": "b215f11bec04cfa9d9e6ff428dfb6d29f9a2725094e77b015cca5fa72ffd7e8d",
+      "name": "manifest-none-polar-waveglass"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/prism-symphony/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-prism-symphony.log",
+      "log_sha256": "c9fa1ca2c746ee3f9b74de2463b1e99d9d390418ad04773ea1687721de35658d",
+      "name": "manifest-none-prism-symphony"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/ripple-clockwork/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-ripple-clockwork.log",
+      "log_sha256": "d1a1c5ceb8a7b65681fdafda65b8c48eefede573661db0eb49e6c8eb2ee0e21a",
+      "name": "manifest-none-ripple-clockwork"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e '/ 2 + groundMargin' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:45:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.no-layout-copy-po.log",
+      "log_sha256": "8131bebab03ac6cb41578fe12ac26760a0f3e48077b119e1ab08fc43fdfe4f45",
+      "name": "no-layout-copy-po"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e Mesh.flatPrism -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:14:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.no-layout-copy-ww.log",
+      "log_sha256": "27b3410fd555fde3cea6ed0629b9c43fd23ca729c9603aeda039184962482f60",
+      "name": "no-layout-copy-ww"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:15:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.pin-set-r2.log",
+      "log_sha256": "b502514689636470c45cde030e62c27d511c7c11198e751ae19fec583941ca9f",
+      "name": "pin-set-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:58:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.pin-set-r3.log",
+      "log_sha256": "ed43a3ef8df89bfc91b656df259f2061ae404e895cf77a91dedca8d3545c27c2",
+      "name": "pin-set-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:02:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.pin-set.log",
+      "log_sha256": "97edc52b157facc09d901f1a08ba028b559e980e0cf61904e452b186df65f9b5",
+      "name": "pin-set"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 4af6bec4e Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:45:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.po-pins.log",
+      "log_sha256": "a00514c722a598c69f05af90d8f0b7f06e956be52284d32bc5e7aa6038c26442",
+      "name": "po-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:45:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.po-unchanged.log",
+      "log_sha256": "de954845acda62a1eae5ff7f8e6b976f208052347eef4fe139274f59989cb926",
+      "name": "po-unchanged"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:13:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.probe-r2.log",
+      "log_sha256": "addc572b71e2d93a0ad43821161a2a0eea3ef2e3a841a813d2fe43dcc0f48653",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:38:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.probe.log",
+      "log_sha256": "f6328528eb3788f509b1ff68a46b0361d82ee0b61a754f78f60dec2237197d0a",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:31:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.reference-1.log",
+      "log_sha256": "2853a88bd0bb585247aef6cc01bb38be3411b631699f114a9504304603d9e9f3",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:31:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.reference-2.log",
+      "log_sha256": "213181dd7b7f64ae1f9d16e7eb4e10476b70d1d8a4c946bb2daa8dc8b7d471ee",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:47:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.script-tests-a.log",
+      "log_sha256": "a2b0d56f20d8cb973edbd70aca5fd89827fa7dd6578907cb960a28d592ae122f",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:47:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.script-tests-b.log",
+      "log_sha256": "56e8eb7a3f9571b47ef08fd008bebc4e1e23b83bc32752432d5e0db015f07e37",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:53:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.script-tests-c.log",
+      "log_sha256": "71a36ba5c050aff677d98e21ef6eb8043d760abbd49f13651b7af64abf66133b",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing WavefrontWeaverSceneTests WavefrontWeaverExperienceTests --result-name r03g1804-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:26:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.sim-26.log",
+      "log_sha256": "71f5054500d38d30fd67481098ebe88332f15f74129120ae84951e391f88d5e2",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests WavefrontWeaverExperienceTests --result-name r03g1804-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:26:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.sim-27.log",
+      "log_sha256": "4f7d60489c6ead2f1e70064ca6b94b9b852fa983ba5f0db50f18d9933219330e",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1804-stills-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:27:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.stills-26.log",
+      "log_sha256": "7dfef1ce8af9fb471b94095508b9abe978a6d4139c360ac56b95e6ffa9fc5ec3",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1804-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:27:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.stills-27.log",
+      "log_sha256": "3eb002ea795666cdb92b123196279b202fb741418222dcb763862f7acec2c479",
+      "name": "stills-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --target PhotonOrchardScene --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:46:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.type-check-scan-po.log",
+      "log_sha256": "6f81ce0517202a72902efe9f32c56d479a31a22cce96522faf6c0a871bf126cf",
+      "name": "type-check-scan-po"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:36:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.type-check-scan-vc.log",
+      "log_sha256": "fb9b19424f31ee7cdbf95371ece54ad4be8eb45d25a4cf5cf5803f079ef05e51",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.type-check-scan.log",
+      "log_sha256": "b7a3c984f552b5e9cae4a2719d392f3d4627328ba3cb71fc3db03d81c294bc25",
+      "name": "type-check-scan"
+    },
+    {
+      "command": "git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:57:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ww-core-unchanged-r2.log",
+      "log_sha256": "21c44bf8cc04a7d6b6df9383c0b9ef37aba3d26122eeeba538a1ac3fd6f92e1f",
+      "name": "ww-core-unchanged-r2"
+    },
+    {
+      "command": "git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:19:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ww-core-unchanged.log",
+      "log_sha256": "88efc2443cb7fad1d212968e92aea04a8f03f8f33d3d13f726358510a718e16b",
+      "name": "ww-core-unchanged"
+    },
+    {
+      "command": "git diff --exit-code --stat 4b62b10b8 -- Packages/ExperiencesRound03/WavefrontWeaver/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:57:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ww-coretests-unchanged.log",
+      "log_sha256": "b5cc34391d015072f5d815e1117e523904a499fa5a01500eda657b7a44d4b0df",
+      "name": "ww-coretests-unchanged"
+    },
+    {
+      "command": "git grep --no-index -n -E -e 'filter: '\"'\"'PhasePrism.*WavefrontWeaver' -- .github/workflows/ci.yml",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:28:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-04.ww-in-group-c.log",
+      "log_sha256": "c7dbdaa968c862517f4fa95b6c4892ac2e399bee3a4412fc5106a1f7d0a9a07e",
+      "name": "ww-in-group-c"
+    }
+  ],
+  "revision": "a2f894146663049b8d9aa408387932e567867ca2",
+  "revision_number": 1,
+  "sealed": "2026-12-26T21:58:21+00:00"
+}
