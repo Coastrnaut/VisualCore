@@ -141,22 +141,28 @@ Taken from R03-G22-02 (Moire Observatory), R03-G18-02 (Wavefront Weaver) and R03
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Tests are short; the worst level has its own test.** Every search of the tests but one is small: the largest
   small-level work is 3,413 (`r03-g23-cx-detour`). The extreme level `r03-g23-worst` (425,745 enumeration nodes) runs
-  once, alone, in its own test at the default budget; its debug-build time is measured at plan (`PROBE worst-ms`), which
-  decides the fallback of clarify Q3. `r03-g23-wide` runs only at a test
-  budget of 10,000 (`undecided`); its full enumeration (397,550,497 nodes) is bounded by arithmetic, never run. No long
-  or soak run exists, and every test class runs in under 30 s locally (measured as a probe, not asserted).
+  once, alone, in its own suite. Its default-budget search was timed at plan in a scratch host debug build (amendment P1
+  of 2026-12-26): 114.8 s, far above the 25 s line of clarify Q3, so the fallback applies: the test runs at budget
+  10,000 only (`undecided(work: 10000)`; 4.7 s in the same scratch build under load, about 1.7 s scaled to the last
+  mirror's load; 100,000 was measured at 29.6 s and rejected) and the 425,745 row is bounded by arithmetic from the
+  model. `r03-g23-wide` runs only at a test budget of 10,000 (`undecided`); its full enumeration (397,550,497 nodes) is
+  bounded by arithmetic, never run. No long or soak run exists, and every test class runs in under 30 s locally
+  (measured as a probe, not asserted).
 - **CI group c.** `AuroraGeode` is in the `round03-host-tests` group c filter (`ci.yml:312`, job limit 45 minutes,
   `:286`). The local mirror of group c last took **455.12 s** of its 540 s limit (`R03-G22-02.ci-mirror-c`, 13 games),
   above the 432 s (80 %) warning line and 3.9 s below the 459 s (85 %) move line; in its log the Aurora Geode bundle
   took 14.00 s (70 tests, 5 suites), Snowflake Foundry 10.92 s and Geode Locksmith 1.89 s. The other groups: group a
-  last took **211.56 s** (`R03-G08-03.ci-mirror-a`, 2026-12-11, filter `:292`, four games) and group d **396.27 s**
+  last took **244.41 s** (`R03-G09-10.ci-local-a`, 2026-12-22, the same four-game filter `:292`; amendment P4; the
+  spec first cited 211.56 s of `R03-G08-03.ci-mirror-a`, 2026-12-11) and group d **396.27 s**
   (`R03-G16-04.ci-mirror-d`, 2026-12-26, filter `:324`). This feature adds a solver suite whose worst test alone may
   take seconds, so it **plans the group move now** (FR-R03G2302-014): the three round-three games of group c whose -02 …
   -03 gates are still ahead, `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` (about 26.8 s of bundles in the last
   mirror), move from group c to group a, the group with room (clarify Q1; a new group e rejected). Order:
-  `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 15 days old), then one
-  `ci.yml` hunk with a dated comment naming the seconds (one writer of `ci.yml`), then `ci-mirror-c` (expected near 428
-  s) and `ci-mirror-a` (expected near 211.56 + 26.8 + the new suites; both within 540 s, a warning above 432 s).
+  `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 4 days old and taken
+  under another check name), then one `ci.yml` edit in one commit with a dated comment naming the seconds (two filter
+  lines, `:292` and `:312`, which `git` shows as two hunks; amendment P5; one writer of `ci.yml`), then `ci-mirror-c`
+  (expected near 428 s) and `ci-mirror-a` (expected near 244.41 + 26.8 + the new suites; both within 540 s, a warning
+  above 432 s).
 
 ## Product meaning
 
@@ -301,6 +307,28 @@ gives a hash that is the same in every process and on every platform.
   425,745 row is bounded by arithmetic from the model, recorded as a dated amendment. Rejected: a smaller extreme
   level (it would no longer attain the two-free-source bound the default budget is chosen against).
 
+### Amendments 2026-12-26 (plan)
+
+Factual amendments found by the plan step (plan.md, research.md §Measurements); the clarification records above are
+not rewritten.
+
+- P1 (clarify Q3 fallback applies): in a scratch host debug build of the committed `AuroraGeodeCore` and the plan's
+  solver draft, the default-budget search of `r03-g23-worst` took 114.8 s (`unsolvable`, work 425,745, certificate nil;
+  70.5 s of user CPU) and 155.9 s in a second, more loaded run, far above 25 s. The worst-level test therefore runs at
+  budget 10,000 only (`undecided(work: 10000)`; 4,726 ms alone in the same loaded build, about 1.7 s scaled to the last
+  group-c mirror's load), and its 425,745 row and nil certificate (419,904 entries) are bounded by arithmetic from the
+  model. The worst suite prints `worst-work 10000`. Plan decision of 2026-12-26: fallback budget 10,000 instead of
+  100,000; reason: 29.6 s at 100,000 under load (35.3 s beside other suites), at the 30 s class line, and CI runners are
+  about 3x slower.
+- P2 (tampered witness): the reordered list that fails the puzzle replay is s0 turn 3, s0 step 5, s0 step 7, s1 step
+  4; the order with s1's step first reaches the target and verifies (scratch trial).
+- P3 (count): the 24 small levels have 17 solved results, not 21 (fixed 6, data-only 2, seeded 9); the contrast is
+  the first listed move on all 17 (model). Clarify Q6's "21" reads 17.
+- P4 (group a): the latest group-a mirror is `R03-G09-10.ci-local-a`, 244.41 s on 2026-12-22, same filter; the clarify
+  answer's 211.56 s (`R03-G08-03.ci-mirror-a`) reads 244.41 s.
+- P5 (one edit, two hunks): the group a and group c filters are 20 lines apart (`ci.yml:292`, `:312`), so the move is
+  one edit in one commit that `git` shows as two hunks; `ci-move` reads the commit with `git log -1 --stat`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a shortest, checkable witness (Priority: P1)
@@ -352,7 +380,8 @@ solvable, stranded or unsolvable on partial evidence.
    throws `AuroraGeodeSolverError` with reason code `r3-g23.solver` before any work (budget checked first).
 4. **Given** any valid level with at most two free sources, **Then** its work is at most 840,465 (§Budget versus
    levels), below the default budget 1,000,000; `r03-g23-worst` attains the enumeration half of that bound exactly
-   (425,745 nodes, `unsolvable`).
+   (425,745 nodes, `unsolvable`; by arithmetic and the model in the tests, which run it at budget 10,000 only,
+   `undecided(work: 10000)`, amendment P1).
 5. **Given** `r03-g23-wide` and budget 10,000, **Then** `undecided(work: 10000)`; no accepted budget decides it (its
    enumeration needs 397,550,497 nodes, above `maxBudget`), which R03-G23-03 must respect when it sizes levels.
 
@@ -446,13 +475,16 @@ fingerprints are already pinned.
   budget or refuse it (`r03-g23-cx-detour`, budget 3, witness 4). `r03-g23-tight` (budget 1) is the opposite boundary:
   its 1-edit witness fits and its contrast is not playable after it.
 - **A large level:** `r03-g23-wide` is never decided (`undecided` at every accepted budget); `r03-g23-worst` is the
-  largest level with two free sources and is decided at the default budget.
+  largest level with two free sources and is decided at the default budget (model; the tests run it at 10,000 only,
+  amendment P1).
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused.
 - **A tampered witness:** `verify` checks in order (board, physical judgement, `moveCount == moves.count`, the puzzle
   replay, the action count, the play) and is false at the first failing step: fx-small's witness with its last edit
   (s0 step 7) dropped stops at `2.2/3,2.1/5`, not the target; a target one edit off (`3.1/0,2.1/5`, the contrast
-  setting) fails the physical judgement (`dark:2.0`); a move not listed at its setting (s1 step 4 first, onto the
-  occupied point after s0 moved there in a reordered list) fails the puzzle replay (`tamperedWitnessesDoNotVerify`).
+  setting) fails the physical judgement (`dark:2.0`); a move not listed at its setting (the reordered list s0 turn 3,
+  s0 step 5, s0 step 7, s1 step 4: s0's step 7 targets `3.1`, which s1 still holds) fails the puzzle replay
+  (`tamperedWitnessesDoNotVerify`). Moving s1's step 4 first is no tampering: that order reaches the target and
+  verifies (amendment P2).
 
 ## Requirements *(mandatory)*
 
@@ -508,7 +540,8 @@ fingerprints are already pinned.
   uses (VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their tests) byte-identical, and MUST keep all
   27 pinned values of `AuroraGeodeCoreTests` unchanged.
 - **FR-R03G2302-014**: The feature MUST move `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` from the
-  `round03-host-tests` group c filter to group a (clarify Q1) in one `ci.yml` hunk with a dated comment
+  `round03-host-tests` group c filter to group a (clarify Q1) in one `ci.yml` edit (one commit; two filter lines,
+  shown by `git` as two hunks) with a dated comment
   naming the measured seconds, after `ci-mirror-a-before`, and MUST then show both changed groups within 540 s locally
   (`ci-mirror-c`, `ci-mirror-a`), a warning noted above 432 s.
 
@@ -574,14 +607,15 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   (budgets 0 and 100,000,001; budget 0 with a non-board start, refused for its budget; 8 non-board starts: fx-small with
   1 source, with 3 sources, aim 8, aim −1, s0 on the N facet `3.4`, s0 on the W facet `0.2`, s0 on s1's point `3.1`,
   and `r03-g23-locked` with its locked s0 turned to 4); `5.1/5,2.2/0` on `r03-g23-locked` is accepted; a solve without
-  a budget equals one with 1,000,000 on fx-small (work 2,366); `r03-g23-worst` is `unsolvable` with work 425,745 at
-  the default budget (under the clarify fallback: `undecided` with work 100,000 at budget 100,000, the 425,745 row
-  bounded by arithmetic from the model and recorded as an amendment); `r03-g23-wide` is `undecided(work: 10000)` at
+  a budget equals one with 1,000,000 on fx-small (work 2,366); `r03-g23-worst` is `undecided` with work 10,000 at
+  budget 10,000 (the clarify fallback applies, amendment P1), and its `unsolvable` row with work 425,745 at the
+  default budget is bounded by arithmetic from the model; `r03-g23-wide` is `undecided(work: 10000)` at
   10,000. **Evidence:** the solver tests (`host-core`); the `no-private-search` run-check; the model.
 - **SC-R03G2302-004**: 100% of the certificates of the 24 small levels are accepted and prove the predicted count; 6 of
   6 corrupted certificates are refused with the stated reason (User Story 3, scenario 3). `r03-g23-worst`'s
-  certificate is nil (more than 65,536 entries), asserted. **Evidence:** the shared certificate checker
-  judging with the crystal's public rules only; the model's checker.
+  certificate at the default budget is nil: its finished enumeration would keep 419,904 entries (every full vector a
+  dead end), above 65,536, asserted by arithmetic (amendment P1; the model and the plan-time scratch trial agree).
+  **Evidence:** the shared certificate checker judging with the crystal's public rules only; the model's checker.
 - **SC-R03G2302-005**: 100% of the reported contrasts carry the reason the physical crystal gives their settings; on 8
   of 8 eligible levels (fx-small, solo, locked, plain, bevels, sf-03, sf-06, sf-09) a commit after the witness and the
   contrast reports exactly that reason. **Evidence:** the play in the tests; the model.
@@ -647,10 +681,10 @@ Every witness within its budget replays through the play to `solved`; `r03-g23-c
 (`budgetExhausted`) and `r03-g23-cx-flag`'s commit ends `impossible`. On every fixture with witness + 1 ≤ budget that
 is not flagged the play's commit after the contrast reports the contrast's reason. All three flagged R03-G23-01
 fixtures are proven honest (count 0). Every small level but `r03-g23-cx-boxed` has all its settings reachable from its
-start (cx-boxed: 8 of 48). On all 21 solved model levels the contrast is the first listed move (a turn of the first free
-source to aim 0, or to aim 1 when it already holds 0). Validator explored counts within the level budget (model):
-solo 152, locked 123, bevels 135, tight 13, sf-07 66, sf-10 51, sf-11 67. Data-only fingerprints (model): cx-boxed
-`4d617598e72e60ce1fa782bf628c23284e0e3588f575c9827497037109cdf853`, cx-detour
+start (cx-boxed: 8 of 48). On all 17 solved model levels the contrast is the first listed move (a turn of the first free
+source to aim 0, or to aim 1 when it already holds 0; amendment P3: 17, not 21). Validator explored counts within the
+level budget (model): solo 152, locked 123, bevels 135, tight 13, sf-07 66, sf-10 51, sf-11 67. Data-only
+fingerprints (model): cx-boxed `4d617598e72e60ce1fa782bf628c23284e0e3588f575c9827497037109cdf853`, cx-detour
 `f82980bbb180276c75e962a8d40614b34a20670db251cef88d93a57de4b3dbb9`, cx-flag
 `6ee0d60d377010c850bd24a8cd0cd39124a49cb72e84ecf60df942de32b8d88f` (flag true), worst
 `3f91b0995bcec19be557adb6730486305133064715f1ae52ca677db96ca5b6e7`. `r03-g23-worst`: crystal 10 × 10, no cuts (81
@@ -754,14 +788,14 @@ actions give `0dfb5c23b4f199b93f788f62fbf720e66ca583464dd20a9d24e76fcddfbbf839`)
 |---|---|---|---|
 | 1 | a refusal of the shared enumeration other than its budget (`domain`, `variables`, `keepLimit`) | domain sizes are 8 and n ≥ 7, at most 8 ≤ 64 variables, keep limit 65,536 ≥ 0 | `sharedStepsNeverRefuseBeyondTheBudget` (every test level: nothing but `.budget` reaches the error mapping) |
 | 2 | a refusal of the shared breadth-first step (`ShortestPathError.budget`) | it is called only with a rest ≥ 1 (clarify Q4) | the same test: the walk is never called with a rest below 1 (fx-small at budget 793 is `undecided(work: 793)` without a walk) |
-| 3 | a found target that `physicalJudge` does not solve | the walk's goal is `AuroraGeodePuzzle.isSolved`, which is `physicalJudge == solved`; if it failed, the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically` (all 21 solved model levels) |
+| 3 | a found target that `physicalJudge` does not solve | the walk's goal is `AuroraGeodePuzzle.isSolved`, which is `physicalJudge == solved`; if it failed, the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically` (all 17 solved model levels; amendment P3) |
 | 4 | `trivial` from a level's own start | the loader refuses a solving start (`startSolved`, `AuroraGeodeLevel.swift:254 … 256`) | `levelStartsAreNeverTrivial` (every test level) |
 | 5 | a contrast reason `solved` or `impossible` | `PuzzleContrast` takes only non-nil reasons and the reason is `physicalJudge`, which never says `impossible` | `contrastCommitGivesTheContrastReason` over every contrast |
 | 6 | a witness edit of a locked source, or one the puzzle does not list | locked sources have no moves (`moves`, `:217`); the walk applies only listed moves | `witnessesNeverEditALockedSourceAndReplay` |
 | 7 | `sourceID` nil in `actions(for:in:)` | every move names a free source 0 … n − 1 | `everyWitnessListsItsActionsAndVerifies` (n + 1 actions per witness) |
 | 8 | the no-violation branch of `violations` for a prefix longer than the variables or with a value outside its domain (`:565 … 566`) | `ProductSearch` builds only prefixes of at most 8 entries inside their domains | `certificateEntriesStayInsideTheDomains` (every entry of every kept certificate) |
 | 9 | constraint 1 on a proper prefix | the committed form sets flag 1 only on a full prefix (`:588 … 595`) | the same test: every proper-prefix dead end carries constraint 0 or 2 |
-| 10 | `undecided` at the default budget for a valid level with at most two free sources | work ≤ 840,465 < 1,000,000 (§Budget versus levels) | `defaultBudgetDecidesTwoFreeSources` (the bound from public constants; `r03-g23-worst` attains its enumeration half) |
+| 10 | `undecided` at the default budget for a valid level with at most two free sources | work ≤ 840,465 < 1,000,000 (§Budget versus levels) | `defaultBudgetDecidesTwoFreeSources` (the bound from public constants; `r03-g23-worst` attains its enumeration half by arithmetic, amendment P1) |
 | 11 | a `stranded` result whose reachable count reaches the rest of the budget | `exhausted` is returned only after the queue empties within the budget; a walk stopped by the budget is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 and 89) |
 
 - **UI behaviour:** none in this feature. Hints (R03-G23-07) will use the witness and the contrast; the tutorial's
@@ -844,7 +878,7 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update` (before any edit) | `public declarations: 110; undocumented: 0` |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 |
 | `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests` | runs 1 and 2 print the RECORD digest and exit 0; the pin only if both agree; run 3 passes with it |
-| `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'` | the eight `PROBE` lines of FR-R03G2302-010 (`worst-ms` and `worst-work` from the worst suite, so the extreme search runs once per pass) |
+| `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'` | the eight `PROBE` lines of FR-R03G2302-010 (`worst-ms` and `worst-work` from the worst suite, so the extreme search runs once per pass; `worst-work 10000` under the fallback, amendment P1) |
 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift` | exit 0 and the file listed (no RECORD left) |
 | `g2301-unchanged` | `git diff --exit-code --stat b6cd31861 --` the four R03-G23-01 sources (`AuroraGeodeLevel.swift`, `AuroraGeodeCrystal.swift`, `AuroraGeodePlay.swift`, `AuroraGeodePuzzle.swift`) and six test files (`AuroraGeodeCounterexampleTests.swift`, `AuroraGeodeCrystalTests.swift`, `AuroraGeodeLevelTests.swift`, `AuroraGeodePlayTests.swift`, `AuroraGeodePuzzleTests.swift`, `AuroraGeodeTestFixtures.swift`), each as one path | byte-identical |
 | `no-private-search` | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift` | exit 0 and both files listed (no own breadth-first or odometer loop; FR-R03G2302-001, 003) |
@@ -858,7 +892,7 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0; the round-three solver-gate standard (§Lessons), alone |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0; alone |
 | `ci-mirror-a-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group a's committed filter as one argument (`ci.yml:292`), before the move | within 540 s; its seconds go into the move's dated comment |
-| `ci-move` | `git diff --stat <the commit before the move> -- .github/workflows/ci.yml` | one hunk in `ci.yml` only: the three names leave group c's filter (`:312`) and join group a's (`:292`), with a dated comment |
+| `ci-move` | `git log -1 --stat --format=%h -- .github/workflows/ci.yml` (run right after the commit that moves the games; amendment P5) | that commit, `ci.yml` only: the three names leave group c's filter (`:312`) and join group a's (`:292`), with a dated comment (two hunks) |
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter as one argument, read from `ci.yml` at run time (10 names after the move) | within 540 s; a warning above 432 s |
 | `ci-mirror-a` | the same with group a's committed filter after the move (7 names) | within 540 s; a warning above 432 s |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
@@ -883,8 +917,9 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
   boundaries, refusals, certificates and tampering, contrasts, counterexamples, validator agreement, the two-free-source
   bound and the cannot-fire table (the data-only levels and the 12 seeded levels as literals).
 - `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverWorstTests.swift`: the extreme level
-  `r03-g23-worst` alone in its own suite (one search at the default budget, its printed duration; the fallback of open
-  point 3), so it runs in parallel with the other suites of the bundle.
+  `r03-g23-worst` alone in its own suite (one search at the fallback budget 10,000, its printed duration, and the
+  arithmetic of the default-budget row; clarify Q3 fallback, amendment P1), so it runs in parallel with the other
+  suites of the bundle.
 - `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift`: the 24-action list, its pinned
   digest with the non-failing RECORD helper, the variant, empty and witness digests, witness actions and verification.
 - `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift`: the non-failing probe suite
