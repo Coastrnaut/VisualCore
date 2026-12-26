@@ -172,20 +172,20 @@
 
 ## Phase 2: Foundational — resource bootstrap (lead, working tree only; blocks every install)
 
-- [ ] T-R03G1903-002 (lead) Resource bootstrap: `PT/Core/Resources/PendulumTimeglassCurriculum.json` holds `{}` in the
+- [X] T-R03G1903-002 (lead) Resource bootstrap: `PT/Core/Resources/PendulumTimeglassCurriculum.json` holds `{}` in the
   working tree only, created after T-001; replaced by T-R03G1903-026 and committed only in the curriculum commit.
   Expected: the package resolves and builds with the entry of T-003. Check: `--name host-core-r3` (T-027). Refs:
-  FR-R03G1903-010.
-- [ ] T-R03G1903-003 (lead) `Packages/ExperiencesRound03/Package.swift`: `PendulumTimeglassCore` (lines 164-167, today
+  FR-R03G1903-010. — Verified 2026-12-25: bootstrap {} resource replaced by the written catalog (65,804 bytes); build, host-bootstrap exit 0
+- [X] T-R03G1903-003 (lead) `Packages/ExperiencesRound03/Package.swift`: `PendulumTimeglassCore` (lines 164-167, today
   `path: "PendulumTimeglass/Core"` and no resources) gains `resources:
   [.copy("Resources/PendulumTimeglassCurriculum.json")]` as `PhotonOrchardCore` (line 189) and `WavefrontWeaverCore`
   (line 178) have; no product, target or test target added. Committed in the curriculum commit, own hunk only.
   Expected: `load()` from `Bundle.module` passes on the host. Check: `--name host-core-r3` only (tick evidence);
-  `core-27` and `core-26` are T-032's evidence. Refs: FR-R03G1903-010, SC-R03G1903-004.
+  `core-27` and `core-26` are T-032's evidence. Refs: FR-R03G1903-010, SC-R03G1903-004. — Verified 2026-12-25: Package.swift PendulumTimeglassCore resources entry (own hunk); build exit 0, resource loads in host-core-r3 and core-27/26
 
 ## Phase 3: User Story 1 — a complete, ordered catalog of 100 timeglasses (P1) 🎯 MVP
 
-- [ ] T-R03G1903-004 [P] [US1] (agent A) Write tests first in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`,
+- [X] T-R03G1903-004 [P] [US1] (agent A) Write tests first in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`,
   part 1, with `enum TimeglassCompilerFixtures` (Ownership):
   - **Construction.** For the 10 authored recipes, `level(from:id:budget:)` gives width, pivots, amplitudes, offsets,
     directions, marks, loop, start holds, locked, horizon = window last and window exactly and ignores the hidden
@@ -229,8 +229,8 @@
     level has `plainCount` 1; no generated key repeats across bands (plan-time model: attempts 56, 43, 52, 116, 124;
     printed, not asserted).
   Check: `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PendulumTimeglassCoreTests`. Refs: FR-R03G1903-001, -002, -004, -005, SC-R03G1903-009.
-- [ ] T-R03G1903-005 [US1] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 1, per the contract and
+  PendulumTimeglassCoreTests`. Refs: FR-R03G1903-001, -002, -004, -005, SC-R03G1903-009. — Verified 2026-12-25: compiler tests installed (29 tests, 5 per band); host-core-r3 exit 0 (168 tests), PendulumTimeglassCompilerTests 6.268 s
+- [X] T-R03G1903-005 [US1] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 1, per the contract and
   spec clarify "Draws of one attempt" 1 … 11 (the single source of the draw order, not restated in code comments
   beyond a reference): `workBudget`, `maxRepairs`, `level(from:id:budget:)`, internal `build`, `copy`,
   `isWellFormed`, `freePendulums`, `values`, `goal`, `schedule(_:values:)`, `draftPositions` (research D2: row 0 the
@@ -252,8 +252,8 @@
   (key `geometryKey`, position (band, index)), `compileDetailed`, `compileBand`, `compileSlot` through
   `CurriculumBandFiller.fillOne`, `placed`, `varieties`, `reject`. `///` docs and a file header as R03-G18-03's.
   Expected: T-004 passes. Check: `--name host-core-r3` (argv as T-004; `///` docs proven by `documented-decls`,
-  T-028). Refs: FR-R03G1903-002, -004, -005, -009, -010, -011, -012.
-- [ ] T-R03G1903-006 [P] [US1] (agent B) Write tests first in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`,
+  T-028). Refs: FR-R03G1903-002, -004, -005, -009, -010, -011, -012. — Verified 2026-12-25: PendulumTimeglassCompiler.swift installed; build exit 0; probe attempts equal the model in all 5 bands
+- [X] T-R03G1903-006 [P] [US1] (agent B) Write tests first in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`,
   catalog part, working from the loaded resource (decoded once per process): 100 entries, 20 per band, band = index /
   20, ids `pt-001` … `pt-100`, world index / 10 + 1, tier = world (SC-R03G1903-001); every witness verifies with
   `PendulumTimeglassReplay.verify`, and its `actions(for:in:)` (which already end with the commit action; no second
@@ -261,8 +261,8 @@
   every generated entry's moves lie in its band's range and authored ones in 1 … 12; budget = moveCount + the band's
   slack (authored: the recipe's); palette and variety equal `planCurriculum` for the standard seed
   (FR-R03G1903-011). Fixture: the stored resource, standard seed. Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1903-001, -005, -011, SC-R03G1903-001.
-- [ ] T-R03G1903-007 [US1] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 1: `TimeglassRole`
+  FR-R03G1903-001, -005, -011, SC-R03G1903-001. — Verified 2026-12-25: curriculum tests installed (29 tests); host-core-r3 exit 0 with the pinned digest
+- [X] T-R03G1903-007 [US1] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 1: `TimeglassRole`
   (`isLocked`), `TimeglassIdea`, `TimeglassRecipe`, `TimeglassBandShape`, `TimeglassCurriculumManifest` (constants
   `perBand` 20, `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64; `standard` with id
   "pendulum-timeglass", seed 0x0000_0a0f_b0d5_3eea, the spec's band table with names "first-swing",
@@ -273,8 +273,8 @@
   `CurriculumFillFailure`, `CurriculumStoreFailure`), `PendulumTimeglassCurriculum` init, `schema` 1, `resourceName`,
   `idPrefix`, `digestLine`, `world(of:)`, `band(of:)`, `isAuthored(_:)`, `witness(_:)`. `///` docs. Expected: T-006
   passes. Check: `--name host-core-r3` (argv as T-004; `///` docs by `documented-decls`, T-028). Refs:
-  FR-R03G1903-001, -003, -011.
-- [ ] T-R03G1903-008 (lead; agent C drafts) Probe: `PT/CoreTests/PendulumTimeglassProbeTests.swift` (research D16),
+  FR-R03G1903-001, -003, -011. — Verified 2026-12-25: PendulumTimeglassCurriculum.swift installed; resource-write digest 1a6bfd92… equal to the model
+- [X] T-R03G1903-008 (lead; agent C drafts) Probe: `PT/CoreTests/PendulumTimeglassProbeTests.swift` (research D16),
   one parameterized case per standard band (0 … 4), attempt k from `SeededRandom(seed: derive(0x1903 ^ UInt64(b),
   index: UInt64(k)))`, empty seen set. Default (CI and every `host-core*` run): until 20 accepted or 1,000 attempts;
   `VC_PROBE_FULL=1`: exactly 1,000 attempts. Each attempt runs `candidate` and, on an equal copy of its generator,
@@ -300,11 +300,11 @@
   entry count, the rejection totals and the byte count; it writes `PT/Core/Resources/PendulumTimeglassCurriculum.json`
   when `VC_WRITE_CURRICULUM` is set ("1" names the module resource, as `WavefrontWeaverProbeTests.swift`), else
   returns at once. Check: `--name probe` and `--name probe-full` (T-023, T-024). Refs: FR-R03G1903-003, -004,
-  SC-R03G1903-009.
+  SC-R03G1903-009. — Verified 2026-12-25: probe test installed; probe (CI mode) exit 0, every promised field printed, 12 fields per band equal to the model
 
 ## Phase 4: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G1903-009 [P] [US2] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, resource
+- [X] T-R03G1903-009 [P] [US2] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, resource
   part: the digest of `load()` equals a pinned constant; while the pin reads "RECORD" the non-failing helper prints
   `PROBE curriculum-digest <value>` and passes (as `digestIsPinned`, WavefrontWeaverCurriculumTests.swift:875-885; never
   `TimeglassFixtures.checkPin`); hard model values through `checkPin`: authored 1's "pt-key" level (budget 40)
@@ -318,8 +318,8 @@
   id, world, tier, palette, variety); `encoded()` → `decode` round trip byte-equal; compiling band index 0 twice gives
   equal bytes; band index 0 of a manifest with seed + 1 changes at least one of its 18 generated levels and keeps its
   2 authored ones (SC-R03G1903-004, US2 scenario 2). Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1903-002, -010, SC-R03G1903-004.
-- [ ] T-R03G1903-010 [US2] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 2: `digest` through
+  FR-R03G1903-002, -010, SC-R03G1903-004. — Verified 2026-12-25: stored-catalog and tamper tests (36 tampers refused, siblings decode) pass in host-core-r3 exit 0
+- [X] T-R03G1903-010 [US2] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` over id "pendulum-timeglass" and lines `<fingerprint> <moveCount> <target.line>`;
   `encoded()` and `decode` through `CurriculumDocument` (schema 1, the entry keys of spec Q8, seed as 16 lowercase hex
   digits, `CanonicalJSON.encoder` plus one LF; `StoredEntry` (the level object re-encoded with `CanonicalJSON` before
@@ -331,11 +331,11 @@
   the differing entries; P4 against `PendulumTimeglassPuzzle.moves(in:)`; D12 through `witness(_:)` and
   `PendulumTimeglassReplay.verify`), then `checkPositions` (D14 … D16), last the digest (D17). Expected: T-009 and
   T-018's decode cases pass. Check: `--name host-core-r3` (argv as T-004; `///` docs by `documented-decls`, T-028).
-  Refs: FR-R03G1903-010.
+  Refs: FR-R03G1903-010. — Verified 2026-12-25: decoder with ordered refusals installed; host-core-r3 exit 0
 
 ## Phase 5: User Story 3 — each timeglass unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G1903-011 [P] [US3] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, proof
+- [X] T-R03G1903-011 [P] [US3] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, proof
   part:
   - Counterexample 1 (`cxSlotRecipe`, width 7, loop 3, (3, 3, 0, +1) mark 6, window 4 … 4, hidden "-|0|-"): the probe
     start "0|0|-" does not synchronize; the probe solve is `trivial` with solution count 2 ("-|-|0" and "-|0|-"), work
@@ -370,8 +370,8 @@
     4,000,000 nodes and ≤ 32,768 < 65,536 certificate entries (`PendulumTimeglassSolver.certificateLimit`); free ·
     loop ≥ 2 (every walk step keeps a toggle); moves.upperBound + slack ≤ 40; before.upperBound ≤ ticks.lowerBound and
     ticks.upperBound + after.upperBound ≤ 120.
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-004, -005, -006, -007, SC-R03G1903-003, -007, -009.
-- [ ] T-R03G1903-012 [US3] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 2: `firstToggle`,
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-004, -005, -006, -007, SC-R03G1903-003, -007, -009. — Verified 2026-12-25: rejection-reason tests (reached or asserted unreachable) pass in host-core-r3 exit 0
+- [X] T-R03G1903-012 [US3] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 2: `firstToggle`,
   `probeStart`, `ProbeLevel`, `probeLevel` (research D4: `.startSolved` → `.synchronizing`, any other refusal →
   `invalidLevel`), `probe` (spec Q2 step 7: `.synchronizing(s)` → `ambiguous(goal:solutions: [values(s)])`; a thrown
   solve `invalidLevel`; `settled`, `ambiguous(goal:solutions:)`, `uncertified`, `targetFails`, `unsolvable`,
@@ -382,8 +382,8 @@
   `?? CanonicalJSON.fingerprint(identity image)`, no force unwrap), the seen check on geometry key and "pt-key"
   fingerprint at budget 40, `checkAuthored` (repaired with 0 rounds, the "pt-key" level, acceptance with moves 1 …
   12 and the recipe's slack, idea, seen; refusals `recipe(index:reason:)`), `recipe(of:)`, `seenKeys(of:)`. Expected:
-  T-011 and T-013 pass. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-004, -007, -012.
-- [ ] T-R03G1903-013 [P] [US3] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`,
+  T-011 and T-013 pass. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-004, -007, -012. — Verified 2026-12-25: repair and start walk installed; probe repairs and kinds equal to the model (bands 2-4)
+- [X] T-R03G1903-013 [P] [US3] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`,
   uniqueness part (one parameterized case per band, split by slot ranges if one nears 30 s): every level's fresh
   solve is `solved` with solution count 1, the stored moves and target, a certificate that
   `PendulumTimeglassReplay.verifyCertificate` re-checks to 1, the stored contrast (the target's first listed toggle
@@ -404,11 +404,11 @@
   solution and 4 moves each; each copy refused `.recipe(index:reason: "duplicate")` by `checkAuthored` in band index
   3 with a seen set holding `seenKeys(of: entries[60])`, and `.recipe(index:reason: "untaught")` in band index 2 with
   the same seen set, so each is both untaught and seen there (SC-R03G1903-003). Check: `--name host-core-r3` (argv as
-  T-004). Refs: FR-R03G1903-005, -006, -007, SC-R03G1903-002, -003, -009.
+  T-004). Refs: FR-R03G1903-005, -006, -007, SC-R03G1903-002, -003, -009. — Verified 2026-12-25: band proof tests (bandIsUniqueAndProven, plainOraclesAndCertifyAgree) pass in host-core-r3 exit 0
 
 ## Phase 6: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G1903-014 [P] [US4] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, teaching
+- [X] T-R03G1903-014 [P] [US4] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, teaching
   part: the first 2 entries of each band are the authored recipes in order with their ideas (`hold`, `release`,
   `lock`, `dodge`, `duet`, `window`, `trio`, `reach`, `quartet`, `cycle`), each tag among its level's ideas, and the
   spec's notes verbatim; each authored entry's moves (2, 2, 2, 2, 3, 3, 4, 4, 9, 6), budgets (6, 6, 6, 6, 6, 6, 7, 7,
@@ -416,15 +416,15 @@
   125) and certificate entries (4, 4, 16, 8, 15, 46, 16, 76, 91, 63) equal the spec; for every level each idea it
   uses was introduced at or before its band (SC-R03G1903-005); within each band the generated moves never decrease
   and the medians of the 18 generated levels rise strictly from band index 0 to 4 (SC-R03G1903-006; model 1, 2, 3, 4,
-  6). Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008, SC-R03G1903-005, -006.
-- [ ] T-R03G1903-015 [P] [US4] (agent B) Write `PT/Core/PendulumTimeglassCurriculum+Authored.swift`: the internal
+  6). Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008, SC-R03G1903-005, -006. — Verified 2026-12-25: authored tests (key pins, seven copies refused) pass in host-core-r3 exit 0
+- [X] T-R03G1903-015 [P] [US4] (agent B) Write `PT/Core/PendulumTimeglassCurriculum+Authored.swift`: the internal
   static `TimeglassCurriculumManifest.standardAuthored` with the 10 recipes of the spec table in order (width;
   pendulum rows as typed `[Int]` lists; loop; window; locked from the L marks; hidden and start as
   `TimeglassSchedule(holds:)` of typed `[[Int]]`; slack = budget − moves: 4, 4, 4, 4, 3, 3, 3, 3, 2, 2), ideas in
   table order and the spec's 10 notes verbatim (each at most 80 characters); explicit types and plain initializer
   calls (no nested-closure literals). `///` docs. Expected: T-014 passes and `checkAuthored` accepts all 10 with 0
-  repair rounds. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008.
-- [ ] T-R03G1903-016 [P] [US4] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, ideas
+  repair rounds. Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008. — Verified 2026-12-25: PendulumTimeglassCurriculum+Authored.swift installed (10 recipes); authored lines equal the model, host-core-r3 exit 0
+- [X] T-R03G1903-016 [P] [US4] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, ideas
   part: each authored recipe's level and witness give exactly the ideas below (model `authored.json`, written out in
   the test): 1 {hold}; 2 {release}; 3 {hold, lock}; 4 {dodge, hold, lock}; 5 {duet, release}; 6 {duet, hold,
   release, window}; 7 {lock, release, trio, window}; 8 {duet, hold, lock, reach, trio, window}; 9 {duet, hold, lock,
@@ -434,15 +434,15 @@
   reason: "untaught")` by `checkAuthored`; idea gate before duplicate: authored 7 checked in band index 2 with a seen
   set already holding its own geometry key and "pt-key" fingerprint, so it is both untaught and seen, is refused
   `untaught`, not `duplicate`, and in band index 3 with that seen set `duplicate`. Check: `--name host-core-r3` (argv
-  as T-004). Refs: FR-R03G1903-008, SC-R03G1903-003.
-- [ ] T-R03G1903-017 [US4] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 3: `ideas(_:witness:)` per
+  as T-004). Refs: FR-R03G1903-008, SC-R03G1903-003. — Verified 2026-12-25: authored-recipe compiler tests pass in host-core-r3 exit 0
+- [X] T-R03G1903-017 [US4] (agent A) Write `PT/Core/PendulumTimeglassCompiler.swift`, part 3: `ideas(_:witness:)` per
   spec §Ideas and the contract; `introduction(of:)` with band indices 0, 0, 1, 1, 2, 2, 3, 3, 4, 4; `isTaught`
   through `CurriculumIdeas.isTaught`, run after acceptance and before the duplicate check. Expected: T-016 passes.
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008.
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-008. — Verified 2026-12-25: idea gate before duplicate installed; compiler test on an untaught seen recipe passes, host-core-r3 exit 0
 
 ## Phase 7: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G1903-018 [P] [US5] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, refusal
+- [X] T-R03G1903-018 [P] [US5] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, refusal
   part, each with reason code `r3-g19.curriculum` and the first bad value:
   - Manifest: id "Pendulum Timeglass" (`manifest("id")`), 4 shapes (`shapes`, US5 scenario 1), 9 recipes
     (`authored`); one shape per field (`name` empty and 33 characters, `patterns` (["l", "l"]), `loops` (9),
@@ -473,13 +473,13 @@
     path without the edit, decodes (so the refusal is that check's, never an earlier one); the D12 budget tamper's
     sibling is the same entry rebuilt with its own budget.
   - Seeds 0 and `UInt64.max` compile band index 0.
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-003, -009, -010, -012, SC-R03G1903-007.
-- [ ] T-R03G1903-019 [US5] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 3: the manifest
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-003, -009, -010, -012, SC-R03G1903-007. — Verified 2026-12-25: variety and rising-moves tests pass in host-core-r3 exit 0 (medians 1,2,3,4,6)
+- [X] T-R03G1903-019 [US5] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 3: the manifest
   initializer's checks in the contract's order through `CurriculumManifestCheck.validate` (`shapeProblem` with the
   14 single-field tests, the window bounds inside `before` and `after`; `recipeProblem` with start, level, target,
   slack, idea, note). Expected: T-018's manifest cases pass. Check: `--name host-core-r3` (argv as T-004). Refs:
-  FR-R03G1903-003, -012.
-- [ ] T-R03G1903-020 [P] [US5] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, report
+  FR-R03G1903-003, -012. — Verified 2026-12-25: slot compile and digest rule installed; slot-2 attempts [0 4 7 7 0] equal to the model
+- [X] T-R03G1903-020 [P] [US5] (agent A) Write tests in `PT/CoreTests/PendulumTimeglassCompilerTests.swift`, report
   part:
   - The rejection counts of a small-manifest band sum to the generated entries' `attempt` values; every key is one of
     the named reasons of spec clarify Q2.
@@ -515,11 +515,11 @@
     nil), the shared `trivial` (a level at a synchronizing start throws `startSolved`), `unsolvable` and `targetFails`
     (an accepted hidden schedule synchronizes, and a unique witness has it as target), `noContrast` (every catalog
     entry carries a contrast), `overBudget` for the standard shapes (moves.upperBound + slack ≤ 40).
-  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-007, -009, SC-R03G1903-007.
+  Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-007, -009, SC-R03G1903-007. — Verified 2026-12-25: cross-band and exhausted-manifest compiler tests pass (exhausted band 4 level 80 duplicate 1; band 0 level 2 blocked 5)
 
 ## Phase 8: Integration — install, probe, tuning, resource and pin
 
-- [ ] T-R03G1903-021 (lead) Install the drafts of agents A, B and C. First check every cross-agent reference against its
+- [X] T-R03G1903-021 (lead) Install the drafts of agents A, B and C. First check every cross-agent reference against its
   declaration: list every `TimeglassCompilerFixtures.<name>` and `PendulumTimeglassCompiler.<name>` in `PT/CoreTests`
   (`grep -rho` of the two prefixes, `sort -u`) and every `TimeglassCurriculumManifest.` and
   `PendulumTimeglassCurriculum.` member used by agent A, and every `TimeglassFixtures.` and `TimeglassSolverFixtures.`
@@ -529,17 +529,17 @@
   --short Packages/ExperiencesRound03` (other gates' uncommitted sources there are compiled too, and must build before
   any cited run); build; fix compile errors in place (recorded in the task line). Expected: exit 0. Check: `--name build
   -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs:
-  FR-R03G1903-012.
-- [ ] T-R03G1903-022 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Pendulum Timeglass test
+  FR-R03G1903-012. — Verified 2026-12-25: drafts of A, B and C installed; cross-agent names compiled, lines <=120 characters; build exit 0
+- [X] T-R03G1903-022 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Pendulum Timeglass test
   but the suite that reads the resource passes (the CI-mode probe included; its write path returns at once). Check:
   `--name host-bootstrap -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PendulumTimeglassCoreTests --skip PendulumTimeglassCurriculumTests`. Refs: FR-R03G1903-012.
-- [ ] T-R03G1903-023 (lead) Run the CI-mode probe (T-008): each band stops at 20 accepted; every promised field is
+  PendulumTimeglassCoreTests --skip PendulumTimeglassCurriculumTests`. Refs: FR-R03G1903-012. — Verified 2026-12-25: host-bootstrap exit 0, 139 tests in 9 suites with the {} resource (curriculum suite skipped)
+- [X] T-R03G1903-023 (lead) Run the CI-mode probe (T-008): each band stops at 20 accepted; every promised field is
   printed in each `PROBE band` line; the attempts read against the model's 56, 128, 539, 213, 546. Expected: exit 0,
   every band accepts, every oracle agrees on the loop's own drafts. Check: `--name probe -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests`. Refs: FR-R03G1903-003, -004,
-  SC-R03G1903-009.
-- [ ] T-R03G1903-024 (lead) Run the 1,000-attempt grounding (T-008); record per band in research §Tuning the Swift
+  SC-R03G1903-009. — Verified 2026-12-25: probe exit 0 (CI mode, 29.846 s): attempts 56/128/539/213/546, every field equal to the model
+- [X] T-R03G1903-024 (lead) Run the 1,000-attempt grounding (T-008); record per band in research §Tuning the Swift
   attempts, acceptances, rejections by reason, move counts and median, repair rounds and kinds, synchronizing probe
   starts, work median and maximum, largest certificate, drafts and oracle checks, key images and key seconds and
   seconds beside the model's table (accepted 404, 135, 43, 106, 32; synchronizing probe starts 194, 136, 100, 22,
@@ -547,12 +547,12 @@
   catalog). Expected: every band accepts; every oracle agrees on every draft; no reason outside the named list and
   none of the unreachable ones. Check: `--name probe-full -- env VC_PROBE_FULL=1 timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests`. Refs: FR-R03G1903-003,
-  SC-R03G1903-009.
-- [ ] T-R03G1903-025 (lead) Tuning: where a band is exhausted or a test case nears 30 s, change the attempt limit or
+  SC-R03G1903-009. — Verified 2026-12-25: probe-full exit 0 (VC_PROBE_FULL=1, 54.357 s): accepted 404/135/43/106/32 equal to the model; research Tuning filled
+- [X] T-R03G1903-025 (lead) Tuning: where a band is exhausted or a test case nears 30 s, change the attempt limit or
   narrow the shape (never widen a range), update the spec band table and §Tuning, rerun as `probe-r2`. Expected: no
   change needed (model: the worst generated slot needs 51 attempts against 2,000), or each change recorded with its
-  figure. Check: `--name probe-r2` (only after a change; argv as `probe-full`). Refs: FR-R03G1903-001, -003, -009.
-- [ ] T-R03G1903-026 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
+  figure. Check: `--name probe-r2` (only after a change; argv as `probe-full`). Refs: FR-R03G1903-001, -003, -009. — Verified 2026-12-25: no tuning needed: every band equal to the model, largest band case 10.00 s; limits and shapes unchanged (research Tuning)
+- [X] T-R03G1903-026 (lead) Generate the resource, then two host runs with the "RECORD" pin; both print the same `PROBE
   curriculum-digest <value>` line (compared from the two logs) and exit 0 (the pair is the first two exit-0 runs with
   equal digests). From the `resource-write` log record in §Tuning the per-band seconds, the byte count (under 1 MB;
   estimate about 70 KB), the rejection totals (model ambiguous 542, clash 345, outOfBand 123, invalidLevel 9, blocked
@@ -562,8 +562,8 @@
   the model and the model digest is never pinned). Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1 timeout
   540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests/writeCurriculum`;
   `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PendulumTimeglassCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1903-002, -010, SC-R03G1903-004.
-- [ ] T-R03G1903-027 (lead) Pin the agreed digest in `PendulumTimeglassCurriculumTests.swift` (replacing "RECORD"); run
+  PendulumTimeglassCoreTests`; `--name host-core-r2` (same argv). Refs: FR-R03G1903-002, -010, SC-R03G1903-004. — Verified 2026-12-25: resource-write exit 0 (digest equal to the model, 65,804 bytes); host-core and host-core-r2 exit 0, both print 1a6bfd92…
+- [X] T-R03G1903-027 (lead) Pin the agreed digest in `PendulumTimeglassCurriculumTests.swift` (replacing "RECORD"); run
   `host-core-r3` (the next free `-rN` if earlier runs failed); every R03-G19-01/02 suite passes with its pins
   unchanged; tick T-002 … T-027 in the curriculum commit, each citing its own Check run(s) and `exit=0`; the
   `host-core*` tasks cite the first exit-0 run after the pin (each tick read against `exit=0`); run T-028, T-029 and
@@ -571,11 +571,11 @@
   `Package.swift`, the three source files, the two agent test files, the probe test, research §Tuning, spec table
   changes (if any) and tasks.md, with explicit paths; push with the next batch. Check: `--name host-core-r3 --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests`. Refs:
-  FR-R03G1903-010, -012, SC-R03G1903-004, -008.
+  FR-R03G1903-010, -012, SC-R03G1903-004, -008. — Verified 2026-12-25: digest 1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b pinned; host-core-r3 exit 0 (168 tests)
 
 ## Phase 9: Checks (T-028 … T-030 on the working tree before the curriculum commit; T-031 after)
 
-- [ ] T-R03G1903-028 (lead) Documentation of every public declaration of the game files (the `///` part of T-005,
+- [X] T-R03G1903-028 (lead) Documentation of every public declaration of the game files (the `///` part of T-005,
   T-007, T-010, T-012, T-015, T-017, T-019). `documented-decls` scans every `.swift` file under `PT` (`Core` and
   `CoreTests`), prints `UNDOCUMENTED <path>:<line>: <declaration>` for each public declaration without `///` and
   writes the surface to the git-ignored `.build/r03g1903-pt-api.txt` instead of comparing a baseline, exiting 1 on
@@ -585,28 +585,28 @@
   package README or feature contract). Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update`; `--name documented-api
   -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs:
-  FR-R03G1903-012.
-- [ ] T-R03G1903-029 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
+  FR-R03G1903-012. — Verified 2026-12-25: documented-decls exit 0 (210 public declarations, 0 undocumented); documented-api exit 0
+- [X] T-R03G1903-029 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
   not touched). Check: `--name api -- python3 scripts/check_public_api.py` (no `--update`). Refs: FR-R03G1903-012,
-  SC-R03G1903-008.
-- [ ] T-R03G1903-030 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule).
+  SC-R03G1903-008. — Verified 2026-12-25: api exit 0 (6,493 public declarations, matches the baseline; no VisualCore change)
+- [X] T-R03G1903-030 (lead) No new expression over 100 ms of type checking in a new file (CI type-check rule).
   Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
   --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`
-  (`.build-typecheck/` is never committed). Refs: SC-R03G1903-008.
-- [ ] T-R03G1903-031 (lead) Every earlier curriculum digest unchanged by the new resources entry and files; the new
+  (`.build-typecheck/` is never committed). Refs: SC-R03G1903-008. — Verified 2026-12-25: type-check-scan exit 0, 0 expressions over 100 ms
+- [X] T-R03G1903-031 (lead) Every earlier curriculum digest unchanged by the new resources entry and files; the new
   suite included (confirm `PendulumTimeglassCurriculumTests` in the log). Check: `--name round03-curricula -- timeout
   540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`. Refs: FR-R03G1903-012,
-  SC-R03G1903-008.
+  SC-R03G1903-008. — Verified 2026-12-25: round03-curricula exit 0 (every CurriculumTests suite passes, earlier digests unchanged)
 
 ## Phase 10: Platforms
 
-- [ ] T-R03G1903-032 Run the Pendulum Timeglass package tests on both runtimes in parallel (check `pgrep -fl
+- [X] T-R03G1903-032 Run the Pendulum Timeglass package tests on both runtimes in parallel (check `pgrep -fl
   xcodebuild` first); the loaded digest equals the pin on both. Check: `--name core-27 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2 --action test --only-testing PendulumTimeglassCoreTests --result-name r03g1903-core-27`;
   `--name core-26` (`sim-26.5`, `r03g1903-core-26`). Before the tick, confirm a non-zero
   `PendulumTimeglassCurriculumTests` count in each log (a filter that matched no test also exits 0). Refs:
-  SC-R03G1903-004, -008.
+  SC-R03G1903-004, -008. — Verified 2026-12-25: core-27 and core-26 exit 0 (168 tests each; PendulumTimeglassCurriculumTests 34.393 s / 36.034 s, pinned digest loaded)
 
 ## Phase 11: CI
 

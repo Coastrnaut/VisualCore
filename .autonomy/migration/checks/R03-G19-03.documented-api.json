@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Core"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core",
+  "elapsed_seconds": 1.449,
+  "exit_code": 0,
+  "finished": "2026-12-26T00:27:59+00:00",
+  "gate": "R03-G19-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-03.documented-api.log",
+  "log_sha256": "d520e769e54165d911b5275ff8308a693cf96f9136616637275f449d00149602",
+  "name": "documented-api",
+  "started": "2026-12-26T00:27:58+00:00",
+  "timed_out": false
+}

@@ -353,12 +353,34 @@ rows are in spec "Model predictions".
 
 ## Tuning
 
-To be filled after implement from the `probe`, `probe-full`, `resource-write` and `host-core*` runs: per band the Swift
-attempts, acceptances, rejections by reason, move range and median, repair rounds and kinds, synchronizing probe starts,
-work median and maximum, largest certificate, drafts checked (`draftPositions`, `draftJudge`, `firstToggle`, `goal`,
-walk) and seconds, beside the model's figures (1,000-attempt grounding and the until-20 CI mode); the full compile's
-seconds per band, entry count, byte count and digest; whether the Swift digest equals the model's 1a6bfd92… (and, if
-not, the first differing line and its traced cause); the slot-2 attempts and generated medians; host suite times per
-suite (`PendulumTimeglassCompilerTests`, `PendulumTimeglassCurriculumTests`, `PendulumTimeglassProbeTests`) and the
-largest case, the whole-catalog proof per band (D13); the group-c mirror time; any change to the standard manifest's
-attempt limits (shapes are never widened).
+Filled 2026-12-25 from the installed code (run-checks `probe`, `probe-full`, `resource-write`, `host-core`,
+`host-core-r2`, `host-core-r3`). Every printed field of every band equals the model's in both probe modes (12 fields
+compared per band line, 0 differences), so no attempt limit or shape changed and `probe-r2` was not needed.
+
+| Band | CI attempts / accepted | CI rejections | Full (1,000) accepted | Full rejections | CI s |
+|---|---|---|---|---|---|
+| 0 first-swing | 56 / 20 | ambiguous 36 | 404 | ambiguous 596 | 0.02 |
+| 1 held-neighbour | 128 / 20 | ambiguous 57, clash 48, outOfBand 3 | 135 | amb 469, clash 360, invalidLevel 11, oob 25 | 0.05 |
+| 2 two-hands | 539 / 20 | ambiguous 328, clash 175, outOfBand 16 | 43 | amb 604, clash 329, oob 24 | 0.61 |
+| 3 three-shadows | 213 / 20 | amb 50, clash 46, invalidLevel 9, oob 88 | 106 | amb 241, clash 246, inv 32, oob 375 | 0.69 |
+| 4 full-timeglass | 546 / 20 | amb 222, blocked 21, clash 188, inv 1, oob 94 | 32 | amb 420, blocked 35, clash 345, inv 3, oob 165 | 10.00 |
+
+CI-mode moves and medians per band: [1:8 2:12] 2; [2:11 3:8 4:1] 2; [3:15 4:4 5:1] 3; [4:13 5:4 6:2 7:1] 4;
+[6:15 7:5] 6. Repairs: bands 0 and 1 none; band 2 eight levels one round (kinds first 1, last 9); band 3 six levels
+(max 2 rounds; first 9, last 16, lock 101); band 4 fifteen levels (max 2; first 7, last 23, lock 124). Synchronizing
+probe starts 12, 15, 54, 6, 17; work median/maximum 7/15, 15/31, 36/85, 43/271, 125/249; largest certificate 8, 16,
+43, 136, 125. The CI-mode run took 29.846 s of tests; the full grounding 54.357 s.
+
+The full compile (`resource-write`, 7.245 s of tests): band seconds 0.01, 0.03, 0.37, 0.34, 6.46 (7.21 in all); band
+attempts 47, 120, 427, 171, 354 with rejections equal to the model's; 100 entries, 65,804 bytes; rejection totals
+ambiguous 542, blocked 9, clash 345, duplicate 1, invalidLevel 9, outOfBand 123; slot-2 attempts [0 4 7 7 0]; pt-003's
+line start and pt-100's line end equal the model's. The Swift digest
+1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b equals the model's (`equal`); `host-core` and
+`host-core-r2` printed it (168 tests each), and after the pin `host-core-r3` passed (168 tests, 39.607 s).
+
+Host suite times in `host-core-r3`: `PendulumTimeglassCompilerTests` 6.268 s, `PendulumTimeglassCurriculumTests`
+27.471 s, `PendulumTimeglassProbeTests` 39.607 s (the five-band `probe(band:)`; its largest band case, band 4, is
+10.00 s alone, under 30 s). Largest other cases: `plainOraclesAndCertifyAgree(band:)` 27.456 s over five bands and
+`bandEqualsFreshCompile(band:)` 16.237 s. The first stored entry with a locked pendulum and a move row is pt-021
+(authored 3, locked p1), not pt-023 as the spec and task M8 first said; the test finds it from the resource and
+prints `PROBE curriculum-p1-entry pt-021`.
