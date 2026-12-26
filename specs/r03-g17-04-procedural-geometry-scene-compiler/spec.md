@@ -253,9 +253,12 @@ recommended option. No answer changes a value the model predicts (prediction dig
 - Q: Which CI group runs Photon Orchard's tests after the scene suites are added? → A: Group a. Photon Orchard moves
   as a whole from the group c filter to group a's, with a dated comment, in the commit that adds the scene suites;
   `ci-mirror-a` is measured with the new filter and `ci-mirror-c` without it before that commit is pushed, each under
-  432 s; if group a passes 432 s the move goes to group b instead, measured the same way. Rejected: staying in group
-  c (the predicted 425 … 475 s crosses the 432 s warning and may cross the 459 s move line); a new group (one more
-  runner and SwiftPM cache for one game).
+  432 s. Above 432 s in group a the record notes the warning and the game stays (432 … 459 s is the warning band);
+  past 459 s group a's heaviest game moves to group d if `ci-mirror-d` with it stays under 432 s, else to a new group e,
+  each move with its own dated comment and `-r2` mirrors (plan amendment 2026-12-26: the first fallback named group b,
+  whose last mirror took 502.58 s, `R03-G09-10.ci-local-b`, so it cannot take a game). Rejected: staying in group
+  c (the predicted 425 … 475 s crosses the 432 s warning and may cross the 459 s move line); a new group from the
+  start (one more runner and SwiftPM cache while group a has room).
 - Q: What shape does the shared hue glyph outline take? → A: `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius:
   Double) throws(MeshError) -> [Vec2]`, the outline only. The mark row is not lifted, because Color Vaults evaluates
   its offsets in an order a shared version would not reproduce bit for bit. Color Vaults' `beaconOutline` calls the
