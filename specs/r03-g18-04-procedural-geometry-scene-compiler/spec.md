@@ -465,7 +465,7 @@ helper.
 
 - Integer truth only: every record is read from the field; no float decides an arrival, a node, a mark state, an
   intensity or a verdict. The shells' facet kept-or-dropped decision is exact on the model (radii in sixths, walls in
-  halves) and uses a distinctness tolerance far below the smallest kept edge (0.235702) in Swift.
+  halves) and in Swift decides distinctness exactly in integers, with no tolerance (amendment A2).
 - Deterministic IEEE 754 arithmetic in the shared builders; the same inputs give bit-equal meshes and digests on the
   host and both simulator runtimes.
 - Bounded work: at most 12 parts and 18,532 vertices per scene at row 0 (rules bound); at most 6 radii and 28 facets
@@ -709,7 +709,7 @@ platforms for the same inputs.
 | `Mesh.tube` refusals (oscillator) | radius 0.025 > 0; N ≥ 8 distinct points on a circle of radius 0.30 | `sourcesShowTheirDials` |
 | shells `.mesh(part: "shells <k>")` | radii and facets come from the field's own arrival rule | `shellsFollowTheCrests` |
 | `LatticeLayout` refusals (lift) | finite size and cell of a checked level | `latticeLayoutBed` |
-| `Mesh.merged` `.budget`; empty merge | largest part 1,035 < 262,144; rocks, shells and nodes built only when non-empty | `rulesBoundFitsEveryTier` |
+| `Mesh.merged` `.budget`; empty merge | largest part 6,080 (rocks, rules bound, row 0; amendment A1) < 262,144; rocks, shells and nodes built only when non-empty | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 12 items, each a valid mesh | `everySceneFitsItsTier` |
 | cache eviction on a witness replay | ≤ 12 keys per row × 2 parts × 4 rows = 96 < 128 entries | `sceneCacheEvictsOldestPastItsCap` (cap seam 4) |
@@ -784,6 +784,17 @@ shader; the shader signature is R03-G18-05's.
   and 26.5; the final look is R03-G18-05's). Signed device samples belong to the device campaign after
   ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
+
+
+### Amendments 2026-12-26 (plan)
+
+- **A1.** §Reasons that cannot fire, `Mesh.merged` row: 1,035 was the largest source part; the largest part of any
+  scene is the rules bound's rocks part, 6,080 vertices at row 0 (largest curriculum part 1,140). The conclusion
+  (< 262,144) stands.
+- **A2.** §Nonfunctional guardrails: distinctness of facet corners is decided exactly in integers (research D4), so no
+  tolerance exists; no float decides a facet.
+- **A3.** §Exit gates: this table is not the complete list; plan §Run-checks adds 12 planned rows and the fallback rows,
+  and `script-tests-a/b/c` take run-check's `--timeout 900`.
 
 ## Proposed files (not yet built)
 

@@ -1,0 +1,232 @@
+# Research: R03-G18-04 — Wavefront Weaver: procedural geometry scene compiler
+
+Inputs: the clarified spec; the independent model `.autonomy/private/lead-scripts/g1804` (`run_all.py`, prediction
+digest `6f10fdb8…`, reproduced 2026-12-26 in 24.9 s, 176 lines) and its plan-step companion `derive.py` (imports the
+model unchanged; derived digest `d3f26ce3fe2fde8d179005bdf43c5083f76dc45f99a6633da1c01aae3fb96c27`); the code at
+`561d3e0fe`; R03-G17-04's executed plan, research and tasks. Every number below comes from the model, from
+`derive.py` or from committed code with its line; "scratch" marks a value measured by the plan step's contract compile
+(a copy of the three packages outside the repository, deleted with the session's temporary files; the repository
+was not changed).
+
+## D0 — Reuse audit, copy check and the lift (spec clarification 6)
+
+- **Lift.** `LatticeLayout` in VisualCoreScenes, new file `LatticeLayout.swift`: `cellCentre(_ cell: GridPoint, size:
+  GridPoint, lift: Double) -> Vec3` returns `Vec3(Double(cell.x) - Double(size.x - 1) / 2, lift + Double(cell.z),
+  Double(size.y - 1) / 2 - Double(cell.y))`, Photon Orchard's expression (PhotonOrchardSceneCompiler.swift:149–150)
+  with `layerLift` as the parameter; `bed(size: GridPoint, margin: Double, thickness: Double) throws(MeshError) ->
+  Mesh` is Photon Orchard's `groundMesh(size:)` (:416–421): the outline (−hx, −hz), (hx, −hz), (hx, hz), (−hx, hz)
+  with hx = s_x ÷ 2 + margin and hz = s_y ÷ 2 + margin, `Mesh.flatPrism(outline:depth: thickness, centre: (0,
+  thickness ÷ 2, 0))`. Same operations in the same order, so the results are bit-identical (scratch:
+  `bedEqualsTheFlatPrism` and `cellCentreEqualsTheFormula` compare bit patterns over every size 1 … 4 per side, 1,000
+  cells, and the mesh digest).
+- **Refusals added by the lift** (Photon Orchard never reaches them): a side below 1, a margin not finite or below 0
+  (`.invalidInput("lattice bed …")`); a thickness ≤ 0 is `flatPrism`'s own refusal. `cellCentre` is total.
+- **Photon Orchard forwarding** (agent A drafts, lead installs): `cellCentre(_:_:)` keeps its public signature and doc
+  and returns `LatticeLayout.cellCentre(cell, size: level.latticeSize, lift: layerLift)`; `groundMesh(size:)` keeps
+  its internal signature and returns `try LatticeLayout.bed(size: size, margin: groundMargin, thickness:
+  groundThickness)`. Its callers (:723, :791, :1203; `cellCentre` at :361–378, :1053, test :1342) are unchanged.
+  Scratch: `PhotonOrchardScene` builds and its scene target passes 31 tests in 3 suites (60.7 s of test time) with the
+  five pins at PhotonOrchardSceneTests.swift:243–247 unchanged. Its public declaration count stays 302 (scratch).
+- **Copy check.** No game holds a rigid frame placement helper besides `Mesh.capsule`'s inline map
+  (MeshPlacement.swift ~171–177); none of the 17 new type names of the contract occurs in `Packages/` today (`git grep
+  -lw` count 0 each). `WavefrontWeaver/` holds `Core/` and `CoreTests/` only.
+- **Not lifted** (clarify Q13): the crest facet builder (one consumer); the oscillator ring (a `Mesh.tube` call). The
+  facet slab's frame map (local x → e₂, y → e₁, z → n) is 6 lines inside Wavefront Weaver; `Mesh.capsule` holds the
+  same shape inline. If a reviewer asks for a shared `Mesh.placed(in:)`, the lift is a later gate's (capsule adoption
+  would touch the pins of every game that draws a capsule).
+- **API baseline:** +3 lines (plan §Run-checks); scratch `check_public_api.py --root <copy>`: "public declarations:
+  6519", "3 added, 0 removed".
+
+## D1 — Layout (spec clarification 1)
+
+Pitch 1; lift 0.70 (Photon Orchard's `layerLift`); bed margin 0.30, thickness 0.10 (its `groundMargin`,
+`groundThickness`, :70, :72). Every object shape stays inside its cell (largest reach 0.40 across, 0.46 down; model
+cell margin 0.04). Shells reach at most 0.0087 past a wall (slab half-thickness times the normal's tilt) and the
+lowest shell point is at y 0.1913, above the bed's top 0.10 (model).
+
+## D2 — Part meshes (spec clarification 2)
+
+Six kinds in scene order: ground, rocks (when present), marks, source k, shells k (when present), nodes (when
+present). Shapes and counts (vertices / triangles, row 0 … 3; model, reproduced by the scratch draft on all rows):
+
+| Piece | Row 0 | Row 1 | Row 2 | Row 3 |
+|---|---|---|---|---|
+| ground | 24 / 12 | 24 / 12 | 24 / 12 | 24 / 12 |
+| rock (bevelled cube 0.40, bevel 0.06) | 380 / 588 | 212 / 300 | 212 / 300 | 92 / 108 |
+| target ring (band 0.30 … 0.40, ring segments) | 125 / 192 | 95 / 144 | 65 / 96 | 45 / 64 |
+| forbidden frame (band, 4 segments) | 25 / 32 | 25 / 32 | 25 / 32 | 25 / 32 |
+| ball body (sphere 0.18) | 145 / 264 | 101 / 180 | 65 / 112 | 37 / 60 |
+| block body (bevelled cube 0.32, bevel 0.06) | 380 / 588 | 212 / 300 | 212 / 300 | 92 / 108 |
+| oscillator (closed tube, N samples, radius 0.025) | 275 / 480 | 171 / 288 | 91 / 144 | 45 / 64 |
+| ball hand (`dialMark` adjustable, radius 0.05) | 145 / 264 | 101 / 180 | 65 / 112 | 37 / 60 |
+| block hand (`dialMark` fixed, cube 0.09, bevel 0.02) | 380 / 588 | 212 / 300 | 212 / 300 | 92 / 108 |
+| node bead (sphere 0.08) | 145 / 264 | 101 / 180 | 65 / 112 | 37 / 60 |
+| facet, 3 points (slab 0.03) | 18 / 8 | 18 / 8 | 18 / 8 | 18 / 8 |
+| facet, 6 points (slab 0.03) | 36 / 20 | 36 / 20 | 36 / 20 | 36 / 20 |
+
+The oscillator samples θⱼ = 2π j ÷ N of c + (0.30 sin θ, 0.05 cos(θ − α), −0.30 cos θ), α = 2π φ ÷ 12; the hand sits
+at c + (0.30 sin α, 0.24, −0.30 cos α). Shapes merged into one part never share a position (model gaps 0.0100, 0.0487,
+0.1150).
+
+## D3 — Records and digest (spec clarification 5)
+
+Per part records (integers only) as the spec states; the snapshot's `recordsText` is "<kind> <index> <records>\n" per
+part, then "field <intensities>\n" and "judgement <text>\n"; `recordsDigest` = `StableHash.sha256Hex` of it; `digest`
+hashes "ww-scene 1\n<tier> <detailTier>\n", then "<kind> <index> <mesh digest> <records>\n" per part and the same two
+closing lines. Model and scratch values: the 200 curriculum records texts in catalog order, start before target,
+concatenated: `bc5fd415f3d91c44ac862b4c44bd657baaedca9eefd68cf3242dce8a0f9b79b5`; the counts text (per scene a line
+"<id> <start|target> <kinds> <v0> <t0> … <v3> <t3>"): `d58c69f3ea5e1c2fcd1a00045b67dfc2685d7e24a15fe73f8570628fe6842fc7`
+(first line `ww-001 start g,m,s0,w0,n 1544 2344 1080 1516 832 1072 542 580`). Per-level records digests at the five
+still targets (`derive.py`): ww-001 `cb944282…`, ww-021 `4a9fbd0c…`, ww-041 `9de0eeec…`, ww-061 `6828cdf0…`, ww-081
+`63745a15…`; ww-084 target `ea1181d0…`; ww-019 start `5fb0264d…`; fixtures fx-small start `6daba1f4…`, solution
+`55b48fee…`, cx-coherence start `70c67b02…`, cube start `dc58463d…`.
+
+## D4 — Crest shells (spec clarification 3; plan-level precisions marked ★)
+
+- k = 12 ÷ λ; radius numerators R = 12 m − φ for m = 0, 1, … while 2R ≤ the largest octant corner sum; R > 0 only.
+- ★ **Exact frame.** All coordinates are integers in units of 1 ÷ (2 k): a radius is 2R, the wall extent of octant σ
+  along axis i is k (2 s_i − 1 − 2 p_i) for σ_i = +1 and k (2 p_i + 1) for σ_i = −1. The facet of (R, σ) is the set
+  {u ∈ box, u₀ + u₁ + u₂ = 2R}; its vertices are the points of that plane on the box's 12 edges, found by fixing two
+  coordinates at 0 or their extent and solving the third; duplicates are removed exactly (`[Int]` equality); a facet
+  is kept with ≥ 3 distinct points. No float tolerance (the spec's "distinctness tolerance" is not needed: the test
+  is exact).
+- ★ **Order.** The points are sorted lexicographically and ordered by Andrew's monotone chain on their (u₀, u₁)
+  projection (the plane's normal has a non-zero third component, so the projection is injective); integer cross
+  products only. `Mesh.extrusion` reverses a clockwise outline itself (MeshShapes.swift:171–174), so the octant's
+  mirror does not need a separate orientation rule.
+- ★ **Placement.** World point = `LatticeLayout.cellCentre(source cell)` + (σx uₓ, σz u_z, −σy u_y) ÷ (2 k); world
+  normal n = (σx, σz, −σy) ÷ √3. The slab: the polygon's centroid o; the frame (e₁, e₂) of `Mesh.orthonormalFrame(n)`
+  (MeshPlacement.swift:99; e₁ = n × h, e₂ = e₁ × n, so (e₂, e₁, n) is right-handed); outline (d·e₂, d·e₁) per point;
+  `Mesh.extrusion(outline:depth: 0.03, caps: true)` centred on z = 0; each position mapped o + e₂ x + e₁ y + n z and
+  each normal e₂ x + e₁ y + n z. A proper rotation, so closure and winding survive (scratch: every part closed).
+- **Octant order** σx, σy, σz each in (+1, −1), nested x outermost: index 0 = (+,+,+) … 7 = (−,−,−). Facets of one
+  radius in that order; radii ascending.
+- **Bounds (model):** at most 6 radii and 28 facets per source; facet points 3 … 6; smallest kept area 0.024056,
+  smallest edge 0.235702; the largest shells part is 612 vertices / 312 triangles (size 4 × 4 × 4, cell (0, 0, 0),
+  λ 2, φ 7); every one of the 5,431 crest cells over the 515 witness settings lies on a drawn facet; the own cell at
+  φ 0 (85 readings) has none.
+
+## D5 — Validation order and error mapping (FR-R03G1804-012)
+
+Tier (0 … 3) → `WavefrontWeaverPuzzle.isBoard`'s order split by reason (WavefrontWeaverPuzzle.swift:67): "lists
+count" (positions or phases count ≠ sources), then per source k in index order "cell k" (outside the lattice or on a
+rock), "shared k" (equal to an earlier source's cell), "phase k" (outside 0 … 11), "anchored k" (an anchored source
+off its start cell), "locked k" (a locked source off its start phase) → budget lookup (`FamilyBudget.round3`'s error
+→ `.tier`) → records → per row parts and plan. The error is `WavefrontWeaverSceneError` with `reasonCode`
+"r3-g18.scene" for every case; `.budget(tier:vertices:)` and `.mesh(part:reason:)` come through `SceneBudgetFailure`
+and `SceneMeshBuild`. Seven refusals (SC-007): tier −1 and 4, and one state per board reason.
+
+## D6 — Detail rows and budget (spec clarification 4)
+
+Rows (bevel, sphere, tube sides, oscillator samples, ring segments): 0: 3, 6, 10, 24, 24; 1: 2, 5, 8, 18, 18; 2: 2, 4,
+6, 12, 12; 3: 1, 3, 4, 8, 8. "Wave mathematics" budgets (BatchPlanner.swift:110–113): vertices 262,144 / 157,286 /
+91,750 / 52,428, draw calls 48. Rules bound (12 synthetic parts on a 4 × 4 × 4 lattice: rocks cells 0 … 15, targets 16
+… 23, forbidden 24 … 31, four anchored and locked sources, four copies of the largest shells part, 32 crest beads):
+18,532 / 27,532, 12,436 / 16,780, 10,724 / 13,644, 6,604 / 6,796 (scratch equal). Largest part of the rules bound per
+row (`derive.py`): rocks 6,080 at row 0 (3,392, 3,392 … 1,472); largest curriculum part per row 1,140, 636, 636, 306.
+Curriculum: 800 scenes, 3 … 10 parts, row totals 552,009 / 367,969 / 298,593 / 180,017, strictly decreasing per scene,
+0 step-downs (scratch equal). Step-down seam: ww-084 target at tier 0 with a 3,500-vertex budget steps to row 2
+(3,247); with 2,000 it is refused `.budget(tier: 0, vertices: 2,085)`.
+
+## D7 — Cache (FR-R03G1804-010)
+
+`WavefrontSceneCache`: the level-only meshes (ground, rocks, marks) per row in a dictionary (`levelBuilds` counts
+them); source and shells parts in one `MeshCache(maxEntries: 128)` keyed `UInt64((((row · 2 + kind) · 4 + source) ·
+64 + cellIndex) · 12 + phase)` with kind 0 source, 1 shells (distinct for every row 0 … 3, kind, source 0 … 3, cell
+index 0 … 63, phase 0 … 11; largest key 12,287). `partBuilds` = `MeshCache.misses`. Model: 584 distinct (source,
+cell, phase) keys per row over the 100 witnesses (ww-099 the most, 12); at most 12 keys × 2 parts × 4 rows = 96 < 128
+entries. Each witness step changes exactly one source's key; the stepped source's shells part is present before and
+after 377 times, appears or vanishes 17 times, absent both 21 times; the nodes part changes 273 times, marks records
+211 times. Eviction seam `init(level:partCap:)` (cap 4 in `sceneCacheEvictsOldestPastItsCap`).
+
+## D8 — Drawing and stills (spec §GL-still acceptance)
+
+`WavefrontWeaverGeometryDrawing` is Photon Orchard's drawing (PhotonOrchardGeometryDrawing.swift, 196 lines, 11
+public entries) with Wavefront Weaver's types and the six colours of the spec (scratch: the renamed copy compiles on
+the host as an empty module; it is iOS-only and is first compiled for iOS at `build-experience`/`sim-27`). Stills:
+ww-001, ww-021, ww-041, ww-061, ww-081 at their targets, tier 0, 256 × 256; still scenes (parts / vertices / cache keys
+/ witness steps, `derive.py`): ww-001 5 / 1,653 / 2 / 1; ww-021 6 / 2,226 / 4 / 3; ww-041 5 / 1,312 / 4 / 3; ww-061
+6 / 2,823 / 6 / 5; ww-081 10 / 4,569 / 10 / 7.
+
+## D9 — CI group (clarify Q15)
+
+Group c (ci.yml:315–316) keeps Wavefront Weaver. Its last local mirror took 350.2 s (`R03-G23-02.ci-mirror-c`);
+R03-G17-04's took 343.8 s. The new scene suites add the sweep (about 15 … 22 s), the probe (about 20 … 30 s) and the
+other scene tests: estimated 390 … 420 s, below the 432 s warning but close. Rule: `ci-mirror-c` above 432 s and up to
+459 s passes with a recorded warning; above 459 s Wavefront Weaver moves to group d if `ci-mirror-d` with it stays
+≤ 432 s (group d last 396.3 s, so a move there is unlikely to fit), else to a new group e (`ci-mirror-e`), and
+`ci-mirror-c-r2` proves group c without it. The move edits `ci.yml` with a dated comment in the scene commit.
+
+## D10 — Numeric stability
+
+As plan §Numeric stability. The facet decision is exact integers (D4); positions are binary64 from integers divided by 2
+k (λ ∈ {2, 3, 4, 6, 12} gives k ∈ {6, 4, 3, 2, 1} and 2 k ∈ {12, 8, 6, 4, 2}; divisions by 2, 4 and 8 are exact, by 6
+and 12 correctly rounded, identically on every IEEE 754 platform), the centroid sum and division, the dot products and
+the frame. `Mesh.orthonormalFrame` uses `abs`, cross products and `normalized` (one `sqrt`), all correctly rounded.
+Tests compare positions within 1e-9 and digests bit for bit; the crest-cell check measures the cell centre's distance to
+its facet plane (≤ 1e-9).
+
+## D11 — Pins (RECORD rule)
+
+The five scene digests (ww-001, ww-021, ww-041, ww-061, ww-081 at their targets, tier 0) start as "RECORD";
+`digestsArePinned` (scene suite) prints `PROBE scene-digest <id> <hex>` and passes while a value is "RECORD";
+`WavefrontWeaverPinSetTests.noDigestIsRecord` fails while any is "RECORD", so `host-scene` and `host-scene-a2` skip that
+suite only. The lead writes them only when two exit-0 runs on one tree print equal values, then runs `host-scene-r2` and
+`pin-set`. Scratch values (not pins; the draft is not the installed code): ww-001 `682663d0…`, ww-021 `9660842a…`,
+ww-041 `c2c53a25…`, ww-061 `4237452e…`, ww-081 `3c45d375…`; they show the digests are computable on the host and give
+agent C a cross-check if B's installed compiler follows the contract exactly.
+
+## D12 — Memory budget
+
+At 64 bytes per CPU vertex and 12 per triangle (the snapshot's `Mesh` arrays): rules bound row 0 1,516,432 bytes;
+largest curriculum scene (ww-084 target) 464,624 bytes; level-only parts at most 7,304 vertices and 11,212 triangles
+(602,000 bytes). `MeshCache`'s byte measure (32 bytes per vertex, 4 per index): the largest source part (block body,
+oscillator, block hand: 1,035 vertices, 1,656 triangles) 52,992 bytes; the largest shells part 23,328 bytes; 128
+entries ≤ 6,782,976 bytes, below its 32 MiB cap.
+
+## D13 — Reasons that cannot fire on valid input (asserted; spec table)
+
+| Reason | Argument | Test |
+|---|---|---|
+| `.budget` at tiers 0 … 3 | rules bound 18,532 at row 0, 6,604 at row 3 < 52,428 | `rulesBoundFitsEveryTier` |
+| `.mesh` on a curriculum level | all 800 scenes compile closed | `everyCurriculumLevelCompiles`, `everyPartIsClosed` |
+| `Mesh.extrusion` refusals (facets) | ≥ 3 distinct points (exact), area ≥ 0.024056, edge ≥ 0.235702, depth 0.03 | `shellsFollowTheCrests` |
+| `flatPrism` refusal (bed) | 4 points, margin 0.30, depth 0.10 > 0 | `latticeLayoutBed` |
+| `Mesh.sphere`, `dialMark` refusals | radii 0.05, 0.08, 0.18 > 0; segments ≥ 3; finite centres | `sourcesShowTheirDials` |
+| `bevelledBox` clamp | bevels 0.06 < 0.16, 0.06 < 0.20, 0.02 < 0.045 | `sourcesShowTheirDials` |
+| `Mesh.band` refusals | 0 < 0.30 < 0.40; −0.46 < −0.42; segments ≥ 4 | `marksFollowTheReadout` |
+| `Mesh.tube` refusals | radius 0.025; N ≥ 8 distinct points on a circle of radius 0.30 | `sourcesShowTheirDials` |
+| shells `.mesh(part: "shells <k>")` | radii and facets from the field's own arrival rule | `shellsFollowTheCrests` |
+| `LatticeLayout` refusals | sides 1 … 4 and finite margin of a checked level | `latticeLayoutBed` |
+| `Mesh.merged` `.budget`; empty merge | largest part of the rules bound 6,080 (rocks, row 0) < 262,144 (spec amendment A1: the spec wrote 1,035, the largest source part); rocks, shells and nodes built only when non-empty | `rulesBoundFitsEveryTier` |
+| `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
+| plan `cap`, `invalidItem` | ≤ 12 items, each a valid mesh | `everySceneFitsItsTier` |
+| cache eviction on a witness replay | 96 < 128 entries | `sceneCacheEvictsOldestPastItsCap` (cap seam 4) |
+
+## D14 — Replay strategy (spec §Replay strategy)
+
+Subset at tier 3, compiled twice and compared whole: the witnesses of the five still levels (24 states) and fx-small's
+4-step witness (5 states), 29 states; the step check over all 415 witness steps; the cache against `compile` on all
+four rows for the five still levels and the cube fixture; the 584 keys counted over all 100 witnesses (probe). Cost
+bound for the other 491 states: 521,529 vertices at row 3 over all 515 witness settings (`derive.py`), about 4 s at
+the scratch rate; printed at implement as `PROBE replay-all-ms` (split into `probeReplayAllCost` if the probe test
+passes 30 s).
+
+## Spec amendments found at plan (for analyze)
+
+- **A1.** §Reasons that cannot fire, `Mesh.merged` row: "largest part 1,035" is the largest source part; the largest
+  part of any scene is the rules bound's rocks part, 6,080 vertices at row 0 (largest curriculum part 1,140). The
+  conclusion (< 262,144) stands.
+- **A2.** §Nonfunctional guardrails: "a distinctness tolerance … in Swift" — the plan decides distinctness exactly in
+  integers (D4), so no tolerance exists; the guardrail's intent (no float decides a facet) holds more strongly.
+- **A3.** §Exit gates: the table is not the complete list; the plan adds 12 planned rows and the fallback rows (plan
+  §Run-checks), and `script-tests-a/b/c` take `--timeout 900`.
+
+## Measurements at implement
+
+(Filled at implement: elapsed times from the run-check records, the sweep and probe times, `PROBE
+scene-compile-ms ww-084`, the mirror time.)
+
+## CI state at implement
+
+(Filled at implement from `ci-read`.)
