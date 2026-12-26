@@ -624,11 +624,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 13: Close
 
-- [ ] T-R03G2202-030 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G2202-030 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing (the appended tasks continue the numbering in a Phase 14: Convergence, as R03-G21-02's T-033); every
   appended task is ticked only on an exit-0 run of the checks it names (for a source change: the next free
   `build-rN`, `documented-api-rN` and `host-core-rN`), and a source change after the solver commit is committed with
-  its tick. Check: the checks the appended tasks name. Refs: spec §Exit gates.
+  its tick. Check: the checks the appended tasks name. Refs: spec §Exit gates. — Verified 2026-12-26: converge round 1 appended T-032 (counterexample 3's ring witness played); implement round 2 did it (build-r2, host-core-r4 117 tests, type-check-scan-r2 exit 0); converge round 2 appended nothing.
 - [ ] T-R03G2202-031 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G22-02` and `record --gate R03-G22-02 --result pass`; the README R03-G22 row then says
   "R03-G22-02 pass" with the date and totals, staged as a blob as in §Commits; push after `prepush_scan.py` passes.
