@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "4af6bec4e",
+    "Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift",
+    "243",
+    "247"
+  ],
+  "command": "python3 scripts/compare_line_range.py 4af6bec4e Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247",
+  "elapsed_seconds": 0.037,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:45:53+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.po-pins.log",
+  "log_sha256": "a00514c722a598c69f05af90d8f0b7f06e956be52284d32bc5e7aa6038c26442",
+  "name": "po-pins",
+  "started": "2026-12-26T21:45:53+00:00",
+  "timed_out": false
+}

@@ -141,13 +141,11 @@ public enum PhotonOrchardSceneCompiler {
     static let prismKeysPerRow: Int = 48
 
     /// The world centre of lattice cell `cell` of `level` (research D1): (x − (s_x − 1) ÷ 2, 0.70 + z, (s_y − 1) ÷ 2
-    /// − y) for the level's size (s_x, s_y, s_z).
+    /// − y) for the level's size (s_x, s_y, s_z), through the shared `LatticeLayout`.
     ///
     /// Range: any cell (a cell outside the lattice is placed by the same formula). Cost: O(1). Deterministic.
     public static func cellCentre(_ level: PhotonOrchardLevel, _ cell: GridPoint) -> Vec3 {
-        let size: GridPoint = level.latticeSize
-        return Vec3(Double(cell.x) - Double(size.x - 1) / 2, layerLift + Double(cell.z),
-                    Double(size.y - 1) / 2 - Double(cell.y))
+        LatticeLayout.cellCentre(cell, size: level.latticeSize, lift: layerLift)
     }
 
     /// The world unit vector of lattice axis `axis` (research D1): +x (1, 0, 0), +y (0, 0, −1), +z (0, 1, 0), −x
@@ -410,14 +408,12 @@ public enum PhotonOrchardSceneCompiler {
     // MARK: Geometry
 
     /// The ground slab of a lattice of `size`: the counter-clockwise rectangle (±(s_x ÷ 2 + 0.30), ±(s_y ÷ 2 + 0.30))
-    /// from (−, −), laid flat at depth 0.10 centred at (0, 0.05, 0). Not validated here (its part is).
+    /// from (−, −), laid flat at depth 0.10 centred at (0, 0.05, 0), through the shared `LatticeLayout`. Not validated
+    /// here (its part is).
     ///
     /// Range: positive sides. Cost: O(1). Deterministic. - Throws: `MeshError` from the prism.
     static func groundMesh(size: GridPoint) throws(MeshError) -> Mesh {
-        let halfX: Double = Double(size.x) / 2 + groundMargin
-        let halfZ: Double = Double(size.y) / 2 + groundMargin
-        let outline: [Vec2] = [Vec2(-halfX, -halfZ), Vec2(halfX, -halfZ), Vec2(halfX, halfZ), Vec2(-halfX, halfZ)]
-        return try Mesh.flatPrism(outline: outline, depth: groundThickness, centre: Vec3(0, groundThickness / 2, 0))
+        try LatticeLayout.bed(size: size, margin: groundMargin, thickness: groundThickness)
     }
 
     /// One leaf tuft on `centre`: the 10-point star `polar(radii: [0.40, 0.18] × 5, samples: 1, from: π/2)`, depth

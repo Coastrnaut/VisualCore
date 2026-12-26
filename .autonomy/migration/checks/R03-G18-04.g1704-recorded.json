@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-E",
+    "-e",
+    "\"id\":\"R03-G17-04\",.*\"status\":\"pass\",\"attempts\":",
+    "--",
+    ".autonomy/migration/ledger.json"
+  ],
+  "command": "git grep --no-index -c -E -e '\"id\":\"R03-G17-04\",.*\"status\":\"pass\",\"attempts\":' -- .autonomy/migration/ledger.json",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:43:27+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.g1704-recorded.log",
+  "log_sha256": "66df326d11fe2aebe230d7d0e203572530da19d4f3695116e70a30b17d21197c",
+  "name": "g1704-recorded",
+  "started": "2026-12-26T21:43:27+00:00",
+  "timed_out": false
+}

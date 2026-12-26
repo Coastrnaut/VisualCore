@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "size.x - 1) / 2",
+    "-e",
+    "size.y - 1) / 2",
+    "-e",
+    "/ 2 + groundMargin",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e '/ 2 + groundMargin' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:45:54+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.no-layout-copy-po.log",
+  "log_sha256": "8131bebab03ac6cb41578fe12ac26760a0f3e48077b119e1ab08fc43fdfe4f45",
+  "name": "no-layout-copy-po",
+  "started": "2026-12-26T21:45:54+00:00",
+  "timed_out": false
+}

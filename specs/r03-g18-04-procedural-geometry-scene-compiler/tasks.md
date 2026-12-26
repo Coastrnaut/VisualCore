@@ -342,15 +342,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 3: Photon Orchard's forwarding (after R03-G17-04's record; runs beside Phases 4 … 9)
 
-- [ ] T-R03G1804-007 [P] (agent A) Draft the forwarding in a scratchpad copy of
+- [X] T-R03G1804-007 [P] (agent A) Draft the forwarding in a scratchpad copy of
   `PO/Scene/PhotonOrchardSceneCompiler.swift` taken from the newest commit touching `PhotonOrchard/` once R03-G17-04 is
   recorded (contract §2): `cellCentre(_:_:)` returns `LatticeLayout.cellCentre(cell, size: level.latticeSize, lift:
   layerLift)`; `groundMesh(size:)` returns `try LatticeLayout.bed(size: size, margin: groundMargin, thickness:
   groundThickness)`; each doc gains one sentence, "through the shared `LatticeLayout`"; signatures, constants (:66 …
   :72) and callers (:723, :791, :1203; `cellCentre` at :361 … :378, :1053) unchanged; no `size.x - 1) / 2`, `size.y -
   1) / 2` or `/ 2 + groundMargin` left in the file. Expected: bit-identical meshes and digests (research D0). Check:
-  `po-unchanged`, `po-pins`, `no-layout-copy-po` (T-008). Refs: contract §2; checklist CHK022, CHK023.
-- [ ] T-R03G1804-008 (lead) Open the Photon Orchard window after R03-G17-04's record: the lead first reads `git grep
+  `po-unchanged`, `po-pins`, `no-layout-copy-po` (T-008). Refs: contract §2; checklist CHK022, CHK023. — Verified 2026-12-26: drafted by the lead (a two-function edit) after R03-G17-04's record on base 4af6bec4e (no newer Photon Orchard commit): cellCentre(_:_:) returns LatticeLayout.cellCentre(cell, size: level.latticeSize, lift: layerLift), groundMesh(size:) returns try LatticeLayout.bed(size:margin: groundMargin, thickness: groundThickness); each doc says "through the shared LatticeLayout"; signatures, constants and callers unchanged; checks in T-008.
+- [X] T-R03G1804-008 (lead) Open the Photon Orchard window after R03-G17-04's record: the lead first reads `git grep
   --no-index -c -E -e '"id":"R03-G17-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json` by hand
   (it prints nothing while the gate is pending) and runs the check only once the hand read prints `1`, so the
   recorded attempt is the passing one (a run that exits 1 keeps its record and the next is `g1704-recorded-r2`); then
@@ -370,8 +370,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   and lines replace `4af6bec4e`, 243 and 247 when a newer commit was read); `--name no-layout-copy-po --timeout 540 --
   git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e '/ 2 + groundMargin' --
   Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift`. Refs: plan §Order of work 1, 2,
-  rows 3, 8, 9, 10; contract §2; checklist CHK022, CHK023, CHK025.
-- [ ] T-R03G1804-009 (lead) Forwarding counts and the forwarding commit: Photon Orchard's documented declarations
+  rows 3, 8, 9, 10; contract §2; checklist CHK022, CHK023, CHK025. — Verified 2026-12-26: g1704-recorded exit=0 ".autonomy/migration/ledger.json:1"; git log 4af6bec4e..HEAD -- PhotonOrchard printed nothing, base stands; po-unchanged exit=0 "Test run with 31 tests in 3 suites passed" with the five pinned scene digests; po-pins exit=0 "lines 243...247 ... equal 4af6bec4e"; no-layout-copy-po exit=0 lists the compiler.
+- [X] T-R03G1804-009 (lead) Forwarding counts and the forwarding commit: Photon Orchard's documented declarations
   unchanged; the forwarding builds alone without a slow literal; `Packages/VisualCore/README.md`'s `LatticeLayout`
   sentence gains "Photon Orchard's `cellCentre(_:_:)` and ground slab forward to it bit for bit" (own hunk); make the
   forwarding commit (§Commits) and push after `prepush_scan.py`. The API baseline is unchanged (no public signature
@@ -381,7 +381,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1804-po-api.txt --update`; `--name
   type-check-scan-po -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --target PhotonOrchardScene
   --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: plan
-  rows 11, 37; contract §2; checklist CHK022.
+  rows 11, 37; contract §2; checklist CHK022. — Verified 2026-12-26: documented-decls-po exit=0 "public declarations: 302; undocumented: 0"; type-check-scan-po exit=0 with 0 long-expression warnings; Packages/VisualCore/README.md LatticeLayout sentence gains Photon Orchard's forwarding (own hunk); API baseline unchanged (no public signature change); no package manifest exists for Photon Orchard yet.
 
 ## Phase 4: The probe, phase 1 (fixes the detail rows before the compiler)
 

@@ -870,7 +870,7 @@ glyph outlines keyed by a shape index alone (any other index is the diamond); `h
 and Pendulum Timeglass's badges, dials and tags use it.
 `LatticeLayout.cellCentre(_:size:lift:)` and `LatticeLayout.bed(size:margin:thickness:)` (R03-G18-04,
 `LatticeLayout.swift`) centre a cell of an integer lattice and build the flat bed under it; Wavefront Weaver's scene
-places its lattice with it.
+places its lattice with it, and Photon Orchard's `cellCentre(_:_:)` and ground slab forward to it bit for bit.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for
