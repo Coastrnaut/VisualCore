@@ -107,7 +107,7 @@ The models (run_all.py, tlrules.py, tlfixtures.py, tlscene.py, derive.py, pt/) s
 Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift              [A] new (lift)
 Packages/VisualCore/Tests/VisualCoreScenesTests/MeshBeadsTests.swift                [A] new
 Packages/VisualCore/README.md                                                       [A] one sentence after :872
-docs/api/visualcore-public-api.txt                                                  [A] +4 lines (:3541, :3772 and the two `SpokeLayout` lines)
+docs/api/visualcore-public-api.txt   [A] +4 lines
 Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift [A] both loops forward
 Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthScene.swift            new
 Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthSceneCompiler.swift    new
