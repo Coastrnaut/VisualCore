@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py"
+  ],
+  "command": "python3 specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py",
+  "elapsed_seconds": 0.156,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:47:17+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.model.log",
+  "log_sha256": "390a198afedb6cd5d77f861469acaeb936772f17f5da48838f6092033bbf7753",
+  "name": "model",
+  "started": "2026-12-26T17:47:17+00:00",
+  "timed_out": false
+}

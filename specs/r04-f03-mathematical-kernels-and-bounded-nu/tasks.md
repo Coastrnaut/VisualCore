@@ -13,20 +13,20 @@ device work waits for ImplementationLock-100.
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R04F03-001 Run `baseline-host` (`timeout 540 swift test --package-path Packages/VisualCore`) and record the
+- [X] T-R04F03-001 Run `baseline-host` (`timeout 540 swift test --package-path Packages/VisualCore`) and record the
   test count; copy `.autonomy/private/lead-scripts/r04f03/r04f03_model.py` unchanged to
   `specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py` and run `model`; its output MUST be
   byte-equal to the specify `out.txt` and print prediction digest `0f2b5cce50bda032…e8dc607` and the R03-F03 64-cut
-  hash `4f221f44…989a29f9` "equals committed: True".
+  hash `4f221f44…989a29f9` "equals committed: True". — Verified 2026-12-26: baseline-host exit=0 (whole VisualCore package, e.g. "Test run with 515 tests in 68 suites" for the math target); model copied unchanged to model/r04f03_model.py, model exit=0, output byte-equal to the specify out.txt, digest 0f2b5cce…e8dc607 and "equals committed: True" for the R03-F03 64-cut hash.
 
 ## Phase 2: Foundational (lead; blocks every story)
 
-- [ ] T-R04F03-002 Apply the access edit to `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` per
+- [X] T-R04F03-002 Apply the access edit to `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` per
   `contracts/ExactPolytope-access.diff` (F1, research N8): `planes` and `rebuilt` internal, `cut(by:)` split out of
   `clipped(by:)`, public `canonicalBytes()` throwing `hashRange`, `hash()` = SHA-256 of `canonicalBytes()` with `///`
   docs; then `check_public_api.py --update` (+1 line) and `public-api`, committing the baseline with the edit (analyze
   A2); then `host-math` (all `VisualCoreMathTests` pass, R03-F03's 64-cut golden hash unchanged) and `host-scenes`
-  (`PolytopeMeshesTests` unchanged); commit.
+  (`PolytopeMeshesTests` unchanged); commit. — Verified 2026-12-26: contracts/ExactPolytope-access.diff applied, cutCount doc per A7; check_public_api --update +1 line (canonicalBytes), public-api-access exit=0 "PASS: public API documented and matches the baseline"; host-math exit=0 "Test run with 515 tests in 68 suites" (R03-F03 64-cut golden hash unchanged); host-scenes exit=0 "Test run with 836 tests in 83 suites".
 
 ## Phase 3: User Story 1 — contact of two crystal pieces (P1, agent A)
 

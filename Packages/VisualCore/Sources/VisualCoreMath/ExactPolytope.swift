@@ -162,15 +162,15 @@ public struct ExactPolytope: Sendable, Equatable {
     /// The most cuts one polytope accepts: 64.
     static let maximumCuts: Int = 64
 
-    /// The box planes followed by the cuts in the order applied.
-    private let planes: [HalfSpace]
+    /// The box planes followed by the cuts in the order applied (internal for R04-F03's contact and placement).
+    let planes: [HalfSpace]
     /// The canonical vertices.
     private let points: [RationalPoint]
     /// For each vertex, the indices of every plane in `planes` it lies on (ascending).
     private let incidence: [[Int]]
     /// The canonical faces.
     private let faceList: [Face]
-    /// How many cuts have been applied (0…64).
+    /// How many cuts have been applied: 0 … 64 for a cut solid, up to 134 for an R04-F03 contact region.
     let cutCount: Int
 
     /// The box [minX, maxX] × [minY, maxY] × [minZ, maxZ]: 8 vertices and 6 faces.
@@ -231,6 +231,12 @@ public struct ExactPolytope: Sendable, Equatable {
     ///   thousand `Int128` operations at 64 cuts.
     public func clipped(by h: HalfSpace) throws(PolytopeError) -> ExactPolytope {
         guard cutCount < ExactPolytope.maximumCuts else { throw .tooManyCuts }
+        return cut(by: h)
+    }
+
+    /// This polytope intersected with `h` without the 64-cut guard: the body of ``clipped(by:)``, also used by the
+    /// R04-F03 contact path (at most 140 planes). Exact; cost as ``clipped(by:)``.
+    func cut(by h: HalfSpace) -> ExactPolytope {
         let allPlanes: [HalfSpace] = planes + [h]
         if points.isEmpty {
             return ExactPolytope(planes: allPlanes, points: [], incidence: [], faces: [], cutCount: cutCount + 1)
@@ -259,6 +265,15 @@ public struct ExactPolytope: Sendable, Equatable {
     /// - Throws: ``PolytopeError/hashRange`` when a reduced vertex does not fit `Int64` (unreachable under the limits).
     /// - Complexity: O(V + F) bytes, 32 per vertex and per face.
     public func hash() throws(PolytopeError) -> String {
+        StableHash.sha256Hex(try canonicalBytes())
+    }
+
+    /// The canonical bytes that ``hash()`` digests (layout in ``hash()``), for callers that hash several results
+    /// together.
+    ///
+    /// - Throws: ``PolytopeError/hashRange`` when a reduced vertex does not fit `Int64` (unreachable under the limits).
+    /// - Complexity: O(V + F); 16 + 32 · (V + F) bytes.
+    public func canonicalBytes() throws(PolytopeError) -> [UInt8] {
         var bytes: [UInt8] = []
         bytes.reserveCapacity(16 + 32 * (points.count + faceList.count))
         ExactPolytope.append(Int64(points.count), to: &bytes)
@@ -273,7 +288,7 @@ public struct ExactPolytope: Sendable, Equatable {
             let p: HalfSpace = face.plane
             for value in [Int64(p.a), Int64(p.b), Int64(p.c), p.d] { ExactPolytope.append(value, to: &bytes) }
         }
-        return StableHash.sha256Hex(bytes)
+        return bytes
     }
 
     /// Polytopes are equal when their canonical vertices and faces are equal; the cut history is ignored.
@@ -285,7 +300,7 @@ public struct ExactPolytope: Sendable, Equatable {
 
     /// The canonical polytope on `points` bounded by `planes`: points sorted and merged, incidences found, faces
     /// rebuilt and ordered. Cost: O(V log V + V·P + Σ k²·t²) with t the planes per vertex.
-    private static func rebuilt(points raw: [RationalPoint], planes: [HalfSpace], cutCount: Int) -> ExactPolytope {
+    static func rebuilt(points raw: [RationalPoint], planes: [HalfSpace], cutCount: Int) -> ExactPolytope {
         let sorted: [RationalPoint] = raw.sorted { $0.precedes($1) }
         var points: [RationalPoint] = []
         for point in sorted where points.last != point { points.append(point) }

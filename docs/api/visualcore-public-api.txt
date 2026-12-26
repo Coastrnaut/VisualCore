@@ -2010,6 +2010,7 @@ VisualCoreMath | func | public func apply(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func applyPoint(_ p: Vec3) -> Vec3
 VisualCoreMath | func | public func applyVector(_ v: Vec2) -> Vec2
 VisualCoreMath | func | public func applyVector(_ v: Vec3) -> Vec3
+VisualCoreMath | func | public func canonicalBytes() throws(PolytopeError) -> [UInt8]
 VisualCoreMath | func | public func cast(against segments: [Segment2], excluding: Int? = nil,
 VisualCoreMath | func | public func cellCenters(rings: Int) -> [Vec2]
 VisualCoreMath | func | public func clamp(_ camera: Camera2D) -> Camera2D
