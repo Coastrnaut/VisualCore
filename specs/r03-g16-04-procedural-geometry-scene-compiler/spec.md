@@ -48,8 +48,8 @@ Canonical overrides:
   wheel's hues, glass, glow and animation (the visual signature) belong to R03-G16-05 and later.
 - **Device-only items:** none in this gate (frame time and memory on D1–D3 belong to the device campaign after
   ImplementationLock-100). **Owner-only items:** none.
-- **Faster gates.** Started on 2026-12-25 while R03-G20-02 implements; nothing here depends on it, but both add suites
-  to CI group c (§Lessons).
+- **Faster gates.** Started on 2026-12-25 while R03-G20-02 implements; nothing here depends on it. R03-G20-02 adds
+  suites to CI group c, and this gate moves Color Vaults to group d (clarify 4, §Lessons).
 - **Prior completions (traceability):**
   - R03-G16-01 (pass): `ColorVaultsLevel` (ColorVaultsLevel.swift:117; 2 … 12 chambers :121–123, depth ≤ 3 :125,
     ≤ 3 children :127, 1 … 4 turnable gates :129, filter width ≤ 6 :131, targets −1 none, 0 … 11 a hue, 12 dark
@@ -78,21 +78,25 @@ Taken from the prior scene gates (R03-G03-04 … R03-G10-04) and the latest gate
   (`check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults`, 2026-12-25). The plan's contract lists
   every new public declaration, so the count after implement is predicted exactly (218 + N) and checked
   (`documented-decls`); internal declarations carry `///` with their cost and are read at reconcile.
-- **Pins and probes.** Each pinned scene digest starts as "RECORD" and is written in only after two agreeing exit-0
-  host runs (the probe prints `PROBE scene-digest <id> <hex>` meanwhile); a separate non-failing probe suite prints
-  every promised field (FR-R03G1604-010); a sealed gate never holds "RECORD".
+- **Pins and probes.** Each pinned scene digest starts as "RECORD", which the digest test skips without failing
+  while it always prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0
+  host runs and then must hold on the host and both simulators bit for bit (clarify 5); a separate non-failing probe
+  suite prints every promised field (FR-R03G1604-010); a sealed gate never holds "RECORD" (`pin-set`).
 - **No wall-clock assertion.** Compile times are printed as probes and measured locally; no test compares a duration.
-- **CI group c.** `ColorVaults` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (line 312),
-  so the new `ColorVaultsSceneTests` bundle runs there. The local mirror of group c last took 348.3 s of its 540 s limit
-  (`R03-G19-03.ci-mirror-c`, 2026-12-25); R03-G20-02 predicts +20 … 35 s for its suites; Standing Wave Garden's scene
-  suite of 800 scenes took about 40 s on the host, so this bundle adds about 30 … 45 s: about 400 … 430 s,
-  re-measured at implement (`ci-mirror-c`). Above 432 s (80 %) the record notes a warning for the next group-c gate;
-  past 459 s (85 %) the heaviest stored-curriculum game of group c moves to group d rather than a test being shortened.
+- **CI group d.** `ColorVaults` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (line
+  312), whose local mirror last took 348.3 s of its 540 s limit (`R03-G19-03.ci-mirror-c`, 2026-12-25); R03-G20-02
+  adds about 20 … 35 s, and this gate's scene bundle about 35 … 52 s (Standing Wave Garden's scene suite ended within
+  51.4 s in that mirror), so group c alone would reach about 400 … 435 s. Color Vaults therefore moves as a whole to
+  group d (line 323; last mirror 324.0 s, `R03-G16-03.ci-mirror-d`) in this gate's implement: about 366 … 383 s
+  there and 361 … 383 s left in group c (clarify 4), both re-measured at implement (`ci-mirror-c`, `ci-mirror-d`).
+  Above 432 s (80 %) the record notes a warning for the next gate of that group; past 459 s (85 %) the group's
+  heaviest game moves to another group rather than a test being shortened.
 - **Fixtures are not shared across test targets.** The ten fixed levels of `ColorVaultsTestFixtures.swift` are internal
   to `ColorVaultsCoreTests`; the scene tests rebuild the three they use (`r03-g16-fx-small`, `r03-g16-cx-clash`,
   `r03-g16-dozen`) as literals and pin their level fingerprints against R03-G16-01's.
-- **API baseline with the source; install window.** If the lift of clarification 6 is taken, its source, tests,
-  baseline lines and Gradient Locksmith's adoption are committed together, counted in distinct baseline lines, and
+- **API baseline with the source; install window.** The lift of clarification 6 (`Mesh.sectorRing`, clarify 1), its
+  tests, its one baseline line and Gradient Locksmith's adoption are committed together, counted in distinct baseline
+  lines, and
   installed only while no other chain compiles `Packages/ExperiencesRound03` (`pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing); Gradient Locksmith's package manifest is
   refreshed in the same commit.
@@ -145,12 +149,13 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
     `MeshOutline.polar(radii: [r] × 6, samples: 1, from: π/2)` (6 points, never reduced), depth 0.10, centred at
     (x_k, 0.14 d + 0.05, z_k).
   - **gate k** for k = 1 … n − 1, keyed by (row, k, hue of chamber k): the gate's colour wheel of 12 tiles around room
-    k, tile i for absolute hue i at φ_i = π/2 − 2π i ÷ 12 (hue 0 north, hues clockwise seen from above):
-    `annularSector(inner: 1.04 r_k, outer: 1.12 r_k, from: φ_i − 0.4 · π/6, to: φ_i + 0.4 · π/6, steps: row arc
-    steps)` as a flat prism with its bottom at 0.14 d_k, height 0.18 r_k when hue i lies on the gate's filter arc (a
-    filter tile) and 0.06 r_k otherwise (an open tile); then the pointer, `Mesh.dialMark` on the tile of chamber k's
-    hue at radius 1.08 r_k, centre y = 0.14 d_k + tile height + 0.07 r_k (sphere of radius 0.06 r_k when the gate
-    turns, bevelled cube of edge 0.12 r_k and bevel 0.03 r_k when pinned).
+    k, tile i for absolute hue i at φ_i = π/2 − 2π i ÷ 12 (hue 0 north, hues clockwise seen from above), built by
+    the lifted `Mesh.sectorRing(around: (x_k, 0.14 d_k, z_k), inner: 1.04 r_k, outer: 1.12 r_k, heights: the 12
+    tile heights, share: 0.8, firstSpoke: 0, steps: row arc steps)` (clarify 1): tile i is the flat prism of
+    `annularSector` over φ_i ± 0.8 · (2π ÷ 12) ÷ 2 with its bottom at 0.14 d_k, height 0.18 r_k when hue i lies on
+    the gate's filter arc (a filter tile) and 0.06 r_k otherwise (an open tile); then the pointer, `Mesh.dialMark`
+    on the tile of chamber k's hue at radius 1.08 r_k, centre y = 0.14 d_k + tile height + 0.07 r_k (sphere of
+    radius 0.06 r_k when the gate turns, bevelled cube of edge 0.12 r_k and bevel 0.03 r_k when pinned).
   - **lights 0** (only when an inner chamber is lit): per lit inner chamber in chamber order a spline light tube,
     `Mesh.tube` (radius 0.06 r_k, the row's sides, capped) through the row's Q + 1 samples t = q ÷ Q of the
     `CubicBezierChain` P0, P0 + (0, H, 0), P3 + (0, H, 0), P3, with P0 on the parent's floor 0.04 R from its centre
@@ -199,20 +204,109 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
     under `docs/apps/color-vaults/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles
     (linear RGBA, shared Lambert `MeshRenderer`, clear black): vault (0.62, 0.70, 0.86, 1), gates (0.86, 0.82, 1.00, 1),
     lights (1.00, 0.92, 0.70, 1), targets (0.70, 0.95, 0.80, 1), clashes (0.98, 0.50, 0.50, 1).
-- Q6: Is anything lifted into VisualCore? → A: One candidate, decided at plan by a copy check.
+- Q6: Is anything lifted into VisualCore? → A: One piece: the ring of sector prisms.
   - The ring of sector prisms (per sector an `annularSector` around a centre, laid flat, each with its own height
     from a common bottom) is written privately in Gradient Locksmith's wheel (GradientLocksmithSceneCompiler.swift:
-    202–219: φ = π/2 − 2π p ÷ S, half span share · (2π ÷ S) ÷ 2, `flatPrism` centred at depth ÷ 2) and would be copied
-    by this gate's gate wheel. Proposal: lift it as `Mesh.sectorRing` in VisualCoreScenes (returning one prism per
-    sector, in sector order, so callers merge them as before), adopted by Gradient Locksmith bit for bit (its pinned
-    scene digests unchanged, its package manifest refreshed). If the copy check finds the adoption cannot be bit for
-    bit, the plan records why and the gate wheel calls `annularSector` and `flatPrism` directly (no private helper).
+    202–238: φ = π/2 − 2π p ÷ S, half span share · (2π ÷ S) ÷ 2, `flatPrism` centred at depth ÷ 2) and would be copied
+    by this gate's gate wheel. It is lifted as `Mesh.sectorRing` in VisualCoreScenes, returning the merged ring in
+    sector order, and Gradient Locksmith's blocks and teeth adopt it bit for bit (its pinned scene digests unchanged,
+    its package manifest refreshed); the copy check, the signature and the bit-for-bit argument are clarify 1.
   - Not lifted: the regular polygon (`MeshOutline.polar` with equal radii already is one; Color Alchemy Spires' older
     private `polygon` is equal to it term for term and is left unchanged); the arched light tube (a first use, built
     from the shared `CubicBezierChain` and `Mesh.tube`); the nested-room layout (a game rule).
 - Not applicable here: camera and gesture timing (R03-G16-06), hue shading, glass, glow and the colour wheel's colours
   (R03-G16-05), versioned persistence (R03-G16-08), the level catalog (R03-G16-03, stored). D3 resource caps: the tier
   budgets above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-25 (clarify)
+
+Five questions, answered autonomously under the owner's standing delegation with the recommended option and
+integrated in the sections named; referred to below as clarify 1 … 5. Facts were checked read-only at commit
+`672201ea8`; the model was re-run on a copy and its prediction digest is unchanged (`1bbf98a8…`).
+
+- Q: Is the ring of sector prisms lifted, with which signature, and does Gradient Locksmith adopt it bit for bit? →
+  A: Yes, lifted as `Mesh.sectorRing` and adopted bit for bit.
+  - Copy check (GradientLocksmithSceneCompiler.swift): the wheel's blocks (:213–219) are, per sector j, spoke
+    q = (j + offset) mod S at φ_q = π/2 − 2π q ÷ S (`outlineAngle` :185 over `spokeAngle` :113–115, evaluated as
+    `Double.pi / 2 - 2 * Double.pi * Double(q) / Double(S)`), half span `blockShare * sectorAngle / 2` with
+    `sectorAngle = 2 * Double.pi / Double(S)` (:208–209), `MeshOutline.annularSector(inner:outer:from: φ − half,
+    to: φ + half, steps:)` and `Mesh.flatPrism(outline:depth:centre: (0, depth / 2, 0))`; a geared wheel's teeth
+    (:228–236) are the same ring with their own radii, share 0.30, 1 step, depth 0.06 and centre y 0.17; then one
+    `Mesh.merged` (:238). Color Vaults' gate wheel is the same ring with S = 12, hue i on spoke i (φ_i = π/2 − 2π i ÷
+    12), share 0.8, a centre at the room and a height per tile from one common bottom.
+  - Signature (VisualCoreScenes, `MeshPlacement+SectorRing.swift`, declared like `Mesh.dialMark`,
+    MeshPlacement+DialMark.swift:23): `public static func sectorRing(around base: Vec3, inner: Double, outer:
+    Double, heights: [Double], share: Double, firstSpoke: Int, steps: Int) throws(MeshError) -> Mesh`. With
+    S = `heights.count`, sector j is the flat prism of `annularSector(inner, outer, φ_q − h, φ_q + h, steps)` at
+    q = (j + firstSpoke) mod S, h = `share * (2 * Double.pi / Double(S)) / 2`, depth `heights[j]`, centre (base.x,
+    base.y + heights[j] / 2, base.z), all merged in sector order: 6 S (2 steps + 2) vertices, S (8 steps + 4)
+    triangles. `.invalidInput` for no sector, a non-finite `base`, `share` outside (0, 1] or `firstSpoke` outside
+    0 ..< S; the outline and prism refusals (a height not finite and positive, bad radii) pass through.
+  - Bit for bit, by construction: the angle and half-span expressions are Gradient Locksmith's, in the same order;
+    a base of (0, 0, 0) gives the centre (0, 0 + depth / 2, 0) = (0, depth / 2, 0) exactly; the teeth pass base y
+    `toothCentre - toothDepth / 2`, and (0.17 − 0.03) + 0.03 is 0.17 exactly in binary64 (checked); `Mesh.merged`
+    concatenates positions, normals and uvs and offsets indices (CurveMeshes.swift:145–166), so merging a merged
+    ring with the handle or the teeth equals the one merge of today. Gradient Locksmith's five pinned scene digests
+    (GradientLocksmithSceneTests.swift:53–57) must stay unchanged (`gl-unchanged`), and a VisualCoreScenes test
+    compares the ring with the direct calls mesh for mesh (equal `Mesh.digest`). `LockPartCodes.blockVertices`
+    (LockPartCodes.swift:58) only counts one block's vertices, which the ring keeps, and stays as it is.
+  - **Rejected:** a ring returning `[Mesh]` (merge is associative here, so callers gain nothing and every caller
+    would repeat the merge); a uniform `height:` (Color Vaults' filter and open tiles differ); a `bottom:` scalar
+    with the centre at the origin (Color Vaults' rings sit at room centres); calling `annularSector` and `flatPrism`
+    directly in Color Vaults (a second copy of the same ring, which the reuse ruling of 2026-12-03 forbids).
+- Q: Does a target beacon move aside where its room's light tube passes? → A: No; the tube and the beacon are
+  separate parts and may overlap.
+  - Each tube ends at its room's centre and arrives from straight above (its last control point is P3 + (0, H, 0)),
+    so it passes through the beacon centred 0.40 r_k above the floor top: on the model, all 264 lit targeted rooms
+    at the stored targets are threaded through the glyph's inscribed circle. A threaded beacon reads as a target
+    reached by light; a dark room's beacon stands alone.
+  - Testable rationale: the targets part depends on the level and detail row only (FR-R03G1604-010), so a turn
+    leaves it equal (User Story 1, scenario 3); a test asserts the targets part's mesh digest is equal at a level's
+    start and target settings. Each part is still validated closed on its own.
+  - **Rejected:** moving or shrinking a beacon over a lit room (the targets part would depend on the setting and be
+    rebuilt per turn, and its place would no longer mark its room); bending the tube around the beacon (the tube
+    would no longer end at the room's centre, SC-R03G1604-004).
+- Q: Do depth-3 rooms get a minimum size in the stills? → A: No; one scale for every room and every level.
+  - The authored still camera sits 2.2 r from the bounding sphere's centre with a field of view of π/3
+    (SphereFraming.swift:61, :76–80); every bounding sphere holds the hexagon vertices (0, 0, ±4), so r ≥ 4 and the
+    scale is at most 256 ÷ (2 · 2.2 · 4 · tan(π/6)) ≈ 25.2 px per world unit near the centre. A depth-3 room
+    (diameter 0.438976) spans at most about 11 px; its pointer sphere (diameter 0.0263) and marks stay below 1 px.
+    Of the five stills, cv-021 holds 1 depth-3 room and cv-081 holds 4.
+  - Testable rationale: the coverage bounds (≥ 95 % covered within 1 px, ≤ 2 % stray) compare the GL frame with the
+    CPU projection of the same meshes, so sub-pixel shapes count on both sides alike; depth-3 geometry is proved on
+    the host instead (User Story 3, scenario 2: closed parts and exact counts on the 90 depth-3 rooms).
+  - **Rejected:** a minimum room radius (it breaks the 0.38 ratio and the layout margins of clarification 1, as
+    small as 0.0074 R); a per-level scale (rejected in clarification 1); larger stills (the earlier scene gates use
+    256 × 256; framing a single room is R03-G16-06's camera).
+- Q: In which CI group do the new scene suites run? → A: Color Vaults moves as a whole from `round03-host-tests`
+  group c to group d in this gate's implement, with a dated comment in `.github/workflows/ci.yml`.
+  - Facts: group c's filter holds `ColorVaults` (ci.yml:312), its latest local mirror took 348.3 s
+    (`R03-G19-03.ci-mirror-c`), R03-G20-02 adds about 20 … 35 s; group d's filter (ci.yml:323) holds Spectrum
+    Garden, Surface Sonata, Interference Orchard and Polar Waveglass, its latest mirror took 324.0 s
+    (`R03-G16-03.ci-mirror-d`). In the group-c mirror log the Color Vaults core suites ended within 7.4 s of wall
+    time (they run in parallel), and Standing Wave Garden's scene suite, the nearest pattern, within 51.4 s.
+  - Prediction: group d about 324 + 7 + 35 … 52 ≈ 366 … 383 s; group c about 348 + 20 … 35 − up to 7 ≈ 361 …
+    383 s; both below the 432 s warning (80 % of 540 s). Group c alone would reach about 400 … 435 s. Both mirrors are
+    measured at implement (`ci-mirror-c`, `ci-mirror-d`); the warning and the 459 s move rule of §Lessons apply to
+    each group.
+  - **Rejected:** only the scene target in group d (the filter is a regular expression over test identifiers, so
+    group c would have to name `ColorVaultsCore` and every later Color Vaults test target would need a filter edit
+    in two places, or run twice under the bare `ColorVaults`); staying in group c (no margin to the warning for the
+    look, interaction and persistence suites of R03-G16-05 … 08).
+- Q: How are the five scene digests pinned, given that mesh digests hash floats? → A: As R03-G10-04 and R03-G06-04
+  pinned theirs: exact bit patterns, no quantizing.
+  - `Mesh.digest` hashes each position, normal and uv as its binary64 bit pattern with −0 written as +0
+    (MeshDigest.swift:11–25). The digest test always prints `PROBE scene-digest <id> <hex>` and compares only when
+    the constant is not "RECORD" (StandingWaveGardenSceneTests.swift:1580–1601; GradientLocksmithSceneTests.swift:
+    1368–1387), so it passes while unpinned. The lead runs `host-scene` and `host-scene-a2`, writes the five values
+    only when both runs exit 0 and print equal digests, then runs `host-scene-r2` with them (R03-G10-04
+    T-R03G1004-017); `sim-27` and `sim-26` run the same suite with the pinned constants, so iOS 27.2 and 26.5 must
+    reproduce the host bit for bit; `pin-set` proves no "RECORD" is left before the seal.
+  - If a simulator differs, the gate stops on that check and the cause is traced to the builder that differs and
+    fixed in shared code; the digest is never weakened to pass.
+  - **Rejected:** a digest over quantized positions (it would hide a real platform difference, and the earlier
+    scene gates' float digests already agree on all three platforms); pinning from a single run; a failing
+    "RECORD" placeholder (it would turn the first host run red although nothing is wrong).
 
 ## Product meaning
 
@@ -346,8 +440,9 @@ the shared helper.
 - A setting that is not a board (`ColorVaultsPuzzle.isBoard` false: a shift count other than the chambers, a nonzero
   outer shift, a shift outside 0 … 11, a pinned gate moved): refused as `.setting` (the picture never shows a state
   the play could not hold).
-- A light tube passing a beacon above the same room: the two are separate parts and may overlap; no part's own mesh
-  shares a position between its shapes.
+- A light tube passing a beacon above the same room: the tube arrives from straight above its room's centre, so it
+  threads the beacon (all 264 lit targeted rooms at the stored targets); the two are separate parts and may overlap,
+  the beacon never moves (clarify 2); no part's own mesh shares a position between its shapes.
 - A memory warning or a lost GL context: GPU copies are released and rebuilt from the CPU meshes on the next frame;
   the CPU scene is never lost.
 
@@ -448,7 +543,7 @@ the shared helper.
 - **SC-R03G1604-007**: At least 6 invalid inputs are refused with `r3-g16.scene`; 0 changes to the play fingerprint;
   the 3 counterexamples below are each caught as stated.
 - **SC-R03G1604-008**: Compiling one tier-0 scene of the largest curriculum level takes under 50 ms on the host
-  (measured and printed, not asserted on CI); the host and simulator tests pass in CI group c within its limit; device
+  (measured and printed, not asserted on CI); the host and simulator tests pass in CI group d within its limit; device
   timing waits for the device campaign.
 
 ## Model predictions
@@ -500,7 +595,8 @@ model output (`python3 run_all.py`, run from the repository root):
   for a vault with no lit inner chamber. The bounding sphere is `MeshBounds.sphere(enclosing:)` of these positions.
 - Witness cache: over start and witness settings, 1,732 distinct gate keys in total per row (cv-081 the most, 56);
   each turn changes exactly the gate keys of the turned gate's subtree.
-- Scene digests: unknown until the Swift compiler runs (mesh digests hash floats); pinned by the RECORD rule.
+- Scene digests: unknown until the Swift compiler runs (mesh digests hash binary64 bit patterns); pinned by the
+  RECORD rule after two agreeing host runs and reproduced bit for bit on iOS 27.2 and 26.5 (clarify 5).
 
 ## Replay, invalid actions, UI and limits
 
@@ -560,19 +656,20 @@ functions and the shared scene helpers (`SceneMeshBuild`, `SceneRowPlan`, `Spher
 `PartMeshDrawing`), not copy them. It is also rejected if `ColorVaults` already holds a scene compiler (it does not:
 `ColorVaults/` holds `Core/` and `CoreTests/` only, checked 2026-12-25), if it adds a private copy of the coverage mask,
 the part drawing or a regular polygon, reuses another game's scene types, or keeps a private helper another game would
-copy instead of lifting it to VisualCore (the sector ring of clarification 6, unless the plan's copy check records why
-not); the hues, lights and clashes come from `ColorVaultsField`, never a second rule.
+copy instead of lifting it to VisualCore (the sector ring is lifted as `Mesh.sectorRing`, clarification 6 and
+clarify 1); the hues, lights and clashes come from `ColorVaultsField`, never a second rule.
 
 ## Exit gates
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks (names as recorded for R03-G10-04): `probe` (the planning probe), `host-scene` (the scene tests on the
-  host, reruns `host-scene-r2` …), `sim-27` and `sim-26` (the scene and still tests on iOS 27.2 and 26.5 with equal
-  digests), `stills-27` and `stills-26` (the PNGs written and committed), `pin-set` (no "RECORD" left), `ci-mirror-c`
-  (within 540 s, §Lessons), `documented-decls`, `docs`, `baseline`, `script-tests-a`, `script-tests-b`,
-  `script-tests-c`, `catalog` last; with the lift also `host-shared` (its VisualCoreScenes tests), `api` (only its
-  baseline lines added), `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest),
-  `manifest-gl`, `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
+  host; `host-scene-a2` the second run that agrees before pinning, `host-scene-r2` … with the pins, clarify 5), `sim-27`
+  and `sim-26` (the scene and still tests on iOS 27.2 and 26.5 with equal digests), `stills-27` and `stills-26` (the
+  PNGs written and committed), `pin-set` (no "RECORD" left), `ci-mirror-c` and `ci-mirror-d` (each within 540 s,
+  §Lessons, clarify 4), `documented-decls`, `docs`, `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`,
+  `catalog` last; for the lift also `host-shared` (its VisualCoreScenes tests), `api` (only its baseline line added),
+  `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest), `manifest-gl`,
+  `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned scene digests), simulator xcresult and the GL stills (iOS 27.2, 26.5). Signed device
   samples belong to the device campaign after ImplementationLock-100; no figure here is a device measurement.
@@ -589,18 +686,20 @@ not); the hues, lights and clashes come from `ColorVaultsField`, never a second 
 - `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsGeometryDrawing.swift`: iOS drawing.
 - `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsStillTests.swift`: stills.
 - `docs/apps/color-vaults/stills/<runtime>/cv-001.png` … `cv-081.png`: the GL stills (10 files).
-- With the lift (clarification 6): `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+SectorRing.swift` and
+- The lift (clarification 6, clarify 1):
+  `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+SectorRing.swift` and
   `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshSectorRingTests.swift`; edits to
   `GradientLocksmithSceneCompiler.swift` (adopts it), `docs/api/visualcore-public-api.txt`,
   `docs/apps/gradient-locksmith/package-manifest.json` and `Packages/VisualCore/README.md`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `ColorVaultsScene`, `ColorVaultsExperience`, their
-  test targets and library products); `README.md` and `docs/automatedtesting.md`. The CI filter of round-three group c
-  already matches `ColorVaults`.
+  test targets and library products); `.github/workflows/ci.yml` (`ColorVaults` moves from the round-three group c
+  filter to group d's, with a dated comment; clarify 4); `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
 
 - The nested vault fits the shared sphere framing of the earlier games (`SphereFraming`), sized from the scene's
-  bounding sphere; a depth-3 room (radius 0.219488 in a vault of radius 4) is small in a 256-pixel still but drawn.
+  bounding sphere; a depth-3 room (radius 0.219488 in a vault of radius 4) spans at most about 11 px of a 256-pixel
+  still and its pointer less than 1 px; it keeps the one scale, with no minimum size (clarify 3).
 - The shared Lambert part drawing is enough to prove geometry; hue colours on tiles, pools, tubes and glyphs, glass,
   glow and the light tubes' animation are R03-G16-05.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
@@ -609,11 +708,8 @@ not); the hues, lights and clashes come from `ColorVaultsField`, never a second 
 - **Traceability:** builds on R03-G16-01 (rules), R03-G16-02 (witnesses and replay) and R03-G16-03 (the curriculum),
   all pass; its shape follows R03-G10-04 (pass), the latest scene compiler.
 
-## Open points for clarify
+## Open points
 
-1. The lift of clarification 6: its exact signature, and whether Gradient Locksmith's blocks are reproduced bit for
-   bit (recommended: lift and adopt; otherwise record why and call the shared outline and prism directly).
-2. Whether the beacon above a room should move aside where a tube passes it (recommended: no; separate parts may
-   overlap, and R03-G16-05's glass reads through).
-3. Whether depth-3 rooms need a minimum size in the stills (recommended: no; the layout keeps one scale, and the
-   camera of R03-G16-06 can frame a room).
+None. The three open points of specify (the lift's signature and bit-for-bit adoption, a beacon where a tube passes,
+a minimum size for depth-3 rooms) and two further questions (the CI group of the scene suites, the pinning of the
+float-hashed scene digests) were answered in the clarify session of 2026-12-25 (clarify 1 … 5).

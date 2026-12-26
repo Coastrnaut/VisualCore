@@ -32,9 +32,16 @@
 ## Notes
 
 - As in the earlier round-three scene specs, the shared functions this feature must reuse are named because the
-  duplicate-rejection rule and the reuse ruling of 2026-12-03 require it; the layout, the part shapes, the detail rows,
-  the records and the lift are proposals, recorded as autonomous specify decisions and open to clarify (three open
-  points listed in the spec, none blocking).
+  duplicate-rejection rule and the reuse ruling of 2026-12-03 require it; the layout, the part shapes, the detail rows
+  and the records are autonomous specify decisions.
+- Re-validated on 2026-12-25 after the clarify session (five questions, clarify 1 … 5): the lift is decided
+  (`Mesh.sectorRing`, adopted by Gradient Locksmith bit for bit, argued from the committed code), a beacon never
+  yields to a tube (264 threaded beacons at the stored targets), depth-3 rooms keep the one scale (at most about
+  11 px in a still), Color Vaults moves to CI group d (both mirrors predicted below the 432 s warning) and the five
+  scene digests are pinned by the RECORD rule of R03-G10-04 over exact bit patterns. The answers are integrated in
+  §Lessons, the specify clarifications 2 and 6, Edge Cases, Model predictions, Rejection as a duplicate, Exit gates,
+  Proposed files, Assumptions and SC-R03G1604-008; no old text contradicts them, and §Open points is now empty. The
+  model's prediction digest is unchanged (`1bbf98a8…`); all 16 items remain met.
 - Validated on 2026-12-25 against the archived prompt: 5 user stories, 12 functional requirements
   (FR-R03G1604-001 … 012), 8 success criteria (SC-R03G1604-001 … 008), input schema, nonfunctional guardrails,
   impossible states, replay strategy, response to invalid action, UI behaviour, limits, 3 real counterexamples,
