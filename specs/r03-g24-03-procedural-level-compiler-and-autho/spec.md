@@ -32,7 +32,7 @@ Canonical overrides:
   `PendulumTimeglass`) with `ci-mirror-e` and `ci-mirror-a-r2` recorded, or to a new group f alone should group e's
   mirror then reach 459 s (as R03-G21-03 did for its group).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which
-  it does if the lift L1 is accepted (open point O2).
+  it does if the lift L1 is accepted (clarify Q2).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
   - R03-G24-01 (recorded in e50cf3c2b): `SnowflakeFoundryLevel` (SnowflakeFoundryLevel.swift:164; version 1; id a
     slug of at most 32 characters; six facet bounds d0 … d5, each 1 … 6, every facet touching a mould cell; 1 … 3
@@ -72,7 +72,7 @@ Canonical overrides:
   a draft Python probe written for this specification (rules re-implemented from the R03-G24-01 header text; it
   reproduces the committed fixture facts: fx-small, solo, locked, thaw and wide have one solving rule, plain and tight
   two, `SnowflakeFoundryTestFixtures.swift:82-160`). The probe uses Python's own random source and is **not
-  draw-exact**; the draw-exact independent model with its prediction and catalog digests is plan work (open point O4).
+  draw-exact**; the draw-exact independent model with its prediction and catalog digests is plan work (clarify Q4).
   The manifest seed is the first archived manifest row's seed `9189efbd1b22` (round3.md line 26418), read as
   0x00009189efbd1b22.
 
@@ -89,12 +89,12 @@ Canonical overrides:
 - Q3: Which symmetry makes two levels the same? → A: the 12 symmetries of the hexagonal lattice (six sixth-turns,
   each with or without a mirror) and the translations that keep every bound in 1 … 6. Growth counts ice neighbours
   only, so each symmetry maps a level's growth onto its image's growth under the same rule; the dials are not
-  permuted. The geometry key is the least fingerprint over all images (open point O1 for the translations).
+  permuted. The geometry key is the least fingerprint over all images (clarify Q1 for the translations).
 - Q4: How is uniqueness reached? → A: by locks. A dial whose neighbour count never decides a cell, or whose two values
   act alike (0 and 2 on counts met only at empty cells, 0 and 1 on counts met only at ice cells), lets several rules
   grow the same form; such dials are locked at their hidden values. The probe shows that without locks a Snowflake
   Foundry level often has many solving rules (counterexample 1: 243).
-- Q5: How many open points? → A: five (§Open points for clarify), each with a recommended option.
+- Q5: How many open points? → A: five, settled in the clarify session below.
 
 ### Lessons applied up front (from R03-G21-03, R03-G20-03 and earlier curricula)
 
@@ -107,6 +107,31 @@ Canonical overrides:
   until two agreeing exit-0 host runs print the same value (R03-G21-03; R03-G24-02's non-failing RECORD helper).
 - A resource needs a `resources:` line in `Package.swift` before the first build, since SwiftPM generates
   `Bundle.module` only for a target with resources (R03-G21-03 plan; `SnowflakeFoundryCore` has none today).
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each
+specify open point (O1 … O5); rejected alternatives recorded.
+
+- Q1 (O1): Does the geometry key include translations? → A: yes, every translation that keeps all bounds in 1 … 6,
+  combined with the 12 lattice symmetries (growth and judgement are translation-invariant; a translated fx-small is the
+  same puzzle; the image count stays at 12 × the valid translations). Rejected: the 12 symmetries about 0 only
+  (translated copies would pass as new levels).
+- Q2 (O2): Is the lattice symmetry group lifted now? → A: yes, `HexSymmetry` in VisualCoreMath (lift L1) before the
+  curriculum, with `///` docs, API baseline lines, tests against brute-force images for all 12 symmetries and the
+  reference regression; it is lifted by whichever of R03-G24-03 and R03-G25-03 (Geode Locksmith, the second game on
+  `HexCell`) reaches implement first, and the other adopts it. Rejected: a private copy in Snowflake Foundry (rule 13);
+  two lifts of one group.
+- Q3 (O3): How are the facet, crowd and hexad ideas kept out of early bands? → A: by the band shapes (regular moulds and
+  pre-locked crowded dials in bands 1 … 2; dial 5 pre-locked in bands 3 … 4), with idea refusals as the backstop.
+  Rejected: refusals alone (an earlier probe accepted 0 of 400 attempts in bands 1 … 2 and 1 of 400 in band 4).
+- Q4 (O4): Where do the exact predictions come from? → A: the plan writes the independent Python model draw for draw
+  with the Swift compiler (xoshiro256** through SplitMix64, `SeedDerivation`, `PuzzleWalk`), records its prediction and
+  catalog digests and the authored search indices, and replaces this draft's probe numbers; band shapes may only narrow.
+  The checklist item on measurable outcomes stays open until then. Rejected: pinning the probe's numbers.
+- Q5 (O5): Which CI host group runs the curriculum suites? → A: group a; `ci-mirror-a` is measured after R03-G23-03's
+  curriculum lands; at 459 s or more `SnowflakeFoundry` moves to group e, and to a new group f alone should group e then
+  reach 459 s. Never moved before a measurement. Rejected: a new group up front.
 
 ## Product meaning
 
@@ -444,11 +469,11 @@ the locked dials with their values; the free dials' start values, the budget and
 each of the 12 lattice symmetries g (cells turned by `HexCell.rotated(by:)` 0 … 5 times, each with and without the
 mirror (q, r) → (r, q)), the bounds permuted with the facet normals (a sixth-turn moves bound i to i + 1 mod 6; the
 mirror swaps bounds 0 and 2 and bounds 3 and 5), and each translation t that keeps every bound d_i + n_i·t in 1 … 6;
-the key is the least `CanonicalJSON` fingerprint over all images (open point O1).
+the key is the least `CanonicalJSON` fingerprint over all images (clarify Q1).
 
 **This feature** is rejected as a duplicate if it writes its own band filler, acceptance, repair, walk, document or
 digest instead of the shared VisualCoreSimulation helpers, or keeps a private copy of a lattice-symmetry helper that
-a second hexagonal game would copy (rule 13; open point O2).
+a second hexagonal game would copy (rule 13; clarify Q2).
 
 ## Exit gates
 
@@ -478,30 +503,10 @@ device samples come only after ImplementationLock-100. A ticked box is never evi
   `SnowflakeFoundryCurriculumTests.swift`, `SnowflakeFoundryOracleTests.swift`,
   `SnowflakeFoundryCurriculumProbeTests.swift`, `SnowflakeFoundryRecompileTests.swift`,
   `SnowflakeFoundryCurriculumPinSetTests.swift`.
-- L1 (open point O2): `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (the 12 symmetries of the
+- L1 (clarify Q2): `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (the 12 symmetries of the
   hexagonal lattice about 0.0 applied to a `HexCell`, with the permutation each induces on the six directions) and
   `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift`; API baseline lines in
   `docs/api/visualcore-public-api.txt`.
-
-## Open points for clarify
-
-- **O1 — Translations in the key.** Include translations that keep every bound in 1 … 6, or only the 12 symmetries
-  about 0.0? Recommended: include them; growth and judgement are translation-invariant, the probe's translated
-  fx-small (mould 3,4,3,1,2,3) is the same puzzle, and the image count stays small (12 × the valid translations).
-- **O2 — Lift the lattice symmetries now (L1).** Recommended: yes, `HexSymmetry` in VisualCoreMath before the
-  curriculum, with `///` docs, API baseline lines, tests against brute-force images for all 12 symmetries and the
-  reference regression; Geode Locksmith (R03-G25) is the second game on `HexCell` and its curriculum would need the
-  same images. Rejected: a private copy in Snowflake Foundry (rule 13).
-- **O3 — Structural idea gating.** Gate facet, crowd and hexad by the band shapes (regular moulds and pre-locked
-  crowded dials in bands 1 … 2; dial 5 pre-locked in bands 3 … 4), or by idea refusals alone? Recommended: by shape,
-  as drafted; with ideas read from the growth instead (a final ice cell on a facet, a crowded count met), an
-  earlier probe accepted 0 of 400 attempts in bands 1 and 2 and 1 of 400 in band 4 (`untaught`).
-- **O4 — The draw-exact model.** Recommended: the plan writes the independent Python model draw for draw with the
-  Swift compiler (xoshiro256** through SplitMix64, `SeedDerivation`, `PuzzleWalk`), records its prediction and
-  catalog digests and the authored search indices, and replaces this draft's probe numbers; band shapes may only
-  narrow.
-- **O5 — CI placement.** Recommended: stay in group a and measure `ci-mirror-a` after R03-G23-03's curriculum lands;
-  move `SnowflakeFoundry` to group e at 459 s or more (group f alone should group e then reach 459 s).
 
 ## Assumptions
 
