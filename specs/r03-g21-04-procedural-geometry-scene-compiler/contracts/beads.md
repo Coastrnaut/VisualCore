@@ -50,7 +50,7 @@ VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes: [
 ## Adopters
 
 - Pendulum Timeglass (this gate, lead): `echoesMesh` (PendulumTimeglassSceneCompiler.swift:306–320) and the rules-bound
-  echo loop (:573–582) call `Mesh.beads` with `.cube(edge: echoBox, bevel: 0, segments: bevelSegments)` where the
+  echo loop (:574–585) call `Mesh.beads` with `.cube(edge: echoBox, bevel: 0, segments: bevelSegments)` where the
   dial mark was fixed and `.sphere(radius: echoRadius, segments: echoSegments)` where it was adjustable. Proof:
   `pt-unchanged` (five pins), `pt-pins`, `pt-forwards` (2), `documented-decls-pt` (281, unchanged: no public line).
 - Time-Lock Labyrinth (R03-G20-04, later): its proposed `echoStack(centres:boxed:…)` becomes `Mesh.beads` with the

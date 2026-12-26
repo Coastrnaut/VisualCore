@@ -98,7 +98,7 @@ specs/r03-g21-04-procedural-geometry-scene-compiler/
 | `Packages/VisualCore/Tests/VisualCoreScenesTests/SpokeLayoutTests.swift` | agent A | new | 50 |
 | `docs/api/visualcore-public-api.txt` | lead | edited (+4) | — |
 | `Packages/VisualCore/README.md` (two sentences after the glyph-shape and lattice-layout sentences, :868–871) | lead | edited | +4 |
-| `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` (:306–320 and :573–582 forward to `Mesh.beads`) | lead | edited | −10 / +12 |
+| `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` (:306–320 and :574–585 forward to `Mesh.beads`) | lead | edited | −10 / +12 |
 | `Packages/ExperiencesRound03/Package.swift` (product after :98; targets after :165, Pendulum Timeglass's :189–216 as the pattern) | lead | edited | +40 |
 | `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift` (kinds, roles, records, part, detail, error, snapshot, key) | agent B | new | 420 |
 | `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift` (constants, part builders, records, compile, camera, rules bound seam) | agent B | new | 560 |

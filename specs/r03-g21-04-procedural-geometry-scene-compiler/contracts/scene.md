@@ -11,7 +11,7 @@ code must reproduce them (`probe-r2`, `host-scene`).
 
 ## 2. Pendulum Timeglass forwarding
 
-`PendulumTimeglassSceneCompiler.swift` :306–320 (`echoesMesh`) and :573–582 (rules-bound echoes) build their stacks
+`PendulumTimeglassSceneCompiler.swift` :306–320 (`echoesMesh`) and :574–585 (rules-bound echoes) build their stacks
 through `Mesh.beads`; no public line changes (281 declarations); the five pins at PendulumTimeglassSceneTests.swift
 :368–373 hold unedited (`pt-unchanged`, `pt-pins`, `pt-forwards`).
 
