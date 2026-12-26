@@ -127,6 +127,14 @@ witnesses, contrast commits, the breadth-first oracle, `PuzzleValidator` agreeme
 T-R03G2502-002 at implement repeats the compile with the agents' test-side fixture API (contracts/solver.md §Tests) and
 a compile-only file calling every committed fixture form of the frozen list once, before any agent drafts.
 
+- Repeated at implement (T-R03G2502-002, 2026-12-26; scratch, not evidence): the trimmed copy with the two Core
+  sources (full §Behaviour bodies), C's fixture API (the frozen `GeodeLocksmithModelRow` line format and the 26
+  `table` lines from data-model.md), D's `GeodeLocksmithReplayScript`, `ReplayLevels`, `pinnedReplayDigest`,
+  `modelReplayDigest`, the probe's `milliseconds(_:)` and `work(_:)`, the 50 test names as empty `@Test` functions and
+  a compile-only file calling every committed fixture form once: `timeout 540 swift build --build-tests` "Build
+  complete!" (9.49 s), no warning or error; `check_public_api.py --root <copy>` "public declarations: 131;
+  undocumented: 0"; no signature of the contract changed. The frozen name list for the briefs is the compiled one.
+
 ## Measurements (scratch, debug, host; load average 13 … 16; not evidence)
 
 | Run | Result | Wall |
