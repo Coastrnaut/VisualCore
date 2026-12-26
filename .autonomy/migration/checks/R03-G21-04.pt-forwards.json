@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-F",
+    "try Mesh.beads(",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -c -F 'try Mesh.beads(' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:04:02+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.pt-forwards.log",
+  "log_sha256": "50dff7377f4d65243ed30a1a129fc9a01369879f14afb498584f9bbc644d8445",
+  "name": "pt-forwards",
+  "started": "2026-12-26T23:04:02+00:00",
+  "timed_out": false
+}

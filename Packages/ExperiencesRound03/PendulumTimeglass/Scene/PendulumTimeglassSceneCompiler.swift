@@ -298,23 +298,31 @@ public enum PendulumTimeglassSceneCompiler {
         return try Mesh.merged([ring, glyph])
     }
 
-    /// Echoes of `record`: per tick t a `Mesh.dialMark` at (X(x_k(t)), 0.30, z_t), a box of 0.20 where the step into
-    /// t was held and a sphere of 0.12 otherwise (tick 0 a sphere), merged.
+    /// Echoes of `record`: per tick t a bead of `Mesh.beads` at (X(x_k(t)), 0.30, z_t), a box of 0.20 where the step
+    /// into t was held and a sphere of 0.12 otherwise (tick 0 a sphere), merged.
     ///
     /// Range: a record of a checked level. Cost: horizon + 1 shapes. Deterministic.
-    /// - Throws: `MeshError` from `Mesh.dialMark` or `Mesh.merged`.
+    /// - Throws: `MeshError` from `Mesh.beads`.
     static func echoesMesh(_ level: PendulumTimeglassLevel, record: TimeglassEchoRecord,
                            detail: TimeglassSceneDetail) throws(MeshError) -> Mesh {
-        var meshes: [Mesh] = []
-        meshes.reserveCapacity(record.positions.count)
+        var centres: [Vec3] = []
+        var shapes: [BeadShape] = []
+        centres.reserveCapacity(record.positions.count)
+        shapes.reserveCapacity(record.positions.count)
         for (tick, position) in record.positions.enumerated() {
             let held: Bool = tick > 0 && record.held[tick - 1]
-            meshes.append(try Mesh.dialMark(at: Vec3(lineX(level, position), echoY, tickZ(tick)), adjustable: !held,
-                                            radius: echoRadius, cubeSize: echoBox, cubeBevel: 0,
-                                            sphereSegments: detail.echoSegments,
-                                            bevelSegments: detail.bevelSegments))
+            centres.append(Vec3(lineX(level, position), echoY, tickZ(tick)))
+            shapes.append(echoShape(held: held, detail: detail))
         }
-        return try Mesh.merged(meshes)
+        return try Mesh.beads(at: centres, shapes: shapes)
+    }
+
+    /// The shape of one echo: a box of 0.20 (bevel 0) where the step was held, else a sphere of 0.12.
+    ///
+    /// Range: any detail row. Cost: O(1). Deterministic.
+    static func echoShape(held: Bool, detail: TimeglassSceneDetail) -> BeadShape {
+        held ? .cube(edge: echoBox, bevel: 0, segments: detail.bevelSegments)
+            : .sphere(radius: echoRadius, segments: detail.echoSegments)
     }
 
     /// Pendulum `pendulum` at line position `position`: the shadow disc (band 0 … 0.24, y 0.145 … 0.16) under the
@@ -353,12 +361,10 @@ public enum PendulumTimeglassSceneCompiler {
         var meshes: [Mesh] = [try Mesh.capsule(from: Vec3(-reach, echoY, z), to: Vec3(reach, echoY, z),
                                                radius: cursorRadius, segments: detail.capsuleSegments)]
         let slot: Int = tick % level.loop
-        let theta: Double = 2 * Double.pi * Double(slot) / Double(level.loop)
         for pendulum in 0..<level.pendulumCount {
-            let centre: Vec3 = dialCentre(pendulum, count: level.pendulumCount)
-            meshes.append(try Mesh.sphere(centre: Vec3(centre.x + pointerReach * sin(theta), pointerY,
-                                                       centre.z - pointerReach * cos(theta)),
-                                          radius: pointerRadius, segments: detail.echoSegments))
+            let centre: Vec3 = SpokeLayout.point(around: dialCentre(pendulum, count: level.pendulumCount),
+                                                 radius: pointerReach, spoke: slot, of: level.loop, y: pointerY)
+            meshes.append(try Mesh.sphere(centre: centre, radius: pointerRadius, segments: detail.echoSegments))
         }
         return try Mesh.merged(meshes)
     }
@@ -573,14 +579,10 @@ public enum PendulumTimeglassSceneCompiler {
         }
         for pendulum in 0..<count {
             try add(.echoes, pendulum) { () throws(MeshError) -> Mesh in
-                var meshes: [Mesh] = []
-                for tick in 0...horizon {
-                    meshes.append(try Mesh.dialMark(at: Vec3(Double(pendulum), echoY, tickZ(tick)),
-                                                    adjustable: spheres, radius: echoRadius, cubeSize: echoBox,
-                                                    cubeBevel: 0, sphereSegments: detail.echoSegments,
-                                                    bevelSegments: detail.bevelSegments))
-                }
-                return try Mesh.merged(meshes)
+                var centres: [Vec3] = []
+                for tick in 0...horizon { centres.append(Vec3(Double(pendulum), echoY, tickZ(tick))) }
+                let shape: BeadShape = echoShape(held: !spheres, detail: detail)
+                return try Mesh.beads(at: centres, shapes: Array(repeating: shape, count: centres.count))
             }
         }
         for pendulum in 0..<count {

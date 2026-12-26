@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "sin(",
+    "-e",
+    "cos(",
+    "-e",
+    "Double.pi",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'sin(' -e 'cos(' -e Double.pi -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:04:02+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.pt-no-spoke-copy.log",
+  "log_sha256": "e8e1cab746ee2962fdcc3141c6f3c9dc200ad7c7f56c01113739d5ffb29eed0f",
+  "name": "pt-no-spoke-copy",
+  "started": "2026-12-26T23:04:02+00:00",
+  "timed_out": false
+}

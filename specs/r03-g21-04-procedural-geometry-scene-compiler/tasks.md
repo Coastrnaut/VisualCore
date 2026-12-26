@@ -233,7 +233,7 @@ destination, and no simulator figure is a device figure.
   - Check: `documented-api` (row 5): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Sources/VisualCoreScenes`.
   - Check: `api` (row 6): `python3 scripts/check_public_api.py`. — Verified 2026-12-26: documented-api and api exit 0, 6,560 declarations (+4 / −0, the contract lines), 0 undocumented; README.md of VisualCore gains the two sentences.
-- [ ] T-R03G2104-011 (lead, after T-010) W2: Pendulum Timeglass forwards to both lifts in
+- [X] T-R03G2104-011 (lead, after T-010) W2: Pendulum Timeglass forwards to both lifts in
   `PT/Scene/PendulumTimeglassSceneCompiler.swift`, one edit and one commit:
   - `echoesMesh` (`:306` … `:320`) and the rules-bound echoes (`:574` … `:585`) call `Mesh.beads` with `.cube(edge:
     echoBox, bevel: 0, segments: bevelSegments)` where the mark was fixed, else `.sphere(radius: echoRadius, segments:
@@ -255,15 +255,15 @@ destination, and no simulator figure is a device figure.
   - Check: `pt-no-spoke-copy` (row 49): `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' --
     Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift`.
   - Check: `documented-decls-pt` (row 11): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update`.
-- [ ] T-R03G2104-012 (lead; adopt branch only) Adopt R03-G20-04's two lifts. Read the installed files against
+    Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update`. — Verified 2026-12-26: pt-unchanged (34 tests in 3 suites, five digests, no test edited), pt-pins, pt-forwards (2), pt-no-spoke-copy (prints the file name) and documented-decls-pt all exit 0. Both loops build their beads through one internal helper, echoShape(held:detail:).
+- [X] T-R03G2104-012 (lead; adopt branch only) Adopt R03-G20-04's two lifts. Read the installed files against
   contracts/beads.md and contracts/spoke-layout.md: same names, labels, shapes and refusals.
   - Expected: no edit; row 6 exits 0 on the committed baseline with 0 undocumented; row F4 prints the badge case. A
     difference from the contracts is settled with that gate before T-033, and a VisualCore edit made for it brings back
     rows 5, 7, 12, 29 and 30.
   - Check: `api` (row 6): `python3 scripts/check_public_api.py`.
   - Check: `adopt-beads` (row F4): `git grep --no-index -n -F -e 'case badge' --
-    Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`.
+    Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`. — Verified 2026-12-26: not due, the lift branch was taken (T-002).
 - [ ] T-R03G2104-013 (lead, right after T-011; lift branch) The seven-step reference regression in two chunks, each
   alone; `<clone>` is refreshed from the working tree after the forwarding commit. A later VisualCore change in this
   gate repeats both as `-r2`.
