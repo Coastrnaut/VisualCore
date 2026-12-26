@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth",
+    "--baseline",
+    ".build/r03g2003-tl-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update",
+  "elapsed_seconds": 0.025,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:43:10+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.documented-decls-before.log",
+  "log_sha256": "762809d2b89d3436ddc9224ec7b22f5fc8b796e2cca98be15dbb6823d17b2a23",
+  "name": "documented-decls-before",
+  "started": "2026-12-26T12:43:10+00:00",
+  "timed_out": false
+}

@@ -160,7 +160,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2003-001 (lead) Baselines. Re-read before any install, by shell (named in the tick, not run-checks):
+- [X] T-R03G2003-001 (lead) Baselines. Re-read before any install, by shell (named in the tick, not run-checks):
   `git diff --stat 52381eece HEAD -- TL Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Sources/VisualCoreSimulation docs/api
   .github/workflows/ci.yml` showing only `docs/api` +1 (R03-G19-04's `glyphShape` line, 64756e575; analyze A2)
@@ -182,7 +182,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`; `--name
   documented-decls-before --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update`. Refs:
-  FR-R03G2003-012, SC-R03G2003-008; plan §Run-checks `baseline`, `documented-decls-before`; checklist CHK072, CHK073.
+  FR-R03G2003-012, SC-R03G2003-008; plan §Run-checks `baseline`, `documented-decls-before`; checklist CHK072, CHK073. — Verified 2026-12-26: shell re-reads: git diff --stat 52381eece HEAD over TL, VisualCoreMath(+Tests), VisualCoreSimulation, docs/api, ci.yml shows only docs/api +1 (glyphShape, 64756e575); docs/api 6,521 lines, one glyphShape, no stepImage/starts(amplitude:); TimeLockLabyrinthCore Package.swift:163 without resources; VisualCore README :662 'Two more (R03-G13-03)', '## Spatial controls' :668; ci.yml group c :316; README R03-G20 row :131; no whole-word match of the 18 new names under Packages/; baseline 'Test run with 113 tests in 8 suites passed' and documented-decls-before 149/0 exit 0 (mixed tree: R03-G19-04's uncommitted PendulumTimeglassSceneTests target and probe compiled)
 - [ ] T-R03G2003-002 (lead) Agent briefs: the frozen name list, the contracts, the model values each agent's tests
   need (copied from spec §Authored recipes, §Model predictions, §Counterexamples, research D1 … D8 and `out.txt`,
   never re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … H start
