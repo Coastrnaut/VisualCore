@@ -153,10 +153,10 @@ Taken from R03-G22-02 (Moire Observatory), R03-G18-02 (Wavefront Weaver) and R03
   (`R03-G16-04.ci-mirror-d`, 2026-12-26, filter `:324`). This feature adds a solver suite whose worst test alone may
   take seconds, so it **plans the group move now** (FR-R03G2302-014): the three round-three games of group c whose -02 …
   -03 gates are still ahead, `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` (about 26.8 s of bundles in the last
-  mirror), move from group c to group a, the group with room (clarify Q1; a new group e rejected). Order: `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 15 days
-  old), then one `ci.yml` hunk with a dated comment naming the seconds (one writer of `ci.yml`), then `ci-mirror-c`
-  (expected near 428 s) and `ci-mirror-a` (expected near 211.56 + 26.8 + the new suites; both within 540 s, a warning
-  above 432 s).
+  mirror), move from group c to group a, the group with room (clarify Q1; a new group e rejected). Order:
+  `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 15 days old), then one
+  `ci.yml` hunk with a dated comment naming the seconds (one writer of `ci.yml`), then `ci-mirror-c` (expected near 428
+  s) and `ci-mirror-a` (expected near 211.56 + 26.8 + the new suites; both within 540 s, a warning above 432 s).
 
 ## Product meaning
 
