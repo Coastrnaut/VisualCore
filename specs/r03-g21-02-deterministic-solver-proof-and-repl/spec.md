@@ -113,15 +113,15 @@ Taken from the prior solver gates (R03-G17-02 … R03-G20-02) and from R03-G21-0
   follow in a second window, into `PhaseGarden/Core` and `PhaseGarden/CoreTests` (existing target paths;
   `Package.swift` unchanged), and no R03-G21-01 file is edited (`isBoard` lives in an extension in the new solver
   file; `g2101-unchanged`). The existing overload keeps its lines: the doc edits of `CheapestDialOutcome` are made in
-  place with the same line count, and the new overload is appended after the existing one, so lines 46 … 82 (the
+  place with the same line count, and the new overload is appended after the existing one, so lines 45 … 82 (the
   existing overload's documentation and body) stay byte-identical at the same numbers (`dial-lines`).
 - **Documented declarations, exact counts.** `check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden`
   reports `public declarations: 113; undocumented: 0` today (read 2026-12-25). The proposed public surface adds 29
   distinct baseline lines (31 declarations, of which `public var reasonCode: String` and `public static let
   maxBudget: Int` already exist as lines and collapse), so `documented-decls` expects 142 and 0 undocumented (plan
   re-reads it). Every internal declaration carries `///` with its cost too. The lift adds exactly 1 line to the
-  VisualCore API baseline (6,510 declaration lines today, 6,511 after; clarify C1), documented like its neighbours
-  (`documented-api-sim`).
+  VisualCore API baseline (6,510 declaration lines today, 6,511 after; 6,512 when R03-G16-04's `Mesh.sectorRing`
+  line lands first; clarify C1), documented like its neighbours (`documented-api-sim`).
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Measured before choosing a test budget.** A debug host build of the committed run and the shared `ProductSearch`
   (a scratch copy outside the repository, 2026-12-25, two runs) took 130 … 172 ms for fx-small's 5,033 nodes, 3.8 …
@@ -302,12 +302,13 @@ once-per-slot figures of C5 come from the same model modules.
     new index and `steps.count` equals `bestChanged`; `steps` is nil exactly when `best` is nil. The doc comments of
     `CheapestDialOutcome`, `bestCost` and `steps` are reworded in place, with the same line count, to name both
     overloads. No declaration line changes.
-  - **Unchanged:** the ring-and-line overload's signature, documentation and body (lines 46 … 82, `dial-lines`), its
+  - **Unchanged:** the ring-and-line overload's signature, documentation and body (lines 45 … 82, `dial-lines`), its
     tests (`CheapestDialSearchTests.swift`, `BinaryBlockSearchTests.swift`, `dial-tests-unchanged`) and its 8 call
     sites (seven round-three solvers and `BinaryBlockSearch.swift:87`), so every existing caller keeps its behaviour
     bit for bit.
   - **API baseline:** exactly 1 new line, `VisualCoreSimulation | func | public static func run(sizes: [Int], start:
-    [Int], budget: Int, keepLimit: Int,`, so the file goes from 6,511 to 6,512 lines (6,510 to 6,511 declarations).
+    [Int], budget: Int, keepLimit: Int,`, so the file goes from 6,511 to 6,512 lines (6,510 to 6,511 declarations;
+    one more of each when R03-G16-04's lift line lands first, plan §Install windows).
   - **Tests:** a new `CheapestDialSearchUnitTests.swift` in VisualCoreSimulationTests pins the synthetic table of
     §Model predictions (`lift.py`). A sweep over small shapes compares the overload with a hand composition of
     `ProductSearch` and `CheapestSolution` over 0/1 rows, as `CheapestDialSearchTests` does for rings and lines.
@@ -875,7 +876,7 @@ The feature is rejected in any of these cases:
   `violates`, `physicalJudge`, `moves` and `applied`, or a judgement memo beside the committed constraint form;
 - a shared step already computes the cheapest product setting under 0/1 cost rows with its edits, in which case the
   solver uses it instead of lifting one;
-- the lift would copy a committed body, change the ring-and-line overload's signature, documentation lines 46 … 82,
+- the lift would copy a committed body, change the ring-and-line overload's signature, documentation lines 45 … 82,
   body or tests, or add a second outcome type for the same fields.
 
 None of these holds (checked 2026-12-25: `PhaseGardenCore` holds the level, run, play and puzzle only; no type named
@@ -903,7 +904,7 @@ than 2 values, so the overload copies nothing).
 | `api` | `python3 scripts/check_public_api.py` | the baseline equals the committed one with exactly 1 added line, the unit-cost overload (clarify C1) |
 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'CheapestDialSearchUnitTests\|CheapestDialSearchTests\|BinaryBlockSearchTests'` | the new suite and both existing suites pass |
 | `documented-api-sim` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation` | exit 0 |
-| `dial-lines` | `python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 46 82` | exit 0: the ring-and-line overload's documentation and body byte-identical at the same lines |
+| `dial-lines` | `python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 45 82` | exit 0: the ring-and-line overload's documentation and body byte-identical at the same lines |
 | `dial-tests-unchanged` | `git diff --exit-code --stat f47afd6f0 -- Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchTests.swift Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` | byte-identical |
 | `vc-27`, `vc-26` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-27` (and `sim-26.5`, `r03-g21-02-vc-26`) | pass; run as a parallel pair |
 | `no-judgement-memo` | `grep -L BlockJudgementMemo Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | the file is listed (the solver uses no judgement memo; clarify C5) |
