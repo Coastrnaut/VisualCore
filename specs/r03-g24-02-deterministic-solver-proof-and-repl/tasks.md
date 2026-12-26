@@ -253,14 +253,14 @@ no owner step either.
   the copy's form (scratch, not evidence; the tests are). Expected: the build completes; 136; no signature change.
   Check: `build` (T-019), where the installed files compile against the same contract. Refs: FR-R03G2402-001, 006 …
   010; SC-R03G2402-009; checklist CHK013. — Verified 2026-12-26: contract compile in a trimmed scratch copy (VisualCore by path, round-three manifest with SnowflakeFoundryCore and SnowflakeFoundryCoreTests only): swift build --build-tests 'Build complete!' 8.62 s, no warning; check_public_api.py --root <copy> 'public declarations: 136; undocumented: 0' (107 + 29); no contract signature changed; recorded in research section 1; scratch, not evidence (build at T-019 is)
-- [ ] T-R03G2402-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
+- [X] T-R03G2402-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, §Seeded small levels, §Refusals, §Tampered
   certificates, §Validator explored counts, §Replay list and §Counterexamples, contract §Tests and data-model.md, plus
   the seeded levels' full fingerprints, start judgements and dead ends per constraint from data-model.md §Model rows;
   never re-derived by an agent), the rules for every file and the scratchpad target paths; agents B, C and D (or D1 …
   D3) start together after T-002, tests first (C and D write their tests before B's and D's sources are seen). Expected:
   every cross-agent reference installed at T-019 matches the list (mismatches fixed in place and listed in that tick).
-  Check: `build` (T-019). Refs: plan §File ownership; lesson R03-G18-03 T-021 (no FR: the names serve every FR).
+  Check: `build` (T-019). Refs: plan §File ownership; lesson R03-G18-03 T-021 (no FR: the names serve every FR). — Verified 2026-12-26: briefs sent to agents B (SnowflakeFoundrySolver.swift), C (SnowflakeFoundrySolverTests.swift) and D (replay source, replay tests, probe), started together after T-002, each in its own copy of the T-002 scratch build, with the compiled frozen name list, the contract, the model values from spec and data-model.md section Model rows, the file rules and their delivery folders; tests first for C and D; cross-agent references checked at T-019
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
