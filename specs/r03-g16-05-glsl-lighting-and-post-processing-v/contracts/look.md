@@ -1,16 +1,26 @@
-# Contract: R03-G16-05 — Color Vaults look (planned public declarations)
+# Contract: R03-G16-05 — Color Vaults look (public declarations as installed)
 
 Every declaration below carries `///` docs stating range, cost and determinism (checked by `check_public_api.py
 --packages Packages/ExperiencesRound03/ColorVaults` with 0 undocumented). Reason code of every refusal:
-`r3-g16.look`. Names may be refined at implement; this contract and data-model.md are brought to the implemented
-names in the same commit as the code (the R03-G09-05 practice).
+`r3-g16.look`. Reconciled with the installed code at T-R03G1605-046 (2026-12-26): every name and signature below was
+compared with the source at `HEAD` and is cited by file and line; no planned public name or signature changed at
+implement (internal helpers added: `ColorVaultsShaders.setCounts`, `setBackdrop`, the `Uniform` names). The `///`
+text is abridged here; the source carries the full range, cost and determinism lines.
 
 ## Shared VisualCore API
 
-One new declaration: `LitShading.lamp(colour:albedo:base:specular:core:)` and its GLSL twin `vc_litLamp`
-([lamp.md](lamp.md)). Everything else is used unchanged (research §0).
+Three new public declarations ([lamp.md](lamp.md)): `LitShading.lamp(colour:albedo:base:specular:core:)`
+(`LitShading+Lamp.swift:24`) with its GLSL twin `vc_litLamp` (`vc/lamp.glsl:7`), and the shared vector array setters
+`ShaderProgram.setIfPresent(_:vec2Floats:)` and `setIfPresent(_:vec4Floats:)` (`ShaderProgram.swift:179`, `:189`;
+implement amendment I1). Everything else is used unchanged (research §0).
 
 ## ColorVaultsScene — `Scene/ColorVaultsLook.swift`
+
+Installed at `VaultLookError` :38, `VaultPalette` :55, `VaultVariety` :97, `VaultLook` :157 (`init` :200,
+`glowGraph(reduceFlashing:)` :299), `VaultLookTable` :383 (`standard` :403, `look(tier:)` :411, `digest` :441,
+`governor(level:budget:)` :453), `VaultPartClass` :527, `VaultProgram` :538. The ranges, caps and the encoding
+header are internal statics (`VaultVariety`'s three ranges :99 … :103, `VaultLook.softStartAbove` and the other
+caps :160 … :169, `VaultLookTable.encodingHeader` :385).
 
 ```swift
 /// Why a Color Vaults look, variety or part coding was refused (reason code "r3-g16.look").
@@ -95,7 +105,9 @@ public struct VaultLookTable: Sendable, Equatable {
     public func lines() -> [String]
     /// The lines joined by "\n". Cost: O(fields).
     public func encoded() -> String
-    /// SHA-256 hex of `encoded()` (pinned in `ColorVaultsLookPinTests`). Cost: O(fields).
+    /// SHA-256 hex of `encoded()`; pinned 5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30
+    /// (`ColorVaultsLookTests.swift:82`, checked by `ColorVaultsLookPinTests.lookDigestIsPinned` :2121).
+    /// Cost: O(fields).
     public var digest: String { get }
     /// The governor of the shared rule (level 0 … 3, frame budget in seconds).
     /// - Throws: the shared `FrameTimeGovernorError`.
@@ -117,6 +129,10 @@ public enum VaultProgram: Int, Sendable, CaseIterable {
 ```
 
 ## ColorVaultsScene — `Scene/VaultPartCodes.swift`
+
+Installed at `VaultPartCodes` :37 (`scale` :39, `pointerCode` :41, `runs` :52, `coded` :80, `codedParts` :107; the
+run builders `vaultRuns` :146, `gateRuns` :164, `lightsRuns` :199, `targetsRuns` :225 are internal) and
+`VaultStateUniforms` :280 (maxima :282, `init` :311).
 
 ```swift
 /// The per-vertex part codes of the Color Vaults parts (research D1): `VertexCode` in uv.x at scale 16.
@@ -168,6 +184,11 @@ public struct VaultStateUniforms: Sendable, Equatable {
 
 ## ColorVaultsScene — `Scene/VaultShading.swift` (CPU twin)
 
+Installed at `VaultShading` :43 (constants :46 … :61, `constants` :65, `linear` :152, `color` :216, `backdropLinear`
+:228, `backdrop` :235, `partClass` :253; `integerHue(_:)` :288 is internal). The constant values are those of
+research D3 (no constant was tuned by the probe). `partClass` gives `.warn` for a lights code at or past
+`tubeCount` (:271 … :272; implement amendment I2: "the warn class").
+
 ```swift
 /// The CPU twin of the Color Vaults GLSL (research D3), term by term, in Double.
 public enum VaultShading {
@@ -210,74 +231,86 @@ public enum VaultShading {
 ## ColorVaultsExperience (iOS) — `Experience/ColorVaultsShaders.swift`, `Experience/ColorVaultsLitDrawing.swift`
 
 ```swift
-/// The GLSL ES 3.00 sources of the lit look (internal: tests use @testable import).
+/// The GLSL ES 3.00 sources of the lit look (internal: tests use @testable import). ColorVaultsShaders.swift:98.
 enum ColorVaultsShaders {
-    static let vertex: String                          // LitProgramUniforms.vertex
-    static func fragment(program: VaultProgram) -> String
-    static func fragmentName(program: VaultProgram) -> String   // "color-vaults-<program>.frag"
-    static func programSource(classIndex: Int) -> LitProgramSource   // LitProgramSource.lookup over the table
+    enum Uniform { … }                                 // :102, the 23 uniform names (`u_mvp` … `u_radial`)
+    static let partPrograms: [Int], backdropProgram: Int, programOrder: [Int]   // :154, :159, :163
+    static let roomSlots: Int, tileSlots: Int, tubeSlots: Int, targetSlots: Int   // :166 … :172 (12, 12, 11, 11)
+    static let vertex: String                          // :213, LitProgramUniforms.vertex
+    static let backdropVertex: String                  // :217, RadialBackdropFrame.vertexSource
+    static func fragment(program: VaultProgram) -> String          // :469
+    static func fragmentName(program: VaultProgram) -> String      // :474, "color-vaults-<program>.frag"
+    static func expanded(_ source: String, named name: String) throws -> String   // :491
+    static let table: [Int: LitProgramSource]          // :497, LitProgramSource.table (built once)
+    static func programSource(classIndex: Int) -> LitProgramSource   // :510, LitProgramSource.lookup over the table
+    // Pure uniform values: roomFloats :520, tubeFloats :529, targetFloats :535, tileFloats :549, pointer :556,
+    // counts(_:uncoded:) :566, glass :574, pool :580, core :586, film :592, wave :599, reducedBeat :606.
     // The writers are main-actor isolated: `ShaderProgram` is @MainActor (ShaderProgram.swift:30; analyze A2).
-    @MainActor static func setLookUniforms(_ program: ShaderProgram, look: VaultLook, variety: VaultVariety)
+    @MainActor static func setLookUniforms(_ program: ShaderProgram, look: VaultLook, variety: VaultVariety) // :617
     @MainActor static func setStates(_ program: ShaderProgram, states: VaultStateUniforms, kind: VaultPartKind,
-                                     gate: Int)
-    @MainActor static func setBeat(_ program: ShaderProgram, beat: Int, look: VaultLook)
+                                     gate: Int)        // :634; arrays through vec4Floats:, vec2Floats:, floats:
+    @MainActor static func setCounts(_ program: ShaderProgram, states: VaultStateUniforms,
+                                     uncoded: VaultPartKind)   // :658, an uncoded part's count written 0
+    @MainActor static func setBeat(_ program: ShaderProgram, beat: Int, look: VaultLook)   // :665
+    @MainActor static func setBackdrop(_ program: ShaderProgram, look: VaultLook, palette: VaultPalette,
+                                       centre: SIMD2<Float>, halfDiagonal: Float)   // :672
 }
 
-/// Draws a Color Vaults snapshot lit (backdrop, five part programs, the shared glow), on the main actor.
+/// A lit part's identity (internal): kind (nil for the backdrop quad) and index. ColorVaultsLitDrawing.swift:72.
+struct VaultLitKey: Hashable, Sendable { let kind: VaultPartKind?; let index: Int; static let backdrop: VaultLitKey }
+
+/// Draws a Color Vaults snapshot lit (backdrop, five part programs, the shared glow), on the main actor. :93.
 @MainActor
 public final class ColorVaultsLitDrawing: LitPartRenderScene {
     /// A drawing of `level` at `setting`. - Throws: the cache's `ColorVaultsSceneError` for a refused first snapshot.
     public init(level: ColorVaultsLevel, setting: VaultSetting, look: VaultLook, palette: VaultPalette,
-                variety: VaultVariety, reduceFlashing: Bool = false) throws(ColorVaultsSceneError)
-    /// Why the flat fallback draws; nil while lit.
-    public var fallbackReason: String? { get }            // from LitPartRenderScene
+                variety: VaultVariety, reduceFlashing: Bool = false) throws(ColorVaultsSceneError)   // :150
+    // `fallbackReason` is not declared here: it comes from the shared `LitPartRenderScene` extension.
     /// The parts drawn uncoded and why; nil when every part is coded.
-    public private(set) var codeReason: String?
+    public private(set) var codeReason: String?          // :99
     /// Why the last `update(setting:)` kept the previous picture; nil otherwise.
-    public private(set) var sceneReason: String?
-    public func update(setting: VaultSetting)
-    public func setLook(_ look: VaultLook)
-    public func setBeat(_ frameIndex: Int)
-    public func setReduceMotion(_ on: Bool)
-    public func setReduceFlashing(_ on: Bool)
-    public func releaseGPU()
+    public private(set) var sceneReason: String?         // :103
+    public func update(setting: VaultSetting)            // :177
+    public func setLook(_ look: VaultLook)               // :187
+    public func setBeat(_ frameIndex: Int)               // :197, reduced modulo look.beatPeriod when drawn
+    public func setReduceMotion(_ on: Bool)              // :205
+    public func setReduceFlashing(_ on: Bool)            // :213
+    public func releaseGPU()                             // :229
     // The four public witnesses of the public protocol `LitPartRenderScene` (LitPartRenderScene.swift:81; Polar
     // Waveglass's forms at PolarWaveglassLitDrawing.swift:170, :490, :618, :632; analyze A2). Each carries `///`.
-    public var litLifecycle: any LitLifecycleControl<ColorVaultsGeometryDrawing> { get }
-    public var litContent: VaultSceneSnapshot? { get }
-    public func unlitDrawing() -> ColorVaultsGeometryDrawing?
-    public func drawLit(_ context: RenderContext, content snapshot: VaultSceneSnapshot) throws
+    public var litLifecycle: any LitLifecycleControl<ColorVaultsGeometryDrawing> { get }   // :254
+    public var litContent: VaultSceneSnapshot? { get }   // :257
+    public func unlitDrawing() -> ColorVaultsGeometryDrawing?   // :353
+    public func drawLit(_ context: RenderContext, content snapshot: VaultSceneSnapshot) throws   // :365
     /// The drawing inside a glow-wrapping effect scene (`EffectScene.glowWrapped`).
     public static func effectScene(level: ColorVaultsLevel, setting: VaultSetting, look: VaultLook,
                                    palette: VaultPalette, variety: VaultVariety,
-                                   reduceFlashing: Bool) throws(ColorVaultsSceneError) -> EffectScene
+                                   reduceFlashing: Bool) throws(ColorVaultsSceneError) -> EffectScene   // :268
+    // Internal: `nonisolated static func code(_:snapshot:level:)` :282 (a refused part → `VertexCode.uncoded`
+    // and its text, plain `catch`); test seams `useSnapshotForTesting(_:)` :312, `drawnBeat()`, `renderer(_:_:)`,
+    // `backdropRenderer`, `programClass(_:_:)`, `coded`, `codings`.
 }
 extension ColorVaultsLitDrawing: GlowLitScene {
     /// The tier's glow (nil at tier 3), never scaled by a variety. `GlowLitScene` requires it static
     /// (GlowLitScene.swift:25; analyze A1).
-    public static func glow(of look: VaultLook) -> GlowSetting?
+    public static func glow(of look: VaultLook) -> GlowSetting?   // :405
 }
 ```
 
 Seams: `failSetupForTesting` and `failAfterBuildsForTesting` are the shared public switches that the
 `LitPartRenderScene` extension forwards (LitPartRenderScene.swift:129, :137; no declaration of this file);
-`useSnapshotForTesting(_:)` is internal (a snapshot whose part lost a vertex: `codeReason` set, the rest lit).
+`useSnapshotForTesting(_:)` is internal (`ColorVaultsLitDrawing.swift:312`; a snapshot whose part lost a vertex:
+`codeReason` set, the rest lit; `PROBE lit-code cv-021 lights … codes(part: "lights")` on both runtimes).
 
 ## Guarantees
 
 - Deterministic: no time, randomness or noise; the beat is the only animation input; Reduce Motion holds beat 0.
 - Colours and states portray the snapshot's records only; drawing never changes `ColorVaultsPlay.fingerprint`.
-- The look digest is equal on the host, iOS 27.2 and iOS 26.5.
+- The look digest is equal on the host, iOS 27.2 and iOS 26.5: `PROBE cv-look-digest 5c9ae0cc…0b30` in `host-look`,
+  `host-look-a2`, `host-look-pin`, `sim-27` and `sim-26` (3 of 3 platforms).
 - No GPU object survives `releaseGPU()`; a context loss rebuilds everything from CPU state.
-- The public declaration count added to the Color Vaults targets is measured by `documented-decls` against
-  `documented-decls-before` (0 undocumented) and recorded in plan §Implementation decisions. Planned count (analyze
-  P8, A4): `check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults` over a scratch copy of the
-  committed folder plus the declarations of this contract (as amended: the static `glow(of:)` and the four
-  `LitPartRenderScene` witnesses) reads 391 = 303 + 88. The scan counts distinct normalised first lines per target
-  folder (`module | kind | text`, duplicates collapse, e.g. `public let tier: Int` already in
-  ColorVaultsScene.swift), so the planned figure comes from the scan, never from counting this text by hand.
-  T-002's contract compile measured 390 = 303 + 87 on the compiled copy (2026-12-26): `fallbackReason` comes from the
-  shared `LitPartRenderScene` extension and is not redeclared; 390 is T-037's expectation.
-  Every `public` line of this contract needs its own `///` line at implement (the scan of the contract text as written
-  reads 23 lines without one: the field groups of `VaultLook`, `VaultShading`, `VaultStateUniforms`
-  and the like).
+- The public declaration count of the Color Vaults targets: `documented-decls` (T-037) reads "public declarations:
+  390; undocumented: 0" against `documented-decls-before` 303, so this gate adds 87, equal to T-002's compile of the
+  contract in a scratch copy (390 = 303 + 87; analyze's scan of the contract text had planned 391 = 303 + 88 because
+  it counted `fallbackReason`, which the shared `LitPartRenderScene` extension supplies). The scan counts distinct
+  normalised first lines per target folder (`module | kind | text`), so the figure comes from the scan.

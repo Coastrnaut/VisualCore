@@ -836,13 +836,13 @@ runtime with `SHA256SUMS`.
 
 ## Phase 12: Reconcile, converge and close
 
-- [ ] T-R03G1605-045 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
+- [X] T-R03G1605-045 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100); the evidence types of spec §Exit gates are each cited by a tick (exact command exit, source
   hash, independent replay proof, simulator result bundle, final render stills with SHA-256). Expected: 0 physical
   destinations in `show --gate R03-G16-05`'s argvs (read by the lead). Check: source hash (the ledger record). Refs:
-  spec §Exit gates; SC-R03G1605-008; CLAUDE.md rules 5, 9; checklist CHK047, CHK049.
-- [ ] T-R03G1605-046 (lead) Reconcile the text with the installed code (an agent may draft copies of the spec
+  spec §Exit gates; SC-R03G1605-008; CLAUDE.md rules 5, 9; checklist CHK047, CHK049. — Verified 2026-12-26: 49 run-check attestations read; 0 argvs name a physical destination (the only pattern hits are SIMD3 inside the two absence checks); simulator destinations only (sim-27.2, sim-26.5); guard-device not run; evidence types cited by ticks: command exits (every run-check), source hash (not-touched T-041, pins), independent replay proof (look digest equal on host, sim-27, sim-26), simulator result bundles (r03g1605-sim-27/26, stills-27/26), final render stills with SHA256SUMS (T-036)
+- [X] T-R03G1605-046 (lead) Reconcile the text with the installed code (an agent may draft copies of the spec
   documents in the scratchpad; the lead installs them; never `CV/SceneTests/`): contracts/look.md and
   contracts/lamp.md (every declaration as installed, the Color Vaults count), data-model.md, plan.md (§Implementation
   decisions: the probe's values, tuned constants, the pinned digest, measured host, simulator and mirror times, the
@@ -851,7 +851,7 @@ runtime with `SHA256SUMS`.
   (measured group d), D14 (the `qualityTiers` declaration carried to R03-G16-06 … 10), quickstart (measured values);
   amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` (argv as T-037, only
   after a source change); the next free `docs-rN` (argv as T-042). Refs: contracts/look.md (names refined at
-  implement); spec §Exit gates; checklist CHK051.
+  implement); spec §Exit gates; checklist CHK051. — Verified 2026-12-26: reconcile drafted by a read-only agent, checked and installed by the lead: 39 changes (contracts/look.md 12 as installed with file:line, 390 = 303 + 87; contracts/lamp.md 6 with the I1 setters and API 6,516; data-model.md 2; plan.md 9 with section Implementation decisions as measured, uniform vectors 41/29/28/28/16/5; research.md 5: D3, D6, D10 adoption kept, D13, D14; quickstart.md 5); no source change, so no documented-decls-rN; docs-r2 exit 0 (name docs-r1 unused). Two stale source comments found (VaultShading.swift:246, ColorVaultsShaders.swift:73-80) go to converge
 - [ ] T-R03G1605-047 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing (appended tasks continue the numbering in a Phase 13: Convergence); every appended task is ticked
   only on an exit-0 run of the checks it names; an edit to `CV/SceneTests/` is followed by the next free

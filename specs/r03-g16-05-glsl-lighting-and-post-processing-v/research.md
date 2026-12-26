@@ -166,6 +166,13 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   lit floors above dark floors above every backdrop centre, every mean below 1, every capped maximum at its cap, all
   four reaches ≥ 0.55), so no constant was tuned. The held maxima exceed the model's upper ends (0.759, 0.873) because
   the probe adds the grey specular, which the model leaves out.
+- As installed (T-R03G1605-046, `HEAD`): the constants above are `VaultShading.swift:46` … `:61` unchanged, encoded in
+  that order by `constants` (:65); the class formulas are `linear(class:…)` (:152) with the lamp at :190 … :205; the
+  same probe lines print on iOS 27.2 and 26.5 (`sim-27`, `sim-26`); the look digest built from these values is pinned
+  `5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`. Two class rules were made exact at implement:
+  a lights code at or past `tubeCount` takes the warn class (:271 … :272; I2, "the warn class"), and the dark target
+  is a stored target in [11.5, 12.5) on the GPU, the twin's `rounded() == 12` (`ColorVaultsShaders.swift:376` …
+  `:379`; I3).
 
 ## D4 — Tube sweep and pulse (clarify Q8)
 
@@ -195,7 +202,8 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   `cv_shadeLinear`'s branch.
 - Draw order: backdrop (depth writes off), vault, gate 1 … n − 1, lights, targets, clashes.
 - Uniform vectors per program (model): vault 44 (24 room vectors + 20), gate 33, lights 31, targets 31, clashes 20,
-  backdrop 4 — at most 44 of the 224 GLSL ES 3.0 minimum.
+  backdrop 4 — at most 44 of the 224 GLSL ES 3.0 minimum. Compiled (`PROBE uniform-vectors`, both runtimes): 41, 29,
+  28, 28, 16, 5; the difference is explained in plan §Implementation decisions.
 
 ## D7 — Safety, glow and tiers
 
@@ -280,6 +288,12 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   itself stays (Color Vaults uses it).
 - Alternatives: full adoption with re-recorded pins (rule 10); no adoption (leaves seven copies where one call
   holds every pin).
+- Outcome at implement (2026-12-26): adoption kept. The seven calls are at `WaveglassShading.swift:200`, `:206`,
+  `:286`, `:292`, `:296`, `:298`, `:304`; all ten pin-hold checks exit 0: `pw-no-lamp-copy`, `pw-unchanged` (31 tests
+  in 2 suites, `PROBE look-digest 3a74d7d8f0ba2525e2692b5af06d4deea7b0c6f270415e397ae61be93ec40b1d`, unchanged),
+  `pw-glsl-untouched`, `pw-sim-27`, `pw-sim-26`, `pw-stills-27` and `pw-stills-26` (5 stills each, worst 0/255),
+  `manifest-pw-write`, `manifest-pw`, `pw-shader-pins`; `pw-revert` was not needed. The manifest refresh and the
+  twin edit landed together in the lift commit `d03dc8474` (T-041).
 
 ## D11 — CI group d timing (clarify Q10)
 
@@ -322,6 +336,11 @@ lines `<sha256>  <file>` (the output of `shasum -a 256`), read by `compare_still
   --stat 6114df2c3 HEAD` over all five is empty at `ee11ff416`, so `r1005-pieces` and the conditional
   `r1005-pieces-r2` keep the base `6114df2c3` and name all five paths. If a commit touches one of them before T-001,
   that commit replaces `6114df2c3` in both argvs (the base rule of T-001) and is named in the tick.
+- Read at the install (T-R03G1605-035, 2026-12-26): `git log -1 --format=%h 6114df2c3..HEAD --` over the five paths
+  printed no commit, so `r1005-pieces-r2` did not run and nothing was adopted; `r1005-pieces` (T-001) exit 0. At
+  `HEAD` (`git ls-files -s`) the five blobs are those named above (`fe047d1a…`, `4f70b7c9…`, `646d181e…`,
+  `5ecfbb1d…`, `35af181d…`) and `git diff --stat 6114df2c3 HEAD` over the five paths is empty; R03-G10-05 is still
+  pending in the ledger.
 
 ## D14 — Quality tiers declaration (carried forward)
 
@@ -330,3 +349,10 @@ The look has four tiers. Color Vaults has no experience core yet (R03-G16-06 …
 Polar Waveglass's `PolarWaveglassGoldenTests` asserts (lesson "declare quality tiers at P05"). Settled at analyze
 (P10): no task of this gate adds the core; T-029 asserts the table's four looks now, and T-046 carries the
 declaration and its test to R03-G16-06 … 10.
+
+Carried forward at T-R03G1605-046 (2026-12-26): `Packages/ExperiencesRound03/ColorVaults` still has no experience core
+at `HEAD` (folders `Core`, `CoreTests`, `Scene`, `SceneTests`, `Experience`, `ExperienceTests`; no `qualityTiers`
+declaration in the game). The table's four looks are asserted by `ColorVaultsLookTests.swift:1779`. The first of
+R03-G16-06 … 10 that adds `ColorVaultsExperienceCore` declares `qualityTiers` = 4 and adds a package test that it
+equals `VaultLookTable.standard.looks.count`, as `PolarWaveglassExperienceCoreTests.swift:189` and
+`PolarWaveglassGoldenTests.swift:229` do for Polar Waveglass; that feature's analyze confirms it.

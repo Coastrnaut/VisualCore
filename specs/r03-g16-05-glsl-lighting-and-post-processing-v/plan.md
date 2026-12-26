@@ -70,11 +70,11 @@ tiers. Everything generic is reused (research §0); one piece is lifted (clarify
   test time (Q10; prediction 5 … 12 s, research D11); coded copies O(part vertices) per changed part; state uniforms
   O(rooms + gates + tubes + targets) per setting; governor O(1) per frame; GPU cost is device-only.
 - **Constraints:** colour ≤ 1 per channel after the shared fit; glow intensity ≤ 1.5 (not scaled by any variety);
-  uniform vectors per program at most 44 (vault), 33 (gate), 31 (lights, targets), 20 (clashes), 4 (backdrop), model,
-  inside the GLSL ES 3.0 minimum of 224 fragment vectors, counted by the spec's rule (active uniforms of
-  `ShaderProgram.uniforms`, array size times matrix columns, without the vertex-only `u_mvp`) and asserted ≤ 44 per
-  program by `ColorVaultsLookParityTests` on both runtimes (`PROBE uniform-vectors`); lines ≤ 120; one writer per
-  file.
+  uniform vectors per program at most 44 (vault), 33 (gate), 31 (lights, targets), 20 (clashes), 4 (backdrop), model
+  (compiled: 41, 29, 28, 28, 16, 5, §Implementation decisions), inside the GLSL ES 3.0 minimum of 224 fragment
+  vectors, counted by the spec's rule (active uniforms of `ShaderProgram.uniforms`, array size times matrix columns,
+  without the vertex-only `u_mvp`) and asserted ≤ 44 per program by `ColorVaultsLookParityTests` on both runtimes
+  (`PROBE uniform-vectors`); lines ≤ 120; one writer per file.
 - **Memory budget (1,290 × 2,796 px view):** effect scene target about 14 MB, owned colour and depth target about
   29 MB, two half-size blur targets at tier 0 about 14 MB (tier 2 quarter size about 3.6 MB, tier 3 none), coded
   copies at most 21,727 vertices × 32 bytes = 695,264 bytes at the rules maximum (model; the largest curriculum scene
@@ -130,26 +130,31 @@ Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLampTests.swift        
 Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lamp.glsl                (agent A) new
 Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LampParityTests.swift         (agent A) new
 Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift       (lead) +1 include line
+Packages/VisualCoreRendering/Sources/VisualCoreRendering/ShaderProgram.swift              (agent G, lead) +2 (I1)
+Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderProgramVectorArrayTests.swift (G, lead) new (I1)
 Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassShading.swift                   (agent A draft, lead) 7 sites
-docs/api/visualcore-public-api.txt                                                        (lead) +1 line
+docs/api/visualcore-public-api.txt                                                        (lead) +3 lines (I1)
 docs/apps/polar-waveglass/package-manifest.json                                           (lead) --write
 Packages/ExperiencesRound03/Package.swift                                                 (lead) dependencies
 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookProbeTests.swift        (lead) probe
 Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsLook.swift                       (agent B) new
 Packages/ExperiencesRound03/ColorVaults/Scene/VaultPartCodes.swift                        (agent B) new
 Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift                          (agent B) new
-Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift             (agent C) new
+Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift             (agent C; lead: pin) new
 Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift               (agent D) new
 Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsLitDrawing.swift            (agent D) new
 Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsLookParityTests.swift  (agent E) new
 Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsLitStillTests.swift    (agent E) new
+(agent G: integration fixes to D's and E's files before the install, implement amendments I1 … I3)
 docs/apps/color-vaults/stills-lit/ios27/, ios26/  cv-0X1.png ×5 + SHA256SUMS each          (lead) evidence
 README.md, docs/automatedtesting.md, Packages/VisualCore/README.md,
 Packages/VisualCoreRendering/README.md                                                    (lead) docs
 ```
 
 `ColorVaultsLookTests.swift` holds two suites, `ColorVaultsLookTests` and `ColorVaultsLookPinTests`; the pin
-literal in the second is written only by the lead, after agent C's hand-off (one writer at a time).
+literal in the second is written only by the lead, after agent C's hand-off (one writer at a time). As installed
+(T-R03G1605-046): every path of this table exists at `HEAD`; the pin literal is `ColorVaultsLookTests.swift:82`,
+the pin suite `:2117`; the game-local `setVectors` that agent G found is not installed (I1).
 
 RECORD rule (the R03-G09-05 practice): the pin literal is the string "RECORD" until two exit-0 host runs on one tree
 (`host-look`, `host-look-a2`, both skipping the pin suite) print the same `PROBE cv-look-digest <hex>`; while it is
@@ -254,7 +259,7 @@ every earlier round-three -05 gate did. The decisions are recorded in research.m
     `codeReason` names it; the shared `VertexCodeError` never reaches the drawing (mapped to `.codes(part:)`);
     `useSnapshotForTesting` asserts the uncoded part's pixels stay at or below linear luminance 0.25;
   - a code at or past its count (`u_counts`) → the part's non-emitting case (floorDark, tileOpen, pointerClosed,
-    beaconDim with hue 0, tube at gain 0 capped as warn) — never a false glow;
+    beaconDim with hue 0; lights: the warn class, implement amendment I2) — never a false glow;
   - program build or draw failure → `fallbackReason`, every lit GPU object released, the flat
     `ColorVaultsGeometryDrawing` draws (a failure there draws the clear colour only); an unknown program class →
     the `#error` fragment of `LitProgramSource.lookup` names "Color Vaults", so the compiler refuses it by name;
@@ -434,9 +439,9 @@ R03-G08-06.
 | 7 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreShaderSource` | 0 undocumented | 1 |
 | 8 | `documented-api-rendering` | `python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering` | 0 undocumented | 2.5 |
 | 9 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 40 |
-| 10 | `api-update` | `python3 scripts/check_public_api.py --update` | baseline rewritten; diff +1 line (`lamp`), none removed | 0.5 |
-| 11 | `api` | `python3 scripts/check_public_api.py` | "public declarations: 6514; undocumented: 0" | 0.5 |
-| 12 | `host-rendering-parity` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/LampParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramSourceExpandedTests VisualCoreRenderingTests/SaturateParityTests --result-name r03g1605-lamp-27` | lamp parity ≤ 2/255, `vc/lamp.glsl` bundled and compiles alone and together, 0 leaks | 35 … 70 |
+| 10 | `api-update` | `python3 scripts/check_public_api.py --update` | baseline rewritten; diff +3 lines (`lamp`, `vec2Floats:`, `vec4Floats:`; I1), none removed | 0.5 |
+| 11 | `api` | `python3 scripts/check_public_api.py` | "public declarations: 6516; undocumented: 0" (I1) | 0.5 |
+| 12 | `host-rendering-parity` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/LampParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramSourceExpandedTests VisualCoreRenderingTests/SaturateParityTests VisualCoreRenderingTests/ShaderProgramVectorArrayTests --result-name r03g1605-lamp-27` | lamp parity ≤ 2/255, `vc/lamp.glsl` bundled and compiles alone and together, vector arrays (I1), 0 leaks | 35 … 70 |
 | 13 | `host-rendering-parity-26` | as 12 with `sim-26.5`, `--result-name r03g1605-lamp-26` | as 12 | 35 … 70 |
 | 14 | `pw-no-lamp-copy` | `git grep --no-index -L -F -e "* (albedo * lit + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassShading.swift` | exit 0 (file listed: no inline lamp left) | < 1 |
 | 15 | `pw-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLook` | every test passes; look digest `3a74d7d8…ec40b1d` | 60 … 200 |
@@ -457,7 +462,7 @@ R03-G08-06.
 | 30 | `cv-scene-pins` | `python3 scripts/compare_line_range.py efdc13929 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206` | exit 0 | < 1 |
 | 31 | `cv-no-lamp-copy` | `git grep --no-index -L -F -e "lit + SIMD3<Double>(repeating:" -e "base + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift` | exit 0 | < 1 |
 | 32 | `cv-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` | exit 0 (no shared GLSL function redefined) | < 1 |
-| 33 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-27` | parity 17 grids ≤ 2/255, digest equal to host, uniform vectors ≤ 44 per program, safety, fallback, leaks 0 | 180 … 320 |
+| 33 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-27` | parity grids ≤ 2/255 (17 planned; 30 as installed: 18 class and 12 zero-vector grids, I3), digest equal to host, uniform vectors ≤ 44 per program, safety, fallback, leaks 0 | 180 … 320 |
 | 34 | `sim-26` | as 33 with `sim-26.5`, `--result-name r03g1605-sim-26` | as 33 | 180 … 320 |
 | 35 | `stills-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1605-stills-27` | 5 lit PNGs written (final render), `PROBE lit-still` and `PROBE replay-still` lines | 40 … 90 |
 | 36 | `stills-26` | as 35 with `sim-26.5`, `--result-name r03g1605-stills-26` | as 35 | 40 … 90 |
@@ -544,12 +549,51 @@ most five agents run at once here (one writer per file).
 
 ## Implementation decisions
 
-Recorded at implement: the probe's run lengths and class luminances, tuned constants, the pinned digest, the
-measured test and mirror times, the uniform vectors per program as compiled, and the Color Vaults
-`documented-decls` count of T-002's contract compile (390 = 303 + 87 at T-002; analyze's text scan planned 391, A4).
+Recorded at implement (2026-12-26) and reconciled with `HEAD` at T-R03G1605-046. Every figure is read from a
+run-check log or attestation (`.autonomy/logs/migration/R03-G16-05.<name>.log`,
+`.autonomy/migration/checks/R03-G16-05.<name>.json`, `elapsed_seconds`).
 
-- Probe (T-016, `probe-r2`): run lengths equal to research D1 on all four rows; every class inside research D3's
-  acceptance at the proposed constants, so none was tuned (the values in research D3, "Probe at implement").
+- Probe (T-016, `probe-r2`, exit 0, 15.2 s; 2 tests in 1 suite; the first `probe` exited 1 at link time before
+  T-016's `Package.swift` diff): run lengths per detail row 0 … 3 (hexagon, tile, sphere, cube, tube)
+  36/60/145/380/209, 36/48/101/212/135, 36/36/65/212/77, 36/24/37/92/45, equal to research D1; class luminances,
+  backdrop centres and glow reaches as listed in research D3 ("Probe at implement"); every class inside D3's
+  acceptance at the proposed constants.
+- Tuned constants: none. `VaultShading`'s constants (`VaultShading.swift:46` … `:61`) and the standard table
+  (`ColorVaultsLook.swift:479` … `:520`) are the proposed values; the model's proposed digest stands.
+- Look digest: `5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`, printed by `host-look` and
+  `host-look-a2` (equal, RECORD rule), pinned at `ColorVaultsLookTests.swift:82` and equal to the model digest (:170);
+  `host-look-pin`, `sim-27` and `sim-26` print the same value (3 of 3 platforms).
+- Host times: `host-look` 18.9 s and `host-look-a2` 17.1 s (32 tests in 2 suites, 8.8 s of test time each; `PROBE
+  codes 200 1275278 0`, `PROBE tubes 722 0`); `host-look-pin` 10.6 s (1 test); `host-look-all` 70.1 s (61 tests in
+  6 suites, 62.0 s of test time). Lift: `host-shader-source` 6.4 s (`LitLampTests`, 4 tests), `host-shader-source-all`
+  2.9 s.
+- Simulator times: `sim-27` 148.8 s and `sim-26` 148.0 s (run as a parallel pair; `ColorVaultsSceneTests` 61 tests
+  in 6 suites, 91.2 s and 88.3 s; XCTest 19 = `ColorVaultsLookParityTests` 6 + `ColorVaultsLitStillTests` 13; the
+  flat `ColorVaultsStillTests` 3); `stills-27` 50.2 s and `stills-26` 51.3 s (13 tests each); `stills-compare-sums`
+  worst 0/255 over 5 stills, both `SHA256SUMS: ok`; lift parity `host-rendering-parity` 27.3 s and `-26` 25.0 s
+  (`PROBE lamp-parity 0`, `PROBE vector-arrays u_quad size 2 u_pair size 3`).
+- Parity grids (both runtimes, identical lines): 18 class grids (12 surface cases with floorLit solved and unsolved
+  and the tube at beats 0 and 120, plus the backdrop in 5 palettes), worst 1/255 (beaconDim, floorLit-solved,
+  pointerClosed, pointerPass), and 12 zero-vector grids de-duplicated by class and solved flag (I3), worst 1/255
+  (zero-tube); all within 2/255. `PROBE flash 0`; `PROBE reduce-flashing cv-081 0.542`; `PROBE reduce-motion cv-081
+  true true`; `PROBE lit-lifecycle true true true true`.
+- Mirror: `ci-mirror-d` 442.8 s, exit 0, alone, in the 432 … 459 s warning band, so nothing moves (research D11).
+- Uniform vectors per program as compiled (`PROBE uniform-vectors`, equal on iOS 27.2 and 26.5): vault 41, gate 29,
+  lights 28, targets 28, clashes 16, backdrop 5, each ≤ 44 (model 44, 33, 31, 31, 20, 4). The part programs share
+  `u_eye`, the six light uniforms and `u_wheel`, `u_glass`, `u_pool`, `u_core`, `u_dim`, `u_film`, `u_wave`,
+  `u_beat`, `u_solved`, `u_counts` (17 vectors, not the model's 20); vault adds `u_rooms[12]` and `u_roomLit[12]`
+  (41), lights `u_tubes[11]` (28), targets `u_targets[11]` (28). The gate and clashes branches of `partMain` never
+  read `u_counts` (`ColorVaultsShaders.swift:410` … `:421`, `:444` … `:445`), so the compiler drops it: gate 16 +
+  `u_tiles[12]` + `u_pointer` = 29, clashes 16. The backdrop program has five active uniforms (`u_centre`,
+  `u_halfDiagonal`, `u_inner`, `u_outer`, `u_radial`; the model counted four).
+- Documented declarations: Color Vaults `documented-decls` 390, 0 undocumented (`documented-decls-before` 303; +87,
+  equal to T-002's contract compile; analyze's text scan planned 391, A4); VisualCore `api` 6,516, 0 undocumented
+  (6,513 before; +3 with I1).
+- Polar Waveglass adoption kept (research D10): `pw-unchanged` 43.9 s, 31 tests in 2 suites, look digest
+  `3a74d7d8…ec40b1d`; `pw-sim-27` 69.4 s, `pw-sim-26` 70.0 s; `pw-stills-27`, `-26` 0/255; `pw-shader-pins`,
+  `pw-glsl-untouched`, `pw-no-lamp-copy`, `manifest-pw-write`, `manifest-pw` exit 0.
+- Reference regression: `reference-1` 25.4 s (3/3 steps), `reference-2` 32.5 s (4/4 steps).
+- R03-G10-05 pieces: unchanged since `6114df2c3` at the install (T-035; research D13).
 
 ## Complexity Tracking
 
