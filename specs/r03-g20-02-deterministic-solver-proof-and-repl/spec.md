@@ -80,7 +80,7 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   result, the target re-judgement, a refusal of the shared search, a `nil` from the shared step, a contrast reason of
   `escaped` or `impossible`, `lockedGate` in the fx-small replay) names why it cannot fire and the test that asserts it.
 - **Documented declarations.** Every declaration, internal ones included, carries `///` with its cost (the
-  `documented-decls` and `documented-api` checks).
+  `documented-decls` and `documented-api` checks cover public declarations; internal ones are read at reconcile).
 - **Pins and probes.** A pin starts as "RECORD" and is written in only after two agreeing exit-0 host runs; a
   separate non-failing probe test prints every promised field (`PROBE replay-digest <hex>` and the other line of
   FR-R03G2002-010).
@@ -570,8 +570,8 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget).
 - **SC-R03G2002-008**: 3 of 3 counterexamples are reported exactly as written, and 20 of 20 R03-G20-01 pins (ten
   level fingerprints, two readout hashes, three judgement digests, the play-script chain, the fx-small search work and
-  dead ends and the two validator explored counts) are unchanged. **Evidence:** the counterexample tests and the 20
-  `checkPin` calls of `TimeLockLabyrinthCoreTests` (`host-core`).
+  dead ends and the two validator explored counts) are unchanged. **Evidence:** the counterexample tests and the 20 pins
+  that 11 `checkPin` call sites of `TimeLockLabyrinthCoreTests` evaluate (ten in one loop; `host-core`).
 - **SC-R03G2002-009**: The two shared steps reproduce 100% of the predicted synthetic values of clarify C1 (from
   `000|111|010`: 701 nodes, 401 judge runs against 701 without the memo, 252 solutions, 351 certificate entries, 1
   toggle; budget 700 unfinished; 0 blocks; 2 malformed starts nil; 2 refusals) and keep at most one judgement per

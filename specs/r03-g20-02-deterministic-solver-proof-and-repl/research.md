@@ -1,0 +1,137 @@
+# Research: R03-G20-02 — Time-Lock Labyrinth solver, proof and replay
+
+## 0. Read-only audit (2026-12-25, at commit `434a4329a`)
+
+- `TimeLockLabyrinthCore` (R03-G20-01, pass 2026-12-25) holds `TimeLockLabyrinthLevel.swift`,
+  `TimeLockLabyrinthRun.swift`, `TimeLockLabyrinthPlay.swift` and `TimeLockLabyrinthPuzzle.swift`; no solver, replay or
+  board rule. `TimeLockLabyrinthPuzzle` has `rulesID` `r03-g20-time-lock-labyrinth`, `start`, `moves(in:)`,
+  `apply(_:to:)` and `isSolved(_:)` (`physicalJudge` is `escaped`).
+- `TimeLockLabyrinthRun.domainSizes(level)` is `Array(repeating: 2, count: freeGates.count * loop)`;
+  `patterns(_:values:)` is nil unless one value per entry, each 0 or 1, and keeps locked gates at their stored
+  patterns; `constraintCount` is 2; `firstViolation(_:prefix:)` is sound on prefixes and on a full prefix nil exactly
+  when `physicalJudge` is `escaped`; `violates(_:prefix:constraint:)` is false outside 0 ..< 2. `moves` lists every
+  free gate in index order, each slot 0 ..< loop; `applied` is nil for an unknown gate, a slot outside the loop or a
+  locked gate. `gateID(_:gate:)` is `"g<k>"` (locked gates included) or nil; `gate(_:id:)` inverts it.
+- `TimeLockLabyrinthLevel`: `gatePatterns` (every gate, locked ones included), `startPatterns`, `freeGates`, `locked`,
+  `loop` (2 … 8), `gateCount` (≤ 6), `budget` (≤ `maxBudget` 40), `certifiedImpossible`. `LabyrinthJudgement` is
+  `escaped(tick:)`, `caught(tick:sentinel:)`, `stranded`, `impossible` (only `judge` on a flagged level).
+- `TimeLockLabyrinthPlay.apply(_:) -> Result<Outcome, ActionRejected>` with the eight reasons and cues of R03-G20-01;
+  `fingerprint` covers level fingerprint, patterns line, edits and outcome text, not the tick.
+- `CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:) throws(ProductSearchError) ->
+  CheapestDialOutcome?`: nil before any work when `RingTurns.costRows` is nil; otherwise every solution goes to
+  `CheapestSolution`; the outcome carries `search`, `best`, `bestCost`, `bestChanged` and `steps` (line steps ±1, entry
+  order). `CheapestDialOutcome` is `Sendable` but not `Equatable` (its `steps` are tuples) and has an internal
+  initializer.
+- `ProductSearch.run` refuses in the order domain, variables (`maxVariables` 64), budget, keep limit, before any node.
+  `RefutationChecker.verify` checks size, tiling, then judgements.
+- `PendulumTimeglassSolver.swift` (R03-G19-02, 320 lines): header lines 1 … 43, imports 44 … 45, public types
+  47 … 164, `searched` 174 … 238 (guards at :176 and :178, cited by R03-G19-03's tasks), `contrast` 249 … 259, the
+  internal `TimeglassJudgementMemo` 271 … 320 (`level`, `loop`, `depths`, private `keys`, `judgements`,
+  `private(set) runs`, `init(level:)`, `keptCount`, `judge(_:)`). Its test reads only `init(level:)`, `judge(_:)`,
+  `runs`, `keptCount` and `searched` (PendulumTimeglassSolverTests.swift lines 935 … 1005).
+- R03-G19-03 (pending in the working tree, not committed): `PendulumTimeglassCompiler.swift` calls
+  `PendulumTimeglassSolver.solve` at two sites and pins its stored curriculum; it does not edit
+  `PendulumTimeglassSolver.swift`.
+- `docs/api/visualcore-public-api.txt`: 6,493 declaration lines (a sorted set of `Module | kind | declaration`;
+  duplicates collapse). None of the 17 proposed lift lines exists in it today (checked by scanning drafted signature
+  stubs with `scripts/check_public_api.py`'s `scan` into the scratchpad, not by `--update` in the repository).
+- Public declarations today (same scan, read-only): `TimeLockLabyrinth` 120, `PendulumTimeglass` 210 (working tree,
+  R03-G19-03 files included), 0 undocumented each.
+- `.github/workflows/ci.yml` group c of `round03-host-tests` names `PendulumTimeglass` and `TimeLockLabyrinth`.
+- The names `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverResult`, `LabyrinthWitness`,
+  `LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthSolverFixtures`, `LabyrinthSolverProbeTests`,
+  `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` have no whole-word match under
+  `Packages/` (spec §Rejection as a duplicate; re-grepped for the two new test names at implement).
+
+## Model (commands)
+
+All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
+
+- `python3 run_all.py` — every script in order; prediction digest
+  `4a3e66fd81eb47e2adf693348639ebe11789e6698d659413752af14afad378a9` (re-run for this plan on 2026-12-25: equal;
+  about 17 s).
+- `python3 validate_model.py` — reproduces the 20 R03-G20-01 pins before any prediction is used.
+- `python3 report.py` — fixed and data-only levels, boundaries, wide at 100,000; `python3 report.py --wide` the
+  default-budget wide run (minutes; model only, clarify C4).
+- `python3 gen.py`, `python3 cx.py`, `python3 play.py` — seeded levels, counterexamples, the 21-action replay list.
+- `python3 lift.py` — the synthetic lift table, the composed solver equal to `solver.py` on all 31 levels, and
+  Pendulum Timeglass migrated (through `lift_pt.py` in the g1902 model): runs 721 / 41 / 7,841 equal to the pins.
+- `python3 check_spec.py <spec.md>` — checks a drafted document's values against the model.
+
+## Decisions
+
+- **S1 Lift `BlockJudgementMemo`.** Decision: a public `struct BlockJudgementMemo: Sendable, Equatable` in
+  VisualCoreSimulation with `blockSize`, `blocks`, `runs`, `keptCount`, `init(blockSize:blocks:)` and
+  `mutating func judge(_ prefix: [Int], using judge: (_ prefix: [Int]) -> Int?) -> Int?`; depth c = prefix.count /
+  blockSize; c ≥ blocks → judge once, not kept; else reuse on an equal key (`prefix[0 ..< c · blockSize]`) or judge
+  the whole prefix and replace depth c. Out-of-range sizes degrade to "always judge" (no trap); kept depths capped at
+  `ProductSearch.maxVariables`. Rationale: the exact semantics of `TimeglassJudgementMemo` with the judge passed per
+  call (C2), so the type is a plain value of integers; a second user (this solver) exists, so rule 13 and the owner
+  ruling of 2026-12-03 require the lift. Alternatives: a stored closure (needs `@escaping @Sendable`, captures the
+  level, loses `Equatable`; rejected in C2); a judge protocol (a second type per game for one call); a "judge by
+  blocks" parameter on `ProductSearch` or `CheapestDialSearch` (changes two widely used signatures; rejected in Q13);
+  a third private copy (duplicate under spec §Rejection).
+- **S2 Lift `BinaryBlockSearch`.** Decision: `public enum BinaryBlockSearch` with `static func run(blockSize:blocks:
+  start:budget:keepLimit:violated:) throws(ProductSearchError) -> BinaryBlockOutcome?`; `BinaryBlockOutcome` (`dial:
+  CheapestDialOutcome`, `toggles: [BlockToggle]?`, internal initializer, `Sendable` only) and `BlockToggle` (`block`,
+  `slot`, `opens`; `Sendable, Hashable`, public initializer). Rationale: exactly the lines both games share (C1):
+  entries, length guard, 0/1 start check, the call, the nil branch and the step mapping with its ±1 guard.
+  `BinaryBlockOutcome` cannot be `Equatable` because `CheapestDialOutcome` is not; the tests compare fields.
+  Alternatives: the memo only (30 lines of glue copied a second time); the whole toggle solver as a generic (six game
+  requirements and generic witness types); the memo folded into the glue (could not serve a judge not decided by
+  whole blocks, and Pendulum Timeglass's memo test would lose its type).
+- **S3 Malformed lift input.** Decision: nil before any work (and without calling `violated`) for `blockSize` < 1,
+  `blocks` < 0, a product that overflows, `start.count` ≠ blocks · blockSize or a start value outside {0, 1};
+  otherwise the shared refusals unchanged (13 blocks of 5 → `variables(65)`, budget 0 → `budget(0)`). Rationale:
+  the C1 test values and `ProductSearch`'s refusal order. Alternative: throwing a new error (a new public type for
+  shapes that only a caller bug produces).
+- **S4 Board rule.** Decision: `TimeLockLabyrinthPuzzle.isBoard(_:)` (clarify Q8): `gates.count == gateCount`; each
+  list exactly `loop` values of 0 or 1; every locked gate's list equal to its stored pattern; budget checked first.
+  Cost O(gates · (loop + locked)). Alternatives: normalising patterns (silently changes a locked gate).
+- **S5 Entries and toggles.** Decision: entry e ↔ free gate `freeGates[e / loop]`, slot `e % loop`; start value =
+  `origin.gates[freeGates[k]][s]`; a `BlockToggle(block: b, slot: s, opens: _)` becomes `LabyrinthToggle(gate:
+  freeGates[b], slot: s)`. Rationale: the order of `domainSizes` and `TimeLockLabyrinthRun.moves`, so witness toggles
+  are puzzle moves in entry order (FR-R03G2002-004); fx-small gives g0 s3, g1 s0, g2 s2 (Q4).
+- **S6 Work, budget and results.** Decision: work = `dial.search.work`; budget 1 … 100,000,000, default 4,000,000;
+  results `solved`, `trivial`, `unsolvable(work:certificate:)`, `undecided(work:)` as R03-G19-02; contrast and
+  re-judgement not counted. No `stranded` result (spec Q7).
+- **S7 Contrast.** Decision: `PuzzleContrast.first(TimeLockLabyrinthPuzzle(level:), from: target)` with reason the
+  `physicalJudge` when not `escaped`; at most 48 judgements. A toggle of a slot the traveler never reads keeps the
+  escape (counterexample 3), so the contrast is not always the first listed toggle.
+- **S8 Certificate checker.** Decision: `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for
+  dead ends (prefix at most the entry count) and, for solutions, a full 0/1 vector whose `patterns` exist and whose
+  `physicalJudge` is `escaped`; domain sizes other than `domainSizes(level)` refused with `.size` before any entry.
+  Never the solver, never `judge`, never `firstViolation` (an independent path from the search's judgement).
+- **S9 Replay and probe.** Decision: `PuzzleReplay.digest` over a fresh `TimeLockLabyrinthPlay(level:)`; the
+  21-action list on fx-small; the digest pin starts "RECORD" behind a non-failing helper that prints `PROBE
+  replay-digest <hex>` (no issue recorded) until two agreeing exit-0 host runs, then compares; `lockedGate` on
+  `r03-g20-locked` separately. A separate suite `LabyrinthSolverProbeTests` prints the three FR-R03G2002-010 lines
+  on every run and never fails. The name avoids `TimeLockLabyrinthProbeTests`, which R03-G20-03 will likely take
+  (as R03-G19-03 took `PendulumTimeglassProbeTests`).
+- **S10 Timeline-run observation.** Decision: internal `searched(_:start:budget:)` returns `(result, timelineRuns)`
+  (the memo's `runs`); `solve` forwards. Rationale: as R03-G19-02 S10; no public counter.
+- **S11 Pendulum Timeglass migration.** Decision: `TimeglassJudgementMemo` keeps `init(level:)`, `judge(_:)`, `runs`,
+  `keptCount` as an internal wrapper over a stored `BlockJudgementMemo(blockSize: level.loop, blocks: F)`; `judge`
+  copies `level` into a local before calling `shared.judge(prefix, using: { PendulumTimeglassRun.firstViolation(level,
+  prefix: $0) })` (a closure that captures `self` while `self.shared` is mutated would be an exclusivity error).
+  `searched` keeps lines 174 … 178 byte-identical, rewrites 179 … 238 around `BinaryBlockSearch.run`, and maps
+  `BlockToggle` to `TimeglassToggle(pendulum: free[b], slot: s)`; header lines 1 … 43 are rewritten in place with the
+  same line count. Rationale: C3; the model shows the pins hold. Alternatives: a later gate (two copies meanwhile).
+- **S12 API baseline lines.** Decision: exactly these 17 lines added by `python3 scripts/check_public_api.py --update`
+  in the commit of the lift sources: `BinaryBlockSearch` (enum, `run`), `BinaryBlockOutcome` (struct, `dial`,
+  `toggles`), `BlockToggle` (struct, init, `block`, `slot`, `opens`), `BlockJudgementMemo` (struct, init,
+  `blockSize`, `blocks`, `runs`, `keptCount`, `judge`). Rationale: the baseline is a set; the drafted stubs were
+  scanned and none collides with an existing line, so the line count rises 6,493 → 6,510.
+- **S13 Seeded table and data-only levels.** Decision: the 20 `r03-g20-sf-*` levels (seed 2002) and the two data-only
+  levels as Swift literals in `LabyrinthSolverFixtures`; expected rows in a loop-built table (CI type-check lesson).
+- **S14 Witness actions.** Decision: toggle i (0-based) → `.toggle(gate: gateID(level, gate: k), slot: s, tick: i +
+  1)`, then `.commit(tick: n + 1)`; a nil id gives `[]`. Ticks strictly increase from 1 (no `staleTick`); the play then
+  decides `budgetExhausted` (fx-b2) and `impossible` (cx-flag).
+- **S15 Group c.** Decision: keep both games in group c; move the heaviest stored-curriculum game to group d only if
+  the mirror passes 432 s (R03-G15-03 precedent).
+
+## Tuning
+
+To be filled in at implement from `host-core` … `host-core-r3`, `probe`, `core-27`, `core-26`, `vc-27`, `vc-26` and
+`ci-mirror-c`: which model values held on the first run, the pinned digest (model `892356c3…`), suite durations, the
+wide-100k time and the arithmetic bound for the default budget (40 times it), and the group c mirror time.
