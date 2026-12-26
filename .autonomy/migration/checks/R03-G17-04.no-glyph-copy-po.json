@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "glyph.shape",
+    "-e",
+    "Double.pi / 4",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:03:39+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.no-glyph-copy-po.log",
+  "log_sha256": "206b8643f496e1ae8dff6ed2c7f2d9765304c1d21914c3858cb88e080a2eec62",
+  "name": "no-glyph-copy-po",
+  "started": "2026-12-26T08:03:39+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPinSetTests",
+  "elapsed_seconds": 8.603,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:04:51+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.pin-set-r2.log",
+  "log_sha256": "f77ce5f6e6382bb24c49f5efd08630e93030cfeb930be9176d4680cdb6c0eb7e",
+  "name": "pin-set-r2",
+  "started": "2026-12-26T08:04:43+00:00",
+  "timed_out": false
+}

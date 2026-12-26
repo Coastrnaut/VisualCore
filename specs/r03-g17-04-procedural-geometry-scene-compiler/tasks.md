@@ -648,7 +648,7 @@ compile; refusals; every promised probe line present.
   -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests`; `--name
   pin-set -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPinSetTests`.
   Refs: SC-R03G1704-001 … 005, 007; research D11; checklist CHK032. — Verified 2026-12-26: host-scene and host-scene-a2 exit 0 (29 tests in 2 suites, 38 s and 36.853 s) with the same five PROBE scene-digest values (po-001 d184b58c…, po-021 364b930d…, po-041 e7168d44…, po-061 af44a177…, po-081 f7d5e6f0…); pinned; host-scene-r2 exit 0 (30 tests in 3 suites, 39.312 s); pin-set exit 0
-- [ ] T-R03G1704-023 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
+- [X] T-R03G1704-023 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
   scratchpad copy; the lead installs it in the install window): `PhotonOrchardSceneProbeTests` drops its phase-1
   helpers for `pieceMeshes(row:)` and `rulesBoundParts(row:)` (`@testable import PhotonOrchardScene`), prints
   `PhotonOrchardSceneTests.promisedProbeLines` (no second sweep, no second cache run) and keeps its non-failing
@@ -664,15 +664,15 @@ compile; refusals; every promised probe line present.
   PhotonOrchardSceneProbeTests`; `--name no-glyph-copy-po --timeout 540 -- git grep --no-index -L -F -e glyph.shape
   -e 'Double.pi / 4' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift`; `--name
   host-scene-r3` (argv as `host-scene-r2`); `--name pin-set-r2` (argv as `pin-set`). Refs: FR-R03G1704-010;
-  contract §5; research D14; checklist CHK020, CHK034, CHK035.
-- [ ] T-R03G1704-024 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk; filters
+  contract §5; research D14; checklist CHK020, CHK034, CHK035. — Verified 2026-12-26: agent E's phase-2 probe installed (phase-1 helpers dropped; compiler's pieceMeshes and rulesBoundParts; promisedProbeLines printed; .serialized); the probe test passed 30 s with the replay inside (38.4 s), so probeReplayAllCost was split off; probe-r2 exit 0 (2 tests, 38.4 s): 336 promised lines plus replay-all-ms 22053 (about 2.7× the 8.3 s estimate; printed only), 0 PROBE error, phase-1 lines identical; no-glyph-copy-po exit 0 (file listed); host-scene-r3 exit 0 (31 tests in 3 suites, 52 s); pin-set-r2 exit 0
+- [X] T-R03G1704-024 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk; filters
   re-read) `PhotonOrchard` leaves group c's filter (line 312) and ends group a's (line 292:
   `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard`) with a dated comment
   directly above line 291 ("R03-G17-04 (<date>): PhotonOrchard moves to group a with its scene suites; clarify Q1");
   the comment at line 300 stays as history; if another gate (R03-G22-02) changed either filter meanwhile, the
   committed filter is edited and named in the tick. Then the scene commit (§Commits) and `prepush_scan.py`; the push
   waits for T-025. Expected: the diff is one filter line removed from group c's, one appended to group a's and one
-  comment. Check: `ci-mirror-a`, `ci-mirror-c` (T-025). Refs: research D9; spec clarify Q1; checklist CHK051, CHK052.
+  comment. Check: `ci-mirror-a`, `ci-mirror-c` (T-025). Refs: research D9; spec clarify Q1; checklist CHK051, CHK052. — Verified 2026-12-26: ci.yml (filters re-read; no other gate changed them): PhotonOrchard removed from group c's filter, appended to group a's, one dated comment above group a; scene commit c1b2ce99d already made at T-022 (evidence committed as it went), this move in its own commit; prepush_scan before push
 - [ ] T-R03G1704-025 (lead) CI mirrors, each alone, after T-024's commit and before its push (the argvs are the
   committed filters only from that commit on); re-read both filters from `.github/workflows/ci.yml` at run time (the
   committed filter wins over the argvs below, and a change is named in the tick); last measured: group a 244.4 s
