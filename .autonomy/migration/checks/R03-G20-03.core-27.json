@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "TimeLockLabyrinthCoreTests",
+    "--result-name",
+    "r03g2003-core-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests --result-name r03g2003-core-27",
+  "elapsed_seconds": 160.835,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:50:43+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.core-27.log",
+  "log_sha256": "3891f129a93803859c5c0c9e39e934853e17f05978ed09f3ae7c7d1511cedd02",
+  "name": "core-27",
+  "started": "2026-12-26T13:48:03+00:00",
+  "timed_out": false
+}

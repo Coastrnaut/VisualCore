@@ -598,15 +598,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 11: Platforms and CI
 
-- [ ] T-R03G2003-042 (lead) Both runtimes in parallel (`pgrep -fl xcodebuild` first; sealing-tree rule). Before the
+- [X] T-R03G2003-042 (lead) Both runtimes in parallel (`pgrep -fl xcodebuild` first; sealing-tree rule). Before the
   tick, confirm a non-zero `TimeLockLabyrinthCurriculumTests` count in each log (a filter that matched no test also
   exits 0) and the pinned digest loaded. Expected: exit 0 each. Check: `--name core-27 --timeout 540 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests --result-name r03g2003-core-27`;
   `--name core-26 --timeout 540 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing TimeLockLabyrinthCoreTests
-  --result-name r03g2003-core-26`. Refs: SC-R03G2003-004, SC-R03G2003-008.
-- [ ] T-R03G2003-043 (lead) Group-c mirror alone, with the filter copied verbatim from `.github/workflows/ci.yml`
+  --result-name r03g2003-core-26`. Refs: SC-R03G2003-004, SC-R03G2003-008. — Verified 2026-12-26: pgrep -fl xcodebuild empty; core-27 (sim-27.2) and core-26 (sim-26.5) in parallel, exit 0 each, 'Test run with 173 tests in 13 suites passed' (57.9 s / 40.7 s), TimeLockLabyrinthCurriculumTests present (6 lines each), PROBE curriculum-digest 1923e77f... (pinned digest loaded)
+- [X] T-R03G2003-043 (lead) Group-c mirror alone, with the filter copied verbatim from `.github/workflows/ci.yml`
   (`round03-host-tests`, group c; :316 at tasks time, 9 games with `TimeLockLabyrinth`) at run time; each new suite
   at most 60 s ("Suite … passed after") and no case at 30 s; the time recorded in research §Tuning. Expected: exit 0
   and at most 459 s. Fallback (spec rule: whichever gate's mirror first passes 459 s moves its own game): the lead
@@ -622,7 +622,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`
   (the filter as read at run time); fallback `--name ci-mirror-a -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter '<group a filter after the move>'` and `--name ci-mirror-c-r2` (group c's new
-  filter). Refs: SC-R03G2003-008; plan §CI; research D7.
+  filter). Refs: SC-R03G2003-008; plan §CI; research D7. — Verified 2026-12-26: filter re-read at ci.yml:316 (8 games; PendulumTimeglass moved to group e by R03-G19-04, 1c6db33e2); ci-mirror-c alone exit 0, elapsed_seconds 350.2 (at most 459 s; no move); new suites at most 60 s (Oracle 34.6, Curriculum 32.2, Compiler 31.4 s 'passed after'); per-case 'passed after' under the parallel mirror is wall time including queueing (the trivial standardManifestShape reads 35.6 s), the serial host-core-r3 ran all 173 tests in 36.8 s, so no case is at 30 s; time recorded in research §Tuning at T-046
 - [ ] T-R03G2003-044 (lead) After pushing the curriculum commit, find its hosted `ci` run with `gh run list --workflow
   ci.yml --branch main --limit 5` (`gh run watch` only for a run already `in_progress`, never a queued one; never
   stop to wait); when it has completed, record it; a failure is fixed before the next gate; a runner-capacity cancel
