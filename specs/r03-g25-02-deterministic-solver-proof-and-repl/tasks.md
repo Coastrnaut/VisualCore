@@ -700,7 +700,7 @@ no owner step either.
   `--name script-tests-a --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name
   script-tests-b --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c
   --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: run alone in sequence (no other run-check, tick, ledger write or repo write by an agent meanwhile), each --timeout 900: script-tests-a, script-tests-b and script-tests-c exit 0
-- [ ] T-R03G2502-029 (lead) `docs/automatedtesting.md` (the R03-G25-02 entry: the Geode Locksmith solver commands, the
+- [X] T-R03G2502-029 (lead) `docs/automatedtesting.md` (the R03-G25-02 entry: the Geode Locksmith solver commands, the
   contract compile with the test-side API, the rings-and-lines search with `wraps` and why not the unit-cost overload
   (sd-08), `PuzzleShortestPath` as test oracle only, the witness checker's `editDistance`, the RECORD path with the
   `RECORD replay-digest` helper line printed on every run apart from the probe's `PROBE` lines, the default budget
@@ -715,7 +715,7 @@ no owner step either.
   (model values held, the pinned digest against `ac62c557…`, the action-15, empty and witness digests printed, each
   new suite's host duration, `fx-small-ms`, `deep-ms`, `worst-ms`, the 30 s line, memory by arithmetic, the eleven
   cannot-fire rows with their tests; `ci-mirror-a` against S12's estimate at T-033). Expected: exit 0. Check: `--name
-  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G25-02 entry (solver commands, rings-and-lines search with wraps and why not the unit-cost overload on sd-02/04/08, PuzzleShortestPath as oracle only, editDistance, RECORD path, budget 20,000 against the 10,885-node bound, no-private-search and git grep -L, scoped vc-unchanged, the T-001 slip) and its Last updated line (own hunks only); README R03-G25 row 'R03-G25-02 implemented, close pending' staged as a blob; research §Tuning completed (simulators, memory by arithmetic); docs exit 0
 
 ## Phase 10: Reconcile
 

@@ -284,3 +284,6 @@ asserted each; the CI run ids (`ci-read`).
   9 `everyWitnessListsItsActionsAndVerifies`, 10 `certificateEntriesStayInsideTheDomains`,
   11 `witnessEditsEqualTheBreadthFirstDistance`.
 - `api` "public declarations: 6516" (no line from this gate); `vc-unchanged` empty stat.
+- Simulators: `core-27` and `core-26` each 120 tests in 8 suites (Swift Testing, 7.2 s and 7.5 s); memory by
+  arithmetic as plan §Limits (no allocation above the default budget's 20,000 nodes); `ci-mirror-a` against S12 at
+  T-033.

@@ -6,10 +6,10 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02
-and R03-G24-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes,
-`Mesh.sectorRing` and `MeshOutline.hueGlyph`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and Color
-Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a; group c at 350 s,
-group a at 380 s).
+R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04
+scenes, `Mesh.sectorRing` and `MeshOutline.hueGlyph`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and
+Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a; group c at
+350 s, group a at 344 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1246,6 +1246,32 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `ci-mirror-d` 396 s locally).
   - Lesson: a model's closed-form vertex count can be off by the welded corners; `Mesh.bevelledBox` has
     6(2b+2)² − 4 vertices, which agent and earlier gates measured; fix the model, not the test.
+- **A geode solver on the rings-and-lines dial search, its budget above the node bound** (R03-G25-02, 2026-12-26).
+  - Geode Locksmith's solver, certificate, contrast and replay: the shared rings-and-lines `CheapestDialSearch.run`
+    (with `wraps`: rings turn both ways round, lines stop at their ends) with the geode's `firstViolation` as the
+    judgement (no private search: `no-private-search` lists both Core files with `head += 1`, `prefix.append(0)`,
+    `ProductSearch.run` and `CheapestSolution(` absent; no judgement memo); the shared `PuzzleShortestPath` only as
+    the tests' oracle; no VisualCore change (`vc-unchanged` scoped; `api` reads 6516, no line from this gate). 50 new
+    tests (30 solver, 16 replay, 4 probe), 120 in 8 suites, 7.5–19.9 s on the host (`host-core`, `-r2`, `-r3`) and
+    about 7 s on the iOS 27.2 and 26.5 simulators (`core-27`, `core-26`); every model value of the 26-level table held
+    on the first run.
+  - Why not the unit-cost overload: it counts changed dials, not ring turns, and on the model's sd-02, sd-04 and sd-08
+    keeps `04/3/0`, `350/0/0` and `01/1/-1` (3 changed entries each, edit distances 6, 7 and 5), not the cheapest in
+    turns. The witness checker's `GeodeLocksmithSolver.editDistance` sums the shared `RingTurns.costRows` at the target.
+  - Commands: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`
+    (the 120 tests) and `--filter GeodeLocksmithSolverProbeTests` (`probe`, 4 tests, 0.18 s alone).
+  - The default budget 20,000 decides every level: the node bound 10,885 is below it, so there is no worst-level
+    suite; the worst level takes 3,145 nodes (`PROBE worst-work 3145`), the deep level 211.
+  - RECORD path as in R03-G24-02: the replay suite's helper prints `RECORD replay-digest <hex>` on every run and
+    passes while the pin reads the placeholder word; the probe alone prints `PROBE` lines. `host-core` and
+    `host-core-r2` printed `ac62c557…` (the model's) on both labels; the pin was written and `host-core-r3` compared it.
+  - The contract was compiled at plan and again at T-002 with the test-side API (131 declarations, no correction);
+    `documented-decls` 131, undocumented 0; `type-check-scan` printed no warning. Absence checks use `git grep
+    --no-index -L`, never BSD `grep -L` (exit 1 when it lists nothing).
+  - Slip noted: the baseline task (T-001) ran after the install; it was reproduced against the committed tree
+    (`baseline-committed`, a `git archive` export for `documented-decls-before` 102/0) and the tick says so.
+  - CI: Geode Locksmith stays in round-three group a; the reference regression did not run (no VisualCore file
+    changed); `ci-mirror-a` after converge.
 - **A snowflake solver on the unit-cost dial search, its RECORD line apart from the probe** (R03-G24-02,
   2026-12-26).
   - Snowflake Foundry's solver, certificate, contrast and replay: the shared unit-cost `CheapestDialSearch.run` with
