@@ -524,7 +524,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 10: CI
 
-- [ ] T-R03G2002-027 (lead) Group c mirror. Re-read the group c filter of `round03-host-tests` from
+- [X] T-R03G2002-027 (lead) Group c mirror. Re-read the group c filter of `round03-host-tests` from
   `.github/workflows/ci.yml` at run time (today line 312, 14 games with `PendulumTimeglass` and `TimeLockLabyrinth`)
   and the latest `.autonomy/migration/checks/*.ci-mirror-c.json` (today `R03-G19-03.ci-mirror-c`, 348.3 s with the
   Pendulum Timeglass curriculum suites); run the mirror alone. Estimate: 348.3 s plus the two new suites (about 20 …
@@ -535,7 +535,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   hunk; one writer of `ci.yml`; coordinated with any other gate moving a game), then `--name ci-mirror-d` (group d's
   new filter) and the next free `ci-mirror-c-rN` (group c's new filter), each exit 0 under `timeout 540`. Check:
   `ci-mirror-c` as in the table below (the filter as of tasks time; the one read at run time wins). Refs: spec §Exit
-  gates, SC-R03G2002-008.
+  gates, SC-R03G2002-008. — Verified 2026-12-25: ci-mirror-c exit 0 in 383.97 s (filter of ci.yml line 312 unchanged), under 432 s; new suites TimeLockLabyrinthSolverTests 12.8 s, TimeLockLabyrinthReplayTests 3.1 s, LabyrinthSolverProbeTests 20.2 s (each under 60 s); no group move; research Tuning
 
 | Check | Command |
 |---|---|

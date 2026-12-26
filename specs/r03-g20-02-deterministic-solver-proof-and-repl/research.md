@@ -190,3 +190,7 @@ Implement round 1 (2026-12-25):
   fx-small replay — `actionListIsAsStated`, with `lockedGateIsRefusedOnLocked` showing the reason on r03-g20-locked;
   9 `gateID` nil — `everyWitnessListsItsActionsAndVerifiesWithinBudget` (n + 1 actions for every witness); 10 memo
   `blockSize` < 1 — `memoEqualsThePlainClosure` on fx-small, locked and trio (every level's loop is at least 1).
+- **Group c mirror** (`ci-mirror-c`, exit 0): 383.97 s for the 14-game filter of ci.yml line 312, within the
+  368 … 383 s estimate's top and under the 432 s warning line (459 s move line); no group move. The Time-Lock
+  Labyrinth bundle took 20.2 s (113 tests) and the Pendulum Timeglass bundle 47.6 s. R03-G16-04 (clarify 4) moves
+  Color Vaults to group d at its implement, which lowers group c again.
