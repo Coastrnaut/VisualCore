@@ -613,7 +613,7 @@ no owner step either.
   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests
   Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2402-013; SC-R03G2402-008. — Verified 2026-12-26: api exit 0, 'public declarations: 6516' (no line from this gate; the only VisualCore commit since specify is R03-G16-05's lift d03dc8474, counted in 6516); vc-unchanged exit 0 empty stat; solver commit 485d89b14 touches no Package.swift, project.yml, ci.yml, registrations.json or packaged-game path
-- [ ] T-R03G2402-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
+- [X] T-R03G2402-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
   xcodebuild` empty first); the digest pin and R03-G24-01's pins hold on both. Before the tick, confirm non-zero
   `SnowflakeFoundrySolverTests`, `SnowflakeFoundryReplayTests` and `SnowflakeFoundrySolverProbeTests` counts in each
   log (a filter that matched nothing also exits 0). Expected: exit 0 each, 119 tests in 8 suites. Check: `--name
@@ -621,7 +621,7 @@ no owner step either.
   ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests
   --result-name r03-g24-02-core-27`; `--name core-26 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing
-  SnowflakeFoundryCoreTests --result-name r03-g24-02-core-26`. Refs: SC-R03G2402-006, 008.
+  SnowflakeFoundryCoreTests --result-name r03-g24-02-core-26`. Refs: SC-R03G2402-006, 008. — Verified 2026-12-26: core-27 (sim-27.2) and core-26 (sim-26.5) as a parallel pair on 485d89b14's tree (pgrep empty first), exit 0 each; 'Test run with 119 tests in 8 suites' in both (the XCTest line 'Executed 0 tests' is the empty XCTest runner); SnowflakeFoundrySolverTests, SnowflakeFoundryReplayTests and SnowflakeFoundrySolverProbeTests each passed in both logs; pin and R03-G24-01's pins held
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|
