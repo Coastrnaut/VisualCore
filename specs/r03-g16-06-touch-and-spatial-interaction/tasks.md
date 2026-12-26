@@ -112,14 +112,18 @@ not evidence.
     docs/apps/polar-waveglass docs/api`.
   - Check: `api-before` (row 2): `python3 scripts/check_public_api.py`.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api-before.txt --update`. — Verified 2026-12-26: baseline exit 0 (no difference to 11c185818), api-before exit 0 (6,551 declarations, 0 undocumented), documented-decls-before exit 0 (390 declarations, 0 undocumented).
+    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api-before.txt --update`. — Verified
+    2026-12-26: baseline exit 0 (no difference to 11c185818), api-before exit 0 (6,551 declarations, 0 undocumented),
+    documented-decls-before exit 0 (390 declarations, 0 undocumented).
 - [X] T-R03G1606-002 (lead) `Packages/ExperiencesRound03/Package.swift`, plus an empty starter
   `CV/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no transcripts; agent D owns it afterwards).
   - `ColorVaultsExperience` and `ColorVaultsExperienceTests` gain `VisualCoreUI` (package `VisualCoreRendering`,
     `condition: .when(platforms: [.iOS])`), as Polar Waveglass's targets have it.
   - `ColorVaultsSceneTests` gains `resources: [.copy("Fixtures")]`.
   - Expected: the package builds with its tests; no other target's entry changes (`git diff` read first).
-  - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. — Verified 2026-12-26: host-build exit 0 (whole round-three package with tests); only the three Color Vaults targets changed.
+  - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. —
+    Verified 2026-12-26: host-build exit 0 (whole round-three package with tests); only the three Color Vaults targets
+    changed.
 - [X] T-R03G1606-003 (lead) The planning probe `CV/SceneTests/ColorVaultsInputPlanProbe.swift` (research D0). The type
   is named `ColorVaultsInputPlanProbe` so the filter finds it.
   - It prints, over the 100 levels at start and target, tier 0: pieces per kind and any coding failure; the clashes
@@ -132,14 +136,17 @@ not evidence.
   - Then record the lines in research D0 as a dated annotation and delete the file. Setup commit: `Package.swift`,
     the starter fixture, research.md, the ticks. The probe is never committed.
   - Check: `probe` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    ColorVaultsInputPlanProbe`. — Verified 2026-12-26: probe-r2 exit 0 (1 test; at most 40 pickables, 0 coding failures, 0 uneven clash parts; probe exit 0 had a wrong pointer height); result in research D0, probe file removed.
+    ColorVaultsInputPlanProbe`. — Verified 2026-12-26: probe-r2 exit 0 (1 test; at most 40 pickables, 0 coding failures,
+    0 uneven clash parts; probe exit 0 had a wrong pointer height); result in research D0, probe file removed.
 - [X] T-R03G1606-004 (lead) Agent briefs: each agent gets the contract, data-model.md, the research sections it needs,
   the probe's results, the fixtures table above, its files, and one frozen list of the names that cross agents
   (contract signatures, with labels, optionality and `throws`).
   - B owns `VaultControl`, `VaultPick`, `VaultSelection`, `VaultPendingTurn`, `VaultFeedback`,
     `VaultInteractionOutput`; C owns `VaultInputSettings`, `VaultInputError`, `VaultKeyCommand` and the `command` and
     `accessibility` extension of `ColorVaultsInteraction`.
-  - Expected: the list equals contracts/interaction.md; a change goes into the contract first. No run-check. — Verified 2026-12-26: the frozen list is contracts/interaction.md itself; briefs B and H sent with it, the others follow with the same file.
+  - Expected: the list equals contracts/interaction.md; a change goes into the contract first. No run-check. — Verified
+    2026-12-26: the frozen list is contracts/interaction.md itself; briefs B and H sent with it, the others follow with
+    the same file.
 
 ## Phase 2: Foundational (blocks every story)
 
@@ -150,15 +157,18 @@ not evidence.
     does not run `make` (`cuts` 1);
   - another key replaces the list (`cuts` 2), and the first key then cuts again (`cuts` 3; one list is kept);
   - `clear()` sets `key` to nil and the next call cuts again; an empty list is kept like any other;
-  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes. — Verified 2026-12-26: visualcore-lift exit 0, 5 tests in 1 suite, one per assertion group (written by the lead).
+  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes. — Verified
+    2026-12-26: visualcore-lift exit 0, 5 tests in 1 suite, one per assertion group (written by the lead).
 - [X] T-R03G1606-006 (agent A) `VCS/ScenePickCache.swift` exactly as contracts/interaction.md §VisualCoreScenes, with
-  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007). — Verified 2026-12-26: visualcore-lift and documented-api-scenes, both exit 0.
+  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007). — Verified 2026-12-26:
+  visualcore-lift and documented-api-scenes, both exit 0.
 - [X] T-R03G1606-007 (lead) Open the lift window and install A's two files.
   - Expected: the L1 tests pass; no expression in the new files is reported slow.
   - Check: `visualcore-lift` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter
     ScenePickCacheTests`.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
-    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. — Verified 2026-12-26: visualcore-lift exit 0 (5 tests); type-check-scan-vc exit 0, no slow expression in the new files.
+    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. — Verified
+    2026-12-26: visualcore-lift exit 0 (5 tests); type-check-scan-vc exit 0, no slow expression in the new files.
 - [X] T-R03G1606-008 (lead, after T-007) Polar Waveglass adopts L1 in `PW/Scene/PolarWaveglassInteraction.swift`, in
   its own install step inside the lift window:
   - the `PickCache` struct goes; `pickCache` becomes a `ScenePickCache<PolarPickKey>` (internal `Equatable` struct of
@@ -172,7 +182,9 @@ not evidence.
     wholePickables" -- Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift`.
   - Check: `pw-manifest-write` (row 10): `python3 scripts/check_package_manifest.py --experience
     r03-g09.polar-waveglass --write`.
-  - Check: `pw-manifest` (row 11): `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`. — Verified 2026-12-26: pw-adopt-host exit 0 (31 tests, digest 7205d0a3…ac53 unchanged, no test edited), pw-no-pickcache-copy, pw-manifest-write and pw-manifest exit 0 (one hash changed).
+  - Check: `pw-manifest` (row 11): `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`. —
+    Verified 2026-12-26: pw-adopt-host exit 0 (31 tests, digest 7205d0a3…ac53 unchanged, no test edited),
+    pw-no-pickcache-copy, pw-manifest-write and pw-manifest exit 0 (one hash changed).
 - [X] T-R03G1606-009 (lead) API baseline and the lift commit.
   - Expected: `git diff -- docs/api` shows only added L1 lines; the count is `api-before` plus L1 (plus any lift
     another gate committed meanwhile, named in the tick); 0 undocumented.
@@ -180,7 +192,8 @@ not evidence.
   - Check: `api-update` (row 12): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 13): `python3 scripts/check_public_api.py`.
   - Check: `documented-api-scenes` (row 14): `python3 scripts/check_documented_api.py --sources
-    Packages/VisualCore/Sources/VisualCoreScenes`. — Verified 2026-12-26: api-update and api exit 0 (6,551 to 6,556, 5 added lines, all of L1, 0 undocumented), documented-api-scenes exit 0.
+    Packages/VisualCore/Sources/VisualCoreScenes`. — Verified 2026-12-26: api-update and api exit 0 (6,551 to 6,556, 5
+    added lines, all of L1, 0 undocumented), documented-api-scenes exit 0.
 - [ ] T-R03G1606-010 (lead, after T-009) The reference regression in two chunks and the scenes tests, each run alone.
   `<clone>` is refreshed from the working tree after the lift commit. A later VisualCore change in this gate repeats
   all three as `-r2`.

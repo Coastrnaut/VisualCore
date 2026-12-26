@@ -190,7 +190,8 @@ tile at the height of a low one, so only its pointer column was wrong):
 
 - **Decision.** `VaultShading.linear` and `color` gain `highlight: Double = 0`. Default 0 is the R03-G16-05 path bit
   for bit.
-  - s = `SelectionHighlight.strength(gain)`; the shading caps the class at its own cap, adds s · role, and then holds the
+  - s = `SelectionHighlight.strength(gain)`; the shading caps the class at its own cap, adds s · role, and then holds
+    the
     sum at `SelectionHighlight.raisedCap(_:)` (max(cap, 0.40)). (Corrected at implement, 2026-12-26: adding the role
     before the class cap let the raised cap uncover thin film that the class cap had held down, so the added light left
     the role's hue by up to 139°; with the order above the worst sample is 9.9° off.)

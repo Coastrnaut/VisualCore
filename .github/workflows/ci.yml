@@ -325,12 +325,16 @@ jobs:
           # (locally `ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s).
           # R03-G16-04 (2026-12-25): ColorVaults moves to group d with its scene suites; clarify 4.
           - group: d
-            filter: 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'
+            filter: 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'
           # R03-G19-04 (2026-12-26): with Pendulum Timeglass's scene suites the local group c mirror took 465.4 s
           # (`R03-G19-04.ci-mirror-c`, above the 459 s move line of clarify Q9 and research D9); Pendulum Timeglass
           # moves out of group c to a new group e (group d's latest mirror, 442.8 s, is already above 432 s).
           - group: e
             filter: 'PendulumTimeglass'
+          # R03-G16-06 (2026-12-26): group d's last mirror with Color Vaults took 442.8 s (`R03-G16-05.ci-mirror-d`,
+          # above the 432 s line; plan O7), so Color Vaults moves to a new group f before its input suites are added.
+          - group: f
+            filter: 'ColorVaults'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
