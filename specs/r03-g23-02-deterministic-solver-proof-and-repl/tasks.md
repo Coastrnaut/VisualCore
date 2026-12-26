@@ -252,7 +252,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   together after T-002, tests first. Expected: every cross-agent reference installed at T-018 matches the list
   (mismatches fixed in place and listed in that tick). Check: `build` (T-018). Refs: plan §File ownership; lesson
   R03-G18-03 T-021 (no FR: the names serve every FR). — Verified 2026-12-26: briefs written; agents B (solver), C (solver tests, fixtures, worst suite) and D (replay, replay tests, probe) briefed with the frozen list compiled at T-002 (g2302-impl/T002/frozen-list.md), contracts/solver.md, the model values of the spec and data model, the writing rules and their scratch targets; reference agreement is checked at T-018's build
-- [ ] T-R03G2302-004 (lead) Group a before the move, alone, while the agents draft (plan Install and ordering step 2;
+- [X] T-R03G2302-004 (lead) Group a before the move, alone, while the agents draft (plan Install and ordering step 2;
   research S14): re-read group a's filter of `round03-host-tests` from `.github/workflows/ci.yml` at `HEAD` (at tasks
   time line 292, 4 names: `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`; 5 with
   `PhotonOrchard` appended if R03-G17-04's T-024 committed first); the argv's `--filter` value is that committed filter,
@@ -264,11 +264,11 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   (last measured `R03-G09-10.ci-local-a` 244.41 s). Check: `--name
   ci-mirror-a-before -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` (the filter as re-read). Refs:
-  FR-R03G2302-014; SC-R03G2302-010.
+  FR-R03G2302-014; SC-R03G2302-010. — Verified 2026-12-26: group a's filter re-read at HEAD (ci.yml line 293, 5 names with PhotonOrchard after R03-G17-04's T-024); git status of Packages and .github clean; ci-mirror-a-before exit 0 in 276.3 s (R03-G17-04's ci-mirror-a-a2 on the same tree 342.8 s under more load)
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
-- [ ] T-R03G2302-005 [P] (agent C) Write the fixture API first in `AG/CoreTests/AuroraGeodeSolverTests.swift`: the
+- [X] T-R03G2302-005 [P] (agent C) Write the fixture API first in `AG/CoreTests/AuroraGeodeSolverTests.swift`: the
   file-scope `struct AuroraGeodeModelRow` (ten fields, `init?(line:)` splitting one `;`-separated line
   `id;verdict;edits|-;solutions;searchWork;states;entries|-;target|-;witness edits joined by ,|-;contrast|-`, empty
   fields kept, a loop) and the internal `enum AuroraGeodeSolverFixtures` (`typealias Level`, `E`): `boxed()`,
@@ -288,11 +288,11 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   `3f91b0995bcec19be557adb6730486305133064715f1ae52ca677db96ca5b6e7` and sf-01 … sf-12 with their full model
   fingerprints (printed; a mismatch is traced against the model's data and flag handling, never re-pinned). Every
   throwing call inside `do { … } catch { Issue.record(…) }`. Fixtures: as §Fixtures; no seed at run time. Check: tick
-  evidence `host-core-r3` (T-022). Refs: SC-R03G2302-001, 002, 008.
+  evidence `host-core-r3` (T-022). Refs: SC-R03G2302-001, 002, 008. — Verified 2026-12-26: agent C's fixture API installed at T-018 (as the frozen list); build exit 0; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
 
 ## Phase 3: User Story 1 — every solvable level has a shortest, checkable witness (P1) 🎯 MVP
 
-- [ ] T-R03G2302-006 [P] [US1] (agent C) Tests part 1 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (8 tests):
+- [X] T-R03G2302-006 [P] [US1] (agent C) Tests part 1 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (8 tests):
   - `smallLevelTableMatchesTheModel` (contract 1; SC-001): on the 24, verdict, edits, solutions, search work, states,
     work, certificate entries, target line, witness edits (`editText`) and contrast text equal the row; the seeded
     split 3 unsolvable (sf-01, -02, -05) / 3 unique (sf-07, -10, -11) / 6 several counted in a loop and asserted;
@@ -321,8 +321,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     `maxLength` the level budget) valid, shortest equal to the edit count and one solved state on solo, locked, bevels,
     tight, sf-07, sf-10, sf-11; explored 152, 123, 135, 13, 66, 51, 67.
   Fixtures: T-005's. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-001 … 004, 006, 012;
-  SC-R03G2302-001, 002, 007, 008.
-- [ ] T-R03G2302-007 [US1] [US2] [US3] [US4] (agent B) Write `AG/Core/AuroraGeodeSolver.swift` per
+  SC-R03G2302-001, 002, 007, 008. — Verified 2026-12-26: C's 8 US1 tests installed; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites); every model row held on the first run
+- [X] T-R03G2302-007 [US1] [US2] [US3] [US4] (agent B) Write `AG/Core/AuroraGeodeSolver.swift` per
   contracts/solver.md and research S1 … S6, S10:
   - public `AuroraGeodeSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g23.solver`),
     `AuroraGeodeContrast`, `AuroraGeodeWitness` (public memberwise init, `moveCount`, `isUnique`, `work`),
@@ -352,11 +352,11 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     `prefix.append(0)`, not even in a comment.
   Expected: T-006, T-008, T-010 and T-013 pass; R03-G23-01's 70 tests and 27 pins hold in the same run. Check: tick
   evidence `host-core-r3` (T-022); `no-private-search`, `no-judgement-memo` (T-019); `documented-decls` (T-020).
-  Refs: FR-R03G2302-001 … 008, 011; SC-R03G2302-001 … 003, 005, 008.
+  Refs: FR-R03G2302-001 … 008, 011; SC-R03G2302-001 … 003, 005, 008. — Verified 2026-12-26: agent B's AuroraGeodeSolver.swift installed (no contract deviation); build exit 0; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
 
 ## Phase 4: User Story 2 — the search is bounded, sound and fails closed (P1)
 
-- [ ] T-R03G2302-008 [US2] (agent C) Tests part 2 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (11 tests):
+- [X] T-R03G2302-008 [US2] (agent C) Tests part 2 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (11 tests):
   - `budgetBoundariesFollowTheSharedBudgetRule` (contract 2; SC-003, FR-005; US2-1, US2-2): fx-small 1 / 792 / 793 /
     2,365 `undecided` with those works and 2,366 `solved`; cx-collide 1,936 `undecided`, 1,937 `unsolvable`; tight 83
     / 84 `solved`; cx-boxed 88 `undecided`, 89 `stranded`; cx-detour 3,412 / 3,413 `solved` (13 boundaries);
@@ -386,8 +386,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     `strandedIsNeverABudgetStop` (contract 23; row 11: cx-boxed at 88 `undecided`, at 89 `stranded` with reachable 8
     below the rest).
   Fixtures: T-005's. Check: tick evidence `host-core-r3` (T-022); the solver suite's "passed after" seconds in each
-  host-core log. Refs: FR-R03G2302-002, 005, 006, 007, 011; SC-R03G2302-003.
-- [ ] T-R03G2302-009 [P] [US2] (agent C, or C2) Write `AG/CoreTests/AuroraGeodeSolverWorstTests.swift`, `@Suite struct
+  host-core log. Refs: FR-R03G2302-002, 005, 006, 007, 011; SC-R03G2302-003. — Verified 2026-12-26: C's 11 US2 tests installed (13 budget boundaries, 11 refusals); host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
+- [X] T-R03G2302-009 [P] [US2] (agent C, or C2) Write `AG/CoreTests/AuroraGeodeSolverWorstTests.swift`, `@Suite struct
   AuroraGeodeSolverWorstTests` (2 tests; clarify Q3 fallback, amendment P1, applied from the start):
   `worstLevelIsUndecidedAtTheFallbackBudget` — one search of `AuroraGeodeSolverFixtures.worst()` at budget 10,000 →
   `undecided(work: 10000)`; prints `PROBE worst-ms <n>` (`ContinuousClock` through
@@ -398,18 +398,18 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   certificate would be nil), 840,465 < `defaultBudget`, each computed in the test, and the worst row of `rowLines`
   equal to these values. The header states that the suite searches worst once per run of the target and that the
   425,745 row is arithmetic, not a search. Fixtures: `AuroraGeodeSolverFixtures.worst()`. Check: tick evidence
-  `host-core-r3` (T-022) and `probe` (T-023). Refs: FR-R03G2302-005, 010; SC-R03G2302-003, 004.
+  `host-core-r3` (T-022) and `probe` (T-023). Refs: FR-R03G2302-005, 010; SC-R03G2302-003, 004. — Verified 2026-12-26: AuroraGeodeSolverWorstTests installed (2 tests at budget 10,000); host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites); probe exit 0 prints PROBE worst-ms 1516 and worst-work 10000
 
 ## Phase 5: User Story 3 — uniqueness, impossibility and strandedness are proven (P1)
 
-- [ ] T-R03G2302-010 [US3] (agent C) Tests part 3 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (1 test):
+- [X] T-R03G2302-010 [US3] (agent C) Tests part 3 in `AG/CoreTests/AuroraGeodeSolverTests.swift` (1 test):
   `boxedCounterexampleIsStrandedNotUnsolvable` (contract 11; counterexample 1; US3-2): `stranded(solutionCount: 2,
   reachable: 8, work: 89)` with a 72-entry certificate (0: 24, 1: 39, 2: 7) that
   `AuroraGeodeReplay.verifyCertificate` accepts with count 2; `AuroraGeodeReference.reachable(boxed)` holds exactly the
   start and s0's 7 turns, none solving; the two solving settings have s0 aimed N (2) at `2.3` and `3.3`. Fixtures:
   `AuroraGeodeSolverFixtures.boxed()`. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-006, 009;
-  SC-R03G2302-002, 004, 008.
-- [ ] T-R03G2302-011 [P] [US3] [US1] (agent D) Write the tests first in `AG/CoreTests/AuroraGeodeReplayTests.swift`,
+  SC-R03G2302-002, 004, 008. — Verified 2026-12-26: the cx-boxed test installed (72 entries, 8 reachable, reachable ≤ rest at 89 as research §Tuning records); host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
+- [X] T-R03G2302-011 [P] [US3] [US1] (agent D) Write the tests first in `AG/CoreTests/AuroraGeodeReplayTests.swift`,
   part 1, `@Suite struct AuroraGeodeReplayTests` (5 tests), using `AuroraGeodeSolverFixtures` and
   `AuroraGeodeFixtures` (no own enumeration):
   - `certificatesProveTheirCounts` (contract 8; SC-004; US3-1, US3-2): every kept certificate of the 24 is accepted by
@@ -435,8 +435,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     refused `budgetExhausted`; cx-flag's actions played: the commit ends `impossible`, while `PuzzleReplay.replayed`
     still reaches the target and `physicalJudge` is `solved`.
   Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-009; SC-R03G2302-004,
-  008.
-- [ ] T-R03G2302-012 [US3] [US1] (agent D) Write `AG/Core/AuroraGeodeReplay.swift`, part 1, per the contract and
+  008. — Verified 2026-12-26: agent D's 5 replay tests installed; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
+- [X] T-R03G2302-012 [US3] [US1] (agent D) Write `AG/Core/AuroraGeodeReplay.swift`, part 1, per the contract and
   research S7, S8: public `enum AuroraGeodeReplay` with `actions(for:in:)` (any nil id → `[]`), the internal
   `action(_:in:tick:)` (`.turn(source:aim:tick:)` or `.step(source:direction:tick:)` by the edit's kind, id from
   `AuroraGeodeCrystal.sourceID`), `verify(_:witness:)` (in order: `isBoard(target)`; `physicalJudge` `solved`;
@@ -450,11 +450,11 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   the commit's `impossible`; a trivial witness (0 edits), the replay comparison, because a level's start never solves
   (`startSolved`); the three tampered witnesses of T-011 at the replay comparison, the physical judgement and the
   replay comparison. Expected: T-011 passes. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-009;
-  SC-R03G2302-004.
+  SC-R03G2302-004. — Verified 2026-12-26: AuroraGeodeReplay.swift part 1 installed (6 public lines as the frozen list); build exit 0; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
-- [ ] T-R03G2302-013 [US4] (agent C) Tests part 4 in `AG/CoreTests/AuroraGeodeSolverTests.swift`, the solver side of
+- [X] T-R03G2302-013 [US4] (agent C) Tests part 4 in `AG/CoreTests/AuroraGeodeSolverTests.swift`, the solver side of
   the contrast (FR-008; 2 tests):
   - `solvedStartGivesATrivialWitness` (contract 6; US4-3; edge case "the start already solves"): fx-small from
     `3.1/3,2.1/5` → `trivial`, 0 edits, target equal to the start, work 793 + 1 = 794, contrast s0 turn 0 `dark:2.0`,
@@ -463,19 +463,19 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     contrast equals the first move of `AuroraGeodePuzzle.moves(in: target)` (a turn of the first free source to aim
     0, or to aim 1 when it already holds 0) with `physicalJudge` of the edited target; fx-small s0 turn 0 `dark:2.0`;
     plain s0 turn 1 `dark:0.2`; cx-detour s0 turn 0 `stray:0.0` (US4-1, US4-2).
-  Fixtures: T-005's. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-006, 008; SC-R03G2302-005.
-- [ ] T-R03G2302-014 [P] [US4] (agent D) Tests part 2 in `AG/CoreTests/AuroraGeodeReplayTests.swift`, the commit side
+  Fixtures: T-005's. Check: tick evidence `host-core-r3` (T-022). Refs: FR-R03G2302-006, 008; SC-R03G2302-005. — Verified 2026-12-26: C's 2 US4 tests installed; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
+- [X] T-R03G2302-014 [P] [US4] (agent D) Tests part 2 in `AG/CoreTests/AuroraGeodeReplayTests.swift`, the commit side
   (1 test): `contrastCommitGivesTheContrastReason` (contract 10; cannot-fire row 5; SC-005): on every contrast of the
   17 solved small levels and of fx-small's trivial witness the reason equals `physicalJudge` of the contrast setting
   and is never `solved` or `impossible`; on the 8 eligible levels (fx-small, solo, locked, plain, bevels, sf-03, sf-06,
   sf-09: witness edits + 1 ≤ budget, not flagged; the set computed in a loop and its count asserted 8) the witness
   actions without the commit, the contrast as one edit and a commit give exactly `failedCommit` with the contrast's
   reason; fx-small `failedCommit:dark:2.0`. Fixtures: `AuroraGeodeSolverFixtures.small()`, `rows()`. Check: tick
-  evidence `host-core-r3` (T-022). Refs: FR-R03G2302-008; SC-R03G2302-005.
+  evidence `host-core-r3` (T-022). Refs: FR-R03G2302-008; SC-R03G2302-005. — Verified 2026-12-26: D's contrast-commit test installed; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
 
 ## Phase 7: User Story 5 — replays hash identically across launches and platforms (P2)
 
-- [ ] T-R03G2302-015 [US5] (agent D) Tests part 3 in `AG/CoreTests/AuroraGeodeReplayTests.swift` (6 tests):
+- [X] T-R03G2302-015 [US5] (agent D) Tests part 3 in `AG/CoreTests/AuroraGeodeReplayTests.swift` (6 tests):
   - `replayListGivesTheModelReasonsAndCues` (contract 1; US5-1; SC-006): the 24-action list of spec §Replay list on
     `r03-g23-locked`, declared once as the internal `enum AuroraGeodeReplayScript` (`actions()` built in a loop from a
     table, `expected` one text per action); each action's acceptance or refusal reason, cue, setting line, edit count
@@ -497,13 +497,13 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     chain of the 25 fingerprints collected by hand (before the first action and after each, refused ones included);
   - `pipelinePartsCarryTheWitness` (contract 12; FR-012): fx-small (its 4 edits, 4, 2,366).
   Fixtures: `AuroraGeodeFixtures.locked()`, `fxSmall()`; no seed. Check: `host-core`, `host-core-r2` (RECORD runs,
-  exit 0), tick evidence `host-core-r3` after the pin (T-022). Refs: FR-R03G2302-010, 012; SC-R03G2302-006.
-- [ ] T-R03G2302-016 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: AuroraGeodePlay(level:),
+  exit 0), tick evidence `host-core-r3` after the pin (T-022). Refs: FR-R03G2302-010, 012; SC-R03G2302-006. — Verified 2026-12-26: D's 6 US5 tests installed; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites); replay digest daf06bf5… equal in two RECORD runs and the model
+- [X] T-R03G2302-016 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: AuroraGeodePlay(level:),
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`, the two private helpers of the contract) and
   `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `AG/Core/AuroraGeodeReplay.swift`, `///`
   docs with costs (6 public declaration lines in the file, with the enum). Expected: T-015 passes. Check: tick evidence
-  `host-core-r3` (T-022). Refs: FR-R03G2302-010, 012.
-- [ ] T-R03G2302-017 [P] [US5] (agent D) Write `AG/CoreTests/AuroraGeodeSolverProbeTests.swift`, `@Suite struct
+  `host-core-r3` (T-022). Refs: FR-R03G2302-010, 012. — Verified 2026-12-26: digest(_:actions:) installed in AuroraGeodeReplay.swift; host-core, host-core-r2 and host-core-r3 exit 0 (110 tests in 9 suites)
+- [X] T-R03G2302-017 [P] [US5] (agent D) Write `AG/CoreTests/AuroraGeodeSolverProbeTests.swift`, `@Suite struct
   AuroraGeodeSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
   error <text>`), 3 tests (`printsReplayDigests`, `printsSmallFixtureTime`, `printsWideTimeAndWork`); on every run it
   prints exactly once each `PROBE replay-digest <hex>` (`AuroraGeodeReplayScript.actions()`), `PROBE
@@ -513,11 +513,11 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   worst search: `worst-ms` and `worst-work` come from the worst suite (T-009). The
   header states that the suite runs inside every run of the target and that the `probe` row filters it with the worst
   suite (plan §Context lifecycle). Expected: the six lines appear once each in the `probe` log. Check: `probe` (T-023).
-  Refs: FR-R03G2302-010; spec §Nonfunctional guardrails.
+  Refs: FR-R03G2302-010; spec §Nonfunctional guardrails. — Verified 2026-12-26: AuroraGeodeSolverProbeTests installed (3 non-failing tests, milliseconds helper); probe exit 0 with its six lines
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe
 
-- [ ] T-R03G2302-018 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
+- [X] T-R03G2302-018 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
   `pgrep` prints nothing; no other gate's chain, script-test run or build is running; no foreign uncommitted file
   under `Packages`, read with `git status --short Packages .github`; R03-G17-04's install window may stay open for its
   T-023 and T-028, A6): list every `AuroraGeodeSolverFixtures.`,
@@ -528,8 +528,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   tick; scan the six files for e-mail- or UUID-shaped literals, absolute paths, `catch let`, denylisted names and
   `RECORD` outside the pin line; copy them in; build; fix compile errors in the six Aurora Geode files in place
   (recorded in the tick). Expected: exit 0. Check: `--name build -- timeout 540 swift build --package-path
-  Packages/ExperiencesRound03 --build-tests`. Refs: all FR; plan §File ownership (names).
-- [ ] T-R03G2302-019 (lead) Working-tree guards after `build`, before the solver commit: R03-G23-01's ten files are
+  Packages/ExperiencesRound03 --build-tests`. Refs: all FR; plan §File ownership (names). — Verified 2026-12-26: quiet point (no foreign build, Packages and .github clean); references of the six files compared with their declarations, no mismatch; scan clean (RECORD only on the pin line); build exit 0 with no compile fix
+- [X] T-R03G2302-019 (lead) Working-tree guards after `build`, before the solver commit: R03-G23-01's ten files are
   byte-identical; neither Core file holds an own breadth-first queue or odometer; the solver names no judgement memo.
   Expected: `g2301-unchanged` exit 0 and an empty stat; `no-private-search` exit 0 with both files listed;
   `no-judgement-memo` exit 0 with the file listed. Check: `--name g2301-unchanged -- git diff --exit-code --stat
@@ -547,18 +547,18 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift
   Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift`; `--name no-judgement-memo -- git grep
   --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift`. Refs:
-  FR-R03G2302-001, 002, 003, 013; SC-R03G2302-003, 008.
-- [ ] T-R03G2302-020 (lead) Documentation of every public declaration of the game files. Expected: "public
+  FR-R03G2302-001, 002, 003, 013; SC-R03G2302-003, 008. — Verified 2026-12-26: g2301-unchanged exit 0 (empty stat); no-private-search exit 0 listing both Core files; no-judgement-memo exit 0 listing the solver
+- [X] T-R03G2302-020 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 140; undocumented: 0" (110 + 30; 32 public lines, 26 solver + 6 replay, `reasonCode` and `maxBudget`
   collapsing; T-002 printed 140; a different count is re-read from the installed sources and explained in the tick);
   `documented-api` exit 0. Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update`; `--name documented-api --
-  python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode`. Refs: SC-R03G2302-009.
-- [ ] T-R03G2302-021 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
+  python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode`. Refs: SC-R03G2302-009. — Verified 2026-12-26: documented-decls exit 0 (public declarations: 140; undocumented: 0); documented-api exit 0
+- [X] T-R03G2302-021 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
   exit 0, no warning naming one of the six new Aurora Geode files. Check: `--name type-check-scan -- timeout 540 swift
   build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend
-  -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
-- [ ] T-R03G2302-022 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
+  -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons. — Verified 2026-12-26: type-check-scan exit 0, no long-expression warning in an Aurora Geode file
+- [X] T-R03G2302-022 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
   are the RECORD runs (every test passes, the digest helper prints and passes), each exit 0 and every line matching
   `^PROBE replay-digest [0-9a-f]{64}$` in both logs equal (a failed run keeps its record and the next takes the next
   free `-rN`); write the value into `pinnedReplayDigest` (one line); `host-core-r3` passes every test with the pin,
@@ -572,13 +572,13 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`; `--name host-core-r2 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`; `--name host-core-r3 -- timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`. Refs: all FR but 014;
-  SC-R03G2302-001 … 009 (host side).
-- [ ] T-R03G2302-023 (lead) Probe. Expected: exit 0; the eight FR-R03G2302-010 lines once each (six from
+  SC-R03G2302-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0 (110 tests in 9 suites, 18.8 s and 18.4 s) with the same PROBE replay-digest daf06bf5… (the model's); pinned; host-core-r3 exit 0 (110 tests in 9 suites, 18.5 s); research §Tuning written
+- [X] T-R03G2302-023 (lead) Probe. Expected: exit 0; the eight FR-R03G2302-010 lines once each (six from
   `AuroraGeodeSolverProbeTests`, `PROBE worst-ms` and `PROBE worst-work 10000` from `AuroraGeodeSolverWorstTests`),
   each checked present by name; `PROBE replay-digest` equal to the pin; `PROBE wide-work 10000`. The milliseconds go to
   research §Tuning; then T-009, T-017 and T-023 are ticked and committed (tasks.md, research §Tuning). Check: `--name
   probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'`. Refs: FR-R03G2302-010; SC-R03G2302-003, 006.
+  'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'`. Refs: FR-R03G2302-010; SC-R03G2302-003, 006. — Verified 2026-12-26: probe exit 0 (5 tests in 2 suites): replay-digest equal to the pin, replay-digest-action7-a3, replay-digest-empty, fx-small-ms 159, wide-ms 2771, wide-work 10000, worst-ms 1516, worst-work 10000, each once
 - [ ] T-R03G2302-024 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: eleven rows, nine named tests (rows 1 and 2 share one,

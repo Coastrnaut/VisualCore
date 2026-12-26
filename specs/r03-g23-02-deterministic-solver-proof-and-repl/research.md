@@ -302,3 +302,23 @@ the variant (`07363ab5…`), empty (`8eafab8e…`) and witness (`0dfb5c23…`) d
 `PROBE fx-small-ms`, `wide-ms`, `wide-work` (10,000), `worst-ms`, `worst-work` (10,000 under the fallback); the
 worst suite's printed duration; `documented-decls` against 140; `api`; `ci-mirror-a-before`, `ci-mirror-c`
 and `ci-mirror-a` against S14's estimates. The CI run ids are written with `ci-read`.
+
+Implement round 1 (2026-12-26):
+
+- Agents B, C and D drafted against the frozen list of T-002; the install built with no fix (`build` exit 0).
+- Every model value held on the first run (`host-core`): the 24 rows, the 13 budget boundaries, the 11 refusals, the
+  16 fingerprints, the three counterexamples (cx-boxed 72 entries and 8 reachable settings, cx-detour 667 settings
+  within 3 edits, cx-flag certified count 0) and every replay digest.
+- Pin: `host-core` and `host-core-r2` printed the same `PROBE replay-digest daf06bf5…`, equal to the model's; pinned;
+  `host-core-r3` 110 tests in 9 suites (18.5 s). Variant `07363ab5…`, empty `8eafab8e…` and witness `0dfb5c23…`
+  equal the model's.
+- Suite times in `host-core-r3` (suites run in parallel, so these are end times): `AuroraGeodeSolverTests` 15.8 s,
+  `AuroraGeodeReplayTests` 8.2 s, `AuroraGeodeSolverWorstTests` and `AuroraGeodeSolverProbeTests` 7.6 s; none
+  passes 30 s.
+- `probe`: fx-small-ms 159, wide-ms 2,771 and wide-work 10,000, worst-ms 1,516 and worst-work 10,000 (the fallback
+  budget; 3,694 and 3,639 ms in the parallel `host-core` runs).
+- `documented-decls` 140, undocumented 0 (as T-002 predicted); `ci-mirror-a-before` 276.3 s (group a with
+  Photon Orchard, quiet machine).
+- Wording (agent C): at budget 89 cx-boxed is stranded with reachable equal to the rest (89 − 81 = 8); the shared
+  walk returns `exhausted(8)` when exactly the budget's states fill the queue, so the invariant is reachable ≤ rest,
+  which the test asserts (88 undecided, 89 stranded, default budget reachable 8 below the rest).

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "BlockJudgementMemo",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift"
+  ],
+  "command": "git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift",
+  "elapsed_seconds": 0.009,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:55:28+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.no-judgement-memo.log",
+  "log_sha256": "035da886c15ac652ace6e9621496998a058d0b04e2134ee64b0f5548aad450a6",
+  "name": "no-judgement-memo",
+  "started": "2026-12-26T08:55:28+00:00",
+  "timed_out": false
+}

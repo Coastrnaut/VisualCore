@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "b6cd31861",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeLevel.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCrystal.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePlay.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCounterexampleTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCrystalTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeLevelTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePlayTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePuzzleTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift"
+  ],
+  "command": "git diff --exit-code --stat b6cd31861 -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeLevel.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCrystal.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePlay.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCounterexampleTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCrystalTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeLevelTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePlayTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePuzzleTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:55:28+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.g2301-unchanged.log",
+  "log_sha256": "d4de5948472927ba5ada002d7a13595578b29e00cc03c27771c657db7565add6",
+  "name": "g2301-unchanged",
+  "started": "2026-12-26T08:55:28+00:00",
+  "timed_out": false
+}

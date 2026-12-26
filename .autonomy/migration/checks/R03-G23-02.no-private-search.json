@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-e",
+    "head += 1",
+    "-e",
+    "prefix.append(0)",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift"
+  ],
+  "command": "git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:55:28+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.no-private-search.log",
+  "log_sha256": "23861aa8d8da52a896e21b6222c8a740e8dfe521a5ac6efe1e71158ae0564e51",
+  "name": "no-private-search",
+  "started": "2026-12-26T08:55:28+00:00",
+  "timed_out": false
+}
