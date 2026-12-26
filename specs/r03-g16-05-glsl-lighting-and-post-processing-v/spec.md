@@ -264,7 +264,9 @@ cv-001 and cv-081 start stills measure the dim, red and closed classes.
 **Acceptance Scenarios**:
 
 1. **Given** a lit inner chamber k with parent p, **When** its tube colour is derived at s, **Then** it is
-   `HueWheel.z12.linear(step: hue_p + δ_k · s)`, and at s = 1 it equals the colour of chamber k's record hue.
+   `HueWheel.z12.linear(step: hue_p + δ_k · s)`, and at s = 1 the integer step (hue_p + δ_k) mod 12 equals chamber
+   k's record hue exactly and the colour equals `HueWheel.z12.linear(wrapping:)` of that hue within 1e-9 per linear
+   channel (a step of 12 or more is not reduced bit for bit by the angle).
 2. **Given** a target record, **When** its state is derived, **Then** a hue target holds exactly when the record
    `holds`, a dark target (stored 12) likewise; the solved flag is exactly the judgement text "solved"; the
    derivation reads the snapshot's records only.
@@ -339,10 +341,15 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   every tier's graph fits the default quota (as in R03-G09-05).
 - A shader compile failure on a runtime: the drawing falls back to the flat `ColorVaultsGeometryDrawing` of R03-G16-04
   and records the reason; nothing crashes.
-- The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0: chamber 0,
-  tile 0, tube 0, target 0; never a false glow from a state it does not have) and the reason is recorded; every other
-  part still draws lit.
+- The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere)
+  and its kind's count uniform set to 0, so every vertex is at or past its count and takes the part's non-emitting
+  case (vault floorDark, lights a tube at core 0 capped at 0.25, targets beaconDim of hue 0; a gate part reads tile 0,
+  open or filter glass, both non-emitting); code 0 never borrows chamber 0's, tube 0's or target 0's state, so no
+  false glow appears; the reason is recorded; every other part still draws lit.
 - A level outside the curriculum: palette prism and variety 1, 1, 1.
+- A curriculum entry whose variety value lies outside its range (none in the stored curriculum; the variety sweep
+  test): the drawing uses the neutral variety 1, 1, 1 and the throwing `VaultVariety` initialiser names the refusal
+  (`r3-g16.look`, "variety.<name>"); the look itself is never drawn with an unchecked value.
 
 ## Requirements *(mandatory)*
 
@@ -397,7 +404,9 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   glow soft start not above 0.25; a tier outside 0 … 3; a variety value outside its curriculum range; part codes that
   cannot be built) MUST be refused with reason code `r3-g16.look`, the first failure named.
 - **FR-R03G1605-014**: Five lit stills per runtime MUST be drawn off screen through the GL path and stored as PNG
-  evidence with `SHA256SUMS`; the photosensitive check MUST use the shared flash counter; the still and parity tests
+  evidence with `SHA256SUMS`; a stored still is the final render (backdrop, parts and the tier-0 shared emissive
+  pass, as a player would see it), while SC-002's class order is measured on a second draw of the same frame before
+  the glow pass; the photosensitive check MUST use the shared flash counter; the still and parity tests
   MUST use the shared `StillProbe`, `ParityRun` and `ProjectedCoverage`.
 - **FR-R03G1605-015**: Any piece that a second game would copy MUST go to VisualCore with a CPU twin where it has
   GLSL, `///` docs, tests, an API baseline update and the reference regression (proposal: the lamp term,
@@ -475,7 +484,10 @@ filmMin, filmMax, filmIndex, filmShare, pulseLength, pulseAmplitude, rhythmAmpli
   subtree, the lights, the clashes), states are uniforms.
 - Portability: GLSL ES 3.0 through the shared expansion, no extension beyond those R03-F02 proved on both runtimes;
   at most 44 uniform vectors per program (vault: 24 for the room arrays plus about 20 look and state vectors; model),
-  inside the ES 3.0 minimum of 224 fragment uniform vectors.
+  inside the ES 3.0 minimum of 224 fragment uniform vectors. Counting rule: the sum over the program's active
+  uniforms (`ShaderProgram.uniforms`) of array size times matrix columns (1 for a scalar or vector), without the
+  vertex-only `u_mvp`; the simulator tests assert it per program on both runtimes and print
+  `PROBE uniform-vectors <program> <count>`.
 - Memory: beside the R03-G16-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
   14 MB), an owned colour and depth target (about 29 MB), at tier 0 two half-size blur targets (about 14 MB) and the
   coded copies (at most 21,727 vertices × 32 bytes = 695,264 bytes at the rules maximum); all released on a memory
@@ -503,20 +515,22 @@ filmMin, filmMax, filmIndex, filmShare, pulseLength, pulseAmplitude, rhythmAmpli
 ### Measurable Outcomes
 
 - **SC-R03G1605-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each of
-  the 12 surface classes (the lit floor unsolved and solved) and the backdrop on 2 of 2 simulator runtimes.
+  the 12 surface classes (the lit floor unsolved and solved) and the backdrop in each of the 5 palettes (17 grids)
+  on 2 of 2 simulator runtimes.
 - **SC-R03G1605-002**: In 5 of 5 tier-0 target stills, drawn with pulse and rhythm amplitudes 0 and measured before
   the glow pass over masks of at least 4 px, held targets and tubes are each above lit floors, lit floors above dark
   floors (cv-081, the only still with dark floors), and every measured part above the backdrop; classes whose masks
   are smaller are printed as skipped.
 - **SC-R03G1605-003**: Over the 200 curriculum scenes (100 levels × start and target), 100 % of coded vertices
-  decode to their chamber, tile, pointer, tube or target, and 100 % of tubes (722) end at their child's hue.
+  decode to their chamber, tile, pointer, tube or target, and 100 % of tubes (722) end at their child's hue (integer
+  step equal, colour within 1e-9 per linear channel, US3 AC1).
 - **SC-R03G1605-004**: Room, tile, pointer, target and solved states equal the records and judgement in 100 % of the
   200 scenes; every target holds and the judgement is "solved" at every stored target; in the CPU twin over the
   parity grid every capped class stays at or below 0.25 and every glowing class reaches 0.55 at its stated condition
   (tube at gain 1, held target, solved pool centre), with the solved pool centre below linear luminance 1.
 - **SC-R03G1605-005**: In 5 of 5 tier-0 target stills the glow raises the mean linear luminance of the 4-px band
   outside the held targets' and tubes' silhouettes by at least 0.02; backdrop pixels farther than 16 px from every
-  part stay below 5 % luminance; at tier 3 the band is unchanged.
+  part stay below 5 % luminance; at tier 3 (no glow graph) the band's mean changes by less than 0.005.
 - **SC-R03G1605-006**: Over one beat period (240 frames at 128 × 128 px) no 8 × 8 region shows more than 3 flashes in
   any 60-frame window (WCAG 2.x general flash threshold) by the shared flash counter; with Reduce Flashing the glow
   intensity is half and the flash-limit pass runs; with Reduce Motion two frames at different frame indices are
@@ -619,7 +633,11 @@ SHA-256 `e7353290…`, 100 entries self-checked). Values (proposal unless cited)
   quota; four tiers; one code per vertex of the coded copies (at most the scene's vertex budget of R03-G16-04).
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; Reduce Motion holds the beat; targets
   holding are shown by glow as well as hue, glyph shape and marks (R03-G16-04); filter tiles by height and darkness;
-  passing pointers by brightness; pinned gates by a cube. Touch, focus and spoken descriptions belong to R03-G16-06
+  passing pointers by brightness; pinned gates by a cube. The warning red (linear (0.956, 0.320, 0.290)) lies close
+  to wheel hues 0 and 11, so it is never the only signal: it appears only on a dark target's star (no marks) or a
+  clash bar (a thin capsule between two rooms), never on a hue glyph, and like a dim hue target it is capped at 0.25
+  without glow; a hue-0 or hue-11 target is a circle or glyph with marks. Touch, focus and spoken descriptions
+  belong to R03-G16-06
   and R03-G16-07; all system accessibility audits wait for device testing.
 - **Originality and licensing**: shaders and look are written in code over the shared library; no asset, texture,
   font or third-party shader; no generated or purchased art.
@@ -644,9 +662,9 @@ SHA-256 `e7353290…`, 100 entries self-checked). Values (proposal unless cited)
 A tier outside 0 … 3; a glow intensity above 1.5; a beat period outside 60 … 720; a glowing target whose record does
 not hold; a glowing pool while the judgement is not "solved"; a passing pointer whose parent is dark or whose gate
 is blocked; a tile shown as filter off the record's arc; a tube into a dark chamber; a tube whose end hue differs
-from its child's record hue; a red pointer; a glowing clash; a code outside 0 … 12 or past its part's runs; a lit
-frame that changes the play fingerprint; a look digest that differs between platforms; a GPU object kept after
-release.
+from its child's record hue; a red pointer; a glowing clash; the warn class on a hue target's glyph; a code
+outside 0 … 12 or past its part's runs; a lit frame that changes the play fingerprint; a look digest that differs
+between platforms; a GPU object kept after release.
 
 ## Rejection as a duplicate
 

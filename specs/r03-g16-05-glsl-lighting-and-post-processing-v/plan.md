@@ -1,7 +1,8 @@
 # Implementation Plan: R03-G16-05 — Color Vaults: GLSL lighting and post-processing visual signature
 
 **Branch**: `r03-g16-05-glsl-lighting-and-post-processing-v` (spec directory only; work on `main`) | **Date**:
-2026-12-26 | **Spec**: [spec.md](spec.md) (clarified 2026-12-26, Q1 … Q10; plan fixes in [CHANGES.md](CHANGES.md))
+2026-12-26 | **Spec**: [spec.md](spec.md) (clarified 2026-12-26, Q1 … Q10; spec facts corrected at plan, research D0
+and D10)
 
 ## Summary
 
@@ -18,7 +19,7 @@ tiers. Everything generic is reused (research §0); one piece is lifted (clarify
   host tests, a GPU parity grid on both simulator runtimes and the reference regression in two chunks.
 - **Adoption**: Polar Waveglass adopts the lamp in its CPU twin only (`WaveglassShading.swift`, seven sites, bit for
   bit); its GLSL keeps its own lines, because any edit to its fragments changes the 19 sealed expanded-shader pins
-  of R03-G09-09 (research D10, CHANGES.md item 2). Color Alchemy Spires, Gradient Locksmith, Bessel Fountain, Phase
+  of R03-G09-09 (research D10). Color Alchemy Spires, Gradient Locksmith, Bessel Fountain, Phase
   Prism and Standing Wave Garden keep their sealed sources.
 - **`ColorVaultsScene`** (pure, host-tested):
   - `ColorVaultsLook.swift` — `VaultLook`, `VaultLookTable` (digest through `LookEncoding`), `VaultLookError`
@@ -57,13 +58,16 @@ tiers. Everything generic is reused (research §0); one piece is lifted (clarify
   (`LampParityTests`, `ShaderBundleTests`, `LitProgramSourceExpandedTests`, `SaturateParityTests`).
 - **Target platforms:** iOS 26+ (app); macOS 15 host for the pure targets (the Experience targets are empty there:
   `condition: .when(platforms: [.iOS])`).
-- **Performance goals (host):** the 200-scene code and state sweep at row 0 (1,275,278 coded vertices, model) plus
-  17 twin grids of 4,096 cells in at most 30 s of new test time (Q10; prediction 5 … 12 s, research D11); coded
-  copies O(part vertices) per changed part; state uniforms O(rooms + gates + tubes + targets) per setting; governor
-  O(1) per frame; GPU cost is device-only.
+- **Performance goals (host):** the 200-scene code and state sweep at row 0 (1,275,278 coded vertices, model) plus 17
+  twin grids of 4,096 cells (the 12 surface cases and the backdrop in each of the 5 palettes) in at most 30 s of new
+  test time (Q10; prediction 5 … 12 s, research D11); coded copies O(part vertices) per changed part; state uniforms
+  O(rooms + gates + tubes + targets) per setting; governor O(1) per frame; GPU cost is device-only.
 - **Constraints:** colour ≤ 1 per channel after the shared fit; glow intensity ≤ 1.5 (not scaled by any variety);
   uniform vectors per program at most 44 (vault), 33 (gate), 31 (lights, targets), 20 (clashes), 4 (backdrop), model,
-  inside the GLSL ES 3.0 minimum of 224 fragment vectors; lines ≤ 120; one writer per file.
+  inside the GLSL ES 3.0 minimum of 224 fragment vectors, counted by the spec's rule (active uniforms of
+  `ShaderProgram.uniforms`, array size times matrix columns, without the vertex-only `u_mvp`) and asserted ≤ 44 per
+  program by `ColorVaultsLookParityTests` on both runtimes (`PROBE uniform-vectors`); lines ≤ 120; one writer per
+  file.
 - **Memory budget (1,290 × 2,796 px view):** effect scene target about 14 MB, owned colour and depth target about
   29 MB, two half-size blur targets at tier 0 about 14 MB (tier 2 quarter size about 3.6 MB, tier 3 none), coded
   copies at most 21,727 vertices × 32 bytes = 695,264 bytes at the rules maximum (model; the largest curriculum scene
@@ -129,11 +133,18 @@ Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsLitDrawing.swift  
 Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsLookParityTests.swift  (agent E) new
 Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsLitStillTests.swift    (agent E) new
 docs/apps/color-vaults/stills-lit/ios27/, ios26/  cv-0X1.png ×5 + SHA256SUMS each          (lead) evidence
-README.md, docs/automatedtesting.md, Packages/VisualCore/README.md                         (lead) docs
+README.md, docs/automatedtesting.md, Packages/VisualCore/README.md,
+Packages/VisualCoreRendering/README.md                                                    (lead) docs
 ```
 
 `ColorVaultsLookTests.swift` holds two suites, `ColorVaultsLookTests` and `ColorVaultsLookPinTests`; the pin
 literal in the second is written only by the lead, after agent C's hand-off (one writer at a time).
+
+RECORD rule (the R03-G09-05 practice): the pin literal is the string "RECORD" until two exit-0 host runs on one tree
+(`host-look`, `host-look-a2`, both skipping the pin suite) print the same `PROBE cv-look-digest <hex>`; while it is
+"RECORD", `ColorVaultsLookPinTests` prints the digest and fails; the lead then writes the agreed hex, and
+`host-look-pin`, `sim-27` and `sim-26` prove the digest equal on the host and both runtimes. Any later change to the
+look table's values or encoding resets the literal to "RECORD" and repeats the two runs (`host-look-a3` …).
 
 ## Architecture and data flow
 
@@ -226,8 +237,11 @@ every earlier round-three -05 gate did. The decisions are recorded in research.m
   - an invalid look, variety or tier → `VaultLookError` (`r3-g16.look`, first failing field) at construction, before
     any GL call; `look(tier: 4)` → `.tier(4)`;
   - a part whose run totals differ from its vertex count, or a tube that `cappedTube` refuses → that part is drawn
-    lit with `VertexCode.uncoded` (code 0 everywhere: chamber 0, tile 0, tube 0, target 0) and `codeReason` names
-    it; the shared `VertexCodeError` never reaches the drawing (mapped to `.codes(part:)`);
+    lit with `VertexCode.uncoded` (code 0 everywhere) and its kind's entry of `u_counts` written as 0 (vault rooms,
+    lights tubes, targets targets), so every vertex takes the non-emitting case of the next rule and never borrows
+    chamber 0's, tube 0's or target 0's state (a gate part reads tile 0, open or filter glass, both non-emitting);
+    `codeReason` names it; the shared `VertexCodeError` never reaches the drawing (mapped to `.codes(part:)`);
+    `useSnapshotForTesting` asserts the uncoded part's pixels stay at or below linear luminance 0.25;
   - a code at or past its count (`u_counts`) → the part's non-emitting case (floorDark, tileOpen, pointerClosed,
     beaconDim with hue 0, tube at gain 0 capped as warn) — never a false glow;
   - program build or draw failure → `fallbackReason`, every lit GPU object released, the flat
@@ -275,8 +289,10 @@ GLSL never decides an arc, a light or a judgement. A test draws 10 lit frames an
   division is safe; q is clamped to 0 … 1 for the film; the pool weight is the shared `RadialGradient`
   (inner 1, outer 0, radius poolRadius, falloff poolFalloff) whose `color(at:)` clamps and guards `pow(0, f)`.
 - **Hue normalisation:** pools use integer room hues only; Y(h) ∈ 0.347688 … 0.399212 over the 12 steps (model), so
-  h ÷ Y(h) is bounded by 0.828057 ÷ 0.351070 = 2.358668 per channel; the solved centre stays at most 0.96 < 1, so the
-  shared fit never whitens a pool.
+  h ÷ Y(h) is bounded by 0.828057 ÷ 0.351070 = 2.358668 per channel; the solved centre's luminance stays at most
+  0.96 < 1, so the shared fit never turns a pool white; where a channel of the solved centre exceeds 1 (up to about
+  1.98 in red), `LitShading.fitted` / `vc_fitLuminance` mix it towards its grey at equal luminance, so the pool
+  keeps its hue angle and luminance but loses some chroma at the centre; twin and GPU apply the same fit (parity).
 - **Tube sweep:** s = uv.y ∈ [0, 1] (arc-length fraction of `Mesh.tube`; caps re-marked exactly 0 and 1); the step
   hue_parent + δ · s ≤ 22 keeps the wheel angle below two turns; `vc_hueWheel` reduces it modulo the steps.
 - **Beat:** an integer reduced modulo the period (60 … 720) on the CPU before the uniform; the wave phase is reduced
@@ -348,6 +364,13 @@ dark target, 4 closed pointers), the cv-001 start check (a dim beacon and a clas
 - `--filter` is a regular expression over `<target>.<suite>/<test>`: `ColorVaultsLook` selects the suites
   `ColorVaultsLookTests`, `ColorVaultsLookPinTests` and `ColorVaultsLookProbeTests` of target `ColorVaultsSceneTests`
   only; the 200-scene sweep is one `static let` shared by the look suite and the probe (one computation per process).
+- Write switch: `TEST_RUNNER_VC_WRITE_STILLS` holds the folder's absolute path (the repository root joined with the
+  relative folder of the table), exported in the shell for that run only and never in an argv (the simulator test
+  process does not run in the repository, so a relative folder would not resolve; the R03-G16-04 practice); the
+  run-check records the argv only, so no home path enters the evidence.
+- Replay proof (spec §Replay): `ColorVaultsLitStillTests` replays each still level's stored witness turns from its
+  start through `ColorVaultsReplay`, asserts the reached setting equals the stored target and that the still drawn
+  from it has the same PNG digest as the stored-target still (`PROBE replay-still <id> sha256=<hex>`).
 - Simulator matrix: iOS 27.2 (`sim-27.2`) and iOS 26.5 (`sim-26.5`), run in parallel (separate DerivedData per
   destination); no system accessibility audit (`VC_RUN_AUDITS` unset); every run bounded by run-check `--timeout 540`
   (`xcodebuild_package.py` has no own limit; xcodebuild bounds each test at 180 s).
@@ -358,6 +381,11 @@ dark target, 4 closed pointers), the cv-001 start check (a dim beacon and a clas
 | `pw-sim-27`, `pw-sim-26` | ExperiencesRound03 | `PolarWaveglassLookParityTests`, `PolarWaveglassLitStillTests`, `PolarWaveglassGoldenFrameTests` | `.autonomy/private/r03g1605-pw/<runtime>` |
 | `sim-27`, `sim-26` | ExperiencesRound03 | `ColorVaultsSceneTests`, `ColorVaultsExperienceTests` | none (the flat still test would write `cv-0X1.png` too) |
 | `stills-27`, `stills-26` | ExperiencesRound03 | `ColorVaultsExperienceTests/ColorVaultsLitStillTests` alone | `docs/apps/color-vaults/stills-lit/<runtime>` |
+
+The stored lit stills are the final render (backdrop, parts, tier-0 glow); the class order of SC-002 is measured on a
+second draw of the same frame before the glow pass (spec FR-014). `pw-sim-27`/`-26` also run
+`PolarWaveglassGoldenFrameTests`, which write `golden-<key>.png` into the same private folder, so `pw-stills-27`/`-26`
+name the five lit ids with `--ids`.
 
 - Device automation: prepared, disabled (Technical Context). The [device] task lists the D1 → D2 → D3 measurements
   and the command shape; it runs only after `guard-device` passes.
@@ -393,8 +421,8 @@ runs of R03-G16-04, R03-G10-05, R03-G09-05 and R03-G08-06.
 | 16 | `pw-glsl-untouched` | `git diff --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/PolarWaveglass/Experience Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests docs/apps/polar-waveglass/stills docs/apps/polar-waveglass/stills-lit docs/apps/polar-waveglass/stills-golden docs/apps/polar-waveglass/stills-guide docs/apps/polar-waveglass/stills-input docs/apps/polar-waveglass/stills-persistence` | exit 0 | < 1 |
 | 17 | `pw-sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests PolarWaveglassExperienceTests/PolarWaveglassGoldenFrameTests --result-name r03g1605-pw-27` | parity grids ≤ 2/255, 19 shader pins and 21 golden frames equal, digest printed | 90 … 200 |
 | 18 | `pw-sim-26` | as 17 with `sim-26.5`, `--result-name r03g1605-pw-26` | as 17 | 90 … 200 |
-| 19 | `pw-stills-27` | `python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios27 --b docs/apps/polar-waveglass/stills-lit/ios27 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
-| 20 | `pw-stills-26` | `python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios26 --b docs/apps/polar-waveglass/stills-lit/ios26 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
+| 19 | `pw-stills-27` | `python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios27 --b docs/apps/polar-waveglass/stills-lit/ios27 --ids pw-001 pw-021 pw-041 pw-061 pw-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
+| 20 | `pw-stills-26` | `python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios26 --b docs/apps/polar-waveglass/stills-lit/ios26 --ids pw-001 pw-021 pw-041 pw-061 pw-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
 | 21 | `manifest-pw-write` | `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --write` | one file hash refreshed | < 1 |
 | 22 | `manifest-pw` | `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass` | exit 0 | < 1 |
 | 23 | `pw-shader-pins` | `python3 scripts/compare_line_range.py efdc13929 docs/apps/polar-waveglass/package-manifest.json 342 364` | exit 0 (schema and 19 pins equal) | < 1 |
@@ -407,9 +435,9 @@ runs of R03-G16-04, R03-G10-05, R03-G09-05 and R03-G08-06.
 | 30 | `cv-scene-pins` | `python3 scripts/compare_line_range.py efdc13929 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206` | exit 0 | < 1 |
 | 31 | `cv-no-lamp-copy` | `git grep --no-index -L -F -e "lit + SIMD3<Double>(repeating:" -e "base + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift` | exit 0 | < 1 |
 | 32 | `cv-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` | exit 0 (no shared GLSL function redefined) | < 1 |
-| 33 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-27` | parity 17 grids ≤ 2/255, digest equal to host, safety, fallback, leaks 0 | 180 … 320 |
+| 33 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-27` | parity 17 grids ≤ 2/255, digest equal to host, uniform vectors ≤ 44 per program, safety, fallback, leaks 0 | 180 … 320 |
 | 34 | `sim-26` | as 33 with `sim-26.5`, `--result-name r03g1605-sim-26` | as 33 | 180 … 320 |
-| 35 | `stills-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1605-stills-27` | 5 lit PNGs written, `PROBE lit-still` lines | 40 … 90 |
+| 35 | `stills-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1605-stills-27` | 5 lit PNGs written (final render), `PROBE lit-still` and `PROBE replay-still` lines | 40 … 90 |
 | 36 | `stills-26` | as 35 with `sim-26.5`, `--result-name r03g1605-stills-26` | as 35 | 40 … 90 |
 | 37 | `stills-compare` | `python3 scripts/compare_stills.py --dir docs/apps/color-vaults/stills-lit` | 5 stills, each ≤ 2/255 | < 1 |
 | 38 | `stills-compare-sums` | `python3 scripts/compare_stills.py --dir docs/apps/color-vaults/stills-lit` (after `SHA256SUMS` are written) | both `SHA256SUMS: ok (5 stills)` | < 1 |
@@ -426,13 +454,15 @@ runs of R03-G16-04, R03-G10-05, R03-G09-05 and R03-G08-06.
 | 49 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded in research | 1 |
 | 50 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 | 0.1 |
 
-Conditional checks (only when their condition occurs; each named in tasks.md): `host-look-a3`, `-a4` … (a RECORD
-run failed or disagreed); `probe-a2` … (a probe rerun after tuning); `ci-time-<game>` (one `timeout 540 swift test
---package-path Packages/ExperiencesRound03 --filter <Game>` per group-d game) and `ci-mirror-e`, `ci-mirror-d-r2`
-(group d above 459 s); `pw-revert` (`git diff --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/
-PolarWaveglass` when a pin-hold check fails and the adoption is withdrawn); `r1005-pieces-r2` (the implement baseline
-re-read). Estimated total of the 50 planned checks run one after another: about 2,700 … 4,300 s; the two runtimes
-run in parallel, so the wall time is about 2,300 … 3,600 s.
+Conditional checks (only when their condition occurs; each named in tasks.md): `host-look-a3`, `-a4` … (a RECORD run
+failed or disagreed); `probe-a2` … (a probe rerun after tuning); `ci-time-<game>` (one `timeout 540 swift test
+--package-path Packages/ExperiencesRound03 --filter <Game>` per group-d game) and `ci-mirror-e`, `ci-mirror-d-r2` (group
+d above 459 s); `pw-revert` (when a pin-hold check fails and the adoption is withdrawn: both
+`Packages/ExperiencesRound03/PolarWaveglass` and `docs/apps/polar-waveglass` are restored from `efdc13929` with `git
+checkout efdc13929 -- <path>`, no history rewrite, then the check `git diff --exit-code --stat efdc13929 --
+Packages/ExperiencesRound03/PolarWaveglass docs/apps/polar-waveglass` proves the twin and the manifest restored);
+`r1005-pieces-r2` (the implement baseline re-read). Estimated total of the 50 planned checks run one after another:
+about 2,700 … 4,300 s; the two runtimes run in parallel, so the wall time is about 2,300 … 3,600 s.
 
 API baseline counts: `docs/api/visualcore-public-api.txt` has 6,514 lines today, a one-line `#` header plus 6,513
 declaration lines ("public declarations: 6513", read on 2026-12-26). The lift adds exactly one line, the first line of
@@ -457,8 +487,9 @@ Double, base: SIMD3<Double>, specular: SIMD3<Double>,`): 6,514 declarations in a
    (`shasum -a 256 cv-001.png cv-021.png cv-041.png cv-061.png cv-081.png`, run inside the folder, not a run-check);
    `stills-compare`, `stills-compare-sums`, `g1604-stills-unchanged`; commit the 10 PNGs and 2 `SHA256SUMS`.
 6. `documented-decls`, `type-check-scan`, `ci-mirror-d` alone (D11), `reference-1`, `reference-2`.
-7. README (R03-G16 row, date), `Packages/VisualCore/README.md` (VisualCoreShaderSource row names `LitShading.lamp`
-   and `vc/lamp.glsl`), `docs/automatedtesting.md` (look suites, probe, lit stills, the lamp parity); `docs`;
+7. README (R03-G16 row, date), `Packages/VisualCore/README.md` (VisualCoreShaderSource row names `LitShading.lamp` and
+   `vc/lamp.glsl`), `Packages/VisualCoreRendering/README.md` (its include section names `vc/lamp.glsl` and `vc_litLamp`
+   beside `vc/lighting.glsl`), `docs/automatedtesting.md` (look suites, probe, lit stills, the lamp parity); `docs`;
    `script-tests-a/b/c` alone (no run-check or tick meanwhile); push; `ci-read`.
 8. `/speckit-converge` and `/speckit-implement` until nothing is appended; after any edit to `ColorVaults/SceneTests`
    once the pin is written, the next free `host-look-rN` and `host-look-pin-rN`; `catalog` last; seal and record.
@@ -469,7 +500,7 @@ Double, base: SIMD3<Double>, specular: SIMD3<Double>,`): 6,514 declarations in a
 
 | Owner | Files | Work |
 |---|---|---|
-| Lead | `Package.swift`, `ShaderBundleTests.swift` (one line), probe, API baseline, PW manifest, `ci.yml` (only if D11 triggers), READMEs, testing doc, stills, `SHA256SUMS`, pins, ledger | installs, runs, ticks, commits |
+| Lead | `Package.swift`, `ShaderBundleTests.swift` (one line), probe, API baseline, PW manifest, `ci.yml` (only if D11 triggers), READMEs (root, VisualCore, VisualCoreRendering), testing doc, stills, `SHA256SUMS`, pins, ledger | installs, runs, ticks, commits |
 | Agent A (lift) | `LitShading+Lamp.swift`, `LitLampTests.swift`, `vc/lamp.glsl`, `LampParityTests.swift`; the `WaveglassShading.swift` adoption draft | the shared lamp, its tests and the PW twin adoption |
 | Agent B (CPU twin and look) | `ColorVaultsLook.swift`, `VaultPartCodes.swift`, `VaultShading.swift` | look, table, refusals, codes, states, twin |
 | Agent C (host tests) | `ColorVaultsLookTests.swift` | host tests over the curriculum, twin bounds, refusals |

@@ -65,8 +65,8 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   Phase Prism `PrismShading.swift` 8 (:145 … :225), Polar Waveglass `WaveglassShading.swift` 7 (:200, :205, :284,
   :289, :292, :294, :299), Standing Wave Garden `GardenShading.swift` 3 (:197, :201, :205): 33 sites in six games.
   Color Vaults uses it for seven classes in six formulas: pointerPass, tube, beaconHeld, beaconDim, starHeld, and
-  starLit and clash, which share the warn formula (the spec said eight classes and named only three games; CHANGES.md
-  item 1).
+  starLit and clash, which share the warn formula (the spec said eight classes and named only three games; corrected
+  in the spec at plan).
 - Not lifted: the hue-normalised pool (no second game has nested rooms), the tile and pointer states, the tube sweep
   (`HueWheel.linear(step:)` at a fractional step is already shared), the palettes.
 - Alternatives: a Color Vaults copy (rule 13 forbids; six games already write it); forced adoption by the sealed
@@ -132,8 +132,11 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
 - Probe acceptance (T-probe): with pulse and rhythm amplitudes 0, over 64 fixed normals facing a fixed view: held
   targets and tubes (gain 1) above lit floors, lit floors above dark floors, every class above the backdrop centre,
   every compared mean below 1; every capped class's maximum at or below its cap; tube at gain 1, held targets and the
-  solved pool centre reach 0.55 face-on; else only cores, albedos, caps, poolLevel, solvedGain, dimLevel and the film
-  range are adjusted and the probe reruns (`probe-a2` …); the tuned values are written here and in the plan.
+  solved pool centre reach 0.55 face-on; else only cores, albedos, poolLevel, solvedGain, dimLevel and the film
+  range are adjusted, each inside its spec §Input schema range, and the probe reruns (`probe-a2` …); the caps (0.25,
+  0.07, 0.20, 0.12) and the glow threshold 0.55 are requirement values of FR-003, FR-004, FR-006 and the tier table
+  and are never tuned (soft start 0.275 stays above the largest cap); the tuned values are written here and in the
+  plan.
 
 ## D4 — Tube sweep and pulse (clarify Q8)
 
@@ -231,15 +234,17 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   `shader_pins`, docs/apps/polar-waveglass/package-manifest.json lines 343 … 363). Replacing an inline lamp by
   `vc_litLamp` adds the include text and changes every fragment that holds `pw_shadeLinear`, so those pins cannot
   stay unchanged; re-recording them would reset sealed evidence (rule 10). Q6's condition is therefore not met for
-  the GLSL, and the spec's pin list is widened accordingly (CHANGES.md item 2).
+  the GLSL, and the spec's pin list is widened accordingly (corrected in the spec's clarify Q6 at plan).
 - Why the CPU twin holds every pin: `lamp` computes `colour * (albedo * base + SIMD3(repeating: core)) + specular`,
   the same operations in the same order as each site (Swift does not contract floating-point operations), so the
   twin's values are bit-identical (asserted in `LitLampTests` against the inline expression over a grid); the twin is
   not part of the look digest (an encoding of the table), and GPU output, parity grids, golden frames and stills come
   from the unchanged GLSL. Only the manifest's file hash of `WaveglassShading.swift` changes (`--write`, the R03-G16-04
   precedent for Gradient Locksmith).
-- Pin-hold checks: plan §Polar Waveglass adoption path (run-checks 14 … 23). If any fails, the twin edit is withdrawn
-  (`pw-revert`) and this section records the failing check.
+- Pin-hold checks: plan §Polar Waveglass adoption path (run-checks 14 … 23). If any fails, the twin edit and the
+  refreshed manifest are both withdrawn (`pw-revert` restores `Packages/ExperiencesRound03/PolarWaveglass` and
+  `docs/apps/polar-waveglass` from `efdc13929` and proves it) and this section records the failing check; the lift
+  itself stays (Color Vaults uses it).
 - Alternatives: full adoption with re-recorded pins (rule 10); no adoption (leaves seven copies where one call
   holds every pin).
 
