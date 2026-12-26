@@ -122,7 +122,7 @@ spec, research §Tuning and its installed code) and R03-G25-01's own record:
   Foundry solver suites (planned, about 50 small tests). This feature adds about 55 small solver tests to
   `GeodeLocksmithCoreTests` (R03-G25-01 has 70). Every search here is at most 10,885 nodes and the largest of the
   tests 3,145 (`r03-g25-worst`; §Budget versus levels), so the new suites are estimated at a few seconds; **no group
-  move is planned** (clarify point 3). The gate measures `ci-mirror-a` once on its final tree: within 540 s required,
+  move is planned** (clarify Q17). The gate measures `ci-mirror-a` once on its final tree: within 540 s required,
   a warning above 432 s, and above 459 s the R03-G17-04 rule applies (the heaviest game of group a moves on).
 - **Predict from the committed code, not from a plan.** The model (§Model predictions) transcribes the committed cut,
   placement, `violations`, judgement, readout text, judgement digest, moves, `applied` and the play, and before
@@ -186,7 +186,7 @@ any list of actions gives a hash that is the same in every process and on every 
 - Q4: How is the budget counted? → A: Work is the shared search's visited nodes (the root and every single
   assignment). When the search would visit node budget + 1 the result is `undecided(work:)` with the counted nodes.
   The whole search runs even when the start solves, so the count, the work and the certificate are those of the whole
-  state space. Default budget **20,000** (clarify point 1): the full tree over three free rings has 1 + 6 + 42 + 252 +
+  state space. Default budget **20,000** (clarify Q15): the full tree over three free rings has 1 + 6 + 42 + 252 +
   1,512 + 9,072 = 10,885 nodes, so every valid level is decided.
 - Q5: What is the proof? → A: The shared `ProductRefutation` over the variable domains, kept whole: it holds at most
   9,072 entries (one per full vector), far below the 65,536-entry `certificateLimit`, so it is never nil
@@ -246,6 +246,23 @@ any list of actions gives a hash that is the same in every process and on every 
   Rejected: R03-G23-02's two-step form (`ProductSearch`, then `PuzzleShortestPath` with up to 9,072 discovered states
   added to the work), which only adds work since the cost rows already are the breadth-first distance; and the
   unit-cost overload (Overrides, "Which shared search fits").
+
+### Session 2026-12-26 (clarify; the lead under the owner's standing delegation)
+
+Each open point was settled with its recommended option; no model value changed (prediction digest `b0d6decd…`).
+
+- Q15: What is the default work budget? → A: 20,000 nodes, about 1.8 times the 10,885-node bound of a three-ring
+  level with every ring free (the ratio of R03-G24-02's 2,000 over 1,093); every valid level is decided at the
+  default (worst found 3,145). **Rejected:** 11,000 (a 1 % margin over the bound); 40,000 (uniform with R03-G22-02,
+  but no level needs it and a budget test at the default would cost twice the nodes).
+- Q16: In which order does a witness list its edits? → A: the shared `RingTurns.steps` order unchanged (the cut's
+  turns, then its shifts, then the free rings inside out); edits on different parts commute, so every order is legal
+  and the play replays it as listed. **Rejected:** rings first, then the cut (a second step expansion in the game for
+  a display preference; the hint presentation may reorder for display in a later gate without changing the witness).
+- Q17: Which CI host group runs the solver suites? → A: `GeodeLocksmith` stays in round03-host-tests group a with no
+  `ci.yml` edit; one `ci-mirror-a` on the final tree, after R03-G24-02's suites if they land first, with the 432 s
+  warning and the 459 s move rule. **Rejected:** an extra `ci-mirror-a-before` run (the 379.7 s mirror of R03-G23-02
+  already measures the group before both features).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -352,7 +369,7 @@ edits that reach it and the solution count.
   locked ring is never turned and the offset never leaves −R … R.
 - **FR-R03G2502-005**: The solver MUST be bounded by a work budget counted in visited search nodes and MUST return
   `undecided(work:)` with the nodes counted when the budget runs out first. The default budget MUST decide every valid
-  level (at least 10,885; default 20,000, clarify point 1).
+  level (at least 10,885; default 20,000, clarify Q15).
 - **FR-R03G2502-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
   `undecided(work:)`; the witness carries the target, edits, changed entries, solution count, work, contrast,
   certificate and `contradictsFlag`, and the target is judged again by `physicalJudge` before it is returned.
@@ -379,7 +396,7 @@ edits that reach it and the solution count.
   it uses byte-identical and keep all 29 pinned values of `GeodeLocksmithCoreTests` unchanged.
 - **FR-R03G2502-014**: The feature MUST keep `GeodeLocksmith` in round-three host group a and show the group a local
   mirror within 540 s on its final tree (`ci-mirror-a`), recording a warning above 432 s and applying R03-G17-04's
-  move rule above 459 s (clarify point 3).
+  move rule above 459 s (clarify Q17).
 
 ### Input schema (proposal)
 
@@ -387,7 +404,7 @@ edits that reach it and the solution count.
 |---|---|---|
 | `level` | `GeodeLocksmithLevel` | any valid level (R03-G25-01): R = 2 or 3 rings, 1 … 36 crystals, R turns 0 … 5, a normal 0 … 5, an offset −R … R, 0 … R locked rings, 1 … 36 target cells, budget 1 … 40 |
 | `start` | `GeodeLocksmithState?` | a board of the level (FR-R03G2502-007); nil means the level's start state |
-| `budget` | integer | work budget in search nodes, 1 … 100,000,000; default 20,000 (clarify point 1) |
+| `budget` | integer | work budget in search nodes, 1 … 100,000,000; default 20,000 (clarify Q15) |
 | `actions` (replay) | `[GeodeLocksmithAction]` | any list; refused actions are recorded as unchanged states |
 | `witness` (checker) | `GeodeLocksmithWitness` | checked against the level's start state only |
 | `certificate` (checker) | `ProductRefutation` | checked against the level alone; domain sizes equal `domainSizes(level)` (6, 2R + 1, then 6 per free ring) |
@@ -630,7 +647,7 @@ empty list `157f6a5d79d137604ee8d4d7fddae40c6c00733a4dada663550c6489ca2909d6`; t
   dispersion", round3.md line 26686). Proposed captures then: the fx-small start and its solver target, the
   cx-pinned level with its locked rings, and the witness replayed at quarter speed; the solver supplies the states
   and edit lists only.
-- **Limits:** default budget 20,000 (clarify point 1), maximum 100,000,000; at most 10,885 nodes and 9,072
+- **Limits:** default budget 20,000 (clarify Q15), maximum 100,000,000; at most 10,885 nodes and 9,072
   certificate entries per level; at most 5 variables; every test class under 30 s locally (measured, not asserted).
 
 ## Counterexamples (real cases the solver must catch)
@@ -731,7 +748,7 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
   verification.
 - `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverProbeTests.swift`: the non-failing probe
   suite, sole owner of the eight `PROBE` lines (no separate worst suite: the worst search is 3,145 nodes).
-- No edit to `Package.swift` (the targets exist), to `ci.yml` (clarify point 3), to any VisualCore file or to any
+- No edit to `Package.swift` (the targets exist), to `ci.yml` (clarify Q17), to any VisualCore file or to any
   R03-G25-01 file. `README.md` and `docs/automatedtesting.md` updated with the gate record.
 
 ## Assumptions
@@ -772,12 +789,4 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
 
 ## Open points for clarify
 
-1. **Default work budget.** Proposed 20,000 nodes, the smallest round ten-thousand above the 10,885-node bound of a
-   three-ring level with every ring free (worst found 3,145). Alternatives: 11,000 (the smallest round thousand above
-   the bound, as R03-G24-02 chose 2,000 above 1,093, but with a 1 % margin) or 40,000 (uniform with R03-G22-02).
-2. **Witness edit order.** Proposed: the shared `RingTurns.steps` order unchanged (the cut's turns, its shifts, then
-   the free rings inside out), since edits commute and any order is legal. Alternative: rings first, then the cut, as
-   a player would usually act, which would need a reordering step (a second step expansion) in the game.
-3. **CI placement.** Proposed: `GeodeLocksmith` stays in round03-host-tests group a with no `ci.yml` edit, measured
-   by one `ci-mirror-a` run on the final tree (group a 379.7 s before this feature and R03-G24-02's suites; warning
-   above 432 s, R03-G17-04's move rule above 459 s). Alternative: a `ci-mirror-a-before` run as well.
+None. The three points of the specify draft were settled by clarify Q15 … Q17 (§Clarifications).

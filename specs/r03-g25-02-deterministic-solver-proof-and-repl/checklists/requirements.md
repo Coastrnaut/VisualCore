@@ -18,9 +18,9 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — no marker is written in the text; 14 decisions are recorded
-  autonomously (Q1 … Q14), but 3 open points (default budget, witness edit order, CI placement) wait for the clarify
-  session. Unchecked until clarify resolves them.
+- [x] No [NEEDS CLARIFICATION] markers remain — no marker is written in the text; 14 decisions are recorded
+  autonomously (Q1 … Q14), and the 3 open points (default budget, witness edit order, CI placement) were settled by
+  clarify Q15 … Q17 on 2026-12-26.
 - [x] Requirements are testable and unambiguous — every FR names its oracle (plain enumeration, breadth-first walk,
   shared checker, play, validator, pinned digest, run-check).
 - [x] Success criteria are measurable — counts (26 of 26 levels, 52 budget boundaries, 9 refusals, 7 tamperings, 11
@@ -33,7 +33,7 @@
   rim, a flagged but solvable level, a solving state behind a lock, a witness above the level budget, the largest
   search; §Impossible states holds 11 rows, each with an asserting test.
 - [x] Scope is clearly bounded — pure logic; no UI, renderer, curriculum, persistence or device work; no VisualCore,
-  R03-G25-01 or `ci.yml` file edited (clarify point 3).
+  R03-G25-01 or `ci.yml` file edited (clarify Q17).
 - [x] Dependencies and assumptions identified — §Assumptions with the traceability table to R03-G25-01 and the shared
   gates; source provenance.
 
@@ -53,6 +53,6 @@
 
 - Evaluated 2026-12-26 against the drafted spec. Items about technical depth pass with the stated qualification: a
   solver gate's stakeholders are engineers, and the round-three solver specs (R03-G24-02, R03-G23-02) set this depth.
-- One item stays open until clarify resolves the three open points of the spec; every other item passes.
+- Every item passes after clarify (Q15 … Q17, 2026-12-26).
 - Model values are predictions, not evidence; the replay digest is pinned only under the RECORD rule (two agreeing
   exit-0 host runs, then `pin-set`).
