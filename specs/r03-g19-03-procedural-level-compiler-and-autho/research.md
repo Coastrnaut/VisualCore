@@ -32,13 +32,13 @@ were made with scripts kept beside the model (`plan_stages.py`, `plan_stages2.py
 - **Decision:** `draft` follows spec clarify "Draws of one attempt" 1 … 8 exactly (one `int` call per count and per
   list choice even for one value). Pivots: k = 0 at A + `int(margin)`, else pivot(k − 1) + A(k − 1) + A + 1 −
   `int(overlap)`; the offset list −A … A ascending without the start positions of earlier pendulums (`blocked` before
-  the offset draw when empty); the direction list (+1, −1) without the outward one; the width pivot + A of the last
-  pendulum + 1 + `int(margin)` (`blocked` after the draw when above 24); hidden holds with r = T mod loop: a locked
-  pendulum `int(0 … 1)` per slot ascending (1 held), a free one its class `int(0 … 3)`: none, slots 0 ..< r, slots
-  r ..< loop, every slot. Its positions come from the internal `draftPositions(pivots:amplitudes:offsets:directions:`
-  `loop:schedule:through:)`: row 0 the start positions, then per tick t every pendulum not held
-  (`schedule.isHeld(k, atTick: t, loop:)`) takes one `ShuttleStep.stepped()`; a contact (`BodyContact.first(previous:
-  current:)`) at any tick 0 … T is `clash`; the marks are row T.
+  the offset draw when empty, a guard never reached: D14); the direction list (+1, −1) without the outward one; the
+  width pivot + A of the last pendulum + 1 + `int(margin)` (`blocked` after the draw when above 24); hidden holds with r
+  = T mod loop: a locked pendulum `int(0 … 1)` per slot ascending (1 held), a free one its class `int(0 … 3)`: none,
+  slots 0 ..< r, slots r ..< loop, every slot. Its positions come from the internal
+  `draftPositions(pivots:amplitudes:offsets:directions:` `loop:schedule:through:)`: row 0 the start positions, then per
+  tick t every pendulum not held (`schedule.isHeld(k, atTick: t, loop:)`) takes one `ShuttleStep.stepped()`; a contact
+  (`BodyContact.first(previous: current:)`) at any tick 0 … T is `clash`; the marks are row T.
 - **Rationale:** before the marks are known no level exists, and the hidden schedule never becomes one (the
   initializer refuses a synchronizing start, `startSolved`); R03-G19-01's public API must not change. The helper adds
   no rule: it is the run's own step over the same shared primitives. The tests require `draftPositions(…, hidden,
@@ -256,6 +256,7 @@ test's `derive(0x1903 ^ b, index: k)` (b the band index) or the catalog's level 
 | Stage | Reason | Reached by (named fixture or seed) | Or unreachable because |
 |---|---|---|---|
 | draft | `blocked` | probe b 4, k 11; catalog index 85, attempt 6; the exhausted shape | — |
+| draft | `blocked` (before the offset draw) | — (guard; asserted for every A 1 … 4 and overlap 0 … 2 and on every seeded draft, tasks T-020) | the right end pivot + A rises by 2A(k) + 1 − overlap ≥ 1 per pendulum (A ≥ 1, overlap ≤ 2), so every earlier start (pivot + offset ≤ pivot + A) lies left of pivot(k) + A(k): offset +A is always free (analyze: no exception over A 1 … 4, overlap 0 … 2, margin 0 … 4, 1 … 4 pendulums; `compiler.py` draws the same list) |
 | draft | `clash` | counterexample 2: catalog index 22, attempt 0 (first draft of b 1); probe b 1, k 0 | — |
 | probe | `invalidLevel` | a hand recipe of width 25 (`probe` directly) | D4: every rule holds for a draft (with D4's two shape bounds); `startSolved` is `ambiguous`; the solve cannot throw |
 | probe | `uncertified` | — | at most 15 hold bits per (pattern, loop) of `standardShapes`: 32,768 schedules, entries ≤ 32,768 < 65,536 (asserted per pair) |
@@ -307,10 +308,11 @@ with their oracles, and that no unreachable reason of D14 occurs.
 
 ## D17 — CI
 
-As spec clarify (CI) and plan.md "CI group c": group c (local mirror 314.1 s at R03-G17-03, `ci-mirror-c`), budget 60
+As spec clarify (CI) and plan.md "CI group c": group c (local mirror 314.1 s at R03-G17-03 and 357.4 s at R03-G18-03
+with Wavefront Weaver's curriculum suites, `ci-mirror-c`; estimate about 384 s with these), budget 60
 s per new suite, 30 s per case, the mirror at most 459 s, else the move to group d with a dated `ci.yml` comment and
 `ci-mirror-d`, `ci-mirror-c-r2`. The CI probe test stops each band at 20 accepted (about 8 s Swift); the 1,000-attempt
-grounding runs only under `VC_PROBE_FULL=1` (the `probe` check), never in CI.
+grounding runs only under `VC_PROBE_FULL=1` (the `probe-full` check; `probe` is the CI mode), never in CI.
 
 ## Band table and probe numbers (spec, model)
 
@@ -351,12 +353,12 @@ rows are in spec "Model predictions".
 
 ## Tuning
 
-To be filled after implement from the `probe`, `resource-write` and `host-core*` runs: per band the Swift attempts,
-acceptances, rejections by reason, move range and median, repair rounds and kinds, synchronizing probe starts, work
-median and maximum, largest certificate, drafts checked (`draftPositions`, `draftJudge`, `firstToggle`, `goal`, walk)
-and seconds, beside the model's figures (1,000-attempt grounding and the until-20 CI mode); the full compile's seconds
-per band, entry count, byte count and digest; whether the Swift digest equals the model's 1a6bfd92… (and, if not, the
-first differing line and its traced cause); the slot-2 attempts and generated medians; host suite times per suite
-(`PendulumTimeglassCompilerTests`, `PendulumTimeglassCurriculumTests`, `PendulumTimeglassProbeTests`) and the largest
-case, the whole-catalog proof per band (D13); the group-c mirror time; any change to the standard manifest's attempt
-limits (shapes are never widened).
+To be filled after implement from the `probe`, `probe-full`, `resource-write` and `host-core*` runs: per band the Swift
+attempts, acceptances, rejections by reason, move range and median, repair rounds and kinds, synchronizing probe starts,
+work median and maximum, largest certificate, drafts checked (`draftPositions`, `draftJudge`, `firstToggle`, `goal`,
+walk) and seconds, beside the model's figures (1,000-attempt grounding and the until-20 CI mode); the full compile's
+seconds per band, entry count, byte count and digest; whether the Swift digest equals the model's 1a6bfd92… (and, if
+not, the first differing line and its traced cause); the slot-2 attempts and generated medians; host suite times per
+suite (`PendulumTimeglassCompilerTests`, `PendulumTimeglassCurriculumTests`, `PendulumTimeglassProbeTests`) and the
+largest case, the whole-catalog proof per band (D13); the group-c mirror time; any change to the standard manifest's
+attempt limits (shapes are never widened).

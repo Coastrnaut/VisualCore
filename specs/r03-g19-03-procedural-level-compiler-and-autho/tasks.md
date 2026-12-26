@@ -6,9 +6,9 @@
 
 - **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G19-03 --name <check> -- <command>`, with
   relative paths only (never an absolute or scratchpad path in an argv) and a new name for every run; the names and
-  commands are plan.md's "Tests and commands" table with the departures recorded at the end of this file (`probe` is
-  the CI mode, `probe-full` the grounding). Every run stays under 540 s; a run that nears it is split by `--filter`
-  into `<check>-a` and `<check>-b` (whole test classes). Each task names its checks after "Check:".
+  commands are plan.md's "Tests and commands" table (aligned at analyze, H1 and H2: `probe` is the CI mode,
+  `probe-full` the grounding, `baseline-package` against fb8983bda). Every run stays under 540 s; a run that nears it is
+  split by `--filter` into `<check>-a` and `<check>-b` (whole test classes). Each task names its checks after "Check:".
 - **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
   after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
   `exit=0`, and states every count exactly as the log prints it (the `documented-decls` count is its "public
@@ -67,7 +67,10 @@
     internal helpers (`recipe(of:)`, `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`,
     `draftPositions`, `draftJudge`, `goal`, `values`, `schedule`, `firstToggle`, `probeStart`, `probeLevel`, `probe`,
     `repaired`, `started`, `keyImage`) for B's tests and the probe; and A's `TimeglassCompilerFixtures`, which B's
-    tests and the probe reference and never redefine.
+    tests and the probe reference and never redefine. The list also carries the committed helpers' call forms
+    (contract "Test-side committed helpers"): `fxSmall`, `cxAfter`, `tight`, `cxFlag`, `cxStill` are throwing
+    `static func`s (`try TimeglassFixtures.cxAfter()`), `fxSolution` a `static let`, `plainNearestDepth` returns
+    `Int?`, `TimeglassSolverFixtures.values` a non-optional `[Int]`.
   - An agent's ownership of its files ends at installation (T-021); afterwards the lead edits them, and may narrow
     `standardShapes`' attempt limits at T-025 (never a range).
 - **Fixtures (every test deterministic-seeded):** recipes in code by plain initializer calls with typed array
@@ -148,8 +151,9 @@
 - **Text equals code before close** (T-038); README rows say "implemented, close pending" until `record` (T-037).
 - **Counts as logs:** "public declarations: N" and "Test run with N tests in M suites", copied, never recounted.
 - **Indices:** band indices 0 … 4 in code, the stored `band` field and the idea introduction; prose bands 1 … 5.
-- **CI group time:** group c was 314.1 s locally at R03-G17-03 (`R03-G17-03.ci-mirror-c`); R03-G18-03's suites are
-  estimated at 21 s and these at 27 s (about 362 s); the new suites are budgeted at 60 s each and the move procedure
+- **CI group time:** group c was 314.1 s locally at R03-G17-03 (`R03-G17-03.ci-mirror-c`) and 357.4 s at R03-G18-03
+  with Wavefront Weaver's curriculum suites (`R03-G18-03.ci-mirror-c`, exit 0); these are estimated at 27 s (about
+  384 s); the new suites are budgeted at 60 s each and the move procedure
   is ready (T-033).
 - **CI:** loops, not nested literals; no `catch let … as` on a typed-throws call; pushes batched.
 
@@ -248,7 +252,7 @@
   (key `geometryKey`, position (band, index)), `compileDetailed`, `compileBand`, `compileSlot` through
   `CurriculumBandFiller.fillOne`, `placed`, `varieties`, `reject`. `///` docs and a file header as R03-G18-03's.
   Expected: T-004 passes. Check: `--name host-core-r3` (argv as T-004; `///` docs proven by `documented-decls`,
-  T-028). Refs: FR-R03G1903-002, -004, -005, -009, -010, -012.
+  T-028). Refs: FR-R03G1903-002, -004, -005, -009, -010, -011, -012.
 - [ ] T-R03G1903-006 [P] [US1] (agent B) Write tests first in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`,
   catalog part, working from the loaded resource (decoded once per process): 100 entries, 20 per band, band = index /
   20, ids `pt-001` … `pt-100`, world index / 10 + 1, tier = world (SC-R03G1903-001); every witness verifies with
@@ -302,7 +306,7 @@
 
 - [ ] T-R03G1903-009 [P] [US2] (agent B) Write tests in `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`, resource
   part: the digest of `load()` equals a pinned constant; while the pin reads "RECORD" the non-failing helper prints
-  `PROBE curriculum-digest <value>` and passes (as WavefrontWeaverCurriculumTests.swift:873-880; never
+  `PROBE curriculum-digest <value>` and passes (as `digestIsPinned`, WavefrontWeaverCurriculumTests.swift:875-885; never
   `TimeglassFixtures.checkPin`); hard model values through `checkPin`: authored 1's "pt-key" level (budget 40)
   fingerprint begins `d0348ab8d7025097552e`, authored 7's `f7543b6da48172052fc4`, pt-001's stored fingerprint begins
   `98291b89a05141fc915f` and its digest line ends " 2 0|0"; printed, not asserted (`PROBE curriculum-model …`):
@@ -455,18 +459,19 @@
   - Decoder, the spec's 30 tampers, each refused with its case: D1 the file cut in half; D2 `"schema": 2`
     (`schema(2)`); D3 pt-001's `moveCount` as "2", P6 pt-001 without `contrast`; D4 the seed in upper case; D5 pt-001's
     width 25, an extra key in pt-001's level object, pt-001's level id "pt-002"; D6 pt-001's idea "swing"; D7 a row
-    ["p4", 0], a row ["p0", 2] in pt-001, P1 pt-023's ["p1", 1] as ["p0", 1]; D8 pt-001's `moveCount` 3, pt-001's
-    target with three slots, P2 pt-001's target "-|-"; D9 P3 pt-001's two rows swapped; D10 pt-001's contrast reason
-    "synced:10", P4 pt-001's contrast row ["p0", 1] with its true reason; D11 pt-001's slot 20, P5 `repairs` 9,
-    `solutionCount` 2; D12 pt-001's budget 1 (as `tight`), pt-001 flagged `certifiedImpossible` (as `cxFlag`); D13
-    pt-001's world 2; D14 pt-100 removed; D15 pt-001 and pt-002 exchanged, pt-001's band 1; D16 pt-003 marked
-    authored, pt-001 without its note; D17 one hex digit of the stored digest changed (`digest`). Six more, one per
-    sub-check the spec names without a tamper: D1 the `schema` key removed; D10 a contrast row ["p4", 0]; D11
-    `attempt` −1 and `repairs` −1; D13 pt-001's tier 2; D16 an idea on pt-003 (36 cases in all). Every case but D2
-    and D17 is `resource`; each copy has its digest recomputed (except D17) and differs from the stored bytes only in
-    the intended field and the digest, and its untampered sibling, rebuilt by the same path without the edit, decodes
-    (so the refusal is that check's, never an earlier one); the D12 budget tamper's sibling is the same entry rebuilt
-    with its own budget.
+    ["p4", 0], a row ["p0", 2] in pt-001, P1 the first stored entry with a locked pendulum and a move row (model pt-023:
+    its ["p1", 1] as ["p0", 1]; the index is found from the resource and printed, the tamper names the entry's own
+    locked pendulum); D8 pt-001's `moveCount` 3, pt-001's target with three slots, P2 pt-001's target "-|-"; D9 P3
+    pt-001's two rows swapped; D10 pt-001's contrast reason "synced:10", P4 pt-001's contrast row ["p0", 1] with its
+    true reason; D11 pt-001's slot 20, P5 `repairs` 9, `solutionCount` 2; D12 pt-001's budget 1 (as `tight`), pt-001
+    flagged `certifiedImpossible` (as `cxFlag`); D13 pt-001's world 2; D14 pt-100 removed; D15 pt-001 and pt-002
+    exchanged, pt-001's band 1; D16 pt-003 marked authored, pt-001 without its note; D17 one hex digit of the stored
+    digest changed (`digest`). Six more, one per sub-check the spec names without a tamper: D1 the `schema` key removed;
+    D10 a contrast row ["p4", 0]; D11 `attempt` −1 and `repairs` −1; D13 pt-001's tier 2; D16 an idea on pt-003 (36
+    cases in all). Every case but D2 and D17 is `resource`; each copy has its digest recomputed (except D17) and differs
+    from the stored bytes only in the intended field and the digest, and its untampered sibling, rebuilt by the same
+    path without the edit, decodes (so the refusal is that check's, never an earlier one); the D12 budget tamper's
+    sibling is the same entry rebuilt with its own budget.
   - Seeds 0 and `UInt64.max` compile band index 0.
   Check: `--name host-core-r3` (argv as T-004). Refs: FR-R03G1903-003, -009, -010, -012, SC-R03G1903-007.
 - [ ] T-R03G1903-019 [US5] (agent B) Write `PT/Core/PendulumTimeglassCurriculum.swift`, part 3: the manifest
@@ -517,12 +522,13 @@
 - [ ] T-R03G1903-021 (lead) Install the drafts of agents A, B and C. First check every cross-agent reference against its
   declaration: list every `TimeglassCompilerFixtures.<name>` and `PendulumTimeglassCompiler.<name>` in `PT/CoreTests`
   (`grep -rho` of the two prefixes, `sort -u`) and every `TimeglassCurriculumManifest.` and
-  `PendulumTimeglassCurriculum.` member used by agent A, and compare each with its declaration (name, `static let` or
-  `static func`, argument labels, optional or not, return type); fix mismatches in place and list them in the tick. Then
-  scan the drafts for e-mail- or UUID-shaped literals, absolute paths and denylisted names; read `git status --short
-  Packages/ExperiencesRound03` (other gates' uncommitted sources there are compiled too, and must build before any cited
-  run); build; fix compile errors in place (recorded in the task line). Expected: exit 0. Check: `--name build --
-  timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs:
+  `PendulumTimeglassCurriculum.` member used by agent A, and every `TimeglassFixtures.` and `TimeglassSolverFixtures.`
+  reference in the new files (call form, `try`, optionality), and compare each with its declaration (name, `static let`
+  or `static func`, argument labels, optional or not, return type); fix mismatches in place and list them in the tick.
+  Then scan the drafts for e-mail- or UUID-shaped literals, absolute paths and denylisted names; read `git status
+  --short Packages/ExperiencesRound03` (other gates' uncommitted sources there are compiled too, and must build before
+  any cited run); build; fix compile errors in place (recorded in the task line). Expected: exit 0. Check: `--name build
+  -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs:
   FR-R03G1903-012.
 - [ ] T-R03G1903-022 (lead) Diagnostic, never sealing: with the bootstrap `{}` resource, every Pendulum Timeglass test
   but the suite that reads the resource passes (the CI-mode probe included; its write path returns at once). Check:
@@ -573,12 +579,13 @@
   T-007, T-010, T-012, T-015, T-017, T-019). `documented-decls` scans every `.swift` file under `PT` (`Core` and
   `CoreTests`), prints `UNDOCUMENTED <path>:<line>: <declaration>` for each public declaration without `///` and
   writes the surface to the git-ignored `.build/r03g1903-pt-api.txt` instead of comparing a baseline, exiting 1 on
-  any undocumented declaration (137 public declarations and 0 undocumented before this gate, plan.md; the tick cites
-  the log's "public declarations: N; undocumented: 0" line). `documented-api` stays the name check (public names used
-  are named in a package README or feature contract). Check: `--name documented-decls -- python3
-  scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline
-  .build/r03g1903-pt-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs: FR-R03G1903-012.
+  any undocumented declaration (137 public declarations and 0 undocumented before this gate, plan.md, re-read at
+  analyze; the before count is re-read at implement before the drafts are installed; the tick cites the log's "public
+  declarations: N; undocumented: 0" line). `documented-api` stays the name check (public names used are named in a
+  package README or feature contract). Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
+  Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update`; `--name documented-api
+  -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs:
+  FR-R03G1903-012.
 - [ ] T-R03G1903-029 (lead) The VisualCore API baseline is unchanged (no lift; `docs/api/visualcore-public-api.txt` is
   not touched). Check: `--name api -- python3 scripts/check_public_api.py` (no `--update`). Refs: FR-R03G1903-012,
   SC-R03G1903-008.
@@ -672,6 +679,9 @@
   `physicalJudge` :162, `moves` :171, `domainSizes` :208, `schedule(_:values:)` :217; the RECORD helper model is
   WavefrontWeaverCurriculumTests.swift:873-880.
 - `ci.yml` group c (line 312) names 14 games with `PendulumTimeglass`; group d (line 323) names 4.
+- At analyze (2026-12-25) the working tree also holds R03-G18-03's uncommitted reconcile edits
+  (`WavefrontWeaverCurriculumTests.swift` and its spec files) and untracked R03-G18-03 check records; they are compiled
+  into host runs (the `build` rule) and never staged here.
 - `README.md` holds an uncommitted change in the working tree (another gate's, 3 lines): stage own hunks only; the
   untracked `.autonomy/migration/checks/R03-G18-03.core-26.json`, `.core-27.json` and `.round03-curricula.json` are
   R03-G18-03's.
@@ -723,7 +733,7 @@ MVP: US1 (a compiled catalog of 100 timeglasses whose witnesses replay) once T-0
 | FR-R03G1903-008 | 014, 015, 016, 017 |
 | FR-R03G1903-009 | 005, 018, 020, 025 |
 | FR-R03G1903-010 | 002, 003, 005, 009, 010, 018, 026, 027 |
-| FR-R03G1903-011 | 006, 007 |
+| FR-R03G1903-011 | 005, 006, 007 |
 | FR-R03G1903-012 | 001, 005, 012, 018, 019, 021, 022, 027, 028, 029, 031, 038 |
 | SC-R03G1903-001 | 006 |
 | SC-R03G1903-002 | 013 |
@@ -734,3 +744,64 @@ MVP: US1 (a compiled catalog of 100 timeglasses whose witnesses replay) once T-0
 | SC-R03G1903-007 | 011, 018, 020 |
 | SC-R03G1903-008 | 001, 027, 029, 030, 031, 032, 033, 034, 035, 036, 037, 040 |
 | SC-R03G1903-009 | 004, 008, 011, 013, 023, 024 |
+
+## Analyze amendments (2026-12-25)
+
+Read-only analyze of spec, plan, research, data model, contract, quickstart, checklists and this file against the
+committed `PendulumTimeglass` Core and CoreTests, the shared `Curriculum*` sources and the lead's model (`g1903/`).
+No CRITICAL finding; 2 HIGH, 9 MEDIUM, 8 LOW. Data model and checklists unchanged.
+
+- H1: `baseline-package` named 752f488a5 in plan.md (table, Input) and quickstart §1; its HEAD form now exits 1 (2
+  insertions, 1 deletion: fb8983bda committed R03-G18-03's `WavefrontWeaverCore` hunk), while T-001 used fb8983bda
+  (empty stat at analyze). Changed: plan Input, `Package.swift` paragraph and table row; quickstart §1.
+- H2: plan's `probe` row carried `VC_PROBE_FULL=1` and `probe-r2` "as `probe`", against T-023 (`probe`, CI mode) and
+  T-024/T-025 (`probe-full`, `probe-r2` as `probe-full`); quickstart §3, research D17 and §Tuning, and spec (band
+  shapes heading, attempts, grounding, Assumptions) used `probe` for the grounding. Changed: plan table (`probe`,
+  `probe-full`, `probe-r2`) and Order; quickstart §3; research D17, §Tuning; spec four places; contract §Tests.
+- M1: the draft's `blocked` before the offset draw had no row in plan's stage table or research D14. Verified: the
+  right end pivot + A rises by 2A(k) + 1 − overlap ≥ 1, so offset +A is always free (enumeration of A 1 … 4, overlap
+  0 … 2, margin 0 … 4, 1 … 4 pendulums: 216,240 pairs, no exception; `compiler.py` draws the same list). Changed:
+  plan table and Fail-closed "Draft"; research D2, D14; spec edge case "Which reasons a test reaches". T-020 already
+  asserts it.
+- M2: the contract's §Tests said 30 decoder tampers; T-018 has 36 (SC-R03G1903-007's 30 plus the six unnamed
+  sub-checks). Changed: contract §Tests.
+- M3: the contract's fixture list lacked `mirrored(_:)`, `relisted(_:)`, `exhaustedShape`'s loop and ticks and
+  `cxSlotRecipe`'s start, slack and idea, which T-021's frozen name list is drawn from. Changed: contract §Tests.
+- M4: contract manifest checks 4.2 and 4.3 still deferred the inputs to tasks time. Re-checked on the model: the
+  cx-slot recipe at "-|-|0" is synced:4 (startSolved), at "0|0|-" unsynced; authored 1 at "0|-" and "-|0" unsynced,
+  "0|0" synced:10. Changed: contract checks 4.2, 4.3.
+- M5: the contract's compiler internals declared `keyID`, `idPrefix`, `solveBudget` and `authoredMoves` beside the
+  manifest's `keyID`, `keyBudget`, `moveBounds` and the curriculum's `idPrefix` (two writers, two names). The compiler
+  reads agent B's constants. Changed: contract compiler internals.
+- M6: the committed fixtures are throwing `static func`s (`fxSmall`, `cxAfter`, `tight`, `cxFlag`, `cxStill`),
+  `fxSolution` a `static let`, `plainNearestDepth` returns `Int?`, `TimeglassSolverFixtures.values` `[Int]` (the
+  R03-G18-03 T-021 build failure was this class). Changed: contract test-side helpers; Ownership (frozen list); T-021.
+- M7: the group-c estimate used R03-G18-03's 21 s guess (about 362 s); R03-G18-03 recorded `ci-mirror-c` 357.4 s
+  (exit 0), so about 384 s with these suites against 459 s. Changed: lessons "CI group time"; plan table and "CI
+  group c"; research D17; quickstart §6; spec Lessons and CI guardrail.
+- M8: the P1 tamper named pt-023, a generated entry that matches the model only if the Swift catalog does. It now
+  takes the first stored entry with a locked pendulum and a move row (model pt-023), printed. Changed: T-018.
+- M9: the Evidence bullet referred to "departures recorded at the end of this file"; no such section existed. With
+  H1 and H2 the plan table is the single source. Changed: Evidence bullet.
+- L1: plan and quickstart named two agents and a lead-drafted probe; tasks has agent C. Changed: plan Order and
+  agents paragraph; quickstart §2.
+- L2: plan text called the `WavefrontWeaverCore` hunk uncommitted ("ten lines above"). Changed: plan `Package.swift`
+  paragraph (with H1).
+- L3: at analyze the working tree also holds R03-G18-03's uncommitted reconcile edits and untracked check records.
+  Changed: Facts (new line).
+- L4: contract lines of `before` and `after` ended in two spaces. Changed: contract.
+- L5: the probe's `goal`/`values` are `[Int]?` but `CurriculumProbe.ambiguous` takes `[Int]`; nil now maps to
+  `invalidLevel` (unreachable for a well-formed draft). Changed: contract rules (`probe`).
+- L6: T-005 builds the varieties (FR-R03G1903-011) without naming it. Changed: T-005 Refs; requirement map.
+- L7: the RECORD helper model is `digestIsPinned` at WavefrontWeaverCurriculumTests.swift:875-885 (T-009 said
+  :873-880; plan said Photon Orchard). Changed: T-009; plan RECORD rule.
+- L8: `documented-decls` re-run at analyze with a scratch baseline path: "public declarations: 137; undocumented: 0"
+  (the script then fails on the out-of-repository path, as at plan). The before count is re-read at implement.
+  Changed: T-028; plan table row; contract preamble; quickstart §5.
+
+Checked without change: every committed `PendulumTimeglass` signature and line the contract cites (Level, Run,
+Puzzle, Solver, Replay, Play) and the shared `Curriculum*` signatures; the 17 ordered refusals with P1 … P6 and the
+36-tamper set; idea gate before duplicate (T-013, T-016, T-017); the non-failing RECORD helper; moves = distance
+(T-008, T-013); every stage reason reached by a named test or asserted unreachable (T-020); no device or owner task.
+Checklist items CHK032 and CHK052 keep their wording as checklist history (the `probe` name and 362 s); this section
+supersedes them.

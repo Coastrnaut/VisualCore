@@ -12,15 +12,16 @@ git diff --exit-code --stat 1bc82161f -- Packages/ExperiencesRound03/PendulumTim
   Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation        # baseline
 git diff --exit-code --stat 1bc82161f HEAD -- Packages/ExperiencesRound03/PendulumTimeglass \
   Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation        # baseline-head
-git diff --exit-code --stat 752f488a5 HEAD -- Packages/ExperiencesRound03/Package.swift              # baseline-package
+git diff --exit-code --stat fb8983bda HEAD -- Packages/ExperiencesRound03/Package.swift              # baseline-package
 ```
 
-The package baseline uses the HEAD form: the working tree carries R03-G18-03's uncommitted `WavefrontWeaverCore`
-resources hunk, so the working-tree form exits 1 (checked 2026-12-25). If R03-G18-03 commits first, name its commit.
+The package baseline uses the HEAD form against fb8983bda, the file's last commit (R03-G18-03's `WavefrontWeaverCore`
+resources hunk; empty stat at analyze, 2026-12-25), since another gate may hold a working-tree hunk there. If another
+gate commits a hunk first, name that commit and note the reason.
 
 ## 2. Install, build, bootstrap
 
-1. Install agent A's and B's files and the lead's probe test; create
+1. Install agent A's and B's files and agent C's probe test (reviewed and owned by the lead); create
    `Packages/ExperiencesRound03/PendulumTimeglass/Core/Resources/PendulumTimeglassCurriculum.json` holding `{}` (the
    bootstrap; never committed); add `resources: [.copy("Resources/PendulumTimeglassCurriculum.json")]` to the
    `PendulumTimeglassCore` target (lines 164 … 167).
@@ -31,15 +32,19 @@ resources hunk, so the working-tree form exits 1 (checked 2026-12-25). If R03-G1
 ## 3. Probe and resource
 
 ```bash
-env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter PendulumTimeglassProbeTests                                                               # probe
+env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+  --filter PendulumTimeglassProbeTests                                                               # probe-full
 env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter PendulumTimeglassProbeTests/writeCurriculum                                               # resource-write
 ```
 
-Read the `PROBE band …` lines against the model table in research.md; read `PROBE curriculum-model-digest`. On
-`differ`, in the model directory: `grep '^PROBE curriculum-line ' <log> | cut -d' ' -f4- | diff - <(tail -n +2
-digest-lines.txt)`, trace the first differing draw, record it in research §Tuning. Never edit the catalog to match.
+`probe` is the CI mode (each band stops at 20 accepted); `probe-full` the 1,000-attempt grounding (a tuning rerun is
+`probe-r2` with the `probe-full` argv). Read the `PROBE band …` lines against the model table in research.md; read
+`PROBE curriculum-model-digest`. On `differ`, in the model directory: `grep '^PROBE curriculum-line ' <log> | cut -d' '
+-f4- | diff - <(tail -n +2 digest-lines.txt)`, trace the first differing draw, record it in research §Tuning. Never edit
+the catalog to match.
 
 ## 4. Host runs and the pin
 
@@ -63,7 +68,8 @@ timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
                                                                                      # type-check-scan
 ```
 
-`documented-decls` printed 137 public declarations and 0 undocumented before this feature; record the new count.
+`documented-decls` printed 137 public declarations and 0 undocumented before this feature (re-read at analyze); re-read
+the before count at implement and record the new count.
 
 ## 6. Commit, then simulators and CI mirror
 
@@ -80,8 +86,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<gro
                                                                                                      # ci-mirror-c
 ```
 
-The two simulator runs go as a parallel pair. `ci-mirror-c` must stay at most 459 s with each new suite at most 60 s;
-otherwise follow the group-d move in plan.md.
+The two simulator runs go as a parallel pair. `ci-mirror-c` must stay at most 459 s (estimate about 384 s: 357.4 s at
+R03-G18-03 plus about 27 s) with each new suite at most 60 s; otherwise follow the group-d move in plan.md.
 
 ## 7. Reference, scripts, docs, catalog
 

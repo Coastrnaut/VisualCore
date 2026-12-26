@@ -471,11 +471,11 @@ Made while the `curriculum` checklist was evaluated; the model digest is unchang
   moves, repair rounds, work and certificate maxima, and seconds (`PROBE …` lines), never asserting a time.
 - **CI group c budget.** `PendulumTimeglass` is in `round03-host-tests` group c; the latest local group-c mirror took
   314.1 s (`R03-G17-03.ci-mirror-c`, Pendulum Timeglass's 108 rule and solver tests included, its slowest suite 18.4 s),
-  before Wavefront Weaver's curriculum suites (R03-G18-03, about 21 s estimated) are counted. Pendulum Timeglass stays
-  in group c (clarify: about 27 s of new tests estimated, the mirror about 362 s). Each new suite stays at most 60 s in
-  the mirror log; only the probe's write path compiles the whole catalog; each band is recompiled once per process; the
-  CI probe test stops each band at 20 accepted; no test case reaches 30 s; past 459 s the game moves to group d by the
-  R03-G17-03 procedure.
+  and 357.4 s at R03-G18-03 with Wavefront Weaver's curriculum suites (`R03-G18-03.ci-mirror-c`). Pendulum Timeglass
+  stays in group c (clarify: about 27 s of new tests estimated; the mirror about 384 s, analyze). Each new suite stays
+  at most 60 s in the mirror log; only the probe's write path compiles the whole catalog; each band is recompiled once
+  per process; the CI probe test stops each band at 20 accepted; no test case reaches 30 s; past 459 s the game moves to
+  group d by the R03-G17-03 procedure.
 - **No wall-clock assertions** (CI runners are about 3 times slower); time is printed (`PROBE …`), never asserted.
 - **Type checking.** Test data built by loops or typed array literals, never nested-closure literals; plain `catch` on
   typed throws (a `catch let e as T` crashed CI's compiler).
@@ -699,14 +699,16 @@ the rejection counts.
   (counterexample 3, cx-flag and tight), `targetFails` (`accept` with a hidden schedule that does not synchronize),
   `untaught` (authored 7's copies in band 3), `duplicate` (the copies in band 4; the cross-band copy through
   `joinBands`; the band-1 duplicate of the compilation). Guards with their argument, each asserted absent over the probe
-  test's drafts and the catalog: `walk` (at least 2 toggles), the probe's `invalidLevel` other than a synchronizing
-  probe start (the draft satisfies every rule of the initializer: tracks on the line, distinct start positions, so no
-  `startContact` (the initializer has no distinct-pivot rule), distinct marks at a contact-free tick, and the window and
-  horizon in range by the two `before`/`after` bounds of §Input schema), the probe's `uncertified`, `targetFails`,
-  `unsolvable` and `undecided` (the hidden schedule synchronizes by construction; at most 32,768 schedules), `trivial`
-  (the start never synchronizes), `unsolvable` (the hidden schedule synchronizes), `undecided` (work at most 2^16 − 1 =
-  65,535 nodes against 4,000,000; model 807), `uncertified` (a refutation over at most 15 binary variables has at most
-  32,768 entries, below 65,536), `overBudget` (at most 9 + 4 moves), `noContrast` (above).
+  test's drafts and the catalog: `walk` (at least 2 toggles), the draft's `blocked` before the offset draw (each
+  track's right end lies right of every earlier start, so offset +A is always free), the probe's `invalidLevel` other
+  than a synchronizing probe start (the draft satisfies every rule of the initializer: tracks on the line, distinct
+  start positions, so no `startContact` (the initializer has no distinct-pivot rule), distinct marks at a contact-free
+  tick, and the window and horizon in range by the two `before`/`after` bounds of §Input schema), the probe's
+  `uncertified`, `targetFails`, `unsolvable` and `undecided` (the hidden schedule synchronizes by construction; at most
+  32,768 schedules), `trivial` (the start never synchronizes), `unsolvable` (the hidden schedule synchronizes),
+  `undecided` (work at most 2^16 − 1 = 65,535 nodes against 4,000,000; model 807), `uncertified` (a refutation over at
+  most 15 binary variables has at most 32,768 entries, below 65,536), `overBudget` (at most 9 + 4 moves), `noContrast`
+  (above).
 
 ## Requirements *(mandatory)*
 
@@ -766,7 +768,7 @@ the rejection counts.
   R03-G19-01 and R03-G19-02 code keeps its behaviour and every pin; new game code goes into new files of
   `PendulumTimeglassCore`.
 
-### Band shapes (the `probe` check may only narrow them)
+### Band shapes (the `probe-full` check may only narrow them)
 
 Every level keeps the ranges of R03-G19-01. Moves are the witness's toggle count; budget = moves + slack, at most 40.
 Patterns: one letter per pendulum, `f` free, `l` locked. "T" is the synchronizing tick of the hidden schedule;
@@ -787,14 +789,14 @@ the model catalog's bands 4 and 5 hold 16 … 512 and 256 … 32,768 schedules. 
 drawn (one pendulum; pendulum 0 draws the margin).
 
 Attempts: 2,000 per level in every band of the standard manifest (within the bound 1 … 10,000; the lead may change
-them after the `probe` check, never the ranges above). Margin (clarify): the worst generated slot needs 51 attempts
+them after the `probe-full` check, never the ranges above). Margin (clarify): the worst generated slot needs 51 attempts
 in the standard manifest and 206 over 60 alternative manifest seeds, and a band-5 slot exhausts 2,000 with
 probability about 10^−28. Every T is at least the largest loop of its band, so every slot acts before the
 synchronizing tick. Band 3's "Most L" is 0 (clarify; specify: 1): its repairs only narrow the window, so every
 band-3 level keeps two free pendulums.
 
 Grounding (probe on the exact model, rerun at clarify with band 3's "Most L" 0, `probe.py`, 1,000 attempts per band from
-`SeededRandom(derive(0x1903 ^ band, k))`, no seen set; implement's `probe` check repeats it on the Swift compiler
+`SeededRandom(derive(0x1903 ^ band, k))`, no seen set; implement's `probe-full` check repeats it on the Swift compiler
 under `VC_PROBE_FULL=1`):
 
 | Band | Accepted | Rejections | Moves (count) | Repair rounds | Work max | Cert. max | Attempts to 20 |
@@ -966,11 +968,11 @@ Impossible states, each refused or never produced:
 - The stored resource is decoded once and stays under 1 MB (estimate about 70 KB: the model's 100 canonical levels
   take 24,687 bytes, and Photon Orchard's resource of the same envelope takes 74,117 bytes; the generated file's byte
   count is recorded in the plan's Tuning).
-- **CI time:** the tests stay in `round03-host-tests` group c (local mirror 314.1 s at R03-G17-03; estimate with
-  Wavefront Weaver's and these suites about 362 s, clarify); each new Pendulum Timeglass suite at most 60 s in the
-  mirror log (a longer one is split or its probe trimmed, never its catalog proofs), each test case under 30 s, and the
-  group-c mirror at most 459 s, else `PendulumTimeglass` moves to group d with a dated `ci.yml` comment and
-  `ci-mirror-d` and `ci-mirror-c-r2` recorded.
+- **CI time:** the tests stay in `round03-host-tests` group c (local mirror 314.1 s at R03-G17-03, 357.4 s at
+  R03-G18-03 with Wavefront Weaver's suites; estimate with these about 384 s, analyze); each new Pendulum Timeglass
+  suite at most 60 s in the mirror log (a longer one is split or its probe trimmed, never its catalog proofs), each test
+  case under 30 s, and the group-c mirror at most 459 s, else `PendulumTimeglass` moves to group d with a dated `ci.yml`
+  comment and `ci-mirror-d` and `ci-mirror-c-r2` recorded.
 - **No ads, privacy, licensing, paid content.** No advertising, analytics or identifiers; the app reads only the
   bundled resource and stores or sends nothing. Every level is generated by this code from a fixed seed or written
   as a recipe found and checked on the lead's model; no external, copied or purchased puzzle content. R03-G19 is
@@ -1160,8 +1162,8 @@ order over those positions, used where the probe start synchronizes and no level
 - The catalog is compiled in the test target and stored as a verified JSON resource, as the earlier games do.
 - Uniqueness means one synchronizing schedule in the whole space of free holds (not only among reachable schedules):
   every schedule is reachable here, so the two coincide; the solver counts the whole space and certifies it.
-- The `probe` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band) measures solver work, attempts and
-  compile time per band on the Swift compiler and may narrow the ranges (never widen them).
+- The `probe-full` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band; `probe` is the CI mode) measures
+  solver work, attempts and compile time per band on the Swift compiler and may narrow the ranges (never widen them).
 - Terminology (clarify): synchronization is one tick inside the window, the first at which every bob stands on its
   mark, as decided at R03-G19-01; the archive's "held for 5 fixed ticks" is not a rule of the committed code and is
   not reintroduced here. "Three shadows" ("three moving pendulum shadows") names band 4 and authored 7: three

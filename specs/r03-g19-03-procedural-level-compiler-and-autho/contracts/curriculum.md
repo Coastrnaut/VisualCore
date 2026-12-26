@@ -6,8 +6,8 @@ characters. Everything here is a proposal until built; names of internal helpers
 without an analyze note. The game module `PendulumTimeglassCore` is outside the VisualCore API baseline
 (`scripts/check_public_api.py` skips `Packages/Experiences*`), and nothing is added to VisualCore, so `api` shows no
 baseline change; `documented-decls` (`check_public_api.py --packages …/PendulumTimeglass --update`) checks the `///`
-of every public declaration (137 today, 0 undocumented) and `documented-api` their naming. Model files: the
-R03-G18-03 drafts (`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`,
+of every public declaration (137 today, 0 undocumented; re-read at analyze, re-read at implement) and `documented-api`
+their naming. Model files: the R03-G18-03 drafts (`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`,
 `WavefrontWeaverCurriculum+Authored.swift`, `WavefrontWeaverProbeTests.swift`) and the committed R03-G17-03 files
 (`PhotonOrchardCompiler.swift`, `PhotonOrchardCurriculum.swift`, `PhotonOrchardCurriculum+Authored.swift`,
 `PhotonOrchardProbeTests.swift` and their tests).
@@ -196,7 +196,11 @@ File names above are abbreviated `PendulumTimeglass<Name>.swift`. Test-side comm
 (:57), `fxSolution` (:64), `cxAfter` (:86), `tight` (:135), `schedule` (:152), `plainPositions` (:188), `plainJudge`
 (:238), `plainAllSchedules` (:324), `plainDepths` (:390); `TimeglassSolverFixtures`
 (PendulumTimeglassSolverTests.swift:61) with `cxFlag` (:71), `cxStill` (:80), `plainCount` (:206), `values` (:221),
-`plainNearestDepth` (:249).
+`plainNearestDepth` (:249). Call forms (part of the frozen name list, tasks T-021): `fxSmall`, `cxAfter`, `tight`,
+`cxFlag` and `cxStill` are `static func … () throws(PendulumTimeglassError) -> PendulumTimeglassLevel` (called `try
+TimeglassFixtures.cxAfter()`); `fxSolution` is a `static let` schedule; `plainPositions(_:_:)` returns `[[Int]]`,
+`plainCount(_:)` `Int`, `plainNearestDepth(_:)` `Int?` (compared with `Optional(moveCount)`), and
+`TimeglassSolverFixtures.values(_:_:)` a non-optional `[Int]` (the compiler's level-free `values(_:_:)` is `[Int]?`).
 
 ## PendulumTimeglassCurriculum.swift (agent B)
 
@@ -232,8 +236,8 @@ public struct TimeglassBandShape: Sendable, Equatable {
     public let overlap: ClosedRange<Int>               // within 0 … 2
     public let margin: ClosedRange<Int>                // within 0 … 4
     public let ticks: ClosedRange<Int>                 // within 1 … 120, lowerBound ≥ the largest loop
-    public let before: ClosedRange<Int>                // within 0 … 4 (spec: upperBound ≤ ticks.lowerBound)  
-    public let after: ClosedRange<Int>                 // within 0 … 4 (spec: ticks.upperBound + upper ≤ 120)  
+    public let before: ClosedRange<Int>                // within 0 … 4 (spec: upperBound ≤ ticks.lowerBound)
+    public let after: ClosedRange<Int>                 // within 0 … 4 (spec: ticks.upperBound + upper ≤ 120)
     public let mostLocked: Int                         // 0 … 3 (the repair may lock up to this many in all)
     public let walk: ClosedRange<Int>                  // within 1 … 40
     public let moves: ClosedRange<Int>                 // within 1 … 12, upperBound ≤ walk.upperBound
@@ -327,13 +331,14 @@ lists, schedules as `TimeglassSchedule(holds:)` of typed `[[Int]]`) with explici
       level's `reasonCode` in its own order (version, id, width, pendulums, amplitudes, tracks, offsets, directions,
       marks, loop, holds, locked, horizon, window, budget, startContact, startSolved). Reachable: authored 1 with width
       25 → "r3-g19.width"; a recipe whose start differs from the hidden schedule but synchronizes →
-      "r3-g19.startSolved" (the start is picked on the model at tasks time and recorded in tasks.md).
+      "r3-g19.startSolved" (`cxSlotRecipe` with start "-|-|0", which synchronizes at tick 4 like its hidden "-|0|-";
+      picked on the model at tasks time, re-checked at analyze).
    3. `PendulumTimeglassPuzzle(level:).isBoard(hidden)` false (a slot count other than `loop`, an unsorted or
       repeated slot list, an index of no pendulum, a locked pendulum held other than at its start holds) or
       `physicalJudge(level, hidden)` not synced → "target". Reachable: authored 1 with hidden of three slots;
       authored 3 with the locked p1's hold removed from slot 3 (hidden "0,1|0|0|0" instead of "0,1|0|0|0,1", start
-      "0,1|-|0|1" unchanged); a board that does not synchronize (authored 1 with a hidden schedule picked on the
-      model at tasks time, other than its start "-|-").
+      "0,1|-|0|1" unchanged); a board that does not synchronize (authored 1 with hidden "0|-", `unsynced` on the model;
+      "-|0" is the other unsynced board, "-|-" its start, "0|0" its hidden schedule, synced:10; re-checked at analyze).
    4. slack outside 0 … 10 → "slack" (authored 1 with slack 11).
    5. idea nil → "idea" (before the note).
    6. note nil, empty or over 80 characters → "note".
@@ -387,10 +392,8 @@ public enum PendulumTimeglassCompiler {
 Internal declarations (names may change; signatures as proposed):
 
 ```swift
-static let keyID: String                    // "pt-key"
-static let idPrefix: String                 // "pt"
-static let solveBudget: Int                 // 40, the "pt-key" budget
-static let authoredMoves: ClosedRange<Int>  // 1 … 12
+// No key or bound constants of its own (analyze M5): the compiler reads TimeglassCurriculumManifest.keyID ("pt-key"),
+// keyBudget (40), moveBounds (1 … 12) and PendulumTimeglassCurriculum.idPrefix ("pt"), all declared by agent B.
 static func build(_ recipe: TimeglassRecipe, start: TimeglassSchedule, id: String,
                   budget: Int) throws(PendulumTimeglassError) -> PendulumTimeglassLevel
 static func copy(_ recipe: TimeglassRecipe, window: [Int]? = nil, locked: [Int]? = nil,
@@ -461,10 +464,11 @@ Rules:
   `probeStart`: the hidden schedule with that toggle applied (slot list kept sorted). `probeLevel`: the "pt-key" level
   at budget 40 at `probeStart` → `.built`; a `startSolved` refusal → `.synchronizing(probeStart)`; any other refusal
   → `invalidLevel`. `probe` (one round, spec Q2 step 7): `.synchronizing(s)` → `ambiguous(goal: goal(recipe),
-  solutions: [values(recipe, s)])`; `.built(level)` → `solve(level, start: recipe.hidden)` (thrown: `invalidLevel`);
-  `trivial` with a certificate and `solutionCount == 1` → `settled`; `trivial` with more →
-  `ambiguous(goal: goal(recipe), solutions: certificate.solutions)`; `trivial` without certificate → `uncertified`;
-  `solved` → `targetFails`; `unsolvable` → `unsolvable`; `undecided` → `undecided`.
+  solutions: [values(recipe, s)])` (either vector nil → `invalidLevel`, unreachable for a well-formed draft);
+  `.built(level)` → `solve(level, start: recipe.hidden)` (thrown: `invalidLevel`); `trivial` with a certificate and
+  `solutionCount == 1` → `settled`; `trivial` with more → `ambiguous(goal: goal(recipe), solutions:
+  certificate.solutions)`; `trivial` without certificate → `uncertified`; `solved` → `targetFails`; `unsolvable` →
+  `unsolvable`; `undecided` → `undecided`.
 - `repair` (research D5): nil when the competitor is not a full schedule of the recipe (`values` nil) or equals the
   hidden schedule, or when either does not synchronize under `draftJudge`; else by c against h: window first c + 1,
   window last c − 1, or a lock of the first free pendulum whose holds differ (while `locked.count < mostLocked` and
@@ -505,32 +509,35 @@ Rules:
 ## Tests
 
 - `PendulumTimeglassCompilerTests` (agent A), with `enum TimeglassCompilerFixtures` (research D11): `smallManifest`
-  and `smallShapes` (key-disjoint classes), `exhaustedShape` (pattern "ff", A 4, overlap 0, margin 4, attempts 5),
-  `crossBandManifest` (`smallManifest` with authored index 8 replaced by the line mirror of authored index 2, tagged
-  `lock`), `cxSlotRecipe` (spec counterexample 1), `cxStillRecipe` (`cx-still` with hidden "-|0"), `firstDrafts` (the
-  five rows of spec "Model predictions": band, level seed, attempt seed, draft and attempt draws, the drafted recipe,
-  the verdict and, for bands 1 and 5, moves and repairs), `seededDrafts(band:)` (20 per standard shape from
+  and `smallShapes` (key-disjoint classes), `exhaustedShape` (pattern "ff", loop 2, A 4 … 4, overlap 0 … 0, margin 4 …
+  4, ticks 2 … 4, attempts 5), `crossBandManifest` (`smallManifest` with authored index 8 replaced by the line mirror of
+  authored index 2, tagged `lock` with its own note), `cxSlotRecipe` (spec counterexample 1 with start "0|0|-", slack 4,
+  idea `hold`, its own note), `cxStillRecipe` (`cx-still`'s data with hidden "-|0"), `firstDrafts` (the five rows of
+  spec "Model predictions": band, level seed, attempt seed, draft and attempt draws, the drafted recipe, the verdict
+  and, for bands 1 and 5, moves and repairs), `seededDrafts(band:)` (20 per standard shape from
   `derive(derive(0x5EED_1903, index: UInt64(1 + b)), index: UInt64(i))`), `repairSeeds` (the accepted window-first,
-  window-last and lock seeds of research D5), `advanced(seed:draws:)` (a fresh generator after n `next()` calls).
-  Cases: the level of a recipe; the five first drafts (recipe fields, draws by generator equality, verdict through
-  `candidate`; hard model values); `draftPositions` equal to `PendulumTimeglassRun.positions(probeLevel, hidden)` on
-  the shared ticks and to `TimeglassFixtures.plainPositions` on the seeded drafts; `draftJudge` equal to
-  `physicalJudge` for the hidden schedule and every certificate solution; `goal` and `schedule(_:values:)` against
-  the run's `schedule(_:values:)`; `firstToggle` equal to the run's first listed toggle; the three counterexamples
-  with the spec's numbers (1: cx-slot probe `trivial`, 2 solutions "-|-|0" and "-|0|-", work 15, 8 certificate
-  entries, competitor tick 4 = hidden tick 4, `repair` nil, `ambiguous` in every band and as an authored recipe
-  `recipe(index:reason: "ambiguous")`; 2: the band-1 clash draft with its positions at ticks 0 … 6 and the contact
-  on 5 at tick 6; 3: the outOfBand draft (index 24, attempt 4, start "0,1|0|0,1"), cx-flag solved in 2 toggles,
-  target "1|0", count 1, `contradictsFlag` → `unverified`, unflagged at budget 40 `outOfBand` against 3 … 5, cx-tight
-  `unverified` at its budget 1 and `outOfBand` at 40); cx-still as a recipe: probe start "0|0" synchronizes,
-  `ambiguous`; each reason of research D14 reached by its named fixture or asserted absent; the three repair kinds on
-  their seeds; `accept`'s checks; `ideas` for one level per idea; both key images of authored 7 keep 1 solution and 4
-  moves; the key ignores the mirror and relisting and sees a moved mark or window; the small manifest (its
-  compilation band by band: ids, budgets, worlds, slots, uniqueness by `plainCount`, `compileSlot` per generated
-  slot of its first band); the exhausted band `.exhausted(band: 0, level: 2, rejections: ["blocked": 5])`; an authored
-  refusal per compiler reason (`ambiguous`, `invalidLevel`, `untaught`, `duplicate`); the cross-band duplicate
-  `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`; the candidate step reports only named reasons; the
-  bound per (pattern, loop) of `standardShapes` (2^(free · loop) ≤ 32,768).
+  window-last and lock seeds of research D5), `mirrored(_:)` and `relisted(_:)` (the line mirror and the reversed
+  pendulum order of a recipe, as `g1903/dup.py`; "both" is `relisted(mirrored(r))`, the two commute) and
+  `advanced(seed:draws:)` (a fresh generator after n `next()` calls). Each is a `static let` or `static func` exactly as
+  the frozen name list of tasks.md states; B's tests and the probe reference them and never redefine them. Cases: the
+  level of a recipe; the five first drafts (recipe fields, draws by generator equality, verdict through `candidate`;
+  hard model values); `draftPositions` equal to `PendulumTimeglassRun.positions(probeLevel, hidden)` on the shared ticks
+  and to `TimeglassFixtures.plainPositions` on the seeded drafts; `draftJudge` equal to `physicalJudge` for the hidden
+  schedule and every certificate solution; `goal` and `schedule(_:values:)` against the run's `schedule(_:values:)`;
+  `firstToggle` equal to the run's first listed toggle; the three counterexamples with the spec's numbers (1: cx-slot
+  probe `trivial`, 2 solutions "-|-|0" and "-|0|-", work 15, 8 certificate entries, competitor tick 4 = hidden tick 4,
+  `repair` nil, `ambiguous` in every band and as an authored recipe `recipe(index:reason: "ambiguous")`; 2: the band-1
+  clash draft with its positions at ticks 0 … 6 and the contact on 5 at tick 6; 3: the outOfBand draft (index 24,
+  attempt 4, start "0,1|0|0,1"), cx-flag solved in 2 toggles, target "1|0", count 1, `contradictsFlag` → `unverified`,
+  unflagged at budget 40 `outOfBand` against 3 … 5, cx-tight `unverified` at its budget 1 and `outOfBand` at 40);
+  cx-still as a recipe: probe start "0|0" synchronizes, `ambiguous`; each reason of research D14 reached by its named
+  fixture or asserted absent; the three repair kinds on their seeds; `accept`'s checks; `ideas` for one level per idea;
+  both key images of authored 7 keep 1 solution and 4 moves; the key ignores the mirror and relisting and sees a moved
+  mark or window; the small manifest (its compilation band by band: ids, budgets, worlds, slots, uniqueness by
+  `plainCount`, `compileSlot` per generated slot of its first band); the exhausted band `.exhausted(band: 0, level: 2,
+  rejections: ["blocked": 5])`; an authored refusal per compiler reason (`ambiguous`, `invalidLevel`, `untaught`,
+  `duplicate`); the cross-band duplicate `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`; the candidate
+  step reports only named reasons; the bound per (pattern, loop) of `standardShapes` (2^(free · loop) ≤ 32,768).
 - `PendulumTimeglassCurriculumTests` (agent B): 100 levels in band order; on all 100, from the stored resource decoded
   once: the witness verifies within the budget and replays through the public play with a commit; a fresh solve gives
   `solved`, count 1, the stored moves and target; its certificate re-checks to 1 (`verifyCertificate`);
@@ -549,13 +556,16 @@ Rules:
   <s> band <b>`; one slot per band through `compileSlot`); another seed changes generated levels only (band index 0
   only); seeds 0 and `UInt64.max` (band index 0); at least 6 manifest refusals (each reason above, with the inputs
   named there); one unfillable band through `compile` of the small manifest (no partial catalog); authored cx-slot
-  refused `ambiguous`; decode refusals D1 … D17 (30 tampers of the spec, P1 … P6 each on a tampered copy whose digest
-  was recomputed and which differs from the stored bytes only in the intended field, its untampered sibling
-  decoding); authored 7 mirrored, relisted and both: `geometryKey` equal, "pt-key" `fingerprint`s pairwise different
-  (4), 1 solution and 4 moves each, and each copy refused `duplicate` by `checkAuthored` in band index 3 with a seen
-  set holding authored 7's keys (`seenKeys(of:)`) and `untaught` in band index 2 (SC-R03G1903-003).
+  refused `ambiguous`; decode refusals D1 … D17 (36 tampers: the spec's 30 of SC-R03G1903-007 and one per sub-check the
+  spec names without a tamper: D1 the `schema` key removed, D10 a contrast row ["p4", 0], D11 `attempt` −1 and `repairs`
+  −1, D13 tier 2, D16 an idea on pt-003; P1 … P6 each on a tampered copy whose digest was recomputed and which differs
+  from the stored bytes only in the intended field, its untampered sibling decoding); authored 7 mirrored, relisted and
+  both: `geometryKey` equal, "pt-key" `fingerprint`s pairwise different (4), 1 solution and 4 moves each, and each copy
+  refused `duplicate` by `checkAuthored` in band index 3 with a seen set holding authored 7's keys (`seenKeys(of:)`) and
+  `untaught` in band index 2 (SC-R03G1903-003).
 - `PendulumTimeglassProbeTests` (lead; research D16): per standard band (parameterized 0 … 4) the candidate step from
-  the spec's grounding seeds until 20 acceptances (CI) or exactly 1,000 attempts (`VC_PROBE_FULL=1`), printing
+  the spec's grounding seeds until 20 acceptances (CI; check `probe`) or exactly 1,000 attempts (`VC_PROBE_FULL=1`;
+  check `probe-full`), printing
   `PROBE band <b> <name> attempts=… accepted=… rejected=[<reason>:<n> …] moves=[<n>:<count> …] median=…
   repairs=[<n>:<count> …] repairsMax=… repairKinds=[first:<n> last:<n> lock:<n>] probeStartSynced=… workMedian=…
   workMax=… certificateMax=… drafts=… positionsChecked=… judgeChecked=… firstToggleChecked=… goalChecked=…

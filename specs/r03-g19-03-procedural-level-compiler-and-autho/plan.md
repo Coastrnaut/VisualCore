@@ -7,8 +7,9 @@
 1bc82161f, the clarify read commit (unchanged through f29d1526c for `PendulumTimeglass/`, `VisualCoreMath`,
 `VisualCoreSimulation` and `ci.yml`: `git diff --stat 1bc82161f HEAD` over those paths is empty; the last commits
 touching them are 579675a89 (R03-G19-02 implement round 2), 644fe24c8 (R03-G17-03 lift) and 2f9fc34c4).
-`Packages/ExperiencesRound03/Package.swift` was last committed in 752f488a5 (R03-G17-03); the working tree carries
-R03-G18-03's uncommitted `WavefrontWeaverCore` resources hunk (lines 174 … 178), which this gate never stages.
+`Packages/ExperiencesRound03/Package.swift` was last committed in fb8983bda (R03-G18-03's `WavefrontWeaverCore`
+resources hunk, lines 174 … 178; plan time named 752f488a5 while that hunk was uncommitted, analyze H1); the working
+tree has no change there (checked at analyze, 2026-12-25).
 
 ## Summary
 
@@ -213,9 +214,9 @@ VisualCoreMath (ShuttleStep, BodyContact, RingTurns, StableHash)
 `Package.swift` gains `resources: [.copy("Resources/PendulumTimeglassCurriculum.json")]` for `PendulumTimeglassCore`
 (`Packages/ExperiencesRound03/Package.swift:164-167` declares the target with `path: "PendulumTimeglass/Core"` and no
 resources today), as `PhotonOrchardCore`'s `resources` line 189. No product, target or test target is added;
-`PendulumTimeglassCore` already depends on both VisualCore products. The hunk is its own (lines 164 … 167, ten lines
-above R03-G18-03's uncommitted `WavefrontWeaverCore` hunk) and is staged alone (`git diff -U0` cut plus `git apply
---cached --unidiff-zero`).
+`PendulumTimeglassCore` already depends on both VisualCore products. The hunk is its own (lines 164 … 167, above the
+`WavefrontWeaverCore` entry committed in fb8983bda) and is staged alone (`git diff -U0` cut plus `git apply
+--cached --unidiff-zero`) whenever another gate holds a hunk in the file at commit time.
 
 ### XcodeGen
 
@@ -282,7 +283,8 @@ the seeded drafts per standard shape, `advanced(seed:draws:)`) is what B's tests
   validates it; a refused generated recipe is `invalidLevel`, a refused authored one
   `.recipe(index:reason:)` with the level's reason code.
 - **Draft.** `blocked` ends a draft before any level exists (no free start position for a pendulum, before its
-  offset draw; or a width above 24 after the right-margin draw); `clash` ends it when `draftPositions` meets a contact
+  offset draw, a guard never reached since offset +A always stays free, research D14; or a width above 24 after the
+  right-margin draw); `clash` ends it when `draftPositions` meets a contact
   at a tick 0 … T (no mark could make the hidden schedule synchronize without a contact first).
 - **Probe.** The first listed toggle always exists (at least one free pendulum and a loop of at least 2). A probe
   start that synchronizes is `ambiguous(goal, [probe start])`; any other refused probe level is `invalidLevel`; a
@@ -318,6 +320,7 @@ Every rejection reason by stage (spec Q2 "Reasons"; research D14 gives the fixtu
 | Stage | Reason | Reached by, or asserted unreachable |
 |---|---|---|
 | draft | `blocked` | reached: probe seed band index 4, k 11 (`derive(0x1903 ^ 4, index: 11)`; catalog index 85, attempt 6); the exhausted shape (5 of 5) |
+| draft | `blocked` (before the offset draw) | unreachable (guard): the track's right end pivot + A rises by 2A(k) + 1 − overlap ≥ 1 from one pendulum to the next, so every earlier start (at most its own pivot + A) lies left of pivot(k) + A(k) and offset +A always stays listed; asserted for every A 1 … 4 and overlap 0 … 2 and on every seeded draft (tasks T-020; the analyze enumeration of A 1 … 4, overlap 0 … 2, margin 0 … 4 and 1 … 4 pendulums found no exception) |
 | draft | `clash` | reached: counterexample 2 (catalog index 22, attempt 0; first draft of band index 1) |
 | probe | `invalidLevel` | unreachable for a draft (D4: every initializer rule holds; the `startSolved` refusal is `ambiguous`; the solve's budget is in range and the hidden schedule is a board); asserted absent; reached directly by `probe` on a hand recipe whose probe level is refused (width 25 recipe) |
 | probe | `uncertified`, `undecided` | unreachable: at most 2^15 schedules, 65,535 nodes and 32,768 entries per (pattern, loop) of `standardShapes` (asserted per pair) |
@@ -360,22 +363,23 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 |---|---|
 | `baseline` | `git diff --exit-code --stat 1bc82161f -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation` (before agents install; 1bc82161f is the spec's clarify read commit and equals HEAD f29d1526c for these paths; the working-tree form ignores untracked files, so it runs before T-002 creates the bootstrap resource) |
 | `baseline-head` | `git diff --exit-code --stat 1bc82161f HEAD -- <the same three paths>` (HEAD equality; before T-002) |
-| `baseline-package` | `git diff --exit-code --stat 752f488a5 HEAD -- Packages/ExperiencesRound03/Package.swift` (its last commit, Photon Orchard's `resources` hunk; HEAD form because the working tree holds R03-G18-03's uncommitted hunk, so the working-tree form exits 1 today; if R03-G18-03 commits its hunk first, the then-last commit is named and the reason noted) |
+| `baseline-package` | `git diff --exit-code --stat fb8983bda HEAD -- Packages/ExperiencesRound03/Package.swift` (its last commit, R03-G18-03's `WavefrontWeaverCore` `resources` hunk; HEAD form, as tasks T-001, since another gate may hold a working-tree hunk; plan time named 752f488a5, whose HEAD form now exits 1 with 2 insertions and 1 deletion, analyze H1; if another gate commits a hunk first, the then-last commit is named and the reason noted) |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (after installing agents A and B with the bootstrap `{}` resource and the `Package.swift` entry) |
 | `host-bootstrap` | diagnostic only, never sealing: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests --skip PendulumTimeglassCurriculumTests` with the bootstrap `{}` resource |
-| `probe` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests` (the one-off 1,000-attempt grounding per band of spec clarify, on the Swift compiler; without the switch, as in CI, each band stops at 20 accepted) |
-| `probe-r2` | argv as `probe`, only after a tuning change |
+| `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests` (the CI mode: each band stops at 20 accepted or 1,000 attempts; tasks T-023) |
+| `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests` (the one-off 1,000-attempt grounding per band of spec clarify, on the Swift compiler, never in CI; tasks T-024) |
+| `probe-r2` | argv as `probe-full`, only after a tuning change (tasks T-025) |
 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassProbeTests/writeCurriculum` |
 | `host-core`, `host-core-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` (with the "RECORD" pin each prints `PROBE curriculum-digest <value>`; the two digests must be equal; a failed run keeps its record and the next run takes the next free `-rN`) |
 | `pin` | an edit, not a run-check: the lead writes the agreed digest into `PendulumTimeglassCurriculumTests` (replacing "RECORD") before any simulator run |
 | `host-core-r3` | argv as `host-core`, after the pin (the tick evidence for the `host-core*` tasks) |
-| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; today 137 public declarations, the log's "public declarations: 137; undocumented: 0" (the surface file has 138 lines with its header; plan run 2026-12-25 with a scratch baseline path, whose out-of-repository path made the script exit 1 after printing the count, so the check keeps the in-repository `.build/` path); the new count is recorded at the run) |
+| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; today 137 public declarations, the log's "public declarations: 137; undocumented: 0" (the surface file has 138 lines with its header; plan run 2026-12-25 with a scratch baseline path, whose out-of-repository path made the script exit 1 after printing the count, so the check keeps the in-repository `.build/` path); re-read at analyze 2026-12-25 with the same "public declarations: 137; undocumented: 0"; the before count is re-read at implement and the new count recorded at the run) |
 | `documented-api`, `documented-api-r2` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core` (name check; `-r2` only after a later source change) |
 | `api` | `python3 scripts/check_public_api.py` (no `--update`: the VisualCore baseline must be unchanged, no lift; exit 0) |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged; the new suite included) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` (no warning in a new file) |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassCoreTests --result-name r03g1903-core-27` (then `--destination sim-26.5`, `--result-name r03g1903-core-26`) |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (group c's filter of `.github/workflows/ci.yml` line 312, re-read at run time; budget about 362 s against 459 s) |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (group c's filter of `.github/workflows/ci.yml` line 312, re-read at run time; estimate about 384 s against 459 s: R03-G18-03's `ci-mirror-c` 357.4 s plus about 27 s) |
 | `ci-mirror-d`, `ci-mirror-c-r2` | only after a move (below): group d's filter, then group c's new filter, each under `timeout 540` |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
@@ -383,12 +387,12 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `docs` | `python3 scripts/validate_docs.py` |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, before seal and record) |
 
-- **Order.** `baseline`, `baseline-head`, `baseline-package`; agents A and B installed with the bootstrap `{}` resource
-  and the `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe` → `resource-write` →
-  `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` → `documented-decls`, `documented-api`,
-  `api`, `type-check-scan` (working tree) → one commit (sources, tests, resource, `Package.swift` hunk, pin) →
-  `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference chunks and script tests alone →
-  `docs` → `catalog` last.
+- **Order.** `baseline`, `baseline-head`, `baseline-package`; agents A, B and C installed with the bootstrap `{}`
+  resource and the `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe` →
+  `probe-full` → `resource-write` → `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` →
+  `documented-decls`, `documented-api`, `api`, `type-check-scan` (working tree) → one commit (sources, tests, resource,
+  `Package.swift` hunk, pin) → `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference
+  chunks and script tests alone → `docs` → `catalog` last.
 - **Shared files.** `Package.swift`, `README.md`, `docs/automatedtesting.md` and `ci.yml` are staged by own hunks only,
   after reading `git diff -- <file>` (other gates hold hunks: `git diff -U0` cut + `git apply --cached
   --unidiff-zero`); other gates' uncommitted round-three sources (today R03-G18-03's Wavefront Weaver files and
@@ -404,19 +408,20 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
   co-author trailer; pushes batched so a CI run completes.
 - **CI group c (spec clarify).** `PendulumTimeglass` is in `round03-host-tests` group c; its local mirror took 314.1 s
   at R03-G17-03 (`R03-G17-03.ci-mirror-c`, Pendulum Timeglass's 108 rule and solver tests included, its slowest suite
-  18.4 s); with Wavefront Weaver's curriculum suites (about 21 s, R03-G18-03 estimate) and these (about 27 s, clarify
-  estimate) about 362 s. Budget: each new Pendulum Timeglass suite at most 60 s as reported in the mirror log ("Suite
-  … passed after"), each test case under 30 s, the mirror at most 459 s (85 % of 540). A suite over 60 s is split or
-  trimmed (fewer probe attempts, never fewer catalog proofs) before any move. Move procedure: if `ci-mirror-c` exceeds
-  459 s or a case reaches 30 s, the lead removes `PendulumTimeglass` from group c's filter and appends it to group d's
-  (`'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'`, `ci.yml` line 323) with a dated `ci.yml`
-  comment naming the measured time, then records `ci-mirror-d` and `ci-mirror-c-r2`, each exit 0 under 540 s. Wavefront
-  Weaver shares the headroom; whichever gate's mirror first passes 459 s moves its own game. Rerun `ci-mirror-c`
-  before judging.
+  18.4 s) and 357.4 s at R03-G18-03 with Wavefront Weaver's curriculum suites (`R03-G18-03.ci-mirror-c`, exit 0,
+  2026-12-25); with these (about 27 s, clarify estimate) about 384 s. Budget: each new Pendulum Timeglass suite at most
+  60 s as reported in the mirror log ("Suite … passed after"), each test case under 30 s, the mirror at most 459 s (85 %
+  of 540). A suite over 60 s is split or trimmed (fewer probe attempts, never fewer catalog proofs) before any move.
+  Move procedure: if `ci-mirror-c` exceeds 459 s or a case reaches 30 s, the lead removes `PendulumTimeglass` from group
+  c's filter and appends it to group d's (`'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'`, `ci.yml`
+  line 323) with a dated `ci.yml` comment naming the measured time, then records `ci-mirror-d` and `ci-mirror-c-r2`,
+  each exit 0 under 540 s. Wavefront Weaver shares the headroom; whichever gate's mirror first passes 459 s moves its
+  own game. Rerun `ci-mirror-c` before judging.
 - **Fixtures:** recipes in code; the standard seed; the test-only `TimeglassCompilerFixtures` (research D11): a small
   key-disjoint manifest for refusals, exhaustion and the cross-band duplicate, the exhausted shape, the cross-band
   copy, the counterexample recipe forms (cx-slot, cx-still as a recipe), the five first-draft fixtures of spec "Model
-  predictions", the seeded drafts per standard shape and `advanced(seed:draws:)`; counterexample 3 uses the committed
+  predictions", the seeded drafts per standard shape, the repair seeds, `mirrored(_:)`, `relisted(_:)` and
+  `advanced(seed:draws:)`; counterexample 3 uses the committed
   `TimeglassFixtures.cxAfter` and `tight` (PendulumTimeglassTestFixtures.swift:86, :135) and
   `TimeglassSolverFixtures.cxFlag`, `cxStill` (PendulumTimeglassSolverTests.swift:71, :80). No placeholder levels.
   Pins follow the RECORD rule (below).
@@ -440,11 +445,11 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
   equality with a fresh compile (each band in one case through `compileBand`, one generated slot per band through
   `compileSlot`).
 - **RECORD pin rule (Q9):** `PendulumTimeglassCurriculumTests` reads the digest pin through a non-failing helper: while
-  it is "RECORD" the test prints `PROBE curriculum-digest <value>` and passes (as `PhotonOrchardCurriculumTests`);
-  never `TimeglassFixtures.checkPin` (PendulumTimeglassTestFixtures.swift:43), which records an Issue on "RECORD".
-  After `resource-write`, the first two exit-0 host runs that print the same digest are the pair; the lead pins it
-  before the simulator runs; the first exit-0 run after the pin (`host-core-r3` or the next free `-rN`) is the tick
-  evidence. The gate is not sealed with "RECORD".
+  it is "RECORD" the test prints `PROBE curriculum-digest <value>` and passes (as `digestIsPinned` in
+  `WavefrontWeaverCurriculumTests`); never `TimeglassFixtures.checkPin` (PendulumTimeglassTestFixtures.swift:43), which
+  records an Issue on "RECORD". After `resource-write`, the first two exit-0 host runs that print the same digest are
+  the pair; the lead pins it before the simulator runs; the first exit-0 run after the pin (`host-core-r3` or the next
+  free `-rN`) is the tick evidence. The gate is not sealed with "RECORD".
 - **Recorded expectations (clarify):** the model digest
   1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b is never pinned; the write path prints `PROBE
   curriculum-model-digest equal` or `differ`, and every Swift digest line (`PROBE curriculum-line <index> <line>`) so
@@ -487,12 +492,13 @@ and no R03-G19-01/02 file changes.
 
 One writer per file; agents draft in scratchpad copies, never build, test, commit or push; the lead installs, builds
 and retests every draft before a task is ticked (an agent's report is not evidence); an agent's ownership ends at
-installation (the lead may narrow `standardShapes`' attempts at tuning). Agents A and B run in parallel (two of at
-most ten); the probe test is the lead's own draft, written while the agents work. Model files: the R03-G18-03 drafts
-(`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`, `WavefrontWeaverCurriculum+Authored.swift`,
-`WavefrontWeaverProbeTests.swift`, as installed by that gate) and the committed R03-G17-03 files
-(`PhotonOrchardCompiler.swift`, `PhotonOrchardCurriculum.swift`, `PhotonOrchardCurriculum+Authored.swift`,
-`PhotonOrchardProbeTests.swift` and their tests, with `enum PhotonCompilerFixtures`).
+installation (the lead may narrow `standardShapes`' attempts at tuning). Agents A, B and C run in parallel (three of
+at most ten); agent C drafts the probe test, which the lead reviews and owns from installation (tasks T-008). Model
+files: the R03-G18-03 drafts (`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`,
+`WavefrontWeaverCurriculum+Authored.swift`, `WavefrontWeaverProbeTests.swift`, as installed by that gate) and the
+committed R03-G17-03 files (`PhotonOrchardCompiler.swift`, `PhotonOrchardCurriculum.swift`,
+`PhotonOrchardCurriculum+Authored.swift`, `PhotonOrchardProbeTests.swift` and their tests, with `enum
+PhotonCompilerFixtures`).
 
 ## Pre-mortem (temporal-puzzle visual complexity as it bears on a compiler)
 
