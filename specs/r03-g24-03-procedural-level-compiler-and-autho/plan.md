@@ -18,7 +18,7 @@ test files to `SnowflakeFoundryCore`:
 
 - **Lift L1 `HexSymmetry` (clarify Q2; own install-and-commit window, before any curriculum file).** The twelve
   symmetries of the axial hexagonal lattice (`all`, `apply`, `inverse`, `directionIndex`, `formImage`), exactly +9
-  baseline declarations (6,551 → 6,560), `HexSymmetryTests` against brute force for all twelve over the 37 cells of
+  baseline declarations (N at T-001, + 9), `HexSymmetryTests` against brute force for all twelve over the 37 cells of
   radius 0 … 3, one VisualCore README paragraph, the seven-step reference regression in two chunks. Compiled in a
   scratch copy; its image digest equals the model's (`4b2d0309…e94f`). **Branch A** (this gate lifts) is expected:
   R03-G25-03, the other user, is at plan too and expects to adopt. **Branch B** (R03-G25-03 lifted first): adopt, no
@@ -49,18 +49,18 @@ D8). (6) A flagged level is refused `unsolvable` when no rule solves it and `unv
   (`SnowflakeFoundryLevel.swift:164`, `init` :218, `fingerprint` :302, `decode` :312, `freeDials` :342, `startRule`
   :349, `startSolved` :64), `SnowflakeFoundryRule` (:94), `SnowflakeFoundryEdit` (:116), `SnowflakeFoundryJudgement`
   (:132); `SnowflakeFoundryMould` (`moves` :174, `applied` :190, `physicalJudge` :165, internal `growthJudgement`
-  :407, internal `SnowflakeFoundryLattice(bounds:)` :527); `SnowflakeFoundryPuzzle` (`SnowflakeFoundryPuzzle.swift:17`,
-  `moves(in:)` :40, `apply(_:to:)` :47). R03-G24-02 `SnowflakeFoundrySolver.solve` (`SnowflakeFoundrySolver.swift:129`,
-  `defaultBudget` 2,000 :114), `SnowflakeFoundryContrast` (:34), `SnowflakeFoundryWitness` (:53);
-  `SnowflakeFoundryReplay.verify` (`SnowflakeFoundryReplay.swift:68`), `verifyCertificate` (:96). VisualCoreSimulation:
-  `SeededRandom`, `SeedDerivation.derive` (:31), `PuzzleWalk.walk` (:30), `PuzzleReplay`, `CurriculumRepair.repaired`
-  (:41), `CurriculumProbe` (:9), `CurriculumDraw.competitor` (:73), `CurriculumAcceptance` (`verdict` :66, `accept`
-  :109), `CurriculumBandAssembly` (`assemble` :53, `joinBands` :95), `CurriculumBandFiller.fillOne` (:156),
-  `CurriculumIdeas.isTaught` (:24), `CurriculumManifestCheck.validate` (:28), `CurriculumText` (`isSlug` :18,
-  `catalogDigest` :72, `levelID` :95), `CurriculumDocument` (:24), `CurriculumStore.decodeCatalog` (:37),
-  `StoredJSONValue`, `CanonicalJSON.leastFingerprint` (:51), `LevelVarietyPlanner.planCurriculum`
-  (`LevelVariety.swift:215`), `PuzzleValidator.certify` (:26). VisualCoreMath: `HexCell` (`rotated(by:)` :59),
-  `RingTurns.wrapped`, `StableHash`. Proposed: `HexSymmetry` (L1).
+  :407, internal `SnowflakeFoundryLattice(bounds:)` :527); `SnowflakeFoundryPuzzle`
+  (`SnowflakeFoundryPuzzle.swift:17`, `moves(in:)` :40, `apply(_:to:)` :47). R03-G24-02 `SnowflakeFoundrySolver.solve`
+  (`SnowflakeFoundrySolver.swift:129`, `defaultBudget` 2,000 :114), `SnowflakeFoundryContrast` (:34),
+  `SnowflakeFoundryWitness` (:53); `SnowflakeFoundryReplay.verify` (`SnowflakeFoundryReplay.swift:68`),
+  `verifyCertificate` (:96). VisualCoreSimulation: `SeededRandom`, `SeedDerivation.derive` (:31), `PuzzleWalk.walk`
+  (:30), `PuzzleReplay`, `CurriculumRepair.repaired` (:41), `CurriculumProbe` (:9), `CurriculumDraw.competitor` (:73),
+  `CurriculumAcceptance` (`verdict` :66, `accept` :109), `CurriculumBandAssembly` (`assemble` :53, `joinBands` :95),
+  `CurriculumBandFiller.fillOne` (:156), `CurriculumIdeas.isTaught` (:24), `CurriculumManifestCheck.validate` (:28),
+  `CurriculumText` (`isSlug` :18, `catalogDigest` :72, `levelID` :95), `CurriculumDocument` (:24),
+  `CurriculumDocument.decodeCatalog` (`CurriculumStore.swift:37`), `StoredJSONValue`, `CanonicalJSON.leastFingerprint`
+  (:51), `LevelVarietyPlanner.planCurriculum` (`LevelVariety.swift:215`), `PuzzleValidator.certify` (:26).
+  VisualCoreMath: `HexCell` (`rotated(by:)` :59), `RingTurns.wrapped`, `StableHash`. Proposed: `HexSymmetry` (L1).
 - **Storage:** one bundled JSON resource (estimate 55 … 75 KB; the 100 canonical levels alone 30,179 bytes, model).
 - **Testing:** Swift Testing in `SnowflakeFoundryCoreTests` (host; `sim-27.2` through the export) and
   `VisualCoreMathTests` (L1). Every case at most 10 s serial by measurement or arithmetic, so under 30 s under the
@@ -111,7 +111,7 @@ SnowflakeFoundryCurriculumManifest.standard ─► SnowflakeFoundryCompiler.comp
 candidate: draft (bounds, mould check, seeds, ticks, hidden rule, growth floor)
            ─► solvingRules (growthJudgement on a SnowflakeFoundryLattice, odometer order over the free dials)
            ─► repaired (CurriculumRepair + CurriculumDraw.competitor; locks ≤ mostLocked)
-           ─► started (carrier "sf-walk" + PuzzleWalk) ─► "sf-key" level ─► finish: precheck (Hamming)
+           ─► started (carrier "sf-walk" + PuzzleWalk) ─► keyLevel ("sf-key") ─► finish: precheck (Hamming)
            ─► accept (SnowflakeFoundrySolver.solve, CurriculumAcceptance, SnowflakeFoundryReplay.verify)
            ─► ideas (CurriculumIdeas) ─► duplicate (key over 12 canonical images, "sf-key" fingerprint)
 load(): Bundle.module ─► CurriculumText.resourceData ─► decode S0 … S15 ─► SnowflakeFoundryCurriculum
@@ -155,7 +155,7 @@ idea, never a partial catalog.
 | A6 | Recompile in nine ranges (bands 1 … 4 one each, band 5 five slot ranges), fixed after `recompile-measure` | proposed |
 | A7 | Oracle and proof ranges: bands 1 … 4 one case each, band 5 four ranges of 5 | proposed |
 | A8 | RECORD pins and a pin-set suite that runs last | proposed |
-| A9 | Group a unchanged unless `ci-mirror-a` reaches 459 s; then group e, then f (clarify Q5) | proposed |
+| A9 | Group a unchanged unless `ci-mirror-a` reaches 459 s; then group e, then a new group g (clarify Q5; f is Color Vaults) | proposed |
 | A10 | One iOS 27.2 pass from a git-archive export; iOS 26.5 at X-R03-G24 (open point O7) | proposed |
 
 ## Numeric stability
@@ -200,24 +200,26 @@ files over; the lead retests every file before a task is ticked.
 0. **Model and names (lead).** Copy the model into `.autonomy/private/lead-scripts/g2403/` and rerun it (`model`,
    prediction digest `9e69f069…`); freeze the names of contract `compiler.md` (tasks T-002); start agents A … I.
 1. **Lift window, Branch A (lead installs agent A's two files).** `pgrep -fl xcodebuild` and `pgrep -fl
-   "swift-build|swift-test"` show no repo run; `git status --short Packages/VisualCore docs/api` empty; re-read the
-   count (6,551 declarations in 6,552 lines at e7c0f1710). `baseline`, `api-before`, `documented-decls-before`;
-   install; `host-vc`, `documented-api-vc`, `type-check-scan-vc`; `check_public_api.py --update` reviewed to exactly +9
-   / −0; `api-lift`; README paragraph; `host-vc-math`, `host-shared`; **lift commit** and push after
-   `prepush_scan.py`; then `reference-1` and `reference-2-x` (from `<clone>`), each alone in the foreground.
-   **Branch B** (R03-G25-03's lift commit is on `main` first): `baseline`, `api-before`, `documented-decls-before`,
-   `lift-present`, `lift-lines` (the nine lines compared with contract `hex-symmetry.md`; a different label is
-   adapted in the compiler only), `host-vc-math`; no VisualCore file, no README paragraph, no reference regression.
+   "swift-build|swift-test"` show no repo run; `git status --short Packages/VisualCore docs/api` empty; read the count
+   N (`api-before`, T-001). `baseline`, `documented-decls-before`; install; `host-vc`, `documented-api-vc`,
+   `type-check-scan-vc`; `check_public_api.py --update` reviewed to exactly +9 / −0; `api-lift`; README paragraph;
+   `host-vc-math`, `host-shared`; **lift commit** and push after `prepush_scan.py`; then `reference-1` and
+   `reference-2-x` (from `<clone>`), each alone in the foreground. **Branch B** (R03-G25-03's lift commit is on `main`
+   first): `api-before` (T-001), `baseline`, `documented-decls-before`, `lift-present`, `lift-lines` (it proves only
+   that source and baseline agree; the lead compares the nine lines with contract `hex-symmetry.md` in writing, and a
+   different label is adapted in the compiler only), `host-vc-math`; no VisualCore file, no README paragraph, no
+   reference regression.
 2. **Curriculum install (agents B … I).** Before the first build the lead adds the `resources:` line and a `{}`
-   bootstrap resource in the working tree. `build`; `no-private-symmetry`; `probe-full` (equal to research D6 in every
-   count); tuning only if a count differs (never by editing the model); `resource-write` (writes the JSON, prints
-   `PROBE curriculum-digest` and the comparison with `b1f46071…`); `recompile-measure` (`--no-parallel`; a case above
-   10 s serial is split and the table fixed before `host-core`); `load-measure` (`PROBE load-seconds` at most 1.0;
-  above it the S14 check moves to the host tests and the row is repeated); `probe`; `host-core` and `host-core-r2`
-  agreeing on the digest under RECORD; `pin` (the lead writes the digest); `pin-set`; `host-core-r3`; `compile-time`;
-  `documented-decls`, `documented-api`, `type-check-scan`, `round03-curricula`, `api-baseline`. **Curriculum commit**:
-  three Core sources, six test files, the resource, the `Package.swift` hunk (from a saved one-hunk patch, `git apply
-  --cached`), the pin, the check records, tasks.md; push after `prepush_scan.py`.
+   bootstrap resource in the working tree. `build`; `no-private-symmetry`; `probe-full` (13 ranges equal to research D9
+   in every count); tuning only if a count differs (never by editing the model); `resource-write` (writes the JSON,
+   prints `PROBE curriculum-digest` and the comparison with `b1f46071…`); `recompile-measure` (`--no-parallel`; a case
+   above 10 s serial is split and the table fixed before `host-core`); `load-measure` (`PROBE load-seconds` at most
+   1.0; above it the S14 check and tamper 27 move from the decoder to a host test and the row is repeated); `probe`;
+   `host-core` and `host-core-r2` agreeing on the digest under RECORD; `pin` (the lead writes the digest); `pin-set`;
+   `host-core-r3`; `compile-time`; `documented-decls`, `documented-api`, `type-check-scan`, `round03-curricula`,
+   `api-baseline`. **Curriculum commit**: three Core sources, six test files, the resource, the `Package.swift` hunk
+   (from a saved one-hunk patch, `git apply --cached`), the pin, the check records, tasks.md; push after
+   `prepush_scan.py`.
 3. **Simulator (§Simulator route).** Export HEAD, clone the ANGLE frameworks into the export, `sim-27-x`. **Evidence
    commit.**
 4. **CI group.** `ci-mirror-a` alone, on a tree that holds the curricula of R03-G23-03 and R03-G25-03 if they have
@@ -278,12 +280,12 @@ phone, recorded as a later gate's check; nothing here calls it.
 
 Group a's filter (`ci.yml:295-296`) already names `SnowflakeFoundry`; no edit expected. Latest local mirror 335.4 s
 (`R03-G25-02.ci-mirror-a`). Added serial CPU about 55 s (estimate), roughly 25 … 40 s of wall time; Aurora Geode's
-curriculum (R03-G23-03) and Geode Locksmith's (R03-G25-03) add their own. `ci-mirror-a` runs the filter copied verbatim
-at run time, on a tree that holds whichever of the two have landed; a gate that lands later measures again. Above 432 s
-the evidence note records it; at 459 s or more (or stopped at `timeout 540`) `SnowflakeFoundry` moves to group e
-(`ci.yml:332-333`) with a dated comment in its own commit, then `ci-mirror-e` and `ci-mirror-a-r2`; if `ci-mirror-e`
-reaches 459 s, a new group f with `SnowflakeFoundry` alone (`ci-mirror-f`; group e keeps its committed filter). Never
-moved before a measurement.
+curriculum (R03-G23-03) and Geode Locksmith's (R03-G25-03) add their own. `ci-mirror-a` runs the filter copied
+verbatim at run time, on a tree that holds whichever of the two have landed; a gate that lands later measures again.
+Above 432 s the evidence note records it; at 459 s or more (or stopped at `timeout 540`) `SnowflakeFoundry` moves to
+group e (`ci.yml:332-333`) with a dated comment in its own commit, then `ci-mirror-e` and `ci-mirror-a-r2`; if
+`ci-mirror-e` reaches 459 s, a new group g with `SnowflakeFoundry` alone (group f holds Color Vaults, `ci.yml:336`;
+the check keeps its name `ci-mirror-f`; group e keeps its committed filter). Never moved before a measurement.
 
 ## Run-checks
 
@@ -300,21 +302,21 @@ estimates.
 | 0 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2403/run_all.py` | prediction digest `9e69f069…ad93e`, catalog digest `b1f46071…5aa02` | 56 |
 | 1 | `docs-plan` | `python3 scripts/validate_docs.py` | exit 0 (this plan) | 2 |
 | 2 | `baseline` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` | 119 tests in 8 suites pass (R03-G24-02's count) | 60 … 120 |
-| 3 | `api-before` | `python3 scripts/check_public_api.py` | "public declarations: 6551; undocumented: 0" | 1 |
+| 3 | `api-before` | `python3 scripts/check_public_api.py` | "public declarations: N; undocumented: 0"; N is the base of every later count (T-001) | 1 |
 | 4 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2403-sf-api-before.txt --update` | 136 (gitignored file) | 1 |
 | 5 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests` | 8 tests in 1 suite; image digest `4b2d0309…` | 20 … 60 |
 | 6 | `documented-api-vc` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` | 0 undocumented | 1 |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming `HexSymmetry*` | 30 … 120 |
-| 8 | `api-lift` | `python3 scripts/check_public_api.py` | "public declarations: 6560; undocumented: 0" (after `--update`, +9 / −0) | 1 |
+| 8 | `api-lift` | `python3 scripts/check_public_api.py` | "public declarations: N + 9; undocumented: 0" (after `--update`, +9 / −0) | 1 |
 | 9 | `host-vc-math` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests` | every math test passes, + 8 in 1 suite | 30 … 90 |
-| 10 | `host-shared` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests\|GeodeLocksmithCoreTests` | both HexCell users pass unchanged | 90 … 180 |
+| 10 | `host-shared` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SnowflakeFoundryCoreTests\|GeodeLocksmithCoreTests'` | both HexCell users pass unchanged | 90 … 180 |
 | 11 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 steps pass | 25 … 60 |
 | 12 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 steps pass (from the clone) | 35 … 90 |
 | 5B | `lift-present` | `git grep --no-index -c -e "public struct HexSymmetry" -- Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` | exit 0, count 1 (Branch B) | < 1 |
-| 7B | `lift-lines` | `python3 scripts/check_public_api.py` | PASS; the nine lines of `hex-symmetry.md` present or the differences noted (Branch B) | 1 |
+| 7B | `lift-lines` | `python3 scripts/check_public_api.py` | PASS: source and baseline agree, no more; the nine lines are compared in writing with `hex-symmetry.md` (Branch B) | 1 |
 | 13 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds with the bootstrap resource | 60 … 240 |
 | 14 | `no-private-symmetry` | `git grep --no-index -L -E -e "(HexCell\|SnowflakeFoundryCell)\(q: [A-Za-z.]+\.r, r: [A-Za-z.]+\.q\)" -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryCompiler.swift` | exit 0 (no private mirror; rule 13) | < 1 |
-| 15 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests` | accepted 198, 243, 144, 75, 31 of 1,000 and every count of research D6 | 60 … 150 |
+| 15 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests` | 13 range cases equal research D9 in every count; accepted 198, 243, 144, 75, 31 of 1,000 in sum | 60 … 150 |
 | 16 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests/writeCurriculum` | `PROBE curriculum-digest b1f46071…`, `curriculum-model-digest equal`; attempts 103, 106, 117, 188, 658 | 40 … 120 |
 | 17 | `recompile-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter SnowflakeFoundryRecompileTests` | nine cases equal byte for byte; every `PROBE recompile` ≤ 10 s serial | 40 … 120 |
 | 17L | `load-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter SnowflakeFoundryCurriculumProbeTests.loadSeconds` | `PROBE load-seconds` ≤ 1.0 (SC-R03G2403-009; read by the lead, not asserted) | 10 … 40 |
@@ -325,20 +327,20 @@ estimates.
 | 22 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumPinSetTests` | passes (no RECORD left) | 20 … 40 |
 | 23 | `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` | all pass, pin set included; every case ≤ 30 s | 90 … 200 |
 | 24 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests.compileSecondsRelease` | `PROBE compile-seconds-release` printed (estimate 2 … 6 s), not asserted | 70 … 300 |
-| 25 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2403-sf-api.txt --update` | 136 + the contract's lines (about 208); 0 undocumented | 1 |
+| 25 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2403-sf-api.txt --update` | 205 (136 + the contract's 69); 0 undocumented | 1 |
 | 26 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` | 0 undocumented | 1 |
 | 27 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a Snowflake Foundry file | 60 … 300 |
 | 28 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` | every round-three curriculum suite passes (R03-G21-03 measured 322.3 s before this gate's suites); split by game if it nears 540 s | 330 … 430 |
-| 29 | `api-baseline` | `python3 scripts/check_public_api.py` | PASS; 6,560 (Branch A) or the installed count (Branch B) | 1 |
-| 30 | `export-head` | `git status --porcelain --untracked-files=all -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/ExperiencesRound03/Package.swift Packages/VisualCore` | exit 0 and an empty log (read by the lead): the export is of a HEAD that holds every gate file, untracked files included | < 1 |
+| 29 | `api-baseline` | `python3 scripts/check_public_api.py` | PASS; N + 9 (Branch A) or N (Branch B), plus lines other gates committed since, each named | 1 |
+| 30 | `export-head` | `git status --porcelain --untracked-files=all -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/ExperiencesRound03/Package.swift Packages/VisualCore` | exit 0 and no line of this gate (read by the lead): the export is of a HEAD that holds every gate file, untracked files included; a line of another gate is named and changes nothing, since the export is of HEAD | < 1 |
 | 31 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03g2403-core-27` | all pass; pinned digest loaded | 120 … 300 |
 | 32 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a filter of ci.yml:296, copied verbatim at run time>` (alone) | < 459 s (noted above 432 s) | 360 … 440 |
 | 33 | `ci-mirror-e` | (fallback) as row 32 with group e's filter of ci.yml at run time plus `\|SnowflakeFoundry` (today `PendulumTimeglass\|SnowflakeFoundry`) | < 459 s | 150 … 300 |
 | 34 | `ci-mirror-a-r2` | (fallback) as row 32 with group a's new filter (without `SnowflakeFoundry`) | < 432 s | 300 … 400 |
-| 35 | `ci-mirror-f` | (fallback of the fallback) as row 32 with `--filter SnowflakeFoundry` | < 459 s | 100 … 200 |
-| 36 | `script-tests-a` | `python3 scripts/test_scripts.py -k __main__.[A-L]*` (`--timeout 900`, alone) | OK | 45 … 70 |
-| 37 | `script-tests-b` | `python3 scripts/test_scripts.py -k __main__.[M-Z]*` (`--timeout 900`, alone) | OK | 20 … 40 |
-| 38 | `script-tests-c` | `python3 scripts/test_scripts.py -k tool_tests_*` (`--timeout 900`, alone) | OK | 320 … 380 |
+| 35 | `ci-mirror-f` | (fallback of the fallback, new group g) as row 32 with `--filter SnowflakeFoundry` | < 459 s | 100 … 200 |
+| 36 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (`--timeout 900`, alone) | OK | 45 … 70 |
+| 37 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (`--timeout 900`, alone) | OK | 20 … 40 |
+| 38 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (`--timeout 900`, alone) | OK | 320 … 380 |
 | 39 | `readme-row` | `git grep --no-index -c -e "R03-G24-03" -- README.md` | exit 0 (the R03-G24 row names this gate) | < 1 |
 | 40 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
 | 41 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
@@ -349,16 +351,18 @@ estimates.
 Notes. Rows 0 … 32, 17L and 36 … 44 are Branch A's 43 unconditional checks; rows 33 … 35 run only on the CI fallback.
 Branch B drops rows 5 … 8 and 10 … 12 and adds 5B and 7B (38 unconditional checks; row 9 stays). The two RECORD runs
 skip the pin-set suite, which fails by design while a pin reads "RECORD", and read the digest through the non-failing
-RECORD helper, so both exit 0. The probe filter names the suite, so `probe` also runs `writeCurriculum`, which returns
-at once without `VC_WRITE_CURRICULUM=1`. `recompile-measure` runs with `--no-parallel`: its `PROBE recompile … seconds`
-are serial, the figure the 10 s rule bounds; the parallel figures are read in `host-core` against 30 s. The Spec Kit
-document checks of later steps (`docs-tasks`, `docs-analyze`, `docs-impl`) follow row 1's argv under their own names.
-`ci-read` finds the run with `gh run list`; `gh run watch` only on a run already `in_progress`.
+RECORD helper, so both exit 0. The probe filter names the suite, so `probe` and `probe-full` also run
+`writeCurriculum`, which returns at once without `VC_WRITE_CURRICULUM=1`, and `loadSeconds`, which returns at once
+under `VC_PROBE_FULL=1` because `load()` throws on the bootstrap. `recompile-measure` runs with `--no-parallel`: its
+`PROBE recompile … seconds` are serial, the figure the 10 s rule bounds; the parallel figures are read in `host-core`
+against 30 s. The Spec Kit document checks of later steps (`docs-tasks`, `docs-analyze`, `docs-impl`) follow row 1's
+argv under their own names. `ci-read` finds the run with `gh run list`; `gh run watch` only on a run already
+`in_progress`.
 
 ## Probe lines (research D9)
 
-- `PROBE band <b> mode ci|full attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… locks
-  <l>=<count>… growths <g> seconds <t>` (full mode adds `model accepted <n> …`).
+- `PROBE band <b> mode ci|full range <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>…
+  locks <l>=<count>… growths <g> seconds <t>` (full mode adds `model accepted <n> …`).
 - `PROBE compile band <b> seconds <t> attempts <a> growths <g> rejections <reason>=<count>…` and `PROBE compile
   seconds <t> entries 100` (write path); `PROBE compile-seconds-release <t>` (`compile-time`; nothing in a
   debug build).
@@ -397,8 +401,8 @@ faux dispersion: the right rule cannot be told from a near miss on screen.
 - **Group a over 459 s.** Sign: `ci-mirror-a` at 459 s or stopped at 540 s. Response: move `SnowflakeFoundry` to group
   e (A9).
 - **A RECORD pin committed.** Sign: `pin-set` fails. Response: pin before `host-core-r3`; `pin-set` runs last.
-- **API count off by another gate's lift.** Sign: `api-lift` ≠ 6560. Response: re-read the count; review the diff to
-  exactly the nine L1 lines.
+- **API count off by another gate's lift.** Sign: `api-lift` ≠ N + 9. Response: re-read N; review the diff to exactly
+  the nine L1 lines.
 - **CI type-check timeouts on test literals.** Sign: `type-check-scan` warns. Response: loops and typed literals.
 
 ## Open points for the lead (with recommendations)

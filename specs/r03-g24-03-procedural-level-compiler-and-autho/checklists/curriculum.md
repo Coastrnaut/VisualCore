@@ -74,7 +74,8 @@ nothing.
   thrown only by the level's initializer. Evidence: command exit (counter against `physicalJudge`).
 - [x] CHK013 Is the counter's comparison sized under the 10 s rule? [Performance, contract compiler.md §Tests] Gap →
   F12: 200 drafts had no split; at up to 0.25 s a draft (research D8) an even share of 40 in band 5 is about 10 s
-  serial. Pass: one case per band, 45 drafts in bands 1 … 4 and 20 in band 5. Evidence: command exit `host-core`.
+  serial. Pass: 45 drafts in each of bands 1 … 4, one case per band, and 20 in band 5 as two cases of ten, about 4 s
+  each with a lattice per `physicalJudge` call (analyze A8). Evidence: command exit `host-core`.
 - [x] CHK014 Is the entry of a single recompiled slot well defined before its band is sorted? [Completeness, contract
   compiler.md §Internal surface] Gap → F10: `compileSlot` returns an indexed entry, but the index depends on the band's
   sort, and authored slots had no function. Pass: filler index, then `placed`; `authoredEntry` for a0 and a1. Evidence:
@@ -181,16 +182,17 @@ nothing.
   contract catalog-resource.md §Decode order] Gap → F7: the spec lacked unreadable bytes (S0) and S13. Pass: S0 … S15 in
   both. Evidence: command exit (tamper test).
 - [x] CHK038 Can each of the 28 tampers be refused as stated, with at least one per step? [Measurability, contract
-  catalog-resource.md §Tampers; SC-R03G2403-007] Gap → F8: S0 had no tamper; whitespace does not survive the JSON tree;
-  a copied level alone fails at S5 and never reaches S14; budget 0 on a one-move level fails at S6, not S12. Pass: the
-  rewritten list reaches every step. Evidence: command exit (28 of 28).
-- [x] CHK039 Is what the decoder does not re-check named with its test? [Coverage, Spec §Stored catalog refusals] Pass:
-  uniqueness, ideas, order, world, tier, variety, attempt, repairs and rejections each have a curriculum, oracle or
-  recompile test. Evidence: command exit `host-core`.
+  catalog-resource.md §Tampers; SC-R03G2403-007] Gap → F8: S0 had no tamper; whitespace does not survive the JSON
+  tree; a copied level alone fails at S5 and never reaches S14; budget 0 on a one-move level fails at S6, not S12.
+  Pass: the rewritten list reaches every step, one test case per tamper (analyze A7). Evidence: command exit (28 of
+  28).
+- [x] CHK039 Is what the decoder does not re-check named with its test? [Coverage, Spec §Stored catalog refusals]
+  Pass: the contract's table names a curriculum, oracle or recompile test for every stored field that S0 … S15 do not
+  check (analyze A6). Evidence: command exit `host-core`.
 - [x] CHK040 Is the load time a measured requirement with a budget, a method and a fallback? [Performance, Spec
   FR-R03G2403-010, SC-R03G2403-009; plan "Ruled by the lead"] Gap → F4: the plan ruled 1.0 s, while the contract said
   "never asserted, an estimate" and no serial run-check read it. Pass: at most 1.0 s, host debug, serial, row
-  `load-measure`; above it S14 moves to the host tests. Evidence: command exit `load-measure`.
+  `load-measure`; above it S14 and tamper 27 move to a host test. Evidence: command exit `load-measure`.
 - [x] CHK041 Does loading fail closed with a typed error? [Completeness, Spec US5 AC3; plan §Architecture] Pass:
   `.resource`, `.schema` or `.digest`, never a partial catalog. Evidence: command exit; simulator xcresult.
 
@@ -223,9 +225,10 @@ nothing.
   8] Gap → F15: the text's exact format was only in the model. Pass: the line format is written out and matches the
   model's `brute_force`. Evidence: command exit `host-vc` (`4b2d0309…`).
 - [x] CHK049 Is the lift game-free, documented and regression-tested, and is the README paragraph true at its commit?
-  [Reuse, Spec clarify Q2; contract hex-symmetry.md §README; CLAUDE.md rules 13, 16] Gap → F15: the paragraph said that
-  two compilers use the lift before either exists. Pass: +9 declarations (6,551 → 6,560), reference regression in two
-  chunks, no claimed user. Evidence: command exit `api-lift`, `documented-api-vc`, `reference-1`, `reference-2-x`.
+  [Reuse, Spec clarify Q2; contract hex-symmetry.md §README; CLAUDE.md rules 13, 16] Gap → F15: the paragraph said
+  that two compilers use the lift before either exists. Pass: +9 declarations on the count N read at T-001 (analyze
+  A4), reference regression in two chunks, no claimed user. Evidence: command exit `api-lift`, `documented-api-vc`,
+  `reference-1`, `reference-2-x`.
 - [x] CHK050 Can the private-copy check catch both cell names? [Measurability, plan §Run-checks row 14] Gap → F13: the
   pattern missed the alias `SnowflakeFoundryCell`. Pass: both names; `-L` exits 1 on a match in the one file. Evidence:
   command exit `no-private-symmetry`.
@@ -235,9 +238,9 @@ nothing.
 - [x] CHK051 Is the iOS 26.5 digest placed at X-R03-G24 everywhere? [Consistency, Spec SC-R03G2403-004; US2; §Exit
   gates; plan O7] Gap → F3: the spec required it in this gate. Pass: host and iOS 27.2 here, 3 of 3 by X-R03-G24.
   Evidence: simulator xcresult `sim-27-x`.
-- [x] CHK052 Can `export-head` detect a gate file that was never committed? [Measurability, plan §Run-checks row 30] Gap
-  → F13: `git diff HEAD` ignores untracked files. Pass: `git status` with untracked files and an empty log. Evidence:
-  command exit `export-head`.
+- [x] CHK052 Can `export-head` detect a gate file that was never committed? [Measurability, plan §Run-checks row 30]
+  Gap → F13: `git diff HEAD` ignores untracked files. Pass: `git status` with untracked files and no line of this gate
+  (analyze A14). Evidence: command exit `export-head`.
 - [x] CHK053 Is the CI budget rule complete for group a's three new curricula? [Completeness, Spec §Canonical overrides;
   plan §CI] Gap → F14: Geode Locksmith's curriculum was not named and the base was 344.1 s instead of the latest 335.4
   s. Pass: measured on the tree with what has landed; noted above 432 s, moved at 459 s, never before a measurement.

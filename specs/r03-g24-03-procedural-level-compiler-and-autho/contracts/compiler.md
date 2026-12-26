@@ -26,14 +26,16 @@ report 0 undocumented.
   extension; `verdict` :66), `CurriculumBandAssembly.assemble` (:53) and `joinBands` (:95),
   `CurriculumBandFiller.fillOne` (:156), `CurriculumIdeas.isTaught` (:24), `CurriculumManifestCheck.validate` (:28),
   `CurriculumText.isSlug` (:18), `catalogDigest` (:72), `levelID` (:95), `CurriculumDocument` (:24),
-  `CurriculumStore.decodeCatalog` (:37), `CanonicalJSON.leastFingerprint` (`CanonicalJSON.swift:51`),
-  `LevelVarietyPlanner.planCurriculum` (`LevelVariety.swift:215`),
+  `CurriculumDocument.decodeCatalog` (`CurriculumStore.swift:37`), `CanonicalJSON.leastFingerprint`
+  (`CanonicalJSON.swift:51`), `LevelVarietyPlanner.planCurriculum` (`LevelVariety.swift:215`),
   `PuzzleValidator.certify` (`PuzzleValidator.swift:26`).
 - VisualCoreMath: `HexCell` (`rotated(by:)` :59), `RingTurns.wrapped(_:count:)`, and `HexSymmetry` (contract
   `hex-symmetry.md`; Branch A installs it, Branch B finds it installed).
 
-## Public declarations (proposed; about 72 new lines, 136 → about 208 by `check_public_api.py --packages
-Packages/ExperiencesRound03/SnowflakeFoundry`; the exact count is fixed at `documented-decls`)
+## Public declarations (proposed)
+
+69 new lines, 136 → 205 by `check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry`: counted at
+analyze on a stub of this contract that compiled against the shared helpers. `documented-decls` reads the final count.
 
 ```swift
 public enum SnowflakeFoundryIdea: String, Sendable, Codable, CaseIterable {
@@ -120,7 +122,7 @@ The prefix `SnowflakeFoundry` on every type keeps the names apart from the other
 `SnowflakeFoundryContrast` is the committed solver type; `public let target: SnowflakeFoundryRule` and similar lines
 that already exist among the 136 are not counted again (the tool keeps a set).
 
-## Standard manifest (`SnowflakeFoundryCurriculumManifest.standard`, agent B; recipes in `+Authored`, agent C)
+## Standard manifest (`SnowflakeFoundryCurriculumManifest.standard`, shapes and recipes, in `+Authored`; agent C)
 
 Shapes exactly as spec §Band shapes (no narrowing; research D6): name, bounds, regular, seeds, ticks, growth, prelocked,
 mostLocked, walk, moves, slack, attempts, ideas:
@@ -152,12 +154,14 @@ of its level; sf-042's note replaced, open point O1):
 ## Manifest checks (in order; the first bad value throws)
 
 Id a slug of 1 … 64 characters (`manifest("id")`); `CurriculumManifestCheck` with 5 bands and 2 recipes per band
-(`manifest("shapes")`, `manifest("authored")`); per shape (`shape(band:reason:)`, reason the field name): name 1 …
-32 characters; bounds within 1 … 6; seeds within 1 … 3; ticks within 1 … 8; growth 0 … 126; prelocked sorted,
-distinct, within 0 … 5, at most 5; mostLocked within prelocked.count … 5; walk within 1 … 12; moves within 1 … 6;
-slack 0 … 10 with moves.upperBound + slack ≤ 40; attempts 1 … 10,000; ideas non-empty. Per recipe
-(`recipe(index:reason:)`): band = index / 2, position = index mod 2, note 1 … 80 characters, search 0 … 9,999. The
-compiler's authored check refuses `recipe(index:reason:)` with the candidate's rejection reason or "idea".
+(`manifest("shapes")`, `manifest("authored")`); per shape (`shape(band:reason:)`, reason the field name): name 1 … 32
+characters; bounds within 1 … 6; seeds within 1 … 3; ticks within 1 … 8; growth 0 … 126; prelocked sorted, distinct,
+within 0 … 5, at most 5; mostLocked within prelocked.count … 5; walk within 1 … 12; moves within 1 … 6; slack 0 … 10;
+attempts 1 … 10,000; ideas non-empty. Per recipe (`recipe(index:reason:)`): band = index / 2, position = index mod 2,
+note 1 … 80 characters, search 0 … 9,999. The compiler's authored check refuses `recipe(index:reason:)` with the
+candidate's rejection reason, or with "idea" when the level does not use the recipe's idea or, at position 0, uses the
+idea of the band's position-1 recipe. Moves end at 6 and slack at 10, so every budget is at most 16 and needs no check
+against the level's 40.
 
 ## Internal surface (module-internal; tests use `@testable import SnowflakeFoundryCore`)
 
@@ -166,77 +170,121 @@ struct SnowflakeFoundryDraft: Sendable, Equatable {        // research D3 steps 
     let bounds: [Int]; let seeds: [HexCell]; let ticks: Int; let hidden: [Int]; let target: [HexCell]
 }
 extension SnowflakeFoundryCompiler {
+    struct Repaired: Sendable, Equatable { let locked: [Int]; let rounds: Int }
+    struct Accepted: Sendable {                      // one accepted level before the band is ordered
+        let level: SnowflakeFoundryLevel             // the "sf-key" level (budget 40, walked start)
+        let slack: Int; let witness: SnowflakeFoundryWitness; let ideas: Set<SnowflakeFoundryIdea>
+        let repairs: Int; let slot: Int; let attempt: Int
+        func placed(slot: Int, attempt: Int) -> Accepted
+    }
     static func draft(_ shape: SnowflakeFoundryBandShape, random: inout SeededRandom)
         -> Result<SnowflakeFoundryDraft, CurriculumRejection>                       // "mould", "bare"
     static func solvingRules(_ draft: SnowflakeFoundryDraft, locked: [Int]) -> [[Int]]   // odometer order
     static func repaired(_ draft: SnowflakeFoundryDraft, shape: SnowflakeFoundryBandShape)
-        -> Result<(locked: [Int], repairs: Int), CurriculumRejection>             // CurriculumRepair; "ambiguous"
+        -> Result<Repaired, CurriculumRejection>                                    // CurriculumRepair; "ambiguous"
     static func walkLevel(_ draft: SnowflakeFoundryDraft, locked: [Int]) -> SnowflakeFoundryLevel?   // "sf-walk"
     static func started(_ draft: SnowflakeFoundryDraft, locked: [Int], shape: SnowflakeFoundryBandShape,
                         random: inout SeededRandom) -> Result<SnowflakeFoundryRule, CurriculumRejection> // "walk"
-    static func finish(_ draft: SnowflakeFoundryDraft, locked: [Int], start: SnowflakeFoundryRule, band: Int,
-                       shape: SnowflakeFoundryBandShape, seen: Set<String>)
-        -> Result<Accepted, CurriculumRejection>   // invalidLevel, outOfBand, acceptance reasons, untaught, duplicate
-    static func candidate(band: Int, shape: SnowflakeFoundryBandShape, random: inout SeededRandom,
+    static func keyLevel(_ draft: SnowflakeFoundryDraft, locked: [Int], start: SnowflakeFoundryRule)
+        -> Result<SnowflakeFoundryLevel, CurriculumRejection>                       // "sf-key"; "invalidLevel"
+    static func finish(_ level: SnowflakeFoundryLevel, target: SnowflakeFoundryRule,
+                       shape: SnowflakeFoundryBandShape, band: Int, seen: Set<String>)
+        -> Result<SnowflakeFoundryWitness, CurriculumRejection>   // outOfBand, acceptance, untaught, duplicate
+    static func candidate(_ shape: SnowflakeFoundryBandShape, band: Int, random: inout SeededRandom,
                           seen: Set<String>) -> Result<CurriculumCandidate<Accepted>, CurriculumRejection>
+    static func introduction(of idea: SnowflakeFoundryIdea) -> Int                  // the band index that introduces it
     static func keyImages(_ level: SnowflakeFoundryLevel) -> [SnowflakeFoundryKeyImage]   // 12, canonical translation
     static func seenKeys(of level: SnowflakeFoundryLevel) -> (key: String, fingerprint: String)
+    @discardableResult
+    static func checkAuthored(_ recipe: SnowflakeFoundryRecipe, index: Int,
+                              manifest: SnowflakeFoundryCurriculumManifest,
+                              seen: inout Set<String>) throws(SnowflakeFoundryCurriculumError) -> Accepted
     static func authoredEntry(_ manifest: SnowflakeFoundryCurriculumManifest, index: Int, seen: Set<String>)
         throws(SnowflakeFoundryCurriculumError) -> SnowflakeFoundryCurriculumEntry      // recipe `index` at its search
+    static func entry(_ manifest: SnowflakeFoundryCurriculumManifest, index: Int, accepted: Accepted,
+                      recipe: SnowflakeFoundryRecipe?) throws(SnowflakeFoundryCurriculumError)
+        -> SnowflakeFoundryCurriculumEntry
+    static func rebuilt(_ level: SnowflakeFoundryLevel, id: String, budget: Int) -> SnowflakeFoundryLevel?
     static func placed(_ entry: SnowflakeFoundryCurriculumEntry, manifest: SnowflakeFoundryCurriculumManifest,
                        index: Int) throws(SnowflakeFoundryCurriculumError) -> SnowflakeFoundryCurriculumEntry
 }
-struct SnowflakeFoundryKeyImage: Encodable { let bounds: [Int]; let seeds: [HexCell]; let ticks: Int
-                                             let target: [HexCell]; let locked: [[Int]] }
+extension SnowflakeFoundryCurriculum {
+    static func resourceBytes() throws(SnowflakeFoundryCurriculumError) -> Data      // the bundled bytes; `resource`
+    static func hasDistinctKeys(_ entries: [SnowflakeFoundryCurriculumEntry]) -> Bool    // step S14
+}
+struct SnowflakeFoundryKeyImage: Encodable, Equatable, Sendable {
+    let bounds: [Int]; let seeds: [HexCell]; let ticks: Int; let target: [HexCell]; let locked: [[Int]]
+}
 ```
 
 `solvingRules` calls `SnowflakeFoundryMould.growthJudgement` with a `SnowflakeFoundryLattice` built once per draft
-(level-free; research D2). `repaired` forwards to `CurriculumRepair.repaired(maxRounds: maxRepairs)`: the probe filters
-the draft's solving rules (counted once with the prelocked dials) by the current locks and answers `.settled` at one
-or `.ambiguous(goal:solutions:)` with domain-index vectors over the free dials; the repair returns nil at
-`mostLocked`, else the locks plus the dial of research D3 step 7. `compileSlot` finalizes its entry at the filler index
-20 · band + slot (id, world, tier and variety of that index), because the final index depends on the sort of the whole
-band; `placed` gives it the index of the stored catalog (as Phase Garden's compiler does). `finish` builds the "sf-key"
-level (id `keyID`, start, locks, target, budget 40) and runs the stages in the model's order. The accepted value carries
-the draft, locks, repairs, start, witness, ideas, key and fingerprint; the candidate's `order` is the move count and its
-`fingerprint` the "sf-key" level's.
+(level-free; research D2). `repaired` forwards to `CurriculumRepair.repaired(maxRounds: maxRepairs)`, which returns
+only the recipe, so the repair closure counts the rounds for `Repaired`: the probe filters the draft's solving rules
+(counted once with the prelocked dials) by the current locks and answers `.settled` at one or
+`.ambiguous(goal:solutions:)` with the values of the dials free after the prelocks, ascending; the repair returns nil
+at `mostLocked`, else the locks plus the dial of research D3 step 7. `compileSlot` finalizes its entry at the filler
+index 20 · band + slot (id, world, tier and variety of that index), because the final index depends on the sort of the
+whole band; `placed` gives it the index of the stored catalog (as Phase Garden's compiler does). `keyLevel` builds the
+"sf-key" level (id `keyID`, start, locks, target, budget 40) and `finish` runs the later stages on it, so `candidate`
+keeps the model's order: draft, repair, walk, `invalidLevel`, `outOfBand`, acceptance, `untaught`, `duplicate`. The
+candidate's value is an `Accepted` with slot and attempt 0, its `order` the move count and its `fingerprint` the
+"sf-key" level's.
+
+How the shared helpers are called (as in Phase Garden's compiler; checked at analyze by the compiled stub):
+
+- `compileBand` passes `CurriculumBandAssembly.assemble` two closures of value type `Accepted`: the check calls
+  `checkAuthored` with the helper's `inout` seen set, and the candidate closure counts the attempts of its slot and
+  stamps an accepted value with `placed(slot:attempt:)`, since the helper returns only values and rejections.
+- `checkAuthored` runs `candidate` at the recipe's search seed, applies the "idea" rule, inserts key and fingerprint
+  into `seen` and returns the value with slot = position and attempt = search. `authoredEntry` calls it on its own copy
+  of `seen` and builds the entry at index 20 · band + position.
+- `compileSlot` uses `CurriculumBandFiller.fillOne`, whose result names the attempt. `joinBands` compares one key per
+  entry: the geometry key is enough, because levels with one "sf-key" fingerprint also share their key.
+- `introduction(of:)` gives lock and freeze 0, twin and thaw 1, facet and crowd 2, long and trio 3, wide and hexad 4.
+  `CurriculumIdeas.isTaught` reads it, not the shapes' `ideas`, which are the band's label; a test holds the two equal
+  for the standard manifest.
+- `decode` calls `hasDistinctKeys`, so the load fallback of `catalog-resource.md` moves one call and no code.
 
 ## Tests (one agent per file; Swift Testing; plain loops and explicit types; no wall-clock assert)
 
 "Band 1 … 5" counts from 1 as the spec does; "band index 0 … 4" and the ranges `ProofRange` and `RecompileRange` count
 from 0 as the code does.
 
-- `SnowflakeFoundryCompilerTests.swift` (agent E): draw order on hand-built `SeededRandom` states (the first drafts
-  of research D3, `PROBE compiler-first-draft`); every draw taken for a one-value range; the counter equals a plain
-  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded non-`bare` drafts (45 each
-  in bands 1 … 4, 20 in band 5, one case per band, so the largest stays under 10 s serial; a draft whose every rule
-  solves has no carrier and is skipped by name, the R03-G21-03 lesson); the repair's choice and tie rule;
-  the walk carrier is valid for every non-`bare` draft; the stage order of `finish` (one case each for
-  `invalidLevel`, `outOfBand`, `ambiguous`, `untaught`, `duplicate`, and through `accept` `unsolvable`, `unverified`;
-  `mould` through a hand-built shape with bounds 1 … 6, since no standard shape reaches it; the other acceptance
-  reasons and their order are tested in VisualCore's `CurriculumAcceptance` suite); the key
-  over the 12 canonical images (every one of fx-small's 156 symmetric and translated copies, built in the test, keeps
-  the key; one changed target cell, tick or locked value changes it); ideas on the fixtures; the three counterexamples
-  of the spec (research D7) including two copies of `sf-061` (`duplicate` in band 4, `untaught` in band 3) and both
-  flagged cases (`unsolvable`, `unverified`).
-- `SnowflakeFoundryCurriculumTests.swift` (agent F): manifest checks (at least 6 invalid manifests or recipes, one
-  per reason class); an unfillable band (attempts 1 on band index 4) makes `compile` throw `exhausted(band: 4, level:
-  82, rejections: ["bare": 1])` (model: that slot's first attempt is `bare`) and no partial catalog; 100 entries, ids,
+- `SnowflakeFoundryCompilerTests.swift` (agent E): draw order on hand-built `SeededRandom` states (the first drafts of
+  research D3, `PROBE compiler-first-draft`); every draw taken for a one-value range; the counter equals a plain
+  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded non-`bare` drafts in six
+  cases (45 each in bands 1 … 4, 20 in band 5 as two cases of ten). The carrier has no lock and start `000000`, which
+  grows nothing and so never solves: no draft is skipped. `physicalJudge` builds a lattice per call, which costs about
+  as much as 9 … 11 ticks of growth (analyze, research D8), so band 5's 14,580 calls take about 8 s serial, 4 s per
+  case; a case above 10 s serial is halved by draft range; the repair's choice and tie rule; the walk carrier is valid
+  for every non-`bare` draft; the stage order (`invalidLevel` through `keyLevel`; `outOfBand`, `ambiguous`, `untaught`
+  and `duplicate` through `finish`; `unsolvable` and `unverified` through `accept`; one case each; `mould` through a
+  hand-built shape with bounds 1 … 6, since no standard shape reaches it; the other acceptance reasons and their order
+  are tested in VisualCore's `CurriculumAcceptance` suite); the key over the 12 canonical images (every one of
+  fx-small's 156 symmetric and translated copies, built in the test, keeps the key; one changed target cell, tick or
+  locked value changes it); ideas on the fixtures; the three counterexamples of the spec (research D7) including two
+  copies of `sf-061` (`duplicate` in band 4, `untaught` in band 3) and both flagged cases (`unsolvable`,
+  `unverified`).
+- `SnowflakeFoundryCurriculumTests.swift` (agent F): manifest checks (at least 6 invalid manifests or recipes, one per
+  reason class); an unfillable band (attempts 1 on band index 4) makes `compile` throw `exhausted(band: 4, level: 82,
+  rejections: ["bare": 1])` (model: that slot's first attempt is `bare`) and no partial catalog; 100 entries, ids,
   bands, authored order, tags and notes ≤ 80; ideas taught; generated moves non-decreasing, medians 1 … 5; the proofs
-  per `ProofRange` (solve, `verifyCertificate` = 1, `verify`); the digest under the RECORD rule; `load()` re-encodes to
-  the stored bytes (the comparison with a fresh compile is the recompile ranges', since a whole compile takes about 33 s
-  serial); the stored rejections total the sum of the generated entries' `attempt` (model: 1,082 = ambiguous 116 + bare
-  751 + invalidLevel 4 + outOfBand 189 + untaught 22), as no recompile range returns them; the 28 tampers of
-  `catalog-resource.md`. `SnowflakeFoundryCurriculumPinSetTests.swift` (agent F): fails while any pin reads "RECORD";
-  runs last.
+  per `ProofRange` (solve, `verifyCertificate` = 1, `verify`); the digest under the RECORD rule; `load()` re-encodes
+  to the stored bytes (the comparison with a fresh compile is the recompile ranges', since a whole compile takes about
+  33 s serial); the stored rejections total the sum of the generated entries' `attempt` (model: 1,082 = ambiguous 116
+  + bare 751 + invalidLevel 4 + outOfBand 189 + untaught 22), as no recompile range returns them; the 28 tampers of
+  `catalog-resource.md`, one parameterized case per tamper. `SnowflakeFoundryCurriculumPinSetTests.swift` (agent F):
+  fails while any pin reads "RECORD"; runs last.
 - `SnowflakeFoundryOracleTests.swift` (agent G): per `ProofRange` (band indices 0 … 3 whole, 4 in four ranges of 5):
   `plainCount` = 1, `breadthFirst` depth = moves, `PuzzleValidator.certify` with depth = moves (one solved state,
   shortest = moves), explored ≤ 729 (the budget of `breadthFirst`); prints `PROBE oracle-seconds` and `PROBE
   oracle-explored-max` beside the model's (687 for band 5).
-- `SnowflakeFoundryCurriculumProbeTests.swift` (agent H): CI-mode and full-mode probe (research D9), the write path
+- `SnowflakeFoundryCurriculumProbeTests.swift` (agent H): CI-mode and full-mode probe (research D9; full mode in the
+  13 attempt ranges of its table, one case per range, each against its own model row), the write path
   `writeCurriculum` (returns at once without `VC_WRITE_CURRICULUM=1`), `compileSecondsRelease` (prints only; its body
   compiles only outside `#if DEBUG`, so a debug host, simulator or CI run never compiles the whole catalog), and
-  `loadSeconds` (one timed `load()`, prints `PROBE load-seconds`, asserts only that it succeeds).
+  `loadSeconds` (one timed `load()`, prints `PROBE load-seconds`, asserts only that it succeeds; it returns at once
+  under `VC_PROBE_FULL=1`, because `probe-full` runs on the `{}` bootstrap, where `load()` throws).
 - `SnowflakeFoundryRecompileTests.swift` (agent I; the range table is the lead's): nine `RecompileRange` cases
   (band indices 0 … 3 one each; 4 {a0, a1, 2 … 7}, {8 … 11}, {12 … 14}, {15 … 17}, {18 … 19}), each recompiling its
   slots through `compileSlot` (authored a0, a1 through `authoredEntry`) with the stored seen set (the authored entries
@@ -245,7 +293,8 @@ from 0 as the code does.
 
 ## Package (`Packages/ExperiencesRound03/Package.swift`, lead)
 
-`SnowflakeFoundryCore` gains `resources: [.process("Resources")]` (the target has none today, `Package.swift:126-129`);
-added in the working tree with a `{}` bootstrap resource before the first build (SwiftPM generates `Bundle.module`
-only for a target with resources), committed with the curriculum. No XcodeGen change: no app target links
-`SnowflakeFoundryCore` before X-R03-G24.
+`SnowflakeFoundryCore` gains `resources: [.copy("Resources/SnowflakeFoundryCurriculum.json")]`, as every other
+round-three curriculum has it (`Package.swift:160`; the target has none today, `Package.swift:126-129`); added in the
+working tree with a `{}` bootstrap resource before the first build (SwiftPM generates `Bundle.module` only for a
+target with resources), committed with the curriculum. No XcodeGen change: no app target links `SnowflakeFoundryCore`
+before X-R03-G24.

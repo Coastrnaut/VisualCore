@@ -25,13 +25,13 @@ Canonical overrides:
   **Owner-only items:** none. No device work before ImplementationLock-100. This gate's simulator run
   uses the iOS 27.2 runtime (`sim-27.2`); the iOS 26.5 run (`sim-26.5`) belongs to X-R03-G24 (CLAUDE.md rule 7).
 - **CI group.** `SnowflakeFoundry` is in group a of `round03-host-tests` (.github/workflows/ci.yml:295-296, moved
-  there by R03-G23-02); group a's latest local mirror took 335.4 s (`R03-G25-02.ci-mirror-a`, exit 0), 96.6 s under the
-  432 s warning line. The new tests join that filter. The curricula of Aurora Geode (R03-G23-03) and Geode Locksmith
-  (R03-G25-03) join the same group in parallel, so `ci-mirror-a` is measured on the tree that holds whichever of them
-  have landed; above 432 s the evidence note records it,
-  and at 459 s or more `SnowflakeFoundry` moves to group e (.github/workflows/ci.yml:332-333, holding only
-  `PendulumTimeglass`) with `ci-mirror-e` and `ci-mirror-a-r2` recorded, or to a new group f alone should group e's
-  mirror then reach 459 s (as R03-G21-03 did for its group).
+  there by R03-G23-02); group a's latest local mirror took 335.4 s (`R03-G25-02.ci-mirror-a`, exit 0), 96.6 s under
+  the 432 s warning line. The new tests join that filter. The curricula of Aurora Geode (R03-G23-03) and Geode
+  Locksmith (R03-G25-03) join the same group in parallel, so `ci-mirror-a` is measured on the tree that holds
+  whichever of them have landed; above 432 s the evidence note records it, and at 459 s or more `SnowflakeFoundry`
+  moves to group e (.github/workflows/ci.yml:332-333, holding only `PendulumTimeglass`) with `ci-mirror-e` and
+  `ci-mirror-a-r2` recorded, or to a new group g alone should group e's mirror then reach 459 s (as R03-G21-03 did for
+  its group; group f holds Color Vaults, .github/workflows/ci.yml:336-337).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which
   it does if the lift L1 is accepted (clarify Q2).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
@@ -132,8 +132,9 @@ specify open point (O1 … O5); rejected alternatives recorded.
   catalog digests and the authored search indices, and replaces this draft's probe numbers; band shapes may only narrow.
   The checklist item on measurable outcomes stays open until then. Rejected: pinning the probe's numbers.
 - Q5 (O5): Which CI host group runs the curriculum suites? → A: group a; `ci-mirror-a` is measured after R03-G23-03's
-  curriculum lands; at 459 s or more `SnowflakeFoundry` moves to group e, and to a new group f alone should group e then
-  reach 459 s. Never moved before a measurement. Rejected: a new group up front.
+  curriculum lands; at 459 s or more `SnowflakeFoundry` moves to group e, and to a new group alone should group e then
+  reach 459 s (group g: f, the letter named at clarify, has held Color Vaults since ca378e829). Never moved before a
+  measurement. Rejected: a new group up front.
 
 ## Product meaning
 
@@ -278,11 +279,12 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2403-010**: The catalog MUST have a digest over "snowflake-foundry" and one line per level (fingerprint,
   move count, target rule line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored
-  as a JSON resource (`SnowflakeFoundryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
-  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check. `load()` over
-  all 100 entries MUST take at most 1.0 s (host, debug build, run alone and serially), because it runs while a player
-  waits; the run-check `load-measure` measures it once at implement and no test asserts it. Above 1.0 s the repeated
-  key and fingerprint check moves from the decoder to the host tests, and the measurement is repeated.
+  as a JSON resource (`SnowflakeFoundryCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
+  recompile byte for byte; the app loads only a resource whose schema, entries and digest check. `load()` over all 100
+  entries MUST take at most 1.0 s (host, debug build, run alone and serially), because it runs while a player waits;
+  the run-check `load-measure` measures it once at implement and no test asserts it. What `load()` checks and what
+  only the host tests check is listed in §Stored catalog refusals. Above 1.0 s the repeated key and fingerprint check
+  moves from the decoder to a host test over all 100 stored entries, and the measurement is repeated.
 - **FR-R03G2403-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 26418 … 26517). Proposal for the variety names, fixed when the
@@ -365,18 +367,22 @@ line, witness edits ([{dial, value}] in order), move count, variety record (pale
 
 ### Stored catalog refusals
 
-The decoder refuses, in order (S0 … S15 of contract `catalog-resource.md`): bytes that are not a catalog document; a
-schema other than 1; a catalog id other than "snowflake-foundry"; an entry count other than 100; a band count other
-than 20 in any band; an index or an id `sf-` + three digits out of order; a level that does not decode (any R03-G24-01
-refusal, a start that already solves and an unknown extra key included); a flagged level; a target that is not a board
-of the level (`isBoard`); a target that does not solve (`physicalJudge`); a witness whose replay does not reach the
-target; a move count that differs from the witness; a budget below the moves; an unknown idea, a wrong contrast, a
-witness `verify` refuses, or an authored flag, tag or note out of place; a repeated key or fingerprint; a digest
-mismatch. At least one tamper per refusal, 28 in all, each refused.
+`load()` checks exactly S0 … S15 of contract `catalog-resource.md` and refuses, in order: bytes that are not a catalog
+document (unreadable or without a schema); a schema other than 1; a missing or mistyped field; a catalog id other than
+"snowflake-foundry"; an entry count other than 100; a band count other than 20 in any band; an index or an id `sf-` +
+three digits out of order; a level that does not decode (any R03-G24-01 refusal, a start that already solves and an
+unknown extra key included); a flagged level; a target that is not a board of the level (`isBoard`); a target that
+does not solve (`physicalJudge`); a witness whose replay does not reach the target; a move count that differs from the
+witness; a budget below the moves; an unknown idea, a wrong contrast, a witness `verify` refuses, or an authored flag,
+tag or note out of place; a repeated key or fingerprint; a digest mismatch. At least one tamper per refusal step, 28
+in all, one test case each, each refused.
 
-Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness (oracle and certificate tests),
-ideas and the authored tags and notes, band move order, world, tier, variety, attempt, repairs and rejections
-(curriculum tests and the byte-for-byte recompile).
+Checked only by the host tests, never at load (shipped bytes are fixed): uniqueness and the shortest length
+(certificate and oracle tests); which ideas a level uses, that none is early, and which tag and note text an authored
+level has; the band's shape, move order and medians, world, tier, palette and variety (curriculum tests); slot,
+attempt, repairs, solution count and work (byte-for-byte recompile); the rejection counts (their total against the
+generated attempts). If the load budget forces the fallback of FR-R03G2403-010, the repeated key or fingerprint joins
+this list and its tamper (number 27) is refused by that host test's check, no longer by the decoder.
 
 ### Impossible states
 
@@ -388,10 +394,11 @@ caught by a test.
 ### Nonfunctional guardrails
 
 - Every host test case MUST finish within 30 s under the parallel runner; cases are sized to at most 10 s serial and
-  split by level ranges. Per level the work is bounded by arithmetic: at most 729 growths for the count, each at most
-  8 ticks × 127 cells × 6 neighbours (about 6,100 neighbour reads), so at most about 4.4 million reads per level, and
-  at most 1,093 solver nodes; the whole compile is estimated at about 33 s
-  serial in a debug build, band 5 about 31 s of it (research D2, D8), so no test case compiles the whole catalog.
+  split by level or attempt ranges (the full probe of 1,000 attempts per band runs as 13 range cases, research D9).
+  Per level the work is bounded by arithmetic: at most 729 growths for the count, each at most 8 ticks × 127 cells × 6
+  neighbours (about 6,100 neighbour reads), so at most about 4.4 million reads per level, and at most 1,093 solver
+  nodes; the whole compile is estimated at about 33 s serial in a debug build, band 5 about 31 s of it (research D2,
+  D8), so no test case compiles the whole catalog.
 - The compile is recompiled byte for byte in host tests: nine cases, one for each of bands 1 … 4 and five slot ranges
   of band 5 (research D8), through `CurriculumBandFiller.fillOne`. A write path that compiles
   the whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout
@@ -432,7 +439,8 @@ caught by a test.
 - **SC-R03G2403-006**: Generated moves never decrease within a band, and band medians rise strictly (1, 2, 3, 4,
   5; model).
 - **SC-R03G2403-007**: At least 6 invalid manifests or recipes, 1 unfillable band, the 3 counterexamples and 28 of 28
-  tampered resources are each refused as stated.
+  tampered resources are each refused as stated: all 28 by the decoder, or, only if the load fallback of
+  FR-R03G2403-010 ran, 27 by the decoder and number 27 (a repeated key) by the host-test check of the stored entries.
 - **SC-R03G2403-008**: R03-G24-01/02 pins and the shared VisualCore declarations stay unchanged (an accepted lift adds
   lines only), and the new tests run on every change within the CI group's time budget.
 - **SC-R03G2403-009**: `load()` of the stored 100 entries takes at most 1.0 s on the host (debug build, serial, one
@@ -511,10 +519,10 @@ a second hexagonal game would copy (rule 13; clarify Q2).
 ## Exit gates
 
 Host: every new test passes and the R03-G24-01/02 tests are unchanged. Simulator: the catalog digest on iOS 27.2 (iOS
-26.5 at X-R03-G24). CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more
-or stopped at 540 s, the move to group e (or f) recorded with its mirrors; the pushed run read with `ci-read` (or
-deferred and stated honestly under the owner's ruling of 2026-12-26). If L1 is accepted: API baseline updated, the
-seven-step reference regression in two chunks, and the adopters' test targets passing unchanged.
+26.5 at X-R03-G24). CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or
+more or stopped at 540 s, the move to group e (or the new group g) recorded with its mirrors; the pushed run read with
+`ci-read` (or deferred and stated honestly under the owner's ruling of 2026-12-26). If L1 is accepted: API baseline
+updated, the seven-step reference regression in two chunks, and the adopters' test targets passing unchanged.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of the plan's run-checks), independent
 replay proof (certificate re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source

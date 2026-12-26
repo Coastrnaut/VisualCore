@@ -15,7 +15,7 @@ stored form is in contract `catalog-resource.md`.
 | Type | Fields | Invariants and checks |
 |---|---|---|
 | `SnowflakeFoundryIdea` | 10 cases: lock, freeze, twin, thaw, facet, crowd, long, trio, wide, hexad | introduced two per band, in this order (band 0 … 4) |
-| `SnowflakeFoundryBandShape` | name, bounds, regular, seeds, ticks, growth, prelocked, mostLocked, walk, moves, slack, attempts, ideas | within R03-G24-01's limits (contract §Manifest checks); moves.upperBound + slack ≤ 40 |
+| `SnowflakeFoundryBandShape` | name, bounds, regular, seeds, ticks, growth, prelocked, mostLocked, walk, moves, slack, attempts, ideas | within R03-G24-01's limits (contract §Manifest checks); moves ≤ 6 and slack ≤ 10, so a budget is at most 16; `ideas` labels what the band introduces |
 | `SnowflakeFoundryRecipe` | band, position, idea, note, search | band = index / 2, position = index mod 2; note 1 … 80 characters; search 0 … 9,999 |
 | `SnowflakeFoundryCurriculumManifest` | id, seed, shapes (5), authored (10) | checked on init; `standard` = "snowflake-foundry", 0x0000_9189_efbd_1b22 |
 | `SnowflakeFoundryCurriculumEntry` | index, band, world, tier, slot, attempt, authored, idea?, note?, level, target, moves, ideas, contrast, repairs, solutionCount, work, palette, variety | level id `sf-NNN`; budget = moves.count + slack; idea and note exactly when authored; world = index / 10 + 1, tier = world |
@@ -28,9 +28,10 @@ stored form is in contract `catalog-resource.md`.
 |---|---|---|
 | `SnowflakeFoundryDraft` | bounds (6), seeds (1 … 3, row-major), ticks, hidden (6 dials), target (row-major) | one attempt |
 | solving rules | `[[Int]]` in odometer order over the free dials (≤ 729) | one attempt |
-| locks | sorted dials (prelocked + repairs; ≤ mostLocked ≤ 5) | one attempt |
+| `Repaired` | locked: sorted dials (prelocked + repairs; ≤ mostLocked ≤ 5); rounds | one attempt |
 | walk carrier | level "sf-walk": dials = hidden, locks, target = seeds, budget 40 | one attempt |
 | key level | level "sf-key": start, locks, target, budget 40 | one attempt; its fingerprint joins the seen set |
+| `Accepted` | "sf-key" level, slack, witness, ideas, repairs, slot, attempt | one band, until its entries are built |
 | `SnowflakeFoundryKeyImage` | bounds, seeds, ticks, target, locked [[dial, value]] | 12 per key (canonical translation) |
 | seen set | keys and "sf-key" fingerprints | one band (filler), then `joinBands` over the catalog |
 
@@ -46,8 +47,9 @@ growth ≤ 9 frames × 127 flags; key images 12 of at most about 2 KB (≤ 0.03 
 draft ─(mould | bare)→ rejected
 draft ─► counted (solving rules with the prelocks) ─► repaired (CurriculumRepair) ─(ambiguous)→ rejected
 repaired ─► walked (PuzzleWalk on "sf-walk") ─(walk)→ rejected
-walked ─► key level "sf-key" ─(invalidLevel | outOfBand)→ rejected
-key level ─► solved and accepted (CurriculumAcceptance) ─(trivial | unsolvable | undecided | uncertified |
+walked ─► key level "sf-key" (`keyLevel`) ─(invalidLevel)→ rejected
+key level ─► pre-check (`finish`) ─(outOfBand)→ rejected
+pre-checked ─► solved and accepted (CurriculumAcceptance) ─(trivial | unsolvable | undecided | uncertified |
             ambiguous | targetFails | outOfBand | overBudget | noContrast | unverified)→ rejected
 accepted ─► ideas (untaught) ─► duplicate check (duplicate) ─► candidate (order = moves, fingerprint = "sf-key")
 candidate ─► band (authored 2 + filler 18, sorted by (moves, fingerprint)) ─► joinBands ─► entries sf-001 … sf-100

@@ -29,7 +29,8 @@ Canonical overrides:
   c at R03-G23-02, :292-295); group a's local mirror took 335.4 s on R03-G25-02's final tree (commit `12823e877`).
   The new tests join that filter. If group a's measured mirror passes 432 s (warning) the evidence note records it;
   at 459 s or more `GeodeLocksmith` moves to group e (holding only `PendulumTimeglass`, ci.yml:332-333), or to a new
-  group f alone should group e's mirror then reach 459 s, recorded with the measurement as R03-G19-04 did. Aurora
+  the next free group (g on 2026-12-26) alone should group e's mirror then reach 459 s, recorded with the measurement as
+  R03-G19-04 did. Aurora
   Geode and Snowflake Foundry share group a and their curricula (R03-G23-03, R03-G24-03) are specified the same day,
   so the plan measures group a on the tree that holds whichever of them is installed first (clarify Q4).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which
@@ -145,7 +146,8 @@ Q2; rejected alternatives recorded.
   model fills every slot within 9 attempts). Rejected: `PuzzleWalk.walk` (not modelled; a walk folds back).
 - Q4 (O4): Which CI host group runs the curriculum suites? → A: `GeodeLocksmith` stays in group a; the 432 s / 459 s
   rule is applied on the tree that holds the first of the three same-day curricula installed (Aurora Geode, Snowflake
-  Foundry, Geode Locksmith), with group e, then a new group f, as the fallback. Never moved before a measurement.
+  Foundry, Geode Locksmith), with group e, then the next free group letter, as the fallback. Never moved before a
+  measurement.
   Rejected: a new group up front.
 - Q5 (O5): Which variety names are used? → A: scope "r03-g25"; palettes amethyst, citrine, agate, quartz, obsidian;
   ranges facetGlow 0.8 … 1.2, shellIridescence 0.85 … 1.15, sparkleRate 0.9 … 1.1 (renderer hints only, outside the
@@ -550,7 +552,8 @@ Host: every new test passes, the R03-G25-01/02 tests are unchanged and the measu
 (SC-R03G2503-009). Simulator: the catalog digest on iOS 27.2 (iOS 26.5 at X-R03-G25). CI: `ci-mirror-a`
 below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or stopped at 540 s, the move to
 group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e`
-reach 459 s, group f with `ci-mirror-f`); the pushed run read with `ci-read` or its read deferred as the owner ruled
+reach 459 s, the next free group with its mirror); the pushed run read with `ci-read` or its read deferred as the owner
+ruled
 on 2026-12-26. If this gate lifts L1: API baseline updated, its tests, and the seven-step reference regression in two
 chunks.
 

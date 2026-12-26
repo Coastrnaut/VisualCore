@@ -29,11 +29,11 @@ fingerprint> <moveCount> <target line>" (for example the model's first line "cff
 notes, tags, attempts, repairs, work and rejections are outside the digest; the byte-for-byte recompile covers all
 but the rejections, whose total must equal the sum of the generated entries' `attempt` (curriculum tests).
 
-## Decode order (`CurriculumStore.decodeCatalog`; the first failure wins)
+## Decode order (`CurriculumDocument.decodeCatalog` in `CurriculumStore.swift:37`; the first failure wins)
 
 | Step | Refusal | Error |
 |---|---|---|
-| S0 | bytes that are not a catalog document (unreadable, a missing or mistyped field, a noncanonical seed) | `resource` |
+| S0 | bytes that are not a catalog document: unreadable or without an integer `schema`; after S1, a missing or mistyped other field or a noncanonical seed | `resource` |
 | S1 | a schema other than 1 | `schema(n)` |
 | S2 | a catalog id other than "snowflake-foundry" | `resource` |
 | S3 | an entry count other than 100 | `resource` |
@@ -50,17 +50,34 @@ but the rejections, whose total must equal the sum of the generated entries' `at
 | S14 | a geometry key or "sf-key" fingerprint shared by two entries (`SnowflakeFoundryCompiler.seenKeys(of:)`) | `resource` |
 | S15 | a stored digest other than the recomputed one | `digest` |
 
-Not re-checked at load (spec §Stored catalog refusals): uniqueness, ideas, band move order, world, tier, variety,
-attempt, repairs, solution count and rejections (the curriculum, oracle and recompile tests prove them). Load cost:
-two JSON parses, 100 level decodes, 100 witness replays, 100 contrast scans and 100 key computations of 12 canonical
-images each (1,200 SHA-256 digests of at most about 2 KB). Requirement: at most 1.0 s (SC-R03G2403-009), measured once,
-serially, as `PROBE load-seconds` of `load-measure`, never asserted; expected 0.3 … 0.5 s (research D8). Above 1.0 s S14
-moves to the host tests.
+The shared decoder reads `schema` first, so a file of another schema gives `schema(n)` even when other fields are
+missing. `idea`, `ideas` and the contrast reason are stored as text, so an unknown idea reaches S13 instead of failing
+at S0.
+
+**What only the host tests check** (spec §Stored catalog refusals). `load()` checks S0 … S15 and nothing else: the
+shipped bytes are fixed, and these are proven before they ship.
+
+| Not checked by `load()` | Proven by |
+|---|---|
+| uniqueness and the shortest length | proof and oracle ranges (`rangeIsUniqueAndProven`, `plainOraclesAndCertifyAgree`) |
+| which ideas a level uses, none early; the authored tags and note texts | authored tests |
+| the band's shape, generated move order, medians, world, tier, palette, variety | catalog tests |
+| slot, attempt, repairs, solution count, work and every other stored entry field | byte-for-byte recompile |
+| the rejection counts | their total against the generated `attempt` values |
+
+**Load cost.** Two JSON parses, 100 level decodes, 100 witness replays, 100 contrast scans and 100 key computations of
+12 canonical images each (1,200 SHA-256 digests of at most about 2 KB). Requirement: at most 1.0 s (SC-R03G2403-009),
+measured once, serially, as `PROBE load-seconds` of `load-measure`, never asserted; expected 0.3 … 0.5 s (research D8).
+
+**Fallback above 1.0 s.** `decode` no longer calls S14; the same function (`hasDistinctKeys`) is then called by a host
+test on all 100 stored entries, and tamper 27 is refused by that test's check instead of by `decode` (27 of 28 by the
+decoder, 28 of 28 in all). The measurement is repeated.
 
 ## Tampers (28, each refused as stated; `SnowflakeFoundryCurriculumTests.tamperedResourcesAreRefused`)
 
 Each tamper is one edit of a copy of the stored JSON tree, re-encoded canonically, with the digest recomputed from the
-edited tree (not for 1 and 28).
+edited tree (not for 1 and 28). The test is parameterized, one case per tamper: 28 decodes in one case would take up
+to about 14 s.
 
 1 the file cut in half (S0); 2 schema 2 → `schema(2)`; 3 id "snowflake-foundri"; 4 99 entries; 5 101 entries; 6 band 0
 with 19 entries (one entry moved to band 1); 7 an entry index swapped; 8 a level id "sf-1"; 9 a level mould bound 7;

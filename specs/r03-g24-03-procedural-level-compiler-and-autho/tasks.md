@@ -82,8 +82,8 @@ stages only this gate's hunk and leaves every other hunk alone.
 | Gate | Touches | Rule |
 |---|---|---|
 | R03-G25-03 | `HexSymmetry` (the same nine declarations), one `resources:` line, group a | 001 decides the branch once. If its lift is in the working tree but not committed, this gate waits with other work and never edits the file |
-| R03-G16-06 | in progress at tasks time: `README.md` has its hunks; Color Vaults holds group f | counts are read at 005; its hunks are never staged here |
-| R03-G21-04 | in progress at tasks time: `Package.swift` has an uncommitted hunk; its lift raised the API baseline to 6,560 | 014 and 058 stage this gate's hunk only |
+| R03-G16-06 | in progress at tasks time: `README.md` has its hunks; Color Vaults holds group f | N is read at 001; its hunks are never staged here |
+| R03-G21-04 | in progress at tasks time: `Package.swift` has an uncommitted hunk; its lift raised the API baseline | 014 and 058 stage this gate's hunk only |
 | R03-G22-03, R03-G23-03 | one `resources:` line each; R03-G23-03 also adds tests to group a | different lines; `ci-mirror-a` measures what has landed |
 | R03-G19-05, R03-G20-04 | group e: Pendulum Timeglass grows, Time-Lock Labyrinth plans to join | group e's filter is read at run time before `ci-mirror-e` |
 
@@ -166,17 +166,16 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   .github/workflows/ci.yml docs/api` and the `pgrep` lines of §Conventions. Branch: `git cat-file -e
   HEAD:Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` fails and the file is absent from the working
   tree: **Branch A**, this gate lifts; it succeeds: **Branch B**, R03-G25-03 has lifted; present but uncommitted: wait
-  for that commit, then B. The rulings on §Points for analyze are applied to `SPEC/` first. Expected: HEAD, the
-  branch, the base commit of the lift under B and every foreign path are written into the tick; at tasks time (HEAD
-  e7816844f) the answer is A. Check: run-check `docs-plan` exit 0. After: none. Refs: contract `hex-symmetry.md`
-  (branch rule), clarify Q2.
+  for that commit, then B. Then `api-before`, once: its count N is written into the tick and is the base of every
+  later count, so no document names an absolute figure. Expected: `api-before` PASS with "public declarations: N;
+  undocumented: 0"; HEAD, the branch, the base commit of the lift under B and every foreign path are written into the
+  tick; at tasks time (HEAD e7816844f) the answer is A. Check: run-checks `docs-plan` and `api-before`. After: none.
+  Refs: SC-R03G2403-008, contract `hex-symmetry.md` (branch rule), clarify Q2.
 - [ ] T-R03G2403-002 (Lead) Freeze the names. In a scratch copy, compile stubs of `contracts/compiler.md` (and of
   `hex-symmetry.md`) with one test file per agent, then write `<scratch>/snowflake-names.md`: the public names as in
-  the contract; the internal surface as in the contract, with the four additions of P2: `struct Accepted` (level,
-  slack, witness, repairs, slot, attempt, `placed(slot:attempt:)`), `finish(…, repairs:, seen:)`,
-  `checkAuthored(_:index:seen:)` with an `inout Set<String>` returning `Accepted` (the form
-  `CurriculumBandAssembly.assemble` needs), and `authoredEntry(_:index:seen:)` as its wrapper; probe vectors of the
-  repair hold the values of the dials free after the pre-locks, ascending. Test names: `ProofRange` (band, slots; 8
+  the contract; the internal surface as in the contract §Internal surface, `Repaired`, `Accepted`, `keyLevel`,
+  `checkAuthored`, `entry`, `rebuilt`, `introduction(of:)`, `resourceBytes()` and `hasDistinctKeys(_:)` included (the
+  contract compiled at analyze, so a stub that fails here is a copy error). Test names: `ProofRange` (band, slots; 8
   cases), `stored`, `modelDigest`, `pinnedDigest` in agent F's file; `RecompileRange` (band, authored, slots; 9 cases)
   in agent I's; the function names quoted below. Each brief carries the contract, the fixture tables and the source
   rules. Expected: the stubs build and every shared helper accepts the closures. Check: `swift build --build-tests`
@@ -190,10 +189,9 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   values quoted in the tick. After: 001. Refs: SC-R03G2403-004, clarify Q4.
 - [ ] T-R03G2403-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 119 tests in 8 suites passed". Check:
   run-check `baseline`. After: 001. Refs: SC-R03G2403-008.
-- [ ] T-R03G2403-005 (Lead) Declaration baselines. Expected: `api-before` PASS with "public declarations: N;
-  undocumented: 0"; N is written into the tick and is the base of every later count (6,560 at tasks time, 6,551 when
-  the plan was written); `documented-decls-before` prints 136 declarations, 0 undocumented. Check: run-checks
-  `api-before` and `documented-decls-before`. After: 001. Refs: FR-R03G2403-012, SC-R03G2403-008.
+- [ ] T-R03G2403-005 (Lead) The game's declaration baseline. Expected: `documented-decls-before` prints 136
+  declarations, 0 undocumented. Check: run-check `documented-decls-before`. After: 001. Refs: FR-R03G2403-012,
+  SC-R03G2403-008.
 
 **Checkpoint**: branch decided, baselines recorded, model equal, names frozen. Agents A … I may start.
 
@@ -215,17 +213,17 @@ only 010, the first half of 011 and 014 do work.
   the header comment. Expected: 006 passes. Check: `host-vc`, `documented-api-vc`. After: 006. Refs: FR-R03G2403-007,
   contract `hex-symmetry.md` §L1.
 - [ ] T-R03G2403-008 (Lead) **Branch A only.** Open the lift window and install both files. `git status --short
-  Packages/VisualCore docs/api` is empty first (else wait for the other gate's commit); no foreign build runs; from
-  here to the lift commit nobody else compiles VisualCoreMath. Expected: "Test run with 8 tests in 1 suite passed" and
-  the image digest `4b2d0309…`; 0 undocumented; no type-check warning naming `HexSymmetry`. Check: run-checks
-  `host-vc`, `documented-api-vc`, `type-check-scan-vc`. After: 007, 005. Refs: FR-R03G2403-007, SC-R03G2403-008.
+  Packages/VisualCore docs/api` is empty first (else wait for the other gate's commit); `api-before-r2` if a foreign
+  commit changed `docs/api` since 001, whose N is then replaced; no foreign build runs; from here to the lift commit
+  nobody else compiles VisualCoreMath. Expected: "Test run with 8 tests in 1 suite passed" and the image digest
+  `4b2d0309…`; 0 undocumented; no type-check warning naming `HexSymmetry`. Check: run-checks `host-vc`,
+  `documented-api-vc`, `type-check-scan-vc`. After: 007, 005. Refs: FR-R03G2403-007, SC-R03G2403-008.
 - [ ] T-R03G2403-009 (Lead) **Branch A only.** API lines and README. `python3 scripts/check_public_api.py --update`,
   then the diff of `docs/api/visualcore-public-api.txt` is reviewed to exactly +9 / −0, the nine lines of contract
   `hex-symmetry.md` §Baseline lines. `Packages/VisualCore/README.md` takes the contract's paragraph "One more
   (R03-G24-03)" between "One more (R03-G21-03)" and "## Round 4 math kernels (R04-F03)" (lines 674 and 679 at tasks
-  time; placed by text). Expected: "public declarations: N + 9; undocumented: 0" (6,569 on the base of tasks time;
-  6,560 here means that the lift's lines are missing). Check: run-check `api-lift`; `git diff --stat`. After: 008.
-  Refs: SC-R03G2403-008, CLAUDE.md rule 13.
+  time; placed by text). Expected: "public declarations: N + 9; undocumented: 0" (N alone means that the lift's lines
+  are missing). Check: run-check `api-lift`; `git diff --stat`. After: 008. Refs: SC-R03G2403-008, CLAUDE.md rule 13.
 - [ ] T-R03G2403-010 (Lead) **Branch B only.** Adopt R03-G25-03's lift. Compare the installed `HexSymmetry` with the
   nine lines of the contract, one by one: a different label or name is adapted in `SnowflakeFoundryCompiler.swift`
   only, and agent D is told at once; a missing operation is computed from `apply(_:)` inside the compiler, never by a
@@ -247,13 +245,13 @@ only 010, the first half of 011 and 014 do work.
   -c -R`) of the working tree taken after 012 outside ~/Documents. Expected: 3 of 3 and 4 of 4 steps pass. Check:
   run-checks `reference-1` and `reference-2-x`; each record is scanned for forbidden paths at once. After: 012. Refs:
   SC-R03G2403-008, CLAUDE.md rule 13.
-- [ ] T-R03G2403-014 (Lead) Prepare the resource in the working tree only: `resources: [.process("Resources")]` in
-  target `SnowflakeFoundryCore` of `PKG/Package.swift` (lines 126 … 129 at plan time; found by name; the `path:` line
-  gains a comma), and `SF/Core/Resources/SnowflakeFoundryCurriculum.json` holding `{}`. SwiftPM generates
-  `Bundle.module` only for a target with resources. The folder is made first, then the line. Neither is committed
-  before 058; the hunk is saved as a one-hunk patch. Expected: a one-target diff; no target, product or dependency
-  added. Check: `git diff -- Packages/ExperiencesRound03/Package.swift`; `build` compiles it. After: 012 (A) or 010
-  (B). Refs: FR-R03G2403-010.
+- [ ] T-R03G2403-014 (Lead) Prepare the resource in the working tree only: `resources:
+  [.copy("Resources/SnowflakeFoundryCurriculum.json")]`, as the other round-three curricula have it, in target
+  `SnowflakeFoundryCore` of `PKG/Package.swift` (lines 126 … 129 at plan time; found by name; the `path:` line gains a
+  comma), and `SF/Core/Resources/SnowflakeFoundryCurriculum.json` holding `{}`. SwiftPM generates `Bundle.module` only
+  for a target with resources. The folder is made first, then the line. Neither is committed before 058; the hunk is
+  saved as a one-hunk patch. Expected: a one-target diff; no target, product or dependency added. Check: `git diff --
+  Packages/ExperiencesRound03/Package.swift`; `build` compiles it. After: 012 (A) or 010 (B). Refs: FR-R03G2403-010.
 
 **Checkpoint**: `HexSymmetry` is on `main`; the package can hold a resource.
 
@@ -274,9 +272,9 @@ the result.
   checks its id, then calls `CurriculumManifestCheck.validate`. Bounds verbatim: id a slug of 1 … 64 characters; name
   1 … 32 characters; bounds within 1 … 6; seeds within 1 … 3; ticks within 1 … 8; growth 0 … 126; prelocked sorted,
   distinct, within 0 … 5, at most 5; mostLocked within prelocked.count … 5; walk within 1 … 12; moves within 1 … 6;
-  slack 0 … 10 with moves.upperBound + slack ≤ 40; attempts 1 … 10,000; ideas non-empty; band = index / 2, position =
-  index mod 2, note 1 … 80 characters, search 0 … 9,999. Expected: 015 and 039 pass once 017 is in. Check: `build`,
-  `documented-api`. After: 002. Refs: FR-R03G2403-001, FR-R03G2403-003, FR-R03G2403-012.
+  slack 0 … 10; attempts 1 … 10,000; ideas non-empty; band = index / 2, position = index mod 2, note 1 … 80
+  characters, search 0 … 9,999. Expected: 015 and 039 pass once 017 is in. Check: `build`, `documented-api`. After:
+  002. Refs: FR-R03G2403-001, FR-R03G2403-003, FR-R03G2403-012.
 - [ ] T-R03G2403-017 [P] [US1] (agent C) `SF/Core/SnowflakeFoundryCurriculum+Authored.swift`: `standard` with id
   "snowflake-foundry", seed `0x0000_9189_efbd_1b22`, the five shapes and the ten recipes in table order, search 7, 0,
   67, 9, 28, 8, 39, 31, 36, 12, notes copied verbatim (the longest has 71 characters). A trap on an invalid manifest
@@ -288,9 +286,10 @@ the result.
   the `mould` fixture; every draw taken for a one-value range; every accepted draft inside its shape with sorted
   seeds; `solvingRules` equal, rule by rule and in odometer order, to a plain enumeration through
   `SnowflakeFoundryMould.physicalJudge` for the first 45 non-`bare` drafts of band indices 0 … 3 and the first 20 of
-  band index 4 (200 in all; one case per band; probe seeds). The carrier there has no lock and start `000000`: that
-  rule grows nothing and the growth floor needs 3 or more cells, so it never solves and no draft is skipped. Prints
-  each case's seconds. Expected: fail against the stubs. Check: `host-core`. After: 002. Refs: FR-R03G2403-004;
+  band index 4 (200 in all, probe seeds; six cases: one per band index 0 … 3, two of ten drafts for 4, about 4 s
+  serial each, since `physicalJudge` builds a lattice per call). The carrier there has no lock and start `000000`:
+  that rule grows nothing and the growth floor needs 3 or more cells, so it never solves and no draft is skipped.
+  Prints each case's seconds. Expected: fail against the stubs. Check: `host-core`. After: 002. Refs: FR-R03G2403-004;
   research D2, D3.
 - [ ] T-R03G2403-019 [US1] (agent D) `SF/Core/SnowflakeFoundryCompiler.swift`, part 1: `SnowflakeFoundryDraft`,
   `draft(_:random:)` in the draw order of research D3 (bounds, facet check without a draw, seed count, seeds by index
@@ -305,40 +304,42 @@ the result.
   dial. Expected: fail against the stubs. Check: `host-core`. After: 018. Refs: FR-R03G2403-004; spec §Counterexamples
   1, 2.
 - [ ] T-R03G2403-021 [US1] (agent D) Part 2: `repaired` through `CurriculumRepair.repaired(maxRounds: maxRepairs)`
-  with a recipe value that carries locks and rounds (the shared loop returns only the recipe), solving rules counted
-  once with the pre-locks and filtered by the current locks; `walkLevel`; `started` through `PuzzleWalk.walk` and
+  returning `Repaired` (the shared loop returns only the locks, so the repair closure counts the rounds); probe
+  vectors hold the values of the dials free after the pre-locks, ascending; solving rules counted once with the
+  pre-locks and filtered by the current locks; `walkLevel`; `started` through `PuzzleWalk.walk` and
   `PuzzleReplay.replayed`. The shared loop picks the competitor itself through `CurriculumDraw.competitor`. Expected:
   020 passes. Check: `host-core`. After: 019, 020. Refs: FR-R03G2403-004, FR-R03G2403-012.
 - [ ] T-R03G2403-022 [US1] (agent E) Failing key and idea tests, same file: `keyImages` gives 12 images; all 156
   symmetric and translated copies of fx-small, built in the test, keep the key; one changed target cell, tick or
   locked value changes it; a changed start value of a free dial, budget or id does not; the three copies of
   counterexample 3a solve with one rule, a new fingerprint and the same key; each of the ten ideas has one level with
-  it and one without. Expected: fail against the stubs. Check: `host-core`. After: 020. Refs: FR-R03G2403-007,
-  FR-R03G2403-008, SC-R03G2403-003.
-- [ ] T-R03G2403-023 [US1] (agent E) Failing stage tests, same file: one case each through `finish` for `invalidLevel`
-  (start = hidden rule), `outOfBand` (counterexample 3b, `012021`), `ambiguous`, `untaught` and `duplicate` (both
-  sf-061 copies, built from its recipe, not from the resource), in the order invalidLevel, outOfBand, acceptance,
-  untaught, duplicate; a level that repeats only the "sf-key" fingerprint is `duplicate`; through `accept`,
-  `unsolvable` (cx-symmetry) and `unverified` (`cxFlag()`). The other acceptance reasons are tested in VisualCore's
-  `CurriculumAcceptance` suite. Expected: fail against the stubs. Check: `host-core`. After: 022. Refs:
-  FR-R03G2403-005, SC-R03G2403-003, SC-R03G2403-007; spec §Counterexamples 3.
+  it and one without; `introduction(of:)` equals the band index whose standard shape lists the idea. Expected: fail
+  against the stubs. Check: `host-core`. After: 020. Refs: FR-R03G2403-007, FR-R03G2403-008, SC-R03G2403-003.
+- [ ] T-R03G2403-023 [US1] (agent E) Failing stage tests, same file: one case each: `invalidLevel` through `keyLevel`
+  (start = hidden rule); through `finish`, on a level and its target, `outOfBand` (counterexample 3b, `012021`),
+  `ambiguous`, `untaught` and `duplicate` (both sf-061 copies, built from its recipe, not from the resource), in the
+  order invalidLevel, outOfBand, acceptance, untaught, duplicate; a level that repeats only the "sf-key" fingerprint
+  is `duplicate`; through `accept`, `unsolvable` (cx-symmetry) and `unverified` (`cxFlag()`). The other acceptance
+  reasons are tested in VisualCore's `CurriculumAcceptance` suite. Expected: fail against the stubs. Check:
+  `host-core`. After: 022. Refs: FR-R03G2403-005, SC-R03G2403-003, SC-R03G2403-007; spec §Counterexamples 3.
 - [ ] T-R03G2403-024 [US1] (agent D) Part 3: `keyImages` over `HexSymmetry.all`, each image at the one translation
   (tq, tr in −6 … 6, every bound within 1 … 6) with the lexicographically least bounds, seeds and target sorted again;
   `geometryKey` through `CanonicalJSON.leastFingerprint`; `seenKeys(of:)`; `ideas(_:witness:)` as spec §Ideas;
-  `accept` through `SnowflakeFoundrySolver.solve` and `CurriculumAcceptance.accept` (largest budget 40, `verify` on
-  the level with budget moves + slack); `finish` in the order of 023 with the Hamming pre-check before the solve.
-  Expected: 022 and 023 pass. Check: `host-core`; `no-private-symmetry`. After: 021, 023, 007 (A) or 010 (B). Refs:
-  FR-R03G2403-005, FR-R03G2403-007, FR-R03G2403-008.
-- [ ] T-R03G2403-025 [US1] (agent D) Part 4: `candidate`, `checkAuthored`, `authoredEntry`, `compile`, `compileBand`,
-  `compileSlot`, `placed` over `CurriculumBandAssembly.assemble`, `joinBands` and `CurriculumBandFiller.fillOne`.
-  Level seed `derive(S, 20 · band + position)`, attempt seed `derive(levelSeed, k)`, authored seed `derive(derive(S,
-  1000 + i), k)`. `checkAuthored` refuses with the candidate's reason or "idea" (idea missing, or at position 0 the
-  band's second idea present) and inserts key and fingerprint into the seen set. `compileSlot` takes slots 2 … 19,
-  else `shape(band:reason: "position")`; its entry has the filler index until `placed`. Variety from
-  `LevelVarietyPlanner.planCurriculum`: scope "r03-g24"; palettes hoarfrost, glacier, aurora-ice, dawn-rime,
-  polar-night; dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace 0.9 … 1.1; world = index / 10 + 1, tier =
-  world. Expected: generated attempts 103, 106, 117, 188, 658 per band. Check: `resource-write` prints them. After:
-  024, 017. Refs: FR-R03G2403-001, FR-R03G2403-002, FR-R03G2403-009, FR-R03G2403-011, FR-R03G2403-012.
+  `introduction(of:)`; `accept` through `SnowflakeFoundrySolver.solve` and `CurriculumAcceptance.accept` (largest
+  budget 40, `verify` on the level with budget moves + slack); `keyLevel`, then `finish` in the order of 023 with the
+  Hamming pre-check before the solve. Expected: 022 and 023 pass. Check: `host-core`; `no-private-symmetry`. After:
+  021, 023, 007 (A) or 010 (B). Refs: FR-R03G2403-005, FR-R03G2403-007, FR-R03G2403-008.
+- [ ] T-R03G2403-025 [US1] (agent D) Part 4: `candidate`, `checkAuthored`, `authoredEntry`, `entry`, `rebuilt`,
+  `compile`, `compileBand`, `compileSlot`, `placed` over `CurriculumBandAssembly.assemble`, `joinBands` and
+  `CurriculumBandFiller.fillOne`. Level seed `derive(S, 20 · band + position)`, attempt seed `derive(levelSeed, k)`,
+  authored seed `derive(derive(S, 1000 + i), k)`. `checkAuthored` refuses with the candidate's reason or "idea" (the
+  recipe's idea missing, or at position 0 the idea of the band's position-1 recipe present) and inserts key and
+  fingerprint into the seen set. `compileSlot` takes slots 2 … 19, else `shape(band:reason: "position")`; its entry
+  has the filler index until `placed`. Variety from `LevelVarietyPlanner.planCurriculum`: scope "r03-g24"; palettes
+  hoarfrost, glacier, aurora-ice, dawn-rime, polar-night; dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace
+  0.9 … 1.1; world = index / 10 + 1, tier = world. Expected: generated attempts 103, 106, 117, 188, 658 per band.
+  Check: `resource-write` prints them. After: 024, 017. Refs: FR-R03G2403-001, FR-R03G2403-002, FR-R03G2403-009,
+  FR-R03G2403-011, FR-R03G2403-012.
 - [ ] T-R03G2403-026 [US1] (agent F) Catalog tests in `SnowflakeFoundryCurriculumTests.swift` on `stored`: 100
   entries, 20 per band, ids `sf-001` … `sf-100`; every level within its band's shape; 1 … 6 free dials and moves at
   most that number; generated moves never decrease; medians 1, 2, 3, 4, 5; budget = moves + slack, at most 8; every
@@ -349,9 +350,10 @@ the result.
 - [ ] T-R03G2403-027 [P] [US1] (agent H) `SF/CoreTests/SnowflakeFoundryCurriculumProbeTests.swift`, probe part, empty
   seen set, probe seeds. CI mode: 100 attempts per band; asserts attempts = accepted + rejections and that every
   reason is named. Full mode under `VC_PROBE_FULL=1`: 1,000 attempts per band in the 13 ranges of the probe table,
-  each range asserted against its row. Prints the `PROBE band` line of plan §Probe lines, with the model's counts
-  beside it in full mode; one test checks that the line has every promised field. Expected: full mode equals the model
-  in every count. Check: `probe-full` and `probe`. After: 002. Refs: FR-R03G2403-004, FR-R03G2403-009.
+  each range asserted against its row. Prints the `PROBE band` line of plan §Probe lines, with the attempt range, and
+  the model's counts beside it in full mode; one test checks that the line has every promised field. Expected: full
+  mode equals the model in every count. Check: `probe-full` and `probe`. After: 002. Refs: FR-R03G2403-004,
+  FR-R03G2403-009.
 - [ ] T-R03G2403-028 [US1] (agent H) `writeCurriculum`, same file: returns at once without `VC_WRITE_CURRICULUM=1`;
   with it compiles the standard manifest, writes the resource and prints `PROBE compile band …`, `PROBE compile
   seconds <t> entries 100`, `PROBE curriculum-digest`, `PROBE curriculum-model-digest equal|differ`, `PROBE
@@ -383,11 +385,11 @@ compile range by range.
   100 equal. Check: `recompile-measure`, `host-core`. After: 002. Refs: US2-AC1, FR-R03G2403-002, FR-R03G2403-010,
   SC-R03G2403-004.
 - [ ] T-R03G2403-032 [US2] (agent B) `SnowflakeFoundryCurriculum.swift`, part 2: `digest` through
-  `CurriculumText.catalogDigest`, `encoded()` through `CurriculumDocument` and `CanonicalJSON.encoder`, `load()`
-  through `CurriculumText.resourceData(bundle: .module, …)`; a missing resource throws `.resource`. The stored entry
-  holds exactly the keys of contract `catalog-resource.md` §Bytes, `level` as a `StoredJSONValue`, `idea` and the
-  contrast reason as text. Expected: the round trip of 029 passes. Check: `host-core`. After: 016. Refs: US2-AC2,
-  FR-R03G2403-010.
+  `CurriculumText.catalogDigest`, `encoded()` through `CurriculumDocument` and `CanonicalJSON.encoder`,
+  `resourceBytes()` through `CurriculumText.resourceData(bundle: .module, …)` and `load()` on it; a missing resource
+  throws `.resource`. The stored entry holds exactly the keys of contract `catalog-resource.md` §Bytes, `level` as a
+  `StoredJSONValue`, `idea` and the contrast reason as text. Expected: the round trip of 029 passes. Check:
+  `host-core`. After: 016. Refs: US2-AC2, FR-R03G2403-010.
 - [ ] T-R03G2403-033 [US2] (agent H) `loadSeconds` and `compileSecondsRelease` in the probe file. `loadSeconds` times
   one `load()`, prints `PROBE load-seconds <t>` and asserts only that it succeeds; under `VC_PROBE_FULL=1` it returns
   at once, because `probe-full` runs on the `{}` bootstrap, where `load()` throws. `compileSecondsRelease` has its
@@ -461,8 +463,8 @@ oracles.
   band in place; index and `sf-NNN` id; level decodes; not flagged; target a board (`isBoard`); target grows the form;
   edits replay to the target; move count; budget not below the moves; idea known, contrast the first breaking edit
   with its judgement, `verify`, authored flag, idea and note in place; keys and fingerprints distinct
-  (`seenKeys(of:)`, one per entry); digest. No solve at load. Expected: 041 passes. Check: `host-core`;
-  `load-measure`. After: 032, 024, 041. Refs: US5-AC3, FR-R03G2403-010, FR-R03G2403-012, SC-R03G2403-009.
+  (`hasDistinctKeys(_:)` over `seenKeys(of:)`, one per entry); digest. No solve at load. Expected: 041 passes. Check:
+  `host-core`; `load-measure`. After: 032, 024, 041. Refs: US5-AC3, FR-R03G2403-010, FR-R03G2403-012, SC-R03G2403-009.
 
 ## Phase 8: Install, measure, resource and pins (lead)
 
@@ -489,11 +491,11 @@ oracles.
   load-seconds` at most 1.0, read by the lead and quoted; exit 0 alone does not prove the budget. Check: run-check
   `load-measure`. After: 047. Refs: FR-R03G2403-010, SC-R03G2403-009.
 - [ ] T-R03G2403-049 [US2] (Lead) Only if 048 prints more than 1.0 s: first `sample` the run and remove waste; if
-  still above, move S14 from `decode` into an internal checker that a host test calls over all 100 stored entries.
-  Tamper 27 is then refused by that checker, the other 27 by `decode`; contract, FR-R03G2403-010 and SC-R03G2403-007
-  say so. Expected: `load-measure-r2` at most 1.0 s and 28 of 28 tampers refused. Otherwise ticked "not needed" with
-  the measured value. Check: run-check `load-measure-r2`, same argv as `load-measure` (a rerun, not a planned row).
-  After: 048. Refs: FR-R03G2403-010, SC-R03G2403-007, SC-R03G2403-009.
+  still above, `decode` no longer calls `hasDistinctKeys(_:)` and a host test calls it over all 100 stored entries.
+  Tamper 27 is then refused by that check, the other 27 by `decode`, as contract `catalog-resource.md` §Fallback,
+  FR-R03G2403-010 and SC-R03G2403-007 already say. Expected: `load-measure-r2` at most 1.0 s and 28 of 28 tampers
+  refused. Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv as
+  `load-measure` (a rerun, not a planned row). After: 048. Refs: FR-R03G2403-010, SC-R03G2403-007, SC-R03G2403-009.
 - [ ] T-R03G2403-050 (Lead) CI-mode probe. Expected: attempts = accepted + rejections in five bands; `writeCurriculum`
   writes nothing, the resource unchanged (`git hash-object` before and after). Check: run-check `probe`. After: 049.
   Refs: FR-R03G2403-009.
@@ -513,8 +515,8 @@ oracles.
 - [ ] T-R03G2403-056 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-seconds-release`
   printed (estimate 2 … 6 s), not asserted. Check: run-check `compile-time`. After: 055. Refs: spec §Nonfunctional
   guardrails.
-- [ ] T-R03G2403-057 (Lead) Static checks and neighbours. Expected: `documented-decls` prints 136 + k and 0
-  undocumented (about 208; k is noted and the contract corrected if it differs); `documented-api` 0 undocumented;
+- [ ] T-R03G2403-057 (Lead) Static checks and neighbours. Expected: `documented-decls` prints 205 (136 + 69) and 0
+  undocumented (another figure is explained and the contract corrected); `documented-api` 0 undocumented;
   `type-check-scan` without a warning naming a Snowflake Foundry file (after a cold stop at 540 s the rerun reuses the
   cache); `round03-curricula` every curriculum suite passes, count quoted (split by game if it nears 540 s);
   `api-baseline` PASS with N + 9 (Branch A) or N (Branch B), plus whatever other gates committed since. Check:
@@ -532,10 +534,10 @@ oracles.
 - [ ] T-R03G2403-059 [US2] (Lead) Make the export from HEAD after 058, outside ~/Documents: `git archive HEAD` (whole
   tree) unpacked into an emptied `<export>`, then `cp -c -R` of `External/projectm-ios/Build/ANGLEFrameworks` to the
   same relative place, never a symlink. The check record stores the relative path, so the folder name is neutral,
-  without a session id. Expected: `export-head` exits 0 with an empty log (a line of another gate is named, and the
-  export still holds HEAD); HEAD and the tree hashes of `Packages/ExperiencesRound03` and `Packages/VisualCore` are
-  noted. Check: run-check `export-head`; `diff -r` of `SF` against the export is empty. After: 058. Refs:
-  SC-R03G2403-004.
+  without a session id. Expected: `export-head` exits 0 and its log has no line of this gate's paths; a line of
+  another gate is named in the tick, and the export still holds HEAD; HEAD and the tree hashes of
+  `Packages/ExperiencesRound03` and `Packages/VisualCore` are noted. Check: run-check `export-head`; `diff -r` of `SF`
+  against the export is empty. After: 058. Refs: SC-R03G2403-004.
 - [ ] T-R03G2403-060 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 055, no
   failure, the pinned digest loaded. If the run times out while preparing tests, `sample` the simulator's xctest
   process before any retry. iOS 26.5 is not run here; its digest is read at X-R03-G24. Check: run-check `sim-27-x`;
@@ -547,8 +549,8 @@ oracles.
   run-check `ci-mirror-a`. After: 060. Refs: SC-R03G2403-008, clarify Q5.
 - [ ] T-R03G2403-062 (Lead) Conditional: only if 061 fires. Move `SnowflakeFoundry` from group a to group e in ci.yml
   with a dated comment, after reading both filters again, in **its own commit**; run `ci-mirror-e` and
-  `ci-mirror-a-r2`. If group e reaches 459 s it keeps its committed filter, `SnowflakeFoundry` gets a new group alone
-  under the next free letter (f is Color Vaults since ca378e829, so g at tasks time), and `ci-mirror-f` runs; the
+  `ci-mirror-a-r2`. If group e reaches 459 s it keeps its committed filter, `SnowflakeFoundry` gets the new group g
+  alone (f is Color Vaults since ca378e829; the letter is read again at commit time), and `ci-mirror-f` runs; the
   check keeps the plan's name. Expected: every group below 459 s and each round-three suite in exactly one group.
   Otherwise ticked "not needed" with the seconds of 061. Check: run-checks `ci-mirror-e`, `ci-mirror-a-r2` and, if
   needed, `ci-mirror-f`. After: 061. Refs: SC-R03G2403-008.
@@ -598,7 +600,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 | 0 | `model` | A, B | T-R03G2403-003 | `python3 -I -B .autonomy/private/lead-scripts/g2403/run_all.py` |
 | 1 | `docs-plan` | A, B | T-R03G2403-001 | `python3 scripts/validate_docs.py` |
 | 2 | `baseline` | A, B | T-R03G2403-004 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` |
-| 3 | `api-before` | A, B | T-R03G2403-005 | `python3 scripts/check_public_api.py` |
+| 3 | `api-before` | A, B | T-R03G2403-001 | `python3 scripts/check_public_api.py` |
 | 4 | `documented-decls-before` | A, B | T-R03G2403-005 | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2403-sf-api-before.txt --update` |
 | 5 | `host-vc` | A | T-R03G2403-008 | `timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests` |
 | 6 | `documented-api-vc` | A | T-R03G2403-008 | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` |
@@ -670,7 +672,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 | SC-R03G2403-005 authored first, no early idea | 037, 055 |
 | SC-R03G2403-006 moves rise, medians | 026, 055 |
 | SC-R03G2403-007 refusals | 023, 039, 040, 041, 049, 055 |
-| SC-R03G2403-008 old pins, API, CI group time | 004, 005, 008, 009, 011, 012, 013, 055, 057, 061, 062, 064, 066 |
+| SC-R03G2403-008 old pins, API, CI group time | 001, 004, 005, 008, 009, 011, 012, 013, 055, 057, 061, 062, 064, 066 |
 | SC-R03G2403-009 `load()` at most 1.0 s | 033, 042, 048, 049 |
 
 | Acceptance scenario | Tasks |
@@ -718,7 +720,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 
 ## Dependencies
 
-- Phase 1 blocks everything; 002 waits for the rulings on P1, P2 and P5.
+- Phase 1 blocks everything; 002 starts from the amended contract.
 - Agent chains: A 006, 007. B 016, 032, 042. C 017. D 019, 021, 024, 025. E 018, 020, 022, 023. F 015, 026, 029, 030,
   034, 037, 039, 040, 041. G 035. H 027, 028, 033. I 031.
 - Agent D works against E's tests, so E starts first; B's decoder follows F's tampers and D's keys. D drafts 024
@@ -741,55 +743,49 @@ I (031); D, the ninth, begins when E hands over 018. Under Branch B there is no 
 5. **Close**: Phases 9 and 10. Commits: lift (012), curriculum (058), evidence (063), docs (065), close (069), and the
    CI move alone if it fires (062).
 
-## Points for analyze (2026-12-26, tasks step)
+## Analyze amendments (2026-12-26)
 
-1. **P1. `probe-full` fails on the bootstrap as planned.** plan.md:317 filters the whole probe suite before
-   `resource-write` (plan.md:318), and contracts/compiler.md:239 puts `loadSeconds`, which asserts that `load()`
-   succeeds, in that suite. On `{}` it throws `resource`. Written here: `loadSeconds` returns at once under
-   `VC_PROBE_FULL=1` (033). The argv stays.
-2. **P2. Two internal signatures do not fit the shared helpers.** contracts/compiler.md:184 gives only
-   `authoredEntry(_:index:seen: Set<String>)` returning an entry, but `CurriculumBandAssembly.assemble`
-   (CurriculumBandAssembly.swift:53) needs a check closure with an `inout` seen set that returns the same value type
-   as the candidate closure. contracts/compiler.md:177 gives `finish` no repair count, though :201 says the accepted
-   value carries it, and `Accepted` is nowhere declared. Also :194 returns locks and repairs, while the shared loop
-   returns only the recipe. Written here: the additions of 002, as in Phase Garden's installed compiler.
-3. **P3. Group f is taken.** plan.md:284 and :338 and spec.md:33 and :135 send Snowflake Foundry to "a new group f";
-   ci.yml:336 has held Color Vaults there since ca378e829. The next letter is g. Written here: the letter is read at
-   commit time and the check keeps the plan's name `ci-mirror-f`; the lead may rename both. R03-G25-03's plan has the
-   same text, and R03-G20-04 plans to join group e.
-4. **P4. The API counts are stale.** The baseline is 6,560 since f622e65c3, not 6,551, and 6,560 is exactly what the
-   plan expects after the lift, so the old figure would pass without it: plan.md:21, :204, :303, :308, :332 and :400;
-   contracts/hex-symmetry.md:28 and :44; quickstart.md:22 and :81. Under Branch A the count becomes 6,569 on today's
-   base. This list says N and N + 9.
-5. **P5. The full probe breaks the test-size rule.** spec.md:390 bounds every host case to 30 s, and spec.md:396
-   exempts only the write path; plan.md:317 runs 1,000 attempts of band 5 in one case, about 47 s serial by the
-   model's cell-ticks (research.md:253 says about 40 s). Written here: 13 ranges with their own model counts.
-6. **P6. The load fallback weakens SC-007.** If S14 leaves the decoder (contracts/catalog-resource.md:57,
-   spec.md:284), the shipped decoder accepts tamper 27, while spec.md:434 asks for 28 of 28. 049 sends that tamper to
-   the host-test checker; the spec would have to say so.
-7. **P7. One tamper test may pass 10 s.** contracts/catalog-resource.md:60 names one function for 28 decodes, each up
-   to a whole load of 0.3 … 0.5 s, so up to about 14 s. Written here: the same function, one case per tamper.
-8. **P8. The counter comparison is dearer than counted, and its skip rule never applies.** contracts/compiler.md:211
-   compares through `physicalJudge`, which builds a lattice on every call (SnowflakeFoundryMould.swift:165), 14,580
-   times for band 5; the growth alone is about 2.2 s per pass, the lattice cost was not measured. :212 skips drafts
-   without a carrier, but an unlocked level that starts at `000000` always exists. 051 splits a case that is too long.
-9. **P9. A manifest check can never fire.** contracts/compiler.md:158 and data-model.md:18 ask for moves.upperBound +
-   slack ≤ 40, while moves end at 6 and slack at 10. The check may stay as a guard, but no test can reach it.
-10. **P10. S0 and S1 are not in the stated order.** contracts/catalog-resource.md:36 lists unreadable documents,
-    missing fields included, before the schema; `CurriculumDocument.decoded` reads the schema first, so a schema-2
-    file with a missing field gives `schema(2)`. No tamper sees it; the table should say so. An `idea` stored as an
-    enum would also fail at S0 instead of S13, so 032 keeps it as text.
-11. **P11. Names in the contract's list.** contracts/compiler.md:29 and plan.md:60 name
-    `CurriculumStore.decodeCatalog`; the declaration is `CurriculumDocument.decodeCatalog` in CurriculumStore.swift.
-    research.md:88 calls the repair step `settle`, the contract `repaired`.
-12. **P12. `.process` or `.copy`.** contracts/compiler.md:248 asks for `.process("Resources")`; every other
-    round-three curriculum uses `.copy("Resources/<Game>Curriculum.json")` (Package.swift:160). Both should put the
-    file at the bundle's root. 014 follows the contract; `.copy` would be uniform.
-13. **P13. Unquoted patterns.** plan.md:339 … :341 show `-k __main__.[A-L]*` without quotes; zsh stops with "no
-    matches found". The map quotes them; the argument is the same.
-14. **P14. `export-head` can fail for another gate.** plan.md:333 demands an empty log over `Package.swift` and
-    `Packages/VisualCore`, where other gates may have open hunks. 059 names such lines, since the export is of HEAD.
-15. **P15. `lift-lines` proves no signature.** plan.md:314 expects the nine lines, but its argv only checks that
-    source and baseline agree. 010 asks for the written comparison.
-16. **P16. A small count.** checklists/requirements.md:19 speaks of 8 success criteria; the spec has 9 since the
-    checklist step.
+Made by `/speckit-analyze` (findings N1 … N22 in its report); no box was ticked by them. A1 … A16 answer the points P1
+… P16 of the tasks step in order; A17 onwards are new.
+
+- A1 (P1, full probe on the bootstrap): `loadSeconds` returns at once under `VC_PROBE_FULL=1`; the argv of
+  `probe-full` is unchanged (033, contract §Tests, plan row 15, research D9).
+- A2 (P2, internal signatures): contract `compiler.md` declares `Repaired`, `Accepted`, `keyLevel`, `checkAuthored`
+  (`inout` seen set), `introduction(of:)`, `entry`, `rebuilt`, `resourceBytes()` and `hasDistinctKeys(_:)`; `finish`
+  takes a level and returns a witness, `candidate` has Phase Garden's parameter order. Compiled with trivial bodies
+  against the shared helpers. `invalidLevel` is tested through `keyLevel` (002, 021, 023, 024, 025).
+- A3 (P3, group letter): the fallback of the fallback is a new group g, since f holds Color Vaults; the check name
+  `ci-mirror-f` stays (062, spec, plan, research D11).
+- A4 (P4, API counts): every document says "N at T-001, + 9". `api-before` moves from 005 to 001; `api-before-r2` if
+  another lift lands before the install.
+- A5 (P5, full probe): 13 range cases with their own model counts (027, 045, research D9, plan row 15, spec
+  §Nonfunctional guardrails).
+- A6 (P6, load and host checks): spec §Stored catalog refusals and contract `catalog-resource.md` list what `load()`
+  checks (S0 … S15) and what only host tests check, by field and test. The fallback and tamper 27 are written into
+  FR-R03G2403-010 and SC-R03G2403-007 (042, 049).
+- A7 (P7, tampers): one parameterized case per tamper (041, contract §Tampers).
+- A8 (P8, counter comparison): measured; a lattice costs about 9 … 11 ticks of growth, so band index 4 takes about 8 s
+  serial and runs as two cases of ten drafts; the skip rule is gone (018, research D8, CHK013).
+- A9 (P9, dead check): "moves.upperBound + slack ≤ 40" is removed; moves ≤ 6 and slack ≤ 10 imply it (016).
+- A10 (P10, S0 and S1): the contract says that `schema` is read first and that ideas and reasons are stored as text
+  (032).
+- A11 (P11, names): `CurriculumDocument.decodeCatalog` (CurriculumStore.swift:37) everywhere; research D3 names
+  `repaired` and `keyLevel`.
+- A12 (P12, resource rule): `.copy("Resources/SnowflakeFoundryCurriculum.json")`, as the other round-three curricula
+  (014).
+- A13 (P13, quotes): the plan quotes the `-k` patterns and the alternation of row 10; the argvs are the same.
+- A14 (P14, `export-head`): no line of this gate; lines of other gates are named (059, plan row 30, CHK052).
+- A15 (P15, `lift-lines`): it proves only that source and baseline agree; the written comparison of the nine lines is
+  the proof (010, plan row 7B, contract `hex-symmetry.md`).
+- A16 (P16): checklists/requirements.md says 9 success criteria.
+- A17 (new, idea bands): `introduction(of:)` decides `untaught`, the shapes' `ideas` are labels; a test holds them
+  equal (022).
+- A18 (new, "idea" refusal): position 0 is refused for the idea of the band's position-1 recipe, as in Phase Garden,
+  not for an undefined "second idea" of the shape (025).
+- A19 (new, declaration count): the contract has 69 new public lines, 136 → 205, not about 72 and 208 (057, plan row
+  25).
+- A20 (new, owner of `standard`): shapes and recipes are both agent C's in `+Authored`; the contract said agent B.
+- A21 (new, `joinBands`): it compares the geometry key only, which is enough, because equal "sf-key" fingerprints
+  imply equal keys (contract §Internal surface).
+- A22 (new, probe line): the `PROBE band` line names its attempt range, since a band now prints several lines (plan
+  §Probe lines, research D9, 027).

@@ -25,8 +25,8 @@ Decided once, at the first implement task, by a read of the tree:
 
 ## Baseline lines (branch A: exactly +9 / −0)
 
-At plan the baseline holds 6,551 declarations in 6,552 lines (HEAD e48b12e56, `check_public_api.py` PASS), so 6,560
-in 6,561 after the lift. Other gates may lift first: re-read the count in the window, and require +9 / −0, not the
+The baseline held 6,551 declarations at plan and 6,560 on 2026-12-26 after R03-G21-04's lift. Other gates may lift
+first: re-read the count in the window, and require +9 / −0, not the
 absolute number.
 
 ```text

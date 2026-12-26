@@ -187,7 +187,8 @@ Foundry and Geode Locksmith are installed.
 - Below 432 s: nothing. 432 … 459 s: a note in the evidence; nothing moves.
 - 459 s or more, or stopped at 540 s: `GeodeLocksmith` moves to group e (ci.yml:332-333, today `PendulumTimeglass`,
   143.3 s) with a dated comment in its own commit, then `ci-mirror-e` and `ci-mirror-a-r2`. If `ci-mirror-e` reaches 459
-  s, `GeodeLocksmith` gets a new group f alone, with `ci-mirror-f`. Read group e's filter first: another gate may have
+  s, `GeodeLocksmith` gets the next free group letter alone (g on 2026-12-26; f is Color Vaults'), with
+  `ci-mirror-<letter>`. Read group e's filter first: another gate may have
   joined it. No test is shortened to fit.
 
 ## Run-checks
@@ -206,7 +207,7 @@ any tick.
 | 5 | `host-lift` (A, B) | `timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests` | all pass |
 | 6 | `documented-api-vc` (A) | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` | PASS |
 | 7 | `type-check-scan-vc` (A) | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in the two new files |
-| 8 | `api-lift` (A) | `python3 scripts/check_public_api.py` | count before + 9 (6,560 if no other lift came first), 0 undocumented |
+| 8 | `api-lift` (A) | `python3 scripts/check_public_api.py` | count at T-001 + 9 (6,560 on 2026-12-26, so 6,569 if no other lift comes first), 0 undocumented |
 | 9 | `host-shared` (A) | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests` | the whole target passes |
 | 10 | `reference-1` (A) | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 3 steps |
 | 11 | `reference-2-x` (A) | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps |

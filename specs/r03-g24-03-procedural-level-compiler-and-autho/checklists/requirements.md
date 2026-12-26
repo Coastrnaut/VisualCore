@@ -16,7 +16,7 @@
 - [x] No [NEEDS CLARIFICATION] markers remain (five open points settled by `/speckit-clarify` on 2026-12-26
   with the recommended options; §Clarifications, clarify session)
 - [x] Requirements are testable and unambiguous (12 FRs, each with an oracle)
-- [x] Success criteria are measurable (8 SCs with counts and pinned digests)
+- [x] Success criteria are measurable (9 SCs with counts and pinned digests)
 - [x] Success criteria are technology-agnostic outcomes (evidence oracles named separately)
 - [x] All acceptance scenarios are defined (5 user stories)
 - [x] Edge cases are identified (bare growth, walk back, fold back, flag, lattice copy, ambiguous repair, alike values)

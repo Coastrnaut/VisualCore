@@ -52,11 +52,11 @@ Packages/ExperiencesRound03/SnowflakeFoundry` outside the repository, a throw-aw
 - **Rationale.** Rule 13 and clarify Q2 of both gates: Geode Locksmith (R03-G25-03) keys by the same twelve images.
   `formImage` keeps the facet arithmetic game-free (a level's bounds follow from its image cells either way; the
   model recomputes them from the cells, the Swift compiler may use either, tested equal).
-- **Scratch compile (2026-12-26).** The contract's source compiled in the scratch copy of `Packages/VisualCore`
-  (Swift 6.4.4, macOS 27.2 host) without a warning; the probe test confirmed the twelve symmetries distinct, every
-  inverse, and the image digest equal to the model's. `check_public_api.py --root <scratch> --update` printed the
-  nine new lines; none exists among the 6,551 baseline declarations of VisualCoreMath (checked line by line), so the
-  baseline grows by exactly +9: 6,551 → 6,560 declarations, the file 6,552 → 6,561 lines.
+- **Scratch compile (2026-12-26).** The contract's source compiled in the scratch copy of `Packages/VisualCore` (Swift
+  6.4.4, macOS 27.2 host) without a warning; the probe test confirmed the twelve symmetries distinct, every inverse,
+  and the image digest equal to the model's. `check_public_api.py --root <scratch> --update` printed the nine new
+  lines; none exists among the baseline's VisualCoreMath lines (checked line by line), so the baseline grows by
+  exactly +9 on N, the count of `api-before` at T-001.
 - **Branches.** Branch A (R03-G24-03 implements first; R03-G25-03 is at plan on 2026-12-26 and expects to adopt,
   so this is the expected branch): this gate installs L1 in its own window before any curriculum file. Branch B
   (R03-G25-03 lands it first): this gate adopts the installed `HexSymmetry`, re-checks its nine lines against this
@@ -85,7 +85,8 @@ Packages/ExperiencesRound03/SnowflakeFoundry` outside the repository, a throw-aw
 
 ## D3 — Draw order, counter, repair, walk (FR-R03G2403-004)
 
-Normative order of one attempt (`SnowflakeFoundryCompiler`, internal `draft` → `settle` → `started` → `finish`):
+Normative order of one attempt (`SnowflakeFoundryCompiler`, internal `draft` → `repaired` → `started` → `keyLevel` →
+`finish`):
 
 1. **Bounds.** A regular band: one `int(lo … hi)`, repeated six times; otherwise six draws, bound 0 … 5.
 2. **Mould check (no draw).** Every facet must touch a mould cell (the level's own `mould` rule), else `mould`.
@@ -241,20 +242,50 @@ moves, not the 5 of the spec's proposal table (band 5 allows 5 … 6).
   before the table is fixed).
 - **Whole compile** (write path, `resource-write`): about 33 s serial debug (estimate); `compile-time` measures it
   once in release (estimate 2 … 6 s), printed, never asserted.
-- **Load** (SC-R03G2403-009, at most 1.0 s). Measured at the checklist step on the model's 100 levels in a scratch copy
-  (host, debug, serial, three runs): 100 level decodes 0.02 s, 100 witness verifications 0.05 s, 100 keys over every
-  valid translation (17,376 images) 1.9 s of hashing plus 0.2 s of image building, 100 keys over the canonical
+- **Load** (SC-R03G2403-009, at most 1.0 s). Measured at the checklist step on the model's 100 levels in a scratch
+  copy (host, debug, serial, three runs): 100 level decodes 0.02 s, 100 witness verifications 0.05 s, 100 keys over
+  every valid translation (17,376 images) 1.9 s of hashing plus 0.2 s of image building, 100 keys over the canonical
   translations (1,200 images) 0.13 s plus 0.09 s. The key of every translation alone breaks the budget; the canonical
   key (D4) leaves the load at an estimated 0.3 … 0.5 s with the two JSON parses. 100 solves took 1.2 s, so the decoder
-  never solves.
+  never solves. Above 1.0 s step S14 moves to a host test (contract `catalog-resource.md` §Fallback).
+
+- **Counter comparison** (analyze). The compiler tests judge every rule twice: by `solvingRules` on one lattice and by
+  `physicalJudge`, which builds its lattice per call. Measured in an export (host, debug, serial, on a busy machine, so
+  only the ratio is used; four runs): 729 lattices of the 127-cell mould took 1.0 … 1.35 s and 729 growths of 8 ticks
+  on it 0.87 … 1.12 s, so one build costs about 9 … 11 ticks of growth. At 390 ns per cell-tick band 5's first 20
+  drafts (14,580 rules, 905,418 cells to build, 5,549,148 cell-ticks) take about 4.3 s for two passes of growth and 3.3
+  … 3.9 s for lattices, about 8 s serial; two cases of ten drafts take about 4 s each. Bands 1 … 4 take at most about
+  4.6 s. A case above 10 s serial is halved by draft range.
 
 ## D9 — The probe
 
-`SnowflakeFoundryCurriculumProbeTests`: CI mode (100 attempts per band, seeds as D6, under 2 s per band by D2's
-rate) and full mode (`VC_PROBE_FULL=1`, 1,000 per band, about 40 s serial for band 5, run alone). Each prints `PROBE
-band <b> mode ci|full attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… locks <l>=<count>…
-growths <g> seconds <t>` and, in full mode, the model's numbers beside them (`model accepted 198 …`); full mode
-must equal the model in every count (D6). CI mode asserts only attempts = accepted + rejections and named reasons.
+`SnowflakeFoundryCurriculumProbeTests`: CI mode (100 attempts per band, seeds as D6, under 2 s per band by D2's rate)
+and full mode (`VC_PROBE_FULL=1`, 1,000 per band, run alone; about 47 s serial for band 5 by its cell-ticks, so the
+bands are split into 13 attempt ranges, one case each, below). Each prints `PROBE band <b> mode ci|full range <x>…<y>
+attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… locks <l>=<count>… growths <g> seconds <t>`
+and, in full mode, the model's numbers beside them (`model accepted 198 …`); full mode must equal the model in every
+count (D6). CI mode asserts only attempts = accepted + rejections and named reasons.
+
+Full mode, attempts counted from 0 (model; seconds are estimates at 390 ns per cell-tick):
+
+| Band | Attempts | Accepted | Rejections | Estimate |
+|---|---|---|---|---|
+| 1 | 0 … 999 | 198 | bare 674, untaught 128 | < 1 s |
+| 2 | 0 … 999 | 243 | ambiguous 37, bare 635, invalidLevel 13, outOfBand 72 | < 1 s |
+| 3 | 0 … 999 | 144 | ambiguous 84, bare 638, invalidLevel 9, outOfBand 125 | about 5 s |
+| 4 | 0 … 499 | 38 | ambiguous 37, bare 308, invalidLevel 2, outOfBand 115 | 4.8 s |
+| 4 | 500 … 999 | 37 | ambiguous 44, bare 290, invalidLevel 3, outOfBand 126 | 5.3 s |
+| 5 | 0 … 124 | 1 | ambiguous 26, bare 69, outOfBand 29 | 6.6 s |
+| 5 | 125 … 249 | 5 | ambiguous 13, bare 86, outOfBand 21 | 5.1 s |
+| 5 | 250 … 374 | 7 | ambiguous 19, bare 70, outOfBand 29 | 6.9 s |
+| 5 | 375 … 499 | 5 | ambiguous 19, bare 74, outOfBand 27 | 6.6 s |
+| 5 | 500 … 624 | 0 | ambiguous 15, bare 77, outOfBand 33 | 5.7 s |
+| 5 | 625 … 749 | 3 | ambiguous 12, bare 84, outOfBand 26 | 5.6 s |
+| 5 | 750 … 874 | 7 | ambiguous 17, bare 81, outOfBand 20 | 5.1 s |
+| 5 | 875 … 999 | 3 | ambiguous 9, bare 83, outOfBand 30 | 5.2 s |
+
+Under `VC_PROBE_FULL=1` `loadSeconds` returns at once: `probe-full` runs before `resource-write`, on the `{}` bootstrap,
+where `load()` throws `resource`.
 
 ## D10 — RECORD helper and pin set
 
@@ -272,10 +303,9 @@ model change (pre-mortem).
 recompile about 33 s, proofs and oracles about 13 s, the CI-mode probe about 3 s, compiler and curriculum tests
 (counterexamples, tampers) about 5 s: about 55 s, roughly 25 … 40 s of wall time under the parallel runner. Aurora
 Geode's curriculum (R03-G23-03) and Geode Locksmith's (R03-G25-03) join the same group; `ci-mirror-a` is measured on
-the tree that holds whichever have landed. Above
-432 s the evidence note records it; at 459 s or more (or stopped at 540 s) `SnowflakeFoundry` moves to group e
-(`ci.yml:332-333`, holding `PendulumTimeglass`) with `ci-mirror-e` and `ci-mirror-a-r2`; group f alone should
-`ci-mirror-e` reach 459 s.
+the tree that holds whichever have landed. Above 432 s the evidence note records it; at 459 s or more (or stopped at
+540 s) `SnowflakeFoundry` moves to group e (`ci.yml:332-333`, holding `PendulumTimeglass`) with `ci-mirror-e` and
+`ci-mirror-a-r2`; a new group g alone (f is Color Vaults) should `ci-mirror-e` reach 459 s.
 
 ## D12 — Variety, world, tier, resource
 
@@ -283,3 +313,16 @@ the tree that holds whichever have landed. Above
 polar-night, ranges dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace 0.9 … 1.1 (the spec's proposal,
 accepted); world = index / 10 + 1, tier = world. Resource size (estimate): the 100 canonical levels take 30,179
 bytes (model; largest 474), so about 55 … 75 KB with witnesses, notes, variety and keys (R03-G21-03: 66,233 bytes).
+
+## Analyze findings (2026-12-26)
+
+- **The contract compiles.** `compiler.md` and `hex-symmetry.md` were compiled with trivial game bodies and the real
+  shared helpers in an export of the packages (debug and release, with `@testable`): `assemble`, `joinBands`, `fillOne`,
+  `repaired`, `accept`, `validate`, `isTaught` and `decodeCatalog` take the declared closures, and a probe test ran
+  them. The contract as written at plan did not fit: `Accepted` was undeclared and the band assembly needs an authored
+  check with an `inout` seen set (amendment A2 in tasks.md).
+- **Counts.** Snowflake Foundry's own declarations grow by 69, 136 → 205. VisualCore's count is written "N at T-001,
+  + 9": the baseline had moved to exactly the figure expected after the lift, so an absolute figure proved nothing.
+- **Costs.** The full probe is split into 13 ranges (D9) and the counter comparison into six cases (D8).
+- **Release tests.** `swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION` builds and runs a `@testable` suite (the
+  export, and R03-G17-04 … R03-G19-04's `compile-time` records), so `compile-time` keeps its argv.

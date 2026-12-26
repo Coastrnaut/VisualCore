@@ -24,10 +24,10 @@ No adopter file exists: no game holds a private mirror or turn table of hexagona
 mirrored `HexCell(q: … .r, r: … .q)` in `Packages/ExperiencesRound03` finds nothing on 2026-12-26). The HexCell users
 (`SnowflakeFoundryCoreTests`, `GeodeLocksmithCoreTests`) are re-run unchanged (`host-shared`).
 
-Run-checks of the window (plan §Run-checks rows 2 … 12): `baseline`, `api-before` (6,551), `documented-decls-before`
-(136), `host-vc`, `documented-api-vc`, `type-check-scan-vc`, `api-lift` (6,560), `host-vc-math`, `host-shared`, then
-the **lift commit** and push after `prepush_scan.py`, then `reference-1` and `reference-2-x` (from `<clone>`), each
-alone in the foreground under 540 s.
+Run-checks of the window (plan §Run-checks rows 2 … 12): `baseline`, `api-before` (N, read at T-001),
+`documented-decls-before` (136), `host-vc`, `documented-api-vc`, `type-check-scan-vc`, `api-lift` (N + 9),
+`host-vc-math`, `host-shared`, then the **lift commit** and push after `prepush_scan.py`, then `reference-1` and
+`reference-2-x` (from `<clone>`), each alone in the foreground under 540 s.
 
 ## Branch B — R03-G25-03 lifted first (this gate adopts)
 
@@ -35,13 +35,14 @@ alone in the foreground under 540 s.
   overrides: the regression runs only if VisualCore changes).
 - `lift-present` (`git grep --no-index -c -e "public struct HexSymmetry" --
   Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift`, exit 0) and `lift-lines` (`python3
-  scripts/check_public_api.py`, PASS): the lead compares the nine baseline lines below with the installed ones. A
-  signature that differs (another name, another argument label, a missing `formImage` or `directionIndex`) is adapted in
-  `SnowflakeFoundryCompiler.swift` only; a missing operation the compiler needs is computed from `apply(_:)` inside the
-  compiler (the bounds of an image follow from its cells, research D4), never by a second lift.
+  scripts/check_public_api.py`, PASS), which proves only that source and baseline agree, whatever the signatures are;
+  so the lead compares the nine baseline lines below with the installed ones, one by one, in writing. A signature that
+  differs (another name, another argument label, a missing `formImage` or `directionIndex`) is adapted in
+  `SnowflakeFoundryCompiler.swift` only; a missing operation the compiler needs is computed from `apply(_:)` inside
+  the compiler (the bounds of an image follow from its cells, research D4), never by a second lift.
 - `host-vc-math` still runs once (the installed lift's tests pass on this tree).
 
-## Baseline lines (exactly +9; 6,551 → 6,560 declarations, the file 6,552 → 6,561 lines)
+## Baseline lines (exactly +9 on the count N read at T-001)
 
 ```text
 VisualCoreMath | struct | public struct HexSymmetry: Sendable, Hashable
@@ -56,8 +57,10 @@ VisualCoreMath | func | public func formImage(a: Int, b: Int) -> (a: Int, b: Int
 ```
 
 None of the nine lines exists among the VisualCoreMath lines of the baseline at 970312632 (checked line by line), so
-none collapses. The tool sorts lines; the order above is the declaration order. Counts are re-read at install
-(another gate's lift may land first; the diff is then reviewed to exactly these nine lines).
+none collapses. The tool sorts lines; the order above is the declaration order. N is the count of `api-before` at
+T-001; another gate's lift may land before the install, so it is read again there (`api-before-r2`) and the diff is
+reviewed to exactly these nine lines. No absolute count is written here: one stood in this contract and equalled the
+later baseline without the lift.
 
 ## §L1 `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (as compiled in the scratch copy)
 
