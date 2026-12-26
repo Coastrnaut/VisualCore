@@ -743,7 +743,7 @@ runtime with `SHA256SUMS`.
 
 ## Phase 11: Polish — counts, scans, CI group d, reference, docs, scripts, CI
 
-- [ ] T-R03G1605-037 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
+- [X] T-R03G1605-037 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
   <T-002's count>; undocumented: 0" (T-002's compiled-copy scan, recorded in contracts/look.md §Guarantees: 390
   = 303 + 87, analyze's scan of the text having planned 391; the scan counts distinct normalised lines, so a
   different figure is traced to an added, removed or colliding line and named in the tick, analyze P8); no
@@ -753,8 +753,8 @@ runtime with `SHA256SUMS`.
   Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1605-cv-api.txt --update`; `--name type-check-scan --
   timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
   -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: plan §Run-checks rows 40, 41;
-  contracts/look.md §Guarantees.
-- [ ] T-R03G1605-038 (lead) CI group d locally, alone (no other `swift`, `xcodebuild` or script-test run, run-check,
+  contracts/look.md §Guarantees. — Verified 2026-12-26: documented-decls exit 0, public declarations: 390; undocumented: 0 (equal to T-002's compiled-copy count 390 = 303 + 87); type-check-scan exit 0, no -warn-long-expression-type-checking warning in a Color Vaults, Polar Waveglass or lamp file (one unrelated Sendable capture warning in ColorVaultsSceneTests.swift:1832 from R03-G16-04, not a type-check warning)
+- [X] T-R03G1605-038 (lead) CI group d locally, alone (no other `swift`, `xcodebuild` or script-test run, run-check,
   tick or ledger write meanwhile; `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` empty first), after
   the scene and experience commits: re-read group d's filter from `ci.yml` at `HEAD` (`:325` at tasks time, 5 games)
   and use it exactly as one argument (a change is named in the tick). Expected: exit 0 within 540 s, about 405 …
@@ -763,7 +763,7 @@ runtime with `SHA256SUMS`.
   push the scene and experience commits after `prepush_scan.py`. Check: `--name ci-mirror-d -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter
   'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'`. Refs: plan §Run-checks row 42, §CI
-  group d timing plan; spec clarify Q10; research D11; SC-R03G1605-009; checklist CHK042.
+  group d timing plan; spec clarify Q10; research D11; SC-R03G1605-009; checklist CHK042. — Verified 2026-12-26: pgrep empty first; group d filter re-read at ci.yml:325, unchanged; ci-mirror-d exit 0 in 442.8 s, in the 432 ... 459 s warning band, recorded in research D11 (nothing moves, T-039 not triggered); Color Vaults scene run 61 tests in 6 suites passed after 61.7 s
 - [ ] T-R03G1605-039 (lead, conditional: only if `ci-mirror-d` passes 459 s) The `ci.yml` window, one writer: it opens
   only after R03-G17-04's T-024 … T-025 and R03-G23-02's T-026 … T-027 (their `ci.yml` moves and mirrors) are ticked
   and no foreign uncommitted `ci.yml` hunk exists; the filters are re-read from `git show HEAD:.github/workflows/ci.yml`

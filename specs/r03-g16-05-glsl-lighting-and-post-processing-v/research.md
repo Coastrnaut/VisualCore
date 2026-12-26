@@ -294,7 +294,12 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
 - Predicted mirror: 405 … 430 s (the new tests plus the incremental build of the changed files). 432 … 459 s is a
   warning recorded here; above 459 s the heaviest group-d game (by `ci-time-<game>` runs) moves to a new group e with
   its own matrix entry and mirror, never to b or c.
-- Measured: at implement (this plan does not build; a CI-timing mirror was running on this machine at plan time).
+- Measured at implement (2026-12-26, `R03-G16-05.ci-mirror-d`, run alone, filter unchanged at `ci.yml:325`):
+  442.8 s, exit 0, inside the 432 … 459 s warning band, so nothing moves (no T-039). Color Vaults' scene run: 61 tests
+  in 6 suites passed after 61.7 s (`ColorVaultsLookProbeTests` 24.4 s, `ColorVaultsLook` 38.0 s, `ColorVaultsScene`
+  53.4 s, `ColorVaultsSceneProbeTests` 61.7 s, cumulative within the parallel run). That is more than the predicted
+  5 … 12 s for the look because the look tests ran beside the R03-G16-04 sweep in one parallel run, so the ranges
+  overlap and none of it is attributable to the look alone; the next group-d feature measures before adding suites.
 
 ## D12 — Fixtures
 
