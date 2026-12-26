@@ -90,7 +90,7 @@ Implement amendments M1–M13) and its predecessors:
   size group c would reach an estimated 395 … 430 s, below the 432 s warning (80 %) but without much room. The rule:
   `ci-mirror-c` is measured on the final tree before the scene suites are pushed; above 432 s the record notes a
   warning; past 459 s (85 %) the group's heaviest game moves (with a dated comment and `-r2` mirrors), never a test
-  shortened. Where the suites run is open point 3.
+  shortened. The suites stay in group c (clarify Q15).
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G18-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a "no copy left" check is `git grep --no-index -L`, one file per check; a "no RECORD
@@ -206,7 +206,7 @@ Facts of the shared code used below:
   - The shells of different sources cross exactly at the nodes: a node is a cell centre on a facet of every source.
   - **Rejected:** shells at whole radii only (counterexample 1); a box between cell centres (counterexample 2); full
     octahedra (radius up to 10.5 cells, they would dwarf a lattice of at most 4 cells a side and the framing); layer
-    contours as tubes (a closed tube cannot follow a clipped diamond without corner frames). Open point 1.
+    contours as tubes (a closed tube cannot follow a clipped diamond without corner frames). Home: clarify Q13.
 - Q4: What detail does each tier use, and does every scene fit? → A:
   - **Detail rows** (bevel segments, sphere segments, tube sides, oscillator samples N, ring segments): tier 0: 3, 6,
     10, 24, 24; tier 1: 2, 5, 8, 18, 18; tier 2: 2, 4, 6, 12, 12; tier 3: 1, 3, 4, 8, 8. Shell facets, the bed and the
@@ -239,10 +239,29 @@ Facts of the shared code used below:
   - Reused unchanged: `Mesh.extrusion` (the facets), `Mesh.sphere`, `Mesh.bevelledBox`, `Mesh.dialMark`, `Mesh.band`,
     `Mesh.tube` (the oscillator), `Mesh.merged`, `MeshCache` (the source and shells parts). Not lifted: the shell
     facets (a Wavefront Weaver rule over its taxicab field; Interference Orchard, R03-G15, uses the same distance but
-    has no scene yet, open point 1); the oscillator ring.
+    has no scene yet; clarify Q13); the oscillator ring.
 - Not applicable here: camera and gesture timing (R03-G18-06), translucency, interference colour, emission and shell
   animation (R03-G18-05), versioned persistence (R03-G18-08), the level catalog (R03-G18-03, stored). D3 resource caps:
   the tier budgets above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-26 (clarify; the lead under the owner's standing delegation)
+
+Each open point of the specify draft was settled with its recommended option; no model value changed (prediction
+digest `6f10fdb8…` stands).
+
+- Q13: Where do the crest shells live, and how are they drawn? → A: as clipped octahedral facets (clarification 3),
+  built inside Wavefront Weaver's scene target. The facet builder is lifted to VisualCoreScenes (rule 13) only when a
+  second game asks for it; Interference Orchard (R03-G15-04) shares the taxicab distance but has no scene spec yet.
+  **Rejected:** layer contours as tubes (corner frames needed on every clipped diamond); crest beads only (no shell
+  reads as a surface); lifting now (one consumer, no second contract to test it against).
+- Q14: Is the interference heightfield geometry in this gate? → A: no. Every cell's intensity is written to the
+  records (the `field` line) and pinned by the records digests; its portrayal is R03-G18-05's interference colour on
+  the shells. **Rejected:** a per-cell column part here (a seventh part kind with its own bound, still and cache key,
+  and a geometric claim R03-G18-05 would restyle).
+- Q15: Which CI host group runs the scene suites? → A: group c, unchanged in `ci.yml`; `ci-mirror-c` is measured on
+  the final tree before the scene suites are pushed, with the 432 s warning and 459 s move rule. **Rejected:** moving
+  to group a now (379.7 s, and it receives the R03-G24-02 and R03-G25-02 solver suites); group d (396.3 s, receiving
+  R03-G16-05's look suites).
 
 ## Product meaning
 
@@ -786,8 +805,8 @@ shader; the shader signature is R03-G18-05's.
   `Packages/VisualCore/README.md` (Photon Orchard has no package manifest under `docs/apps/photon-orchard/`, which
   holds its stills only, so none is refreshed; re-checked at implement).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `WavefrontWeaverScene`, `WavefrontWeaverExperience`,
-  their test targets and library products); `.github/workflows/ci.yml` only if open point 3 or the mirror rule moves a
-  game; `README.md` and `docs/automatedtesting.md`.
+  their test targets and library products); `.github/workflows/ci.yml` only if the mirror rule moves a game
+  (clarify Q15); `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
 
@@ -804,15 +823,4 @@ shader; the shader signature is R03-G18-05's.
 
 ## Open points
 
-1. **Shell representation and its home.** The proposal draws each source's crest shells as clipped octahedral facets
-   (clarification 3) inside Wavefront Weaver. Alternatives: layer contours (the diamonds |Δx| + |Δy| = r − |Δz| in each
-   layer) as tubes, or crest beads on the crest cells only; and whether the facet builder is lifted to VisualCoreScenes
-   now, since Interference Orchard (R03-G15-04, not yet specified) shares the taxicab distance. Recommended: facets,
-   internal until a second game asks for them.
-2. **Interference heightfield geometry.** The hero art names interference heightfields. The proposal records every
-   cell's intensity (the `field` line) and leaves its portrayal to R03-G18-05's interference colour on the shells;
-   the alternative is a geometric field part in this gate (for example per-cell columns of a height set by the
-   intensity), with its own bound and still. Recommended: records only here.
-3. **CI group.** Wavefront Weaver stays in group c (last mirror 350.2 s; estimated 395 … 430 s with the scene suites)
-   with `ci-mirror-c` measured before the push and the 432 s / 459 s rule, or moves now to group a (last mirror
-   379.7 s, `R03-G23-02.ci-mirror-a`) or to group d. Recommended: stay in group c and measure.
+None. The three points of the specify draft were settled by clarify Q13 … Q15 (§Clarifications).

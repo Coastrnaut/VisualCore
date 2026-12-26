@@ -39,9 +39,9 @@
   records are autonomous specify decisions, stated as proposals. Read that way, "no implementation details" and
   "technology-agnostic success criteria" are met in the same sense as R03-G17-04's checklist; a strict reader would
   mark them partial.
-- No [NEEDS CLARIFICATION] marker is in the spec. Three open points are left for clarify (the shell representation
-  and whether its builder is lifted, a geometric interference heightfield in this gate, the CI group), each with a
-  recommended answer.
+- No [NEEDS CLARIFICATION] marker is in the spec. The three open points of the specify draft (the shell
+  representation and whether its builder is lifted, a geometric interference heightfield in this gate, the CI group)
+  were settled by clarify Q13 … Q15 on 2026-12-26 with their recommended answers; re-validated after clarify, 16/16.
 - Validated on 2026-12-26 against the archived prompt: 5 user stories with acceptance scenarios, 12 functional
   requirements (FR-R03G1804-001 … 012), 8 success criteria (SC-R03G1804-001 … 008), input schema, nonfunctional
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (29 states
