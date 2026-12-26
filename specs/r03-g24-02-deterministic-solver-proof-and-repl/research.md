@@ -158,33 +158,43 @@ The model was not extended for this plan; no printed value changed.
 
 ## Decisions
 
+Each decision is recorded as installed in the solver commit `485d89b14` (reconciled 2026-12-26, T-R03G2402-031);
+`Solver` is `Core/SnowflakeFoundrySolver.swift`, `Replay` `Core/SnowflakeFoundryReplay.swift`.
+
 - **S1 No lift (clarify Q14; ADR-style record).** Context: the committed unit-cost overload
   (`CheapestDialSearch.swift:106`) is exactly the search-and-keep step this game needs; R03-G22-02 uses it unchanged.
   Decision: no VisualCore change; the about 20 lines that turn a `CheapestDialOutcome` into the four results stay
   typed per game. Consequences: no API baseline line, no lift test, no lift window, no SwiftPM cache-key change on CI,
   no reference regression. Alternatives: a generic verdict helper in VisualCoreSimulation (rejected: a VisualCore
-  change for a mapping of types, one game per copy of the mapping).
+  change for a mapping of types, one game per copy of the mapping). As installed: the mapping is `searched`
+  (`Solver:141 … 191`); `vc-unchanged` exit 0 with an empty stat and `api` "public declarations: 6516".
 - **S2 Search shape (spec Q1, Q2).** Decision: one variable per free dial (`domainSizes`, 3 values), the start vector
   read from the origin rule at the free dials ascending, `violated` = `SnowflakeFoundryMould.firstViolation(level,
   prefix:)` passed straight through, no memo, no visited set. Work = three-valued growths = nodes ≤ 1 + 3 + … + 3^F ≤
-  1,093.
+  1,093. As installed: `sizes = SnowflakeFoundryMould.domainSizes(level)` (`Solver:148`), `startValues` (`:196`), the
+  closure `{ SnowflakeFoundryMould.firstViolation(level, prefix: prefix) }` (`:152 … 154`); `no-judgement-memo` exit 0.
 - **S3 Board rule (spec Q8).** Decision: `SnowflakeFoundryPuzzle.isBoard(_:)` in a `public` extension inside the new
   solver file: exactly 6 dials, each 0 … 2, every locked dial equal to its stored value. Cost O(6 + locked). The budget
-  is checked before it. Alternative: normalising the rule (silently fixes a locked dial); rejected.
+  is checked before it. Alternative: normalising the rule (silently fixes a locked dial); rejected. As installed:
+  `SnowflakeFoundryPuzzle.isBoard(_:)` at `Solver:236 … 245` in the extension `:230`; the budget guard `:144`, then
+  the board guard `:146`.
 - **S4 Edits from steps (spec Q3).** Decision: step (i, d) becomes `SnowflakeFoundryEdit(dial: freeDials[i], value:
   start[i] + d)`; a step index outside 0 ..< F gives `undecided(work:)` (cannot fire). Edits on different dials
   commute, so ascending dial order is one valid order and the edit count equals the breadth-first distance.
-  fx-small: k2→1, k3→2, k4→0, k6→1.
+  fx-small: k2→1, k3→2, k4→0, k6→1. As installed: `move(_:index:value:)` (`Solver:208`) inside the step loop
+  (`:179 … 185`).
 - **S5 Work, budget and results (spec Q4, Q7, clarify Q13).** Decision: `defaultBudget` 2,000, `maxBudget`
   100,000,000, `certificateLimit` 65,536; results `solved`, `trivial` (bestCost 0), `unsolvable(work:certificate:)`,
   `undecided(work:)`; the target re-judged with `physicalJudge` before return; the contrast and re-judgement are not
-  work. No `stranded` result.
+  work. No `stranded` result. As installed: the constants at `Solver:114`, `:116`, `:118`; the re-judgement at
+  `:172 … 176`; `SnowflakeFoundrySolverResult` (`:95`) has exactly the four cases.
 - **S6 Contrast (spec Q6).** Decision: `PuzzleContrast.first(SnowflakeFoundryPuzzle(level:), from: target)` with the
   physical judgement when not `solved`; at most 12 judgements; on all 19 solvable model levels the first listed move.
+  As installed: `contrast` at `Solver:217 … 226`; `everyContrastEqualsItsRow` passed with 19 contrasts.
 - **S7 Certificate checker (spec Q5).** Decision: domain sizes equal to `domainSizes(level)` first (`.size` before any
   entry), then `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and, for
   solutions, `rule(level, values:)` non-nil with `physicalJudge` `solved`. Never the solver, `judge` or
-  `firstViolation`.
+  `firstViolation`. As installed: `verifyCertificate` at `Replay:96 … 110`, the size refusal at `:99 … 101`.
 - **S8 Replay, RECORD and probe (spec Q11, FR-R03G2402-010; amendment A2).** Decision: `PuzzleReplay.digest` over a
   fresh `SnowflakeFoundryPlay(level:)`; the 22-action list on `r03-g24-locked`; the pin `static let pinnedReplayDigest:
   String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` on every run, passes while
@@ -192,40 +202,49 @@ The model was not extended for this plan; no printed value changed.
   which records an Issue (`SnowflakeFoundryTestFixtures.swift:34`). The non-failing suite
   `SnowflakeFoundrySolverProbeTests` alone prints the eight `PROBE` lines on every run, each once. Context: R03-G22-02
   and R03-G23-02 had the replay helper print `PROBE replay-digest` beside the probe's own line, so a target run printed
-  it twice; FR-R03G2402-010 forbids that.
+  it twice; FR-R03G2402-010 forbids that. As installed: `digest` at `Replay:27 … 31`; the pin holds
+  `b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106` (`SnowflakeFoundryReplayTests.swift:187`), written
+  after `host-core` and `host-core-r2` agreed; the helper `replayDigestIsPinned` (`:786`) prints both `RECORD` lines on
+  every run, compares whenever the pin holds a digest and otherwise asserts the placeholder word (`isPlaceholderWord`,
+  `:299`); every target log holds each of the eight `PROBE` lines once.
 - **S9 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
   the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. `CheapestDialOutcome` is `Sendable`
-  only, not `Equatable` (tuple `steps`), so tests compare it field by field.
+  only, not `Equatable` (tuple `steps`), so tests compare it field by field. As installed: `searched` at `Solver:141`;
+  the solver suite reads it through its helper `searched(_:)` (`SnowflakeFoundrySolverTests.swift:411`).
 - **S10 Witness actions (spec Q10).** Decision: edit i (0-based) → `.set(dial: dialID, value: v, tick: i + 1)`, then
   `.commit(tick: n + 1)`; a nil id gives `[]`. The play then decides `budgetExhausted` (cx-short) and `impossible`
-  (cx-flag).
+  (cx-flag). As installed: `actions(for:in:)` at `Replay:39 … 49` through `action` (`:122`).
 - **S11 Seeded table and data-only levels.** Decision: the 12 `r03-g24-sf-*` levels (seed 2402, 600 draws) and the
   four data-only levels as Swift literals in `SnowflakeFoundrySolverFixtures`; expected rows in a loop-built table (CI
   type-check lesson); plain counts through R03-G24-01's `SnowflakeFoundryPlain` (its own ring, inequalities, `Set`
   growth and judgement; the physical judgement, flag ignored) and the breadth-first distance through the shared
-  `PuzzleShortestPath` (clarify Q14), never a second enumeration in the new Core files.
+  `PuzzleShortestPath` (clarify Q14), never a second enumeration in the new Core files. As installed:
+  `SnowflakeFoundrySolverFixtures` at `SnowflakeFoundrySolverTests.swift:93` (`sf` `:144`, `table` `:247` from the
+  private `tableText` `:250 … 284`, `plainCount` `:206`, `breadthFirst` `:215`).
 - **S12 Group a (one rule for `ci.yml`; clarify Q15).** Decision: no `ci.yml` edit unless `ci-mirror-a` exceeds 459 s
   (85 % of 540 s); then group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a new
   group e (R03-G17-04's rule), with its own hunk and a dated comment naming the seconds. Above 432 s only a warning is
   recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument
   (8 names at `:296`). Estimate: 379.7 s + the rise of the Snowflake Foundry bundle (its new slowest suite about 5 …
   15 s against R03-G24-01's slowest) ≈ 385 … 395 s; expected outcome: no edit. Rejected (clarify Q15): a
-  `ci-mirror-a-before` run.
+  `ci-mirror-a-before` run. As installed: no `ci.yml` edit; `ci-mirror-a` runs after converge (T-029) and had not run
+  at the reconcile, so the estimate is not yet checked.
 - **S13 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only VisualCoreMath, VisualCoreParameters,
   VisualCoreSimulation and their three test targets with the specify commit `2dfe3d8ca` (FR-R03G2402-013), as at
   R03-G22-02 and R03-G23-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's
-  commits stage no VisualCore path.
+  commits stage no VisualCore path. As run: `vc-unchanged` exit 0, empty stat.
 - **S14 Reference chunks conditional (amendment A1).** Decision: `reference-1` and `reference-2` do not run unless a
   VisualCore file changes. Context: rule 13 asks the seven-step reference regression for a VisualCore change; the
   owner's faster-gates ruling (2026-11-14) keeps the reference regression for X gates; R03-G22-02 and R03-G23-02 ran
   both chunks as a round standard without a VisualCore change (about two runs of 10 … 20 minutes each, alone).
   Consequences: two fewer planned run-checks; if any VisualCore file does change, both run, each alone, with run-check
   `--timeout 900`, and the tick names the file. Alternative: keep them as the round standard; rejected by the lead's
-  instruction for this gate.
+  instruction for this gate. As run: no VisualCore file changed, so neither chunk ran.
 - **S15 Absence-check patterns (amendment A3).** Decision: `no-private-search` lists `head += 1`, `prefix.append(0)`,
   `ProductSearch.run` and `CheapestSolution(` (one check, both Core files), `no-judgement-memo` lists
   `BlockJudgementMemo` (solver file). The patterns are basic regular expressions of `git grep`; `(` and `+` are
-  literal there and `.` matches any character, which only widens the ban.
+  literal there and `.` matches any character, which only widens the ban. As run: `no-private-search` exit 0 listing
+  both Core files; `no-judgement-memo` exit 0 listing the solver file.
 
 ## Tuning
 
@@ -243,7 +262,8 @@ Measured at implement (2026-12-26, host debug, the parallel suites of one `swift
   `RECORD replay-digest` and `PROBE replay-digest` `b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106`,
   all four equal and equal to the model's `b014f566…`; the pin was written and `host-core-r3` passed with it
   ("Test run with 119 tests in 8 suites", 71 + 28 + 16 + 4). Action-7 `00b2a043…` and empty-list `3b2e75fd…` as the
-  model; the witness digest `425de14c…` is asserted inside the replay suite.
+  model; the witness digest `425de14c…` is printed by the replay suite (`replay witness-digest`, equal to the model in
+  all five target logs) beside its asserted chain of 4 fingerprints, never asserted itself.
 - New suites, "passed after" in `host-core` / `-r2` / `-r3` (wall time of a parallel run): solver 10.4 / 10.8 /
   10.6 s, replay 6.5 / 7.4 / 5.5 s, probe 6.8 / 6.2 / 5.5 s; every class far below the 30 s line.
 - Probe: `PROBE wide-work 79` and `PROBE worst-work 898` (both as the model) in every log; `fx-small-ms` 22 / 30 /

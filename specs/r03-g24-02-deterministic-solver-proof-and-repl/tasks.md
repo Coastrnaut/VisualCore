@@ -679,7 +679,7 @@ no owner step either.
 
 ## Phase 10: Reconcile
 
-- [ ] T-R03G2402-031 (lead) Reconcile the text with the installed code: contracts/solver.md ("a proposal until
+- [X] T-R03G2402-031 (lead) Reconcile the text with the installed code: contracts/solver.md ("a proposal until
   installed" → as installed in the solver commit; every public and internal declaration, the `SnowflakeFoundryModelRow`
   line format and every fixture, suite and test name as installed, with line numbers; the agent labels as executed;
   the suites' test counts as logged), data-model.md, plan.md (file table and agent labels, "proposed" wording, the
@@ -688,7 +688,7 @@ no owner step either.
   placeholder" or "not yet confirmed" wording (R03-G23-02 R14: the pin's doc comment states the rule); amendments
   recorded in this file under "Reconcile amendments". Expected: exit 0. Check: only after a source change the next
   free `build-rN`, `documented-decls-rN` and `documented-api-rN` (argvs as T-019, T-021) and `host-core-rN` (argv as
-  T-023); the next free `docs-rN` (argv as T-030). Refs: spec §Lessons; FR-R03G2402-013.
+  T-023); the next free `docs-rN` (argv as T-030). Refs: spec §Lessons; FR-R03G2402-013. — Verified 2026-12-26: contract, data model, plan, research and quickstart reconciled with the installed code and logs (amendments R1 ... R6 under Reconcile amendments); the stale pin doc comment rewritten (four lines, no line number moved); build-r2, documented-decls-r2 (136, 0), documented-api-r2, host-core-r5 (119 tests in 8 suites) and docs-r4 exit 0
 
 ## Phase 11: CI read
 
@@ -898,3 +898,19 @@ re-hashed to `a24fe8e1…`; arithmetic: works 1,670 (seeded 360), 628 solutions,
 9), 51 boundaries, 12 contrast-commit levels, 17 verifying witnesses, entries = dead ends + solutions and 3 · entries
 = 2 · work + 1 on all 26 rows; 1 + 8 + 10 + 8 + 1 = 28, 6 + 4 + 2 + 4 = 16 and 4 new tests; every FR and SC maps to at
 least one task; the constitution's II-a asks the reference regression only when a shared seam changes.
+
+## Reconcile amendments (2026-12-26)
+
+- R1 contracts/solver.md "as installed": every declaration, fixture member and the 48 test names with file:line;
+  `init?(line:)`, the private `tableText` and the `ReplayLevels` loaders added; the replay tests call neither
+  `worst()` nor `sf(_:)`; the pin `b014f566…` at `SnowflakeFoundryReplayTests.swift:187`.
+- R2 data-model.md: locations; pin held; 26 table rows and 16 fingerprints compared with the code by script.
+- R3 plan.md: file table and agent labels as executed (B, C, D; D not split); run-check rows with their readings;
+  §Implementation decisions as measured.
+- R4 research.md S1 … S15 as installed or run; §Tuning: the witness digest is printed, not asserted.
+- R5 quickstart.md: readings as run; `ci-mirror-a`, `ci-read`, `pin-set`, `catalog` marked not run yet.
+- R6 source: the `pinnedReplayDigest` doc comment described the time before the pin and said the helper prints only
+  while the pin holds the placeholder; rewritten to the rule as it now stands (prints on every run, compares with the
+  pin); first as three lines (`build-r1`, `documented-decls-r1`, `documented-api-r1`, `host-core-r4`, exit 0), then
+  kept at four lines so every cited line number stays (`build-r2`, `documented-decls-r2` 136 / 0,
+  `documented-api-r2`, `host-core-r5` 119 tests in 8 suites, exit 0; the pin stays at `:187`).

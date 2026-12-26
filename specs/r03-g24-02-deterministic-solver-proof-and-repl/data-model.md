@@ -1,24 +1,28 @@
 # Data model: R03-G24-02 — Snowflake Foundry solver, proof and replay
 
-Every entity below is a proposal until installed; contracts/solver.md lists the declarations. No VisualCore entity is
-added or changed. Values are the g2402 model's (spec §Model predictions; prediction digest `a24fe8e1…`), each one
-reproduced by the plan-time scratch compile (research §1).
+As installed (reconciled 2026-12-26, T-R03G2402-031): every entity below is declared in the solver commit `485d89b14`
+at the file and line given (`Solver` = `Core/SnowflakeFoundrySolver.swift`, `Replay` =
+`Core/SnowflakeFoundryReplay.swift`, `SolverTests` and `ReplayTests` the two test files in `CoreTests`);
+contracts/solver.md lists every declaration. No VisualCore entity is added or changed (`vc-unchanged` exit 0, empty
+stat). Values are the g2402 model's (spec §Model predictions; prediction digest `a24fe8e1…`), each one reproduced by
+the plan-time scratch compile (research §1) and asserted by the installed suites, which passed in `host-core`,
+`host-core-r2`, `host-core-r3`, `core-27` and `core-26` ("119 tests in 8 suites" in each).
 
 ## SnowflakeFoundryCore
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `SnowflakeFoundrySolverError` | `budget(Int)`, `start(String)` | `ReasonCodedError`, reason code `r3-g24.solver`; budget (1 … 100,000,000) before the board; `start` carries `"board"` |
-| `SnowflakeFoundryContrast` | `move: SnowflakeFoundryEdit`, `reason: SnowflakeFoundryJudgement` | the first move of `SnowflakeFoundryPuzzle.moves(in: target)` whose rule does not solve; `reason` = `physicalJudge` (`missing` or `excess`), never `solved` or `impossible`; on the 19 solvable model levels the first listed move |
-| `SnowflakeFoundryWitness` | `target: SnowflakeFoundryRule`, `moves: [SnowflakeFoundryEdit]`, `changedEntries: Int`, `solutionCount: Int`, `work: Int`, `contrast: SnowflakeFoundryContrast?`, `certificate: ProductRefutation?`, `contradictsFlag: Bool` | public memberwise init (tests build tampered copies); `moveCount = moves.count` (= `changedEntries`, 0 … 6); `isUnique = solutionCount == 1` (1 … 729); `target` a board with `physicalJudge` `solved`; `moves` in ascending dial order, one per changed free dial, no locked dial; `work` 1 … 1,093 for a valid level; `certificate` never nil for a valid level (at most 729 entries); `contradictsFlag = level.certifiedImpossible` |
-| `SnowflakeFoundrySolverResult` | `solved(SnowflakeFoundryWitness)`, `trivial(SnowflakeFoundryWitness)`, `unsolvable(work:certificate:)`, `undecided(work:)` | `trivial` exactly when the kept cost is 0 (never from a level's own start); no `stranded` case |
-| Search entry vector | `[Int]`, length F (free dials, 1 … 6), each 0 … 2 | variable i ↔ dial `freeDials[i]`, ascending; locked dials are not variables |
-| Board | `SnowflakeFoundryRule` | `isBoard`: exactly 6 dials, each 0 … 2, every locked dial at its stored value (a locked index outside the level gives false, never a trap); 3^F boards (729 for fx-small, 81 for locked, 243 for cx-pinned, 9 for sf-12) |
-| Certificate | `ProductRefutation` (`domainSizes`, entries `deadEnd(prefix:constraint:)` / `solution(_:)`) | `domainSizes == domainSizes(level)` (3 per free dial); constraint 0 (a target cell surely empty) or 1 (a cell outside the target surely ice) on any prefix; entries = dead ends + solutions; checked from the level alone |
-| Node bound (arithmetic, tests) | F free dials | work = 1 + 3 · L (L the live proper prefixes) ≤ 1 + Σ_(k = 1 … F) 3^k (the whole tree) ≤ 1,093; largest found 898 (`r03-g24-worst`) |
-| Replay digest | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; model `b014f566…` for the 22-action list on `r03-g24-locked`, pinned (`pinnedReplayDigest`) after `host-core` and `host-core-r2` print it identically; action 7 set to k3→2 `00b2a043…`; empty list `3b2e75fd…`; locked's witness (3 actions) `425de14c…` |
-| R03-F07 parts | `(solution: [SnowflakeFoundryEdit], shortest: Int, explored: Int)` | (moves, move count, work) |
-| Search shape (internal) | `sizes: [Int]` from `searched` | equal to `domainSizes(level)`: F entries of 3, 1 … 6 entries |
+| `SnowflakeFoundrySolverError` (`Solver:21`) | `budget(Int)`, `start(String)` | `ReasonCodedError`, reason code `r3-g24.solver`; budget (1 … 100,000,000) before the board; `start` carries `"board"` |
+| `SnowflakeFoundryContrast` (`Solver:34`) | `move: SnowflakeFoundryEdit`, `reason: SnowflakeFoundryJudgement` | the first move of `SnowflakeFoundryPuzzle.moves(in: target)` whose rule does not solve; `reason` = `physicalJudge` (`missing` or `excess`), never `solved` or `impossible`; on the 19 solvable model levels the first listed move |
+| `SnowflakeFoundryWitness` (`Solver:53`) | `target: SnowflakeFoundryRule`, `moves: [SnowflakeFoundryEdit]`, `changedEntries: Int`, `solutionCount: Int`, `work: Int`, `contrast: SnowflakeFoundryContrast?`, `certificate: ProductRefutation?`, `contradictsFlag: Bool` | public init of all eight fields (`Solver:72`; tests build tampered copies); `moveCount = moves.count` (= `changedEntries`, 0 … 6); `isUnique = solutionCount == 1` (1 … 729); `target` a board with `physicalJudge` `solved`; `moves` in ascending dial order, one per changed free dial, no locked dial; `work` 1 … 1,093 for a valid level; `certificate` never nil for a valid level (at most 729 entries); `contradictsFlag = level.certifiedImpossible` |
+| `SnowflakeFoundrySolverResult` (`Solver:95`) | `solved(SnowflakeFoundryWitness)`, `trivial(SnowflakeFoundryWitness)`, `unsolvable(work:certificate:)`, `undecided(work:)` | `trivial` exactly when the kept cost is 0 (never from a level's own start); no `stranded` case |
+| Search entry vector (`startValues`, `Solver:196`) | `[Int]`, length F (free dials, 1 … 6), each 0 … 2 | variable i ↔ dial `freeDials[i]`, ascending; locked dials are not variables |
+| Board (`SnowflakeFoundryPuzzle.isBoard`, `Solver:236`) | `SnowflakeFoundryRule` | `isBoard`: exactly 6 dials, each 0 … 2, every locked dial at its stored value (a locked index outside the level gives false, never a trap); 3^F boards (729 for fx-small, 81 for locked, 243 for cx-pinned, 9 for sf-12) |
+| Certificate (checked by `verifyCertificate`, `Replay:96`) | `ProductRefutation` (`domainSizes`, entries `deadEnd(prefix:constraint:)` / `solution(_:)`) | `domainSizes == domainSizes(level)` (3 per free dial); constraint 0 (a target cell surely empty) or 1 (a cell outside the target surely ice) on any prefix; entries = dead ends + solutions; checked from the level alone |
+| Node bound (arithmetic, tests: `wholeTree`, `SolverTests:231`; test 20 `workNeverExceedsTheNodeBound`, `SolverTests:939`) | F free dials | work = 1 + 3 · L (L the live proper prefixes) ≤ 1 + Σ_(k = 1 … F) 3^k (the whole tree) ≤ 1,093; largest found 898 (`r03-g24-worst`) |
+| Replay digest (`digest`, `Replay:27`) | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; model `b014f566…` for the 22-action list on `r03-g24-locked`; `host-core` and `host-core-r2` printed `b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106` identically and it is pinned (`pinnedReplayDigest`, `ReplayTests:187`), compared in `host-core-r3`, `core-27` and `core-26`; action 7 set to k3→2 `00b2a043…`; empty list `3b2e75fd…`; locked's witness (3 actions) `425de14c…`; the last three printed equal to the model in every log of the target |
+| R03-F07 parts (`pipelineParts`, `Replay:114`) | `(solution: [SnowflakeFoundryEdit], shortest: Int, explored: Int)` | (moves, move count, work) |
+| Search shape (internal; `searched`, `Solver:141`) | `sizes: [Int]` from `searched` | equal to `domainSizes(level)`: F entries of 3, 1 … 6 entries |
 
 ## Model levels (26; spec §Model predictions)
 
@@ -28,20 +32,21 @@ reproduced by the plan-time scratch compile (research §1).
 | Data-only | cx-pinned, cx-short, cx-flag, worst | unsolvable (19); solved, `verify` false (25); solved, `contradictsFlag` (13); solved, 486 solutions (898) |
 | Seeded (seed 2402) | sf-01 … sf-12 | 3 unsolvable (sf-02, -07, -09), 3 unique (sf-10, -11, -12), 6 several; works together 360 |
 
-All 26: 19 solvable, 7 unsolvable, 628 solving rules, 10,620 rules over the free dials, works 1,670 together.
+All 26: 19 solvable, 7 unsolvable, 628 solving rules, 10,620 rules over the free dials, works 1,670 together (as
+asserted by `modelTableHoldsOnEveryLevel`, `SolverTests:544`, which passed in every log).
 
 ## Test fixtures (format)
 
 | Item | Format |
 |---|---|
 | Fixed levels | `SnowflakeFoundryFixtures.fxSmall()` … `tight()`, `all()` (R03-G24-01, read-only; `SnowflakeFoundryTestFixtures.swift:86 … 162`) |
-| Data-only levels | `SnowflakeFoundrySolverFixtures.cxPinned()` (tight's data with dial 5 locked at 2, flagged; `95faa7f6da886ae09f4c971c757fcde8ed9ccea118140fd41668040bbdb6a289`), `cxShort()` (fx-small's data with budget 3; `1fad8986f727e49b3c73c6221137ea8c4c235f78167d5e8d8825189954fd3749`), `cxFlag()` (locked's data, flagged; `02cbfc863cbd40bdfcc60c63bd4a93b55c150a69f3037a17f74636f1a8f2e5b3`), `worst()` (mould 1,1,1,1,1,1, seed 1.0, 7 ticks, start `111111`, no lock, target 1.0, budget 40; `2457ce1a0164c7f6027dcdf562694e2ee98499deb589b2b1cb06aaecdbcdbe6f`) through the level initializer |
-| Seeded levels | `SnowflakeFoundrySolverFixtures.sf(_ n: Int)`, n 1 … 12, through `make(_:mould:seeds:ticks:start:locked:budget:flagged:target:)` with id `sfID(_:)` ("r03-g24-sf-<nn>"); the literals of spec §Model predictions (cells as "q.r" texts through `SnowflakeFoundryFixtures.cells`, sorted row-major); fingerprints of the model output (sf-01 `f411169b…` … sf-12 `c9dbdda8…`) |
-| Expected rows | `SnowflakeFoundryModelRow` (id, kind, edits `k<n>-><v>`, budget, solutions, work, entries, dead ends per constraint, start line, start judgement, target line, contrast text, breadth-first discovered count, reach, verifies, flagged), parsed in a loop by `rows()` from the 26 `;`-separated lines of `static let table`, in the line format of contracts/solver.md §Tests (analyze A4); the lines are §Model rows |
-| Plain count | `SnowflakeFoundrySolverFixtures.plainCount(_:)`: the rules of `SnowflakeFoundryFixtures.allRules` whose `SnowflakeFoundryPlain.judgeText(level, rule.dials)` is "solved" (physical, flag ignored) |
-| Breadth-first oracle | `SnowflakeFoundrySolverFixtures.breadthFirst(_:)`: `PuzzleShortestPath.search(SnowflakeFoundryPuzzle(level:), from: level.startRule, budget: 729, isGoal: isSolved)`; length, target and discovered count, nil when exhausted (clarify Q14; test-only) |
-| Node bound | `SnowflakeFoundrySolverFixtures.wholeTree(_:) -> Int` (1 + Σ 3^k over the free dials) and the live-prefix count of solver test 20 |
-| Replay script | internal `enum SnowflakeFoundryReplayScript` in `SnowflakeFoundryReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, dial id, value, tick, expected result `ok` or the refusal reason, cue, rule line, edits, outcome text; spec §Model predictions' replay table), `static let actions: [SnowflakeFoundryAction]` (built in a loop by `build()` over `fields(_:)`), `static func actionSevenV2() -> [SnowflakeFoundryAction]` |
+| Data-only levels | `SnowflakeFoundrySolverFixtures` (`SolverTests:93`): `cxPinned()` (`:100`; tight's data with dial 5 locked at 2, flagged; `95faa7f6da886ae09f4c971c757fcde8ed9ccea118140fd41668040bbdb6a289`), `cxShort()` (`:108`; fx-small's data with budget 3; `1fad8986f727e49b3c73c6221137ea8c4c235f78167d5e8d8825189954fd3749`), `cxFlag()` (`:115`; locked's data, flagged; `02cbfc863cbd40bdfcc60c63bd4a93b55c150a69f3037a17f74636f1a8f2e5b3`), `worst()` (`:123`; mould 1,1,1,1,1,1, seed 1.0, 7 ticks, start `111111`, no lock, target 1.0, budget 40; `2457ce1a0164c7f6027dcdf562694e2ee98499deb589b2b1cb06aaecdbcdbe6f`) through the level initializer |
+| Seeded levels | `SnowflakeFoundrySolverFixtures.sf(_ n: Int)` (`SolverTests:144`), n 1 … 12 (other n: `preconditionFailure`), through `make(_:mould:seeds:ticks:start:locked:budget:flagged:target:)` (`:134`) with id `sfID(_:)` (`:129`) ("r03-g24-sf-<nn>"); the literals of spec §Model predictions (cells as "q.r" texts through `SnowflakeFoundryFixtures.cells`, sorted row-major); fingerprints of the model output (sf-01 `f411169b…` … sf-12 `c9dbdda8…`) |
+| Expected rows | `SnowflakeFoundryModelRow` (`SolverTests:22`, `init?(line:)` `:57`; id, kind, edits `k<n>-><v>`, budget, solutions, work, entries, dead ends per constraint, start line, start judgement, target line, contrast text, breadth-first discovered count, reach, verifies, flagged), parsed in a loop by `rows()` (`:287`) from the 26 `;`-separated lines of `static let table` (`:247`, split from the private multi-line `tableText`, `:250 … 284`), in the line format of contracts/solver.md §Tests (analyze A4); the lines are §Model rows |
+| Plain count | `SnowflakeFoundrySolverFixtures.plainCount(_:)` (`SolverTests:206`): the rules of `SnowflakeFoundryFixtures.allRules` whose `SnowflakeFoundryPlain.judgeText(level, rule.dials)` is "solved" (physical, flag ignored) |
+| Breadth-first oracle | `SnowflakeFoundrySolverFixtures.breadthFirst(_:)` (`SolverTests:215`): `PuzzleShortestPath.search(SnowflakeFoundryPuzzle(level:), from: level.startRule, budget: 729, isGoal: isSolved)`; length, target and discovered count, nil when exhausted or refused (clarify Q14; test-only) |
+| Node bound | `SnowflakeFoundrySolverFixtures.wholeTree(_:) -> Int` (`SolverTests:231`; 1 + Σ 3^k over the free dials) and the live-prefix count of solver test 20 |
+| Replay script | internal `enum SnowflakeFoundryReplayScript` in `SnowflakeFoundryReplayTests.swift` (`:47`): `static let table: [String]` (`:52`; 22 `;`-separated rows of 9 fields: kind, dial id, value, tick, expected result `ok` or the refusal reason, cue, rule line, edits, outcome text; spec §Model predictions' replay table), `static let actions: [SnowflakeFoundryAction]` (`:78`; built in a loop by `build()` `:90` over `fields(_:)` `:81`), `static func actionSevenV2() -> [SnowflakeFoundryAction]` (`:110`) |
 
 State transitions: none (pure functions). The play's transitions (R03-G24-01) are only replayed.
 
@@ -57,7 +62,9 @@ from that output and is equal, so the record does not depend on the private mode
 fingerprint and its `table` line in the format of contracts/solver.md §Tests (start rule and start judgement, dead ends
 per constraint `c0,c1`, breadth-first discovered count, reach, `verify`, flag). The ten fixed fingerprints equal
 R03-G24-01's pins (`SnowflakeFoundryLevelTests.swift:35 … 46`); solver test 1 asserts the other 16. Sums: works 1,670,
-solutions 628, reach 10,620, 17 lines with `verifies` true.
+solutions 628, reach 10,620, 17 lines with `verifies` true. As installed the 26 `table` lines
+(`SnowflakeFoundrySolverTests.swift:251 … 283`, a trailing backslash continuing a line) and the 16 fingerprints of
+`fingerprints` (`:327`) equal this table; every row held on the first run (research §Tuning).
 
 | Level | Fingerprint | `table` line |
 |---|---|---|

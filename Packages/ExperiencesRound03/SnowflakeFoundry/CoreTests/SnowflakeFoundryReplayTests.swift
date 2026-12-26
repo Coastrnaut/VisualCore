@@ -180,10 +180,10 @@ private enum ReplayLevels {
     typealias Solver = SnowflakeFoundrySolver
     typealias Fixtures = SnowflakeFoundrySolverFixtures
 
-    /// The pinned digest of ``SnowflakeFoundryReplayScript/actions`` on r03-g24-locked (tasks.md §RECORD rule): the
-    /// placeholder word until two agreeing exit-0 host runs print the same digest, which the lead then writes here;
-    /// ``replayDigestIsPinned()`` compares it on every run once it holds a digest and only prints the computed value
-    /// while it holds the placeholder word.
+    /// The pinned digest of ``SnowflakeFoundryReplayScript/actions`` on r03-g24-locked, written after two agreeing
+    /// exit-0 host runs printed it (tasks.md §RECORD rule; equal to the model's `b014f566…`).
+    /// ``replayDigestIsPinned()`` prints the computed value as `RECORD replay-digest` on every run and compares it
+    /// with this pin.
     static let pinnedReplayDigest: String = "b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106"
 
     /// The digest of the model (spec §Model predictions), printed beside the computed one, never asserted.

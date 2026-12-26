@@ -12,12 +12,14 @@ Canonical overrides: experience R03-G24 (`r03-g24.snowflake-foundry`) inside the
 premium tier through the shared purchase controller; no install, launch or test on a physical device before
 ImplementationLock-100; ids FR-R03G2402-###, SC-R03G2402-### and T-R03G2402-###.
 
-Everything named below as a new file, type, member, test or check value is a proposal until installed. The committed
-inputs are listed in research.md §0, each with its file and line. As at R03-G23-02, the two proposed Core files were
-compiled at plan time in a scratch copy (research §1: build complete, 136 documented declarations, the committed 71
-tests green, every model row of the 26 levels reproduced; scratch, not evidence); T-R03G2402-002 at implement repeats
-the compile with the test-side fixture API before any agent drafts. Expected values come from the independent g2402
-model (`.autonomy/private/lead-scripts/g2402`; `VC_REPO=<repo> python3 run_all.py` from a copy; prediction digest
+As installed (reconciled 2026-12-26, T-R03G2402-031): the five files of §Project Structure were added by the solver
+commit `485d89b14` with every name below unchanged; the run-check rows carry their readings as run, and §Implementation
+decisions as measured records what the install and the runs settled. The committed inputs are listed in research.md §0,
+each with its file and line. As at R03-G23-02, the two Core files were compiled at plan time in a scratch copy (research
+§1: build complete, 136 documented declarations, the committed 71 tests green, every model row of the 26 levels
+reproduced; scratch, not evidence); T-R03G2402-002 at implement repeats the compile with the test-side fixture API
+before any agent drafts. Expected values come from the independent g2402 model (`.autonomy/private/lead-scripts/g2402`;
+`VC_REPO=<repo> python3 run_all.py` from a copy; prediction digest
 `a24fe8e13a8a984eae22b98d2f3d397533c260fbf5faf7a4ef02e2bf8af85964`, re-run from a copy for this plan on 2026-12-26:
 equal; "pins 28 reproduced 28").
 
@@ -78,7 +80,7 @@ fixed-level work), wide 79 (the largest mould), the 12 seeded levels 360 togethe
 load average 15 … 21, not evidence): fx-small 14 ms, wide 198 ms, worst 80 ms; the 26 model rows 1.35 s; the
 full-vector sweep over 10,620 rules 5.2 s; `PuzzleValidator.certify` on fx-small 106 ms. Measured again at implement
 only (spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`. Each test class under
-30 s locally (printed, not asserted).
+30 s locally (printed, not asserted). As measured: §Implementation decisions as measured.
 
 **Constraints**: integers only; no clock (except the printed times of the probe suite, in tests), no random source, no
 floating point; the solver is a pure function of level, start and budget; no R03-G24-01 file or pin changes; no
@@ -200,9 +202,10 @@ No new product, target or edge (`Package.swift:98`, `:120 … 128`); no `Package
 
 - No context lifecycle: no GL, no EGL, no render host, no GLSL change. The solver and the checkers run synchronously on
   the caller's thread and hold no state between calls; no actor, no main-actor isolation, no thread affinity. Swift
-  Testing runs the new suites in parallel with R03-G24-01's; the worst level (898 nodes, about 80 ms) needs no own
-  suite and no lazy static. The probe suite lives in the `SnowflakeFoundryCoreTests` target, so every run filtered by
-  that target or by `SnowflakeFoundry` (`host-core` ×3, `core-27`, `core-26`, `ci-mirror-a`) runs it too.
+  Testing runs the new suites in parallel with R03-G24-01's; the worst level (898 nodes, about 80 ms at plan; `PROBE
+  worst-ms` 72 alone and 218 … 296 inside the target runs as measured) needs no own suite and no lazy static. The probe
+  suite lives in the `SnowflakeFoundryCoreTests` target, so every run filtered by that target or by `SnowflakeFoundry`
+  (`host-core` ×3, `core-27`, `core-26`, `ci-mirror-a`) runs it too.
 - CPU/renderer isolation: the solver reads the level's integers and the mould's exact judgements only, never render
   state, camera, colour, dispersion or interpolation. The scene gates (R03-G24-04 … 05) portray the ice; they cannot
   change a verdict.
@@ -216,9 +219,10 @@ research S1 (context, decision, consequences, alternatives).
 ## Public API (contract)
 
 See [contracts/solver.md](contracts/solver.md); data in [data-model.md](data-model.md); decisions in
-[research.md](research.md). Declarations: 31 public first lines, of which 29 are new normalized lines
-(`public var reasonCode: String` and `public static let maxBudget: Int` already exist in the module), so
-`documented-decls` goes from 107 to 136 with 0 undocumented (model `api.py`; plan-time scratch compile: 136).
+[research.md](research.md). Declarations: 31 public first lines, of which 29 are new normalized lines (`public var
+reasonCode: String` and `public static let maxBudget: Int` already exist in the module), so `documented-decls` goes from
+107 to 136 with 0 undocumented (model `api.py`; plan-time scratch compile: 136; as run, `documented-decls` 136 with 0
+undocumented).
 
 ## Project Structure
 
@@ -236,16 +240,22 @@ specs/r03-g24-02-deterministic-solver-proof-and-repl/
 └── tasks.md             # Phase 2 output (/speckit-tasks; not created by /speckit-plan)
 ```
 
-### Source Code (repository root; proposed)
+### Source Code (repository root; as installed)
 
 ```text
-Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift                new (agent B)
-Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift                new (agent D)
-Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundrySolverTests.swift      new, 28 tests (agent C)
-Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift      new, 16 tests (agent D)
-Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundrySolverProbeTests.swift new, 4 tests (agent D)
-README.md, docs/automatedtesting.md                                                           lead
+Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift          new, 246 lines (agent B)
+Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift          new, 138 lines (agent D)
+Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundrySolverTests.swift
+    new, 1,340 lines, 28 tests (agent C)
+Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift
+    new, 921 lines, 16 tests (agent D; pin line by the lead)
+Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundrySolverProbeTests.swift
+    new, 128 lines, 4 tests (agent D)
+README.md, docs/automatedtesting.md                                                     lead
 ```
+
+All five game files were added by the solver commit `485d89b14` and have not changed since; the README row and the
+testing-doc entry came with `321e2857f`.
 
 **Structure Decision**: the solver lives in the existing `SnowflakeFoundryCore` module and its test target (existing
 target paths `SnowflakeFoundry/Core` and `SnowflakeFoundry/CoreTests`, `Package.swift:123`, `:128`; `Package.swift`
@@ -263,8 +273,9 @@ levels (`r03-g24-cx-pinned`, `r03-g24-cx-short`, `r03-g24-cx-flag`, `r03-g24-wor
 | C (solver tests) | `SnowflakeFoundrySolverTests.swift` | `SnowflakeFoundryModelRow`, `SnowflakeFoundrySolverFixtures` (data-only and seeded levels, the 26-row table, plain count, the breadth-first oracle, node bound and whole tree); the 28 tests of contract §Tests |
 | D (replay, replay tests, probe) | `SnowflakeFoundryReplay.swift`, `SnowflakeFoundryReplayTests.swift`, `SnowflakeFoundrySolverProbeTests.swift` | digest, actions, witness and certificate checkers, R03-F07 parts; `SnowflakeFoundryReplayScript`, the non-failing pin helper `replayDigestIsPinned` and `pinnedReplayDigest` (written in by the lead), tampered certificates and witnesses, `PuzzleValidator` agreement, contrast commits; the non-failing probe suite, sole owner of the eight `PROBE` lines |
 
-One writer per file; three of at most ten agents (the letters follow R03-G22-02's; A, a lift agent, is not used; D's
-three files may go to D1 … D3 with the same frozen list). Agents draft in scratch copies and never build, run `swift
+One writer per file; three of at most ten agents (the letters follow R03-G22-02's; A, a lift agent, is not used). As
+executed: B, C and D were briefed together after T-002 (T-003), each in its own copy of the T-002 scratch build; D's
+three files stayed with one agent (no D1 … D3 split). Agents draft in scratch copies and never build, run `swift
 test`, commit or push; C writes against B's contract, D against B's contract, C's fixture API and its own replay file
 (contracts/solver.md §Tests). The lead hands every agent the same frozen name list: every declaration with labels,
 `throws(…)`, optionality and return type; the fixture API; `pinnedReplayDigest`; `SnowflakeFoundryReplayScript`; the
@@ -317,18 +328,18 @@ No VisualCore change, so no lift window. One install of the five game files:
 
 ### Reasons that cannot fire (each recorded with its argument and asserted; spec §Impossible states)
 
-| # | Case | Argument | Assertion (proposed test; agent) |
+| # | Case | Argument | Assertion (installed test with its `@Test` line; agent) |
 |---|---|---|---|
-| 1 | a refusal of the shared search other than its budget (`domain`, `variables`, `keepLimit`), or a nil `CheapestDialSearch` outcome | sizes are 3, at most 6 ≤ 64 variables, keep limit 65,536 ≥ 0, the start vector read from a board has one value 0 … 2 per variable (`CheapestDialSearch.swift:108`, `:114`) | `sharedSearchNeverRefusesBeyondTheBudget`: the 26 model levels; the raw outcome of `searched` non-nil after a guard pass; `best` non-nil exactly when the solution count is above 0 (C) |
-| 2 | solutions that exist but cannot be reached (a `stranded` case) | any free dial takes any value in one edit, so every rule over the free dials is within `freeDials.count` edits | `everyRuleIsReachable`: a `PuzzleShortestPath` walk with no goal ends `exhausted(3^F)` on every level, 10,620 rules in all (C) |
-| 3 | a nil certificate | at most 729 entries < 65,536 (`certificateLimit`) | `certificatesAreAlwaysKept`: every finished search of the 26 keeps its certificate; 3^6 < `certificateLimit` from public constants (C) |
-| 4 | `undecided` at the default budget | work ≤ 1,093 < 2,000 | `defaultBudgetDecidesEveryLevel`: the bound computed in a loop from `SnowflakeFoundryLevel.dialCount` and `dialValues`; no budget equals 2,000 on fx-small (work 25); worst 898 (C) |
-| 5 | `trivial` from a level's own start | the loader refuses a solving start (`startSolved`, `SnowflakeFoundryLevel.swift:242 … 245`) | `levelStartsAreNeverTrivial`: the 26 (C) |
-| 6 | a kept target that `physicalJudge` does not solve | `firstViolation` is exact on full vectors (`SnowflakeFoundryMould.swift:34 … 35`); if it failed the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically`: 19 solvable levels; with `fullVectorJudgementAgreesWithThePhysicalJudge` over 10,620 vectors (C) |
-| 7 | a contrast reason `solved` or `impossible` | `PuzzleContrast` takes only non-nil reasons and `physicalJudge` never says `impossible` (`:161 … 168`) | `contrastCommitGivesTheContrastReason`: each of the 19 contrasts has the reason `physicalJudge` gives its rule, never `solved` or `impossible`; the 12 contrast commits (D) |
-| 8 | a witness edit of a locked dial, or two edits of one dial | locked dials are not variables; one step per changed variable | `witnessesEditFreeDialsOnceAndReplay` (C) |
-| 9 | `dialID` nil in `actions(for:in:)` | every edit names a dial 0 … 5 (`:250 … 253`) | `everyWitnessListsItsActionsAndVerifies`: n + 1 actions per witness (D) |
-| 10 | the no-violation branch of `violations` for a prefix longer than the free dials or a value outside 0 … 2 (`:472 … 473`) | the shared search builds only prefixes of at most F entries inside their domains | `certificateEntriesStayInsideTheDomains`: every kept entry; every dead end carries constraint 0 or 1 (C) |
+| 1 | a refusal of the shared search other than its budget (`domain`, `variables`, `keepLimit`), or a nil `CheapestDialSearch` outcome | sizes are 3, at most 6 ≤ 64 variables, keep limit 65,536 ≥ 0, the start vector read from a board has one value 0 … 2 per variable (`CheapestDialSearch.swift:108`, `:114`) | `sharedSearchNeverRefusesBeyondTheBudget` (`SnowflakeFoundrySolverTests.swift:1025`): the 26 model levels; the raw outcome of `searched` non-nil after a guard pass; `best` non-nil exactly when the solution count is above 0 (C) |
+| 2 | solutions that exist but cannot be reached (a `stranded` case) | any free dial takes any value in one edit, so every rule over the free dials is within `freeDials.count` edits | `everyRuleIsReachable` (`:1063`): a `PuzzleShortestPath` walk with no goal ends `exhausted(3^F)` on every level, 10,620 rules in all (C) |
+| 3 | a nil certificate | at most 729 entries < 65,536 (`certificateLimit`) | `certificatesAreAlwaysKept` (`:1262`): every finished search of the 26 keeps its certificate; 3^6 < `certificateLimit` from public constants (C) |
+| 4 | `undecided` at the default budget | work ≤ 1,093 < 2,000 | `defaultBudgetDecidesEveryLevel` (`:815`): the bound computed in a loop from `SnowflakeFoundryLevel.dialCount` and `dialValues`; no budget equals 2,000 on fx-small (work 25); worst 898 (C) |
+| 5 | `trivial` from a level's own start | the loader refuses a solving start (`startSolved`, `SnowflakeFoundryLevel.swift:242 … 245`) | `levelStartsAreNeverTrivial` (`:1040`): the 26 (C) |
+| 6 | a kept target that `physicalJudge` does not solve | `firstViolation` is exact on full vectors (`SnowflakeFoundryMould.swift:34 … 35`); if it failed the answer is `undecided`, never a wrong witness | `everyTargetIsSolvedPhysically` (`:1048`): 19 solvable levels; with `fullVectorJudgementAgreesWithThePhysicalJudge` (`:968`) over 10,620 vectors (C) |
+| 7 | a contrast reason `solved` or `impossible` | `PuzzleContrast` takes only non-nil reasons and `physicalJudge` never says `impossible` (`:161 … 168`) | `contrastCommitGivesTheContrastReason` (`SnowflakeFoundryReplayTests.swift:487`): each of the 19 contrasts has the reason `physicalJudge` gives its rule, never `solved` or `impossible`; the 12 contrast commits (D) |
+| 8 | a witness edit of a locked dial, or two edits of one dial | locked dials are not variables; one step per changed variable | `witnessesEditFreeDialsOnceAndReplay` (`SnowflakeFoundrySolverTests.swift:663`) (C) |
+| 9 | `dialID` nil in `actions(for:in:)` | every edit names a dial 0 … 5 (`:250 … 253`) | `everyWitnessListsItsActionsAndVerifies` (`SnowflakeFoundryReplayTests.swift:574`): n + 1 actions per witness (D) |
+| 10 | the no-violation branch of `violations` for a prefix longer than the free dials or a value outside 0 … 2 (`:472 … 473`) | the shared search builds only prefixes of at most F entries inside their domains | `certificateEntriesStayInsideTheDomains` (`SnowflakeFoundrySolverTests.swift:1279`): every kept entry; every dead end carries constraint 0 or 1 (C) |
 
 ## Compile and test plan
 
@@ -340,32 +351,32 @@ scripts/migration_ledger.py run-check --gate R03-G24-02 --name <name> [--timeout
 
 | # | Check name | run-check `--timeout` | Command (argv) | Notes |
 |---|---|---|---|---|
-| 1 | `baseline` | 600 (default) | `git diff --exit-code --stat 42c42e4b7 -- Packages/ExperiencesRound03/SnowflakeFoundry` | before any edit: the module's working tree equals its last commit (empty on 2026-12-26) |
-| 2 | `baseline-head` | 600 (default) | `git diff --exit-code --stat 49f12f9ea HEAD -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since the clarify commit (empty on 2026-12-26) |
-| 3 | `documented-decls-before` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 107; undocumented: 0` (read for this plan without `--update`, 2026-12-26) |
-| 4 | `build` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install: the whole round-three package with the five Snowflake Foundry files |
-| 5 | `g2401-unchanged` | 600 (default) | `git diff --exit-code --stat 42c42e4b7 -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryCounterexampleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryLevelTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryMouldTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPlayTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPuzzleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryTestFixtures.swift` | R03-G24-01's 10 files byte-identical (last changed in `42c42e4b7`) |
-| 6 | `no-private-search` | 600 (default) | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -e 'CheapestSolution(' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift` | exit 0 and both files listed: no own queue, odometer, search call or keeper (FR-R03G2402-001); the texts are absent from comments too; `CheapestSolution(` added at plan (amendment A3) |
-| 7 | `no-judgement-memo` | 600 (default) | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift` | exit 0 and the file listed (FR-R03G2402-002) |
-| 8 | `documented-decls` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 136; undocumented: 0` (107 + 29; plan-time scratch compile printed 136) |
-| 9 | `documented-api` | 600 (default) | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` | game sources; the plan-time copy read 28 VisualCore names, all documented |
-| 10 | `type-check-scan` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Snowflake Foundry file (the plan-time copy printed one, in `VisualCoreMath/Matrix.swift:125`, not this gate's) |
-| 11 | `host-core` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` | first RECORD run: prints `RECORD replay-digest <hex>` (non-failing helper) and the probe's eight lines, exit 0 |
-| 12 | `host-core-r2` | 600 (default) | same as row 11 | second RECORD run; the digest is pinned only if every line matching `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` in both logs agrees |
-| 13 | `host-core-r3` | 600 (default) | same as row 11 | after the pin: every test passes, comparing the digest; the ten cannot-fire assertions pass |
-| 14 | `probe` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySolverProbeTests` | the eight `PROBE` lines of FR-R03G2402-010, each present exactly once |
-| 15 | `api` | 600 (default) | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6516" (6513 at the clarify commit, + 3 from R03-G16-05's lift `d03dc8474`, VisualCoreRendering and VisualCoreShaderSource, 2026-12-26); the tick names any later foreign commit that moved the count |
-| 16 | `vc-unchanged` | 600 (default) | `git diff --exit-code --stat 2dfe3d8ca -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | from the specify commit; scoped as at R03-G23-02 so another gate's VisualCoreScenes or rendering change does not fail it (FR-R03G2402-013) |
-| 17 | `core-27` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-27` | parallel pair with 18; pinned digest; the gate's interface evidence runtime |
-| 18 | `core-26` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-26` | parallel pair with 17 |
-| 19 | `ci-mirror-a` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read from `ci.yml` at run time (`:296`, 8 names on 2026-12-26) and copied as one argument; once, alone, on the final tree (clarify Q15); within 540 s; a warning above 432 s; above 459 s the R03-G17-04 rule (§CI group timing) |
-| 20 | `script-tests-a` | 900 | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate) |
-| 21 | `script-tests-b` | 900 | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | alone |
-| 22 | `script-tests-c` | 900 | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | alone |
-| 23 | `docs` | 600 (default) | `python3 scripts/validate_docs.py` | README, testing doc |
-| 24 | `ci-read` | 600 (default) | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
-| 25 | `pin-set` | 600 (default) | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift` | once, at the close after converge, before `catalog`; exit 0 and the file listed once no "RECORD" pin is left |
-| 26 | `catalog` | 600 (default) | `python3 scripts/build_catalog.py --check` | last, after any `planning_index.py build` |
+| 1 | `baseline` | 600 (default) | `git diff --exit-code --stat 42c42e4b7 -- Packages/ExperiencesRound03/SnowflakeFoundry` | before any edit: the module's working tree equals its last commit (empty on 2026-12-26); as run exit 0, empty stat |
+| 2 | `baseline-head` | 600 (default) | `git diff --exit-code --stat 49f12f9ea HEAD -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since the clarify commit (empty on 2026-12-26); as run exit 0, empty stat |
+| 3 | `documented-decls-before` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 107; undocumented: 0` (read for this plan without `--update`, 2026-12-26); as run exit 0 with 107 and 0 |
+| 4 | `build` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install: the whole round-three package with the five Snowflake Foundry files; as run exit 0 in 10.3 s, "Build complete! (8.84 sec)", no compile fix |
+| 5 | `g2401-unchanged` | 600 (default) | `git diff --exit-code --stat 42c42e4b7 -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryCounterexampleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryLevelTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryMouldTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPlayTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPuzzleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryTestFixtures.swift` | R03-G24-01's 10 files byte-identical (last changed in `42c42e4b7`); as run exit 0, empty stat |
+| 6 | `no-private-search` | 600 (default) | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e 'ProductSearch.run' -e 'CheapestSolution(' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift` | exit 0 and both files listed: no own queue, odometer, search call or keeper (FR-R03G2402-001); the texts are absent from comments too; `CheapestSolution(` added at plan (amendment A3); as run exit 0 listing both files |
+| 7 | `no-judgement-memo` | 600 (default) | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift` | exit 0 and the file listed (FR-R03G2402-002); as run exit 0, the solver file listed |
+| 8 | `documented-decls` | 600 (default) | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 136; undocumented: 0` (107 + 29; plan-time scratch compile printed 136); as run exit 0 with 136 and 0 |
+| 9 | `documented-api` | 600 (default) | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` | game sources; the plan-time copy read 28 VisualCore names, all documented; as run PASS, "public VisualCore names: 1135; used by Packages/ExperiencesRound03/SnowflakeFoundry: 30; documented: 30" |
+| 10 | `type-check-scan` | 600 (default) | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Snowflake Foundry file (the plan-time copy printed one, in `VisualCoreMath/Matrix.swift:125`, not this gate's); as run exit 0, "Build complete! (7.09 sec)", no warning at all |
+| 11 | `host-core` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests` | first RECORD run: prints `RECORD replay-digest <hex>` (non-failing helper) and the probe's eight lines, exit 0; as run exit 0 in 25.8 s, "Test run with 119 tests in 8 suites passed after 11.486 seconds", `RECORD replay-digest` and `PROBE replay-digest` `b014f566…f106` |
+| 12 | `host-core-r2` | 600 (default) | same as row 11 | second RECORD run; the digest is pinned only if every line matching `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` in both logs agrees; as run exit 0 in 20.1 s, 119 tests in 8 suites, the same `b014f566…f106` in all four lines of the two logs, so the lead pinned it |
+| 13 | `host-core-r3` | 600 (default) | same as row 11 | after the pin: every test passes, comparing the digest; the ten cannot-fire assertions pass; as run exit 0 in 21.8 s, 119 tests in 8 suites with the pin |
+| 14 | `probe` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySolverProbeTests` | the eight `PROBE` lines of FR-R03G2402-010, each present exactly once; as run exit 0 in 8.3 s, "4 tests in 1 suite", each line once (`wide-work 79`, `worst-work 898`) |
+| 15 | `api` | 600 (default) | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6516" (6513 at the clarify commit, + 3 from R03-G16-05's lift `d03dc8474`, VisualCoreRendering and VisualCoreShaderSource, 2026-12-26); the tick names any later foreign commit that moved the count; as run exit 0, "public declarations: 6516; undocumented: 0", PASS |
+| 16 | `vc-unchanged` | 600 (default) | `git diff --exit-code --stat 2dfe3d8ca -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | from the specify commit; scoped as at R03-G23-02 so another gate's VisualCoreScenes or rendering change does not fail it (FR-R03G2402-013); as run exit 0, empty stat |
+| 17 | `core-27` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-27` | parallel pair with 18; pinned digest; the gate's interface evidence runtime; as run on `485d89b14`'s tree exit 0 in 28.2 s, "Test run with 119 tests in 8 suites passed", `** TEST SUCCEEDED **` |
+| 18 | `core-26` | 600 (default) | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-26` | parallel pair with 17; as run exit 0 in 33.6 s, 119 tests in 8 suites, `** TEST SUCCEEDED **` |
+| 19 | `ci-mirror-a` | 600 (default) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read from `ci.yml` at run time (`:296`, 8 names on 2026-12-26) and copied as one argument; once, alone, on the final tree (clarify Q15); within 540 s; a warning above 432 s; above 459 s the R03-G17-04 rule (§CI group timing); not run yet (T-029, after converge) |
+| 20 | `script-tests-a` | 900 | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate); as run exit 0 in 45.0 s, "Ran 557 tests" OK |
+| 21 | `script-tests-b` | 900 | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | alone; as run exit 0 in 22.8 s, "Ran 508 tests" OK |
+| 22 | `script-tests-c` | 900 | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | alone; as run exit 0 in 344.1 s, "Ran 356 tests" OK |
+| 23 | `docs` | 600 (default) | `python3 scripts/validate_docs.py` | README, testing doc; as run exit 0, "PASS: 619 feature dossiers checked, 0 problems" |
+| 24 | `ci-read` | 600 (default) | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate; not run yet |
+| 25 | `pin-set` | 600 (default) | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift` | once, at the close after converge, before `catalog`; exit 0 and the file listed once no "RECORD" pin is left; not run yet (the pin holds the digest since `485d89b14`) |
+| 26 | `catalog` | 600 (default) | `python3 scripts/build_catalog.py --check` | last, after any `planning_index.py build`; not run yet |
 
 **Conditional run-checks (not among the 26):** each runs only if its trigger fires and is named in the tick that runs
 it: `reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
@@ -398,14 +409,16 @@ belongs to the probe suite only (FR-R03G2402-010; amendment A2), so a run of the
 After `host-core` and `host-core-r2` exit 0 with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the
 lead writes the value in (one line); `host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model
 predicts `b014f566…` (spec §Model predictions; the plan-time scratch compile printed the same value); a differing Swift
-value is traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently.
+value is traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently. As
+run: the value was the model's, so nothing was traced; it is pinned at `SnowflakeFoundryReplayTests.swift:187`.
 
 **Probe lines, each owned by one suite:** `SnowflakeFoundrySolverProbeTests` prints, once per run, `PROBE
 replay-digest <hex>`, `PROBE replay-digest-action7-v2 <hex>`, `PROBE replay-digest-empty <hex>` (test
 `replayDigests`), `PROBE fx-small-ms <n>` (test `fxSmallAtTheDefaultBudget`), `PROBE wide-ms <n>` and `PROBE wide-work
 <n>` (test `wideAtTheDefaultBudget`, model 79), `PROBE worst-ms <n>` and `PROBE worst-work <n>` (test
 `worstAtTheDefaultBudget`, model 898). No other suite of the target prints a line starting `PROBE `. There is no worst
-suite and no fallback: the worst search is 898 nodes, about 80 ms in the plan-time debug copy under load.
+suite and no fallback: the worst search is 898 nodes, about 80 ms in the plan-time debug copy under load (as
+measured: `PROBE worst-ms` 72 alone, 218 … 296 inside the target runs; `PROBE worst-work 898` in every log).
 
 **CI group timing (FR-R03G2402-014; research S12):** `SnowflakeFoundry` is in group a of `round03-host-tests` (job
 limit 45 minutes, `ci.yml:286`; filter `ci.yml:296`; the join comment `:292 … 294`). Last local mirror:
@@ -424,7 +437,8 @@ xcodebuild` shows no run of this repository. No app test, no UI test, no audit (
 chosen by runtime, never by an identifier from an old log. Developer Tools is enabled on this Mac since 2026-12-24
 (R03-G24-01's simulator runs), so no owner step is expected. `core-26` stays although the faster-gates ruling
 (2026-11-14) keeps iOS 26 for X gates: SC-R03G2402-006 asks the digest on 3 runtimes, and the run is a package test,
-no app or interface pass (R03-G23-02 analyze A22 kept it for the same reasons; analyze A10).
+no app or interface pass (R03-G23-02 analyze A22 kept it for the same reasons; analyze A10). As run: `core-27` and
+`core-26` as a parallel pair after an empty `pgrep`, no owner step needed.
 
 **XcodeGen:** none. No new target, no app file, no UI test folder, no `project.yml` change; Snowflake Foundry is
 linked into the app only at its integration gate X-R03-G24.
@@ -448,6 +462,40 @@ recorded in research §Tuning, never re-pinned to the Swift output.
 **Search observation:** the internal `searched(_:start:budget:)` returns the result, the sizes and the raw outcome;
 `solve` forwards to it. Tests read it through `@testable import` for the one-variable-per-free-dial shape (sizes =
 `domainSizes`, 1 … 6 entries of 3), the node bound and the cannot-fire rows 1, 3 and 4.
+
+## Implementation decisions as measured
+
+Recorded at the reconcile (2026-12-26, T-R03G2402-031) from the run-check logs and the installed files; research
+§Tuning has the per-run readings.
+
+- **One install, no fix.** The five agent files went in as one install on a quiet tree (T-019): every cross-agent
+  reference matched the frozen list, `build` exit 0 with no compile error and no fix, and no first line of the contract
+  changed (`documented-decls` 136, 0 undocumented, as T-002's scratch compile).
+- **Model values held on the first run.** `host-core` passed every assertion of the 26 rows, the 51 boundaries, the
+  9 refusals, the tampered certificates and witnesses, the 12 contrast commits and the validator counts; no test was
+  tuned and no value traced.
+- **The RECORD pair agreed with the model.** `host-core` and `host-core-r2` printed `RECORD replay-digest` and `PROBE
+  replay-digest` `b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106`, equal to the model; the lead pinned
+  it (`SnowflakeFoundryReplayTests.swift:187`) and `host-core-r3`, `core-27` and `core-26` compared it. The witness,
+  action-7 and empty-list digests printed equal to the model in all five target logs.
+- **No worst suite.** The default budget 2,000 decides every level: `PROBE worst-work 898` and `wide-work 79` in every
+  log; `worst-ms` 72 alone and 218 … 296 inside the target runs; `wide-ms` 144 alone and 484 … 811 inside them.
+- **Every class below the 30 s line, so no conditional `host-core-rN` split.** "Passed after" (wall time of a parallel
+  run) on the host (`host-core` / `-r2` / `-r3`): solver 10.4 / 10.8 / 10.6 s, replay 6.5 / 7.4 / 5.5 s, probe 6.8 /
+  6.2 / 5.5 s; on the simulators (`core-27` / `core-26`): solver 12.4 / 13.3 s, replay 8.4 / 10.9 s, probe 7.8 /
+  7.2 s; the whole target 11.5 … 11.9 s on the host and 14.0 … 14.2 s on the simulators.
+- **Probe ownership held.** Every target log printed each of the eight `PROBE` lines once and the replay helper's two
+  `RECORD` lines once; no other suite printed a `PROBE ` line.
+- **VisualCore use.** `documented-api` counts 30 VisualCore names used by the game sources (the plan-time copy read
+  28), all documented; `api` stays at 6516 and `vc-unchanged` is empty, so the reference chunks of amendment A1 stay
+  conditional and did not run.
+- **Type-check scan clean.** `type-check-scan` printed no warning at all (the plan-time copy's `Matrix.swift:125`
+  warning did not appear).
+- **Fixture use.** As installed the replay tests reach the seeded and worst levels only through `modelLevels()`; they
+  call `cxShort()`, `cxFlag()`, `modelLevels()`, `plainCount(_:)`, `editText(_:)` and `rows()`
+  (contracts/solver.md §Tests).
+- **Open at the reconcile.** `ci-mirror-a` (row 19, after converge), `ci-read`, `pin-set` and `catalog` have not run;
+  the group a estimate of 385 … 395 s (§CI group timing) is therefore not yet re-checked against a measured mirror.
 
 ## Spec amendments (found by this plan; applied to spec.md with the plan commit)
 
