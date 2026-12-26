@@ -154,7 +154,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2102-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Phase Garden module equals
+- [X] T-R03G2102-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Phase Garden module equals
   its last commit `9f8ebf63c` in the working tree; Phase Garden, VisualCoreSimulation and its tests are unchanged
   since the clarify commit `0cd2857a6` at HEAD (the last commit under the VisualCoreSimulation paths is `938c5f249`,
   an ancestor); the module has 113 public declarations; `python3 scripts/check_public_api.py` reads "public
@@ -170,7 +170,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/VisualCore/Tests/VisualCoreSimulationTests`; `--name documented-decls-before -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
   .build/r03g2102-pg-api.txt --update`. If another gate commits under these paths first, the tick names the commit
-  and the reason. Refs: SC-R03G2102-008, SC-R03G2102-009.
+  and the reason. Refs: SC-R03G2102-008, SC-R03G2102-009. — Verified 2026-12-25: baseline exit 0 (no change under PhaseGarden since 9f8ebf63c); baseline-head exit 0 (PhaseGarden and VisualCoreSimulation sources and tests unchanged since 0cd2857a6); documented-decls-before 113/0; API baseline PASS at 6,511 declarations (R03-G16-04's sectorRing line present)
 - [ ] T-R03G2102-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions, contract §Tests and data-model.md, never re-derived by an agent), the
   rules for every file and the scratchpad target paths; agents A … D start together after T-001. Expected: every

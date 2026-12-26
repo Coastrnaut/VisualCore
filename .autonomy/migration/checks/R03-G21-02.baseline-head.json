@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "0cd2857a6",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden",
+    "Packages/VisualCore/Sources/VisualCoreSimulation",
+    "Packages/VisualCore/Tests/VisualCoreSimulationTests"
+  ],
+  "command": "git diff --exit-code --stat 0cd2857a6 HEAD -- Packages/ExperiencesRound03/PhaseGarden Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreSimulationTests",
+  "elapsed_seconds": 0.046,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:14:19+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.baseline-head.log",
+  "log_sha256": "b61e894198116b4528d2cc8e34c7886cc739336523a42dc1ea2dff3df0c2b20c",
+  "name": "baseline-head",
+  "started": "2026-12-26T03:14:19+00:00",
+  "timed_out": false
+}
