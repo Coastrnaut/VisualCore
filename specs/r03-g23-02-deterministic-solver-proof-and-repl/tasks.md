@@ -716,13 +716,13 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
 
 ## Phase 13: Close
 
-- [ ] T-R03G2302-034 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G2302-034 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing (the appended tasks continue the numbering in a Phase 14: Convergence); every appended task is ticked
   only on an exit-0 run of the checks it names (for a source change: the next free `build-rN`, `type-check-scan-rN`,
   `documented-api-rN` and `host-core-rN`; after a `ci.yml` change also `ci-move-rN` and the mirror it touches), and a
   source change after the solver commit is committed with its tick. Converge first reads every new doc comment against
   FR-R03G2302-009 and every test that names an edit list against the play rule. Check: the checks the appended tasks
-  name. Refs: spec §Exit gates.
+  name. Refs: spec §Exit gates. — Verified 2026-12-26: converge round 1 (read-only assessment of code, logs and 32 attestations) appended Phase 14 (T-036 … T-038), implemented through the implement skill and ticked on their checks; converge round 2 reassessed the three findings against the committed tree (spec row 11 wording absent, reconcile phrases absent, 879-line replay file with the 15-row dead-end table and the board copy, host-core-r5 110 tests) and appended nothing (converged)
 - [ ] T-R03G2302-035 (lead) No "RECORD" pin is left (`pin-set`, the last check before the catalog, after converge);
   then the catalog check last (after any `planning_index.py build`), `seal --gate R03-G23-02` and `record --gate
   R03-G23-02 --result pass`; the README R03-G23 row then says "R03-G23-02 pass" with the date and totals, staged as a
