@@ -567,9 +567,9 @@ fingerprints are already pinned.
   baseline is unchanged.
 - Memory: one prefix of at most 8 entries, at most 65,536 certificate entries (an entry holds at most 8 `Int`), and per
   discovered setting one `AuroraGeodeSetting` (an array of at most 4 sources), a parent record and a table slot; by
-  arithmetic at most about 0.2 KB per setting, so at most about 200 MB at the default budget and about 85 MB for the
-  414,720 boards of the largest two-free-source level. Measured on the host only; device memory waits for the device
-  campaign after ImplementationLock-100.
+  arithmetic at most about 0.2 KB per setting, so at most about 200 MB at the default budget and about 83 MB for the
+  414,720 boards of the largest two-free-source level (414,720 × 0.2 KB = 82.9 MB; clarify answer 2, plan §Memory
+  budget). Measured on the host only; device memory waits for the device campaign after ImplementationLock-100.
 - Privacy, money and provenance: no network, no stored data, no analytics, advertising or tracking code and no SDK;
   the entitlement stays the shared premium purchase (UA-F08) and no level is unlocked or gated here; original code
   over textbook depth-first enumeration with refutation and breadth-first search, no third-party source or asset.
@@ -599,8 +599,10 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   (§Model predictions and its prediction digest); a breadth-first count and a plain enumeration in the tests
   (`host-core`).
 - **SC-R03G2302-002**: On 24 of 24 of those levels the solution count equals the number of solving settings of a plain
-  enumeration, and on 23 of 24 a solving setting is reachable (all but `r03-g23-cx-boxed`, which is `stranded`).
-  **Evidence:** the plain enumeration and the breadth-first reach in the tests and in the model.
+  enumeration; on 23 of 24 every setting is reachable from the start (all but `r03-g23-cx-boxed`, 8 of 48, which is
+  `stranded`), so each of the 17 solved levels reaches its solving settings and the 6 unsolvable levels' count 0 is a
+  count of the whole board set, not of a reach. **Evidence:** the plain enumeration and the breadth-first reach in the
+  tests and in the model.
 - **SC-R03G2302-003**: The work budget is honoured at 13 of 13 boundaries (fx-small 1, 792, 793, 2,365 and 2,366;
   cx-collide 1,936 and 1,937; tight 83 and 84; cx-boxed 88 and 89; cx-detour 3,412 and 3,413) with the reported work
   equal to the counted nodes plus settings; 11 of 11 invalid requests are refused before any work, the budget first
@@ -635,9 +637,10 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
 - **SC-R03G2302-009**: The documented-declarations count of the module goes from 110 to exactly 140 with 0
   undocumented, and `check_documented_api.py` passes on the module. **Evidence:** `documented-decls-before`,
   `documented-decls`, `documented-api`; the model's `api.py`.
-- **SC-R03G2302-010**: After the group move, the local group c and group a mirrors each finish within 540 s and the
-  filters no longer name the three moved games in group c. **Evidence:** `ci-mirror-a-before`, `ci-mirror-c`,
-  `ci-mirror-a`, `ci-read`.
+- **SC-R03G2302-010**: After the group move, the local group c and group a mirrors each finish within 540 s, group c's
+  filter no longer names the three moved games and group a's names all three (with or without R03-G17-04's
+  `PhotonOrchard`, whose move is counted in the filter read at run time). **Evidence:** `ci-mirror-a-before`,
+  `ci-mirror-c`, `ci-mirror-a`, `ci-read`.
 
 ## Model predictions
 
@@ -798,7 +801,10 @@ actions give `0dfb5c23b4f199b93f788f62fbf720e66ca583464dd20a9d24e76fcddfbbf839`)
 | 10 | `undecided` at the default budget for a valid level with at most two free sources | work ≤ 840,465 < 1,000,000 (§Budget versus levels) | `defaultBudgetDecidesTwoFreeSources` (the bound from public constants; `r03-g23-worst` attains its enumeration half by arithmetic, amendment P1) |
 | 11 | a `stranded` result whose reachable count reaches the rest of the budget | `exhausted` is returned only after the queue empties within the budget; a walk stopped by the budget is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 and 89) |
 
-- **UI behaviour:** none in this feature. Hints (R03-G23-07) will use the witness and the contrast; the tutorial's
+- **UI behaviour:** none in this feature; nothing the solver returns is shown to a player here. The contrast reason
+  is the machine text `AuroraGeodeJudgement.canonicalText` (`dark:<facet>.<band>`, `stray:<facet>.<band>`); its
+  player-readable wording, localization and VoiceOver label belong to the hints of R03-G23-07, which map it, never
+  this gate. Hints (R03-G23-07) will use the witness and the contrast; the tutorial's
   "solver witness at quarter speed" (round3.md storyboard, the 00:35–00:55 beat) will replay `actions(for:in:)`. No
   shader, touch or accessibility surface exists here: geometry belongs to R03-G23-04, the GLSL signature to
   R03-G23-05, touch to R03-G23-06, VoiceOver, Dynamic Type and Reduce Motion to R03-G23-07, the shader regression to
@@ -891,10 +897,10 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeCoreTests --result-name r03-g23-02-core-27` (and `sim-26.5`, `r03-g23-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0; the round-three solver-gate standard (§Lessons), alone |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0; alone |
-| `ci-mirror-a-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group a's committed filter as one argument (`ci.yml:292`), before the move | within 540 s; its seconds go into the move's dated comment |
+| `ci-mirror-a-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group a's committed filter as one argument, read from `ci.yml` at run time (`:292`; 4 names, 5 if R03-G17-04 moved `PhotonOrchard` first), before the move | within 540 s; its seconds go into the move's dated comment |
 | `ci-move` | `git log -1 --stat --format=%h -- .github/workflows/ci.yml` (run right after the commit that moves the games; amendment P5) | that commit, `ci.yml` only: the three names leave group c's filter (`:312`) and join group a's (`:292`), with a dated comment (two hunks) |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter as one argument, read from `ci.yml` at run time (10 names after the move) | within 540 s; a warning above 432 s |
-| `ci-mirror-a` | the same with group a's committed filter after the move (7 names) | within 540 s; a warning above 432 s |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter as one argument, read from `ci.yml` at run time (10 names after the move; 9 if R03-G17-04 moved `PhotonOrchard` first) | within 540 s; a warning above 432 s |
+| `ci-mirror-a` | the same with group a's committed filter after the move, read at run time (7 names; 8 with `PhotonOrchard`) | within 540 s; a warning above 432 s |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`) | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
@@ -924,7 +930,8 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
   digest with the non-failing RECORD helper, the variant, empty and witness digests, witness actions and verification.
 - `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift`: the non-failing probe suite
   `AuroraGeodeSolverProbeTests` (FR-R03G2302-010; the `worst-*` lines come from the worst suite).
-- `.github/workflows/ci.yml`: the group move of FR-R03G2302-014 (one hunk, a dated comment).
+- `.github/workflows/ci.yml`: the group move of FR-R03G2302-014 (one edit in one commit: two filter lines, which
+  `git` shows as two hunks, and a dated comment; amendment P5; one writer of `ci.yml`, coordinated with R03-G17-04).
 - No edit to any `Package.swift` (the targets exist), to any VisualCore file or to any R03-G23-01 file.
 - `README.md` and `docs/automatedtesting.md`: the new files and tests and the CI groups, updated with the gate record.
 

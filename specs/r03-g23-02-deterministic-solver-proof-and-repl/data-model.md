@@ -67,8 +67,8 @@ walkBudget: Int?)`.
 
 | Quantity | Value | Source |
 |---|---|---|
-| `defaultBudget` | 1,000,000 | clarify Q7 |
-| `maxBudget` | 100,000,000 | clarify Q4 |
+| `defaultBudget` | 1,000,000 | clarify Q9, Q12; FR-R03G2302-005 |
+| `maxBudget` | 100,000,000 | clarify Q9; FR-R03G2302-011 |
 | `certificateLimit` | 65,536 | clarify Q5 |
 | enumeration nodes | 1 + Σ L_q · (8 + 8n) | spec §Budget versus levels |
 | two-free-source bound | 425,745 + 414,720 = 840,465 | model `report.py` |

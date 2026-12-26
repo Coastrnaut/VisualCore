@@ -248,9 +248,9 @@ solo, locked, plain, bevels, sf-03, sf-06 and sf-09 (amendment P3).
 - **S16 Reference chunks.** `reference-1` and `reference-2` run, each alone, as every round-three solver gate did; rule
   13 asks none without a VisualCore change (spec §Lessons).
 - **S17 Test cost.** The solver suite's heavy tests are the full-vector sweep (about 7 … 19 s) and the 24 solves
-  (about 25,000 nodes in all, a few seconds); the plain count and reach cost about 1.5 … 3 s for all 24 levels. Tests
-  of a suite run in parallel, so the solver suite ends near its slowest test; the worst suite (S12) is the slowest of
-  the bundle.
+  (14,655 work units in all by the model's rows, a few seconds); the plain count and reach cost about 1.5 … 3 s for
+  all 24 levels. Tests of a suite run in parallel, so the solver suite ends near its slowest test, the full-vector
+  sweep, which is the slowest of the bundle; the worst suite (S12) runs one 10,000-node search, about 1.7 … 4.7 s.
 
 ## Tuning
 

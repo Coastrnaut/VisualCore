@@ -67,8 +67,11 @@ Expected: the file listed with exit 0; `public declarations: 140; undocumented: 
 
 ## The group move
 
-Lead only, one writer of `ci.yml`: remove `AuroraGeode|SnowflakeFoundry|GeodeLocksmith` from group c's filter, append
-them to group a's, add a dated comment naming the seconds, commit `ci.yml` alone, then:
+Lead only, one writer of `ci.yml`, never while R03-G17-04's T-024 … T-025 is open: re-read `ci.yml` from `HEAD` (if
+R03-G17-04 moved `PhotonOrchard` first, group a has 5 names and group c 12), remove
+`AuroraGeode|SnowflakeFoundry|GeodeLocksmith` from group c's filter, append them to group a's, add a dated comment
+naming the seconds directly above group a's entry (below R03-G17-04's comment if it landed first), commit `ci.yml`
+alone, then:
 
 ```text
 git log -1 --stat --format=%h -- .github/workflows/ci.yml
@@ -76,8 +79,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <grou
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a's committed filter>
 ```
 
-Expected: `ci.yml` only; both mirrors within 540 s (a warning above 432 s; past 459 s the group d / group e rule of
-plan.md applies).
+Expected: `ci.yml` only, two hunks (amendment P5); group c 10 names (9 without `PhotonOrchard`), group a 7 (8 with
+it); both mirrors within 540 s (a warning above 432 s; past 459 s the group d / group e rule of plan.md applies).
 
 ## Simulators (parallel pair)
 

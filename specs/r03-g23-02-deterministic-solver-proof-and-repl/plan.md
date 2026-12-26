@@ -72,12 +72,14 @@ tests in 5 suites, read from the committed files: 12 + 18 + 14 + 19 + 7 `@Test`;
 **Project Type**: pure-logic Swift package module. No XcodeGen change (see §XcodeGen).
 
 **Performance Goals**: work counted in enumeration nodes and discovered settings, never timed. Model: fx-small 2,366,
-cx-collide 1,937, cx-detour 3,413 (the largest small-level work), the 24 small levels 25,000 or less together (spec
-§Model predictions), `r03-g23-worst` 425,745 (the enumeration half of the bound, attained). Plan-time scratch
-measurements (research §Measurements; debug, loaded, not evidence): worst at the default budget 114.8 s, at 100,000
-29.6 s, at 10,000 4.7 s; wide at 10,000 7.9 s; fx-small 0.2 s; cx-detour 1.1 s. Measured again at implement only
+cx-collide 1,937, cx-detour 3,413 (the largest small-level work), the 24 small levels 14,655 together (the sum of spec
+§Model predictions' work column), `r03-g23-worst` 425,745 (the enumeration half of the bound, attained). Plan-time
+scratch measurements (research §Measurements; debug, loaded, not evidence): worst at the default budget 114.8 s, at
+100,000 29.6 s, at 10,000 4.7 s; wide at 10,000 7.9 s; fx-small 0.2 s; cx-detour 1.1 s. Measured again at implement only
 (spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`. Each test class under 30 s locally (printed,
-not asserted); the worst suite is the one at risk (§Pre-mortem, residual risk).
+not asserted); under the fallback the class nearest the line is the solver suite, whose full-vector sweep took 12,966 ms
+for 12 levels under load (about 18.6 s for 24 under load, about 7 s unloaded; research §Measurements); the worst suite's
+one 10,000-node search is about 1.7 … 4.7 s.
 
 **Constraints**: integers only; no clock (except the printed times of the probe and the worst suite, in tests), no
 random source, no floating point; the solver is a pure function of level, start and budget; no R03-G23-01 file or pin

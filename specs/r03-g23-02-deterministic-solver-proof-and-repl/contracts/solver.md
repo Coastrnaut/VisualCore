@@ -8,7 +8,7 @@ undocumented). Imports: `import VisualCoreMath` and `import VisualCoreSimulation
 
 ## Core: `AuroraGeodeSolver.swift` (agent B)
 
-### Public declarations (exact first lines; 20 lines of the API listing)
+### Public declarations (exact first lines; 26 public declaration lines as `check_public_api.py` counts them)
 
 ```swift
 public enum AuroraGeodeSolverError: ReasonCodedError, Sendable, Equatable {
@@ -61,8 +61,9 @@ extension AuroraGeodePuzzle {
 ```
 
 `maxBudget` collides with `AuroraGeodeLevel.maxBudget` (40, `AuroraGeodeLevel.swift:179`) and `reasonCode` with
-`AuroraGeodeError.reasonCode` (`:80`) in the name-based count, so the 32 public lines of both files count as 30 new
-declarations: 110 → 140 (model `api.py`; scratch `check_public_api.py --packages`). Enum cases are not counted.
+`AuroraGeodeError.reasonCode` (`:80`) in the name-based count, so the 32 public lines of both files (26 + 6; a
+declaration wrapped over two lines counts once, by its first line) count as 30 new declarations: 110 → 140 (model
+`api.py`; scratch `check_public_api.py --packages`). Enum cases are not counted.
 
 ### Internal declarations (exact first lines)
 
@@ -107,7 +108,7 @@ included (`no-private-search`, `no-judgement-memo`).
 
 ## Core: `AuroraGeodeReplay.swift` (agent D)
 
-### Public declarations (exact first lines; 12 lines of the API listing, with the enum)
+### Public declarations (exact first lines; 6 public declaration lines, with the enum)
 
 ```swift
 public enum AuroraGeodeReplay {
@@ -246,13 +247,13 @@ struct AuroraGeodeReplayTests {
 | 1 | `replayListGivesTheModelReasonsAndCues` | the 24 actions on locked (spec §Replay): each result, reason and cue |
 | 2 | `replayDigestIsPinned` | non-failing while "RECORD" (prints `PROBE replay-digest <hex>`), then equal to the pin |
 | 3 | `variantAndEmptyDigestsMatchTheModel` | action 7 with aim 3 `07363ab5…`; empty list `8eafab8e…`; both differ from the list's |
-| 4 | `witnessDigestMatchesTheModel` | locked's 3 witness actions `0dfb5c23…` |
+| 4 | `witnessDigestMatchesTheModel` | locked's 3 witness actions: all accepted, play `solved`; the digest equals the chain of the 4 fingerprints collected while replaying them (asserted); the model's `0dfb5c23…` is printed beside it, not pinned (spec US5 scenario 2; the 24-action digest stays the only new pin) |
 | 5 | `digestIsAPureFunctionOfLevelAndActions` | two fresh digests equal; n + 1 chained fingerprints |
-| 6 | `everyWitnessListsItsActionsAndVerifies` | n + 1 actions per witness; verify true on the 6 fitting unflagged fixed and data-only solved levels and the seeded fitting ones (cannot-fire row 7) |
+| 6 | `everyWitnessListsItsActionsAndVerifies` | n + 1 actions per witness; verify true on the 15 fitting unflagged solved levels (fixed fx-small, solo, locked, plain, bevels, tight; seeded sf-03, sf-04, sf-06 … sf-12), false on cx-detour and cx-flag (cannot-fire row 7) |
 | 7 | `tamperedWitnessesDoNotVerify` | last edit dropped (`2.2/3,2.1/5`); target `3.1/0,2.1/5` (`dark:2.0`); reorder s0 turn 3, s0 step 5, s0 step 7, s1 step 4 (replay nil); cx-detour and cx-flag false (amendment P2) |
 | 8 | `certificatesProveTheirCounts` | every kept certificate of the 24 verifies and proves the solution count |
 | 9 | `tamperedCertificatesAreRefused` | fx-small: remove 5 → `gap`; 30 as solution → `notSolved`; 160 as dead end → `notViolated`; 0 as constraint 1 → `notViolated`; 0 as solution → `size`; sizes `[8, 10, 8, 9]` → `size`; and the empty certificate → `incomplete` |
-| 10 | `contrastCommitGivesTheContrastReason` | the 8 levels with witness + 1 ≤ budget, unflagged (fx-small, solo, locked, plain, bevels, sf-03, sf-06, sf-09); fx-small `failedCommit:dark:2.0` (cannot-fire row 5) |
+| 10 | `contrastCommitGivesTheContrastReason` | every contrast of the 17 solved small levels and of fx-small's trivial witness: reason = `physicalJudge` of the contrast setting, never `solved` or `impossible` (cannot-fire row 5; SC-R03G2302-005's 100%); the commit after witness and contrast on the 8 levels with witness + 1 ≤ budget, unflagged (fx-small, solo, locked, plain, bevels, sf-03, sf-06, sf-09) reports that reason; fx-small `failedCommit:dark:2.0` |
 | 11 | `overBudgetAndFlaggedWitnessesFailInThePlay` | cx-detour's fourth edit `budgetExhausted`; cx-flag's commit `impossible` |
 | 12 | `pipelinePartsCarryTheWitness` | fx-small: 4 edits, shortest 4, explored 2,366 |
 
