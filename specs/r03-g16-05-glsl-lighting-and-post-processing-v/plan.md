@@ -548,6 +548,9 @@ Recorded at implement: the probe's run lengths and class luminances, tuned const
 measured test and mirror times, the uniform vectors per program as compiled, and the Color Vaults
 `documented-decls` count of T-002's contract compile (390 = 303 + 87 at T-002; analyze's text scan planned 391, A4).
 
+- Probe (T-016, `probe-r2`): run lengths equal to research D1 on all four rows; every class inside research D3's
+  acceptance at the proposed constants, so none was tuned (the values in research D3, "Probe at implement").
+
 ## Complexity Tracking
 
 None.

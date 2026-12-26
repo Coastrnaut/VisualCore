@@ -154,6 +154,19 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   and are never tuned (soft start 0.275 stays above the largest cap); the tuned values are written here and in the
   plan.
 
+- Probe at implement (2026-12-26, `R03-G16-05.probe-r2`, exit 0, 2 tests in 1 suite; the first `probe` exited 1
+  at link time because T-016's `Package.swift` diff was not yet applied): run lengths per detail row 0 … 3 (hexagon,
+  tile, sphere, cube, tube) 36/60/145/380/209, 36/48/101/212/135, 36/36/65/212/77, 36/24/37/92/45, equal to D1.
+  Class luminance mean/max over 64 normals facing the view (0, 0.6, 0.8): floorLit unsolved 0.248194/0.25, solved
+  0.379592/0.796527, floorDark 0.040248/0.07, tileOpen 0.2/0.2, tileFilter 0.040248/0.07, pointerPass
+  0.223734/0.25, pointerClosed 0.051606/0.07, tube (gain 1) 0.623329/0.793467, beaconHeld 0.646235/0.840192,
+  beaconDim 0.223734/0.25, starHeld 0.716432/0.919001, warn 0.245591/0.25; backdrop centres prism 0.018294, amber
+  0.023540, glacier 0.019890, orchid 0.017126, ember 0.017819. Glow reach face-on: tube 0.579538, beaconHeld 0.603046,
+  starHeld 0.720635, solved pool centre 0.82. Acceptance holds at the proposed constants (held targets and tubes above
+  lit floors above dark floors above every backdrop centre, every mean below 1, every capped maximum at its cap, all
+  four reaches ≥ 0.55), so no constant was tuned. The held maxima exceed the model's upper ends (0.759, 0.873) because
+  the probe adds the grey specular, which the model leaves out.
+
 ## D4 — Tube sweep and pulse (clarify Q8)
 
 - Decision: colour at arc fraction s = `HueWheel.z12.linear(step: hue_parent + δ · s)` (CPU) and `vc_hueWheel(hue_p

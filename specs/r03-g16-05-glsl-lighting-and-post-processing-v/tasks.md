@@ -417,7 +417,7 @@ since analyze P1).
 
 ## Phase 3: The probe (fixes run lengths and class constants before the twin)
 
-- [ ] T-R03G1605-016 (lead) In a quiet point after the lift commit: `Package.swift` (re-read; its diff read before the
+- [X] T-R03G1605-016 (lead) In a quiet point after the lift commit: `Package.swift` (re-read; its diff read before the
   build): `ColorVaultsScene` (:242 … :246 at tasks time) and `ColorVaultsSceneTests` (:247 … :252) gain
   VisualCoreShaderSource, VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics (the tests also
   VisualCoreTestSupport; VisualCoreSimulation is there); `ColorVaultsExperience` (:254 … :260) gains VisualCoreEffects
@@ -444,13 +444,13 @@ since analyze P1).
   no `PROBE error`. A differing run length stops the work: its cause is traced and research D1 corrected first.
   Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   ColorVaultsLookProbeTests`. Refs: plan §Run-checks row 24, §Order of work 3; research D1, D3; spec §Model
-  predictions; checklist CHK015, CHK050 (F10).
-- [ ] T-R03G1605-017 (lead) Record the probe's values: run lengths and the constants as accepted (proposed or tuned,
+  predictions; checklist CHK015, CHK050 (F10). — Verified 2026-12-26: Package.swift gains the T002 dependencies (ColorVaultsScene, -SceneTests, -Experience, -ExperienceTests; diff equal to the integration build), ColorVaultsLookProbeTests installed (lead-owned, drafted in the scratchpad); probe exit 1 at link before the Package.swift diff was applied, probe-r2 exit 0, Test run with 2 tests in 1 suite, run lengths 36/60/145/380/209, 36/48/101/212/135, 36/36/65/212/77, 36/24/37/92/45, every class inside research D3's acceptance, no PROBE error
+- [X] T-R03G1605-017 (lead) Record the probe's values: run lengths and the constants as accepted (proposed or tuned,
   each with its old value) in research D3 and plan §Implementation decisions; hand the tuned values to agent B before
   B's hand-over (they are `LookConstant`s or table values of `VaultShading` and `VaultLookTable.standard`), and
   recompute the model's proposed digest only if a table value changed (the pin comes from two host runs anyway). Then
   the probe commit (§Commits). Expected: research D3 and the plan name every value the probe printed. Check: `probe`
-  (T-016; or the last `probe-aN`). Refs: plan §Implementation decisions; research D3; checklist CHK051.
+  (T-016; or the last `probe-aN`). Refs: plan §Implementation decisions; research D3; checklist CHK051. — Verified 2026-12-26: the probe's run lengths and class values recorded in research D3 (Probe at implement) and plan Implementation decisions; no constant tuned, so agent B's proposed values stand and the model's proposed digest is not recomputed
 
 ## Phase 4: User Story 1 — faceted glass rooms with pools of coloured light in a deep night (P1)
 
