@@ -5071,6 +5071,7 @@ VisualCoreSimulation | func | public static func restored(contract: TutorialCont
 VisualCoreSimulation | func | public static func route(ladderLevel: Int, ended: GuidePlayEnd<Failure>?, movesLeft: Int,
 VisualCoreSimulation | func | public static func run(blockSize: Int, blocks: Int, start: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
+VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], wraps: [Bool], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func search<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, budget: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?

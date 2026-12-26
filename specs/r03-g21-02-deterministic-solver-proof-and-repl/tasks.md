@@ -179,7 +179,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 2: Foundational — the unit-cost lift (blocks every story)
 
-- [ ] T-R03G2102-003 [P] (agent A) Write the tests first in `VCT/CheapestDialSearchUnitTests.swift`, `@Suite struct
+- [X] T-R03G2102-003 [P] (agent A) Write the tests first in `VCT/CheapestDialSearchUnitTests.swift`, `@Suite struct
   CheapestDialSearchUnitTests`, the synthetic table of contract §Tests (model `lift.py`; spec letters), with a
   file-private synthetic judge (data-model.md: constraint 0 first, a full vector whose sum is not a multiple of 5;
   then constraint 1, two neighbouring decided entries equal; else nil), a file-private hand composition
@@ -208,8 +208,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     the hand composition field by field (work, finished, solution count, refutation, best, `bestCost`, `bestChanged`,
     steps), with `bestCost == bestChanged == steps.count` whenever `best` is non-nil; small budgets: shapes `[1]`,
     `[2, 3]`, `[3, 1, 2]`, `[2, 2, 2, 2]`, budgets 1 … 8, equal to the hand composition.
-  Fixtures: the literals above; no seed. Check: `host-vc` (T-005). Refs: FR-R03G2102-013, SC-R03G2102-009.
-- [ ] T-R03G2102-004 (agent A) Draft `VCS/CheapestDialSearch.swift` in the scratchpad from the committed file (83
+  Fixtures: the literals above; no seed. Check: `host-vc` (T-005). Refs: FR-R03G2102-013, SC-R03G2102-009. — Verified 2026-12-25: CheapestDialSearchUnitTests (12 tests) installed from agent A; host-vc exit 0 (24 tests in 3 suites, the new suite 0.3 s); values from the model's lift.py
+- [X] T-R03G2102-004 (agent A) Draft `VCS/CheapestDialSearch.swift` in the scratchpad from the committed file (83
   lines, byte-identical at `f47afd6f0` and HEAD) per contracts/solver.md and research S1:
   - lines 10 … 11 (`CheapestDialOutcome` doc), 22 … 23 (`bestCost`) and 27 … 28 (`steps`) reworded in place with the
     contract's text, two lines each; header 1 … 7 and enum doc 42 … 43 may be reworded in place with the same line
@@ -224,8 +224,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `CheapestDialOutcome`; no new type, no `wraps`, no `RingTurns`, no game word; `///` docs with range, cost and
     determinism as the contract.
   Expected: T-003 passes; `dial-lines` exit 0. Check: `host-vc`, `dial-lines` (T-005). Refs: FR-R03G2102-001,
-  FR-R03G2102-013.
-- [ ] T-R03G2102-005 (lead) Install the lift in window 1 and make the lift commit:
+  FR-R03G2102-013. — Verified 2026-12-25: unit-cost CheapestDialSearch.run installed from agent A; dial-lines exit 0 (lines 45-82 equal to f47afd6f0); dial-tests-unchanged, api (6512, PASS, +1/-0), documented-api-sim, type-check-scan-vc (0 long-expression warnings) exit 0
+- [X] T-R03G2102-005 (lead) Install the lift in window 1 and make the lift commit:
   - confirm the window (the `pgrep` prints nothing; no other chain or script-test run; R03-G16-04 between tasks, its
     uncommitted ColorVaults files read with `git status --short Packages`); compare A's references
     (`CheapestDialSearch.run`, `CheapestDialOutcome` fields, `ProductSearch.run`, `CheapestSolution`) with the frozen
@@ -252,7 +252,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/VisualCore/Sources/VisualCoreSimulation`; `--name type-check-scan-vc -- timeout 540 swift build
   --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`. If another gate regenerates the baseline after `api`, the next free
-  `api-rN` runs on the final tree. Refs: FR-R03G2102-013, SC-R03G2102-009.
+  `api-rN` runs on the final tree. Refs: FR-R03G2102-013, SC-R03G2102-009. — Verified 2026-12-25: window 1 (pgrep empty, no other run; R03-G16-04 between tasks); A's references match the frozen list; draft differs only in the allowed lines; scans clean; baseline numstat 1/0 (6,513 file lines); VisualCore README hunk; host-vc, dial-lines, dial-tests-unchanged, api, documented-api-sim, type-check-scan-vc exit 0
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
 

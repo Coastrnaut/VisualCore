@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 9.297,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:26:53+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.documented-api-sim.log",
+  "log_sha256": "9bb5474e2345f348164819e5803f8224bf4fb65a52a47f06f3e8b3f38d967606",
+  "name": "documented-api-sim",
+  "started": "2026-12-26T03:26:44+00:00",
+  "timed_out": false
+}

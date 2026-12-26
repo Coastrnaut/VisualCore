@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "f47afd6f0",
+    "Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift",
+    "45",
+    "82"
+  ],
+  "command": "python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 45 82",
+  "elapsed_seconds": 0.067,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:26:41+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.dial-lines.log",
+  "log_sha256": "93c46f02d4b79c4672fe839eb17ceb02c74f2250ebecc8385a15e42c8ffee91c",
+  "name": "dial-lines",
+  "started": "2026-12-26T03:26:41+00:00",
+  "timed_out": false
+}
