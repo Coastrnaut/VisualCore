@@ -146,7 +146,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     `<pins>`. The file is not edited afterwards (row 22 proves it).
   - Check: `capsule-pins` (row 4): `timeout 540 swift test --package-path Packages/VisualCore --filter
     MeshCapsulePinTests`.
-- [ ] T-R04F04-005 (lead) W2: `VCS/CurveSampler.swift`. Move the drop rule of `CurveSamples.init` out unchanged, into
+- [X] T-R04F04-005 (lead) W2: `VCS/CurveSampler.swift`. Move the drop rule of `CurveSamples.init` out unchanged, into
   three internal functions that the init then calls (contract L3 §Behaviour):
   - `mergeTolerance(_:)` "1e-9 × (1 + extent)"; `coincide(_:_:tolerance:)` "per component, ≤"; `runs(_:)` "index runs,
     in order".
@@ -157,11 +157,11 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Expected: the count of row 1 plus 3; the ribbon pin `210582b6…` and the edge-tube pin `c29ca9b9…` unedited; no
     public declaration changes (`python3 scripts/check_public_api.py` exits 0). Commit; push.
   - Check: `runs-helper` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`.
-- [ ] T-R04F04-006 (lead) Agent briefs. Each of A … D gets a scratch copy that holds T-005, its contract, data-model.md,
+    VisualCoreScenesTests`. — Verified 2026-12-26: runs-helper exit 0, 861 tests in 88 suites (858 + 3), the ribbon and edge-tube pins unedited; check_public_api exits 0 with 6,560 declarations.
+- [X] T-R04F04-006 (lead) Agent briefs. Each of A … D gets a scratch copy that holds T-005, its contract, data-model.md,
   the research sections its contract names, its files, and the frozen signatures of the four contracts.
   - Requirements: FR-R04F04-010. Depends on: T-005.
-  - Expected: the signatures in the brief equal the contracts; a change goes into the contract first. No run-check.
+  - Expected: the signatures in the brief equal the contracts; a change goes into the contract first. No run-check. — Verified 2026-12-26: the agent got the frozen contract signatures and the behaviour of T-005 in its brief; the signatures installed in CurveSampler.swift equal l3-tick-ribbon.md lines 13 to 15.
 
 ## Phase 3: US1 — Place a mesh along any direction (P1, agent A)
 

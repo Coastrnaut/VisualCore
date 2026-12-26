@@ -34,15 +34,11 @@ public struct CurveSamples: Sendable, Equatable {
     /// - Throws: `.invalidInput` for a non-finite position or fewer than 2 kept positions (3 when `closed`).
     public init(positions: [Vec3], closed: Bool) throws(MeshError) {
         guard positions.allSatisfy(\.isFinite) else { throw .invalidInput("curve samples have a non-finite position") }
-        let extent = positions.reduce(0.0) { max($0, abs($1.x), abs($1.y), abs($1.z)) }
-        let tolerance = 1e-9 * (1 + extent)
-        func same(_ a: Vec3, _ b: Vec3) -> Bool {
-            abs(a.x - b.x) <= tolerance && abs(a.y - b.y) <= tolerance && abs(a.z - b.z) <= tolerance
+        var kept: [Vec3] = CurveSamples.runs(positions).map { positions[$0.lowerBound] }
+        if closed, kept.count > 1,
+           CurveSamples.coincide(kept[0], kept[kept.count - 1], tolerance: CurveSamples.mergeTolerance(positions)) {
+            kept.removeLast()
         }
-        var kept: [Vec3] = []
-        kept.reserveCapacity(positions.count)
-        for p in positions where kept.last.map({ !same($0, p) }) ?? true { kept.append(p) }
-        if closed, kept.count > 1, same(kept[0], kept[kept.count - 1]) { kept.removeLast() }
         guard kept.count >= 2 else { throw .invalidInput("curve samples need at least 2 distinct positions") }
         guard !closed || kept.count >= 3 else {
             throw .invalidInput("closed curve samples need at least 3 distinct positions")
@@ -70,6 +66,39 @@ public struct CurveSamples: Sendable, Equatable {
         self.tangents = tangents
         self.arcLengths = arcLengths
         self.isClosed = closed
+    }
+
+    /// The distance per component at or below which two of `positions` coincide: 1e-9 × (1 + extent), where the
+    /// extent is the largest coordinate magnitude of all positions (0 for none).
+    ///
+    /// Range: at least 1e-9 for finite positions. Cost: O(n). Deterministic.
+    static func mergeTolerance(_ positions: [Vec3]) -> Double {
+        let extent: Double = positions.reduce(0.0) { max($0, abs($1.x), abs($1.y), abs($1.z)) }
+        return 1e-9 * (1 + extent)
+    }
+
+    /// True when every component of `a` and `b` differs by at most `tolerance`. Cost: O(1). Deterministic.
+    static func coincide(_ a: Vec3, _ b: Vec3, tolerance: Double) -> Bool {
+        abs(a.x - b.x) <= tolerance && abs(a.y - b.y) <= tolerance && abs(a.z - b.z) <= tolerance
+    }
+
+    /// The index runs of coinciding positions, in order; together they cover every index once.
+    ///
+    /// A run starts at its kept position and takes every following position that coincides with that kept position,
+    /// not with the previous one, within `mergeTolerance`. Range: positions must be finite; empty for no position.
+    /// Cost: O(n). Deterministic.
+    static func runs(_ positions: [Vec3]) -> [ClosedRange<Int>] {
+        let tolerance: Double = mergeTolerance(positions)
+        var runs: [ClosedRange<Int>] = []
+        runs.reserveCapacity(positions.count)
+        for (index, position) in positions.enumerated() {
+            if let last = runs.last, coincide(positions[last.lowerBound], position, tolerance: tolerance) {
+                runs[runs.count - 1] = last.lowerBound...index
+            } else {
+                runs.append(index...index)
+            }
+        }
+        return runs
     }
 }
 
