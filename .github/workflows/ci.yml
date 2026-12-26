@@ -309,7 +309,7 @@ jobs:
           - group: b
             filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
           - group: c
-            filter: 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|ColorVaults|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'
+            filter: 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'
           # R03-G14-03 (2026-12-25): group c took 33 of the 45 minutes (run 51796415623) before Surface Sonata's stored
           # curriculum (its recompilation and probe take about 3 CPU minutes locally) and the local mirror passed its
           # 540 s limit; the two games with heavy stored curricula move to group d.
@@ -319,8 +319,9 @@ jobs:
           # the local group c mirror reached 472 s (`R03-G16-03.ci-mirror-c`); its heaviest game is Polar Waveglass
           # (scene, look and interaction suites, about 105 s), not a curriculum, so Polar Waveglass moves to group d
           # (locally `ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s).
+          # R03-G16-04 (2026-12-25): ColorVaults moves to group d with its scene suites; clarify 4.
           - group: d
-            filter: 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'
+            filter: 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
