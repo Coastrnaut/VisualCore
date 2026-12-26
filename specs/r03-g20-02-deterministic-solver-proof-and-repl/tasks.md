@@ -127,7 +127,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2002-001 (lead) Baseline. The inputs are unchanged since the clarify commit `434a4329a` in the working
+- [X] T-R03G2002-001 (lead) Baseline. The inputs are unchanged since the clarify commit `434a4329a` in the working
   tree and at HEAD, and Pendulum Timeglass is unchanged since the last commit under `PT/`, `780f1dd91` (it changed
   only `PendulumTimeglassCurriculumTests.swift` after the curriculum commit `4d8d3413e`; neither touched
   `PendulumTimeglassSolver.swift`); re-read the
@@ -148,7 +148,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   .build/r03g2002-tll-api.txt --update`; `--name documented-decls-pt-before -- python3 scripts/check_public_api.py
   --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`. If
   another gate commits a later change under `PT/` first, that commit replaces `780f1dd91` in T-018's checks and the
-  reason is noted in the tick. Refs: SC-R03G2002-008, SC-R03G2002-009.
+  reason is noted in the tick. Refs: SC-R03G2002-008, SC-R03G2002-009. — Verified 2026-12-25: baseline, baseline-head exit 0 (no change since 434a4329a); baseline-timeglass exit 0 against d6da94db4 (last PT commit, R03-G19-03 implement round 2, test files only; PendulumTimeglassSolver.swift unchanged since 4d8d3413e); documented-decls-before 120/0, documented-decls-pt-before 210/0; no whole-word match for the 15 new names
 - [ ] T-R03G2002-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions and contract §Tests, never re-derived by an agent), the rules for every
   file and the scratchpad target paths; agents A … E start together after T-001. Expected: every cross-agent

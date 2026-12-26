@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "434a4329a",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth",
+    "Packages/VisualCore/Sources/VisualCoreSimulation",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift"
+  ],
+  "command": "git diff --exit-code --stat 434a4329a -- Packages/ExperiencesRound03/TimeLockLabyrinth Packages/VisualCore/Sources/VisualCoreSimulation Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift",
+  "elapsed_seconds": 0.02,
+  "exit_code": 0,
+  "finished": "2026-12-26T01:11:45+00:00",
+  "gate": "R03-G20-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-02.baseline.log",
+  "log_sha256": "c207dd9a2a582e57e79cff138ee50b883bf99eeb69bf491f9265ec45c7311fd4",
+  "name": "baseline",
+  "started": "2026-12-26T01:11:45+00:00",
+  "timed_out": false
+}

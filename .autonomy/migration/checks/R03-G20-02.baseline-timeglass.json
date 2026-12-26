@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "d6da94db4",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass"
+  ],
+  "command": "git diff --exit-code --stat d6da94db4 HEAD -- Packages/ExperiencesRound03/PendulumTimeglass",
+  "elapsed_seconds": 0.02,
+  "exit_code": 0,
+  "finished": "2026-12-26T01:11:45+00:00",
+  "gate": "R03-G20-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-02.baseline-timeglass.log",
+  "log_sha256": "8c53857b48bfd185e5a9bf6a798486942d5e010828a5cc7da5d4ee010fc74c22",
+  "name": "baseline-timeglass",
+  "started": "2026-12-26T01:11:45+00:00",
+  "timed_out": false
+}
