@@ -19,8 +19,8 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — the three open points are listed with proposed answers for
-  `/speckit-clarify` (at most 3, as required).
+- [x] No [NEEDS CLARIFICATION] markers remain — the three open points were settled at clarify (Q6 … Q8, with Q9
+  and Q10 on the R03-G10-05 dependency and CI group d's time; 2026-12-26).
 - [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check;
   the model gives the expected values.
 - [x] Success criteria are measurable — counts (5 of 5 stills, 2 of 2 runtimes, 3 of 3 platforms, 200 scenes, 722
@@ -52,4 +52,5 @@
 - Validated 2026-12-26 in one pass after three line rewraps; lines ≤ 120 characters except table rows, LF endings, no
   absolute home paths, session paths, UUIDs or e-mail-like strings.
 - The independent model reproduces Polar Waveglass's pinned look digest (`3a74d7d8…ec40b1d`) before predicting.
+- Re-validated after clarify on 2026-12-26: 16/16 → 16/16 items passing, no state changed.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

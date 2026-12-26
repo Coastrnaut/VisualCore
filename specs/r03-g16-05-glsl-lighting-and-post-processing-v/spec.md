@@ -44,7 +44,7 @@ Canonical overrides:
   `Vendor/angle` or `External/projectm-ios` is touched.
 - **Maximal reuse (CLAUDE.md rule 13, owner ruling 2026-12-03).** Every lit piece the earlier looks lifted is used as
   it is (§Reuse). One piece that this game would otherwise write for the eighth time across the round-three looks,
-  the lamp term, is proposed as a shared lift (clarification 4, open point 1); nothing game-specific moves.
+  the lamp term, is proposed as a shared lift (clarifications 4 and 6); nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU-deterministic core (R03-G16-01 … 03), serialised apart
   from render snapshots (R03-G16-04). The look reads the snapshot's records and the curriculum entry's palette and
   variety; it never computes a hue, a light or a judgement of its own and never writes back.
@@ -135,7 +135,7 @@ applicable here.
   tinted warning red (capped 0.25). Rejected: glowing warnings (a clash would bloom like a goal), red for a blocked
   gate (the stored solutions block 50 gates at their targets on purpose) and colour-only states (states also differ
   in brightness and, for pointers on filter tiles, in height).
-- Q4: What, if anything, moves to VisualCore? → A (proposal, open point 1): the lamp term
+- Q4: What, if anything, moves to VisualCore? → A (settled by clarify Q6): the lamp term
   `colour · (albedo · base + core) + specular`, uncapped or capped, which Polar Waveglass writes at five sites
   (WaveglassShading.swift: pointer, rim, held bead, held gate, misplaced bead), Color Alchemy Spires and Gradient
   Locksmith each at their dim class (SpireShading.swift:154, LockShading.swift:234) and this game would write at eight
@@ -153,6 +153,37 @@ applicable here.
   runtimes (the blur's rounding is not guaranteed equal). The stills come from the GL renderer on the two simulator
   runtimes; the host (macOS) has no GL drawing (the Experience target is iOS-only, Package.swift:223–229) and proves
   the twin, codes, states and digest.
+
+### Session 2026-12-26 (clarify)
+
+Resolved autonomously from the committed code (owner delegation), recommended option first; the g1605
+model's values are unchanged (prediction digest 4e91f8f7… stands).
+
+- Q6: Is the lamp term lifted to VisualCore, and who adopts it? → A: lifted as
+  `LitShading.lamp(colour:albedo:base:specular:core:)` with its GLSL twin `vc_litLamp` in a new `GLSL/vc/lamp.glsl` (API
+  baseline +1 line); Color Vaults uses it for its eight lamp classes; Polar Waveglass adopts it in its CPU twin and GLSL
+  only if its pinned look digest, parity grid and both runtimes' stored lit-still `SHA256SUMS` stay unchanged (else its
+  sources keep their own lines and the reason is recorded in research); Color Alchemy Spires and Gradient Locksmith keep
+  their sealed sources. Rejected: a Color Vaults copy of the term (rule 13: three games already write it) and forced
+  adoption by the sealed games (their recorded stills would have to be re-sealed).
+- Q7: Are the pools normalised by hue luminance? → A: yes: pool emission (h ÷ Y(h)) · poolLevel · poolGlow · w(q), so
+  every hue's solved centre lies at 0.56 … 0.84 (+ glass ≤ 0.12) whatever the hue. Rejected: raw hue colours (their
+  spread 1.72 exceeds the 1.6 that reaching 0.55 while staying below 1 allows) and a per-hue gain table (twelve tuned
+  constants where one division suffices).
+- Q8: Does a tube's colour sweep or stay constant? → A: it sweeps along the wheel from the parent's hue by +δ over s and
+  ends exactly at the child's hue (model: all 722 tubes). Rejected: a constant child hue, which hides the size and
+  direction of the turn (counterexample 3), and a linear RGB blend (it leaves the wheel and greys mid-tube).
+- Q9: How does this gate depend on `LitProgramTable` and `vc/glassfilm.glsl`, committed by R03-G10-05 (6114df2c3) while
+  that gate is still unrecorded and run by another session? → A: read-only: both are used as committed and covered by
+  their own tests; this gate edits neither; the plan records their blob hashes at its baseline and the implement
+  baseline re-reads them; a change by R03-G10-05 before this gate's install is adopted at the install and named in the
+  tick. Rejected: waiting for R03-G10-05's record (it is another session's gate and both files are already committed and
+  tested) and a Color Vaults copy (rule 13).
+- Q10: How is CI group d's time kept below the 432 s warning line? → A: the new host tests stay within 30 s in total
+  (last mirror 396.3 s); the gate's `ci-mirror-d` runs alone after the install; 432 … 459 s is recorded as a warning in
+  research; past 459 s the heaviest game of group d moves to a new group e (its own matrix entry, its mirror and
+  `ci-mirror-d-r2`), never to group b or c. Polar Waveglass's adoption reruns stay inside the same mirror. Rejected:
+  dropping test coverage to fit and moving Color Vaults alone without a measurement.
 
 ## Product meaning
 
@@ -423,7 +454,7 @@ share: warnTint)`:
 - backdrop: the palette's `RadialGradient.color(at: q)`;
 
 every class is then `LitShading.fitted` and `LitShading.encode`. The pool is normalised by its hue's luminance Y(h)
-so every hue blazes equally (open point 2: the raw hue cannot both reach the glow and keep its hue, §Model
+so every hue blazes equally (clarify Q7: the raw hue cannot both reach the glow and keep its hue, §Model
 predictions).
 
 **Canonical encoding (proposal).** Line "cv-look 1"; the constants line (`LookEncoding.constantsLine` of steel,
@@ -494,7 +525,7 @@ filmMin, filmMax, filmIndex, filmShare, pulseLength, pulseAmplitude, rhythmAmpli
 - **SC-R03G1605-008**: 5 lit stills per runtime are stored with `SHA256SUMS` and differ between the runtimes by at
   most 2/255 per channel; the cv-001 and cv-081 start stills show the dim, red and closed classes they hold; the lit
   frame's GPU cost is measured on devices only, never claimed from a simulator.
-- **SC-R03G1605-009**: If the lift is accepted (open point 1): its tests pass, the API baseline grows by exactly one
+- **SC-R03G1605-009**: The lift (clarify Q6): its tests pass, the API baseline grows by exactly one
   declaration line, the seven-step reference regression passes in two chunks, and every adopting game's pinned look
   digest, parity grid and stored lit-still `SHA256SUMS` are unchanged; the CI group d mirror stays within 459 s.
 
@@ -522,7 +553,7 @@ SHA-256 `e7353290…`, 100 entries self-checked). Values (proposal unless cited)
   centre 0.56 … 0.96 (with the glass cap). Pool weight w(0) 1, w(0.5) 0.548844, w(0.85) 0; mean over a hexagon
   0.374705, so a solved floor's mean pool emission is at most 0.314752, below the tubes at gain 1.
 - Rejected raw-hue pool: the luminance spread of hue times variety is 1.722285, above the 1.6 that the glow threshold
-  and the hue-keeping bound allow (open point 2).
+  and the hue-keeping bound allow (clarify Q7).
 - Codes: run lengths per row (hexagon, tile, sphere, cube, tube) 36, 60, 145, 380, 209 (row 0); 36, 48, 101, 212,
   135; 36, 36, 65, 212, 77; 36, 24, 37, 92, 45 (row 3). Over the 200 curriculum scenes: largest vault code 11, gate
   code 12, lights code 10, targets code 5 (rules maximum 11), all below the scale 16; rooms ≤ 12, tubes ≤ 11,
@@ -657,7 +688,7 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
 - `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsLookParityTests.swift` and
   `ColorVaultsLitStillTests.swift`: parity, stills, safety, fallback and leaks.
 - `docs/apps/color-vaults/stills-lit/ios27/` and `.../ios26/`: five lit PNGs and `SHA256SUMS` each.
-- The lift (open point 1): `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Lamp.swift`,
+- The lift (clarify Q6): `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Lamp.swift`,
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLampTests.swift`,
   `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lamp.glsl`,
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LampParityTests.swift`; edits to
@@ -679,17 +710,7 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
   classes are proven by the twin and parity grid, not by still masks.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
 
-## Open points (for clarify, each with a proposed answer)
+## Open points for clarify
 
-1. **The lamp lift and its adoption.** Proposed: lift `LitShading.lamp(colour:albedo:base:specular:core:)` and
-   `vc_litLamp` (new `vc/lamp.glsl`); Color Vaults uses it for its eight lamp classes; Polar Waveglass adopts it at
-   its five sites in the twin and the GLSL only if its pinned look digest, parity grid and both runtimes' stored
-   lit-still `SHA256SUMS` stay unchanged (otherwise its GLSL keeps its own lines and the reason is recorded); Color
-   Alchemy Spires and Gradient Locksmith keep their sealed sources (as `LitProgramTable` let the earlier games keep
-   theirs). API baseline +1 line.
-2. **Hue-normalised pools.** Proposed: the pool emission is (h ÷ Y(h)) · poolLevel · poolGlow · w(q), so every hue's
-   solved centre lies at 0.56 … 0.84 (+ glass ≤ 0.12) whatever the hue; the raw hue (Y 0.348 … 0.399) times poolGlow
-   0.8 … 1.2 spreads by 1.72, above the 1.6 that reaching 0.55 and staying below 1 allows.
-3. **Tube colour.** Proposed: the sweep from the parent's hue by +δ along s (the edge transfer drawn in GLSL by the
-   shared `vc_hueWheel` at fractional steps), ending exactly at the child's hue; rejected: a constant child hue,
-   which hides the size and direction of the turn (counterexample 3).
+None. The three proposed answers were accepted at clarify (Q6 lamp lift, Q7 hue-normalised pools, Q8 tube
+sweep); Q9 and Q10 settle the R03-G10-05 dependency and CI group d's time.
