@@ -1,0 +1,177 @@
+# Contract: R03-G16-06 — Color Vaults interaction
+
+This is the Swift and GLSL boundary of [plan.md](../plan.md). Types are in [../data-model.md](../data-model.md) and
+the lift in [../research.md](../research.md) D8. Existing shared and game signatures were read on 2026-12-26 at
+`cf56bf6a7`; every declaration below is a proposal until built, and this file is updated to the implemented names in
+the same commit as the code.
+
+## VisualCoreScenes (pure lift L1, new file `ScenePickCache.swift`)
+
+```swift
+/// The pickables of the last snapshot a game cut, kept by a key (R03-G16-06 lift L1, from Polar Waveglass).
+public struct ScenePickCache<Key: Equatable & Sendable>: Sendable {
+    public init()
+    /// The key of the kept list; nil before the first cut and after `clear()`.
+    public private(set) var key: Key?
+    /// How many times `make` ran.
+    public private(set) var cuts: Int
+    /// The kept list when `key` equals the stored key; otherwise `make()` once, kept under `key` and returned.
+    public mutating func pickables(for key: Key, make: () -> [Pickable]) -> [Pickable]
+    /// Forgets the kept list.
+    public mutating func clear()
+}
+extension Pickable {
+    /// One `.mesh` pickable per mesh, id = its index (the parts of another level, which only block).
+    public static func wholeMeshes(_ meshes: [Mesh]) -> [Pickable]
+}
+```
+
+Polar Waveglass's internal `PickCache` becomes `ScenePickCache<PolarPickKey>` (an internal `Equatable` struct of
+setting, tier and detail tier); `cutPickables(_:)` calls `pickables(for:make:)`; `wholePickables(_:)` calls
+`Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`.
+
+## ColorVaultsScene (pure)
+
+```swift
+public enum VaultControl: Sendable, Hashable { case gate(Int), room(Int), clash(Int) }
+public enum VaultPick: Sendable, Equatable { case control(VaultControl), blocker, none }
+public enum VaultSelection: Sendable, Equatable { case gate(Int), room(Int) }
+public struct VaultPendingTurn: Sendable, Equatable { public let gate: Int; public let count: Int }
+public enum VaultFeedback: Sendable, Equatable { case cue(ActionRejected.Cue), announce(String) }
+
+public struct VaultInputSettings: Sendable, Equatable {
+    public static let standard: VaultInputSettings                    // 24, 22, 0.5
+    public let stepTravel: Double, touchRadius: Double, highlightGain: Double
+    public init(stepTravel: Double, touchRadius: Double, highlightGain: Double) throws(VaultInputError)
+}
+public enum VaultInputError: Error, Sendable, Equatable {
+    case setting(name: String, value: Double)
+    public var reasonCode: String { get }                            // "r3-g16.input"
+}
+
+public struct VaultInteractionOutput: Sendable, Equatable {
+    public var actions: [ColorVaultsAction]
+    public var selection: VaultSelection?
+    public var pending: VaultPendingTurn?
+    public var cameraChanged: Bool
+    public var feedback: [VaultFeedback]
+}
+
+public enum ColorVaultsPicking {
+    public static let floorBase: Int, gateBase: Int, tubeBase: Int, beaconBase: Int, clashBase: Int  // 100 … 500
+    public static let blockerID: Int                                  // 900
+    public static let twistRadiusShare: Double                        // 1.08 (the pointer circle over r)
+    public static let twistAxis: Vec3                                 // (0, -1, 0)
+    public static func id(_ control: VaultControl, snapshot: VaultSceneSnapshot) -> Int?
+    public static func pickables(_ snapshot: VaultSceneSnapshot, level: ColorVaultsLevel) -> [Pickable]
+    public static func elementPickables(_ snapshot: VaultSceneSnapshot, level: ColorVaultsLevel) -> [Pickable]
+    public static func pick(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
+                            level: ColorVaultsLevel, snapshot: VaultSceneSnapshot, touchRadius: Double) -> VaultPick
+    public static func twist(gate: Int, level: ColorVaultsLevel, viewport: Vec2, camera: OrbitCamera,
+                             minimumExtent: Double) -> RingTwist?
+    public static func target(_ pick: VaultPick, level: ColorVaultsLevel,
+                              play: ColorVaultsPlay) -> TwistTarget<VaultControl>
+}
+
+public struct ColorVaultsInteraction: Sendable {
+    public let level: ColorVaultsLevel
+    public let settings: VaultInputSettings
+    public internal(set) var selection: VaultSelection?
+    public internal(set) var pending: VaultPendingTurn? { get set }   // the session's pending turn on .gate(k)
+    public var session: TwistControlSession<VaultControl>             // public for TwistTouchHandling
+    public var lastState: ColorVaultsPlay?                            // public for TwistTouchHandling
+    public var lastTick: Int                                          // public for TwistTouchHandling
+    public var orbit: BoundedOrbit { get }
+    public var camera: OrbitCamera { get }
+    public init(level: ColorVaultsLevel, snapshot: VaultSceneSnapshot,
+                settings: VaultInputSettings = .standard, aspect: Double = 1)
+    public func previewSetting(_ play: ColorVaultsPlay) -> VaultSetting?
+    public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: VaultSceneSnapshot,
+                                play: ColorVaultsPlay, tick: Int) -> VaultInteractionOutput
+    public mutating func time(now: Double) -> VaultInteractionOutput
+    public mutating func cancel() -> VaultInteractionOutput
+    public mutating func reframe(viewport: Vec2)
+    public mutating func command(_ command: VaultKeyCommand, play: ColorVaultsPlay,
+                                 tick: Int) -> VaultInteractionOutput
+    public mutating func accessibility(_ action: ControlAction, control id: Int, play: ColorVaultsPlay,
+                                       tick: Int) -> VaultInteractionOutput
+    public func accepted(_ action: ColorVaultsAction, play: ColorVaultsPlay) -> [VaultFeedback]
+    public func rejected(_ rejection: ActionRejected, action: ColorVaultsAction,
+                         play: ColorVaultsPlay) -> [VaultFeedback]
+    /// D4: the action for a commit of `count` on gate `gate`, nil unless `SteppedCommit.unitStep` and
+    /// `ColorVaultsField.turned` agree.
+    public static func commitAction(gate: Int, count: Int, level: ColorVaultsLevel, setting: VaultSetting,
+                                    tick: Int) -> ColorVaultsAction?
+}
+extension ColorVaultsInteraction: TwistTouchHandling {}
+extension VaultInteractionOutput: TwistTouchOutput {}
+
+public enum VaultKeyCommand: Sendable, Equatable {
+    case nextGate, previousGate, nextRoom, previousRoom, turn(direction: Int), clearSelection
+    case undo, redo, restart, check, resetView
+}
+
+public enum ColorVaultsInputMap {
+    public static let history: SceneHistoryCommandMap<VaultKeyCommand>
+    public static let bindings: [SceneKeyBinding<VaultKeyCommand>]
+    public static let selectGateFirst: String                         // "Select a gate first"
+    public static let impossibleText: String                          // "No setting lights this vault"
+    public static func command(input: String, modifiers: SceneKeyModifiers) -> VaultKeyCommand?
+    public static func controls(level: ColorVaultsLevel, play: ColorVaultsPlay) -> [ObjectControl]
+    public static func gateLabel(_ gate: Int) -> String
+    public static func gateValue(_ gate: Int, level: ColorVaultsLevel, setting: VaultSetting) -> String
+    public static func roomLabel(_ chamber: Int) -> String
+    public static func roomValue(_ chamber: Int, level: ColorVaultsLevel, setting: VaultSetting) -> String
+    public static func clashText(_ wall: [Int], level: ColorVaultsLevel, setting: VaultSetting) -> String
+    public static func refusalText(_ reason: ActionRejected.Reason, action: ColorVaultsAction?,
+                                   play: ColorVaultsPlay) -> String?
+    public static func blockedText(_ gate: Int) -> String             // "Gate k is pinned"
+    public static func commitText(_ outcome: ColorVaultsPlay.Outcome, level: ColorVaultsLevel,
+                                  setting: VaultSetting) -> String?
+    public static func endedText(_ outcome: ColorVaultsPlay.Outcome) -> String
+}
+
+extension VaultShading {
+    // linear(…, highlight: Double = 0) and color(…, highlight: Double = 0): 0 is the R03-G16-05 path bit for bit.
+    public static func highlightRole(_ partClass: VaultPartClass, hue: Double, look: VaultLook) -> SIMD3<Double>
+}
+```
+
+- `ColorVaultsPlay` is the play of R03-G16-01; its `level`, `setting`, `moves`, `tick`, `outcome`, `canUndo`,
+  `canRedo` and `fingerprint` are what the interaction reads. Readings read `ColorVaultsField.readout(level,
+  setting)` and `judge`, so they agree with the snapshot records, `VaultStateUniforms` and the judgement.
+- `handle` picks only at the first `began` of a touch (one pick per touch-down) on the touch-down snapshot and camera.
+- `command` and `accessibility` may be implemented in `ColorVaultsInputMap.swift` as an extension of
+  `ColorVaultsInteraction` (the Polar Waveglass layout); the file owner is then agent C.
+- The fail-closed paths are in plan.md.
+
+## ColorVaultsExperience (iOS)
+
+```swift
+@MainActor public final class ColorVaultsInputView: SceneInteractionView<ColorVaultsInteraction> {
+    public init(settings: VaultInputSettings = .standard)
+    public func update(level: ColorVaultsLevel, snapshot: VaultSceneSnapshot, play: ColorVaultsPlay, tick: Int? = nil)
+}
+extension ColorVaultsInteraction: SceneInteractionDriving {
+    // Snapshot = VaultSceneSnapshot, State = ColorVaultsPlay, Command = VaultKeyCommand,
+    // Output = VaultInteractionOutput; resetViewCommand = .resetView; keyBindings = ColorVaultsInputMap.bindings;
+    // keyTitle(_:) through SceneHistoryCommandMap.title(of:) for the history commands.
+}
+extension ColorVaultsLitDrawing {
+    public func setHighlight(_ selection: VaultSelection?, gain: Double)
+}
+```
+
+- The uniforms `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms.set(_:strength:codes:)`)
+  exist only in the highlight variants: the vault, gate and targets programs compiled with `#define CV_HIGHLIGHT`, as
+  program classes 6, 7 and 8 (internal constants of `ColorVaultsShaders`; `VaultProgram` keeps its six cases).
+- A fragment's strength is `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code)` with
+  code the fragment's decoded part code (÷ 16); the shading adds it as `VaultShading.linear(…, highlight:)` does,
+  term by term.
+- A selection draws its parts in the variant with the codes of data-model.md §Highlight coverage. Every other part
+  keeps its R03-G16-05 program, so the five lit stills stay byte-identical with nothing selected.
+- `setHighlight` makes no GL call; a selection the drawn snapshot does not carry highlights nothing; the flat fallback
+  draws no highlight.
+- The caller applies delivered actions, reports refusals with `rejected(_:action:play:)`, draws
+  `previewSetting(play) ?? play.setting` through `ColorVaultsLitDrawing.update(setting:)` (only when it changed),
+  sets the drawing's highlight with `settings.highlightGain` and calls `update` again.
