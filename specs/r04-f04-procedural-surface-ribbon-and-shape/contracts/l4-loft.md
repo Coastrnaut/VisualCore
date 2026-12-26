@@ -27,12 +27,21 @@ extension Mesh {
 2. n < 2, or n < 3 when `closed`: `.invalidInput`;
 3. a non-finite point: `.invalidInput`;
 4. 4 · q vertices or 6 · q indices above the budget: `.budget`;
-5. a quad in which either triangle has no area: |(b − a) × (d − a)| or |(c − a) × (d − a)| is 0 or not finite:
+5. a lower loop whose length lengths[q] is not finite: `.invalidInput`. Finite points about 1e155 or more apart
+   overflow it, and u would be ∞ ÷ ∞;
+6. a quad in which either triangle has no area: |(b − a) × (d − a)| or |(c − a) × (d − a)| is 0 or not finite:
    `.invalidInput` naming the quad.
 
-Check 5 is wider than FR-R04F04-009's wording. When the **upper** loop shrinks to one point, the documented quad normal
-has length 1, so a check of that normal alone accepts the pyramid clarification Q4 refuses, with triangles
-(a, c, d) of zero area. The second product catches it (research G7; spec amendment A1).
+Check 6 needs both products (FR-R04F04-009, amendment A1). When the **upper** loop shrinks to one point, the documented
+quad normal has length 1, so a check of that normal alone accepts the pyramid clarification Q4 refuses, with triangles
+(a, c, d) of zero area. The second product catches it (research G7).
+
+Documented limits of the result:
+- The normal is unit within rounding while |(b − a) × (d − a)| lies in 1e-150 … 1e150; far below that its square loses
+  digits. No Round 4 scene comes near either end.
+- Check 6 refuses exactly zero area. `Mesh.validate` is stricter: it reports triangles of at most 1e-12 × the squared
+  bounds diagonal, so a nearly collapsed loop is built and then reported.
+- The normal is that of the triangle (a, b, d). In a quad that is not flat, the triangle (a, c, d) is lit with it too.
 
 ## Fixtures
 
@@ -48,4 +57,5 @@ has length 1, so a check of that normal alone accepts the pyramid clarification 
 - the texture corners: u 0 at the first vertex, exactly 1 at the last quad's end, v 0 and 1;
 - an open loft of 2 points gives one quad;
 - at least 5 refusals: different counts, 1 point open, 2 points closed, a non-finite point, the apex at the upper loop;
-  also the apex at the lower loop, a repeated point in either loop, and the budget one vertex short.
+  also the apex at the lower loop, a repeated neighbour in either loop, an open 3-point loft with steps of 1e160 (its
+  length overflows), and the budget one vertex short.

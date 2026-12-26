@@ -38,7 +38,11 @@ extension PolytopeMeshes {
 4. an edge given twice: `.invalidInput` "is repeated";
 5. E · 2 · (sides + 1) vertices or E · 6 · sides indices above the budget: `.budget`, before any tube is built.
 
-Checks 3 and 4 run edge by edge in the given order, before any vertex is indexed.
+6. an edge whose two converted end points coincide within the `CurveSamples` tolerance (1e-9 × (1 + extent) per
+   component): `CurveSamples`' `.invalidInput`. The existing `edgeTubes` refuses it the same way.
+
+Checks 3 and 4 run edge by edge in the given order, before any vertex is indexed. Check 6 is met while the tubes are
+built; the call still throws and returns no mesh.
 
 ## Fixtures
 
@@ -51,6 +55,8 @@ Checks 3 and 4 run edge by edge in the given order, before any vertex is indexed
 - All edges of the unit cube with radius 0.05 and 6 sides give the committed digest
   `c29ca9b9745098e35638635a152a3e856c99de977215a94ab2bd9f45c6854d00`.
 - The wedge's cut facet has the edges 2-4, 2-5, 4-6, 5-7 and 6-7 (the still's subset).
+- Sliver: the box [0, 1]³ cut by 30001x ≤ 30000 and −30000x ≤ −29999. Its edges along x are about 1.1e-9 long, below
+  the tolerance of about 2e-9, so tubes over all its edges are refused.
 - Two octahedra, the second at (2, 2, 0), meet in an edge region with the points (0, 2, 0) and (2, 0, 0).
 
 ## Tests
@@ -60,6 +66,6 @@ Checks 3 and 4 run edge by edge in the given order, before any vertex is indexed
 - points equal the positions `mesh(_:)` uses, bit for bit; every edge lies on two common faces;
 - the all-edges subset digest, and equality with the existing function;
 - a one-edge subset; a subset in reversed order gives the tubes in that order;
-- at least 3 refusals: not an edge, out of range (99) and repeated; also bad radius, bad sides, and the budget one
-  vertex short;
+- at least 3 refusals: not an edge, out of range (99) and repeated; also a = b, bad radius, bad sides, the budget one
+  vertex short, and the sliver edge (refused by the existing function too);
 - the empty subset; the empty, point, segment and flat polytopes (points only; a flat square has 4 edges).

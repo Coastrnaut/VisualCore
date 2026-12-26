@@ -67,10 +67,10 @@ and nothing of it is committed. Results:
   - `Mesh.ribbon` sees only the widths of the runs' last ticks. A bad width inside a rest would pass unseen, so
     `tickRibbon` checks all T first (amendment A5).
 - **G7: L4 refuses a quad when either triangle has no area** (FR-R04F04-009; clarify Q4; amendment A1).
-  - The spec refuses "a quad whose normal has zero length" and says a loop collapsed to a point is refused by it. That
-    holds for the lower loop only. With the upper loop at one point, b − a and d − a still span a plane: the normal
-    has length 1, and triangle (a, c, d) has c = d. The ribbon check prints normal lengths 1, 1, 1, 1 and second
-    products 0, 0, 0, 0 for the 2 × 2 square under an apex.
+  - The spec's first wording refused "a quad whose normal has zero length" and said a loop collapsed to a point is
+    refused by it. That holds for the lower loop only. With the upper loop at one point, b − a and d − a still span a
+    plane: the normal has length 1, and triangle (a, c, d) has c = d. The ribbon check prints normal lengths 1, 1, 1, 1
+    and second products 0, 0, 0, 0 for the 2 × 2 square under an apex.
   - The contract therefore also requires |(c − a) × (d − a)| > 0, and both products finite. The two fixtures are
     unaffected.
   - Rejected: emitting one triangle for such a quad (changes the stated counts; clarify Q4).
@@ -91,7 +91,8 @@ and nothing of it is committed. Results:
   - With the usual framing (`SphereFraming`: yaw 0.6, pitch 0.35, factor 2.2) three of five stills would fail. With yaw
     −0.6, pitch 0.35 and factor 3.0 all five pass, the frustum with 0.62 pixels to spare.
   - A better check is available: compare with the CPU mask itself (`ProjectedCoverage.ratios(lit:)`, as the Round 3
-    stills do). The plan adds it beside the spec's check.
+    stills do). The spec and the plan require it beside the centre check
+    (amendment A2).
   - `MeshRenderer` culls back faces, and the tubes, the ribbon and the frustum are open. The mask must therefore be
     built from front-facing triangles only, or it counts pixels GL never draws.
 - **G9: no fused multiply-add.**
@@ -110,6 +111,17 @@ and nothing of it is committed. Results:
 
 - **G12: API delta.** The checker, run over the scratch copy before and after the lifts, adds 11 lines and removes
   none: seven functions, `PolytopeEdge`, its initialiser and its two properties. 0 declarations are undocumented.
+
+## Checklist findings (2026-12-26)
+
+- **G13: a loft can overflow with finite points.** Lower-loop steps of 1e160 have an infinite length while the cross
+  products stay finite when the other side is short, so u would be ∞ ÷ ∞. The contract refuses a non-finite loop length.
+- **G14: the five still predictions were computed again** by a separate Python script (its own tube, capsule, chamfer,
+  projection and mask code, sharing only the models' vector helpers). All ten centre distances and five pixel counts of
+  the G8 table came out the same.
+- **G15: checks that could not fail.** The audit probe always exits 0; `check_documented_api.py` skips types the scanned
+  folder declares; a test filter without a match exits 0; the `Curve*Tests` files hold free test functions, so no suite
+  carries that name. The plan's rows 6, 18, 22, 33 and its tick rule changed for this.
 
 ## Pending round-three lifts in the same module
 

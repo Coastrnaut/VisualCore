@@ -26,7 +26,7 @@ stored by this feature, and no type here is `Codable`.
 | L1 `framed`, `aligned` | as the input | as the input | as the input | winding kept; normals unit within about 1e-9; closed stays closed |
 | L2 `edgeTubes(_:edges:…)` | E · 2 · (sides + 1) | E · 6 · sides | as `Mesh.tube` | tube k is edge k of the list |
 | L3 `tickRibbon` | 2 · runs | 6 · (runs − 1) | u 0 / 1; v = last tick ÷ (T − 1) | v strictly grows; last v is 1 |
-| L4 `loft` | 4 · q | 6 · q | u lower length fraction; v 0 / 1 | flat normals; no zero-area triangle |
+| L4 `loft` | 4 · q | 6 · q | u lower length fraction; v 0 / 1 | flat normals; no triangle of exactly zero area (`validate` is stricter) |
 
 ## Internal working state (bounded)
 

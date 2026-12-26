@@ -49,12 +49,13 @@ A1 and A2).
 **Constraints**: pure and deterministic; a fixed evaluation order; no GPU, UIKit, time or randomness in the builders;
 typed refusals and no partial mesh; no GLSL file.
 
-**Scale/Scope**: 4 new source files, 5 new host test files, 1 new simulator test file, 3 edited source files, 1 audit
+**Scale/Scope**: 4 new source files, 6 new host test files, 1 new simulator test file, 3 edited source files, 1 audit
 document, +11 API baseline lines. Coverage: 58 needs, 25 games, 8 families.
 
-**Memory budget**: one copy of the result mesh plus the working state in [data-model.md](data-model.md); every count
-is checked against `MeshBudget` before building. At the default budget a mesh holds at most 262,144 vertices (64 bytes
-each) and 1,572,864 indices (4 bytes each), about 23 MB. Nothing is cached.
+**Memory budget**: one copy of the result mesh plus the working state in [data-model.md](data-model.md); every count of
+L2 … L4 is checked against `MeshBudget` before a vertex is built (L1 keeps its input's counts). At the default budget a
+mesh holds at most 262,144 vertices (64 bytes each) and 1,572,864 indices (4 bytes each), about 23 MB. Nothing is
+cached.
 
 ## Constitution Check
 
@@ -131,7 +132,8 @@ specs/r04-f04-procedural-surface-ribbon-and-shape/
 
 | File | Change | Owner | Content |
 |---|---|---|---|
-| `VC/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift` | new, **first** | lead | three capsule digests; later the printed build times |
+| `VC/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift` | new, **first** | lead | three capsule digests; not edited after its commit |
+| `VC/Tests/VisualCoreScenesTests/GeometryBuildTimeTests.swift` | new | lead | prints the build times of L1 … L4; asserts none |
 | `VC/Sources/VisualCoreScenes/CurveSampler.swift` | edit | lead | `mergeTolerance`, `coincide`, `runs`; the init uses them |
 | `VC/Sources/VisualCoreScenes/MeshPlacement+Frame.swift` | new | agent A | L1 |
 | `VC/Tests/VisualCoreScenesTests/MeshFrameTests.swift` | new | agent A | L1 tests |
@@ -146,9 +148,10 @@ specs/r04-f04-procedural-surface-ribbon-and-shape/
 | `VC/Sources/VisualCoreScenes/PolytopeMeshes.swift` | edit | lead | `edgeTubes` forwards |
 | `docs/architecture/geometry-audit-round4.md` | new | lead | 58 needs, lifts, stills |
 | `docs/architecture/geometry-audit-round4/ios27/` | new | lead | five PNGs copied from the export |
-| `specs/…/model/r04f04_ribbon_check.py` | new | lead | from the plan draft |
+| `specs/…/model/r04f04_ribbon_check.py` | committed with the plan | lead | no further change |
+| `specs/…/model/audit_round4_geometry.py` | edit | lead | the 8 lift declarations; `--audit <doc>` compares every `file:line` of the audit; exit 1 on a miss (today it always exits 0) |
 | `docs/api/visualcore-public-api.txt` | edit | lead | +11 lines |
-| `VC/README.md`, `docs/automatedtesting.md`, `README.md` | edit | lead | section, lessons, status row and date |
+| `VC/README.md`, `docs/automatedtesting.md`, `README.md` | edit | lead | section (also names `MeshScreenHit`), lessons, status row and date |
 | `docs/catalog/shared-feature-map.json`, `Auto-Creator.md` (rendered) | edit | lead | F04 note "As built by R04-F04" |
 
 `Package.swift`, `project.yml`, app targets, `scripts/` and `.github/workflows/ci.yml` do not change.
@@ -169,8 +172,11 @@ whichever implements first; the lead's ruling of 2026-12-26 replaces the name `M
 3. The API baseline is regenerated on the tree being committed, never merged by hand. A second gate reruns
    `check_public_api.py --update` on top.
 4. Both gates forward Pendulum Timeglass's loops to `Mesh.beads`. If that lands first, Pendulum Timeglass's pins are
-   taken as they are at that commit; its scene test runs again after the capsule forward.
-5. This feature builds no bead and no spoke layout; the audit names whichever builder exists at its commit.
+   taken as they are at that commit; its scene test runs again after the capsule forward. Step 4 of this gate never
+   falls between that gate's edit of Pendulum Timeglass and its commit.
+5. This feature builds no bead and no spoke layout; the audit names whichever builder exists at its commit. A name that
+   is not in the API baseline yet (Mesh.beads, BeadShape, SpokeLayout.point) is written there without backticks, or
+   `audit-names` fails.
 
 ## Fail-closed paths
 
@@ -179,9 +185,9 @@ Exact order and wording: the contracts.
 | Lift | Refused (`MeshError`) | Cannot occur by construction |
 |---|---|---|
 | L1 | non-finite origin or axis; scale not finite and positive; axes off unit or orthogonal by more than 1e-9; left-handed frame; zero, non-finite or non-normalisable direction | inward winding of a placed closed mesh |
-| L2 | radius, sides; an edge not of the polytope; a repeated edge; budget | an index outside the vertex list being read |
+| L2 | radius, sides; an edge not of the polytope; a repeated edge; budget; coincident end points | an index outside the vertex list being read |
 | L3 | T < 2; non-finite or never-moving positions; width count; a bad width at any tick; what `Mesh.ribbon` refuses; budget | v outside 0 … 1, or v that does not grow |
-| L4 | loop counts; too few points; non-finite point; a triangle without area; budget | shared vertices between quads |
+| L4 | loop counts; too few points; non-finite point; budget; a non-finite loop length; a triangle without area | shared vertices between quads |
 
 A refusal throws and returns no mesh. The scene compiler maps it to its own typed failure (`SceneMeshBuild`), as in
 Round 3.
@@ -205,10 +211,13 @@ Round 3.
 | `wedge-edges` | the wedge's edges 2-4, 2-5, 4-6, 5-7, 6-7 as tubes, radius 0.12, 8 sides |
 | `tick-ribbon` | the L3 fixture, width 0.5, initial normal (0, 0, 1) |
 | `frustum-loft` | the closed L4 fixture |
-| `crystal-joint` | the octahedron chamfered at depth 1, and a capsule (radius 0.15, 6 segments) on the edge region it shares with an octahedron at (2, 2, 0) |
+| `crystal-joint` | the octahedron chamfered at depth 1, and a capsule (radius 0.15, 6 segments) on the edge region the unchamfered octahedron shares with one at (2, 2, 0): (0, 2, 0) to (2, 0, 0) |
 
 - **Camera:** `OrbitCamera` at the centre of the parts' common bounds, distance 3.0 × the bounds radius, yaw −0.6,
-  pitch 0.35. Clear colour black; one opaque colour per part.
+  pitch 0.35. Clear colour black; one opaque colour per part with one channel at 1,
+  so that a face in full shade (`MeshRenderer` ambient 0.15) is still about 38 of 255, above the limit of 10.
+- **What the joint shows:** the chamfer cuts back to x + y ≤ 1.5, so the capsule stands about 0.35 units off the solid,
+  0.20 clear of its surface. That is expected at this depth; a game chamfers less.
 - **Checks:** (a) more than 0 and fewer than all pixels are lit (any channel above 10); (b) the lit pixels' centre lies
   within 4 pixels of the projected bounds centre (predicted 0.61, 1.33, 1.37, 3.38 and 1.51); (c) against
   `ProjectedCoverage.mask` of the front-facing triangles, drawn ≥ 0.95 and stray ≤ 0.02, the limits of the Round 3
@@ -225,10 +234,13 @@ them. Simulator processes stall on files under ~/Documents since 2026-12-26.
 1. Commit sources and tests; export HEAD.
 2. Clone `External/projectm-ios/Build/ANGLEFrameworks` into the same relative place in the export (`cp -c -R`, no
    symlink); only the stills need it.
-3. Run the export's `scripts/xcodebuild_package.py` by its relative path. The stills folder goes into the shell variable
-   `TEST_RUNNER_VC_WRITE_STILLS`, never into the argv.
-4. Copy the five PNGs into the repository and prove the copy equal.
-5. The tick records the exported HEAD and the tree hashes of `Packages/VisualCore` and `Packages/VisualCoreRendering`.
+3. Delete `docs/architecture/geometry-audit-round4/ios27` in the export if it is there. A later export holds the
+   committed PNGs, and row 32 would then compare them with themselves when the test writes none.
+4. Run the export's `scripts/xcodebuild_package.py` by its relative path. The **absolute** path of that folder in the
+   export goes into the shell variable `TEST_RUNNER_VC_WRITE_STILLS`, never into the argv; a relative path does not
+   resolve in the simulator's test process (R03-G16-05).
+5. Copy the five PNGs into the repository and prove the copy equal; the log must say "over 5 stills".
+6. The tick records the exported HEAD and the tree hashes of `Packages/VisualCore` and `Packages/VisualCoreRendering`.
 
 **Simulator matrix:** iOS 27.2 (scenes tests and stills) and iOS 26.5 (scenes tests), one after the other. No app test,
 no accessibility audit. **XcodeGen:** no target link changes. **Device automation:** prepared but disabled; this feature
@@ -236,10 +248,15 @@ has no device step. **Fixture format:** literals in the test files, equal to the
 
 ## Evidence
 
-Each row is `python3 scripts/migration_ledger.py run-check --gate R04-F04 --name <name> -- <argv>`. Relative paths only.
-Rows without `timeout 540` take run-check's `--timeout 540`; the script tests take `--timeout 900`. `<base>` is the last
-commit before the first source edit; the lead writes it into the argv. A rerun takes the next free `-rN`. A task is
-ticked only after `exit=0` was read.
+Each row is `python3 scripts/migration_ledger.py run-check --gate R04-F04 --name <name> -- <argv>`. Relative paths
+only. Rows without `timeout 540` take run-check's `--timeout 540`; the script tests take `--timeout 900`. `<base>` is
+the last commit before the first source edit and `<pins>` the commit of step 1; the lead writes both into the argv. A
+rerun takes the next free `-rN`. A task is ticked only after `exit=0` was read, and never from a green box alone. Some
+rows can exit 0 without proving anything, so the tick also quotes from the log:
+
+- every `swift test` and simulator row: the number of tests run. A filter that matches nothing runs 0 tests and exits
+  0. Each new test file therefore holds one `@Suite struct` named as the file;
+- rows 2 and 3: the last line. The models print their digest and do not assert it.
 
 | # | Name | Argv | Proves |
 |---|---|---|---|
@@ -248,7 +265,7 @@ ticked only after `exit=0` was read.
 | 3 | `ribbon-check` | `python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py` | L3 digest `7c6b2cca…78c503d6`; check digest `3b73b78d…98f1671` |
 | 4 | `capsule-pins` | `timeout 540 swift test --package-path Packages/VisualCore --filter MeshCapsulePinTests` | the three pins on the **unchanged** source |
 | 5 | `scene-pins-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned` | the scene pins pass before the change |
-| 6 | `runs-helper` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'Curve\|PolytopeMeshesTests\|HarmonicCurvesTests'` | the drop rule moved without a change; ribbon and edge-tube pins equal |
+| 6 | `runs-helper` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | the drop rule moved without a change; ribbon and edge-tube pins equal |
 | 7 | `suite-frame` | `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter MeshFrameTests` | SC-001 on the host; seconds |
 | 8 | `suite-edges` | `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter PolytopeEdgesTests` | SC-002 on the host; seconds |
 | 9 | `suite-ticks` | `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter TickRibbonTests` | SC-003 on the host; seconds |
@@ -256,15 +273,15 @@ ticked only after `exit=0` was read.
 | 11 | `capsule-pins-r2` | as row 4 | the same pins after the forward |
 | 12 | `host-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | the whole target with the lifts and both forwards |
 | 13 | `type-check-scan` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression (read the log for warnings) |
-| 14 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter MeshCapsulePinTests.probeBuildTimes` | prints the mesh build times of L1 … L4 at large sizes; asserts none |
+| 14 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter GeometryBuildTimeTests` | prints the mesh build times of L1 … L4 at large sizes; asserts none |
 | 15 | `api-update` | `python3 scripts/check_public_api.py --update` | +11 lines, none removed (diff read) |
 | 16 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented |
 | 17 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/VisualCore --baseline .build/r04f04-vc-api.txt --update` | declaration count, 0 undocumented (gitignored file) |
-| 18 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | the documented-API check passes |
+| 18 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Tests/VisualCoreScenesTests` | `PolytopeEdge` is listed as used and documented (after the VisualCore README edit) |
 | 19 | `scene-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned` | the scene pins of all 14 pinned games, among them the 7 capsule callers, after the forward |
 | 20 | `pins-color-vaults` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206` | five pin lines unedited |
 | 21 | `pins-harmonic-archipelago` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift 58 62` | same |
-| 22 | `pins-pendulum-fixtures` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 68 72` | same |
+| 22 | `pins-core` | `git diff --exit-code <pins> -- Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCompatibilityTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift` | the capsule, cube, polytope and ribbon pin files are unedited since the pin commit |
 | 23 | `pins-pendulum-levels` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373` | same |
 | 24 | `pins-phase-prism` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneTests.swift 58 62` | same |
 | 25 | `pins-polar-waveglass` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneTests.swift 74 78` | same |
@@ -275,8 +292,8 @@ ticked only after `exit=0` was read.
 | 30 | `scenes-26-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f04-scenes-26-x --only-testing VisualCoreScenesTests` | every digest on iOS 26.5 |
 | 31 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f04-stills-27-x --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests` | SC-008: five stills, checks (a) … (d) |
 | 32 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/geometry-audit-round4/ios27 --b <export>/docs/architecture/geometry-audit-round4/ios27 --limit 0` | the copy is exact |
-| 33 | `audit-probe` | `python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py` | 58 needs, 44 of 44 declarations found |
-| 34 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md` | every cited name is in the baseline (after row 15) |
+| 33 | `audit-probe` | `python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py . --audit docs/architecture/geometry-audit-round4.md` | 58 needs; 52 of 52 declarations (44 existing, 8 lifted) found, each at the audit's file and line; exit 1 otherwise |
+| 34 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md` | every cited name is in the baseline (after row 15); a pending lift is written without backticks until it exists |
 | 35 | `host-full` | `timeout 540 swift test --package-path Packages/VisualCore` | the whole package, the content of the CI job `host-tests` |
 | 36 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | reference steps 1 … 3 |
 | 37 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | reference steps 4 … 7 |
@@ -291,8 +308,13 @@ ticked only after `exit=0` was read.
 
 45 rows. In the table, `\|` is a plain `|` inside one argument; quote it, and the `-k` patterns, in zsh.
 
+- **Documented API:** the script leaves out types the scanned folder declares, so scanning VisualCoreScenes itself would
+  never look at `PolytopeEdge`. The scenes tests use it. Today they give one failure, `MeshScreenHit`, an older type no
+  README names; the VisualCore README edit names it.
 - **README row and shared-feature map:** no run-check of their own; the README row is staged as a blob, and the map is
   covered by `render`, `docs` and `autocreator`.
+- **Pendulum Timeglass:** lines 68 … 72 of its scene tests are level fingerprints of R03-G19-01, not mesh digests, so
+  this gate does not compare them; its five scene digests are row 23.
 - **CI:** the job `host-tests` runs the new suites without a filter. No round-three group changes.
 - **Packaged games:** no package manifest names VisualCoreScenes, so none goes stale.
 
@@ -304,12 +326,13 @@ ticked only after `exit=0` was read.
 3. **Lifts (agents A … D in parallel).** Each writes tests, then its source, in an isolated copy that holds step 2, and
    compiles nothing in the repository. The lead installs one lift at a time and runs its suite (rows 7 … 10). Commit
    per lift, each with its baseline lines (row 15), so no push turns CI red.
-4. **Forwards (lead).** `Mesh.capsule` → `mapped`; `edgeTubes` → the subset form. Rows 11, 12, 19 … 28, then 13, 14, 16,
-   17 and 18. Commit and push after `prepush_scan.py`.
+4. **Forwards (lead).** `Mesh.capsule` → `mapped`; `edgeTubes` → the subset form. Add `GeometryBuildTimeTests.swift`.
+   Rows 11, 12, 19 … 28, then 13, 14, 16 and 17. Commit and push after `prepush_scan.py`.
 5. **Stills (agent D).** `Round4GeometryStillsTests.swift` against the installed API. Commit, export, rows 29 … 32.
    Commit the PNGs.
 6. **Audit and documents (lead).** The audit with file and line of every declaration after the edits; rows 33, 34; the
-   VisualCore README, `docs/automatedtesting.md`, the map note (rendered) and the README row; rows 38 … 40.
+   VisualCore README, `docs/automatedtesting.md`, the map note (rendered) and the README row; rows 18 and
+   38 … 40.
 7. **Regression (lead).** Rows 35 … 37; then rows 41 … 43 alone.
 8. **Close (lead).** Row 44 or its deferral; `/speckit-converge` in rounds until nothing is appended; row 45 last; seal
    and record.
@@ -340,7 +363,9 @@ At most four agents at once. Agents do not commit, push or build in the reposito
 Revert the commits. The lifts are additive. The three edits of existing files keep every pinned digest, so reverting
 them changes no picture. Nothing depends on the new names until a Round 4 game adopts them.
 
-## Spec amendments (for the lead, at analyze)
+## Spec amendments (written into the spec at the checklist step, 2026-12-26)
+
+Each entry states the wording the spec had and why it changed; the spec now carries the result.
 
 - **A1 — FR-R04F04-009.** Replace "a quad whose normal has zero length" by "a quad in which either triangle has zero
   area". As written, a loft whose upper loop is one point is accepted (its normal has length 1) although clarification
@@ -356,8 +381,10 @@ them changes no picture. Nothing depends on the new names until a Round 4 game a
   (width 0.25, default normal).
 - **A7 — FR-R04F04-001.** "Bit-equal" for the identity frame means equal by `==` and by digest; a −0 may become +0.
 - **A8 — Proposed files.** Add `MeshCapsulePinTests.swift`, `model/r04f04_ribbon_check.py` and the stills folder.
+- **A9 — found by the checklist.** FR-R04F04-009 also refuses a lower loop whose length overflows; FR-R04F04-005 names
+  the coincident end points the existing `edgeTubes` already refuses; `GeometryBuildTimeTests.swift` joins A8's files.
 
-## Open points for the lead (each with a recommendation)
+## Open points (all ruled on 2026-12-26; the ruling follows the list)
 
 - **O1 — The amendments.** Recommend accepting A1 … A8 before `/speckit-tasks`; A1 and A2 change what tests assert.
 - **O2 — iOS 26.5.** The lead moved R03-G20-04's iOS 26.5 rows to its X gate (2026-12-26). This shared feature has no X
@@ -373,7 +400,13 @@ them changes no picture. Nothing depends on the new names until a Round 4 game a
   forward of R03-G20-04 or R03-G21-04, but not between its edit and its commit.
 
 **Ruled by the lead (2026-12-26):** O1 … O6 accepted as recommended. A1 … A8 are written into the spec at the checklist
-step. The one iOS 26.5 package run stays, because this feature has no X gate that could carry it.
+step. The one iOS 26.5 package run stays, because this feature has no X gate that could carry it. In force:
+
+- O3: the PNGs live in `docs/architecture/geometry-audit-round4/ios27/`.
+- O4: `PolytopeEdge.init(_:_:)` orders its indices.
+- O5: `digestsArePinned` runs once over the Round 3 games before and once after the forward; it is split by game if a
+  run nears 540 s, and the parts together must name all 14 games.
+- O6: one lift window at a time (§Two writers, rules 2 and 4).
 
 ## Complexity Tracking
 

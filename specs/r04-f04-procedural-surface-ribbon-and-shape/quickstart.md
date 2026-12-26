@@ -39,18 +39,31 @@ unchanged; no type-check warning.
 
 ```bash
 python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package \
-    --destination sim-27.2 --action test --result-name r04f04-scenes-27 --only-testing VisualCoreScenesTests
+    --destination sim-27.2 --action test --result-name r04f04-scenes-27-x --only-testing VisualCoreScenesTests
+```
+
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package \
+    --destination sim-26.5 --action test --result-name r04f04-scenes-26-x --only-testing VisualCoreScenesTests
 ```
 
 ```bash
 python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
     --scheme VisualCoreRendering-Package \
-    --destination sim-27.2 --action test --result-name r04f04-stills-27 \
+    --destination sim-27.2 --action test --result-name r04f04-stills-27-x \
     --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests
 ```
 
-Export `TEST_RUNNER_VC_WRITE_STILLS` in the shell before the second command, never in its argv. Expected: five PNGs,
-five `PROBE still` lines, 0 leaked GPU objects.
+Before the last command, delete `docs/architecture/geometry-audit-round4/ios27` in the export and export its absolute
+path as `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv. Expected: five PNGs, five `PROBE still` lines,
+0 leaked GPU objects.
+
+```bash
+python3 scripts/compare_stills.py --a docs/architecture/geometry-audit-round4/ios27 \
+    --b <export>/docs/architecture/geometry-audit-round4/ios27 --limit 0
+```
+
+Run it after the five PNGs are copied. Expected: "worst 0/255" over 5 stills.
 
 ## API and documents
 
@@ -66,7 +79,16 @@ python3 scripts/check_public_api.py
 python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md
 ```
 
-Expected: 11 added lines, none removed, 0 undocumented.
+```bash
+python3 scripts/check_documented_api.py --sources Packages/VisualCore/Tests/VisualCoreScenesTests
+```
+
+```bash
+python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py . \
+    --audit docs/architecture/geometry-audit-round4.md
+```
+
+Expected: 11 added lines, none removed, 0 undocumented; 58 needs and 52 of 52 declarations.
 
 ## Reference regression
 

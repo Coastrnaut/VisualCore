@@ -32,6 +32,9 @@ extension Mesh {
   the checked `framed`: a capsule about 1e-160 long has an axis that is not unit within 1e-9, and today it returns a
   mesh instead of throwing (research G3).
 
+- **Overflow:** finite inputs near the end of the `Double` range can give a non-finite position. L1 does not scan its
+  result; `Mesh.validate` reports it, and the `///` comment says so.
+
 ## Refusals (`MeshError.invalidInput`, in this order, no mesh)
 
 1. a non-finite `origin`;

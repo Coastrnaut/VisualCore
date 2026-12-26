@@ -6,16 +6,16 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) — see note 1
+- [x] No implementation details (languages, frameworks, APIs) — see note 1
 - [x] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders — see note 1
+- [x] Written for non-technical stakeholders — see note 1
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable — see note 3
+- [x] Success criteria are measurable — see note 3
 - [x] Success criteria are technology-agnostic (no implementation details) — see note 2
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification — see note 1
+- [x] No implementation details leak into specification — see note 1
 
 ## Notes
 
@@ -61,3 +61,7 @@
 8. Pending round-three lifts (`Mesh.echoStack` / `Mesh.beads`, `SpokeLayout.point`, `HexSymmetry`,
    `LitShading.levelled`, `TickBlend`) are referenced, not specified; none was built at the draft date (searched in
    `Packages/VisualCore/Sources`).
+9. Evaluated by the lead on 2026-12-26 with the reading of notes 1 and 2: 16 of 16. Note 3 is settled: the plan
+   measured the full tick-ribbon digest in Swift debug and release, an independent Python check gives the same value,
+   and SC-R04F04-003 now carries it. Note 7 is settled by the plan (tolerance over 2,000,000 directions, the unfiltered
+   `host-tests` job, a fixed stills camera). In note 8 the bead lift's ruled name is `Mesh.beads(at:shapes:)`.
