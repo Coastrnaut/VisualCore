@@ -1,0 +1,246 @@
+# Research: R03-G25-02 — Geode Locksmith solver, proof and replay
+
+## 0. Read-only audit (2026-12-26, at HEAD `561d3e0fe`; the clarify commit `4012a4f6b`)
+
+- `GeodeLocksmithCore` (R03-G25-01, pass; sealed and recorded by `1f7d07319`; implement and last commit under
+  `GeodeLocksmith/` `a59f998c5`) holds `GeodeLocksmithLevel.swift` (454 lines), `GeodeLocksmithGeode.swift` (470),
+  `GeodeLocksmithPlay.swift` (330) and `GeodeLocksmithPuzzle.swift` (58); `CoreTests` holds
+  `GeodeLocksmithTestFixtures.swift` (337), `GeodeLocksmithCounterexampleTests.swift` (695),
+  `GeodeLocksmithGeodeTests.swift` (1,004), `GeodeLocksmithLevelTests.swift` (685), `GeodeLocksmithPlayTests.swift`
+  (997) and `GeodeLocksmithPuzzleTests.swift` (497): 70 `@Test` functions in 5 suites (Counterexample 12, Geode 17,
+  Level 16, Play 19, Puzzle 6) and 29 pinned values. No solver, replay or board rule. `git diff --stat a59f998c5 --
+  Packages/ExperiencesRound03/GeodeLocksmith` and `git diff --stat 4012a4f6b HEAD --` over the module,
+  `Packages/VisualCore/Sources/VisualCoreSimulation`, `Packages/VisualCore/Sources/VisualCoreMath` and `.github` are
+  empty (the one commit since clarify, `561d3e0fe`, is R03-G16-05's Color Vaults experience).
+- `GeodeLocksmithPuzzle` (`GeodeLocksmithPuzzle.swift:18`): `State` = `GeodeLocksmithState` (`:20`), `Move` =
+  `GeodeLocksmithEdit` (`:23`), `rulesID` `r03-g25-geode-locksmith` (`:26`), `level` (`:29`), `start` (the level's
+  `startState`, `:37`), `moves(in:)` (`:42`, = `GeodeLocksmithGeode.moves`: free rings inside out +1 then −1, the
+  normal +1 then −1, the offset +1 then −1 where it stays in −R … R; at most 10), `apply(_:to:)` (`:49`, =
+  `applied`), `isSolved(_:)` (`:55`, `physicalJudge` is `solved`).
+- `GeodeLocksmithGeode` (`GeodeLocksmithGeode.swift:71`): `onCutSide` `:98`, `judge` `:137` (`impossible` on a
+  flagged level), `physicalJudge` `:147` (never `impossible`), `moves` `:157`, `applied` `:176`, `constraintCount`
+  `:196` (2), `domainSizes` `:203` ([6, 2R + 1, then 6 per free ring]), `state(_:values:)` `:214` (nil unless one value
+  per variable inside its domain; offset = index − R; locked rings keep their stored turns), `firstViolation(_:prefix:)`
+  `:231`, `violates(_:prefix:constraint:)` `:241` (false outside 0 ..< 2), `ringID` `:247` (`g1` … `gR`),
+  `ring(id:rings:)` `:256`, `readoutHash` `:274`, `judgementDigest` `:283`; the internal `inside` `:354`,
+  `isWellFormed` `:395` and `violations` `:403 … 446` (a prefix too long or holding a value outside its domain violates
+  nothing, `:406 … 409`; prefixes of length 0 and 1 violate nothing, `:410 … 411`; 0 a target cell surely missing,
+  1 a crystal surely in the key outside the target). Header: the cut `:10 … 15`, malformed states read without
+  trapping `:21 … 25`, the constraint form exact on full vectors `:27 … 34`.
+- `GeodeLocksmithLevel.swift`: `GeodeLocksmithError` `:38` (`reasonCode` "r3-g25." + code, `:85`),
+  `GeodeLocksmithState` `:94` (unchecked, doc `:88 … 93`; `line` `:111`), `GeodeLocksmithEdit` `:122` (`turnRing(ring:
+  step:)`, `turnCut(step:)`, `shiftCut(step:)`), `GeodeLocksmithJudgement` `:134` (`canonicalText` `:146`),
+  `GeodeLocksmithLevel` `:166` with `minRings` 2 `:170`, `maxRings` 3 `:172`, `turnCount` 6 `:174`, `normalCount` 6
+  `:176`, `maxCells` 36 `:178`, `maxBudget` 40 `:180`, `digestLimit` 9,072 `:182`; the initializer `:218 … 220`
+  refuses a level whose start solves (`startSolved`, `:243 … 247`) and does not check `certifiedImpossible` (`:19 …
+  20`); `fingerprint` `:307`, `freeRings` `:356`, `startState` `:363`.
+- `GeodeLocksmithPlay` (`GeodeLocksmithPlay.swift:121`): `Outcome` `:123` (`canonicalText` `:147`), `state`, `edits`,
+  `outcome`, `fingerprint` `:200` (level fingerprint, state line, edits and outcome text; never the tick or the undo
+  and redo lists), `apply(_:) -> Result<Outcome, ActionRejected>` `:216`; the commit judges with `judge`, so a flagged
+  level ends `impossible` (`committedOutcome`, `:294 … 301`); an edit past the budget is refused `budgetExhausted`
+  (`:311`). `GeodeLocksmithAction` `:31`: `turnRing(ring:step:tick:)`, `turnCut(step:tick:)`, `shiftCut(step:tick:)`,
+  `undo`, `redo`, `restart`, `commit`. Nine refusal reasons with cues (`ActionRejected`, `:57 … 116`; reasons `:59 …
+  78`, cues `shakeRing`, `lockRing`, `bumpCut`, `flashBudget`, `none` `:81 … 104`).
+- `GeodeLocksmithTestFixtures.swift`: `checkPin` `:30` (records an Issue on "RECORD", `:34`),
+  `GeodeLocksmithFixtures` `:40` (`columns` `:46`, `cells` `:57`, `level(_:rings:crystals:start:locked:target:budget:
+  certified:)` `:70`, the ten levels `:85 … 155`, `all` `:158`, `variant` `:165`, `allStates` `:179`, `state` `:211`),
+  `GeodeLocksmithLCG` `:224` (`init(seed:)` `:229`, `next(below:)` `:234`), `GeodeLocksmithPlain` `:244` (`placed`
+  `:283`, `key` `:309`, `judgeText` `:324`).
+- VisualCore (unchanged; the last change under VisualCoreMath, VisualCoreParameters and VisualCoreSimulation is
+  `73db5de29`, R03-G21-02's lift; the last change under `Packages/VisualCore` is `d03dc8474`, R03-G16-05's lift, in
+  VisualCoreRendering and VisualCoreShaderSource): `CheapestDialSearch.swift`: `CheapestDialOutcome` `:14`
+  (`Sendable`, not `Equatable`), the rings-and-lines overload `:68` (body `:70 … 81`: nil for malformed dials through
+  `RingTurns.costRows(from:sizes:wraps:)`, then `ProductSearch.run` with every solution recorded into
+  `CheapestSolution`, then `RingTurns.steps(from:to:sizes:wraps:)`), the unit-cost overload `:106`.
+  `RingTurns.swift` (VisualCoreMath): `costRows(from:sizes:wraps:)` `:173` (nil unless equal lengths, sizes ≥ 1 and
+  starts inside), `steps(from:to:sizes:wraps:)` `:209` (doc `:197 … 208`: a ring tie at half a turn turns +1; a line
+  moves monotonically). `ProductSearch` `ProductRefutation.swift:80` (`maxVariables` 64 `:82`, `run` `:104`),
+  `ProductSearchError` `:44`, `ProductSearchOutcome` `:67`, `RefutationEntry` `:10`, `ProductRefutation` `:21`,
+  `RefutationError` `:166`, `RefutationChecker` `:195` (`verify` `:211`), `CheapestSolution`
+  (`CheapestSolution.swift:12`, `record` `:62`), `PuzzleContrast.first` (`PuzzleContrast.swift:22`),
+  `PuzzleReplay.digest` (`PuzzleReplay.swift:24`)
+  and `replayed` (`:49`), `PuzzleShortestPath.search` (`PuzzleShortestPath.swift:63`; `ShortestPathOutcome` `:27`;
+  hash-seed independence `:117 … 118`), `FingerprintChain` (`FingerprintChain.swift:8`), `PuzzleValidator.certify`
+  (`PuzzleValidator.swift:26`), `FairnessBudget` (`PuzzleRules.swift:53`), `PuzzleLevel` (`PuzzleLevel.swift:35`),
+  `ReasonCodedError` (`ReasonCodedError.swift:8`).
+- `python3 scripts/check_public_api.py` prints "public declarations: 6516; undocumented: 0" and PASS (2026-12-26).
+  `check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith` without `--update` and with a baseline
+  path that does not exist (so nothing is written) prints "public declarations: 102; undocumented: 0".
+  `check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` passes with 21 VisualCore names.
+- `.github/workflows/ci.yml`: `round03-host-tests`, `timeout-minutes: 45` `:286`; group a `:295`, its filter `:296`
+  (8 names: `BesselFountain`, `GradientLocksmith`, `ColorAlchemySpires`, `HarmonicArchipelago`, `PhotonOrchard`,
+  `AuroraGeode`, `SnowflakeFoundry`, `GeodeLocksmith`), the join comments `:291 … 294`. Last `ci.yml` commit
+  `bfb3a760a` (R03-G23-02's move). Latest group a mirror: `R03-G23-02.ci-mirror-a`, 379.666 s, exit 0; its Geode
+  Locksmith bundle "70 tests in 5 suites passed after 1.813 seconds", its Snowflake Foundry bundle 10.3 s (71 tests).
+- Name freedom (whole-word `git grep -lw` under `Packages/`, no match, 2026-12-26): `GeodeLocksmithSolver`,
+  `GeodeLocksmithSolverError`, `GeodeLocksmithSolverResult`, `GeodeLocksmithWitness`, `GeodeLocksmithContrast`,
+  `GeodeLocksmithReplay`, `GeodeLocksmithSolverFixtures`, `GeodeLocksmithModelRow`, `GeodeLocksmithReplayScript`,
+  `GeodeLocksmithSolverTests`, `GeodeLocksmithReplayTests`, `GeodeLocksmithSolverProbeTests`; `isBoard` and
+  `pinnedReplayDigest` have no match in `GeodeLocksmith/`.
+- Working tree at plan time: `README.md` modified by another gate; R03-G16-05's Color Vaults files and check records
+  uncommitted; nothing under `Packages/ExperiencesRound03/GeodeLocksmith`, `Packages/VisualCore` or `.github`
+  modified.
+
+## 1. Compile trial at plan (2026-12-26; scratch, not evidence)
+
+As at R03-G24-02, this plan compiled the two new Core files. A scratch copy outside the repository held
+`Packages/VisualCore` (without `.build`) and `Packages/ExperiencesRound03/GeodeLocksmith`; the copy's round-three
+manifest was replaced by a trimmed one with only `GeodeLocksmithCore` and `GeodeLocksmithCoreTests` and VisualCore by
+path (the full manifest needs `VisualCoreRendering` and its binary targets). Added in the copy: drafts of
+`GeodeLocksmithSolver.swift` and `GeodeLocksmithReplay.swift` with every public and internal declaration of
+contracts/solver.md and full bodies (§Behaviour), and three trial suites (never installed, 7 tests) that build the 26
+model levels, solve them, and check the rows, boundaries, refusals, replay digests, tampered certificates and
+witnesses, contrast commits, the breadth-first oracle, `PuzzleValidator` agreement and the full sweeps. Load average
+13 … 16 throughout (other runs of this machine). Results:
+
+- `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`: "Build complete!" (9.77 s), no
+  error and no warning in a Geode Locksmith file; no signature of the contract changed.
+- `check_public_api.py --root <copy> --packages Packages/ExperiencesRound03/GeodeLocksmith` (no `--update`): "public
+  declarations: 131; undocumented: 0" (102 committed + 29, as the model's `api.py` predicts).
+- `check_documented_api.py --sources <copy>/…/GeodeLocksmith`: PASS, 28 VisualCore names used (the committed 21 plus
+  `CheapestDialOutcome`, `CheapestDialSearch`, `ProductRefutation`, `PuzzleContrast`, `PuzzleReplay`,
+  `PuzzleShortestPath`, `RefutationError`), all documented.
+- The type-check scan form (`--scratch-path` a fresh path, `-Xswiftc -Xfrontend -Xswiftc
+  -warn-long-expression-type-checking=100`): "Build complete!"; one warning, in `VisualCoreMath/Matrix.swift:125`
+  (648 ms), not in a Geode Locksmith file.
+- The committed 70 tests passed with the new files compiled in (`--filter GeodeLocksmithCoreTests`: 77 tests in 7
+  suites with the trial suites, 7.16 s; 75 in 6 without the sweep suite, 3.55 s).
+- Every model value reproduced: the 26 rows (verdict, edits in order, changed entries, solutions, work, certificate
+  size and dead ends per constraint, target, contrast, proven count, `verify`, flag) and the 16 fingerprints (data-only
+  `74f00464…`, `b249cc15…`, `4beb07fb…`, `539d8d2e…`; seeded sd-01 `76778d49…` … sd-12 `0ba990a9…`); the 52 budget
+  boundaries; the 10 refusals (each reason code `r3-g25.solver`) and the 3 accepted requests (locked from `10/2/0`
+  solved by cut+ cut+, work 49; budget 1 `undecided(work: 1)`; budget 100,000,000 work 145); locked from `10/4/0`
+  `trivial`, work 49, contrast g1+, `verify` false; the 8 tampered certificates with the model's reasons; the replay
+  digests `ac62c557…`, `39a9eed1…`, `157f6a5d…` and the witness digest `26fc2c3c…` (4 actions); the 27-action list's 9
+  refusals over 9 reasons, ending `solved`; the breadth-first oracle on 18 of 18 (same length, same target, discovered
+  counts as spec §Model predictions); the 11 contrast commits (fx-small, solo, locked, plain, deep, wide, sd-04, sd-05,
+  sd-06, sd-07, sd-12); `PuzzleValidator.certify` on the 9 levels (valid; explored 671, 133, 143, 980, 5,785, 8,094,
+  201, 8,161, 7,315; shortest 4, 3, 3, 5, 5, 6, 4, 10, 9; one solved state, 2 shortest paths, branching 8, 6, 6, 8,
+  10, 10, 8, 10, 10); the full-vector sweep (79,806 vectors, 0 disagreements, 41 solving states) and the prefix sweep
+  (15,968 proper prefixes, 0 unsound); the reach walk (79,806 states); fx-small's tampered witnesses (the last edit
+  dropped: false, `PuzzleReplay.replayed` reaches `42/2/1`; the target `53/2/1`: false, `missing:-1.1`; the first edit
+  swapped to cut−: false, distance 4 equal, the replay reaching `43/0/1`); the lock-blind copy of `r03-g25-locked`
+  (no lock) solved at `10/4/0` by cut+ cut+ g1+, work 91, 1 solution; the unit-cost overload on sd-02, sd-04 and
+  sd-08 keeping `04/3/0`, `350/0/0` and `01/1/-1` (distances 6, 7, 5; 3 changed entries each); cx-flag searched with
+  `judge` on full vectors: 0 solutions.
+
+T-R03G2502-002 at implement repeats the compile with the agents' test-side fixture API (contracts/solver.md §Tests) and
+a compile-only file calling every committed fixture form of the frozen list once, before any agent drafts.
+
+## Measurements (scratch, debug, host; load average 13 … 16; not evidence)
+
+| Run | Result | Wall |
+|---|---|---|
+| fx-small, default budget | `solved`, work 145 | 5 ms |
+| deep, default budget | `solved`, work 211 | 10 ms |
+| worst, default budget | `unsolvable`, work 3,145, 2,622 entries | 949 ms |
+| the 26 model rows, default budget | as the model; work 6,428 together | suite 3.5 s (with three other trial tests) |
+| the 52 budget boundaries | as the model | not timed |
+| full-vector sweep (79,806 states: `firstViolation`, `physicalJudge`, `GeodeLocksmithPlain.judgeText` each) and prefix sweep (15,968) | 0 disagreements | 5,953 ms |
+| breadth-first reach of the 26 | 79,806 states | 2,686 ms |
+| `PuzzleValidator.certify` on the 9 levels | all valid | 7 ms (locked) … 1,143 ms (wide) |
+| the committed 70 tests plus 7 trial tests, one target run | 77 passed | 7.16 s |
+
+- **Per node.** The worst level (30 crystals, an 18-cell target) cost about 0.3 ms per node in this run; no search of
+  a valid level exceeds 10,885 nodes, so no search exceeds about 3 … 4 s even at that rate; there is no worst suite
+  and no fallback.
+- **The heaviest new test** is the full-vector sweep (solver test 22) with the prefix sweep (test 23), together about
+  6 s alone under this load and about 10 … 15 s beside the other suites; under the 30 s line. If a host-core log shows
+  a class above 30 s twice, the sweep splits into its own suite (conditional `host-core-rN`).
+
+## Model (commands)
+
+All in `.autonomy/private/lead-scripts/g2502` (git-ignored):
+
+- `python3 .autonomy/private/lead-scripts/g2502/run_all.py` from the repository root — pins, seeded levels,
+  constraint form, solver table, oracle, unit cost, contrasts, budget boundaries, refusals, worst case, validator
+  explored counts, tampered certificates, replay, counterexamples, api; prediction digest
+  `b0d6decd3e61d1a9d802a8cf98908a24b905df0e15119df0fb929714c430ec6e` (run twice for this plan on 2026-12-26: equal;
+  about 10 s; 223 output lines). It writes `out.txt` beside itself.
+- `rules.py` (the committed cut, placement, violations, judgement, readout text, judgement digest, moves, `applied`
+  and play, transcribed), `levels.py` (the ten fixed and four data-only levels), `pins.py` (reproduces the 29
+  R03-G25-01 pins before any prediction is used: "pins 29 reproduced 29"), `search.py` (transcriptions of the shared
+  steps), `solver.py` (the proposed solver), `gen.py` (the 12 seeded levels, seed 2502, 17 draws), `api.py` (102 →
+  131).
+
+The model was not extended for this plan; no printed value changed.
+
+## Decisions
+
+- **S1 No lift (Q13; ADR-style record).** Context: the committed rings-and-lines overload
+  (`CheapestDialSearch.swift:68`) is exactly the search-and-keep step this game needs; Standing Wave Garden uses it
+  unchanged. Decision: no VisualCore change; the about 30 lines that read a board as a vector, map a step to an edit
+  and turn a `CheapestDialOutcome` into the four results stay typed per game. Consequences: no API baseline line, no
+  lift test, no lift window, no SwiftPM cache-key change on CI, no reference regression. Alternatives: a generic
+  verdict helper in VisualCoreSimulation (rejected: a VisualCore change for a mapping of types).
+- **S2 Search shape (spec Q1, Q2).** Decision: the variables of `domainSizes` (normal 6, offset 2R + 1, free rings
+  6), the vector [normal, offset + R, free turns inside out] read from the origin, `wraps` [true, false, true …],
+  `violated` = `GeodeLocksmithGeode.firstViolation(level, prefix:)` passed straight through, no memo, no visited set.
+  Work = nodes ≤ 1 + 6 + 6 · (2R + 1) + … ≤ 10,885.
+- **S3 Board rule (spec Q8).** Decision: `GeodeLocksmithPuzzle.isBoard(_:)` in a `public` extension inside the new
+  solver file: exactly R turns, each 0 … 5, every locked ring at its stored turn, a normal 0 … 5 and an offset −R … R.
+  Cost O(R + locked). The budget is checked before it. Alternative: normalising the state (silently fixes a locked
+  ring); rejected. The geode's internal `isWellFormed` (`:395`) is not used: it ignores locks.
+- **S4 Edits from steps (spec Q3, clarify Q16).** Decision: step (i, ±1) becomes `.turnCut(step:)` (i = 0),
+  `.shiftCut(step:)` (i = 1) or `.turnRing(ring: freeRings[i − 2], step:)`; any other index or a delta other than ±1
+  gives `undecided(work:)` (cannot fire). The list keeps the shared `RingTurns.steps` order; edits on different
+  coordinates commute, so it is legal as listed and its length equals the breadth-first distance. fx-small: cut+,
+  g1−, g2+, g2+.
+- **S5 Work, budget and results (spec Q4, Q7, clarify Q15).** Decision: `defaultBudget` 20,000, `maxBudget`
+  100,000,000, `certificateLimit` 65,536; results `solved`, `trivial` (bestCost 0), `unsolvable(work:certificate:)`,
+  `undecided(work:)`; the target re-judged with `physicalJudge` before return; the contrast and re-judgement are not
+  work. No `stranded` result.
+- **S6 Contrast (spec Q6).** Decision: `PuzzleContrast.first(GeodeLocksmithPuzzle(level:), from: target)` with the
+  physical judgement when not `solved`; at most 10 judgements; on all 18 solvable model levels the first listed move.
+- **S7 Certificate checker (spec Q5).** Decision: domain sizes equal to `domainSizes(level)` first (`.size` before any
+  entry), then `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and, for
+  solutions, `state(level, values:)` non-nil with `firstViolation` nil (exact on full vectors). Never the solver or
+  `judge`.
+- **S8 Witness checker distance (FR-R03G2502-009).** Decision: `verify` compares `moveCount` with the internal
+  `GeodeLocksmithSolver.editDistance(level, from: level.startState, to: target)`: the shared
+  `RingTurns.costRows(from:sizes:wraps:)` of the start vector summed at the target vector, nil when either state is
+  not a board. Context: here an edit moves one step, so `moveCount` differs from `changedEntries` (fx-small: 4 edits
+  over 3 entries), unlike R03-G24-02 where both are one per changed dial. Alternative: a breadth-first walk in the
+  checker (rejected: a search in a checker; the oracle stays in the tests).
+- **S9 Replay, RECORD and probe (spec Q11, FR-R03G2502-010).** Decision: `PuzzleReplay.digest` over a fresh
+  `GeodeLocksmithPlay(level:)`; the 27-action list on `r03-g25-locked`; the pin `static let pinnedReplayDigest:
+  String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and passes until two
+  agreeing exit-0 host runs, then compared; never `checkPin`, which records an Issue
+  (`GeodeLocksmithTestFixtures.swift:34`). The non-failing suite `GeodeLocksmithSolverProbeTests` alone prints the
+  eight `PROBE` lines on every run, each once.
+- **S10 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
+  the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. `CheapestDialOutcome` is `Sendable`
+  only, not `Equatable` (tuple `steps`), so tests compare it field by field.
+- **S11 Witness actions (spec Q10).** Decision: edit i (0-based) → `.turnCut(step:tick: i + 1)`,
+  `.shiftCut(step:tick: i + 1)` or `.turnRing(ring: ringID, step:, tick: i + 1)`, then `.commit(tick: n + 1)`; a nil
+  id gives `[]`. The play then decides `budgetExhausted` (cx-short) and `impossible` (cx-flag).
+- **S12 Group a (one rule for `ci.yml`; clarify Q17).** Decision: no `ci.yml` edit unless `ci-mirror-a` exceeds
+  459 s (85 % of 540 s); then group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a
+  new group e (R03-G17-04's rule), with its own hunk and a dated comment naming the seconds. Above 432 s only a warning
+  is recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument
+  (8 names at `:296`). Estimate: 379.7 s + the rise of the Geode Locksmith bundle (1.8 s → about 7 … 10 s) + the rise
+  of the Snowflake Foundry bundle (R03-G24-02's estimate, 5 … 15 s) ≈ 390 … 405 s; expected outcome: no edit.
+  Rejected (clarify Q17): a `ci-mirror-a-before` run.
+- **S13 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only VisualCoreMath, VisualCoreParameters,
+  VisualCoreSimulation and their three test targets with the specify commit `f5bdd1908` (FR-R03G2502-013), as at
+  R03-G24-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's commits stage no
+  VisualCore path.
+- **S14 Reference chunks conditional (spec §Lessons).** Decision: `reference-1` and `reference-2` do not run unless a
+  VisualCore file changes (rule 13; the owner's faster-gates ruling of 2026-11-14; R03-G24-02 amendment A1). If any
+  VisualCore file does change, both run, each alone, with run-check `--timeout 900`, and the tick names the file.
+- **S15 Absence-check patterns.** Decision: `no-private-search` lists `head += 1`, `prefix.append(0)`,
+  `ProductSearch.run` and `CheapestSolution(` (one check, both Core files), `no-judgement-memo` lists
+  `BlockJudgementMemo` (solver file). The patterns are basic regular expressions of `git grep`; `(` and `+` are literal
+  there and `.` matches any character, which only widens the ban.
+- **S16 README through a staged blob.** Context: `README.md` carries another gate's uncommitted edit at plan time.
+  Decision: the lead builds its README lines on `HEAD:README.md`, writes the blob with `git hash-object -w` and stages
+  it with `git update-index --cacheinfo`, so a commit carries only this gate's lines; the working tree keeps the other
+  gate's edit (memory "tick_task commits the whole tree"). `docs/automatedtesting.md` is edited directly when clean.
+
+## Tuning
+
+Written at implement: which model values held on the first run; the pinned digest against the model's `ac62c557…`;
+the action-15 (`39a9eed1…`), empty-list (`157f6a5d…`) and witness (`26fc2c3c…`) digests; each new suite's printed
+duration in every log; `PROBE fx-small-ms`, `deep-ms`, `deep-work` (model 211), `worst-ms`, `worst-work` (model
+3,145); the 30 s line; `documented-decls` against 131; `api` against 6516; `ci-mirror-a` against 379.7 s and S12's
+estimate; the eleven cannot-fire rows with the test that asserted each; the CI run ids (`ci-read`).

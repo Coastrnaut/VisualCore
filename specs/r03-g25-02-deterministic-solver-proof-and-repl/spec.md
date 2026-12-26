@@ -416,7 +416,11 @@ edits that reach it and the solution count.
 - Every public and internal declaration carries `///` documentation with its cost; `documented-decls` goes from 102 to
   131 with 0 undocumented. The VisualCore API baseline is unchanged.
 - Memory: one prefix of at most 5 entries and a certificate of at most 9,072 entries of at most 5 `Int` each (under
-  1 MB by arithmetic); no visited set. Measured on the host only; device memory waits for the device campaign.
+  1 MB by arithmetic); no visited set. Bounded by arithmetic, not measured (plan §Memory budget; amendment A4);
+  device memory waits for the device campaign.
+- Hash seed: Swift's per-process hash seed changes only `PuzzleShortestPath`'s slot order, never which states are
+  found or their discovery order (`PuzzleShortestPath.swift:117 … 118`), so the breadth-first and validator counts
+  are the same in every process (amendment A3).
 - Time: at most 10,885 nodes, each one `firstViolation` of at most 36 target cells against at most 36 placed crystals
   and one half-plane; every test class runs in under 30 s locally (measured as a probe, not asserted).
 - Privacy, money and provenance: no network, no stored data, no analytics, advertising or tracking code and no SDK;
@@ -442,10 +446,10 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
 - **SC-R03G2502-002**: On 26 of 26 levels the solution count equals a plain enumeration over every state of the free
   coordinates, and every state is reachable from the start (6 · (2R + 1) · 6^free states, 30 … 9,072).
   **Evidence:** the tests; the model.
-- **SC-R03G2502-003**: The work budget is honoured at 52 boundaries (W − 1 undecided and W decided on 26 levels); 9 of
-  9 invalid requests are refused before any work, the budget first; 3 boundary requests are accepted (a locked-level
-  start with g1 turned, budget 1, budget 100,000,000); a solve without a budget equals one with 20,000 on fx-small
-  (work 145). **Evidence:** the solver tests (`host-core`); `no-private-search`.
+- **SC-R03G2502-003**: The work budget is honoured at 52 boundaries (W − 1 undecided and W decided on 26 levels); 10 of
+  10 invalid requests are refused before any work, the budget first (amendment A1); 3 boundary requests are accepted (a
+  locked-level start with g1 turned, budget 1, budget 100,000,000); a solve without a budget equals one with 20,000 on
+  fx-small (work 145). **Evidence:** the solver tests (`host-core`); `no-private-search`.
 - **SC-R03G2502-004**: 100 % of the certificates of the 26 levels are accepted and prove the predicted count (8 prove
   0); 7 of 7 tampered certificates and 1 wrong domain-size list are refused with the predicted reason.
   **Evidence:** the shared checker judging with the geode's public rules only; the model's checker.
@@ -565,10 +569,10 @@ relabelled a solution → `size("setting")`; entry 0 relabelled constraint 1 →
 dropped → `incomplete`; no entry → `incomplete`; entry 8 relabelled a solution → `notSolved(entry: 8)`; domain sizes
 `[6, 5, 6]` → `size`, before any entry.
 
-**Validator (soft; printed and compared at the first host run, as R03-G25-01's 260):** `.goal` with `maxLength` the
-level budget gives `valid`, shortest equal to the edit count, 1 solved state and 2 (saturated) shortest paths on all
-nine levels of SC-R03G2502-007, explored fx-small 671, solo 133, locked 143, plain 980, deep 5,785, wide 8,094,
-sd-01 201, sd-03 8,161, sd-12 7,315.
+**Validator (asserted, amendment A2; reproduced exactly by the plan-time scratch compile):** `.goal` with `maxLength`
+the level budget gives `valid`, shortest equal to the edit count, 1 solved state and 2 (saturated) shortest paths on all
+nine levels of SC-R03G2502-007, explored fx-small 671, solo 133, locked 143, plain 980, deep 5,785, wide 8,094, sd-01
+201, sd-03 8,161, sd-12 7,315.
 
 **Replay list on `r03-g25-locked`** (g2 locked; budget 5; start `00/2/0`, `missing:1.-1`). Model digest
 `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e`, pinned only after two agreeing host runs; action
@@ -786,6 +790,15 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
   26674; the numeric risks at 26675; the storyboard beat at 26679; the visual signature at 26686; the world caps at
   26690–26699; the R03-G25-02 prompt at line 26818) and line 1092 (the cross-round notes);
   `docs/catalog/experience-catalog.json` (R03-G25); Auto-Creator.md §9.1, the R03-G25 card (line 1947).
+
+### Amendments 2026-12-26 (plan)
+
+- **A1.** SC-R03G2502-003: 10 of 10 invalid requests (budget 0, budget 100,000,001, budget 0 with a 1-turn start, the
+  six malformed fx-small starts and locked from `01/2/0`), not 9 of 9; User Story 2 scenario 2 leaves out the
+  combined budget-first case.
+- **A2.** §Model predictions: the validator's explored counts are asserted like every other model value.
+- **A3.** §Nonfunctional guardrails: the breadth-first and validator counts do not depend on Swift's hash seed.
+- **A4.** §Nonfunctional guardrails: memory is bounded by arithmetic, not measured on the host.
 
 ## Open points for clarify
 
