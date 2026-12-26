@@ -831,6 +831,9 @@ seen from above; Color Vaults' gate rings use it, and Gradient Locksmith's wheel
 `MeshOutline.hueGlyph(_:circumradius:)` (R03-G17-04, `MeshOutline+HueGlyph.swift`) is the counter-clockwise outline
 of a hue glyph's shape (circle 12-gon, triangle, square or diamond) at a circumradius; Color Vaults' beacons adopt it
 bit for bit, and Photon Orchard's badges use it.
+`MeshOutline.glyphShape(_:circumradius:)` (R03-G19-04, `MeshOutline+HueGlyph.swift`) is the same four colour-free
+glyph outlines keyed by a shape index alone (any other index is the diamond); `hueGlyph` forwards to it bit for bit,
+and Pendulum Timeglass's badges, dials and tags use it.
 `LatticeLayout.cellCentre(_:size:lift:)` and `LatticeLayout.bed(size:margin:thickness:)` (R03-G18-04,
 `LatticeLayout.swift`) centre a cell of an integer lattice and build the flat bed under it; Wavefront Weaver's scene
 places its lattice with it.

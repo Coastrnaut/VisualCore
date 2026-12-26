@@ -3795,6 +3795,7 @@ VisualCoreScenes | func | public static func firstPoint<Hit>(among worlds: [Vec3
 VisualCoreScenes | func | public static func firstRefusal(_ fields: [(name: String, value: Double, range: ClosedRange<Double>)])
 VisualCoreScenes | func | public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
 VisualCoreScenes | func | public static func glowBand(source: ProjectedCoverage, parts: ProjectedCoverage, bandRadius: Int,
+VisualCoreScenes | func | public static func glyphShape(_ shape: Int, circumradius: Double) throws(MeshError) -> [Vec2]
 VisualCoreScenes | func | public static func gridPoint(viewport: Vec2, margin: Double, steps: Int, accepts: (Vec2) -> Bool) -> Vec2?
 VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
 VisualCoreScenes | func | public static func hueGlyph(_ glyph: HueGlyph, circumradius: Double) throws(MeshError) -> [Vec2]

@@ -340,7 +340,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 2: Foundational — the `MeshOutline.glyphShape` lift (its own install window; blocks every story)
 
-- [ ] T-R03G1904-003 [P] (agent A) Tests first in `VCT/MeshOutlineGlyphShapeTests.swift` (contract §1, one `@Suite`
+- [X] T-R03G1904-003 [P] (agent A) Tests first in `VCT/MeshOutlineGlyphShapeTests.swift` (contract §1, one `@Suite`
   `MeshOutlineGlyphShapeTests` with five tests; fixtures: the literal shapes and radii below, no seed):
   - `equalsTheDirectPolarCalls`: shapes −1, 0, 1, 2, 3, 4 and `Int.max` at radii 0.30, 0.16, 0.10 and 0.219488 ·
     0.30 give bit patterns (`Double.bitPattern`) equal to the direct `MeshOutline.polar(radii:samples:from:)` call of
@@ -354,8 +354,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   - `refusals`: circumradius 0, −0.1, NaN and +∞ each throw `.invalidInput` for every shape (plain `catch`, case
     compared), no outline.
   Expected: fails to build until T-004, passes after (scratch: 5 of 5, with `MeshOutlineHueGlyphTests` 5 of 5). Check:
-  `host-shared` (T-005). Refs: research D0; contract §1; checklist CHK021.
-- [ ] T-R03G1904-004 (agent A) `VCS/MeshOutline+HueGlyph.swift`: `public static func glyphShape(_ shape: Int,
+  `host-shared` (T-005). Refs: research D0; contract §1; checklist CHK021. — Verified 2026-12-26: agent A's MeshOutlineGlyphShapeTests (5 tests, one suite) installed at T-005; host-shared exit 0 'Test run with 10 tests in 2 suites passed'; host-visualcore-scenes 836 tests in 83 suites
+- [X] T-R03G1904-004 (agent A) `VCS/MeshOutline+HueGlyph.swift`: `public static func glyphShape(_ shape: Int,
   circumradius: Double) throws(MeshError) -> [Vec2]` exactly per contract §1: today's `hueGlyph` body (:23 … :32)
   keyed by `shape`, the same four `polar` calls in the same order; `hueGlyph` becomes `try glyphShape(glyph.shape,
   circumradius: circumradius)`, its doc (:12 … :21) kept and gaining "through ``glyphShape(_:circumradius:)``"; the
@@ -363,8 +363,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `shape`, `circumradius` finite and > 0), points 12, 3, 4 or 4, cost O(12), determinism and the refusal; the
   declaration is one line, equal to its baseline line. No game word. Expected: T-003 passes;
   `MeshOutlineHueGlyphTests` unchanged and passing. Check: `host-shared`, `documented-api` (T-005). Refs: research D0;
-  contract §1; checklist CHK021, CHK026.
-- [ ] T-R03G1904-005 (lead) Install the lift in its own install window (§Install windows: the `pgrep` prints nothing, no
+  contract §1; checklist CHK021, CHK026. — Verified 2026-12-26: MeshOutline+HueGlyph.swift installed (52 lines; glyphShape declared :40, hueGlyph forwards to it); host-shared, documented-api, type-check-scan-vc exit 0; cv/po pins unchanged (T-006)
+- [X] T-R03G1904-005 (lead) Install the lift in its own install window (§Install windows: the `pgrep` prints nothing, no
   other chain, mirror or script-test run, `git status --short -- Packages/VisualCore Packages/VisualCoreRendering
   Packages/ExperiencesRound03` empty, and the record `R03-G18-04.ci-mirror-c` exists; analyze A2, A6): compare A's
   references with the frozen list; scan A's two drafts for e-mail- or UUID-shaped literals, absolute paths, `catch let`
@@ -377,8 +377,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc
   -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. The pipe in the filter is regular-expression alternation
   inside one quoted argument. Refs: research D0; contract §1; plan §Order of work 2, rows 4, 5, 7; checklist CHK021,
-  CHK026, CHK030.
-- [ ] T-R03G1904-006 (lead) The two adopters, still inside the lift's window (before its commit; no source of theirs
+  CHK026, CHK030. — Verified 2026-12-26: own install window (pgrep printed nothing; git status of VisualCore, VisualCoreRendering, ExperiencesRound03 empty; R03-G18-04.ci-mirror-c recorded); A's only new name glyphShape equals the frozen list; scans clean (no e-mail/UUID literal, absolute path, catch let or denylisted name); host-shared 'Test run with 10 tests in 2 suites passed', documented-api and type-check-scan-vc exit 0, no warning naming the two files
+- [X] T-R03G1904-006 (lead) The two adopters, still inside the lift's window (before its commit; no source of theirs
   edited): Color Vaults' and Photon Orchard's scene targets pass with their pins; their pin lines equal the base's;
   their declaration counts unchanged. Base rule first (§T-001): `git log -1 --format=%h 234d47211..HEAD --
   Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift` and the same for
@@ -400,8 +400,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   .build/r03g1904-cv-api.txt --update`; `--name documented-decls-po --timeout 540 -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline
   .build/r03g1904-po-api.txt --update`. `cv-unchanged` and `po-unchanged` run one after the other, each alone. Refs:
-  contract §2; research D0; plan rows 8 … 13; spec A2; checklist CHK023, CHK024, CHK031.
-- [ ] T-R03G1904-007 (lead) Baseline line, the shared target and the lift commit: `python3 scripts/check_public_api.py
+  contract §2; research D0; plan rows 8 … 13; spec A2; checklist CHK023, CHK024, CHK031. — Verified 2026-12-26: base rule read (no commit after 234d47211 on either path); cv-unchanged 'Test run with 61 tests in 6 suites passed', po-unchanged 'Test run with 31 tests in 3 suites passed' (one after the other); cv-pins 202-206 and po-pins 243-247 equal to the base; documented-decls-cv 390/0, documented-decls-po 302/0; all exit 0
+- [X] T-R03G1904-007 (lead) Baseline line, the shared target and the lift commit: `python3 scripts/check_public_api.py
   --update` and review the baseline diff to exactly +1 / −0 declaration lines (`VisualCoreScenes | func | public static
   func glyphShape(_ shape: Int, circumradius: Double) throws(MeshError) -> [Vec2]`, sorted between `glowBand`
   (`:3797`) and `gridPoint`, so the new line is `:3798`;
@@ -416,7 +416,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   suite; a larger logged count is explained by another gate's tests in the tick). Check: `--name api --timeout 540 --
   python3 scripts/check_public_api.py`; `--name host-visualcore-scenes -- timeout 540 swift test --package-path
   Packages/VisualCore --filter VisualCoreScenesTests`. Refs: research D0; contract §1; plan §Run-checks API baseline
-  counts, rows 6, 14; checklist CHK022, CHK026, CHK029, CHK034; constitution II (reuse); CLAUDE.md rule 13.
+  counts, rows 6, 14; checklist CHK022, CHK026, CHK029, CHK034; constitution II (reuse); CLAUDE.md rule 13. — Verified 2026-12-26: check_public_api.py --update gave exactly +1/-0 (glyphShape at :3798 between glowBand and gridPoint), file 6,520 -> 6,521 lines; api 'public declarations: 6520; undocumented: 0' PASS exit 0; Packages/VisualCore/README.md one sentence after the hueGlyph paragraph, before LatticeLayout; host-visualcore-scenes 'Test run with 836 tests in 83 suites passed' exit 0; lift commit pushed after prepush_scan
 
 ## Phase 3: The probe, phase 1 (fixes the detail rows before the compiler)
 
