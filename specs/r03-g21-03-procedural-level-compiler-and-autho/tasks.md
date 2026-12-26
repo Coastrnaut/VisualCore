@@ -752,13 +752,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 13: Converge and close
 
-- [ ] T-R03G2103-051 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G2103-051 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; an edit to
   `PG/CoreTests/` is followed by the next free `host-core-rN` and `pin-set-rN` (a pin is never re-pinned to pass); an
   edit to `PG/Core/` by `build-rN`, `documented-decls-rN` and `host-core-rN`; an edit to `VCM/` or `VCMT/` by
   `host-vc-rN`, `api-lift-rN` and `reference-1-rN` / `reference-2-rN`; an edit to `WW` or `NMR` by `ww-unchanged-rN`
   or `nmr-unchanged-rN`. Expected: a final converge run that appends no task (its date in this file). Check: the
-  checks the appended tasks name. Refs: CLAUDE.md rule 14.
+  checks the appended tasks name. Refs: CLAUDE.md rule 14. — Verified 2026-12-26: /speckit-converge round 1 (skill invoked) checked FR-R03G2103-001 … 012 and SC-R03G2103-001 … 008 against the installed code and the run-check records (shared CurriculumAcceptance, LevelVarietyPlanner, IndexPermutations.all, CurriculumRepair, CurriculumBandFiller, PuzzleWalk in use; digest pinned on 3 platforms; no TODO) and appended nothing; no further implement round.
 - [ ] T-R03G2103-052 (lead) The close: T-047 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   `PG/CoreTests/` edit, passed (no "RECORD" pin); no run-check argv of the gate names a physical destination
   (`show --gate R03-G21-03` read; `guard-device` is not run); `catalog` last (after any `planning_index.py build`);
