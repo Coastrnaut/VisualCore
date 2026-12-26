@@ -884,13 +884,13 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `documented-decls-rN` (argv as T-031, only after a source change); the next free `docs-rN` (argv as T-033); after
   any edit to `PO/SceneTests/` the next free `host-scene-rN` (argv as `host-scene-r2`) and then `pin-set-rN` (argv as
   `pin-set`). Refs: spec §Lessons; FR-R03G1704-012. — Verified 2026-12-26: agent F's reconcile drafts checked and installed (contracts/scene.md, data-model.md, plan.md, research.md, quickstart.md; Implement amendments M1-M13 in this file); no source or SceneTests file changed, so no documented-decls-rN, host-scene-rN or pin-set-rN; docs-r3 exit 0
-- [ ] T-R03G1704-039 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G1704-039 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or
   implement edit to `PO/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never
   re-pinned to pass); an edit to a source file by the next free `build-scene-rN` or `build-experience-rN` and
   `documented-decls-rN`; an edit to `PO/Experience*/` by the next free `sim-27-rN` and `sim-26-rN`. Expected: a final
   converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs: spec
-  §Exit gates; CLAUDE.md rule 14.
+  §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 (read-only assessment of code, logs and attestations) appended one low finding as T-041 (README row), implemented through the implement skill and ticked on docs-r4; converge round 2 reassessed it against the committed row and appended nothing (converged)
 - [ ] T-R03G1704-040 (lead) The close: T-036 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G17-04` and `record --gate R03-G17-04 --result pass`; the README row then says "R03-G17-04 pass" with the date
