@@ -986,3 +986,47 @@ optionality and return types of the contract are the installed ones (`documented
   (not a header) still describes the pre-pin state: `AuroraGeodeReplayTests.swift:234 … 236` ("…; until then the
   placeholder word, under which ``replayDigestIsPinned()`` only prints the computed value"), above the pinned value
   at `:237`; left to the lead (a source edit would need `build-rN`, `documented-api-rN` and `host-core-rN`).
+
+## Phase 14: Convergence
+
+Appended by `/speckit-converge` round 1 (2026-12-26, HEAD `716cef225`): one medium and four low gaps against the
+installed code, the 32 check records and their logs. Every FR, SC, acceptance scenario, counterexample and
+cannot-fire row is covered; the pin equals the logged digest in all eight logs that print it.
+
+- [ ] T-R03G2302-036 (lead) Spec cannot-fire row 11 (`spec.md:820`) says a `stranded` result whose reachable count
+  "reaches the rest of the budget" cannot occur, but cx-boxed at 89 is stranded with reachable 8 = rest 8 (R6;
+  `AuroraGeodeSolverTests.swift:967 … 974`). Reword the row as plan row 11 states it (a `stranded` result from a
+  budget stop; reachable ≤ the rest, equal when exactly the rest's settings fill the queue) and add a dated reading
+  C1 under a new "Amendments 2026-12-26 (converge)" heading after N3. Expected: the old wording absent; docs exit 0.
+  Check: `--name spec-row-11 -- git grep --no-index -L 'reaches the rest of the budget' --
+  specs/r03-g23-02-deterministic-solver-proof-and-repl/spec.md`; `--name docs-r2 -- python3
+  scripts/validate_docs.py`. Refs: spec §Impossible states row 11; plan row 11; tasks R6; FR-R03G2302-006
+  (contradicts).
+- [ ] T-R03G2302-037 (lead) Reconcile wording against `716cef225`. In contracts/solver.md (intro `:6 … 7`, `:16 …
+  17`) and plan.md `:270`, state that `716cef225` also rewrote the pin's doc comment
+  (`AuroraGeodeReplayTests.swift:234 … 236`; 841 lines). In this file, make the Reconcile preamble name the
+  `build-r2`, `documented-decls-r2`, `documented-api-r2` and `host-core-r4` runs; R14 records the fix, as the T-033
+  tick does. T-028's Expected reads: `success` for the first completed run whose head contains `bfb3a760a` (no run
+  has it as head; `51926387501` cancelled). Expected: the stale phrases absent; docs exit 0. Check: `--name
+  reconcile-wording -- git grep --no-index -L -e 'and unchanged since' -e 'are unchanged since' -e 'the lead edited
+  one line' -- specs/r03-g23-02-deterministic-solver-proof-and-repl/contracts/solver.md
+  specs/r03-g23-02-deterministic-solver-proof-and-repl/plan.md`; `--name docs-r3 -- python3
+  scripts/validate_docs.py`. Refs: T-R03G2302-033 (R1, R9, R14); T-R03G2302-028; spec §Exit gates (contradicts).
+- [ ] T-R03G2302-038 (lead, or one agent with the lead retesting) Assertions inside existing tests; counts stay
+  23 / 2 / 12 / 3 and 110:
+  - in `certificatesProveTheirCounts`, assert `deadEnds` per constraint (0, 1, 2) for the 15 levels whose model
+    row lists them: fx-small 64/568/78, cx-opposite 0/80/0, cx-spill 0/77/3, cx-collide 168/1,512/59,
+    solo 0/148/3, locked 8/142/1, plain 16/106/90, bevels 0/183/0, tight 0/68/3, cx-boxed 24/39/7,
+    cx-detour 312/1,290/133, cx-flag 8/142/1, sf-01 80/719/71, sf-02 8/56/0 and sf-05 0/136/0
+    (the table `spec.md:686 … 697`, `:744 … 748`; dead ends + solutions = entries in each row);
+  - in `tamperedWitnessesDoNotVerify`, a fourth copy with target `3.1/3,3.1/5`: `isBoard` false asserted as its
+    precondition, `verify` false (FR-009 step 1).
+  Then update the contract's replay rows 7 and 8 and research §Tuning. Expected: exit 0 each; 110 tests in 9 suites;
+  no long-expression warning in an Aurora Geode file. Check: `--name build-r3 -- timeout 540 swift build
+  --package-path Packages/ExperiencesRound03 --build-tests`; `--name type-check-scan-r2 -- timeout 540 swift build
+  --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend
+  -Xswiftc -warn-long-expression-type-checking=100`; `--name documented-api-r3 -- python3
+  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode`; `--name host-core-r5 --
+  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`; `--name docs-r4
+  -- python3 scripts/validate_docs.py`. Refs: SC-R03G2302-001, 004; FR-R03G2302-009; spec §Model predictions
+  (partial).
