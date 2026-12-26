@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "struct PickCache",
+    "-e",
+    "static func wholePickables",
+    "--",
+    "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'struct PickCache' -e 'static func wholePickables' -- Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-26T22:49:56+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.pw-no-pickcache-copy.log",
+  "log_sha256": "1cce0cbf07776bd4be66e449b34f96658847a96ce51b827a46146e8d6b5a6cce",
+  "name": "pw-no-pickcache-copy",
+  "started": "2026-12-26T22:49:56+00:00",
+  "timed_out": false
+}

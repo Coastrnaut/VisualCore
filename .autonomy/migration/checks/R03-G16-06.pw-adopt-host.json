@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassInteractionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassInteractionTests",
+  "elapsed_seconds": 63.632,
+  "exit_code": 0,
+  "finished": "2026-12-26T22:49:56+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.pw-adopt-host.log",
+  "log_sha256": "426a507de747ed0e82975a3e2fa261fa38982bb1fa15a802df44fe4f6dfc36d7",
+  "name": "pw-adopt-host",
+  "started": "2026-12-26T22:48:52+00:00",
+  "timed_out": false
+}

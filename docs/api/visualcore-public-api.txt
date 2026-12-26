@@ -3713,6 +3713,7 @@ VisualCoreScenes | func | public mutating func cancel() -> TwistGestureOutput<ID
 VisualCoreScenes | func | public mutating func cancelAll() -> [GestureOutcome]
 VisualCoreScenes | func | public mutating func cancelTwistTouch() -> Output
 VisualCoreScenes | func | public mutating func choose(keeping: (TwistPendingTurn<ID>) -> Bool)
+VisualCoreScenes | func | public mutating func clear()
 VisualCoreScenes | func | public mutating func cut(by plane: ClipPlane) throws(ConvexSolidError) -> ConvexCutResult
 VisualCoreScenes | func | public mutating func decrement() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func decrement() -> Bool
@@ -3733,6 +3734,7 @@ VisualCoreScenes | func | public mutating func increment() -> Bool
 VisualCoreScenes | func | public mutating func makeInert()
 VisualCoreScenes | func | public mutating func orbit(dYaw: Double, dPitch: Double)
 VisualCoreScenes | func | public mutating func pend(_ control: ID, steps: Int)
+VisualCoreScenes | func | public mutating func pickables(for key: Key, make: () -> [Pickable]) -> [Pickable]
 VisualCoreScenes | func | public mutating func rebuild(orbit: BoundedOrbit)
 VisualCoreScenes | func | public mutating func record(_ label: String, before: Value, after: Value, coalescing key: String? = nil)
 VisualCoreScenes | func | public mutating func redo() -> Bool
@@ -3919,6 +3921,7 @@ VisualCoreScenes | func | public static func uvSphere(segments: Int = 32, rings:
 VisualCoreScenes | func | public static func validated(_ node: Node) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func value(code: Int, scale: Int) -> Double
 VisualCoreScenes | func | public static func viewProjection(_ camera: OrbitCamera, _ viewport: Vec2) -> Mat4
+VisualCoreScenes | func | public static func wholeMeshes(_ meshes: [Mesh]) -> [Pickable]
 VisualCoreScenes | func | public static func widened(low: Double, high: Double, minimumLength: Double) -> ClosedRange<Double>
 VisualCoreScenes | func | public static func wrap(_ value: Int, places: Int) -> Int
 VisualCoreScenes | init | public init()
@@ -4398,6 +4401,7 @@ VisualCoreScenes | struct | public struct SceneFrame: Sendable, Equatable
 VisualCoreScenes | struct | public struct SceneHistoryCommandMap<Command: Sendable & Equatable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct SceneKeyBinding<Command: Sendable & Equatable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct SceneKeyModifiers: OptionSet, Sendable, Hashable
+VisualCoreScenes | struct | public struct ScenePickCache<Key: Equatable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct SegmentWindow: Sendable, Equatable
 VisualCoreScenes | struct | public struct SegmentWindowStep: Sendable, Equatable
 VisualCoreScenes | struct | public struct SelectionHighlight<Key: Equatable & Sendable>: Sendable, Equatable
@@ -4431,6 +4435,7 @@ VisualCoreScenes | var | public private(set) var center: Vec2?
 VisualCoreScenes | var | public private(set) var children: [SceneNode]
 VisualCoreScenes | var | public private(set) var current: ConvexSolid?
 VisualCoreScenes | var | public private(set) var current: Int?
+VisualCoreScenes | var | public private(set) var cuts: Int
 VisualCoreScenes | var | public private(set) var distance: Double
 VisualCoreScenes | var | public private(set) var dropped: Int
 VisualCoreScenes | var | public private(set) var endTime: Double?

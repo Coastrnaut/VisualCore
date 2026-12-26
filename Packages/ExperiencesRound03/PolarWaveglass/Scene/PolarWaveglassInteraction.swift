@@ -189,6 +189,19 @@ public struct PolarInteractionOutput: Sendable, Equatable {
     public var feedbackIsEmpty: Bool { feedback.isEmpty }
 }
 
+/// The key of the kept pickables of one level (``ScenePickCache``): a snapshot is a pure function of the level, its
+/// setting and its tiers, so within one level these three name it.
+///
+/// Range: the fields of any snapshot. Cost: comparing costs O(variables). Deterministic.
+struct PolarPickKey: Equatable, Sendable {
+    /// The snapshot's setting.
+    let setting: PolarSetting
+    /// The snapshot's quality tier, 0 … 3.
+    let tier: Int
+    /// The snapshot's detail row, `tier` … 3.
+    let detailTier: Int
+}
+
 /// The pure touch, keyboard and accessibility controller of one Polar Waveglass level (see the file header; the
 /// keyboard and accessibility paths are in PolarWaveglassInputMap.swift).
 ///
@@ -211,7 +224,7 @@ public struct PolarWaveglassInteraction: Sendable {
     /// The first snapshot's bounding sphere and the framed aspect (the shared `SphereFramer`).
     var framer: SphereFramer
     /// The code-split pickables of the last touch-down snapshot of this level, keyed by its setting and tiers.
-    var pickCache: PickCache?
+    var pickCache: ScenePickCache<PolarPickKey> = ScenePickCache()
 
     /// The selected dial, crest, gate or shard, or nil.
     ///
@@ -251,15 +264,6 @@ public struct PolarWaveglassInteraction: Sendable {
     /// The last snapshot of this level seen, for crest, gate, shard and spoke readings of outputs that come from
     /// `time(now:)`; the first snapshot before any input.
     var lastSnapshot: PolarSceneSnapshot
-
-    /// The code-split pickables of one snapshot (``PolarWaveglassPicking/pickables(_:level:)``), with the key that
-    /// names the snapshot (a snapshot is a pure function of level, setting and tier).
-    struct PickCache: Sendable {
-        let setting: PolarSetting
-        let tier: Int
-        let detailTier: Int
-        let pickables: [Pickable]
-    }
 
     /// A controller at the first view with nothing selected and nothing pending (nothing is restored). The orbit
     /// limits are `SphereFraming.orbitLimits(centre:radius:aspect:)` of the snapshot's bounding sphere for the view's
@@ -327,7 +331,7 @@ public struct PolarWaveglassInteraction: Sendable {
         if usable { refresh(snapshot: snapshot, play: play) }
         var pickables: [Pickable] = []
         if event.phase == .began, session.pointers.isEmpty, event.location.isFinite, event.timestamp.isFinite {
-            pickables = usable ? cutPickables(snapshot) : Self.wholePickables(snapshot)
+            pickables = usable ? cutPickables(snapshot) : Pickable.wholeMeshes(snapshot.parts.map(\.mesh))
         }
         let level: PolarWaveglassLevel = self.level
         let settings: PolarInputSettings = self.settings
@@ -512,25 +516,10 @@ public struct PolarWaveglassInteraction: Sendable {
     /// The code-split pickables of `snapshot` (a snapshot of this level), from the cache when its setting and tiers
     /// match the last touch-down's. Cost: O(1) on a hit; ``PolarWaveglassPicking/pickables(_:level:)`` otherwise.
     mutating func cutPickables(_ snapshot: PolarSceneSnapshot) -> [Pickable] {
-        if let cache = pickCache, cache.setting == snapshot.setting, cache.tier == snapshot.tier,
-           cache.detailTier == snapshot.detailTier {
-            return cache.pickables
-        }
-        let pickables: [Pickable] = PolarWaveglassPicking.pickables(snapshot, level: level)
-        pickCache = PickCache(setting: snapshot.setting, tier: snapshot.tier, detailTier: snapshot.detailTier,
-                              pickables: pickables)
-        return pickables
-    }
-
-    /// Every part of a snapshot of another level as one whole `.mesh` pickable (id = its place in the part list):
-    /// they only block. Cost: O(parts). Deterministic.
-    static func wholePickables(_ snapshot: PolarSceneSnapshot) -> [Pickable] {
-        var out: [Pickable] = []
-        out.reserveCapacity(snapshot.parts.count)
-        for (index, part) in snapshot.parts.enumerated() {
-            out.append(Pickable(id: index, shape: .mesh(part.mesh)))
-        }
-        return out
+        let level: PolarWaveglassLevel = self.level
+        let key: PolarPickKey = PolarPickKey(setting: snapshot.setting, tier: snapshot.tier,
+                                             detailTier: snapshot.detailTier)
+        return pickCache.pickables(for: key) { PolarWaveglassPicking.pickables(snapshot, level: level) }
     }
 
     // MARK: - Flow events

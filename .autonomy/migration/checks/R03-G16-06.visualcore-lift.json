@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ScenePickCacheTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter ScenePickCacheTests",
+  "elapsed_seconds": 12.312,
+  "exit_code": 0,
+  "finished": "2026-12-26T22:48:40+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.visualcore-lift.log",
+  "log_sha256": "7994748ee827963ebf09f6972fea775b60a75875e0e7e634553b9b183c5fc275",
+  "name": "visualcore-lift",
+  "started": "2026-12-26T22:48:27+00:00",
+  "timed_out": false
+}

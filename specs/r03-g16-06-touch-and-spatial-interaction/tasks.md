@@ -133,33 +133,33 @@ not evidence.
     the starter fixture, research.md, the ticks. The probe is never committed.
   - Check: `probe` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaultsInputPlanProbe`. — Verified 2026-12-26: probe-r2 exit 0 (1 test; at most 40 pickables, 0 coding failures, 0 uneven clash parts; probe exit 0 had a wrong pointer height); result in research D0, probe file removed.
-- [ ] T-R03G1606-004 (lead) Agent briefs: each agent gets the contract, data-model.md, the research sections it needs,
+- [X] T-R03G1606-004 (lead) Agent briefs: each agent gets the contract, data-model.md, the research sections it needs,
   the probe's results, the fixtures table above, its files, and one frozen list of the names that cross agents
   (contract signatures, with labels, optionality and `throws`).
   - B owns `VaultControl`, `VaultPick`, `VaultSelection`, `VaultPendingTurn`, `VaultFeedback`,
     `VaultInteractionOutput`; C owns `VaultInputSettings`, `VaultInputError`, `VaultKeyCommand` and the `command` and
     `accessibility` extension of `ColorVaultsInteraction`.
-  - Expected: the list equals contracts/interaction.md; a change goes into the contract first. No run-check.
+  - Expected: the list equals contracts/interaction.md; a change goes into the contract first. No run-check. — Verified 2026-12-26: the frozen list is contracts/interaction.md itself; briefs B and H sent with it, the others follow with the same file.
 
 ## Phase 2: Foundational (blocks every story)
 
 ### Lift L1 and Polar Waveglass's adoption
 
-- [ ] T-R03G1606-005 [P] (agent A) `VCST/ScenePickCacheTests.swift`, written first, with small box meshes as fixture:
+- [X] T-R03G1606-005 [P] (agent A) `VCST/ScenePickCacheTests.swift`, written first, with small box meshes as fixture:
   - the first call runs `make` once (`cuts` 1, `key` set); an equal key returns the same ids in the same order and
     does not run `make` (`cuts` 1);
   - another key replaces the list (`cuts` 2), and the first key then cuts again (`cuts` 3; one list is kept);
   - `clear()` sets `key` to nil and the next call cuts again; an empty list is kept like any other;
-  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes.
-- [ ] T-R03G1606-006 (agent A) `VCS/ScenePickCache.swift` exactly as contracts/interaction.md §VisualCoreScenes, with
-  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007).
-- [ ] T-R03G1606-007 (lead) Open the lift window and install A's two files.
+  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes. — Verified 2026-12-26 by visualcore-lift exit 0: 5 tests in 1 suite, one per assertion group (written by the lead).
+- [X] T-R03G1606-006 (agent A) `VCS/ScenePickCache.swift` exactly as contracts/interaction.md §VisualCoreScenes, with
+  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007). — Verified 2026-12-26 by visualcore-lift and documented-api-scenes, both exit 0.
+- [X] T-R03G1606-007 (lead) Open the lift window and install A's two files.
   - Expected: the L1 tests pass; no expression in the new files is reported slow.
   - Check: `visualcore-lift` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter
     ScenePickCacheTests`.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
-    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
-- [ ] T-R03G1606-008 (lead, after T-007) Polar Waveglass adopts L1 in `PW/Scene/PolarWaveglassInteraction.swift`, in
+    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. — Verified 2026-12-26: visualcore-lift exit 0 (5 tests); type-check-scan-vc exit 0, no slow expression in the new files.
+- [X] T-R03G1606-008 (lead, after T-007) Polar Waveglass adopts L1 in `PW/Scene/PolarWaveglassInteraction.swift`, in
   its own install step inside the lift window:
   - the `PickCache` struct goes; `pickCache` becomes a `ScenePickCache<PolarPickKey>` (internal `Equatable` struct of
     setting, tier, detail tier); `cutPickables(_:)` keeps its name and calls `pickables(for:make:)`;
@@ -172,15 +172,15 @@ not evidence.
     wholePickables" -- Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift`.
   - Check: `pw-manifest-write` (row 10): `python3 scripts/check_package_manifest.py --experience
     r03-g09.polar-waveglass --write`.
-  - Check: `pw-manifest` (row 11): `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`.
-- [ ] T-R03G1606-009 (lead) API baseline and the lift commit.
+  - Check: `pw-manifest` (row 11): `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`. — Verified 2026-12-26: pw-adopt-host exit 0 (31 tests, digest 7205d0a3…ac53 unchanged, no test edited), pw-no-pickcache-copy, pw-manifest-write and pw-manifest exit 0 (one hash changed).
+- [X] T-R03G1606-009 (lead) API baseline and the lift commit.
   - Expected: `git diff -- docs/api` shows only added L1 lines; the count is `api-before` plus L1 (plus any lift
     another gate committed meanwhile, named in the tick); 0 undocumented.
   - One commit: both L1 files, the adoption, the manifest, the baseline, the ticks. Push; the window closes.
   - Check: `api-update` (row 12): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 13): `python3 scripts/check_public_api.py`.
   - Check: `documented-api-scenes` (row 14): `python3 scripts/check_documented_api.py --sources
-    Packages/VisualCore/Sources/VisualCoreScenes`.
+    Packages/VisualCore/Sources/VisualCoreScenes`. — Verified 2026-12-26: api-update and api exit 0 (6,551 to 6,556, 5 added lines, all of L1, 0 undocumented), documented-api-scenes exit 0.
 - [ ] T-R03G1606-010 (lead, after T-009) The reference regression in two chunks and the scenes tests, each run alone.
   `<clone>` is refreshed from the working tree after the lift commit. A later VisualCore change in this gate repeats
   all three as `-r2`.
