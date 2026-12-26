@@ -21,8 +21,9 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — none was used; five informed defaults are written into the spec and
-  listed with their recommended answers in §Open points for clarify (levelled-hue lift, elbow sweep, lost-beam fade,
-  the prism's colour-free shift cue deferred to R03-G17-07, start checks not stored).
+  settled by `/speckit-clarify` on 2026-12-26 with their recommended answers (§Clarifications, clarify session:
+  levelled-hue lift, elbow sweep, lost-beam fade, the prism's colour-free shift cue deferred to R03-G17-07, start
+  checks not stored); re-validated after clarify, all items still pass.
 - [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check;
   the drafting computations give the expected counts and luminance bounds.
 - [x] Success criteria are measurable — counts (5 of 5 stills, 2 of 2 runtimes, 3 of 3 platforms, 200 scenes, 438
@@ -35,7 +36,7 @@
   emitter's hue (18) to code failures, context loss and out-of-range variety.
 - [x] Scope is clearly bounded — camera, input, quality-tier declaration in the presenter, colour-free clues, spoken
   descriptions and persistence are R03-G17-06 … 08; device timing waits for ImplementationLock-100; the lift is
-  limited to one term (open point 1).
+  limited to one term (clarify Q1).
 - [x] Dependencies and assumptions identified — R03-G17-03 and R03-G17-04 (traceability), the committed shared pieces
   with file:line citations at `c2a675fc2`, R03-G18-04's parallel edit of the scene compiler flagged, §Assumptions.
 

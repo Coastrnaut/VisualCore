@@ -48,7 +48,7 @@ Canonical overrides:
 - **Maximal reuse (CLAUDE.md rule 13, owner ruling 2026-12-03).** Every lit piece the earlier looks lifted is used as
   it is (§Reuse), the R03-G16-05 lamp term included. One piece that this game would otherwise copy from Color Vaults,
   the hue colour levelled to a chosen luminance (Color Vaults' pool, `VaultShading.pool`, VaultShading.swift:97–101),
-  is proposed as a shared lift (open point 1); nothing game-specific moves.
+  is proposed as a shared lift (clarify Q1); nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU-deterministic core (R03-G17-01 … 03), serialised apart
   from render snapshots (R03-G17-04). The look reads the snapshot's records, the level it was compiled from and the
   curriculum entry's palette and variety; it never traces a beam, adds a shift or judges a fruit of its own and never
@@ -76,7 +76,7 @@ Canonical overrides:
     iOS `PhotonOrchardGeometryDrawing` (PhotonOrchardGeometryDrawing.swift:49) draws seven flat colour roles (:105)
     through the shared `PartMeshDrawing`; ten GL stills (po-001, po-021, po-041, po-061, po-081 per runtime) are stored
     under `docs/apps/photon-orchard/stills/<runtime>/`. Its clarify deferred two colour-free cues to this gate (the
-    end of a lost beam and the prism's shift; open points 3 and 4).
+    end of a lost beam and the prism's shift; clarify Q3 and Q4).
   - Parallel, not a dependency: R03-G18-04 (pending, another session) forwards Photon Orchard's `cellCentre` and
     ground slab to the shared `LatticeLayout` bit for bit (commit `c2a675fc2`, five scene pins equal). This gate reads
     the scene compiler read-only; a later change to it before this gate's implement is re-read at plan.
@@ -100,7 +100,7 @@ Read at HEAD `c2a675fc2`; all are used as they are:
 | `FrameTimeGovernor` | VisualCoreDiagnostics/FrameTimeGovernor.swift:30 | adaptive quality tier |
 | `LitPartDrawing`, `LitProgramSource` (`table` :35, `lookup` :55 of LitProgramTable.swift), `LitProgramUniforms`, `LitDrawingLifecycle`, `LitPartRenderScene`, `GlowLitScene`, `CodedPartCache`, `ShaderProgram.setIfPresent(_:vec4Floats:)` | VisualCoreRendering: LitPartDrawing.swift:96, :34; LitProgramUniforms.swift:22; LitDrawingLifecycle.swift:28; LitPartRenderScene.swift:81; VisualCoreEffects/GlowLitScene.swift:16; CodedPartCache.swift:20; ShaderProgram.swift:189 | the lit drawing, its lifecycle, fallback, coded-copy cache and uniform arrays |
 | `StillProbe`, `ParityRun`, `ProjectedCoverage` (`ratios`, `meanColour`, `glowBand`), `FlashCounter` | StillProbe.swift:23; ParityRun.swift:57; ProjectedCoverage.swift:21, :136; MeshSelection.swift:42; CoverageLayers.swift:104; VisualCoreTestSupport/FlashCounter.swift:8 | stills, parity, masks, flashes |
-| `HueGlyphClue`; `vc/hueclue.glsl` | VisualCoreParameters/HueGlyphClue.swift:11 | not used here: the colour-free glyph clue of a prism's shift belongs to R03-G17-07 (open point 4) |
+| `HueGlyphClue`; `vc/hueclue.glsl` | VisualCoreParameters/HueGlyphClue.swift:11 | not used here: the colour-free glyph clue of a prism's shift belongs to R03-G17-07 (clarify Q4) |
 
 ## Clarifications
 
@@ -108,7 +108,8 @@ Read at HEAD `c2a675fc2`; all are used as they are:
 
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
 Camera, gesture, persistence and level-catalog questions belong to R03-G17-06 … 08 and R03-G17-03 and are not
-applicable here. Questions whose answer is a proposal still open for clarify are listed in §Open points.
+applicable here. Questions whose answer was a proposal at specify are settled in §Clarifications, session
+2026-12-26 (clarify).
 
 - Q1: How does a fragment know which lantern, crystal, pointer or crown it belongs to? → A: by a coded copy of each
   merged part through the shared `VertexCode` (scale 16, uv.x), with runs from the R03-G17-04 merge order and the
@@ -131,15 +132,15 @@ applicable here. Questions whose answer is a proposal still open for clarify are
   shifting in GLSL (shaders only portray truth).
 - Q3: How does a beam show the hue transform? → A: its colour is the wheel colour of a step that is constant along
   straight legs and sweeps forward by δ across each elbow: on leg 0 the emitter's hue h_0; across bend b, between
-  s_in(b) and s_out(b), h_b + δ_b · t with t = (s − s_in) ÷ (s_out − s_in); after it h_(b+1) = h_b + δ_b (open point
-  2). The hue is held as an unreduced step (h_0 + Σ δ), so `vc_hueWheel` reduces it once; on the CPU the integer
+  s_in(b) and s_out(b), h_b + δ_b · t with t = (s − s_in) ÷ (s_out − s_in); after it h_(b+1) = h_b + δ_b (clarify Q2).
+  The hue is held as an unreduced step (h_0 + Σ δ), so `vc_hueWheel` reduces it once; on the CPU the integer
   step (h_0 + Σ δ) mod 12 of a leg equals the field's hue after the same prisms. Rejected: one hue for the whole tube
   (the record's final hue paints every leg wrongly, counterexample 2), a linear sweep over the whole tube (light
   would change hue in straight legs where no prism acts, counterexample 3) and a linear RGB blend (it leaves the
   wheel and greys mid-elbow).
 - Q4: Which parts glow, and in which colours? → A: every beam, every ripe crystal and, only when the orchard is
   solved, the crowns. A ripe crystal is a lamp of its target hue levelled to one luminance whatever the hue (the
-  `levelled` term, open point 1) and scaled by fruitGlow, uncapped; a dark crystal is smoked glass of its target hue
+  `levelled` term, clarify Q1) and scaled by fruitGlow, uncapped; a dark crystal is smoked glass of its target hue
   (capped 0.07); a bruised crystal and a broken crown are tinted warning red, capped 0.25, never emitting. A full
   crown is a levelled lamp of its fruit's hue capped at 0.25 while unsolved and uncapped when solved (the orchard
   blazes). Lanterns are frosted glass tinted towards their hue (capped 0.20); badges are lamps of their hue capped at
@@ -147,7 +148,7 @@ applicable here. Questions whose answer is a proposal still open for clarify are
   scaled by glassSheen, capped 0.20 while a beam enters them and 0.12 when none does; a turnable pointer is a soft
   frosted lamp (capped 0.25), a pinned one lit steel (capped 0.07); ground and foliage are dark (capped 0.07). A lost
   beam (end leaf, emitter, out or loop) fades along its last leg to tailLevel of its core and is capped at 0.25 from
-  the leg's midpoint on (open point 3). Rejected: glowing warnings (a bruised fruit would bloom like a ripe one),
+  the leg's midpoint on (clarify Q3). Rejected: glowing warnings (a bruised fruit would bloom like a ripe one),
   raw hue colours for crystals and crowns (the twelve hues differ in luminance, so equal fruits would blaze
   unequally) and colour-only states (states also differ in brightness, in crown shape and, for pointers, in shape).
 - Q5: At which settings are the lit stills drawn? → A: the five curriculum levels of R03-G17-04's stills (po-001,
@@ -160,6 +161,30 @@ applicable here. Questions whose answer is a proposal still open for clarify are
   would not show) and byte equality across runtimes (the blur's rounding is not guaranteed equal). The stills come
   from the GL renderer on the two simulator runtimes; the host (macOS) has no GL drawing (`PhotonOrchardExperience`
   links VisualCoreRendering on iOS only, Package.swift:282–288) and proves the twin, codes, states and digest.
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each specify open point;
+rejected alternatives recorded.
+
+- Q1: Lift the levelled hue? → A: yes, `LitShading.levelled(_ colour:, luminance:)` = colour ÷ Y(colour) · luminance
+  (zero for a colour of zero luminance), GLSL twin `vc_litLevelled` in a new `vc/level.glsl` (a new file, so no existing
+  expanded source changes), API baseline +1 line; Color Vaults' `VaultShading.pool` adopts it in its CPU twin bit for
+  bit (the same operation order, `h / y * k`) with its pinned look digest and parity unchanged, and its GLSL only if its
+  ten lit stills stay byte-equal. Rejected: a Photon Orchard copy (rule 13: the second game writing it) or raw hues
+  (unequal blaze between hues).
+- Q2: Where does a beam change hue? → A: a forward sweep by δ across each elbow, constant on legs (clarification 3).
+  Rejected: a hard step at the elbow's midpoint (no visible transform), a sweep over the whole tube (counterexample 3).
+- Q3: How does a lost beam end? → A: its last drawn leg fades to tailLevel 0.25 of its core, capped at 0.25 from the
+  leg's midpoint (a brightness cue that needs no colour or new mesh). Rejected: an end-cap shape per end kind (a new
+  part kind and mesh bound, declined at R03-G17-04 clarify), or no cue (a reversal reads as an arrival).
+- Q4: Does the prism show its shift without colour here? → A: no; this gate shows the shift as the hue sweep inside the
+  prism, and the colour-free glyph clue of δ on the prism glass (shared `HueGlyphClue`, `vc/hueclue.glsl`) belongs to
+  R03-G17-07, as Color Alchemy Spires' clues came at R03-G05-07. Rejected: etch the clue now (adds the clue uniforms and
+  a parity class to this gate).
+- Q5: Which settings show the non-target classes? → A: the po-047 and po-025 start checks, drawn and measured but not
+  stored (as Color Vaults' cv-001 and cv-081 start checks). Rejected: store them as two more stills per runtime (more
+  simulator time for no new requirement).
 
 ## Product meaning
 
@@ -346,7 +371,7 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   the glass the shared `GlassShading`/`vc/glass.glsl` and `vc/glassfilm.glsl` (no game copy).
 - **FR-R03G1705-002**: Every hue colour MUST be the shared `HueWheel.z12` (CPU) and `vc_hueWheel` (GPU), integer
   steps for lanterns, badges, crystals and crowns and fractional steps for the beam sweep; ripe crystals and full
-  crowns MUST use the hue levelled to one luminance (open point 1); no game palette replaces a hue.
+  crowns MUST use the hue levelled to one luminance (clarify Q1); no game palette replaces a hue.
 - **FR-R03G1705-003**: A beam MUST be an uncapped lamp whose colour follows the knot table of clarification 3
   (constant on legs, a forward sweep by δ across each elbow) and whose core is beamCore times the shared
   `TravellingWave` gain at arc fraction s, length pulseLength · beamPulse, from an integer beat (frame index modulo
@@ -390,7 +415,7 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   of SC-002 is measured on a second draw of the same frame before the glow pass; the photosensitive check MUST use the
   shared flash counter; the still and parity tests MUST use the shared `StillProbe`, `ParityRun` and
   `ProjectedCoverage`. Any piece a second game would copy MUST go to VisualCore with a CPU twin where it has GLSL,
-  `///` docs, tests, an API baseline update and the reference regression (proposal: the levelled hue, open point 1).
+  `///` docs, tests, an API baseline update and the reference regression (proposal: the levelled hue, clarify Q1).
 
 ### Input schema (proposal)
 
@@ -428,7 +453,7 @@ With the variety applied: film share 0.425 … 0.575 at tier 0 (glassSheen, capp
 the values are this game's and the digest its own.
 
 **Classes (proposal).** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h the hue colour,
-lev(h, L) = the levelled hue (open point 1: h ÷ Y(h) · L), lamp(c, a, k) = `LitShading.lamp` and warn =
+lev(h, L) = the levelled hue (clarify Q1: h ÷ Y(h) · L), lamp(c, a, k) = `LitShading.lamp` and warn =
 `GlassShading.tint(white: steel, colour: red, share: warnTint)`:
 
 - ground: capLuminance(soil · albedo · base + spec, 0.07); foliage: capLuminance(leaf · albedo · base + spec, 0.07);
@@ -488,7 +513,7 @@ pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `e
 - **OrchardShading (CPU twin)**: the colour of each class from the shared terms, and the backdrop colour.
 - **PhotonOrchardLitDrawing** (iOS): draws a snapshot lit, with codes, states, knots, beat and backdrop, through the
   glow, and falls back to `PhotonOrchardGeometryDrawing`.
-- **Lift (proposal)**: the levelled hue, `LitShading.levelled(_:luminance:)` with its GLSL twin (open point 1).
+- **Lift (proposal)**: the levelled hue, `LitShading.levelled(_:luminance:)` with its GLSL twin (clarify Q1).
 
 ## Success Criteria *(mandatory)*
 
@@ -665,7 +690,7 @@ encoding or travelling wave, the R03-G05-05 radial gradient, flash counter or li
 glass and thin film, the R03-G06-06 lit drawing lifecycle, effect slot or still probes, the R03-G10-05 program table or
 flat-film glass, the R03-G16-05 lamp term or vector-array setters, or the R03-G17-04 scene compiler, cache or flat
 drawing; if it puts a piece a second game would copy into the Photon Orchard targets instead of VisualCore (the
-levelled hue, open point 1); if it reuses Color Vaults' look types (`VaultLook`, `VaultShading`, `VaultPartCodes`) or
+levelled hue, clarify Q1); if it reuses Color Vaults' look types (`VaultLook`, `VaultShading`, `VaultPartCodes`) or
 copies their code; or if its look restates another game's look under a new name. It is also rejected if Photon Orchard
 already has a lit look (it does not: `PhotonOrchard/Scene` holds `PhotonOrchardScene.swift` and
 `PhotonOrchardSceneCompiler.swift`, `PhotonOrchard/Experience` holds `PhotonOrchardGeometryDrawing.swift` only, checked
@@ -710,7 +735,7 @@ with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and
 - `Packages/ExperiencesRound03/PhotonOrchard/ExperienceTests/PhotonOrchardLookParityTests.swift` and
   `PhotonOrchardLitStillTests.swift`: parity, stills, safety, fallback and leaks.
 - `docs/apps/photon-orchard/stills-lit/ios27/` and `.../ios26/`: five lit PNGs and `SHA256SUMS` each.
-- The lift (open point 1): `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift`,
+- The lift (clarify Q1): `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift`,
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLevelledTests.swift`,
   `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl`,
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LevelledParityTests.swift`; edits to
@@ -735,27 +760,3 @@ with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and
 - Marks (0.06 world units, at least 1.5 px in a 256-px still) and pointers are proven by the twin and parity grid,
   not by still masks.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
-
-## Open points for clarify
-
-Informed defaults are written into the spec above; each point names the recommended answer first.
-
-1. **Lift the levelled hue?** Recommended: yes, `LitShading.levelled(_ colour:, luminance:)` = colour ÷ Y(colour) ·
-   luminance (zero for a colour of zero luminance), GLSL twin `vc_litLevelled` in a new `vc/level.glsl` (a new file,
-   so no existing expanded source changes), API baseline +1 line; Color Vaults' `VaultShading.pool` adopts it in its
-   CPU twin bit for bit (the same operation order, `h / y * k`) with its pinned look digest and parity unchanged, and
-   its GLSL only if its ten lit stills stay byte-equal. Alternatives: a Photon Orchard copy (rule 13: the second game
-   writing it) or raw hues (unequal blaze between hues).
-2. **Where does a beam change hue?** Recommended: a forward sweep by δ across each elbow, constant on legs
-   (clarification 3). Alternatives: a hard step at the elbow's midpoint (no visible transform), a sweep over the whole
-   tube (counterexample 3).
-3. **How does a lost beam end?** Recommended: its last drawn leg fades to tailLevel 0.25 of its core, capped at 0.25
-   from the leg's midpoint (a brightness cue that needs no colour or new mesh). Alternatives: an end-cap shape per end
-   kind (a new part kind and mesh bound, declined at R03-G17-04 clarify), or no cue (a reversal reads as an arrival).
-4. **Does the prism show its shift without colour here?** Recommended: no; this gate shows the shift as the hue
-   sweep inside the prism, and the colour-free glyph clue of δ on the prism glass (shared `HueGlyphClue`,
-   `vc/hueclue.glsl`) belongs to R03-G17-07, as Color Alchemy Spires' clues came at R03-G05-07. Alternative: etch the
-   clue now (adds the clue uniforms and a parity class to this gate).
-5. **Which settings show the non-target classes?** Recommended: the po-047 and po-025 start checks, drawn and measured
-   but not stored (as Color Vaults' cv-001 and cv-081 start checks). Alternative: store them as two more stills per
-   runtime (more simulator time for no new requirement).
