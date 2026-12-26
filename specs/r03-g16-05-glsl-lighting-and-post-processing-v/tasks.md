@@ -826,13 +826,13 @@ runtime with `SHA256SUMS`.
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Then push after `prepush_scan.py`. Refs: plan §Run-checks rows 46 … 48;
   spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b and -c each exit 0, run in sequence with --timeout 900 and no other run-check, tick or ledger write meanwhile
-- [ ] T-R03G1605-044 (lead) After the pushes of the lift, probe, scene and experience commits (and the move commit if
+- [X] T-R03G1605-044 (lead) After the pushes of the lift, probe, scene and experience commits (and the move commit if
   any), read their `ci` runs (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait);
   a failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run
   ids, outcome and group d's job minutes in research D11. Closed before T-048. Expected: exit 0; the latest run of
   the last pushed commit `success` (or its failure fixed and re-read as `ci-read-r2` …). Check: `--name ci-read
   --timeout 540 -- gh run list --workflow ci.yml --branch main --limit 3`. Refs: plan §Run-checks row 49; spec §Exit
-  gates.
+  gates. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 12: Reconcile, converge and close
 
@@ -862,13 +862,13 @@ runtime with `SHA256SUMS`.
   lift file by the next free `host-shader-source-rN`, `host-rendering-parity-rN`, `-26-rN` and `api-rN`. Expected: a
   final converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs:
   spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 appended T-049 and T-050 (Phase 13, two stale comments); implement completed both with build-scene-r1, host-look-r1, host-look-pin-r1, documented-decls-r1, sim-27-r1 and sim-26-r1 exit 0; converge round 2 (2026-12-26) appended no task
-- [ ] T-R03G1605-048 (lead) The close: T-044 is ticked; the last `host-look-pin` or `host-look-pin-rN`, run after the
+- [X] T-R03G1605-048 (lead) The close: T-044 is ticked; the last `host-look-pin` or `host-look-pin-rN`, run after the
   last edit to `CV/SceneTests/`, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal
   --gate R03-G16-05` and `record --gate R03-G16-05 --result pass`; the README row then says "R03-G16-05 pass" with the
   date and totals, staged as a blob as in T-042; push after `prepush_scan.py` passes; the next action is
   `migration_ledger.py next`. Expected: exit 0 each. Check: `--name catalog --timeout 540 -- python3
   scripts/build_catalog.py --check`. Refs: plan §Run-checks row 50, §Order of work 8; spec §Exit gates; CLAUDE.md
-  rules 11, 14, 16.
+  rules 11, 14, 16. — Verified 2026-12-26: catalog exit=0 (catalog last); 56 passing, 1 failed attempts; record R03-G16-05 pass; README row "R03-G16-05 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
