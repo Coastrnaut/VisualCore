@@ -303,6 +303,11 @@ matching `^PROBE scene-digest pg-0[02468]1 [0-9a-f]{64}$`), then runs `host-scen
 that differs fails `sim-27-x` (or the iOS 26.5 run of X-R03-G21); the difference is traced to its builder or libm call,
 never pinned per platform. No scratch digest exists (the compiler was not drafted at plan; §Contract compile).
 
+Amendment 2026-12-26: the pins are debug values. An agent's release run in a clone printed five other digests; on
+pg-001 every position was bit-identical and 16 normals differed by at most 5.6e-16, because optimised code returned
+another last bit of sin or cos for some angles in the shared `MeshOutline.annularSector`. `digestsArePinned` is
+therefore run in debug only; the release run-check filters to the probe test and compares no digest.
+
 ## D12 — Memory budget
 
 At 64 bytes per CPU vertex and 12 per triangle (the snapshot's `Mesh` arrays of `Double` vectors and `UInt32`

@@ -96,6 +96,8 @@ let package = Package(
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
         // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
+        // R03-G21-04: Phase Garden's scene compiler.
+        .library(name: "PhaseGardenScene", targets: ["PhaseGardenScene"]),
         // R03-G22-01: Moire Observatory's rule kernel (integrated at X-R03-G22).
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
@@ -163,6 +165,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhaseGarden/CoreTests"),
+        // R03-G21-04: Phase Garden's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "PhaseGardenScene",
+                dependencies: ["PhaseGardenCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PhaseGarden/Scene"),
+        // R03-G21-04: Phase Garden's scene tests and probe.
+        .testTarget(name: "PhaseGardenSceneTests",
+                    dependencies: ["PhaseGardenScene", "PhaseGardenCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PhaseGarden/SceneTests"),
         // R03-G20-01: Time-Lock Labyrinth's pure rule kernel on the shared shuttle step, body contact and cell grid.
         .target(name: "TimeLockLabyrinthCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

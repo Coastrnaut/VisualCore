@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenScenePinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenScenePinSetTests",
+  "elapsed_seconds": 10.571,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:38:45+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.pin-set.log",
+  "log_sha256": "09f8c2f2b6084a2d3d0738d8389660f4ea90099c4bbcfefb81083b522c9314c0",
+  "name": "pin-set",
+  "started": "2026-12-26T23:38:35+00:00",
+  "timed_out": false
+}

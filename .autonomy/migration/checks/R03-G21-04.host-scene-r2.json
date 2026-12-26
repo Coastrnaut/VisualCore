@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests",
+  "elapsed_seconds": 136.728,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:38:35+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.host-scene-r2.log",
+  "log_sha256": "59a6bc489bd0af401e6922e7d0dcbc3ac49151995cc19c04625adaba1dd02186",
+  "name": "host-scene-r2",
+  "started": "2026-12-26T23:36:18+00:00",
+  "timed_out": false
+}
